@@ -7,6 +7,7 @@ use crate::git::command::{Tool, ToolError, kill_group, spawn};
 use crate::git::ls_files::LS_FILES;
 use crate::git::repo::is_not_a_repo;
 use crate::project::paths::WORKTREES_DIR;
+use crate::project_search::index_scan::in_scope;
 
 pub const MAX_PATHS: usize = 300_000;
 const MAX_LIST_BYTES: usize = 48 * 1024 * 1024;
@@ -47,11 +48,14 @@ struct Listed {
 }
 
 /* none: the folder is not a repo; names are raw bytes, as the filesystem has them */
-pub async fn list_repo_bytes(root: &Path) -> Result<Option<Vec<Vec<u8>>>, ListFailed> {
+pub async fn list_repo_bytes(
+    root: &Path,
+    scope: Option<&str>,
+) -> Result<Option<Vec<Vec<u8>>>, ListFailed> {
     let listed = run(root, LS_FILES).await?;
 
     if listed.success {
-        return raw_paths(&listed.stdout).map(Some);
+        return raw_paths(&listed.stdout, scope).map(Some);
     }
 
     if !is_not_a_repo(&listed.stderr) {
@@ -62,7 +66,7 @@ pub async fn list_repo_bytes(root: &Path) -> Result<Option<Vec<Vec<u8>>>, ListFa
 }
 
 pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
-    if let Some(listed) = list_repo_bytes(root).await? {
+    if let Some(listed) = list_repo_bytes(root, None).await? {
         return Ok(utf8_sorted(listed));
     }
 
@@ -120,7 +124,7 @@ async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
 }
 
 fn paths(stdout: &[u8]) -> Result<Vec<String>, ListFailed> {
-    raw_paths(stdout).map(utf8_sorted)
+    raw_paths(stdout, None).map(utf8_sorted)
 }
 
 fn utf8_sorted(raw: Vec<Vec<u8>>) -> Vec<String> {
@@ -134,11 +138,14 @@ fn utf8_sorted(raw: Vec<Vec<u8>>) -> Vec<String> {
     kept
 }
 
-fn raw_paths(stdout: &[u8]) -> Result<Vec<Vec<u8>>, ListFailed> {
+/* only paths inside the scope count toward the limit */
+fn raw_paths(stdout: &[u8], scope: Option<&str>) -> Result<Vec<Vec<u8>>, ListFailed> {
     let mut kept = Vec::new();
 
     for raw in stdout.split(|byte| *byte == 0) {
-        if !keep(&String::from_utf8_lossy(raw)) {
+        let name = String::from_utf8_lossy(raw);
+
+        if !keep(&name) || !in_scope(&name, scope) {
             continue;
         }
 

@@ -15,6 +15,7 @@ use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
 use crate::pull_request::write_sent::discard_sent_draft;
 use crate::pull_request::write_stop::{WriteStop, require_head};
+use crate::pull_request::write_thread::require_own_thread;
 use crate::store::handle::Store;
 
 pub struct Writer<'a> {
@@ -55,6 +56,8 @@ pub async fn write_pr(
     if matches!(request.write, PrWrite::Rerun {}) {
         return rerun(writer, &reader, &header, request).await;
     }
+
+    require_own_thread(&reader, request.number, &request.write).await?;
 
     let target = Target {
         scope: writer.scope,

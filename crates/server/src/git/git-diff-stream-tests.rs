@@ -1,4 +1,52 @@
-use super::read_sections;
+use std::path::Path;
+use std::process::Command;
+
+use zenro_contract::git::DIFF_FILE_PATCH_CAP_BYTES;
+
+use super::{read_sections, stream_patches};
+
+fn git(dir: &Path, args: &[&str]) {
+    let done = Command::new("git")
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .status()
+        .unwrap();
+
+    assert!(done.success(), "git {args:?}");
+}
+
+#[tokio::test]
+async fn user_prefix_settings_do_not_hide_a_changed_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    git(root, &["init", "-q"]);
+    std::fs::write(root.join("a.txt"), "one\n").unwrap();
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-q", "-m", "first"]);
+    std::fs::write(root.join("a.txt"), "two\n").unwrap();
+
+    for setting in ["diff.noprefix", "diff.mnemonicPrefix"] {
+        git(root, &["config", setting, "true"]);
+    }
+
+    let sections = stream_patches(root, "HEAD", 10).await.unwrap();
+
+    assert_eq!(sections.len(), 1);
+    assert_eq!(sections[0].path, "a.txt");
+}
+
+#[tokio::test]
+async fn a_rename_target_keeps_its_trailing_space() {
+    let text = "diff --git a/report b/report\n@@ -1 +1 @@\n-a\n+b\n\
+                diff --git a/old b/report \nrename from old\nrename to report \n@@ -1 +1 @@\n-c\n+d\n";
+    let (sections, _) = read_sections(text.as_bytes(), 10).await.unwrap();
+    let paths: Vec<&str> = sections.iter().map(|s| s.path.as_str()).collect();
+
+    assert_eq!(paths, ["report", "report "]);
+}
 
 #[tokio::test]
 async fn sections_split_at_each_file_and_drop_headers() {
@@ -53,4 +101,30 @@ async fn an_unreadable_header_is_an_error_not_a_guess() {
     let text = "diff --git a/one b/two\n@@ -1 +1 @@\n-a\n+b\n";
 
     assert!(read_sections(text.as_bytes(), 10).await.is_err());
+}
+
+#[tokio::test]
+async fn a_line_past_the_patch_cap_is_counted_not_held() {
+    let long = DIFF_FILE_PATCH_CAP_BYTES as usize * 3;
+    let text = format!("diff --git a/x b/x\n@@ -1 +1 @@\n+{}\n", "a".repeat(long));
+    let (sections, _) = read_sections(text.as_bytes(), 10).await.unwrap();
+
+    assert_eq!(sections[0].text, None);
+    assert_eq!(sections[0].bytes, ("@@ -1 +1 @@\n".len() + long + 2) as u64);
+}
+
+#[tokio::test]
+async fn text_past_the_shared_budget_is_dropped_while_reading() {
+    let body = "a".repeat(200_000);
+    let text: String = (0..12)
+        .map(|at| format!("diff --git a/f{at} b/f{at}\n@@ -1 +1 @@\n+{body}\n"))
+        .collect();
+    let (sections, _) = read_sections(text.as_bytes(), 20).await.unwrap();
+    let held = sections
+        .iter()
+        .filter(|section| section.text.is_some())
+        .count();
+
+    assert_eq!(held, 10);
+    assert!(sections[11].bytes > 200_000, "dropped text still counts");
 }

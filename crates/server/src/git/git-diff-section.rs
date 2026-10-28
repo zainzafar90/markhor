@@ -51,7 +51,7 @@ pub struct Accumulator {
 impl Accumulator {
     pub fn new(header: &[u8]) -> Self {
         Self {
-            header: String::from_utf8_lossy(header).trim_end().to_owned(),
+            header: record_text(header),
             ..Self::default()
         }
     }
@@ -98,6 +98,16 @@ impl Accumulator {
         }
     }
 
+    /* a line past the cap: only its length is kept */
+    pub fn skipped(&mut self, extra: u64) {
+        if extra == 0 || !self.in_hunks {
+            return;
+        }
+
+        self.section.bytes += extra;
+        self.mark_partial();
+    }
+
     /* the stream stopped inside this file's patch */
     pub fn mark_partial(&mut self) {
         self.overflow = true;
@@ -105,7 +115,7 @@ impl Accumulator {
     }
 
     fn read_meta(&mut self, line: &[u8]) {
-        let text = |rest: &[u8]| String::from_utf8_lossy(rest).trim_end().to_owned();
+        let text = record_text;
 
         if line.starts_with(b"Binary files") || line.starts_with(b"GIT binary patch") {
             self.section.binary = true;
@@ -148,6 +158,13 @@ impl Accumulator {
 
         (self.section, self.facts)
     }
+}
+
+/* only the record's newline goes; a name may end in a space */
+fn record_text(line: &[u8]) -> String {
+    let body = line.strip_suffix(b"\n").unwrap_or(line);
+
+    String::from_utf8_lossy(body).into_owned()
 }
 
 pub fn add(sections: &mut Vec<Section>, next: Section) {
