@@ -40,6 +40,8 @@ pub mod merge;
 pub mod merge_method;
 #[path = "git-merge-pin.rs"]
 pub mod merge_pin;
+#[path = "git-merge-verify.rs"]
+pub mod merge_verify;
 #[path = "git-message.rs"]
 pub mod message;
 #[path = "git-pr.rs"]
