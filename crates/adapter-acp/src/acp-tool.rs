@@ -1,7 +1,7 @@
 use serde_json::{Value, json};
 
-/* bounds memory before the server caps */
-pub const OUTPUT_CAP: usize = 1024 * 1024;
+/* one frame at most; the server blobs the overflow */
+pub const OUTPUT_CAP: usize = crate::acp_inbound::MAX_LINE;
 
 fn text_field<'a>(value: &'a Value, key: &str) -> &'a str {
     value.get(key).and_then(Value::as_str).unwrap_or("")

@@ -7,7 +7,7 @@ use tokio::time::timeout;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use zenro_contract::agent_commands::{AgentCommand, AgentCommandKind};
 
-use crate::acp_call::await_response;
+use crate::acp_call::{await_response, refuse_request};
 use crate::acp_init::{initialize_params, parse_init};
 use crate::acp_io::{Conn, Recv};
 use crate::acp_launch::spawn_agent;
@@ -117,6 +117,9 @@ async fn list_commands(
             match conn.recv().await {
                 Recv::Msg(Incoming::Notification { method, params }) => {
                     from_notice(&method, &params, &mut found);
+                }
+                Recv::Msg(Incoming::Request { id, method, .. }) => {
+                    refuse_request(conn, &id, &method);
                 }
                 Recv::Msg(_) => {}
                 Recv::Closed(_) => return,

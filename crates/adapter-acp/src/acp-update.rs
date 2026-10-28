@@ -9,15 +9,23 @@ use crate::acp_tool::{content_block_text, tool_name_and_input, tool_output};
 /* the to-do panel reads this tool name */
 const PLAN_TOOL: &str = "TodoWrite";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum Phase {
+    #[default]
     Open,
     Done,
 }
 
+/* output sent before a status-only completion */
+#[derive(Debug, Default)]
+struct Tool {
+    phase: Phase,
+    output: String,
+}
+
 #[derive(Debug, Default)]
 pub struct UpdateState {
-    tools: HashMap<String, Phase>,
+    tools: HashMap<String, Tool>,
     plans: u32,
 }
 
@@ -70,7 +78,7 @@ fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
     if !state.tools.contains_key(id) {
         let (name, input) = tool_name_and_input(update);
 
-        state.tools.insert(id.to_owned(), Phase::Open);
+        state.tools.insert(id.to_owned(), Tool::default());
         events.push(AdapterEvent::ToolCall {
             tool_id: id.to_owned(),
             name,
@@ -84,13 +92,21 @@ fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
         _ => None,
     };
 
+    let tool = state.tools.entry(id.to_owned()).or_default();
+    let output = tool_output(update);
+
+    /* a content update replaces the earlier one */
+    if tool.phase == Phase::Open && !output.is_empty() {
+        tool.output = output;
+    }
+
     if let Some(is_error) = failed
-        && state.tools.insert(id.to_owned(), Phase::Done) == Some(Phase::Open)
+        && std::mem::replace(&mut tool.phase, Phase::Done) == Phase::Open
     {
         events.push(AdapterEvent::ToolResult {
             tool_id: id.to_owned(),
             is_error,
-            output: tool_output(update),
+            output: std::mem::take(&mut tool.output),
         });
     }
 
@@ -151,3 +167,7 @@ fn usage_event(update: &Value) -> Mapped {
 #[cfg(test)]
 #[path = "acp-update-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "acp-update-output-tests.rs"]
+mod output_tests;

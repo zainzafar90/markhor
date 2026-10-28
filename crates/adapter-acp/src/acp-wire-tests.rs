@@ -65,3 +65,30 @@ fn a_reply_to_an_agent_request_echoes_its_id_unchanged() {
     assert_eq!(back["id"], "req-9");
     assert_eq!(back["error"]["code"], METHOD_NOT_FOUND);
 }
+
+#[test]
+fn a_message_without_jsonrpc_2_0_is_refused_even_when_its_id_matches() {
+    for line in [
+        r#"{"id":1,"result":{"stopReason":"end_turn"}}"#,
+        r#"{"jsonrpc":"1.0","id":1,"result":{}}"#,
+        r#"{"jsonrpc":2,"id":1,"result":{}}"#,
+        r#"{"method":"session/update","params":{}}"#,
+    ] {
+        assert!(
+            matches!(parse_line(line), Err(WireError::NotRpc(_))),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn a_request_id_must_be_a_string_or_a_number() {
+    for id in ["{}", "[1]", "true"] {
+        let line = format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"fs/read_text_file"}}"#);
+
+        assert!(
+            matches!(parse_line(&line), Err(WireError::NotRpc(_))),
+            "{line}"
+        );
+    }
+}
