@@ -19,22 +19,21 @@ export function ContextChip(props: {
     return null;
   }
 
-  const short =
-    meter.kind === "filled"
-      ? `${meter.percent}% · ${formatTokens(meter.used)}`
-      : formatTokens(meter.used);
+  const short = meter.kind === "filled" ? `${meter.percent}%` : formatTokens(meter.used);
   const label = `Context ${meterText(meter)}`;
 
   return (
     <button
       type="button"
-      className="header-chip tabular"
+      className="header-chip"
       title={label}
       aria-label={`${label}. Open session panel`}
       onClick={props.onOpen}
     >
       <ContextRing meter={meter} />
-      <span aria-hidden="true">{short}</span>
+      <span className="header-chip-mono" aria-hidden="true">
+        {short}
+      </span>
     </button>
   );
 }
@@ -75,7 +74,7 @@ export function BranchChip(props: {
   return (
     <button
       type="button"
-      className="header-chip header-chip-branch"
+      className="header-chip header-chip-mono"
       title={`${status.branch}${aheadNote}`}
       aria-label={`Branch ${status.branch}${aheadNote}. Open session panel`}
       onClick={props.onOpen}
@@ -85,7 +84,7 @@ export function BranchChip(props: {
         {status.branch}
       </span>
       {ahead > 0 && (
-        <span className="tabular" aria-hidden="true">
+        <span className="header-chip-mono" aria-hidden="true">
           ↑{ahead}
         </span>
       )}

@@ -61,7 +61,9 @@ export function ComposerQuick(props: {
       >
         Commit and push
       </button>
-      <span className="quick-hint">@ files · / skills</span>
+      <span className="quick-hint">
+        <span className="quick-key">@</span> files · <span className="quick-key">/</span> skills
+      </span>
       {error !== null && (
         <span role="alert" className="message-error">
           {error}

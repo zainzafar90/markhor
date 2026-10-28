@@ -1,0 +1,139 @@
+@media (width >= 1024px) {
+  .transcript-column {
+    width: min(100%, 740px);
+  }
+
+  .user-message {
+    padding-top: 14px;
+  }
+
+  .user-bubble {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--bg-subtle);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .assistant-text {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .agent-origin-tag {
+    font-size: 12px;
+  }
+
+  :root .todo-panel,
+  :root .chat-chips {
+    width: min(100% - 2 * var(--space-5), 700px);
+  }
+
+  :root .todo-panel {
+    padding: 14px 16px;
+    border-color: var(--border);
+    background: var(--bg-raised);
+    font-size: 13px;
+  }
+
+  .todo-panel .status-ring {
+    --ring-cut: var(--bg);
+
+    width: 14px;
+    height: 14px;
+  }
+
+  .todo-panel .todo-head .status-ring {
+    width: 15px;
+    height: 15px;
+  }
+
+  .todo-panel .todo-head {
+    padding: 0;
+  }
+
+  .todo-panel .todo-toggle {
+    gap: 10px;
+    min-height: 0;
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  .todo-panel .todo-title {
+    font-weight: 500;
+  }
+
+  .todo-panel .todo-count,
+  .todo-panel .todo-elapsed {
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .todo-panel[data-finished] .todo-count {
+    color: var(--text-faint);
+  }
+
+  .todo-panel .todo-body {
+    max-height: none;
+    border-top: 0;
+  }
+
+  .todo-panel .todo-list {
+    padding: 0;
+  }
+
+  .todo-panel .todo-item {
+    gap: 10px;
+    height: 26px;
+    padding: 0;
+  }
+
+  .todo-item[data-status="in_progress"] .todo-text {
+    color: var(--text);
+  }
+
+  .todo-item[data-status="pending"] .todo-text {
+    color: var(--text-faint);
+  }
+
+  .todo-panel .todo-dismiss {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease-standard);
+  }
+
+  :root .todo-panel {
+    position: relative;
+  }
+
+  .todo-panel:is(:hover, :focus-within) .todo-dismiss {
+    opacity: 1;
+  }
+
+  :root .chat-chips {
+    gap: 6px;
+    margin-top: var(--space-2);
+  }
+
+  .chat-chip {
+    padding: 0 9px;
+    border-color: var(--border-strong);
+    font-size: 12px;
+  }
+
+  .chat-chip-icon {
+    flex: none;
+  }
+
+  .chat-chip .chat-chip-add,
+  .chat-chip .chat-chip-del {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
