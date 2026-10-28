@@ -103,6 +103,7 @@ async fn revoking_a_device_ends_its_open_event_stream() {
         "device",
         "revoke",
         &phone.device_id,
+        "--force",
         "--data-dir",
         dir(&server.data_dir),
     ])

@@ -1,0 +1,140 @@
+.devices {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 100%;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.devices > .button {
+  align-self: flex-start;
+}
+
+.devices-title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.devices-note {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.device-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.device-main {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+}
+
+.device-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.device-meta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.device-switches,
+.device-actions,
+.pair-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.device-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+}
+
+.device-edit,
+.device-confirm {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.device-edit input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.device-confirm p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.pair-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.pair-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.qr-code {
+  flex: none;
+  width: 11rem;
+  height: 11rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.pair-link-body {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.pair-link-timer {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .qr-code {
+    width: 100%;
+    max-width: 16rem;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}

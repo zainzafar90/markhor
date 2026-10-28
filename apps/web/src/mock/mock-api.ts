@@ -1,4 +1,5 @@
-import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
+import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import { createMockStreams } from "./mock-api-stream.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";
 import { mockAccountsApi } from "./mock-accounts.ts";
@@ -27,6 +28,7 @@ import { mockTerminalApi } from "./mock-terminal.ts";
 import { mockQueueApi } from "./mock-queue-edit.ts";
 import { mockRewindApi } from "./mock-rewind.ts";
 import { mockUsageApi } from "./mock-usage.ts";
+import { defaultDevices, mockDevicesApi, type MockDevicesOptions } from "./mock-devices.ts";
 import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 
@@ -43,19 +45,17 @@ export type MockApi = ZenroApi & {
   restoreJournal(): void;
 };
 
-type StreamControl = { onNetwork(): void; onRestore(): void };
-
 const LOST: ApiResult<never> = {
   kind: "unknown",
   reason: "network error: mock connection dropped",
 };
 
-export type MockApiOptions = MockServerOptions & MockHubOptions & { latencyMs?: number };
+export type MockApiOptions = MockServerOptions &
+  MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
 
 export function createMockApi(options: MockApiOptions): MockApi {
   const server = createMockServer(options);
   const hub = createMockHub(options);
-  const streams = new Set<StreamControl>();
   let network: MockNetwork = { latencyMs: options.latencyMs ?? 0, mode: "online" };
 
   const wait = (): Promise<void> =>
@@ -79,58 +79,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     return network.mode === "drop_after_commit" ? LOST : result;
   }
 
-  function streamEvents(after: number, handlers: StreamHandlers): () => void {
-    let cursor = after;
-    let connected = false;
-    let stopped = false;
-    let scheduled = false;
-
-    function flush(): void {
-      scheduled = false;
-
-      for (const event of server.journal.events.slice(cursor)) {
-        if (!connected || stopped) {
-          return;
-        }
-
-        cursor += 1;
-        handlers.onEvent(event);
-      }
-    }
-
-    function schedule(): void {
-      if (!scheduled) {
-        scheduled = true;
-        setTimeout(flush, network.latencyMs);
-      }
-    }
-
-    function sync(): void {
-      connected = network.mode !== "offline";
-      handlers.onConnection(connected ? "connected" : "offline");
-      schedule();
-    }
-
-    const control: StreamControl = {
-      onNetwork: () => setTimeout(() => !stopped && sync(), network.latencyMs),
-      onRestore: () => {
-        stop();
-        handlers.onResync("journal generation changed");
-      },
-    };
-
-    function stop(): void {
-      stopped = true;
-      streams.delete(control);
-      server.journal.listeners.delete(schedule);
-    }
-
-    streams.add(control);
-    server.journal.listeners.add(schedule);
-    control.onNetwork();
-
-    return stop;
-  }
+  const { streams, streamEvents } = createMockStreams(server, () => network);
 
   return {
     ...mockWorkspaceApi(server.journal, read, write),
@@ -143,6 +92,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write),
     ...mockWarmApi(server.journal, read, write),
+    ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockTerminalApi(server.journal, read, write),

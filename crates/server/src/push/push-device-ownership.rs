@@ -8,11 +8,11 @@ use crate::push::store::StoredSubscription;
 use crate::store::handle::Store;
 use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE};
 
-pub fn revoke_subscriptions(data_dir: &Path, device: &str) -> Result<(), String> {
+pub fn revoke_subscriptions(data_dir: &Path, device: &str) -> Result<usize, String> {
     let path = data_dir.join(DATABASE_FILE);
 
     if !path.exists() {
-        return Ok(());
+        return Ok(0);
     }
 
     let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)
@@ -29,18 +29,18 @@ pub fn revoke_subscriptions(data_dir: &Path, device: &str) -> Result<(), String>
         )
         .map_err(|error| error.to_string())?;
 
-    if owned {
-        conn.execute_batch("PRAGMA foreign_keys = ON")
-            .map_err(|error| error.to_string())?;
-        conn.execute(
-            "DELETE FROM push_subscriptions WHERE subscription_id IN
-             (SELECT subscription_id FROM push_subscription_owners WHERE device_id = ?1)",
-            [device],
-        )
-        .map_err(|error| format!("cannot revoke phone notifications: {error}"))?;
+    if !owned {
+        return Ok(0);
     }
 
-    Ok(())
+    conn.execute_batch("PRAGMA foreign_keys = ON")
+        .map_err(|error| error.to_string())?;
+    conn.execute(
+        "DELETE FROM push_subscriptions WHERE subscription_id IN
+         (SELECT subscription_id FROM push_subscription_owners WHERE device_id = ?1)",
+        [device],
+    )
+    .map_err(|error| format!("cannot revoke phone notifications: {error}"))
 }
 
 pub async fn authorized(

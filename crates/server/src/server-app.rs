@@ -5,7 +5,9 @@ use tokio::sync::{Notify, watch};
 use zenro_adapter_fake::Barriers;
 use zenro_contract::ids::EnvironmentId;
 
+use crate::access::device_seen::SeenBook;
 use crate::access::rate_limit::RateLimiter;
+use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::AccessToken;
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
@@ -42,6 +44,9 @@ pub struct App {
     pub token: AccessToken,
     pub limiter: RateLimiter,
     pub pair_limiter: RateLimiter,
+    pub link_limiter: RateLimiter,
+    pub device_limiter: KeyedLimiter,
+    pub seen: SeenBook,
     pub peer_client: PeerClient,
     pub shutdown: watch::Receiver<bool>,
     pub roots: WorkspaceRoots,

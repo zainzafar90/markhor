@@ -26,6 +26,8 @@ mod chat_settings_table;
 mod composer_table;
 #[path = "fixture-tables/core-fixture-table.rs"]
 mod core_table;
+#[path = "fixture-tables/device-fixture-table.rs"]
+mod device_table;
 #[path = "fixture-tables/file-fixture-table.rs"]
 mod file_table;
 #[path = "fixture-tables/find-fixture-table.rs"]
@@ -105,6 +107,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(handoff_table::HANDOFF_TYPED)
         .chain(account_table::ACCOUNT_TYPED)
         .chain(transfer_table::TRANSFER_TYPED)
+        .chain(device_table::DEVICE_TYPED)
 }
 
 #[test]

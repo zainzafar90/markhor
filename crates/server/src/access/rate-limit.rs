@@ -6,6 +6,7 @@ use tokio::time::Instant;
 use crate::sync::poison_lock::lock;
 
 pub const MUTATIONS_PER_MINUTE: f64 = 120.0;
+pub const PAIRING_LINKS_PER_10_MINUTES: f64 = 5.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Admission {
@@ -16,9 +17,9 @@ pub enum Admission {
 /* tokens refill continuously up to capacity */
 #[derive(Debug, Clone, Copy)]
 pub struct Bucket {
-    capacity: f64,
+    pub(in crate::access) capacity: f64,
     per_second: f64,
-    tokens: f64,
+    pub(in crate::access) tokens: f64,
     updated: Instant,
 }
 
@@ -69,11 +70,19 @@ impl Bucket {
     }
 }
 
-fn mutations(now: Instant) -> Bucket {
+pub(in crate::access) fn mutations(now: Instant) -> Bucket {
     Bucket::new(MUTATIONS_PER_MINUTE, MUTATIONS_PER_MINUTE / 60.0, now)
 }
 
-fn admission(bucket: &mut Bucket, now: Instant) -> Admission {
+fn pairing_links(now: Instant) -> Bucket {
+    Bucket::new(
+        PAIRING_LINKS_PER_10_MINUTES,
+        PAIRING_LINKS_PER_10_MINUTES / 600.0,
+        now,
+    )
+}
+
+pub(in crate::access) fn admission(bucket: &mut Bucket, now: Instant) -> Admission {
     match bucket.take(now, 1.0) {
         Ok(()) => Admission::Allowed,
         Err(retry_after) => Admission::Limited {
@@ -91,6 +100,13 @@ impl RateLimiter {
     pub fn new() -> Self {
         Self {
             bucket: Mutex::new(mutations(Instant::now())),
+        }
+    }
+
+    /* a link is a credential, so far fewer than mutations */
+    pub fn for_pairing_links() -> Self {
+        Self {
+            bucket: Mutex::new(pairing_links(Instant::now())),
         }
     }
 
@@ -124,6 +140,27 @@ mod tests {
         );
         assert_eq!(
             admission(&mut bucket, start + Duration::from_millis(600)),
+            Admission::Allowed
+        );
+    }
+
+    #[test]
+    fn pairing_links_allow_a_burst_of_5_then_one_per_two_minutes() {
+        let start = Instant::now();
+        let mut bucket = pairing_links(start);
+
+        for _ in 0..5 {
+            assert_eq!(admission(&mut bucket, start), Admission::Allowed);
+        }
+
+        assert_eq!(
+            admission(&mut bucket, start),
+            Admission::Limited {
+                retry_after_secs: 120
+            }
+        );
+        assert_eq!(
+            admission(&mut bucket, start + Duration::from_secs(121)),
             Admission::Allowed
         );
     }

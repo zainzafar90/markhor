@@ -1,0 +1,5 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "error": "owner_only",
+  "message": "only an owner device may change devices"
+}

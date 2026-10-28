@@ -67,6 +67,8 @@ const STATUS: Record<ErrorCode, number> = {
   move_refused: 422,
   transfer_id_conflict: 409,
   hub_only: 403,
+  owner_only: 403,
+  last_owner: 409,
 };
 
 export function rejection(

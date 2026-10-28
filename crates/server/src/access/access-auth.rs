@@ -7,8 +7,9 @@ use axum::response::{IntoResponse, Response};
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::device_capability::{Capabilities, Capability};
-use crate::access::device_store::device_state;
+use crate::access::device_store::{device_state, now_unix};
 use crate::access::rate_limit::Admission;
+use crate::access::rate_limit_keyed::is_device_admin;
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -21,6 +22,7 @@ enum Caller {
         token: String,
         device_id: String,
         capabilities: Capabilities,
+        is_owner: bool,
     },
 }
 
@@ -29,6 +31,8 @@ enum Caller {
 pub struct DeviceOwner {
     pub id: Option<String>,
     pub capabilities: Capabilities,
+    /* read live each request; the host token is one */
+    pub is_owner: bool,
 }
 
 impl DeviceOwner {
@@ -73,6 +77,7 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
 
     if request.method() == Method::POST
         && !is_terminal_input(&path)
+        && !is_device_admin(&path)
         && let Admission::Limited { retry_after_secs } = app.limiter.check()
     {
         tracing::warn!(path = %request.uri().path(), retry_after_secs, "rate limited a mutation");
@@ -89,14 +94,17 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
         Caller::Master => DeviceOwner {
             id: None,
             capabilities: Capabilities::ALL,
+            is_owner: true,
         },
         Caller::Device {
             device_id,
             capabilities,
+            is_owner,
             ..
         } => DeviceOwner {
             id: Some(device_id.clone()),
             capabilities: *capabilities,
+            is_owner: *is_owner,
         },
     };
 
@@ -123,11 +131,26 @@ fn identify(app: &App, presented: Option<String>) -> Result<Option<Caller>, Stri
         return Ok(Some(Caller::Master));
     }
 
-    Ok(
-        device_state(&app.data_dir, &token)?.map(|state| Caller::Device {
-            token,
-            device_id: state.device_id,
-            capabilities: state.capabilities,
-        }),
-    )
+    let Some(state) = device_state(&app.data_dir, &token)? else {
+        return Ok(None);
+    };
+
+    note_seen(app, &state.device_id, state.last_seen_unix);
+
+    Ok(Some(Caller::Device {
+        token,
+        device_id: state.device_id,
+        capabilities: state.capabilities,
+        is_owner: state.owner,
+    }))
+}
+
+/* memory only; the flush loop writes it */
+fn note_seen(app: &App, device_id: &str, stored: Option<u64>) {
+    match now_unix() {
+        Ok(now) => app.seen.note(device_id, stored, now),
+        Err(error) => {
+            tracing::warn!(%error, device = device_id, "cannot note when a device was seen")
+        }
+    }
 }

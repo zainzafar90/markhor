@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, watch};
 
+use crate::access::device_seen::SeenBook;
 use crate::access::rate_limit::RateLimiter;
+use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::load_or_create_token;
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
@@ -13,7 +15,7 @@ use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::folder_locks::FolderLocks;
-use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
+use crate::dispatch::scheduler::Dispatcher;
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::mcp::listener::start_listener;
@@ -25,11 +27,11 @@ use crate::preview::slot::Limits;
 use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
-use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
+use crate::run::boot::recover_at_boot;
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::server_running::{ServerTasks, shutdown_drains};
-use crate::server_start_background::spawn_background;
+use crate::server_start_background::{spawn_background, spawn_workers};
 use crate::server_start_bind::{bind_listener, serve_http};
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
@@ -37,8 +39,7 @@ pub use crate::server_start_types::{RunningServer, ServerConfig};
 use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
 pub use crate::terminal::config::TerminalConfig;
 use crate::terminal::registry::Terminals;
-use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
-use crate::worktree::reconcile::reconcile_at_boot;
+use crate::warm::chats::WarmChats;
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
     config.data_dir = prepare_data_dir(&config.data_dir)?;
@@ -103,6 +104,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         token,
         limiter: RateLimiter::new(),
         pair_limiter: RateLimiter::new(),
+        link_limiter: RateLimiter::for_pairing_links(),
+        device_limiter: KeyedLimiter::new(),
+        seen: SeenBook::default(),
         peer_client: PeerClient::new(),
         shutdown: shutdown_rx.clone(),
         roots: config.roots.clone(),
@@ -144,18 +148,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     previews.set_server_port(addr.port());
     let agent_tools = start_listener(app.clone(), shutdown_rx.clone()).await?;
     let serve = serve_http(listener, router, shutdown_rx.clone());
-    let reconciler = Reconciler {
-        store: store.clone(),
-        recovering: boot.recovering.clone(),
-        scheduler: scheduler.clone(),
-        timeout: config.reconcile_timeout,
-    };
-    let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
-    let worktrees_task = tokio::spawn(reconcile_at_boot(
-        store.clone(),
-        config.barriers.clone(),
-        folder_locks.clone(),
-    ));
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -171,8 +163,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         checkpoints,
         mcp,
     });
-    let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
-    let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
+    let workers = spawn_workers(
+        dispatcher,
+        boot.asked,
+        config.reconcile_timeout,
+        shutdown_rx,
+    );
 
     scheduler.notify_one();
     tracing::info!(%addr, recovered = boot.recovered, restores = recovered, "zenro serving");
@@ -187,12 +183,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             serve,
             agent_tools: agent_tools.serve,
             schedule_loop,
-            scheduler: scheduler_task,
-            reconcile: reconcile_task,
-            worktrees: worktrees_task,
+            scheduler: workers.scheduler,
+            reconcile: workers.reconcile,
+            worktrees: workers.worktrees,
             scripts,
             terminals,
-            reaper,
+            reaper: workers.reaper,
             warm,
             agent_cli,
         }),

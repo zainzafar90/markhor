@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
 import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
+import { DevicesSection } from "../devices/devices-section.tsx";
 import { ConnectionNotice } from "../connection/connection-status.tsx";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
@@ -59,6 +60,7 @@ export type MainContentProps = {
 
 function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "chat" }> }) {
   const { view } = props;
+  const current = useAppSession();
 
   return (
     <main className="main" inert={props.inert}>
@@ -108,7 +110,11 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
           />
         )}
         {view.kind === "connections" && (
-          <ConnectionsView onOpenDrawer={props.onOpenDrawer} onOpenView={props.onOpenView} />
+          <ConnectionsView
+            onOpenDrawer={props.onOpenDrawer}
+            onOpenView={props.onOpenView}
+            devices={<DevicesSection session={current} serverUrl={window.location.origin} />}
+          />
         )}
         {view.kind === "archived" && (
           <ArchivedView onOpenDrawer={props.onOpenDrawer} onOpen={props.onOpen} />
