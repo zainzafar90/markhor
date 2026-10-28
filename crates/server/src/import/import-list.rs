@@ -1,6 +1,7 @@
+use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, ProjectId};
 use zenro_contract::session_import::SessionList;
@@ -57,11 +58,7 @@ pub async fn list_sessions(app: &App, request: ListRequest) -> Result<SessionLis
     let harness = request.harness;
     let chats = app
         .store
-        .read(move |conn| {
-            ids.iter()
-                .map(|id| chat_for(conn, harness, id))
-                .collect::<Result<Vec<_>, OpError>>()
-        })
+        .read(move |conn| chats_for(conn, harness, &ids))
         .await?;
 
     for (row, chat) in page.sessions.iter_mut().zip(chats) {
@@ -76,6 +73,52 @@ pub async fn list_sessions(app: &App, request: ListRequest) -> Result<SessionLis
         next_cursor: page.next.map(|next| next.encode()),
         truncated: page.truncated,
     })
+}
+
+/* one pass for a whole page, in the order asked */
+pub fn chats_for(
+    conn: &Connection,
+    harness: Harness,
+    ids: &[String],
+) -> Result<Vec<Option<ConversationId>>, OpError> {
+    if ids.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let marks = (2..ids.len() + 2)
+        .map(|at| format!("?{at}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut statement = conn.prepare(&format!(
+        "SELECT conversation_id, resume_session_id, native_session_id FROM conversations
+         WHERE harness = ?1 AND (resume_session_id IN ({marks}) OR native_session_id IN ({marks}))"
+    ))?;
+    let args = std::iter::once(harness.as_str()).chain(ids.iter().map(String::as_str));
+    let rows = statement.query_map(params_from_iter(args), |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, Option<String>>(1)?,
+            row.get::<_, String>(2)?,
+        ))
+    })?;
+    let mut owners: HashMap<String, String> = HashMap::new();
+
+    for row in rows {
+        let (chat, resume, native) = row?;
+
+        for id in resume.into_iter().chain([native]) {
+            owners.entry(id).or_insert_with(|| chat.clone());
+        }
+    }
+
+    ids.iter()
+        .map(|id| {
+            owners
+                .get(id)
+                .map(|chat| parse_uuid(chat).map(ConversationId))
+                .transpose()
+        })
+        .collect()
 }
 
 /* imported, or born here with that native id */
@@ -98,3 +141,7 @@ pub fn chat_for(
         .map(|id| parse_uuid(&id).map(ConversationId))
         .transpose()
 }
+
+#[cfg(test)]
+#[path = "import-list-tests.rs"]
+mod tests;
