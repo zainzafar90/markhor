@@ -8,7 +8,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = weeks.
 
 ## Next features (Zain, 2026-10-28)
 
-After the P2/P3 pass, first: T3-style worktrees, all four:
+**Parked (Zain, 2026-10-28): too much for now.** T3-style worktrees (estimated 6-8 days of work, 2-3 calendar days with two builders; full T3 inventory in the conversation summary: base branch picker, start from origin, worktree-by-default, reuse, branch prefix, setup wait/settle scripts, one worktrees folder, idle-day and no-commit cleanup with "Clean up now", one-click move into a worktree):
 
 1. Auto-cleanup of worktrees for idle chats and chats whose PR merged (keep Zenro's safety checks; T3 once deleted dirty worktrees, #23866). T3 `apps/server/src/storageCleanup.ts:118`.
 2. Merge a worktree chat back into its source chat/branch. T3 `t3_thread_merge_back`, `ThreadRelationshipsControl.tsx:626`.
