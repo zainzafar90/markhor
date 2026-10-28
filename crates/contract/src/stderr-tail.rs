@@ -3,9 +3,10 @@ use std::process::ExitStatus;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio::io::{AsyncRead, BufReader};
 use tokio::sync::watch;
 
+use crate::stderr_line::read_capped_line;
 use crate::stderr_redact::redact_line;
 
 const KEEP_LINES: usize = 12;
@@ -89,11 +90,9 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
     let mut line = Vec::new();
 
     loop {
-        line.clear();
-
-        match reader.read_until(b'\n', &mut line).await {
-            Ok(0) => return,
-            Ok(_) => {
+        match read_capped_line(&mut reader, &mut line).await {
+            Ok(false) => return,
+            Ok(true) => {
                 let text = String::from_utf8_lossy(&line);
 
                 tracing::debug!(agent, line = %text.trim_end(), "agent stderr");
@@ -140,6 +139,24 @@ mod tests {
             tail.text().as_deref(),
             Some("first \u{fffd}\u{fffd} line\nsecond line")
         );
+    }
+
+    #[tokio::test]
+    async fn a_huge_line_keeps_its_head_and_the_next_line_survives() {
+        let mut bytes = vec![b'x'; 2 * 1024 * 1024];
+
+        bytes.extend_from_slice(b"\nafter\n");
+
+        let tail = StderrTail::default();
+
+        drain_stderr(&bytes[..], tail.clone(), "test").await;
+
+        let text = tail.text().unwrap_or_default();
+        let lines: Vec<&str> = text.lines().collect();
+
+        assert_eq!(lines.len(), 2);
+        assert_eq!(lines[0].len(), KEEP_LINE_CHARS);
+        assert_eq!(lines[1], "after");
     }
 
     #[test]

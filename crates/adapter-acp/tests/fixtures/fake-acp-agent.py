@@ -91,7 +91,14 @@ def new_session(msg_id):
         result["models"] = {"currentModelId": cfg["models"]["current"],
                             "availableModels": [{"modelId": m, "name": m}
                                                 for m in cfg["models"]["available"]]}
+    if cfg.get("close_stdin"):
+        os.close(0)
     reply(msg_id, with_modes(result))
+    if cfg.get("close_stdin"):
+        time.sleep(60)
+    if "ask_after_new" in cfg:
+        send({"jsonrpc": "2.0", "id": 902, "method": cfg["ask_after_new"], "params": {}})
+        wait_for_response(902)
     if "commands" in cfg:
         update(session, {"sessionUpdate": "available_commands_update",
                          "availableCommands": cfg["commands"]})
@@ -126,6 +133,8 @@ def prompt(msg_id, params):
             wait_for_response(901)
         elif "sleep" in step:
             time.sleep(step["sleep"])
+        elif "foreign" in step:
+            update("someone-elses", step["foreign"])
         elif "mode_update" in step:
             update(session, {"sessionUpdate": "current_mode_update",
                              "currentModeId": step["mode_update"]})
@@ -163,6 +172,7 @@ while True:
     elif method in ("session/load", "session/resume"):
         restore(msg_id, msg["params"])
     elif method == "session/set_model":
+        time.sleep(cfg.get("set_model_sleep", 0))
         if cfg.get("mode_on_set_model"):
             update(msg["params"]["sessionId"], {"sessionUpdate": "current_mode_update",
                                                 "currentModeId": cfg["mode_on_set_model"]})
