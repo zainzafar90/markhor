@@ -17,7 +17,12 @@ use crate::transfer::moves::refuse_if_leaving;
 use crate::worktree::remove::{Rules, remove_worktree};
 use crate::worktree::row::{change_state, live_worktree_of};
 
-/* runs continue; kept active worktrees become abandoned */
+/* the archive row is committed; the worktree cleanup after it may fail */
+pub struct Archived {
+    reply: ArchiveReply,
+    worktree: Option<Worktree>,
+}
+
 pub async fn archive_conversation(
     store: &Store,
     barriers: &Arc<Barriers>,
@@ -25,6 +30,15 @@ pub async fn archive_conversation(
     conversation_id: ConversationId,
     body: ArchiveConversation,
 ) -> Result<ArchiveReply, OpError> {
+    let archived = commit_archive(store, conversation_id).await?;
+
+    finish_archive(store, barriers, folders, archived, body).await
+}
+
+pub async fn commit_archive(
+    store: &Store,
+    conversation_id: ConversationId,
+) -> Result<Archived, OpError> {
     let meta = store.meta();
     let changed = store
         .write(move |tx| {
@@ -40,14 +54,30 @@ pub async fn archive_conversation(
         })
         .await?;
     let Some(worktree) = changed else {
-        return Ok(archive_reply(
-            meta.environment_id,
-            conversation_id,
-            true,
-            true,
-        ));
+        return Ok(Archived {
+            reply: archive_reply(meta.environment_id, conversation_id, true, true),
+            worktree: None,
+        });
     };
-    let mut reply = archive_reply(meta.environment_id, conversation_id, false, true);
+
+    Ok(Archived {
+        reply: archive_reply(meta.environment_id, conversation_id, false, true),
+        worktree,
+    })
+}
+
+/* runs continue; kept active worktrees become abandoned */
+pub async fn finish_archive(
+    store: &Store,
+    barriers: &Arc<Barriers>,
+    folders: &Arc<FolderLocks>,
+    archived: Archived,
+    body: ArchiveConversation,
+) -> Result<ArchiveReply, OpError> {
+    let Archived {
+        mut reply,
+        worktree,
+    } = archived;
     let Some(worktree) = worktree else {
         return Ok(reply);
     };
