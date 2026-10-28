@@ -149,6 +149,18 @@
   gap: var(--space-2);
 }
 
+.deck-status-line > .harness-mark,
+.deck-status-line > .harness-mark-pi {
+  flex: none;
+  margin-left: auto;
+}
+
+.harness-mark-pi {
+  font-family: var(--font-mono);
+  line-height: 1;
+  color: var(--text);
+}
+
 .deck-steps {
   display: flex;
   flex: 1;

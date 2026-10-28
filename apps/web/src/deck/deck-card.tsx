@@ -4,7 +4,7 @@ import { AppSessionContext } from "../app/app-context.tsx";
 import { relativeTime } from "../conversations/relative-time.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { chatStatus } from "../status/chat-status.ts";
 import { StatusLabel } from "../status/status-ring.tsx";
 import { todoSummary } from "../todo/todo-model.ts";
@@ -80,7 +80,7 @@ function CardBody(props: DeckCardProps): ReactElement {
       <span className="deck-line deck-status-line">
         <StatusLabel status={status} progress={progress} />
         <DeckStepsBar items={items} />
-        <HarnessBadge harness={row.harness} />
+        <HarnessMark harness={row.harness} />
       </span>
     </button>
   );
