@@ -86,8 +86,8 @@ ssh zain@markhor '~/.local/bin/zenro pair --data-dir ~/.zenro --host markhor.tai
 ```
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
-pairing in Safari does not carry over. In a browser or on the iPhone, a link for one server is refused by the other
-("That link is for another server"); the desktop app offers to switch instead.
+pairing in Safari does not carry over. A link for one server is refused by the other ("That link is for another
+server"), in browsers, on the iPhone and in the desktop app; the desktop app adds a hint to use Switch Server.
 
 Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS keep running.
 
@@ -95,16 +95,17 @@ Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS kee
 
 The desktop app opens the last server it used, then the Mac. Switch from its menu, no quit and no file editing:
 
-1. **Zenro > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) and an
-   optional name (`VPS`), then Connect. The server is saved, so it shows in the menu from now on.
-2. The app shows the pairing box for that server. Paste a VPS pairing link (`--name macos-app`).
+1. **Zenro > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) or a VPS
+   pairing link (`--name macos-app`) and an optional name (`VPS`), then Connect. A server the app does not know yet
+   asks you to confirm, showing its full address with `http://` or `https://`, and is then saved to the menu.
+2. With an address only, the app shows the pairing box for that server; paste a pairing link there.
 
-Later, **Zenro > Switch Server** lists every saved server (name and host) with a check on the current one; pick one
-and the window reloads onto it. A server you have not paired yet shows the pairing box.
+Later, **Zenro > Switch Server** lists every saved server (name and full address) with a check on the current one;
+pick one and the windows reload onto it. If the switch fails, the old server stays selected.
 
-You can also paste a VPS pairing link into the pairing box while on the Mac server: the box offers "Switch to VPS
-and pair". A server the app does not know yet asks you to confirm adding it. In a browser or the iPhone
-home-screen app the box still refuses a link for another server.
+Only this local "Add a server" page (served by the app, not by any server) can pair another server. A server's own
+page cannot switch servers, so a pairing link never passes through a server's JavaScript. With several windows open,
+the pairing link goes to one window; the others reload once it has its token.
 
 ## Check
 

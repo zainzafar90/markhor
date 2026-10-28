@@ -4,42 +4,34 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tokio::sync::oneshot;
 
-use crate::server::choice::pair_candidate;
-use crate::server::list::{Offer, add_server, clean_name, host_port, known_now, offer};
+use crate::server::choice::{Candidate, pair_candidate};
+use crate::server::list::{Offer, add_server, clean_name, known_now, offer};
 use crate::server::origin::origin_of;
-use crate::shell::connect::{attach, load_settings};
-use crate::shell::settings;
+use crate::shell::attach::attach;
+use crate::shell::connect::load_settings;
+use crate::shell::settings_update::update;
 use crate::shell::state::{Phase, Shell};
 use crate::window::main::{focus_or_open, show_local};
 use crate::window::menu::refresh_app_menu;
 use crate::window::server_menu::{ADD_SERVER, origin_in};
 
 pub fn save_new_server(path: &Path, address: &str, name: Option<&str>) -> Result<String, String> {
-    let mut loaded = settings::load(path)?;
-    let name = add_server(&mut loaded, address, name)?;
-
-    settings::validate(&loaded)?;
-    settings::save(path, &loaded)?;
-    Ok(name)
+    update(path, |loaded| add_server(loaded, address, name))
 }
 
-pub fn offer_for(app: &AppHandle, address: &str) -> Result<Offer, String> {
-    let origin = origin_of(address)?;
+async fn known_servers(app: &AppHandle) -> Result<Vec<Candidate>, String> {
     let loaded = load_settings(app)?;
-    let current = app.state::<Shell>().server_origin();
 
-    Ok(offer(&known_now(&loaded), current.as_deref(), &origin))
+    tauri::async_runtime::spawn_blocking(move || known_now(&loaded))
+        .await
+        .map_err(|error| format!("server list task failed: {error}"))
 }
 
-/* a page asks; only the user adds */
 async fn confirm_new(app: &AppHandle, name: &str, origin: &str) -> bool {
     let (answer, reply) = oneshot::channel();
 
     app.dialog()
-        .message(format!(
-            "Add {name} ({}) and switch to it?",
-            host_port(origin)
-        ))
+        .message(format!("Add {name} ({origin}) and switch to it?"))
         .title("Add server")
         .kind(MessageDialogKind::Info)
         .buttons(MessageDialogButtons::OkCancelCustom(
@@ -53,28 +45,32 @@ async fn confirm_new(app: &AppHandle, name: &str, origin: &str) -> bool {
     reply.await.unwrap_or(false)
 }
 
-/* probed before anything changes */
+/* local page only; new servers ask first */
 pub async fn connect_address(
     app: &AppHandle,
     address: &str,
     name: Option<&str>,
-    ask: bool,
 ) -> Result<(), String> {
-    let origin = origin_of(address)?;
-    let kind = offer_for(app, address)?;
     let shell = app.state::<Shell>();
+    let ticket = shell.fence.begin();
+    let origin = origin_of(address)?;
+    let known = known_servers(app).await?;
+    let kind = offer(&known, shell.server_origin().as_deref(), &origin);
     let (mut candidate, pair_url) = pair_candidate(&shell.client, address).await?;
+
+    shell.fence.check(ticket)?;
 
     match &kind {
         Offer::Current => {}
         Offer::Known { name } => candidate.name.clone_from(name),
-        Offer::New { .. } => {
+        Offer::New => {
             let name = clean_name(name, &origin)?;
 
-            if ask && !confirm_new(app, &name, &origin).await {
+            if !confirm_new(app, &name, &origin).await {
                 return Err("Switch cancelled.".to_owned());
             }
 
+            shell.fence.check(ticket)?;
             candidate.name = save_new_server(&shell.settings_path, address, Some(&name))?;
         }
     }
@@ -83,31 +79,35 @@ pub async fn connect_address(
         shell.lock().pending_chat = None;
     }
 
-    attach(app, candidate, pair_url);
-    Ok(())
+    attach(app, candidate, pair_url)
 }
 
-async fn switch_known_server(app: &AppHandle, origin: &str) -> Result<(), String> {
-    if app.state::<Shell>().server_origin().as_deref() == Some(origin) {
+async fn switch_known_server(app: &AppHandle, origin: &str, ticket: u64) -> Result<(), String> {
+    let shell = app.state::<Shell>();
+
+    if shell.server_origin().as_deref() == Some(origin) {
         return focus_or_open(app).map(|_| ());
     }
 
-    let loaded = load_settings(app)?;
-    let saved = known_now(&loaded)
+    let saved = known_servers(app)
+        .await?
         .into_iter()
         .find(|item| item.origin == origin)
         .ok_or_else(|| format!("{origin} is not a saved server"))?;
-    let shell = app.state::<Shell>();
 
     pair_candidate(&shell.client, origin).await?;
+    shell.fence.check(ticket)?;
     shell.lock().pending_chat = None;
-    attach(app, saved, None);
-    Ok(())
+    attach(app, saved, None)
 }
 
 /* failure keeps the old server checked */
 async fn switch_known(app: AppHandle, origin: String) {
-    if let Err(message) = switch_known_server(&app, &origin).await {
+    let ticket = app.state::<Shell>().fence.begin();
+
+    if let Err(message) = switch_known_server(&app, &origin, ticket).await
+        && app.state::<Shell>().fence.is_current(ticket)
+    {
         log::warn!("{message}");
         app.dialog()
             .message(message)
@@ -140,6 +140,7 @@ pub fn on_server_menu_event(app: &AppHandle, id: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shell::settings;
 
     fn temp_settings(label: &str) -> (std::path::PathBuf, std::path::PathBuf) {
         let dir = std::env::temp_dir().join(format!("zenro-switch-{label}-{}", std::process::id()));

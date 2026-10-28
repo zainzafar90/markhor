@@ -1,20 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
-import {
-  readServerOffer,
-  shellServers,
-  type ServerOffer,
-  type ShellServers,
-} from "../shell/shell-servers.ts";
-import { readOtherServerLink, type OtherServerLink } from "./other-server-link.ts";
-import { OTHER_SERVER_REASON, readPairInput } from "./pair-input.ts";
-import { ServerOfferCard } from "./server-offer.tsx";
-
-interface Switching {
-  other: OtherServerLink;
-  offer: ServerOffer;
-  servers: ShellServers;
-}
+import { inDesktopApp } from "../shell/shell-bridge.ts";
+import { reasonHint, readPairInput } from "./pair-input.ts";
 
 export function TokenScreen(props: {
   reason: string | null;
@@ -24,35 +11,11 @@ export function TokenScreen(props: {
   const inputId = useId();
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
-  const [switching, setSwitching] = useState<Switching | null>(null);
-
-  async function offerSwitch(other: OtherServerLink, servers: ShellServers): Promise<void> {
-    try {
-      const offer = readServerOffer(await servers.offer(other.link));
-
-      if (offer !== null) {
-        setSwitching({ other, offer, servers });
-        return;
-      }
-    } catch (error) {
-      console.warn("zenro shell: server offer failed", error);
-    }
-
-    setInvalid(OTHER_SERVER_REASON);
-  }
 
   function submit(event: FormEvent): void {
     event.preventDefault();
 
     if (value.trim() === "") {
-      return;
-    }
-
-    const other = readOtherServerLink(value, window.location.origin);
-    const servers = shellServers();
-
-    if (other !== null && servers !== null) {
-      void offerSwitch(other, servers);
       return;
     }
 
@@ -75,10 +38,7 @@ export function TokenScreen(props: {
   }
 
   const reason = invalid ?? props.reason;
-
-  if (switching !== null) {
-    return <ServerOfferCard {...switching} onCancel={() => setSwitching(null)} />;
-  }
+  const hint = reasonHint(reason, inDesktopApp());
 
   return (
     <main className="token-screen">
@@ -92,6 +52,7 @@ export function TokenScreen(props: {
             {reason}
           </p>
         )}
+        {hint && <p>{hint}</p>}
         <label htmlFor={inputId}>Pairing link or token</label>
         <input
           id={inputId}

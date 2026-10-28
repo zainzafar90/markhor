@@ -1,7 +1,8 @@
 use tauri::menu::{CheckMenuItem, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Runtime};
 
-use crate::server::list::{MenuEntry, known_now, menu_entries};
+use crate::server::choice::Candidate;
+use crate::server::list::{MenuEntry, known_now};
 use crate::shell::settings;
 use crate::shell::state::Shell;
 
@@ -18,17 +19,14 @@ pub fn origin_in(id: &str) -> Option<&str> {
         .filter(|origin| !origin.is_empty())
 }
 
-fn entries<R: Runtime>(app: &AppHandle<R>) -> Vec<MenuEntry> {
+/* blocking; never call on main thread */
+pub fn known_list(app: &AppHandle) -> Vec<Candidate> {
     let Some(shell) = app.try_state::<Shell>() else {
         return Vec::new();
     };
 
     match settings::load(&shell.settings_path) {
-        Ok(loaded) => {
-            let current = shell.lock().server.clone();
-
-            menu_entries(&known_now(&loaded), current.as_ref())
-        }
+        Ok(loaded) => known_now(&loaded),
         Err(error) => {
             log::warn!("server menu: {error}");
             Vec::new()
@@ -36,10 +34,13 @@ fn entries<R: Runtime>(app: &AppHandle<R>) -> Vec<MenuEntry> {
     }
 }
 
-pub fn switch_submenu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Submenu<R>> {
+pub fn switch_submenu<R: Runtime>(
+    app: &AppHandle<R>,
+    entries: &[MenuEntry],
+) -> tauri::Result<Submenu<R>> {
     let submenu = Submenu::new(app, "Switch Server", true)?;
 
-    for entry in entries(app) {
+    for entry in entries {
         let id = switch_id(&entry.origin);
 
         submenu.append(&CheckMenuItem::with_id(

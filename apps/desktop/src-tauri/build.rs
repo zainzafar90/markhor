@@ -6,8 +6,6 @@ fn main() {
         "local_retry",
         "local_start",
         "local_connect",
-        "shell_server_offer",
-        "shell_switch_server",
         "dictation_start",
         "dictation_stop",
         "dictation_cancel",

@@ -36,27 +36,33 @@ mod server {
     pub mod probe;
     #[path = "server-spawn.rs"]
     pub mod spawn;
+    #[path = "server-command-timeout.rs"]
+    pub mod timed;
 }
 
 mod shell {
+    #[path = "server-attach.rs"]
+    pub mod attach;
     #[path = "connect-flow.rs"]
     pub mod connect;
     #[path = "deep-link.rs"]
     pub mod deep_link;
     #[path = "bundle-entitlements.rs"]
     pub mod entitlements;
+    #[path = "switch-fence.rs"]
+    pub mod fence;
     #[path = "last-server.rs"]
     pub mod last_server;
     #[path = "own-server.rs"]
     pub mod own;
     #[path = "desktop-settings.rs"]
     pub mod settings;
+    #[path = "settings-update.rs"]
+    pub mod settings_update;
     #[path = "shell-state.rs"]
     pub mod state;
     #[path = "server-switch.rs"]
     pub mod switch;
-    #[path = "server-switch-commands.rs"]
-    pub mod switch_commands;
     #[path = "tracker-link.rs"]
     pub mod tracker_link;
 }
@@ -119,6 +125,8 @@ mod window {
     pub mod main;
     #[path = "app-menu.rs"]
     pub mod menu;
+    #[path = "server-nav.rs"]
+    pub mod nav;
     #[path = "preview-window.rs"]
     pub mod preview;
     #[path = "probe-actions.rs"]

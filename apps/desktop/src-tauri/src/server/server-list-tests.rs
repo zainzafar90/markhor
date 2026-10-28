@@ -34,13 +34,18 @@ fn a_link_for_a_saved_server_offers_a_switch_by_its_saved_name() {
 }
 
 #[test]
-fn an_unknown_server_offers_a_new_entry_named_from_its_host() {
-    assert_eq!(
-        offer(&[], Some(MAC), VPS),
-        Offer::New {
-            default_name: "markhor.tailde7922.ts.net".to_owned()
-        }
-    );
+fn an_unknown_server_is_a_new_entry() {
+    assert_eq!(offer(&[], Some(MAC), VPS), Offer::New);
+}
+
+#[test]
+fn a_default_name_is_the_host_cut_to_a_valid_length() {
+    let long = format!("https://{}.ts.net", "a".repeat(60));
+    let name = default_name(&long);
+
+    assert_eq!(name.chars().count(), 40);
+    assert_eq!(clean_name(None, &long), Ok(name));
+    assert_eq!(default_name(VPS), "markhor.tailde7922.ts.net");
 }
 
 #[test]
@@ -51,12 +56,12 @@ fn the_current_server_is_never_offered_a_switch() {
 }
 
 #[test]
-fn menu_labels_show_name_and_host_and_check_only_the_current_server() {
+fn menu_labels_show_name_and_full_origin_and_check_only_the_current_server() {
     let known = [candidate("Mac", MAC), candidate("VPS", VPS)];
     let entries = menu_entries(&known, Some(&known[1]));
 
-    assert_eq!(entries[0].label, "Mac (100.88.140.26:7420)");
-    assert_eq!(entries[1].label, "VPS (markhor.tailde7922.ts.net)");
+    assert_eq!(entries[0].label, "Mac (http://100.88.140.26:7420)");
+    assert_eq!(entries[1].label, "VPS (https://markhor.tailde7922.ts.net)");
     assert_eq!(
         entries
             .iter()

@@ -5,6 +5,7 @@ use reqwest::Client;
 use serde::Serialize;
 
 use crate::server::choice::{Candidate, Tried};
+use crate::shell::fence::Fence;
 use crate::sync::poison_lock::lock;
 use crate::tracker::counts::Counts;
 use crate::tracker::run::Tracker;
@@ -42,12 +43,15 @@ pub struct Inner {
     pub quitting: bool,
     pub keychain_tokens: bool,
     pub allowed_origins: Vec<String>,
+    /* reload after paired window gets token */
+    pub pair_followers: Vec<String>,
 }
 
 pub struct Shell {
     pub settings_path: PathBuf,
     pub client: Client,
     pub tracker: Tracker,
+    pub fence: Fence,
     inner: Mutex<Inner>,
 }
 
@@ -69,12 +73,14 @@ impl Shell {
             quitting: false,
             keychain_tokens: false,
             allowed_origins: Vec::new(),
+            pair_followers: Vec::new(),
         };
 
         Self {
             settings_path,
             client,
             tracker,
+            fence: Fence::default(),
             inner: Mutex::new(inner),
         }
     }

@@ -5,6 +5,12 @@ export type PairInput =
 
 export const OTHER_SERVER_REASON = "That link is for another server. Open it there instead.";
 
+export const SWITCH_HINT = "Use Zenro › Switch Server › Add Server… to pair another server.";
+
+export function reasonHint(reason: string | null, desktop: boolean): string | null {
+  return desktop && reason === OTHER_SERVER_REASON ? SWITCH_HINT : null;
+}
+
 /* a pasted link or a raw token */
 export function readPairInput(text: string, currentOrigin: string): PairInput {
   const trimmed = text.trim();
