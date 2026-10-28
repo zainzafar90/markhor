@@ -69,7 +69,7 @@ PY
 fi
 
 replay() {
-  sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES" | while IFS= read -r frame || [ -n "$frame" ]; do
+  LC_ALL=C sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES" | while IFS= read -r frame || [ -n "$frame" ]; do
     case "$frame" in
       '#sleep '*) sleep "${frame#'#sleep '}" ;;
       *) printf '%s\n' "$frame" ;;

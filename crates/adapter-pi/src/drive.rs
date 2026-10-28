@@ -16,7 +16,7 @@ impl Driver {
             let watchdog = self.watchdog_deadline();
             let escalation = self.escalation_deadline();
             let reading = self.exited || !self.outbox_full();
-            let watching = !self.facts.interrupted && self.pending.is_empty() && reading;
+            let watching = self.watchdog_armed() && reading;
             let dialog_expiry = self.next_dialog_expiry();
 
             tokio::select! {

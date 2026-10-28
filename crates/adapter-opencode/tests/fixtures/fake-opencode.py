@@ -89,6 +89,14 @@ def drop():
         subscribers.clear()
 
 
+def stall():
+    # the stream stays open but carries nothing, not even heartbeats
+    with lock:
+        for subscriber in subscribers:
+            subscriber.put(False)
+        subscribers.clear()
+
+
 def run(session):
     for step in scenario["events"]:
         if inbox_step(step, session, emit):
@@ -104,6 +112,8 @@ def run(session):
             time.sleep(step["sleep"])
         elif "drop" in step:
             drop()
+        elif "stall" in step:
+            stall()
         elif step.get("wait") == "subscriber":
             deadline = time.time() + 10
             while not subscribers and time.time() < deadline:

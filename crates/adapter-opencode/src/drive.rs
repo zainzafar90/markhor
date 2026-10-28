@@ -125,18 +125,13 @@ impl Driver {
                             Some(frame) => self.normalizer.frame(frame),
                             None => continue,
                         },
-                        Ok(None) | Err(_) => match self.recover().await {
-                            Ok((fresh, step)) => {
-                                stream = fresh;
-
-                                if let Some(outcome) = self.apply_missed().await {
-                                    return outcome;
-                                }
-
-                                step
+                        Ok(None) | Err(_) => {
+                            if let Some(outcome) = self.reopen(&mut stream).await {
+                                return outcome;
                             }
-                            Err(reason) => return Outcome::NoResult(reason),
-                        },
+
+                            continue;
+                        }
                     };
 
                     if let Some(outcome) = self.apply(step).await {
@@ -171,7 +166,7 @@ impl Driver {
                     return Outcome::InterruptTimedOut;
                 }
                 _ = sleep_until(quiet) => {
-                    if let Some(outcome) = self.on_quiet(&stream).await {
+                    if let Some(outcome) = self.on_quiet(&mut stream).await {
                         return outcome;
                     }
                 }
