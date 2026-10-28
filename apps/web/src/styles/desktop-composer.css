@@ -1,0 +1,115 @@
+.model-trigger .harness-mark,
+.model-trigger .harness-mark-pi {
+  display: none;
+}
+
+@media (width >= 1024px) {
+  .composer-quick {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    width: min(100% - 2 * var(--space-4), var(--column-width) - 2 * var(--space-5));
+    margin: var(--space-2) auto 0;
+  }
+
+  .quick-chip {
+    height: 24px;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .quick-chip:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  .quick-chip:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .quick-hint {
+    margin-left: auto;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+  }
+
+  .model-trigger .harness-mark,
+  .model-trigger .harness-mark-pi {
+    display: inline-block;
+    flex: none;
+  }
+
+  .composer .composer-controls {
+    gap: 6px;
+  }
+
+  .composer .composer-controls :is(.control-trigger, .model-trigger, .control-static) {
+    height: 24px;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-chip);
+    background: transparent;
+    line-height: 22px;
+  }
+
+  .composer .composer-controls :is(.control-trigger, .model-trigger):hover {
+    background: var(--bg-hover);
+  }
+
+  .composer .composer-controls .model-trigger {
+    width: auto;
+    max-width: 200px;
+    justify-content: flex-start;
+  }
+
+  .composer-machine {
+    flex: none;
+    height: 24px;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-chip);
+    line-height: 22px;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+  }
+
+  .composer-chip-env {
+    display: none;
+  }
+
+  .composer-bar > .composer-attach {
+    order: 1;
+  }
+
+  .composer-bar > .button {
+    order: 2;
+  }
+
+  .composer-stop {
+    gap: 6px;
+    border-radius: var(--radius-button);
+  }
+
+  .stop-square {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--tone-red);
+  }
+
+  .composer-send-round {
+    width: 30px;
+    padding: 0;
+    border-radius: 50%;
+  }
+}

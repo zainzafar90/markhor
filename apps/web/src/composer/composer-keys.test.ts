@@ -120,3 +120,14 @@ test("the same bindings object gives the same chords, a new one gives its own", 
   assert.equal(composerChords(bindings), composerChords(bindings));
   assert.notEqual(composerChords(defaultBindings("mac")), composerChords(bindings));
 });
+
+test("escape stops a running turn only when no menu is shown and keys are plain", () => {
+  const running: KeyContext = { ...closed(), running: true };
+  const shown: KeyContext = { ...open, running: true };
+
+  assert.equal(keyIntent(press("Escape"), running), "stop");
+  assert.equal(keyIntent(press("Escape"), closed()), "none");
+  assert.equal(keyIntent(press("Escape", { shift: true }), running), "none");
+  assert.equal(keyIntent(press("Escape"), shown), "menu-close");
+  assert.equal(keyIntent(press("Escape", { composing: true }), running), "ime");
+});

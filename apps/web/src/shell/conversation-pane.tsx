@@ -20,8 +20,11 @@ import { TodoPanel } from "../todo/todo-panel.tsx";
 import { ReplyCommentPopover } from "../markdown/reply-comment-popover.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
+import type { PanelTab } from "./panel-memory.ts";
 import { Creating, EmptyPane, NotFound } from "./conversation-pane-states.tsx";
+import { ChatChipsRow } from "./chat-chips-row.tsx";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
+import { useDrawerScope } from "./use-shell-width.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
 
 const VoiceMode = lazy(() =>
@@ -39,6 +42,8 @@ export type PaneProps = {
   lookupDone: boolean;
   panelOpen: boolean;
   onTogglePanel(): void;
+  onOpenSession(): void;
+  onOpenTab(tab: PanelTab): void;
   onRetryCreate(conversationId: string): void;
   onCreate(): void;
   onOpenDrawer: (() => void) | null;
@@ -62,6 +67,7 @@ function ConversationView(props: {
   const [voiceSlot, setVoiceSlot] = useState<HTMLElement | null>(null);
   const [share, setShare] = useState<{ fromOrdinal: number | null } | null>(null);
   const startShare = useCallback((fromOrdinal: number | null) => setShare({ fromOrdinal }), []);
+  const desktop = useDrawerScope() === null;
   const { summary, workspace } = props;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
@@ -70,6 +76,7 @@ function ConversationView(props: {
     <>
       <PaneHeader
         crumb={workspace.project?.name ?? null}
+        desk={desktop ? { conversationId: props.conversationId, workspace } : undefined}
         title={summary?.title ?? "Conversation"}
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
@@ -122,6 +129,14 @@ function ConversationView(props: {
         </Suspense>
       )}
       <TerminalWarning conversationId={props.conversationId} />
+      {desktop && (
+        <ChatChipsRow
+          conversationId={props.conversationId}
+          projectId={summary?.project_id ?? null}
+          onOpenDiff={() => props.panel.openTab("diff")}
+          onOpenPreview={() => props.panel.openTab("preview")}
+        />
+      )}
       <TodoPanel conversationId={props.conversationId} store={store} />
       <div ref={setVoiceSlot} />
       <Composer
@@ -164,7 +179,12 @@ export function ConversationPane(props: PaneProps): ReactElement {
       conversationId={conversationId}
       summary={workspace.summary}
       workspace={workspace}
-      panel={{ open: props.panelOpen, toggle: props.onTogglePanel }}
+      panel={{
+        open: props.panelOpen,
+        toggle: props.onTogglePanel,
+        openSession: props.onOpenSession,
+        openTab: props.onOpenTab,
+      }}
       onOpenDrawer={props.onOpenDrawer}
       onSearchProject={props.onSearchProject}
       onOpenChat={props.onOpenChat}

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent, type MouseEvent, type ReactElement } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
@@ -18,12 +18,15 @@ import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerContext } from "./composer-context.tsx";
+import { focusOnChrome } from "./composer-focus.ts";
+import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
@@ -45,6 +48,7 @@ export function Composer(props: {
 }): ReactElement {
   const { connection } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
+  const desktop = useDrawerScope() === null;
   const inputId = useId();
   const form = useRef<HTMLFormElement>(null);
   const draft = useComposerText(props.conversationId);
@@ -91,6 +95,8 @@ export function Composer(props: {
     bindings,
     send: submit.submit,
     stash: stash.stashDraft,
+    running: desktop && activeRunId !== null,
+    stop: submit.stop,
   });
 
   function send(event: FormEvent): void {
@@ -98,27 +104,20 @@ export function Composer(props: {
     submit.submit(false);
   }
 
-  /* a click on the box's chrome focuses the text */
-  function focusInput(event: MouseEvent<HTMLFormElement>): void {
-    const target = event.target instanceof Element ? event.target : null;
-
-    if (
-      target &&
-      !target.closest("button, a, input, textarea, select, label, [role], [tabindex]")
-    ) {
-      event.preventDefault();
-      input.current?.focus();
-    }
-  }
-
   return (
     <FanOutContext.Provider value={fanOut}>
+      <ComposerQuick
+        store={props.store}
+        draft={draft}
+        model={chat.send}
+        blocked={handoff.refusal !== null || fanOut.sender.armed || fanOut.sender.blocked !== null}
+      />
       <form
         ref={form}
         className={intake.dragging ? "composer composer-dropping" : "composer"}
         data-testid="composer"
         onSubmit={send}
-        onMouseDown={focusInput}
+        onMouseDown={(event) => focusOnChrome(event, input)}
         {...intake.drop}
       >
         <HandoffChip chip={handoff.chip} />

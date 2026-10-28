@@ -10,6 +10,10 @@ import { SHARE_BUTTON_ID } from "../share/share-open.ts";
 import { withHint } from "../shortcuts/shortcut-hint.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
+import { DeckProjectIcon } from "../deck/deck-project-icon.tsx";
+import type { ChatWorkspace } from "./chat-workspace.ts";
+import { DeskHeaderTools } from "./pane-header-desk.tsx";
+import type { PanelTab } from "./panel-memory.ts";
 
 /* double-click or F2 renames in place */
 function HeaderTitle(props: {
@@ -67,10 +71,18 @@ function HeaderTitle(props: {
   );
 }
 
-export type PanelToggle = { open: boolean; toggle(): void };
+export type PanelToggle = {
+  open: boolean;
+  toggle(): void;
+  /* shows the session tab, whatever the panel showed */
+  openSession(): void;
+  openTab(tab: PanelTab): void;
+};
 
 export function PaneHeader(props: {
   crumb?: string | null;
+  /* desktop: project icon, chips and ship buttons; marks the desktop header */
+  desk?: { conversationId: string; workspace: ChatWorkspace };
   title: string;
   harness?: Harness | null;
   panel?: PanelToggle;
@@ -86,7 +98,7 @@ export function PaneHeader(props: {
   const searchHint = useShortcutHint("search.project");
 
   return (
-    <header className="pane-header">
+    <header className="pane-header" data-desk={props.desk === undefined ? undefined : "true"}>
       {props.onOpenDrawer && (
         <button
           type="button"
@@ -104,9 +116,22 @@ export function PaneHeader(props: {
           </svg>
         </button>
       )}
+      {props.desk?.workspace.project && (
+        <DeckProjectIcon
+          projectId={props.desk.workspace.project.project_id}
+          name={props.desk.workspace.project.name}
+        />
+      )}
       {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
       <HeaderTitle title={props.title} onRename={props.onRename} />
-      <HarnessBadge harness={props.harness ?? null} />
+      {props.desk === undefined && <HarnessBadge harness={props.harness ?? null} />}
+      {props.desk && (
+        <DeskHeaderTools
+          conversationId={props.desk.conversationId}
+          workspace={props.desk.workspace}
+          onOpenSession={() => props.panel?.openSession()}
+        />
+      )}
       {props.children}
       {props.onFind && (
         <Tooltip label={withHint("Find in chat", findHint)}>

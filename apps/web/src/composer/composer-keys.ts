@@ -25,6 +25,7 @@ export type KeyIntent =
   | "stash"
   | "send"
   | "send-other"
+  | "stop"
   | "none";
 
 export type Chords = { flip: Combo | null; stash: Combo | null; claimed: readonly Combo[] };
@@ -34,6 +35,8 @@ export type KeyContext = Chords & {
   menuOpen: boolean;
   /* rows or only a note: Escape closes it */
   menuShown: boolean;
+  /* a run is active; absent counts as idle */
+  running?: boolean;
   /* asked lazily: it measures the caret */
   canRecall(direction: "back" | "forward"): boolean;
 };
@@ -139,6 +142,11 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     if (intent !== "none") {
       return intent;
     }
+  }
+
+  /* a fixed key, never rebindable */
+  if (plain && input.key === "Escape" && context.running === true) {
+    return "stop";
   }
 
   if (matches(input, context.stash)) {

@@ -4,3 +4,9 @@
   font-size: var(--text-xs);
   text-align: right;
 }
+
+@media (width >= 1024px) {
+  .agent-origin-tag {
+    color: var(--text-faint);
+  }
+}

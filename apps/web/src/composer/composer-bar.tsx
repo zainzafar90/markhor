@@ -12,6 +12,7 @@ import type { ComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { SteerModeControl } from "../steer/steer-mode-control.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ComposerActions } from "./composer-actions.tsx";
@@ -41,6 +42,7 @@ export function ComposerBar(props: {
   onNotice(message: string): void;
 }): ReactElement {
   const { environment } = useSyncSnapshot();
+  const desktop = useDrawerScope() === null;
   const { harness, stash } = props;
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
   const acpAgent = props.workspace.summary?.acp_agent;
@@ -72,6 +74,11 @@ export function ComposerBar(props: {
         />
       ) : (
         <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>
+      )}
+      {desktop && (
+        <span className="control-static composer-machine" title="Where this chat runs">
+          {props.workspace.envLabel}
+        </span>
       )}
       {canSteer && (
         <span className="composer-steer-mode">

@@ -14,6 +14,8 @@ export type KeyDeps = {
   /* other: Mod+Enter flips queue and steer */
   send(other: boolean): void;
   stash(): void;
+  running: boolean;
+  stop(): void;
 };
 
 /* 229: Safari's keyCode while an IME composes */
@@ -49,6 +51,7 @@ export function composerKeyDown(
       {
         menuOpen: deps.menu.open,
         menuShown: deps.menu.visible,
+        running: deps.running,
         canRecall: (direction) => deps.history.canRecall(direction, box),
         ...composerChords(deps.bindings),
       },
@@ -87,6 +90,11 @@ export function composerKeyDown(
       case "stash": {
         handled();
         deps.stash();
+        return;
+      }
+      case "stop": {
+        handled();
+        deps.stop();
         return;
       }
       case "send":

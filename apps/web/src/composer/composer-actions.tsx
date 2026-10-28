@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerGate } from "../steer/steer-gate.ts";
 import type { ComposerSubmit } from "./use-composer-submit.ts";
@@ -44,12 +45,29 @@ function SteerButton(props: {
   );
 }
 
+function SendArrow(): ReactElement {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M8 13V3M3.5 7.5 8 3l4.5 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /* Stop, then the other action, then the default */
 export function ComposerActions(props: { submit: ComposerSubmit; running: boolean }): ReactElement {
   const { submit } = props;
   const { gate, state } = submit.steer;
   const reasonId = useId();
   const flip = useShortcutHint("composer.flip");
+  const desktop = useDrawerScope() === null;
+  const sendLabel = gate.kind === "hidden" ? "Send" : "Queue";
   const steerFirst = submit.mode === "steer" && gate.kind !== "hidden";
   const hiddenReason = gate.kind === "hidden" ? gate.reason : null;
   const steer = gate.kind !== "hidden" && (
@@ -64,8 +82,19 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
   return (
     <>
       {props.running && (
-        <button type="button" className="button" onClick={submit.stop}>
+        <button
+          type="button"
+          className={desktop ? "button composer-stop" : "button"}
+          aria-keyshortcuts={desktop ? "Escape" : undefined}
+          onClick={submit.stop}
+        >
+          {desktop && <span className="stop-square" aria-hidden="true" />}
           Stop
+          {desktop && (
+            <kbd className="kbd" aria-hidden="true">
+              esc
+            </kbd>
+          )}
         </button>
       )}
       {steerFirst ? (
@@ -86,16 +115,23 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       ) : (
         <button
           type="submit"
-          className="button primary"
+          className={desktop ? "button primary composer-send-round" : "button primary"}
           data-testid="send-button"
           disabled={!submit.canSend}
           title={submit.waiting ?? hiddenReason ?? undefined}
+          aria-label={desktop ? sendLabel : undefined}
           aria-describedby={hiddenReason ? reasonId : undefined}
         >
-          {gate.kind === "hidden" ? "Send" : "Queue"}
-          <kbd className="kbd" aria-hidden="true">
-            ↵
-          </kbd>
+          {desktop ? (
+            <SendArrow />
+          ) : (
+            <>
+              {sendLabel}
+              <kbd className="kbd" aria-hidden="true">
+                ↵
+              </kbd>
+            </>
+          )}
         </button>
       )}
       {hiddenReason && (
