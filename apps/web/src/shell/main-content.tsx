@@ -33,6 +33,11 @@ const CompareView = lazy(() =>
 const PrListView = lazy(() =>
   import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
 );
+const ConnectionsView = lazy(() =>
+  import("../connections/connections-view.tsx").then((module) => ({
+    default: module.ConnectionsView,
+  })),
+);
 const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
@@ -47,6 +52,7 @@ export type MainContentProps = {
   inert: boolean;
   onCreate(): void;
   onOpen(id: string): void;
+  onOpenView(view: MainView): void;
   onOpenDrawer: (() => void) | null;
   onSearchProject: (() => void) | null;
 };
@@ -100,6 +106,9 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
             projectId={view.projectId}
             onOpenDrawer={props.onOpenDrawer}
           />
+        )}
+        {view.kind === "connections" && (
+          <ConnectionsView onOpenDrawer={props.onOpenDrawer} onOpenView={props.onOpenView} />
         )}
         {view.kind === "archived" && (
           <ArchivedView onOpenDrawer={props.onOpenDrawer} onOpen={props.onOpen} />

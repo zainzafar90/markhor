@@ -9,7 +9,11 @@ export type PairingControls = {
   problem: string | null;
   /* resolves to a problem, or null when paired */
   pair(link: string): Promise<string | null>;
+  /* forgets the pairing only; the token goes with it */
   unpair(url: string): void;
+  /* null goes back to the address label */
+  rename(url: string, name: string | null): void;
+  setOff(url: string, off: boolean): void;
 };
 
 /* the first session serves this page */

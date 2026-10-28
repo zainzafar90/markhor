@@ -10,6 +10,7 @@ import {
 } from "./environment-pairing.ts";
 import { claimPairing } from "../auth/pair-claim.ts";
 import { pairedSpec, type EnvironmentSpec } from "./environment-spec.ts";
+import { activePairings, withName, withSwitchedOff } from "./pairing-edit.ts";
 import type { PairingControls } from "./environments-context.tsx";
 
 const browserStorage = (): Storage => window.localStorage;
@@ -38,8 +39,8 @@ export function usePairings(enabled: boolean): {
 
   const specs = useMemo(
     () =>
-      state.pairings.map((pairing) => {
-        const key = `${pairing.url}|${pairing.token}`;
+      activePairings(state.pairings).map((pairing) => {
+        const key = `${pairing.url}|${pairing.token}|${pairing.name ?? ""}`;
         const spec = specCache.get(key) ?? pairedSpec(pairing);
 
         specCache.set(key, spec);
@@ -82,9 +83,19 @@ export function usePairings(enabled: boolean): {
     [change, state.pairings],
   );
 
+  const rename = useCallback(
+    (url: string, name: string | null): void => void change(withName(state.pairings, url, name)),
+    [change, state.pairings],
+  );
+
+  const setOff = useCallback(
+    (url: string, off: boolean): void => void change(withSwitchedOff(state.pairings, url, off)),
+    [change, state.pairings],
+  );
+
   const controls = useMemo(
-    () => ({ pairings: state.pairings, problem: state.problem, pair, unpair }),
-    [pair, unpair, state],
+    () => ({ pairings: state.pairings, problem: state.problem, pair, unpair, rename, setOff }),
+    [pair, unpair, rename, setOff, state],
   );
 
   return { specs, controls };
