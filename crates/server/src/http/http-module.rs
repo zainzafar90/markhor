@@ -16,6 +16,8 @@ pub mod bookmark_routes;
 pub mod capability_gate;
 #[path = "checkpoint-routes.rs"]
 pub mod checkpoint_routes;
+#[path = "device-guard.rs"]
+pub mod device_guard;
 #[path = "device-link-routes.rs"]
 pub mod device_link_routes;
 #[path = "device-routes.rs"]

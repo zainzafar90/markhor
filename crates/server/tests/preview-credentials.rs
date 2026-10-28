@@ -121,6 +121,7 @@ async fn revoking_a_device_ends_its_preview_cookie_within_five_seconds() {
         "device",
         "revoke",
         &phone.id,
+        "--force",
         "--data-dir",
         dir(&server.data_dir),
     ])

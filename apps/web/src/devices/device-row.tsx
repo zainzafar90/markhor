@@ -39,7 +39,8 @@ export function DeviceRow(props: {
   const { device, canManage, actions } = props;
   const [mode, setMode] = useState<Mode>("idle");
   const busy = actions.busy === device.device_id;
-  const locked = !canManage || busy;
+  const anyBusy = actions.busy !== null;
+  const locked = !canManage || anyBusy;
 
   return (
     <li className="device-row">
@@ -74,7 +75,7 @@ export function DeviceRow(props: {
           <button
             type="button"
             className="button small quiet"
-            disabled={busy}
+            disabled={anyBusy}
             onClick={() => setMode("renaming")}
           >
             Rename
@@ -82,7 +83,7 @@ export function DeviceRow(props: {
           <button
             type="button"
             className="button small quiet"
-            disabled={busy || props.lastOwner}
+            disabled={anyBusy || props.lastOwner}
             title={props.lastOwner ? "The last owner device cannot be revoked" : undefined}
             onClick={() => setMode("revoking")}
           >

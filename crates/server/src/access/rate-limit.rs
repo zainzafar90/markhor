@@ -17,9 +17,9 @@ pub enum Admission {
 /* tokens refill continuously up to capacity */
 #[derive(Debug, Clone, Copy)]
 pub struct Bucket {
-    capacity: f64,
+    pub(in crate::access) capacity: f64,
     per_second: f64,
-    tokens: f64,
+    pub(in crate::access) tokens: f64,
     updated: Instant,
 }
 
@@ -70,7 +70,7 @@ impl Bucket {
     }
 }
 
-fn mutations(now: Instant) -> Bucket {
+pub(in crate::access) fn mutations(now: Instant) -> Bucket {
     Bucket::new(MUTATIONS_PER_MINUTE, MUTATIONS_PER_MINUTE / 60.0, now)
 }
 
@@ -82,7 +82,7 @@ fn pairing_links(now: Instant) -> Bucket {
     )
 }
 
-fn admission(bucket: &mut Bucket, now: Instant) -> Admission {
+pub(in crate::access) fn admission(bucket: &mut Bucket, now: Instant) -> Admission {
     match bucket.take(now, 1.0) {
         Ok(()) => Admission::Allowed,
         Err(retry_after) => Admission::Limited {

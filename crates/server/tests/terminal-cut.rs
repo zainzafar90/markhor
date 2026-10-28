@@ -79,6 +79,7 @@ async fn a_revoked_device_loses_its_terminal_stream_within_five_seconds_and_its_
         "device",
         "revoke",
         &phone.id,
+        "--force",
         "--data-dir",
         dir(&server.data_dir),
     ])

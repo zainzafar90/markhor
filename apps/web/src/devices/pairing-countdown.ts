@@ -1,6 +1,6 @@
-/* whole seconds left; zero once the link is no longer valid */
-export function secondsLeft(expiresAtUnix: number, nowMs: number): number {
-  return Math.max(0, Math.ceil(expiresAtUnix - nowMs / 1_000));
+/* whole seconds left of the server's ttl; elapsed is from a monotonic timer */
+export function secondsLeft(ttlSecs: number, elapsedMs: number): number {
+  return Math.max(0, Math.ceil(ttlSecs - Math.max(0, elapsedMs) / 1_000));
 }
 
 export function countdownText(seconds: number): string {

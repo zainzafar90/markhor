@@ -5,6 +5,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { DeviceInfo, DeviceList } from "../contract/device-contract.ts";
 import { devicesKey } from "../environments/env-query-keys.ts";
+import { createGate } from "./device-gate.ts";
 import { deviceValue } from "./devices-queries.ts";
 
 export type DeviceActions = {
@@ -17,32 +18,44 @@ export type DeviceActions = {
   revoke(device: DeviceInfo): Promise<boolean>;
 };
 
-/* one change at a time; each reply is the list as it now stands */
+/* one change at a time across all rows; each reply is the list as it now stands */
 export function useDeviceActions(session: AppSession): DeviceActions {
   const client = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [gate] = useState(createGate);
+  const key = devicesKey(session.environment.key);
+
+  async function attempt(call: () => Promise<ApiResult<DeviceList>>): Promise<boolean> {
+    try {
+      client.setQueryData(key, await deviceValue(session, call()));
+
+      return true;
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : String(error));
+      /* a partly done change shows as it now stands */
+      void client.invalidateQueries({ queryKey: key });
+
+      return false;
+    }
+  }
 
   async function change(
     device: DeviceInfo,
     call: () => Promise<ApiResult<DeviceList>>,
   ): Promise<boolean> {
-    setBusy(device.device_id);
-    setProblem(null);
+    const gated = await gate.run(async () => {
+      setBusy(device.device_id);
+      setProblem(null);
 
-    try {
-      const list = await deviceValue(session, call());
+      try {
+        return await attempt(call);
+      } finally {
+        setBusy(null);
+      }
+    });
 
-      client.setQueryData(devicesKey(session.environment.key), list);
-
-      return true;
-    } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error));
-
-      return false;
-    } finally {
-      setBusy(null);
-    }
+    return gated.ran && gated.value;
   }
 
   const { api } = session;

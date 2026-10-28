@@ -1,9 +1,11 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TerminalAccess } from "../contract/terminal-contract.ts";
+import { devicesQuery } from "../devices/devices-queries.ts";
+import { terminalSwitchesLocked } from "./terminal-devices-policy.ts";
 import { terminalAccessKey } from "./terminal-queries.ts";
 
 /* a device with terminal access can grant it to another */
@@ -11,6 +13,7 @@ export function TerminalDevices(props: { access: TerminalAccess }): ReactElement
   const session = useAppSession();
   const client = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
+  const locked = terminalSwitchesLocked(useQuery(devicesQuery(session)).data);
 
   async function flip(deviceId: string, enabled: boolean): Promise<void> {
     const result = await session.api.setDeviceTerminal(deviceId, { enabled });
@@ -37,6 +40,7 @@ export function TerminalDevices(props: { access: TerminalAccess }): ReactElement
               <input
                 type="checkbox"
                 checked={device.enabled}
+                disabled={locked}
                 onChange={(event) => void flip(device.device_id, event.target.checked)}
               />{" "}
               {device.name}
@@ -44,6 +48,7 @@ export function TerminalDevices(props: { access: TerminalAccess }): ReactElement
           </li>
         ))}
       </ul>
+      {locked && <p className="panel-muted">Only an owner device can change these.</p>}
       {problem && (
         <p role="alert" className="message-error">
           {problem}

@@ -4,7 +4,9 @@ import { test } from "node:test";
 import { createMockApi } from "../mock/mock-api.ts";
 import { ageText, lastSeenText, pairedText } from "./device-format.ts";
 import { countdownText, secondsLeft } from "./pairing-countdown.ts";
-import { buildPairingUrl } from "./pairing-link-url.ts";
+import { createGate } from "./device-gate.ts";
+import { buildPairingUrl, pairingAddressProblem } from "./pairing-link-url.ts";
+import { terminalSwitchesLocked } from "../terminal/terminal-devices-policy.ts";
 
 test("a time is told in the largest unit that fits", () => {
   assert.equal(ageText(59), "just now");
@@ -23,9 +25,9 @@ test("never seen reads as such and a recent request reads as active", () => {
 });
 
 test("the countdown shows minutes and seconds and stops at expired", () => {
-  assert.equal(secondsLeft(1_600, 1_000_000), 600);
-  assert.equal(secondsLeft(1_600, 1_599_400), 1);
-  assert.equal(secondsLeft(1_600, 1_700_000), 0);
+  assert.equal(secondsLeft(600, 0), 600);
+  assert.equal(secondsLeft(600, 599_400), 1);
+  assert.equal(secondsLeft(600, 700_000), 0);
   assert.equal(countdownText(600), "10:00");
   assert.equal(countdownText(65), "1:05");
   assert.equal(countdownText(0), "Expired");
@@ -100,4 +102,55 @@ test("the owner mock limits pairing links to a burst of five", async () => {
   const sixth = await owner.createPairingLink({ name: "new" });
 
   assert.equal(sixth.kind === "rejected" && sixth.error.error, "rate_limited");
+});
+
+test("the countdown depends on the server's ttl and elapsed time, never a wall clock", () => {
+  assert.equal(secondsLeft(600, 1), 600);
+  assert.equal(secondsLeft(600, 1_000), 599);
+  assert.equal(secondsLeft(600, -5_000), 600);
+  assert.equal(secondsLeft(0, 0), 0);
+});
+
+test("an address that cannot make a link is named before any link is spent", () => {
+  assert.equal(pairingAddressProblem("ftp://host") !== null, true);
+  assert.equal(pairingAddressProblem("") !== null, true);
+  assert.equal(pairingAddressProblem("javascript:alert(1)") !== null, true);
+  assert.equal(pairingAddressProblem("https://markhor.ts.net"), null);
+  assert.equal(pairingAddressProblem(" http://192.168.1.4:7420 "), null);
+});
+
+test("a second device change is refused while the first is still in flight", async () => {
+  const gate = createGate();
+  let release: (() => void) | undefined;
+  const first = gate.run(
+    () =>
+      new Promise<string>((resolve) => {
+        release = () => resolve("first");
+      }),
+  );
+  const second = await gate.run(() => Promise.resolve("second"));
+
+  assert.equal(second.ran, false);
+  assert.equal(gate.busy(), true);
+
+  release?.();
+
+  assert.deepEqual(await first, { ran: true, value: "first" });
+  assert.equal(gate.busy(), false);
+  assert.deepEqual(await gate.run(() => Promise.resolve("third")), { ran: true, value: "third" });
+});
+
+test("a failed change frees the gate", async () => {
+  const gate = createGate();
+
+  await assert.rejects(gate.run(() => Promise.reject(new Error("no"))));
+  assert.equal(gate.busy(), false);
+});
+
+test("terminal switches are read-only until the list says this device may manage", () => {
+  const base = { environment_id: "e", devices: [] };
+
+  assert.equal(terminalSwitchesLocked(undefined), true);
+  assert.equal(terminalSwitchesLocked({ ...base, can_manage: false }), true);
+  assert.equal(terminalSwitchesLocked({ ...base, can_manage: true }), false);
 });

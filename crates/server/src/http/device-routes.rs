@@ -8,12 +8,12 @@ use zenro_contract::device::{DeviceList, RenameDevice, RevokeDevice, SetDeviceSw
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::auth::DeviceOwner;
-use crate::access::device_admin::{Outcome, revoke_guarded, self_revoke_unconfirmed};
+use crate::access::device_admin::{rename_as, revoke_as, self_revoke_unconfirmed, switch_as};
 use crate::access::device_capability::Capability;
-use crate::access::device_rename::rename_device;
-use crate::access::device_store::{list_devices, set_device_capability};
+use crate::access::device_store::list_devices;
 use crate::access::device_token::device_name;
 use crate::access::device_view::device_list;
+use crate::http::device_guard::{admit_owner, outcome_ok};
 use crate::http::device_link_routes::post_pairing_link;
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
@@ -29,32 +29,15 @@ pub fn device_router() -> Router<Arc<App>> {
         .route("/devices/{device_id}/revoke", post(post_revoke))
 }
 
-/* every route that changes a device or mints a link */
-pub fn require_owner(app: &App, asker: &DeviceOwner, what: &str) -> Result<(), ApiError> {
-    if asker.is_owner {
-        return Ok(());
-    }
-
-    tracing::warn!(
-        by = asker.label(),
-        what,
-        "device change refused: not an owner"
-    );
-
-    Err(ApiError::new(
-        Some(app.environment_id()),
-        ErrorCode::OwnerOnly,
-        "only an owner device may change devices",
-    ))
-}
-
 fn list_reply(app: &App, asker: &DeviceOwner) -> Result<Json<DeviceList>, ApiError> {
     let env = app.environment_id();
-    let devices = list_devices(&app.data_dir).map_err(|error| {
+    let mut devices = list_devices(&app.data_dir).map_err(|error| {
         tracing::error!(%error, "cannot list devices");
 
         ApiError::persistence(env, "cannot read devices; retry")
     })?;
+
+    app.seen.overlay(&mut devices);
 
     Ok(Json(device_list(env, &devices, asker)))
 }
@@ -63,14 +46,6 @@ fn not_saved(app: &App, what: &str, error: String) -> ApiError {
     tracing::error!(%error, what, "device change not saved");
 
     ApiError::persistence(app.environment_id(), "not saved; retry")
-}
-
-fn no_such_device(app: &App) -> ApiError {
-    ApiError::new(
-        Some(app.environment_id()),
-        ErrorCode::NotFound,
-        "no such device",
-    )
 }
 
 async fn get_devices(
@@ -86,18 +61,18 @@ async fn post_rename(
     Path(device_id): Path<String>,
     body: Result<Json<RenameDevice>, JsonRejection>,
 ) -> Result<Json<DeviceList>, ApiError> {
-    require_owner(&app, &asker, "rename")?;
+    admit_owner(&app, &asker, "rename")?;
 
     let env = app.environment_id();
     let body = json_body(env, body)?;
 
     device_name(&body.name).map_err(|message| ApiError::invalid(env, message))?;
 
-    match rename_device(&app.data_dir, &device_id, &body.name) {
-        Ok(true) => tracing::info!(by = asker.label(), device = %device_id, "device renamed"),
-        Ok(false) => return Err(no_such_device(&app)),
-        Err(error) => return Err(not_saved(&app, "rename", error)),
-    }
+    let outcome = rename_as(&app.data_dir, asker.id.as_deref(), &device_id, &body.name)
+        .map_err(|error| not_saved(&app, "rename", error))?;
+
+    outcome_ok(&app, &asker, "rename", outcome)?;
+    tracing::info!(by = asker.label(), device = %device_id, "device renamed");
 
     list_reply(&app, &asker)
 }
@@ -109,17 +84,15 @@ fn switch_reply(
     capability: Capability,
     body: Result<Json<SetDeviceSwitch>, JsonRejection>,
 ) -> Result<Json<DeviceList>, ApiError> {
-    require_owner(app, asker, "switch")?;
+    admit_owner(app, asker, "switch")?;
 
     let body = json_body(app.environment_id(), body)?;
+    let actor = asker.id.as_deref();
+    let outcome = switch_as(&app.data_dir, actor, device_id, capability, body.enabled)
+        .map_err(|error| not_saved(app, "switch", error))?;
 
-    match set_device_capability(&app.data_dir, device_id, capability, body.enabled) {
-        Ok(true) => {
-            tracing::info!(by = asker.label(), device = %device_id, ?capability, enabled = body.enabled, "device switch")
-        }
-        Ok(false) => return Err(no_such_device(app)),
-        Err(error) => return Err(not_saved(app, "switch", error)),
-    }
+    outcome_ok(app, asker, "switch", outcome)?;
+    tracing::info!(by = asker.label(), device = %device_id, ?capability, enabled = body.enabled, "device switch");
 
     list_reply(app, asker)
 }
@@ -148,7 +121,7 @@ async fn post_revoke(
     Path(device_id): Path<String>,
     body: Result<Json<RevokeDevice>, JsonRejection>,
 ) -> Result<Json<DeviceList>, ApiError> {
-    require_owner(&app, &asker, "revoke")?;
+    admit_owner(&app, &asker, "revoke")?;
 
     let env = app.environment_id();
     let body = json_body(env, body)?;
@@ -161,22 +134,11 @@ async fn post_revoke(
         ));
     }
 
-    match revoke_guarded(&app.data_dir, &device_id) {
-        Ok(Outcome::Done) => {
-            tracing::info!(by = asker.label(), device = %device_id, "device revoked")
-        }
-        Ok(Outcome::NotFound) => return Err(no_such_device(&app)),
-        Ok(Outcome::LastOwner) => {
-            tracing::warn!(by = asker.label(), device = %device_id, "revoke refused: last owner");
+    let outcome = revoke_as(&app.data_dir, asker.id.as_deref(), &device_id, false)
+        .map_err(|error| not_saved(&app, "revoke", error))?;
 
-            return Err(ApiError::new(
-                Some(env),
-                ErrorCode::LastOwner,
-                "this is the last owner device; make another device an owner first",
-            ));
-        }
-        Err(error) => return Err(not_saved(&app, "revoke", error)),
-    }
+    outcome_ok(&app, &asker, "revoke", outcome)?;
+    tracing::info!(by = asker.label(), device = %device_id, "device revoked");
 
     list_reply(&app, &asker)
 }

@@ -1,14 +1,16 @@
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use axum::{Extension, Json};
 use zenro_contract::ids::{ConversationId, ProjectId, ScriptRunId};
 use zenro_contract::project_script::{
     ProjectScript, ProjectScripts, ScriptRunList, ScriptRunReply, SetProjectScripts, StartScriptRun,
 };
 
+use crate::access::auth::DeviceOwner;
+use crate::http::device_guard::owner_only;
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::op_error::OpError;
@@ -71,11 +73,17 @@ pub async fn get_project_scripts(
     scripts_reply(&app, project_id, result)
 }
 
+/* scripts run as the server user, so only an owner may change them */
 pub async fn post_project_scripts(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(project_id): Path<String>,
     body: Result<Json<SetProjectScripts>, JsonRejection>,
 ) -> Result<Json<ProjectScripts>, ApiError> {
+    if !asker.is_owner {
+        return Err(owner_only(&app, &asker, "project scripts"));
+    }
+
     let env = app.environment_id();
     let project_id = ProjectId(parse_id(env, &project_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;

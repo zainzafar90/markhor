@@ -1,0 +1,65 @@
+import type { StreamHandlers } from "../api/zenro-api.ts";
+import type { MockNetwork } from "./mock-api.ts";
+import type { MockServer } from "./mock-server.ts";
+
+export type StreamControl = { onNetwork(): void; onRestore(): void };
+
+/* the live event stream and the set of streams the network switch tells */
+export function createMockStreams(server: MockServer, network: () => MockNetwork) {
+  const streams = new Set<StreamControl>();
+
+  function streamEvents(after: number, handlers: StreamHandlers): () => void {
+    let cursor = after;
+    let connected = false;
+    let stopped = false;
+    let scheduled = false;
+
+    function flush(): void {
+      scheduled = false;
+
+      for (const event of server.journal.events.slice(cursor)) {
+        if (!connected || stopped) {
+          return;
+        }
+
+        cursor += 1;
+        handlers.onEvent(event);
+      }
+    }
+
+    function schedule(): void {
+      if (!scheduled) {
+        scheduled = true;
+        setTimeout(flush, network().latencyMs);
+      }
+    }
+
+    function sync(): void {
+      connected = network().mode !== "offline";
+      handlers.onConnection(connected ? "connected" : "offline");
+      schedule();
+    }
+
+    const control: StreamControl = {
+      onNetwork: () => setTimeout(() => !stopped && sync(), network().latencyMs),
+      onRestore: () => {
+        stop();
+        handlers.onResync("journal generation changed");
+      },
+    };
+
+    function stop(): void {
+      stopped = true;
+      streams.delete(control);
+      server.journal.listeners.delete(schedule);
+    }
+
+    streams.add(control);
+    server.journal.listeners.add(schedule);
+    control.onNetwork();
+
+    return stop;
+  }
+
+  return { streams, streamEvents };
+}

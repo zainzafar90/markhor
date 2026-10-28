@@ -4,7 +4,7 @@ import type { PairingLink } from "../contract/device-contract.ts";
 import { countdownText, secondsLeft } from "./pairing-countdown.ts";
 import { buildPairingUrl } from "./pairing-link-url.ts";
 import { QrCode } from "./qr-code.tsx";
-import { useNow } from "./use-now.ts";
+import { useElapsedMs } from "./use-elapsed.ts";
 
 type Copy = "idle" | "copied" | "failed";
 
@@ -16,8 +16,7 @@ export function PairingLinkCard(props: {
 }): ReactElement {
   const id = useId();
   const [copy, setCopy] = useState<Copy>("idle");
-  const now = useNow(1_000);
-  const left = secondsLeft(props.link.expires_at_unix, now);
+  const left = secondsLeft(props.link.ttl_secs, useElapsedMs(1_000));
   const built = buildPairingUrl(props.address, props.link.code);
 
   async function copyLink(): Promise<void> {
@@ -35,9 +34,14 @@ export function PairingLinkCard(props: {
 
   if (built.kind === "invalid") {
     return (
-      <p className="form-error" role="alert">
-        {built.reason}
-      </p>
+      <div className="pair-link-actions">
+        <p className="form-error" role="alert">
+          {built.reason}
+        </p>
+        <button type="button" className="button small quiet" onClick={props.onRenew}>
+          Back
+        </button>
+      </div>
     );
   }
 

@@ -7,9 +7,9 @@ use axum::response::{IntoResponse, Response};
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::device_capability::{Capabilities, Capability};
-use crate::access::device_seen::{seen_is_stale, touch_last_seen};
 use crate::access::device_store::{device_state, now_unix};
 use crate::access::rate_limit::Admission;
+use crate::access::rate_limit_keyed::is_device_admin;
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -77,6 +77,7 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
 
     if request.method() == Method::POST
         && !is_terminal_input(&path)
+        && !is_device_admin(&path)
         && let Admission::Limited { retry_after_secs } = app.limiter.check()
     {
         tracing::warn!(path = %request.uri().path(), retry_after_secs, "rate limited a mutation");
@@ -144,14 +145,12 @@ fn identify(app: &App, presented: Option<String>) -> Result<Option<Caller>, Stri
     }))
 }
 
-/* a failed note never fails the request */
-fn note_seen(app: &App, device_id: &str, last_seen_unix: Option<u64>) {
-    let noted = now_unix().and_then(|now| match seen_is_stale(last_seen_unix, now) {
-        true => touch_last_seen(&app.data_dir, device_id, now),
-        false => Ok(()),
-    });
-
-    if let Err(error) = noted {
-        tracing::warn!(%error, device = device_id, "cannot note when a device was seen");
+/* memory only; the flush loop writes it */
+fn note_seen(app: &App, device_id: &str, stored: Option<u64>) {
+    match now_unix() {
+        Ok(now) => app.seen.note(device_id, stored, now),
+        Err(error) => {
+            tracing::warn!(%error, device = device_id, "cannot note when a device was seen")
+        }
     }
 }
