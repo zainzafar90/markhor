@@ -88,13 +88,13 @@ async fn a_slow_trickle_hits_the_total_deadline_even_though_it_is_never_idle() {
 
     assert!(budget.reserve(1).await.is_err(), "held while it trickles");
 
-    tokio::time::sleep(Duration::from_millis(400)).await;
+    let reply = reply_of(trickle).await;
 
+    assert!(reply.starts_with("HTTP/1.1 408"), "{reply}");
     assert!(
         budget.reserve(100).await.is_ok(),
         "the total deadline never released the reservation"
     );
-    drop(trickle);
 }
 
 #[tokio::test]
