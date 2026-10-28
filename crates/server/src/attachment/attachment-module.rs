@@ -1,5 +1,7 @@
 #[path = "attachment-budget.rs"]
 pub mod budget;
+#[path = "attachment-chunk.rs"]
+pub mod chunk;
 #[path = "attachment-claim.rs"]
 pub mod claim;
 #[path = "attachment-files.rs"]

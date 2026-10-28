@@ -1,16 +1,17 @@
 use std::sync::Arc;
 
-use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use axum::{Extension, Json};
 use serde::Deserialize;
 use zenro_contract::attachment::{AttachmentStatus, NewAttachment};
 use zenro_contract::ids::{AttachmentId, ConversationId};
 use zenro_contract::write::OkReply;
 
+use crate::attachment::budget::Reserved;
 use crate::attachment::serve::{Served, stored_file, stored_thumbnail};
 use crate::attachment::sweep::remove_unsent;
 use crate::http::error::ApiError;
@@ -57,6 +58,7 @@ pub async fn put_attachment_content(
     State(app): State<Arc<App>>,
     Path(id): Path<String>,
     query: Result<Query<ChunkQuery>, QueryRejection>,
+    Extension(hold): Extension<Reserved>,
     bytes: Bytes,
 ) -> Reply {
     let env = app.environment_id();
@@ -64,7 +66,7 @@ pub async fn put_attachment_content(
     let id = attachment(&app, &id)?;
     let status = app
         .uploads
-        .put_chunk(id, query.offset, bytes.to_vec())
+        .put_chunk(id, query.offset, bytes.to_vec(), hold)
         .await;
 
     status
