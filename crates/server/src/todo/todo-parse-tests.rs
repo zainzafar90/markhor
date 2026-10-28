@@ -160,3 +160,9 @@ fn task_list_replaces_the_whole_map() {
     );
     assert_eq!(task_listed("something else"), None);
 }
+
+#[test]
+fn claudes_empty_task_list_clears_the_list() {
+    assert_eq!(task_listed("No tasks found"), Some(Vec::new()));
+    assert_eq!(task_listed("No tasks found\n"), Some(Vec::new()));
+}

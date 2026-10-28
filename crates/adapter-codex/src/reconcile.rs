@@ -8,7 +8,8 @@ use tokio::time::timeout;
 use zenro_contract::adapter::AdapterError;
 use zenro_contract::agent_mcp::TurnSpawn;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
+use zenro_contract::stderr_drain::StderrDrain;
+use zenro_contract::stderr_tail::StderrTail;
 
 use crate::group::ProcessGroup;
 use crate::launch::{APP_SERVER, resolve_binary, spawn_app_server};
@@ -26,9 +27,10 @@ pub async fn reconcile_thread(
     request: &ReconcileRequest,
     limit: Duration,
 ) -> Reconciled {
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(drain_stderr(stderr, StderrTail::default(), "codex"));
-    }
+    let _drain = child
+        .stderr
+        .take()
+        .map(|stderr| StderrDrain::start(stderr, StderrTail::default(), "codex"));
 
     let thread = &request.native_session_id.0;
 

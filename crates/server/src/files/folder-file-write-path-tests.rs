@@ -12,6 +12,8 @@ const KEEP: Access = Access {
     created: 0o666,
 };
 
+const DEAD: &str = ".zenro-save-0192f0c4-7b5e-7000-8000-00000000dead";
+
 fn put(at: &Located, text: &str) -> std::io::Result<()> {
     Staged::file(at, text.as_bytes(), Purpose::Save, KEEP)?.commit()
 }
@@ -52,6 +54,24 @@ fn a_git_part_is_refused_in_any_case() {
 }
 
 #[test]
+fn a_root_inside_dot_git_is_refused_for_writes_and_removals() {
+    let repo = real_tempdir();
+    let inner = repo.path().join(".git");
+
+    std::fs::create_dir(&inner).unwrap();
+    std::fs::write(inner.join("config"), "keep").unwrap();
+
+    let error = locate(&inner, "config", false).err().unwrap();
+
+    assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    assert_eq!(
+        remove_file(&inner, "config").unwrap_err().kind(),
+        ErrorKind::InvalidInput
+    );
+    assert_eq!(names(&inner), ["config"]);
+}
+
+#[test]
 fn absolute_parent_and_empty_paths_are_refused() {
     let root = real_tempdir();
 
@@ -88,15 +108,30 @@ fn a_crashed_saves_scratch_is_swept_from_that_folder_only() {
 
     std::fs::create_dir(root.path().join("sub")).unwrap();
     std::fs::write(root.path().join("a.txt"), "x").unwrap();
-    std::fs::write(root.path().join(".zenro-save-dead"), "half").unwrap();
+    std::fs::write(root.path().join(DEAD), "half").unwrap();
     std::fs::write(root.path().join(".zenro-restore-other"), "keep").unwrap();
-    std::fs::write(root.path().join("sub/.zenro-save-dead"), "other folder").unwrap();
+    std::fs::write(root.path().join("sub").join(DEAD), "other folder").unwrap();
 
     let at = locate(root.path(), "a.txt", false).unwrap();
 
-    assert_eq!(sweep_save_scratch(&at.dir).unwrap(), 1);
+    assert_eq!(sweep_save_scratch(&at.dir, &at.name).unwrap(), 1);
     assert_eq!(names(root.path()), [".zenro-restore-other", "a.txt", "sub"]);
-    assert_eq!(names(&root.path().join("sub")), [".zenro-save-dead"]);
+    assert_eq!(names(&root.path().join("sub")), [DEAD]);
+}
+
+#[test]
+fn the_sweep_keeps_user_files_that_only_share_the_prefix() {
+    let root = real_tempdir();
+    let own = ".zenro-save-0192f0c4-7b5e-7000-8000-000000000001";
+
+    std::fs::write(root.path().join(".zenro-save-notes.txt"), "mine").unwrap();
+    std::fs::write(root.path().join(own), "the file being saved").unwrap();
+    std::fs::write(root.path().join(DEAD), "half").unwrap();
+
+    let at = locate(root.path(), own, false).unwrap();
+
+    assert_eq!(sweep_save_scratch(&at.dir, &at.name).unwrap(), 1);
+    assert_eq!(names(root.path()), [own, ".zenro-save-notes.txt"]);
 }
 
 #[test]

@@ -93,3 +93,23 @@ async fn retry_frames_alone_do_not_keep_the_watchdog_alive() {
         "{events:?}"
     );
 }
+
+#[tokio::test]
+async fn a_stream_gone_quiet_during_a_tool_is_reopened_though_the_server_answers() {
+    let fake = fake("stall-tool-turn");
+
+    let (_adapter, mut handle) = fake.start(short_silence(), fake.request());
+    let events = collect(&mut handle).await;
+
+    assert_eq!(text_of(&events), "Done.");
+    assert!(
+        matches!(
+            ended(&events),
+            AdapterEvent::Ended {
+                status: TurnEndStatus::Completed,
+                ..
+            }
+        ),
+        "{events:?}"
+    );
+}

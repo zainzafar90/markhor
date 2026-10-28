@@ -97,3 +97,19 @@ async fn a_server_error_for_a_prompt_opencode_never_stored_fails_the_turn() {
         }
     ));
 }
+
+#[tokio::test]
+async fn a_lost_prompt_reply_still_recovers_the_turn_from_the_minted_id() {
+    let fake = fake_with("drop-turn", json!({"prompt_reply_delay": 7}));
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let events = collect(&mut handle).await;
+
+    assert_eq!(text_of(&events), "Hello world");
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            ..
+        }
+    ));
+}

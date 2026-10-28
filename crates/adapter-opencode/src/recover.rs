@@ -83,6 +83,8 @@ impl Driver {
     /* how this turn's own run shows up */
     pub fn expect(&mut self, request: &TurnRequest) {
         self.prompt_id = (!request.compacts()).then(|| prompt_message_id(request.run_id));
+        /* a lost reply must not lose the recovery anchor */
+        self.anchor = self.prompt_id.clone();
     }
 
     /* a 5xx may follow a stored prompt */
@@ -157,9 +159,10 @@ impl Driver {
     }
 
     pub async fn reconcile(&mut self) -> Result<Step, String> {
-        let Some(anchor) = self.anchor.clone() else {
-            self.reconcile_pending = self.prompt.is_some();
+        /* the stored prompt may not show yet while its reply is in flight */
+        self.reconcile_pending = self.prompt.is_some();
 
+        let Some(anchor) = self.anchor.clone() else {
             return Ok(Step::default());
         };
 

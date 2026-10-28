@@ -9,7 +9,8 @@ use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use zenro_contract::agent_mcp::TurnSpawn;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
+use zenro_contract::stderr_drain::StderrDrain;
+use zenro_contract::stderr_tail::StderrTail;
 use zenro_contract::usage_limits::ObservedLimits;
 
 use crate::group::ProcessGroup;
@@ -105,9 +106,10 @@ async fn run_probe<T, F, Fut>(
     F: FnOnce(Rpc) -> Fut,
     Fut: Future<Output = Result<T, String>>,
 {
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(drain_stderr(stderr, StderrTail::default(), "codex"));
-    }
+    let _drain = child
+        .stderr
+        .take()
+        .map(|stderr| StderrDrain::start(stderr, StderrTail::default(), "codex"));
 
     let exchange = async {
         let rpc = Rpc::start(&mut child).await?;

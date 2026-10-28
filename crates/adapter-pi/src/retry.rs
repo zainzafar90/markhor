@@ -37,8 +37,16 @@ pub fn retry_notice(body: &Value, noticed: &mut bool) -> Option<AdapterEvent> {
 }
 
 /* past the limit retries are not liveness */
-pub fn endless_retry(kind: &str, body: &Value) -> bool {
+fn endless_retry(kind: &str, body: &Value) -> bool {
     kind == "auto_retry_start" && attempt(body) > LIVENESS_LIMIT
+}
+
+/* once past the limit only auto_retry_end ends the storm */
+pub fn storm_after(storm: bool, kind: &str, body: &Value) -> bool {
+    match kind {
+        "auto_retry_end" => false,
+        _ => storm || endless_retry(kind, body),
+    }
 }
 
 #[cfg(test)]

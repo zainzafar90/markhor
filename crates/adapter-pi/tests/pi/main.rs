@@ -15,6 +15,7 @@ mod reference;
 #[path = "session-lost.rs"]
 mod session_lost;
 mod startup;
+mod stdout;
 mod steer;
 #[path = "steer-decline.rs"]
 mod steer_decline;
