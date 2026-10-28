@@ -60,6 +60,29 @@ pub async fn pin_refs(
     .map(|_| ())
 }
 
+/* pins a crashed sweep left behind would hold dropped objects forever */
+pub async fn clear_pins(env: &GitEnv, deadline: Deadline) -> Result<(), ToolError> {
+    let args = ["for-each-ref", "--format=%(refname)", "refs/keep/"];
+    let listed = env.ok(&args, None, deadline).await?;
+    let lines: String = String::from_utf8_lossy(&listed)
+        .lines()
+        .filter(|name| !name.is_empty())
+        .map(|name| format!("delete {name}\n"))
+        .collect();
+
+    if lines.is_empty() {
+        return Ok(());
+    }
+
+    env.ok(
+        &["update-ref", "--stdin"],
+        Some(lines.into_bytes()),
+        deadline,
+    )
+    .await
+    .map(|_| ())
+}
+
 pub fn unreachable(error: ToolError) -> OpError {
     OpError::Persistence(format!("checkpoint sweep: {error}"))
 }

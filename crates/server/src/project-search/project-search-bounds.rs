@@ -60,7 +60,7 @@ pub async fn oversized<H: Send + Sync + 'static>(
     let _stop = CancelOnDrop(cancel.clone());
     let work = async {
         let listed = match mode {
-            Mode::Repo => match list_repo_bytes(root).await {
+            Mode::Repo => match list_repo_bytes(root, within.and_then(Path::to_str)).await {
                 Ok(Some(paths)) => Some(paths),
                 Ok(None) => return Ok(Bounded::NotARepo),
                 Err(ListFailed::TimedOut) => return Ok(Bounded::TimedOut),

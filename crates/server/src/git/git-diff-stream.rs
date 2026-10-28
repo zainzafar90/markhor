@@ -2,12 +2,17 @@ use std::path::Path;
 
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::Child;
+use zenro_contract::git::{DIFF_FILE_PATCH_CAP_BYTES, DIFF_TOTAL_PATCH_CAP_BYTES};
 
 use crate::git::command::{READ_STEP, Tool, ToolError, kill_group, spawn};
 use crate::git::diff_header::header_path;
+use crate::git::diff_line::read_capped;
 use crate::git::diff_section::{Accumulator, add};
 
 pub use crate::git::diff_section::Section;
+
+/* the parser reads a/ and b/; user settings must not change them */
+pub const PREFIXES: [&str; 2] = ["--src-prefix=a/", "--dst-prefix=b/"];
 
 pub const EXCLUDE_WORKTREES: &str = ":(exclude).zenro-worktrees";
 
@@ -22,6 +27,8 @@ pub async fn stream_patches(
         "-M",
         "--no-color",
         "--no-ext-diff",
+        PREFIXES[0],
+        PREFIXES[1],
         base,
         "--",
         ".",
@@ -78,6 +85,22 @@ pub async fn collect_patches(
     Ok(sections)
 }
 
+/* past the patch cap a line's rest is only counted */
+const LINE_KEEP: usize = DIFF_FILE_PATCH_CAP_BYTES as usize + 1;
+
+/* text past the shared budget is dropped now, not after every file is held */
+fn within_total(mut section: Section, kept: &mut u64) -> Section {
+    let size = section.text.as_ref().map_or(0, |text| text.len() as u64);
+
+    if *kept + size > DIFF_TOTAL_PATCH_CAP_BYTES {
+        section.text = None;
+    } else {
+        *kept += size;
+    }
+
+    section
+}
+
 /* complete is false when it stopped at max_files */
 async fn read_sections<R: AsyncBufReadExt + Unpin>(
     mut reader: R,
@@ -87,16 +110,12 @@ async fn read_sections<R: AsyncBufReadExt + Unpin>(
     let mut current: Option<Accumulator> = None;
     let mut line = Vec::new();
 
-    loop {
-        line.clear();
+    let mut kept = 0_u64;
 
-        if reader.read_until(b'\n', &mut line).await? == 0 {
-            break;
-        }
-
+    while let Some(extra) = read_capped(&mut reader, &mut line, LINE_KEEP).await? {
         if let Some(rest) = line.strip_prefix(b"diff --git ") {
             if let Some(done) = current.take() {
-                add(&mut sections, done.finish()?);
+                add(&mut sections, within_total(done.finish()?, &mut kept));
             }
 
             let next = Accumulator::new(rest);
@@ -110,11 +129,12 @@ async fn read_sections<R: AsyncBufReadExt + Unpin>(
             current = Some(next);
         } else if let Some(accumulator) = current.as_mut() {
             accumulator.push(&line);
+            accumulator.skipped(extra);
         }
     }
 
     if let Some(done) = current {
-        add(&mut sections, done.finish()?);
+        add(&mut sections, within_total(done.finish()?, &mut kept));
     }
 
     Ok((sections, true))
