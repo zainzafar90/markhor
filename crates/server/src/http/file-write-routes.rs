@@ -67,7 +67,13 @@ pub async fn post_file(
         .await
         .map_err(fail)?;
     let path = request.path.clone();
+    let edits = Arc::clone(&app);
     let saved = save_holding(guard, move || {
+        /* the switch may have turned off while queued */
+        if !edits.file_edits.enabled() {
+            return Err(edits_off());
+        }
+
         save_file(
             &root,
             &Save {

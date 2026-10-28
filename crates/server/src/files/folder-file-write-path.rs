@@ -81,7 +81,17 @@ pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<L
     locate_in(&Dir::open_pinned(root)?, relative, create_parents)
 }
 
+fn is_inside_dot_git(root: &Dir) -> bool {
+    root.path()
+        .components()
+        .any(|part| matches!(part, Component::Normal(name) if is_git_name(name)))
+}
+
 pub fn locate_in(root: &Dir, relative: &str, create_parents: bool) -> io::Result<Located> {
+    if is_inside_dot_git(root) {
+        return Err(refused(relative, "is under a root inside .git"));
+    }
+
     let mut parts = plain_parts(relative)?;
     let Some(name) = parts.pop() else {
         return Err(refused(relative, "is not a plain relative path"));
