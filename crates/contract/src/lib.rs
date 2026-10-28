@@ -18,6 +18,8 @@ pub mod agent_controls;
 pub mod agent_mcp;
 #[path = "agent-version.rs"]
 pub mod agent_version;
+#[path = "agent-version-run.rs"]
+mod agent_version_run;
 pub mod attachment;
 pub mod block;
 #[path = "block-ids.rs"]
