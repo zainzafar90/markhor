@@ -12,6 +12,7 @@ export type ActionId =
   | "chat.recent.previous"
   | "chat.above"
   | "chat.below"
+  | "chat.next-up"
   | `chat.jump.${Digit}`
   | "palette.open"
   | "find.chat"
@@ -53,6 +54,7 @@ export const ACTIONS: readonly Action[] = [
   press("chat.recent.previous", "Previous recent chat", "Chats", "global", "Ctrl+Shift+Tab"),
   press("chat.above", "Chat above", "Chats", "global", "Mod+ArrowUp"),
   press("chat.below", "Chat below", "Chats", "global", "Mod+ArrowDown"),
+  press("chat.next-up", "Next up", "Chats", "global", "Mod+J"),
   ...JUMPS,
   press("palette.open", "Command palette", "Search", "global", "Mod+K"),
   press("find.chat", "Find in chat", "Search", "global", "Mod+F"),

@@ -1,0 +1,123 @@
+import type { DragEvent, KeyboardEvent, ReactElement } from "react";
+
+import { AppSessionContext } from "../app/app-context.tsx";
+import { relativeTime } from "../conversations/relative-time.ts";
+import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { chatStatus } from "../status/chat-status.ts";
+import { StatusLabel } from "../status/status-ring.tsx";
+import { todoSummary } from "../todo/todo-model.ts";
+import { useTodoList } from "../todo/use-todo-list.ts";
+import { DeckCardAsk } from "./deck-card-ask.tsx";
+import { slotKey } from "./deck-model.ts";
+import { DeckProjectIcon } from "./deck-project-icon.tsx";
+import { DeckStepsBar } from "./deck-steps-bar.tsx";
+import "./deck.css";
+
+export type DeckCardHandlers = {
+  onOpen(): void;
+  onShelve(): void;
+  onMove(step: 1 | -1): void;
+  onDragStart(event: DragEvent): void;
+  onDragOver(event: DragEvent): void;
+  onDrop(event: DragEvent): void;
+};
+
+export type DeckCardProps = DeckCardHandlers & {
+  row: ChatRow;
+  current: boolean;
+  now: number;
+  /* set when the chat lives on another machine */
+  remote: string | null;
+};
+
+function moveStep(event: KeyboardEvent): 1 | -1 | null {
+  if (!event.altKey) {
+    return null;
+  }
+
+  if (event.key === "ArrowUp") {
+    return -1;
+  }
+
+  return event.key === "ArrowDown" ? 1 : null;
+}
+
+function CardBody(props: DeckCardProps): ReactElement {
+  const { row, now } = props;
+  const items = useTodoList(row.id);
+  const summary = todoSummary(items);
+  const status = chatStatus(row);
+  const progress = summary.total === 0 ? null : summary.done / summary.total;
+  const time = row.lastActivityAt === null ? null : relativeTime(row.lastActivityAt, now);
+
+  return (
+    <button
+      type="button"
+      className="deck-card-open"
+      aria-current={props.current ? "true" : undefined}
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+      onClick={props.onOpen}
+      onKeyDown={(event) => {
+        const step = moveStep(event);
+
+        if (step !== null) {
+          event.preventDefault();
+          props.onMove(step);
+        }
+      }}
+    >
+      <span className="deck-line">
+        <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
+        <span className="deck-project">
+          {row.projectName ?? "No project"}
+          {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
+        </span>
+        {time !== null && <time className="deck-time tabular">{time}</time>}
+      </span>
+      <span className="deck-title">{row.title}</span>
+      <span className="deck-line deck-status-line">
+        <StatusLabel status={status} progress={progress} />
+        <DeckStepsBar items={items} />
+        <HarnessBadge harness={row.harness} />
+      </span>
+    </button>
+  );
+}
+
+export function DeckCard(props: DeckCardProps): ReactElement | null {
+  const environments = useEnvironments();
+  const session = sessionFor(environments, props.row.envKey);
+
+  if (session === null) {
+    return null;
+  }
+
+  return (
+    <AppSessionContext.Provider value={session}>
+      <li
+        className="deck-card"
+        data-current={props.current ? "true" : undefined}
+        data-status={chatStatus(props.row)}
+        data-slot-key={slotKey(props.row)}
+        draggable
+        onDragStart={props.onDragStart}
+        onDragOver={props.onDragOver}
+        onDrop={props.onDrop}
+      >
+        <CardBody {...props} />
+        <DeckCardAsk row={props.row} onOpen={props.onOpen} />
+        <button
+          type="button"
+          className="deck-card-shelve"
+          aria-label={`Shelve ${props.row.title}`}
+          title="Shelve"
+          onClick={props.onShelve}
+        >
+          Shelve
+        </button>
+      </li>
+    </AppSessionContext.Provider>
+  );
+}

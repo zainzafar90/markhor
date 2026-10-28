@@ -1,0 +1,84 @@
+import { useState, type ReactElement } from "react";
+
+import { BackIcon } from "../art/icon.tsx";
+import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
+import { useSidebarActions } from "../conversations/sidebar-actions.ts";
+import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
+import { DeckFooter } from "./deck-footer.tsx";
+import { DeckHeader } from "./deck-header.tsx";
+import { DeckList } from "./deck-list.tsx";
+import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
+import { DeckShelf } from "./deck-shelf.tsx";
+import { DeckViewPills, type DeckViewKind } from "./deck-view-pills.tsx";
+import type { DeckState } from "./use-deck-state.ts";
+import "./deck.css";
+
+function Settings(props: { sidebar: SidebarProps }): ReactElement {
+  const { sidebar } = props;
+
+  return (
+    <div className="deck-settings">
+      <button type="button" className="deck-back" onClick={() => sidebar.onMode("chats")}>
+        <BackIcon />
+        <span>Deck</span>
+      </button>
+      <SidebarSettings
+        picker={sidebar.harness.picker}
+        acpAgents={sidebar.harness.acpAgents}
+        onChoose={sidebar.harness.choose}
+      />
+    </div>
+  );
+}
+
+export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactElement {
+  const { state, sidebar } = props;
+  const actions = useSidebarActions();
+  const [view, setView] = useState<DeckViewKind>("deck");
+  const [pick, setPick] = useState<ProjectPick | null>(null);
+  const { cards, shelf } = state.deck;
+  const options = projectOptions(state.rows);
+
+  return (
+    <nav className="deck" aria-label="Deck">
+      <DeckHeader onSearch={sidebar.onSearch} onCreate={sidebar.onCreate} />
+      {sidebar.mode === "settings" ? (
+        <Settings sidebar={sidebar} />
+      ) : (
+        <>
+          <DeckViewPills
+            view={view}
+            deckCount={cards.length}
+            shelfCount={shelf.length}
+            options={options}
+            pick={pick}
+            onView={setView}
+            onPick={setPick}
+          />
+          <div className="deck-body">
+            {view === "deck" ? (
+              <DeckList
+                all={cards}
+                shown={inProject(cards, pick)}
+                selected={actions.selected}
+                now={actions.now}
+                onOpen={actions.select}
+                onShelve={(row) => actions.mark(row, { mark: "snooze", until: null })}
+              />
+            ) : (
+              <DeckShelf rows={inProject(shelf, pick)} />
+            )}
+          </div>
+        </>
+      )}
+      <DeckFooter
+        shelfCount={shelf.length}
+        onShelf={() => {
+          sidebar.onMode("chats");
+          setView("shelf");
+        }}
+        onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
+      />
+    </nav>
+  );
+}

@@ -7,6 +7,7 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { harnessFields } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
+import { useDeckState, useNextUpHotkey } from "../deck/use-deck-state.ts";
 import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
@@ -42,7 +43,8 @@ export function AppShell(props: {
   const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const harnessChoice = useHarnessPicker();
-  const firstChat = sidebar.chatIds[0];
+  const deck = useDeckState(sidebar, drawerScope === null);
+  const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
 
@@ -85,7 +87,8 @@ export function AppShell(props: {
 
   /* browsers may keep ⌘N for a new window */
   useActionHotkey("chat.new", createChat);
-  useChatShortcuts(sidebar.chatIds, selected, open);
+  useChatShortcuts(deck?.chatIds ?? sidebar.chatIds, selected, open);
+  useNextUpHotkey(deck, selected, open);
 
   const actions = useShellActions({
     selected: view.kind === "chat" ? selected : null,
@@ -115,6 +118,7 @@ export function AppShell(props: {
         scope={drawerScope}
         drawer={drawer}
         actions={actions}
+        deck={deck}
         sidebar={{
           items: sidebar.items,
           load: sidebar.index.currentChats,

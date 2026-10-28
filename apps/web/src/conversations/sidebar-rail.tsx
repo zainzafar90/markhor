@@ -40,7 +40,7 @@ export function PlusIcon(): ReactElement {
   );
 }
 
-function SettingsIcon(): ReactElement {
+export function SettingsIcon(): ReactElement {
   return (
     <Icon>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
