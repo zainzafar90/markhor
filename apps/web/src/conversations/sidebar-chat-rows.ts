@@ -36,6 +36,7 @@ export type ChatRow = SidebarRow & {
   pinned: boolean;
   snoozed: boolean;
   returnAt?: string | null;
+  outputSeq?: number;
   /* the chat whose agent started this one; absent: a person did */
   startedBy?: string;
 };
@@ -54,6 +55,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       lastActivityAt: item.last_activity_at,
       known: true,
       unread: isUnread(item),
+      outputSeq: item.output_seq,
       envKey: env.key,
       projectId: item.project_id,
       projectName: item.project_id === null ? null : (names.get(item.project_id) ?? null),

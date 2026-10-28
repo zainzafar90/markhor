@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { EmptyTile, WallTile } from "./deck-wall-tile.tsx";
-import { wallCounts, wallSlots } from "./deck-wall-model.ts";
+import { wallCounts, wallSlots, selectWall, type WallSelection } from "./deck-wall-model.ts";
+import { slotKey } from "./deck-model.ts";
 import { useWallKeys } from "./use-wall-keys.ts";
 import "./deck-wall.css";
 
@@ -16,22 +17,34 @@ export function DeckWall(props: {
   onClose(): void;
 }): ReactElement {
   const { cards } = props;
-  const root = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState(() =>
-    Math.max(
-      0,
-      cards.findIndex((card) => card.id === props.openId),
-    ),
-  );
+  const root = useRef<HTMLDialogElement>(null);
+  const [stored, setStored] = useState<WallSelection>(() => {
+    const card = cards.find((row) => row.id === props.openId) ?? cards[0];
+
+    return { key: card === undefined ? null : slotKey(card), order: cards.map(slotKey) };
+  });
+  const selection = selectWall(cards.map(slotKey), stored);
+  const selected = selection.order.indexOf(selection.key ?? "");
   const chosen = cards[selected];
   const empty = Array.from({ length: wallSlots(cards.length) - cards.length }, (_, index) => index);
 
-  useEffect(() => root.current?.focus(), []);
+  if (selection !== stored) {
+    setStored(selection);
+  }
+
+  useLayoutEffect(() => {
+    const element = root.current;
+
+    element?.showModal();
+    element?.querySelector<HTMLElement>("[data-selected]")?.focus();
+
+    return () => element?.close();
+  }, []);
 
   useWallKeys(root, {
     selected,
     cards: cards.length,
-    onSelect: setSelected,
+    onSelect: (index) => setStored({ ...selection, key: selection.order[index] ?? null }),
     onOpen: () => {
       if (chosen !== undefined) {
         props.onOpen(chosen.id);
@@ -41,7 +54,15 @@ export function DeckWall(props: {
   });
 
   return (
-    <div ref={root} className="deck-wall" role="dialog" aria-label="Deck, wall view" tabIndex={-1}>
+    <dialog
+      ref={root}
+      className="deck-wall"
+      aria-label="Deck, wall view"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+    >
       <header className="wall-head">
         <h1 className="wall-title">Deck, wall view</h1>
         <p className="wall-counts tabular">{wallCounts(cards)}</p>
@@ -59,7 +80,7 @@ export function DeckWall(props: {
             row={row}
             selected={index === selected}
             now={props.now}
-            onSelect={() => setSelected(index)}
+            onSelect={() => setStored({ ...selection, key: slotKey(row) })}
             onOpen={() => props.onOpen(row.id)}
           />
         ))}
@@ -67,6 +88,6 @@ export function DeckWall(props: {
           <EmptyTile key={`empty-${index}`} />
         ))}
       </ul>
-    </div>
+    </dialog>
   );
 }

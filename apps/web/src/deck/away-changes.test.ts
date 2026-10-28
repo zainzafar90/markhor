@@ -98,3 +98,25 @@ test("a chat seen leaving the shelf is noted once", () => {
 
   assert.equal(backAt.get("mac:a"), 20);
 });
+
+test("a finished open chat counts even when its output is already marked read", () => {
+  const before = [row("open", { outputSeq: 4, lastActivityAt: BEFORE })];
+  const fresh = [row("open", { outputSeq: 5, unread: false })];
+  const entries = changedChats(fresh, SINCE, new Map(), SINCE + 120_000, before);
+
+  assert.deepEqual(
+    entries.map((entry) => [entry.id, entry.reason]),
+    [["open", "finished"]],
+  );
+});
+
+test("old output and changes after the return stay out of the break", () => {
+  const before = [row("old-output", { outputSeq: 4, lastActivityAt: BEFORE })];
+  const fresh = [
+    row("old-output", { outputSeq: 4 }),
+    row("after-return", { status: "needs_attention", lastActivityAt: AFTER }),
+  ];
+
+  assert.deepEqual(changedChats(fresh, SINCE, new Map(), SINCE + 30_000, before), []);
+  assert.deepEqual(changedChats(fresh.slice(0, 1), SINCE, new Map(), SINCE + 120_000, before), []);
+});

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { moveWall, wallSlots, wallAgentLine } from "./deck-wall-model.ts";
+import * as wall from "./deck-wall-model.ts";
 
 test("arrows move across and down the grid", () => {
   assert.equal(moveWall(0, "ArrowRight", 6), 1);
@@ -43,4 +44,27 @@ test("Wall shows the peek's last agent line and distinguishes loading, failure a
     ),
     "Cached reply",
   );
+});
+
+test("Wall selection follows its card through removals and reordering", () => {
+  assert.equal(typeof wall.selectWall, "function");
+
+  const selected = { key: "mac:b", order: ["mac:a", "mac:b", "mac:c"] };
+
+  assert.equal(wall.selectWall(["mac:b", "mac:c"], selected).key, "mac:b");
+  assert.equal(wall.selectWall(["mac:c", "mac:b", "mac:a"], selected).key, "mac:b");
+});
+
+test("a removed Wall selection falls back to its nearest surviving neighbour", () => {
+  assert.equal(typeof wall.selectWall, "function");
+
+  const order = ["a", "b", "c", "d", "e"];
+
+  assert.equal(wall.selectWall(["a", "c", "d", "e"], { key: "b", order }).key, "c");
+  assert.equal(wall.selectWall(["c", "d", "e"], { key: "b", order }).key, "c");
+  assert.equal(wall.selectWall(["a", "b"], { key: "e", order }).key, "b");
+  assert.equal(wall.selectWall([], { key: "b", order }).key, null);
+  assert.equal(wall.selectWall(["new"], { key: null, order: [] }).key, "new");
+  assert.equal(wall.selectWall(["new"], { key: "b", order }).key, "new");
+  assert.equal(wall.selectWall(order, { key: "b", order }).key, "b");
 });

@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 import { useLatest } from "../ui/use-latest.ts";
-import { isWallKey, moveWall, type WallKey } from "./deck-wall-model.ts";
+import { isWallKey, moveWall, wallAction, type WallKey } from "./deck-wall-model.ts";
 
 type WallKeyHandlers = {
   selected: number;
@@ -18,8 +18,11 @@ function typing(target: EventTarget | null): boolean {
   );
 }
 
-function move(handlers: WallKeyHandlers, key: WallKey): void {
-  handlers.onSelect(moveWall(handlers.selected, key, handlers.cards));
+function move(root: HTMLElement, handlers: WallKeyHandlers, key: WallKey): void {
+  const index = moveWall(handlers.selected, key, handlers.cards);
+
+  handlers.onSelect(index);
+  root.querySelectorAll<HTMLElement>(".wall-tile:not([data-empty])")[index]?.focus();
 }
 
 /* arrows move, ↵ reaches the reply, ⌘O opens, Esc leaves */
@@ -27,38 +30,46 @@ export function useWallKeys(root: RefObject<HTMLElement | null>, handlers: WallK
   const latest = useLatest(handlers);
 
   useEffect(() => {
-    const listener = (event: KeyboardEvent): void => {
-      const current = latest.current;
-      const mod = event.metaKey || event.ctrlKey;
+    const element = root.current;
 
-      if (event.isComposing) {
+    if (element === null) {
+      return;
+    }
+
+    const listener = (event: KeyboardEvent): void => {
+      if (!(event.target instanceof Node) || !element.contains(event.target)) {
         return;
       }
 
-      if (event.key === "Escape") {
-        event.preventDefault();
+      const current = latest.current;
+      const action = wallAction(event, {
+        tile:
+          event.target instanceof HTMLElement && event.target.matches(".wall-tile[data-selected]"),
+        typing: typing(event.target),
+      });
+
+      if (action === null) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (action === "close") {
         current.onClose();
         return;
       }
 
-      if (mod && event.key.toLowerCase() === "o") {
-        event.preventDefault();
+      if (action === "open") {
         current.onOpen();
         return;
       }
 
-      if (typing(event.target) || mod || event.altKey) {
+      if (isWallKey(action)) {
+        move(element, current, action);
         return;
       }
 
-      if (isWallKey(event.key)) {
-        event.preventDefault();
-        move(current, event.key);
-        return;
-      }
-
-      if (event.key === "Enter") {
-        event.preventDefault();
+      if (action === "reply") {
         root.current?.querySelector<HTMLInputElement>("[data-selected] input")?.focus();
       }
     };

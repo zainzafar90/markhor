@@ -1,6 +1,8 @@
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatStatus, type ChatStatus } from "../status/chat-status.ts";
 import { slotKey } from "./deck-model.ts";
+import { walkAway } from "./away-store.ts";
+import type { AwayEntry } from "./away-changes.ts";
 
 const ORDER: readonly ChatStatus[] = ["needs_you", "failed", "done"];
 
@@ -56,4 +58,12 @@ export function nextUp(
   }
 
   return null;
+}
+
+export function nextDeckChat(
+  rows: readonly ChatRow[],
+  openId: string | null,
+  waits?: ReadonlyMap<string, number>,
+): AwayEntry | ChatRow | null {
+  return walkAway(openId) ?? nextUp(rows, openId, waits);
 }

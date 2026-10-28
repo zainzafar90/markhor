@@ -1,11 +1,17 @@
 export const AWAY_AFTER_MS = 30 * 60 * 1000;
 
-export type AwayClock = { lastInputAt: number; hiddenAt: number | null };
+export type AwayInterval = { since: number; until: number };
+
+export type AwayClock = {
+  lastInputAt: number;
+  hiddenAt: number | null;
+  interval: AwayInterval | null;
+};
 
 export type AwayReturn = { clock: AwayClock; since: number | null };
 
 export function startClock(now: number): AwayClock {
-  return { lastInputAt: now, hiddenAt: null };
+  return { lastInputAt: now, hiddenAt: null, interval: null };
 }
 
 /* the earliest start that ran 30 minutes or more; null: not away */
@@ -19,7 +25,10 @@ export function awaySince(clock: AwayClock, now: number): number | null {
 
 /* input or the page showing again ends the away */
 export function comeBack(clock: AwayClock, now: number): AwayReturn {
-  return { clock: startClock(now), since: awaySince(clock, now) };
+  const since = awaySince(clock, now);
+  const interval = since === null ? clock.interval : { since, until: now };
+
+  return { clock: { ...startClock(now), interval }, since };
 }
 
 export function hide(clock: AwayClock, now: number): AwayClock {

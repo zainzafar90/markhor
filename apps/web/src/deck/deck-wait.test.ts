@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../conversations/sidebar-chat-rows.ts";
+import { dismissAway, showAway } from "./away-store.ts";
 import * as next from "./deck-next-up.ts";
 
 test("next up keeps the first observed wait despite later activity", () => {
@@ -72,4 +73,24 @@ test("wait observations use the session time rather than the minute display cloc
 
   next.observeWaits(rows, waits);
   assert.equal(waits.get("vps:ask"), NOW + 1_234);
+});
+
+test("next Deck chat catches up before next up and falls back when done or dismissed", () => {
+  assert.equal(typeof next.nextDeckChat, "function");
+
+  const rows = summaryRows(
+    env({
+      chats: [{ ...chat("next-up", null, new Date(NOW).toISOString()), attention: "approval" }],
+    }),
+    NOW,
+  );
+  const changed = { key: "vps:away", envKey: "vps", id: "away", reason: "finished" as const };
+
+  showAway(1, 2, [changed]);
+  assert.equal(next.nextDeckChat(rows, null)?.id, "away");
+  assert.equal(next.nextDeckChat(rows, "away")?.id, "next-up");
+
+  showAway(3, 4, [changed]);
+  dismissAway();
+  assert.equal(next.nextDeckChat(rows, null)?.id, "next-up");
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { cardDecision, peekAction, type DeckKey } from "./deck-key-model.ts";
+import * as wall from "./deck-wall-model.ts";
 
 function key(letter: string, over: Partial<DeckKey> = {}): DeckKey {
   return {
@@ -84,4 +85,21 @@ test("plain peek keys stay inside their focus scope and ignore editors", () => {
   assert.equal(peekAction(key("y"), true, { peek: false, card: true, typing: false }), null);
   assert.equal(peekAction(key("Escape"), true, inside), "close");
   assert.equal(peekAction(key("Escape"), true, { peek: false, card: false, typing: true }), null);
+});
+
+test("Wall Enter replies only from the tile and leaves buttons and handled keys alone", () => {
+  assert.equal(typeof wall.wallAction, "function");
+
+  const tile = { tile: true, typing: false };
+
+  assert.equal(wall.wallAction(key("Enter"), tile), "reply");
+  assert.equal(wall.wallAction(key("Enter"), { tile: false, typing: false }), null);
+  assert.equal(wall.wallAction(key("Enter"), { tile: false, typing: true }), null);
+  assert.equal(wall.wallAction(key("Enter", { defaultPrevented: true }), tile), null);
+  assert.equal(wall.wallAction(key("Escape", { defaultPrevented: true }), tile), null);
+  assert.equal(wall.wallAction(key("Enter", { isComposing: true }), tile), null);
+  assert.equal(wall.wallAction(key("ArrowRight"), tile), "ArrowRight");
+  assert.equal(wall.wallAction(key("ArrowRight"), { tile: false, typing: true }), null);
+  assert.equal(wall.wallAction(key("o", { metaKey: true }), tile), "open");
+  assert.equal(wall.wallAction(key("Escape"), tile), "close");
 });

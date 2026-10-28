@@ -6,7 +6,7 @@ import { slotKey } from "./deck-model.ts";
 import { deckState, type DeckState } from "./deck-state-model.ts";
 
 import { walkAway } from "./away-store.ts";
-import { nextUp, observeWaits } from "./deck-next-up.ts";
+import { nextDeckChat, observeWaits } from "./deck-next-up.ts";
 import { rememberDeckSlots, useDeckSlots } from "./deck-slots-store.ts";
 import { useAwayWatch } from "./use-away.ts";
 
@@ -59,7 +59,7 @@ export function useNextUpHotkey(
     deck === null
       ? null
       : () => {
-          const target = nextUp(deck.rows, selected, deck.waits);
+          const target = nextDeckChat(deck.rows, selected, deck.waits);
 
           if (target !== null) {
             open(target.id);

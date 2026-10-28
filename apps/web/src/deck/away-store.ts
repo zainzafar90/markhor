@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { AwayEntry } from "./away-changes.ts";
+import { reasonRank } from "./away-reason.ts";
 
 /* none: nothing to show, or dismissed */
 export type AwayState =
@@ -10,6 +11,8 @@ export type AwayState =
 const NONE: AwayState = { kind: "none" };
 
 let state: AwayState = NONE;
+
+let lastShown: { since: number; endedAt: number } | null = null;
 
 const listeners = new Set<() => void>();
 
@@ -25,7 +28,49 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function showAway(since: number, endedAt: number, entries: readonly AwayEntry[]): void {
+  lastShown = { since, endedAt };
   set({ kind: "away", since, endedAt, entries, cursor: 0 });
+}
+
+export function reconcileAway(since: number, endedAt: number, entries: readonly AwayEntry[]): void {
+  const sameBreak = lastShown?.since === since && lastShown.endedAt === endedAt;
+
+  if (!sameBreak) {
+    if (entries.length > 0) {
+      showAway(since, endedAt, entries);
+    }
+
+    return;
+  }
+
+  if (state.kind === "none") {
+    return;
+  }
+
+  const merged = new Map([...entries, ...state.entries].map((entry) => [entry.key, entry]));
+
+  entries.forEach((entry) => merged.set(entry.key, entry));
+
+  const visited = state.entries.slice(0, state.cursor);
+  const visitedKeys = new Set(visited.map((entry) => entry.key));
+  const rest = [...merged.values()]
+    .filter((entry) => !visitedKeys.has(entry.key))
+    .toSorted((left, right) => reasonRank(left.reason) - reasonRank(right.reason));
+  const next = [...visited, ...rest];
+  const previousEntries = state.entries;
+
+  if (
+    next.length === previousEntries.length &&
+    next.every((entry, index) => {
+      const previous = previousEntries[index];
+
+      return previous?.key === entry.key && previous.reason === entry.reason;
+    })
+  ) {
+    return;
+  }
+
+  set({ ...state, entries: next });
 }
 
 export function dismissAway(): void {
