@@ -165,6 +165,8 @@ case "$1 $2" in
       fi
       prev="$arg"
     done
+    # the merge lands, then every later read fails
+    if [ -f "$dir/unreadable-after-merge" ]; then touch "$dir/view-fails"; fi
     if [ -f "$dir/queue-merge" ]; then exit 0; fi
     sed 's/"state":"OPEN"/"state":"MERGED"/' "$dir/pr.json" > "$dir/merged.json" || exit 1
     mv "$dir/merged.json" "$dir/pr.json" || exit 1

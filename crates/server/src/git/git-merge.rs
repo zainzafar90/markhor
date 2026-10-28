@@ -12,6 +12,7 @@ use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
 use crate::git::merge_pin::{no_pr_for_branch, require_seen_number};
+use crate::git::merge_verify::host_merged;
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, queued, with_pr};
@@ -105,26 +106,13 @@ pub async fn merge_action(
     phase(ctx.store, id, GitActionKind::Merge, GitPhase::Merge, merge).await?;
     remember_method(ctx, &methods.repo, method).await;
 
-    if !host_merged(&dir, &target.branch, &repo).await {
+    if !host_merged(&dir, &target.branch, &repo).await? {
         return Ok(queued(reply(ctx, &chat, &branch, true, &pr)));
     }
 
     mark_merged(ctx, &chat, &target.branch).await?;
 
     Ok(reply(ctx, &chat, &branch, true, &pr))
-}
-
-/* auto-merge and merge queues leave the PR open */
-async fn host_merged(dir: &std::path::Path, branch: &str, repo: &str) -> bool {
-    match find_target(dir, branch, repo).await {
-        Ok(Some(target)) => target.summary.state == Some(PrState::Merged),
-        Ok(None) => false,
-        Err(error) => {
-            tracing::warn!(%error, "could not confirm the merge; reporting it as queued");
-
-            false
-        }
-    }
 }
 
 /* the merge happened; a lost preference must not undo that */
