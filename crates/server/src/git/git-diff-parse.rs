@@ -81,16 +81,20 @@ impl PatchBudget {
             return DiffPatch::Binary;
         }
 
+        /* decoding invalid bytes can grow the text past what git printed */
+        let size = text
+            .as_ref()
+            .map_or(bytes, |text| bytes.max(text.len() as u64));
         let fits =
-            bytes <= DIFF_FILE_PATCH_CAP_BYTES && self.kept + bytes <= DIFF_TOTAL_PATCH_CAP_BYTES;
+            size <= DIFF_FILE_PATCH_CAP_BYTES && self.kept + size <= DIFF_TOTAL_PATCH_CAP_BYTES;
 
         match text {
             Some(text) if fits => {
-                self.kept += bytes;
+                self.kept += size;
 
                 DiffPatch::Text { text }
             }
-            _ => DiffPatch::TooLarge { bytes },
+            _ => DiffPatch::TooLarge { bytes: size },
         }
     }
 }
@@ -164,6 +168,19 @@ mod tests {
         );
         assert_eq!(budget.settle(Some("x".into()), 1, true), DiffPatch::Binary);
         assert_eq!(budget.kept, 1);
+    }
+
+    #[test]
+    fn decoded_text_is_what_the_caps_measure() {
+        let mut budget = PatchBudget::default();
+        let raw = DIFF_FILE_PATCH_CAP_BYTES / 2;
+        let grown = "\u{FFFD}".repeat(raw as usize);
+
+        assert!(matches!(
+            budget.settle(Some(grown), raw, false),
+            DiffPatch::TooLarge { .. }
+        ));
+        assert_eq!(budget.kept, 0);
     }
 
     #[test]
