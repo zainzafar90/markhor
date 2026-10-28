@@ -48,7 +48,7 @@
 .md-details {
   margin: var(--md-gap) 0;
   border: var(--md-rule) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .md-details-summary {

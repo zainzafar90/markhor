@@ -3,7 +3,13 @@ import { createRoot } from "react-dom/client";
 
 import { AppRoot } from "./app/app-root.tsx";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
+import { applySavedRoundness } from "./theme/roundness-store.ts";
 import { applySavedTheme } from "./theme/use-theme-choice.ts";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/ui-controls.css";
@@ -54,6 +60,7 @@ import "./styles/touch-targets.css";
 import "./styles/dev.css";
 
 applySavedTheme();
+applySavedRoundness();
 followVisualViewport();
 
 const root = document.getElementById("root");

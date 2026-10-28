@@ -126,7 +126,7 @@
 .fe-compare {
   margin: 0;
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .fe-compare pre {

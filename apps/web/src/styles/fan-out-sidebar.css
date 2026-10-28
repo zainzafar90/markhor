@@ -37,7 +37,7 @@
   min-width: 0;
   padding: var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   text-align: left;

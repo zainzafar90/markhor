@@ -2,48 +2,48 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#f7f6f3, #0c0c0d);
-  --bg-sidebar: light-dark(#f1f0ec, #09090a);
-  --bg-rail: light-dark(#eae8e3, #060607);
-  --bg-raised: light-dark(#ffffff, #151517);
-  --bg-subtle: light-dark(#efede8, #1c1c1f);
-  --bg-hover: light-dark(#e8e6e0, #1f1f23);
-  --bg-active: light-dark(#e1dfd8, #27272c);
-  --bg-user: light-dark(#ebe9e3, #19191c);
-  --border: light-dark(#e0ddd6, #232327);
-  --border-strong: light-dark(#c9c5bc, #35353b);
-  --text: light-dark(#1b1a17, #ededef);
-  --text-muted: light-dark(#55534d, #a4a4ab);
-  --text-faint: light-dark(#625f58, #909098);
-  --accent: light-dark(#0f6862, #ededef);
-  --accent-text: light-dark(#ffffff, #0c0c0d);
-  --accent-tint: light-dark(#0d6b65, #6cb0ff);
-  --focus: light-dark(#0f6862, #6cb0ff);
-  --selection: light-dark(#0f686233, #6cb0ff4d);
+  --bg: light-dark(#ffffff, #111214);
+  --bg-sidebar: light-dark(#eceef1, #0b0c0e);
+  --bg-rail: light-dark(#eceef1, #0b0c0e);
+  --bg-raised: light-dark(#ffffff, #151619);
+  --bg-subtle: light-dark(#f2f3f5, #1c1e22);
+  --bg-hover: light-dark(#f2f3f5, #1c1e22);
+  --bg-active: light-dark(#e6e8eb, #25282d);
+  --bg-user: light-dark(#f5f6f8, #181a1d);
+  --border: light-dark(#e1e4e8, #1f2125);
+  --border-strong: light-dark(#cdd2d8, #2c2f35);
+  --text: light-dark(#15171a, #e7e8ea);
+  --text-muted: light-dark(#4f555e, #a3a7ae);
+  --text-faint: light-dark(#626973, #8a8f98);
+  --accent: light-dark(#15171a, #e7e8ea);
+  --accent-text: light-dark(#ffffff, #0b0c0e);
+  --accent-tint: light-dark(#0a7563, #45c2a8);
+  --focus: light-dark(#0a7563, #45c2a8);
+  --selection: light-dark(#0a756333, #45c2a84d);
   --scrollbar-thumb: light-dark(#00000033, #ffffff29);
-  --backdrop: light-dark(#1b1a1752, #0000008c);
-  --shadow: light-dark(#1b1a1714, #00000080);
-  --tone-blue: light-dark(#1d58b5, #7fb0ff);
-  --tone-amber: light-dark(#7f5300, #f0b450);
-  --tone-orange: light-dark(#9a4708, #f5925a);
-  --tone-red: light-dark(#ae2424, #ff8078);
-  --tone-green: light-dark(#1b6f3f, #56c98f);
-  --tone-gray: light-dark(#8d8a82, #6c6c74);
-  --tone-blue-bg: light-dark(#e4ecf8, #14223a);
-  --tone-amber-bg: light-dark(#f6ecd5, #2e2210);
-  --tone-red-bg: light-dark(#f7e3e0, #331617);
-  --tone-green-bg: light-dark(#e1efe5, #10271b);
-  --code-bg: light-dark(#fbfaf8, #111113);
-  --code-inline-bg: light-dark(#ece9e3, #202024);
-  --syntax-keyword: light-dark(#9a2f72, #e48ac1);
-  --syntax-string: light-dark(#2a6d37, #8cc98f);
+  --backdrop: light-dark(#15171a52, #0000008c);
+  --shadow: light-dark(#15171a14, #00000080);
+  --tone-blue: light-dark(#1f5bd6, #8db4fa);
+  --tone-amber: light-dark(#965800, #ecbb63);
+  --tone-orange: light-dark(#ab4614, #f0a372);
+  --tone-red: light-dark(#bf3428, #f38b80);
+  --tone-green: light-dark(#1b7742, #6fcb98);
+  --tone-gray: light-dark(#8a9099, #6c7078);
+  --tone-blue-bg: light-dark(#e4ebfa, #1a2335);
+  --tone-amber-bg: light-dark(#f2ebe0, #2c2418);
+  --tone-red-bg: light-dark(#f7e7e5, #2e1b1b);
+  --tone-green-bg: light-dark(#e4efe8, #15271f);
+  --code-bg: light-dark(#f6f7f8, #0e0f11);
+  --code-inline-bg: light-dark(#eceef1, #1c1e22);
+  --syntax-keyword: light-dark(#8a2f7a, #c4a7f0);
+  --syntax-string: light-dark(#1b7742, #8fd0a8);
   --syntax-number: light-dark(#a14d0d, #f0a56b);
-  --syntax-comment: light-dark(#6d6a63, #85858f);
-  --syntax-title: light-dark(#2a55b0, #86aaf7);
-  --syntax-type: light-dark(#7f5300, #e0bf6a);
+  --syntax-comment: light-dark(#626973, #8a8f98);
+  --syntax-title: light-dark(#1f5bd6, #8db4fa);
+  --syntax-type: light-dark(#8a5200, #ecbb63);
   --syntax-attr: light-dark(#6242ab, #b9a0f0);
-  --syntax-addition-bg: light-dark(#e1efe5, #10271b);
-  --syntax-deletion-bg: light-dark(#f7e3e0, #331617);
+  --syntax-addition-bg: light-dark(#e4efe8, #15271f);
+  --syntax-deletion-bg: light-dark(#f7e7e5, #2e1b1b);
 }
 
 :root[data-theme="light"] {
@@ -54,12 +54,31 @@
   color-scheme: dark;
 }
 
+:root[data-roundness="soft"] {
+  --radius-card: 10px;
+  --radius-chip: 8px;
+  --radius-button: 7px;
+  --radius-panel: 12px;
+  --radius-composer: 14px;
+  --radius-xs: 4px;
+}
+
+:root[data-roundness="sharp"] {
+  --radius-card: 4px;
+  --radius-chip: 4px;
+  --radius-button: 4px;
+  --radius-panel: 6px;
+  --radius-composer: 6px;
+  --radius-xs: 3px;
+}
+
 :root {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable", "Segoe UI", system-ui, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable", "Segoe UI",
+    system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+    "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
+    monospace;
 
   --text-2xs: 10.5px;
   --text-xs: 11.5px;
@@ -88,11 +107,16 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* sharp by design; dots stay round */
-  --radius-xs: 1px;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  --radius-card: 14px;
+  --radius-chip: 999px;
+  --radius-button: 999px;
+  --radius-panel: 16px;
+  --radius-composer: 20px;
+  --radius-pill: 999px;
+  --radius-xs: 4px;
+  --radius-sm: var(--radius-button);
+  --radius-md: var(--radius-card);
+  --radius-lg: var(--radius-panel);
   --hairline: 1px;
 
   --motion-quick: 150ms;

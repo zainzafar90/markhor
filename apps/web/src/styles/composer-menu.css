@@ -7,7 +7,7 @@
   padding: 3px;
   overflow-y: auto;
   border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
   color: var(--text);

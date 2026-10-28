@@ -28,7 +28,7 @@
 }
 
 [data-reading] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-hover);
   box-shadow: 0 0 0 var(--space-1) var(--bg-hover);
   transition: background var(--motion-quick) var(--ease-standard);

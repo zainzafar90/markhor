@@ -74,7 +74,7 @@
   padding: 0;
   overflow-y: auto;
   border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   list-style: none;
 }
 

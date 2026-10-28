@@ -2,7 +2,7 @@
   margin: var(--space-2) 0;
   padding: var(--space-3);
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-raised);
   font-size: var(--text-sm);
 }
@@ -54,7 +54,7 @@
   padding: var(--space-2) var(--space-3);
   overflow-x: auto;
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--code-bg);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
