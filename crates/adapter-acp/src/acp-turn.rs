@@ -4,7 +4,7 @@ use serde_json::json;
 use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr, exit_text};
+use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
 use crate::acp_auth::sign_in_message;
 use crate::acp_call::await_response;
@@ -15,11 +15,12 @@ use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
 use crate::acp_mode::apply_mode;
 use crate::acp_model::apply_model;
-use crate::acp_process::{Cleanup, ProcessGroup};
+use crate::acp_process::ProcessGroup;
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
 use crate::acp_session::{OpenError, describe, open_session};
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
+use crate::acp_turn_explain::explain;
 
 /* detached children may hold stderr open */
 const DRAIN_BOUND: Duration = Duration::from_millis(200);
@@ -135,6 +136,11 @@ async fn drive(
         Err(message) => return Some(TurnEnd::failed(message)),
     };
 
+    /* a stop during setup must not be followed by a prompt */
+    if *channels.interrupt.borrow() {
+        return Some(TurnEnd::interrupted());
+    }
+
     let blocks = match prompt_blocks(request, &caps) {
         Ok(blocks) => blocks,
         Err(message) => return Some(TurnEnd::failed(message)),
@@ -172,28 +178,4 @@ async fn handshake(conn: &mut Conn, label: &str, timeouts: Timeouts) -> Result<A
     })?;
 
     parse_init(&result).map_err(TurnEnd::failed)
-}
-
-fn explain(
-    mut end: TurnEnd,
-    (tail, group, died): (&StderrTail, &ProcessGroup, bool),
-    cleanup: Cleanup,
-) -> TurnEnd {
-    if let Cleanup::Unknown(reason) = cleanup {
-        end.status = TurnEndStatus::Unknown;
-        end.error = Some(match end.error {
-            Some(error) => format!("{error}; {reason}"),
-            None => reason,
-        });
-    }
-
-    let broken = matches!(end.status, TurnEndStatus::Failed | TurnEndStatus::Unknown);
-
-    if let (true, true, Some(error)) = (died, broken, end.error.as_deref()) {
-        let exit = exit_text(group.exit_status());
-
-        end.error = Some(tail.explain(&format!("{error} ({exit})")));
-    }
-
-    end
 }
