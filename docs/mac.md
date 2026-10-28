@@ -97,7 +97,7 @@ installer prints that link with the token.
 | Log | `tail -f ~/Library/Logs/zenro/zenro.log` |
 | Restart | `launchctl kickstart -k gui/$(id -u)/local.zenro` (running turns end as "outcome unknown") |
 | Pair a new device | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` (link works once, 10 min) |
-| Devices | `~/.local/bin/zenro device list --data-dir ~/.zenro` · `... device revoke <id>` |
+| Devices | `~/.local/bin/zenro device list --data-dir ~/.zenro` · `... device rename <id> <name>` · `... device revoke <id>` |
 | Terminal for a device (off by default) | `~/.local/bin/zenro device terminal <id> on --data-dir ~/.zenro` · `... off`; the host token always may; refused under `--allow-public-bind` |
 | Hub for a device (off by default) | `~/.local/bin/zenro device hub <id> on --data-dir ~/.zenro` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
 | Backup now | `~/.local/bin/zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
