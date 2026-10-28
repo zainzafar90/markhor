@@ -67,3 +67,18 @@ async fn git_never_loads_a_file_past_the_index_size_cap_outside_a_repo() {
 
     assert_eq!(names(&searched), ["small.txt"]);
 }
+
+#[tokio::test]
+async fn a_file_name_with_a_newline_is_one_result_not_two_paths() {
+    let dir = tempfile::tempdir().unwrap();
+
+    git(dir.path(), &["init", "-q"]);
+    std::fs::write(dir.path().join("actual\nother.txt"), "needle here\n").unwrap();
+    std::fs::write(dir.path().join("other.txt"), "plain\n").unwrap();
+
+    let searched = git_search(dir.path(), &request("needle"), Arc::new(()))
+        .await
+        .unwrap();
+
+    assert_eq!(names(&searched), ["actual\nother.txt"]);
+}

@@ -5,6 +5,7 @@ use zenro_contract::ids::{ConversationId, ProjectId};
 
 use super::*;
 use crate::checkpoint::scratch_expiry::{WATCHED, watch};
+use crate::checkpoint::scratch_pin::claim;
 use crate::sync::poison_lock::lock;
 
 fn store(root: &Path) -> ProjectStore {
@@ -152,4 +153,38 @@ async fn idle_snapshots_expire_without_another_read() {
 
     assert!(!dir.exists());
     assert!(!lock(&WATCHED).contains(store.dir()));
+}
+
+#[test]
+fn a_snapshot_is_claimed_atomically_so_a_reader_never_pins_one_being_removed() {
+    let root = tempfile::tempdir().unwrap();
+    let store = store(root.path());
+    let chat = ConversationId::new_v7();
+    let dir = made(&store, chat);
+    let reading = Pin::of(&dir);
+
+    assert!(claim(&dir).is_none(), "a pinned snapshot is never claimed");
+    assert!(dir.exists());
+
+    drop(reading);
+
+    let doomed = claim(&dir).expect("an unpinned snapshot is claimed");
+
+    /* its files may still be going; no reader may list it */
+    assert!(!dir.exists() && doomed.exists());
+    assert!(kept_objects(&store, chat).is_empty());
+}
+
+#[test]
+fn a_removal_cut_short_by_a_crash_is_finished_by_the_next_trim() {
+    let root = tempfile::tempdir().unwrap();
+    let store = store(root.path());
+    let chat = ConversationId::new_v7();
+    let dir = made(&store, chat);
+    let doomed = claim(&dir).unwrap();
+
+    age(&doomed, GRACE * 2);
+    trim_all(&store, GRACE);
+
+    assert!(!doomed.exists());
 }

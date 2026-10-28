@@ -119,3 +119,54 @@ async fn the_daily_prune_reclaims_dropped_turns_and_keeps_every_kept_one_readabl
 
     assert_eq!(dry.status, 200, "{}", dry.body);
 }
+
+#[tokio::test]
+async fn a_pin_ref_left_by_a_crashed_sweep_does_not_protect_dropped_content_forever() {
+    let dir = tempfile::tempdir().unwrap();
+    let rig = rig(dir.path()).await;
+    let old = "one ".repeat(50_000);
+
+    big_turn(&rig, &old).await;
+    big_turn(&rig, &"two ".repeat(50_000)).await;
+    big_turn(&rig, &"three ".repeat(50_000)).await;
+
+    let store = store_of(dir.path());
+    let probe = dir.path().join("probe.txt");
+
+    std::fs::write(&probe, &old).unwrap();
+
+    let old_oid = git(&rig.repo, &["hash-object", probe.to_str().unwrap()]);
+    let (first_run, first_tree): (String, String) = database(dir.path())
+        .query_row(
+            "SELECT run_id, tree_id FROM checkpoints WHERE kind = 'end' ORDER BY checkpoint_id LIMIT 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+
+    /* the second turn's start holds the first turn's files too */
+    database(dir.path())
+        .execute(
+            "UPDATE checkpoints SET status = 'dropped', tree_id = NULL
+             WHERE checkpoint_id <= (SELECT checkpoint_id FROM checkpoints WHERE run_id <> ?1 AND kind = 'end' ORDER BY checkpoint_id LIMIT 1)",
+            [&first_run],
+        )
+        .unwrap();
+
+    /* the sweep that wrote this died before it could delete it */
+    let stale = Command::new("git")
+        .arg(format!("--git-dir={}", store.display()))
+        .args(["update-ref", "refs/keep/57", &first_tree])
+        .status()
+        .unwrap();
+
+    assert!(stale.success());
+    age_marker(&store);
+    big_turn(&rig, "three\n").await;
+    marker_is_fresh(&store).await;
+
+    assert!(
+        !holds(&store, &old_oid),
+        "a leftover pin kept a dropped turn alive"
+    );
+}

@@ -10,7 +10,7 @@ use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::turn_span::{SpanEnd, load_span};
 use crate::git::command::ToolError;
 use crate::git::diff_parse::PatchBudget;
-use crate::git::diff_stream::{Section, collect_patches};
+use crate::git::diff_stream::{PREFIXES, Section, collect_patches};
 use crate::op_error::OpError;
 
 const PATCH_BUDGET: Duration = Duration::from_secs(10);
@@ -103,6 +103,8 @@ async fn file_section(
         "-M",
         "--no-color",
         "--no-ext-diff",
+        PREFIXES[0],
+        PREFIXES[1],
         from,
         to,
         "--",
