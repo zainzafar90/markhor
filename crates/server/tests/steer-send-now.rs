@@ -8,7 +8,7 @@ use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use support::client::{Client, HttpReply};
 use support::flow::{command_status, for_command, journal, send_new, wait_status};
-use support::steer::live_turn;
+use support::steer::{live_turn, steer};
 
 async fn send_now(client: &Client, row: CommandId, run: RunId, text: &str) -> HttpReply {
     let body = json!({ "expected_run_id": run, "text": text });
@@ -122,6 +122,45 @@ async fn a_promoted_row_the_agent_missed_is_queued_again_once() {
         for_command(&journal(&client).await, "command.requeued", row),
         1
     );
+}
+
+#[tokio::test]
+async fn missed_steers_run_in_the_order_they_were_steered_not_the_order_they_were_queued() {
+    let dir = tempfile::tempdir().unwrap();
+    let live = live_turn(dir.path()).await;
+    let client = live.server.client();
+    let promoted = queued(&client, live.chat, "queued first").await;
+    let composer = CommandId::new_v7();
+
+    live.adapter.hold_steers(true);
+    assert_eq!(
+        steer(&client, live.chat, composer, live.run, "steered second")
+            .await
+            .status,
+        201
+    );
+    assert_eq!(
+        send_now(&client, promoted, live.run, "queued first")
+            .await
+            .status,
+        200
+    );
+    wait_status(&client, live.chat, promoted, CommandStatus::Steering).await;
+    live.adapter.hold_steers(false);
+    live.adapter
+        .barriers()
+        .release(zenro_adapter_fake::Point::MidStream);
+    wait_status(&client, live.chat, promoted, CommandStatus::Completed).await;
+
+    let starts: Vec<String> = live
+        .adapter
+        .starts()
+        .iter()
+        .skip(1)
+        .map(|start| start.text.clone())
+        .collect();
+
+    assert_eq!(starts, ["steered second", "queued first"]);
 }
 
 #[tokio::test]

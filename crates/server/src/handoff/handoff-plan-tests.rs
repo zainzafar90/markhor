@@ -137,6 +137,23 @@ fn picking_the_agent_the_last_turn_ran_on_undoes_the_pick_and_the_mode_change() 
 }
 
 #[test]
+fn a_fresh_pick_of_the_agent_the_pending_switch_left_never_resumes_its_session() {
+    let mut chat = chat_on(Harness::Claude, PermissionMode::Ask, PlanMode::Off);
+    let away = switched(plan_switch(&input(&chat, &pick(Harness::Codex, false), None)).unwrap());
+
+    chat.key = key(Harness::Codex);
+    chat.pending = away.pending.map(StoredPending::new);
+
+    let back = pick(Harness::Claude, true);
+    let done = switched(plan_switch(&input(&chat, &back, Some(entry(false)))).unwrap());
+    let pending = done.pending.unwrap();
+
+    assert_eq!(done.session.resume_session_id, None);
+    assert_eq!(pending.kind, SwitchKind::Fresh);
+    assert!(!pending.resumes);
+}
+
+#[test]
 fn picking_a_second_agent_keeps_the_original_baseline_for_the_undo() {
     let mut chat = chat_on(Harness::Claude, PermissionMode::Auto, PlanMode::Off);
     let first = pick(Harness::Codex, false);
