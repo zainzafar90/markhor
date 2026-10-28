@@ -46,6 +46,35 @@ ACP agents (Hermes, Gemini CLI and others) are configured with `zenro acp add <i
 prints a suggested command and needs `--yes`, any other agent takes `--command <binary> --arg <x>`. Restart the
 server to use it; the agent then appears in the new-chat picker. See [wave 6 ACP spec](docs/specs/2026-10-26-wave-6-acp-agents.md).
 
+## Update the Mac install
+
+The installer copies an existing build; it does not build. Build first, then install:
+
+```bash
+cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
+deploy/macos/install.sh
+```
+
+The install restarts Zenro, so running turns end. Check it took: `~/.local/bin/zenro device --help` lists `rename`.
+
+## Devices
+
+Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to each command (on the Mac, the binary is
+`~/.local/bin/zenro`).
+
+| Task | Command |
+|---|---|
+| Pair a new device (link works once, 10 min) | `zenro pair --host <host:port> --name <name>` |
+| List devices (tokens never shown) | `zenro device list` |
+| Rename one | `zenro device rename <id> <name>` |
+| Remove one; its requests stop | `zenro device revoke <id>` |
+| Shell in the browser (off by default) | `zenro device terminal <id> on` · `off` |
+| Mark the hub that drives chat moves | `zenro device hub <id> on` · `off` |
+| Mint a hub token for the VPS | `zenro device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-ip>:7420 --data-dir ~/.zenro'` |
+
+`<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
+recognise should be revoked.
+
 ## Check
 
 ```bash
