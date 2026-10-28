@@ -4,12 +4,18 @@ import type { AppSession } from "../app/app-session.ts";
 import type { Pairing } from "./environment-pairing.ts";
 import { environmentStatus, type EnvStatus } from "./environment-status.ts";
 
+export type PairingResult = { kind: "saved" } | { kind: "failed"; reason: string };
+
 export type PairingControls = {
   pairings: readonly Pairing[];
   problem: string | null;
   /* resolves to a problem, or null when paired */
   pair(link: string): Promise<string | null>;
-  unpair(url: string): void;
+  /* the token goes with the pairing */
+  unpair(url: string): PairingResult;
+  /* null goes back to the address label */
+  rename(url: string, name: string | null): PairingResult;
+  setOff(url: string, off: boolean): PairingResult;
 };
 
 /* the first session serves this page */

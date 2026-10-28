@@ -14,6 +14,7 @@ function memory(): DraftPort & { held: Map<string, Draft> } {
 
   return {
     held,
+    keys: async () => [...held.keys()],
     read: async (key) => held.get(key) ?? null,
     write: async (key, draft) => {
       held.set(key, draft);

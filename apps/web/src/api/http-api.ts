@@ -89,7 +89,8 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpStashApi(call),
     ...createHttpAgentCommandsApi(call),
     ...createHttpAttachmentApi(call, createBlobCall(options, fetcher)),
-    getEnvironment: () => call("GET", "/v1/environment", json(readEnvironmentInfo)),
+    getEnvironment: (signal) =>
+      call("GET", "/v1/environment", json(readEnvironmentInfo), undefined, undefined, signal),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),
     createConversation: (body) =>
       call("POST", "/v1/conversations", json(readConversationCreatedReply), body),

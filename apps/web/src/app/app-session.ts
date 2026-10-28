@@ -33,6 +33,8 @@ export type AppSession = {
   preloader: ChatPreloader;
   reportUnauthorized(): void;
   dispose(): void;
+  /* terminal; dispose stays reusable */
+  close(): Promise<void>;
 };
 
 export type AppSessionOptions = {
@@ -98,6 +100,14 @@ export function createAppSession(options: AppSessionOptions): AppSession {
       sync.stop();
       outbox.dispose();
       staging.dispose();
+    },
+    close: () => {
+      preloader.dispose();
+      sync.close();
+      outbox.close();
+      staging.dispose();
+
+      return options.snapshots?.close() ?? Promise.resolve();
     },
   };
 }

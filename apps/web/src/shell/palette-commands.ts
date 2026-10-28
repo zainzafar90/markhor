@@ -115,6 +115,10 @@ export function paletteCommands(
           inputs.actions.openView({ kind: "agents", envKey: inputs.currentEnv });
           return;
         }
+        case "connections": {
+          inputs.actions.openView({ kind: "connections" });
+          return;
+        }
         case "settings": {
           inputs.showSettings();
           return;

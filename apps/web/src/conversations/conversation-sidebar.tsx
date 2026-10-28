@@ -21,7 +21,6 @@ export type SidebarProps = {
   onSearch(): void;
   onArchived(): void;
   onCreate(): void;
-  onOpenWorktrees(envKey: string): void;
 };
 
 export function ConversationSidebar(props: SidebarProps): ReactElement {
@@ -83,7 +82,6 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
             picker={props.harness.picker}
             acpAgents={props.harness.acpAgents}
             onChoose={props.harness.choose}
-            onOpenWorktrees={props.onOpenWorktrees}
           />
         )}
       </nav>

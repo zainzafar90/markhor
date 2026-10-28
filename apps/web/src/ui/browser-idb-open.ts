@@ -41,3 +41,28 @@ export function openIdb<P>(options: IdbOpen<P>): Promise<P | null> {
     }
   });
 }
+
+/* absent holds nothing; blocked may hold data */
+export type IdbAccess<P> =
+  | { kind: "open"; port: P }
+  | { kind: "absent" }
+  | { kind: "blocked"; reason: string };
+
+export async function accessIdb<P>(
+  options: Omit<IdbOpen<P>, "unavailable">,
+): Promise<IdbAccess<P>> {
+  if (options.factory === undefined) {
+    return { kind: "absent" };
+  }
+
+  let reason = "unavailable";
+  const port = await openIdb({
+    ...options,
+    unavailable(why) {
+      reason = why instanceof Error ? why.message : String(why);
+      return null;
+    },
+  });
+
+  return port === null ? { kind: "blocked", reason } : { kind: "open", port };
+}

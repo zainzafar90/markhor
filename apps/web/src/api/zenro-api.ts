@@ -96,7 +96,7 @@ export type ZenroApi = WorkspaceApi &
   StashApi &
   AttachmentApi &
   AgentCommandsApi & {
-    getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
+    getEnvironment(signal?: AbortSignal): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;
     createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
     renameConversation(

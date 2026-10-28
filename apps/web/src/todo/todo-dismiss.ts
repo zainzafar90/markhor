@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 
-const PREFIX = "zenro.todo.dismissed.";
+export const TODO_DISMISSED_PREFIX = "zenro.todo.dismissed.";
 
 /* short and stable; the list itself can be 50 KB */
 export function signatureHash(signature: string): string {
@@ -21,7 +21,7 @@ export function readDismissed(
   conversationId: string,
 ): string | null {
   try {
-    return storage?.getItem(PREFIX + conversationId) ?? null;
+    return storage?.getItem(TODO_DISMISSED_PREFIX + conversationId) ?? null;
   } catch {
     return null;
   }
@@ -29,7 +29,7 @@ export function readDismissed(
 
 function saveDismissed(storage: SettingStorage | null, conversationId: string, hash: string): void {
   try {
-    storage?.setItem(PREFIX + conversationId, hash);
+    storage?.setItem(TODO_DISMISSED_PREFIX + conversationId, hash);
   } catch {
     /* still hidden for this visit */
   }

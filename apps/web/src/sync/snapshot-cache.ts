@@ -25,10 +25,14 @@ export type SnapshotPort = {
 export type SnapshotCache = TranscriptSnapshots & {
   retain(environmentId: string, generation: number): Promise<void>;
   clear(): Promise<void>;
+  /* drains queued writes, then ignores new ones */
+  close(): Promise<void>;
 };
 
 export type SnapshotCacheOptions = {
   port: Promise<SnapshotPort | null>;
+  /* the server these snapshots belong to */
+  origin: string;
   scope(): string | null;
   now(): number;
   limit?: number;
@@ -55,24 +59,36 @@ export function isSnapshotMeta(value: unknown): value is SnapshotMeta {
   );
 }
 
-/* other scopes, and anything past the newest few */
+/* the bar stops one port matching another */
+export function belongsToOrigin(meta: SnapshotMeta, origin: string): boolean {
+  return meta.scope.startsWith(`${origin}|`);
+}
+
+/* old tokens, and anything past the limit */
 export function staleSnapshotKeys(
   all: readonly SnapshotMeta[],
+  origin: string,
   scope: string,
   limit: number,
 ): string[] {
-  const mine = all.filter((meta) => meta.scope === scope).toSorted((a, b) => b.savedAt - a.savedAt);
+  const own = all.filter((meta) => belongsToOrigin(meta, origin));
+  const mine = own.filter((meta) => meta.scope === scope).toSorted((a, b) => b.savedAt - a.savedAt);
   const kept = new Set(mine.slice(0, limit).map((meta) => meta.key));
 
-  return all.filter((meta) => !kept.has(meta.key)).map((meta) => meta.key);
+  return own.filter((meta) => !kept.has(meta.key)).map((meta) => meta.key);
 }
 
 export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCache {
   const limit = options.limit ?? SNAPSHOT_LIMIT;
   let writes: Promise<void> = Promise.resolve();
+  let closed = false;
 
   /* writes run one at a time; failures only log */
   function enqueue(what: string, write: (port: SnapshotPort) => Promise<void>): Promise<void> {
+    if (closed) {
+      return writes;
+    }
+
     writes = writes.then(async () => {
       const port = await options.port;
 
@@ -141,18 +157,31 @@ export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCach
 
       return enqueue("save", async (port) => {
         await port.write(meta, page);
-        await port.remove(staleSnapshotKeys(await port.readMeta(), scope, limit));
+        await port.remove(staleSnapshotKeys(await port.readMeta(), options.origin, scope, limit));
       });
     },
     retain(environmentId, generation) {
       return enqueue("prune", async (port) => {
         const stale = (await port.readMeta()).filter(
-          (meta) => meta.environmentId !== environmentId || meta.generation !== generation,
+          (meta) =>
+            belongsToOrigin(meta, options.origin) &&
+            (meta.environmentId !== environmentId || meta.generation !== generation),
         );
 
         await port.remove(stale.map((meta) => meta.key));
       });
     },
-    clear: () => enqueue("clear", (port) => port.clear()),
+    clear: () =>
+      enqueue("clear", async (port) => {
+        const own = (await port.readMeta()).filter((meta) => belongsToOrigin(meta, options.origin));
+
+        await port.remove(own.map((meta) => meta.key));
+      }),
+    close() {
+      const drained = writes;
+
+      closed = true;
+      return drained;
+    },
   };
 }
