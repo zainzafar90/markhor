@@ -5,8 +5,9 @@ use tauri::{AppHandle, Manager};
 
 use crate::server::choice::Candidate;
 use crate::server::spawn::{Spawned, server_log, start};
-use crate::shell::connect::{attach, fail, load_settings, set_phase};
-use crate::shell::settings;
+use crate::shell::attach::attach_or_fail;
+use crate::shell::connect::{fail, load_settings, set_phase};
+use crate::shell::settings_update::update;
 use crate::shell::state::{Phase, Shell};
 use crate::tracker::run::backoff;
 use crate::tray::state::Link;
@@ -31,17 +32,18 @@ async fn spawn_server(app: &AppHandle) -> Result<Spawned, String> {
 
 fn set_port(app: &AppHandle, port: u16) -> Result<(), String> {
     let path = app.state::<Shell>().settings_path.clone();
-    let mut loaded = settings::load(&path)?;
-    let host = loaded
-        .local_server
-        .bind
-        .rsplit_once(':')
-        .map(|(host, _)| host.to_owned())
-        .unwrap_or_else(|| "127.0.0.1".to_owned());
 
-    loaded.local_server.bind = format!("{host}:{port}");
-    settings::validate(&loaded)?;
-    settings::save(&path, &loaded)
+    update(&path, |loaded| {
+        let host = loaded
+            .local_server
+            .bind
+            .rsplit_once(':')
+            .map(|(host, _)| host.to_owned())
+            .unwrap_or_else(|| "127.0.0.1".to_owned());
+
+        loaded.local_server.bind = format!("{host}:{port}");
+        Ok(())
+    })
 }
 
 /* B4: opt-in; it keeps running after quit */
@@ -74,7 +76,7 @@ fn adopt(app: &AppHandle, spawned: Spawned) {
     };
 
     watch(app, spawned.child, spawned.origin);
-    attach(app, candidate, Some(spawned.pair_url));
+    attach_or_fail(app, candidate, Some(spawned.pair_url));
 }
 
 fn watch(app: &AppHandle, mut child: Child, origin: String) {
@@ -114,9 +116,21 @@ fn on_exit(app: AppHandle, origin: String, uptime: Duration, status: std::io::Re
     tauri::async_runtime::spawn(restart(app, origin, failures));
 }
 
+fn selected(current: Option<&str>, origin: &str) -> bool {
+    current == Some(origin)
+}
+
+fn is_selected(app: &AppHandle, origin: &str) -> bool {
+    selected(app.state::<Shell>().server_origin().as_deref(), origin)
+}
+
 async fn restart(app: AppHandle, origin: String, mut failures: u32) {
     loop {
         if failures > MAX_QUICK_EXITS {
+            if !is_selected(&app, &origin) {
+                return log::warn!("unselected own server at {origin} keeps failing");
+            }
+
             let see =
                 server_log().map_or_else(|error| error, |log| format!("see {}", log.display()));
 
@@ -130,12 +144,31 @@ async fn restart(app: AppHandle, origin: String, mut failures: u32) {
 
         match spawn_server(&app).await {
             Ok(spawned) if spawned.origin == origin => return watch(&app, spawned.child, origin),
-            Ok(spawned) => return adopt(&app, spawned),
+            Ok(spawned) if is_selected(&app, &origin) => return adopt(&app, spawned),
+            Ok(spawned) => return watch(&app, spawned.child, spawned.origin),
             Err(message) => {
                 log::warn!("restart of own server failed: {message}");
                 failures += 1;
                 app.state::<Shell>().lock().own_failures = failures;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failure_shows_only_while_that_server_is_selected() {
+        assert!(selected(
+            Some("http://127.0.0.1:7420"),
+            "http://127.0.0.1:7420"
+        ));
+        assert!(!selected(
+            Some("https://box.ts.net"),
+            "http://127.0.0.1:7420"
+        ));
+        assert!(!selected(None, "http://127.0.0.1:7420"));
     }
 }

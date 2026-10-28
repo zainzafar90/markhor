@@ -93,7 +93,7 @@ mod tests {
         let bridge = include_str!("../window/page-bridge.js");
         let app = include_str!("../desktop-app.rs");
         let build = include_str!("../../build.rs");
-        let connect = include_str!("../shell/connect-flow.rs");
+        let connect = include_str!("../shell/server-attach.rs");
 
         assert!(bridge.contains("shell.speechEvent = "));
 
