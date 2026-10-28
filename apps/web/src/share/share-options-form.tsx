@@ -1,9 +1,10 @@
-import { useId, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import type { ShareFormat, ShareInclude } from "../contract/share-contract.ts";
 import { Segmented } from "../ui/segmented.tsx";
 import { rangeProblem, setInclude, type ShareOptions } from "./share-options.ts";
-import type { TurnChoice, TurnChoices } from "./use-share-turns.ts";
+import { ShareTurnSelect } from "./share-turn-select.tsx";
+import type { TurnChoices } from "./use-share-turns.ts";
 
 const FORMATS = [
   { value: "markdown", label: "Markdown" },
@@ -18,39 +19,9 @@ const INCLUDES: ReadonlyArray<{ key: keyof ShareInclude; label: string }> = [
   { key: "bookmarks", label: "Bookmarks" },
 ];
 
-function TurnSelect(props: {
-  label: string;
-  open: string;
-  value: number | null;
-  choices: readonly TurnChoice[];
-  onPick(ordinal: number | null): void;
-}): ReactElement {
-  const id = useId();
-  const known = props.choices.some((choice) => choice.ordinal === props.value);
-
-  return (
-    <div className="form-field">
-      <label htmlFor={id}>{props.label}</label>
-      <select
-        id={id}
-        value={props.value === null ? "" : String(props.value)}
-        onChange={(event) =>
-          props.onPick(event.target.value === "" ? null : Number(event.target.value))
-        }
-      >
-        <option value="">{props.open}</option>
-        {props.value !== null && !known && <option value={props.value}>This turn</option>}
-        {props.choices.map((choice) => (
-          <option key={choice.ordinal} value={choice.ordinal}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export function ShareOptionsForm(props: {
+  envKey: string;
+  conversationId: string;
   options: ShareOptions;
   turns: TurnChoices;
   onChange(options: ShareOptions): void;
@@ -69,20 +40,30 @@ export function ShareOptionsForm(props: {
       />
       <fieldset className="share-range">
         <legend>Range</legend>
-        <TurnSelect
+        <ShareTurnSelect
+          envKey={props.envKey}
+          conversationId={props.conversationId}
           label="From"
           open="Start of chat"
           value={options.range.from}
           choices={choices}
           onPick={(from) => props.onChange({ ...options, range: { ...options.range, from } })}
         />
-        <TurnSelect
+        <ShareTurnSelect
+          envKey={props.envKey}
+          conversationId={props.conversationId}
           label="To"
           open="End of chat"
           value={options.range.to}
           choices={choices}
           onPick={(to) => props.onChange({ ...options, range: { ...options.range, to } })}
         />
+        {choices.some((choice) => choice.grouped) && (
+          <p className="share-note">
+            This large chat offers the first turn of each group. Each choice selects only the named
+            turn, not the whole group.
+          </p>
+        )}
         {props.turns.kind === "failed" && (
           <p className="share-note" role="status">
             The turn list could not be loaded, so the range stays as set.

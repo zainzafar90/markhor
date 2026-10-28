@@ -5,6 +5,7 @@ import { withTail } from "./markdown-tail.ts";
 import { untrustedBlocks } from "./markdown-untrusted.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 import { useParsedMarkdown } from "./use-parsed-markdown.ts";
+import { MarkdownFootnoteContext } from "./rich-footnote-link.ts";
 
 function ParsedBody(props: {
   doc: MdDocument;
@@ -50,13 +51,15 @@ export function MarkdownText(props: {
   }
 
   return (
-    <div className="markdown">
-      <ParsedBody
-        doc={parsed.doc}
-        parsedLength={parsed.text.length}
-        text={text}
-        untrusted={untrusted}
-      />
-    </div>
+    <MarkdownFootnoteContext value={slot}>
+      <div className="markdown">
+        <ParsedBody
+          doc={parsed.doc}
+          parsedLength={parsed.text.length}
+          text={text}
+          untrusted={untrusted}
+        />
+      </div>
+    </MarkdownFootnoteContext>
   );
 }

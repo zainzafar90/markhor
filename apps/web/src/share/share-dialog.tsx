@@ -29,7 +29,9 @@ export function ShareDialog(props: {
   const turns = useShareTurns(props.envKey, props.conversationId);
   const { view, fetchFull } = useShareExport(props.envKey, props.conversationId, options);
   const theme = useMemo(() => currentTheme(), []);
-  const renderer = useHtmlRenderer(options.format === "html");
+  const result = view.kind === "ready" ? view.result : null;
+  const items = result?.body.kind === "items" ? result.body.items : null;
+  const renderer = useHtmlRenderer(options.format === "html", items);
   const ready = view.kind === "ready" && rangeProblem(options.range) === null;
 
   return (
@@ -39,7 +41,13 @@ export function ShareDialog(props: {
           “{props.title}” becomes a file you send yourself. Nothing is uploaded, and keys and tokens
           are hidden.
         </p>
-        <ShareOptionsForm options={options} turns={turns} onChange={setOptions} />
+        <ShareOptionsForm
+          envKey={props.envKey}
+          conversationId={props.conversationId}
+          options={options}
+          turns={turns}
+          onChange={setOptions}
+        />
         <SharePreview view={view} theme={theme} renderer={renderer} />
         <p className="share-note">Check the preview: hiding values is best effort.</p>
         <ShareActions format={options.format} theme={theme} ready={ready} fetchFull={fetchFull} />

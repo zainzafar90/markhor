@@ -1,0 +1,132 @@
+.shell-resize {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.shell-resize:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.shell-resize-sidebar {
+  right: 0;
+}
+
+.shell-resize-panel {
+  left: 0;
+}
+
+@media (width >= 1024px) {
+  .app.app {
+    --shell-sidebar-min: 242px;
+    --shell-sidebar-max: 400px;
+    --shell-panel-min: 320px;
+    --shell-panel-max: 780px;
+    --shell-resize-gap: 0px;
+    --shell-pane-reserve: 0px;
+    --shell-resize-budget: calc(
+      100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - var(--rail-width) -
+        var(--chat-floor) - var(--shell-resize-gap)
+    );
+    --sidebar-width: min(
+      var(--shell-sidebar-preferred, 268px),
+      var(--shell-sidebar-max),
+      var(--shell-resize-budget) - var(--shell-pane-reserve)
+    );
+    --panel-width: min(
+      var(--shell-panel-preferred, 320px),
+      var(--shell-resize-budget) - var(--sidebar-width)
+    );
+    --diff-width: min(
+      var(--shell-diff-preferred, min(52vw, 780px)),
+      var(--shell-resize-budget) - var(--sidebar-width)
+    );
+  }
+
+  .app.app:has(.deck) {
+    --shell-resize-gap: calc(2 * var(--space-2));
+    --deck-width: min(
+      var(--shell-sidebar-preferred, 330px),
+      var(--shell-sidebar-max),
+      var(--shell-resize-budget) - var(--shell-pane-reserve)
+    );
+    --sidebar-width: var(--deck-width);
+  }
+
+  .sidebar-wrap:has(> .shell-resize) {
+    position: relative;
+  }
+
+  .shell-resize-sidebar {
+    display: block;
+  }
+}
+
+@media (width >= 1120px) {
+  .app.app[data-pane="panel"] {
+    --shell-pane-reserve: var(--shell-panel-min);
+
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--panel-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="panel"] {
+    position: relative;
+  }
+
+  .app.app.app .right-pane[data-pane="panel"] > .shell-resize {
+    display: block;
+    background: transparent;
+  }
+}
+
+@media (width >= 1280px) {
+  .app.app:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) {
+    --shell-pane-reserve: 360px;
+    --shell-panel-min: 360px;
+
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--diff-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) {
+    position: relative;
+  }
+
+  .app.app.app
+    .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"])
+    > .shell-resize {
+    display: block;
+    background: transparent;
+  }
+}
+
+.shell-resize::after {
+  position: absolute;
+  inset: var(--space-4) calc(50% - 1px);
+  background: transparent;
+  content: "";
+}
+
+.shell-resize:is(:hover, :focus-visible)::after {
+  background: var(--border-strong);
+}
+
+@media (any-pointer: coarse) {
+  .shell-resize {
+    width: var(--tap-height);
+  }
+}

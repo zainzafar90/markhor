@@ -4,16 +4,16 @@ import type {
   FrameClient,
   FrameClientOptions,
   FramePort,
+  FrameJob as Job,
 } from "./rich-diagram-frame-types.ts";
-import type { DiagramTheme, FrameReply } from "./rich-diagram-protocol.ts";
+import type { FrameReply } from "./rich-diagram-protocol.ts";
 
-type Job = {
-  id: number;
-  source: string;
-  theme: DiagramTheme;
-  settled: boolean;
-  settle(result: DiagramResult): void;
-};
+function finish(job: Job, result: DiagramResult): void {
+  if (!job.settled) {
+    job.settled = true;
+    job.settle(result);
+  }
+}
 
 export function createFrameClient(options: FrameClientOptions): FrameClient {
   const queue: Job[] = [];
@@ -35,13 +35,6 @@ export function createFrameClient(options: FrameClientOptions): FrameClient {
     if (idleTimer !== null) {
       clearTimeout(idleTimer);
       idleTimer = null;
-    }
-  }
-
-  function finish(job: Job, result: DiagramResult): void {
-    if (!job.settled) {
-      job.settled = true;
-      job.settle(result);
     }
   }
 
@@ -192,6 +185,12 @@ export function createFrameClient(options: FrameClientOptions): FrameClient {
           }
 
           finish(queued, { kind: "cancelled" });
+
+          if (current === queued) {
+            current = null;
+            teardown();
+            pump();
+          }
         },
       };
     },

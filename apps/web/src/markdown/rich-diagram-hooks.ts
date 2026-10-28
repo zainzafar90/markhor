@@ -19,16 +19,13 @@ export function useNearViewport(ref: RefObject<Element | null>): boolean {
   useEffect(() => {
     const element = ref.current;
 
-    if (near || element === null) {
+    if (element === null) {
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
+        setNear(entries.some((entry) => entry.isIntersecting));
       },
       { rootMargin: NEAR_MARGIN },
     );
@@ -36,7 +33,7 @@ export function useNearViewport(ref: RefObject<Element | null>): boolean {
     observer.observe(element);
 
     return () => observer.disconnect();
-  }, [ref, near]);
+  }, [ref]);
 
   return near;
 }
@@ -83,12 +80,20 @@ export function useDiagramDraw(source: string, theme: ThemeRead, enabled: boolea
     };
   }, [enabled, theme, limit, cached, service, source, key]);
 
+  if (!enabled && settled !== null) {
+    setSettled(null);
+  }
+
   if (theme.kind === "failed") {
     return { kind: "failed", reason: theme.reason };
   }
 
   if (limit !== null) {
     return { kind: "failed", reason: limit };
+  }
+
+  if (!enabled) {
+    return { kind: "waiting" };
   }
 
   return stateOf(cached ?? (ready && settled?.key === key ? settled.result : undefined), enabled);

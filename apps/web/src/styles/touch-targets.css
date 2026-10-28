@@ -1,5 +1,5 @@
 /* phones: every shell action is a 44 px target */
-@media (max-width: 640px) {
+@media (max-width: 640px), (any-pointer: coarse) {
   .pane-header .icon-button,
   .session-panel-head .icon-button,
   .sidebar .icon-button {
@@ -17,7 +17,10 @@
   .panel-card-head,
   .ship-actions .button,
   .commit-box .button,
-  .changed-files {
+  .changed-files,
+  .composer-controls .control-trigger,
+  .composer-controls .model-trigger {
+    min-width: var(--tap-height);
     min-height: var(--tap-height);
   }
 

@@ -4,6 +4,7 @@ import type { PrWrite } from "../contract/pull-request-write-contract.ts";
 import { manageActions, type ManageAction } from "./pr-manage-model.ts";
 import { usePrScope } from "./pr-scope.ts";
 import type { PrWriter } from "./pr-write-state.ts";
+import { prWriteAllowed } from "./pr-write-allowed.ts";
 
 const LABELS: Record<ManageAction, string> = {
   ready: "Mark ready for review",
@@ -24,9 +25,13 @@ export function PrStateActions(props: { writer: PrWriter }): ReactElement | null
   const { writer } = props;
   const [confirming, setConfirming] = useState(false);
   const actions = manageActions(scope.detail.header.state);
-  const locked = !scope.online || writer.state.kind === "sending";
+  const locked = !prWriteAllowed(scope.online, writer.state.kind === "sending");
 
   function run(action: ManageAction): void {
+    if (locked) {
+      return;
+    }
+
     setConfirming(false);
     void writer.send(WRITES[action], scope.head);
   }
@@ -55,7 +60,12 @@ export function PrStateActions(props: { writer: PrWriter }): ReactElement | null
           <button type="button" className="button small" onClick={() => setConfirming(false)}>
             Keep open
           </button>
-          <button type="button" className="button small primary" onClick={() => run("close")}>
+          <button
+            type="button"
+            className="button small primary"
+            disabled={locked}
+            onClick={() => run("close")}
+          >
             Close pull request
           </button>
         </div>

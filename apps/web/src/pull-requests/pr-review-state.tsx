@@ -6,10 +6,9 @@ import { holdHandlers } from "./pr-line-press.ts";
 import { usePrDraft } from "./pr-draft-state.ts";
 import { PrReviewContext, type PrReview } from "./pr-review-context.ts";
 import { addLineComment, removeLineComment } from "./pr-review-draft.ts";
+import { reviewEditBlock, REVIEW_BUSY } from "./pr-review-edit.ts";
 import { isMarked } from "./pr-review-mark.ts";
 import { usePrScope } from "./pr-scope.ts";
-
-const LOADING = "Reading your saved review. Try again in a moment.";
 
 /* one review draft per pull request, shared by the Files tab and the tray */
 export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
@@ -31,12 +30,15 @@ export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
   );
   const review: PrReview = {
     draft: state.draft,
+    posting: state.posting,
     comments,
     saved: state.saved,
     saveError: state.saveError,
     add(comment) {
-      if (!state.ready) {
-        return { kind: "loading", message: LOADING };
+      const block = reviewEditBlock(state.ready, state.posting);
+
+      if (block !== null) {
+        return { kind: "loading", message: block };
       }
 
       const out = addLineComment(state.draft, comment, scope.head);
@@ -45,7 +47,9 @@ export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
         return out;
       }
 
-      state.update(out.draft);
+      if (!state.update(out.draft)) {
+        return { kind: "loading", message: REVIEW_BUSY };
+      }
 
       return { kind: "added" };
     },
@@ -53,9 +57,7 @@ export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
     setSummary: (text) => state.update({ text }),
     setVerdict: (verdict) => state.update({ verdict }),
     discard: state.discard,
-    revision: state.revision,
-    mark: state.mark,
-    afterSent: state.afterSent,
+    post: state.post,
   };
 
   return (

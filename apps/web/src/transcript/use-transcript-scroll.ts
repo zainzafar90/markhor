@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { observeTranscriptHeights } from "./transcript-resize.ts";
 import { useFollowState } from "./use-follow-state.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useSettledOverscan } from "./use-settled-overscan.ts";
@@ -175,15 +176,10 @@ export function useTranscriptScroll(
       return;
     }
 
-    const observer = new ResizeObserver(() => {
+    return observeTranscriptHeights(content, element, () => {
       layoutChanged();
       pin(virtualizer);
     });
-
-    observer.observe(content);
-    observer.observe(element);
-
-    return () => observer.disconnect();
   }, [layoutChanged, pin, virtualizer]);
 
   return {

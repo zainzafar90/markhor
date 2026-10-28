@@ -7,6 +7,7 @@ import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { refreshDetail } from "./pr-queries.ts";
 import { usePrScope } from "./pr-scope.ts";
 import { writeFailure, type WriteFailure } from "./pr-write-copy.ts";
+import { prWriteAllowed } from "./pr-write-allowed.ts";
 
 export type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | WriteFailure;
 
@@ -19,7 +20,7 @@ export type PrWriter = {
 
 /* one write at a time per form; the lock holds until the reply */
 export function usePrWriter(): PrWriter {
-  const { projectId, number, envLabel } = usePrScope();
+  const { projectId, number, envLabel, online } = usePrScope();
   const session = useAppSession();
   const client = useQueryClient();
   const [state, setState] = useState<PrWriteState>({ kind: "idle" });
@@ -30,7 +31,7 @@ export function usePrWriter(): PrWriter {
     head: string,
     draftRevision: number | null = null,
   ): Promise<boolean> {
-    if (busy.current) {
+    if (!prWriteAllowed(online, busy.current)) {
       return false;
     }
 

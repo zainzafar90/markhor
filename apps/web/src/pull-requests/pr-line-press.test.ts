@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createHold } from "./pr-line-press.ts";
+import { createHold, createLineDrag } from "./pr-line-press.ts";
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -34,4 +34,32 @@ test("lifting the finger early cancels the hold so a scroll or tap is not a comm
   await wait(50);
 
   assert.equal(held, 0);
+});
+
+test("dragging to another line resets the anchor then extends the review selection", () => {
+  const drag = createLineDrag();
+  const calls: string[] = [];
+  const first = {};
+  const last = {};
+
+  drag.start(1, first, () => calls.push("anchor"));
+  assert.equal(calls.length, 0);
+  drag.finish(1, last, () => calls.push("head"));
+  assert.deepEqual(calls, ["anchor", "head"]);
+});
+
+test("a single-line press selects once and cancellation never selects", () => {
+  const drag = createLineDrag();
+  const row = {};
+  let selections = 0;
+
+  drag.start(1, row, () => (selections += 1));
+  drag.finish(2, row, () => (selections += 1));
+  assert.equal(selections, 0);
+  drag.finish(1, row, () => (selections += 1));
+  assert.equal(selections, 1);
+  drag.start(1, row, () => (selections += 1));
+  drag.cancel();
+  drag.finish(1, row, () => (selections += 1));
+  assert.equal(selections, 1);
 });

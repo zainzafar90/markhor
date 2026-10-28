@@ -2,15 +2,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type {
-  PrDraftBody,
-  PrDraftKind,
-  PrDraftList,
-} from "../contract/pull-request-draft-contract.ts";
+import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
-import { settled, type Failed } from "../git/turn-load.ts";
 import { useLatest } from "../ui/use-latest.ts";
-import type { PrSession } from "./pr-queries.ts";
+import { prDraftsQuery, type PrDraftKey, type PrDraftsLoad } from "./pr-draft-query.ts";
+import { draftWrites } from "./pr-draft-writes.ts";
 import {
   createSaveTimer,
   DRAFT_SAVE_MS,
@@ -22,46 +18,19 @@ import {
   isEmptyDraft,
 } from "./pr-draft-model.ts";
 
-export type PrDraftsLoad = { kind: "ok"; list: PrDraftList } | Failed<PrDraftList>;
-
-const STALE_MS = 30_000;
-
-export function prDraftsQuery(session: PrSession, projectId: string, number: number) {
-  return {
-    queryKey: prDraftsKey(session.environment.key, projectId, number),
-    staleTime: STALE_MS,
-    queryFn: async (): Promise<PrDraftsLoad> => {
-      const result = await session.api.getPrDrafts(projectId, number);
-
-      return settled(session, result, (list) => ({ kind: "ok", list }));
-    },
-  };
-}
-
 export type PrDraftState = {
   draft: PrDraftBody;
+  posting: boolean;
   /* the server's copy has been read */
   ready: boolean;
   /* the server holds exactly what is shown */
   saved: boolean;
   /* a save failed; the edit stays here */
   saveError: string | null;
-  update(patch: Partial<PrDraftBody>): void;
+  update(patch: Partial<PrDraftBody>): boolean;
   discard(): Promise<boolean>;
-  /* the server drops the row it sent; this only reads the list again */
-  /* the saved revision a send is made of, or null when nothing is saved */
-  revision(): number | null;
-  /* count the edits now; give it to afterSent */
-  mark(): number;
-  afterSent(mark: number): Promise<void>;
+  post(send: (revision: number | null) => Promise<boolean>): Promise<boolean>;
   flush(): void;
-};
-
-export type PrDraftKey = {
-  projectId: string;
-  number: number;
-  kind: PrDraftKind;
-  threadId: string | null;
 };
 
 /* edits show now; the server copy lags */
@@ -71,11 +40,14 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
   const client = useQueryClient();
   const query = useQuery(prDraftsQuery(session, projectId, number));
   const [local, setLocal] = useState<PrDraftBody | null>(null);
+  const [posting, setPosting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const held = useRef<PrDraftBody | null>(null);
   const edits = useRef(0);
   const builtOn = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof createSaveTimer> | null>(null);
+  const writes = useRef(draftWrites(session.environment.key, key));
+  const busy = useRef(false);
   const listKey = prDraftsKey(session.environment.key, projectId, number);
   const load = query.data;
   const server = load?.kind === "ok" ? findDraft(load.list.drafts, kind, threadId) : null;
@@ -110,7 +82,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
     }
   }
 
-  const saver = useLatest(save);
+  const saver = useLatest(() => writes.current.run(save));
 
   /* the key is fixed for a mount */
   useEffect(() => {
@@ -123,10 +95,15 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
 
   return {
     draft: local ?? server ?? emptyDraft(kind, threadId),
+    posting,
     ready: load?.kind === "ok",
     saved: local === null && server !== null,
     saveError,
     update(patch) {
+      if (busy.current) {
+        return false;
+      }
+
       const next = { ...(local ?? server ?? emptyDraft(kind, threadId)), ...patch };
 
       if (local === null) {
@@ -137,39 +114,84 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
       edits.current += 1;
       setLocal(next);
       timer.current?.touch();
+
+      return true;
     },
-    async discard() {
+    discard() {
+      if (busy.current) {
+        return Promise.resolve(false);
+      }
+
+      busy.current = true;
+      setPosting(true);
       timer.current?.cancel();
       held.current = null;
       setLocal(null);
 
-      const result = await session.api.discardPrDraft(projectId, number, {
-        kind,
-        thread_id: threadId,
-      });
+      return writes.current
+        .run(async () => {
+          const result = await session.api.discardPrDraft(projectId, number, {
+            kind,
+            thread_id: threadId,
+          });
 
-      if (result.kind !== "ok") {
-        setSaveError("Couldn't discard this draft on the server.");
+          if (result.kind !== "ok") {
+            setSaveError("Couldn't discard this draft on the server.");
 
-        return false;
-      }
+            return false;
+          }
 
-      const fresh: PrDraftsLoad = { kind: "ok", list: result.value };
+          const fresh: PrDraftsLoad = { kind: "ok", list: result.value };
 
-      client.setQueryData(listKey, fresh);
+          client.setQueryData(listKey, fresh);
 
-      return true;
+          return true;
+        })
+        .finally(() => {
+          busy.current = false;
+          setPosting(false);
+        });
     },
-    revision: () => displayedRevision(local !== null, builtOn.current, savedRevision),
-    mark: () => edits.current,
-    async afterSent(mark) {
-      if (!editsAfterSend(edits.current, mark)) {
-        timer.current?.cancel();
-        held.current = null;
-        setLocal(null);
+    post(send) {
+      if (busy.current) {
+        return Promise.resolve(false);
       }
 
-      await client.invalidateQueries({ queryKey: listKey });
+      const mark = edits.current;
+
+      busy.current = true;
+      setPosting(true);
+      timer.current?.cancel();
+
+      return writes.current
+        .run(async () => {
+          const latest = client.getQueryData<PrDraftsLoad>(listKey);
+          const saved =
+            latest?.kind === "ok" ? findRevision(latest.list.drafts, kind, threadId) : null;
+          const revision = displayedRevision(local !== null, builtOn.current, saved);
+
+          if (!(await send(revision))) {
+            if (held.current !== null) {
+              timer.current?.touch();
+            }
+
+            return false;
+          }
+
+          if (!editsAfterSend(edits.current, mark)) {
+            timer.current?.cancel();
+            held.current = null;
+            setLocal(null);
+          }
+
+          await client.invalidateQueries({ queryKey: listKey });
+
+          return true;
+        })
+        .finally(() => {
+          busy.current = false;
+          setPosting(false);
+        });
     },
     flush: () => timer.current?.flush(),
   };

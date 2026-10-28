@@ -1,7 +1,8 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
+import { useCommitDraft } from "../git/commit-draft.ts";
 import { CommitBox } from "../git/commit-box.tsx";
 import { progressLabel } from "../git/git-progress.ts";
 import { shipActions, type ShipAction, type ShipActionId } from "../git/ship-actions.ts";
@@ -25,7 +26,8 @@ export function HeaderShip(props: {
 }): ReactElement | null {
   const session = useAppSession();
   const { status } = props.bar;
-  const [committing, setCommitting] = useState(false);
+  const [draft, setDraft] = useCommitDraft(session.environment.key, props.conversationId);
+  const committing = draft !== null;
   const { state, run, answer, reset } = useGitAction(session, props.conversationId, {
     envLabel: props.envLabel,
     baseBranch: status?.base_branch,
@@ -52,7 +54,7 @@ export function HeaderShip(props: {
           disabled={commit.reason !== null || busy}
           title={commit.reason ?? undefined}
           aria-expanded={committing}
-          onClick={() => setCommitting(!committing)}
+          onClick={() => setDraft(committing ? null : { edited: null, unticked: [] })}
         >
           Commit
         </button>
@@ -70,15 +72,17 @@ export function HeaderShip(props: {
       )}
       {(committing || feedback) && (
         <div className="header-pop">
-          {committing && (
+          {draft !== null && (
             <CommitBox
               title={props.title}
+              draft={draft}
+              onDraft={setDraft}
               files={status.files}
               truncated={status.files_truncated}
               busy={busy}
-              onCancel={() => setCommitting(false)}
+              onCancel={() => setDraft(null)}
               onCommit={(body) => {
-                setCommitting(false);
+                setDraft(null);
                 run({ action: "commit", body });
               }}
             />

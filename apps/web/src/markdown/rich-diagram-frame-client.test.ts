@@ -137,3 +137,19 @@ test("the frame reporting its engine script did not load fails what waits at onc
   assert.ok(result.kind === "failed" && result.reason.includes("engine script did not load"));
   assert.equal(h.ports[0]?.destroyed, true);
 });
+
+test("cancelling an offscreen active drawing releases its frame and starts the next", async (context) => {
+  const h = harness(context);
+  const first = h.client.draw("offscreen", THEME);
+  const second = h.client.draw("visible", THEME);
+
+  h.ready();
+  first.cancel();
+
+  assert.deepEqual(await first.result, { kind: "cancelled" });
+  assert.equal(h.ports[0]?.destroyed, true);
+  assert.equal(h.ports.length, 2);
+  h.ready();
+  h.done(h.posted.at(-1)?.id ?? -1);
+  assert.equal((await second.result).kind, "drawn");
+});

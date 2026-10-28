@@ -29,7 +29,7 @@ export function usePrCompose(target: ComposeKind): PrCompose {
     writer,
     box: {
       text,
-      sending: writer.state.kind === "sending",
+      sending: draft.posting || writer.state.kind === "sending",
       offline: !scope.online,
       failure: writer.state.kind === "failed" ? writer.state : null,
       draftNote: draft.saved && text !== "" ? "Draft saved" : null,

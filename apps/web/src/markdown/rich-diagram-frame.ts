@@ -66,7 +66,7 @@ export function frameMain(mermaid: FrameMermaid, win: FrameWindow): void {
     configure("dark" in theme && theme.dark === true, theme.vars);
     mermaid.render(`zenro-d${id}`, source).then(
       (drawn) => {
-        if (drawn.svg.length > maxSvg) {
+        if (new TextEncoder().encode(drawn.svg).length > maxSvg) {
           reply({ type: "failed", id, reason: "the drawing is over 2 MiB" });
         } else {
           reply({ type: "done", id, svg: drawn.svg });

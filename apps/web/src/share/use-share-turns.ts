@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 
-import type { TimelineTurns } from "../contract/timeline-contract.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-
-export type TurnChoice = { ordinal: number; label: string };
+import { shareTurnChoices, type TurnChoice } from "./share-turn-choices.ts";
 
 const SLOTS = 400;
 
@@ -11,17 +9,6 @@ export type TurnChoices =
   | { kind: "loading" }
   | { kind: "ready"; choices: TurnChoice[] }
   | { kind: "failed" };
-
-function choicesOf(turns: TimelineTurns): TurnChoice[] {
-  let seen = 0;
-
-  return turns.groups.map((group) => {
-    const choice = { ordinal: group.ordinal, label: `Turn ${seen + 1}` };
-
-    seen += group.turns;
-    return choice;
-  });
-}
 
 export function useShareTurns(envKey: string, conversationId: string): TurnChoices {
   const environments = useEnvironments();
@@ -39,7 +26,7 @@ export function useShareTurns(envKey: string, conversationId: string): TurnChoic
       if (current) {
         setState(
           reply.kind === "ok"
-            ? { kind: "ready", choices: choicesOf(reply.value) }
+            ? { kind: "ready", choices: shareTurnChoices(reply.value) }
             : { kind: "failed" },
         );
       }

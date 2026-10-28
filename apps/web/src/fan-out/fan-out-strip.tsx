@@ -62,7 +62,11 @@ function Editor(props: { fanOut: FanOut }): ReactElement | null {
       {fanOut.check.kind === "blocked" && fanOut.check.because !== null && (
         <p className="fan-out-because">{fanOut.check.because}</p>
       )}
-      <FanOutSpendLine targets={fanOut.targets} />
+      <FanOutSpendLine
+        targets={fanOut.targets}
+        projectId={fanOut.projectId}
+        placement={fanOut.check.kind === "ok" ? fanOut.check.placement : null}
+      />
     </section>
   );
 }

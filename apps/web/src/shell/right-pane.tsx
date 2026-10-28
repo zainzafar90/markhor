@@ -1,15 +1,7 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactElement,
-  type RefObject,
-} from "react";
+import { lazy, Suspense, useCallback, useState, type ReactElement } from "react";
 
+import { ShellResizeHandle } from "./shell-resize-handle.tsx";
+import { usePaneFocus } from "./use-pane-focus.ts";
 import type { ReferenceDir } from "../contract/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
@@ -36,39 +28,6 @@ const PreviewPane = lazy(() =>
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
 
-const PANEL_TOGGLE = '.pane-header [aria-label="Session panel"]';
-
-/* closing with focus inside hands it to the header toggle */
-function useFocusReturn(): RefObject<HTMLDivElement | null> {
-  const root = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const node = root.current;
-
-    return () => {
-      if (node?.contains(document.activeElement)) {
-        document.querySelector<HTMLElement>(PANEL_TOGGLE)?.focus();
-      }
-    };
-  }, []);
-
-  return root;
-}
-
-/* Escape closes a sheet, never a column */
-function closeSheetOnEscape(event: KeyboardEvent<HTMLDivElement>, close: () => void): void {
-  const backdrop = event.currentTarget.querySelector(".sheet-backdrop");
-
-  if (event.key !== "Escape" || event.defaultPrevented) {
-    return;
-  }
-
-  if (backdrop instanceof HTMLElement && backdrop.offsetWidth > 0) {
-    event.preventDefault();
-    close();
-  }
-}
-
 /* a column when the chat keeps its floor, else a sheet */
 export function RightPane(props: {
   pane: Exclude<Pane, "closed">;
@@ -80,7 +39,7 @@ export function RightPane(props: {
   inert: boolean;
   onSearchProject: (() => void) | null;
 }): ReactElement {
-  const root = useFocusReturn();
+  const root = usePaneFocus(props.pane, props.conversationId, props.onClose);
   const [address, setAddress] = useState<string | null>(null);
   const { onOpenTab } = props;
   const openPreview = useCallback(
@@ -93,13 +52,7 @@ export function RightPane(props: {
   const addressUsed = useCallback(() => setAddress(null), []);
 
   return (
-    <div
-      ref={root}
-      className="right-pane"
-      data-pane={props.pane}
-      inert={props.inert}
-      onKeyDown={(event) => closeSheetOnEscape(event, props.onClose)}
-    >
+    <div ref={root} className="right-pane" data-pane={props.pane} inert={props.inert}>
       <button
         type="button"
         className="sheet-backdrop"
@@ -164,6 +117,7 @@ export function RightPane(props: {
           />
         )}
       </Suspense>
+      <ShellResizeHandle kind="panel" />
     </div>
   );
 }

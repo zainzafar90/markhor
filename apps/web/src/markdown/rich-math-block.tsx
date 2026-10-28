@@ -6,6 +6,7 @@ import { RichCopyButton } from "./rich-copy-button.tsx";
 import { copiedTex } from "./rich-math-copy.ts";
 import { useMath } from "./rich-math-hook.ts";
 import { MathmlView } from "./rich-mathml-view.tsx";
+import { useRichSourceMatch } from "./rich-source-find.ts";
 
 /* failed formula shows as code, not an error */
 function Source(props: { tex: string; reason: string | null; block: boolean }): ReactElement {
@@ -32,6 +33,11 @@ function copyTex(event: ClipboardEvent<HTMLElement>, tex: string): void {
 
 function Drawn(props: { tex: string; display: boolean; block: boolean }): ReactElement {
   const state = useMath(props.tex, props.display);
+  const matched = useRichSourceMatch(props.tex);
+
+  if (matched) {
+    return <Source tex={props.tex} reason={null} block={props.block} />;
+  }
 
   if (state.kind === "ok") {
     return <MathmlView root={state.root} />;
@@ -44,7 +50,11 @@ function Drawn(props: { tex: string; display: boolean; block: boolean }): ReactE
 
 export const MathBlock = memo(function MathBlock(props: { tex: string }): ReactElement {
   return (
-    <div className="md-math-block" onCopy={(event) => copyTex(event, props.tex)}>
+    <div
+      className="md-math-block"
+      data-reply-source={props.tex}
+      onCopy={(event) => copyTex(event, props.tex)}
+    >
       <Drawn tex={props.tex} display block />
       <span className="md-math-copy">
         <RichCopyButton label="Copy TeX" getText={() => props.tex} />
@@ -58,7 +68,11 @@ export const MathInline = memo(function MathInline(props: {
   display: boolean;
 }): ReactElement {
   return (
-    <span className="md-math-inline" onCopy={(event) => copyTex(event, props.tex)}>
+    <span
+      className="md-math-inline"
+      data-reply-source={props.tex}
+      onCopy={(event) => copyTex(event, props.tex)}
+    >
       <Drawn tex={props.tex} display={props.display} block={false} />
     </span>
   );
