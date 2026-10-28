@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
+import { DevicesSection } from "../devices/devices-section.tsx";
 import { FileEditsSetting } from "../file-editor/file-edits-setting.tsx";
 import { WarmChatsSetting } from "../warm/warm-chats-setting.tsx";
 import { ENV_STATUS_LABEL } from "./environment-status.ts";
@@ -122,6 +123,10 @@ export function EnvironmentSettings(props: {
               )}
               <WarmChatsSetting session={session} />
               <FileEditsSetting session={session} />
+              <DevicesSection
+                session={session}
+                serverUrl={current ? window.location.origin : undefined}
+              />
             </li>
           );
         })}

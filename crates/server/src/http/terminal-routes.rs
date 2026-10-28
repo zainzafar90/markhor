@@ -18,6 +18,7 @@ use crate::access::device_capability::Capability;
 use crate::access::device_store::{list_devices, set_device_capability};
 use crate::access::local_only::local_only_gate;
 use crate::http::capability_gate::{Gate, require_capability};
+use crate::http::device_routes::require_owner;
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::terminal_io_routes::{get_output, post_input, post_resize};
@@ -87,6 +88,8 @@ async fn post_device(
     Path(device_id): Path<String>,
     body: Result<Json<SetDeviceTerminal>, JsonRejection>,
 ) -> Result<Json<TerminalAccess>, ApiError> {
+    require_owner(&app, &owner, "terminal switch")?;
+
     let env = app.environment_id();
     let body = json_body(env, body)?;
 

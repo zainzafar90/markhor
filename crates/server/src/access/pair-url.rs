@@ -1,7 +1,8 @@
 use std::net::Ipv6Addr;
 use std::path::Path;
 
-use crate::access::device_store::{now_unix, start_pairing};
+use crate::access::device_pairing::start_pairing;
+use crate::access::device_store::now_unix;
 use crate::access::token::load_existing_token;
 
 pub const DEFAULT_PAIR_HOST: &str = "127.0.0.1:7420";
@@ -12,7 +13,7 @@ pub fn pair_url(data_dir: &Path, host: &str, name: &str) -> Result<String, Strin
 
     load_existing_token(data_dir)?;
 
-    let code = start_pairing(data_dir, name, now_unix()?)?;
+    let code = start_pairing(data_dir, name, now_unix()?, true)?;
 
     Ok(format!("{}/#pair={code}", link_origin(host)))
 }

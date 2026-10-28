@@ -6,6 +6,7 @@ use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_tools_routes::agent_tools_router;
 use crate::http::checkpoint_routes::checkpoint_router;
+use crate::http::device_routes::device_router;
 use crate::http::fan_out_routes::fan_out_router;
 use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
@@ -38,6 +39,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(project_search_router())
         .merge(push_router())
         .merge(terminal_router(app.clone()))
+        .merge(device_router())
         .merge(agent_cli_router())
         .merge(preview_router())
         .merge(agent_tools_router())

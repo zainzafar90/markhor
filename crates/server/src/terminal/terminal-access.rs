@@ -62,6 +62,7 @@ mod tests {
         DeviceOwner {
             id: Some("phone".to_owned()),
             capabilities,
+            is_owner: false,
         }
     }
 
@@ -69,6 +70,7 @@ mod tests {
         DeviceOwner {
             id: None,
             capabilities: Capabilities::ALL,
+            is_owner: true,
         }
     }
 
@@ -81,6 +83,7 @@ mod tests {
         let owner = DeviceOwner {
             id: Some(minted.device_id.clone()),
             capabilities: Capabilities::ALL,
+            is_owner: false,
         };
         let on = |enabled| {
             set_device_capability(dir.path(), &minted.device_id, Capability::Terminal, enabled)

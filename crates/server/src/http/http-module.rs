@@ -16,6 +16,10 @@ pub mod bookmark_routes;
 pub mod capability_gate;
 #[path = "checkpoint-routes.rs"]
 pub mod checkpoint_routes;
+#[path = "device-link-routes.rs"]
+pub mod device_link_routes;
+#[path = "device-routes.rs"]
+pub mod device_routes;
 #[path = "http-error.rs"]
 pub mod error;
 #[path = "event-stream.rs"]

@@ -44,6 +44,7 @@ import {
 import { REWIND_OPTIONAL, REWIND_READERS } from "./rewind-fixture-kit.ts";
 import { SHARE_OPTIONAL, SHARE_READERS } from "./share-fixture-kit.ts";
 import { PREVIEW_READERS } from "./preview-fixture-kit.ts";
+import { DEVICE_OPTIONAL, DEVICE_READERS } from "./device-fixture-kit.ts";
 import { TERMINAL_READERS } from "./terminal-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
 import { SCHEDULE_READERS } from "./schedule-fixture-kit.ts";
@@ -132,6 +133,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...SCHEDULE_READERS,
   ...CHAT_GROUP_READERS,
   ...TERMINAL_READERS,
+  ...DEVICE_READERS,
   ...AGENT_CLI_READERS,
   ...PREVIEW_READERS,
   ...AGENT_TOOLS_READERS,
@@ -146,6 +148,7 @@ const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
 
 /* fields the contract lets a client omit */
 export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
+  ...DEVICE_OPTIONAL,
   "conversation-create.json": CREATE_OPTIONAL,
   "conversation-create-with-harness.json": CREATE_OPTIONAL,
   "conversation-create-in-project.json": CREATE_OPTIONAL,

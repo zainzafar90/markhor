@@ -67,6 +67,8 @@ export const ERROR_CODES = [
   "move_refused",
   "transfer_id_conflict",
   "hub_only",
+  "owner_only",
+  "last_owner",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

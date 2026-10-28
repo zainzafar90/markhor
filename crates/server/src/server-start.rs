@@ -103,6 +103,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         token,
         limiter: RateLimiter::new(),
         pair_limiter: RateLimiter::new(),
+        link_limiter: RateLimiter::for_pairing_links(),
         peer_client: PeerClient::new(),
         shutdown: shutdown_rx.clone(),
         roots: config.roots.clone(),

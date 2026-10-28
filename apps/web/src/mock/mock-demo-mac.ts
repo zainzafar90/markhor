@@ -10,6 +10,7 @@ export function createDemoMac(vps: MockApi): MockApi {
     latencyMs: 60,
     harnesses: ["claude", "codex"],
     home: "/Users/zain",
+    devices: { owner: false },
   });
 
   seedMacDemo(mac);
