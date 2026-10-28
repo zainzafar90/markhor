@@ -27,7 +27,7 @@ import { mockTerminalApi } from "./mock-terminal.ts";
 import { mockQueueApi } from "./mock-queue-edit.ts";
 import { mockRewindApi } from "./mock-rewind.ts";
 import { mockUsageApi } from "./mock-usage.ts";
-import { mockDevicesApi, type MockDevicesOptions } from "./mock-devices.ts";
+import { defaultDevices, mockDevicesApi, type MockDevicesOptions } from "./mock-devices.ts";
 import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 
@@ -50,11 +50,6 @@ const LOST: ApiResult<never> = {
   kind: "unknown",
   reason: "network error: mock connection dropped",
 };
-
-/* ?devices=guest shows the read-only view */
-function asksForGuestDevices(): boolean {
-  return new URLSearchParams(globalThis.location?.search ?? "").get("devices") === "guest";
-}
 
 export type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
@@ -150,12 +145,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write),
     ...mockWarmApi(server.journal, read, write),
-    ...mockDevicesApi(
-      server.journal,
-      read,
-      write,
-      options.devices ?? { owner: !asksForGuestDevices() },
-    ),
+    ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockTerminalApi(server.journal, read, write),

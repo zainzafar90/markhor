@@ -13,6 +13,13 @@ export type MockDevicesOptions = {
   owner: boolean;
 };
 
+/* ?devices=guest shows the read-only view */
+export function defaultDevices(): MockDevicesOptions {
+  const search = globalThis.location?.search ?? "";
+
+  return { owner: new URLSearchParams(search).get("devices") !== "guest" };
+}
+
 const nowSecs = (): number => Math.floor(Date.now() / 1_000);
 
 function seedRows(): DeviceInfo[] {
