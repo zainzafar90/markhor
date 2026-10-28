@@ -1,4 +1,6 @@
+use rusqlite::{Connection, params};
 use zenro_contract::adapter::SessionCut;
+use zenro_contract::ids::ConversationId;
 use zenro_contract::session_cut::StoredCut;
 
 use crate::op_error::OpError;
@@ -28,6 +30,33 @@ pub fn session_for(
             None,
         ),
     })
+}
+
+/* an id a dispatch already tried but never recorded may be taken; mint another */
+pub fn unspent_id(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    generated: String,
+    reported: Option<&String>,
+) -> Result<String, OpError> {
+    let tried: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM run_dispatches WHERE native_session_id = ?1)",
+        params![generated],
+        |row| row.get(0),
+    )?;
+
+    if reported.is_some() || !tried {
+        return Ok(generated);
+    }
+
+    let fresh = uuid::Uuid::now_v7().to_string();
+
+    conn.execute(
+        "UPDATE conversations SET native_session_id = ?2 WHERE conversation_id = ?1",
+        params![conversation_id.to_string(), fresh],
+    )?;
+
+    Ok(fresh)
 }
 
 /* old unsent forks, restored by rebuild */
