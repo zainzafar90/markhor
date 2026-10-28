@@ -31,8 +31,8 @@ export function DetailsAgents(props: {
               onClick={() => props.onOpen(chat.conversation_id)}
             >
               <StatusRing status={childStatus(chat)} />
-              <span className="details-row-text">{chat.title}</span>
-              <time className="details-faint tabular">
+              <span className="details-row-text details-name">{chat.title}</span>
+              <time className="details-time tabular">
                 {relativeTime(chat.last_activity_at, now)}
               </time>
             </button>

@@ -12,19 +12,20 @@ import {
 import type { PanelWidth } from "./use-shell-width.ts";
 
 const FRESH: PanelState = { memory: DEFAULT_MEMORY, moment: null };
+const OPEN: PanelState = { memory: { wide: true, medium: false }, moment: null };
 
 function run(state: PanelState, steps: [PanelWidth, PanelAction][]): PanelState {
   return steps.reduce((next, [width, action]) => nextPanelState(next, width, action), state);
 }
 
-test("a fresh browser opens the column at wide but never a sheet at medium or phone", () => {
-  assert.equal(paneAt(FRESH, "wide"), "panel");
+test("a fresh browser shows no right pane at any width", () => {
+  assert.equal(paneAt(FRESH, "wide"), "closed");
   assert.equal(paneAt(FRESH, "medium"), "closed");
   assert.equal(paneAt(FRESH, "phone"), "closed");
 });
 
 test("each width class restores what it last had, so a resize never surprises", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["medium", "toggle"],
     ["wide", "toggle"],
   ]);
@@ -34,7 +35,7 @@ test("each width class restores what it last had, so a resize never surprises", 
 });
 
 test("open at wide, close at medium: both survive a reload because both are saved", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["medium", "toggle"],
     ["medium", "close"],
   ]);
@@ -43,7 +44,7 @@ test("open at wide, close at medium: both survive a reload because both are save
 });
 
 test("a phone sheet closes on rotate to wide and stays closed on rotate back", () => {
-  const opened = run(FRESH, [["phone", "toggle"]]);
+  const opened = run(OPEN, [["phone", "toggle"]]);
 
   assert.equal(paneAt(opened, "phone"), "panel");
   assert.equal(paneAt(opened, "wide"), "panel");
@@ -64,14 +65,14 @@ test("the phone never writes memory, so desktop state is not changed by a phone 
 });
 
 test("the diff belongs to the width it opened in, so crossing a line drops it", () => {
-  const diff = run(FRESH, [["wide", { open: "diff" }]]);
+  const diff = run(OPEN, [["wide", { open: "diff" }]]);
 
   assert.equal(paneAt(diff, "wide"), "diff");
   assert.equal(paneAt(diff, "medium"), "closed");
 });
 
 test("toggle from the diff shows the panel, as the header button promises", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "diff" }],
     ["wide", "toggle"],
   ]);
@@ -80,7 +81,7 @@ test("toggle from the diff shows the panel, as the header button promises", () =
 });
 
 test("closing the diff goes back to the panel it came from", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["medium", "toggle"],
     ["medium", { open: "diff" }],
     ["medium", { close: "diff" }],
@@ -90,15 +91,15 @@ test("closing the diff goes back to the panel it came from", () => {
 });
 
 test("a phone sheet stays closed after a rotate round trip, as the moment ended at wide", () => {
-  const opened = run(FRESH, [["phone", "toggle"]]);
+  const opened = run(OPEN, [["phone", "toggle"]]);
   const back = seenAt(seenAt(opened, "wide"), "phone");
 
   assert.equal(paneAt(back, "phone"), "closed");
 });
 
 test("the PR and Files tabs open in place of the panel, like the diff", () => {
-  const pr = run(FRESH, [["wide", { open: "pr" }]]);
-  const files = run(FRESH, [["wide", { open: "files" }]]);
+  const pr = run(OPEN, [["wide", { open: "pr" }]]);
+  const files = run(OPEN, [["wide", { open: "files" }]]);
 
   assert.equal(paneAt(pr, "wide"), "pr");
   assert.equal(paneAt(files, "wide"), "files");
@@ -106,7 +107,7 @@ test("the PR and Files tabs open in place of the panel, like the diff", () => {
 });
 
 test("one tab shows at a time, so opening Files replaces the PR", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "pr" }],
     ["wide", { open: "files" }],
   ]);
@@ -115,7 +116,7 @@ test("one tab shows at a time, so opening Files replaces the PR", () => {
 });
 
 test("closing a tab that is not showing leaves the one that is", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "pr" }],
     ["wide", { close: "files" }],
     ["wide", { close: "diff" }],
@@ -125,11 +126,11 @@ test("closing a tab that is not showing leaves the one that is", () => {
 });
 
 test("closing the PR or Files tab goes back to the panel it came from", () => {
-  const pr = run(FRESH, [
+  const pr = run(OPEN, [
     ["wide", { open: "pr" }],
     ["wide", { close: "pr" }],
   ]);
-  const files = run(FRESH, [
+  const files = run(OPEN, [
     ["wide", { open: "files" }],
     ["wide", { close: "files" }],
   ]);
@@ -139,7 +140,7 @@ test("closing the PR or Files tab goes back to the panel it came from", () => {
 });
 
 test("toggle from the PR tab shows the panel, as the header button promises", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "pr" }],
     ["wide", "toggle"],
   ]);
@@ -148,7 +149,7 @@ test("toggle from the PR tab shows the panel, as the header button promises", ()
 });
 
 test("the terminal opens and closes through the same actions as the other tabs", () => {
-  const opened = run(FRESH, [["wide", { open: "terminal" }]]);
+  const opened = run(OPEN, [["wide", { open: "terminal" }]]);
   const closed = run(opened, [["wide", { close: "terminal" }]]);
 
   assert.equal(paneAt(opened, "wide"), "terminal");
@@ -156,7 +157,7 @@ test("the terminal opens and closes through the same actions as the other tabs",
 });
 
 test("opening the terminal replaces the Files tab and toggle returns to the panel", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "files" }],
     ["wide", { open: "terminal" }],
   ]);
@@ -166,7 +167,7 @@ test("opening the terminal replaces the Files tab and toggle returns to the pane
 });
 
 test("the preview opens and closes through the same actions and never survives a width change", () => {
-  const opened = run(FRESH, [["wide", { open: "preview" }]]);
+  const opened = run(OPEN, [["wide", { open: "preview" }]]);
   const closed = run(opened, [["wide", { close: "preview" }]]);
 
   assert.equal(paneAt(opened, "wide"), "preview");
@@ -175,7 +176,7 @@ test("the preview opens and closes through the same actions and never survives a
 });
 
 test("closing another tab leaves the open preview alone", () => {
-  const state = run(FRESH, [
+  const state = run(OPEN, [
     ["wide", { open: "preview" }],
     ["wide", { close: "terminal" }],
   ]);

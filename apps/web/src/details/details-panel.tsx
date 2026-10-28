@@ -15,7 +15,7 @@ import { DetailsAgents } from "./details-agents.tsx";
 import { DetailsChanges } from "./details-changes.tsx";
 import { DetailsContext } from "./details-context.tsx";
 import { DetailsDevServer } from "./details-dev-server.tsx";
-import { DetailsSection } from "./details-section.tsx";
+import { DetailsFold } from "./details-fold.tsx";
 import { DetailsTodos } from "./details-todos.tsx";
 
 export type DetailsPanelProps = {
@@ -42,7 +42,7 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
   const { workspace, projectId, conversationId } = props;
 
   return (
-    <DetailsSection title="Session">
+    <DetailsFold title="Session">
       <div className="details-actions">
         <button type="button" className="button small" onClick={props.onOpenFiles}>
           Files
@@ -78,7 +78,7 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
         branch={props.branch}
         base={props.base}
       />
-    </DetailsSection>
+    </DetailsFold>
   );
 }
 
@@ -90,13 +90,14 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
     <aside className="session-panel details-panel" aria-label="Details">
       <header className="session-panel-head">
         <h2 className="details-title">Details</h2>
+        <kbd className="details-kbd">⌘I</kbd>
         <button
           type="button"
           className="icon-button"
-          aria-label="Close session panel"
+          aria-label="Close details"
           onClick={props.onClose}
         >
-          <CloseIcon size={16} />
+          <CloseIcon size={14} />
         </button>
       </header>
       <div className="session-panel-body">

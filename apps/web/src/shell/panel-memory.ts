@@ -14,8 +14,8 @@ export type PanelState = { memory: PanelMemory; moment: PanelMoment | null };
 
 export type PanelAction = "toggle" | "close" | { open: PanelTab } | { close: PanelTab };
 
-/* wide opens as a column; medium never opens a sheet unasked */
-export const DEFAULT_MEMORY: PanelMemory = { wide: true, medium: false };
+/* a first run shows no right pane; remembered state wins */
+export const DEFAULT_MEMORY: PanelMemory = { wide: false, medium: false };
 
 function momentAt(state: PanelState, width: PanelWidth): PanelMoment {
   const moment = state.moment;
