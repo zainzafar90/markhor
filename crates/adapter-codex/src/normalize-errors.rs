@@ -95,7 +95,9 @@ impl Normalizer {
             .windows
             .iter()
             .filter(|window| window.used_fraction.is_some_and(|used| used >= 1.0))
-            .find_map(|window| window.resets_at.clone())
+            .filter_map(|window| window.resets_at.clone())
+            /* same-format UTC strings sort by time */
+            .max()
     }
 }
 
@@ -139,6 +141,26 @@ mod tests {
 
             assert_eq!(end.error.as_deref(), Some("This model is not supported."));
         }
+    }
+
+    #[test]
+    fn the_announced_reset_is_when_every_exhausted_window_has_cleared() {
+        let mut normalizer = Normalizer::default();
+        let event = json!({"rateLimits": {
+            "primary": {"usedPercent": 100, "windowDurationMins": 300, "resetsAt": 1_700_000_000},
+            "secondary": {"usedPercent": 100, "windowDurationMins": 10_080, "resetsAt": 1_700_500_000}
+        }});
+
+        normalizer.limits = crate::rate_limits::updated_limits(&event);
+
+        let params = json!({"turn": {"error": {"codexErrorInfo": "usageLimitExceeded"}}});
+        let end = normalizer.classified(TurnEnd::failed("Limit hit."), &params);
+        let weekly = zenro_contract::usage_limits::rfc3339_from_unix(1_700_500_000).unwrap();
+
+        assert_eq!(
+            end.error,
+            Some(format!("Limit hit. The limit resets at {weekly}."))
+        );
     }
 
     #[test]
