@@ -1,0 +1,52 @@
+@media (width >= 1024px) {
+  .script-setup {
+    padding: 6px var(--space-4) 0;
+    border-bottom: 0;
+    color: var(--text-faint);
+    font-size: 12px;
+  }
+
+  .script-setup .script-run-head {
+    gap: 7px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+
+  .script-setup .script-run-dot {
+    position: relative;
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    border: 1.6px solid var(--tone-gray);
+    background: transparent;
+  }
+
+  .script-setup .script-run-good .script-run-dot {
+    border-color: var(--tone-green);
+    background: var(--tone-green);
+  }
+
+  .script-setup .script-run-good .script-run-dot::after {
+    position: absolute;
+    top: 1.5px;
+    left: 3.5px;
+    width: 3px;
+    height: 5.5px;
+    border: solid var(--bg);
+    border-width: 0 1.6px 1.6px 0;
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .script-setup .script-run-bad .script-run-dot {
+    border-color: var(--tone-red);
+  }
+
+  .script-setup .script-run-warn .script-run-dot {
+    border-color: var(--tone-amber);
+  }
+
+  .script-setup .script-run-neutral .script-run-dot {
+    border-color: var(--tone-blue);
+  }
+}

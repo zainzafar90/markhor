@@ -1,7 +1,6 @@
 import type { DragEvent, KeyboardEvent, ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
-import { relativeTime } from "../conversations/relative-time.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { chatStatus } from "../status/chat-status.ts";
@@ -12,6 +11,7 @@ import { AwayTag } from "./deck-away-tag.tsx";
 import type { AwayReason } from "./away-reason.ts";
 import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
 import { DeckStatusLine } from "./deck-card-status.tsx";
+import { DeckCardTime } from "./deck-card-time.tsx";
 import { slotKey } from "./deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import "./deck-card.css";
@@ -58,7 +58,6 @@ function CardBody(props: DeckCardProps): ReactElement {
   const summary = todoSummary(items);
   const status = chatStatus(row);
   const progress = summary.total === 0 ? null : summary.done / summary.total;
-  const time = row.lastActivityAt === null ? null : relativeTime(row.lastActivityAt, now);
   const line = <DeckStatusLine row={row} status={status} progress={progress} items={items} />;
 
   return (
@@ -99,7 +98,7 @@ function CardBody(props: DeckCardProps): ReactElement {
             {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
           </span>
           {props.away !== null && <AwayTag reason={props.away} />}
-          {time !== null && <time className="deck-time tabular">{time}</time>}
+          <DeckCardTime row={row} now={now} />
           {props.slot !== null && (
             <kbd className="deck-card-key" aria-hidden="true">
               {props.slot}

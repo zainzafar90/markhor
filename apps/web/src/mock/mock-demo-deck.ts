@@ -16,6 +16,16 @@ import { markMockConversation, mockMarks } from "./mock-marks.ts";
 import { gitExtra } from "./workspace/mock-git-status.ts";
 import { seedDiff, seedProject, textFile, worktreeOf } from "./workspace/mock-workspace-seed.ts";
 
+const CONNECTION_STEPS = [
+  "Group servers by machine",
+  "Rows at 44 px, device under the name",
+  "Check it in the running app",
+  "Row test",
+  "Empty state copy",
+  "Remove the old list",
+  "Push",
+];
+
 const QUIET_MS = 3 * 60 * MINUTE_MS;
 
 function seedConnections(api: MockApi, zenro: string): void {
@@ -30,8 +40,8 @@ function seedConnections(api: MockApi, zenro: string): void {
     textFile(`src/connections/${name}`, { add: lines(3, "add"), remove: lines(1, "drop") }),
   );
 
-  plan(api, chat, steps(7, "Connections step"), 4);
-  runForever(chat);
+  plan(api, chat, CONNECTION_STEPS, 3);
+  runForever(chat, 12.07);
   [1, 2].forEach((index) => {
     const child = seedLive(api, {
       title: index === 1 ? "Audit reconnect timers" : "Map the relay events",
@@ -59,7 +69,7 @@ function seedUsage(api: MockApi, zenro: string): void {
   });
 
   plan(api, chat, steps(5, "Usage step"), 2);
-  runForever(chat);
+  runForever(chat, 31.17);
   stamp(chat, 31);
 }
 

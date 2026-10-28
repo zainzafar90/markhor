@@ -18,7 +18,7 @@ import type { ChatControls } from "./use-chat-controls.ts";
 
 function effortShown(effort: string, desk: boolean): string {
   if (effort !== DEFAULT_EFFORT) {
-    return effort;
+    return desk ? `${effort.slice(0, 1).toUpperCase()}${effort.slice(1)}` : effort;
   }
 
   return desk ? "Default" : "Effort";

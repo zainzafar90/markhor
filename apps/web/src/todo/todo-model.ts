@@ -4,6 +4,9 @@ import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
 export const FOLD_ABOVE = 6;
 const FOCUS_WINDOW = 3;
 
+/* desktop shows a plan this long in full */
+export const DESKTOP_FOLD_ABOVE = 7;
+
 export type TodoSummary = {
   total: number;
   done: number;
@@ -45,10 +48,11 @@ export function todoRows(
   items: readonly TodoItem[],
   summary: TodoSummary,
   open: OpenFolds,
+  foldAbove = FOLD_ABOVE,
 ): TodoRow[] {
   const total = items.length;
 
-  if (total <= FOLD_ABOVE) {
+  if (total <= foldAbove) {
     return itemRows(items, 0, total);
   }
 
