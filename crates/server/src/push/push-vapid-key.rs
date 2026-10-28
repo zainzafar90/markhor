@@ -57,21 +57,36 @@ pub fn load_or_create_vapid_key(data_dir: &Path) -> Result<LoadedKey, String> {
 
     let signing = SigningKey::random(&mut OsRng);
     let encoded = Base64UrlUnpadded::encode_string(&signing.to_bytes());
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&path)
-        .map_err(|error| format!("cannot create {}: {error}", path.display()))?;
 
-    file.write_all(encoded.as_bytes())
-        .and_then(|()| file.sync_all())
-        .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+    write_new_key(&path, &encoded)?;
 
     Ok(LoadedKey {
         key: VapidKey::new(signing),
         created: true,
     })
+}
+
+/* temp then rename: a crash never leaves a partial key that blocks boot */
+fn write_new_key(path: &Path, encoded: &str) -> Result<(), String> {
+    let temp = path.with_extension("tmp");
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&temp)
+        .map_err(|error| format!("cannot create {}: {error}", temp.display()))?;
+
+    file.write_all(encoded.as_bytes())
+        .and_then(|()| file.sync_all())
+        .and_then(|()| fs::rename(&temp, path))
+        .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+
+    path.parent()
+        .map_or(Ok(()), |dir| {
+            fs::File::open(dir).and_then(|dir| dir.sync_all())
+        })
+        .map_err(|error| format!("cannot sync {}: {error}", path.display()))
 }
 
 fn load_key(path: &Path) -> Result<VapidKey, String> {
@@ -118,6 +133,20 @@ mod tests {
                 .len(),
             65
         );
+    }
+
+    #[test]
+    fn a_failed_create_leaves_no_key_file_so_the_next_boot_makes_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let squatter = dir.path().join(format!("{KEY_FILE}.tmp"));
+
+        fs::create_dir(&squatter).unwrap();
+        assert!(load_or_create_vapid_key(dir.path()).is_err());
+        assert!(!dir.path().join(KEY_FILE).exists());
+
+        fs::remove_dir(&squatter).unwrap();
+        assert!(load_or_create_vapid_key(dir.path()).unwrap().created);
+        assert!(!squatter.exists());
     }
 
     #[test]
