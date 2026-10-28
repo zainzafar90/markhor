@@ -10,6 +10,7 @@ use crate::pull_request::diff_read::read_diff;
 use crate::pull_request::json::unreadable;
 use crate::pull_request::read::Reader;
 use crate::pull_request::state::diff_ttl;
+use crate::pull_request::view::read_header;
 
 pub enum PatchRead {
     Found { patch: DiffPatch, repo: String },
@@ -32,10 +33,12 @@ impl Reader<'_> {
 
     /* gh cannot pin a diff by sha */
     async fn pinned_diff(&self, number: u64) -> Result<DiffRead, PrFailure> {
-        for _ in 0..ATTEMPTS {
-            let before = self.header(number, false).await?;
+        for attempt in 0..ATTEMPTS {
+            /* a retry follows a push, so the cached head is stale */
+            let before = self.header(number, attempt > 0).await?;
             let mut read = read_diff(self.scope, number).await?;
-            let after = self.header(number, true).await?;
+            /* a joined read may predate the diff */
+            let after = read_header(self.scope, number).await?;
 
             if after.head_sha == before.head_sha {
                 read.head.clone_from(&after.head_sha);
