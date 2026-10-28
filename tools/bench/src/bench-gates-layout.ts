@@ -1,35 +1,59 @@
+import { PANEL_COLUMN_MIN_PX } from "../../../apps/web/src/shell/use-shell-width.ts";
 import type { Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { max } from "./bench-stats.ts";
-import type { ResizeSweepResult } from "./scenario-resize-sweep.ts";
+import type { ResizeSweepResult, SweepStep } from "./scenario-resize-sweep.ts";
 
 const CHAT_FLOOR_PX = 480;
 const FRAME_MS = 16;
 const PANEL_OPEN_MS = 100;
 const ANCHOR_DRIFT_PX = 1;
 
+type WidthReading = { squeezed: number; unusable: number; wrongMode: number; columns: number };
+
+function usable(step: SweepStep): boolean {
+  return Number.isFinite(step.chatPx) && step.chatPx > 0;
+}
+
+/* a column from PANEL_COLUMN_MIN_PX up, a sheet below; a chat must have a real width */
+function readWidths(steps: readonly SweepStep[]): WidthReading {
+  const columns = steps.filter((step) => step.pane === "column");
+
+  return {
+    /* NaN is not under the floor by comparison, so it is counted as unusable instead */
+    squeezed: columns.filter((step) => usable(step) && step.chatPx < CHAT_FLOOR_PX).length,
+    unusable: steps.filter((step) => !usable(step)).length,
+    wrongMode: steps.filter(
+      (step) => step.pane !== (step.width >= PANEL_COLUMN_MIN_PX ? "column" : "sheet"),
+    ).length,
+    columns: columns.length,
+  };
+}
+
 /* S17: the chat keeps its floor and the bottom while the window narrows */
 export function layoutGates(sweep: ResizeSweepResult): Gate[] {
-  const squeezed = sweep.steps.filter(
-    (step) => step.pane === "column" && step.chatPx < CHAT_FLOOR_PX,
-  );
+  const widths = readWidths(sweep.steps);
   const narrowest = Math.min(
     ...sweep.steps.filter((step) => step.pane === "column").map((step) => step.chatPx),
   );
-  const missing = sweep.steps.filter((step) => step.pane === "closed");
   const slowestOpen = max(sweep.panelOpenMs);
 
   return [
     {
       scenario: "S17",
       name: "Chat column with the panel open, 1400 to 700 px",
-      target: `≥ ${CHAT_FLOOR_PX} px beside a column, else a sheet`,
+      target: `a column from ${PANEL_COLUMN_MIN_PX} px up with the chat ≥ ${CHAT_FLOOR_PX} px, else a sheet`,
       measured:
-        `${squeezed.length} of ${sweep.steps.length} squeezed, ${missing.length} without a panel, ` +
-        `narrowest beside a column ${narrowest} px`,
-      value: squeezed.length,
+        `${widths.squeezed} of ${sweep.steps.length} squeezed, ${widths.unusable} with no usable chat, ` +
+        `${widths.wrongMode} in the wrong mode, narrowest beside a column ${Number.isFinite(narrowest) ? `${narrowest} px` : "none"}`,
+      value: widths.squeezed + widths.unusable + widths.wrongMode,
       kind: "plain",
-      pass: sweep.steps.length > 0 && squeezed.length === 0 && missing.length === 0,
+      pass:
+        sweep.steps.length > 0 &&
+        widths.columns > 0 &&
+        widths.squeezed === 0 &&
+        widths.unusable === 0 &&
+        widths.wrongMode === 0,
     },
     {
       scenario: "S17",

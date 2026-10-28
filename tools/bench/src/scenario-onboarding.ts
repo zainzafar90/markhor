@@ -6,6 +6,7 @@ import {
   SETUP_DIALOG,
   SETUP_MODULE,
   WELCOME_TITLE,
+  AGENTS_TITLE,
   installFirstRunMarks,
   scanPaintMs,
   armScanClock,
@@ -17,6 +18,8 @@ import { repeat } from "./bench-stats.ts";
 const VIEWPORT = { width: 1280, height: 800 };
 const WAIT_MS = 15_000;
 const FINISH_KEYS = 12;
+/* the spec's scan budget */
+const ARRIVAL_DWELL_MS = 2_000;
 
 export type OnboardingResult = {
   /* shell mounted to Welcome painted, one fresh browser context each */
@@ -72,7 +75,7 @@ async function welcomeSample(browser: Browser, origin: string): Promise<number> 
 async function scanSample(
   browser: Browser,
   origin: string,
-): Promise<{ ms: number; machines: number; withRows: number; tasks: LongTask[] }> {
+): Promise<{ ms: number; tasks: LongTask[] }> {
   return inFreshPage(browser, async (page) => {
     await page.goto(`${origin}/?mock=1&projects=2&onboarding=1`);
     await page.locator(SETUP_DIALOG).waitFor({ timeout: WAIT_MS });
@@ -84,11 +87,31 @@ async function scanSample(
     await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).nth(1).waitFor({ timeout: WAIT_MS });
 
     const ms = await page.evaluate(scanPaintMs);
-    const machines = await page.locator(MACHINE_SECTION).count();
-    const withRows = await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).count();
     const tasks = await page.evaluate(() => window.zenroBench?.longTasks.slice() ?? []);
 
-    return { ms, machines, withRows, tasks };
+    return { ms, tasks };
+  });
+}
+
+/* the scan starts at Look; a person spends the scan budget there before Agents */
+async function arrivalSample(
+  browser: Browser,
+  origin: string,
+): Promise<{ machines: number; withRows: number }> {
+  return inFreshPage(browser, async (page) => {
+    await page.goto(`${origin}/?mock=1&projects=2&onboarding=1`);
+    await page.locator(SETUP_DIALOG).waitFor({ timeout: WAIT_MS });
+    await page.getByRole("button", { name: "Get started" }).click();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(ARRIVAL_DWELL_MS);
+    await page.keyboard.press("Enter");
+    await page.locator(AGENTS_TITLE).waitFor({ timeout: WAIT_MS });
+
+    /* counted at once: waiting here would hide an empty list */
+    return {
+      machines: await page.locator(MACHINE_SECTION).count(),
+      withRows: await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).count(),
+    };
   });
 }
 
@@ -134,13 +157,14 @@ export async function runOnboarding(
 ): Promise<OnboardingResult> {
   const welcomeMs = await repeat(samples, () => welcomeSample(browser, origin));
   const scans = await repeat(samples, () => scanSample(browser, origin));
+  const arrivals = await repeat(samples, () => arrivalSample(browser, origin));
   const [existing, afterDone] = await requestCounts(browser, origin);
 
   return {
     welcomeMs,
     scanMs: scans.map((scan) => scan.ms),
-    machines: Math.min(...scans.map((scan) => scan.machines)),
-    machinesWithRows: Math.min(...scans.map((scan) => scan.withRows)),
+    machines: Math.min(...arrivals.map((arrival) => arrival.machines)),
+    machinesWithRows: Math.min(...arrivals.map((arrival) => arrival.withRows)),
     stepTasks: scans.flatMap((scan) => scan.tasks),
     setupRequestsExistingUser: existing,
     setupRequestsAfterDone: afterDone,

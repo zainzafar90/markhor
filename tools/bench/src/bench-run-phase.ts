@@ -8,6 +8,8 @@ import {
   type PerEngine,
 } from "./bench-engine.ts";
 import { webkitChecks } from "./bench-run-checks.ts";
+import { mainChunkGate } from "./bench-gates-main-chunk.ts";
+import { analyseFirstLoad } from "./bench-rich-bundle.ts";
 import { phaseGates } from "./bench-run-phase-gates.ts";
 
 import { withClient } from "./bench-browser.ts";
@@ -142,6 +144,9 @@ export async function phaseRuns(context: GroupContext): Promise<PerEngine<Run>> 
   const streamed = await eachEngine(okLanes(lanes, preload), (browser) =>
     streamingOn(browser, live, sizes),
   );
+  const mainChunk = mainChunkGate(
+    (await analyseFirstLoad(context.artifacts.webDir)).entryGzipBytes,
+  );
   const runs: PerEngine<Run> = new Map();
 
   for (const { engine } of lanes) {
@@ -155,7 +160,7 @@ export async function phaseRuns(context: GroupContext): Promise<PerEngine<Run>> 
     const run = phaseGates(engine, { ...one.value, preload: two.value, ...three.value });
     const own = engine === "webkit" ? [...run.own, ...seeded.checks] : run.own;
 
-    runs.set(engine, { ok: true, value: { ...run, own } });
+    runs.set(engine, { ok: true, value: { ...run, gates: [...run.gates, mainChunk], own } });
   }
 
   return runs;

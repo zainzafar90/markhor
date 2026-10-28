@@ -140,7 +140,7 @@
 }
 
 /* a mouse and keyboard need no key bar */
-@media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+@media (hover: hover) and (pointer: fine) and (width > 640px) {
   .terminal-keybar {
     display: none;
   }
