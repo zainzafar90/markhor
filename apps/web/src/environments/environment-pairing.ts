@@ -6,7 +6,7 @@ import {
   readOptionalStr,
 } from "../contract/contract-reader.ts";
 
-/* name and off are this device's own; off is only ever true or absent */
+/* name and off exist only in v2 */
 export type Pairing = { url: string; token: string; name?: string; off?: boolean };
 
 /* claim: a one-use code still to trade for a token */
@@ -15,9 +15,17 @@ export type PairingParse =
   | { kind: "claim"; url: string; code: string }
   | { kind: "invalid"; reason: string };
 
-const STORAGE_KEY = "zenro.environments.v1";
+/* v2 is the list, v1 mirrors older builds */
+export const PAIRINGS_KEY = "zenro.environments.v2";
+
+const MIRROR_KEY = "zenro.environments.v1";
 
 type StorageGetter = () => Pick<Storage, "getItem" | "setItem">;
+
+/* v1 appears only before the first v2 save */
+function readRaw(storage: Pick<Storage, "getItem">): string | null {
+  return storage.getItem(PAIRINGS_KEY) ?? storage.getItem(MIRROR_KEY);
+}
 
 function readPairing(value: unknown, path: string): Pairing {
   const pairing = readExact(value, path, ["url", "token"], ["name", "off"]);
@@ -48,7 +56,7 @@ export function loadPairings(storage: StorageGetter): StoredPairings {
   let raw: string | null;
 
   try {
-    raw = storage().getItem(STORAGE_KEY);
+    raw = readRaw(storage());
   } catch (error) {
     return { kind: "unreadable", reason: error instanceof Error ? error.message : "blocked" };
   }
@@ -64,10 +72,20 @@ export function loadPairings(storage: StorageGetter): StoredPairings {
     : { kind: "unreadable", reason: parsed.error };
 }
 
-/* returns false when the browser refused to store */
+/* older builds reject fields besides url and token */
+function mirror(pairings: readonly Pairing[]): string {
+  return JSON.stringify(
+    pairings.filter((pairing) => pairing.off !== true).map(({ url, token }) => ({ url, token })),
+  );
+}
+
+/* false when the browser refused to store */
 export function savePairings(storage: StorageGetter, pairings: readonly Pairing[]): boolean {
   try {
-    storage().setItem(STORAGE_KEY, JSON.stringify(pairings));
+    const target = storage();
+
+    target.setItem(PAIRINGS_KEY, JSON.stringify(pairings));
+    target.setItem(MIRROR_KEY, mirror(pairings));
     return true;
   } catch (error) {
     console.warn("zenro: paired environments not saved", error);
@@ -106,7 +124,7 @@ export function parsePairingLink(text: string, currentOrigin: string): PairingPa
     : { kind: "claim", url: url.origin, code };
 }
 
-/* same origin replaces the old token, keeps its label, and turns it on */
+/* same origin keeps the label and turns on */
 export function withPairing(pairings: readonly Pairing[], next: Pairing): Pairing[] {
   const name = pairings.find((pairing) => pairing.url === next.url)?.name;
   const kept = name === undefined ? next : { ...next, name };

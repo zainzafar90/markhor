@@ -1,6 +1,6 @@
 import type { ZenroApi } from "../api/zenro-api.ts";
 
-/* offline and unauthorized stay apart: only one needs a new pairing */
+/* unauthorized needs pairing again; offline does not */
 export type ProbeState =
   | { kind: "checking" }
   | { kind: "online"; environmentId: string; agents: readonly string[] }
@@ -9,8 +9,11 @@ export type ProbeState =
 
 export type ProbeTarget = { key: string; api: Pick<ZenroApi, "getEnvironment"> };
 
-export async function probeServer(api: ProbeTarget["api"]): Promise<ProbeState> {
-  const result = await api.getEnvironment();
+export async function probeServer(
+  api: ProbeTarget["api"],
+  signal?: AbortSignal,
+): Promise<ProbeState> {
+  const result = await api.getEnvironment(signal);
 
   switch (result.kind) {
     case "ok": {
@@ -39,13 +42,21 @@ export type ProbingOptions = {
     clearInterval(handle: number): void;
   };
   visible(): boolean;
+  onShown?(run: () => void): () => void;
   onState(key: string, state: ProbeState): void;
 };
 
-/* one check per server in flight; stop drops late replies */
+/* stop aborts checks and drops late replies */
 export function startProbing(options: ProbingOptions): () => void {
   const inFlight = new Set<string>();
+  const aborter = new AbortController();
   let stopped = false;
+
+  function checkAll(): void {
+    if (options.visible()) {
+      options.targets.forEach(check);
+    }
+  }
 
   function check(target: ProbeTarget): void {
     if (inFlight.has(target.key)) {
@@ -54,7 +65,7 @@ export function startProbing(options: ProbingOptions): () => void {
 
     inFlight.add(target.key);
 
-    void probeServer(target.api).then((state) => {
+    void probeServer(target.api, aborter.signal).then((state) => {
       inFlight.delete(target.key);
 
       if (!stopped) {
@@ -63,16 +74,15 @@ export function startProbing(options: ProbingOptions): () => void {
     });
   }
 
-  options.targets.forEach(check);
+  checkAll();
 
-  const handle = options.timers.setInterval(() => {
-    if (options.visible()) {
-      options.targets.forEach(check);
-    }
-  }, options.intervalMs);
+  const handle = options.timers.setInterval(checkAll, options.intervalMs);
+  const unlisten = options.onShown?.(checkAll);
 
   return () => {
     stopped = true;
+    aborter.abort();
+    unlisten?.();
     options.timers.clearInterval(handle);
   };
 }

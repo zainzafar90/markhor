@@ -2,7 +2,6 @@ import type { EnvironmentRef } from "../app/app-session.ts";
 import type { Pairing } from "../environments/environment-pairing.ts";
 import { pairingName } from "../environments/pairing-edit.ts";
 
-/* current serves this page; a peer comes through its hub */
 export type ServerKind = "current" | "peer" | "paired";
 
 export type ServerRow = {

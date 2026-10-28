@@ -1,4 +1,4 @@
-import { openIdb } from "../ui/browser-idb-open.ts";
+import { accessIdb, openIdb, type IdbAccess } from "../ui/browser-idb-open.ts";
 import type { Draft, DraftPort } from "./file-editor-draft.ts";
 
 const DB_NAME = "zenro-file-drafts";
@@ -29,6 +29,11 @@ function portFor(db: IDBDatabase): DraftPort {
     db.transaction(STORE, mode).objectStore(STORE);
 
   return {
+    async keys() {
+      const keys = await settled(store("readonly").getAllKeys());
+
+      return Array.isArray(keys) ? keys.filter((key) => typeof key === "string") : [];
+    },
     async read(key) {
       const value = await settled(store("readonly").get(key));
 
@@ -49,16 +54,20 @@ function unavailable(reason: unknown): null {
   return null;
 }
 
+function upgrade(db: IDBDatabase): void {
+  db.createObjectStore(STORE);
+}
+
 /* null when IndexedDB is unavailable */
 export function openDraftPort(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): Promise<DraftPort | null> {
-  return openIdb({
-    factory,
-    name: DB_NAME,
-    version: 1,
-    upgrade: (db) => db.createObjectStore(STORE),
-    portFor,
-    unavailable,
-  });
+  return openIdb({ factory, name: DB_NAME, version: 1, upgrade, portFor, unavailable });
+}
+
+/* blocked may hold data; absent holds none */
+export function accessDraftPort(
+  factory: IDBFactory | undefined = globalThis.indexedDB,
+): Promise<IdbAccess<DraftPort>> {
+  return accessIdb({ factory, name: DB_NAME, version: 1, upgrade, portFor });
 }

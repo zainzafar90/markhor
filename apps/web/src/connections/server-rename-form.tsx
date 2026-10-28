@@ -2,7 +2,6 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { cleanServerName } from "../environments/pairing-edit.ts";
 
-/* an empty name goes back to the address label */
 export function ServerRenameForm(props: {
   initial: string;
   onSave(name: string | null): void;
