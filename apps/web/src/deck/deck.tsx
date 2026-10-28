@@ -6,6 +6,7 @@ import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
+import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckHeader } from "./deck-header.tsx";
 import { DeckList } from "./deck-list.tsx";
@@ -69,6 +70,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
             onView={setView}
             onPick={setPick}
           />
+          <DeckAwayBox selected={actions.selected} onOpen={actions.select} />
           <div className="deck-body">
             {view === "deck" ? (
               <DeckList

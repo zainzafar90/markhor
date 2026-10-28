@@ -17,6 +17,7 @@ test("first Deck render saves slots before activity updates or a reorder", async
       export function useSyncExternalStore(subscribe, get) { calls.push('store'); return get(); }
     `,
     "../shortcuts/use-action-hotkey.ts": "export const useActionHotkey = () => {};",
+    "./use-away.ts": "export const useAwayWatch = () => {};",
   });
   const saved = new Map<string, string>();
   const original = Object.getOwnPropertyDescriptor(globalThis, "window");

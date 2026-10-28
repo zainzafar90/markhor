@@ -76,7 +76,7 @@ test("a search by group finds every action in it", () => {
 test("a search by modifier symbols finds every Cmd+Shift binding", () => {
   const found = filterRows(rowsOf(), "⌘⇧").map((row) => row.action.id);
 
-  assert.deepEqual(found, ["search.project", "dictation.hold", "voice.mode"]);
+  assert.deepEqual(found, ["search.project", "dictation.hold", "voice.mode", "deck.wall"]);
 });
 
 test("a search by key finds the action holding it", () => {
@@ -91,7 +91,7 @@ test("a search by modifier word works on any platform", () => {
 
   assert.deepEqual(
     filterRows(other, "ctrl shift").map((row) => row.action.id),
-    ["chat.recent.previous", "search.project", "dictation.hold", "voice.mode"],
+    ["chat.recent.previous", "search.project", "dictation.hold", "voice.mode", "deck.wall"],
   );
 });
 

@@ -4,8 +4,10 @@ import { summaryRows, type ChatRow } from "../conversations/sidebar-chat-rows.ts
 import type { SidebarModel } from "../shell/use-sidebar-model.ts";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { buildDeck, slotKey, type Deck } from "./deck-model.ts";
+import { walkAway } from "./away-store.ts";
 import { nextUp, observeWaits } from "./deck-next-up.ts";
 import { rememberDeckSlots, useDeckSlots } from "./deck-slots-store.ts";
+import { useAwayWatch } from "./use-away.ts";
 
 export type DeckState = {
   rows: readonly ChatRow[];
@@ -30,6 +32,8 @@ export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState |
   );
   const chatIds = useMemo(() => (shown ? deck.cards.map((card) => card.id) : []), [shown, deck]);
 
+  useAwayWatch(rows, shown);
+
   useEffect(() => {
     if (!shown) {
       return;
@@ -43,6 +47,18 @@ export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState |
     () => (shown ? { rows, deck, chatIds, waits } : null),
     [shown, rows, deck, chatIds, waits],
   );
+}
+
+export function catchUp(selected: string | null, open: (id: string) => void): boolean {
+  const target = walkAway(selected);
+
+  if (target === null) {
+    return false;
+  }
+
+  open(target.id);
+
+  return true;
 }
 
 /* null deck: not shown, so the key is left alone */

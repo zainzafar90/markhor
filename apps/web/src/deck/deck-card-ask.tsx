@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactElement } from "react";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
 
-function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
+export function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
   const { state, decide } = useDeckDecision(props.row, props.approvalId);
   const busy = state.kind === "sending";
   const root = useRef<HTMLButtonElement>(null);

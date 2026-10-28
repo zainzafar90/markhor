@@ -1,0 +1,99 @@
+.deck-away {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  margin: 0 var(--space-2) var(--space-2);
+  border-radius: var(--radius-card, var(--radius-md));
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.deck-away-head,
+.deck-away-line {
+  margin: 0;
+}
+
+.deck-away-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 13.5px;
+}
+
+.deck-away-since {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.65;
+}
+
+.deck-away-line {
+  font-size: var(--text-sm);
+  opacity: 0.8;
+}
+
+.deck-away-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+
+.deck-away-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.deck-away-button[data-primary="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.deck-away-button kbd {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.deck-away-dismiss {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.deck-card-away {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deck-away-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+}
+
+.deck-away-tag {
+  padding: 0 6px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
