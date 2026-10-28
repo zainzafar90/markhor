@@ -3,7 +3,12 @@
 mod support;
 
 use support::accounts::{accounts, added, chat_on, say, start};
-use support::flow::create_conversation;
+use support::flow::{create_conversation, send_new, wait_status};
+use zenro_adapter_fake::{Script, Step};
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::agent_cli::SignInState;
+use zenro_contract::command::CommandStatus;
+use zenro_contract::run_end::EndReason;
 use zenro_contract::warm::WarmChatsReply;
 
 async fn parked(client: &support::client::Client) -> Vec<zenro_contract::ids::ConversationId> {
@@ -81,5 +86,40 @@ async fn removing_an_account_ends_the_agents_parked_for_its_archived_chats() {
     support::accounts::remove(&client, id).await;
 
     assert!(parked(&client).await.is_empty());
+    world.server.stop();
+}
+
+#[tokio::test]
+async fn a_run_that_comes_back_signed_out_marks_its_own_account_signed_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let world = start(dir.path());
+    let client = world.server.client();
+    let account = added(&client, "claude", "Work").await;
+    let id = account["account_id"].as_str().unwrap();
+    let marker = format!("{}/signed-in", account["folder"].as_str().unwrap());
+
+    std::fs::write(&marker, "").unwrap();
+    assert_eq!(
+        accounts(&client, true).await.accounts[0].sign_in,
+        SignInState::SignedIn
+    );
+
+    let chat = chat_on(&client, "claude", id).await;
+
+    world.claude.push_script(
+        Script::new()
+            .step(Step::Emit(AdapterEvent::EndReason(EndReason::SignedOut)))
+            .end(TurnEndStatus::Failed, Some("Sign in again")),
+    );
+
+    let command = send_new(&client, chat, "go").await;
+
+    wait_status(&client, chat, command, CommandStatus::Failed).await;
+
+    /* no refresh: the cached view must already say so */
+    assert_eq!(
+        accounts(&client, false).await.accounts[0].sign_in,
+        SignInState::SignedOut
+    );
     world.server.stop();
 }
