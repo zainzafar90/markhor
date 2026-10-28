@@ -1,9 +1,9 @@
-const PREFIX = "zenro.draft:";
+export const DRAFT_PREFIX = "zenro.draft:";
 
 /* per device: survives a tab close and restart */
 export function readDraft(conversationId: string): string {
   try {
-    return localStorage.getItem(PREFIX + conversationId) ?? "";
+    return localStorage.getItem(DRAFT_PREFIX + conversationId) ?? "";
   } catch {
     return "";
   }
@@ -11,14 +11,14 @@ export function readDraft(conversationId: string): string {
 
 /* throws when storage fails, unlike the typing path */
 export function readSavedDraft(conversationId: string): string {
-  return localStorage.getItem(PREFIX + conversationId) ?? "";
+  return localStorage.getItem(DRAFT_PREFIX + conversationId) ?? "";
 }
 
 export function persistDraft(conversationId: string, text: string): void {
   if (text === "") {
-    localStorage.removeItem(PREFIX + conversationId);
+    localStorage.removeItem(DRAFT_PREFIX + conversationId);
   } else {
-    localStorage.setItem(PREFIX + conversationId, text);
+    localStorage.setItem(DRAFT_PREFIX + conversationId, text);
   }
 }
 

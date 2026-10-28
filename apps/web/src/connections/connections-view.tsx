@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, type ReactElement, type ReactNode } from "react";
 
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { PaneHeader } from "../shell/pane-header.tsx";
@@ -7,12 +7,11 @@ import "../styles/connections.css";
 import { AddServerForm } from "./add-server-form.tsx";
 import { ServerRemoveDialog } from "./server-remove-dialog.tsx";
 import { ServerRow } from "./server-row.tsx";
-import { buildServerRows, canManage, type ServerRow as Row } from "./server-rows.ts";
+import { buildServerRows } from "./server-rows.ts";
 import { probeTargets } from "./server-status.ts";
-import { useRemoveServer } from "./use-remove-server.ts";
+import { useRemoveFlow } from "./use-remove-flow.ts";
 import { useServerProbes } from "./use-server-probes.ts";
 
-/* devices is the slot for the section listing this server's devices */
 export function ConnectionsView(props: {
   onOpenDrawer: (() => void) | null;
   onOpenView(view: MainView): void;
@@ -20,41 +19,11 @@ export function ConnectionsView(props: {
 }): ReactElement {
   const environments = useEnvironments();
   const { pairing, sessions } = environments;
-  const remove = useRemoveServer();
+  const flow = useRemoveFlow();
+  const { removing } = flow;
   const targets = useMemo(() => probeTargets(sessions), [sessions]);
   const probes = useServerProbes(targets);
-  const [removing, setRemoving] = useState<Row | null>(null);
-  const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const rows = buildServerRows(sessions, pairing.pairings, window.location.origin);
-
-  async function confirmRemove(row: Row): Promise<void> {
-    if (!canManage(row)) {
-      setRemoving(null);
-      return;
-    }
-
-    setPending(true);
-
-    try {
-      const result = await remove(row.address);
-
-      setNotice(
-        result.kind === "forgotten"
-          ? `Removed ${row.name} from this device.`
-          : `Removed ${row.name}, but some cached chats stayed (${result.reason}).`,
-      );
-    } catch (error) {
-      setNotice(
-        `Removed ${row.name}, but this browser blocked clearing its cached data (${
-          error instanceof Error ? error.message : "unknown error"
-        }).`,
-      );
-    }
-
-    setPending(false);
-    setRemoving(null);
-  }
 
   return (
     <>
@@ -67,9 +36,14 @@ export function ConnectionsView(props: {
           <p className="view-note">
             Names and switches here are kept on this device only. The servers do not see them.
           </p>
-          {notice && (
+          {flow.notice && (
             <p className="view-note" role="status">
-              {notice}
+              {flow.notice.text}{" "}
+              {flow.notice.retry && (
+                <button type="button" className="button small quiet" onClick={flow.notice.retry}>
+                  Try again
+                </button>
+              )}
             </p>
           )}
           {pairing.problem && (
@@ -87,7 +61,7 @@ export function ConnectionsView(props: {
                 onOpenView={props.onOpenView}
                 onRename={(name) => pairing.rename(row.address, name)}
                 onToggleOff={() => pairing.setOff(row.address, !row.off)}
-                onRemove={() => setRemoving(row)}
+                onRemove={() => flow.ask(row)}
               />
             ))}
           </ul>
@@ -98,9 +72,9 @@ export function ConnectionsView(props: {
       {removing && (
         <ServerRemoveDialog
           name={removing.name}
-          pending={pending}
-          onConfirm={() => void confirmRemove(removing)}
-          onClose={() => setRemoving(null)}
+          pending={flow.pending}
+          onConfirm={() => void flow.confirm(removing)}
+          onClose={flow.cancel}
         />
       )}
     </>

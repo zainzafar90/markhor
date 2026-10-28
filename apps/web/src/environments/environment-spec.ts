@@ -20,6 +20,7 @@ export type EnvironmentSpec = {
 function browserSnapshots(origin: string, token: () => string | null): SnapshotCache {
   return createSnapshotCache({
     port: openSnapshotPort(),
+    origin,
     now: Date.now,
     scope: () => {
       const value = token();
@@ -51,6 +52,11 @@ export function hubPeerSpec(peerId: string): EnvironmentSpec {
     storage: namespacedStorage(window.localStorage, key),
     snapshots: browserSnapshots(key, readStoredToken),
   };
+}
+
+/* same connection, new label: sessions follow the connection */
+export function relabeled(spec: EnvironmentSpec, label: string): EnvironmentSpec {
+  return { ...spec, ref: { ...spec.ref, label } };
 }
 
 export function pairedSpec(pairing: Pairing): EnvironmentSpec {

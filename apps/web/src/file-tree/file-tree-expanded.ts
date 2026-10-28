@@ -5,8 +5,14 @@ import type { FileTree } from "./file-tree-build.ts";
 /* open folders kept per chat; the rest are forgotten */
 export const MAX_STORED = 2_000;
 
-function storageKey(chatKey: string): string {
-  return `zenro.file-tree.${chatKey}`;
+const KEY_PREFIX = "zenro.file-tree.";
+
+export function fileTreeServerPrefix(envKey: string): string {
+  return `${KEY_PREFIX}${envKey}:`;
+}
+
+export function fileTreeStorageKey(chatKey: string): string {
+  return KEY_PREFIX + chatKey;
 }
 
 function folderPaths(tree: FileTree): Set<string> {
@@ -49,7 +55,7 @@ export function readExpanded(
   chatKey: string,
   tree: FileTree,
 ): Set<string> {
-  const stored = parseList(readKey(storage, storageKey(chatKey)));
+  const stored = parseList(readKey(storage, fileTreeStorageKey(chatKey)));
 
   if (stored.length === 0) {
     return new Set();
@@ -67,5 +73,9 @@ export function saveExpanded(
 ): boolean {
   const list = [...open].slice(0, MAX_STORED);
 
-  return writeKey(storage, storageKey(chatKey), list.length === 0 ? null : JSON.stringify(list));
+  return writeKey(
+    storage,
+    fileTreeStorageKey(chatKey),
+    list.length === 0 ? null : JSON.stringify(list),
+  );
 }

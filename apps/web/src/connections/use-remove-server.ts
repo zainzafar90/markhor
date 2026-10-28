@@ -1,30 +1,62 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import { envRootKey } from "../environments/env-query-keys.ts";
-import { useEnvironments } from "../environments/environments-context.tsx";
+import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import { accessDraftPort } from "../file-editor/file-editor-draft-idb.ts";
+import { archivedKey, conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { forgetServerData, type ForgetResult } from "../environments/forget-server-data.ts";
-import { openSnapshotPort } from "../sync/snapshot-idb.ts";
+import { accessSnapshotPort } from "../sync/snapshot-idb.ts";
 
-/* forgets the pairing, then what this device kept for it */
-export function useRemoveServer(): (url: string) => Promise<ForgetResult> {
-  const { pairing } = useEnvironments();
+export type RemoveOutcome =
+  | { kind: "kept"; reason: string }
+  | { kind: "forgotten" }
+  | { kind: "partial"; reason: string; retry(): Promise<ForgetResult> };
+
+function knownChats(queryClient: QueryClient, envKey: string): string[] {
+  return [conversationsKey(envKey), archivedKey(envKey)].flatMap(
+    (queryKey) =>
+      queryClient
+        .getQueryData<ConversationSummary[]>(queryKey)
+        ?.map((chat) => chat.conversation_id) ?? [],
+  );
+}
+
+/* unpair first: a failed save touches nothing */
+export function useRemoveServer(): (url: string) => Promise<RemoveOutcome> {
+  const environments = useEnvironments();
   const queryClient = useQueryClient();
-  const { unpair } = pairing;
+  const { unpair } = environments.pairing;
 
   return useCallback(
     async (url) => {
-      unpair(url);
-      /* the session must dispose before its keys go */
-      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+      const session = sessionFor(environments, url);
+      const chats = knownChats(queryClient, url);
+      const saved = unpair(url);
+
+      if (saved.kind === "failed") {
+        return { kind: "kept", reason: saved.reason };
+      }
+
+      const closing = session?.close();
+
       await queryClient.cancelQueries({ queryKey: envRootKey(url) });
       queryClient.removeQueries({ queryKey: envRootKey(url) });
+      await closing;
 
-      return forgetServerData(url, {
-        storage: window.localStorage,
-        snapshots: await openSnapshotPort(),
-      });
+      const forget = async (): Promise<ForgetResult> =>
+        forgetServerData(url, {
+          storage: window.localStorage,
+          snapshots: await accessSnapshotPort(),
+          drafts: await accessDraftPort(),
+          chats,
+        });
+      const result = await forget();
+
+      return result.kind === "forgotten"
+        ? result
+        : { kind: "partial", reason: result.reason, retry: forget };
     },
-    [queryClient, unpair],
+    [environments, queryClient, unpair],
   );
 }

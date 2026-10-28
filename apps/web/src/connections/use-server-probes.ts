@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { startProbing, type ProbeState, type ProbeTarget } from "./server-probe.ts";
 
@@ -9,9 +9,21 @@ const browserTimers = {
   clearInterval: (handle: number) => window.clearInterval(handle),
 };
 
-/* polls only while the view using it is mounted */
+function onShown(run: () => void): () => void {
+  const listener = (): void => {
+    if (document.visibilityState === "visible") {
+      run();
+    }
+  };
+
+  document.addEventListener("visibilitychange", listener);
+  return () => document.removeEventListener("visibilitychange", listener);
+}
+
+type Held = { api: ProbeTarget["api"]; state: ProbeState };
+
 export function useServerProbes(targets: readonly ProbeTarget[]): ReadonlyMap<string, ProbeState> {
-  const [states, setStates] = useState<ReadonlyMap<string, ProbeState>>(new Map());
+  const [held, setHeld] = useState<ReadonlyMap<string, Held>>(new Map());
 
   useEffect(
     () =>
@@ -20,10 +32,28 @@ export function useServerProbes(targets: readonly ProbeTarget[]): ReadonlyMap<st
         intervalMs: POLL_MS,
         timers: browserTimers,
         visible: () => document.visibilityState === "visible",
-        onState: (key, state) => setStates((now) => new Map(now).set(key, state)),
+        onShown,
+        onState: (key, state) => {
+          const api = targets.find((target) => target.key === key)?.api;
+
+          if (api) {
+            setHeld((now) => new Map(now).set(key, { api, state }));
+          }
+        },
       }),
     [targets],
   );
 
-  return states;
+  /* hides results from an earlier connection */
+  return useMemo(
+    () =>
+      new Map(
+        targets.flatMap((target) => {
+          const each = held.get(target.key);
+
+          return each?.api === target.api ? [[target.key, each.state] as const] : [];
+        }),
+      ),
+    [held, targets],
+  );
 }

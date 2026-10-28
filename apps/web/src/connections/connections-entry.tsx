@@ -2,7 +2,6 @@ import { useId, type ReactElement } from "react";
 
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 
-/* the page itself is a view, not part of the sidebar */
 export function ConnectionsEntry(): ReactElement {
   const titleId = useId();
   const actions = useSidebarActions();

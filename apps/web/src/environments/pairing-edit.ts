@@ -4,7 +4,7 @@ const NAME_LIMIT = 60;
 
 export type NameCheck = { kind: "ok"; name: string | null } | { kind: "invalid"; reason: string };
 
-/* a blank name goes back to the address label */
+/* blank means the address label */
 export function cleanServerName(text: string): NameCheck {
   const name = text.trim();
 
@@ -53,7 +53,6 @@ export function withSwitchedOff(
   );
 }
 
-/* off pairings keep their token but get no session */
 export function activePairings(pairings: readonly Pairing[]): Pairing[] {
   return pairings.filter((pairing) => pairing.off !== true);
 }

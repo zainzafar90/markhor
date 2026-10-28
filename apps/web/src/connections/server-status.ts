@@ -28,7 +28,6 @@ export function describeServer(
   }
 }
 
-/* a switched-off server has no session, so it is not here */
 export function probeTargets(
   sessions: readonly { environment: EnvironmentRef; api: ProbeTarget["api"] }[],
 ): ProbeTarget[] {

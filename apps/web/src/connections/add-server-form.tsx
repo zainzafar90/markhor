@@ -2,7 +2,6 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { useEnvironments } from "../environments/environments-context.tsx";
 
-/* the link is claimed or parsed by the pairing controls */
 export function AddServerForm(): ReactElement {
   const { pairing } = useEnvironments();
   const id = useId();
