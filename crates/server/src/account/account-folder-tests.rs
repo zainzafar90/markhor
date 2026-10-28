@@ -15,6 +15,10 @@ fn the_default_folder_follows_the_variable_then_the_home_folder() {
         Some(PathBuf::from("/h/.claude"))
     );
     assert_eq!(
+        default_folder(Harness::Codex, Some("~/.codex-x".into()), home()),
+        Some(PathBuf::from("/h/.codex-x"))
+    );
+    assert_eq!(
         default_folder(Harness::Codex, None, home()),
         Some(PathBuf::from("/h/.codex"))
     );

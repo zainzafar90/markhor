@@ -8,7 +8,7 @@ use crate::op_error::OpError;
 
 const NOW_SECONDS: &str = "CAST(strftime('%s', 'now') AS INTEGER)";
 
-/* done only when the turn ends */
+/* done only when the turn ends; unknown delivery stays open */
 pub fn run_state_of(status: CommandStatus) -> Option<(ScheduleRunState, Option<&'static str>)> {
     match status {
         CommandStatus::Queued | CommandStatus::Dispatching => {
@@ -19,7 +19,7 @@ pub fn run_state_of(status: CommandStatus) -> Option<(ScheduleRunState, Option<&
         CommandStatus::Failed => Some((ScheduleRunState::Failed, Some("turn failed"))),
         CommandStatus::Interrupted => Some((ScheduleRunState::Failed, Some("interrupted"))),
         CommandStatus::DispatchUnknown => {
-            Some((ScheduleRunState::Failed, Some("delivery unknown")))
+            Some((ScheduleRunState::Running, Some("delivery unknown")))
         }
         CommandStatus::Cancelled => Some((ScheduleRunState::Skipped, Some("cancelled"))),
         CommandStatus::Steering => None,
