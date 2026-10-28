@@ -17,6 +17,7 @@ import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
 import { useDrawer } from "./use-drawer.ts";
+import { useAutoSelectChat } from "./auto-select-chat.ts";
 import { useMainView } from "./use-main-view.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
@@ -57,11 +58,7 @@ export function AppShell(props: {
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
 
-  useEffect(() => {
-    if (selected === null && firstChat) {
-      select(firstChat);
-    }
-  }, [firstChat, select, selected]);
+  useAutoSelectChat(view, selected, firstChat, select);
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
 
@@ -132,8 +129,6 @@ export function AppShell(props: {
             showView({ kind: "archived" });
           },
           onCreate: createChat,
-          onOpenWorktrees: (envKey) =>
-            actions.openView({ kind: "worktrees", envKey, projectId: null }),
         }}
       />
       <MainContent
@@ -146,6 +141,7 @@ export function AppShell(props: {
         inert={drawer.open}
         onCreate={createChat}
         onOpen={open}
+        onOpenView={actions.openView}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
         onSearchProject={searchProject}
       />

@@ -58,8 +58,13 @@ test("pairings survive storage; junk and blocked storage read as unreadable", ()
   );
   assert.deepEqual(withoutPairing(paired, "https://mac:1"), []);
 
-  storage.setItem("zenro.environments.v1", '{"url":1}');
+  storage.setItem("zenro.environments.v2", '{"url":1}');
   assert.equal(loadPairings(() => storage).kind, "unreadable");
+
+  const older = memoryStorage();
+
+  older.setItem("zenro.environments.v1", '{"url":1}');
+  assert.equal(loadPairings(() => older).kind, "unreadable");
 
   assert.deepEqual(loadPairings(blocked), { kind: "unreadable", reason: "SecurityError" });
   assert.equal(savePairings(blocked, paired), false);
@@ -85,4 +90,99 @@ test("a lost connection reads as offline, a refused token as unpaired", () => {
   assert.equal(environmentStatus("offline", false), "offline");
   assert.equal(environmentStatus("connecting", false), "connecting");
   assert.equal(environmentStatus("connected", true), "unauthorized");
+});
+
+const V1 = "zenro.environments.v1";
+const V2 = "zenro.environments.v2";
+
+/* the reader on main: url and token only */
+function oldClientReads(storage: ReturnType<typeof memoryStorage>): unknown[] {
+  const list: unknown = JSON.parse(storage.getItem(V1) ?? "[]");
+
+  assert.ok(Array.isArray(list));
+  list.forEach((item) => {
+    assert.ok(typeof item === "object" && item !== null);
+    assert.deepEqual(Object.keys(item).toSorted(), ["token", "url"]);
+  });
+
+  return list;
+}
+
+test("a list saved by the older build still loads", () => {
+  const storage = memoryStorage();
+
+  storage.setItem(V1, JSON.stringify([{ url: "https://mac:1", token: "a" }]));
+
+  assert.deepEqual(
+    loadPairings(() => storage),
+    { kind: "ok", pairings: [{ url: "https://mac:1", token: "a" }] },
+  );
+});
+
+test("names and switches are saved in v2, and the older build still reads the v1 list", () => {
+  const storage = memoryStorage();
+  const pairings = [
+    { url: "https://mac:1", token: "a", name: "Mac", off: true },
+    { url: "https://vps:1", token: "b", name: "VPS" },
+  ];
+
+  assert.equal(
+    savePairings(() => storage, pairings),
+    true,
+  );
+  assert.deepEqual(
+    loadPairings(() => storage),
+    { kind: "ok", pairings },
+  );
+  assert.deepEqual(oldClientReads(storage), [{ url: "https://vps:1", token: "b" }]);
+});
+
+test("v2 wins over a stale v1, and removing a server removes its token from both", () => {
+  const storage = memoryStorage();
+  const keep = { url: "https://vps:1", token: "b" };
+
+  storage.setItem(V1, JSON.stringify([{ url: "https://mac:1", token: "a" }, keep]));
+  savePairings(() => storage, [keep]);
+
+  assert.deepEqual(
+    loadPairings(() => storage),
+    { kind: "ok", pairings: [keep] },
+  );
+  assert.equal(JSON.stringify([...storage.items.values()]).includes('"a"'), false);
+});
+
+test("an unreadable v2 never falls back to a v1 that may hold removed tokens", () => {
+  const storage = memoryStorage();
+
+  storage.setItem(V1, JSON.stringify([{ url: "https://mac:1", token: "a" }]));
+  storage.setItem(V2, '[{"url":"https://mac:1","token":"a","later":1}]');
+
+  assert.equal(loadPairings(() => storage).kind, "unreadable");
+  assert.equal(storage.getItem(V1)?.includes('"a"'), true);
+});
+
+test("a save is a failure when either list could not be written", () => {
+  const storage = memoryStorage();
+  const setItem = storage.setItem.bind(storage);
+
+  storage.setItem = (key, value) => {
+    if (key === V1) {
+      throw new Error("quota");
+    }
+
+    setItem(key, value);
+  };
+
+  const warn = console.warn;
+
+  console.warn = () => {};
+
+  try {
+    assert.equal(
+      savePairings(() => storage, [{ url: "https://mac:1", token: "a" }]),
+      false,
+    );
+  } finally {
+    console.warn = warn;
+  }
 });

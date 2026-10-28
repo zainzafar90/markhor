@@ -1,8 +1,8 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
+import { ConnectionsEntry } from "../connections/connections-entry.tsx";
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import { DictationSettingsPanel } from "../dictation/dictation-settings-panel.tsx";
-import { EnvironmentSettings } from "../environments/environment-settings.tsx";
 import { EditorSettings } from "../file-links/editor-settings.tsx";
 import { acpKey, optionLabel, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
@@ -40,7 +40,6 @@ export function SidebarSettings(props: {
   picker: Picker;
   acpAgents: readonly AcpAgent[];
   onChoose(key: string): void;
-  onOpenWorktrees(envKey: string): void;
 }): ReactElement {
   return (
     <section className="sidebar-settings">
@@ -59,7 +58,7 @@ export function SidebarSettings(props: {
       <Suspense fallback={null}>
         <VoiceModeSettingsPanel />
       </Suspense>
-      <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
+      <ConnectionsEntry />
       <OnboardingRerun />
     </section>
   );

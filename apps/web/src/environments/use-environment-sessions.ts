@@ -2,41 +2,25 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { EnvironmentSpec } from "./environment-spec.ts";
+import { createSessionCache } from "./session-cache.ts";
 
-/* one session per spec object, kept across renders */
+/* one session per connection, kept across renders */
 export function useEnvironmentSessions(
   specs: readonly EnvironmentSpec[],
   make: (spec: EnvironmentSpec) => AppSession,
   connected: boolean,
 ): AppSession[] {
-  const [cache] = useState(() => new Map<EnvironmentSpec, AppSession>());
+  const [cache] = useState(createSessionCache);
   const [started] = useState(() => new Set<AppSession>());
-
-  const sessions = useMemo(
-    () =>
-      specs.map((spec) => {
-        const existing = cache.get(spec);
-
-        if (existing) {
-          return existing;
-        }
-
-        const session = make(spec);
-
-        cache.set(spec, session);
-        return session;
-      }),
-    [cache, make, specs],
-  );
+  const resolved = useMemo(() => cache.resolve(specs, make), [cache, make, specs]);
+  const sessions = useMemo(() => resolved.map((each) => each.view), [resolved]);
 
   useEffect(() => {
-    for (const [spec, session] of cache) {
-      if (!sessions.includes(session)) {
-        session.dispose();
-        cache.delete(spec);
-      }
+    for (const session of cache.retire(specs)) {
+      started.delete(session);
+      void session.close();
     }
-  }, [cache, sessions]);
+  }, [cache, specs, started]);
 
   useEffect(() => {
     if (!connected) {
@@ -44,19 +28,19 @@ export function useEnvironmentSessions(
       return;
     }
 
-    for (const session of sessions) {
-      if (!started.has(session)) {
-        started.add(session);
-        session.outbox.restore();
-        session.outbox.resumeUnauthorized();
-        void session.sync.connect();
+    for (const { base } of resolved) {
+      if (!started.has(base)) {
+        started.add(base);
+        base.outbox.restore();
+        base.outbox.resumeUnauthorized();
+        void base.sync.connect();
       }
     }
-  }, [connected, sessions, started]);
+  }, [connected, resolved, started]);
 
   useEffect(
     () => () => {
-      cache.forEach((session) => {
+      cache.all().forEach((session) => {
         session.dispose();
         started.delete(session);
       });

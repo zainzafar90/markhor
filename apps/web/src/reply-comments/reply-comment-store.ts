@@ -17,7 +17,7 @@ export type TrayAdd =
   | { kind: "full"; message: string }
   | { kind: "unsaved"; message: string };
 
-const PREFIX = "zenro.reply-comments:";
+export const REPLY_COMMENTS_PREFIX = "zenro.reply-comments:";
 const NONE: readonly ReplyComment[] = [];
 
 function readSource(value: unknown): CommentSource | null {
@@ -76,7 +76,7 @@ export function createTrayStore(storage: TrayStorage) {
     let raw: string | null = null;
 
     try {
-      raw = storage.getItem(PREFIX + conversationId);
+      raw = storage.getItem(REPLY_COMMENTS_PREFIX + conversationId);
     } catch {
       return NONE;
     }
@@ -101,9 +101,9 @@ export function createTrayStore(storage: TrayStorage) {
 
   function write(conversationId: string, list: readonly ReplyComment[]): void {
     if (list.length === 0) {
-      storage.removeItem(PREFIX + conversationId);
+      storage.removeItem(REPLY_COMMENTS_PREFIX + conversationId);
     } else {
-      storage.setItem(PREFIX + conversationId, JSON.stringify(list));
+      storage.setItem(REPLY_COMMENTS_PREFIX + conversationId, JSON.stringify(list));
     }
 
     notify(conversationId);
@@ -149,7 +149,7 @@ export function createTrayStore(storage: TrayStorage) {
     /* another tab changed the key */
     changed(key: string | null): void {
       for (const conversationId of listeners.keys()) {
-        if (key === null || key === PREFIX + conversationId) {
+        if (key === null || key === REPLY_COMMENTS_PREFIX + conversationId) {
           notify(conversationId);
         }
       }
