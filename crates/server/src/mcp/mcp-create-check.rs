@@ -12,10 +12,8 @@ use crate::command::text::text_command;
 use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::existing::find_existing;
 use crate::mcp::child_mode::child_settings;
-use crate::mcp::children::{
-    MAX_CHILDREN_PER_DAY, MAX_LIVE_CHILDREN, MAX_LIVE_CHILDREN_PER_SERVER, chat_mode,
-    live_children, live_children_on_server, made_today, started_by,
-};
+use crate::mcp::children::{MAX_CHILDREN_PER_DAY, chat_mode, made_today, started_by};
+use crate::mcp::children_room::require_live_room;
 use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
 use crate::project::row::live_project;
@@ -116,21 +114,11 @@ fn replayed(
 }
 
 fn refuse_past_caps(conn: &Connection, parent: ConversationId, now: i64) -> Result<(), OpError> {
-    if live_children(conn, parent)? >= MAX_LIVE_CHILDREN {
-        return Err(OpError::invalid(format!(
-            "at most {MAX_LIVE_CHILDREN} chats you started can be live; wait for one to finish"
-        )));
-    }
+    require_live_room(conn, parent)?;
 
     if made_today(conn, parent, "chat", now)? >= MAX_CHILDREN_PER_DAY {
         return Err(OpError::invalid(format!(
             "at most {MAX_CHILDREN_PER_DAY} new chats a day from one chat"
-        )));
-    }
-
-    if live_children_on_server(conn)? >= MAX_LIVE_CHILDREN_PER_SERVER {
-        return Err(OpError::invalid(format!(
-            "this server already runs {MAX_LIVE_CHILDREN_PER_SERVER} agent-made chats"
         )));
     }
 

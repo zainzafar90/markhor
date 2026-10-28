@@ -77,7 +77,11 @@ impl McpWorld {
 
     /* the first prompt decides the fake's behaviour: [fake:hang] keeps it live */
     pub async fn caller(&self, prompt: &str) -> Caller {
-        let (chat, reply) = new_chat(&self.client, self.project, "in_folder").await;
+        self.caller_in(prompt, "in_folder").await
+    }
+
+    pub async fn caller_in(&self, prompt: &str, mode: &str) -> Caller {
+        let (chat, reply) = new_chat(&self.client, self.project, mode).await;
 
         assert_eq!(reply.status, 201, "{}", reply.body);
         let command = send_new(&self.client, chat, prompt).await;

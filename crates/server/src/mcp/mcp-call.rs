@@ -106,14 +106,7 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
         journal: true,
     };
 
-    if find_tool(name).is_none() {
-        return Err(refuse("unknown tool"));
-    }
-
-    if !app.submit.active_runs.is_active(scope.run_id) {
-        return Err(refuse("this chat has no run in progress"));
-    }
-
+    /* first, so refused names count toward the journal's write cap */
     app.mcp
         .windows()
         .admit(scope.conversation_id, Budget::Calls)
@@ -124,5 +117,15 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
                 limited.retry_after_secs
             )),
             journal: limited.first,
-        })
+        })?;
+
+    if find_tool(name).is_none() {
+        return Err(refuse("unknown tool"));
+    }
+
+    if !app.submit.active_runs.is_active(scope.run_id) {
+        return Err(refuse("this chat has no run in progress"));
+    }
+
+    Ok(())
 }

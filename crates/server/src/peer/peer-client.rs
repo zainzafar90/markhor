@@ -5,10 +5,11 @@ use axum::http::{Request, Response};
 use hyper::body::Incoming;
 use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
-use hyper_util::rt::TokioExecutor;
+use hyper_util::rt::{TokioExecutor, TokioTimer};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const POOL_IDLE: Duration = Duration::from_secs(30);
+const POOL_IDLE_PER_PEER: usize = 8;
 
 /* unreachable: nothing sent; no_reply: outcome unknown */
 #[derive(Debug)]
@@ -25,13 +26,20 @@ pub struct PeerClient {
 
 impl PeerClient {
     pub fn new() -> Self {
+        Self::with_pool_idle(POOL_IDLE)
+    }
+
+    fn with_pool_idle(idle: Duration) -> Self {
         let mut connector = HttpConnector::new();
 
         connector.set_connect_timeout(Some(CONNECT_TIMEOUT));
         connector.enforce_http(true);
 
+        /* without a timer the idle timeout never fires */
         let client = Client::builder(TokioExecutor::new())
-            .pool_idle_timeout(POOL_IDLE)
+            .pool_timer(TokioTimer::new())
+            .pool_idle_timeout(idle)
+            .pool_max_idle_per_host(POOL_IDLE_PER_PEER)
             .build(connector);
 
         Self { client }
@@ -62,3 +70,7 @@ impl Default for PeerClient {
         Self::new()
     }
 }
+
+#[cfg(test)]
+#[path = "peer-client-tests.rs"]
+mod tests;

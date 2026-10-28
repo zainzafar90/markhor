@@ -154,3 +154,22 @@ async fn list_agents_answers_with_an_agents_array() {
     assert!(agents["agents"].is_array(), "{agents}");
     world.server.stop();
 }
+
+#[tokio::test]
+async fn a_flood_of_unknown_tool_names_is_journaled_only_up_to_the_call_limit() {
+    let world = McpWorld::start().await;
+    let lead = lead_in(&world, "ask").await;
+
+    for _ in 0..130 {
+        lead.mcp.call("nope", json!({})).await;
+    }
+
+    let written = support::flow::journal(&world.client)
+        .await
+        .iter()
+        .filter(|event| serde_json::to_value(&event.event).unwrap()["type"] == "mcp.tool_called")
+        .count();
+
+    assert!(written <= 121, "{written} journal rows");
+    world.server.stop();
+}

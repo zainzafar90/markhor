@@ -100,6 +100,23 @@ fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_al
 }
 
 #[test]
+fn the_tool_timeout_outlasts_the_longest_wait_the_server_allows() {
+    let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
+    let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
+    let key = "mcp_servers.zenro.tool_timeout_sec=";
+    let seconds: u64 = on
+        .iter()
+        .find_map(|arg| arg.strip_prefix(key))
+        .expect("a timeout is set")
+        .parse()
+        .unwrap();
+
+    /* wait_for_turn allows 1800 seconds */
+    assert!(seconds > 1_800);
+    assert!(!off.iter().any(|arg| arg.contains("tool_timeout_sec")));
+}
+
+#[test]
 fn an_account_folder_adds_only_codex_home_to_the_environment() {
     let none: [&str; 0] = [];
     let account = TurnSpawn {
