@@ -15,6 +15,7 @@ use crate::adapter_select::Adapters;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
 use crate::schedule::ops::create_in;
+use crate::schedule::task_row::{open_resume, task_view};
 use crate::store::handle::Store;
 use crate::usage::limits_record::stored_limits;
 
@@ -131,6 +132,10 @@ pub async fn create_resume(
 
             if offer.run_id != body.run_id {
                 return Err(stale());
+            }
+
+            if let Some(existing) = open_resume(tx, chat.to_string(), turn.seq)? {
+                return Ok((task_view(tx, &existing)?, true));
             }
 
             let reset: Timestamp = offer

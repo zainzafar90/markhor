@@ -3,6 +3,8 @@ export const SETUP_DIALOG = "dialog.onboarding[open]";
 
 export const WELCOME_TITLE = "dialog.onboarding[open] h1";
 
+export const AGENTS_TITLE = 'dialog.onboarding[open] h1:has-text("Your agents")';
+
 export const MACHINE_SECTION = ".onboarding-machine";
 
 export const AGENT_ROW = ".onboarding-agent";

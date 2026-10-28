@@ -21,8 +21,9 @@ async fn probe_keeps_pipes_open(handshake: Handshake) {
         std::fs::write(root.path().join("no-answer"), "").unwrap();
     }
 
+    /* hang guard only; silent case sleeps 5s */
     let result = tokio::time::timeout(
-        Duration::from_secs(8),
+        Duration::from_secs(40),
         ask(
             binary,
             root.path().to_owned(),

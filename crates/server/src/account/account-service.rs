@@ -8,7 +8,7 @@ use zenro_contract::agent_cli::SignInState;
 use crate::account::chat_counts::chat_counts;
 use crate::account::folder::found_folders;
 use crate::account::login::login_command;
-use crate::account::status::{AccountStatus, StatusCache, signed_out_now};
+use crate::account::status::{AccountStatus, StatusCache};
 use crate::account::store::{AccountRow, all_ids, list_active};
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
@@ -115,10 +115,11 @@ impl Accounts {
             signed_in_as: found.account,
             checked_at: at,
         };
-        let signed_out = signed_out_now(self.cache.get(row.account_id).as_ref(), &status);
+        let signed_out = status.sign_in == SignInState::SignedOut;
 
         self.cache.put(row.account_id, status);
 
+        /* every signed-out check, not just the change: a turn may park later */
         if signed_out {
             self.warm.release_config_dir(Path::new(&row.folder)).await;
         }

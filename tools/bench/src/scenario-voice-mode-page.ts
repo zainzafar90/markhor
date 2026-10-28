@@ -21,7 +21,15 @@ export function listenForPosts(page: Page): Posts {
   return posts;
 }
 
-export const counts = (page: Page) =>
+export type VoiceCounts = {
+  starts: number;
+  stops: number;
+  cancels: number;
+  speaks: number;
+  turns: number;
+};
+
+export const counts = (page: Page): Promise<VoiceCounts> =>
   page.evaluate(() => {
     const fake = window.zenroVoiceMode;
 
@@ -49,8 +57,8 @@ export async function until(page: Page, what: string, test: () => Promise<boolea
   throw new Error(`voice mode bench: ${what} never happened (bar: ${bar})`);
 }
 
-export const phaseIs = (page: Page, phase: string) => async () =>
+export const phaseIs = (page: Page, phase: string) => async (): Promise<boolean> =>
   (await page.locator(`${BAR}[data-phase="${phase}"]`).count()) > 0;
 
-export const emitWords = (page: Page, text: string) =>
+export const emitWords = (page: Page, text: string): Promise<void> =>
   page.evaluate((words) => window.zenroVoiceMode?.emit({ kind: "partial", text: words }), text);
