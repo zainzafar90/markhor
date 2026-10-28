@@ -2,6 +2,7 @@
 
 2026-10-29. Goes deeper than [the 2026-10-25 note](2026-10-25-ux-ideas-from-usage.md). Only counts, rates and
 short paraphrased patterns appear here. No message text is quoted.
+
 ## Data and method
 
 | Item | Value |
@@ -167,8 +168,7 @@ Read: he returns with a question or ship command, not a go-ahead. Status doubles
 7. **Bug reports are half of all corrections.** "Still broken" and error pastes dominate; "no, I meant" is
    only 30%. Pasted errors and screenshots should attach cleanly with the chat and turn that caused them.
 8. **Codex is not a chat for him.** 457 sessions, 1 typed: show it as a child result, not a primary tab.
-9. **Merge is falling, push and commit rise** (merge 12%, push 48% recently). Put commit and push first.
-10. **Wake-ups are noisy.** 6,632 task notifications started turns he did not type.
+9. **Merge is falling, push and commit rise** (merge 12%, push 48% recently); wake-ups (6,632) start turns he did not type.
 
 ## Where the earlier note was off
 
@@ -198,4 +198,3 @@ Ranked by how often the need shows up and how much it costs to do by hand today.
 | 10 | **Context and background agents, always visible** | Zain looks at both; typing does not show glances | Context per chat in the header; agents with what each is doing |
 | 11 | **Limits and model at a glance** | 6% name a model, 4% talk about quota | Header chip: model, effort, usage left |
 | 12 | **Bug report builder: image plus pasted error plus chat link** | Half of corrections are "still broken" | Paste target that keeps error text and image together |
-
