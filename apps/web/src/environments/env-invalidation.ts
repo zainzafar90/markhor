@@ -103,6 +103,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (event.type === "run.ended") {
     keys.push(familyKey(envKey, "files"));
+
+    if (event.conversation_id !== null) {
+      keys.push(turnDiffsKey(envKey, event.conversation_id));
+    }
   }
 
   /* saves on any device refresh readers */

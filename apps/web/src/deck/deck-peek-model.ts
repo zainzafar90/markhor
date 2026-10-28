@@ -103,11 +103,10 @@ export function peekStep(state: PeekState, event: PeekEvent): PeekStep {
         return { state, timer: null };
       }
 
-      const next = {
-        ...state,
-        focused: event.focused ?? state.focused,
-        draft: event.draft ?? state.draft,
-      };
+      const focused = event.focused ?? state.focused;
+      const draft = event.draft ?? state.draft;
+      const next =
+        focused === state.focused && draft === state.draft ? state : { ...state, focused, draft };
       const closing = next.via === "hover" && next.leaving && !next.focused && !next.draft;
 
       return { state: next, timer: closing ? PEEK_CLOSE_MS : null };
@@ -130,15 +129,31 @@ export function peekTop(anchorTop: number, windowHeight: number, peekHeight: num
 
 export type Exchange = { user: string | null; agent: string | null };
 
-function newestText(blocks: readonly Block[], kind: "user_text" | "assistant_text"): string | null {
-  const texts = blocks
-    .filter((block) => block.rewound === undefined)
-    .toSorted((first, second) => second.ordinal - first.ordinal)
-    .flatMap((block) => (block.kind === kind && block.text.trim() !== "" ? [block.text] : []));
-
-  return texts[0] ?? null;
-}
-
 export function lastExchange(blocks: readonly Block[]): Exchange {
-  return { user: newestText(blocks, "user_text"), agent: newestText(blocks, "assistant_text") };
+  let user: Extract<Block, { kind: "user_text" }> | null = null;
+  let agent: Extract<Block, { kind: "assistant_text" }> | null = null;
+
+  for (const block of blocks) {
+    if (block.rewound !== undefined) {
+      continue;
+    }
+
+    if (
+      block.kind === "user_text" &&
+      block.text.trim() !== "" &&
+      (user === null || block.ordinal > user.ordinal)
+    ) {
+      user = block;
+    }
+
+    if (
+      block.kind === "assistant_text" &&
+      block.text.trim() !== "" &&
+      (agent === null || block.ordinal > agent.ordinal)
+    ) {
+      agent = block;
+    }
+  }
+
+  return { user: user?.text ?? null, agent: agent?.text ?? null };
 }

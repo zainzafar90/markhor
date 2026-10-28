@@ -3,6 +3,8 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 760px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .away-view-sub {
@@ -12,12 +14,21 @@
 }
 
 .away-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.away-list-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding-bottom: var(--space-2);
 }
 
 .away-row {
@@ -57,6 +68,12 @@
   margin: 2px 0 0;
   color: var(--text-faint);
   font-size: var(--text-xs);
+}
+
+.away-row-changed[data-decision="true"] {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .away-row-actions {

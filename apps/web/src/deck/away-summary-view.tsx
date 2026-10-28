@@ -8,7 +8,7 @@ import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { summaryLine } from "./away-changes.ts";
 import { awayLabel, sinceLabel } from "./away-clock.ts";
 import { dismissAway, useAway } from "./away-store.ts";
-import { AwaySummaryRow } from "./away-summary-row.tsx";
+import { AwaySummaryList } from "./away-summary-list.tsx";
 import { awayItems } from "./away-summary-model.ts";
 import "./away-summary.css";
 
@@ -59,16 +59,7 @@ export function AwaySummaryView(props: {
         ) : (
           <p className="view-note">Nothing changed while you were away.</p>
         )}
-        <ul className="away-list">
-          {items.map((item) => (
-            <AwaySummaryRow
-              key={item.entry.key}
-              item={item}
-              now={now}
-              onOpen={() => props.onOpen(item.row.id)}
-            />
-          ))}
-        </ul>
+        <AwaySummaryList items={items} now={now} onOpen={props.onOpen} />
         <div className="away-view-foot">
           {first !== undefined && (
             <button

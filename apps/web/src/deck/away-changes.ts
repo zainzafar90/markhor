@@ -8,7 +8,13 @@ import {
 } from "./away-reason.ts";
 import { slotKey } from "./deck-model.ts";
 
-export type AwayEntry = { key: string; id: string; envKey: string; reason: AwayReason };
+export type AwayEntry = {
+  key: string;
+  id: string;
+  envKey: string;
+  reason: AwayReason;
+  fromOrdinal?: number;
+};
 
 /* key to the time its snooze was seen lifting, ms */
 export type BackTimes = ReadonlyMap<string, number>;

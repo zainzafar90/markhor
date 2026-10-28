@@ -1,12 +1,15 @@
 .deck-away {
+  --away-surface: light-dark(var(--text), var(--bg-active));
+  --away-ink: light-dark(var(--bg), var(--text));
+
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 12px;
   margin: 0 var(--space-2) var(--space-2);
   border-radius: var(--radius-card, var(--radius-md));
-  background: var(--bg-active);
-  color: var(--text);
+  background: var(--away-surface);
+  color: var(--away-ink);
 }
 
 .deck-away-head,
@@ -45,17 +48,17 @@
   gap: 6px;
   height: 26px;
   padding: 0 12px;
-  border: var(--hairline) solid var(--border-strong);
+  border: var(--hairline) solid currentColor;
   border-radius: var(--radius-chip);
   background: transparent;
-  color: var(--text);
+  color: inherit;
   font-size: var(--text-sm);
 }
 
 .deck-away-button[data-primary="true"] {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
+  border-color: var(--away-ink);
+  background: var(--away-ink);
+  color: var(--away-surface);
 }
 
 .deck-away-button kbd {
@@ -69,7 +72,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: inherit;
   font-size: var(--text-xs);
 }
 

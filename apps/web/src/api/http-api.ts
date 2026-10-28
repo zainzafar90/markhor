@@ -114,14 +114,21 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       call("POST", `/v1/approvals/${id(approvalId)}/decision`, json(readApprovalReply), body),
     answerQuestion: (questionId, body) =>
       call("POST", `/v1/questions/${id(questionId)}/answer`, json(readQuestionReply), body),
-    getBlocks: (conversationId, before) => {
+    getBlocks: (conversationId, before, signal) => {
       const query = new URLSearchParams({ limit: String(PAGE_LIMIT) });
 
       if (before !== null) {
         query.set("before", String(before));
       }
 
-      return call("GET", chatPath(conversationId, `blocks?${query}`), json(readBlockPage));
+      return call(
+        "GET",
+        chatPath(conversationId, `blocks?${query}`),
+        json(readBlockPage),
+        undefined,
+        undefined,
+        signal,
+      );
     },
     getBlob: (blobId) => call("GET", `/v1/blobs/${id(blobId)}`, plainText),
     search: (q, conversationId, limit) => {

@@ -116,7 +116,11 @@ export type ZenroApi = WorkspaceApi &
     resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
     decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
     answerQuestion(questionId: string, body: QuestionAnswerBody): Promise<ApiResult<QuestionReply>>;
-    getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
+    getBlocks(
+      conversationId: string,
+      before: number | null,
+      signal?: AbortSignal,
+    ): Promise<ApiResult<BlockPage>>;
     getBlob(blobId: string): Promise<ApiResult<string>>;
     search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
     streamEvents(after: number, handlers: StreamHandlers): StopStream;
