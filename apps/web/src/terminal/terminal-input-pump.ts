@@ -12,6 +12,8 @@ import {
 
 export type InputPumpOptions = {
   clientId?: string;
+  /* a remount of this terminal resumes the same server-side client */
+  terminalId?: string;
   send(body: TerminalInput): Promise<ApiResult<TerminalInputReply>>;
   sleep?(ms: number): Promise<void>;
   /* the pump has stopped; the message says why */
@@ -25,6 +27,19 @@ export type InputPump = {
   dispose(): void;
 };
 
+/* the server keeps 16 clients per terminal for its lifetime */
+const resumable = new Map<string, { clientId: string; nextSeq: number }>();
+
+function takeResumable(terminalId: string | undefined): InputQueue | undefined {
+  const kept = terminalId === undefined ? undefined : resumable.get(terminalId);
+
+  if (terminalId !== undefined) {
+    resumable.delete(terminalId);
+  }
+
+  return kept && createInputQueue(kept.clientId, kept.nextSeq);
+}
+
 const RETRYABLE = new Set(["rate_limited", "persistence_failed"]);
 
 function retryable(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): boolean {
@@ -37,7 +52,7 @@ function refusal(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
 
 export function createInputPump(options: InputPumpOptions): InputPump {
   const sleep = options.sleep ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-  let queue: InputQueue = createInputQueue(options.clientId);
+  let queue: InputQueue = takeResumable(options.terminalId) ?? createInputQueue(options.clientId);
   let running: Promise<void> | null = null;
   let stopped = false;
 
@@ -85,6 +100,10 @@ export function createInputPump(options: InputPumpOptions): InputPump {
     idle: () => running ?? Promise.resolve(),
     dispose() {
       stopped = true;
+
+      if (options.terminalId !== undefined && queue.writes.length === 0) {
+        resumable.set(options.terminalId, { clientId: queue.clientId, nextSeq: queue.nextSeq });
+      }
     },
   };
 }

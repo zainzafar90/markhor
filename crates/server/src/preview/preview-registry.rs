@@ -110,17 +110,19 @@ impl Previews {
             .collect()
     }
 
-    pub async fn close(&self, chat: ConversationId, slot: u8) -> bool {
+    /* the slot outlives a close while another owner still holds access */
+    pub async fn close(&self, chat: ConversationId, slot: u8, owner: Option<&str>) -> bool {
         let mut table = self.inner.table.lock().await;
         let Some(cell) = table.get_mut(usize::from(slot)) else {
             return false;
         };
-
-        if cell.as_ref().is_none_or(|entry| entry.chat != chat) {
+        let Some(entry) = cell.as_ref().filter(|entry| entry.chat == chat) else {
             return false;
-        }
+        };
 
-        retire(cell.take());
+        if entry.shared.access.release(owner) {
+            retire(cell.take());
+        }
 
         true
     }

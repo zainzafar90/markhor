@@ -1,5 +1,7 @@
 #[path = "preview-access.rs"]
 pub mod access;
+#[path = "preview-access-error.rs"]
+pub mod access_error;
 #[path = "preview-cookie.rs"]
 pub mod cookie;
 #[path = "preview-exclude.rs"]
@@ -74,6 +76,9 @@ mod gateway_tests;
 #[cfg(test)]
 #[path = "preview-gateway-verify-tests.rs"]
 mod gateway_verify_tests;
+#[cfg(test)]
+#[path = "preview-registry-close-tests.rs"]
+mod registry_close_tests;
 #[cfg(test)]
 #[path = "preview-registry-tests.rs"]
 mod registry_tests;

@@ -101,6 +101,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
         onFindKey: () => latest.current.onFind(),
       });
       const pump = createInputPump({
+        terminalId,
         send: (body) => session.api.sendTerminalInput(terminalId, body),
         onRefused: (notice) => setState((was) => ({ ...was, notice })),
       });

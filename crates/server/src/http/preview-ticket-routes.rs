@@ -94,12 +94,13 @@ pub async fn post_ticket(
 
 pub async fn post_close(
     State(app): State<Arc<App>>,
+    Extension(owner): Extension<DeviceOwner>,
     Path((chat, slot)): Path<(String, u8)>,
 ) -> Result<Json<OkReply>, ApiError> {
     let env = app.environment_id();
     let chat = ConversationId(parse_id(env, &chat)?);
 
-    if !app.previews.close(chat, slot).await {
+    if !app.previews.close(chat, slot, owner.id.as_deref()).await {
         return Err(slot_gone(env));
     }
 

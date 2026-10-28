@@ -42,7 +42,7 @@ impl Previews {
     pub async fn sweep(&self) -> bool {
         let watched = self.watched().await;
         let devices = match watched.iter().any(|each| each.shared.access.has_owners()) {
-            true => self.known_devices().await,
+            true => Some(self.known_devices().await),
             false => None,
         };
 
@@ -75,20 +75,20 @@ impl Previews {
             .collect()
     }
 
-    /* an unreadable list cuts nobody */
-    async fn known_devices(&self) -> Option<HashSet<String>> {
+    /* an unreadable list knows no device, so every device cookie is cut */
+    async fn known_devices(&self) -> HashSet<String> {
         let data_dir = self.inner.data_dir.clone();
         let read = tokio::task::spawn_blocking(move || list_devices(&data_dir)).await;
 
         match read {
-            Ok(Ok(devices)) => Some(devices.into_iter().map(|each| each.device_id).collect()),
+            Ok(Ok(devices)) => devices.into_iter().map(|each| each.device_id).collect(),
             Ok(Err(error)) => {
-                tracing::warn!(%error, "cannot read devices; preview cookies not rechecked");
-                None
+                tracing::warn!(%error, "cannot read devices; device preview cookies cut");
+                HashSet::new()
             }
             Err(error) => {
-                tracing::warn!(%error, "the device check stopped");
-                None
+                tracing::warn!(%error, "the device check stopped; device preview cookies cut");
+                HashSet::new()
             }
         }
     }
