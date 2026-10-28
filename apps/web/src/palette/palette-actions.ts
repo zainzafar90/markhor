@@ -105,6 +105,13 @@ export function actionItems(state: ActionState): PaletteItem[] {
       { keywords: "agents claude codex opencode pi install update version sign in login cli" },
     ),
     paletteItem(
+      "action:connections",
+      "Connections",
+      [],
+      { kind: "action", action: "connections" },
+      { keywords: "servers pair add remove rename switch off devices environments machines" },
+    ),
+    paletteItem(
       "action:settings",
       "Settings",
       [],
@@ -150,10 +157,6 @@ export const SETTING_ITEMS: readonly PaletteItem[] = [
   paletteItem("setting:agent", "Default agent", ["Settings"], {
     kind: "setting",
     setting: "agent",
-  }),
-  paletteItem("setting:environments", "Environments", ["Settings"], {
-    kind: "setting",
-    setting: "environments",
   }),
   paletteItem("setting:worktrees", "Worktrees", ["Settings"], {
     kind: "setting",

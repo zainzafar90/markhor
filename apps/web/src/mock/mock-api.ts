@@ -51,6 +51,11 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
+/* ?devices=guest shows the read-only view */
+function asksForGuestDevices(): boolean {
+  return new URLSearchParams(globalThis.location?.search ?? "").get("devices") === "guest";
+}
+
 export type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
 
@@ -145,7 +150,12 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write),
     ...mockWarmApi(server.journal, read, write),
-    ...mockDevicesApi(server.journal, read, write, options.devices ?? { owner: true }),
+    ...mockDevicesApi(
+      server.journal,
+      read,
+      write,
+      options.devices ?? { owner: !asksForGuestDevices() },
+    ),
     ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockTerminalApi(server.journal, read, write),

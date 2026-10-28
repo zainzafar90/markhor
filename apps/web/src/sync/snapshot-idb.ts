@@ -1,5 +1,5 @@
 import type { BlockPage } from "../contract/block-contract.ts";
-import { openIdb } from "../ui/browser-idb-open.ts";
+import { accessIdb, openIdb, type IdbAccess } from "../ui/browser-idb-open.ts";
 import { isSnapshotMeta, type SnapshotMeta, type SnapshotPort } from "./snapshot-cache.ts";
 
 const DB_NAME = "zenro-snapshots";
@@ -68,19 +68,21 @@ function unavailable(reason: unknown): null {
   return null;
 }
 
+function upgrade(db: IDBDatabase): void {
+  db.createObjectStore(PAGES);
+  db.createObjectStore(META);
+}
+
 /* null when IndexedDB is missing or refused (private mode) */
 export function openSnapshotPort(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): Promise<SnapshotPort | null> {
-  return openIdb({
-    factory,
-    name: DB_NAME,
-    version: DB_VERSION,
-    upgrade(db) {
-      db.createObjectStore(PAGES);
-      db.createObjectStore(META);
-    },
-    portFor,
-    unavailable,
-  });
+  return openIdb({ factory, name: DB_NAME, version: DB_VERSION, upgrade, portFor, unavailable });
+}
+
+/* blocked may hold data; absent holds none */
+export function accessSnapshotPort(
+  factory: IDBFactory | undefined = globalThis.indexedDB,
+): Promise<IdbAccess<SnapshotPort>> {
+  return accessIdb({ factory, name: DB_NAME, version: DB_VERSION, upgrade, portFor });
 }
