@@ -4,6 +4,9 @@ mod add;
 mod change;
 #[path = "account-chat-counts.rs"]
 pub mod chat_counts;
+#[cfg(test)]
+#[path = "account-chat-counts-tests.rs"]
+mod chat_counts_tests;
 #[path = "account-folder.rs"]
 pub mod folder;
 #[path = "account-label.rs"]

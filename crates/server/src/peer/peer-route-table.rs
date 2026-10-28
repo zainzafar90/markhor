@@ -15,6 +15,7 @@ pub const FORWARDED: &[&str] = &[
     "usage",
     "settings",
     "agents",
+    "schedule",
     "transfers",
     "events",
 ];

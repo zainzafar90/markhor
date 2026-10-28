@@ -38,6 +38,9 @@ pub mod timer;
 pub mod verdict;
 
 #[cfg(test)]
+#[path = "schedule-guard-account-tests.rs"]
+mod guard_account_tests;
+#[cfg(test)]
 #[path = "schedule-history-tests.rs"]
 mod history_tests;
 #[cfg(test)]
@@ -47,5 +50,11 @@ mod rules_tests;
 #[path = "schedule-run-now-tests.rs"]
 mod run_now_tests;
 #[cfg(test)]
+#[path = "schedule-settle-tests.rs"]
+mod settle_tests;
+#[cfg(test)]
 #[path = "schedule-test-rig.rs"]
 pub mod test_rig;
+#[cfg(test)]
+#[path = "schedule-worktree-cap-tests.rs"]
+mod worktree_cap_tests;

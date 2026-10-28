@@ -80,6 +80,8 @@ pub mod recovery;
 pub mod rewind;
 #[path = "test-schedule.rs"]
 pub mod schedule;
+#[path = "test-schedule-resume.rs"]
+pub mod schedule_resume;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
 #[path = "test-schema-undo-accounts.rs"]
