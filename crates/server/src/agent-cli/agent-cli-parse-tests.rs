@@ -52,7 +52,7 @@ fn codex_not_logged_in_is_signed_out_not_signed_in() {
 const OPENCODE_TWO: &str = "┌  Credentials ~/.local/share/opencode/auth.json\n│\n●  Anthropic oauth\n│\n●  OpenAI api\n│\n└  2 credentials\n\n┌  Environment\n│\n●  Google GEMINI_API_KEY\n│\n└  1 environment variable\n";
 
 #[test]
-fn opencode_lists_credential_providers_and_skips_the_environment_block() {
+fn opencode_lists_credential_and_environment_providers_without_the_variable_name() {
     let got = parse_opencode(OPENCODE_TWO);
     let names: Vec<&str> = got
         .providers
@@ -61,7 +61,17 @@ fn opencode_lists_credential_providers_and_skips_the_environment_block() {
         .collect();
 
     assert_eq!(got.state, SignInState::SignedIn);
-    assert_eq!(names, ["Anthropic", "OpenAI"]);
+    assert_eq!(names, ["Anthropic", "OpenAI", "Google"]);
+}
+
+#[test]
+fn opencode_with_only_an_environment_provider_is_signed_in() {
+    let got = parse_opencode(
+        "┌  Credentials ~/x/auth.json\n│\n└  0 credentials\n\n┌  Environment\n│\n●  Google GEMINI_API_KEY\n│\n└  1 environment variable\n",
+    );
+
+    assert_eq!(got.state, SignInState::SignedIn);
+    assert_eq!(got.providers.len(), 1);
 }
 
 #[test]
