@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readPairInput } from "./pair-input.ts";
+import { OTHER_SERVER_REASON, readPairInput, reasonHint, SWITCH_HINT } from "./pair-input.ts";
 
 const HERE = "https://box.ts.net";
 
@@ -28,4 +28,19 @@ test("a link for another server is refused", () => {
 
 test("a link with no code or token is refused", () => {
   assert.equal(readPairInput(`${HERE}/`, HERE).kind, "invalid");
+});
+
+test("pairing params are found in any order", () => {
+  assert.deepEqual(readPairInput(`${HERE}/#x=1&pair=c0de`, HERE), { kind: "code", code: "c0de" });
+  assert.deepEqual(readPairInput(`${HERE}/#x=1&token=zenro_x&y=2`, HERE), {
+    kind: "token",
+    token: "zenro_x",
+  });
+});
+
+test("the switch hint shows only in the desktop app, only for another server's link", () => {
+  assert.equal(reasonHint(OTHER_SERVER_REASON, true), SWITCH_HINT);
+  assert.equal(reasonHint(OTHER_SERVER_REASON, false), null);
+  assert.equal(reasonHint("That link is not valid.", true), null);
+  assert.equal(reasonHint(null, true), null);
 });

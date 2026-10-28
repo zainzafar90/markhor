@@ -5,6 +5,7 @@ use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
 use crate::speech::lifecycle::{end_for_window, end_when_destroyed};
 use crate::window::external::may_open_outside;
+use crate::window::nav::main_windows;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
@@ -121,28 +122,8 @@ pub fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
         .is_some_and(|current| current == origin)
 }
 
-pub fn show_server(app: &AppHandle, target: Url) -> Result<(), String> {
-    let origin = origin_of(target.as_str())?;
-    let list = windows(app);
-
-    if list.is_empty() {
-        let window = open_window(app, WebviewUrl::External(target))?;
-
-        focus(&window);
-        return Ok(());
-    }
-
-    for window in list.iter().filter(|window| !shows_server(window, &origin)) {
-        window
-            .navigate(target.clone())
-            .map_err(|error| format!("cannot load {origin}: {error}"))?;
-    }
-
-    Ok(())
-}
-
 pub fn show_local(app: &AppHandle) -> Result<(), String> {
-    let list = windows(app);
+    let list = main_windows(app);
     let local_url =
         Url::parse(LOCAL_URL).map_err(|error| format!("bad local page {LOCAL_URL}: {error}"))?;
 
@@ -172,7 +153,7 @@ pub fn show_local(app: &AppHandle) -> Result<(), String> {
 
 /* tray, dock, second launch: one window forward */
 pub fn focus_or_open(app: &AppHandle) -> Result<WebviewWindow, String> {
-    if let Some(window) = windows(app).into_iter().next() {
+    if let Some(window) = main_windows(app).into_iter().next() {
         focus(&window);
         return Ok(window);
     }
