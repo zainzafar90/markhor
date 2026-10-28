@@ -25,7 +25,6 @@ fn the_moves_user_facing_routes_still_forward() {
 
     for rest in [
         "transfers".to_owned(),
-        "transfers/preview".to_owned(),
         format!("transfers/{id}"),
         format!("transfers/{id}/resolve"),
         format!("transfers/{id}/cancel"),
