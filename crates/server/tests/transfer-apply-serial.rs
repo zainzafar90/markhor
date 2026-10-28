@@ -9,6 +9,7 @@ use zenro_contract::ids::TransferId;
 
 use support::client::Client;
 use support::control::reached;
+use support::hub::hub_client;
 use support::transfer_moves::{local, peer, start_move};
 use support::transfer_world::{dirty, move_world, pushed_chat};
 
@@ -39,8 +40,8 @@ async fn two_overlapping_applies_of_one_inbox_apply_once_and_both_answer_the_sam
     dirty(&folder);
     world.mac_adapter.barriers().arm(Point::AfterTransferBegin);
 
-    let hub = world.hub.hub.client();
-    let mac = world.hub.mac.client();
+    let hub = hub_client(&world.hub.hub, "steps");
+    let mac = hub_client(&world.hub.mac, "steps");
     let (transfer, _) = start_move(&hub, chat, local(), peer("mac")).await;
 
     staged_on(&mac, transfer).await;
@@ -82,8 +83,8 @@ async fn a_patch_put_waits_out_a_running_apply_and_is_then_refused() {
     dirty(&folder);
     world.mac_adapter.barriers().arm(Point::AfterTransferBegin);
 
-    let hub = world.hub.hub.client();
-    let mac = world.hub.mac.client();
+    let hub = hub_client(&world.hub.hub, "steps");
+    let mac = hub_client(&world.hub.mac, "steps");
     let (transfer, _) = start_move(&hub, chat, local(), peer("mac")).await;
 
     staged_on(&mac, transfer).await;

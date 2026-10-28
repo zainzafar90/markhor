@@ -10,6 +10,7 @@ use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
 use crate::access::local_only::local_only_gate;
 use crate::http::error::ApiError;
+use crate::http::hub_gate::check_hub;
 use crate::server_app::App;
 use crate::terminal::access::{permission, refusal};
 
@@ -17,13 +18,6 @@ use crate::terminal::access::{permission, refusal};
 pub struct Gate {
     pub app: Arc<App>,
     pub capability: Capability,
-}
-
-fn hub_refusal(owner: &DeviceOwner) -> String {
-    format!(
-        "only the hub may do this; on this machine run: zenro device hub {} on",
-        owner.label()
-    )
 }
 
 /* runs inside guard_api, which sets the owner */
@@ -57,11 +51,10 @@ pub async fn require_capability(
             }
         }
         Capability::Hub => {
-            if !owner.capabilities.has(Capability::Hub) {
+            if let Err(error) = check_hub(&gate.app, owner) {
                 tracing::warn!(device = owner.label(), path = %request.uri().path(), "hub-only route refused");
 
-                return ApiError::new(Some(env), ErrorCode::HubOnly, hub_refusal(owner))
-                    .into_response();
+                return error.into_response();
             }
         }
     }

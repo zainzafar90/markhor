@@ -7,6 +7,7 @@ use zenro_contract::ids::{ConversationId, TransferId};
 
 use support::attachment::upload;
 use support::flow::{create_conversation, queue_next, wait_status};
+use support::hub::hub_client;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::{move_world, pushed_chat};
 use zenro_contract::command::CommandStatus;
@@ -65,7 +66,7 @@ async fn the_transfer_routes_need_a_token_even_on_loopback() {
 async fn a_begin_that_names_a_chat_id_the_transfer_did_not_derive_is_refused_before_anything_is_made()
  {
     let world = move_world().await;
-    let mac = world.hub.mac.client();
+    let mac = hub_client(&world.hub.mac, "steps");
     let id = TransferId::new_v7();
     let foreign = manifest(ConversationId::new_v7(), plain_settings());
     let reply = mac
@@ -83,7 +84,7 @@ async fn a_begin_that_names_a_chat_id_the_transfer_did_not_derive_is_refused_bef
 #[tokio::test]
 async fn file_names_cannot_leave_the_transfer_folder() {
     let world = move_world().await;
-    let mac = world.hub.mac.client();
+    let mac = hub_client(&world.hub.mac, "steps");
     let id = TransferId::new_v7();
 
     for name in [
@@ -123,7 +124,7 @@ async fn file_names_cannot_leave_the_transfer_folder() {
 #[tokio::test]
 async fn a_move_only_reads_the_attachments_of_the_chat_it_locked() {
     let world = move_world().await;
-    let hub = world.hub.hub.client();
+    let hub = hub_client(&world.hub.hub, "steps");
     let other = create_conversation(&hub).await;
     let secret = upload(
         &hub,
@@ -165,8 +166,8 @@ async fn a_move_only_reads_the_attachments_of_the_chat_it_locked() {
 #[tokio::test]
 async fn a_staged_block_of_an_unsafe_kind_or_a_chunk_past_the_manifest_is_refused() {
     let world = move_world().await;
-    let hub = world.hub.hub.client();
-    let mac = world.hub.mac.client();
+    let hub = hub_client(&world.hub.hub, "steps");
+    let mac = hub_client(&world.hub.mac, "steps");
     let (chat, _) = pushed_chat(&world, 1).await;
     let (transfer, _) = start_move(&hub, chat, local(), peer("mac")).await;
     let done = wait_move(&hub, transfer, &["committed", "failed"]).await;

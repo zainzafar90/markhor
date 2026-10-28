@@ -6,7 +6,7 @@ use zenro_contract::ids::{ConversationId, TransferId};
 
 use crate::support::client::Client;
 use crate::support::flow::journal;
-use crate::support::hub::pair_peer;
+use crate::support::hub::{hub_client, pair_peer};
 use crate::support::server::TestServer;
 use crate::support::transfer_moves::{local, peer, start_move, wait_move};
 use crate::support::transfer_world::{dirty, move_world, pushed_chat};
@@ -62,7 +62,7 @@ pub async fn killed_mid_copy() -> Dead {
 
     let (transfer, started) = start_move(&client, chat, local(), peer("mac")).await;
 
-    staged_on(&mac.client(), transfer).await;
+    staged_on(&hub_client(&mac, "steps"), transfer).await;
     mac.crash();
 
     let unknown = wait_move(&client, transfer, &["unknown", "failed", "committed"]).await;
