@@ -14,6 +14,8 @@ pub mod device_cli;
 pub mod device_hub;
 #[path = "device-kind.rs"]
 pub mod device_kind;
+#[path = "device-meta.rs"]
+pub mod device_meta;
 #[path = "device-pairing.rs"]
 pub mod device_pairing;
 #[path = "device-record.rs"]
@@ -36,6 +38,8 @@ pub mod pair_url;
 pub mod private_file;
 #[path = "rate-limit.rs"]
 pub mod rate_limit;
+#[path = "rate-limit-keyed.rs"]
+pub mod rate_limit_keyed;
 #[path = "revoke-cut.rs"]
 pub mod revoke_cut;
 #[path = "access-token.rs"]

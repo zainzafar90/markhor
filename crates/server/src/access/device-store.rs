@@ -4,7 +4,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use zenro_contract::device::DeviceKind;
 
+use crate::access::device_admin::{Outcome, switch_as};
 use crate::access::device_capability::{Capabilities, Capability};
+use crate::access::device_meta::{DeviceMeta, apply, meta_path, read_meta, split};
 use crate::access::device_pairing::PendingPairing;
 use crate::access::device_record::Device;
 use crate::access::device_token::{device_id_of, device_name, hash_matches, new_device_token};
@@ -39,24 +41,29 @@ pub fn mint_device(data_dir: &Path, name: &str) -> Result<Minted, String> {
 }
 
 pub fn list_devices(data_dir: &Path) -> Result<Vec<Device>, String> {
-    Ok(read_private_json::<DeviceFile>(&devices_path(data_dir))?
-        .unwrap_or_default()
-        .devices)
+    load(data_dir).map(|(file, _)| file.devices)
 }
 
-/* false when no device has that id */
+/* devices.json first: it is written last, so its meta is never older */
+fn load(data_dir: &Path) -> Result<(DeviceFile, DeviceMeta), String> {
+    let mut file: DeviceFile = read_private_json(&devices_path(data_dir))?.unwrap_or_default();
+    let meta = read_meta(data_dir)?;
+
+    apply(&mut file, &meta);
+
+    Ok((file, meta))
+}
+
+/* None caller is the host: the token file or the local command */
+pub(in crate::access) fn actor_may_change(file: &DeviceFile, actor: Option<&str>) -> bool {
+    actor.is_none_or(|id| file.devices.iter().any(|d| d.device_id == id && d.owner))
+}
+
+/* false when no device has that id; the host may remove the last owner */
+#[cfg(test)]
 pub fn revoke_device(data_dir: &Path, device_id: &str) -> Result<bool, String> {
-    let removed = change(data_dir, |file| {
-        let before = file.devices.len();
-
-        file.devices.retain(|device| device.device_id != device_id);
-
-        Ok(file.devices.len() < before)
-    })?;
-
-    crate::push::ownership::revoke_subscriptions(data_dir, device_id)?;
-
-    Ok(removed)
+    crate::access::device_admin::revoke_as(data_dir, None, device_id, true)
+        .map(|outcome| outcome == Outcome::Done)
 }
 
 /* false when no device has that id */
@@ -66,19 +73,8 @@ pub fn set_device_capability(
     capability: Capability,
     enabled: bool,
 ) -> Result<bool, String> {
-    change(data_dir, |file| {
-        let Some(device) = file
-            .devices
-            .iter_mut()
-            .find(|device| device.device_id == device_id)
-        else {
-            return Ok(false);
-        };
-
-        device.capabilities.set(capability, enabled);
-
-        Ok(true)
-    })
+    switch_as(data_dir, None, device_id, capability, enabled)
+        .map(|outcome| outcome == Outcome::Done)
 }
 
 pub struct DeviceState {
@@ -135,6 +131,14 @@ pub(in crate::access) fn change<T>(
     data_dir: &Path,
     edit: impl FnOnce(&mut DeviceFile) -> Result<T, String>,
 ) -> Result<T, String> {
+    change_if(data_dir, |file| edit(file).map(|value| (value, true)))
+}
+
+/* the edit says whether anything changed; a no-op writes nothing */
+pub(in crate::access) fn change_if<T>(
+    data_dir: &Path,
+    edit: impl FnOnce(&mut DeviceFile) -> Result<(T, bool), String>,
+) -> Result<T, String> {
     if !data_dir.is_dir() {
         return Err(format!(
             "{} does not exist; start zenro serve once",
@@ -144,12 +148,28 @@ pub(in crate::access) fn change<T>(
 
     let path = devices_path(data_dir);
     let _lock = lock_private(&path)?;
-    let mut file = read_private_json(&path)?.unwrap_or_default();
-    let value = edit(&mut file)?;
+    let (mut file, old) = load(data_dir)?;
+    let (value, changed) = edit(&mut file)?;
 
-    write_private_json(&path, &file)?;
+    if changed {
+        save(data_dir, &file, &old)?;
+    }
 
     Ok(value)
+}
+
+/* meta first, so a crash never leaves a device with a looser role */
+fn save(data_dir: &Path, file: &DeviceFile, old: &DeviceMeta) -> Result<(), String> {
+    let (meta, had_stale) = split(file).keeping_stale(old);
+
+    write_private_json(&meta_path(data_dir), &meta)?;
+    write_private_json(&devices_path(data_dir), file)?;
+
+    if had_stale && let Err(error) = write_private_json(&meta_path(data_dir), &split(file)) {
+        tracing::warn!(%error, "cannot prune device-meta.json");
+    }
+
+    Ok(())
 }
 
 fn devices_path(data_dir: &Path) -> PathBuf {

@@ -7,18 +7,18 @@ use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::reply::ErrorCode;
 use zenro_contract::terminal::{
     OpenTerminal, SetDeviceTerminal, TerminalAccess, TerminalDevice, TerminalList,
     TerminalPermission, TerminalReply,
 };
 
 use crate::access::auth::DeviceOwner;
+use crate::access::device_admin::switch_as;
 use crate::access::device_capability::Capability;
-use crate::access::device_store::{list_devices, set_device_capability};
+use crate::access::device_store::list_devices;
 use crate::access::local_only::local_only_gate;
 use crate::http::capability_gate::{Gate, require_capability};
-use crate::http::device_routes::require_owner;
+use crate::http::device_guard::{admit_owner, outcome_ok};
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::terminal_io_routes::{get_output, post_input, post_resize};
@@ -88,13 +88,14 @@ async fn post_device(
     Path(device_id): Path<String>,
     body: Result<Json<SetDeviceTerminal>, JsonRejection>,
 ) -> Result<Json<TerminalAccess>, ApiError> {
-    require_owner(&app, &owner, "terminal switch")?;
+    admit_owner(&app, &owner, "terminal switch")?;
 
     let env = app.environment_id();
     let body = json_body(env, body)?;
 
-    let found = set_device_capability(
+    let outcome = switch_as(
         &app.data_dir,
+        owner.id.as_deref(),
         &device_id,
         Capability::Terminal,
         body.enabled,
@@ -105,13 +106,7 @@ async fn post_device(
         ApiError::persistence(env, "not saved; retry")
     })?;
 
-    if !found {
-        return Err(ApiError::new(
-            Some(env),
-            ErrorCode::NotFound,
-            "no such device",
-        ));
-    }
+    outcome_ok(&app, &owner, "terminal switch", outcome)?;
 
     tracing::info!(by = %owner.label(), device = %device_id, enabled = body.enabled, "terminal switch");
 

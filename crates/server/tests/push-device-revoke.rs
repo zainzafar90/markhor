@@ -56,6 +56,7 @@ async fn revoking_a_device_removes_only_its_push_subscription() {
         "device",
         "revoke",
         &phone.device_id,
+        "--force",
         "--data-dir",
         dir(&server.data_dir),
     ])

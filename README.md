@@ -67,7 +67,7 @@ Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to eac
 | Pair a new device (link works once, 10 min) | `zenro pair --host <host:port> --name <name>` |
 | List devices (tokens never shown) | `zenro device list` |
 | Rename one | `zenro device rename <id> <name>` |
-| Remove one; its requests stop | `zenro device revoke <id>` |
+| Remove one; its requests stop (refuses the last owner; `--force` removes it anyway, to recover a lockout) | `zenro device revoke <id>` · `--force` |
 | Shell in the browser (off by default) | `zenro device terminal <id> on` · `off` |
 | Mark the hub that drives chat moves | `zenro device hub <id> on` · `off` |
 | Let a device change devices and make pairing links (devices paired by `zenro pair` already are owners; the last owner cannot be turned off) | `zenro device owner <id> on` · `off` |
@@ -75,6 +75,8 @@ Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to eac
 
 The same list, rename, revoke, shell and hub switches, and one-use pairing links (with a QR code) are in Settings, under Devices paired to this server. Only owner devices can change anything there; other devices see the list read-only. `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
+
+Trust boundary: a paired device that can start agents or scripts can run code on this machine, so only pair devices you trust. "Owner" guards device management against mistakes and casual misuse, not against a device that already runs code. Changing project scripts is owner-only.
 
 ### Mac and VPS are separate servers
 

@@ -67,14 +67,17 @@ fn the_last_owner_cannot_be_revoked_so_the_file_is_untouched() {
     let before = std::fs::read(dir.path().join("devices.json")).unwrap();
 
     assert_eq!(
-        revoke_guarded(dir.path(), &only).unwrap(),
+        revoke_as(dir.path(), None, &only, false).unwrap(),
         Outcome::LastOwner
     );
     assert_eq!(
         std::fs::read(dir.path().join("devices.json")).unwrap(),
         before
     );
-    assert_eq!(revoke_guarded(dir.path(), &guest).unwrap(), Outcome::Done);
+    assert_eq!(
+        revoke_as(dir.path(), None, &guest, false).unwrap(),
+        Outcome::Done
+    );
 }
 
 #[test]
@@ -84,7 +87,10 @@ fn an_owner_can_be_revoked_while_another_owner_remains() {
 
     paired(dir.path(), "second", true);
 
-    assert_eq!(revoke_guarded(dir.path(), &first).unwrap(), Outcome::Done);
+    assert_eq!(
+        revoke_as(dir.path(), None, &first, false).unwrap(),
+        Outcome::Done
+    );
     assert_eq!(list_devices(dir.path()).unwrap().len(), 1);
 }
 
@@ -110,7 +116,7 @@ fn an_unknown_id_is_not_found_and_changes_nothing() {
     paired(dir.path(), "only owner", true);
 
     assert_eq!(
-        revoke_guarded(dir.path(), "nope").unwrap(),
+        revoke_as(dir.path(), None, "nope", false).unwrap(),
         Outcome::NotFound
     );
     assert_eq!(

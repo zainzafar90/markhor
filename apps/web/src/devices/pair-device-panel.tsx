@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { PairingLink } from "../contract/device-contract.ts";
 import { deviceValue } from "./devices-queries.ts";
 import { PairingLinkCard } from "./pairing-link-card.tsx";
+import { pairingAddressProblem } from "./pairing-link-url.ts";
 
 type Step = { kind: "closed" } | { kind: "form" } | { kind: "ready"; link: PairingLink };
 
@@ -21,6 +22,15 @@ export function PairDevicePanel(props: { session: AppSession; address: string })
 
   async function create(event: FormEvent): Promise<void> {
     event.preventDefault();
+
+    const addressProblem = pairingAddressProblem(address);
+
+    if (addressProblem !== null) {
+      setProblem(addressProblem);
+
+      return;
+    }
+
     setPending(true);
     setProblem(null);
 
