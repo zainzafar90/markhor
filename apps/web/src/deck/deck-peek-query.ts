@@ -15,12 +15,16 @@ type PeekSource = { api: Pick<ZenroApi, "getBlocks">; reportUnauthorized(): void
 
 export type PeekData = { exchange: Exchange; ask: DeckAsk | null };
 
-async function readPeek(row: ChatRow, session: PeekSource): Promise<PeekData> {
+async function readPeek(row: ChatRow, session: PeekSource, signal: AbortSignal): Promise<PeekData> {
   const blocks: Block[] = [];
   let before: number | null = null;
 
   while (true) {
-    const result = await session.api.getBlocks(row.id, before);
+    signal.throwIfAborted();
+
+    const result = await session.api.getBlocks(row.id, before, signal);
+
+    signal.throwIfAborted();
 
     if (result.kind !== "ok") {
       throw new Error(failureMessage(result, session.reportUnauthorized));
@@ -54,7 +58,7 @@ export function peekQuery(
 
       return keepPreviousData(previous);
     },
-    queryFn: () => readPeek(row, session),
+    queryFn: ({ signal }) => readPeek(row, session, signal),
   });
 }
 

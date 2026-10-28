@@ -14,7 +14,13 @@ import {
 import type { VpsProjects } from "./mock-demo-workspace.ts";
 import { markMockConversation, mockMarks } from "./mock-marks.ts";
 import { gitExtra } from "./workspace/mock-git-status.ts";
-import { seedDiff, seedProject, textFile, worktreeOf } from "./workspace/mock-workspace-seed.ts";
+import {
+  seedDiff,
+  seedProject,
+  seedTurnDiffs,
+  textFile,
+  worktreeOf,
+} from "./workspace/mock-workspace-seed.ts";
 
 const CONNECTION_STEPS = [
   "Group servers by machine",
@@ -97,6 +103,7 @@ function seedPicker(api: MockApi): void {
 
   seedDiff(api, chat.id, [picker, empty]);
   ended(api, chat, "completed");
+  seedTurnDiffs(api, chat.id, [{ files: [] }, { files: [picker, empty] }]);
   stamp(chat, 44);
 }
 

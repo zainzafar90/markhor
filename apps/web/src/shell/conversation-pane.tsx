@@ -5,7 +5,6 @@ import { Composer } from "../composer/composer.tsx";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
-import { AwayBanner } from "../deck/away-banner.tsx";
 import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
@@ -100,7 +99,6 @@ function ConversationView(props: {
           <VoiceMode store={store} defaultModel={summary?.default_model ?? null} slot={voiceSlot} />
         </Suspense>
       </PaneHeader>
-      <AwayBanner conversationId={props.conversationId} />
       {summary && <QueueBanner summary={summary} />}
       {summary && (
         <TransferChatBanner

@@ -1,6 +1,8 @@
 import { useMemo, type ReactElement, type ReactNode } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
+import { AwayBanner } from "../deck/away-banner.tsx";
+import { useAwayDivider } from "../deck/use-away-divider.ts";
 import { UnsentResend } from "../retry-edit/unsent-resend.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
 import { FindBar } from "../find/find-bar.tsx";
@@ -105,6 +107,7 @@ export function TranscriptView(props: {
     [order, slots, groups.open, rewound.fold],
   );
   const scroll = useTranscriptScroll(store, rows, groups.reveal);
+  const divider = useAwayDivider(store, rows);
 
   useTranscriptFind(find, store, rows, scroll, groups.reveal);
 
@@ -152,6 +155,9 @@ export function TranscriptView(props: {
                     data-focused={isFocused(row, focus) ? "true" : undefined}
                     ref={virtualizer.measureElement}
                   >
+                    {divider?.key === row?.key && divider !== null && (
+                      <AwayBanner since={divider.since} />
+                    )}
                     {row && (
                       <RowBody
                         store={store}

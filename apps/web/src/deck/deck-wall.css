@@ -131,7 +131,6 @@
 }
 
 .wall-tile-last,
-.wall-tile-question,
 .wall-tile-reason {
   display: -webkit-box;
   margin: 0;
@@ -156,4 +155,12 @@
 
 .wall-tile .peek-reply {
   margin-top: auto;
+}
+
+.wall-tile-question {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

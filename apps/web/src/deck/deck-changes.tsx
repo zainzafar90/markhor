@@ -2,23 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { diffQuery } from "../git/use-diff.ts";
-import { diffTotals, type DiffTotals } from "../git/diff-summary.ts";
-
-const FRESH_MS = 30_000;
+import type { DiffTotals } from "../git/diff-summary.ts";
+import { deckChangesQuery, latestTurnTotals } from "./deck-changes-query.ts";
 
 /* what a finished chat changed; null: unknown or nothing */
 export function useDeckChanges(conversationId: string, enabled: boolean): DiffTotals | null {
   const session = useAppSession();
-  const query = useQuery({ ...diffQuery(session, conversationId), enabled, staleTime: FRESH_MS });
+  const query = useQuery({
+    ...deckChangesQuery(session, conversationId),
+    enabled,
+    select: latestTurnTotals,
+  });
 
-  if (!enabled || query.data?.kind !== "ok") {
-    return null;
-  }
-
-  const totals = diffTotals(query.data.diff.files);
-
-  return totals.additions + totals.deletions === 0 ? null : totals;
+  return enabled ? (query.data ?? null) : null;
 }
 
 export function DeckChanges(props: { totals: DiffTotals }): ReactElement {

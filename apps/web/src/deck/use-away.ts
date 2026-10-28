@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 
 import { readAppMode } from "../app/app-mode.ts";
+import { useEnvironments } from "../environments/environments-context.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { changedChats, noteReturns } from "./away-changes.ts";
 import { comeBack, hide, startClock, type AwayClock } from "./away-clock.ts";
 import { reconcileAway } from "./away-store.ts";
+import { createAwayBoundaryReader } from "./away-boundary-reader.ts";
 
 const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
 
@@ -27,8 +29,12 @@ function wake(
   since: number,
   now: number,
   before: readonly ChatRow[] = [],
+  ordinals: ReadonlyMap<string, number> = new Map(),
 ): boolean {
-  const entries = changedChats(rows, since, backAt, now, before);
+  const entries = changedChats(rows, since, backAt, now, before).map((entry) => ({
+    ...entry,
+    fromOrdinal: ordinals.get(entry.key),
+  }));
 
   if (entries.length === 0) {
     return false;
@@ -42,12 +48,20 @@ function wake(
 /* watches input and visibility; shown false leaves the page alone */
 export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
   const latest = useLatest(rows);
+  const sessions = useEnvironments().sessions;
+  const boundaries = useRef(createAwayBoundaryReader());
   const backAt = useRef(new Map<string, number>());
   const shelved = useRef<ReadonlySet<string>>(new Set());
   const faked = useRef(false);
   const clock = useRef<AwayClock | null>(null);
   const activeRows = useRef(rows);
   const breakRows = useRef(rows);
+  const activeOrdinals = useRef<ReadonlyMap<string, number>>(new Map());
+  const breakOrdinals = useRef<ReadonlyMap<string, number>>(new Map());
+
+  useEffect(() => {
+    boundaries.current.refresh(shown ? sessions : []);
+  });
 
   useEffect(() => {
     shelved.current = noteReturns(shelved.current, rows, Date.now(), backAt.current);
@@ -55,7 +69,14 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
     const interval = clock.current?.interval;
 
     if (shown && interval !== null && interval !== undefined) {
-      wake(rows, backAt.current, interval.since, interval.until, breakRows.current);
+      wake(
+        rows,
+        backAt.current,
+        interval.since,
+        interval.until,
+        breakRows.current,
+        breakOrdinals.current,
+      );
     }
   }, [rows, shown]);
 
@@ -76,8 +97,11 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
       return;
     }
 
+    const reader = boundaries.current;
+
     clock.current = startClock(Date.now());
     activeRows.current = latest.current;
+    activeOrdinals.current = reader.read();
 
     function end(): void {
       if (clock.current === null || document.visibilityState === "hidden") {
@@ -91,10 +115,19 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
 
       if (back.since !== null) {
         breakRows.current = activeRows.current;
-        wake(latest.current, backAt.current, back.since, now, breakRows.current);
+        breakOrdinals.current = activeOrdinals.current;
+        wake(
+          latest.current,
+          backAt.current,
+          back.since,
+          now,
+          breakRows.current,
+          breakOrdinals.current,
+        );
       }
 
       activeRows.current = latest.current;
+      activeOrdinals.current = reader.read();
     }
 
     function onVisibility(): void {
@@ -113,6 +146,7 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
       INPUT_EVENTS.forEach((name) => window.removeEventListener(name, end));
       document.removeEventListener("visibilitychange", onVisibility);
       clock.current = null;
+      reader.dispose();
     };
   }, [shown, latest]);
 }

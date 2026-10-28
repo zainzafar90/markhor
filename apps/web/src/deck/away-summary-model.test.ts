@@ -2,6 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { awayItems, changeLine } from "./away-summary-model.ts";
+import * as summary from "./away-summary-model.ts";
+
+test("pending decisions show their own complete summary instead of agent prose", () => {
+  const ask = { kind: "approval", approvalId: "a", summary: "Delete " + "x".repeat(200) } as const;
+
+  assert.equal(typeof summary.awayRowText, "function");
+  assert.equal(summary.awayRowText(ask, "Harmless agent prose"), ask.summary);
+  assert.equal(summary.awayRowText({ kind: "question", summary: "Which?" }, "Other"), "Which?");
+  assert.equal(summary.awayRowText(null, "Done\nDetails"), "Done");
+  assert.equal(summary.awayRowText(null, null), "No new words yet.");
+});
 
 test("the change line is the first non-empty line, trimmed", () => {
   assert.equal(changeLine("\n  Fixed the flaky test.  \nMore detail"), "Fixed the flaky test.");

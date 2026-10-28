@@ -10,7 +10,7 @@ import { useTodoList } from "../todo/use-todo-list.ts";
 import { agoLabel } from "./away-clock.ts";
 import { REASON_WOKE } from "./away-reason.ts";
 import { AwayRowActions } from "./away-row-actions.tsx";
-import { changeLine, type AwayItem } from "./away-summary-model.ts";
+import { awayRowText, type AwayItem } from "./away-summary-model.ts";
 import { usePeekData } from "./use-deck-peek-data.ts";
 
 function agentOf(item: AwayItem): string | null {
@@ -29,19 +29,24 @@ function Body(props: {
   const { row, entry } = item;
   const { data } = usePeekData(row);
   const summary = todoSummary(useTodoList(row.id));
-  const changed = changeLine(data?.exchange.agent ?? null);
+  const changed = awayRowText(data?.ask ?? null, data?.exchange.agent ?? null);
   const at = row.lastActivityAt === null ? null : Date.parse(row.lastActivityAt);
   const who = [agentOf(item), machine, `woke by ${REASON_WOKE[entry.reason]}`];
 
   return (
-    <li className="away-row" data-reason={entry.reason}>
+    <div className="away-row" data-reason={entry.reason}>
       <StatusRing
         status={chatStatus(row)}
         progress={summary.total === 0 ? null : summary.done / summary.total}
       />
       <div className="away-row-text">
         <h3 className="away-row-title">{row.title}</h3>
-        <p className="away-row-changed">{changed ?? data?.ask?.summary ?? "No new words yet."}</p>
+        <p
+          className="away-row-changed"
+          data-decision={data?.ask !== null && data?.ask !== undefined}
+        >
+          {changed}
+        </p>
         <p className="away-row-meta">
           {who.filter((part) => part !== null).join(" · ")}
           {at !== null && Number.isFinite(at) && `, ${agoLabel(at, now)}`}
@@ -53,7 +58,7 @@ function Body(props: {
         ask={data?.ask ?? null}
         onOpen={props.onOpen}
       />
-    </li>
+    </div>
   );
 }
 
