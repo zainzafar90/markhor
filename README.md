@@ -86,21 +86,25 @@ ssh zain@markhor '~/.local/bin/zenro pair --data-dir ~/.zenro --host markhor.tai
 ```
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
-pairing in Safari does not carry over. A link for one server is refused by the other ("That link is for another
-server").
+pairing in Safari does not carry over. In a browser or on the iPhone, a link for one server is refused by the other
+("That link is for another server"); the desktop app offers to switch instead.
 
 Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS keep running.
 
 ### Point the desktop app at the VPS
 
-The desktop app opens the last server it used, then the Mac. It has no switch-server menu yet, so set it in its
-settings file:
+The desktop app opens the last server it used, then the Mac. Switch from its menu, no quit and no file editing:
 
-```bash
-osascript -e 'quit app "Zenro"'; f=~/Library/Application\ Support/local.zenro.desktop/desktop-settings.json; jq '.last_server="https://markhor.tailde7922.ts.net" | .servers += [{"name":"VPS","url":"https://markhor.tailde7922.ts.net"}]' "$f" > /tmp/zenro-ds.json && mv /tmp/zenro-ds.json "$f"; open -a Zenro
-```
+1. **Zenro > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) and an
+   optional name (`VPS`), then Connect. The server is saved, so it shows in the menu from now on.
+2. The app shows the pairing box for that server. Paste a VPS pairing link (`--name macos-app`).
 
-Then paste a VPS pairing link (`--name macos-app`) into the box it shows.
+Later, **Zenro > Switch Server** lists every saved server (name and host) with a check on the current one; pick one
+and the window reloads onto it. A server you have not paired yet shows the pairing box.
+
+You can also paste a VPS pairing link into the pairing box while on the Mac server: the box offers "Switch to VPS
+and pair". A server the app does not know yet asks you to confirm adding it. In a browser or the iPhone
+home-screen app the box still refuses a link for another server.
 
 ## Check
 
