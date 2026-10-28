@@ -42,6 +42,9 @@ class JsonHandler(BaseHTTPRequestHandler):
                 # OpenCode 2.x keeps idle streams alive with comments
                 self.chunk(b": heartbeat\n\n")
                 continue
+            if frame is False:
+                time.sleep(30)
+                break
             if frame is None:
                 break
             self.chunk(frame.encode())

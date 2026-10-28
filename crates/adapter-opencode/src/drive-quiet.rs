@@ -16,7 +16,7 @@ impl Driver {
     }
 
     /* a stopped server still accepts connections */
-    pub(crate) async fn on_quiet(&mut self, stream: &EventStream) -> Option<Outcome> {
+    pub(crate) async fn on_quiet(&mut self, stream: &mut EventStream) -> Option<Outcome> {
         if self.quiet_deadline(stream) > Instant::now() {
             return None;
         }
@@ -25,7 +25,10 @@ impl Driver {
             self.quiet_checked = Instant::now();
             self.live.usage.clear_hung();
 
-            return None;
+            /* heartbeats stopped though the server answers: a dead stream */
+            tracing::warn!(session = %self.api.session, "opencode event stream went quiet; reconnecting");
+
+            return self.reopen(stream).await;
         }
 
         tracing::warn!(session = %self.api.session, "opencode server stopped answering");
@@ -35,6 +38,24 @@ impl Driver {
             "The OpenCode server stopped answering: no events for {:?} and no reply to a health check within {PROBE_LIMIT:?}",
             self.timeouts.quiet
         ))))
+    }
+}
+
+impl Driver {
+    /* the bus never replays missed events */
+    pub(crate) async fn reopen(&mut self, stream: &mut EventStream) -> Option<Outcome> {
+        match self.recover().await {
+            Ok((fresh, step)) => {
+                *stream = fresh;
+
+                if let Some(outcome) = self.apply_missed().await {
+                    return Some(outcome);
+                }
+
+                self.apply(step).await
+            }
+            Err(reason) => Some(Outcome::NoResult(reason)),
+        }
     }
 }
 
