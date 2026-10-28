@@ -107,6 +107,26 @@ fn the_command_being_sent_and_queued_messages_are_not_turns() {
 }
 
 #[test]
+fn a_queued_send_between_a_turn_and_its_late_reply_keeps_the_reply() {
+    let blocks = vec![
+        user(1, "first"),
+        user_with(2, "sending now", CommandStatus::Dispatching),
+        reply(3, "late answer to first"),
+    ];
+    let turns = turn_texts(&blocks, &scrub(), Some(command(2)), 0);
+
+    assert_eq!(turns.len(), 1);
+    assert_eq!(turns[0].user, "User:\nfirst");
+    assert!(
+        turns[0]
+            .answer
+            .as_deref()
+            .unwrap()
+            .contains("late answer to first")
+    );
+}
+
+#[test]
 fn rewound_blocks_are_not_turns() {
     let mut hidden = user(3, "undone");
 
