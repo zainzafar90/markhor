@@ -1,6 +1,7 @@
 use zenro_contract::attachment::{AttachmentKind, AttachmentStatus, NewAttachment, UploadState};
 use zenro_contract::ids::{AttachmentId, ConversationId};
 
+use crate::attachment::budget::UploadBudget;
 use crate::attachment::files::{AttachmentDir, blocking};
 use crate::attachment::input::{same_file, validate_new};
 use crate::attachment::row::{AttachmentRow, advance, insert_new, load, mark_ready};
@@ -13,11 +14,16 @@ use crate::store::handle::Store;
 pub struct Uploads {
     pub store: Store,
     pub dir: AttachmentDir,
+    pub budget: UploadBudget,
 }
 
 impl Uploads {
     pub fn new(store: Store, dir: AttachmentDir) -> Self {
-        Self { store, dir }
+        Self {
+            store,
+            dir,
+            budget: UploadBudget::new(),
+        }
     }
 
     /* same id and same file: the first answer again */
