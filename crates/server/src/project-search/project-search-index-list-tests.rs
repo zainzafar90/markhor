@@ -85,3 +85,25 @@ async fn a_missing_folder_is_an_error() {
 
     assert!(list_paths(&dir.path().join("gone")).await.is_err());
 }
+
+fn listing(names: impl Iterator<Item = String>) -> Vec<u8> {
+    names
+        .map(|name| format!("{name}\0"))
+        .collect::<String>()
+        .into_bytes()
+}
+
+#[test]
+fn a_scope_decides_the_path_limit_not_the_whole_listing() {
+    let wide = listing(
+        (0..MAX_PATHS + 5)
+            .map(|index| format!("other/f{index}.txt"))
+            .chain(["src/a.txt".to_owned(), "src/b/c.txt".to_owned()]),
+    );
+
+    assert!(matches!(raw_paths(&wide, None), Err(ListFailed::TooLarge)));
+
+    let scoped = raw_paths(&wide, Some("src")).unwrap();
+
+    assert_eq!(scoped, [b"src/a.txt".to_vec(), b"src/b/c.txt".to_vec()]);
+}
