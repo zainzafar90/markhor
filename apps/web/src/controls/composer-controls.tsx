@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { DEFAULT_EFFORT, PERMISSION_MODES } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { ModelPicker } from "../models/model-picker.tsx";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatSetting } from "../models/use-chat-setting.ts";
@@ -10,13 +11,27 @@ import { useModelList } from "../models/use-model-list.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import "../styles/composer-controls.css";
 import { AGENT_SUPPORT, MODE_HINT, MODE_LABEL, MODE_SHORT, effortLabel } from "./agent-controls.ts";
+import { EffortBars } from "./effort-bars.tsx";
 import { ControlMenu } from "./control-menu.tsx";
 import { effortChoices, effortOptions } from "./effort-choices.ts";
 import type { ChatControls } from "./use-chat-controls.ts";
 
+function effortShown(effort: string, desk: boolean): string {
+  if (effort !== DEFAULT_EFFORT) {
+    return effort;
+  }
+
+  return desk ? "Default" : "Effort";
+}
+
 const saving = (setting: ChatSetting): boolean => setting.change.kind === "saving";
 
-function EffortPicker(props: { harness: Harness; model: string; effort: ChatSetting }) {
+function EffortPicker(props: {
+  harness: Harness;
+  model: string;
+  effort: ChatSetting;
+  desk: boolean;
+}) {
   const [wanted, setWanted] = useState(false);
   const { list } = useModelList(props.harness, wanted);
   const choices = effortChoices(list, props.harness, props.model);
@@ -36,7 +51,8 @@ function EffortPicker(props: { harness: Harness; model: string; effort: ChatSett
   return (
     <ControlMenu
       label="Effort"
-      shown={props.effort.shown === DEFAULT_EFFORT ? "Effort" : props.effort.shown}
+      shown={effortShown(props.effort.shown, props.desk)}
+      icon={props.desk ? <EffortBars /> : undefined}
       spoken={effortLabel(props.effort.shown)}
       items={items}
       busy={saving(props.effort)}
@@ -80,7 +96,7 @@ function ModePicker(props: { harness: Harness; mode: ChatSetting }): ReactElemen
   );
 }
 
-function PlanToggle(props: { plan: ChatSetting }): ReactElement {
+export function PlanToggle(props: { plan: ChatSetting }): ReactElement {
   const on = props.plan.shown === "on";
 
   return (
@@ -104,16 +120,33 @@ export function ComposerControls(props: {
   controls: ChatControls;
   lastRun: string | null;
   agent: ReactElement;
+  /* desktop: one model chip, plan toggle lives in the "…" menu */
+  desk?: boolean;
 }): ReactElement {
   const { harness, chat, controls } = props;
+  const desk = props.desk === true;
 
   return (
     <span className="composer-controls">
-      {props.agent}
-      <ModelPicker harness={harness} chat={chat} lastRun={props.lastRun} />
-      <EffortPicker harness={harness} model={chat.shown} effort={controls.effort} />
+      {desk ? (
+        <span className="model-chip">
+          {props.agent}
+          <ModelPicker
+            harness={harness}
+            chat={chat}
+            lastRun={props.lastRun}
+            onSwitchAgent={openAgentPicker}
+          />
+        </span>
+      ) : (
+        <>
+          {props.agent}
+          <ModelPicker harness={harness} chat={chat} lastRun={props.lastRun} />
+        </>
+      )}
+      <EffortPicker harness={harness} model={chat.shown} effort={controls.effort} desk={desk} />
       <ModePicker harness={harness} mode={controls.mode} />
-      {AGENT_SUPPORT[harness].plan && <PlanToggle plan={controls.plan} />}
+      {!desk && AGENT_SUPPORT[harness].plan && <PlanToggle plan={controls.plan} />}
     </span>
   );
 }

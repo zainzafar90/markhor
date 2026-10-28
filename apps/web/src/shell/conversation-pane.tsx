@@ -131,6 +131,7 @@ function ConversationView(props: {
         </Suspense>
       )}
       <TerminalWarning conversationId={props.conversationId} />
+      <TodoPanel conversationId={props.conversationId} store={store} />
       {desktop && (
         <ChatChipsRow
           conversationId={props.conversationId}
@@ -139,7 +140,6 @@ function ConversationView(props: {
           onOpenPreview={() => props.panel.openTab("preview")}
         />
       )}
-      <TodoPanel conversationId={props.conversationId} store={store} />
       <div ref={setVoiceSlot} />
       <Composer
         store={store}

@@ -12,6 +12,8 @@ export function ControlMenu(props: {
   items: readonly MenuItem[];
   busy: boolean;
   title?: string;
+  /* desktop footer chips lead with a glyph */
+  icon?: ReactElement;
   onWanted?(): void;
 }): ReactElement {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,6 +46,7 @@ export function ControlMenu(props: {
           setOpen(true);
         }}
       >
+        {props.icon}
         <span className="model-trigger-label">{props.shown}</span>
         <CaretIcon size={11} />
       </button>

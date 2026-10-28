@@ -5,6 +5,7 @@ import { AttachmentPicker } from "../attachments/attachment-picker.tsx";
 import { WindowCaptureButton } from "../attachments/window-capture-button.tsx";
 import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
+import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
@@ -15,6 +16,7 @@ import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { SteerModeControl } from "../steer/steer-mode-control.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { ComposerBarDesk } from "./composer-bar-desk.tsx";
 import { ComposerActions } from "./composer-actions.tsx";
 import { RecallButton } from "./history/recall-button.tsx";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
@@ -49,37 +51,55 @@ export function ComposerBar(props: {
   const accountId = props.workspace.summary?.account_id;
   const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
 
+  const controls =
+    harness !== null && props.defaultModel !== null ? (
+      <ComposerControls
+        harness={harness}
+        chat={props.chat}
+        controls={props.controls}
+        lastRun={lastRun}
+        desk={desktop}
+        agent={
+          <HandoffAgentMenu
+            current={{
+              harness,
+              ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
+              ...(accountId === undefined ? {} : { account: accountId }),
+              model: props.defaultModel,
+            }}
+            pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}
+            agentSwitch={props.handoff.agent}
+          />
+        }
+      />
+    ) : (
+      <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>
+    );
+
+  if (desktop) {
+    return (
+      <ComposerBarDesk
+        conversationId={props.conversationId}
+        workspace={props.workspace}
+        controls={controls}
+        plan={harness !== null && AGENT_SUPPORT[harness].plan ? props.controls.plan : null}
+        steerMode={canSteer ? props.submit.setting : null}
+        draft={props.draft}
+        history={props.history}
+        stash={stash}
+        submit={props.submit}
+        running={props.running}
+        onFiles={props.onFiles}
+        onNotice={props.onNotice}
+      />
+    );
+  }
+
   return (
     <div className="composer-bar">
       <AttachmentPicker onFiles={props.onFiles} />
       <WindowCaptureButton onFiles={props.onFiles} onNotice={props.onNotice} />
-      {harness !== null && props.defaultModel !== null ? (
-        <ComposerControls
-          harness={harness}
-          chat={props.chat}
-          controls={props.controls}
-          lastRun={lastRun}
-          agent={
-            <HandoffAgentMenu
-              current={{
-                harness,
-                ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
-                ...(accountId === undefined ? {} : { account: accountId }),
-                model: props.defaultModel,
-              }}
-              pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}
-              agentSwitch={props.handoff.agent}
-            />
-          }
-        />
-      ) : (
-        <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>
-      )}
-      {desktop && (
-        <span className="control-static composer-machine" title="Where this chat runs">
-          {props.workspace.envLabel}
-        </span>
-      )}
+      {controls}
       {canSteer && (
         <span className="composer-steer-mode">
           <SteerModeControl mode={props.submit.setting} />

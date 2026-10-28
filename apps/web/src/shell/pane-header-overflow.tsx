@@ -1,31 +1,29 @@
-import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { isRovingKey, rovingIndex } from "../ui/roving-keys.ts";
-import { headerActionsOverflow } from "./pane-header-width.ts";
 import "./pane-header-overflow.css";
 
 export function HeaderOverflow(props: { desktop: boolean; children: ReactNode }): ReactElement {
   const root = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const [narrow, setNarrow] = useState(false);
+  const narrow = props.desktop;
   const [open, setOpen] = useState(false);
 
-  useLayoutEffect(() => {
-    const header = root.current?.closest(".pane-header");
-
-    if (!props.desktop || !header) {
-      setNarrow(false);
+  useEffect(() => {
+    if (!open) {
       return;
     }
 
-    const measure = (): void => setNarrow(headerActionsOverflow(header.clientWidth));
-    const observer = new ResizeObserver(measure);
+    const away = (event: PointerEvent): void => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
 
-    measure();
-    observer.observe(header);
+    document.addEventListener("pointerdown", away);
 
-    return () => observer.disconnect();
-  }, [props.desktop]);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
 
   return (
     <details

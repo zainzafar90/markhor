@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { FileIcon } from "../art/icon.tsx";
 import { diffTotals } from "../git/diff-summary.ts";
 import { diffQuery } from "../git/use-diff.ts";
 import { previewServersQuery } from "../preview/preview-queries.ts";
@@ -30,6 +31,9 @@ export function ChatChipsRow(props: {
     <div className="chat-chips" aria-label="Changes and dev server">
       {files.length > 0 && (
         <button type="button" className="chat-chip tabular" onClick={props.onOpenDiff}>
+          <span className="chat-chip-icon">
+            <FileIcon size={12} />
+          </span>
           <span>
             {totals.files} {totals.files === 1 ? "file" : "files"}
           </span>

@@ -30,6 +30,8 @@ export function ModelPicker(props: {
   harness: Harness;
   chat: ChatModel;
   lastRun: string | null;
+  /* desktop: the agent trigger is folded into this chip */
+  onSwitchAgent?(): void;
 }): ReactElement {
   const { chat } = props;
   const trigger = useRef<HTMLButtonElement>(null);
@@ -66,6 +68,10 @@ export function ModelPicker(props: {
   }
 
   items.push({ id: "custom", label: "Custom model id…", run: () => setCustom(true) });
+
+  if (props.onSwitchAgent) {
+    items.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
+  }
 
   const menuItems = compareMenuItems(items, props.harness, compare);
 

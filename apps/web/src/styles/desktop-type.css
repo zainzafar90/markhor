@@ -1,0 +1,46 @@
+@media (width >= 1024px) {
+  /* labels and chips read as sans; mono stays for counts, paths, code */
+  :root
+    :is(
+      .label,
+      .badge,
+      .control-static,
+      .control-trigger,
+      .model-trigger,
+      .steer-marker,
+      .reasoning-label,
+      .menu-hint,
+      .tip-key
+    ) {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  :root .badge {
+    font-weight: 500;
+  }
+
+  :root :is(.menu-item, .menu-row, .button) {
+    font-size: 13px;
+  }
+
+  :root .button.small {
+    font-size: 12px;
+  }
+
+  :root :is(.menu-item, .button, .icon-button, .control-trigger, .model-trigger, .chat-chip) {
+    transition:
+      background-color var(--motion-quick) var(--ease-standard),
+      border-color var(--motion-quick) var(--ease-standard),
+      color var(--motion-quick) var(--ease-standard);
+  }
+
+  @starting-style {
+    :is(.menu, .model-custom):popover-open {
+      opacity: 0;
+    }
+  }
+}
