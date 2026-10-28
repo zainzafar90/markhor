@@ -6,7 +6,7 @@ use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
 use crate::steer_uuid::steer_uuid;
-use crate::verdict::{Turn, capped, unknown};
+use crate::verdict::{CUT_NOTE, Turn, capped, unknown};
 use crate::verdict_unseen::unseen;
 
 /* the native uuids of the steers this run recorded */
@@ -60,26 +60,28 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
     }
 
     let text = unseen(&parts, turn.shown);
-    let text = (!text.is_empty()).then(|| capped(text));
+    let (text, cut) = capped(text);
+    let text = (!text.is_empty()).then_some(text);
+    let note = if cut { CUT_NOTE } else { "" };
 
     if steer_unanswered {
         return Reconciled::Interrupted {
-            evidence: "prompt found, Claude never answered the last steer".to_owned(),
+            evidence: format!("prompt found, Claude never answered the last steer{note}"),
             text,
         };
     }
 
     match last_stop {
         None => Reconciled::Interrupted {
-            evidence: "prompt found, Claude never answered".to_owned(),
+            evidence: format!("prompt found, Claude never answered{note}"),
             text,
         },
         Some("end_turn") if pending.is_empty() => Reconciled::Completed {
-            evidence: "prompt found, Claude finished the turn".to_owned(),
+            evidence: format!("prompt found, Claude finished the turn{note}"),
             text,
         },
         Some(_) => Reconciled::Interrupted {
-            evidence: "prompt found, Claude did not finish the turn".to_owned(),
+            evidence: format!("prompt found, Claude did not finish the turn{note}"),
             text,
         },
     }

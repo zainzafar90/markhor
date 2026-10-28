@@ -1,0 +1,9 @@
+{"type":"agent_start"}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"toolCall","id":"c1","name":"bash"}],"stopReason":"toolUse"}}
+{"type":"tool_execution_start","toolCallId":"c1","toolName":"bash","args":{"command":"sleep 1"}}
+SLEEP 3
+{"type":"tool_execution_end","toolCallId":"c1","toolName":"bash","result":{"content":[{"type":"text","text":"done"}]},"isError":false}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Ran it"}],"stopReason":"stop"}}
+{"type":"agent_settled","aborted":false}
+WAIT
+{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":1,"output":1,"cacheRead":0,"cacheWrite":0,"total":2},"cost":0}}

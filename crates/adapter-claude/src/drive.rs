@@ -1,8 +1,8 @@
-use tokio::io::{BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use zenro_contract::agent_stdout_lines::AgentLines;
 
 use crate::adapter::Timeouts;
 use crate::agent_process::Carry;
@@ -116,7 +116,7 @@ impl Driver {
 
     pub async fn drive(
         &mut self,
-        lines: &mut Lines<BufReader<ChildStdout>>,
+        lines: &mut AgentLines<ChildStdout>,
         child: &mut Child,
         group: &ProcessGroup,
     ) -> Outcome {

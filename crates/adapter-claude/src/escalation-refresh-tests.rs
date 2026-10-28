@@ -1,10 +1,10 @@
 use std::process::Stdio;
 use std::time::Duration;
 
-use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep, timeout};
+use zenro_contract::agent_stdout_lines::AgentLines;
 use zenro_contract::ids::NativeSessionId;
 
 use crate::approval::Approvals;
@@ -47,7 +47,7 @@ async fn interrupted_driver(stop: StopBy) {
     let group = ProcessGroup::from_leader(child.id().unwrap())
         .unwrap()
         .with_refresh(RefreshLock::in_config(Some(root.path())));
-    let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+    let mut lines = AgentLines::new(child.stdout.take().unwrap());
 
     assert_eq!(lines.next_line().await.unwrap().as_deref(), Some("ready"));
 

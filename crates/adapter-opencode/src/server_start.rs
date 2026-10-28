@@ -7,6 +7,7 @@ use tokio::process::{Child, ChildStdout};
 use tokio::sync::{oneshot, watch};
 use tokio::time::{Instant, timeout};
 use zenro_contract::adapter::AdapterNotes;
+use zenro_contract::stderr_drain::StderrDrain;
 
 use crate::auth::{basic_authorization, new_password};
 use crate::group::ProcessGroup;
@@ -20,6 +21,9 @@ use crate::server_lease::Usage;
 use crate::server_register::{Receipt, announce, recorded};
 
 const EXIT_SETTLE: Duration = Duration::from_millis(500);
+
+/* detached tools may hold stderr open */
+const DRAIN_BOUND: Duration = Duration::from_millis(200);
 
 /* with notes, the server is only exposed once it is recorded */
 pub fn spawn_server(
@@ -52,9 +56,11 @@ pub fn spawn_server(
 
     let diagnostics = ServerDiagnostics::default();
 
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(diagnostics.clone().drain(stderr, password.clone()));
-    }
+    let drain = child.stderr.take().map(|stderr| {
+        StderrDrain::own(tokio::spawn(
+            diagnostics.clone().drain(stderr, password.clone()),
+        ))
+    });
 
     let stdout = child.stdout.take();
 
@@ -68,6 +74,7 @@ pub fn spawn_server(
         abort: abort_rx,
         exited: exited_tx,
         diagnostics: diagnostics.clone(),
+        drain,
     };
 
     tokio::spawn(reap(child, group, reaper));
@@ -108,6 +115,7 @@ struct Reaper {
     abort: oneshot::Receiver<()>,
     exited: watch::Sender<bool>,
     diagnostics: ServerDiagnostics,
+    drain: Option<StderrDrain>,
 }
 
 async fn report_ready(
@@ -171,5 +179,9 @@ async fn reap(mut child: Child, group: ProcessGroup, mut reaper: Reaper) {
     match child.wait().await {
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap opencode server"),
+    }
+
+    if let Some(mut drain) = reaper.drain {
+        drain.settle(DRAIN_BOUND).await;
     }
 }
