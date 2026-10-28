@@ -9,7 +9,7 @@ import {
   STOPPED_QUIET,
   problem,
 } from "./voice-mode-notices.ts";
-import { CONFIRM_MS } from "./voice-mode-rules.ts";
+import { CONFIRM_MS, IDLE_MS } from "./voice-mode-rules.ts";
 import { reopening } from "./voice-mode-reopen.ts";
 import { startWatch } from "./voice-mode-run-watch.ts";
 import { halt, needsYou, pause, sayNote, type Ctx, type Session } from "./voice-mode-session.ts";
@@ -79,6 +79,7 @@ function confirm(ctx: Ctx, s: Session, text: string): void {
 
   halt(ctx, s);
   s.pending = words;
+  s.idleSince = ctx.deps.now();
   ctx.set({ phase: "confirming", text: words });
   s.stopWindow = ctx.deps.later(() => send(ctx, s, words), CONFIRM_MS);
 }
@@ -95,6 +96,10 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
   }
 
   s.waitingForReader = false;
+
+  if (notice !== NO_SPEECH) {
+    s.idleSince = deps.now();
+  }
 
   if (s.closingMic !== null) {
     const closing = s.closingMic;
@@ -146,8 +151,18 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
       silenceMs: deps.silenceMs(),
     },
     {
-      listening: () => deps.tone("listening"),
-      frame: (shown) => ctx.set({ phase: "listening", shown }, ctx.state().notice),
+      listening: () => {
+        deps.tone("listening");
+        s.stopWindow = deps.later(() => ctx.end("idle"), IDLE_MS - (deps.now() - s.idleSince));
+      },
+      frame: (shown) => {
+        if (shown.partial.trim() !== "") {
+          s.stopWindow?.();
+          s.stopWindow = null;
+        }
+
+        ctx.set({ phase: "listening", shown }, ctx.state().notice);
+      },
       finishing: () => ctx.set({ phase: "finishing" }, ctx.state().notice),
       settled: (text) => confirm(ctx, s, text),
       early: (text) => stoppedEarly(ctx, s, text),

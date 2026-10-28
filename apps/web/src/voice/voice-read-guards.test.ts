@@ -58,6 +58,27 @@ test("other keys do not stop the reading", () => {
   assert.equal(stops(), 0);
 });
 
+test("Escape already handled by a menu leaves the reading alone", () => {
+  const { target, stops } = setup();
+  const event = Object.assign(new Event("keydown", { cancelable: true }), { key: "Escape" });
+
+  event.preventDefault();
+  target.dispatchEvent(event);
+
+  assert.equal(stops(), 0);
+});
+
+test("Escape in a native dialog belongs to the dialog before its cancel event", () => {
+  const { target, stops } = setup();
+  const event = Object.assign(new Event("keydown"), { key: "Escape" });
+  const inside = { closest: (selector: string) => (selector.includes("dialog[open]") ? {} : null) };
+
+  Object.defineProperty(event, "target", { value: inside });
+  target.dispatchEvent(event);
+
+  assert.equal(stops(), 0);
+});
+
 test("Escape inside a terminal belongs to the terminal and keeps reading", () => {
   const { target, stops } = setup();
   const inside = Object.assign(new EventTarget(), {

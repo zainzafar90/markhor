@@ -14,6 +14,7 @@ import { AccountCard } from "./account-card.tsx";
 import { limitChipLine } from "./account-limits-model.ts";
 import { foldersLine, removedLine } from "./accounts-model.ts";
 import { accountsQuery, refreshAccounts } from "./accounts-queries.ts";
+import { foundAccountForm, type AddForm } from "./accounts-form.ts";
 
 function limitLineOf(
   rows: readonly AccountLimits[] | undefined,
@@ -36,7 +37,7 @@ export function AccountsSection(props: {
   const query = useQuery(accountsQuery(session));
   const limits = useQuery(usageLimitsQuery(session));
   const now = useNow();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<AddForm | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,7 +66,11 @@ export function AccountsSection(props: {
         <h2 id="accounts-title" className="view-subtitle">
           Accounts on this server
         </h2>
-        <button type="button" className="button small" onClick={() => setAdding(true)}>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => setAdding({ harness: "claude", label: "", folder: "" })}
+        >
           Add account
         </button>
         <button
@@ -92,9 +97,7 @@ export function AccountsSection(props: {
         </p>
       )}
       <UsageLoading query={query} text="Reading the accounts…" />
-      {query.isError && list === undefined && (
-        <UsageLoadFailed what="The account list" query={query} />
-      )}
+      {query.isError && <UsageLoadFailed what="The account list" query={query} />}
       {list !== undefined && list.accounts.length === 0 && (
         <p className="view-note">No extra accounts. Every agent runs as it does today.</p>
       )}
@@ -117,14 +120,24 @@ export function AccountsSection(props: {
       {list?.found.map((found) => (
         <p key={found.folder} className="accounts-found">
           {foldersLine(found)}
+          {foundAccountForm(found) !== null && (
+            <button
+              type="button"
+              className="button small"
+              onClick={() => setAdding(foundAccountForm(found))}
+            >
+              Add this account
+            </button>
+          )}
         </p>
       ))}
-      {adding && (
+      {adding !== null && (
         <AccountAddDialog
           session={session}
-          onClose={() => setAdding(false)}
+          initial={adding}
+          onClose={() => setAdding(null)}
           onAdded={(label) => {
-            setAdding(false);
+            setAdding(null);
             setNotice(`Added ${label}. Press Sign in on its card.`);
           }}
         />

@@ -4,6 +4,8 @@ import type { ReadOwner } from "./voice-reader-types.ts";
 /* a shell program owns Escape there */
 const TERMINAL = ".terminal-surface";
 
+const ESCAPE_OWNER = 'dialog[open], [popover]:popover-open, [role="menu"], [role="listbox"]';
+
 export type WatchInput = {
   owner: ReadOwner;
   blocks: Pick<BlockIndex, "newestUserOrdinal" | "subscribeAny">;
@@ -13,21 +15,25 @@ export type WatchInput = {
   stop(): void;
 };
 
-function insideTerminal(target: unknown): boolean {
+function ownsEscape(target: unknown): boolean {
   if (typeof target !== "object" || target === null) {
     return false;
   }
 
   const closest: unknown = Reflect.get(target, "closest");
 
-  return typeof closest === "function" && Reflect.apply(closest, target, [TERMINAL]) !== null;
+  return (
+    typeof closest === "function" &&
+    Reflect.apply(closest, target, [`${TERMINAL}, ${ESCAPE_OWNER}`]) !== null
+  );
 }
 
 function isEscape(event: Event): boolean {
   return (
     Reflect.get(event, "key") === "Escape" &&
+    !event.defaultPrevented &&
     Reflect.get(event, "isComposing") !== true &&
-    !insideTerminal(event.target)
+    !ownsEscape(event.target)
   );
 }
 

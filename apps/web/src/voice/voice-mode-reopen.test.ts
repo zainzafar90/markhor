@@ -64,7 +64,7 @@ test("an engine that ends at once, again and again, is reported instead of loope
   assert.equal(env.seen.at(-1)?.kind, "failed");
 });
 
-test("after thirty reopens the end is reported", () => {
+test("after three reopens the end is reported", () => {
   const env = setup();
 
   env.mic.open();
@@ -74,7 +74,7 @@ test("after thirty reopens the end is reported", () => {
     env.mic.emit(quietEnd);
   }
 
-  assert.equal(env.mic.counts.starts, 31);
+  assert.equal(env.mic.counts.starts, 4);
   assert.equal(env.seen.at(-1)?.kind, "failed");
 });
 

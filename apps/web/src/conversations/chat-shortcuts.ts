@@ -53,11 +53,19 @@ const HELD: Record<string, "ctrl" | "alt" | "shift" | "meta"> = {
   Meta: "meta",
 };
 
-/* the cycle lasts while its modifier stays down */
+/* cycles commit on modifier or key release */
 export function releasesCycle(key: string, recentKey: Combo | null): boolean {
+  if (recentKey === null) {
+    return false;
+  }
+
+  if (!recentKey.ctrl && !recentKey.alt && !recentKey.meta) {
+    return key === recentKey.key;
+  }
+
   const modifier = HELD[key];
 
-  return recentKey !== null && modifier !== undefined && recentKey[modifier];
+  return modifier !== undefined && modifier !== "shift" && recentKey[modifier];
 }
 
 /* sidebar targets: nth row, or the row above or below */

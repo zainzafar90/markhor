@@ -1,11 +1,21 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactElement } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from "react";
 
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
-import { chatFacts, gateDecision } from "./onboarding-gate.ts";
+import { gateDecision } from "./onboarding-gate.ts";
 import { isAutomatic } from "./onboarding-record.ts";
 import { projectsOf, firstChatIds, projectsKnown } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
+import { useOnboardingChats } from "./use-onboarding-chats.ts";
+import "../styles/onboarding-ends.css";
 
 const OnboardingFlow = lazy(() =>
   import("./onboarding-flow.tsx").then((module) => ({ default: module.OnboardingFlow })),
@@ -26,9 +36,11 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   const { index, force } = props;
   const record = useOnboardingRecord();
   const [away, setAway] = useState(false);
+  const unsaved = useSyncExternalStore(onboardingStore.subscribe, onboardingStore.unsaved);
+  const chats = useOnboardingChats(index, record.kind === "none" || record.kind === "running");
   const decision = gateDecision({
     record,
-    chats: chatFacts(index.currentChats, index.allChatsSettled, index.envs),
+    chats,
   });
   const projects = useMemo(() => projectsOf(index.envs), [index.envs]);
   const chatIds = useMemo(() => firstChatIds(index.envs), [index.envs]);
@@ -58,7 +70,9 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   }
 
   if (decision.kind !== "show") {
-    return null;
+    return unsaved ? (
+      <p role="alert">This browser would not save setup. It may appear again after reload.</p>
+    ) : null;
   }
 
   if (away) {

@@ -2,6 +2,7 @@ import { actionById, defaultBindings, type ActionId, type Bindings } from "./sho
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { settleBindings, type Candidate } from "./shortcut-settle.ts";
+import { carryUnassigned, newDefaults } from "./shortcut-new-defaults.ts";
 import {
   readSaved,
   UNREADABLE,
@@ -50,12 +51,14 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
-export function settleSaved(saved: Saved, env: CollisionEnv): Loaded {
+export function settleSaved(saved: Saved, env: CollisionEnv, knownActions?: string[]): Loaded {
   const problems: Problem[] = [];
   const candidates = parseSaved(saved, env, problems);
-  const { bindings, refused } = settleBindings(candidates, env);
 
-  return { bindings, problems: [...problems, ...refused] };
+  const incoming = newDefaults(saved, candidates, env, knownActions);
+  const { bindings, refused } = settleBindings(incoming.candidates, env);
+
+  return { bindings, problems: [...problems, ...incoming.problems, ...refused] };
 }
 
 export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv): Loaded {
@@ -68,7 +71,7 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
     };
   }
 
-  const loaded = settleSaved(read.saved, env);
+  const loaded = settleSaved(read.saved, env, read.knownActions);
   const unread = read.invalid.map((id) => ({ id, reason: UNREADABLE_VALUE }));
 
   return { ...loaded, problems: [...unread, ...loaded.problems] };
@@ -95,15 +98,17 @@ export function resetBinding(
     return { ok: false, reason: UNREADABLE };
   }
 
-  if (!(id in read.saved)) {
+  const before = carryUnassigned(read.saved, loadBindings(storage, env).bindings);
+
+  if (!(id in before)) {
     return { ok: true };
   }
 
-  const saved = { ...read.saved };
+  const saved = { ...before };
 
   delete saved[id];
 
-  const broken = brokenBy(read.saved, saved, env);
+  const broken = brokenBy(before, saved, env);
 
   if (broken !== null) {
     return { ok: false, reason: `The default key is taken: ${broken.reason}` };
@@ -150,7 +155,7 @@ export function saveBinding(
   }
 
   const read = readSaved(storage);
-  const saved = read.kind === "saved" ? read.saved : {};
+  const saved = carryUnassigned(read.kind === "saved" ? read.saved : {}, current);
 
   saved[id] = parsed ? serializeCombo(parsed.combo, env.platform) : null;
 

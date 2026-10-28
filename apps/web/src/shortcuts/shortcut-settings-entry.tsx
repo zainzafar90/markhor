@@ -12,7 +12,16 @@ export function ShortcutSettingsEntry(): ReactElement | null {
   const [open, setOpen] = useState(false);
 
   if (isTouchOnly()) {
-    return null;
+    return (
+      <section aria-labelledby={titleId}>
+        <h3 id={titleId} className="sidebar-section-title">
+          Shortcuts
+        </h3>
+        <p className="sidebar-note">
+          Keyboard shortcuts need a hardware keyboard. Connect one to edit them.
+        </p>
+      </section>
+    );
   }
 
   return (

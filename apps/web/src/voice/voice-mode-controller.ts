@@ -18,7 +18,9 @@ function newSession(deps: VoiceDeps, releaseMic: () => void): Session {
     closingMic: null,
     releaseMic,
     releaseScreen: deps.hold(),
-    watch: null,
+    watch: { before: null, tracked: deps.runs.activeRunId() },
+    approvalPaused: false,
+    idleSince: deps.now(),
     pending: null,
     epoch: 0,
   };

@@ -55,6 +55,7 @@ function adapt(synthesis: SpeechSynthesis): BrowserSpeech {
           }
 
           synthesis.cancel();
+          synthesis.resume();
         },
       };
     },

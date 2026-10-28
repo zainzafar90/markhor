@@ -20,9 +20,16 @@ export function accountsQuery(session: AppSession): UseQueryOptions<AccountList>
 }
 
 export async function refreshAccounts(session: AppSession, client: QueryClient): Promise<void> {
-  const fresh = await apiValue(session, session.api.listAccounts(true));
+  await client.cancelQueries({
+    queryKey: [...accountsKey(session.environment.key), "list"],
+    exact: true,
+  });
 
-  client.setQueryData([...accountsKey(session.environment.key), "list"], fresh);
+  await client.fetchQuery({
+    queryKey: [...accountsKey(session.environment.key), "list"],
+    queryFn: () => apiValue(session, session.api.listAccounts(true)),
+    staleTime: 0,
+  });
 }
 
 export function invalidateAccounts(client: QueryClient, envKey: string): Promise<void> {

@@ -1,6 +1,6 @@
 import type { Recognizer, RecognizerEvent, TakeHandle } from "../dictation/dictation-recognizer.ts";
 
-const MAX_REOPENS = 30;
+const MAX_REOPENS = 3;
 
 /* sooner than this is a fault */
 const MIN_OPEN_MS = 500;

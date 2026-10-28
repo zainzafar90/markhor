@@ -3,6 +3,7 @@ import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { readSaved, writeSaved, type ShortcutStorage } from "./shortcut-storage.ts";
 import { brokenBy, loadBindings, type SaveResult } from "./shortcut-store.ts";
+import { carryUnassigned } from "./shortcut-new-defaults.ts";
 
 /* the owner of text moves to this action's previous key, in one write */
 export function swapBinding(
@@ -40,7 +41,7 @@ export function swapBinding(
   }
 
   const read = readSaved(storage);
-  const before = read.kind === "saved" ? read.saved : {};
+  const before = carryUnassigned(read.kind === "saved" ? read.saved : {}, current);
   const saved = { ...before };
 
   saved[id] = serializeCombo(parsed.combo, env.platform);

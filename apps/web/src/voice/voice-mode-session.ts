@@ -15,6 +15,8 @@ export type Session = {
   releaseMic: () => void;
   releaseScreen: () => void;
   watch: RunWatch | null;
+  approvalPaused: boolean;
+  idleSince: number;
   pending: string | null;
   /* a stale promise or speech checks this */
   epoch: number;
@@ -52,6 +54,7 @@ export function keepPending(ctx: Ctx, s: Session): void {
 }
 
 export function pause(ctx: Ctx, s: Session, notice: Notice | null): void {
+  s.approvalPaused = false;
   s.waitingForReader = false;
   halt(ctx, s);
   keepPending(ctx, s);
@@ -65,5 +68,6 @@ export function sayNote(ctx: Ctx, s: Session, text: string): void {
 
 export function needsYou(ctx: Ctx, s: Session): void {
   pause(ctx, s, NEEDS_YOU_NOTICE);
+  s.approvalPaused = true;
   sayNote(ctx, s, NEEDS_YOU);
 }

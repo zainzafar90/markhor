@@ -23,12 +23,13 @@ function harnessOf(value: string): AccountHarness {
 
 export function AccountAddDialog(props: {
   session: AppSession;
+  initial?: AddForm;
   onClose(): void;
   onAdded(label: string): void;
 }): ReactElement {
   const client = useQueryClient();
   const ids = { agent: useId(), label: useId(), folder: useId() };
-  const [form, setForm] = useState<AddForm>(EMPTY);
+  const [form, setForm] = useState<AddForm>(props.initial ?? EMPTY);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const notice = freshFolderNotice(form.harness);

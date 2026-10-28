@@ -81,7 +81,8 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
       </p>
       {problem && (
         <p className="shortcut-note" data-kind="error" role="alert">
-          {problem.reason}; using the default.
+          {problem.reason}
+          {combo !== null && "; using the default."}
         </p>
       )}
     </div>

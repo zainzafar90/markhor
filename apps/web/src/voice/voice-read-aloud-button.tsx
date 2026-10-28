@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { useAppSession } from "../app/app-context.tsx";
 
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readReply, reader } from "./voice-read-aloud.ts";
@@ -27,6 +28,7 @@ export function ReadAloudButton(props: {
   store: TranscriptStore;
   runId: string;
 }): ReactElement | null {
+  const session = useAppSession();
   const ability = useAbility();
   const state = useReadState();
   const owner = { conversationId: props.store.conversationId, runId: props.runId };
@@ -52,7 +54,10 @@ export function ReadAloudButton(props: {
 
   function press(): void {
     if (reading === null) {
-      void readReply(props.store, props.runId);
+      void readReply(props.store, props.runId, {
+        getBlocks: session.api.getBlocks,
+        onUnauthorized: session.reportUnauthorized,
+      });
     } else if (reading.phase === "paused") {
       reader.resume();
     } else {

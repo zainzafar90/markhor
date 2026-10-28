@@ -35,7 +35,12 @@ export function useVoiceMode(input: {
     silenceMs: mode.silenceMs,
     tones: mode.tones,
   };
-  const [{ voice, attach }] = useState(() => newVoiceMode(store));
+  const [{ voice, attach }] = useState(() =>
+    newVoiceMode(store, {
+      getBlocks: session.api.getBlocks,
+      onUnauthorized: session.reportUnauthorized,
+    }),
+  );
 
   useLayoutEffect(() => attach(live));
 
