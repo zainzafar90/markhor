@@ -12,10 +12,11 @@ import { DeckFooter } from "./deck-footer.tsx";
 import { DeckHeader } from "./deck-header.tsx";
 import { DeckList } from "./deck-list.tsx";
 import { DeckPeek } from "./deck-peek.tsx";
-import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
+import { focusPick, inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
 import { DeckViewPills, type DeckViewKind } from "./deck-view-pills.tsx";
 import { useDeckPeek } from "./use-deck-peek.ts";
+import { useMetaHint } from "./use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./use-deck-state.ts";
 import "./deck.css";
@@ -46,6 +47,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const { cards, shelf } = state.deck;
   const options = projectOptions(state.rows);
   const peek = useDeckPeek();
+  const keys = useMetaHint();
   const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
   const peeked = cards.find((card) => card.id === peekedId);
 
@@ -54,7 +56,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   }
 
   return (
-    <nav className="deck" aria-label="Deck">
+    <nav className="deck" aria-label="Deck" data-keys={keys ? "true" : undefined}>
       <DeckHeader onSearch={sidebar.onSearch} onCreate={sidebar.onCreate} />
       {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
       {deckContent(
@@ -70,6 +72,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
               deckCount={cards.length}
               shelfCount={shelf.length}
               options={options}
+              focus={focusPick(state.rows, options, actions.selected)}
               pick={pick}
               onView={setView}
               onPick={setPick}

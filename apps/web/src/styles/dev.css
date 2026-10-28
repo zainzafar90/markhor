@@ -75,3 +75,20 @@
     left: var(--space-3);
   }
 }
+
+/* the Deck has no room for the pill; it shows on hover */
+@media (width >= 1024px) {
+  body:has(.deck) .mock-controls {
+    top: var(--space-2);
+    right: var(--space-2);
+    bottom: auto;
+    left: auto;
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease-standard);
+  }
+
+  body:has(.deck) .mock-controls:hover,
+  body:has(.deck) .mock-controls:focus-within {
+    opacity: 1;
+  }
+}

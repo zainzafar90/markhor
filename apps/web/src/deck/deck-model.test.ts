@@ -141,3 +141,18 @@ test("pinned and needs-you cards are the last to leave a full deck", () => {
 
   assert.deepEqual(ids(deck.shelf), ["work"]);
 });
+
+test("an agent's helper chat stays off the deck until it needs you", () => {
+  const deck = buildDeck(
+    [
+      row("parent"),
+      row("helper", { startedBy: "parent" }),
+      row("asking", { startedBy: "parent", status: "needs_attention", attention: "approval" }),
+    ],
+    [],
+    NOW,
+  );
+
+  assert.deepEqual(ids(deck.cards).toSorted(), ["asking", "parent"]);
+  assert.deepEqual(ids(deck.shelf), ["helper"]);
+});

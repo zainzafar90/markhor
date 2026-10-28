@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { ConnectionDot } from "../connection/connection-status.tsx";
 import { SettingsIcon } from "../conversations/sidebar-rail.tsx";
+import { DeckEnvDots } from "./deck-env-dots.tsx";
 
 export function DeckFooter(props: {
   shelfCount: number;
@@ -13,7 +13,7 @@ export function DeckFooter(props: {
       <button type="button" className="deck-footer-shelf" onClick={props.onShelf}>
         Shelf <span className="tabular">{props.shelfCount}</span>
       </button>
-      <ConnectionDot />
+      <DeckEnvDots />
       <button
         type="button"
         className="icon-button"

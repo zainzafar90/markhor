@@ -12,6 +12,14 @@
   border-radius: var(--radius-lg);
   background: var(--bg);
   box-shadow: var(--shadow-raised);
+  animation: peek-in var(--motion-in) var(--ease-float);
+}
+
+@keyframes peek-in {
+  from {
+    opacity: 0.3;
+    translate: -4px 0;
+  }
 }
 
 .deck-peek:focus {

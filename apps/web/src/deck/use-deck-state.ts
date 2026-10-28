@@ -24,14 +24,20 @@ export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState |
 
   useAwayWatch(state?.rows ?? [], shown);
 
+  /* the first order waits for every machine, not whichever answers first */
+  const loaded = index.envs.every((env) => env.chats !== null);
+
   useEffect(() => {
     if (state === null) {
       return;
     }
 
-    rememberDeckSlots(state.deck.cards.map(slotKey));
+    if (loaded) {
+      rememberDeckSlots(state.deck.cards.map(slotKey));
+    }
+
     observeWaits(state.rows, waits);
-  }, [state, waits]);
+  }, [state, waits, loaded]);
 
   return state;
 }
