@@ -11,6 +11,7 @@ import {
   type PanelState,
   type RightPane,
 } from "./panel-memory.ts";
+import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import type { PanelWidth } from "./use-shell-width.ts";
 
 const STORAGE_KEYS: Record<keyof PanelMemory, string> = {
@@ -66,6 +67,9 @@ export function usePanelState(width: PanelWidth): PanelControls {
 
     setState(next);
   };
+
+  /* a phone has no keyboard column to toggle */
+  useActionHotkey("panel.details", width === "phone" ? null : () => apply("toggle"));
 
   return {
     pane: paneAt(seen, width),

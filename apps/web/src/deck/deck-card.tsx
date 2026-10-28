@@ -22,6 +22,9 @@ export type DeckCardHandlers = {
   onDragStart(event: DragEvent): void;
   onDragOver(event: DragEvent): void;
   onDrop(event: DragEvent): void;
+  onPeekEnter(card: HTMLElement): void;
+  onPeekLeave(): void;
+  onPeekKey(card: HTMLElement): void;
 };
 
 export type DeckCardProps = DeckCardHandlers & {
@@ -59,7 +62,21 @@ function CardBody(props: DeckCardProps): ReactElement {
       aria-current={props.current ? "true" : undefined}
       aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
       onClick={props.onOpen}
+      onKeyUp={(event) => {
+        /* space would otherwise click the card */
+        if (event.key === " ") {
+          event.preventDefault();
+        }
+      }}
       onKeyDown={(event) => {
+        const card = event.currentTarget.closest("li");
+
+        if (event.key === " " && card !== null) {
+          event.preventDefault();
+          props.onPeekKey(card);
+          return;
+        }
+
         const step = moveStep(event);
 
         if (step !== null) {
@@ -105,6 +122,8 @@ export function DeckCard(props: DeckCardProps): ReactElement | null {
         onDragStart={props.onDragStart}
         onDragOver={props.onDragOver}
         onDrop={props.onDrop}
+        onMouseEnter={(event) => props.onPeekEnter(event.currentTarget)}
+        onMouseLeave={props.onPeekLeave}
       >
         <CardBody {...props} />
         <DeckCardAsk row={props.row} onOpen={props.onOpen} />

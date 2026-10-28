@@ -4,6 +4,7 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { DeckCard } from "./deck-card.tsx";
 import { slotKey } from "./deck-model.ts";
+import type { DeckPeekControls } from "./use-deck-peek.ts";
 import { deckReorder } from "./use-deck-reorder.ts";
 
 export function DeckList(props: {
@@ -14,6 +15,7 @@ export function DeckList(props: {
   now: number;
   onOpen(id: string): void;
   onShelve(row: ChatRow): void;
+  peek: DeckPeekControls;
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
@@ -45,6 +47,9 @@ export function DeckList(props: {
             onDragStart={reorder.start(key)}
             onDragOver={reorder.over}
             onDrop={reorder.drop(key)}
+            onPeekEnter={(card) => props.peek.enter(row.id, card)}
+            onPeekLeave={props.peek.leave}
+            onPeekKey={(card) => props.peek.keyOpen(row.id, card)}
           />
         );
       })}
