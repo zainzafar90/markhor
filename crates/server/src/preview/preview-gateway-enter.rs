@@ -29,7 +29,12 @@ pub fn enter<B>(shared: &Arc<SlotShared>, request: &Request<B>) -> Response<Body
         return signed_out();
     };
 
-    match shared.access.redeem(ticket, Instant::now()) {
+    let previous = cookie_of(shared, request.headers());
+
+    match shared
+        .access
+        .redeem(ticket, previous.as_deref(), Instant::now())
+    {
         Ok(Some(redeemed)) => {
             let cookie = session_cookie(
                 &slot_cookie_name(shared.gateway_port),
@@ -59,13 +64,18 @@ pub fn enter<B>(shared: &Arc<SlotShared>, request: &Request<B>) -> Response<Body
     }
 }
 
-pub fn session_of(shared: &SlotShared, headers: &HeaderMap) -> Option<Session> {
+fn cookie_of(shared: &SlotShared, headers: &HeaderMap) -> Option<String> {
     let values: Vec<&str> = headers
         .get_all(header::COOKIE)
         .iter()
         .filter_map(|value| value.to_str().ok())
         .collect();
-    let cookie = cookie_value(&values, &slot_cookie_name(shared.gateway_port))?;
+
+    cookie_value(&values, &slot_cookie_name(shared.gateway_port))
+}
+
+pub fn session_of(shared: &SlotShared, headers: &HeaderMap) -> Option<Session> {
+    let cookie = cookie_of(shared, headers)?;
 
     shared.access.session(&cookie, Instant::now())
 }

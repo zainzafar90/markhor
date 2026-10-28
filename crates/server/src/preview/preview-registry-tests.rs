@@ -65,10 +65,10 @@ async fn closing_a_slot_frees_its_port_and_ends_its_cookies() {
             .status,
         200
     );
-    assert!(rig.previews.close(rig.chat, slot.slot).await);
+    assert!(rig.previews.close(rig.chat, slot.slot, None).await);
     assert!(refused(slot.gateway_port).await);
     assert!(rig.previews.list(rig.chat).await.is_empty());
-    assert!(!rig.previews.close(rig.chat, slot.slot).await);
+    assert!(!rig.previews.close(rig.chat, slot.slot, None).await);
 }
 
 #[tokio::test]
@@ -83,7 +83,7 @@ async fn another_chat_cannot_close_or_sign_in_to_a_slot_it_does_not_own() {
         ui_origin: None,
     };
 
-    assert!(!rig.previews.close(stranger, slot.slot).await);
+    assert!(!rig.previews.close(stranger, slot.slot, None).await);
     assert!(matches!(
         rig.previews.ticket(stranger, slot.slot, grant).await,
         Err(TicketError::NoSuchSlot)
