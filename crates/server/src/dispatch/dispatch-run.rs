@@ -4,12 +4,12 @@ use tokio::sync::watch;
 use zenro_adapter_fake::Point;
 use zenro_contract::adapter::TurnRequest;
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::run_end::EndReason;
 
 use crate::dispatch::input::{Input, prepare_input};
 use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
+use crate::dispatch::signed_out::note_signed_out;
 use crate::mcp::attach::turn_spawn;
 use crate::mcp::children::queued_breach;
 use crate::op_error::OpError;
@@ -83,6 +83,8 @@ async fn drive(
 
     spawn.acp_agent = claim.acp_agent.clone();
     spawn.config_dir = claim.config_dir.clone();
+
+    let account_dir = claim.config_dir.clone();
 
     let mut request = TurnRequest {
         run_id: claim.run_id,
@@ -158,15 +160,7 @@ async fn drive(
         }
     };
 
-    if matches!(
-        outcome,
-        RunOutcome::Ended {
-            reason: Some(EndReason::SignedOut),
-            ..
-        }
-    ) {
-        ctx.agent_cli.invalidate(harness);
-    }
+    note_signed_out(ctx, harness, account_dir.as_deref(), &outcome).await;
 
     if parked {
         let identity = current_identity(&ctx.store, scope.run_id, identity).await;

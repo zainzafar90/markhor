@@ -24,3 +24,5 @@ pub mod references;
 pub mod run;
 #[path = "dispatch-scheduler.rs"]
 pub mod scheduler;
+#[path = "dispatch-signed-out.rs"]
+pub mod signed_out;

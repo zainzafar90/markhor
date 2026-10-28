@@ -5,6 +5,7 @@ use tokio::sync::{Notify, watch};
 use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
+use crate::account::service::Accounts;
 use crate::adapter_select::Adapters;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
@@ -32,6 +33,7 @@ pub struct Dispatcher {
     pub folder_locks: Arc<FolderLocks>,
     pub warm: Arc<WarmChats>,
     pub agent_cli: Arc<AgentCli>,
+    pub accounts: Arc<Accounts>,
     pub attachments: AttachmentDir,
     pub checkpoints: Checkpoints,
     pub mcp: McpSessions,
