@@ -12,6 +12,8 @@ pub mod device_cli;
 pub mod device_hub;
 #[path = "device-record.rs"]
 pub mod device_record;
+#[path = "device-rename.rs"]
+pub mod device_rename;
 #[path = "device-store.rs"]
 pub mod device_store;
 #[path = "device-token.rs"]
