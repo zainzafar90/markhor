@@ -126,6 +126,23 @@ pub fn find_task(conn: &Connection, id: ScheduleTaskId) -> Result<Option<TaskRow
     raw.map(into_task).transpose()
 }
 
+/* one waiting resume per ended turn, whichever device asked */
+pub fn open_resume(
+    conn: &Connection,
+    chat: String,
+    turn_seq: i64,
+) -> Result<Option<TaskRow>, OpError> {
+    let sql = format!(
+        "SELECT {TASK_COLUMNS} FROM schedule_tasks
+         WHERE target_conversation_id = ?1 AND moved_on_seq = ?2 AND enabled = 1"
+    );
+    let raw = conn
+        .query_row(&sql, rusqlite::params![chat, turn_seq], read_raw)
+        .optional()?;
+
+    raw.map(into_task).transpose()
+}
+
 pub fn all_tasks(conn: &Connection) -> Result<Vec<TaskRow>, OpError> {
     let sql = format!("SELECT {TASK_COLUMNS} FROM schedule_tasks ORDER BY created_at, task_id");
     let mut statement = conn.prepare_cached(&sql)?;

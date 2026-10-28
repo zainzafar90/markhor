@@ -189,5 +189,8 @@ mod tests {
 }
 
 #[cfg(test)]
+#[path = "peer-route-schedule-tests.rs"]
+mod schedule_tests;
+#[cfg(test)]
 #[path = "peer-route-transfer-tests.rs"]
 mod transfer_tests;

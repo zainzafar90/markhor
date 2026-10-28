@@ -1,5 +1,6 @@
 use rusqlite::{Connection, params};
 use zenro_contract::block::user_block_id;
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
@@ -10,6 +11,7 @@ use crate::op_error::OpError;
 use crate::queue::reorder::{apply_moves, planned_moves, queued_places};
 use crate::run::record::{RunOutcome, RunScope};
 use crate::run::steer_unknown::{UNCONFIRMED, mark_unknown_steers};
+use crate::schedule::settle::on_command_status;
 
 /* conditional: only a waiting steer for this run */
 pub fn mark_delivered(conn: &Connection, command_id: CommandId) -> Result<bool, OpError> {
@@ -18,6 +20,10 @@ pub fn mark_delivered(conn: &Connection, command_id: CommandId) -> Result<bool, 
          WHERE command_id = ?1 AND status = 'steering'",
         params![command_id.to_string()],
     )?;
+
+    if changed == 1 {
+        on_command_status(conn, command_id, CommandStatus::Delivered)?;
+    }
 
     Ok(changed == 1)
 }

@@ -79,11 +79,11 @@ pub fn check_guards(conn: &Connection, task: &TaskRow, now: i64) -> Result<Optio
         return Ok(Some(Skip::StillRunning));
     }
 
-    let mut harness = project_harness(conn, &task.target)?;
+    let mut whose = project_harness(conn, &task.target)?.map(|harness| (harness, None));
 
     if let ScheduleTarget::Chat { conversation_id } = &task.target {
         let chat = conversation_id.to_string();
-        let Some((chat_harness, mode)) = chat_facts(conn, task, &chat)? else {
+        let Some((chat_whose, mode)) = chat_facts(conn, task, &chat)? else {
             return Ok(Some(Skip::ChatGone));
         };
 
@@ -91,19 +91,19 @@ pub fn check_guards(conn: &Connection, task: &TaskRow, now: i64) -> Result<Optio
             return Ok(Some(Skip::MovedOn));
         }
 
-        if over_unattended_cap(chat_harness, mode) {
+        if over_unattended_cap(chat_whose.0, mode) {
             return Ok(Some(Skip::FullAccessChat));
         }
 
-        harness = Some(chat_harness);
+        whose = Some(chat_whose);
     }
 
-    if let Some(harness) = harness {
-        if last_ended_signed_out(conn, harness)? {
+    if let Some(whose) = whose {
+        if last_ended_signed_out(conn, whose)? {
             return Ok(Some(Skip::SignedOut));
         }
 
-        if limit_nearly_used(conn, harness, task.limit_guard_percent, now)? {
+        if limit_nearly_used(conn, whose, task.limit_guard_percent, now)? {
             return Ok(Some(Skip::LimitNearlyUsed));
         }
     }
