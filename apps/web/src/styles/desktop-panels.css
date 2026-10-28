@@ -1,6 +1,7 @@
 /* desktop: panels float inset from the window on the sidebar ground */
 @media (width >= 1024px) {
   .app:has(.deck) {
+    --titlebar-height: 36px;
     --rail-width: 0px;
     --sidebar-width: var(--deck-width);
 
@@ -13,7 +14,7 @@
 
   .app:has(.deck) .main,
   .app:has(.deck) .right-pane {
-    margin: var(--space-2) var(--space-2) var(--space-2) 0;
+    margin: var(--titlebar-height) var(--space-2) var(--space-2) 0;
     overflow: hidden;
     border-radius: var(--radius-panel);
   }
