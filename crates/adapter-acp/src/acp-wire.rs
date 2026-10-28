@@ -37,11 +37,19 @@ pub enum WireError {
 
 pub fn parse_line(line: &str) -> Result<Incoming, WireError> {
     let value: Value = serde_json::from_str(line).map_err(|_| WireError::NotJson)?;
+
+    if value.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+        return Err(WireError::NotRpc("jsonrpc is not 2.0"));
+    }
+
     let method = value.get("method").and_then(Value::as_str);
     let id = value.get("id").filter(|id| !id.is_null());
     let params = value.get("params").cloned().unwrap_or(Value::Null);
 
     match (method, id) {
+        (Some(_), Some(id)) if !(id.is_string() || id.is_number()) => {
+            Err(WireError::NotRpc("request id is not a string or number"))
+        }
         (Some(method), Some(id)) => Ok(Incoming::Request {
             id: id.clone(),
             method: method.to_owned(),

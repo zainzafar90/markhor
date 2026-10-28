@@ -68,6 +68,16 @@ impl Prompt<'_> {
             return None;
         }
 
+        if params.get("sessionId").and_then(Value::as_str) != Some(self.session_id) {
+            tracing::warn!("update for another session ignored");
+            *self
+                .ignored
+                .entry("session/update:other-session".to_owned())
+                .or_default() += 1;
+
+            return None;
+        }
+
         let update = params.get("update").unwrap_or(&Value::Null);
 
         if let Some(end) = self.drift(update) {
