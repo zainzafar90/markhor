@@ -3,10 +3,12 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
+import { DetailsPanel } from "../details/details-panel.tsx";
 import { ContextCard } from "../context/context-card.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { PanelTab } from "../shell/panel-memory.ts";
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { ScriptsCard } from "../scripts/scripts-card.tsx";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { ChangesCard } from "./changes-card.tsx";
@@ -25,6 +27,7 @@ export function SessionPanel(props: {
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
+  const desktop = useDrawerScope() === null;
   const statuses = useEnvironmentStatuses();
   const { workspace, conversationId } = props;
   const projectId = workspace.summary?.project_id ?? null;
@@ -43,6 +46,22 @@ export function SessionPanel(props: {
   const loaded = diff.data?.kind === "ok" ? diff.data.diff : null;
   const branch = loaded?.branch ?? worktree?.branch ?? null;
   const base = loaded?.base_branch ?? worktree?.base_branch ?? null;
+
+  if (desktop) {
+    return (
+      <DetailsPanel
+        {...props}
+        projectId={projectId}
+        status={status}
+        worktree={worktree}
+        branch={branch}
+        base={base}
+        diff={projectId === null ? undefined : diff.data}
+        diffLoading={diff.isPending && projectId !== null}
+        bar={bar}
+      />
+    );
+  }
 
   return (
     <aside className="session-panel" aria-label="Session">

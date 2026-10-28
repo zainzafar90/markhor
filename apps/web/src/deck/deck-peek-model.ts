@@ -1,0 +1,99 @@
+import type { Block } from "../contract/block-contract.ts";
+
+export const PEEK_OPEN_MS = 400;
+export const PEEK_CLOSE_MS = 300;
+
+export type PeekState =
+  | { kind: "closed" }
+  | { kind: "pending"; id: string }
+  | { kind: "open"; id: string; via: "hover" | "key"; leaving: boolean };
+
+export type PeekEvent =
+  | { type: "enter"; id: string }
+  | { type: "leave" }
+  | { type: "key"; id: string }
+  | { type: "close" }
+  | { type: "timer" };
+
+/* timer: ms until a "timer" event; null: cancel any */
+export type PeekStep = { state: PeekState; timer: number | null };
+
+const CLOSED: PeekStep = { state: { kind: "closed" }, timer: null };
+
+function entered(state: PeekState, id: string): PeekStep {
+  if (state.kind === "open" && state.via === "key") {
+    return { state, timer: null };
+  }
+
+  if (state.kind === "open") {
+    return { state: { kind: "open", id, via: "hover", leaving: false }, timer: null };
+  }
+
+  return { state: { kind: "pending", id }, timer: PEEK_OPEN_MS };
+}
+
+function left(state: PeekState): PeekStep {
+  if (state.kind === "open" && state.via === "hover") {
+    return { state: { ...state, leaving: true }, timer: PEEK_CLOSE_MS };
+  }
+
+  if (state.kind === "pending") {
+    return CLOSED;
+  }
+
+  return { state, timer: null };
+}
+
+function fired(state: PeekState): PeekStep {
+  if (state.kind === "pending") {
+    return { state: { kind: "open", id: state.id, via: "hover", leaving: false }, timer: null };
+  }
+
+  if (state.kind === "open" && state.leaving) {
+    return CLOSED;
+  }
+
+  return { state, timer: null };
+}
+
+export function peekStep(state: PeekState, event: PeekEvent): PeekStep {
+  switch (event.type) {
+    case "enter": {
+      return entered(state, event.id);
+    }
+    case "leave": {
+      return left(state);
+    }
+    case "key": {
+      return { state: { kind: "open", id: event.id, via: "key", leaving: false }, timer: null };
+    }
+    case "close": {
+      return CLOSED;
+    }
+    case "timer": {
+      return fired(state);
+    }
+  }
+}
+
+const EDGE = 8;
+
+/* keeps the card inside the window */
+export function peekTop(anchorTop: number, windowHeight: number, peekHeight: number): number {
+  return Math.max(EDGE, Math.min(anchorTop, windowHeight - peekHeight - EDGE));
+}
+
+export type Exchange = { user: string | null; agent: string | null };
+
+function newestText(blocks: readonly Block[], kind: "user_text" | "assistant_text"): string | null {
+  const texts = blocks
+    .filter((block) => block.rewound === undefined)
+    .toSorted((first, second) => second.ordinal - first.ordinal)
+    .flatMap((block) => (block.kind === kind ? [block.text] : []));
+
+  return texts[0] ?? null;
+}
+
+export function lastExchange(blocks: readonly Block[]): Exchange {
+  return { user: newestText(blocks, "user_text"), agent: newestText(blocks, "assistant_text") };
+}

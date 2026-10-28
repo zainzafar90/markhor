@@ -1,15 +1,19 @@
 import { useState, type ReactElement } from "react";
 
 import { BackIcon } from "../art/icon.tsx";
+import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckHeader } from "./deck-header.tsx";
 import { DeckList } from "./deck-list.tsx";
+import { DeckPeek } from "./deck-peek.tsx";
 import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
 import { DeckViewPills, type DeckViewKind } from "./deck-view-pills.tsx";
+import { useDeckPeek } from "./use-deck-peek.ts";
+import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./use-deck-state.ts";
 import "./deck.css";
 
@@ -38,6 +42,13 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const [pick, setPick] = useState<ProjectPick | null>(null);
   const { cards, shelf } = state.deck;
   const options = projectOptions(state.rows);
+  const peek = useDeckPeek();
+  const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
+  const peeked = cards.find((card) => card.id === peekedId);
+
+  function shelve(row: ChatRow): void {
+    actions.mark(row, { mark: "snooze", until: null });
+  }
 
   return (
     <nav className="deck" aria-label="Deck">
@@ -63,7 +74,8 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
                 selected={actions.selected}
                 now={actions.now}
                 onOpen={actions.select}
-                onShelve={(row) => actions.mark(row, { mark: "snooze", until: null })}
+                onShelve={shelve}
+                peek={peek}
               />
             ) : (
               <DeckShelf rows={inProject(shelf, pick)} />
@@ -78,6 +90,27 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
           setView("shelf");
         }}
         onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
+      />
+      <UsageIsland chatId={actions.selected} />
+      <DeckPeek
+        row={peeked ?? null}
+        controls={peek}
+        actions={{
+          onOpen: () => {
+            if (peeked !== undefined) {
+              actions.select(peeked.id);
+            }
+
+            peek.close();
+          },
+          onShelve: () => {
+            if (peeked !== undefined) {
+              shelve(peeked);
+            }
+
+            peek.close();
+          },
+        }}
       />
     </nav>
   );

@@ -21,7 +21,9 @@ export type ActionId =
   | "composer.stash"
   | "editor.save"
   | "dictation.hold"
-  | "voice.mode";
+  | "voice.mode"
+  | "panel.details"
+  | "usage.island";
 
 export type Action = {
   id: ActionId;
@@ -67,6 +69,8 @@ export const ACTIONS: readonly Action[] = [
     hold: true,
   },
   press("voice.mode", "Voice mode", "Voice", "global", "Mod+Shift+U"),
+  press("panel.details", "Details panel", "Panels", "global", "Mod+I"),
+  press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
 ];
 
 /* global reaches every scope */
