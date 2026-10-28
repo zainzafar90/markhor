@@ -76,7 +76,7 @@ impl Reader<'_> {
             .await
     }
 
-    async fn conversation(
+    pub async fn conversation(
         &self,
         number: u64,
         force: bool,
