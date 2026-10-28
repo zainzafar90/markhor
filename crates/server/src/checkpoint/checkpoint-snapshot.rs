@@ -5,6 +5,7 @@ use zenro_contract::ids::ConversationId;
 use crate::checkpoint::git::{Deadline, GitEnv, GitOut};
 use crate::checkpoint::locate::{Located, locate};
 use crate::checkpoint::scratch::Scratch;
+use crate::checkpoint::snapshot_guard::{MAX_TRACKED_BYTES, guard_tracked};
 use crate::checkpoint::snapshot_index::prepare;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::untracked::{Skipped, Unit, UntrackedPlan, plan_untracked, size_on_disk};
@@ -70,6 +71,8 @@ pub async fn capture_in(
 
     if let Some(scratch) = scratch {
         env = env.with_objects(scratch.objects());
+
+        guarded(&env, &index, &at, borrowed, deadline).await?;
     }
 
     let mut round = refresh(&env, deadline).await;
@@ -118,6 +121,25 @@ pub async fn capture_in(
     };
 
     crate::checkpoint::snapshot_scope::scope(&env, &at.toplevel, cwd, taken, deadline).await
+}
+
+/* a borrowed split index may not read yet; reseed once, as the refresh does */
+async fn guarded(
+    env: &GitEnv,
+    index: &Path,
+    at: &Located,
+    borrowed: bool,
+    deadline: Deadline,
+) -> Result<(), CaptureFail> {
+    let first = guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, deadline).await;
+
+    if first.is_ok() || !borrowed {
+        return first;
+    }
+
+    reseed(env, index, at, deadline).await?;
+
+    guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, deadline).await
 }
 
 /* both walk the folder, so they run side by side */

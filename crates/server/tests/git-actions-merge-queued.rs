@@ -6,10 +6,11 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
+use support::client::HttpReply;
 use support::git_actions::{git_post, git_status, merge_body, serve_with_gh};
 use support::workspace::{worktree_chat, worktrees};
 
-async fn merged_world(queue: bool) -> (Value, Value) {
+async fn merge_with(markers: &[&str]) -> (HttpReply, Value) {
     let (data, root) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     let world = serve_with_gh(data.path(), root.path()).await;
     let client = &world.binary.client;
@@ -36,16 +37,23 @@ async fn merged_world(queue: bool) -> (Value, Value) {
 
     world.gh.set_pr(&open.to_string());
 
-    if queue {
-        std::fs::write(world.gh.state.join("queue-merge"), "").unwrap();
+    for marker in markers {
+        std::fs::write(world.gh.state.join(marker), "").unwrap();
     }
 
     let pin = merge_body(client, chat, json!({})).await;
     let merged = git_post(client, chat, "merge", &pin).await;
 
+    (merged, worktrees(client, world.project).await)
+}
+
+async fn merged_world(queue: bool) -> (Value, Value) {
+    let markers: &[&str] = if queue { &["queue-merge"] } else { &[] };
+    let (merged, list) = merge_with(markers).await;
+
     assert_eq!(merged.status, 200, "{}", merged.body);
 
-    (merged.value(), worktrees(client, world.project).await)
+    (merged.value(), list)
 }
 
 #[tokio::test]
@@ -63,4 +71,13 @@ async fn a_merge_the_host_completed_is_not_queued_and_marks_the_worktree_merged(
 
     assert!(reply.get("queued").is_none(), "{reply}");
     assert_eq!(list["worktrees"][0]["state"], json!("merged"));
+}
+
+#[tokio::test]
+async fn a_merge_whose_result_cannot_be_read_is_unknown_not_queued() {
+    let (reply, list) = merge_with(&["unreadable-after-merge"]).await;
+
+    assert_eq!(reply.status, 504, "{}", reply.body);
+    assert_eq!(reply.value()["error"], json!("gh_timeout"));
+    assert_ne!(list["worktrees"][0]["state"], json!("merged"));
 }

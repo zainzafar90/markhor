@@ -22,6 +22,8 @@ pub mod diff;
 pub mod diff_header;
 #[path = "git-diff-join.rs"]
 pub mod diff_join;
+#[path = "git-diff-line.rs"]
+pub mod diff_line;
 #[path = "git-diff-parse.rs"]
 pub mod diff_parse;
 #[path = "git-diff-section.rs"]
@@ -40,6 +42,8 @@ pub mod merge;
 pub mod merge_method;
 #[path = "git-merge-pin.rs"]
 pub mod merge_pin;
+#[path = "git-merge-verify.rs"]
+pub mod merge_verify;
 #[path = "git-message.rs"]
 pub mod message;
 #[path = "git-pr.rs"]
