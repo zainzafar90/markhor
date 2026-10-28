@@ -4,6 +4,7 @@ use zenro_contract::todo_list::{TodoItem, TodoStatus};
 use crate::todo::parse::{MAX_ITEMS, clip, id_text, todo_status};
 
 const CREATED: &str = " created successfully: ";
+const NO_TASKS: &str = "No tasks found";
 
 fn json(text: &str) -> Option<Value> {
     serde_json::from_str(text).ok()
@@ -126,6 +127,10 @@ pub fn task_listed(output: &str) -> Option<Vec<TodoItem>> {
                 .take(MAX_ITEMS)
                 .collect(),
         );
+    }
+
+    if output.trim() == NO_TASKS {
+        return Some(Vec::new());
     }
 
     let items: Vec<TodoItem> = output
