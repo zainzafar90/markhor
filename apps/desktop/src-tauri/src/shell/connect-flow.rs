@@ -7,11 +7,13 @@ use crate::platform::keychain;
 use crate::server::choice::{Candidate, candidates, choose, pair_candidate};
 use crate::server::launchd::{launchd_origin, launchd_plist};
 use crate::server::origin::{chat_url, has_pair_token};
+use crate::shell::last_server::remember;
 use crate::shell::settings::{self, DesktopSettings};
 use crate::shell::state::{Phase, Shell};
 use crate::tray::menu::refresh_tray;
 use crate::tray::state::Link;
 use crate::window::main::{show_local, show_server};
+use crate::window::menu::refresh_app_menu;
 
 pub fn set_phase(app: &AppHandle, phase: Phase, link: Link) {
     {
@@ -120,6 +122,8 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .window("*")
         .permission("allow-shell-page-token")
         .permission("allow-shell-first-rows")
+        .permission("allow-shell-server-offer")
+        .permission("allow-shell-switch-server")
         .permission("allow-dictation-start")
         .permission("allow-dictation-stop")
         .permission("allow-dictation-cancel")
@@ -135,22 +139,6 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;
     shell.lock().allowed_origins.push(origin.to_owned());
     Ok(())
-}
-
-fn remember(app: &AppHandle, origin: &str) {
-    let path = app.state::<Shell>().settings_path.clone();
-    let result = settings::load(&path).and_then(|mut loaded| {
-        if loaded.last_server.as_deref() == Some(origin) {
-            return Ok(());
-        }
-
-        loaded.last_server = Some(origin.to_owned());
-        settings::save(&path, &loaded)
-    });
-
-    if let Err(error) = result {
-        log::warn!("cannot remember the last server: {error}");
-    }
 }
 
 /* pair_url carries #token= and is only navigated */
@@ -188,6 +176,7 @@ pub fn attach(app: &AppHandle, candidate: Candidate, pair_url: Option<String>) {
         true
     });
     set_phase(app, Phase::Connected, Link::Searching);
+    refresh_app_menu(app);
 
     let target = match pair_url {
         Some(link) => Url::parse(&link).map_err(|_| "the pairing link is not a URL".to_owned()),

@@ -23,6 +23,7 @@ pub enum Phase {
         bind: String,
     },
     Starting,
+    AddServer,
     Failed {
         message: String,
     },

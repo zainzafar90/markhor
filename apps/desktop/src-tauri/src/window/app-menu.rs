@@ -7,6 +7,7 @@ use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
 use crate::window::actions::{Zoom, new_window, open_chat, zoom};
 use crate::window::main::focus_or_open;
 use crate::window::quit::request_quit;
+use crate::window::server_menu::switch_submenu;
 
 const SETTINGS: &str = "app-settings";
 const ZOOM_IN: &str = "zoom-in";
@@ -37,6 +38,7 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::about(app, Some("About Zenro"), Some(about))?,
             &separator()?,
             &item(app, SETTINGS, "Settings…", "CmdOrCtrl+,")?,
+            &switch_submenu(app)?,
             &separator()?,
             &PredefinedMenuItem::hide(app, None)?,
             &PredefinedMenuItem::hide_others(app, None)?,
@@ -85,6 +87,22 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     )?;
 
     Menu::with_items(app, &[&app_menu, &edit, &view, &window])
+}
+
+/* server list and its check follow the settings */
+pub fn refresh_app_menu(app: &AppHandle) {
+    let main = app.clone();
+    let queued = app.run_on_main_thread(move || {
+        let result = build_menu(&main).and_then(|menu| main.set_menu(menu));
+
+        if let Err(error) = result {
+            log::warn!("cannot update the app menu: {error}");
+        }
+    });
+
+    if let Err(error) = queued {
+        log::warn!("cannot update the app menu: {error}");
+    }
 }
 
 fn open_settings(app: &AppHandle) {

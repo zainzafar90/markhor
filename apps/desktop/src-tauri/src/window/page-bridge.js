@@ -111,6 +111,12 @@
   /* a preview opens in its own window; only a sign-in address is accepted there */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
+  /* the pairing box: a link for another server */
+  shell.servers = {
+    offer: (address) => call("shell_server_offer", { address }),
+    switchAndPair: (address, name) => call("shell_switch_server", { address, name }),
+  };
+
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
