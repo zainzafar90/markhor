@@ -75,6 +75,33 @@ Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to eac
 `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
 
+### Mac and VPS are separate servers
+
+Each server has its own chats and its own device list. A device sees a server's chats only after it pairs with
+that server, so pair each phone or browser with both (the Mac at `http://100.88.140.26:7420`, the VPS at
+`https://markhor.tailde7922.ts.net`). From the Mac:
+
+```bash
+ssh zain@markhor '~/.local/bin/zenro pair --data-dir ~/.zenro --host markhor.tailde7922.ts.net:443 --name iphone-zain'
+```
+
+Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
+pairing in Safari does not carry over. A link for one server is refused by the other ("That link is for another
+server").
+
+Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS keep running.
+
+### Point the desktop app at the VPS
+
+The desktop app opens the last server it used, then the Mac. It has no switch-server menu yet, so set it in its
+settings file:
+
+```bash
+osascript -e 'quit app "Zenro"'; f=~/Library/Application\ Support/local.zenro.desktop/desktop-settings.json; jq '.last_server="https://markhor.tailde7922.ts.net" | .servers += [{"name":"VPS","url":"https://markhor.tailde7922.ts.net"}]' "$f" > /tmp/zenro-ds.json && mv /tmp/zenro-ds.json "$f"; open -a Zenro
+```
+
+Then paste a VPS pairing link (`--name macos-app`) into the box it shows.
+
 ## Check
 
 ```bash
