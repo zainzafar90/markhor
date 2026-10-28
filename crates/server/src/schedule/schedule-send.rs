@@ -17,6 +17,7 @@ use crate::journal::append::now as stamp_now;
 use crate::op_error::OpError;
 use crate::queue::state::{paused_reason, resume_queue};
 use crate::schedule::claim::Claim;
+use crate::schedule::guard_facts::moved_on;
 use crate::schedule::ids::{
     click_command_id, click_conversation_id, run_command_id, run_conversation_id,
 };
@@ -26,6 +27,8 @@ use crate::server_app::App;
 
 /* a resume lifts only the limit pause */
 const LIMIT_PAUSE: &str = "run failed";
+/* a send after the claim re-checks the chat */
+const MOVED_ON: &str = "chat moved on";
 const RETRIES: u32 = 3;
 const RETRY_PAUSE: Duration = Duration::from_secs(2);
 
@@ -89,10 +92,15 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
     let (run_id, lifts_pause) = (claim.run.run_id, task.moved_on_seq.is_some());
+    let task = task.clone();
 
     app.store
         .write_then(
             move |tx| {
+                if moved_on(tx, &task, &conversation.to_string())? {
+                    return Err(OpError::invalid(MOVED_ON));
+                }
+
                 if lifts_pause && paused_reason(tx, conversation)?.as_deref() == Some(LIMIT_PAUSE) {
                     resume_queue(tx, meta, &stamp_now(tx)?, conversation, "scheduled resume")?;
                 }
