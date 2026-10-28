@@ -26,7 +26,7 @@ async fn offline_peer_is_a_clear_503_and_listed_offline() {
         &hub.hub,
         "studio",
         &dead_address(),
-        "any-token",
+        &format!("zenro_{}_{}", "a".repeat(12), "b".repeat(64)),
     );
 
     let reply = hub.through("studio").get("/v1/conversations").await;

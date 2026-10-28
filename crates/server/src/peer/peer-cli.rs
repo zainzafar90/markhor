@@ -1,8 +1,9 @@
-use std::io::BufRead;
+use std::io::Read;
 use std::path::PathBuf;
 
 use clap::{Args, Subcommand};
 
+use crate::access::device_token::device_id_of;
 use crate::peer::store::{add_peer, load_peers, remove_peer};
 use crate::serve_cli::resolve_data_dir;
 
@@ -49,7 +50,8 @@ pub fn run_peer(command: PeerCommand) -> Result<String, String> {
         PeerCommand::Add(args) => {
             let data_dir = resolve_data_dir(args.data_dir)?;
             let token = read_token(args.token_file)?;
-            let peer = add_peer(&data_dir, &args.name, &args.url, &token)?;
+            let peer = add_peer(&data_dir, &args.name, &args.url, &token)
+                .map_err(|error| naming_unused_device(error, &token))?;
 
             Ok(format!("peer {} at {} saved", peer.name, peer.url))
         }
@@ -76,22 +78,43 @@ pub fn run_peer(command: PeerCommand) -> Result<String, String> {
     }
 }
 
-/* first line only; never echoed */
+/* the token is the only line; extra output is not a mint */
 fn read_token(file: Option<PathBuf>) -> Result<String, String> {
     let text = match file {
         Some(path) => std::fs::read_to_string(&path)
             .map_err(|error| format!("cannot read {}: {error}", path.display()))?,
         None => {
-            let mut line = String::new();
+            let mut text = String::new();
 
             std::io::stdin()
                 .lock()
-                .read_line(&mut line)
+                .read_to_string(&mut text)
                 .map_err(|error| format!("cannot read the token from stdin: {error}"))?;
 
-            line
+            text
         }
     };
+    let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
 
-    Ok(text.lines().next().unwrap_or_default().trim().to_owned())
+    match (lines.next(), lines.next()) {
+        (Some(token), None) => Ok(token.to_owned()),
+        (Some(_), Some(_)) => {
+            Err("expected only the token, found more output; nothing saved".to_owned())
+        }
+        (None, _) => Err("the token is empty".to_owned()),
+    }
 }
+
+/* a refused add leaves the minted device live on the other machine */
+fn naming_unused_device(error: String, token: &str) -> String {
+    match device_id_of(token) {
+        Some(id) => format!(
+            "{error}; the token (device {id}) is unused, revoke it on the machine that minted it: zenro device revoke {id}"
+        ),
+        None => error,
+    }
+}
+
+#[cfg(test)]
+#[path = "peer-cli-tests.rs"]
+mod tests;

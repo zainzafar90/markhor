@@ -19,7 +19,10 @@ async fn a_wait_ends_with_a_refusal_when_its_caller_is_archived() {
         tokio::time::sleep(Duration::from_millis(500)).await;
         world
             .client
-            .post(&format!("/v1/conversations/{}/archive", lead.chat), &json!({}))
+            .post(
+                &format!("/v1/conversations/{}/archive", lead.chat),
+                &json!({}),
+            )
             .await
     };
     let started = Instant::now();
