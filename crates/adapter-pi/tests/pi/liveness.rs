@@ -84,3 +84,20 @@ async fn endless_retry_chatter_does_not_keep_the_turn_alive() {
     );
     assert!(started.elapsed() < Duration::from_secs(4), "retries ran on");
 }
+
+#[tokio::test]
+async fn retry_chatter_mixed_with_message_frames_does_not_keep_the_turn_alive() {
+    let fake = fake("stubborn", "retry-storm-interleaved.jsonl");
+    let started = Instant::now();
+    let (_adapter, mut handle) = fake.start(quick(1000), fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert_eq!(
+        *ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some("no output for 1s".into()),
+        }
+    );
+    assert!(started.elapsed() < Duration::from_secs(4), "retries ran on");
+}

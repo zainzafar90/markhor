@@ -26,7 +26,15 @@ impl Driver {
     pub fn on_line(&mut self, line: &str) -> Option<Outcome> {
         let frame = parse_frame(line);
 
-        if !matches!(&frame, Ok(Frame::Event { kind, body }) if endless_retry(kind, body)) {
+        if let Ok(Frame::Event { kind, body }) = &frame {
+            if endless_retry(kind, body) {
+                self.retry_storm = true;
+            } else if kind == "auto_retry_end" {
+                self.retry_storm = false;
+            }
+        }
+
+        if !self.retry_storm {
             self.last_output = Instant::now();
         }
 
