@@ -7,6 +7,10 @@
   font-size: var(--text-sm);
 }
 
+.devices > .button {
+  align-self: flex-start;
+}
+
 .devices-title {
   margin: 0;
   font-size: var(--text-md);

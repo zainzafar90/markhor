@@ -24,6 +24,7 @@ export function createOutbox(options: OutboxOptions) {
   const timers = new Map<string, unknown>();
   const subscribers = createSubscribers();
   let snapshot: readonly OutboxEntry[] = [];
+  let closed = false;
 
   function publish(): void {
     snapshot = [...entries.values()];
@@ -31,6 +32,10 @@ export function createOutbox(options: OutboxOptions) {
   }
 
   function put(entry: OutboxEntry, key: string): void {
+    if (closed) {
+      return;
+    }
+
     entries.set(key, entry);
     publish();
   }
@@ -79,6 +84,15 @@ export function createOutbox(options: OutboxOptions) {
     extras: SendExtras = NO_EXTRAS,
     commandId: string = uuidV7(),
   ): PendingSend {
+    if (closed) {
+      return pendingSend(
+        conversationId,
+        environmentId,
+        null,
+        queueNextCommand(commandId, text, model, environmentId, extras),
+      );
+    }
+
     const queued = entries.get(commandId);
 
     /* a caller-chosen id already in flight is not sent twice */
@@ -107,6 +121,10 @@ export function createOutbox(options: OutboxOptions) {
     /* the accepted event proves the server stored it */
     settle: discard,
     interrupt(conversationId: string, runId: string, environmentId: string): void {
+      if (closed) {
+        return;
+      }
+
       const command = interruptCommand(uuidV7(), runId, environmentId);
 
       enqueue(pendingSend(conversationId, environmentId, null, command));
@@ -154,6 +172,14 @@ export function createOutbox(options: OutboxOptions) {
     },
     dispose(): void {
       [...timers.keys()].forEach(clearTimer);
+    },
+    /* late replies then find no entry */
+    close(): void {
+      closed = true;
+      [...timers.keys()].forEach(clearTimer);
+      entries.clear();
+      snapshot = [];
+      subscribers.notify();
     },
   };
 }

@@ -121,37 +121,6 @@ a.button {
   flex-basis: 100%;
 }
 
-.env-settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.env-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.env-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--row-height);
-  padding: 0 var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.env-name {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  line-height: var(--leading-tight);
-}
-
 .env-meta {
   color: var(--text-muted);
   font-size: var(--text-xs);

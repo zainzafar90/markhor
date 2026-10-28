@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 
+import type { ZenroApi } from "../api/zenro-api.ts";
 import { clearToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
 import { useTokenState } from "../auth/use-token-state.ts";
@@ -42,7 +43,7 @@ export function SessionHost(props: {
 }): ReactElement {
   const queryClient = useQueryClient();
   const [token, setToken] = useTokenState(props.mock !== null);
-  const [refused, setRefused] = useState<ReadonlySet<EnvironmentSpec>>(new Set());
+  const [refused, setRefused] = useState<ReadonlySet<ZenroApi>>(new Set());
   const pairing = usePairings(props.mock === null);
   const peers = useHubPeers(props.mock === null && token.kind === "present");
   const { current, extras } = props;
@@ -98,7 +99,7 @@ export function SessionHost(props: {
           void spec.snapshots?.clear();
 
           if (!spec.ref.current) {
-            setRefused((refusedNow) => new Set(refusedNow).add(spec));
+            setRefused((refusedNow) => new Set(refusedNow).add(spec.api));
             return;
           }
 
@@ -119,7 +120,7 @@ export function SessionHost(props: {
   usePushDevice(props.mock === null && token.kind === "present");
   const environments = useMemo(() => {
     const unauthorized = new Set(
-      specs.filter((spec) => refused.has(spec)).map((spec) => spec.ref.key),
+      specs.filter((spec) => refused.has(spec.api)).map((spec) => spec.ref.key),
     );
 
     return { sessions, unauthorized, pairing: pairing.controls };

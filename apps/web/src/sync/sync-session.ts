@@ -40,6 +40,7 @@ export function createSyncSession(options: SyncOptions) {
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let epoch = 0;
   let attempt = 0;
+  let closed = false;
 
   function setSnapshot(patch: Partial<SyncSnapshot>): void {
     snapshot = { ...snapshot, ...patch };
@@ -98,6 +99,10 @@ export function createSyncSession(options: SyncOptions) {
   }
 
   async function connect(): Promise<void> {
+    if (closed) {
+      return;
+    }
+
     halt();
 
     const started = epoch;
@@ -167,6 +172,13 @@ export function createSyncSession(options: SyncOptions) {
   return {
     connect,
     stop: halt,
+    close(): void {
+      closed = true;
+      halt();
+      stores.forEach((store) => store.dispose());
+      stores.clear();
+      recent = [];
+    },
     snapshot: () => snapshot,
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
