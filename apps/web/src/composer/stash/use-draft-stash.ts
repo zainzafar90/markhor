@@ -8,6 +8,7 @@ import type { StashList, StashSummary } from "../../contract/draft-stash-contrac
 import { envRootKey } from "../../environments/env-query-keys.ts";
 import { oldestIfFull, shortPreview, stashRefusal } from "./stash-rules.ts";
 import { useStashRestore } from "./use-stash-restore.ts";
+import { stashQuery } from "./stash-query.ts";
 
 export type DraftStash = {
   list: StashList | undefined;
@@ -52,21 +53,7 @@ export function useDraftStash(wanted: boolean, conversationId: string): DraftSta
   const pending = useRef<{ text: string; stashId: string; expectedDrop: string | null } | null>(
     null,
   );
-  const query = useQuery({
-    queryKey,
-    queryFn: async (): Promise<StashList> => {
-      const result = await session.api.listStash();
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
-    enabled: wanted,
-    staleTime: 0,
-    retry: false,
-  });
+  const query = useQuery(stashQuery(session, wanted));
   const refresh = (): void => void client.invalidateQueries({ queryKey, exact: true });
   const why = (result: Failed): string => failureMessage(result, session.reportUnauthorized);
   const restores = useStashRestore(conversationId, refresh, setNotice);

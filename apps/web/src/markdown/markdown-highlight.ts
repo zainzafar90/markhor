@@ -103,10 +103,14 @@ export function knownLanguage(language: string | null): string | null {
   return name.length > 0 && lowlight.registered(name) ? name : null;
 }
 
-export function highlightLines(code: string, language: string | null): CodeLine[] {
+export function highlightLines(
+  code: string,
+  language: string | null,
+  limit = HIGHLIGHT_LIMIT_CHARS,
+): CodeLine[] {
   const known = knownLanguage(language);
 
-  if (known === null || code.length > HIGHLIGHT_LIMIT_CHARS) {
+  if (known === null || code.length > limit) {
     return plainLines(code);
   }
 

@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
@@ -7,6 +7,7 @@ import type { TimelineTurns } from "../contract/timeline-contract.ts";
 import { timelineTurnsKey } from "../environments/env-query-keys.ts";
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { loadedTimeline } from "./timeline-loaded.ts";
 
 export type TurnsState =
   | { kind: "hidden" }
@@ -42,6 +43,16 @@ export function useTimelineTurns(store: TranscriptStore, slots: number): TurnsSt
   });
   const last = query.data?.last_ordinal;
   const { refetch } = query;
+  const order = useSyncExternalStore(store.blocks.subscribeOrder, store.blocks.order);
+  const fallback = useMemo(
+    () =>
+      loadedTimeline(
+        order.flatMap((id) => store.blocks.get(id) ?? []),
+        slots,
+        session.sync.snapshot().environment?.environment_id ?? "",
+      ),
+    [order, slots, store, session],
+  );
 
   useEffect(() => {
     if (last === undefined) {
@@ -61,6 +72,10 @@ export function useTimelineTurns(store: TranscriptStore, slots: number): TurnsSt
 
   if (query.data !== undefined) {
     return { kind: "ready", turns: query.data };
+  }
+
+  if (fallback.turns > 0 && (query.isError || query.fetchStatus === "paused")) {
+    return { kind: "ready", turns: fallback };
   }
 
   return query.isError ? { kind: "failed", message: query.error.message } : { kind: "loading" };

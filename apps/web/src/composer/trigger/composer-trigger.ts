@@ -112,14 +112,22 @@ function mentionAt(text: string, caret: number): ComposerTrigger | null {
       return null;
     }
 
-    const query = text.slice(at + 1, caret);
+    const quoted = text[at + 1] === '"';
+    const query = text.slice(at + (quoted ? 2 : 1), caret);
 
-    if (isSpace(query[0]) || isSpace(query.at(-1))) {
+    if (quoted && query.includes('"')) {
+      return null;
+    }
+
+    if (!quoted && isSpace(query[0])) {
       return null;
     }
 
     /* pick replaces the whole token */
-    const rest = /^[^\s@]*/.exec(text.slice(caret))?.[0] ?? "";
+    const suffix = text.slice(caret);
+    const rest = quoted
+      ? (/^[^"\n]*(?:"|$)/.exec(suffix)?.[0] ?? "")
+      : (/^[^\s@]*/.exec(suffix)?.[0] ?? "");
 
     return { kind: "mention", query, start: at, end: caret + rest.length };
   }

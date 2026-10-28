@@ -6,10 +6,12 @@ import { timedBuild } from "./file-tree-timing.ts";
 import { readExpanded, saveExpanded } from "./file-tree-expanded.ts";
 import { filterPaths, type FilterResult } from "./file-tree-filter.ts";
 import { folderChain, matchRows, visibleRows } from "./file-tree-rows.ts";
+import { compactFileTree } from "./file-tree-compact.ts";
+import { compactFolderPaths, remapExpanded } from "./file-tree-expansion.ts";
 
 const NONE_OPEN: ReadonlySet<string> = new Set();
 
-type Held = { key: string; open: ReadonlySet<string> };
+type Held = { key: string; tree: FileTree | null; open: ReadonlySet<string> };
 
 export type FileTreeState = {
   tree: FileTree | null;
@@ -29,16 +31,27 @@ export function useFileTreeState(
   query: string,
 ): FileTreeState {
   const tree = useMemo(
-    () => (files === null ? null : timedBuild(() => buildFileTree(files))),
+    () => (files === null ? null : timedBuild(() => compactFileTree(buildFileTree(files)))),
     [files],
   );
-  const [held, setHeld] = useState<Held>({ key: "", open: new Set() });
+  const [held, setHeld] = useState<Held>({ key: "", tree: null, open: new Set() });
 
-  if (tree !== null && held.key !== chatKey) {
-    setHeld({ key: chatKey, open: readExpanded(deviceStorage(), chatKey, tree) });
+  if (tree !== null && (held.key !== chatKey || held.tree !== tree)) {
+    const open =
+      held.key === chatKey
+        ? remapExpanded(tree, held.open)
+        : readExpanded(deviceStorage(), chatKey, tree);
+
+    setHeld({ key: chatKey, tree, open });
   }
 
-  const open = held.key === chatKey ? held.open : NONE_OPEN;
+  const open = useMemo(() => {
+    if (tree === null || held.key !== chatKey) {
+      return NONE_OPEN;
+    }
+
+    return remapExpanded(tree, held.open);
+  }, [tree, held, chatKey]);
   const filter = useMemo(() => (files === null ? null : filterPaths(files, query)), [files, query]);
   const rows = useMemo(() => {
     if (tree === null) {
@@ -50,7 +63,7 @@ export function useFileTreeState(
 
   function keep(next: Set<string>): void {
     saveExpanded(deviceStorage(), chatKey, next);
-    setHeld({ key: chatKey, open: next });
+    setHeld({ key: chatKey, tree, open: next });
   }
 
   return {
@@ -60,9 +73,18 @@ export function useFileTreeState(
     filter,
     toggle: (path) => {
       const next = new Set(open);
+      const node = rows.find((row) => row.path === path);
 
-      if (!next.delete(path)) {
-        next.add(path);
+      if (node === undefined) {
+        return;
+      }
+
+      for (const folder of compactFolderPaths(node)) {
+        if (open.has(path)) {
+          next.delete(folder);
+        } else {
+          next.add(folder);
+        }
       }
 
       keep(next);

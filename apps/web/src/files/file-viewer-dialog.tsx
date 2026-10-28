@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
 import type { RootId } from "../contract/folder-files-contract.ts";
@@ -24,6 +24,7 @@ type FileViewerProps = {
 /* read-only; picks from go-to-file land here */
 export function FileViewerDialog(props: FileViewerProps): ReactElement {
   const session = sessionFor(useEnvironments(), props.envKey);
+  const [dirty, setDirty] = useState(false);
 
   function close(): void {
     void askToLeave().then((leave) => {
@@ -45,11 +46,12 @@ export function FileViewerDialog(props: FileViewerProps): ReactElement {
 
   return (
     <AppSessionContext.Provider value={session}>
-      <ModalDialog title={props.path} onClose={close} wide>
+      <ModalDialog title={`${props.path}${dirty ? " · Unsaved changes" : ""}`} onClose={close} wide>
         <FileViewerContent
           key={`${props.envKey}:${props.conversationId}:${props.rootId ?? ""}:${props.path}:${props.line ?? ""}`}
           {...props}
           onInserted={props.onClose}
+          onDirtyChange={setDirty}
         />
       </ModalDialog>
     </AppSessionContext.Provider>

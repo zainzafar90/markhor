@@ -22,13 +22,7 @@ export type KeyDeps = {
 const IME_KEY_CODE = 229;
 
 function recall(deps: KeyDeps, direction: "back" | "forward"): boolean {
-  const next = deps.history.step(direction);
-
-  if (next === null) {
-    return false;
-  }
-
-  deps.draft.restoreText(next);
+  deps.history.step(direction, deps.draft.restoreText);
   return true;
 }
 

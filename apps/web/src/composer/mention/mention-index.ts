@@ -8,10 +8,10 @@ export type MentionRanked = { entries: MentionEntry[]; more: boolean };
 export const MENTION_LIMIT = 20;
 
 /* a typed folder path drills into it */
-const PATH = 4;
-const NAME = 3;
-const WORD = 2;
-const INSIDE = 1;
+const PATH = 5;
+const NAME = 4;
+const WORD = 3;
+const INSIDE = 2;
 
 function entry(path: string, folder: boolean): MentionEntry {
   const trimmed = folder ? path.slice(0, -1) : path;
@@ -52,7 +52,19 @@ function tokenScore(item: MentionEntry, token: string): number {
   const found = at === -1 ? item.lower.indexOf(token) : at;
 
   if (found === -1) {
-    return 0;
+    let from = 0;
+
+    for (const char of token) {
+      const next = item.lower.indexOf(char, from);
+
+      if (next === -1) {
+        return 0;
+      }
+
+      from = next + char.length;
+    }
+
+    return 1;
   }
 
   return found === 0 || "/-_. ".includes(item.lower[found - 1] ?? "") ? WORD : INSIDE;

@@ -1,13 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useFolderListing } from "../../files/use-folder-files.ts";
-import {
-  mentionIndex,
-  rankMentions,
-  type MentionEntry,
-  type MentionRanked,
-} from "./mention-index.ts";
+import { type MentionEntry, type MentionRanked } from "./mention-index.ts";
 import { cutNote, loadNote } from "./mention-notes.ts";
+import { scheduleMentions } from "./mention-search.ts";
 
 /* waiting: the popover fades in after 150 ms (CSS) */
 export type MentionRows = {
@@ -18,46 +14,30 @@ export type MentionRows = {
 
 const NONE: MentionRanked = { entries: [], more: false };
 
-/* longer queries only narrow: an empty answer stays empty */
-const emptyFor = new WeakMap<readonly MentionEntry[], string>();
-
-function ranked(index: readonly MentionEntry[], query: string): MentionRanked {
-  const empty = emptyFor.get(index);
-
-  if (empty !== undefined && query.startsWith(empty)) {
-    return NONE;
-  }
-
-  const found = rankMentions(index, query);
-
-  if (found.entries.length === 0 && query.trim() !== "") {
-    emptyFor.set(index, query);
-  }
-
-  return found;
-}
-
 /* query null: no @ is open; the first @ fetches */
 export function useMentionRows(
   conversationId: string,
   query: string | null,
   offline: boolean,
 ): MentionRows {
-  const [asked, setAsked] = useState(false);
+  const listing = useFolderListing(conversationId, query !== null);
+  const files = listing.files;
+  const [settled, setSettled] = useState<{
+    files: readonly string[];
+    query: string;
+    found: MentionRanked;
+  } | null>(null);
 
-  if (query !== null && !asked) {
-    setAsked(true);
-  }
+  useEffect(() => {
+    if (query === null || files === null) {
+      return;
+    }
 
-  const listing = useFolderListing(conversationId, asked);
-  const index = useMemo(
-    () => (listing.files ? mentionIndex(listing.files) : null),
-    [listing.files],
-  );
-  const found = useMemo(
-    () => (query === null || index === null ? NONE : ranked(index, query)),
-    [index, query],
-  );
+    return scheduleMentions(files, query, (found) => setSettled({ files, query, found }));
+  }, [files, query]);
+
+  const current = settled?.files === files && settled?.query === query;
+  const found = current ? settled.found : NONE;
 
   if (query === null) {
     return { entries: [], note: null, waiting: false };
@@ -66,6 +46,6 @@ export function useMentionRows(
   return {
     entries: found.entries,
     note: loadNote(listing.load, offline) ?? cutNote(listing.load, found, query),
-    waiting: listing.load.kind === "loading",
+    waiting: listing.load.kind === "loading" || (files !== null && !current),
   };
 }

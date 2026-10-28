@@ -20,6 +20,8 @@ import { viewerKind } from "./file-viewer-kind.ts";
 import { FileMarkdownView } from "./file-viewer-markdown.tsx";
 import { markdownSourceFlag } from "./file-viewer-md-source.ts";
 import { useFolderListing } from "./use-folder-files.ts";
+import { useChangedFiles } from "../file-tree/use-file-tree-changed.ts";
+import { FileCacheStatus } from "./file-cache-status.tsx";
 
 export type FileViewerContentProps = {
   envKey: string;
@@ -32,6 +34,7 @@ export type FileViewerContentProps = {
   column?: number | null;
   /* the dialog closes after an insert; the pane stays */
   onInserted?(): void;
+  onDirtyChange?(dirty: boolean): void;
 };
 
 function FileTextBody(props: {
@@ -57,6 +60,8 @@ function viewerScroll(box: HTMLElement | null): number {
 export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const session = useAppSession();
   const rootId = props.rootId ?? null;
+
+  useChangedFiles(props.conversationId, props.path, rootId === null);
   const [copied, flashCopied] = useFlash<CopyResult>();
   const [editorNote, setEditorNote] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -145,6 +150,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
           {editorNote}
         </p>
       )}
+      {kind !== "image" && file.data && <FileCacheStatus updatedAt={file.dataUpdatedAt} />}
       {kind === "image" && (
         <FileImageView
           key={`${rootId ?? ""}:${props.path}`}
@@ -169,6 +175,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
           disk={{ text: file.data.text, hash: exact.hash }}
           initialScroll={editor.launch.scroll}
           onExit={editor.stop}
+          onDirtyChange={props.onDirtyChange}
         />
       )}
       {kind !== "image" && file.data && editor.launch === null && (

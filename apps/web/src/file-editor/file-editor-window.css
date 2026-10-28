@@ -1,0 +1,30 @@
+.fe-window-mirror {
+  position: absolute;
+  inset: 0 auto auto 0;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.fe-window-row {
+  position: absolute;
+  white-space: pre;
+}
+
+.fe-window-number {
+  position: absolute;
+  width: calc(var(--fe-gutter) - 0.5ch);
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.fe-surface[data-rich="true"] .fe-input[data-large="true"] {
+  color: var(--text);
+}
+
+.fe-surface[data-rich="true"] .fe-input[data-large="true"][data-painted="true"] {
+  color: transparent;
+}
+
+.fe-surface[data-rich="true"] .fe-input[data-large="true"]::selection {
+  color: var(--text);
+}

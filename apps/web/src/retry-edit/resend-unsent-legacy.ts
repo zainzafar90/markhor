@@ -3,6 +3,7 @@ import {
   encodeRecord,
   newRecord,
   UNSENT_PREFIX,
+  unsentRecords,
   type UnsentRecord,
 } from "./resend-unsent-record.ts";
 
@@ -28,14 +29,41 @@ export function upgradeLegacy(
     return;
   }
 
-  const record = held.seen.get(raw) ?? { ...newRecord({ text: raw, rewind: null }), id: LEGACY_ID };
+  const fresh = newRecord({ text: raw, rewind: null });
+  let record = held.seen.get(raw) ?? { ...fresh, id: `legacy-${fresh.sendId}` };
+  const legacyRecordKey = recordKey;
+
+  recordKey = unsentRecords.key(chat, record.id);
 
   held.seen.set(raw, record);
 
   try {
-    if (held.storage.getItem(recordKey) === null) {
-      held.storage.setItem(recordKey, encodeRecord(record));
+    const earlier = held.storage.getItem(legacyRecordKey);
+    const decoded = earlier === null ? null : unsentRecords.decode(legacyRecordKey, earlier);
+    const migrated = unsentRecords
+      .list(held.storage, chat)
+      .find(
+        (item) =>
+          item.kind === "valid" &&
+          item.record.id.startsWith("legacy-") &&
+          item.record.text === raw &&
+          item.record.rewind === null,
+      );
+
+    if (
+      decoded?.kind === "valid" &&
+      decoded.record.text === raw &&
+      decoded.record.rewind === null
+    ) {
+      record = decoded.record;
+      held.seen.set(raw, record);
+    } else if (migrated?.kind === "valid") {
+      record = migrated.record;
     }
+
+    recordKey = unsentRecords.key(chat, record.id);
+    held.seen.set(raw, record);
+    held.storage.setItem(recordKey, encodeRecord(record));
 
     if (held.storage.getItem(legacyKey) === raw) {
       held.storage.removeItem(legacyKey);

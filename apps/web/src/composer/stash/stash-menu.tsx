@@ -5,6 +5,7 @@ import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 import { oldestIfFull, savedAgo, shortPreview } from "./stash-rules.ts";
 import type { DraftStash } from "./use-draft-stash.ts";
+import { deletesStash } from "./stash-delete-key.ts";
 
 function note(id: string, label: string): MenuItem {
   return { id, label, run: () => {}, disabled: true };
@@ -112,19 +113,37 @@ export function StashMenu(props: {
         {count !== undefined && count > 0 && <span className="composer-stash-count">{count}</span>}
       </button>
       {props.open && (
-        <Menu
-          label="Stashed drafts"
-          items={items}
-          anchor={anchor}
-          align="start"
-          onClose={(refocus) => {
-            props.onOpen(false);
+        <div
+          onKeyDownCapture={(event) => {
+            if (!deletesStash(event.nativeEvent) || !(event.target instanceof Element)) {
+              return;
+            }
 
-            if (refocus) {
-              anchor.current?.focus();
+            const remove = event.target
+              .closest(".menu-row")
+              ?.querySelector<HTMLButtonElement>('[aria-label="Delete this stashed draft"]');
+
+            if (remove) {
+              event.preventDefault();
+              event.stopPropagation();
+              remove.click();
             }
           }}
-        />
+        >
+          <Menu
+            label="Stashed drafts"
+            items={items}
+            anchor={anchor}
+            align="start"
+            onClose={(refocus) => {
+              props.onOpen(false);
+
+              if (refocus) {
+                anchor.current?.focus();
+              }
+            }}
+          />
+        </div>
       )}
     </>
   );

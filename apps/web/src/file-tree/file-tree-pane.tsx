@@ -52,6 +52,7 @@ export function FileTreePane(props: {
   const rootId = roots.some((root) => root.id === chosen) ? chosen : null;
   const [query, setQuery] = useState("");
   const [openPath, setOpenPath] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
@@ -164,7 +165,10 @@ export function FileTreePane(props: {
                 >
                   ← Files
                 </button>
-                <span className="file-tree-view-path">{openPath}</span>
+                <span className="file-tree-view-path">
+                  {openPath}
+                  {dirty && <span className="fe-dot" role="img" aria-label="Unsaved changes" />}
+                </span>
               </div>
               <FileViewerContent
                 key={`${rootId ?? ""}:${openPath}`}
@@ -172,6 +176,7 @@ export function FileTreePane(props: {
                 conversationId={conversationId}
                 path={openPath}
                 rootId={rootId}
+                onDirtyChange={setDirty}
               />
             </>
           )}

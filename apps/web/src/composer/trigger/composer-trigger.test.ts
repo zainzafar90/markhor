@@ -52,9 +52,9 @@ test("a caret before a path's second slash still opens nothing", () => {
   assert.equal(findTrigger("/usr/bin", 4, false), null);
 });
 
-test("a mention query keeps inner spaces but closes on an edge space or a new line", () => {
+test("a mention query keeps path spaces but closes on an empty space or a new line", () => {
   assert.equal(at("@src/a b")?.kind, "mention");
-  assert.equal(at("@src/a "), null);
+  assert.equal(at("@src/a ")?.query, "src/a ");
   assert.equal(at("@ "), null);
   assert.equal(at("@src\nmore"), null);
 });

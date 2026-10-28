@@ -3,8 +3,8 @@ import type { AppSession } from "../app/app-session.ts";
 import type { ProjectScript, ScriptRun } from "../contract/project-script-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
-/* runs poll only while one is live */
 export const RUN_POLL_MS = 1_000;
+const IDLE_POLL_MS = 5_000;
 
 export function scriptsKey(envKey: string, projectId: string): readonly unknown[] {
   return [...envRootKey(envKey), "scripts", projectId];
@@ -46,7 +46,7 @@ export function scriptRunsQuery(session: AppSession, conversationId: string) {
     queryFn: async (): Promise<ScriptRun[]> =>
       valueOf(session, await session.api.listScriptRuns(conversationId)).runs,
     refetchInterval: (query: { state: { data?: ScriptRun[] } }) =>
-      anyRunning(query.state.data) ? RUN_POLL_MS : false,
+      anyRunning(query.state.data) ? RUN_POLL_MS : IDLE_POLL_MS,
   };
 }
 

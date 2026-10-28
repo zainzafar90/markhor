@@ -1,3 +1,4 @@
+import { createMatchQueue, type MatchReply } from "./find-match-queue.ts";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import { useEffect, type RefObject } from "react";
 
@@ -6,6 +7,7 @@ import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { centreOffset, clearMatches, paintMatches, type RowCache } from "./find-paint.ts";
 import type { FindStore } from "./find-types.ts";
 import { createFindCentering } from "./find-centering.ts";
+import { revealNestedMatch } from "./find-nested-scroll.ts";
 
 const WATCHED: MutationObserverInit = { childList: true, subtree: true, characterData: true };
 
@@ -23,7 +25,16 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
   const centring = createFindCentering();
   let watching = false;
   let stepToken: number | null = null;
+  let nestedToken: number | null = null;
   const cache: RowCache = new WeakMap();
+  const worker = new Worker(new URL("./find-match-worker.ts", import.meta.url), { type: "module" });
+  const matches = createMatchQueue((request) => worker.postMessage(request, []));
+
+  worker.addEventListener("message", (event: MessageEvent<MatchReply>) => {
+    matches.receive(event.data);
+    schedule();
+  });
+
   const observer = new MutationObserver((records) => {
     let relevant = false;
 
@@ -58,10 +69,16 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
       view.open ? find.pattern() : null,
       blockId === null || current === null ? null : { blockId, k: current.k },
       cache,
+      matches.request,
     );
 
     if (range === null || target === null) {
       return;
+    }
+
+    if (nestedToken !== target.token) {
+      nestedToken = target.token;
+      revealNestedMatch(range, viewport);
     }
 
     const delta = centring.offset(target.token, centreOffset(range, viewport));
@@ -114,10 +131,13 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
 
   const stop = find.subscribe(sync);
 
+  viewport.addEventListener("scroll", schedule, { capture: true, passive: true });
   sync();
 
   return () => {
     stop();
+    worker.terminate();
+    viewport.removeEventListener("scroll", schedule, true);
     observer.disconnect();
     cancelAnimationFrame(frame);
     clearMatches();

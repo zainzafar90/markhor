@@ -127,6 +127,16 @@ function maskStart(text: string): { start: number; whole: boolean } {
 /* secrets are masked before any cut, across line breaks */
 function maskedTail(text: string): string {
   const { start, whole } = maskStart(text);
+
+  if (!whole && !text.slice(start).includes("\n")) {
+    const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+    const context = Math.max(0, lineStart - CONTEXT);
+    const boundary = context === 0 ? 0 : text.indexOf("\n", context) + 1;
+    const prefix = text.slice(boundary, lineStart + SCAN_WINDOW + CONTEXT);
+
+    return withoutSecrets(prefix).slice(0, SCAN_WINDOW);
+  }
+
   const masked = withoutSecrets(start > 0 ? text.slice(start) : text);
   const tail = masked.length > SCAN_WINDOW ? masked.slice(-SCAN_WINDOW) : masked;
   const unsafe = start > 0 && (!whole || masked.length <= SCAN_WINDOW);

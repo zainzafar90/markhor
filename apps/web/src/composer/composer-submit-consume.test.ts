@@ -4,10 +4,14 @@ import { test } from "node:test";
 import { consumeSubmitted, type ConsumeParts } from "./composer-submit-consume.ts";
 
 function target(draft: string) {
-  const state = { draft, tiles: ["a", "late"], comments: ["c1", "late-c"] };
+  const state = { draft, revision: 0, tiles: ["a", "late"], comments: ["c1", "late-c"] };
   const consume: ConsumeParts = {
     conversationId: "c",
-    draft: { read: () => state.draft, set: (next) => void (state.draft = next) },
+    draft: {
+      read: () => state.draft,
+      revision: () => state.revision,
+      set: (next) => void (state.draft = next),
+    },
     staging: {
       take: (_id, ids) => void (state.tiles = state.tiles.filter((id) => !ids.includes(id))),
     },
@@ -19,7 +23,16 @@ function target(draft: string) {
   return { state, consume };
 }
 
-const sent = { draft: "run tests", tileIds: ["a"], commentIds: ["c1"] };
+const sent = { draft: "run tests", revision: 0, tileIds: ["a"], commentIds: ["c1"] };
+
+test("retyping the exact sent text during a pending send keeps the new draft", () => {
+  const env = target("run tests");
+
+  env.state.revision = 2;
+  consumeSubmitted(env.consume, sent);
+
+  assert.equal(env.state.draft, "run tests");
+});
 
 test("a late reply clears sent files and comments but keeps files added after", () => {
   const env = target("run tests");
