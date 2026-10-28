@@ -1,17 +1,17 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use axum::body::{Body, to_bytes};
+use axum::body::{Body, Bytes, HttpBody, to_bytes};
 use axum::extract::{Request, State};
 use axum::http::StatusCode;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use zenro_contract::transfer_steps::TRANSFER_JSON_BYTES;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
 use crate::access::device_store::list_devices;
 use crate::http::error::ApiError;
+use crate::http::transfer_step_limits::step_body_limit;
 use crate::server_app::App;
 use zenro_contract::reply::ErrorCode;
 
@@ -60,19 +60,16 @@ pub async fn recheck_hub_after_body(
         return StatusCode::UNAUTHORIZED.into_response();
     };
     let (parts, body) = request.into_parts();
-    let bytes = match tokio::time::timeout(BODY_DEADLINE, to_bytes(body, TRANSFER_JSON_BYTES)).await
-    {
-        Ok(Ok(bytes)) => bytes,
-        Ok(Err(error)) => {
-            tracing::warn!(%error, path = %parts.uri.path(), "move step body not read");
+    let body = match step_body_limit(&parts.method, parts.uri.path()) {
+        None => body,
+        Some(limit) => match collect_body(body, limit).await {
+            Ok(bytes) => Body::from(bytes),
+            Err(refusal) => {
+                tracing::warn!(path = %parts.uri.path(), status = %refusal, "move step body not read");
 
-            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-        }
-        Err(_) => {
-            tracing::warn!(path = %parts.uri.path(), "move step body timed out");
-
-            return StatusCode::REQUEST_TIMEOUT.into_response();
-        }
+                return refusal.into_response();
+            }
+        },
     };
 
     if let Err(error) = check_hub(&app, &owner) {
@@ -81,6 +78,19 @@ pub async fn recheck_hub_after_body(
         return error.into_response();
     }
 
-    next.run(Request::from_parts(parts, Body::from(bytes)))
-        .await
+    next.run(Request::from_parts(parts, body)).await
+}
+
+async fn collect_body(body: Body, limit: usize) -> Result<Bytes, StatusCode> {
+    let declared = body.size_hint().upper();
+
+    if declared.is_some_and(|size| size > limit as u64) {
+        return Err(StatusCode::PAYLOAD_TOO_LARGE);
+    }
+
+    match tokio::time::timeout(BODY_DEADLINE, to_bytes(body, limit)).await {
+        Ok(Ok(bytes)) => Ok(bytes),
+        Ok(Err(_)) => Err(StatusCode::PAYLOAD_TOO_LARGE),
+        Err(_) => Err(StatusCode::REQUEST_TIMEOUT),
+    }
 }
