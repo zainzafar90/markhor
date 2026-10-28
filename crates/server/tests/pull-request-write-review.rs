@@ -176,3 +176,21 @@ async fn a_thread_id_that_is_not_an_id_is_refused_before_gh() {
     assert_eq!(reply.status, 400, "{}", reply.body);
     assert!(world.writes().is_empty());
 }
+
+#[tokio::test]
+async fn a_thread_of_another_pull_request_is_refused_before_gh() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+
+    for write in [
+        json!({ "kind": "reply", "thread_id": "PRRT_other", "body": "x" }),
+        json!({ "kind": "resolve", "thread_id": "PRRT_other", "resolved": true }),
+    ] {
+        let reply = send(&world, write).await;
+
+        assert_eq!(reply.status, 404, "{}", reply.body);
+    }
+
+    assert!(world.writes().is_empty());
+}

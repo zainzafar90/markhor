@@ -5,10 +5,11 @@ use std::time::{Duration, SystemTime};
 
 use zenro_contract::ids::ConversationId;
 
+use crate::checkpoint::scratch_dirs::{aged, discard, entries, generations, remove};
 pub use crate::checkpoint::scratch_expiry::keep_if_within_budget;
 pub use crate::checkpoint::scratch_pin::Pin;
-use crate::checkpoint::scratch_pin::pinned;
-use crate::checkpoint::scratch_sizes::{forget, mark_kept, size_of};
+use crate::checkpoint::scratch_pin::{is_doomed, pinned};
+use crate::checkpoint::scratch_sizes::{mark_kept, size_of};
 use crate::checkpoint::store::ProjectStore;
 
 /* a read in flight ends well inside this */
@@ -79,8 +80,11 @@ impl Scratch {
                 break;
             }
 
-            total = total.saturating_sub(size_of(dir));
-            remove(dir);
+            let size = size_of(dir);
+
+            if discard(dir) {
+                total = total.saturating_sub(size);
+            }
         }
 
         total <= budget
@@ -136,36 +140,21 @@ pub fn trim_all(store: &ProjectStore, grace: Duration) {
 
 /* the newest few stay; others go once old, or past the cap; pinned never */
 fn trim(chat_dir: &Path, newest: usize, grace: Duration) {
-    let mut found = generations(chat_dir);
+    let (doomed, mut found): (Vec<PathBuf>, Vec<PathBuf>) = entries(chat_dir)
+        .into_iter()
+        .partition(|dir| is_doomed(dir));
 
     found.sort_by(|a, b| b.cmp(a));
 
-    for (rank, dir) in found.iter().enumerate() {
-        let old = fs::metadata(dir)
-            .and_then(|meta| meta.modified())
-            .ok()
-            .and_then(|made| SystemTime::now().duration_since(made).ok())
-            .is_none_or(|age| age >= grace);
-
-        if (rank >= MAX_KEPT || (rank >= newest && old)) && !pinned(dir) {
-            remove(dir);
-        }
+    /* a removal that a crash cut short */
+    for dir in doomed.iter().filter(|dir| aged(dir, grace)) {
+        remove(dir);
     }
-}
 
-fn generations(chat_dir: &Path) -> Vec<PathBuf> {
-    fs::read_dir(chat_dir)
-        .map(|entries| entries.flatten().map(|entry| entry.path()).collect())
-        .unwrap_or_default()
-}
-
-pub(super) fn remove(dir: &Path) {
-    forget(dir);
-
-    if let Err(error) = fs::remove_dir_all(dir)
-        && error.kind() != io::ErrorKind::NotFound
-    {
-        tracing::warn!(path = %dir.display(), %error, "scratch snapshot not removed");
+    for (rank, dir) in found.iter().enumerate() {
+        if rank >= MAX_KEPT || (rank >= newest && aged(dir, grace)) {
+            discard(dir);
+        }
     }
 }
 
