@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use super::*;
 
 fn grant(owner: Option<&str>) -> Grant {
@@ -17,10 +19,10 @@ fn a_ticket_signs_in_once_and_the_second_use_gets_nothing() {
     let access = SlotAccess::default();
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(Some("phone")), now).unwrap();
-    let first = access.redeem(&ticket, now).unwrap();
+    let first = access.redeem(&ticket, None, now).unwrap();
 
     assert_eq!(first.unwrap().path, "/app?x=1");
-    assert!(access.redeem(&ticket, now).unwrap().is_none());
+    assert!(access.redeem(&ticket, None, now).unwrap().is_none());
 }
 
 #[test]
@@ -29,11 +31,21 @@ fn a_ticket_dies_after_sixty_seconds() {
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(None), now).unwrap();
 
-    assert!(access.redeem(&ticket, now + secs(60)).unwrap().is_none());
+    assert!(
+        access
+            .redeem(&ticket, None, now + secs(60))
+            .unwrap()
+            .is_none()
+    );
 
     let fresh = access.issue_ticket(grant(None), now).unwrap();
 
-    assert!(access.redeem(&fresh, now + secs(59)).unwrap().is_some());
+    assert!(
+        access
+            .redeem(&fresh, None, now + secs(59))
+            .unwrap()
+            .is_some()
+    );
 }
 
 #[test]
@@ -44,7 +56,7 @@ fn a_guessed_ticket_signs_in_nobody() {
 
     assert!(
         access
-            .redeem("0".repeat(32).as_str(), Instant::now())
+            .redeem("0".repeat(32).as_str(), None, Instant::now())
             .unwrap()
             .is_none()
     );
@@ -55,7 +67,11 @@ fn the_cookie_value_is_the_session_and_it_expires_after_twelve_hours() {
     let access = SlotAccess::default();
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(Some("phone")), now).unwrap();
-    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+    let cookie = access
+        .redeem(&ticket, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
 
     assert_ne!(cookie, ticket);
 
@@ -81,8 +97,16 @@ fn dropping_a_device_ends_its_cookies_and_tickets_but_not_another_devices() {
     let now = Instant::now();
     let phone = access.issue_ticket(grant(Some("phone")), now).unwrap();
     let tablet = access.issue_ticket(grant(Some("tablet")), now).unwrap();
-    let phone_cookie = access.redeem(&phone, now).unwrap().unwrap().cookie_value;
-    let tablet_cookie = access.redeem(&tablet, now).unwrap().unwrap().cookie_value;
+    let phone_cookie = access
+        .redeem(&phone, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
+    let tablet_cookie = access
+        .redeem(&tablet, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
     let waiting = access.issue_ticket(grant(Some("phone")), now).unwrap();
 
     assert_eq!(
@@ -91,7 +115,7 @@ fn dropping_a_device_ends_its_cookies_and_tickets_but_not_another_devices() {
     );
     assert!(access.session(&phone_cookie, now).is_none());
     assert!(access.session(&tablet_cookie, now).is_some());
-    assert!(access.redeem(&waiting, now).unwrap().is_none());
+    assert!(access.redeem(&waiting, None, now).unwrap().is_none());
 }
 
 #[test]
@@ -99,7 +123,11 @@ fn closing_a_slot_clears_every_cookie() {
     let access = SlotAccess::default();
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(None), now).unwrap();
-    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+    let cookie = access
+        .redeem(&ticket, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
 
     access.clear();
 
@@ -142,7 +170,11 @@ async fn ends_soon(session: Session) -> bool {
 
 fn signed_in(access: &SlotAccess, owner: Option<&str>, now: Instant) -> Session {
     let ticket = access.issue_ticket(grant(owner), now).unwrap();
-    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+    let cookie = access
+        .redeem(&ticket, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
 
     access.session(&cookie, now).unwrap()
 }
@@ -188,7 +220,11 @@ fn the_host_keeps_its_cookie_when_no_device_is_known() {
     let access = SlotAccess::default();
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(None), now).unwrap();
-    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+    let cookie = access
+        .redeem(&ticket, None, now)
+        .unwrap()
+        .unwrap()
+        .cookie_value;
 
     assert_eq!(access.drop_unknown(&HashSet::new()), 0);
     assert!(access.session(&cookie, now).is_some());

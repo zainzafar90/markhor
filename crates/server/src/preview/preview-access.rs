@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -7,6 +7,7 @@ use zenro_contract::preview::TICKET_SECS;
 
 use crate::access::device_token::sha256_hex;
 use crate::access::token::random_hex;
+pub use crate::preview::access_error::AccessError;
 use crate::preview::cookie::SESSION_SECS;
 use crate::preview::session_end::SessionEnd;
 use crate::sync::poison_lock::lock;
@@ -53,21 +54,6 @@ struct State {
     sessions: HashMap<String, Live>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum AccessError {
-    Full,
-    Unusable(String),
-}
-
-impl std::fmt::Display for AccessError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Full => f.write_str("the preview sign-in table is full"),
-            Self::Unusable(reason) => f.write_str(reason),
-        }
-    }
-}
-
 /* only hashes of secrets are kept */
 #[derive(Default)]
 pub struct SlotAccess {
@@ -100,8 +86,13 @@ impl SlotAccess {
         Ok(ticket)
     }
 
-    /* a ticket works once */
-    pub fn redeem(&self, ticket: &str, now: Instant) -> Result<Option<Redeemed>, AccessError> {
+    /* a ticket works once; the browser's old cookie of the same owner is replaced */
+    pub fn redeem(
+        &self,
+        ticket: &str,
+        previous: Option<&str>,
+        now: Instant,
+    ) -> Result<Option<Redeemed>, AccessError> {
         let mut state = self.locked();
         let Some(pending) = state.tickets.remove(&sha256_hex(ticket)) else {
             return Ok(None);
@@ -114,6 +105,18 @@ impl SlotAccess {
         let cookie_value = random_hex(TOKEN_BYTES).map_err(AccessError::Unusable)?;
 
         state.sessions.retain(|_, live| live.expires > now);
+
+        if let Some(old) = previous {
+            let key = sha256_hex(old);
+
+            if state
+                .sessions
+                .get(&key)
+                .is_some_and(|live| live.session.owner == pending.grant.owner)
+            {
+                state.sessions.remove(&key);
+            }
+        }
 
         if state.sessions.len() >= MAX_SESSIONS {
             return Err(AccessError::Full);
@@ -152,42 +155,14 @@ impl SlotAccess {
     pub fn expire(&self, now: Instant) {
         self.locked().sessions.retain(|_, live| live.expires > now);
     }
-
-    /* the host (no owner) is never dropped */
-    pub fn drop_unknown(&self, known: &HashSet<String>) -> usize {
-        let mut state = self.locked();
-        let before = state.sessions.len();
-        let kept = |owner: &Option<String>| owner.as_ref().is_none_or(|id| known.contains(id));
-
-        state.sessions.retain(|_, live| kept(&live.session.owner));
-        state
-            .tickets
-            .retain(|_, pending| kept(&pending.grant.owner));
-
-        before - state.sessions.len()
-    }
-
-    pub fn has_owners(&self) -> bool {
-        let state = self.locked();
-
-        state
-            .sessions
-            .values()
-            .any(|live| live.session.owner.is_some())
-            || state
-                .tickets
-                .values()
-                .any(|each| each.grant.owner.is_some())
-    }
-
-    pub fn clear(&self) {
-        let mut state = self.locked();
-
-        state.tickets.clear();
-        state.sessions.clear();
-    }
 }
 
+#[path = "preview-access-owners.rs"]
+mod owners;
+
+#[cfg(test)]
+#[path = "preview-access-reload-tests.rs"]
+mod reload_tests;
 #[cfg(test)]
 #[path = "preview-access-tests.rs"]
 mod tests;
