@@ -8,7 +8,7 @@ use zenro_contract::harness::Harness;
 use crate::fan_out::start::{StartContext, start_target};
 use crate::mcp::children::record_creation;
 use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
-use crate::mcp::create_parts::{planned_target, prepare, synthetic_body};
+use crate::mcp::create_parts::{folder_project, planned_target, prepare, synthetic_body};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{child_chat_id, first_message_id};
 use crate::mcp::limits::Budget;
@@ -145,11 +145,12 @@ async fn start(
         };
         let body = synthetic_body(&request, ids, &current.project);
         let planned = planned_target(&body, &request, &current);
+        let project = folder_project(tx, parent, &request, &current.project)?;
         let cx = StartContext {
             meta,
             adapters: &adapters,
             body: &body,
-            project: Some(&current.project),
+            project: Some(&project),
             data_dir: &data_dir,
         };
         let started = start_target(tx, &cx, &planned, added)?;

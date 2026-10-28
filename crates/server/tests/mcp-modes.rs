@@ -4,7 +4,7 @@ mod support;
 
 use serde_json::Value;
 use support::mcp::McpWorld;
-use support::mcp_chats::{create_in as create, lead_in, summary};
+use support::mcp_chats::{chat_id, create_in as create, lead_in, summary};
 use zenro_contract::harness::Harness;
 
 #[tokio::test]
@@ -142,5 +142,26 @@ async fn a_child_sharing_the_folder_gets_messages_only_while_both_ask() {
         "{}",
         refused.text
     );
+    world.server.stop();
+}
+
+#[tokio::test]
+async fn a_same_folder_child_runs_in_the_callers_worktree_not_the_project_root() {
+    let world = McpWorld::start().await;
+
+    world.set_tools(true).await;
+
+    let lead = world.caller_in("[fake:hang] lead", "worktree").await;
+
+    world.set_mode(lead.chat, "ask").await;
+
+    let made = lead
+        .mcp
+        .ok("create_chat", create("k1", "fake", "same_folder"))
+        .await;
+    let child = chat_id(made["chat_id"].as_str().unwrap());
+    let lead_cwd = world.started(lead.chat).await.cwd;
+
+    assert_eq!(world.started(child).await.cwd, lead_cwd);
     world.server.stop();
 }
