@@ -26,6 +26,7 @@ mod reconcile_thread;
 mod reference;
 #[path = "resume-lost.rs"]
 mod resume_lost;
+mod stdout;
 mod steer;
 #[path = "steer-decline.rs"]
 mod steer_decline;

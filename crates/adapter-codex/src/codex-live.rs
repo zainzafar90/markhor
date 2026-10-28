@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use zenro_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
+use zenro_contract::agent_stdout_lines::AgentLines;
 use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 use zenro_contract::warm::Parking;
 
@@ -17,7 +17,7 @@ use crate::stdin::{StdinLink, spawn_writer};
 use crate::turn::stop_process;
 
 /* one reader per process: buffered bytes survive */
-pub type StdoutLines = Lines<BufReader<ChildStdout>>;
+pub type StdoutLines = AgentLines<ChildStdout>;
 
 /* group stays armed: dropping ends the process */
 pub struct LiveCodex {
@@ -80,7 +80,7 @@ pub async fn attach(
         child,
         group,
         stdin: spawn_writer(stdin),
-        lines: BufReader::new(stdout).lines(),
+        lines: AgentLines::new(stdout),
         stderr: tail,
     })
 }
