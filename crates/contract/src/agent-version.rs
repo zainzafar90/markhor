@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::fmt;
-use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, SystemTime};
+
+use crate::agent_version_run::run_version;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct AgentVersion {
@@ -83,43 +83,6 @@ pub fn binary_version(binary: &Path, deadline: Duration) -> Result<String, Strin
         .insert(key, reported.clone());
 
     Ok(reported)
-}
-
-fn run_version(binary: &Path, deadline: Duration) -> Result<String, String> {
-    let mut child = Command::new(binary)
-        .arg("--version")
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|error| format!("could not run {} --version: {error}", binary.display()))?;
-    let started = Instant::now();
-
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < deadline => {
-                std::thread::sleep(Duration::from_millis(10))
-            }
-            Ok(None) => {
-                let _ = child.kill();
-                let _ = child.wait();
-
-                return Err(format!("{} --version timed out", binary.display()));
-            }
-            Err(error) => return Err(format!("{} --version: {error}", binary.display())),
-        }
-    }
-
-    let mut output = String::new();
-
-    if let Some(mut stdout) = child.stdout.take() {
-        stdout
-            .read_to_string(&mut output)
-            .map_err(|error| format!("{} --version output: {error}", binary.display()))?;
-    }
-
-    Ok(output.trim().to_owned())
 }
 
 #[cfg(test)]
