@@ -1,10 +1,13 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::Duration;
 
+use crate::server::timed::stdout_within;
 use crate::shell::settings::home;
 
 const PLIST: &str = "Library/LaunchAgents/local.zenro.plist";
+const PLUTIL_LIMIT: Duration = Duration::from_secs(2);
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
 
 pub fn launchd_plist() -> Option<PathBuf> {
@@ -19,28 +22,22 @@ pub fn launchd_plist() -> Option<PathBuf> {
 /* ProgramArguments only; env may hold secrets */
 pub fn launchd_origin() -> Option<String> {
     let path = launchd_plist()?;
-    let output = Command::new("/usr/bin/plutil")
-        .args(["-extract", "ProgramArguments", "json", "-o", "-"])
-        .arg(&path)
-        .output();
+    let output = stdout_within(
+        Command::new("/usr/bin/plutil")
+            .args(["-extract", "ProgramArguments", "json", "-o", "-"])
+            .arg(&path),
+        PLUTIL_LIMIT,
+    );
 
     let output = match output {
-        Ok(output) if output.status.success() => output,
-        Ok(output) => {
-            log::warn!(
-                "plutil could not read {}: {}",
-                path.display(),
-                output.status
-            );
-            return None;
-        }
+        Ok(output) => output,
         Err(error) => {
-            log::warn!("cannot run plutil: {error}");
+            log::warn!("plutil on {}: {error}", path.display());
             return None;
         }
     };
 
-    match serde_json::from_slice::<Vec<String>>(&output.stdout) {
+    match serde_json::from_slice::<Vec<String>>(&output) {
         Ok(args) => bind_origin(&args),
         Err(error) => {
             log::warn!("{} ProgramArguments is not a list: {error}", path.display());

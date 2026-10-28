@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
-import { readPairInput } from "./pair-input.ts";
+import { inDesktopApp } from "../shell/shell-bridge.ts";
+import { reasonHint, readPairInput } from "./pair-input.ts";
 
 export function TokenScreen(props: {
   reason: string | null;
@@ -37,6 +38,7 @@ export function TokenScreen(props: {
   }
 
   const reason = invalid ?? props.reason;
+  const hint = reasonHint(reason, inDesktopApp());
 
   return (
     <main className="token-screen">
@@ -50,6 +52,7 @@ export function TokenScreen(props: {
             {reason}
           </p>
         )}
+        {hint && <p>{hint}</p>}
         <label htmlFor={inputId}>Pairing link or token</label>
         <input
           id={inputId}
