@@ -74,6 +74,8 @@ mod scratch_sizes;
 mod service;
 #[path = "checkpoint-snapshot.rs"]
 mod snapshot;
+#[path = "checkpoint-snapshot-guard.rs"]
+mod snapshot_guard;
 #[path = "checkpoint-snapshot-index.rs"]
 mod snapshot_index;
 #[path = "checkpoint-snapshot-scope.rs"]
