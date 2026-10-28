@@ -55,6 +55,13 @@ pub struct WorktreeStatus {
     pub uncommitted: Option<u32>,
     pub unpushed: Option<u32>,
     pub size_bytes: Option<u64>,
+    /* the 5 s cap stopped the count early */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub size_approx: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 /* on disk under .zenro-worktrees, never stored */
@@ -79,6 +86,8 @@ pub enum KeepReason {
     UnpushedCommits,
     NotMerged,
     RunActive,
+    TerminalOpen,
+    Shared,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -3,6 +3,7 @@ import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls
 import {
   readExact,
   readNullableUuid,
+  readOptionalStr,
   readOptionalUuid,
   readUuid,
   type Reader,
@@ -81,6 +82,10 @@ export type CreateConversation = {
   mode: ConversationMode | null;
   /* absent: the harness default */
   subagents?: Subagents | null;
+  /* worktree mode: a branch or commit; absent: the checked-out HEAD */
+  base?: string;
+  /* worktree mode: continue in this idle worktree instead */
+  reuse_worktree?: string;
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
@@ -177,8 +182,10 @@ export function readCreateConversation(value: unknown): CreateConversation {
     value,
     "create",
     ["conversation_id", "title", "cwd"],
-    ["harness", "acp_agent", "project_id", "mode", "subagents"],
+    ["harness", "acp_agent", "project_id", "mode", "subagents", "base", "reuse_worktree"],
   );
+  const base = readOptionalStr(body, "base");
+  const reuse = readOptionalUuid(body, "reuse_worktree");
 
   return {
     conversation_id: readUuid(body, "conversation_id"),
@@ -189,5 +196,7 @@ export function readCreateConversation(value: unknown): CreateConversation {
     project_id: readOptionalUuid(body, "project_id"),
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
     subagents: body.nullableOneOf("subagents", SUBAGENTS),
+    ...(base !== null && { base }),
+    ...(reuse !== null && { reuse_worktree: reuse }),
   };
 }

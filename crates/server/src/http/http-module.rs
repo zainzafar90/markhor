@@ -118,6 +118,12 @@ pub mod usage_routes;
 pub mod warm_routes;
 #[path = "http-web-dir.rs"]
 pub mod web_dir;
+#[path = "worktree-config-routes.rs"]
+pub mod worktree_config_routes;
+#[path = "worktree-edit-routes.rs"]
+pub mod worktree_edit_routes;
+#[path = "worktree-reply.rs"]
+pub mod worktree_reply;
 #[path = "worktree-routes.rs"]
 pub mod worktree_routes;
 #[path = "write-routes.rs"]

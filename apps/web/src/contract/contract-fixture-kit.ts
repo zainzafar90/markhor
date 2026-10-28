@@ -53,6 +53,7 @@ import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer-fixture-kit.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
+import { WORKTREE_OPTIONAL, WORKTREE_READERS } from "./worktree-fixture-kit.ts";
 
 const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "browse-page.json": readBrowsePage,
@@ -142,6 +143,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...HANDOFF_READERS,
   ...ACCOUNT_READERS,
   ...TRANSFER_READERS,
+  ...WORKTREE_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -193,4 +195,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...HANDOFF_OPTIONAL,
   ...ACCOUNT_OPTIONAL,
   ...TRANSFER_OPTIONAL,
+  ...WORKTREE_OPTIONAL,
 };

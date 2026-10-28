@@ -149,6 +149,8 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
         mode: Some(*mode),
         subagents: None,
         acp_agent: None,
+        base: None,
+        reuse_worktree: None,
     };
 
     create_conversation(&ctx, body).await?;

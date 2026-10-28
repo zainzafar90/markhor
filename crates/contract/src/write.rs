@@ -6,6 +6,7 @@ use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
 use crate::ids::{ApprovalId, ConversationId, EnvironmentId, ProjectId, WorktreeId};
 use crate::worktree::WorktreeRemoval;
+use crate::worktree_base::BaseFetch;
 
 /* worktree needs a project; absent means in_folder */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,6 +36,12 @@ pub struct CreateConversation {
     /* absent: the harness default */
     #[serde(default)]
     pub subagents: Option<Subagents>,
+    /* worktree mode: a branch or commit; absent: the checked-out HEAD */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
+    /* worktree mode: continue in this idle worktree instead */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reuse_worktree: Option<WorktreeId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,6 +58,9 @@ pub struct ConversationCreatedReply {
     pub subagents: Subagents,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
+    /* new worktree only; a replay does not repeat it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_fetch: Option<BaseFetch>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

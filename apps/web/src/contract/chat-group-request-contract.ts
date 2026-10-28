@@ -37,6 +37,8 @@ export type CreateChatGroup = {
   /* omitted when empty or false */
   attachments?: string[];
   images_as_files?: boolean;
+  /* worktree placement: the base every target branches from */
+  base?: string;
 };
 
 export type KeepGroupChat = { conversation_id: string };
@@ -68,8 +70,9 @@ export function readCreateChatGroup(value: unknown): CreateChatGroup {
     value,
     "chat_group_create",
     ["group_id", "text", "placement", "targets"],
-    ["project_id", "attachments", "images_as_files"],
+    ["project_id", "attachments", "images_as_files", "base"],
   );
+  const base = readOptionalStr(body, "base");
   const attachments = readOptionalIds(body, "attachments");
   const imagesAsFiles = readOptionalFlag(body, "images_as_files");
 
@@ -81,6 +84,7 @@ export function readCreateChatGroup(value: unknown): CreateChatGroup {
     targets: readTargets(body),
     ...(attachments.length > 0 && { attachments }),
     ...(imagesAsFiles && { images_as_files: true }),
+    ...(base !== null && { base }),
   };
 }
 

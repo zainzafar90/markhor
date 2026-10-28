@@ -24,6 +24,8 @@ mod pty_open;
 pub mod registry;
 #[path = "terminal-registry-end.rs"]
 mod registry_end;
+#[path = "terminal-registry-live.rs"]
+mod registry_live;
 #[path = "terminal-registry-rules.rs"]
 mod registry_rules;
 #[path = "terminal-ring.rs"]

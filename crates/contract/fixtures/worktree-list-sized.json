@@ -1,0 +1,30 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "worktrees": [
+    {
+      "worktree_id": "01920000-0000-7000-8000-000000002001",
+      "project_id": "01920000-0000-7000-8000-000000001001",
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "kind": "folder",
+      "path": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+      "branch": "zenro/00000000c001",
+      "base_branch": "main",
+      "base_commit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "state": "active",
+      "pr_url": null,
+      "pr_number": null,
+      "created_at": "2026-10-24T03:00:00Z",
+      "uncommitted": 2,
+      "unpushed": 0,
+      "size_bytes": 52428800,
+      "size_approx": true
+    }
+  ],
+  "untracked": [
+    {
+      "project_id": "01920000-0000-7000-8000-000000001001",
+      "path": "/home/zain/projects/zenro-site/.zenro-worktrees/old-experiment",
+      "branch": null
+    }
+  ]
+}

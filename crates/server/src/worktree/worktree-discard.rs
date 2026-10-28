@@ -26,10 +26,11 @@ pub async fn discard_worktree(project: &Path, added: &AddedWorktree) {
 mod tests {
     use std::process::Command;
 
-    use zenro_contract::ids::ConversationId;
+    use zenro_contract::ids::{ConversationId, ProjectId};
 
     use super::*;
-    use crate::worktree::add::add_worktree;
+    use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};
+    use crate::worktree::config::WorktreeConfig;
 
     fn run(dir: &Path, args: &[&str]) -> String {
         let out = Command::new("git")
@@ -39,6 +40,20 @@ mod tests {
             .unwrap();
 
         String::from_utf8_lossy(&out.stdout).into_owned()
+    }
+
+    async fn add(project: &Path, chat: ConversationId) -> AddedWorktree {
+        let request = AddRequest {
+            project,
+            project_id: ProjectId::new_v7(),
+            conversation_id: chat,
+            title: None,
+            base: None,
+            config: &WorktreeConfig::default(),
+            copy_paths: &[],
+        };
+
+        add_worktree(request).await.unwrap()
     }
 
     fn repo() -> tempfile::TempDir {
@@ -58,12 +73,12 @@ mod tests {
     async fn an_adopted_worktree_with_edits_survives_a_refused_create() {
         let project = repo();
         let chat = ConversationId::new_v7();
-        let first = add_worktree(project.path(), chat).await.unwrap();
+        let first = add(project.path(), chat).await;
 
         /* a crash left it; the person kept working in it */
         std::fs::write(Path::new(&first.folder).join("edit.txt"), "mine\n").unwrap();
 
-        let adopted = add_worktree(project.path(), chat).await.unwrap();
+        let adopted = add(project.path(), chat).await;
 
         discard_worktree(project.path(), &adopted).await;
 
@@ -74,12 +89,8 @@ mod tests {
     #[tokio::test]
     async fn a_worktree_this_call_made_is_removed_unless_it_has_changes() {
         let project = repo();
-        let clean = add_worktree(project.path(), ConversationId::new_v7())
-            .await
-            .unwrap();
-        let edited = add_worktree(project.path(), ConversationId::new_v7())
-            .await
-            .unwrap();
+        let clean = add(project.path(), ConversationId::new_v7()).await;
+        let edited = add(project.path(), ConversationId::new_v7()).await;
 
         std::fs::write(Path::new(&edited.folder).join("edit.txt"), "mine\n").unwrap();
         discard_worktree(project.path(), &clean).await;

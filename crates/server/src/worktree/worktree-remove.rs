@@ -1,51 +1,64 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::time::Duration;
 
 use rusqlite::params;
-use zenro_adapter_fake::{Barriers, Point};
+use zenro_adapter_fake::Point;
 use zenro_contract::ids::WorktreeId;
 use zenro_contract::worktree::{
-    KeepReason, RemoveOutcome, Worktree, WorktreeKind, WorktreeRemoval, WorktreeState,
+    RemoveOutcome, Worktree, WorktreeKind, WorktreeRemoval, WorktreeState,
 };
 
-use crate::dispatch::folder_locks::FolderLocks;
-use crate::dispatch::folder_run_active::run_active_within;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::git::repo::{branch_exists, git};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::worktree::config::load_config;
+use crate::worktree::ctx::WorktreeCtx;
+use crate::worktree::guards::{Rules, keep_reasons};
+use crate::worktree::root::{managed_roots, require_managed};
 use crate::worktree::row::{change_state, find_worktree};
-use crate::worktree::status::{is_merged, uncommitted_of, unpushed_of};
 
-/* manual skips not_merged; automatic needs it */
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Rules {
-    Manual,
-    Automatic,
+/* the record, its project folder, and the managed roots */
+pub struct Found {
+    pub worktree: Worktree,
+    pub project: PathBuf,
+    pub roots: Vec<PathBuf>,
+}
+
+pub async fn find_for_removal(
+    ctx: &WorktreeCtx,
+    worktree_id: WorktreeId,
+) -> Result<Found, OpError> {
+    let found = ctx
+        .store
+        .read(move |conn| {
+            let Some(worktree) = find_worktree(conn, worktree_id)? else {
+                return Ok(None);
+            };
+            let project = project_path(conn, &worktree)?;
+            let roots = managed_roots(&project, &load_config(conn)?);
+
+            Ok(Some(Found {
+                worktree,
+                project,
+                roots,
+            }))
+        })
+        .await?;
+
+    found.ok_or_else(|| OpError::not_found("worktree not found"))
 }
 
 pub async fn remove_worktree(
-    store: &Store,
-    barriers: &Arc<Barriers>,
-    folders: &Arc<FolderLocks>,
+    ctx: &WorktreeCtx,
     worktree_id: WorktreeId,
     rules: Rules,
 ) -> Result<WorktreeRemoval, OpError> {
-    let found = store
-        .read(move |conn| {
-            let worktree = find_worktree(conn, worktree_id)?;
-            let project = match &worktree {
-                Some(worktree) => Some(project_path(conn, worktree)?),
-                None => None,
-            };
-
-            Ok(worktree.zip(project))
-        })
-        .await?;
-    let Some((worktree, project)) = found else {
-        return Err(OpError::not_found("worktree not found"));
-    };
+    let Found {
+        worktree,
+        project,
+        roots,
+    } = find_for_removal(ctx, worktree_id).await?;
     let removed = WorktreeRemoval {
         worktree_id,
         outcome: RemoveOutcome::Removed,
@@ -55,18 +68,23 @@ pub async fn remove_worktree(
         return Ok(removed);
     }
 
-    let _folder = folders
+    let _folder = ctx
+        .folders
         .acquire_or_busy(&worktree.path, folder_wait(rules))
         .await?;
 
     if worktree.kind == WorktreeKind::Folder && !Path::new(&worktree.path).exists() {
-        mark_removed(store, worktree).await?;
+        mark_removed(&ctx.store, worktree).await?;
         prune(&project).await;
 
         return Ok(removed);
     }
 
-    let reasons = keep_reasons(store, &worktree, rules).await?;
+    if worktree.kind == WorktreeKind::Folder {
+        require_managed(Path::new(&worktree.path), &roots)?;
+    }
+
+    let reasons = keep_reasons(ctx, &worktree, rules).await?;
 
     if !reasons.is_empty() {
         return Ok(WorktreeRemoval {
@@ -75,21 +93,9 @@ pub async fn remove_worktree(
         });
     }
 
-    let shared = worktree.clone();
-
-    if store
-        .read(move |conn| crate::worktree::dependents::open_dependent(conn, &shared))
-        .await?
-    {
-        return Err(OpError::rejected(
-            zenro_contract::reply::ErrorCode::GitBusy,
-            "another open chat shares this worktree",
-        ));
-    }
-
     delete_from_git(&project, &worktree).await?;
-    barriers.reach(Point::AfterWorktreeRemove).await;
-    mark_removed(store, worktree).await?;
+    ctx.barriers.reach(Point::AfterWorktreeRemove).await;
+    mark_removed(&ctx.store, worktree).await?;
 
     Ok(removed)
 }
@@ -98,40 +104,8 @@ pub async fn remove_worktree(
 fn folder_wait(rules: Rules) -> Duration {
     match rules {
         Rules::Manual => Duration::from_secs(30),
-        Rules::Automatic => Duration::ZERO,
+        Rules::Automatic | Rules::Idle => Duration::ZERO,
     }
-}
-
-/* every failing check, reported together */
-async fn keep_reasons(
-    store: &Store,
-    worktree: &Worktree,
-    rules: Rules,
-) -> Result<Vec<KeepReason>, OpError> {
-    let mut reasons = Vec::new();
-
-    if uncommitted_of(worktree).await? > 0 {
-        reasons.push(KeepReason::UncommittedChanges);
-    }
-
-    if unpushed_of(worktree).await? > 0 {
-        reasons.push(KeepReason::UnpushedCommits);
-    }
-
-    if rules == Rules::Automatic && !is_merged(worktree).await {
-        reasons.push(KeepReason::NotMerged);
-    }
-
-    let folder = PathBuf::from(&worktree.path);
-    let running: bool = store
-        .read(move |conn| run_active_within(conn, &folder))
-        .await?;
-
-    if running {
-        reasons.push(KeepReason::RunActive);
-    }
-
-    Ok(reasons)
 }
 
 /* git refuses dirty folders too; no --force */

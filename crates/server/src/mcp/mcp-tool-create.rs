@@ -131,7 +131,7 @@ async fn start(
     /* this call may have waited its turn across a switch-off: ask before making anything */
     read_in_scope(&app.store, &app.mcp, scope, |_| Ok(())).await?;
 
-    let added = prepare(request, ids, fresh).await?;
+    let added = prepare(&app.store, request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());
     let (data_dir, request) = (app.data_dir.clone(), request.clone());
     let leftover = added.clone();

@@ -10,11 +10,14 @@ use crate::fan_out::plan::PlannedTarget;
 use crate::mcp::create_check::{Fresh, Ids, Request};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::op_error::OpError;
-use crate::worktree::add::{AddedWorktree, add_worktree};
+use crate::store::handle::Store;
+use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};
+use crate::worktree::config::{env_copy_of, load_config};
 
 const FALLBACK_TITLE: &str = "Agent task";
 
 pub async fn prepare(
+    store: &Store,
     request: &Request,
     ids: Ids,
     fresh: &Fresh,
@@ -23,7 +26,22 @@ pub async fn prepare(
         return Ok(None);
     }
 
-    match add_worktree(Path::new(&fresh.project.path), ids.chat).await {
+    let project_id = fresh.project.project_id;
+    let loaded = store
+        .read(move |conn| Ok((load_config(conn)?, env_copy_of(conn, project_id)?)))
+        .await
+        .map_err(McpFailure::from)?;
+    let add = AddRequest {
+        project: Path::new(&fresh.project.path),
+        project_id,
+        conversation_id: ids.chat,
+        title: None,
+        base: None,
+        config: &loaded.0,
+        copy_paths: &loaded.1,
+    };
+
+    match add_worktree(add).await {
         Ok(added) => Ok(Some(added)),
         Err(error) => {
             tracing::info!(%error, "mcp child worktree refused");
@@ -79,6 +97,7 @@ pub fn synthetic_body(request: &Request, ids: Ids, project: &Project) -> CreateC
         }],
         attachments: Vec::new(),
         images_as_files: false,
+        base: None,
     }
 }
 

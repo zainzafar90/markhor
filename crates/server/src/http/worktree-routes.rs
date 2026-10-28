@@ -13,8 +13,9 @@ use crate::conversation::archive::{commit_archive, finish_archive, unarchive_con
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
+use crate::worktree::guards::Rules;
 use crate::worktree::list::list_worktrees;
-use crate::worktree::remove::{Rules, remove_worktree};
+use crate::worktree::remove::remove_worktree;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,7 +35,7 @@ pub async fn get_worktrees(
         Some(text) => Some(ProjectId(parse_id(env, text)?)),
     };
 
-    list_worktrees(&app.store, &app.barriers, &app.folder_locks, project_id)
+    list_worktrees(&app.worktrees, project_id)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
@@ -46,14 +47,7 @@ pub async fn post_worktree_remove(
 ) -> Reply<RemoveWorktreeReply> {
     let env = app.environment_id();
     let worktree_id = WorktreeId(parse_id(env, &worktree_id)?);
-    let result = remove_worktree(
-        &app.store,
-        &app.barriers,
-        &app.folder_locks,
-        worktree_id,
-        Rules::Manual,
-    )
-    .await;
+    let result = remove_worktree(&app.worktrees, worktree_id, Rules::Manual).await;
 
     match &result {
         Ok(removal) => tracing::info!(%worktree_id, outcome = ?removal.outcome, "worktree remove"),
@@ -88,7 +82,7 @@ pub async fn post_archive(
     app.terminals.end_chat(conversation_id);
     app.mcp.revoke_chat(conversation_id);
 
-    let reply = finish_archive(&app.store, &app.barriers, &app.folder_locks, archived, body)
+    let reply = finish_archive(&app.worktrees, archived, body)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 

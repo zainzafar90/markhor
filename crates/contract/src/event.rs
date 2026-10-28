@@ -185,4 +185,6 @@ pub enum Event {
     ConversationMovedOut(crate::transfer_link::MovedOut),
     #[serde(rename = "worktree.published")]
     WorktreePublished(crate::worktree::WorktreePublished),
+    #[serde(rename = "conversation.folder_changed")]
+    ConversationFolderChanged(crate::worktree_edit::FolderChanged),
 }

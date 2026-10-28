@@ -1,0 +1,22 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "current": "main",
+  "default_branch": "main",
+  "detached": false,
+  "bases": [
+    {
+      "name": "main",
+      "kind": "local",
+      "commit": "4b825dc642cb",
+      "current": true,
+      "is_default": true
+    },
+    {
+      "name": "origin/main",
+      "kind": "remote",
+      "commit": "4b825dc642cb",
+      "current": false,
+      "is_default": true
+    }
+  ]
+}

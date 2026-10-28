@@ -24,6 +24,19 @@ async fn reconcile_reports_strays_and_retires_missing_folders() {
 
     std::fs::create_dir_all(&stray).unwrap();
 
+    let young = worktrees(&client, project).await;
+
+    assert_eq!(
+        young["untracked"],
+        json!([]),
+        "a young folder gets the grace hour"
+    );
+
+    std::process::Command::new("touch")
+        .args(["-t", "202001010000", stray.to_str().unwrap()])
+        .status()
+        .unwrap();
+
     let list = worktrees(&client, project).await;
 
     assert_eq!(list["untracked"][0]["path"], stray.to_str().unwrap());

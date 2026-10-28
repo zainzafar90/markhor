@@ -22,6 +22,7 @@ pub fn group(placement: GroupPlacement, targets: Vec<GroupTarget>) -> CreateChat
         targets,
         attachments: Vec::new(),
         images_as_files: false,
+        base: None,
     }
 }
 

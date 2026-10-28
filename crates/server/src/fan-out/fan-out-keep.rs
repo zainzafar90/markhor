@@ -74,14 +74,7 @@ pub async fn keep_group_chat(
             remove_worktree: false,
         };
 
-        archive_conversation(
-            &app.store,
-            &app.barriers,
-            &app.folder_locks,
-            chat.conversation_id,
-            archive,
-        )
-        .await?;
+        archive_conversation(&app.worktrees, chat.conversation_id, archive).await?;
     }
 
     Ok(KeepGroupReply {

@@ -178,6 +178,7 @@ pub fn reply(
         worktree_id: stored.worktree_id,
         subagents: stored.subagents,
         acp_agent: stored.acp_agent,
+        base_fetch: None,
     }
 }
 

@@ -1,5 +1,6 @@
 import { readExact, readUuid } from "./contract-reader.ts";
 import { readGitProgress, type GitProgress } from "./git-action-contract.ts";
+import { readFolderChanged, type FolderChanged } from "./worktree-edit-contract.ts";
 import { readProjectFacts, type ProjectFacts } from "./project-contract.ts";
 import {
   WORKTREE_STATES,
@@ -23,6 +24,7 @@ export type WorkspaceEventBody =
   | { type: "worktree.created"; data: WorktreeFacts }
   | { type: "worktree.state_changed"; data: { worktree_id: string; state: WorktreeState } }
   | { type: "worktree.published"; data: WorktreePublished }
+  | { type: "conversation.folder_changed"; data: FolderChanged }
   | { type: "git.progress"; data: GitProgress };
 
 const WORKSPACE_EVENT_TYPES = [
@@ -34,6 +36,7 @@ const WORKSPACE_EVENT_TYPES = [
   "worktree.created",
   "worktree.state_changed",
   "worktree.published",
+  "conversation.folder_changed",
   "git.progress",
 ] as const satisfies readonly WorkspaceEventBody["type"][];
 
@@ -88,6 +91,9 @@ export function readWorkspaceEvent(
     }
     case "worktree.published": {
       return { type, data: readPublished(value, path) };
+    }
+    case "conversation.folder_changed": {
+      return { type, data: readFolderChanged(value, path) };
     }
     case "git.progress": {
       return { type, data: readGitProgress(value, path) };

@@ -2,6 +2,7 @@ import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
+import { readBaseFetch, type BaseFetch } from "./worktree-base-contract.ts";
 
 export type ConversationCreatedReply = {
   environment_id: string;
@@ -15,6 +16,8 @@ export type ConversationCreatedReply = {
   worktree_id: string | null;
   subagents: Subagents;
   acp_agent?: string;
+  /* new worktree only; a replay does not repeat it */
+  base_fetch?: BaseFetch;
 };
 
 export function readConversationCreatedReply(value: unknown): ConversationCreatedReply {
@@ -33,8 +36,9 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
       "worktree_id",
       "subagents",
     ],
-    ["acp_agent"],
+    ["acp_agent", "base_fetch"],
   );
+  const fetch = reply.raw("base_fetch");
 
   return {
     environment_id: readUuid(reply, "environment_id"),
@@ -48,5 +52,6 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     worktree_id: readNullableUuid(reply, "worktree_id"),
     subagents: reply.oneOf("subagents", SUBAGENTS),
     ...readOptionalAcpAgentId(reply, "acp_agent"),
+    ...(fetch !== undefined && { base_fetch: readBaseFetch(fetch, "created.base_fetch") }),
   };
 }

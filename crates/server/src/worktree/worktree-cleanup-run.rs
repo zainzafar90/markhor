@@ -1,0 +1,33 @@
+use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
+
+use zenro_contract::worktree::WorktreeKind;
+
+use crate::op_error::OpError;
+use crate::worktree::cleanup::apply_rules;
+use crate::worktree::ctx::WorktreeCtx;
+use crate::worktree::row::select_worktrees;
+
+/* every live folder worktree, or one project's; sizes warm for the next look */
+pub async fn run_cleanup(
+    ctx: &WorktreeCtx,
+    request: CleanupRequest,
+) -> Result<CleanupReport, OpError> {
+    let project = request.project_id;
+    let records = ctx
+        .store
+        .read(move |conn| match project {
+            Some(id) => select_worktrees(
+                conn,
+                "project_id = ?1 AND state <> 'removed'",
+                &id.to_string(),
+            ),
+            None => select_worktrees(conn, "state <> ?1", "removed"),
+        })
+        .await?;
+
+    for record in records.iter().filter(|r| r.kind == WorktreeKind::Folder) {
+        ctx.sizes.request(&record.path);
+    }
+
+    apply_rules(ctx, records, request.dry_run).await
+}

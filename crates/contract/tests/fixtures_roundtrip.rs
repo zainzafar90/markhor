@@ -56,6 +56,8 @@ mod transfer_table;
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
 mod workspace_table;
+#[path = "fixture-tables/worktree-fixture-table.rs"]
+mod worktree_table;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures")
@@ -108,6 +110,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(account_table::ACCOUNT_TYPED)
         .chain(transfer_table::TRANSFER_TYPED)
         .chain(device_table::DEVICE_TYPED)
+        .chain(worktree_table::WORKTREE_TYPED)
 }
 
 #[test]

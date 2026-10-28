@@ -22,8 +22,11 @@ use crate::project::row::{find_project, live_project};
 use crate::scripts::process::ScriptJob;
 use crate::scripts::start::begin_setup;
 use crate::store::open::EnvironmentMeta;
-use crate::worktree::add::{AddedWorktree, add_worktree};
+use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};
+use crate::worktree::config::{env_copy_of, load_config};
+use crate::worktree::reuse::{claim_worktree, require_free};
 use crate::worktree::row::insert_worktree;
+use crate::worktree::setup_steps::save_copy;
 
 /* worktree: git first, then one transaction */
 pub async fn create_project_chat(
@@ -43,7 +46,7 @@ pub async fn create_project_chat(
 
     let meta = ctx.store.meta();
     let lookup = body.clone();
-    let (project, harness, earlier) = ctx
+    let (project, harness, earlier, config, copy_paths) = ctx
         .store
         .read(move |conn| {
             let Some(stored) = find_project(conn, project_id)? else {
@@ -56,7 +59,13 @@ pub async fn create_project_chat(
                 return Err(OpError::not_found("project not found"));
             }
 
-            Ok((stored.project, harness, earlier))
+            Ok((
+                stored.project,
+                harness,
+                earlier,
+                load_config(conn)?,
+                env_copy_of(conn, project_id)?,
+            ))
         })
         .await?;
 
@@ -68,10 +77,29 @@ pub async fn create_project_chat(
 
     let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
 
-    let added = match body.mode.unwrap_or(ConversationMode::InFolder) {
+    let mode = body.mode.unwrap_or(ConversationMode::InFolder);
+
+    if mode != ConversationMode::Worktree && (body.base.is_some() || body.reuse_worktree.is_some())
+    {
+        return Err(OpError::invalid(
+            "base and reuse_worktree need mode worktree",
+        ));
+    }
+
+    let added = match mode {
         ConversationMode::InFolder => None,
+        ConversationMode::Worktree if body.reuse_worktree.is_some() => None,
         ConversationMode::Worktree => {
-            let added = add_worktree(Path::new(&project.path), body.conversation_id).await?;
+            let request = AddRequest {
+                project: Path::new(&project.path),
+                project_id,
+                conversation_id: body.conversation_id,
+                title: body.title.as_deref(),
+                base: body.base.as_deref(),
+                config: &config,
+                copy_paths: &copy_paths,
+            };
+            let added = add_worktree(request).await?;
 
             ctx.barriers.reach(Point::AfterWorktreeAdd).await;
 
@@ -114,6 +142,12 @@ pub fn insert_project_chat(
     added: Option<AddedWorktree>,
 ) -> Result<(ConversationCreatedReply, Option<ScriptJob>), OpError> {
     let at = now(tx)?;
+    let reused = match body.reuse_worktree {
+        Some(id) => Some(require_free(tx, id, project.project_id)?),
+        None => None,
+    };
+    let fetch = added.as_ref().and_then(|added| added.fetch.clone());
+    let copy = added.as_ref().and_then(|added| added.copy.clone());
     let facts = added.map(|added| WorktreeFacts {
         worktree_id: WorktreeId::new_v7(),
         project_id: project.project_id,
@@ -123,11 +157,14 @@ pub fn insert_project_chat(
         base_branch: added.base_branch,
         base_commit: added.base_commit,
     });
-    let stored = Stored {
+    let cwd = match (&facts, &reused) {
+        (Some(facts), _) => facts.path.clone(),
+        (None, Some(old)) => old.path.clone(),
+        (None, None) => project.path.clone(),
+    };
+    let mut stored = Stored {
         title,
-        cwd: facts
-            .as_ref()
-            .map_or(project.path, |facts| facts.path.clone()),
+        cwd,
         default_model: DEFAULT_MODEL.to_owned(),
         harness,
         project_id: Some(project.project_id),
@@ -149,8 +186,19 @@ pub fn insert_project_chat(
             &at,
             chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
         )?;
+        save_copy(tx, body.conversation_id, copy.as_ref())?;
         setup = begin_setup(tx, body.conversation_id)?;
     }
 
-    Ok((reply(meta, body.conversation_id, false, stored), setup))
+    if let Some(old) = &reused {
+        let claimed = claim_worktree(tx, meta, old, body.conversation_id)?;
+
+        stored.worktree_id = Some(claimed.worktree_id);
+    }
+
+    let mut reply = reply(meta, body.conversation_id, false, stored);
+
+    reply.base_fetch = fetch;
+
+    Ok((reply, setup))
 }

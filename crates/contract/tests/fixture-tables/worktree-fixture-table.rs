@@ -1,0 +1,70 @@
+use zenro_contract::chat_group::CreateChatGroup;
+use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
+use zenro_contract::worktree_base::BaseList;
+use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
+use zenro_contract::worktree_edit::{
+    BranchRenamedReply, ForceRemove, ForceRemoveReply, MovedFolderReply, RenameBranch,
+};
+use zenro_contract::worktree_reuse::ReusableList;
+use zenro_contract::worktree_settings::{
+    ProjectEnvCopy, SetProjectEnvCopy, SetWorktreeSettings, WorktreeSettings,
+};
+use zenro_contract::worktree_setup::WorktreeSetup;
+use zenro_contract::write::{ConversationCreatedReply, CreateConversation};
+
+use super::{FixtureCheck, assert_round_trip};
+
+pub const WORKTREE_TYPED: &[FixtureCheck] = &[
+    (
+        "conversation-create-worktree-base",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
+        "conversation-created-reply-base-fetch",
+        assert_round_trip::<ConversationCreatedReply>,
+    ),
+    (
+        "chat-group-create-base",
+        assert_round_trip::<CreateChatGroup>,
+    ),
+    (
+        "reply-worktree-kept-guards",
+        assert_round_trip::<RemoveWorktreeReply>,
+    ),
+    ("worktree-list-sized", assert_round_trip::<WorktreeList>),
+    ("worktree-bases", assert_round_trip::<BaseList>),
+    ("worktree-reusable", assert_round_trip::<ReusableList>),
+    ("worktree-settings", assert_round_trip::<WorktreeSettings>),
+    (
+        "worktree-settings-set",
+        assert_round_trip::<SetWorktreeSettings>,
+    ),
+    ("worktree-env-copy", assert_round_trip::<ProjectEnvCopy>),
+    (
+        "worktree-env-copy-set",
+        assert_round_trip::<SetProjectEnvCopy>,
+    ),
+    (
+        "worktree-cleanup-request",
+        assert_round_trip::<CleanupRequest>,
+    ),
+    (
+        "worktree-cleanup-report",
+        assert_round_trip::<CleanupReport>,
+    ),
+    ("worktree-rename-request", assert_round_trip::<RenameBranch>),
+    (
+        "reply-worktree-renamed",
+        assert_round_trip::<BranchRenamedReply>,
+    ),
+    ("worktree-force-request", assert_round_trip::<ForceRemove>),
+    (
+        "reply-worktree-force-removed",
+        assert_round_trip::<ForceRemoveReply>,
+    ),
+    (
+        "reply-worktree-moved",
+        assert_round_trip::<MovedFolderReply>,
+    ),
+    ("worktree-setup", assert_round_trip::<WorktreeSetup>),
+];

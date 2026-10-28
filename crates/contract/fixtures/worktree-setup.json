@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "steps": [
+    {
+      "stage": "copy_files",
+      "status": "succeeded",
+      "detail": "copied 1; skipped "
+    },
+    {
+      "stage": "script",
+      "status": "running",
+      "detail": "running"
+    }
+  ],
+  "run_id": "01920000-0000-7000-8000-000000003001"
+}

@@ -86,6 +86,8 @@ pub fn write_import(
         mode: None,
         subagents: None,
         acp_agent: None,
+        base: None,
+        reuse_worktree: None,
     };
     let stored = Stored {
         title: tail.title.clone(),

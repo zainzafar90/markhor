@@ -1,0 +1,12 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "worktrees": [
+    {
+      "worktree_id": "01920000-0000-7000-8000-000000002001",
+      "branch": "zenro/fix-login",
+      "base_branch": "main",
+      "path": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+      "title": "Fix login"
+    }
+  ]
+}

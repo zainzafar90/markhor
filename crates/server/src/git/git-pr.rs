@@ -12,6 +12,7 @@ use crate::git::reply::{action_reply, with_pr};
 use crate::git::repo::require_repo;
 use crate::git::status::read_status;
 use crate::op_error::OpError;
+use crate::worktree::pr_base::pr_base;
 
 pub async fn pr_action(
     ctx: GitCtx<'_>,
@@ -82,8 +83,10 @@ pub async fn base_branch(
     dir: &std::path::Path,
     remote: Option<&str>,
 ) -> Result<String, OpError> {
-    if let Some(worktree) = &chat.worktree {
-        return Ok(worktree.base_branch.clone());
+    if let Some(worktree) = &chat.worktree
+        && let Some(name) = pr_base(dir, &worktree.base_branch).await?
+    {
+        return Ok(name);
     }
 
     default_branch(dir, remote)

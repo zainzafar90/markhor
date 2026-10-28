@@ -14,6 +14,8 @@ export const KEEP_REASONS = [
   "unpushed_commits",
   "not_merged",
   "run_active",
+  "terminal_open",
+  "shared",
 ] as const;
 
 export type KeepReason = (typeof KEEP_REASONS)[number];
@@ -41,6 +43,8 @@ export type WorktreeStatus = Worktree & {
   uncommitted: number | null;
   unpushed: number | null;
   size_bytes: number | null;
+  /* present and true when the 5 s cap stopped the count early */
+  size_approx?: boolean;
 };
 
 export type UntrackedWorktree = { project_id: string; path: string; branch: string | null };
@@ -96,7 +100,7 @@ export function readWorktreeFacts(value: unknown, path: string): WorktreeFacts {
 }
 
 function readStatus(value: unknown, path: string): WorktreeStatus {
-  const status = readExact(value, path, STATUS_KEYS);
+  const status = readExact(value, path, STATUS_KEYS, ["size_approx"]);
 
   return {
     ...factsOf(status),
@@ -108,6 +112,7 @@ function readStatus(value: unknown, path: string): WorktreeStatus {
     uncommitted: status.nullableUint("uncommitted"),
     unpushed: status.nullableUint("unpushed"),
     size_bytes: status.nullableUint("size_bytes"),
+    ...(status.raw("size_approx") === true && { size_approx: true }),
   };
 }
 
@@ -135,7 +140,7 @@ export function readWorktreeList(value: unknown): WorktreeList {
   };
 }
 
-function readKeepReason(value: unknown, path: string): KeepReason {
+export function readKeepReason(value: unknown, path: string): KeepReason {
   const found = KEEP_REASONS.find((candidate) => candidate === value);
 
   return found ?? fail(path, `expected one of ${KEEP_REASONS.join(", ")}`);

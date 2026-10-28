@@ -14,7 +14,8 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::scripts::process::ScriptJob;
 use crate::server_app::App;
-use crate::worktree::add::{AddedWorktree, add_worktree};
+use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};
+use crate::worktree::config::{WorktreeConfig, env_copy_of, load_config};
 
 enum Prepared {
     Ready(Option<AddedWorktree>),
@@ -29,7 +30,20 @@ pub async fn create_group(app: &App, body: CreateChatGroup) -> Result<ChatGroupR
         .store
         .read(move |conn| check_group(conn, meta, &read_body, &read_plan))
         .await?;
-    let prepared = prepare(app, &body, &plan, &checked).await;
+    let project_id = checked.project.as_ref().map(|project| project.project_id);
+    let (config, copy_paths) = app
+        .store
+        .read(move |conn| {
+            let paths = match project_id {
+                Some(id) => env_copy_of(conn, id)?,
+                None => Vec::new(),
+            };
+
+            Ok((load_config(conn)?, paths))
+        })
+        .await?;
+    let settings = (config, copy_paths);
+    let prepared = prepare(app, &body, &plan, &checked, &settings).await;
 
     commit(app, body, plan, checked, prepared).await
 }
@@ -39,11 +53,12 @@ async fn prepare(
     body: &CreateChatGroup,
     plan: &Plan,
     checked: &Checked,
+    settings: &(WorktreeConfig, Vec<String>),
 ) -> Vec<(usize, Prepared)> {
     let adds = checked.pending.iter().map(|pending| async move {
         (
             pending.position,
-            prepare_one(app, body, plan, checked, pending).await,
+            prepare_one(app, (body, plan, checked), pending, settings).await,
         )
     });
 
@@ -52,10 +67,9 @@ async fn prepare(
 
 async fn prepare_one(
     app: &App,
-    body: &CreateChatGroup,
-    plan: &Plan,
-    checked: &Checked,
+    (body, plan, checked): (&CreateChatGroup, &Plan, &Checked),
     pending: &Pending,
+    (config, copy_paths): &(WorktreeConfig, Vec<String>),
 ) -> Prepared {
     let planned = &plan.targets[pending.position];
     let harness = planned.target.harness;
@@ -72,7 +86,17 @@ async fn prepare_one(
         return Prepared::Ready(None);
     };
 
-    match add_worktree(Path::new(&project.path), planned.target.conversation_id).await {
+    let request = AddRequest {
+        project: Path::new(&project.path),
+        project_id: project.project_id,
+        conversation_id: planned.target.conversation_id,
+        title: None,
+        base: body.base.as_deref(),
+        config,
+        copy_paths,
+    };
+
+    match add_worktree(request).await {
         Ok(added) => Prepared::Ready(Some(added)),
         Err(error) => {
             tracing::warn!(group_id = %body.group_id, %error, "group worktree failed");

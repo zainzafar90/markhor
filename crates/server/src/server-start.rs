@@ -40,6 +40,7 @@ use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
 pub use crate::terminal::config::TerminalConfig;
 use crate::terminal::registry::Terminals;
 use crate::warm::chats::WarmChats;
+use crate::worktree::ctx::WorktreeCtx;
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
     config.data_dir = prepare_data_dir(&config.data_dir)?;
@@ -127,6 +128,13 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         local_only,
         mcp: mcp.clone(),
         transfers: Default::default(),
+        worktrees: WorktreeCtx {
+            store: store.clone(),
+            barriers: config.barriers.clone(),
+            folders: folder_locks.clone(),
+            terminals: terminals.clone(),
+            sizes: Default::default(),
+        },
         commands: CommandCatalog::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
@@ -165,6 +173,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     });
     let workers = spawn_workers(
         dispatcher,
+        app.worktrees.clone(),
         boot.asked,
         config.reconcile_timeout,
         shutdown_rx,
