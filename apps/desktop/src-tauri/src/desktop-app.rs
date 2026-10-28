@@ -16,6 +16,8 @@ use crate::shell::connect::connect;
 use crate::shell::deep_link::{DeepLink, parse};
 use crate::shell::settings::{self, settings_path};
 use crate::shell::state::Shell;
+use crate::shell::switch::on_server_menu_event;
+use crate::shell::switch_commands as switching;
 use crate::shell::tracker_link::tracker_publish;
 use crate::speech::commands as dictation;
 use crate::speech::session::Speech;
@@ -25,7 +27,7 @@ use crate::window::actions::{open_chat, wake_pages};
 use crate::window::commands;
 use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
-use crate::window::menu::{build_menu, on_menu_event};
+use crate::window::menu::{build_menu, on_menu_event, refresh_app_menu};
 use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
 use crate::window::quit::request_quit;
@@ -84,6 +86,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
     app.manage(SpeechOut::default());
     build_tray(app).map_err(|error| format!("cannot add the menu bar item: {error}"))?;
     setup_notices(app);
+    refresh_app_menu(app);
 
     let wake_app = app.clone();
 
@@ -129,7 +132,10 @@ pub fn run() -> tauri::Result<()> {
         )
         .on_web_content_process_terminate(on_renderer_crash)
         .menu(build_menu)
-        .on_menu_event(on_menu_event)
+        .on_menu_event(|app, event| {
+            on_server_menu_event(app, event.id().as_ref());
+            on_menu_event(app, event);
+        })
         .invoke_handler(tauri::generate_handler![
             commands::shell_page_token,
             commands::shell_first_rows,
@@ -137,6 +143,8 @@ pub fn run() -> tauri::Result<()> {
             commands::local_retry,
             commands::local_start,
             commands::local_connect,
+            switching::shell_server_offer,
+            switching::shell_switch_server,
             dictation::dictation_start,
             dictation::dictation_stop,
             dictation::dictation_cancel,

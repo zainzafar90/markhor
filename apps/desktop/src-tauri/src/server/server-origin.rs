@@ -28,7 +28,7 @@ pub fn has_pair_token(text: &str) -> bool {
         .ok()
         .and_then(|url| {
             url.fragment()
-                .map(|fragment| fragment.starts_with("token="))
+                .map(|fragment| fragment.starts_with("token=") || fragment.starts_with("pair="))
         })
         .unwrap_or(false)
 }
@@ -74,5 +74,11 @@ mod tests {
     fn spots_pair_links() {
         assert!(has_pair_token("http://100.1.2.3:7420/#token=abc"));
         assert!(!has_pair_token("http://100.1.2.3:7420/"));
+    }
+
+    #[test]
+    fn spots_one_use_code_links_because_zenro_pair_prints_them() {
+        assert!(has_pair_token("https://box.ts.net/#pair=c0de"));
+        assert!(!has_pair_token("https://box.ts.net/#paired=c0de"));
     }
 }

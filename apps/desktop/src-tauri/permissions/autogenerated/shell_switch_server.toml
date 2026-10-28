@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-switch-server"
+description = "Enables the shell_switch_server command without any pre-configured scope."
+commands.allow = ["shell_switch_server"]
+
+[[permission]]
+identifier = "deny-shell-switch-server"
+description = "Denies the shell_switch_server command without any pre-configured scope."
+commands.deny = ["shell_switch_server"]

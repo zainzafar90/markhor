@@ -28,6 +28,8 @@ mod server {
     pub mod choice;
     #[path = "launchd-bind.rs"]
     pub mod launchd;
+    #[path = "server-list.rs"]
+    pub mod list;
     #[path = "server-origin.rs"]
     pub mod origin;
     #[path = "server-probe.rs"]
@@ -43,12 +45,18 @@ mod shell {
     pub mod deep_link;
     #[path = "bundle-entitlements.rs"]
     pub mod entitlements;
+    #[path = "last-server.rs"]
+    pub mod last_server;
     #[path = "own-server.rs"]
     pub mod own;
     #[path = "desktop-settings.rs"]
     pub mod settings;
     #[path = "shell-state.rs"]
     pub mod state;
+    #[path = "server-switch.rs"]
+    pub mod switch;
+    #[path = "server-switch-commands.rs"]
+    pub mod switch_commands;
     #[path = "tracker-link.rs"]
     pub mod tracker_link;
 }
@@ -119,6 +127,8 @@ mod window {
     pub mod quit;
     #[path = "renderer-crash.rs"]
     pub mod renderer;
+    #[path = "server-menu.rs"]
+    pub mod server_menu;
 }
 
 fn main() {

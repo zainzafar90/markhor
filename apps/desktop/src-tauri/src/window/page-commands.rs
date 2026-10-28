@@ -1,11 +1,11 @@
-use tauri::{AppHandle, Manager, State, Webview};
+use tauri::{AppHandle, State, Webview};
 
 use crate::platform::keychain;
-use crate::server::choice::pair_candidate;
 use crate::server::origin::origin_of;
-use crate::shell::connect::{attach, connect};
+use crate::shell::connect::connect;
 use crate::shell::own::start_own;
 use crate::shell::state::{Phase, Shell};
+use crate::shell::switch::connect_address;
 use crate::window::main::PROBE_ENV;
 
 /* tokens only from the server's own page */
@@ -68,10 +68,10 @@ pub fn local_start(app: AppHandle, port: Option<u16>) {
 
 /* a pasted server address or pairing link */
 #[tauri::command]
-pub async fn local_connect(app: AppHandle, address: String) -> Result<(), String> {
-    let client = app.state::<Shell>().client.clone();
-    let (candidate, pair_url) = pair_candidate(&client, &address).await?;
-
-    attach(&app, candidate, pair_url);
-    Ok(())
+pub async fn local_connect(
+    app: AppHandle,
+    address: String,
+    name: Option<String>,
+) -> Result<(), String> {
+    connect_address(&app, &address, name.as_deref(), false).await
 }
