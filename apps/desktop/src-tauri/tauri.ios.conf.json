@@ -1,0 +1,11 @@
+{
+  "identifier": "local.zenro.mobile",
+  "build": {
+    "frontendDist": "../mobile-page"
+  },
+  "bundle": {
+    "iOS": {
+      "minimumSystemVersion": "16.0"
+    }
+  }
+}

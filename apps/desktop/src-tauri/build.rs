@@ -16,6 +16,9 @@ fn main() {
         "speech_resume",
         "speech_stop",
         "preview_pop_out",
+        "mobile_pair",
+        "mobile_page_token",
+        "haptic",
     ]);
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

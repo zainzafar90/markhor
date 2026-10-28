@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Zenro</title>
+    <link rel="stylesheet" href="pair-page.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Pair with your Mac</h1>
+      <p>Run <code>zenro pair --host</code> on the Mac, then paste the link here.</p>
+      <form id="pair">
+        <label for="link">Pairing link</label>
+        <input
+          id="link"
+          type="text"
+          inputmode="url"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="https://your-mac.ts.net/#pair=…"
+          required
+        />
+        <button type="submit">Pair</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </main>
+    <script src="pair-page.js"></script>
+  </body>
+</html>

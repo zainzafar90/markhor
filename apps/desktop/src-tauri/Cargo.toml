@@ -8,6 +8,11 @@ license = "UNLICENSED"
 
 [workspace]
 
+[lib]
+name = "zenro_desktop_lib"
+path = "src/app-entry.rs"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [[bin]]
 name = "zenro-desktop"
 path = "src/desktop-main.rs"
@@ -19,23 +24,30 @@ tauri-build = { version = "2.6", features = [] }
 tauri = { version = "2.11", features = ["tray-icon", "image-png"] }
 tauri-plugin-deep-link = "2.4"
 tauri-plugin-dialog = "2.7"
-tauri-plugin-global-shortcut = "2.3"
 tauri-plugin-log = "2"
-tauri-plugin-single-instance = { version = "2.4", features = ["deep-link"] }
-tauri-plugin-window-state = "2.4"
 reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json"] }
 tokio = { version = "1", features = ["time", "sync", "macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+url = "2"
 zenro-contract = { path = "../../../crates/contract" }
 log = "0.4"
 libc = "0.2"
 security-framework = "3"
+tauri-plugin-opener = "2"
 objc2 = "0.6"
+block2 = "0.6"
+
+[target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
+tauri-plugin-global-shortcut = "2.3"
+tauri-plugin-single-instance = { version = "2.4", features = ["deep-link"] }
+tauri-plugin-window-state = "2.4"
 objc2-foundation = { version = "0.3", features = ["NSNotification", "NSString", "NSOperation", "NSBundle", "NSError", "block2"] }
 objc2-app-kit = { version = "0.3", features = ["NSWorkspace"] }
 objc2-user-notifications = { version = "0.3", features = ["UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotification", "UNNotificationTrigger", "block2"] }
-block2 = "0.6"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-ui-kit = { version = "0.3", features = ["UIFeedbackGenerator", "UIImpactFeedbackGenerator", "UINotificationFeedbackGenerator"] }
 
 [lints.clippy]
 unwrap_used = "deny"

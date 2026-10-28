@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mobile-page-token"
+description = "Enables the mobile_page_token command without any pre-configured scope."
+commands.allow = ["mobile_page_token"]
+
+[[permission]]
+identifier = "deny-mobile-page-token"
+description = "Denies the mobile_page_token command without any pre-configured scope."
+commands.deny = ["mobile_page_token"]
