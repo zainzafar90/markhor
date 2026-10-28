@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 
-import { ChatRowLine } from "../conversations/chat-row-line.tsx";
+import { ConversationList } from "../conversations/conversation-list.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
+import type { SidebarItem } from "../conversations/sidebar-items.ts";
+import { slotKey } from "./deck-model.ts";
 
 /* the existing row, so rename, pin and unsnooze keep working */
 export function DeckShelf(props: { rows: readonly ChatRow[] }): ReactElement {
@@ -9,13 +11,12 @@ export function DeckShelf(props: { rows: readonly ChatRow[] }): ReactElement {
     return <p className="sidebar-note">The shelf is empty.</p>;
   }
 
-  return (
-    <ul className="conversation-list deck-shelf">
-      {props.rows.map((row) => (
-        <li key={`${row.envKey}:${row.id}`} className="conversation-item">
-          <ChatRowLine row={row} nested={false} />
-        </li>
-      ))}
-    </ul>
-  );
+  const items: SidebarItem[] = props.rows.map((row) => ({
+    kind: "row",
+    key: slotKey(row),
+    row,
+    nested: false,
+  }));
+
+  return <ConversationList items={items} load={{ kind: "ready" }} />;
 }
