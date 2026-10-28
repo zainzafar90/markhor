@@ -102,9 +102,14 @@ pub fn turn_texts(
             text, attachments, ..
         } = &block.kind
         {
+            /* the send itself must not cut off the earlier turn's late reply */
+            if exclude.is_some() && block.command_id == exclude {
+                continue;
+            }
+
             turns.extend(open.take().map(close));
 
-            if block.ordinal > after_ordinal && block.command_id != exclude {
+            if block.ordinal > after_ordinal {
                 open = Some(Open {
                     user: format!(
                         "User:\n{}{}",

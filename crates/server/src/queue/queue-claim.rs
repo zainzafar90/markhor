@@ -17,7 +17,7 @@ use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::queue::claim_session::{UNBOUNDED_FORK, is_unbounded, session_for};
+use crate::queue::claim_session::{UNBOUNDED_FORK, is_unbounded, session_for, unspent_id};
 use crate::queue::ready::READY;
 use crate::schedule::guards::scheduled_over_cap;
 
@@ -118,6 +118,7 @@ pub fn claim_next(
     let controls = parse_controls(controls)?;
     let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
+    let generated = unspent_id(conn, conversation_id, generated, reported.as_ref())?;
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
     let refusal = refusal.or_else(|| is_unbounded(cut.as_ref()).then_some(UNBOUNDED_FORK));
     let config_dir = config_dir(conn, stored_account(account.clone())?)?;
