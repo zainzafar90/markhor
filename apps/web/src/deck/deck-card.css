@@ -1,13 +1,22 @@
 .deck-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-card, var(--radius-md));
   background: var(--bg-raised);
+  line-height: 1.3;
+  transition: background var(--motion-quick) var(--ease-standard);
+}
+
+.deck-card:hover {
+  background: var(--bg-hover);
 }
 
 .deck-card[data-current="true"] {
-  outline: var(--hairline) solid var(--accent-tint);
-  outline-offset: -1px;
+  border-color: var(--accent-tint);
 }
 
 .deck-card-open {
@@ -16,7 +25,8 @@
   align-items: stretch;
   gap: 6px;
   width: 100%;
-  padding: 10px 12px;
+  min-width: 0;
+  padding: 0;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -27,9 +37,9 @@
 .deck-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
-  font-size: var(--text-sm);
+  font-size: 12px;
 }
 
 .deck-project {
@@ -56,16 +66,46 @@
   visibility: hidden;
 }
 
+.deck-card-key {
+  display: none;
+  padding: 0 var(--space-1);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 16px;
+}
+
+.deck[data-keys] .deck-card-key {
+  display: inline-block;
+}
+
+.deck[data-keys] .deck-time {
+  display: none;
+}
+
+/* the last 20px fade out instead of an ellipsis */
 .deck-title {
+  display: block;
   overflow: hidden;
   font-size: 13.5px;
   font-weight: 500;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+
+.deck-card .status-label {
+  gap: 7px;
+}
+
+.deck-card .status-ring {
+  width: 13px;
+  height: 13px;
 }
 
 .deck-status-line {
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .deck-status-line > .harness-mark,
@@ -89,13 +129,26 @@
 
 .deck-step {
   flex: 1;
-  height: 3px;
+  height: 4px;
   border-radius: 2px;
   background: var(--border-strong);
 }
 
 .deck-step[data-done="true"] {
   background: var(--accent-tint);
+}
+
+.deck-changes {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.deck-added {
+  color: var(--tone-green);
+}
+
+.deck-removed {
+  color: var(--tone-red);
 }
 
 .deck-card-shelve {
@@ -116,34 +169,37 @@
   opacity: 1;
 }
 
-.deck-ask {
-  padding: 0 12px 10px;
-}
-
 .deck-ask-text {
   display: -webkit-box;
-  margin: 0 0 var(--space-2);
+  margin: 0;
   overflow: hidden;
   color: var(--text-muted);
   font-size: var(--text-sm);
+  line-height: 18px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.deck-ask-foot {
+  gap: 6px;
 }
 
 .deck-ask-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
+  margin-left: auto;
 }
 
 .deck-ask-button {
   height: 24px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: var(--hairline) solid var(--border-strong);
-  border-radius: 999px;
-  background: transparent;
+  border-radius: var(--radius-button);
+  background: var(--bg-subtle);
   color: var(--text);
-  font-size: var(--text-sm);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .deck-ask-button:disabled {
@@ -162,7 +218,8 @@
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  font-size: 8.5px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }

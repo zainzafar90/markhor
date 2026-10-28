@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
@@ -6,7 +6,17 @@ import { useAway } from "./away-store.ts";
 import { DeckCard } from "./deck-card.tsx";
 import { slotKey } from "./deck-model.ts";
 import type { DeckPeekControls } from "./use-deck-peek.ts";
+import { useDeckMotion } from "./use-deck-motion.ts";
 import { deckReorder } from "./use-deck-reorder.ts";
+
+const HOTKEY_SLOTS = 6;
+
+/* ⌘1–⌘6 walk the whole deck, not the filtered view */
+function slotOf(all: readonly ChatRow[], row: ChatRow): number | null {
+  const index = all.indexOf(row);
+
+  return index === -1 || index >= HOTKEY_SLOTS ? null : index + 1;
+}
 
 export function DeckList(props: {
   /* every card, so a filtered view still saves the whole order */
@@ -20,6 +30,7 @@ export function DeckList(props: {
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
+  const list = useRef<HTMLUListElement>(null);
   const away = useAway();
   const reasons = new Map(
     away.kind === "away" ? away.entries.map((entry) => [entry.key, entry.reason]) : [],
@@ -30,12 +41,14 @@ export function DeckList(props: {
     return session === undefined || session.environment.current ? null : session.environment.label;
   };
 
+  useDeckMotion(list, props.shown.map(slotKey).join());
+
   if (props.shown.length === 0) {
     return <p className="sidebar-note">Nothing live. Start a chat or open one from the shelf.</p>;
   }
 
   return (
-    <ul className="deck-list">
+    <ul ref={list} className="deck-list">
       {props.shown.map((row) => {
         const key = slotKey(row);
 
@@ -47,6 +60,7 @@ export function DeckList(props: {
             now={props.now}
             remote={remoteLabel(row.envKey)}
             away={reasons.get(key) ?? null}
+            slot={slotOf(props.all, row)}
             onOpen={() => props.onOpen(row.id)}
             onShelve={() => props.onShelve(row)}
             onMove={(step) => reorder.move(key, step)}

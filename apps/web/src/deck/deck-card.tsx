@@ -4,17 +4,16 @@ import { AppSessionContext } from "../app/app-context.tsx";
 import { relativeTime } from "../conversations/relative-time.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { HarnessMark } from "../harness/harness-mark.tsx";
 import { chatStatus } from "../status/chat-status.ts";
 import { StatusLabel } from "../status/status-ring.tsx";
 import { todoSummary } from "../todo/todo-model.ts";
 import { useTodoList } from "../todo/use-todo-list.ts";
 import { AwayTag } from "./deck-away-tag.tsx";
 import type { AwayReason } from "./away-reason.ts";
-import { DeckCardAsk } from "./deck-card-ask.tsx";
+import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
+import { DeckStatusLine } from "./deck-card-status.tsx";
 import { slotKey } from "./deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
-import { DeckStepsBar } from "./deck-steps-bar.tsx";
 import "./deck-card.css";
 
 export type DeckCardHandlers = {
@@ -37,6 +36,8 @@ export type DeckCardProps = DeckCardHandlers & {
   remote: string | null;
   /* why it changed while you were away; null: it did not */
   away: AwayReason | null;
+  /* the ⌘1–⌘6 number; null past the sixth card */
+  slot: number | null;
 };
 
 function moveStep(event: KeyboardEvent): 1 | -1 | null {
@@ -58,53 +59,62 @@ function CardBody(props: DeckCardProps): ReactElement {
   const status = chatStatus(row);
   const progress = summary.total === 0 ? null : summary.done / summary.total;
   const time = row.lastActivityAt === null ? null : relativeTime(row.lastActivityAt, now);
+  const line = <DeckStatusLine row={row} status={status} progress={progress} items={items} />;
 
   return (
-    <button
-      type="button"
-      className="deck-card-open"
-      aria-current={props.current ? "true" : undefined}
-      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-      onClick={props.onOpen}
-      onKeyUp={(event) => {
-        /* space would otherwise click the card */
-        if (event.key === " ") {
-          event.preventDefault();
-        }
-      }}
-      onKeyDown={(event) => {
-        const card = event.currentTarget.closest("li");
+    <>
+      <button
+        type="button"
+        className="deck-card-open"
+        aria-current={props.current ? "true" : undefined}
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+        onClick={props.onOpen}
+        onKeyUp={(event) => {
+          /* space would otherwise click the card */
+          if (event.key === " ") {
+            event.preventDefault();
+          }
+        }}
+        onKeyDown={(event) => {
+          const card = event.currentTarget.closest("li");
 
-        if (event.key === " " && card !== null) {
-          event.preventDefault();
-          props.onPeekKey(card);
-          return;
-        }
+          if (event.key === " " && card !== null) {
+            event.preventDefault();
+            props.onPeekKey(card);
+            return;
+          }
 
-        const step = moveStep(event);
+          const step = moveStep(event);
 
-        if (step !== null) {
-          event.preventDefault();
-          props.onMove(step);
-        }
-      }}
-    >
-      <span className="deck-line">
-        <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
-        <span className="deck-project">
-          {row.projectName ?? "No project"}
-          {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
+          if (step !== null) {
+            event.preventDefault();
+            props.onMove(step);
+          }
+        }}
+      >
+        <span className="deck-line">
+          <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
+          <span className="deck-project">
+            {row.projectName ?? "No project"}
+            {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
+          </span>
+          {props.away !== null && <AwayTag reason={props.away} />}
+          {time !== null && <time className="deck-time tabular">{time}</time>}
+          {props.slot !== null && (
+            <kbd className="deck-card-key" aria-hidden="true">
+              {props.slot}
+            </kbd>
+          )}
         </span>
-        {props.away !== null && <AwayTag reason={props.away} />}
-        {time !== null && <time className="deck-time tabular">{time}</time>}
-      </span>
-      <span className="deck-title">{row.title}</span>
-      <span className="deck-line deck-status-line">
-        <StatusLabel status={status} progress={progress} />
-        <DeckStepsBar items={items} />
-        <HarnessMark harness={row.harness} />
-      </span>
-    </button>
+        <span className="deck-title">{row.title}</span>
+        {!asksYou(row) && line}
+      </button>
+      <DeckCardAsk
+        row={row}
+        status={<StatusLabel status={status} progress={progress} />}
+        onOpen={props.onOpen}
+      />
+    </>
   );
 }
 
@@ -131,7 +141,6 @@ export function DeckCard(props: DeckCardProps): ReactElement | null {
         onMouseLeave={props.onPeekLeave}
       >
         <CardBody {...props} />
-        <DeckCardAsk row={props.row} onOpen={props.onOpen} />
         <button
           type="button"
           className="deck-card-shelve"

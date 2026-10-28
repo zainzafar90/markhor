@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
@@ -71,10 +71,18 @@ export function Decision(props: { row: ChatRow; approvalId: string }): ReactElem
   );
 }
 
+export function asksYou(row: ChatRow): boolean {
+  return row.attention === "approval" || row.attention === "question";
+}
+
 /* approval: Yes and No here; question: answer in the chat */
-export function DeckCardAsk(props: { row: ChatRow; onOpen(): void }): ReactElement | null {
+export function DeckCardAsk(props: {
+  row: ChatRow;
+  status: ReactNode;
+  onOpen(): void;
+}): ReactElement | null {
   const { row } = props;
-  const asks = row.attention === "approval" || row.attention === "question";
+  const asks = asksYou(row);
   const ask = useDeckAsk(row, asks);
 
   if (!asks) {
@@ -82,17 +90,20 @@ export function DeckCardAsk(props: { row: ChatRow; onOpen(): void }): ReactEleme
   }
 
   return (
-    <div className="deck-ask">
+    <>
       {ask !== null && <p className="deck-ask-text">{ask.summary}</p>}
-      <div className="deck-ask-actions">
-        {ask?.kind === "approval" ? (
-          <Decision row={row} approvalId={ask.approvalId} />
-        ) : (
-          <button type="button" className="deck-ask-button" onClick={props.onOpen}>
-            {row.attention === "question" ? "Answer" : "Open"}
-          </button>
-        )}
+      <div className="deck-line deck-ask-foot">
+        {props.status}
+        <div className="deck-ask-actions">
+          {ask?.kind === "approval" ? (
+            <Decision row={row} approvalId={ask.approvalId} />
+          ) : (
+            <button type="button" className="deck-ask-button" onClick={props.onOpen}>
+              {row.attention === "question" ? "Answer" : "Open"}
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

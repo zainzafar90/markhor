@@ -43,6 +43,11 @@ function isLive(row: ChatRow, now: number): boolean {
     return true;
   }
 
+  /* an agent's helper lives under its parent until it needs you */
+  if (row.startedBy !== undefined && row.attention === null) {
+    return false;
+  }
+
   return row.pinned || (!isSettled(row, now) && !wentQuiet(row, now));
 }
 
