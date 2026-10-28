@@ -13,6 +13,7 @@ use support::bookmark::block_id;
 use support::client::Client;
 use support::flow::{create_conversation, queue_next, send_new, wait_status};
 use support::handoff::{pick, start};
+use support::hub::hub_client;
 use support::rewind::{rewind, shown};
 
 /* a chat with a failed turn, so its queue is paused with two messages waiting */
@@ -73,7 +74,7 @@ async fn post(client: &Client, path: String, body: Value) -> (String, u16, Strin
 async fn every_change_to_a_chat_that_is_leaving_is_refused_until_it_is_unlocked() {
     let dir = tempfile::tempdir().unwrap();
     let (server, agents) = start(dir.path());
-    let client = server.client();
+    let client = hub_client(&server, "hub");
     let (chat, failed, [one, two]) = paused_chat(&client, &agents.claude).await;
     let last = shown(&client, chat).await;
 

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use clap::{Args, Subcommand, ValueEnum};
 
 use crate::access::device_capability::Capability;
+use crate::access::device_hub::mint_hub_device;
 use crate::access::device_store::{
     list_devices, mint_device, revoke_device, set_device_capability,
 };
@@ -17,7 +18,9 @@ pub enum DeviceCommand {
     #[command(about = "Revoke a device; its requests and streams stop")]
     Revoke(DeviceRevokeArgs),
     #[command(about = "Turn a shell in the browser on or off for one device (off by default)")]
-    Terminal(DeviceTerminalArgs),
+    Terminal(DeviceSwitchArgs),
+    #[command(about = "Mark a device as the hub that drives chat moves (off by default)")]
+    Hub(DeviceSwitchArgs),
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -27,7 +30,7 @@ pub enum Switch {
 }
 
 #[derive(Debug, Args)]
-pub struct DeviceTerminalArgs {
+pub struct DeviceSwitchArgs {
     pub device_id: String,
     pub state: Switch,
     #[arg(long)]
@@ -37,6 +40,8 @@ pub struct DeviceTerminalArgs {
 #[derive(Debug, Args)]
 pub struct DeviceAddArgs {
     pub name: String,
+    #[arg(long, help = "mint it as the hub that drives chat moves")]
+    pub hub: bool,
     #[arg(long)]
     pub data_dir: Option<PathBuf>,
 }
@@ -57,7 +62,13 @@ pub struct DeviceRevokeArgs {
 pub fn run_device(command: DeviceCommand) -> Result<String, String> {
     match command {
         DeviceCommand::Add(args) => {
-            mint_device(&resolve_data_dir(args.data_dir)?, &args.name).map(|minted| minted.token)
+            let data_dir = resolve_data_dir(args.data_dir)?;
+            let minted = match args.hub {
+                true => mint_hub_device(&data_dir, &args.name),
+                false => mint_device(&data_dir, &args.name),
+            };
+
+            minted.map(|minted| minted.token)
         }
         DeviceCommand::List(args) => {
             let devices = list_devices(&resolve_data_dir(args.data_dir)?)?;
@@ -65,15 +76,12 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 .iter()
                 .map(|device| {
                     format!(
-                        "{}\t{}\tsince {}\tterminal {}",
+                        "{}\t{}\tsince {}\tterminal {}\thub {}",
                         device.device_id,
                         device.name,
                         device.created_at_unix,
-                        if device.capabilities.has(Capability::Terminal) {
-                            "on"
-                        } else {
-                            "off"
-                        }
+                        switch_word(device.capabilities.has(Capability::Terminal)),
+                        switch_word(device.capabilities.has(Capability::Hub))
                     )
                 })
                 .collect();
@@ -84,20 +92,8 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 lines.join("\n")
             })
         }
-        DeviceCommand::Terminal(args) => {
-            let enabled = matches!(args.state, Switch::On);
-            let data_dir = resolve_data_dir(args.data_dir)?;
-
-            if set_device_capability(&data_dir, &args.device_id, Capability::Terminal, enabled)? {
-                Ok(format!(
-                    "terminal {} for device {}",
-                    if enabled { "on" } else { "off" },
-                    args.device_id
-                ))
-            } else {
-                Err(format!("no device with id {}", args.device_id))
-            }
-        }
+        DeviceCommand::Terminal(args) => switch_capability(args, Capability::Terminal, "terminal"),
+        DeviceCommand::Hub(args) => switch_capability(args, Capability::Hub, "hub"),
         DeviceCommand::Revoke(args) => {
             if revoke_device(&resolve_data_dir(args.data_dir)?, &args.device_id)? {
                 Ok(format!("device {} revoked", args.device_id))
@@ -105,5 +101,31 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 Err(format!("no device with id {}", args.device_id))
             }
         }
+    }
+}
+
+fn switch_word(enabled: bool) -> &'static str {
+    match enabled {
+        true => "on",
+        false => "off",
+    }
+}
+
+fn switch_capability(
+    args: DeviceSwitchArgs,
+    capability: Capability,
+    word: &str,
+) -> Result<String, String> {
+    let enabled = matches!(args.state, Switch::On);
+    let data_dir = resolve_data_dir(args.data_dir)?;
+
+    if set_device_capability(&data_dir, &args.device_id, capability, enabled)? {
+        Ok(format!(
+            "{word} {} for device {}",
+            switch_word(enabled),
+            args.device_id
+        ))
+    } else {
+        Err(format!("no device with id {}", args.device_id))
     }
 }

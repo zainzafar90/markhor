@@ -24,8 +24,8 @@ struct PendingPairing {
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct DeviceFile {
-    devices: Vec<Device>,
+pub(in crate::access) struct DeviceFile {
+    pub(in crate::access) devices: Vec<Device>,
     pairings: Vec<PendingPairing>,
 }
 
@@ -149,7 +149,11 @@ pub fn device_state(data_dir: &Path, token: &str) -> Result<Option<DeviceState>,
         }))
 }
 
-fn add_device(file: &mut DeviceFile, name: String, now: u64) -> Result<Minted, String> {
+pub(in crate::access) fn add_device(
+    file: &mut DeviceFile,
+    name: String,
+    now: u64,
+) -> Result<Minted, String> {
     let fresh = new_device_token()?;
 
     file.devices.push(Device {
@@ -166,7 +170,7 @@ fn add_device(file: &mut DeviceFile, name: String, now: u64) -> Result<Minted, S
     })
 }
 
-fn change<T>(
+pub(in crate::access) fn change<T>(
     data_dir: &Path,
     edit: impl FnOnce(&mut DeviceFile) -> Result<T, String>,
 ) -> Result<T, String> {

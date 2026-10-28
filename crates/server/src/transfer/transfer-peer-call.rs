@@ -69,16 +69,6 @@ impl PeerCall<'_> {
         reply: axum::http::Response<hyper::body::Incoming>,
         deadline: Duration,
     ) -> StepError {
-        if matches!(status, StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) {
-            return StepError::Refused {
-                code: ErrorCode::PeerRejected,
-                message: format!(
-                    "{} refused the hub's token; mint a new one there",
-                    self.peer.name
-                ),
-            };
-        }
-
         let read = axum::body::to_bytes(Body::new(reply.into_body()), ERROR_BODY_LIMIT);
         let bytes = tokio::time::timeout(deadline, read).await;
         let parsed = bytes
@@ -87,8 +77,22 @@ impl PeerCall<'_> {
             .and_then(|bytes| serde_json::from_slice::<ErrorReply>(&bytes).ok());
 
         match parsed {
+            Some(error) if error.error == ErrorCode::HubOnly => self.rejected(&format!(
+                "does not treat this hub as the hub; {}",
+                error.message
+            )),
+            _ if matches!(status, StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) => {
+                self.rejected("refused the hub's token; mint a new one there")
+            }
             Some(error) => StepError::refused(error.error, error.message),
             None => StepError::Broken(format!("{} answered {status}", self.peer.name)),
+        }
+    }
+
+    fn rejected(&self, what: &str) -> StepError {
+        StepError::Refused {
+            code: ErrorCode::PeerRejected,
+            message: format!("{} {what}", self.peer.name),
         }
     }
 
