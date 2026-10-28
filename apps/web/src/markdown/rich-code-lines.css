@@ -1,0 +1,20 @@
+.md-code-line-number {
+  display: inline-block;
+  width: 5ch;
+  margin-right: 2ch;
+  color: var(--text-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.md-code .md-code-head {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--control-height-sm);
+}
+
+.md-code .md-code-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

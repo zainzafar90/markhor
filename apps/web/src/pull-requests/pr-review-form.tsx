@@ -24,7 +24,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
   const [asking, setAsking] = useState(false);
   const { draft } = review;
   const verdict = verdictOf(draft);
-  const sending = writer.state.kind === "sending";
+  const sending = review.posting || writer.state.kind === "sending";
   const gate = gateReason(verdict, draft.text, review.comments.length);
   const moved = movedComments(draft, scope.head);
   const blocked = gate ?? (scope.online ? null : `${scope.envLabel} is offline.`);
@@ -32,14 +32,15 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
   async function submit(): Promise<void> {
     setAsking(false);
 
-    const mark = review.mark();
+    const posted = await review.post((revision) =>
+      writer.send(reviewWrite(draft), scope.head, revision),
+    );
 
-    if (!(await writer.send(reviewWrite(draft), scope.head, review.revision()))) {
+    if (!posted) {
       return;
     }
 
     writer.reset();
-    await review.afterSent(mark);
     props.onDone();
   }
 
@@ -72,7 +73,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
       {asking && moved !== null ? (
         <PrReviewMoved
           places={moved}
-          sending={sending}
+          sending={sending || blocked !== null}
           onSubmit={() => void submit()}
           onKeep={() => setAsking(false)}
         />

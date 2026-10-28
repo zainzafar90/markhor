@@ -7,6 +7,7 @@ export type ReviewAddResult = { kind: "added" } | { kind: "full" | "loading"; me
 
 export type PrReview = {
   draft: PrDraftBody;
+  posting: boolean;
   comments: readonly PrLineComment[];
   saved: boolean;
   saveError: string | null;
@@ -15,9 +16,7 @@ export type PrReview = {
   setSummary(text: string): void;
   setVerdict(verdict: PrVerdict | null): void;
   discard(): Promise<boolean>;
-  revision(): number | null;
-  mark(): number;
-  afterSent(mark: number): Promise<void>;
+  post(send: (revision: number | null) => Promise<boolean>): Promise<boolean>;
 };
 
 export const PrReviewContext = createContext<PrReview | null>(null);

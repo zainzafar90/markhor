@@ -2,6 +2,7 @@ import { Fragment, use, useRef, useState, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 
 import "../styles/code-run.css";
+import "./rich-code-lines.css";
 import { FilePathLink } from "../file-links/linked-text.tsx";
 import { browserCopyEnvironment } from "../ui/browser-copy.ts";
 import { CheckIcon, CopyIcon } from "./code-icons.tsx";
@@ -10,6 +11,7 @@ import { CodeRunContext, isShellLanguage, lineCountLabel } from "./code-run.ts";
 import { copyCode, copyLabel, type CopyResult } from "./markdown-copy.ts";
 import { codeText, type CodeLine, type MdBlock } from "./markdown-tree.ts";
 import { codeWrapFlag, useFlag } from "./rich-flag-store.ts";
+import { createCodeWrapStore } from "./rich-code-wrap.ts";
 import { FLASH_MS, useFlash } from "./use-flash.ts";
 
 export const COLLAPSE_LINES = 400;
@@ -17,11 +19,16 @@ export const COLLAPSE_LINES = 400;
 /* hints that need reading stay longer */
 const COPY_HINT_MS = 4_000;
 
-export function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
+export function CodeLines(props: { lines: readonly CodeLine[]; numbered?: boolean }): ReactElement {
   return (
     <>
       {props.lines.map((line, index) => (
         <Fragment key={index}>
+          {props.numbered && (
+            <span className="md-code-line-number" aria-hidden="true" data-find-skip>
+              {index + 1}
+            </span>
+          )}
           {line.map((span, offset) =>
             span.tone === null ? (
               span.text
@@ -40,9 +47,11 @@ export function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
 
 export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }> }): ReactElement {
   const { language, lines, title } = props.block;
-  const wrap = useFlag(codeWrapFlag);
+  const [wrapStore] = useState(() => createCodeWrapStore(codeWrapFlag));
+  const wrap = useFlag(wrapStore);
   const code = useRef<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [numbered, setNumbered] = useState(false);
   const [copied, flashCopied] = useFlash<CopyResult>();
   const run = use(CodeRunContext);
   const collapsed = !expanded && lines.length > COLLAPSE_LINES;
@@ -81,8 +90,16 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
         <button
           type="button"
           className="md-code-action"
+          aria-pressed={numbered}
+          onClick={() => setNumbered(!numbered)}
+        >
+          Line numbers
+        </button>
+        <button
+          type="button"
+          className="md-code-action"
           aria-pressed={wrap}
-          onClick={() => codeWrapFlag.set(!wrap)}
+          onClick={() => wrapStore.set(!wrap)}
         >
           Wrap
         </button>
@@ -93,7 +110,10 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
       </figcaption>
       <pre className={wrap ? "md-code-pre md-code-wrap" : "md-code-pre"}>
         <code ref={code}>
-          <CodeLines lines={collapsed ? lines.slice(0, COLLAPSE_LINES) : lines} />
+          <CodeLines
+            lines={collapsed ? lines.slice(0, COLLAPSE_LINES) : lines}
+            numbered={numbered}
+          />
         </code>
       </pre>
       {collapsed && (

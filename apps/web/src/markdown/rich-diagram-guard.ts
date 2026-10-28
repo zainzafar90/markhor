@@ -42,7 +42,7 @@ function naturalWidth(svg: string): number | null {
 }
 
 export function checkSvg(svg: string): SvgCheck {
-  if (svg.length > MAX_SVG_CHARS) {
+  if (new TextEncoder().encode(svg).length > MAX_SVG_CHARS) {
     return { kind: "unsafe", reason: "the drawing is over 2 MiB" };
   }
 

@@ -1,64 +1,11 @@
-import { BLOCKS } from "../find/find-paint.ts";
-import { clipQuote } from "../reply-comments/reply-comment-format.ts";
 import type { Box } from "./reply-comment-place.ts";
+import { quoteFromRange } from "./reply-comment-quote.ts";
+
+export { quoteFromRange } from "./reply-comment-quote.ts";
 
 export type ReplySelection = { blockId: string; quote: string; box: Box };
 
 const REPLY = ".assistant-text[data-block-id]";
-/* file links are text; other controls and the code header are chrome */
-const CHROME = ".md-code-head, button:not(.file-link), [aria-hidden='true'], [data-find-skip]";
-
-/* start a new line unless one just started */
-function breakLine(out: string[]): void {
-  const last = out.at(-1);
-
-  if (last !== undefined && !last.endsWith("\n")) {
-    out.push("\n");
-  }
-}
-
-function collect(node: Node, out: string[]): void {
-  if (node instanceof Text) {
-    out.push(node.data);
-    return;
-  }
-
-  if (node instanceof Element) {
-    if (node.matches(CHROME)) {
-      return;
-    }
-
-    if (node.tagName === "BR") {
-      out.push("\n");
-      return;
-    }
-
-    const block = node.matches(BLOCKS);
-
-    if (block) {
-      breakLine(out);
-    }
-
-    node.childNodes.forEach((child) => collect(child, out));
-
-    if (block) {
-      breakLine(out);
-    }
-
-    return;
-  }
-
-  node.childNodes.forEach((child) => collect(child, out));
-}
-
-/* rendered text: no controls, aria-hidden parts or find chrome */
-export function quoteFromRange(range: Range): string {
-  const out: string[] = [];
-
-  collect(range.cloneContents(), out);
-  return clipQuote(out.join(""));
-}
-
 function lastLineBox(range: Range): Box {
   const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0);
   const rect = rects.at(-1) ?? range.getBoundingClientRect();

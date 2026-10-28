@@ -64,7 +64,20 @@ export function ShareActions(props: {
       return;
     }
 
-    const html = props.format === "html" ? await loadHtmlRenderer() : null;
+    let html = null;
+
+    try {
+      if (props.format === "html" && full.result.body.kind === "items") {
+        html = await loadHtmlRenderer(full.result.body.items);
+      }
+    } catch (error) {
+      setStatus({
+        kind: "failed",
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return;
+    }
+
     const built = buildShareFile(full.result, props.format, props.theme, html);
 
     setStatus(

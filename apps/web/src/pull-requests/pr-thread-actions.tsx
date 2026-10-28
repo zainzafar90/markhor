@@ -4,7 +4,7 @@ import { useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
 import { findDraft } from "./pr-draft-model.ts";
-import { prDraftsQuery } from "./pr-draft-state.ts";
+import { prDraftsQuery } from "./pr-draft-query.ts";
 import { usePrScope } from "./pr-scope.ts";
 import { PrThreadReply } from "./pr-thread-reply.tsx";
 import { usePrWriter } from "./pr-write-state.ts";

@@ -10,7 +10,7 @@ import {
   useEnvironmentStatuses,
 } from "../environments/environments-context.tsx";
 import { PaneHeader } from "../shell/pane-header.tsx";
-import { PrDetailView } from "./pr-detail-view.tsx";
+import { PrProjectDetail } from "./pr-project-detail.tsx";
 import { readFailureText } from "./pr-failure-text.ts";
 import { PrListRowView } from "./pr-list-row.tsx";
 import { prListQuery, refreshList, type PrListLoad } from "./pr-queries.ts";
@@ -123,19 +123,14 @@ function List(
         )}
       </section>
       {selected !== null && (
-        <section className="pr-list-detail" aria-label="Pull request detail">
-          <button type="button" className="button small quiet" onClick={() => setSelected(null)}>
-            ← Back to the list
-          </button>
-          <PrDetailView
-            key={selected}
-            projectId={props.projectId}
-            number={selected}
-            head={null}
-            envLabel={props.envLabel}
-            online={props.online}
-          />
-        </section>
+        <PrProjectDetail
+          key={selected}
+          projectId={props.projectId}
+          number={selected}
+          envLabel={props.envLabel}
+          online={props.online}
+          onBack={() => setSelected(null)}
+        />
       )}
     </div>
   );

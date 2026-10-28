@@ -5,6 +5,7 @@ import type { LineBoxInput } from "../git/diff-line-extension.ts";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { replyTray } from "../reply-comments/use-reply-comments.ts";
 import { agentComment } from "./pr-review-agent.ts";
+import { REVIEW_BUSY } from "./pr-review-edit.ts";
 import { reviewAnchor } from "./pr-review-lines.ts";
 import { usePrReview } from "./pr-review-context.ts";
 import "../styles/reply-comment-popover.css";
@@ -123,6 +124,7 @@ export function PrLineBox(props: LineBoxInput): ReactElement {
           {error}
         </p>
       )}
+      {review.posting && <p role="status">{REVIEW_BUSY}</p>}
       <div className="reply-box-actions">
         <button type="button" className="button" onClick={props.close}>
           Cancel
@@ -132,7 +134,12 @@ export function PrLineBox(props: LineBoxInput): ReactElement {
             Add to agent
           </button>
         )}
-        <button type="button" className="button primary" onClick={toReview}>
+        <button
+          type="button"
+          className="button primary"
+          disabled={review.posting}
+          onClick={toReview}
+        >
           Add to review
         </button>
       </div>

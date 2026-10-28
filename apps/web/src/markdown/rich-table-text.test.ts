@@ -45,3 +45,23 @@ test("CSV defuses spreadsheet formulas, so a pasted cell cannot run", () => {
 
   assert.equal(tableCsv(table), "a\n'=SUM(A1)\n'@cmd\n'+1+1\n-5\n3.50");
 });
+
+test("Copy as Markdown preserves literal inline punctuation when parsed again", () => {
+  const source =
+    String.raw`| literal |` + "\n| --- |\n" + String.raw`| \*a\* \_b\_ \[c\] \\d \~e\~ |`;
+  const table = tableOf(source);
+  const copied = tableOf(tableMarkdown(table));
+
+  assert.deepEqual(copied.rows, table.rows);
+});
+
+test("literal brackets and entity-looking text remain literal in copied tables", () => {
+  const table: Table = {
+    kind: "table",
+    align: [null],
+    head: [[{ kind: "text", text: "literal" }]],
+    rows: [[[{ kind: "text", text: "[x] &copy;" }]]],
+  };
+
+  assert.deepEqual(tableOf(tableMarkdown(table)).rows, table.rows);
+});

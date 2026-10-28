@@ -79,3 +79,10 @@ test("the picture's data URL round-trips the svg exactly, so nothing is altered 
   assert.ok(url.startsWith("data:image/svg+xml;charset=utf-8,"));
   assert.equal(decodeURIComponent(url.slice(url.indexOf(",") + 1)), SVG);
 });
+
+test("SVG output counts UTF-8 bytes, including multibyte labels", () => {
+  const svg = `<svg><text>${"😀".repeat(MAX_SVG_CHARS / 4)}</text></svg>`;
+
+  assert.ok(svg.length < MAX_SVG_CHARS);
+  assert.equal(checkSvg(svg).kind, "unsafe");
+});

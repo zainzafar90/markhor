@@ -47,7 +47,11 @@ export function inlineMarkdown(nodes: readonly MdInline[]): string {
 function markdownOf(node: MdInline): string {
   switch (node.kind) {
     case "text": {
-      return node.text.replaceAll("|", "\\|");
+      return node.text
+        .replaceAll("&", "&amp;")
+        .replace(/[\\`*_~|<>]/g, "\\$&")
+        .replaceAll("[", "&#91;")
+        .replaceAll("]", "&#93;");
     }
     case "inline_code": {
       return codeSpan(node.text.replaceAll("|", "\\|"));

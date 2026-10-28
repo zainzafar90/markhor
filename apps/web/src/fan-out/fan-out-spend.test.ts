@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { AgentLimits, LimitWindow } from "../contract/usage-limits-contract.ts";
-import { runAtOnceText, spendLines } from "./fan-out-spend.ts";
+import { runAtOnceText, setupRunsText, spendLines } from "./fan-out-spend.ts";
 
 const NOW = Date.parse("2026-10-26T12:00:00Z");
 
@@ -68,4 +68,22 @@ test("a window that already reset is not shown as used", () => {
 
 test("the run-at-once line counts every target", () => {
   assert.equal(runAtOnceText(4), "4 agents will run at once");
+});
+
+test("a worktree comparison counts setups only for new targets, excluding the open chat", () => {
+  const scripts = [{ name: "setup", command: "pnpm install", timeout_secs: 300 }];
+
+  assert.equal(setupRunsText(4, "worktree", scripts), "3 setup runs");
+  assert.equal(setupRunsText(2, "worktree", scripts), "1 setup run");
+  assert.equal(setupRunsText(1, "worktree", scripts), null);
+});
+
+test("shared-folder comparisons and projects without setup have no setup runs", () => {
+  const scripts = [{ name: "test", command: "pnpm test", timeout_secs: 300 }];
+
+  assert.equal(setupRunsText(4, "worktree", scripts), null);
+  assert.equal(
+    setupRunsText(4, "in_folder", [{ name: "setup", command: "pnpm install", timeout_secs: 300 }]),
+    null,
+  );
 });

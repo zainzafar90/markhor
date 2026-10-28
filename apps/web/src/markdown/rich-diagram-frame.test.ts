@@ -172,3 +172,17 @@ test("the frame blocks all network before the engine or any diagram text runs", 
 test("a nonce that could break the policy is refused", () => {
   assert.throws(() => frameDocument("https://app.example/a.js", "x'; img-src *"));
 });
+
+test("the frame refuses multibyte SVG past the UTF-8 output cap", async () => {
+  const frame = setup(() => Promise.resolve({ svg: `<svg>${"😀".repeat(524_288)}</svg>` }));
+
+  frame.start();
+  frame.deliver(REQUEST);
+  await flush();
+
+  assert.deepEqual(frame.sent.at(-1), {
+    type: "failed",
+    id: 4,
+    reason: "the drawing is over 2 MiB",
+  });
+});

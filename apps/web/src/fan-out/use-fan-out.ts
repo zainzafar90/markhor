@@ -23,6 +23,7 @@ export type FanOutFirst = {
 
 export type FanOut = {
   available: boolean;
+  projectId: string | null;
   on: boolean;
   targets: FanOutTarget[];
   others: FanOutTarget[];
@@ -94,6 +95,7 @@ export function useFanOut(input: FanOutInput): FanOut {
 
   return {
     available,
+    projectId: place.projectId,
     on,
     targets,
     others,

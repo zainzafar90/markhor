@@ -14,6 +14,7 @@ import { svgDataUrl } from "./rich-diagram-guard.ts";
 import { useDiagramDraw, useNearViewport, type DrawState } from "./rich-diagram-hooks.ts";
 import { DiagramZoomDialog } from "./rich-diagram-zoom.tsx";
 import { useDiagramTheme } from "./rich-theme-watch.ts";
+import { useRichSourceMatch } from "./rich-source-find.ts";
 
 function Picture(props: {
   state: Extract<DrawState, { kind: "drawn" }>;
@@ -54,7 +55,8 @@ export const DiagramBlock = memo(function DiagramBlock(props: { source: string }
   const state = useDiagramDraw(source, useDiagramTheme(), near);
   const [wantSource, setWantSource] = useState(false);
   const [zoomed, setZoomed] = useState(false);
-  const showSource = wantSource || state.kind !== "drawn";
+  const matched = useRichSourceMatch(source);
+  const showSource = wantSource || matched || state.kind !== "drawn";
   const pre = useRef<HTMLPreElement | null>(null);
   const [held, setHeld] = useState<number | null>(null);
 
@@ -75,7 +77,12 @@ export const DiagramBlock = memo(function DiagramBlock(props: { source: string }
   });
 
   return (
-    <figure className="rich-diagram" ref={figure} data-diagram={state.kind}>
+    <figure
+      className="rich-diagram"
+      ref={figure}
+      data-diagram={state.kind}
+      data-reply-source={source}
+    >
       <figcaption className="md-code-head">
         <span className="rich-diagram-tabs" role="group" aria-label="Diagram view">
           <button

@@ -1,7 +1,8 @@
-import { useId, useState, type ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 
 import type { GitCommitBody } from "../contract/git-action-contract.ts";
 import type { GitChangedFile } from "../contract/git-status-contract.ts";
+import type { CommitDraft } from "./commit-draft.ts";
 import { commitTemplate, messageToSend } from "./publish-copy.ts";
 
 /* null files means every change, which the server also treats as the template's list */
@@ -27,13 +28,14 @@ export function CommitBox(props: {
   files: readonly GitChangedFile[];
   truncated: boolean;
   busy: boolean;
+  draft: CommitDraft;
+  onDraft(draft: CommitDraft): void;
   onCommit(body: GitCommitBody): void;
   onCancel(): void;
 }): ReactElement {
   const messageId = useId();
-  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
-  const [edited, setEdited] = useState<string | null>(null);
-  const ticked = new Set(props.files.map((file) => file.path).filter((p) => !unticked.has(p)));
+  const { edited, unticked } = props.draft;
+  const ticked = new Set(props.files.map((file) => file.path).filter((p) => !unticked.includes(p)));
   const chosen = props.files.filter((file) => ticked.has(file.path));
   const message = edited ?? commitTemplate(props.title, chosen);
 
@@ -44,7 +46,7 @@ export function CommitBox(props: {
       next.add(path);
     }
 
-    setUnticked(next);
+    props.onDraft({ edited, unticked: [...next] });
   }
 
   return (
@@ -63,7 +65,7 @@ export function CommitBox(props: {
         rows={4}
         value={message}
         spellCheck={false}
-        onChange={(event) => setEdited(event.target.value)}
+        onChange={(event) => props.onDraft({ ...props.draft, edited: event.target.value })}
       />
       <fieldset className="commit-files">
         <legend className="label">

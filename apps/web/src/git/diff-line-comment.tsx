@@ -98,6 +98,15 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
       );
     },
     marked: extension ? (index) => extension.marked(path, lines[index]) : undefined,
-    rowProps: extension ? (index) => extension.hold(() => pick(index)) : undefined,
+    rowProps: extension
+      ? (index) =>
+          extension.hold(
+            () => pick(index),
+            () => {
+              setError(null);
+              setPicked({ anchor: index, head: index });
+            },
+          )
+      : undefined,
   };
 }

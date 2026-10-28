@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { shellEscape } from "./shell-focus.ts";
 import type { DrawerScope } from "./use-shell-width.ts";
 
 /* the list drawer; Escape or a new width class closes it */
@@ -23,7 +24,8 @@ export function useDrawer(scope: DrawerScope | null): {
     }
 
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
+      if (shellEscape(event, document.querySelector("dialog[open]") !== null)) {
+        event.preventDefault();
         close();
       }
     };

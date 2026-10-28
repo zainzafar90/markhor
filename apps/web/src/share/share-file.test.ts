@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ShareExport } from "../contract/share-contract.ts";
-import { buildShareFile, shareFileName } from "./share-file.ts";
+import { parseMarkdown } from "../markdown/markdown-parse.ts";
+import { buildShareFile, shareFileName, type HtmlRenderer } from "./share-file.ts";
 import { renderShareHtml, type ShareTheme } from "./share-html.ts";
 
 const THEME: ShareTheme = {
@@ -15,6 +16,16 @@ const THEME: ShareTheme = {
   accent: "#0088ff",
   warn: "#ffaa00",
   code: "#111111",
+};
+
+const html: HtmlRenderer = (input) => {
+  const replies = new Map(
+    input.items
+      .filter((item) => item.kind === "reply")
+      .map((item) => [item.text, parseMarkdown(item.text, false)]),
+  );
+
+  return renderShareHtml(input, replies);
 };
 
 function exported(body: ShareExport["body"]): ShareExport {
@@ -48,7 +59,7 @@ test("an HTML export is built from the items with the pages theme", () => {
     exported({ kind: "items", items: [{ kind: "reply", text: "hi" }] }),
     "html",
     THEME,
-    renderShareHtml,
+    html,
   );
 
   assert.equal(built.kind, "ok");
@@ -57,12 +68,7 @@ test("an HTML export is built from the items with the pages theme", () => {
 });
 
 test("an HTML export without a readable theme fails instead of guessing colours", () => {
-  const built = buildShareFile(
-    exported({ kind: "items", items: [] }),
-    "html",
-    null,
-    renderShareHtml,
-  );
+  const built = buildShareFile(exported({ kind: "items", items: [] }), "html", null, html);
 
   assert.deepEqual(built, { kind: "failed", reason: "The page's colours could not be read." });
 });
@@ -70,7 +76,7 @@ test("an HTML export without a readable theme fails instead of guessing colours"
 test("a reply in the other format than asked fails instead of being converted", () => {
   const markdown = exported({ kind: "markdown", text: "x" });
 
-  assert.equal(buildShareFile(markdown, "html", THEME, renderShareHtml).kind, "failed");
+  assert.equal(buildShareFile(markdown, "html", THEME, html).kind, "failed");
   assert.equal(
     buildShareFile(exported({ kind: "items", items: [] }), "markdown", null, null).kind,
     "failed",

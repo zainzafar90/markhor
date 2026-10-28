@@ -1,4 +1,6 @@
 import type { Harness } from "../contract/harness-contract.ts";
+import type { GroupPlacement } from "../contract/chat-group-request-contract.ts";
+import { SETUP_SCRIPT, type ProjectScript } from "../contract/project-script-contract.ts";
 import type { AgentLimits } from "../contract/usage-limits-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { agentLimitsView, type WindowView } from "../usage/usage-limit-model.ts";
@@ -9,6 +11,24 @@ type OpenWindow = WindowView & { reset: { kind: "ahead"; iso: string; text: stri
 
 export function runAtOnceText(count: number): string {
   return `${count} agents will run at once`;
+}
+
+export function setupRunsText(
+  count: number,
+  placement: GroupPlacement | null,
+  scripts: readonly ProjectScript[],
+): string | null {
+  if (
+    placement !== "worktree" ||
+    count < 2 ||
+    !scripts.some((script) => script.name === SETUP_SCRIPT)
+  ) {
+    return null;
+  }
+
+  const setups = count - 1;
+
+  return `${setups} setup ${setups === 1 ? "run" : "runs"}`;
 }
 
 function isOpen(window: WindowView): window is OpenWindow {

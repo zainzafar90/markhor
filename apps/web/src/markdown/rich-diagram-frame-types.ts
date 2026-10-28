@@ -26,3 +26,11 @@ export type FrameClientOptions = {
 export type Drawing = { result: Promise<DiagramResult>; cancel(): void };
 
 export type FrameClient = { draw(source: string, theme: DiagramTheme): Drawing };
+
+export type FrameJob = {
+  id: number;
+  source: string;
+  theme: DiagramTheme;
+  settled: boolean;
+  settle(result: DiagramResult): void;
+};

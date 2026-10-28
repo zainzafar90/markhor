@@ -84,3 +84,15 @@ test("a lookalike host is not the PR's host", () => {
 test("without a readable PR url every link is removed", () => {
   assert.equal(keepOwnLinks("https://github.com/a", "not a url"), "[link removed]");
 });
+
+test("sanitizing preserves visible Unicode around every hidden range boundary", () => {
+  const hidden = [
+    0, 8, 11, 31, 127, 159, 173, 1564, 6158, 8203, 8207, 8234, 8238, 8288, 8303, 65279, 917504,
+    917631,
+  ];
+  const visible = "café 漢字 😀 \u000a\u200a\u2010\u2029\u202f\u205f\u2070";
+
+  assert.equal(sanitize(visible), visible);
+  assert.equal(sanitize(hidden.map((point) => String.fromCodePoint(point)).join("")), "");
+  assert.equal(sanitize("ok".repeat(50_000)), "ok".repeat(50_000));
+});

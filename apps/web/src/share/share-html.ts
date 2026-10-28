@@ -1,5 +1,5 @@
 import type { ShareItem } from "../contract/share-contract.ts";
-import { parseMarkdown } from "../markdown/markdown-parse.ts";
+import type { MdDocument } from "../markdown/markdown-tree.ts";
 import { untrustedBlocks } from "../markdown/markdown-untrusted.ts";
 import { escapeHtml, escapeText } from "./share-html-escape.ts";
 import { blocksHtml } from "./share-html-markdown.ts";
@@ -11,8 +11,13 @@ export type { ShareTheme } from "./share-html-style.ts";
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'";
 
 /* replies are untrusted: loads are stripped */
-function replyHtml(text: string): string {
-  const document = parseMarkdown(text, false);
+function replyHtml(text: string, replies: ReadonlyMap<string, MdDocument>): string {
+  const document = replies.get(text);
+
+  if (document === undefined) {
+    throw new Error("The reply has not been prepared.");
+  }
+
   const body = blocksHtml(untrustedBlocks(document.blocks));
 
   if (document.omitted === 0) {
@@ -42,7 +47,7 @@ function userHtml(item: Extract<ShareItem, { kind: "user" }>): string {
   return `<h2>You${when}${star}</h2>\n<div class="user">${escapeText(item.text)}</div>${images}`;
 }
 
-function itemHtml(item: ShareItem): string {
+function itemHtml(item: ShareItem, replies: ReadonlyMap<string, MdDocument>): string {
   switch (item.kind) {
     case "user": {
       return userHtml(item);
@@ -51,7 +56,7 @@ function itemHtml(item: ShareItem): string {
       return `<p class="agent">${escapeText(`${item.agent} · ${item.model}`)}</p>`;
     }
     case "reply": {
-      return replyHtml(item.text);
+      return replyHtml(item.text, replies);
     }
     case "tool": {
       const output =
@@ -69,11 +74,10 @@ function itemHtml(item: ShareItem): string {
 }
 
 /* deterministic: same input, same bytes */
-export function renderShareHtml(input: {
-  title: string;
-  items: readonly ShareItem[];
-  theme: ShareTheme;
-}): string {
+export function renderShareHtml(
+  input: { title: string; items: readonly ShareItem[]; theme: ShareTheme },
+  replies: ReadonlyMap<string, MdDocument>,
+): string {
   const title = escapeHtml(input.title);
 
   return `<!doctype html>
@@ -89,7 +93,7 @@ ${shareStyle(input.theme)}</style>
 <body>
 <main>
 <h1>${title}</h1>
-${input.items.map(itemHtml).join("\n")}
+${input.items.map((item) => itemHtml(item, replies)).join("\n")}
 </main>
 </body>
 </html>

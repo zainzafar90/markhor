@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ShareItem } from "../contract/share-contract.ts";
+import { parseMarkdown } from "../markdown/markdown-parse.ts";
 import { renderShareHtml, type ShareTheme } from "./share-html.ts";
 
 const THEME: ShareTheme = {
@@ -27,7 +28,13 @@ const HOSTILE = [
 ].join("\n\n");
 
 function page(items: readonly ShareItem[], title = "A chat"): string {
-  return renderShareHtml({ title, items, theme: THEME });
+  const replies = new Map(
+    items
+      .filter((item) => item.kind === "reply")
+      .map((item) => [item.text, parseMarkdown(item.text, false)]),
+  );
+
+  return renderShareHtml({ title, items, theme: THEME }, replies);
 }
 
 function reply(text: string): ShareItem {
@@ -37,6 +44,16 @@ function reply(text: string): ShareItem {
 function user(text: string): ShareItem {
   return { kind: "user", time: "2026-10-26 09:14", text, starred: false, attachments: [] };
 }
+
+test("HTML export reuses prepared Markdown trees instead of parsing replies again", () => {
+  const replies = new Map([["source", parseMarkdown("**prepared**", false)]]);
+  const html = renderShareHtml({ title: "Chat", items: [reply("source")], theme: THEME }, replies);
+
+  assert.match(html, /<strong>prepared<\/strong>/);
+  assert.throws(() =>
+    renderShareHtml({ title: "Chat", items: [reply("source")], theme: THEME }, new Map()),
+  );
+});
 
 test("a hostile reply cannot add a script, a frame, an image or an event handler", () => {
   const html = page([reply(HOSTILE)]);

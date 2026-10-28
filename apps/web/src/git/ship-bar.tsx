@@ -1,10 +1,11 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import { BranchMenu } from "./branch-menu.tsx";
 import type { MergeMethod } from "../contract/git-action-contract.ts";
+import { useCommitDraft } from "./commit-draft.ts";
 import { CommitBox } from "./commit-box.tsx";
 import { MergeSplitButton } from "./merge-split-button.tsx";
 import { progressLabel } from "./git-progress.ts";
@@ -60,7 +61,7 @@ export function ShipBar(props: {
 }): ReactElement {
   const session = useAppSession();
   const { status } = props.bar;
-  const [committing, setCommitting] = useState(false);
+  const [draft, setDraft] = useCommitDraft(session.environment.key, props.conversationId);
   const { state, run, answer, reset } = useGitAction(session, props.conversationId, {
     envLabel: props.envLabel,
     baseBranch: status?.base_branch,
@@ -88,7 +89,7 @@ export function ShipBar(props: {
   };
   const press = (id: ShipActionId): void => {
     if (id === "commit") {
-      setCommitting(true);
+      setDraft(draft ?? { edited: null, unticked: [] });
     } else if (id === "publish") {
       run({ action: "publish", body: { message: null, confirmed: false } });
     } else if (id === "pr") {
@@ -150,15 +151,17 @@ export function ShipBar(props: {
           />
         )}
       </div>
-      {committing && (
+      {draft !== null && (
         <CommitBox
           title={props.title}
+          draft={draft}
+          onDraft={setDraft}
           files={status.files}
           truncated={status.files_truncated}
           busy={busy}
-          onCancel={() => setCommitting(false)}
+          onCancel={() => setDraft(null)}
           onCommit={(body) => {
-            setCommitting(false);
+            setDraft(null);
             run({ action: "commit", body });
           }}
         />
