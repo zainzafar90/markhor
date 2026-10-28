@@ -11,6 +11,7 @@ use zenro_contract::ids::TerminalId;
 
 use support::terminal::{Shell, Watch, chat, list, open};
 use support::terminal_world::{gone, server, start_job, terminal_client};
+use support::workspace::{git, home, make_repo, open_project, worktree_chat};
 
 #[tokio::test]
 async fn close_ends_a_background_job_and_the_stream_says_closed() {
@@ -110,6 +111,33 @@ async fn archiving_the_chat_ends_its_terminals_and_their_jobs() {
     assert_eq!(end.reason, EndReason::ChatArchived);
     assert!(gone(job).await);
     assert!(list(&client, chat_id).await.terminals.is_empty());
+}
+
+#[tokio::test]
+async fn archiving_ends_the_terminals_even_when_removing_the_worktree_fails() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let client = terminal_client(&server);
+    let repo = make_repo(&home(&server).join("site"));
+    let project = open_project(&client, &repo).await;
+    let (chat_id, created) = worktree_chat(&client, project).await;
+    let folder = created["cwd"].as_str().unwrap().to_owned();
+    let shell = Shell::start(&client, chat_id).await;
+    let mut watch = Watch::open(&client, shell.id, None).await;
+
+    git(&repo, &["worktree", "lock", &folder]);
+
+    let archived = client
+        .post(
+            &format!("/v1/conversations/{chat_id}/archive"),
+            &json!({ "remove_worktree": true }),
+        )
+        .await;
+    let ended = watch.until_event("ended").await;
+    let end: TerminalEnd = serde_json::from_str(&ended.data).unwrap();
+
+    assert!(archived.status >= 400, "{}", archived.body);
+    assert_eq!(end.reason, EndReason::ChatArchived);
 }
 
 #[tokio::test]

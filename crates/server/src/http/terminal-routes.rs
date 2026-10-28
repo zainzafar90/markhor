@@ -124,7 +124,7 @@ async fn get_terminals(
 
     Ok(Json(TerminalList {
         environment_id: env,
-        terminals: app.terminals.list(conversation),
+        terminals: app.terminals.list(conversation).await,
     }))
 }
 
