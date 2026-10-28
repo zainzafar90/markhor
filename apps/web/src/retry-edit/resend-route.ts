@@ -15,7 +15,11 @@ export type ResendRoute =
 
 const OFFERED = new Set<UserBlock["status"]>(["completed", "failed", "interrupted"]);
 
-export function resendGate(block: UserBlock, kind: ResendKind): ResendGate {
+export function resendGate(
+  block: UserBlock,
+  kind: ResendKind,
+  preview?: RewindPreview,
+): ResendGate {
   if (!canRewindTo(block)) {
     return { kind: "hidden" };
   }
@@ -37,6 +41,10 @@ export function resendGate(block: UserBlock, kind: ResendKind): ResendGate {
 
   if (kind === "edit" && block.text === "") {
     return { kind: "off", reason: "The message text is still loading" };
+  }
+
+  if (preview?.chat.state === "unavailable") {
+    return { kind: "off", reason: preview.chat.reason };
   }
 
   return { kind: "on" };

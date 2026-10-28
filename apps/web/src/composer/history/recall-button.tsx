@@ -21,11 +21,7 @@ export function RecallButton(props: {
       aria-label="Recall an earlier message"
       onPointerDown={(event) => event.preventDefault()}
       onClick={() => {
-        const next = history.step("back");
-
-        if (next !== null) {
-          draft.restoreText(next);
-        }
+        history.step("back", draft.restoreText);
       }}
     >
       Recall

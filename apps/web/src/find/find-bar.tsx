@@ -24,7 +24,7 @@ function notes(view: FindView): string[] {
   const shown: string[] = [];
 
   if (view.cut) {
-    shown.push("Search is limited to 200 characters.");
+    shown.push("Search is limited to 200 characters and 32 words.");
   }
 
   if (status.kind === "loaded-only") {

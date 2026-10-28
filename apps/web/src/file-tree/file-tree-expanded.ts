@@ -1,6 +1,7 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 import { readKey, writeKey } from "../settings/device-setting-store.ts";
 import type { FileTree } from "./file-tree-build.ts";
+import { remapExpanded } from "./file-tree-expansion.ts";
 
 /* open folders kept per chat; the rest are forgotten */
 export const MAX_STORED = 2_000;
@@ -13,20 +14,6 @@ export function fileTreeServerPrefix(envKey: string): string {
 
 export function fileTreeStorageKey(chatKey: string): string {
   return KEY_PREFIX + chatKey;
-}
-
-function folderPaths(tree: FileTree): Set<string> {
-  const found = new Set<string>();
-  const stack = [...tree.root.children];
-
-  for (let node = stack.pop(); node !== undefined; node = stack.pop()) {
-    if (node.kind === "dir") {
-      found.add(node.path);
-      stack.push(...node.children);
-    }
-  }
-
-  return found;
 }
 
 function stringList(value: unknown): string[] {
@@ -61,9 +48,7 @@ export function readExpanded(
     return new Set();
   }
 
-  const present = folderPaths(tree);
-
-  return new Set(stored.filter((path) => present.has(path)));
+  return remapExpanded(tree, new Set(stored));
 }
 
 export function saveExpanded(

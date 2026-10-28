@@ -1,8 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "../art/icon.tsx";
+import { apiValue } from "../api/api-value.ts";
+import { useAppSession } from "../app/app-context.tsx";
 import type { Block } from "../contract/block-contract.ts";
+import { envRootKey } from "../environments/env-query-keys.ts";
 import { useFlash } from "../markdown/use-flash.ts";
 import { resendCopy } from "../rewind/rewind-copy.ts";
 import { RewindDialog } from "../rewind/rewind-dialog.tsx";
@@ -39,11 +43,24 @@ export function ResendButtons(props: {
   onEdit(): void;
 }): ReactElement | null {
   const { store, block, resend } = props;
+  const session = useAppSession();
+  const preview = useQuery({
+    queryKey: [
+      ...envRootKey(session.environment.key),
+      "resend-preview",
+      store.conversationId,
+      block.block_id,
+    ],
+    queryFn: () =>
+      apiValue(session, session.api.previewRewind(store.conversationId, block.block_id)),
+    enabled: false,
+    retry: false,
+  });
   const [note, say] = useFlash<string>();
   const activeRun = useActiveRunId(store) !== null;
   const chatGate = useChatGate(store, activeRun);
-  const retry = resendGate(block, "retry");
-  const edit = resendGate(block, "edit");
+  const retry = resendGate(block, "retry", preview.data);
+  const edit = resendGate(block, "edit", preview.data);
   const confirming = resend.state.kind === "confirm" ? resend.state : null;
 
   if (retry.kind === "hidden") {
@@ -72,6 +89,8 @@ export function ResendButtons(props: {
         aria-disabled={reason !== null || busy || undefined}
         aria-busy={(kind === "retry" && busy) || undefined}
         title={reason ?? LABEL[kind]}
+        onPointerEnter={() => void preview.refetch()}
+        onFocus={() => void preview.refetch()}
         onClick={() => {
           if (reason !== null) {
             say(reason);

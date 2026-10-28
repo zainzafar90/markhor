@@ -1,28 +1,18 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
-import type { Block } from "../../contract/block-contract.ts";
 import type { TranscriptStore } from "../../transcript/transcript-store.ts";
+import type { ComposerText } from "../use-composer-text.ts";
 import { caretEdges } from "./caret-line.ts";
-import { recallStep, sentPrompts, stillRecalled, type HistoryCursor } from "./prompt-history.ts";
+import { recallStep, stillRecalled, type HistoryCursor } from "./prompt-history.ts";
+import { earlierPrompt, loadedPrompts } from "./prompt-history-load.ts";
 
 export type PromptHistory = {
   /* a recalled prompt is on screen, unedited */
   recalling: boolean;
   hasPrompts: boolean;
   canRecall(direction: "back" | "forward", box: HTMLTextAreaElement | null): boolean;
-  /* the text to show, or null to stay */
-  step(direction: "back" | "forward"): string | null;
+  step(direction: "back" | "forward", apply: (text: string) => void): void;
 };
-
-function* loaded(store: TranscriptStore): Generator<Block> {
-  for (const id of store.blocks.order()) {
-    const block = store.blocks.get(id);
-
-    if (block) {
-      yield block;
-    }
-  }
-}
 
 /* newest first: the last user block is near the end */
 function hasUserBlock(store: TranscriptStore): boolean {
@@ -38,8 +28,10 @@ function hasUserBlock(store: TranscriptStore): boolean {
 }
 
 /* built from the chat's own sent messages, on demand */
-export function usePromptHistory(store: TranscriptStore, text: string): PromptHistory {
+export function usePromptHistory(store: TranscriptStore, draft: ComposerText): PromptHistory {
+  const text = draft.text;
   const [cursor, setCursor] = useState<HistoryCursor | null>(null);
+  const loading = useRef(false);
   const live = stillRecalled(cursor, text);
 
   /* an edit ends history mode for good, even if the text returns */
@@ -47,7 +39,9 @@ export function usePromptHistory(store: TranscriptStore, text: string): PromptHi
     setCursor(live);
   }
 
-  const hasPrompts = useSyncExternalStore(store.blocks.subscribeOrder, () => hasUserBlock(store));
+  const hasLoaded = useSyncExternalStore(store.blocks.subscribeOrder, () => hasUserBlock(store));
+  const phase = useSyncExternalStore(store.subscribePhase, store.phase);
+  const hasPrompts = hasLoaded || (phase.kind === "ready" && phase.hasOlder);
 
   function canRecall(direction: "back" | "forward", box: HTMLTextAreaElement | null): boolean {
     if (store.blocks.newestAwaiting() !== null) {
@@ -67,28 +61,46 @@ export function usePromptHistory(store: TranscriptStore, text: string): PromptHi
     return direction === "back" ? edges.first : edges.last;
   }
 
-  function step(direction: "back" | "forward"): string | null {
-    const next = recallStep(
-      sentPrompts(loaded(store)),
+  async function step(direction: "back" | "forward", apply: (text: string) => void): Promise<void> {
+    if (loading.current) {
+      return;
+    }
+
+    const revision = draft.revision();
+    let next = recallStep(
+      loadedPrompts(store),
       live,
       direction,
       store.blocks.newestAwaiting() !== null,
     );
 
+    if (next.kind === "stay" && direction === "back") {
+      loading.current = true;
+      next = await earlierPrompt(store, live, () => draft.revision() !== revision);
+      loading.current = false;
+    }
+
     switch (next.kind) {
       case "show": {
         setCursor(next.cursor);
-        return next.cursor.shown;
+        apply(next.cursor.shown);
+        return;
       }
       case "clear": {
         setCursor(null);
-        return "";
+        apply("");
+        return;
       }
       case "stay": {
-        return null;
+        return;
       }
     }
   }
 
-  return { recalling: live !== null, hasPrompts, canRecall, step };
+  return {
+    recalling: live !== null,
+    hasPrompts,
+    canRecall,
+    step: (direction, apply) => void step(direction, apply),
+  };
 }

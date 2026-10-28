@@ -55,7 +55,7 @@ export function Composer(props: {
   const { text, input, handlers } = draft;
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
-  const history = usePromptHistory(props.store, text);
+  const history = usePromptHistory(props.store, draft);
   const stash = useComposerStash(draft, props.conversationId);
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);

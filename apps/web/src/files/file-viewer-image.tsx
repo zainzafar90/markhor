@@ -8,6 +8,7 @@ import type { RootId } from "../contract/folder-files-contract.ts";
 import type { LoadedImage } from "./file-image-loaded.ts";
 import { fileImageKey } from "./file-read-keys.ts";
 import { useImageSource } from "./use-image-source.ts";
+import { FileCacheStatus } from "./file-cache-status.tsx";
 
 type Size = { width: number; height: number };
 
@@ -55,6 +56,7 @@ export function FileImageView(props: {
 
   return (
     <div className="file-image">
+      <FileCacheStatus updatedAt={image.dataUpdatedAt} />
       <p className="panel-muted file-viewer-note tabular">
         {typeLabel(image.data)} · {formatBytes(image.data.size)}
         {size && size.width > 0 && ` · ${size.width} × ${size.height}`}

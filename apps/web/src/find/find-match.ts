@@ -21,8 +21,14 @@ export function settleMs(query: string, debounceMs: number): number {
 /* a longer paste is cut, and the bar says so */
 export function clipQuery(raw: string): { query: string; cut: boolean } {
   const chars = [...raw];
+  const clipped = chars.slice(0, MAX_FIND_CHARS).join("");
+  const words = [...clipped.matchAll(/[\p{Alphabetic}\p{N}]+/gu)];
+  const extra = words[MAX_WORDS];
 
-  return { query: chars.slice(0, MAX_FIND_CHARS).join(""), cut: chars.length > MAX_FIND_CHARS };
+  return {
+    query: extra ? clipped.slice(0, extra.index).trimEnd() : clipped,
+    cut: chars.length > MAX_FIND_CHARS || extra !== undefined,
+  };
 }
 
 /* lowercased letter and digit runs, in order */

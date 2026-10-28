@@ -11,30 +11,18 @@ import {
   replyTray,
   useReplyComments,
 } from "../reply-comments/use-reply-comments.ts";
-import { chooseSend, defaultMode, type SteerMode } from "../steer/steer-gate.ts";
+import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
 import { restoreIntoComposer } from "../steer/steer-restore-composer.ts";
-import { useComposerSteer, type ComposerSteer } from "../steer/use-composer-steer.ts";
+import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
+import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
-export type ComposerSubmit = {
-  canSend: boolean;
-  /* why Send waits, when it does */
-  waiting: string | null;
-  error: string | null;
-  /* the default now; setting: the saved choice */
-  mode: SteerMode;
-  setting: SteerMode;
-  steer: ComposerSteer;
-  submit(other: boolean): void;
-  steerNow(): void;
-  sendAsNew(): void;
-  stop(): void;
-};
+export type { ComposerSubmit } from "./composer-submit-state.ts";
 
 const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
 
@@ -62,6 +50,7 @@ export function useComposerSubmit(input: {
   const mode = defaultMode(setting, useNewestAwaiting(store) !== null);
   const [error, setError] = useState<string | null>(null);
   const comments = useReplyComments(conversationId);
+  const steerRevision = useRef<number | null>(null);
   const text = foldComments(draft.text, comments);
   const sendable = tiles.filter(isSendable);
   const uploading = tiles.some(isUploading);
@@ -72,7 +61,10 @@ export function useComposerSubmit(input: {
     text,
     staged: tiles.length,
     onStored: (stored) => {
-      if (foldComments(draft.read(), replyTray.read(conversationId)) === stored) {
+      if (
+        draft.revision() === steerRevision.current &&
+        foldComments(draft.read(), replyTray.read(conversationId)) === stored
+      ) {
         draft.set("");
         replyTray.clear(conversationId);
       }
@@ -105,7 +97,7 @@ export function useComposerSubmit(input: {
       images_as_files: input.imagesAsFiles && images,
     };
 
-    const sent = submittedOf(draft.text, tiles, comments);
+    const sent = submittedOf(draft.text, tiles, comments, draft.revision());
 
     if (fanOut.armed) {
       fanOut.send(
@@ -133,13 +125,20 @@ export function useComposerSubmit(input: {
 
   /* the text stays until the server stored it */
   function runSteer(runId: string): void {
+    if (steerRevision.current !== null || steer.state.kind === "sending") {
+      return;
+    }
+
     if (sendTooLong(text)) {
       setError(TOO_LONG);
       return;
     }
 
     setError(null);
-    void steer.steer(runId, text, input.model);
+    steerRevision.current = draft.revision();
+    void steer.steer(runId, text, input.model).finally(() => {
+      steerRevision.current = null;
+    });
   }
 
   const result: ComposerSubmit = {

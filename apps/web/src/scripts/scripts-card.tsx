@@ -6,10 +6,11 @@ import type { ProjectScript, ScriptRun } from "../contract/project-script-contra
 import { PanelCard } from "../git/panel-card.tsx";
 import { projectScriptsQuery, scriptRunsQuery } from "./script-queries.ts";
 import { ScriptRunOutput } from "./script-run-output.tsx";
+import { scriptRows } from "./script-rows.ts";
 import { useLaunchError, useScriptLauncher, useScriptStopper } from "./use-script-launcher.ts";
 
 function ScriptRow(props: {
-  script: ProjectScript;
+  script: ProjectScript | null;
   run: ScriptRun | undefined;
   onRun(): void;
   onStop(runId: string): void;
@@ -21,9 +22,9 @@ function ScriptRow(props: {
   return (
     <li className="script-row">
       <div className="script-row-head">
-        <span className="script-row-name">{script.name}</span>
-        <code className="script-row-command" title={script.command}>
-          {script.command}
+        <span className="script-row-name">{script?.name ?? run?.name}</span>
+        <code className="script-row-command" title={run?.command ?? script?.command}>
+          {run?.command ?? script?.command}
         </code>
         {running && run ? (
           <button type="button" className="button" onClick={() => props.onStop(run.run_id)}>
@@ -58,7 +59,7 @@ export function ScriptsCard(props: {
   const launch = useScriptLauncher();
   const stop = useScriptStopper();
   const problem = useLaunchError(props.conversationId);
-  const list = scripts.data ?? [];
+  const list = scriptRows(scripts.data ?? [], runs.data ?? []);
 
   return (
     <PanelCard title="Scripts">
@@ -76,12 +77,16 @@ export function ScriptsCard(props: {
       )}
       {list.length > 0 && (
         <ul className="script-rows">
-          {list.map((script) => (
+          {list.map(({ script, run }) => (
             <ScriptRow
-              key={script.name}
+              key={script?.name ?? run?.run_id}
               script={script}
-              run={runs.data?.find((run) => run.name === script.name)}
-              onRun={() => launch(props.conversationId, script.name)}
+              run={run}
+              onRun={() => {
+                if (script) {
+                  launch(props.conversationId, script.name);
+                }
+              }}
               onStop={(runId) => stop(props.conversationId, runId)}
               onOpenPreview={props.onOpenPreview}
             />

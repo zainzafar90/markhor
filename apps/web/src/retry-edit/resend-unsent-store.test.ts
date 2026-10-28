@@ -127,12 +127,15 @@ test("an upgrade never touches an intent another tab stored meanwhile", () => {
   storage.setItem("zenro.resend-unsent:c1", "my old edit");
   createUnsentStore(storage).begin("c1", "new edit", REQUEST);
 
-  const ids = createUnsentStore(storage)
-    .list("c1")
-    .map((each) => each.id)
-    .toSorted();
+  const records = createUnsentStore(storage).list("c1");
+  const migrated = records.find((each) => each.text === "my old edit");
 
-  assert.deepEqual(ids, [REQUEST.command_id, "legacy"]);
+  assert.equal(migrated?.id, `legacy-${migrated?.sendId}`);
+
+  assert.deepEqual(
+    records.map((each) => each.id).toSorted(),
+    [REQUEST.command_id, migrated?.id].toSorted(),
+  );
 });
 
 test("a change made behind the store shows after refreshAll and not before", () => {

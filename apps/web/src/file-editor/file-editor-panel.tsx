@@ -16,6 +16,7 @@ import { FileEditorSurface } from "./file-editor-surface.tsx";
 import { useFileDraft } from "./use-file-draft.ts";
 import { useFileEditor } from "./use-file-editor.ts";
 import { useLatest } from "../ui/use-latest.ts";
+import { useFileDirty } from "./use-file-dirty.ts";
 
 /* wrapping a huge file costs every key */
 const WRAP_LIMIT_CHARS = 200_000;
@@ -26,6 +27,7 @@ export type FileEditorPanelProps = {
   disk: SaveBase;
   initialScroll: number;
   onExit(): void;
+  onDirtyChange?(dirty: boolean): void;
 };
 
 function useUnloadGuard(dirty: boolean): void {
@@ -62,6 +64,7 @@ export function FileEditorPanel(props: FileEditorPanelProps): ReactElement {
   const running = useRunActive(conversationId);
 
   useUnloadGuard(dirty);
+  useFileDirty(dirty, props.onDirtyChange);
 
   useEffect(
     () =>

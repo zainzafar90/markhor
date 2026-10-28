@@ -12,12 +12,14 @@ import {
 import { readDraft, writeDraft } from "./composer-draft.ts";
 import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
 import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
+import { isDismissed, type DismissedTrigger } from "./trigger/composer-dismissal.ts";
 
 export type ComposerText = {
   input: RefObject<HTMLTextAreaElement | null>;
   text: string;
   /* the text now, for answers that arrive later */
   read(): string;
+  revision(): number;
   /* null when closed or dismissed with Escape */
   trigger: ComposerTrigger | null;
   set(next: string, caret?: number): void;
@@ -43,16 +45,20 @@ export function useComposerText(conversationId: string): ComposerText {
   const [caret, setCaret] = useState(text.length);
   const [composing, setComposing] = useState(false);
   /* the trigger's own char: gone means not dismissed */
-  const [dismissed, setDismissed] = useState<{ start: number; char: string } | null>(null);
+  const [dismissed, setDismissed] = useState<DismissedTrigger | null>(null);
   const placeCaret = useRef<number | null>(null);
   const current = useRef(text);
+  const revision = useRef(0);
   const [focused, setFocused] = useState(false);
   const found = useMemo(
     () => (focused ? findTrigger(text, caret, composing) : null),
     [focused, text, caret, composing],
   );
 
-  if (dismissed !== null && text[dismissed.start] !== dismissed.char) {
+  if (
+    dismissed !== null &&
+    (text[dismissed.start] !== dismissed.char || (found !== null && !isDismissed(found, dismissed)))
+  ) {
     setDismissed(null);
   }
 
@@ -74,6 +80,7 @@ export function useComposerText(conversationId: string): ComposerText {
         setText((now) => {
           const next = withSnippet(now, snippet);
 
+          revision.current += 1;
           writeDraft(conversationId, next);
           placeCaret.current = next.length;
           return next;
@@ -90,6 +97,7 @@ export function useComposerText(conversationId: string): ComposerText {
         setText((now) => {
           const next = change(now);
 
+          revision.current += 1;
           writeDraft(conversationId, next);
           placeCaret.current = next.length;
           return next;
@@ -99,6 +107,7 @@ export function useComposerText(conversationId: string): ComposerText {
   );
 
   function set(next: string, at = next.length): void {
+    revision.current += 1;
     setText(next);
     setCaret(at);
     writeDraft(conversationId, next);
@@ -110,23 +119,39 @@ export function useComposerText(conversationId: string): ComposerText {
     input,
     text,
     read: () => current.current,
-    trigger: found && found.start !== dismissed?.start ? found : null,
+    revision: () => revision.current,
+    trigger: isDismissed(found, dismissed) ? null : found,
     set,
     restoreText(next) {
       const opened = findTrigger(next, next.length, false);
 
       set(next);
-      setDismissed(opened && { start: opened.start, char: next[opened.start] ?? "" });
+      setDismissed(
+        opened && { start: opened.start, char: next[opened.start] ?? "", query: opened.query },
+      );
     },
     replace(start, end, insert, keepOpen) {
       set(`${text.slice(0, start)}${insert}${text.slice(end)}`, start + insert.length);
-      setDismissed(keepOpen ? null : { start, char: text[start] ?? "" });
+      setDismissed(
+        keepOpen
+          ? null
+          : {
+              start,
+              char: text[start] ?? "",
+              query: findTrigger(insert, insert.length, false)?.query ?? "",
+            },
+      );
     },
-    dismiss: () => setDismissed(found && { start: found.start, char: text[found.start] ?? "" }),
+    dismiss: () =>
+      setDismissed(
+        found && { start: found.start, char: text[found.start] ?? "", query: found.query },
+      ),
     handlers: {
       onChange(event) {
+        revision.current += 1;
         setText(event.target.value);
         setCaret(event.target.selectionStart);
+        current.current = event.target.value;
         writeDraft(conversationId, event.target.value);
       },
       onSelect: (event) => setCaret(event.currentTarget.selectionStart),

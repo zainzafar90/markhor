@@ -34,6 +34,15 @@ test("an empty query lists the top level only", () => {
   assert.deepEqual(paths(""), ["docs/", "src/", "README.md"]);
 });
 
+test("subsequence matches rank below contiguous matches", () => {
+  const items = mentionIndex(["src/use-mention-rows.ts", "src/umr.ts"]);
+
+  assert.deepEqual(
+    rankMentions(items, "umr").entries.map((item) => item.path),
+    ["src/umr.ts", "src/use-mention-rows.ts"],
+  );
+});
+
 test("big folders are cut at the limit and say there is more", () => {
   const many = mentionIndex(Array.from({ length: 30_000 }, (_, at) => `pkg/f${at}.ts`));
   const ranked = rankMentions(many, "f1");
