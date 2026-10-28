@@ -1,8 +1,8 @@
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::ChildStdout;
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::agent_stdout_lines::AgentLines;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::warm::{Parking, WarmRelease, released};
 
@@ -14,7 +14,7 @@ use crate::parked_pi::ParkedPi;
 use crate::stderr_drain::StderrDrain;
 use crate::stdin::{StdinLink, spawn_writer};
 
-pub type StdoutLines = Lines<BufReader<ChildStdout>>;
+pub type StdoutLines = AgentLines<ChildStdout>;
 
 /* fields drop in order: kill, then remove guard */
 pub struct LivePi {
@@ -60,7 +60,7 @@ impl LivePi {
         };
 
         Ok(Self {
-            lines: BufReader::new(stdout).lines(),
+            lines: AgentLines::new(stdout),
             stdin: spawn_writer(stdin, &mut tasks),
             stderr,
             _tasks: tasks,

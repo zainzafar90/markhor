@@ -6,7 +6,7 @@ use zenro_contract::ids::NativeSessionId;
 use crate::context_window::stats_fill;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
-use crate::retry::endless_retry;
+use crate::retry::storm_after;
 use crate::session_state::switched_session;
 use crate::wire::{
     CLEAR_ID, COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, parse_frame, text_at,
@@ -26,7 +26,11 @@ impl Driver {
     pub fn on_line(&mut self, line: &str) -> Option<Outcome> {
         let frame = parse_frame(line);
 
-        if !matches!(&frame, Ok(Frame::Event { kind, body }) if endless_retry(kind, body)) {
+        if let Ok(Frame::Event { kind, body }) = &frame {
+            self.retry_storm = storm_after(self.retry_storm, kind, body);
+        }
+
+        if !self.retry_storm {
             self.last_output = Instant::now();
         }
 

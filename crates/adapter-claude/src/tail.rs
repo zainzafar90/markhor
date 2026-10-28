@@ -4,7 +4,6 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use serde::Deserialize;
-use serde_json::Value;
 use zenro_contract::adapter::{CutError, TailQuery};
 use zenro_contract::ids::RunId;
 
@@ -60,7 +59,7 @@ fn find_tail(
 
         let entry = match serde_json::from_str::<Slim>(&line) {
             Ok(entry) => entry,
-            Err(error) if found && serde_json::from_str::<Value>(&line).is_err() => {
+            Err(error) if found => {
                 return Err(CutError::Unreadable(format!(
                     "Claude's history has an unreadable record: {error}"
                 )));

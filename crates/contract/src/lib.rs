@@ -16,6 +16,8 @@ pub mod agent_commands;
 pub mod agent_controls;
 #[path = "agent-mcp.rs"]
 pub mod agent_mcp;
+#[path = "agent-stdout-lines.rs"]
+pub mod agent_stdout_lines;
 #[path = "agent-version.rs"]
 pub mod agent_version;
 #[path = "agent-version-run.rs"]
@@ -114,6 +116,8 @@ pub mod session_store;
 #[path = "session-window.rs"]
 mod session_window;
 pub mod share;
+#[path = "stderr-drain.rs"]
+pub mod stderr_drain;
 #[path = "stderr-line.rs"]
 mod stderr_line;
 #[path = "stderr-redact.rs"]
