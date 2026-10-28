@@ -62,6 +62,8 @@ mod restore_tree;
 mod rows;
 #[path = "checkpoint-scratch.rs"]
 mod scratch;
+#[path = "checkpoint-scratch-dirs.rs"]
+mod scratch_dirs;
 #[path = "checkpoint-scratch-expiry.rs"]
 mod scratch_expiry;
 #[path = "checkpoint-scratch-pin.rs"]
