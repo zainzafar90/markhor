@@ -21,8 +21,8 @@ export type Settled =
   | { kind: "continue"; queue: InputQueue }
   | { kind: "restarted"; queue: InputQueue };
 
-export function createInputQueue(clientId: string = uuidV7()): InputQueue {
-  return { clientId, nextSeq: 0, bytes: 0, writes: [] };
+export function createInputQueue(clientId: string = uuidV7(), nextSeq = 0): InputQueue {
+  return { clientId, nextSeq, bytes: 0, writes: [] };
 }
 
 export function enqueueInput(queue: InputQueue, bytes: Uint8Array): Enqueued {
