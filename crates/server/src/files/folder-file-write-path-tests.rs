@@ -54,6 +54,24 @@ fn a_git_part_is_refused_in_any_case() {
 }
 
 #[test]
+fn a_root_inside_dot_git_is_refused_for_writes_and_removals() {
+    let repo = real_tempdir();
+    let inner = repo.path().join(".git");
+
+    std::fs::create_dir(&inner).unwrap();
+    std::fs::write(inner.join("config"), "keep").unwrap();
+
+    let error = locate(&inner, "config", false).err().unwrap();
+
+    assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    assert_eq!(
+        remove_file(&inner, "config").unwrap_err().kind(),
+        ErrorKind::InvalidInput
+    );
+    assert_eq!(names(&inner), ["config"]);
+}
+
+#[test]
 fn absolute_parent_and_empty_paths_are_refused() {
     let root = real_tempdir();
 
