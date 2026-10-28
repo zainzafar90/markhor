@@ -7,7 +7,7 @@ use zenro_contract::ids::{ConversationId, TransferId};
 
 use support::client::Client;
 use support::flow::create_conversation;
-use support::hub::{add_peer, dir, zenro};
+use support::hub::{add_peer, device_id, dir, mint, zenro};
 use support::server::TestServer;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::move_world;
@@ -17,26 +17,6 @@ fn device_client(server: &TestServer, token: &str) -> Client {
         token: Some(token.to_owned()),
         ..server.client()
     }
-}
-
-fn device_id(server: &TestServer, name: &str) -> String {
-    let listed = zenro(&["device", "list", "--data-dir", dir(&server.data_dir)]).unwrap();
-
-    listed
-        .lines()
-        .find(|line| line.split('\t').nth(1) == Some(name))
-        .and_then(|line| line.split('\t').next())
-        .unwrap()
-        .to_owned()
-}
-
-fn mint(server: &TestServer, name: &str, extra: &[&str]) -> String {
-    let mut args = vec!["device", "add", name];
-
-    args.extend_from_slice(extra);
-    args.extend_from_slice(&["--data-dir", dir(&server.data_dir)]);
-
-    zenro(&args).unwrap()
 }
 
 async fn step_replies(client: &Client, chat: ConversationId) -> Vec<(String, u16, Value)> {
