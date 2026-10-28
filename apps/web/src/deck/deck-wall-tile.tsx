@@ -14,6 +14,8 @@ import { Decision } from "./deck-card-ask.tsx";
 import { ReplyField } from "./deck-peek-body.tsx";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import { DeckStepsBar } from "./deck-steps-bar.tsx";
+import type { PeekData } from "./deck-peek-query.ts";
+import { wallAgentLine } from "./deck-wall-model.ts";
 import { usePeekData } from "./use-deck-peek-data.ts";
 import "./deck-card.css";
 import "./deck-peek.css";
@@ -26,9 +28,13 @@ export type WallTileProps = {
   onOpen(): void;
 };
 
-function Decisions(props: { row: ChatRow; onOpen(): void }): ReactElement | null {
+function Decisions(props: {
+  row: ChatRow;
+  data: PeekData | undefined;
+  onOpen(): void;
+}): ReactElement | null {
   const { row } = props;
-  const data = usePeekData(row);
+  const { data } = props;
   const status = chatStatus(row);
   const ask = data?.ask ?? null;
 
@@ -75,8 +81,8 @@ function TileBody(props: WallTileProps): ReactElement {
   const { row, now } = props;
   const items = useTodoList(row.id);
   const summary = todoSummary(items);
-  const data = usePeekData(row);
-  const last = changeLine(data?.exchange.agent ?? null);
+  const { data, error } = usePeekData(row);
+  const last = wallAgentLine(data, error);
   const time = row.lastActivityAt === null ? null : relativeTime(row.lastActivityAt, now);
 
   return (
@@ -98,8 +104,8 @@ function TileBody(props: WallTileProps): ReactElement {
         />
         <DeckStepsBar items={items} />
       </div>
-      <p className="wall-tile-last">{last ?? "No words from the agent yet."}</p>
-      <Decisions row={row} onOpen={props.onOpen} />
+      <p className="wall-tile-last">{last}</p>
+      <Decisions data={data} row={row} onOpen={props.onOpen} />
       {props.selected && <ReplyField conversationId={row.id} />}
     </li>
   );

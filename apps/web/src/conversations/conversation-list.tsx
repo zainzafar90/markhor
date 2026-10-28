@@ -6,10 +6,10 @@ import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { showsChatsHeading } from "./sidebar-chats-heading.ts";
 import { SidebarItemView } from "./sidebar-item-view.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
+import { virtualizeItems } from "./conversation-list-model.ts";
 import "../styles/sidebar-agent-child.css";
 
-/* past this many lines only the visible ones mount */
-export const VIRTUALIZE_AFTER = 150;
+export { VIRTUALIZE_AFTER } from "./conversation-list-model.ts";
 
 const ESTIMATE: Record<SidebarItem["kind"], number> = {
   heading: 30,
@@ -112,7 +112,7 @@ export function ConversationList(props: {
   const noProjects = !props.items.some((item) => item.kind === "project");
   const items = props.items.filter((item) => shown(item, props.load, empty));
 
-  if (items.length > VIRTUALIZE_AFTER) {
+  if (virtualizeItems(items.length)) {
     return <VirtualItems items={items} />;
   }
 

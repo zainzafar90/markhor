@@ -1,52 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { summaryRows, type ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarModel } from "../shell/use-sidebar-model.ts";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
-import { buildDeck, slotKey, type Deck } from "./deck-model.ts";
+import { slotKey } from "./deck-model.ts";
+import { deckState, type DeckState } from "./deck-state-model.ts";
+
 import { walkAway } from "./away-store.ts";
 import { nextUp, observeWaits } from "./deck-next-up.ts";
 import { rememberDeckSlots, useDeckSlots } from "./deck-slots-store.ts";
 import { useAwayWatch } from "./use-away.ts";
 
-export type DeckState = {
-  rows: readonly ChatRow[];
-  deck: Deck;
-  /* the order ⌘1–⌘6 walk */
-  chatIds: string[];
-  waits: ReadonlyMap<string, number>;
-};
+export type { DeckState } from "./deck-state-model.ts";
 
 /* null where the deck is not shown */
 export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState | null {
   const slots = useDeckSlots();
   const [waits] = useState(() => new Map<string, number>());
   const { index, now } = sidebar;
-  const rows = useMemo(
-    () => (shown ? index.envs.flatMap((env) => summaryRows(env, now)) : []),
-    [shown, index, now],
+  const state = useMemo(
+    () => deckState(index, slots, now, waits, shown),
+    [shown, index, slots, now, waits],
   );
-  const deck = useMemo(
-    () => (shown ? buildDeck(rows, slots, now) : { cards: [], shelf: [] }),
-    [shown, rows, slots, now],
-  );
-  const chatIds = useMemo(() => (shown ? deck.cards.map((card) => card.id) : []), [shown, deck]);
 
-  useAwayWatch(rows, shown);
+  useAwayWatch(state?.rows ?? [], shown);
 
   useEffect(() => {
-    if (!shown) {
+    if (state === null) {
       return;
     }
 
-    rememberDeckSlots(deck.cards.map(slotKey));
-    observeWaits(rows, waits);
-  }, [shown, deck, rows, now, waits]);
+    rememberDeckSlots(state.deck.cards.map(slotKey));
+    observeWaits(state.rows, waits);
+  }, [state, waits]);
 
-  return useMemo(
-    () => (shown ? { rows, deck, chatIds, waits } : null),
-    [shown, rows, deck, chatIds, waits],
-  );
+  return state;
 }
 
 export function catchUp(selected: string | null, open: (id: string) => void): boolean {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
 import { peekStep, type PeekEvent, type PeekState } from "./deck-peek-model.ts";
 
@@ -8,11 +8,13 @@ export type PeekAnchor = { top: number; left: number };
 export type DeckPeekControls = {
   state: PeekState;
   anchor: PeekAnchor | null;
+  card: RefObject<HTMLElement | null>;
   /* no card: the pointer is on the peek itself */
   enter(id: string, card?: HTMLElement): void;
   leave(): void;
   keyOpen(id: string, card: HTMLElement): void;
   close(): void;
+  retain(value: { focused?: boolean; draft?: boolean }): void;
 };
 
 const GAP = 8;
@@ -58,9 +60,11 @@ export function useDeckPeek(): DeckPeekControls {
   return {
     state,
     anchor,
+    card,
     enter: (id, element) => dispatch({ type: "enter", id }, element),
     leave: () => dispatch({ type: "leave" }),
     keyOpen: (id, element) => dispatch({ type: "key", id }, element),
     close: () => dispatch({ type: "close" }),
+    retain: (value) => dispatch({ type: "retain", ...value }),
   };
 }

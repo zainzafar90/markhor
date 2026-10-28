@@ -1,6 +1,8 @@
 import { useState, type ReactElement } from "react";
 
-import { usePeekReply, type PeekData } from "./use-deck-peek-data.ts";
+import type { PeekData } from "./use-deck-peek-data.ts";
+import { usePeekReply } from "./use-peek-reply.ts";
+import { replyDraft } from "./deck-reply-model.ts";
 import type { DeckDecision } from "./use-deck-ask.ts";
 
 function Said(props: { who: string; text: string | null }): ReactElement | null {
@@ -52,7 +54,10 @@ function Question(props: {
   );
 }
 
-export function ReplyField(props: { conversationId: string }): ReactElement {
+export function ReplyField(props: {
+  conversationId: string;
+  onDraftChange?(nonempty: boolean): void;
+}): ReactElement {
   const { state, send } = usePeekReply(props.conversationId);
   const [text, setText] = useState("");
 
@@ -63,7 +68,10 @@ export function ReplyField(props: { conversationId: string }): ReactElement {
         aria-label="Reply to this chat"
         placeholder="Reply…"
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value);
+          props.onDraftChange?.(event.target.value !== "");
+        }}
         onKeyDown={(event) => {
           const body = text.trim();
 
@@ -71,8 +79,10 @@ export function ReplyField(props: { conversationId: string }): ReactElement {
             return;
           }
 
-          send(body);
-          setText("");
+          const next = replyDraft(text, send(body));
+
+          setText(next);
+          props.onDraftChange?.(next !== "");
         }}
       />
       {state.kind === "sent" && <span className="peek-reply-note">Sent</span>}
@@ -91,6 +101,7 @@ export function DeckPeekBody(props: {
   decision: DeckDecision;
   onYes(): void;
   onNo(): void;
+  onDraftChange?(nonempty: boolean): void;
 }): ReactElement {
   const { data } = props;
 
@@ -105,7 +116,11 @@ export function DeckPeekBody(props: {
           <Question data={data} decision={props.decision} onYes={props.onYes} onNo={props.onNo} />
         </>
       )}
-      <ReplyField key={props.conversationId} conversationId={props.conversationId} />
+      <ReplyField
+        key={props.conversationId}
+        conversationId={props.conversationId}
+        onDraftChange={props.onDraftChange}
+      />
     </div>
   );
 }
