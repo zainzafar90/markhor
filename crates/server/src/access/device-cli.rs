@@ -4,6 +4,7 @@ use clap::{Args, Subcommand, ValueEnum};
 
 use crate::access::device_capability::Capability;
 use crate::access::device_hub::mint_hub_device;
+use crate::access::device_rename::rename_device;
 use crate::access::device_store::{
     list_devices, mint_device, revoke_device, set_device_capability,
 };
@@ -17,6 +18,8 @@ pub enum DeviceCommand {
     List(DeviceListArgs),
     #[command(about = "Revoke a device; its requests and streams stop")]
     Revoke(DeviceRevokeArgs),
+    #[command(about = "Rename a device shown by zenro device list")]
+    Rename(DeviceRenameArgs),
     #[command(about = "Turn a shell in the browser on or off for one device (off by default)")]
     Terminal(DeviceSwitchArgs),
     #[command(about = "Mark a device as the hub that drives chat moves (off by default)")]
@@ -59,6 +62,14 @@ pub struct DeviceRevokeArgs {
     pub data_dir: Option<PathBuf>,
 }
 
+#[derive(Debug, Args)]
+pub struct DeviceRenameArgs {
+    pub device_id: String,
+    pub name: String,
+    #[arg(long)]
+    pub data_dir: Option<PathBuf>,
+}
+
 pub fn run_device(command: DeviceCommand) -> Result<String, String> {
     match command {
         DeviceCommand::Add(args) => {
@@ -94,6 +105,7 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
         }
         DeviceCommand::Terminal(args) => switch_capability(args, Capability::Terminal, "terminal"),
         DeviceCommand::Hub(args) => switch_capability(args, Capability::Hub, "hub"),
+        DeviceCommand::Rename(args) => rename_command(args),
         DeviceCommand::Revoke(args) => {
             if revoke_device(&resolve_data_dir(args.data_dir)?, &args.device_id)? {
                 Ok(format!("device {} revoked", args.device_id))
@@ -101,6 +113,20 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 Err(format!("no device with id {}", args.device_id))
             }
         }
+    }
+}
+
+fn rename_command(args: DeviceRenameArgs) -> Result<String, String> {
+    let data_dir = resolve_data_dir(args.data_dir)?;
+
+    if rename_device(&data_dir, &args.device_id, &args.name)? {
+        Ok(format!(
+            "device {} renamed to {}",
+            args.device_id,
+            args.name.trim()
+        ))
+    } else {
+        Err(format!("no device with id {}", args.device_id))
     }
 }
 
