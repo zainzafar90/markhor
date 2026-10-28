@@ -49,6 +49,8 @@ mod acp_timeouts;
 mod acp_tool;
 #[path = "acp-turn.rs"]
 mod acp_turn;
+#[path = "acp-turn-explain.rs"]
+mod acp_turn_explain;
 #[path = "acp-update.rs"]
 mod acp_update;
 #[path = "acp-watch.rs"]
