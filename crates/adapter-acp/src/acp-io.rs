@@ -1,22 +1,15 @@
 use serde_json::Value;
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::io::AsyncWriteExt;
 use tokio::process::{ChildStdin, ChildStdout};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinSet;
 
+use crate::acp_inbound::{Inbound, buffer_budget, read_loop};
 use crate::acp_watch::Watch;
-use crate::acp_wire::{Incoming, notification_line, parse_line, request_line, result_line};
+use crate::acp_wire::{Incoming, notification_line, request_line, result_line};
 
-/* cap one frame; memory guard */
-pub const MAX_LINE: usize = 16 * 1024 * 1024;
 const MAX_BAD_LINES: u32 = 200;
 const INBOUND_BUFFER: usize = 256;
-
-enum Inbound {
-    Msg(Incoming),
-    Bad,
-    Failed(String),
-}
 
 #[derive(Debug, PartialEq)]
 pub enum Recv {
@@ -41,8 +34,8 @@ impl Conn {
         let (inbound, input) = mpsc::channel(INBOUND_BUFFER);
         let mut tasks = JoinSet::new();
 
-        tasks.spawn(write_loop(stdin, lines));
-        tasks.spawn(read_loop(stdout, inbound));
+        tasks.spawn(write_loop(stdin, lines, inbound.downgrade()));
+        tasks.spawn(read_loop(stdout, inbound, buffer_budget()));
 
         Self {
             out,
@@ -56,7 +49,7 @@ impl Conn {
 
     /* what already arrived: a mode update must not wait for the prompt */
     pub fn drain_notes(&mut self) {
-        while let Ok(Inbound::Msg(message)) = self.input.try_recv() {
+        while let Ok(Inbound::Msg(message, _held)) = self.input.try_recv() {
             self.watch.read_ahead(message);
         }
     }
@@ -108,7 +101,7 @@ impl Conn {
 
         loop {
             match self.input.recv().await {
-                Some(Inbound::Msg(message)) => return Recv::Msg(message),
+                Some(Inbound::Msg(message, _held)) => return Recv::Msg(message),
                 Some(Inbound::Bad) => {
                     self.bad_lines += 1;
 
@@ -131,7 +124,11 @@ impl Conn {
     }
 }
 
-async fn write_loop(mut stdin: ChildStdin, mut lines: mpsc::UnboundedReceiver<Outgoing>) {
+async fn write_loop(
+    mut stdin: ChildStdin,
+    mut lines: mpsc::UnboundedReceiver<Outgoing>,
+    inbound: mpsc::WeakSender<Inbound>,
+) {
     while let Some((line, written)) = lines.recv().await {
         let result = write_line(&mut stdin, &line).await;
 
@@ -144,6 +141,15 @@ async fn write_loop(mut stdin: ChildStdin, mut lines: mpsc::UnboundedReceiver<Ou
         if let Err(error) = result {
             tracing::warn!(%error, "agent stdin write failed");
 
+            /* the turn would wait on an agent it cannot reach */
+            let failed = Inbound::Failed(format!("cannot write to the agent: {error}"));
+
+            /* weak: a live writer must not keep the channel open after EOF */
+            match inbound.upgrade() {
+                Some(sender) if sender.send(failed).await.is_ok() => {}
+                _ => tracing::debug!("agent write failure had no listener"),
+            }
+
             return;
         }
     }
@@ -153,44 +159,4 @@ async fn write_line(stdin: &mut ChildStdin, line: &str) -> std::io::Result<()> {
     stdin.write_all(line.as_bytes()).await?;
     stdin.write_all(b"\n").await?;
     stdin.flush().await
-}
-
-async fn read_loop(stdout: ChildStdout, inbound: mpsc::Sender<Inbound>) {
-    let mut reader = BufReader::new(stdout);
-    let mut line = Vec::new();
-
-    loop {
-        line.clear();
-
-        let read = {
-            let mut limited = (&mut reader).take(MAX_LINE as u64 + 1);
-
-            limited.read_until(b'\n', &mut line).await
-        };
-        let frame = match read {
-            Ok(0) => return,
-            Ok(_) if line.len() > MAX_LINE => Inbound::Failed("an agent line was too long".into()),
-            Ok(_) => frame_of(&line),
-            Err(error) => Inbound::Failed(format!("cannot read the agent: {error}")),
-        };
-        let stop = matches!(frame, Inbound::Failed(_));
-
-        if inbound.send(frame).await.is_err() || stop {
-            return;
-        }
-    }
-}
-
-fn frame_of(line: &[u8]) -> Inbound {
-    let text = String::from_utf8_lossy(line);
-    let text = text.trim();
-
-    match parse_line(text) {
-        Ok(message) => Inbound::Msg(message),
-        Err(error) => {
-            tracing::debug!(%error, bytes = text.len(), "agent line is not JSON-RPC");
-
-            Inbound::Bad
-        }
-    }
 }

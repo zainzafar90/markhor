@@ -18,6 +18,8 @@ pub mod agent_controls;
 pub mod agent_mcp;
 #[path = "agent-version.rs"]
 pub mod agent_version;
+#[path = "agent-version-run.rs"]
+mod agent_version_run;
 pub mod attachment;
 pub mod block;
 #[path = "block-ids.rs"]
@@ -112,6 +114,8 @@ pub mod session_store;
 #[path = "session-window.rs"]
 mod session_window;
 pub mod share;
+#[path = "stderr-line.rs"]
+mod stderr_line;
 #[path = "stderr-redact.rs"]
 pub mod stderr_redact;
 #[path = "stderr-tail.rs"]

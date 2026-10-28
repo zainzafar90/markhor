@@ -14,6 +14,8 @@ mod acp_directory;
 mod acp_end;
 #[path = "acp-exit.rs"]
 mod acp_exit;
+#[path = "acp-inbound.rs"]
+mod acp_inbound;
 #[path = "acp-init.rs"]
 mod acp_init;
 #[path = "acp-io.rs"]
@@ -47,6 +49,8 @@ mod acp_timeouts;
 mod acp_tool;
 #[path = "acp-turn.rs"]
 mod acp_turn;
+#[path = "acp-turn-explain.rs"]
+mod acp_turn_explain;
 #[path = "acp-update.rs"]
 mod acp_update;
 #[path = "acp-watch.rs"]
