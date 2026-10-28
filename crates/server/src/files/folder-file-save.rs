@@ -115,7 +115,7 @@ pub fn save_file_with(
     let at = locate(root, &path, false).map_err(failed)?;
 
     check_target(&at)?;
-    sweep_save_scratch(&at.dir).map_err(failed)?;
+    sweep_save_scratch(&at.dir, &at.name).map_err(failed)?;
 
     let disk = current_bytes(&at).map_err(failed)?;
     let convention = disk
