@@ -22,6 +22,8 @@ pub mod diff;
 pub mod diff_header;
 #[path = "git-diff-join.rs"]
 pub mod diff_join;
+#[path = "git-diff-line.rs"]
+pub mod diff_line;
 #[path = "git-diff-parse.rs"]
 pub mod diff_parse;
 #[path = "git-diff-section.rs"]
