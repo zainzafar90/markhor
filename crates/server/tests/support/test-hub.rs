@@ -42,6 +42,26 @@ impl Hub {
     }
 }
 
+pub fn device_id(server: &TestServer, name: &str) -> String {
+    let listed = zenro(&["device", "list", "--data-dir", dir(&server.data_dir)]).unwrap();
+
+    listed
+        .lines()
+        .find(|line| line.split('\t').nth(1) == Some(name))
+        .and_then(|line| line.split('\t').next())
+        .unwrap()
+        .to_owned()
+}
+
+pub fn mint(server: &TestServer, name: &str, extra: &[&str]) -> String {
+    let mut args = vec!["device", "add", name];
+
+    args.extend_from_slice(extra);
+    args.extend_from_slice(&["--data-dir", dir(&server.data_dir)]);
+
+    zenro(&args).unwrap()
+}
+
 /* a client holding a fresh hub-marked device token, as a hub's calls do */
 pub fn hub_client(server: &TestServer, name: &str) -> Client {
     let args = [

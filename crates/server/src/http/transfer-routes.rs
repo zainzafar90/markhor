@@ -14,6 +14,7 @@ use zenro_contract::transfer::{PreviewTransfer, StartTransfer, TransferPreview, 
 use crate::access::device_capability::Capability;
 use crate::http::capability_gate::{Gate, require_capability};
 use crate::http::error::ApiError;
+use crate::http::hub_gate::recheck_hub_after_body;
 use crate::http::input::json_body;
 use crate::http::transfer_source_routes::source_router;
 use crate::http::transfer_target_routes::target_router;
@@ -117,12 +118,13 @@ async fn post_cancel(
 
 pub fn transfer_router(app: Arc<App>) -> Router<Arc<App>> {
     let gate = Gate {
-        app,
+        app: app.clone(),
         capability: Capability::Hub,
     };
     let steps = Router::new()
         .merge(source_router())
         .merge(target_router())
+        .route_layer(from_fn_with_state(app, recheck_hub_after_body))
         .route_layer(from_fn_with_state(gate, require_capability));
 
     Router::new()
