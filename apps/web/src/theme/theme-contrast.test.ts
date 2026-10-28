@@ -25,10 +25,10 @@ test("state indicators are checked at 3:1 on every surface", () => {
   assert.ok(contrastFailures(faded).some((each) => each.fg === "focus" && each.minimum === 3));
 });
 
-test("there are twelve named themes with unique names", () => {
+test("there are thirteen named themes with unique names", () => {
   const names = namedThemes().map((theme) => theme.name);
 
-  assert.equal(new Set(names).size, 12);
+  assert.equal(new Set(names).size, 13);
   assert.ok(names.includes("catppuccin-mocha") && names.includes("github-light"));
 });
 

@@ -11,6 +11,7 @@ import { OnboardingRerun } from "../onboarding/onboarding-rerun.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
 import { PushToggle } from "../push/push-toggle.tsx";
 import { ShortcutSettingsEntry } from "../shortcuts/shortcut-settings-entry.tsx";
+import { RoundnessPicker } from "../theme/roundness-picker.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
 import { TimelineToggle } from "../timeline/timeline-toggle.tsx";
 
@@ -45,6 +46,7 @@ export function SidebarSettings(props: {
     <section className="sidebar-settings">
       <h2 className="sidebar-section-title">Settings</h2>
       <ThemePicker />
+      <RoundnessPicker />
       <HarnessPicker picker={props.picker} acpAgents={props.acpAgents} onChoose={props.onChoose} />
       <AgentLine picker={props.picker} acpAgents={props.acpAgents} />
       <p className="sidebar-note">Project chats use the project's agent.</p>

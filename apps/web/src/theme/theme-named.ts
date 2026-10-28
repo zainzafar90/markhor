@@ -14,6 +14,16 @@ const SEEDS: readonly ThemeSeed[] = [
     syntax: ["#8b7cf6", "#34d399", "#facc15", "#92929a", "#60a5fa", "#c084fc", "#22d3ee"],
   },
   {
+    name: "dusk",
+    label: "Dusk",
+    scheme: "dark",
+    ground: ["#171923", "#12131a", "#1c1e29"],
+    ink: ["#e6e7ef", "#a7aabd", "#8e92a6"],
+    accent: "#a596f7",
+    tones: ["#8fb2ff", "#f0c06a", "#f68f86", "#74d0a0"],
+    syntax: ["#a596f7", "#8fd9ae", "#f2a96f", "#8e92a6", "#8fb2ff", "#f0c06a", "#d7a3ec"],
+  },
+  {
     name: "zeron-light",
     label: "Zeron Light",
     scheme: "light",

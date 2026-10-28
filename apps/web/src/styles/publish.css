@@ -23,7 +23,7 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg);
   font-size: var(--text-sm);
   text-align: left;
@@ -38,7 +38,7 @@
   margin: 0;
   padding: var(--space-2);
   border: var(--hairline) solid color-mix(in srgb, var(--tone-red) 35%, transparent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--tone-red-bg);
   box-shadow: inset 2px 0 0 var(--tone-red);
   color: var(--text);

@@ -59,7 +59,7 @@
   height: min(26dvh, 220px);
   margin: 0;
   border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--code-bg);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .share-text mark.hidden {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--tone-amber-bg);
   color: var(--tone-amber);
 }

@@ -30,7 +30,7 @@
 
 .panel-card {
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-raised);
 }
 

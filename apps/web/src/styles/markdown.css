@@ -113,7 +113,7 @@
   margin: var(--md-gap) 0;
   overflow-x: auto;
   border: var(--md-rule) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .md-table {

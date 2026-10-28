@@ -12,7 +12,7 @@
   margin: 0 0 var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: var(--hairline) solid color-mix(in srgb, var(--tone-amber) 40%, transparent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--tone-amber-bg);
   box-shadow: inset 2px 0 0 var(--tone-amber);
   color: var(--text);
@@ -25,7 +25,7 @@
   margin: 0 0 var(--space-3);
   padding: var(--space-1) 0;
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-raised);
 }
 
@@ -49,7 +49,7 @@
   margin-bottom: var(--space-3);
   overflow: hidden;
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--code-bg);
   scroll-margin-top: var(--space-3);
 }
