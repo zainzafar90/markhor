@@ -1,12 +1,16 @@
+use std::sync::atomic::{AtomicU64, Ordering};
 use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
+
 use tauri::{AppHandle, Manager, Runtime};
 use zenro_contract::ids::ConversationId;
 
+use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
 use crate::window::actions::{Zoom, new_window, open_chat, zoom};
 use crate::window::main::focus_or_open;
 use crate::window::quit::request_quit;
+use crate::window::server_menu::{known_list, switch_submenu};
 
 const SETTINGS: &str = "app-settings";
 const ZOOM_IN: &str = "zoom-in";
@@ -22,8 +26,17 @@ fn item<R: Runtime>(
     MenuItem::with_id(app, id, text, true, Some(keys))
 }
 
+static REFRESHES: AtomicU64 = AtomicU64::new(0);
+
 /* web app owns ⌘N ⌘K ⌘F ⌘digits */
 pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    build_menu_with(app, &[])
+}
+
+fn build_menu_with<R: Runtime>(
+    app: &AppHandle<R>,
+    servers: &[MenuEntry],
+) -> tauri::Result<Menu<R>> {
     let separator = || PredefinedMenuItem::separator(app);
     let about = AboutMetadata {
         name: Some("Zenro".to_owned()),
@@ -37,6 +50,7 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::about(app, Some("About Zenro"), Some(about))?,
             &separator()?,
             &item(app, SETTINGS, "Settings…", "CmdOrCtrl+,")?,
+            &switch_submenu(app, servers)?,
             &separator()?,
             &PredefinedMenuItem::hide(app, None)?,
             &PredefinedMenuItem::hide_others(app, None)?,
@@ -85,6 +99,38 @@ pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     )?;
 
     Menu::with_items(app, &[&app_menu, &edit, &view, &window])
+}
+
+fn apply_menu(app: &AppHandle, entries: &[MenuEntry]) {
+    let result = build_menu_with(app, entries).and_then(|menu| app.set_menu(menu));
+
+    if let Err(error) = result {
+        log::warn!("cannot update the app menu: {error}");
+    }
+}
+
+/* newest refresh wins; read off-thread */
+pub fn refresh_app_menu(app: &AppHandle) {
+    let app = app.clone();
+    let ticket = REFRESHES.fetch_add(1, Ordering::SeqCst) + 1;
+
+    tauri::async_runtime::spawn_blocking(move || {
+        let known = known_list(&app);
+        let main = app.clone();
+        let queued = app.run_on_main_thread(move || {
+            if REFRESHES.load(Ordering::SeqCst) != ticket {
+                return;
+            }
+
+            let current = main.state::<Shell>().lock().server.clone();
+
+            apply_menu(&main, &menu_entries(&known, current.as_ref()));
+        });
+
+        if let Err(error) = queued {
+            log::warn!("cannot update the app menu: {error}");
+        }
+    });
 }
 
 fn open_settings(app: &AppHandle) {

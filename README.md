@@ -87,20 +87,25 @@ ssh zain@markhor '~/.local/bin/zenro pair --data-dir ~/.zenro --host markhor.tai
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
 pairing in Safari does not carry over. A link for one server is refused by the other ("That link is for another
-server").
+server"), in browsers, on the iPhone and in the desktop app; the desktop app adds a hint to use Switch Server.
 
 Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS keep running.
 
 ### Point the desktop app at the VPS
 
-The desktop app opens the last server it used, then the Mac. It has no switch-server menu yet, so set it in its
-settings file:
+The desktop app opens the last server it used, then the Mac. Switch from its menu, no quit and no file editing:
 
-```bash
-osascript -e 'quit app "Zenro"'; f=~/Library/Application\ Support/local.zenro.desktop/desktop-settings.json; jq '.last_server="https://markhor.tailde7922.ts.net" | .servers += [{"name":"VPS","url":"https://markhor.tailde7922.ts.net"}]' "$f" > /tmp/zenro-ds.json && mv /tmp/zenro-ds.json "$f"; open -a Zenro
-```
+1. **Zenro > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) or a VPS
+   pairing link (`--name macos-app`) and an optional name (`VPS`), then Connect. A server the app does not know yet
+   asks you to confirm, showing its full address with `http://` or `https://`, and is then saved to the menu.
+2. With an address only, the app shows the pairing box for that server; paste a pairing link there.
 
-Then paste a VPS pairing link (`--name macos-app`) into the box it shows.
+Later, **Zenro > Switch Server** lists every saved server (name and full address) with a check on the current one;
+pick one and the windows reload onto it. If the switch fails, the old server stays selected.
+
+Only this local "Add a server" page (served by the app, not by any server) can pair another server. A server's own
+page cannot switch servers, so a pairing link never passes through a server's JavaScript. With several windows open,
+the pairing link goes to one window; the others reload once it has its token.
 
 ## Check
 
