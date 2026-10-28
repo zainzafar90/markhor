@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { haptic } from "../shell/haptic.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerGate } from "../steer/steer-gate.ts";
@@ -86,7 +87,10 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
           type="button"
           className={desktop ? "button composer-stop" : "button"}
           aria-keyshortcuts={desktop ? "Escape" : undefined}
-          onClick={submit.stop}
+          onClick={() => {
+            haptic("stop");
+            submit.stop();
+          }}
         >
           {desktop && <span className="stop-square" aria-hidden="true" />}
           Stop
@@ -117,6 +121,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
           type="submit"
           className={desktop ? "button primary composer-send-round" : "button primary"}
           data-testid="send-button"
+          onClick={() => haptic("send")}
           disabled={!submit.canSend}
           title={submit.waiting ?? hiddenReason ?? undefined}
           aria-label={desktop ? sendLabel : undefined}

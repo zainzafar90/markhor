@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { Decision } from "../contract/approval-contract.ts";
+import { haptic } from "../shell/haptic.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { LocalDecision } from "./approval-card-state.ts";
 import { sendApprovalDecision, type DecisionOutcome } from "./approval-decision.ts";
@@ -57,6 +58,10 @@ export function useApprovalDecision(
 
   const decide = useCallback(
     (decision: Decision): void => {
+      if (decision === "allow") {
+        haptic("approve");
+      }
+
       setLocal({ kind: "sending", decision });
       void sendApprovalDecision({ api, sleep }, approvalId, decision).then(settle);
     },

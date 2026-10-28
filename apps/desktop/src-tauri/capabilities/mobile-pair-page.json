@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile-pair-page",
+  "description": "The bundled pair page; paired server pages get a runtime capability for their exact origin.",
+  "local": true,
+  "windows": ["main"],
+  "platforms": ["iOS", "android"],
+  "permissions": ["allow-mobile-pair"]
+}
