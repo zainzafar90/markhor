@@ -8,6 +8,8 @@ pub mod cors;
 pub mod device_capability;
 #[path = "device-cli.rs"]
 pub mod device_cli;
+#[path = "device-hub.rs"]
+pub mod device_hub;
 #[path = "device-record.rs"]
 pub mod device_record;
 #[path = "device-store.rs"]

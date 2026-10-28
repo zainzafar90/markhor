@@ -66,6 +66,7 @@ const STATUS: Record<ErrorCode, number> = {
   chat_moving: 409,
   move_refused: 422,
   transfer_id_conflict: 409,
+  hub_only: 403,
 };
 
 export function rejection(

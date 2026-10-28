@@ -42,9 +42,53 @@ impl Hub {
     }
 }
 
+pub fn device_id(server: &TestServer, name: &str) -> String {
+    let listed = zenro(&["device", "list", "--data-dir", dir(&server.data_dir)]).unwrap();
+
+    listed
+        .lines()
+        .find(|line| line.split('\t').nth(1) == Some(name))
+        .and_then(|line| line.split('\t').next())
+        .unwrap()
+        .to_owned()
+}
+
+pub fn mint(server: &TestServer, name: &str, extra: &[&str]) -> String {
+    let mut args = vec!["device", "add", name];
+
+    args.extend_from_slice(extra);
+    args.extend_from_slice(&["--data-dir", dir(&server.data_dir)]);
+
+    zenro(&args).unwrap()
+}
+
+/* a client holding a fresh hub-marked device token, as a hub's calls do */
+pub fn hub_client(server: &TestServer, name: &str) -> Client {
+    let args = [
+        "device",
+        "add",
+        name,
+        "--hub",
+        "--data-dir",
+        dir(&server.data_dir),
+    ];
+
+    Client {
+        token: Some(zenro(&args).unwrap()),
+        ..server.client()
+    }
+}
+
 /* teaches the hub a machine's address and a fresh token, e.g. after a restart */
 pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
-    let args = ["device", "add", "hub", "--data-dir", dir(&server.data_dir)];
+    let args = [
+        "device",
+        "add",
+        "hub",
+        "--hub",
+        "--data-dir",
+        dir(&server.data_dir),
+    ];
     let token = zenro(&args).unwrap();
 
     add_peer(root, hub, name, &format!("http://{}", server.addr), &token);

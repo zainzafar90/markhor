@@ -80,6 +80,8 @@ pub enum ErrorCode {
     ChatMoving,
     MoveRefused,
     TransferIdConflict,
+    /* a user device called a route only the hub may call */
+    HubOnly,
 }
 
 impl ErrorCode {
@@ -87,7 +89,7 @@ impl ErrorCode {
         match self {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
-            Self::PathOutsideHome | Self::TerminalOff | Self::PreviewOff => 403,
+            Self::PathOutsideHome | Self::TerminalOff | Self::PreviewOff | Self::HubOnly => 403,
             Self::NotFound | Self::PathNotFound | Self::PrNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
