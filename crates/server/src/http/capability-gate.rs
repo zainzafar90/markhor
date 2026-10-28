@@ -19,6 +19,13 @@ pub struct Gate {
     pub capability: Capability,
 }
 
+fn hub_refusal(owner: &DeviceOwner) -> String {
+    format!(
+        "only the hub may do this; on this machine run: zenro device hub {} on",
+        owner.label()
+    )
+}
+
 /* runs inside guard_api, which sets the owner */
 pub async fn require_capability(
     State(gate): State<Gate>,
@@ -46,6 +53,14 @@ pub async fn require_capability(
                 tracing::warn!(device = owner.label(), path = %request.uri().path(), ?allowed, "terminal refused");
 
                 return ApiError::new(Some(env), ErrorCode::TerminalOff, refusal(allowed))
+                    .into_response();
+            }
+        }
+        Capability::Hub => {
+            if !owner.capabilities.has(Capability::Hub) {
+                tracing::warn!(device = owner.label(), path = %request.uri().path(), "hub-only route refused");
+
+                return ApiError::new(Some(env), ErrorCode::HubOnly, hub_refusal(owner))
                     .into_response();
             }
         }
