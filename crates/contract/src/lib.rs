@@ -16,6 +16,8 @@ pub mod agent_commands;
 pub mod agent_controls;
 #[path = "agent-mcp.rs"]
 pub mod agent_mcp;
+#[path = "agent-stdout-lines.rs"]
+pub mod agent_stdout_lines;
 #[path = "agent-version.rs"]
 pub mod agent_version;
 #[path = "agent-version-run.rs"]

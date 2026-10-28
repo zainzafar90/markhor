@@ -1,10 +1,10 @@
 use std::time::Duration;
 
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use zenro_contract::adapter::{TurnEndStatus, TurnRequest};
+use zenro_contract::agent_stdout_lines::AgentLines;
 use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
 use crate::adapter::Timeouts;
@@ -59,7 +59,7 @@ pub struct ClaudeProcess {
     pub group: ProcessGroup,
     pub stdin: StdinLink,
     /* never rebuild: holds buffered frames */
-    pub stdout: Lines<BufReader<ChildStdout>>,
+    pub stdout: AgentLines<ChildStdout>,
     pub guard: ReferenceGuard,
     pub carry: Carry,
     pub stderr: StderrTail,
@@ -141,7 +141,7 @@ impl Agent {
             child,
             group,
             stdin: spawn_writer(stdin),
-            stdout: BufReader::new(stdout).lines(),
+            stdout: AgentLines::new(stdout),
             guard,
             carry: Carry::default(),
             stderr: tail,
