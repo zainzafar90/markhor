@@ -53,7 +53,7 @@ fn unblock(rig: &Rig) {
 
 async fn retry_until_applied(rig: &Rig, payload: &[u8]) {
     for _ in 0..10 {
-        match rig.session.input("c", 2, payload).await {
+        match rig.session.input("c", 2, payload, || true).await {
             Ok(outcome) => {
                 assert!(outcome.applied);
                 return;
@@ -82,7 +82,7 @@ async fn end(rig: Rig) {
 async fn a_retry_after_a_stalled_write_types_only_what_the_shell_has_not_taken() {
     let (rig, _out, file) = blocked_shell().await;
     let big = vec![b'q'; BIG];
-    let stalled = rig.session.input("c", 2, &big).await;
+    let stalled = rig.session.input("c", 2, &big, || true).await;
 
     assert!(matches!(stalled, Err(InputError::Stalled)), "{stalled:?}");
 
@@ -101,7 +101,10 @@ async fn a_write_cut_off_by_a_closed_connection_is_not_typed_again_by_the_retry(
     let big = vec![b'q'; BIG];
 
     /* a dropped request future stands in for the client closing before the stall */
-    let cut = tokio::time::timeout(Duration::from_millis(500), rig.session.input("c", 2, &big));
+    let cut = tokio::time::timeout(
+        Duration::from_millis(500),
+        rig.session.input("c", 2, &big, || true),
+    );
 
     assert!(cut.await.is_err());
 
@@ -122,9 +125,9 @@ async fn a_retry_that_is_not_the_whole_original_write_is_refused() {
 
     other[BIG - 1] = b'z';
 
-    let first = rig.session.input("c", 2, &big).await;
-    let changed = rig.session.input("c", 2, &other).await;
-    let shorter = rig.session.input("c", 2, &big[..100]).await;
+    let first = rig.session.input("c", 2, &big, || true).await;
+    let changed = rig.session.input("c", 2, &other, || true).await;
+    let shorter = rig.session.input("c", 2, &big[..100], || true).await;
 
     end(rig).await;
     assert!(matches!(first, Err(InputError::Stalled)), "{first:?}");

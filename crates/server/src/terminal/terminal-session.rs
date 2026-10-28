@@ -8,6 +8,7 @@ use zenro_contract::ids::{ConversationId, TerminalId};
 use zenro_contract::terminal::{EndReason, TerminalInfo};
 
 use crate::sync::poison_lock::lock;
+use crate::terminal::end::attached_groups;
 use crate::terminal::input_limit::InputLimit;
 use crate::terminal::input_log::InputLog;
 use crate::terminal::pty::{Launch, Pty, open_pty};
@@ -109,6 +110,28 @@ impl Session {
 
             true
         })
+    }
+
+    /* a background job counts; the foreground alone misses it */
+    pub async fn info_now(&self) -> TerminalInfo {
+        let mut info = self.info();
+
+        if info.ended.is_none() && !info.busy {
+            info.busy = self.has_other_jobs().await;
+        }
+
+        info
+    }
+
+    async fn has_other_jobs(&self) -> bool {
+        match attached_groups(&self.pty.tty).await {
+            Ok(groups) => groups.iter().any(|group| *group != self.pty.group),
+            Err(error) => {
+                tracing::warn!(terminal_id = %self.id, %error, "terminal jobs unreadable");
+
+                true
+            }
+        }
     }
 
     pub fn info(&self) -> TerminalInfo {

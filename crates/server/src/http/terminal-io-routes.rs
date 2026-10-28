@@ -20,6 +20,7 @@ use crate::http::input::{json_body, query_params};
 use crate::http::query_number::empty_as_none;
 use crate::http::write_routes::parse_id;
 use crate::server_app::App;
+use crate::terminal::access::device_may_type;
 use crate::terminal::open::check_size;
 use crate::terminal::session::Session;
 use crate::terminal::session_input::InputError;
@@ -89,6 +90,7 @@ fn live(app: &App, id: &str) -> Result<Arc<Session>, ApiError> {
 
 pub async fn post_input(
     State(app): State<Arc<App>>,
+    Extension(owner): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<TerminalInput>, JsonRejection>,
 ) -> Result<Json<TerminalInputReply>, ApiError> {
@@ -103,7 +105,9 @@ pub async fn post_input(
         .map_err(|_| ApiError::invalid(env, "data must be base64"))?;
     let session = live(&app, &id)?;
     let outcome = session
-        .input(&body.client_id, body.seq, &bytes)
+        .input(&body.client_id, body.seq, &bytes, || {
+            device_may_type(&app.data_dir, &owner)
+        })
         .await
         .map_err(|error| input_error(env, error))?;
 
@@ -134,6 +138,7 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
             known(ErrorCode::TerminalLimit, "too many devices are typing here")
         }
         InputError::Ended => known(ErrorCode::NotFound, "terminal has ended"),
+        InputError::Revoked => known(ErrorCode::TerminalOff, "terminal is off for this device"),
         InputError::Stalled => {
             tracing::error!("terminal input stalled");
 

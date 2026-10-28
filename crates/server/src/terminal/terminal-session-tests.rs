@@ -27,7 +27,7 @@ async fn a_retried_write_is_typed_once() {
 async fn a_write_over_64_kib_is_refused() {
     let rig = start();
     let big = vec![b'a'; 64 * 1024 + 1];
-    let refused = rig.session.input("c", 0, &big).await;
+    let refused = rig.session.input("c", 0, &big, || true).await;
 
     rig.session.request_end(EndReason::Closed);
     rig.done.await.unwrap();
@@ -40,7 +40,7 @@ async fn more_than_200_writes_in_a_second_are_limited() {
     let mut limited = false;
 
     for seq in 0..260 {
-        if let Err(InputError::Limited { .. }) = rig.session.input("c", seq, b"x").await {
+        if let Err(InputError::Limited { .. }) = rig.session.input("c", seq, b"x", || true).await {
             limited = true;
             break;
         }
@@ -58,7 +58,7 @@ async fn input_after_the_end_is_refused() {
     rig.session.request_end(EndReason::Closed);
     rig.done.await.unwrap();
 
-    let refused = rig.session.input("c", 0, b"ls\n").await;
+    let refused = rig.session.input("c", 0, b"ls\n", || true).await;
 
     assert!(matches!(refused, Err(InputError::Ended)));
 }
@@ -98,4 +98,75 @@ async fn a_busy_shell_is_reported_busy_so_close_can_ask() {
     rig.session.request_end(EndReason::Closed);
     rig.done.await.unwrap();
     assert!(busy);
+}
+
+#[tokio::test]
+async fn a_write_that_waited_is_dropped_when_access_ended_meanwhile() {
+    let rig = start();
+    let session = rig.session.clone();
+    let holder = rig.session.clone();
+    let held = holder.input.lock().await;
+    let waiting = tokio::spawn(async move {
+        session
+            .input("c", 0, b"echo nope-$((1+1))\n", || false)
+            .await
+    });
+
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    drop(held);
+
+    let refused = waiting.await.unwrap();
+
+    type_line(&rig.session, "d", 0, "echo after-$((2+2))\n").await;
+
+    let text = output_has(&rig.session, "after-4\r\n").await;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(matches!(refused, Err(InputError::Revoked)));
+    assert!(!text.contains("nope-2"), "{text}");
+}
+
+#[tokio::test]
+async fn a_write_that_did_not_wait_needs_no_recheck() {
+    let rig = start();
+    let typed = rig
+        .session
+        .input("c", 0, b"echo quick-$((3+3))\n", || false)
+        .await;
+
+    output_has(&rig.session, "quick-6\r\n").await;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(typed.unwrap().applied);
+}
+
+#[tokio::test]
+async fn a_background_job_at_an_idle_prompt_counts_as_busy_so_close_asks() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "sleep 30 &\n").await;
+    type_line(&rig.session, "c", 1, "echo prompt-$((3*3))\n").await;
+    output_has(&rig.session, "prompt-9\r\n").await;
+
+    let busy = rig.session.info_now().await.busy;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(busy);
+}
+
+#[tokio::test]
+async fn an_idle_prompt_with_no_jobs_is_not_busy() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "echo quiet-$((2*2))\n").await;
+    output_has(&rig.session, "quiet-4\r\n").await;
+
+    let busy = rig.session.info_now().await.busy;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(!busy);
 }

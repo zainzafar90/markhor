@@ -59,19 +59,21 @@ pub async fn open_terminal(
         },
     );
 
-    terminals.open(OpenSpec {
-        id: body.terminal_id,
-        conversation,
-        owner: owner.to_owned(),
-        started_at: place.started_at,
-        launch: Launch {
-            shell: config.shell.clone(),
-            folder: place.folder,
-            env,
-            cols: body.cols,
-            rows: body.rows,
-        },
-    })
+    terminals
+        .open(OpenSpec {
+            id: body.terminal_id,
+            conversation,
+            owner: owner.to_owned(),
+            started_at: place.started_at,
+            launch: Launch {
+                shell: config.shell.clone(),
+                folder: place.folder,
+                env,
+                cols: body.cols,
+                rows: body.rows,
+            },
+        })
+        .await
 }
 
 fn chat_place(conn: &Connection, conversation: ConversationId) -> Result<ChatPlace, OpError> {
