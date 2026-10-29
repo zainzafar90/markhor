@@ -49,7 +49,7 @@ final class ComposerQueueView: UIStackView {
         let body = message.attachments > 0 ? "\(message.text) +\(message.attachments)" : message.text
 
         switch message.state {
-        case .failed: return "Not sent: \(body)"
+        case .failed: return "Run failed: \(body)"
         case .dispatchUnknown: return "May have run: \(body)"
         case .unconfirmed: return "Not confirmed: \(body)"
         case .checking: return "Checking: \(body)"

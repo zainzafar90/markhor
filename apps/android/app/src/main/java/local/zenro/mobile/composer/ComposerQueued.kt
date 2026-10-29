@@ -63,7 +63,7 @@ fun resolutionLabel(action: SendResolution, state: SendState): String = when (ac
 private fun queuedLine(message: QueuedMessage): String {
     val files = if (message.attachments > 0u) " (+${message.attachments} files)" else ""
     val note = when (message.state) {
-        SendState.FAILED -> "Failed. "
+        SendState.FAILED -> "Run failed. "
         SendState.UNCONFIRMED -> "Not confirmed. "
         SendState.CHECKING -> "Checking. "
         SendState.DISPATCH_UNKNOWN -> "May have run. "
