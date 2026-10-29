@@ -81,6 +81,7 @@ tasks.matching { it.name.endsWith("Assets") }.configureEach { dependsOn(copyNoti
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.code.scanner)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)

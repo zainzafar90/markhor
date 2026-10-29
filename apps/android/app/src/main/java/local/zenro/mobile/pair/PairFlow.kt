@@ -36,6 +36,21 @@ class PairFlow(private val model: ZenroModel, private val scope: CoroutineScope)
         review()
     }
 
+    fun scanned(raw: String?) {
+        val candidate = raw?.let(::usableScannedLink)
+
+        if (candidate == null) {
+            error = "That QR code does not contain a pairing link."
+            return
+        }
+
+        open(candidate)
+    }
+
+    fun scannerUnavailable() {
+        error = "Scanning needs Google Play services. Paste the link instead."
+    }
+
     fun review() {
         val candidate = link
 

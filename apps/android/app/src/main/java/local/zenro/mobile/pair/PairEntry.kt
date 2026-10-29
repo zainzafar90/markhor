@@ -32,7 +32,7 @@ import local.zenro.mobile.design.ZText
 import local.zenro.mobile.design.styleOf
 
 @Composable
-fun PairEntry(flow: PairFlow, onPaste: () -> Unit) {
+fun PairEntry(flow: PairFlow, onPaste: () -> Unit, onScan: () -> Unit) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
 
@@ -63,8 +63,10 @@ fun PairEntry(flow: PairFlow, onPaste: () -> Unit) {
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PasteButton(onPaste)
-            ZButton("Continue", ButtonKind.Primary, flow::review, Modifier.weight(1f), enabled = flow.link.isNotEmpty())
+            ZButton("Scan QR code", ButtonKind.Secondary, onScan, Modifier.weight(1f))
         }
+
+        ZButton("Continue", ButtonKind.Primary, flow::review, Modifier.fillMaxWidth(), enabled = flow.link.isNotEmpty())
     }
 }
 
