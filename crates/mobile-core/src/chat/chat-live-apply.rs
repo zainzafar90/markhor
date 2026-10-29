@@ -1,4 +1,5 @@
 use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, EventEnvelope};
 
 use crate::chat::chat_fold::fold_event;
@@ -46,6 +47,32 @@ pub fn turn_text(state: &ChatState, env: &EventEnvelope) -> Option<String> {
     match &state.live.blocks.get(&id.0)?.kind {
         BlockKind::UserText { text, .. } => Some(text.clone()),
         _ => None,
+    }
+}
+
+/* a restored run's prompt: its own message, else the last running one */
+pub fn restored_turn_text(state: &ChatState) -> String {
+    let run = state.run_id.as_deref();
+    let running = |block: &&Block| match &block.kind {
+        BlockKind::UserText { status, .. } => *status == CommandStatus::Running,
+        _ => false,
+    };
+    let own = |block: &&Block| block.run_id.map(|id| id.to_string()).as_deref() == run;
+    let found = {
+        let blocks = state.live.blocks.ordered();
+        let mut users = blocks.filter(|block| matches!(block.kind, BlockKind::UserText { .. }));
+        let all: Vec<&Block> = users.by_ref().collect();
+
+        all.iter()
+            .rev()
+            .find(|block| own(block))
+            .or_else(|| all.iter().rev().find(|block| running(block)))
+            .copied()
+    };
+
+    match found.map(|block| &block.kind) {
+        Some(BlockKind::UserText { text, .. }) => text.clone(),
+        _ => String::new(),
     }
 }
 

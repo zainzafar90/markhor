@@ -83,3 +83,14 @@ pub fn ended(
 pub fn tokens(count: Option<u64>) -> String {
     count.map_or("?".to_owned(), |each| format!("{}k", each.div_ceil(1000)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cancelled_message_keeps_a_row_marked_cancelled() {
+        assert_eq!(send_state(CommandStatus::Cancelled), SendState::Cancelled);
+        assert_eq!(send_state(CommandStatus::Completed), SendState::Sent);
+    }
+}

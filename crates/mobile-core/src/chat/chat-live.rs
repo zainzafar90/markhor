@@ -1,4 +1,4 @@
-use crate::chat::chat_live_apply::{apply, state_low};
+use crate::chat::chat_live_apply::{apply, restored_turn_text, state_low};
 use crate::chat::chat_live_splice::{pending_row, splice_start};
 use std::sync::Arc;
 
@@ -147,6 +147,7 @@ impl ChatCtx {
         live.failure = None;
         state.running = page.active_run.is_some();
         state.run_id = page.active_run.map(|run| run.run_id.to_string());
+        state.turn_text = restored_turn_text(&state);
 
         let held: Vec<Block> = state.live.blocks.ordered().cloned().collect();
 

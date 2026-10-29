@@ -49,3 +49,39 @@ async fn a_page_with_room_to_spare_installs_as_before() {
 
     assert!(rig.ctx.lock().live.loaded);
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_restored_compact_run_keeps_steer_off() {
+    use crate::chat::chat_steer::{SteerInput, steer_gate};
+    use crate::ffi::ffi_records_composer::SteerAvailability;
+
+    const RUN: &str = "01920000-0000-7000-8000-0000000000a1";
+    const CMD: &str = "01920000-0000-7000-8000-0000000000b1";
+    let rig = rig(|_, _| down());
+    let page: BlockPage = serde_json::from_value(json!({
+        "environment_id": "01920000-0000-7000-8000-000000000001",
+        "journal_generation": 1, "seq": 5, "next_before": null,
+        "blocks": [{
+            "block_id": format!("cmd:{CMD}"), "ordinal": 1, "command_id": CMD, "run_id": RUN,
+            "kind": "user_text", "text": "/compact", "status": "running", "recovery": null,
+        }],
+        "active_run": { "run_id": RUN, "started_at": "2026-10-29T10:00:00Z" },
+    }))
+    .unwrap();
+
+    rig.ctx.install_page(page);
+
+    let state = rig.ctx.lock();
+    let gate = steer_gate(&SteerInput {
+        run_id: state.run_id.as_deref(),
+        turn_text: &state.turn_text,
+        can_steer: true,
+        stopping: false,
+        offline: false,
+        staged: 0,
+        text: "change course",
+    });
+
+    assert_eq!(state.turn_text, "/compact");
+    assert!(matches!(gate, SteerAvailability::Off { .. }));
+}
