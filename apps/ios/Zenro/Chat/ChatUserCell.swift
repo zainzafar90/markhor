@@ -1,0 +1,148 @@
+import UIKit
+
+final class ChatUserCell: UICollectionViewCell {
+    private let bubble = UIView()
+    private let text = UILabel()
+    private let chips = UIStackView()
+    private let footer = UIStackView()
+    private let column = UIStackView()
+    private var commandId: String?
+    private var resolve: ((String, SendResolution) -> Void)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        bubble.layer.borderWidth = 1 / UIScreen.main.scale
+        text.numberOfLines = 0
+        text.font = R4Font.ui(16, .regular)
+        chips.axis = .vertical
+        chips.alignment = .leading
+        chips.spacing = 6
+        footer.spacing = 4
+        footer.alignment = .center
+        buildLayout()
+        applyTheme()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: ChatUserCell, _) in
+            cell.applyTheme()
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    func configure(_ row: ChatRow, actions: ChatRowActions) {
+        guard case .user(let body, let attachments, let sendState, let command, _) = row.body else {
+            return
+        }
+
+        commandId = command
+        resolve = actions.resolve
+        text.text = body
+        text.isHidden = body.isEmpty
+        chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        attachments.forEach { chips.addArrangedSubview(ChatAttachmentChip(name: $0.name, isImage: $0.isImage)) }
+        chips.isHidden = attachments.isEmpty
+        configureState(sendState)
+    }
+
+    private func configureState(_ value: SendState) {
+        footer.arrangedSubviews.forEach { $0.removeFromSuperview() }
+
+        let label = ChatSendStateText.label(value)
+
+        footer.isHidden = label == nil
+        footer.addArrangedSubview(caption(label ?? "", tone: value == .failed ? .r4(\.failed) : .r4(\.faint)))
+
+        for action in ChatSendStateText.actions(value) {
+            footer.addArrangedSubview(button(action))
+        }
+    }
+
+    private func caption(_ text: String, tone: UIColor) -> UILabel {
+        let label = UILabel()
+
+        label.text = text
+        label.font = R4Font.ui(12, .regular, style: .caption1)
+        label.textColor = tone
+        return label
+    }
+
+    private func button(_ action: SendResolution) -> UIButton {
+        let button = UIButton(type: .system)
+
+        button.setTitle(action.title, for: .normal)
+        button.titleLabel?.font = R4Font.ui(12, .medium, style: .caption1)
+        button.setTitleColor(.r4(\.text), for: .normal)
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 4)
+        button.addAction(UIAction { [weak self] _ in
+            guard let id = self?.commandId else {
+                return
+            }
+
+            self?.resolve?(id, action)
+        }, for: .touchUpInside)
+        return button
+    }
+
+    private func buildLayout() {
+        let inner = UIStackView(arrangedSubviews: [chips, text])
+
+        inner.axis = .vertical
+        inner.spacing = 8
+        inner.translatesAutoresizingMaskIntoConstraints = false
+        bubble.addSubview(inner)
+        column.axis = .vertical
+        column.alignment = .trailing
+        column.spacing = 2
+        column.addArrangedSubview(bubble)
+        column.addArrangedSubview(footer)
+        column.pin(to: contentView, top: 6, bottom: 6)
+        NSLayoutConstraint.activate([
+            inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),
+            inner.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -10),
+            inner.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 14),
+            inner.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -14),
+            bubble.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: 0.86),
+        ])
+    }
+
+    private func applyTheme() {
+        bubble.layer.cornerRadius = R4Theme.radii.card
+        bubble.backgroundColor = .r4(\.raised)
+        bubble.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
+        text.textColor = .r4(\.text)
+    }
+}
+
+enum ChatSendStateText {
+    static func label(_ state: SendState) -> String? {
+        switch state {
+        case .sending: "Sending"
+        case .queued: "Queued"
+        case .steering: "Steering"
+        case .failed: "Not sent."
+        case .unconfirmed: "Sent. Waiting for the server."
+        case .dispatchUnknown: "May have run."
+        case .sent: nil
+        }
+    }
+
+    /* mirrors the core's allowed actions per state */
+    static func actions(_ state: SendState) -> [SendResolution] {
+        switch state {
+        case .failed, .unconfirmed: [.retry, .cancel]
+        case .dispatchUnknown: [.markDone, .cancel]
+        default: []
+        }
+    }
+}
+
+extension SendResolution {
+    var title: String {
+        switch self {
+        case .retry: "Retry"
+        case .markDone: "Mark done"
+        case .cancel: "Cancel"
+        }
+    }
+}

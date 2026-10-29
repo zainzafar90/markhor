@@ -112,16 +112,7 @@ extension DeckViewController: UICollectionViewDelegate {
     }
 
     private func open(_ id: String) {
-        guard let card = cards[id] else {
-            return
-        }
-
-        if card.ask != nil {
-            actions.review(card)
-            return
-        }
-
-        toast("Chats open in the next update.")
+        actions.chat(id)
     }
 
     private func action(_ title: String, _ icon: LucideIcon, _ work: @escaping () async -> String?) -> UIContextualAction {

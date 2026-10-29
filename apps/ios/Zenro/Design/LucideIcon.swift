@@ -16,6 +16,16 @@ enum LucideIcon: String {
     case help = "lucide-circle-help"
     case link = "lucide-link"
     case shieldAlert = "lucide-shield-alert"
+    case arrowLeft = "lucide-arrow-left"
+    case arrowUp = "lucide-arrow-up"
+    case paperclip = "lucide-paperclip"
+    case square = "lucide-square"
+    case file = "lucide-file"
+    case image = "lucide-image"
+    case images = "lucide-images"
+    case wrench = "lucide-wrench"
+    case copy = "lucide-copy"
+    case plus = "lucide-plus"
 
     var image: UIImage {
         UIImage(named: rawValue)?.withRenderingMode(.alwaysTemplate) ?? UIImage()

@@ -20,6 +20,10 @@ enum Haptics {
         notify(.warning)
     }
 
+    static func send() {
+        impact(.light)
+    }
+
     static func stop() {
         impact(.medium)
     }

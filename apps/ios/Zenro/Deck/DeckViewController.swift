@@ -7,6 +7,7 @@ final class DeckViewController: UIViewController {
         var review: (InboxCard) -> Void
         var usage: () -> Void
         var settings: () -> Void
+        var chat: (String) -> Void
     }
 
     let model: AppModel
