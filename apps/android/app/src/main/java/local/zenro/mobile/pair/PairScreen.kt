@@ -18,6 +18,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.mlkit.common.MlKitException
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import local.zenro.mobile.app.ZenroModel
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
@@ -44,20 +50,42 @@ fun PairScreen(model: ZenroModel, onPaired: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ZText("Pair this phone", TextKind.Title, colors.text)
-        ZText("On your Mac, open Zenro, choose Pair a phone, and copy the link.", TextKind.Body, colors.muted)
+        ZText("On your Mac, open Zenro, choose Pair a phone, and paste the link or scan its QR code.", TextKind.Body, colors.muted)
 
         notice?.let { ZText(it, TextKind.BodyStrong, colors.needsYou) }
 
         val preview = flow.preview
 
         if (preview == null) {
-            PairEntry(flow, onPaste = { flow.edit(readClipboard(context)) })
+            PairEntry(flow, onPaste = { flow.edit(readClipboard(context)) }, onScan = { scanPair(context, flow) })
         } else {
             PairConfirm(preview, flow, onPaired)
         }
 
         flow.error?.let { ZText(it, TextKind.Meta, colors.failed) }
     }
+}
+
+private fun scanPair(context: Context, flow: PairFlow) {
+    if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) != ConnectionResult.SUCCESS) {
+        flow.scannerUnavailable()
+        return
+    }
+
+    val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+
+    GmsBarcodeScanning.getClient(context, options).startScan()
+        .addOnSuccessListener { flow.scanned(it.rawValue) }
+        .addOnFailureListener { failure ->
+            if (failure is MlKitException && failure.errorCode in listOf(
+                    MlKitException.CODE_SCANNER_UNAVAILABLE,
+                    MlKitException.CODE_SCANNER_GOOGLE_PLAY_SERVICES_VERSION_TOO_OLD,
+                    MlKitException.UNAVAILABLE,
+                )
+            ) {
+                flow.scannerUnavailable()
+            }
+        }
 }
 
 /* the clipboard is read only when Paste is tapped */
