@@ -7,18 +7,19 @@ import { failureMessage } from "../api/zenro-api.ts";
 import type { Decision } from "../contract/approval-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey, conversationsKey } from "../environments/env-query-keys.ts";
+import { resolveAsk } from "../status/chat-ask.ts";
 import { pendingAsk, type DeckAsk } from "./deck-ask.ts";
 
 const askKey = chatKey("deck-ask");
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/* reads the chat's recent blocks once per change; null: nothing found */
+/* summary names the ask; older servers read blocks */
 export function useDeckAsk(row: ChatRow, wanted: boolean): DeckAsk | null {
   const session = useAppSession();
   const query = useQuery({
     queryKey: [...askKey(row.envKey, row.id), row.lastActivityAt],
-    enabled: wanted,
+    enabled: wanted && row.ask === undefined,
     staleTime: Number.POSITIVE_INFINITY,
     queryFn: async (): Promise<DeckAsk | null> => {
       const result = await session.api.getBlocks(row.id, null);
@@ -31,7 +32,7 @@ export function useDeckAsk(row: ChatRow, wanted: boolean): DeckAsk | null {
     },
   });
 
-  return query.data ?? null;
+  return resolveAsk(row.ask, query.data ?? null);
 }
 
 export type DeckDecision =

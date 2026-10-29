@@ -16,7 +16,7 @@ export type StatusInput = {
   status: RowStatus;
   attention: AttentionKind | null;
   unread: boolean;
-  /* the client keeps no per-chat run outcome yet */
+  /* absent: older server or no run ended */
   outcome?: RunOutcome | null;
 };
 
@@ -44,7 +44,8 @@ export function chatStatus(input: StatusInput): ChatStatus {
       return "failed";
     }
     case "paused": {
-      return "stopped";
+      /* a failed turn pauses the queue */
+      return input.outcome === "failed" ? "failed" : "stopped";
     }
     case "idle": {
       if (input.attention !== null) {

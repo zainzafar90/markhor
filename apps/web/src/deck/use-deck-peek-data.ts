@@ -1,8 +1,9 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
+import { resolveAsk } from "../status/chat-ask.ts";
 import {
   peekQuery,
   peekRefreshDelay,
@@ -12,12 +13,18 @@ import {
 
 export type { PeekData } from "./deck-peek-query.ts";
 
-export function usePeekData(row: ChatRow): UseQueryResult<PeekData> {
+/* the summary ask replaces the fetched one */
+export function usePeekData(row: ChatRow): { data: PeekData | undefined; error: Error | null } {
   const session = useAppSession();
   const query = useQuery(peekQuery(row, session));
   const { id, envKey, lastActivityAt, status } = row;
   const previous = useRef<PeekActivity>({ id, envKey, lastActivityAt, status });
-  const { refetch } = query;
+  const { refetch, data: fetched, error } = query;
+  const data = useMemo(
+    () =>
+      fetched === undefined ? undefined : { ...fetched, ask: resolveAsk(row.ask, fetched.ask) },
+    [fetched, row.ask],
+  );
 
   useEffect(() => {
     const activity = { id, envKey, lastActivityAt, status };
@@ -39,5 +46,5 @@ export function usePeekData(row: ChatRow): UseQueryResult<PeekData> {
     return () => window.clearTimeout(timer);
   }, [id, envKey, lastActivityAt, status, refetch]);
 
-  return query;
+  return { data, error };
 }

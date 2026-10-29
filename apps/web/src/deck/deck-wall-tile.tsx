@@ -66,7 +66,9 @@ function Decisions(props: {
   if (status === "failed") {
     return (
       <div className="wall-tile-actions">
-        <p className="wall-tile-reason">{changeLine(data?.exchange.agent ?? null) ?? "Failed"}</p>
+        <p className="wall-tile-reason">
+          {row.failReason ?? changeLine(data?.exchange.agent ?? null) ?? "Failed"}
+        </p>
         <button type="button" className="deck-ask-button" onClick={props.onOpen}>
           Open
         </button>

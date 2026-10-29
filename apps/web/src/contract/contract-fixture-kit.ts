@@ -29,6 +29,7 @@ import {
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
 import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
+import { CONVERSATION_OPTIONAL } from "./conversation-fixture-kit.ts";
 import { readModelsReply } from "./model-list-contract.ts";
 import { PROJECT_SEARCH_READERS } from "./project-search-fixture-kit.ts";
 import { PULL_REQUEST_READERS } from "./pull-request-fixture-kit.ts";
@@ -146,17 +147,10 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...WORKTREE_READERS,
 };
 
-const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
-
 /* fields the contract lets a client omit */
 export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...DEVICE_OPTIONAL,
-  "conversation-create.json": CREATE_OPTIONAL,
-  "conversation-create-with-harness.json": CREATE_OPTIONAL,
-  "conversation-create-in-project.json": CREATE_OPTIONAL,
-  "event-conversation-created.json": ["project_id"],
-  "event-conversation-created-in-project.json": ["project_id"],
-  "conversation-archive.json": ["remove_worktree"],
+  ...CONVERSATION_OPTIONAL,
   "command-steer-queued.json": ["expected_environment_id"],
   "block-page-active-run.json": ["active_run"],
   "chat-settings.json": [

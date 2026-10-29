@@ -40,6 +40,8 @@ pub mod command;
 pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
+#[path = "conversation-outcome.rs"]
+pub mod conversation_outcome;
 pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;

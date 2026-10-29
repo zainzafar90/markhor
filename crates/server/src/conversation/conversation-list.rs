@@ -10,6 +10,7 @@ use crate::conversation::settings::SETTINGS_REVISION;
 use crate::conversation::status::{
     STATUS_COLUMNS, StatusColumns, attention_kind, summarize_status,
 };
+use crate::conversation::summary_facts::{last_run_outcome, pending_ask};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -94,6 +95,8 @@ pub async fn list_conversations(
                     (output_seq, marks, started_by, acp_agent, pending, account, chat_move),
                 ) = row?;
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
+                let attention =
+                    attention_kind(status, status_columns.approval, status_columns.question);
 
                 conversations.push(ConversationSummary {
                     conversation_id: ConversationId(parse_uuid(&id)?),
@@ -109,11 +112,7 @@ pub async fn list_conversations(
                     permission_mode: parse_mode(&mode)?,
                     plan: parse_plan(&plan)?,
                     effort,
-                    attention: attention_kind(
-                        status,
-                        status_columns.approval,
-                        status_columns.question,
-                    ),
+                    attention,
                     project_id: project
                         .map(|id| parse_uuid(&id).map(ProjectId))
                         .transpose()?,
@@ -128,6 +127,8 @@ pub async fn list_conversations(
                         .map(|id| parse_uuid(&id).map(ConversationId))
                         .transpose()?,
                     chat_move: chat_move.map(parse_move).transpose()?,
+                    last_run_outcome: last_run_outcome(conn, &id)?,
+                    pending_ask: pending_ask(conn, &id, attention)?,
                 });
             }
 

@@ -42,6 +42,8 @@ pub mod settings_stored;
 pub mod settings_values;
 #[path = "conversation-status.rs"]
 pub mod status;
+#[path = "conversation-summary-facts.rs"]
+pub mod summary_facts;
 #[path = "conversation-title.rs"]
 pub mod title;
 

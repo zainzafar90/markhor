@@ -29,6 +29,21 @@ test("idle and read is idle whatever the last outcome was", () => {
   assert.equal(chatStatus({ ...BASE, outcome: "failed" }), "idle");
 });
 
+test("a paused queue after a failed run is failed, otherwise stopped", () => {
+  assert.equal(chatStatus({ ...BASE, status: "paused", outcome: "failed" }), "failed");
+  assert.equal(chatStatus({ ...BASE, status: "paused", outcome: "interrupted" }), "stopped");
+  assert.equal(chatStatus({ ...BASE, status: "paused", outcome: "completed" }), "stopped");
+  assert.equal(chatStatus({ ...BASE, status: "paused" }), "stopped");
+});
+
+test("working and needs you win over an old failed outcome", () => {
+  assert.equal(chatStatus({ ...BASE, status: "running", outcome: "failed" }), "working");
+  assert.equal(
+    chatStatus({ ...BASE, status: "needs_attention", attention: "approval", outcome: "failed" }),
+    "needs_you",
+  );
+});
+
 test("a paused queue is stopped and a failed creation is failed", () => {
   assert.equal(chatStatus({ ...BASE, status: "paused" }), "stopped");
   assert.equal(chatStatus({ ...BASE, status: "failed" }), "failed");

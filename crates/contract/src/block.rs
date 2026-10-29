@@ -154,6 +154,12 @@ pub struct ConversationSummary {
     /* set while moving, once moved away, and on a chat that arrived by a move */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chat_move: Option<crate::transfer_link::ChatMove>,
+    /* absent: no run has ended */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_run_outcome: Option<crate::conversation_outcome::LastRunOutcome>,
+    /* set while attention is an approval or question */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_ask: Option<crate::conversation_outcome::PendingAsk>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
