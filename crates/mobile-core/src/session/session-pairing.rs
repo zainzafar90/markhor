@@ -1,6 +1,5 @@
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
-use crate::cache::cache_snapshot;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
 use crate::ffi::ffi_traits::VaultError;
@@ -22,17 +21,11 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    /* wipe every trace of the server on this phone */
-    pub fn forget(&self) -> Result<(), CoreError> {
-        let wiped = self.vault.as_ref().map_or(Ok(()), |vault| vault.clear());
-        let cache = cache_snapshot::clear(&self.options.cache_dir);
-
+    fn forget_state(&self) -> u64 {
         self.stop_stream();
-        *self
-            .cursor
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
-        self.set_transport(None);
+        *self.cursor.lock().unwrap_or_else(PoisonError::into_inner) = None;
+
+        let epoch = self.install(None);
         {
             let mut state = self.lock();
 
@@ -44,19 +37,44 @@ impl Session {
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
+        epoch
+    }
+
+    fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
+        let _gate = self
+            .vault_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+
+        if self.lock().epoch != epoch {
+            return Ok(());
+        }
+
+        let wiped = self.vault.as_ref().map_or(Ok(()), |vault| vault.clear());
+        let cache = self.cache.clear(epoch);
+
         wiped.map_err(storage)?;
 
         cache
     }
 
-    /* the server said 401: it revoked this phone */
-    pub fn unpaired(&self) {
-        if let Err(error) = self.forget() {
-            tracing::warn!(%error, "could not clear the vault after a 401");
-        }
+    pub fn forget(&self) -> Result<(), CoreError> {
+        let epoch = self.forget_state();
+
+        self.wipe_storage(epoch)
     }
 
-    /* the saved pairing; a corrupt record is wiped, a busy vault is not */
+    pub fn unpaired(self: &Arc<Self>) {
+        let epoch = self.forget_state();
+        let session = Arc::clone(self);
+
+        self.handle.spawn_blocking(move || {
+            if let Err(error) = session.wipe_storage(epoch) {
+                tracing::warn!(class = error.class(), "could not clear storage after a 401");
+            }
+        });
+    }
+
     pub fn load_pairing(&self) -> Result<Option<Pairing>, CoreError> {
         let Some(vault) = &self.vault else {
             return Ok(None);
@@ -78,7 +96,7 @@ impl Session {
             Ok(pairing) => Ok(pairing.filter(|each| each.token.is_some())),
             Err(error) => {
                 vault.clear().map_err(storage)?;
-                tracing::warn!(%error, "wiped an unreadable pairing");
+                tracing::warn!(class = error.class(), "wiped an unreadable pairing");
                 Ok(None)
             }
         }

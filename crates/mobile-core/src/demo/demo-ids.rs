@@ -4,7 +4,6 @@ use zenro_contract::usage_limits::rfc3339_from_unix;
 
 use crate::ffi::ffi_error::CoreError;
 
-/* ids look like the contract fixtures: kind letter plus number */
 pub fn id(kind: char, n: u16) -> Result<Uuid, CoreError> {
     Uuid::parse_str(&format!("01920000-0000-7000-8000-00000000{kind}{n:03}"))
         .map_err(|_| CoreError::internal("demo id"))

@@ -53,7 +53,7 @@ impl Session {
     ) -> Result<QuestionDetail, CoreError> {
         let id = conversation_id(chat)?;
         let transport = self.transport()?;
-        let page = self.guard(reads::blocks(&transport, id, PAGE_LIMIT).await)?;
+        let page = self.guard(&transport, reads::blocks(&transport, id, PAGE_LIMIT).await)?;
         let Some(block) = pending_question(&page.blocks) else {
             self.request_refresh(0);
 
@@ -147,7 +147,7 @@ impl Session {
             Err(failure) if failure.code() == Some(ErrorCode::QuestionAnswered) => {
                 Err(CoreError::NotPending)
             }
-            other => self.guard(other).map(|_| ()),
+            other => self.guard(&transport, other).map(|_| ()),
         }
     }
 }

@@ -6,9 +6,8 @@ use zenro_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState};
 use crate::inbox::inbox_steps::steps_of;
 use crate::session::session_core::Session;
-use crate::stream::stream_source::StreamEvents;
+use crate::stream::stream_source::{Resync, StreamEvents};
 
-/* high-rate deltas never change a card */
 fn is_delta(event: &Event) -> bool {
     matches!(
         event,
@@ -20,7 +19,6 @@ fn is_delta(event: &Event) -> bool {
     )
 }
 
-/* the list does not move for these */
 fn leaves_list_alone(event: &Event) -> bool {
     matches!(
         event,
@@ -35,7 +33,6 @@ fn leaves_list_alone(event: &Event) -> bool {
 }
 
 fn fold_limits(agents: &mut Vec<AgentLimits>, limits: &UsageLimits) {
-    /* the island follows the Default account */
     if limits.account_id.is_some() {
         return;
     }
@@ -90,7 +87,6 @@ impl Session {
     }
 }
 
-/* the session's side of the stream loop */
 pub struct LiveEvents(pub Arc<Session>);
 
 impl StreamEvents for LiveEvents {
@@ -107,8 +103,9 @@ impl StreamEvents for LiveEvents {
         self.0.touch();
     }
 
-    fn on_resync(&self, reason: &str) {
-        tracing::info!(reason, "stream resync");
+    fn on_resync(&self, why: Resync) {
+        self.0.lock().invalidate_link();
+        tracing::info!(?why, "stream resync");
     }
 
     fn on_unauthorized(&self) {

@@ -16,7 +16,7 @@ impl ClientListener for Quiet {
 }
 
 pub async fn demo() -> Arc<Session> {
-    let notifier = Notifier::new(Arc::new(Quiet), Handle::current());
+    let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
     let session = Session::demo(Handle::current(), notifier).unwrap();
 
     session.refresh_all().await.unwrap();

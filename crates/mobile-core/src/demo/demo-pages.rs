@@ -10,7 +10,6 @@ use crate::demo::demo_ids::{conversation, id};
 use crate::demo::demo_state::DemoState;
 use crate::ffi::ffi_error::CoreError;
 
-/* the approval at the server's cut: 4096 bytes */
 pub const CAP_BYTES: usize = 4096;
 
 fn long_command() -> String {
@@ -91,7 +90,6 @@ pub fn fill_pages(state: &mut DemoState) -> Result<(), CoreError> {
     Ok(())
 }
 
-/* a plan of four steps with two done, and a saved diff */
 pub fn fill_progress(state: &mut DemoState) -> Result<(), CoreError> {
     let todos: TodoListReply = load("todos", fx::TODOS)?;
     let mut items = todos.items;

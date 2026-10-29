@@ -5,7 +5,6 @@ use crate::inbox::inbox_card::{CardFacts, build_card};
 use crate::inbox::inbox_marks::is_live;
 use crate::inbox::inbox_order::{shelf_order, triage_order};
 
-/* cards for live chats in triage order, the rest on the shelf */
 pub fn split_cards(
     chats: &[ConversationSummary],
     facts: &CardFacts,

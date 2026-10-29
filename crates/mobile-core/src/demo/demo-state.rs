@@ -10,7 +10,6 @@ use zenro_contract::usage_limits::LimitsReply;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AskKind;
 
-/* the demo server's whole world */
 pub struct DemoState {
     pub environment_id: EnvironmentId,
     pub journal_generation: u64,
@@ -31,7 +30,6 @@ impl DemoState {
             .ok_or_else(|| CoreError::internal("demo chat is missing"))
     }
 
-    /* the chat whose pending ask has this id */
     pub fn chat_asking(&self, ask: AskKind, id: &str) -> Option<ConversationId> {
         use zenro_contract::conversation_outcome::PendingAsk;
 

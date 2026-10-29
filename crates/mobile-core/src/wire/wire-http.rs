@@ -12,7 +12,6 @@ const ACCEPT_JSON: &str = "application/json; zenro-worktrees=1; zenro-summary=1"
 const ACCEPT_STREAM: &str = "text/event-stream; zenro-worktrees=1";
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 
-/* one client for one paired server; rustls with webpki roots */
 pub struct HttpTransport {
     client: Client,
     origin: String,
@@ -27,7 +26,6 @@ pub fn build_client(user_agent: &str) -> Result<Client, CoreError> {
         .map_err(|error| CoreError::internal(format!("http client: {error}")))
 }
 
-/* the reason names the failure, never the URL or a header */
 pub fn network_reason(error: reqwest::Error) -> String {
     if error.is_timeout() {
         return "request timed out".to_owned();
@@ -51,7 +49,6 @@ fn retry_after_ms(response: &Response) -> Option<u64> {
     (seconds.is_finite() && seconds >= 0.0).then_some((seconds * 1_000.0) as u64)
 }
 
-/* a body over the cap is cut off, not buffered */
 async fn read_capped(mut response: Response) -> Result<String, String> {
     let mut bytes = Vec::new();
 
@@ -95,6 +92,16 @@ impl HttpTransport {
         let response = builder.send().await.map_err(network_reason)?;
         let status = response.status().as_u16();
         let retry_after_ms = retry_after_ms(&response);
+
+        /* 401 is decided before reading the body */
+        if status == 401 {
+            return Ok(Reply {
+                status,
+                body: String::new(),
+                retry_after_ms: None,
+            });
+        }
+
         let body = read_capped(response).await?;
 
         Ok(Reply {
@@ -104,7 +111,6 @@ impl HttpTransport {
         })
     }
 
-    /* no total timeout: the stream lives as long as the server keeps it */
     pub async fn open_events(
         &self,
         after: &str,
@@ -124,3 +130,7 @@ impl HttpTransport {
         builder.send().await.map_err(network_reason)
     }
 }
+
+#[cfg(test)]
+#[path = "wire-http-tests.rs"]
+mod tests;

@@ -6,14 +6,12 @@ use crate::wire::wire_http::HttpTransport;
 use crate::wire::wire_request::{Reply, Request};
 use crate::wire::wire_result::{ApiResult, Failure, decode_reply};
 
-/* where bytes go: a real server, or the built-in demo */
 pub enum Transport {
     Demo(Box<DemoServer>),
     Http(HttpTransport),
 }
 
 impl Transport {
-    /* Err: no reply at all, so the outcome is unknown */
     pub async fn send(&self, request: &Request) -> Result<Reply, String> {
         match self {
             Self::Demo(server) => Ok(server.handle(request)),

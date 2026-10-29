@@ -4,10 +4,8 @@ use zenro_contract::question::QuestionStatus;
 
 use crate::ffi::ffi_records_ask::AllowBlock;
 
-/* the server cuts summaries at 4096; a summary this long may be cut */
 pub const ALLOW_BELOW_BYTES: usize = 4093;
 
-/* the newest unanswered approval */
 pub fn pending_approval(blocks: &[Block]) -> Option<&Block> {
     blocks
         .iter()
@@ -23,7 +21,6 @@ pub fn pending_approval(blocks: &[Block]) -> Option<&Block> {
         .max_by_key(|block| block.ordinal)
 }
 
-/* the newest unanswered question */
 pub fn pending_question(blocks: &[Block]) -> Option<&Block> {
     blocks
         .iter()
@@ -39,7 +36,6 @@ pub fn pending_question(blocks: &[Block]) -> Option<&Block> {
         .max_by_key(|block| block.ordinal)
 }
 
-/* allow needs the whole text, on a live connection */
 pub fn allow_rule(summary_bytes: usize, live: bool) -> (bool, Option<AllowBlock>) {
     if summary_bytes >= ALLOW_BELOW_BYTES {
         return (false, Some(AllowBlock::TooLong));

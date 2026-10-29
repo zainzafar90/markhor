@@ -6,7 +6,7 @@ use zenro_contract::ids::EnvironmentId;
 
 use super::stream_loop::{StreamEnd, run_stream};
 use super::stream_record::Journal;
-use super::stream_source::{ChunkBody, Opened, StreamEvents, StreamSource};
+use super::stream_source::{ChunkBody, Opened, Resync, StreamEvents, StreamSource};
 use crate::ffi::ffi_records::ConnectionState;
 
 pub const TEXT: &str = include_str!("../../../contract/fixtures/event-run-text.json");
@@ -18,6 +18,7 @@ pub enum Script {
     Body(Vec<String>, bool),
     Unauthorized,
     Down,
+    Stall,
 }
 
 pub struct Chunks {
@@ -59,6 +60,7 @@ impl StreamSource for Rig {
             })),
             Some(Script::Unauthorized) => Ok(Opened::Unauthorized),
             Some(Script::Down) => Err("down".into()),
+            Some(Script::Stall) => std::future::pending().await,
             None => std::future::pending().await,
         }
     }
@@ -68,7 +70,7 @@ impl StreamSource for Rig {
 pub struct Seen {
     pub seqs: Mutex<Vec<u64>>,
     pub states: Mutex<Vec<ConnectionState>>,
-    pub resyncs: Mutex<Vec<String>>,
+    pub resyncs: Mutex<Vec<Resync>>,
     pub unknown: Mutex<u32>,
     pub unauthorized: Mutex<u32>,
 }
@@ -86,8 +88,8 @@ impl StreamEvents for Seen {
         *self.unknown.lock().unwrap() += 1;
     }
 
-    fn on_resync(&self, reason: &str) {
-        self.resyncs.lock().unwrap().push(reason.to_owned());
+    fn on_resync(&self, why: Resync) {
+        self.resyncs.lock().unwrap().push(why);
     }
 
     fn on_unauthorized(&self) {

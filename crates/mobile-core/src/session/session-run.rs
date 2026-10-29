@@ -11,11 +11,10 @@ use crate::session::session_core::Session;
 use crate::session::session_ids::conversation_id;
 use crate::wire::wire_api_reads as reads;
 use crate::wire::wire_api_writes as writes;
-use crate::wire::wire_result::into_core;
+use crate::wire::wire_result::Failure;
 use crate::wire::wire_retry::{RetryOutcome, retry_idempotent};
 
 impl Session {
-    /* one trailing list refresh, however many events asked */
     pub fn request_refresh(self: &Arc<Self>, delay_ms: u64) {
         if self.refresh_armed.swap(true, Ordering::AcqRel) {
             return;
@@ -28,16 +27,15 @@ impl Session {
             session.refresh_armed.store(false, Ordering::Release);
 
             if let Err(error) = session.refresh_list().await {
-                tracing::debug!(%error, "list refresh failed");
+                tracing::debug!(class = error.class(), "list refresh failed");
             }
         });
     }
 
-    /* the same command id on every retry, so the server runs it once */
     pub async fn stop_run(self: &Arc<Self>, chat: &str) -> Result<(), CoreError> {
         let id = conversation_id(chat)?;
         let transport = self.transport()?;
-        let page = self.guard(reads::blocks(&transport, id, 1).await)?;
+        let page = self.guard(&transport, reads::blocks(&transport, id, 1).await)?;
         let run = page.active_run.ok_or(CoreError::NotPending)?;
         let command = SubmitCommand {
             command_id: CommandId::new_v7(),
@@ -60,12 +58,10 @@ impl Session {
         match outcome {
             RetryOutcome::Ok(_) => Ok(()),
             RetryOutcome::Unauthorized => {
-                self.unpaired();
-
-                Err(CoreError::Unpaired)
+                self.guard(&transport, Err::<(), _>(Failure::Unauthorized))
             }
             RetryOutcome::Failed(failure) | RetryOutcome::Exhausted(failure) => {
-                Err(into_core(failure))
+                self.guard(&transport, Err::<(), _>(failure))
             }
         }
     }
@@ -80,7 +76,7 @@ impl Session {
         let id = conversation_id(chat)?;
         let transport = self.transport()?;
 
-        self.guard(writes::mark(&transport, id, &change).await)?;
+        self.guard(&transport, writes::mark(&transport, id, &change).await)?;
         self.request_refresh(0);
 
         Ok(())

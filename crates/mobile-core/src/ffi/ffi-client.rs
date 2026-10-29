@@ -14,7 +14,6 @@ use crate::session::session_clock::now_ms;
 use crate::session::session_core::{Options, Session};
 use crate::usage::usage_island::island_view;
 
-/* the one object native holds; calls hop onto the core's runtime */
 #[derive(uniffi::Object)]
 pub struct ZenroClient {
     runtime: Option<Runtime>,
@@ -34,7 +33,6 @@ fn closed() -> CoreError {
     CoreError::internal("the client was closed")
 }
 
-/* native may drop this on any thread, even inside a runtime */
 impl Drop for ZenroClient {
     fn drop(&mut self) {
         self.session.stop_stream();
@@ -69,7 +67,7 @@ impl ZenroClient {
         listener: Arc<dyn ClientListener>,
     ) -> Result<Arc<Self>, CoreError> {
         let runtime = runtime()?;
-        let notifier = Notifier::new(listener, runtime.handle().clone());
+        let notifier = Notifier::new(listener, runtime.handle().clone())?;
         let options = Options {
             user_agent: config.user_agent,
             cache_dir: config.cache_dir,
@@ -83,11 +81,10 @@ impl ZenroClient {
         }))
     }
 
-    /* fixtures stand in for a server, so screens can be built first */
     #[uniffi::constructor]
     pub fn demo(listener: Arc<dyn ClientListener>) -> Result<Arc<Self>, CoreError> {
         let runtime = runtime()?;
-        let notifier = Notifier::new(listener, runtime.handle().clone());
+        let notifier = Notifier::new(listener, runtime.handle().clone())?;
         let session = Session::demo(runtime.handle().clone(), notifier)?;
 
         Ok(Arc::new(Self {

@@ -18,5 +18,7 @@ pub mod wire_result;
 pub mod wire_retry;
 #[path = "wire-routes.rs"]
 pub mod wire_routes;
+#[path = "wire-scrub.rs"]
+pub mod wire_scrub;
 #[path = "wire-transport.rs"]
 pub mod wire_transport;

@@ -4,7 +4,6 @@ const HIDDEN: &str = "[hidden]";
 
 const URL_TRAILER: &str = ").,;:!]";
 
-/* (prefix, shortest tail) of well-known key shapes */
 const PREFIXES: [(&str, usize); 19] = [
     ("sk-", 16),
     ("sk_live_", 16),
@@ -31,7 +30,6 @@ fn is_word_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || "_-.".contains(c)
 }
 
-/* userinfo, query and fragment can all carry credentials */
 fn mask_url_body(address: &str) -> String {
     let trailer_len = address.len() - address.trim_end_matches(|c| URL_TRAILER.contains(c)).len();
     let (body, trailer) = address.split_at(address.len() - trailer_len);
@@ -68,7 +66,6 @@ fn mask_urls(text: &str) -> String {
     out
 }
 
-/* a run of token characters after "Bearer " */
 fn mask_bearer(text: &str) -> String {
     let lower = text.to_ascii_lowercase();
     let mut out = String::with_capacity(text.len());
@@ -118,7 +115,6 @@ fn mask_prefixed(text: &str) -> String {
     out
 }
 
-/* a display aid, not a security boundary */
 pub fn without_secrets(raw: &str) -> String {
     let steps = [mask_urls, mask_bearer, mask_keyed, mask_prefixed];
 

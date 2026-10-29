@@ -1,12 +1,10 @@
 use url::form_urlencoded::Serializer;
 use zenro_contract::ids::ConversationId;
 
-/* one chat's route; ids are typed, so nothing needs escaping */
 pub fn chat_path(id: ConversationId, tail: &str) -> String {
     format!("/v1/conversations/{id}/{tail}")
 }
 
-/* "?a=b" for the set entries, "" when none are */
 pub fn query_string(entries: &[(&str, Option<String>)]) -> String {
     let mut query = Serializer::new(String::new());
 

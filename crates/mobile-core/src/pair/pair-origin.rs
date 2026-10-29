@@ -2,7 +2,6 @@ use url::Url;
 
 use crate::ffi::ffi_error::CoreError;
 
-/* scheme://host[:port] only; tokens never travel here */
 pub fn origin_of(text: &str) -> Result<String, CoreError> {
     let url = Url::parse(text.trim()).map_err(|_| CoreError::invalid("Invalid server URL."))?;
 
@@ -21,12 +20,10 @@ pub fn origin_of(text: &str) -> Result<String, CoreError> {
     Ok(url.origin().ascii_serialization())
 }
 
-/* errors and logs never carry secrets */
 fn shown(url: &Url) -> String {
     url.origin().ascii_serialization()
 }
 
-/* fragment keys in any order */
 pub fn has_pair_token(text: &str) -> bool {
     Url::parse(text.trim())
         .ok()

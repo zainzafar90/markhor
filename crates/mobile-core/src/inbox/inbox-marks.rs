@@ -9,12 +9,10 @@ pub fn activity_ms(chat: &ConversationSummary) -> Option<i64> {
     unix_millis(&chat.last_activity_at)
 }
 
-/* output newer than the shared seen point */
 pub fn is_unread(chat: &ConversationSummary) -> bool {
     chat.output_seq > chat.marks.seen_seq
 }
 
-/* newer output or the wake time ends it */
 pub fn is_snoozed(marks: &ConversationMarks, output_seq: u64, now: i64) -> bool {
     let Some(snooze) = &marks.snooze else {
         return false;
@@ -42,12 +40,10 @@ fn is_idle_and_read(chat: &ConversationSummary) -> bool {
     chat.status == Idle && chat.attention.is_none() && !is_unread(chat)
 }
 
-/* idle, read, needs nothing, quiet for three days */
 pub fn is_settled(chat: &ConversationSummary, now: i64) -> bool {
     is_idle_and_read(chat) && activity_ms(chat).is_some_and(|at| now - at > SETTLED_AFTER_MS)
 }
 
-/* a read, idle chat quiet for over two hours */
 fn went_quiet(chat: &ConversationSummary, now: i64) -> bool {
     if chat.marks.pinned || !is_idle_and_read(chat) {
         return false;
@@ -56,7 +52,6 @@ fn went_quiet(chat: &ConversationSummary, now: i64) -> bool {
     now - activity_ms(chat).unwrap_or(0) > QUIET_AFTER_MS
 }
 
-/* live chats are the inbox; the rest sit on the shelf */
 pub fn is_live(chat: &ConversationSummary, now: i64) -> bool {
     if is_snoozed(&chat.marks, chat.output_seq, now) {
         return false;
@@ -66,7 +61,7 @@ pub fn is_live(chat: &ConversationSummary, now: i64) -> bool {
         return true;
     }
 
-    /* an agent's helper lives under its parent until it needs you */
+    /* helpers hide until they need you */
     if chat.started_by.is_some() && chat.attention.is_none() {
         return false;
     }

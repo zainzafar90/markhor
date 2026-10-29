@@ -17,7 +17,6 @@ fn refused(status: u16) -> CoreError {
     }
 }
 
-/* the claim may have landed: say so instead of retrying a one-use code */
 fn no_reply(error: reqwest::Error) -> CoreError {
     tracing::warn!(reason = %network_reason(error), "pairing got no reply");
 
@@ -77,7 +76,13 @@ fn fragment_value(target: &PairTarget, key: &str) -> Option<String> {
         .filter(|value| !value.is_empty())
 }
 
-/* a pair code buys a token; a token link is only checked */
+pub fn credentials(target: &PairTarget) -> Vec<String> {
+    ["pair", "token"]
+        .iter()
+        .filter_map(|key| fragment_value(target, key))
+        .collect()
+}
+
 pub async fn claim(target: &PairTarget, client: &Client) -> Result<String, CoreError> {
     if !target.carries_credential {
         return Err(CoreError::invalid(NEED_CREDENTIAL));

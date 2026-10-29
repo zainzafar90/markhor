@@ -9,7 +9,6 @@ use crate::wire::wire_result::ApiResult;
 use crate::wire::wire_routes::chat_path;
 use crate::wire::wire_transport::{Transport, post_json};
 
-/* never auto-retried: no dedupe contract */
 pub async fn decide_approval(
     transport: &Transport,
     id: ApprovalId,
@@ -28,7 +27,6 @@ pub async fn answer_question(
     post_json(transport, format!("/v1/questions/{id}/answer"), body).await
 }
 
-/* the command id dedupes, so a retry is safe */
 pub async fn submit_command(
     transport: &Transport,
     id: ConversationId,

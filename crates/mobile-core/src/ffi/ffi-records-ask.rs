@@ -2,9 +2,7 @@ use crate::ffi::ffi_records::AgentKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum AllowBlock {
-    /* summary may be cut at the server cap */
     TooLong,
-    /* this connection is not live */
     NotLive,
 }
 
@@ -16,10 +14,8 @@ pub struct ApprovalDetail {
     pub project_name: Option<String>,
     pub agent: AgentKind,
     pub tool_name: String,
-    /* whole text, never truncated here */
     pub summary: String,
     pub summary_bytes: u32,
-    /* pending on this live connection and under the cap */
     pub can_allow: bool,
     pub allow_blocked: Option<AllowBlock>,
 }

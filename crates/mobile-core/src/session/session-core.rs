@@ -1,19 +1,21 @@
 use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 
+use crate::cache::cache_store::CacheStore;
 use crate::demo::demo_server::DemoServer;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState};
 use crate::ffi::ffi_traits::CredentialVault;
 use crate::pair::pair_record::Pairing;
+pub use crate::session::session_pinned::{Cursor, Pinned};
 use crate::session::session_state::State;
-use crate::stream::stream_record::Journal;
 use crate::wire::wire_http::build_client;
 use crate::wire::wire_result::{ApiResult, into_core};
+use crate::wire::wire_scrub::scrub;
 use crate::wire::wire_transport::Transport;
 
 pub const DEMO_ORIGIN: &str = "https://demo.zenro.test";
@@ -24,19 +26,13 @@ pub struct Options {
     pub allow_loopback_http: bool,
 }
 
-/* where the event stream stands, for a resume without a refetch */
-#[derive(Debug, Clone, Copy)]
-pub struct Cursor {
-    pub journal: Journal,
-    pub seq: u64,
-}
-
 pub struct Session {
     pub(crate) state: Mutex<State>,
-    transport: RwLock<Option<Arc<Transport>>>,
     pub(crate) notifier: Notifier,
     pub(crate) handle: Handle,
     pub(crate) vault: Option<Arc<dyn CredentialVault>>,
+    pub(crate) vault_gate: Arc<Mutex<()>>,
+    pub(crate) cache: Arc<CacheStore>,
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) demo: bool,
@@ -44,6 +40,12 @@ pub struct Session {
     pub(crate) cursor: Mutex<Option<Cursor>>,
     pub(crate) stream: Mutex<Option<JoinHandle<()>>>,
     pub(crate) claiming: tokio::sync::Mutex<()>,
+}
+
+fn stale() -> CoreError {
+    CoreError::Offline {
+        reason: "the pairing changed during the request".to_owned(),
+    }
 }
 
 impl Session {
@@ -54,17 +56,16 @@ impl Session {
         options: Options,
         client: Option<reqwest::Client>,
     ) -> Arc<Self> {
-        let demo = client.is_none();
-
         Arc::new(Self {
             state: Mutex::new(State::new(ConnectionState::Connecting)),
-            transport: RwLock::new(None),
             notifier,
             handle,
             vault,
+            vault_gate: Arc::default(),
+            cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
             options,
             refresh_armed: AtomicBool::new(false),
-            demo,
+            demo: client.is_none(),
             client,
             cursor: Mutex::new(None),
             stream: Mutex::new(None),
@@ -89,7 +90,6 @@ impl Session {
         ))
     }
 
-    /* a session that serves fixtures and never touches the network */
     pub fn demo(handle: Handle, notifier: Notifier) -> Result<Arc<Self>, CoreError> {
         let options = Options {
             user_agent: "Zenro demo".to_owned(),
@@ -103,11 +103,10 @@ impl Session {
         Ok(session)
     }
 
-    /* a fresh demo world, as if just paired */
     pub fn enter_demo(&self) -> Result<(), CoreError> {
-        self.set_transport(Some(Arc::new(Transport::Demo(
-            Box::new(DemoServer::new()?),
-        ))));
+        let transport = Arc::new(Transport::Demo(Box::new(DemoServer::new()?)));
+
+        self.install(Some(transport));
 
         let mut state = self.lock();
 
@@ -124,20 +123,28 @@ impl Session {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    pub fn set_transport(&self, transport: Option<Arc<Transport>>) {
-        *self
-            .transport
-            .write()
-            .unwrap_or_else(PoisonError::into_inner) = transport;
+    pub fn install(&self, transport: Option<Arc<Transport>>) -> u64 {
+        let mut state = self.lock();
+
+        state.epoch += 1;
+        state.transport = transport;
+        state.invalidate_link();
+
+        state.epoch
     }
 
-    pub fn transport(&self) -> Result<Arc<Transport>, CoreError> {
-        let held = self
-            .transport
-            .read()
-            .unwrap_or_else(PoisonError::into_inner);
+    pub fn transport(&self) -> Result<Pinned, CoreError> {
+        let state = self.lock();
+        let transport = state.transport.clone().ok_or(CoreError::Unpaired)?;
 
-        held.clone().ok_or(CoreError::Unpaired)
+        Ok(Pinned {
+            transport,
+            epoch: state.epoch,
+        })
+    }
+
+    pub fn is_current(&self, pinned: &Pinned) -> bool {
+        self.lock().epoch == pinned.epoch
     }
 
     pub fn set_connection(&self, connection: ConnectionState) {
@@ -145,8 +152,12 @@ impl Session {
             let mut state = self.lock();
             let changed = state.connection != connection;
 
-            state.connection = connection;
-            state.revision += u64::from(changed);
+            if changed {
+                state.connection = connection;
+                state.revision += 1;
+                state.invalidate_link();
+            }
+
             changed
         };
 
@@ -156,14 +167,26 @@ impl Session {
         }
     }
 
-    /* the inbox view moved: new revision, one coalesced call */
     pub fn touch(&self) {
         self.lock().revision += 1;
         self.notifier.notify(ChangeScope::Inbox);
     }
 
-    /* a 401 means the phone was unpaired: forget everything */
-    pub fn guard<T>(&self, result: ApiResult<T>) -> Result<T, CoreError> {
+    pub fn scrubbed(&self, error: CoreError) -> CoreError {
+        let token = self.lock().pairing.as_ref().and_then(|p| p.token.clone());
+
+        scrub(error, &[token.as_deref().unwrap_or_default()])
+    }
+
+    pub fn guard<T>(
+        self: &Arc<Self>,
+        pinned: &Pinned,
+        result: ApiResult<T>,
+    ) -> Result<T, CoreError> {
+        if !self.is_current(pinned) {
+            return Err(stale());
+        }
+
         match result {
             Ok(value) => Ok(value),
             Err(failure) if failure.is_unauthorized() => {
@@ -171,7 +194,7 @@ impl Session {
 
                 Err(CoreError::Unpaired)
             }
-            Err(failure) => Err(into_core(failure)),
+            Err(failure) => Err(self.scrubbed(into_core(failure))),
         }
     }
 }

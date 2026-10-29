@@ -8,10 +8,17 @@ pub enum SseRecord {
     Comment(String),
 }
 
+pub const MAX_LINE_BYTES: usize = 1024 * 1024;
+pub const MAX_EVENT_BYTES: usize = 8 * 1024 * 1024;
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Overflow;
+
 struct Pending {
     id: Option<String>,
     event: String,
     data: Vec<String>,
+    bytes: usize,
 }
 
 impl Pending {
@@ -20,14 +27,13 @@ impl Pending {
             id: None,
             event: "message".to_owned(),
             data: Vec::new(),
+            bytes: 0,
         }
     }
 }
 
-/* incremental parser per the WHATWG event-stream format */
 pub struct SseParser {
     buffer: String,
-    /* a UTF-8 character cut by a chunk edge */
     tail: Vec<u8>,
     pending: Pending,
 }
@@ -37,14 +43,16 @@ fn apply_field(pending: &mut Pending, line: &str) {
     let value = raw.strip_prefix(' ').unwrap_or(raw);
 
     match field {
-        "data" => pending.data.push(value.to_owned()),
+        "data" => {
+            pending.bytes += value.len() + 1;
+            pending.data.push(value.to_owned());
+        }
         "event" => pending.event = value.to_owned(),
         "id" if !value.contains('\0') => pending.id = Some(value.to_owned()),
         _ => {}
     }
 }
 
-/* \r\n, \r and \n all end a line; the last piece is unfinished */
 fn split_lines(text: &str) -> Vec<&str> {
     let bytes = text.as_bytes();
     let mut lines = Vec::new();
@@ -83,7 +91,7 @@ impl SseParser {
         }
     }
 
-    pub fn feed_bytes(&mut self, bytes: &[u8]) -> Vec<SseRecord> {
+    pub fn feed_bytes(&mut self, bytes: &[u8]) -> Result<Vec<SseRecord>, Overflow> {
         self.tail.extend_from_slice(bytes);
 
         let valid = match std::str::from_utf8(&self.tail) {
@@ -98,7 +106,7 @@ impl SseParser {
         self.feed(&text)
     }
 
-    pub fn feed(&mut self, chunk: &str) -> Vec<SseRecord> {
+    pub fn feed(&mut self, chunk: &str) -> Result<Vec<SseRecord>, Overflow> {
         self.buffer.push_str(chunk);
 
         /* a trailing \r may pair with the next \n */
@@ -112,13 +120,21 @@ impl SseParser {
         let rest = lines.pop().unwrap_or_default();
         let mut records = Vec::new();
 
+        if rest.len() > MAX_LINE_BYTES || lines.iter().any(|line| line.len() > MAX_LINE_BYTES) {
+            return Err(Overflow);
+        }
+
         self.buffer = if hold { format!("{rest}\r") } else { rest };
 
         for line in lines {
             self.take_line(&mut records, &line);
+
+            if self.pending.bytes > MAX_EVENT_BYTES {
+                return Err(Overflow);
+            }
         }
 
-        records
+        Ok(records)
     }
 
     fn take_line(&mut self, records: &mut Vec<SseRecord>, line: &str) {

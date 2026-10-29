@@ -66,7 +66,6 @@ impl ZenroClient {
             .await
     }
 
-    /* hides the chat until it has new output */
     pub async fn shelve(&self, conversation_id: String) -> Result<(), CoreError> {
         let session = self.session.clone();
 

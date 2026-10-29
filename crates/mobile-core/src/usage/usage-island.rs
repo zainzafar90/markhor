@@ -50,7 +50,6 @@ fn reading_of(agent: &AgentLimits, now: i64) -> Option<Reading> {
     })
 }
 
-/* None: no agent has a reading, so the pill is not shown */
 pub fn island_view(agents: &[AgentLimits], now: i64) -> Option<UsageIsland> {
     let readings: Vec<_> = agents.iter().filter_map(|a| reading_of(a, now)).collect();
     let mut primary: Option<&UsageLimit> = None;

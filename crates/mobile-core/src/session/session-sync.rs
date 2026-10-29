@@ -12,23 +12,23 @@ use crate::inbox::inbox_marks::is_unread;
 use crate::inbox::inbox_steps::{Steps, latest_turn_totals, steps_of};
 use crate::inbox::inbox_waits::observe_waits;
 use crate::session::session_clock::now_ms;
-use crate::session::session_core::Session;
+use crate::session::session_core::{Pinned, Session};
 use crate::wire::wire_api_reads as api;
 use crate::wire::wire_result::{ApiResult, Failure};
-use crate::wire::wire_transport::Transport;
 
-/* secondary reads that bound the fan-out */
 const MAX_PLANS: usize = 20;
 const MAX_DIFFS: usize = 12;
 const MAX_PROJECT_PAGES: usize = 4;
 
-/* a failed side read keeps the old value; only a 401 stops everything */
 fn side<T>(result: ApiResult<T>) -> Result<Option<T>, Failure> {
     match result {
         Ok(value) => Ok(Some(value)),
         Err(failure) if failure.is_unauthorized() => Err(failure),
         Err(failure) => {
-            tracing::debug!(?failure, "side read failed; keeping the last value");
+            tracing::debug!(
+                class = failure.class(),
+                "side read failed; keeping the last value"
+            );
             Ok(None)
         }
     }
@@ -40,9 +40,9 @@ impl Session {
         self.refresh_usage().await
     }
 
-    pub async fn refresh_usage(&self) -> Result<(), CoreError> {
+    pub async fn refresh_usage(self: &Arc<Self>) -> Result<(), CoreError> {
         let transport = self.transport()?;
-        let limits = self.guard(api::usage_limits(&transport).await)?;
+        let limits = self.guard(&transport, api::usage_limits(&transport).await)?;
 
         self.lock().agents = limits.agents;
         self.notifier.notify(ChangeScope::Usage);
@@ -52,7 +52,7 @@ impl Session {
 
     pub async fn refresh_list(self: &Arc<Self>) -> Result<(), CoreError> {
         let transport = self.transport()?;
-        let list = self.guard(api::conversations(&transport).await)?;
+        let list = self.guard(&transport, api::conversations(&transport).await)?;
         let chats = list.conversations;
         let projects = self.read_projects(&transport, &chats).await?;
         let plans = self.read_plans(&transport, &chats).await?;
@@ -61,6 +61,12 @@ impl Session {
 
         {
             let mut state = self.lock();
+
+            if state.epoch != transport.epoch {
+                return Err(CoreError::Offline {
+                    reason: "the pairing changed during the request".to_owned(),
+                });
+            }
 
             observe_waits(&chats, &mut state.facts.waits, now);
             state.facts.projects.extend(projects);
@@ -80,8 +86,8 @@ impl Session {
     }
 
     async fn read_projects(
-        &self,
-        transport: &Transport,
+        self: &Arc<Self>,
+        transport: &Pinned,
         chats: &[ConversationSummary],
     ) -> Result<HashMap<String, String>, CoreError> {
         let known = self.lock().facts.projects.clone();
@@ -94,7 +100,9 @@ impl Session {
         let mut cursor = None;
 
         for _ in 0..pages {
-            let Some(page) = self.guard_side(api::projects(transport, cursor.take()).await)? else {
+            let Some(page) =
+                self.guard_side(transport, api::projects(transport, cursor.take()).await)?
+            else {
                 break;
             };
 
@@ -114,8 +122,8 @@ impl Session {
     }
 
     async fn read_plans(
-        &self,
-        transport: &Transport,
+        self: &Arc<Self>,
+        transport: &Pinned,
         chats: &[ConversationSummary],
     ) -> Result<HashMap<String, Steps>, CoreError> {
         let working = chats
@@ -128,7 +136,7 @@ impl Session {
         let mut plans = HashMap::new();
 
         for (id, result) in reads {
-            if let Some(reply) = self.guard_side(result)? {
+            if let Some(reply) = self.guard_side(transport, result)? {
                 plans.insert(id.to_string(), steps_of(&reply.items));
             }
         }
@@ -136,10 +144,9 @@ impl Session {
         Ok(plans)
     }
 
-    /* (chat, output_seq read at, totals) for finished chats not read yet */
     async fn read_diffs(
-        &self,
-        transport: &Transport,
+        self: &Arc<Self>,
+        transport: &Pinned,
         chats: &[ConversationSummary],
     ) -> Result<Vec<(String, u64, Option<CardChanges>)>, CoreError> {
         let read_at = self.lock().changes_at.clone();
@@ -159,7 +166,7 @@ impl Session {
         let mut diffs = Vec::new();
 
         for (id, seq, result) in reads {
-            if let Some(reply) = self.guard_side(result)? {
+            if let Some(reply) = self.guard_side(transport, result)? {
                 diffs.push((id.to_string(), seq, latest_turn_totals(&reply.turns)));
             }
         }
@@ -167,9 +174,16 @@ impl Session {
         Ok(diffs)
     }
 
-    fn guard_side<T>(&self, result: ApiResult<T>) -> Result<Option<T>, CoreError> {
+    fn guard_side<T>(
+        self: &Arc<Self>,
+        pinned: &Pinned,
+        result: ApiResult<T>,
+    ) -> Result<Option<T>, CoreError> {
         side(result).map_err(|_| {
-            self.unpaired();
+            if self.is_current(pinned) {
+                self.unpaired();
+            }
+
             CoreError::Unpaired
         })
     }

@@ -1,5 +1,6 @@
 use super::stream_loop::StreamEnd;
 use super::stream_loop_kit::{REASONING, RESYNC, Script, TEXT, TODOS, drive, event, record};
+use super::stream_source::Resync;
 use crate::ffi::ffi_records::ConnectionState;
 
 #[tokio::test(start_paused = true)]
@@ -22,10 +23,7 @@ async fn reconnect_sends_last_event_id_and_heartbeats_are_ignored() {
 
     assert_eq!(end, StreamEnd::Resync);
     assert_eq!(*seen.seqs.lock().unwrap(), [5, 6]);
-    assert_eq!(
-        *seen.resyncs.lock().unwrap(),
-        ["journal generation changed"]
-    );
+    assert_eq!(*seen.resyncs.lock().unwrap(), [Resync::ServerAsked]);
     assert_eq!(rig.requests[0], ("4".into(), None));
     assert_eq!(rig.requests[1], ("6".into(), Some("6".into())));
     assert_eq!(
@@ -145,4 +143,30 @@ async fn todo_events_decode_through_the_contract() {
     .await;
 
     assert_eq!(*seen.seqs.lock().unwrap(), [11]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_oversized_line_drops_the_connection_and_reconnects_from_the_cursor() {
+    let huge = "x".repeat(1024 * 1024 + 1);
+    let (end, rig, seen) = drive(
+        vec![
+            Script::Body(vec![record(2, TEXT), huge], true),
+            Script::Unauthorized,
+        ],
+        1,
+    )
+    .await;
+
+    assert_eq!(end, StreamEnd::Unauthorized);
+    assert_eq!(*seen.seqs.lock().unwrap(), [2]);
+    assert_eq!(rig.requests[1], ("2".into(), Some("2".into())));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_stalled_open_times_out_and_the_next_attempt_goes_ahead() {
+    let (end, rig, _) = drive(vec![Script::Stall, Script::Unauthorized], 3).await;
+
+    assert_eq!(end, StreamEnd::Unauthorized);
+    assert_eq!(rig.requests.len(), 2);
+    assert_eq!(rig.requests[1], ("3".into(), None));
 }

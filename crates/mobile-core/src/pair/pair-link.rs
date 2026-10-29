@@ -4,7 +4,6 @@ use crate::ffi::ffi_error::CoreError;
 use crate::pair::pair_origin::{has_pair_token, origin_of};
 use crate::pair::pair_policy::require_secure_server;
 
-/* where a pasted or deep link sends the app */
 #[derive(Debug, PartialEq, Eq)]
 pub struct PairTarget {
     pub origin: String,
@@ -12,7 +11,6 @@ pub struct PairTarget {
     pub carries_credential: bool,
 }
 
-/* zenro://pair?link=<encoded server link> unwraps to the link */
 fn inner_link(text: &str) -> Result<String, CoreError> {
     let trimmed = text.trim();
 

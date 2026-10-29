@@ -61,14 +61,27 @@ fn an_error_status_without_a_contract_body_is_unknown() {
 }
 
 #[test]
-fn only_a_401_rejection_is_unauthorized() {
-    let denied: ApiResult<serde_json::Value> = decode_reply(&reply(
-        401,
-        r#"{"environment_id":null,"error":"unauthorized","message":"no"}"#,
-    ));
+fn a_401_is_unauthorized_whatever_its_body_is() {
+    let huge = "x".repeat(2_000_000);
+    let contract = r#"{"environment_id":null,"error":"unauthorized","message":"no"}"#;
 
-    assert!(denied.unwrap_err().is_unauthorized());
+    for body in ["", "{", "<html>", contract, huge.as_str()] {
+        let denied: ApiResult<serde_json::Value> = decode_reply(&reply(401, body));
+
+        assert_eq!(denied.unwrap_err(), Failure::Unauthorized);
+    }
+
     assert!(!Failure::unknown("x").is_unauthorized());
+}
+
+#[test]
+fn a_401_reaches_native_as_unpaired_and_logs_only_a_class() {
+    assert!(matches!(
+        into_core(Failure::Unauthorized),
+        CoreError::Unpaired
+    ));
+    assert_eq!(Failure::Unauthorized.class(), "unauthorized");
+    assert_eq!(Failure::unknown("secret-text").class(), "unknown");
 }
 
 #[test]

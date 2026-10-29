@@ -4,9 +4,9 @@ use zenro_contract::reply::{ErrorCode, ErrorReply};
 use crate::ffi::ffi_error::CoreError;
 use crate::wire::wire_request::Reply;
 
-/* an unknown outcome is not a failure: the write may have landed */
 #[derive(Debug, Clone, PartialEq)]
 pub enum Failure {
+    Unauthorized,
     Rejected {
         status: u16,
         error: ErrorReply,
@@ -27,19 +27,30 @@ impl Failure {
     }
 
     pub fn is_unauthorized(&self) -> bool {
-        matches!(self, Self::Rejected { status: 401, .. })
+        matches!(self, Self::Unauthorized)
     }
 
     pub fn code(&self) -> Option<ErrorCode> {
         match self {
             Self::Rejected { error, .. } => Some(error.error),
-            Self::Unknown { .. } => None,
+            Self::Unauthorized | Self::Unknown { .. } => None,
+        }
+    }
+
+    pub fn class(&self) -> String {
+        match self {
+            Self::Unauthorized => "unauthorized".to_owned(),
+            Self::Rejected { status, error, .. } => format!("rejected {status} {:?}", error.error),
+            Self::Unknown { .. } => "unknown".to_owned(),
         }
     }
 }
 
-/* 2xx must decode; anything else must be a contract error */
 pub fn decode_reply<T: DeserializeOwned>(reply: &Reply) -> ApiResult<T> {
+    if reply.status == 401 {
+        return Err(Failure::Unauthorized);
+    }
+
     if (200..300).contains(&reply.status) {
         return serde_json::from_str(&reply.body).map_err(|error| {
             Failure::unknown(format!(
@@ -68,7 +79,6 @@ trait ClassifyName {
 }
 
 impl ClassifyName for serde_json::Error {
-    /* never echo the body: it may hold a message */
     fn classify_name(&self) -> &'static str {
         match self.classify() {
             serde_json::error::Category::Io => "io",
@@ -79,9 +89,9 @@ impl ClassifyName for serde_json::Error {
     }
 }
 
-/* a rejection or an unknown outcome as the error native sees */
 pub fn into_core(failure: Failure) -> CoreError {
     match failure {
+        Failure::Unauthorized => CoreError::Unpaired,
         Failure::Unknown { reason } => CoreError::Offline { reason },
         Failure::Rejected {
             status,

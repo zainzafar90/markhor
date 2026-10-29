@@ -9,12 +9,10 @@ use crate::ffi::ffi_error::CoreError;
 
 const FILE: &str = "inbox-cache.json";
 
-/* the last list read from one server; nothing in it is a secret */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Snapshot {
     pub origin: String,
     pub chats: Vec<ConversationSummary>,
-    /* project id to name */
     pub projects: HashMap<String, String>,
 }
 
@@ -29,7 +27,6 @@ fn storage(error: &std::io::Error) -> CoreError {
     }
 }
 
-/* the snapshot for this server; a foreign or unreadable one is deleted */
 pub fn load(dir: &str, origin: &str) -> Result<Option<Snapshot>, CoreError> {
     let path = path_of(dir);
     let text = match std::fs::read_to_string(&path) {
@@ -48,16 +45,19 @@ pub fn load(dir: &str, origin: &str) -> Result<Option<Snapshot>, CoreError> {
     }
 }
 
-/* write beside, then rename: a kill leaves the old file whole */
-pub fn save(dir: &str, snapshot: &Snapshot) -> Result<(), CoreError> {
+pub fn save(dir: &str, snapshot: &Snapshot, temp_name: &str) -> Result<(), CoreError> {
     let path = path_of(dir);
-    let temp = path.with_extension("tmp");
+    let temp = Path::new(dir).join(temp_name);
     let text = serde_json::to_string(snapshot)
         .map_err(|_| CoreError::internal("the cache could not be encoded"))?;
 
     std::fs::create_dir_all(dir).map_err(|error| storage(&error))?;
     std::fs::write(&temp, text).map_err(|error| storage(&error))?;
-    std::fs::rename(&temp, &path).map_err(|error| storage(&error))
+    std::fs::rename(&temp, &path).map_err(|error| {
+        let _ = std::fs::remove_file(&temp);
+
+        storage(&error)
+    })
 }
 
 pub fn clear(dir: &str) -> Result<(), CoreError> {

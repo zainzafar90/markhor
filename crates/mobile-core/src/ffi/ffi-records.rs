@@ -31,7 +31,6 @@ pub enum AskKind {
     Question,
 }
 
-/* what the server shows for the pairing link */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct PairPreview {
     pub origin: String,
@@ -41,10 +40,7 @@ pub struct PairPreview {
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ClientConfig {
-    /* Zenro/<version> (iPhone; iOS 18) */
     pub user_agent: String,
-    /* the platform cache folder; snapshots live here */
     pub cache_dir: String,
-    /* debug builds only: http on 127.0.0.1 and localhost */
     pub allow_loopback_http: bool,
 }

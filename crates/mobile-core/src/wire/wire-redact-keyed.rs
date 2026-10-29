@@ -58,7 +58,6 @@ fn key_words(key: &str) -> Vec<String> {
         .collect()
 }
 
-/* "max_tokens" counts usage; "read_token" is a credential */
 fn is_token_count(key: &str) -> bool {
     let words = key_words(key);
     let counted = words
@@ -76,7 +75,6 @@ fn is_credential(key: &str) -> bool {
     named && !is_token_count(key)
 }
 
-/* key: value and key=value, quoted or not */
 pub fn mask_keyed(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
@@ -119,7 +117,6 @@ pub fn mask_keyed(text: &str) -> String {
     out
 }
 
-/* "Authorization: Basic xyz" hides the scheme word too */
 fn is_header(before: &str) -> bool {
     let name = before.trim_end().to_ascii_lowercase();
 

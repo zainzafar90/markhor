@@ -1,4 +1,3 @@
-/* what native sees when a call fails */
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum CoreError {
     #[error("invalid input: {reason}")]
@@ -32,6 +31,20 @@ impl CoreError {
     pub fn internal(reason: impl Into<String>) -> Self {
         Self::Internal {
             reason: reason.into(),
+        }
+    }
+}
+
+impl CoreError {
+    pub fn class(&self) -> &'static str {
+        match self {
+            Self::Invalid { .. } => "invalid",
+            Self::Unpaired => "unpaired",
+            Self::Offline { .. } => "offline",
+            Self::Rejected { .. } => "rejected",
+            Self::Storage { .. } => "storage",
+            Self::NotPending => "not pending",
+            Self::Internal { .. } => "internal",
         }
     }
 }

@@ -2,7 +2,6 @@ use std::cmp::Ordering;
 
 use crate::ffi::ffi_records_inbox::{CardStatus, InboxCard};
 
-/* needs you, failed, working, done unread, then the rest */
 fn rank(status: CardStatus) -> u8 {
     match status {
         CardStatus::NeedsYou => 0,
@@ -27,7 +26,6 @@ fn within_group(left: &InboxCard, right: &InboxCard) -> Ordering {
     right.active_at_ms.cmp(&left.active_at_ms)
 }
 
-/* oldest wait first; every other group newest first */
 pub fn triage_order(cards: &mut [InboxCard]) {
     cards.sort_by(|left, right| {
         rank(left.status)

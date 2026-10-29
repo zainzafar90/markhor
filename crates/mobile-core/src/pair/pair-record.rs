@@ -2,7 +2,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::ffi::ffi_error::CoreError;
 
-/* same JSON as the Tauri shell wrote (T3) */
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Pairing {
     pub origin: String,

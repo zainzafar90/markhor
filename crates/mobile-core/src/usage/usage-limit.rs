@@ -22,7 +22,6 @@ pub fn limit_level(fraction: Option<f64>) -> LimitLevel {
     }
 }
 
-/* the two largest units */
 pub fn duration_text(ms: i64) -> String {
     if ms < MINUTE {
         return "<1m".to_owned();
@@ -51,7 +50,6 @@ pub fn reset_state(iso: Option<&str>, now: i64) -> ResetState {
     ResetState::Ahead(duration_text(at - now))
 }
 
-/* "2h 12m", "reset" once passed, "—" when unknown */
 pub fn reset_short(reset: &ResetState) -> String {
     match reset {
         ResetState::Ahead(text) => text.clone(),
@@ -70,7 +68,6 @@ pub struct WindowView {
 
 pub fn window_view(window: &LimitWindow, now: i64) -> WindowView {
     let reset = reset_state(window.resets_at.as_deref(), now);
-    /* a passed reset makes an old reading harmless */
     let level = if reset == ResetState::Passed {
         LimitLevel::Ok
     } else {

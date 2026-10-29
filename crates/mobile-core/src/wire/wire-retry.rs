@@ -14,7 +14,6 @@ pub enum RetryOutcome<T> {
     Exhausted(Failure),
 }
 
-/* the server may not have seen the write, or may have */
 pub fn is_unknown_outcome(failure: &Failure) -> bool {
     match failure {
         Failure::Unknown { .. } => true,
@@ -22,10 +21,10 @@ pub fn is_unknown_outcome(failure: &Failure) -> bool {
             error.error,
             ErrorCode::PersistenceFailed | ErrorCode::RateLimited
         ),
+        Failure::Unauthorized => false,
     }
 }
 
-/* only for writes the server dedupes by id */
 pub async fn retry_idempotent<T, S, SFut, W, WFut>(mut send: S, mut wait: W) -> RetryOutcome<T>
 where
     S: FnMut() -> SFut,
@@ -51,7 +50,7 @@ where
 
         let after = match &failure {
             Failure::Rejected { retry_after_ms, .. } => *retry_after_ms,
-            Failure::Unknown { .. } => None,
+            Failure::Unknown { .. } | Failure::Unauthorized => None,
         };
 
         last = failure;

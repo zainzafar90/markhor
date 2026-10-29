@@ -1,9 +1,11 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
+use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use tokio::runtime::Handle;
 
+use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ChangeScope;
 use crate::ffi::ffi_traits::ClientListener;
 
@@ -15,21 +17,31 @@ struct Pending {
     armed: bool,
 }
 
-/* one listener call per scope per 16 ms, however many changes */
 #[derive(Clone)]
 pub struct Notifier {
-    listener: Arc<dyn ClientListener>,
     handle: Handle,
     pending: Arc<Mutex<Pending>>,
+    deliver: Sender<ChangeScope>,
 }
 
 impl Notifier {
-    pub fn new(listener: Arc<dyn ClientListener>, handle: Handle) -> Self {
-        Self {
-            listener,
+    pub fn new(listener: Arc<dyn ClientListener>, handle: Handle) -> Result<Self, CoreError> {
+        let (deliver, inbox) = channel::<ChangeScope>();
+
+        std::thread::Builder::new()
+            .name("zenro-listener".to_owned())
+            .spawn(move || {
+                for scope in inbox {
+                    listener.on_change(scope);
+                }
+            })
+            .map_err(|error| CoreError::internal(format!("listener thread: {error}")))?;
+
+        Ok(Self {
             handle,
             pending: Arc::default(),
-        }
+            deliver,
+        })
     }
 
     pub fn notify(&self, scope: ChangeScope) {
@@ -58,7 +70,7 @@ impl Notifier {
         };
 
         for scope in scopes {
-            self.listener.on_change(scope);
+            let _ = self.deliver.send(scope);
         }
     }
 }

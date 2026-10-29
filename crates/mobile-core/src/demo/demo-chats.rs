@@ -93,7 +93,6 @@ fn question_ask() -> Result<Option<PendingAsk>, CoreError> {
     }))
 }
 
-/* one chat in each state the phone must paint */
 fn specs() -> Result<Vec<Spec>, CoreError> {
     use ConversationStatus::{Idle, NeedsAttention, Running};
 

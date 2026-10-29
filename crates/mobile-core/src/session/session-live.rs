@@ -1,7 +1,7 @@
 use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
-use crate::cache::cache_snapshot::{self, Snapshot};
+use crate::cache::cache_snapshot::Snapshot;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::session::session_core::{Cursor, Session};
@@ -13,14 +13,12 @@ use crate::wire::wire_api_reads as reads;
 use crate::wire::wire_backoff::backoff_delay_ms;
 
 impl Session {
-    /* cached cards first, marked updating; the live list replaces them */
     pub fn paint_cache(&self) {
-        let (dir, origin) = (&self.options.cache_dir, self.lock().pairing.clone());
-        let Some(pairing) = origin.filter(|_| !dir.is_empty()) else {
+        let Some(pairing) = self.lock().pairing.clone() else {
             return;
         };
 
-        match cache_snapshot::load(dir, &pairing.origin) {
+        match self.cache.load(&pairing.origin) {
             Ok(Some(snapshot)) => {
                 let mut state = self.lock();
 
@@ -31,16 +29,16 @@ impl Session {
                 self.touch();
             }
             Ok(None) => {}
-            Err(error) => tracing::warn!(%error, "could not read the cache"),
+            Err(error) => tracing::warn!(class = error.class(), "could not read the cache"),
         }
     }
 
-    pub fn save_cache(&self) {
-        let dir = self.options.cache_dir.clone();
+    pub fn save_cache(self: &Arc<Self>) {
         let state = self.lock();
-        let Some(pairing) = state.pairing.clone().filter(|_| !dir.is_empty()) else {
+        let Some(pairing) = state.pairing.clone() else {
             return;
         };
+        let (epoch, revision) = (state.epoch, state.revision);
         let snapshot = Snapshot {
             origin: pairing.origin,
             chats: state.chats.clone(),
@@ -48,9 +46,12 @@ impl Session {
         };
 
         drop(state);
+
+        let cache = Arc::clone(&self.cache);
+
         self.handle.spawn_blocking(move || {
-            if let Err(error) = cache_snapshot::save(&dir, &snapshot) {
-                tracing::warn!(%error, "could not write the cache");
+            if let Err(error) = cache.save(epoch, revision, &snapshot) {
+                tracing::warn!(class = error.class(), "could not write the cache");
             }
         });
     }
@@ -67,7 +68,6 @@ impl Session {
         }
     }
 
-    /* warm: reopen from the last seq with no refetch first */
     pub fn start_stream(self: &Arc<Self>, warm: bool) {
         self.stop_stream();
 
@@ -81,16 +81,15 @@ impl Session {
         *self.cursor.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /* environment, then the list, then the stream from the environment's seq */
     async fn cold_begin(self: &Arc<Self>) -> Result<Cursor, CoreError> {
         let transport = self.transport()?;
-        let environment = self.guard(reads::environment(&transport).await)?;
+        let environment = self.guard(&transport, reads::environment(&transport).await)?;
         let journal = Journal {
             environment_id: environment.environment_id,
             generation: environment.journal_generation,
         };
 
-        self.lock().confirmed.clear();
+        self.lock().invalidate_link();
         self.refresh_all().await?;
 
         Ok(Cursor {
@@ -115,7 +114,7 @@ impl Session {
                 Ok(cursor) => cursor,
                 Err(CoreError::Unpaired) => return,
                 Err(error) => {
-                    tracing::debug!(%error, "connect failed");
+                    tracing::debug!(class = error.class(), "connect failed");
                     self.set_connection(if attempt >= 3 {
                         ConnectionState::Offline
                     } else {
@@ -133,7 +132,7 @@ impl Session {
             let Ok(transport) = self.transport() else {
                 return;
             };
-            let mut source = HttpSource::new(transport);
+            let mut source = HttpSource::new(transport.transport);
             let end = run_stream(
                 &mut source,
                 &LiveEvents(self.clone()),
@@ -144,7 +143,10 @@ impl Session {
 
             match end {
                 StreamEnd::Unauthorized => return,
-                StreamEnd::Resync => warm = false,
+                StreamEnd::Resync => {
+                    self.lock().invalidate_link();
+                    warm = false;
+                }
             }
         }
     }

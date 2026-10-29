@@ -76,8 +76,7 @@ async fn honours_retry_after_for_rate_limits_and_persistence_failures() {
 
 #[tokio::test]
 async fn a_401_stops_at_once_as_unauthorized() {
-    let (outcome, waits, calls) =
-        run(vec![Err(rejected(401, ErrorCode::Unauthorized, None))]).await;
+    let (outcome, waits, calls) = run(vec![Err(Failure::Unauthorized)]).await;
 
     assert_eq!(outcome, RetryOutcome::Unauthorized);
     assert!(waits.is_empty());

@@ -11,7 +11,6 @@ pub struct Request {
     pub body: Option<String>,
 }
 
-/* a server answer of any status */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Reply {
     pub status: u16,

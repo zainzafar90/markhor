@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 
 use zenro_contract::block::ConversationSummary;
 use zenro_contract::usage_limits::AgentLimits;
@@ -8,18 +9,19 @@ use crate::ffi::ffi_records_inbox::InboxSnapshot;
 use crate::inbox::inbox_card::CardFacts;
 use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
+use crate::wire::wire_transport::Transport;
 
-/* everything the session knows; one lock, short holds */
 pub struct State {
     pub connection: ConnectionState,
     pub pairing: Option<Pairing>,
     pub chats: Vec<ConversationSummary>,
     pub facts: CardFacts,
-    /* output_seq the saved diff totals were read at */
     pub changes_at: HashMap<String, u64>,
     pub agents: Vec<AgentLimits>,
-    /* approvals shown whole on this connection and allowed to be allowed */
-    pub confirmed: HashMap<String, ()>,
+    pub confirmed: HashMap<String, u64>,
+    pub link: u64,
+    pub epoch: u64,
+    pub transport: Option<Arc<Transport>>,
     pub revision: u64,
     pub updating: bool,
     pub server_newer: bool,
@@ -35,6 +37,9 @@ impl State {
             changes_at: HashMap::new(),
             agents: Vec::new(),
             confirmed: HashMap::new(),
+            link: 0,
+            epoch: 0,
+            transport: None,
             revision: 0,
             updating: false,
             server_newer: false,
@@ -66,7 +71,6 @@ impl State {
             .find(|chat| chat.conversation_id.to_string() == id)
     }
 
-    /* everything tied to the server goes; the pairing too when asked */
     pub fn forget_server_data(&mut self) {
         self.chats.clear();
         self.facts = CardFacts::default();

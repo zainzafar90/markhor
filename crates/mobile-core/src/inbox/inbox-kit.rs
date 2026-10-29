@@ -12,7 +12,6 @@ fn iso(ms: i64) -> String {
     zenro_contract::usage_limits::rfc3339_from_unix(ms / 1_000).unwrap()
 }
 
-/* an idle, read chat last active `ago` minutes before NOW */
 pub fn chat(ago: i64) -> ConversationSummary {
     let list: ConversationList = load("chats", CHATS).unwrap();
     let mut chat = list.conversations.into_iter().next().unwrap();

@@ -25,7 +25,7 @@ fn a_saved_snapshot_loads_back_whole() {
     let (_guard, dir) = folder();
     let saved = snapshot("https://a.test");
 
-    save(&dir, &saved).unwrap();
+    save(&dir, &saved, "t.tmp").unwrap();
 
     assert_eq!(load(&dir, "https://a.test").unwrap(), Some(saved));
 }
@@ -41,7 +41,7 @@ fn nothing_saved_is_none_not_an_error() {
 fn another_servers_snapshot_is_deleted_not_shown() {
     let (_guard, dir) = folder();
 
-    save(&dir, &snapshot("https://old.test")).unwrap();
+    save(&dir, &snapshot("https://old.test"), "t.tmp").unwrap();
 
     assert_eq!(load(&dir, "https://a.test").unwrap(), None);
     assert!(!path_of(&dir).exists());
@@ -61,7 +61,7 @@ fn a_corrupt_file_is_deleted_and_reads_as_empty() {
 fn clearing_twice_is_fine() {
     let (_guard, dir) = folder();
 
-    save(&dir, &snapshot("https://a.test")).unwrap();
+    save(&dir, &snapshot("https://a.test"), "t.tmp").unwrap();
     clear(&dir).unwrap();
     clear(&dir).unwrap();
 }

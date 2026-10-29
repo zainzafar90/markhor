@@ -103,10 +103,10 @@ async fn pair_list_stream_resume_approve_and_get_unpaired() {
 
     assert!(matches!(client.refresh().await, Err(CoreError::Unpaired)));
     assert_eq!(client.connection_state(), ConnectionState::Unpaired);
-    assert!(vault.0.lock().unwrap().is_none(), "a 401 clears the vault");
     assert!(client.inbox_snapshot().cards.is_empty());
-    assert!(
-        !cache.path().join("inbox-cache.json").exists(),
-        "and the cache"
-    );
+    until("the vault and cache to be wiped", || {
+        (vault.0.lock().unwrap().is_none() && !cache.path().join("inbox-cache.json").exists())
+            .then_some(())
+    })
+    .await;
 }

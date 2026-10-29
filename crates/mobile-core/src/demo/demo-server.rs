@@ -19,7 +19,6 @@ use crate::ffi::ffi_error::CoreError;
 use crate::session::session_clock::now_ms;
 use crate::wire::wire_request::{Method, Reply, Request};
 
-/* answers the same routes as the real server, from fixtures */
 pub struct DemoServer {
     state: Mutex<DemoState>,
 }

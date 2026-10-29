@@ -13,7 +13,6 @@ fn count(items: &[TodoItem], keep: impl Fn(&TodoItem) -> bool) -> u32 {
     u32::try_from(items.iter().filter(|item| keep(item)).count()).unwrap_or(u32::MAX)
 }
 
-/* an empty list clears the plan */
 pub fn steps_of(items: &[TodoItem]) -> Steps {
     Steps {
         done: count(items, |item| item.status == TodoStatus::Completed),
@@ -21,7 +20,6 @@ pub fn steps_of(items: &[TodoItem]) -> Steps {
     }
 }
 
-/* the newest turn's diff, when saved and not empty */
 pub fn latest_turn_totals(turns: &[TurnSummary]) -> Option<CardChanges> {
     let latest = turns.iter().max_by_key(|turn| turn.number)?;
 

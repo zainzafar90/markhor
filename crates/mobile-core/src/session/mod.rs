@@ -8,6 +8,8 @@ pub mod session_clock;
 pub mod session_core;
 #[path = "session-events.rs"]
 pub mod session_events;
+#[path = "session-gate.rs"]
+pub mod session_gate;
 #[path = "session-ids.rs"]
 pub mod session_ids;
 #[path = "session-lifecycle.rs"]
@@ -16,6 +18,8 @@ pub mod session_lifecycle;
 pub mod session_live;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
+#[path = "session-pinned.rs"]
+pub mod session_pinned;
 #[path = "session-question.rs"]
 pub mod session_question;
 #[path = "session-run.rs"]
@@ -37,3 +41,6 @@ mod session_demo_kit;
 #[cfg(test)]
 #[path = "session-demo-run-tests.rs"]
 mod session_demo_run_tests;
+#[cfg(test)]
+#[path = "session-fence-tests.rs"]
+mod session_fence_tests;

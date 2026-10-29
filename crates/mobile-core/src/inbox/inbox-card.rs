@@ -10,7 +10,6 @@ use crate::inbox::inbox_marks::{activity_ms, is_unread};
 use crate::inbox::inbox_status::chat_status;
 use crate::inbox::inbox_steps::Steps;
 
-/* what the cards need besides the chat itself */
 #[derive(Default)]
 pub struct CardFacts {
     pub projects: HashMap<String, String>,
@@ -49,7 +48,6 @@ fn fail_reason(chat: &ConversationSummary, status: CardStatus) -> Option<String>
     chat.last_run_outcome.as_ref()?.reason.clone()
 }
 
-/* when the wait began: first seen here, else last activity */
 fn waiting_since(chat: &ConversationSummary, id: &str, facts: &CardFacts) -> Option<i64> {
     facts.waits.get(id).copied().or_else(|| activity_ms(chat))
 }
