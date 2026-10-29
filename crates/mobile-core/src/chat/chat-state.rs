@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::event::EventEnvelope;
 
+use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::Rows;
 use crate::chat::chat_rows::RowStore;
@@ -21,6 +22,7 @@ pub struct Queued {
 pub struct Pending {
     pub command: SubmitCommand,
     pub state: SendState,
+    pub files: Vec<StoredFile>,
 }
 
 #[derive(Default)]
@@ -41,6 +43,10 @@ pub struct Live {
     pub held_by_server: Vec<String>,
     pub streaming: Option<String>,
     pub failure: Option<String>,
+    /* files uploaded for the next send, by attachment id */
+    pub staged: HashMap<String, StoredFile>,
+    /* set when saved sends cannot be read: sending waits */
+    pub outbox_error: Option<String>,
 }
 
 pub struct ChatState {

@@ -8,6 +8,8 @@ use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_state::Pending;
 use crate::ffi::ffi_records_chat::SendState;
 
+pub const UNREADABLE: &str = "Saved messages could not be read. Sending is paused.";
+
 /* a live chat paints its cache, learns its summary if needed, then reads the tail */
 pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
     ctx.session.register_chat(ctx);
@@ -57,10 +59,27 @@ fn seed_pending(ctx: &ChatCtx) {
     let Some(origin) = ctx.origin() else {
         return;
     };
-    let Ok(saved) = ctx.session.outbox.pending(&origin) else {
-        return;
-    };
+    let pairing_id = ctx
+        .session
+        .lock()
+        .pairing
+        .as_ref()
+        .map(|each| each.pairing_id.clone())
+        .unwrap_or_default();
+    let saved = ctx.session.outbox.shown(&origin, &pairing_id);
     let mut state = ctx.lock();
+
+    state.live.outbox_error = None;
+
+    let saved = match saved {
+        Ok(saved) => saved,
+        Err(error) => {
+            tracing::warn!(class = error.class(), "saved sends could not be read");
+            state.live.outbox_error = Some(UNREADABLE.to_owned());
+
+            return;
+        }
+    };
 
     for item in saved
         .into_iter()
@@ -74,6 +93,7 @@ fn seed_pending(ctx: &ChatCtx) {
         state.live.pending.push(Pending {
             command: item.command,
             state: shown,
+            files: item.files,
         });
     }
 

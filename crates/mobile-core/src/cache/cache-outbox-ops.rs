@@ -79,12 +79,12 @@ impl OutboxStore {
 
     /* Deliver to Held, for the attempt that gave up or for the user's Stop */
     pub fn hold(&self, id: &str, attempt: Option<u64>) -> Result<bool, CoreError> {
-        self.move_phase(id, Phase::Deliver, attempt, Phase::Held)
+        self.move_phase(id, Phase::Deliver, attempt, Phase::Held, None)
     }
 
     /* Held to Deliver under a new token; a record already delivering stays so */
-    pub fn retry(&self, id: &str) -> Result<bool, CoreError> {
-        if self.move_phase(id, Phase::Held, None, Phase::Deliver)? {
+    pub fn retry(&self, id: &str, pairing_id: &str) -> Result<bool, CoreError> {
+        if self.move_phase(id, Phase::Held, None, Phase::Deliver, Some(pairing_id))? {
             return Ok(true);
         }
 
@@ -118,6 +118,7 @@ impl OutboxStore {
         from: Phase,
         attempt: Option<u64>,
         to: Phase,
+        stamp: Option<&str>,
     ) -> Result<bool, CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
@@ -129,6 +130,11 @@ impl OutboxStore {
         };
 
         found.phase = to;
+
+        /* the user's retry adopts a record from before pairing ids */
+        if let Some(pairing_id) = stamp.filter(|_| found.pairing_id.is_empty()) {
+            found.pairing_id = pairing_id.to_owned();
+        }
 
         if to == Phase::Deliver {
             found.attempt = fresh;

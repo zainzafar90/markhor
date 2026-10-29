@@ -63,9 +63,11 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
         text,
     });
     let has_input = !text.trim().is_empty() || staged > 0;
-    let blocked_reason = facts
-        .offline
-        .then(|| "Offline: sending resumes when the server is back.".to_owned());
+    let blocked_reason = state.live.outbox_error.clone().or_else(|| {
+        facts
+            .offline
+            .then(|| "Offline: sending resumes when the server is back.".to_owned())
+    });
     let mut queued: Vec<QueuedMessage> = queued_items(state)
         .iter()
         .map(|item| {

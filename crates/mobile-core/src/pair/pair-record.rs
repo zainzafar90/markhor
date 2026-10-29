@@ -6,6 +6,19 @@ use crate::ffi::ffi_error::CoreError;
 pub struct Pairing {
     pub origin: String,
     pub token: Option<String>,
+    /* random per claim; empty only on a pairing saved before ids */
+    #[serde(default)]
+    pub pairing_id: String,
+}
+
+impl Pairing {
+    pub fn new(origin: String, token: Option<String>) -> Self {
+        Self {
+            origin,
+            token,
+            pairing_id: uuid::Uuid::now_v7().to_string(),
+        }
+    }
 }
 
 impl std::fmt::Debug for Pairing {
@@ -51,6 +64,7 @@ mod tests {
 
         assert_eq!(restored.origin, "https://old.test");
         assert_eq!(restored.token.as_deref(), Some("old-token"));
+        assert_eq!(pairing.pairing_id, "", "an old pairing has no id yet");
 
         let error = decode("malformed-secret").unwrap_err().to_string();
 
@@ -60,10 +74,7 @@ mod tests {
 
     #[test]
     fn debug_output_hides_the_token() {
-        let pairing = Pairing {
-            origin: "https://a.test".into(),
-            token: Some("hunter2".into()),
-        };
+        let pairing = Pairing::new("https://a.test".into(), Some("hunter2".into()));
 
         assert!(!format!("{pairing:?}").contains("hunter2"));
     }

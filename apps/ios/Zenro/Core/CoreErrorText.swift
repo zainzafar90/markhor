@@ -4,7 +4,7 @@ import os
 extension CoreError {
     var userMessage: String {
         switch self {
-        case .Invalid(let reason): "That did not work: \(reason)"
+        case .Invalid(let reason): reason.hasSuffix("Try again.") ? reason : "That did not work: \(reason)"
         case .Unpaired: "This phone was unpaired."
         case .Offline: "No answer from the server. Check the connection and try again."
         case .Rejected(_, _, let message, _): message.isEmpty ? "The server refused this." : message

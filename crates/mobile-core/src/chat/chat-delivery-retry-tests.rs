@@ -77,7 +77,7 @@ async fn retrying_a_held_send_twice_keeps_one_id_and_delivers_once_the_server_an
 
     exhaust().await;
 
-    assert_eq!(rig.state_of(&id), Some(SendState::Sent));
+    assert_eq!(rig.state_of(&id), Some(SendState::Queued));
     assert!(rig.session.outbox.pending(ORIGIN).unwrap().is_empty());
     assert!(
         rig.commands()

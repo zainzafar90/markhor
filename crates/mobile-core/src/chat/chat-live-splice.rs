@@ -15,15 +15,14 @@ pub fn pending_row(state: &ChatState, id: &str, index: usize) -> (String, RowBod
         RowBody::User {
             text: pending.command.text.clone(),
             attachments: pending
-                .command
-                .attachments
+                .files
                 .iter()
                 .map(|each| AttachmentView {
-                    attachment_id: each.to_string(),
-                    name: "attachment".to_owned(),
-                    mime: String::new(),
-                    is_image: false,
-                    size: 0,
+                    attachment_id: each.attachment_id.clone(),
+                    name: each.name.clone(),
+                    mime: each.mime.clone(),
+                    is_image: each.is_image,
+                    size: each.size,
                 })
                 .collect(),
             state: pending.state,

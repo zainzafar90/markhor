@@ -20,6 +20,7 @@ import { ok, rejection } from "./mock-reply.ts";
 import { RECOVERED_PAUSE_REASON } from "./mock-recovery.ts";
 import { startMockRun } from "./mock-run.ts";
 import { mockSteerHarnesses } from "./mock-steer.ts";
+import { mockSendAgain } from "./mock-send-again.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 import { renameMockConversation } from "./mock-title.ts";
@@ -135,6 +136,11 @@ export function createMockServer(options: MockServerOptions) {
     submitCommand: (conversationId: string, body: SubmitCommand) =>
       submitMockCommand(journal, conversationId, body, drain),
     resolveCommand,
+    sendAgain: (commandId: string) =>
+      mockSendAgain(journal, commandId, {
+        cancel: (id) => resolveCommand(id, { action: "cancel" }),
+        submit: (conversationId, body) => submitMockCommand(journal, conversationId, body, drain),
+      }),
     decideApproval: (approvalId: string, body: ApprovalDecision) =>
       decideMockApproval(journal, approvalId, body),
     answerQuestion: (questionId: string, body: QuestionAnswerBody) =>

@@ -34,6 +34,7 @@ class ChatResolveTest {
     @Test
     fun theWordsMatchTheStates() {
         assertEquals("Not confirmed", sendStateWord(SendState.UNCONFIRMED)?.first)
+        assertEquals("Run failed", sendStateWord(SendState.FAILED)?.first)
         assertEquals("Checking…", sendStateWord(SendState.CHECKING)?.first)
         assertEquals("May have run", sendStateWord(SendState.DISPATCH_UNKNOWN)?.first)
         assertEquals("Cancelled", sendStateWord(SendState.CANCELLED)?.first)

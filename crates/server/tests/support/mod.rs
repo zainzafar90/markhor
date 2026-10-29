@@ -88,6 +88,8 @@ pub mod schedule;
 pub mod schedule_resume;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-abandoned.rs"]
+pub mod schema_undo_abandoned;
 #[path = "test-schema-undo-accounts.rs"]
 pub mod schema_undo_accounts;
 #[path = "test-schema-undo-acp.rs"]

@@ -114,7 +114,8 @@ async fn upgrading_v45_adds_durable_move_intents() {
     let conn = rusqlite::Connection::open(&path).unwrap();
 
     conn.execute_batch(
-        "DROP INDEX blocks_run_ends;
+        "DROP TABLE abandoned_commands;
+         DROP INDEX blocks_run_ends;
          DROP TABLE pending_worktree_moves;
          UPDATE environment SET schema_version = 45;",
     )

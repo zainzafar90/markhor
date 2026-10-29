@@ -42,6 +42,8 @@ pub struct Session {
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) pairing_lock: Mutex<()>,
+    /* a wipe is owed but its marker could not be written */
+    pub(crate) owed_in_memory: AtomicBool,
     pub(crate) demo: bool,
     pub(crate) client: Option<reqwest::Client>,
     pub(crate) claiming: tokio::sync::Mutex<()>,
@@ -99,6 +101,7 @@ impl Session {
             options,
             refresh_armed: AtomicBool::new(false),
             pairing_lock: Mutex::new(()),
+            owed_in_memory: AtomicBool::new(false),
             demo: client.is_none(),
             client,
             claiming: tokio::sync::Mutex::new(()),
@@ -152,10 +155,7 @@ impl Session {
 
         let mut state = self.lock();
 
-        state.pairing = Some(Pairing {
-            origin: DEMO_ORIGIN.to_owned(),
-            token: None,
-        });
+        state.pairing = Some(Pairing::new(DEMO_ORIGIN.to_owned(), None));
         state.connection = ConnectionState::Connected;
         state.steer = vec![
             zenro_contract::harness::Harness::Claude,

@@ -18,6 +18,7 @@ import type {
   EnvironmentInfo,
   ErrorReply,
   OkReply,
+  SendAgainReply,
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
@@ -116,6 +117,7 @@ export type ZenroApi = WorkspaceApi &
     submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
     resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
     resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
+    sendAgain(commandId: string): Promise<ApiResult<SendAgainReply>>;
     decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
     answerQuestion(questionId: string, body: QuestionAnswerBody): Promise<ApiResult<QuestionReply>>;
     getBlocks(

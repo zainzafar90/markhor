@@ -1,14 +1,16 @@
 use std::sync::Arc;
 
 use zenro_contract::block::BlockKind;
-use zenro_contract::command::{CommandStatus, SubmitCommand};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::ResolveAction;
+use zenro_contract::ids::CommandId;
 
 use crate::chat::chat_ctx::ChatCtx;
-use crate::chat::chat_derived_id::{RETRY_FAILED, SEND_AGAIN, derived_id};
-use crate::chat::chat_live_resolve::{fresh, invalid, parse};
+use crate::chat::chat_live_resolve::{invalid, parse};
 use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;
+use crate::wire::wire_api_writes as writes;
 
 impl ChatCtx {
     /* returns the id of the message the action left behind */
@@ -19,22 +21,14 @@ impl ChatCtx {
     ) -> Result<String, CoreError> {
         self.fence()?;
 
-        let local = self
-            .lock()
-            .live
-            .pending
-            .iter()
-            .find(|each| each.command.command_id.to_string() == command_id)
-            .map(|each| each.state);
-
-        if let Some(state) = local {
+        if let Some(state) = self.unacknowledged(command_id) {
             self.resolve_local(command_id, state, action).await?;
 
             return Ok(command_id.to_owned());
         }
 
         let id = parse(command_id)?;
-        let status = self.block_status(command_id).ok_or(CoreError::NotPending)?;
+        let status = self.known_status(command_id).ok_or(CoreError::NotPending)?;
 
         match (status, action) {
             (
@@ -44,13 +38,9 @@ impl ChatCtx {
             (CommandStatus::DispatchUnknown, SendResolution::MarkDone) => {
                 self.call_resolve(id, ResolveAction::MarkDone).await?;
             }
-            (CommandStatus::DispatchUnknown, SendResolution::SendAsNew) => {
-                self.call_resolve(id, ResolveAction::Cancel).await?;
-
-                return self.send_derived(command_id, SEND_AGAIN);
-            }
-            (CommandStatus::Failed, SendResolution::Retry) => {
-                return self.send_derived(command_id, RETRY_FAILED);
+            (CommandStatus::DispatchUnknown, SendResolution::SendAsNew)
+            | (CommandStatus::Failed, SendResolution::Retry) => {
+                return self.send_again(id).await;
             }
             _ => return Err(invalid()),
         }
@@ -58,48 +48,57 @@ impl ChatCtx {
         Ok(command_id.to_owned())
     }
 
-    pub fn block_status(&self, command_id: &str) -> Option<CommandStatus> {
-        let state = self.lock();
+    /* the server makes the new command; its row comes back from the server */
+    async fn send_again(self: &Arc<Self>, original: CommandId) -> Result<String, CoreError> {
+        let transport = self.pinned()?;
+        let result = writes::send_again(&transport, original).await;
+        let reply = self.settle(&transport, result)?;
 
-        match &state.live.blocks.get(&format!("cmd:{command_id}"))?.kind {
-            BlockKind::UserText { status, .. } => Some(*status),
-            _ => None,
-        }
+        self.reload();
+
+        Ok(reply.command_id.to_string())
     }
 
-    /* the server row's message under an id every repeat derives again */
-    fn send_derived(self: &Arc<Self>, command_id: &str, domain: &str) -> Result<String, CoreError> {
-        let original = parse(command_id)?;
-        let command = SubmitCommand {
-            command_id: derived_id(domain, original),
-            ..self.block_command(command_id)?
-        };
-        let used = command.command_id.to_string();
-
-        self.queue_once(command)?;
-
-        Ok(used)
+    /* a send the server has not answered yet: only the outbox knows it */
+    fn unacknowledged(&self, command_id: &str) -> Option<SendState> {
+        self.pending_state_of(command_id).filter(|state| {
+            matches!(
+                state,
+                SendState::Sending | SendState::Unconfirmed | SendState::Checking
+            )
+        })
     }
 
-    fn block_command(&self, command_id: &str) -> Result<SubmitCommand, CoreError> {
-        let state = self.lock();
-        let block = state
+    fn pending_state_of(&self, command_id: &str) -> Option<SendState> {
+        self.lock()
             .live
-            .blocks
-            .get(&format!("cmd:{command_id}"))
-            .ok_or(CoreError::NotPending)?;
-        let BlockKind::UserText {
-            text, attachments, ..
-        } = &block.kind
-        else {
-            return Err(invalid());
-        };
-        let files = attachments.iter().map(|each| each.attachment_id).collect();
+            .pending
+            .iter()
+            .find(|each| each.command.command_id.to_string() == command_id)
+            .map(|each| each.state)
+    }
 
-        Ok(fresh(
-            text.clone(),
-            files,
-            self.session.lock().environment_id,
-        ))
+    /* the server's row, or the receipt's status while that row has not arrived */
+    pub fn known_status(&self, command_id: &str) -> Option<CommandStatus> {
+        let from_row = {
+            let state = self.lock();
+
+            state
+                .live
+                .blocks
+                .get(&format!("cmd:{command_id}"))
+                .and_then(|block| match &block.kind {
+                    BlockKind::UserText { status, .. } => Some(*status),
+                    _ => None,
+                })
+        };
+
+        from_row.or_else(|| match self.pending_state_of(command_id)? {
+            SendState::DispatchUnknown => Some(CommandStatus::DispatchUnknown),
+            SendState::Failed => Some(CommandStatus::Failed),
+            SendState::Queued => Some(CommandStatus::Queued),
+            SendState::Steering => Some(CommandStatus::Steering),
+            _ => None,
+        })
     }
 }

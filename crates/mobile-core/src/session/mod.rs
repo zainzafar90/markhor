@@ -27,6 +27,8 @@ pub mod session_lifecycle;
 pub mod session_live;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
+#[path = "session-pairing-id.rs"]
+pub mod session_pairing_id;
 #[path = "session-pinned.rs"]
 pub mod session_pinned;
 #[path = "session-question.rs"]
@@ -37,6 +39,9 @@ pub mod session_run;
 pub mod session_state;
 #[path = "session-sync.rs"]
 pub mod session_sync;
+#[cfg(test)]
+#[path = "session-unpair-tests.rs"]
+mod session_unpair_tests;
 #[path = "session-wipe-owed.rs"]
 pub mod session_wipe_owed;
 

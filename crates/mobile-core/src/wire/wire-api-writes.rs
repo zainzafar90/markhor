@@ -1,9 +1,11 @@
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::conversation_marks::{MarkChange, MarksReply};
-use zenro_contract::ids::{ApprovalId, ConversationId, QuestionId};
+use zenro_contract::ids::{ApprovalId, CommandId, ConversationId, QuestionId};
 use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::AcceptedReply;
-use zenro_contract::write::{ApprovalDecisionBody, ApprovalReply, Decision};
+use zenro_contract::write::{
+    AbandonReply, ApprovalDecisionBody, ApprovalReply, Decision, SendAgainReply,
+};
 
 use crate::wire::wire_result::ApiResult;
 use crate::wire::wire_routes::chat_path;
@@ -41,4 +43,22 @@ pub async fn mark(
     change: &MarkChange,
 ) -> ApiResult<MarksReply> {
     post_json(transport, chat_path(id, "marks"), change).await
+}
+
+/* the server refuses this id from now on, or says it already holds it */
+pub async fn abandon_command(
+    transport: &Transport,
+    chat: ConversationId,
+    id: CommandId,
+) -> ApiResult<AbandonReply> {
+    let path = chat_path(chat, &format!("commands/{id}/abandon"));
+
+    post_json(transport, path, &serde_json::json!({})).await
+}
+
+/* one transaction on the server; every repeat returns the same new id */
+pub async fn send_again(transport: &Transport, id: CommandId) -> ApiResult<SendAgainReply> {
+    let path = format!("/v1/commands/{id}/send-again");
+
+    post_json(transport, path, &serde_json::json!({})).await
 }

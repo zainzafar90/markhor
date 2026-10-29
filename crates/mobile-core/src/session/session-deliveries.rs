@@ -2,6 +2,8 @@
 #[derive(Default)]
 pub struct Deliveries {
     worker: Option<u64>,
+    /* a wake that arrived while the worker was busy */
+    rewake: bool,
 }
 
 impl Deliveries {
@@ -31,7 +33,17 @@ impl Deliveries {
         done
     }
 
+    pub fn remember_wake(&mut self) {
+        self.rewake = true;
+    }
+
+    /* true once per remembered wake */
+    pub fn take_rewake(&mut self) -> bool {
+        std::mem::take(&mut self.rewake)
+    }
+
     pub fn clear(&mut self) {
         self.worker = None;
+        self.rewake = false;
     }
 }

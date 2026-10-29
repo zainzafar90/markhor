@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use tokio::sync::Notify;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, ResolveAction};
@@ -14,6 +14,7 @@ use crate::op_error::OpError;
 use crate::queue::retire::retire_for_unknown_steer;
 use crate::queue::state::{COMMAND_RESOLVED, resume_queue};
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 use crate::transfer::moves::refuse_if_leaving;
 
 enum Decision {
@@ -56,39 +57,7 @@ pub async fn resolve_command(
 
     store
         .write_then(
-            move |tx| {
-                let (conversation_id, status, resolution) = load_state(tx, command_id)?;
-
-                refuse_if_leaving(tx, conversation_id)?;
-
-                let Decision::Apply(next) = decide(action, status, resolution.as_deref())? else {
-                    return Ok(());
-                };
-
-                let at = now(tx)?;
-
-                retire_for_unknown_steer(tx, conversation_id, command_id)?;
-                set_status(tx, command_id, next)?;
-                tx.execute(
-                    "UPDATE command_states SET resolution = ?2 WHERE command_id = ?1",
-                    params![command_id.to_string(), action_text(action)],
-                )?;
-
-                let event = NewEvent {
-                    conversation_id,
-                    run_id: None,
-                    command_id: Some(command_id),
-                    event: Event::CommandResolved { action },
-                };
-
-                append(tx, meta, &at, event)?;
-
-                if status == CommandStatus::DispatchUnknown {
-                    resume_queue(tx, meta, &at, conversation_id, COMMAND_RESOLVED)?;
-                }
-
-                Ok(())
-            },
+            move |tx| apply_resolve(tx, meta, command_id, action, action_text(action)),
             move |_| scheduler.notify_one(),
         )
         .await?;
@@ -96,6 +65,47 @@ pub async fn resolve_command(
     Ok(OkReply {
         environment_id: meta.environment_id,
     })
+}
+
+/* label is the stored resolution */
+pub fn apply_resolve(
+    tx: &Transaction<'_>,
+    meta: EnvironmentMeta,
+    command_id: CommandId,
+    action: ResolveAction,
+    label: &str,
+) -> Result<(), OpError> {
+    let (conversation_id, status, resolution) = load_state(tx, command_id)?;
+
+    refuse_if_leaving(tx, conversation_id)?;
+
+    let Decision::Apply(next) = decide(action, status, resolution.as_deref())? else {
+        return Ok(());
+    };
+
+    let at = now(tx)?;
+
+    retire_for_unknown_steer(tx, conversation_id, command_id)?;
+    set_status(tx, command_id, next)?;
+    tx.execute(
+        "UPDATE command_states SET resolution = ?2 WHERE command_id = ?1",
+        params![command_id.to_string(), label],
+    )?;
+
+    let event = NewEvent {
+        conversation_id,
+        run_id: None,
+        command_id: Some(command_id),
+        event: Event::CommandResolved { action },
+    };
+
+    append(tx, meta, &at, event)?;
+
+    if status == CommandStatus::DispatchUnknown {
+        resume_queue(tx, meta, &at, conversation_id, COMMAND_RESOLVED)?;
+    }
+
+    Ok(())
 }
 
 fn action_text(action: ResolveAction) -> &'static str {

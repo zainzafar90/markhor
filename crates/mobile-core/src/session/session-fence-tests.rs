@@ -141,10 +141,10 @@ async fn saved_loopback_http_is_refused_without_the_flag() {
 async fn errors_leaving_the_core_never_carry_the_live_token_even_unlabelled() {
     let (session, _vault) = live("null", false);
 
-    session.lock().pairing = Some(Pairing {
-        origin: "https://a.test".into(),
-        token: Some("zt_9f8e7d6c5b4a".into()),
-    });
+    session.lock().pairing = Some(Pairing::new(
+        "https://a.test".into(),
+        Some("zt_9f8e7d6c5b4a".into()),
+    ));
 
     let rejected = Failure::Rejected {
         status: 400,

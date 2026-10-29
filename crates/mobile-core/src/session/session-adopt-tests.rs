@@ -33,10 +33,7 @@ impl CredentialVault for Saves {
 }
 
 fn pairing_of(origin: &str) -> Pairing {
-    Pairing {
-        origin: origin.to_owned(),
-        token: Some("t".into()),
-    }
+    Pairing::new(origin.to_owned(), Some("t".into()))
 }
 
 /* delivery reads the transport and the origin; they must never disagree */

@@ -5,7 +5,7 @@ import {
   type CommandStatus,
   type Receipt,
 } from "./command-contract.ts";
-import { fail, readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
 import { readHarness, type Harness } from "./harness-contract.ts";
 
 export const ERROR_CODES = [
@@ -134,6 +134,37 @@ export function readErrorReply(value: unknown): ErrorReply {
     message: reply.str("message"),
     ...(reply.raw("detail") === undefined ? {} : { detail: reply.str("detail") }),
     ...(reply.raw("reset_at") === undefined ? {} : { reset_at: reply.str("reset_at") }),
+  };
+}
+
+export type AbandonReply = { outcome: "abandoned" } | { outcome: "exists"; status: CommandStatus };
+
+export type SendAgainReply = { command_id: string; environment_id: string };
+
+export function readAbandonReply(value: unknown): AbandonReply {
+  switch (readTag(value, "abandon", "outcome")) {
+    case "abandoned": {
+      readExact(value, "abandon", ["outcome"]);
+
+      return { outcome: "abandoned" };
+    }
+    case "exists": {
+      const reply = readExact(value, "abandon", ["outcome", "status"]);
+
+      return { outcome: "exists", status: reply.oneOf("status", COMMAND_STATUSES) };
+    }
+    default: {
+      return fail("abandon.outcome", "unknown outcome");
+    }
+  }
+}
+
+export function readSendAgainReply(value: unknown): SendAgainReply {
+  const reply = readExact(value, "send_again", ["command_id", "environment_id"]);
+
+  return {
+    command_id: readUuid(reply, "command_id"),
+    environment_id: readUuid(reply, "environment_id"),
   };
 }
 

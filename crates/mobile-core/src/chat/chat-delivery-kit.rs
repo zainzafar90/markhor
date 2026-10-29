@@ -69,6 +69,8 @@ fn build(
     let stub = Stub::new(move |request, _| {
         if request.path.ends_with("/commands")
             || request.path.ends_with("/resolve")
+            || request.path.ends_with("/abandon")
+            || request.path.ends_with("/send-again")
             || request.path.contains("/blobs/")
             || (pages && request.path.contains("/blocks"))
         {
@@ -84,10 +86,7 @@ fn build(
     {
         let mut state = session.lock();
 
-        state.pairing = Some(Pairing {
-            origin: ORIGIN.into(),
-            token: Some("tok".into()),
-        });
+        state.pairing = Some(Pairing::new(ORIGIN.into(), Some("tok".into())));
         state.connection = ConnectionState::Connected;
     }
 

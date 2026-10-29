@@ -6,7 +6,7 @@ use zenro_contract::attachment::MAX_FILES_PER_MESSAGE;
 use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
 use zenro_contract::ids::{AttachmentId, CommandId, RunId};
 
-use crate::cache::cache_outbox::StoredSend;
+use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::chat::chat_composer::Facts;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live::reproject;
@@ -37,11 +37,40 @@ pub fn run_id(text: &str) -> Result<RunId, CoreError> {
 
 impl ChatCtx {
     pub fn stored(&self, command: SubmitCommand) -> Result<StoredSend, CoreError> {
+        let files = self.files_of(&command);
+        let pairing_id = self
+            .session
+            .lock()
+            .pairing
+            .as_ref()
+            .map(|each| each.pairing_id.clone())
+            .ok_or(CoreError::Unpaired)?;
+
         Ok(StoredSend::new(
             self.origin().ok_or(CoreError::Unpaired)?,
+            pairing_id,
             self.id.clone(),
             command,
+            files,
         ))
+    }
+
+    /* names from the uploads of this session; a relaunch has none */
+    fn files_of(&self, command: &SubmitCommand) -> Vec<StoredFile> {
+        let state = self.lock();
+
+        command
+            .attachments
+            .iter()
+            .map(|id| {
+                state
+                    .live
+                    .staged
+                    .get(&id.to_string())
+                    .cloned()
+                    .unwrap_or_else(|| StoredFile::unnamed(id.to_string()))
+            })
+            .collect()
     }
 
     /* disk first, so a send the user was told about survives a kill; false: already held */
@@ -60,6 +89,17 @@ impl ChatCtx {
         Ok(generation)
     }
 
+    /* a saved send that cannot be read must not be overtaken */
+    fn require_outbox(&self) -> Result<(), CoreError> {
+        match self.lock().live.outbox_error.clone() {
+            Some(reason) => Err(CoreError::Storage {
+                transient: true,
+                reason,
+            }),
+            None => Ok(()),
+        }
+    }
+
     pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
         let item = self.stored(command)?;
 
@@ -70,26 +110,6 @@ impl ChatCtx {
         Ok(())
     }
 
-    /* a follow-up under a derived id is sent once, however often it is asked for */
-    pub fn queue_once(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
-        let id = command.command_id;
-        let state = self.lock();
-        let known = state
-            .live
-            .pending
-            .iter()
-            .any(|each| each.command.command_id == id)
-            || state.live.blocks.get(&format!("cmd:{id}")).is_some();
-
-        drop(state);
-
-        if known {
-            return Ok(());
-        }
-
-        self.queue_pending(command)
-    }
-
     /* the saved send gets its row and its delivery */
     pub fn start_pending(self: &Arc<Self>, item: &StoredSend) {
         let mut state = self.lock();
@@ -97,6 +117,7 @@ impl ChatCtx {
         state.live.pending.push(Pending {
             command: item.command.clone(),
             state: SendState::Sending,
+            files: item.files.clone(),
         });
         reproject_pending(&self.id, &mut state);
         drop(state);
@@ -113,6 +134,7 @@ impl ChatCtx {
         expected: Option<String>,
     ) -> Result<SendReceipt, CoreError> {
         self.fence()?;
+        self.require_outbox()?;
 
         if text.trim().is_empty() && attachments.is_empty() {
             return Err(CoreError::invalid("write a message first"));

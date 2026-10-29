@@ -1,5 +1,6 @@
 use std::io::Write;
 use std::path::Path;
+use std::sync::atomic::Ordering;
 use std::sync::{MutexGuard, PoisonError};
 
 use crate::cache::cache_file::{read_json, remove};
@@ -42,7 +43,8 @@ impl Session {
     pub fn wipe_owed(&self) -> bool {
         let dir = &self.options.cache_dir;
 
-        !dir.is_empty() && !matches!(read_json::<bool>(dir, FILE), Ok(None))
+        self.owed_in_memory.load(Ordering::SeqCst)
+            || (!dir.is_empty() && !matches!(read_json::<bool>(dir, FILE), Ok(None)))
     }
 
     pub(crate) fn owe_wipe(&self) -> Result<(), CoreError> {
@@ -61,10 +63,16 @@ impl Session {
             self.wipe_storage(epoch)
         })?;
 
-        match self.options.cache_dir.as_str() {
+        let removed = match self.options.cache_dir.as_str() {
             "" => Ok(()),
             dir => remove(dir, FILE),
+        };
+
+        if removed.is_ok() {
+            self.owed_in_memory.store(false, Ordering::SeqCst);
         }
+
+        removed
     }
 
     /* the error reaches whoever tries next: resume or a new pairing */

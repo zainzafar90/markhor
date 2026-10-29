@@ -35,6 +35,7 @@ use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
+use crate::http::recovery_routes::{post_abandon, post_send_again};
 use crate::http::router_features::feature_router;
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
@@ -100,6 +101,11 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/attachments/{id}/thumbnail", get(get_attachment_thumbnail))
         .route("/attachments/{id}/remove", post(post_attachment_remove))
         .route("/commands/{command_id}/resolve", post(post_resolve))
+        .route("/commands/{command_id}/send-again", post(post_send_again))
+        .route(
+            "/conversations/{id}/commands/{command_id}/abandon",
+            post(post_abandon),
+        )
         .route("/commands/{command_id}/edit", post(post_edit))
         .route("/commands/{command_id}/move", post(post_move))
         .route("/commands/{command_id}/steer", post(post_steer))
