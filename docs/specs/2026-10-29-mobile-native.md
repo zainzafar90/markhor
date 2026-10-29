@@ -36,6 +36,19 @@ Zeron's rule, kept: **Rust decides what to show; Swift and Kotlin paint, scroll 
 
 **A6 (Must). Cache.** Cold start paints the cached inbox and last open chat, marked "updating", then the live list replaces it. Cached approvals and questions are display-only until this connection confirms them pending. Pending sends persist and retry with the same `command_id` after a kill. iOS Caches dir, Android `noBackupFilesDir`. Why JSON and not SQLite: read whole at start, no queries.
 
+#### Send recovery (A6)
+
+The server is the record of every command it has acknowledged; the phone keeps only what the server has not. This mirrors the web (`unknown-actions.tsx`, `recovery-send-again.ts`).
+
+1. **Server truth.** A row for an acknowledged command takes its state only from server blocks and events. The phone keeps no local marks about it.
+2. **Outbox.** Holds only unacknowledged commands: command, origin, state (`Deliver`: auto-retried with the same id; `Held`: attempts ended or the user stopped it, never sent automatically) and an attempt token. No cap-based eviction: past 200 records a new send is refused with an error.
+3. **Compare-and-delete.** A record leaves only when (a) its delivery was acknowledged and the record still carries that delivery's token; or (b) a sync shows the server holds `cmd:<id>`; or (c) the user discards a `Held` record and a sync that began after its last attempt ended shows no `cmd:<id>`. Until then Discard shows "Checking…". An unfinished check is an error, never "absent".
+4. **Derived ids.** "Send again" (after `dispatch_unknown`) and "Retry" (after a failed run) submit a new command whose id is a version 8 UUID from SHA-256 over a domain (`zenro-mobile-send-again`, `zenro-mobile-retry-failed`) and the original id, built like the server's `uuid_from_digest`. Repeat taps, retries and relaunches yield the same id, so the server's receipt replay runs it at most once; nothing is stored.
+5. **Actions.** Unacknowledged: "Sending…" with Stop; `Held`: "Not confirmed" with Retry (same id) and Discard. Server `dispatch_unknown` ("May have run"): Mark done, Cancel, or Send again (cancel, and only after ok the derived-id command). Failed run: Retry. `cancelled`: plain "Cancelled". Errors return to the caller and are shown; nothing is resolved in the background.
+6. **One delivery worker per pairing.** It walks `Deliver` records serially. Before every attempt, under the outbox lock, it checks the record is still `Deliver`, its token, and that origin and pairing generation match the session's current (transport, origin, generation), read as one value. Stop and Discard take the same lock, so admission and stopping cannot interleave. A reconnect only wakes the worker.
+7. **Unpair and 401 wipe.** Under one pairing lock: write and fsync `wipe-owed.json` before the pairing drops, wipe (drafts, outbox, caches, temp files, in-memory chat state, vault) in line, delete the marker on success, surface failure. Claim takes the same lock; a marker that exists or cannot be read forces the wipe first, and a failed wipe fails the claim.
+8. **Identity snapshots.** Server calls and token masking (tool detail, attachments, resolve, send) capture transport, token, origin and generation as one value and drop the result if the generation changed.
+
 **A7 (Must). What stays native.** Keychain/Keystore, every screen, lists, scrolling, text measuring and painting (TextKit 2, Compose text), images, keyboard, haptics, notifications, photo picker, deep links, fonts, lifecycle.
 
 **A8 (Must). No analytic layout in v1.** Rows carry rich spans; UIKit and Compose self-size them. Why: Zeron's engine is `crates/text` (4,221) + `crates/markdown` (5,062) + `crates/mobile/src/layout` (6,666) with files up to 1,435 lines; rewriting it to 200-line files is weeks. A self-sizing list that reconfigures only the tail row holds 600 turns. If the real-device hitch gate (S15) fails, port Zeron's layout as phase 5, not before.
