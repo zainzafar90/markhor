@@ -39,7 +39,18 @@ pub fn fire(kind: Haptic) {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(target_os = "android")]
+pub fn fire(kind: Haptic) {
+    let name = match kind {
+        Haptic::Send => "send",
+        Haptic::Stop => "stop",
+        Haptic::Approve => "approve",
+    };
+
+    tauri_plugin_zenro_android::vibrate(name);
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub fn fire(_kind: Haptic) {}
 
 #[cfg(test)]
