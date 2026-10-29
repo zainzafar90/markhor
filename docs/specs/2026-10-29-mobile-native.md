@@ -1,0 +1,198 @@
+# Mobile native: iOS and Android on a Rust core
+
+2026-10-29. Build spec. Replaces the Phase 2 note (M12) in [mobile-apps](2026-10-29-mobile-apps.md): the phones get native apps now, not after the Tauri shells ship. Sources: Zeron (`zeronsh/comet`, MIT, © 2026 Wing; paths below are from its repo root, line counts from the clone of 2026-10-29), Zenro main @b14c4e21. Zenro paths are repo-relative. Look and feel: [desktop-deck](2026-10-29-desktop-deck.md) (R4). Code rules: `ENGINEERING.md`.
+
+## Goal
+
+Pair a phone once, see which agents need you, read the real command and approve or deny it, answer a question, stop a run, read the chat as it streams, and send, steer or queue a message with a photo. It must scroll at 60 fps, open in under 1.5 s, look like Zenro's R4 and not like Zeron, and never approve anything you cannot see.
+
+## The split
+
+Zeron's rule, kept: **Rust decides what to show; Swift and Kotlin paint, scroll and handle gestures.** Zeron's data layer is not kept: it syncs Loro documents with its edge (`crates/client`, 16,351 lines). Zenro speaks HTTP and SSE to its own server, and its behaviour already lives in `apps/web`. So the core is a **port of Zenro's web logic to Rust**, wrapped in **Zeron's UniFFI structure**, with native shells that borrow Zeron's screen structure and wear R4.
+
+## Architecture
+
+**A1 (Must). One core crate.** `crates/mobile-core`, package `zenro-mobile`, lib `zenro_mobile`, `crate-type = ["lib", "staticlib", "cdylib"]`, UniFFI 0.32 proc-macros only (no UDL), namespace `zenro_core`, plus a `uniffi-bindgen` bin behind a `bindgen` feature. Why: Zeron's setup (`crates/mobile/Cargo.toml`, `uniffi.toml`) already builds for both OSes; proc-macros keep one source of truth. Joins the main workspace (`crates/*`), so `cargo clippy -D warnings` and the unwrap/expect deny lints apply. Cargo profiles `mobile` and `mobile-dist` copied from Zeron's root `Cargo.toml` (always optimised; thin LTO for release).
+
+**A2 (Must). The core owns these, each a folder of ≤200-line kebab-case files (`#[path]` as in `crates/contract`).** Why port the web and not Zeron: the web fold is the tested definition of Zenro's behaviour; Zeron's data model is another product's.
+
+| Folder | Owns | Ported from |
+|---|---|---|
+| `pair/` | parse `https://host/#pair=code` and `zenro://pair?link=…`, secure-server policy, `POST /v1/pair`, probe storage before claiming | `apps/desktop/src-tauri/src/mobile/pair-link.rs` (124), `mobile-policy.rs` (116), `pair-claim.rs` (113), `pair-record.rs` (37) |
+| `wire/` | one reqwest client (rustls, webpki roots, 15 s timeout), Bearer auth, `Accept: application/json; zenro-worktrees=1; zenro-summary=1`, `ApiResult` = ok / rejected (status, error, retry-after) / unknown, same-command-id retry | `apps/web/src/api/http-call.ts` (170), `idempotent-retry.ts` (53) |
+| `stream/` | one `/v1/events` SSE per server, `Accept: text/event-stream; zenro-worktrees=1`, `Last-Event-ID` resume, 45 s heartbeat watchdog, backoff, `resync_required` and journal-generation change → refetch, 401 → unpaired | `sse-parser.ts` (82), `sse-reconnect.ts` (146), `event-stream.ts` (91), `retry-backoff.ts` (7) |
+| `inbox/` | conversation list + event folds, status (queued/working/needs you/done/failed/stopped/idle), steps fraction from todos, inbox order, card view models | `status/chat-status.ts` (68), `deck/deck-model.ts` (115), `deck-next-up.ts` (69), `deck-ask.ts` (25) |
+| `chat/` | block pages (`GET …/blocks?before=`), the event fold, tool groups, rows with stable keys, composer rules (can send / steer / queue / stop), outbox | `transcript/transcript-store.ts` (200), `transcript-fold*.ts` (~690), `tool-groups.ts` (34), `tool-summary.ts` (129), `send/send-outbox.ts`, `steer/steer-gate.ts` |
+| `rich/` | markdown → rich blocks (paragraph, heading, list, code, quote, table, rule) with inline spans; streaming mend; reparse only from the last top-level block | pulldown-cmark directly; mend from `markdown/markdown-mend*.ts` (511); reparse idea from Zeron `crates/markdown/src/parser.rs` |
+| `usage/` | `/v1/usage/limits`, island view model | `usage/usage-island-model.ts` (89) |
+| `cache/` | per-server JSON snapshots: last list + seq, last 100 blocks of the 30 most recent chats, pending sends | new, ~150 lines |
+| `ffi/` | `ZenroClient` object, `ChatHandle` object, `ClientListener` and `CredentialVault` foreign traits, `CoreError` enum, `core_version()` | structure from Zeron `crates/mobile/src/client_ffi/mod.rs` (692) |
+
+**A3 (Must). Contract types in, view models out.** The core depends on `zenro-contract` and decodes with its serde types; native never sees contract JSON. FFI records are view models (`InboxCard`, `ChatRow`, `ApprovalDetail`, `ComposerState`, `UsageIsland`). Why: `crates/contract` is integrator-owned, so no UniFFI derives go there, and native should paint, not interpret. An event whose `type` the core does not know is skipped (cursor advances) and sets a "server is newer than this app" banner; a known type that fails to decode triggers a resync, as the web does.
+
+**A4 (Must). Threading.** The core owns one tokio runtime. Requests are UniFFI `async` (Swift `async`, Kotlin `suspend`). Changes reach native through `ClientListener.on_change(scope)`, coalesced to one call per 16 ms; native hops to the main thread and pulls a snapshot. Chat rows come as deltas (`rows_since(revision)` → inserted, updated, removed keys) so the list reconfigures only the streaming tail. Why: Zeron's coalesced listener (`client_ffi/mod.rs:33`) is the pattern that removed its per-token re-render.
+
+**A5 (Must). Lifecycle.** `resume()` on foreground reopens SSE from the last seq within 1 s with no spinner flash; `suspend()` on background closes it (no socket while suspended). A send in flight finishes: iOS `beginBackgroundTask`, Android a short foreground service (Zeron `core/DeliveryService.kt`, 98).
+
+**A6 (Must). Cache.** Cold start paints the cached inbox and last open chat, marked "updating", then the live list replaces it. Cached approvals and questions are display-only until this connection confirms them pending. Pending sends persist and retry with the same `command_id` after a kill. iOS Caches dir, Android `noBackupFilesDir`. Why JSON and not SQLite: read whole at start, no queries.
+
+**A7 (Must). What stays native.** Keychain/Keystore, every screen, lists, scrolling, text measuring and painting (TextKit 2, Compose text), images, keyboard, haptics, notifications, photo picker, deep links, fonts, lifecycle.
+
+**A8 (Must). No analytic layout in v1.** Rows carry rich spans; UIKit and Compose self-size them. Why: Zeron's engine is `crates/text` (4,221) + `crates/markdown` (5,062) + `crates/mobile/src/layout` (6,666) with files up to 1,435 lines; rewriting it to 200-line files is weeks. A self-sizing list that reconfigures only the tail row holds 600 turns. If the real-device hitch gate (S15) fails, port Zeron's layout as phase 5, not before.
+
+**A9 (Must). Platforms.** iOS 17+, UIKit shell and lists, SwiftUI only for sheets (pair, pickers, usage, settings); why: Zeron moved off SwiftUI cells for scroll speed, sheets don't scroll-stream. Android minSdk 26, targetSdk 36, Jetpack Compose, Material 3 components only for sheets, fields and ripples, all colours from R4.
+
+**A10 (Must). Layout and names.** `apps/ios/Zenro.xcodeproj` (Xcode 16+ synchronized folders, no XcodeGen: new files need no pbxproj edit), feature folders `Zenro/Pair`, `Deck`, `Chat`, `Composer`, `Ask`, `Usage`, `Design`, `App`. `apps/android` (Gradle Kotlin DSL), package `local.zenro.mobile` with sub-packages `pair`, `deck`, `chat`, `composer`, `ask`, `usage`, `design`, `app`. **Naming:** Rust and scripts kebab-case; Swift and Kotlin use their platform convention, UpperCamelCase file per main type with the domain first (`DeckCardCell.swift`, `ChatRowList.kt`). 200 lines max in every language. UniFFI bindings are generated each build into git-ignored `apps/ios/Zenro/Generated/` and `apps/android/app/build/generated/`, never committed or edited.
+
+**A11 (Must). Build scripts.** `scripts/ios/build-core.sh` and `scripts/android/build-core.sh`, rewritten from Zeron's: cargo in a clean env (Xcode's SDK vars break host build scripts), profile by configuration, skip flag (`ZENRO_SKIP_CORE=1`, `-PzenroSkipCore`), ABIs `arm64-v8a x86_64`. No C++ in the core, so no `libc++_shared.so`. rustls + webpki roots means the Android OpenSSL and NDK `ar`/`ranlib` workaround in `docs/android.md` goes away.
+
+## Zeron map
+
+**borrow** = take the structure, rewrite it in Zenro's files and words, keep the notice (LC1); **idea** = learn from it, write fresh; **skip** = not needed. Paths: Rust from the repo root, iOS under `apps/ios/Zeron/`, Android under `apps/android/app/src/main/java/sh/zeron/android/`. Lines are Zeron's.
+
+| Zeron | Lines | Verdict | Why |
+|---|---|---|---|
+| `crates/mobile/Cargo.toml`, `uniffi.toml`, `src/lib.rs`, `src/bin/uniffi-bindgen.rs`; `scripts/ios/build-core.sh`, `scripts/android/build-core.sh` | 23+3, 70, 60 | borrow | Proven UniFFI crate shape, Kotlin renames, version handshake, clean-env cargo, skip flags |
+| `crates/mobile/src/client_ffi/mod.rs` | 692 | borrow | Client object, foreign listener, runtime hop |
+| `client_ffi/session.rs`, `types.rs`, `providers.rs` | 648, 1,103, 296 | idea | Per-chat handle and usage-window shapes; records and rules are Zenro's own |
+| `crates/mobile/src/layout/*` (mod, rows, tools, markdown, display, style, file_icons, tests) | 6,666 | idea | One row per top-level block, tool group or user message, stable keys; no display lists (A8) |
+| `crates/markdown` (`parser.rs`, `mend.rs`) | 5,062 | idea | Incremental reparse; mend follows Zenro's web for parity |
+| `crates/client`, `crates/text`, `crates/syntax` | 16,351, 4,221, 1,483 | skip | Loro/edge sync (Zenro is HTTP+SSE); native text measures; tree-sitter costs size |
+| `client_ffi/cloud.rs`, `voice.rs`, `companions.rs`; `src/terminal/*`, `src/visual/*`, `orb.rs`, `caption.rs`, `wallpaper.rs` | 504, 552, 100, 1,292, 4,337, 192, 94, 283 | skip | Cloud billing, voice, companions, terminal, Luau visuals and Zeron's look are not v1 |
+| `scripts/android/svg2vd.py`, `gen-icons.sh` | small | idea | One-time vector conversion of marks and icons |
+| iOS `App/AppDelegate.swift`, `SceneDelegate.swift`, `AppModel.swift` | 30, 198, 927 | borrow | Scene, deep links, lifecycle; client owner that hops the listener to main (split into ~5 files) |
+| iOS `Threads/SessionListController.swift`, `SessionCell.swift` | 713, 307 | borrow | Diffable list and cell reuse → inbox; visuals are R4 |
+| iOS `Session/SessionViewController.swift`, `Composer/ComposerBar.swift` | 1,079, 677 | borrow | Chat screen and send/queue/steer/stop with keyboard tracking (split; no glass capsule) |
+| iOS `Composer/QuestionPanel.swift`, `AttachmentPicker.swift`, `Transcript/ToolViews.swift`, `FrameRelay.swift`, `ImageViewer.swift`, `Design/Toast.swift`, `Debug/Signposts.swift` | 370, 123, 341, 27, 75, 122, 27 | borrow | Questions, PHPicker staging, tool disclosure, display-link coalescing, image zoom, toasts, signposts |
+| iOS `App/PushNotifications.swift`, `Shell/SplitRootController.swift` | 194, 483 | borrow (phase 3–4) | Push permission, token, quiet while open, open on tap; iPad split |
+| iOS `Transcript/TranscriptListView.swift`, `Debug/TranscriptLabViewController.swift`, `ZeronUITests/SessionFlowTests.swift` | 834, 297, 850 | idea | Tail follow, anchor on prepend, prefetch; a 600-turn lab; flows against a local server with `crates/adapter-fake` |
+| iOS `Session/ModelPickerViewController.swift`, `NewSessionViewController.swift`, `CoreSessionSource.swift`, `Shell/MoreViewController.swift`, `SignInViewController.swift`, `Design/Palette.swift`, `BrandMarks.swift` | 847, 636, 424, 320, 171, 121, 403 | idea | Pickers, new chat, settings and pair written fresh; role-keyed colours; marks from Zenro's own paths |
+| iOS `ZeronLiveActivity/*`, `ZeronShared/VoiceActivity.swift` | 269, 69 | idea (phase 4) | Attributes and App Intents shape; ours shows running agents |
+| iOS `Transcript/RowModel.swift`, `RowView.swift`, `VisualView.swift`, `Design/StatusGlyph.swift`, `Glass.swift`, `Wallpaper.swift`, `EdgeFade.swift`, `Shell/MainTabController.swift`, `Core/Fonts.swift`, `Composer/Mentions.swift`, `Session/DraftHandoff.swift`, `Threads/NewProjectViewController.swift` | 282, 575, 525, 257, 52, 355, 119, 230, 148, 105, 213, 175 | skip | Display-list painter we don't make; Zeron's glyphs, glass and tab bar; Plex via `UIAppFonts` |
+| iOS `Companions/*`, `Voice/*`, `Cloud/*` | ~2,400, 1,768, 3,701 | skip | Not v1; Zenro is self-hosted |
+| Android `MainActivity.kt`, `ZeronApplication.kt`, `apps/android/app/build.gradle.kts`, `core/AppModel.kt` | small, 138, 743 | borrow | Activity, `buildCore` task, client owner republishing as `StateFlow` (split) |
+| Android `ui/SessionsScreen.kt`, `SessionScreen.kt`, `Composer.kt`, `ComposerParts.kt`, `ComposerSurface.kt`, `ComposerModel.kt` | 709, 513, 525, 336, 198, 128 | borrow | Inbox, chat and composer structure |
+| Android `ui/QuestionPanel.kt`, `ImageViewer.kt`, `core/DeliveryService.kt`, `core/Drafts.kt` | 220, 148, 98, 20 | borrow | Questions, image zoom, send survives leaving the app, per-chat drafts |
+| Android `transcript/Transcript.kt`, `TranscriptState.kt`, `Widgets.kt`, `design/Theme.kt`, `Palette.kt`, `ui/ModelPicker.kt`, `ZeronRoot.kt`, `SettingsScreen.kt`, `TabletShell.kt` | 393, 239, 403, 201, 89, 452, 560, 357, 241 | idea | Anchoring and follow tail over `LazyColumn`; theme without Expressive or dynamic colour; tablet via `ListDetailPaneScaffold` |
+| Android `core/CredentialStore.kt` | 107 | skip | Zenro's reviewed `SecretVault.kt` instead (T2) |
+| Android `transcript/RowModel.kt`, `Visual.kt`, `ui/Expressive.kt`, onboarding, cloud, billing, providers, accounts, GitHub, terminal, subagent, companions, `voice/*`, `core/Fonts.kt`, `Wallpaper.kt` | ~6,500 | skip | Display-list painter, Zeron's look, cloud, or Later |
+
+## Screens (v1)
+
+**S1 (Must). Pair.** Paste the link, open `zenro://pair?link=…`, or on iOS scan its QR with VisionKit's `DataScannerViewController` (no dependency; Android QR waits, it needs ML Kit or zxing). Shows the server origin and asks "Pair this phone with mac.tail.ts.net?" before claiming; a deep link never claims alone. One server per install in v1; the hub's peers (Mac and VPS) are reached through `/v1/peers/{id}/v1/…` (phase 3). User agent `Zenro/<version> (iPhone; iOS 18)` or `(Android; Mobile)` so `crates/server/src/access/device-kind.rs` names it.
+
+**S2 (Must). Inbox (the phone's Deck).** One list, ordered for triage: Needs you (oldest wait first), Failed, Working, Done unread, then the rest; Shelf behind a header pill. Why not desktop slots: slots are per-device order for ⌘1–⌘6; a phone triages. Card = desktop D1's three lines: project mark and name with time; title; status ring with its word, steps bar, agent mark. Needs you cards show the ask's summary line and **Review** (never Allow on the card). Failed shows the reason (`last_run_outcome.reason`), Done shows `+added −removed` when known. Swipe: Shelve, Mark seen. Long-press = peek (context-menu preview / bottom sheet): last exchange and the ask. Pull to refresh refetches the list. Header: usage island pill, connection dot (connected / reconnecting / offline), settings.
+
+**S3 (Must). Approval sheet.** Tool name, the full summary in Plex Mono, scrollable, wrapped, never truncated; chat and project above. Allow is enabled only when (a) the whole summary is on screen once (scrolled to end or fits), (b) the approval is pending in this live connection, and (c) the summary is under 4,093 bytes — the server cuts at 4,096 (`PREVIEW_LIMIT`, `crates/server/src/run/run-tools.rs:15`), so a summary at the cap may be cut and the sheet says "Too long to check on the phone; open it on the Mac" with Deny only. Deny is always available. Contract ask: `summary_truncated` and a detail blob id on approvals, so (c) can go.
+
+**S4 (Must). Question sheet.** Each `AgentQuestion` with its options, multi-select where allowed, an Other field; Answer and Skip map to `QuestionAction`. Borrowed from Zeron `QuestionPanel`, styled R4.
+
+**S5 (Must). Chat.** Header: back, `project › title`, status ring, context ring %, agent mark; Stop when running. Transcript: virtualized (UICollectionView list / `LazyColumn`), newest at the bottom, follows the tail unless you scrolled up ("↓ new" pill), keeps position when older pages load (`before=`). Rows: user (bubble, attachments, queued/sent state), assistant (rich text), reasoning (collapsed, one line), tool group (one line per tool with its summary; tap opens input and output, output from `/v1/blobs/{id}` on demand), approval and question (inline card that opens S3/S4), run end, notice, compaction, fork seam, agent switch. Streaming: tail row updates at most once per frame; mended markdown so styling does not flicker. Links open in the system browser sheet; `zenro://chat/<id>` routes in-app. Long-press a message: Copy.
+
+**S6 (Must). Composer.** Multiline field, attach (photos and files; upload first, send carries ids), send. While a run is going: Queue (default), Steer when the agent supports it (`steer-gate.ts` rules), Stop (`interrupt` with `expected_run_id`). Queued messages show above the field with Remove and Send now. Quick chips: `Yes, …` (prefills "Yes, "), Continue. Draft per chat survives leaving and relaunch. Every send has a fresh UUID v7 `command_id` reused on retry.
+
+**S7 (Must). Agent, model, mode.** Footer chips open sheets: model (`/v1/models?harness=`), effort, permission mode, plan; applied with `POST …/settings`. Agent is shown, not switched, in v1.
+
+**S8 (Must). Usage.** Island pill in the inbox header (agent mark, 5-hour %, reset time); tap opens a sheet: 5-hour, Claude week, Codex week, this chat's context. Flat black pill in every theme.
+
+**S9 (Must). Settings.** Theme (System → Night/Paper, Dusk), roundness, haptics on/off, server and device name, Unpair (deletes the vault record and cache), licences (LC2), app and core version.
+
+**S10 (Should, phase 3). iPad and tablet.** Two columns: inbox and chat (iPad `UISplitViewController`, Android `ListDetailPaneScaffold`) at ≥700 pt/dp. Cheap because both screens already exist.
+
+**S11 (Should, phase 3). Coming back.** After 30+ minutes away, an "Away 2h 14m · 6 changed" row tops the inbox with Catch up (walks changed chats, most urgent first); same rules as desktop A1. **S12 (Should, phase 3). New chat.** Project, agent, first message. Projects come from `/v1/projects`.
+
+**S13 (Should, phase 3). Background check without push.** iOS `BGAppRefreshTask`, Android WorkManager (15 min): fetch the list, post a local notification for a new needs-you or failed chat (title only). iOS decides when it runs, often 15–60 min, so this is a stopgap until push.
+
+**S14 (Later, phase 4+).** Push with actions (APNs/FCM through a relay, M3 of the earlier spec; actions are Open and Deny only, never Allow, since a payload carries no command text), running-agent Live Activity and Android ongoing notification, share extension and SEND intent, widgets, voice, terminal.
+
+**S15 (Must). Speed gates**, run on a real phone: cold start to cached inbox ≤1.0 s, to live ≤1.5 s; warm resume to live ≤300 ms; a 600-turn chat scrolls with no frame over 32 ms, idle and while streaming (Instruments hitches, Android JankStats); first token to paint ≤50 ms after its SSE record. iOS download ≤25 MB.
+
+## Look and feel
+
+**L1 (Must). Tokens are generated, not copied.** `scripts/mobile/gen-tokens.ts` (run with `node --experimental-strip-types`) reads `apps/web/src/theme/theme-named.ts` and `theme-builtins.ts` and writes `apps/ios/Zenro/Design/R4Tokens.swift` and `apps/android/app/src/main/java/local/zenro/mobile/design/R4Tokens.kt` (roles: ground, panel, card, raised, line, strong line, text, muted, faint, accent, working, needs you, done, failed, project colours; radius sets for Sharp/Soft/Round). `pnpm check` fails when they drift. Why: one source, three apps.
+
+**L2 (Must). Type.** IBM Plex Sans 400/500/600 and Plex Mono 400/500 bundled (OFL). Body 16/24 on phone (desktop 14 is too small for touch), cards 15, meta 13. Mono for counts, times, branches, code, commands. Scales with Dynamic Type (`UIFontMetrics`) and Android `sp`.
+
+**L3 (Must). Status rings.** Native ports of `apps/web/src/status/status-ring.tsx`: 16 px viewBox at 16 pt on cards, CAShapeLayer / Compose `Canvas`. Queued grey ring; Working blue ring with the steps pie (dash = fraction × 15.71); no-plan dashed ring turning (off under Reduce Motion); Needs you amber ring with dot; Done green check, Failed red ×, Stopped grey dash; Shelved dotted. Pills are quiet: ring plus word, no fill.
+
+**L4 (Must). Agent marks.** The four marks from `apps/web/src/harness/harness-mark.tsx` exported once as vector assets (Xcode SVG with preserved vector data, Android VectorDrawable). Never text names on cards.
+
+**L5 (Must). Icons.** A ~20-icon lucide subset (ISC) as vector assets, matching desktop. Not SF Symbols or Material Symbols, so Zenro looks like Zenro on both.
+
+**L6 (Must). Surfaces.** Flat panels with 1 px lines, no blur, glass, wallpaper, gradients or glows (desktop T4). Accent marks the open chat, progress, links and the current step; buttons are never accent; primary = text colour on ground. One navigation stack (Inbox → Chat), no tab bar. Sheets for everything else. Status bar and Android nav bar take the ground colour.
+
+**L7 (Must). Haptics.** Send: light impact. Allow: success. Deny: rigid. A new needs-you while the app is open: warning, once per ask. Picker and swipe: selection tick. Stop: medium. Android `performHapticFeedback` (CONFIRM, REJECT, CLOCK_TICK). Honour the system setting and S9.
+
+**L8 (Must). Motion.** 150 ms cross-fades for status changes, no springs, no shape morphing; Reduce Motion stops the ring turn and fades.
+
+**L9. What makes it not Zeron.** Zeron is Liquid Glass capsules, wallpaper heroes, Geist, a violet accent, cell-grid spinners, a tab bar and Material 3 Expressive with dynamic colour. Zenro is flat R4 panels, Plex, Night/Dusk/Paper, Linear-style rings, quiet pills, the Deck triage order, a single stack, and lucide icons. Different structure under the same "Rust decides, native paints" rule.
+
+## Tauri mobile shells
+
+**T1 (Must). Freeze, then drop.** No new work in `apps/desktop/src-tauri/src/mobile/`. When phase 2 passes S15 on both phones, delete the mobile code (`src/mobile/*`, 2,103 lines), `plugins/zenro-android`, `Info.ios.plist`, `tauri.ios.conf.json`, `tauri.android.conf.json`, the mobile target dependencies, and `docs/android.md`'s shell sections. Why: two phone apps double every fix; the shells exist only until native is better.
+
+**T2 (Must). Reuse the pairing code.** Port `pair-link.rs`, `mobile-policy.rs`, `pair-claim.rs`, `pair-record.rs` into `crates/mobile-core/src/pair/` (swap `tauri::Url` for `url`). Move `SecretVault.kt`, `VaultFailure.kt` and `VaultFailureTest.kt` (Keystore AES-GCM, permanent vs transient failures) into `apps/android/…/pair/` unchanged in behaviour. Port `pair-keychain.rs` to Swift Keychain Services. Both sit behind the core's `CredentialVault` trait (load, save, clear). Why native and not Rust on iOS: Android Keystore is Java-only; one shape on both.
+
+**T3 (Must). Upgrade keeps the pairing.** Same app ids (`local.zenro.mobile`), same Keychain service and account (`local.zenro.mobile` / `pairing-v2`) and record format, same Android vault prefs and key alias. Installing the native app over the shell keeps the phone paired. The WebView-only "website data cleaned" flag is dropped.
+
+## Security
+
+**X1 (Must). Token at rest.** iOS Keychain `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (no backup migration; after-first-unlock for background checks). Android Keystore AES-GCM, ciphertext only in prefs, excluded from backup and device transfer (existing rules). In memory only inside the core; never in native view state, URLs, logs or the cache.
+
+**X2 (Must). HTTPS only.** Release refuses `http`; debug allows `127.0.0.1` and `localhost` only (ported policy). iOS ATS with no exceptions in release; Android `cleartextTrafficPermitted=false` in release. rustls with webpki roots; no custom CAs, no pinning (Tailscale certs rotate). A server on `http://100.x` must move behind `tailscale serve`.
+
+**X3 (Must). Pairing confirm.** Show the origin and wait for a tap before `POST /v1/pair`. Check the vault can write before claiming the one-use code. Clipboard is read only on an explicit Paste tap.
+
+**X4 (Must). No approval without detail.** S3's three conditions. No Allow on cards, in peek, by swipe, in notifications or from cache. Deny is always one tap.
+
+**X5 (Must). Revocation.** Any 401 clears the vault and cache and returns to Pair with "This phone was unpaired."
+
+**X6 (Must). Logging.** `os.Logger` / `android.util.Log` with route templates, status, error code and ids only. Never the token, pair code, message text, tool input or output, or blob contents. Core errors carry redacted context (port of `apps/web/src/errors/error-secrets.ts`).
+
+**X7 (Must). Untrusted content.** Markdown renders as text: no HTML, no remote images in v1 (attachments only, fetched through the core with the token), link schemes limited to `https`, `http` (opens externally) and `zenro`. **X8 (Should). App switcher.** Cover the screen with the ground colour when backgrounded if a chat or sheet is open.
+
+## Tests
+
+Core: unit tests over `crates/contract/fixtures/*.json`; the web fold and mend test cases ported case for case; an integration test against a real local `zenro` server with `crates/adapter-fake` (pair, list, stream, resume after drop, send, approve, 401). iOS: XCUITest smoke (pair, approve, send, stop) against that server. Android: Compose UI test, same flow. Perf: a 600-turn fixture chat behind a `-lab` launch argument for S15.
+
+## Phases
+
+Estimates are builder-agent time (Sonnet lanes, Terra reviews in parallel, not blocking). Day = one lane's working day. Lanes: core, iOS, Android, run side by side after the FFI surface of each phase is frozen on its first morning.
+
+| Phase | Ships | Work | Lane-days | Wall-clock |
+|---|---|---|---|---|
+| 0. Skeleton | Both apps launch in Simulator and emulator showing `core_version()` | Crate, UniFFI, build scripts, Xcode and Gradle projects, `cargo-ndk`, tokens generator | 1.5 | 0.5 day |
+| 1. Glance and approve | Pair, live inbox with rings, approval and question sheets, stop, usage pill. Replaces the shell for triage | `pair/`, `wire/`, `stream/`, `inbox/`, `cache/`; S1–S4, S8, S9 | 5 | 2 days |
+| 2. Talk | Chat transcript, composer with steer/queue/attachments, model/mode, drafts. Daily driver; S15 on device; Tauri shells dropped (T1) | `chat/`, `rich/`, outbox; S5–S7 | 7 | 3 days |
+| 3. Feel | iPad/tablet split, away row, new chat, background check, hub peers, haptic and motion pass | S10–S13 | 3 | 1 day |
+| 4. Reach (needs accounts) | Push with actions, Live Activity, share-in, TestFlight and Play internal | Relay, APNs/FCM, extensions | 6 | 2–3 days after accounts |
+
+Phases 0–3: about 16 lane-days, **6–7 days wall-clock**. Add a day of slack for the first UniFFI/Xcode fight.
+
+## Risks
+
+- **UniFFI build tooling:** Xcode's env breaks cargo host builds (Zeron's clean-env fix is borrowed); async FFI and Kotlin renames need the 0.32 behaviour. Freeze the FFI per phase so lanes don't chase it.
+- **Toolchain on this Mac:** Xcode 26.4.1, iOS and Android Rust targets and NDK 27.2 are installed; `cargo-ndk` is not. 26 GB free disk: DerivedData plus Gradle caches take ~10 GB, so clean builds per memory rule.
+- **`zenro-contract` on mobile:** it inherits the workspace tokio features (`process`, `signal`); phase 0 proves it builds for `aarch64-apple-ios` and `aarch64-linux-android` or asks the integrator for a slimmer feature set.
+- **No Apple developer account:** no push, no TestFlight, App Groups (share extension, widgets) unlikely; a free Apple ID installs on Zain's iPhone for 7 days at a time. Android sideloads freely.
+- **Real-device testing:** S15 and keyboard behaviour only count on a phone; Simulator numbers are not evidence.
+- **Self-sizing lists at 600 turns:** if S15 fails, A8's fallback (port Zeron's layout) costs ~5 lane-days.
+- **Approval truncation:** until the contract ask lands, long commands can only be denied on the phone (S3).
+
+## What Zain provides
+
+1. OK to drop the Tauri mobile shells after phase 2 (T1) and to keep the `local.zenro.mobile` ids (T3).
+2. His iPhone and an Android phone, Developer Mode on, a free Apple ID signed into Xcode (now).
+3. An HTTPS name for the Mac (`tailscale serve`), like the VPS's `markhor.tailde7922.ts.net:443`.
+4. Contract ask to the integrator: `summary_truncated` and a detail blob id on approvals.
+5. Phase 4 only: Apple Developer Program, APNs key, Firebase project and Play Console, and where the push relay runs.
+
+## Licence
+
+**LC1 (Must). Borrowed files carry the notice.** Every Zenro file whose structure or code comes from a Zeron file marked **borrow** starts with `/* Derived from Zeron (MIT, © 2026 Wing) */` (7 words, inside the comment rule) and is listed with its Zeron source path in `THIRD_PARTY_NOTICES.md` at the repo root, which holds the full MIT text. **idea** and **skip** rows need no notice; ideas are not copied text.
+
+**LC2 (Must). Shipped notices.** Settings → Licences shows `THIRD_PARTY_NOTICES.md`: Zeron (MIT), IBM Plex (OFL 1.1), lucide (ISC), UniFFI (MPL-2.0), and the Rust crates from `cargo about` or an equivalent listing. **LC3 (Must). Supersedes.** The earlier spec's "do not copy Zeron code" line is replaced by LC1 for these apps. T3 Code stays reference only.
+
+## Not in v1
+
+Voice, terminal, sub-agent and side-chat views, file browser and editor, PRs and git actions beyond what chat commands do, syntax highlighting, math, diagrams, remote images, multiple paired servers per install, widgets, Apple Watch, Wear OS.
