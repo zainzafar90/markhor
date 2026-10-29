@@ -3,7 +3,6 @@ import { useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { useAgentReply } from "./composer-quick-model.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 import "../styles/desktop-composer.css";
@@ -17,12 +16,12 @@ export function ComposerQuick(props: {
   model: string | null;
   /* nothing to say to while a handoff or fan-out holds the send */
   blocked: boolean;
+  replied: boolean;
 }): ReactElement | null {
   const session = useAppSession();
   const [error, setError] = useState<string | null>(null);
   const desktop = useDrawerScope() === null;
-  const replied = useAgentReply(props.store);
-  const { draft } = props;
+  const { draft, replied } = props;
 
   if (!desktop) {
     return null;

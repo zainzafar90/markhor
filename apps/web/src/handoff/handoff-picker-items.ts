@@ -44,7 +44,6 @@ type Input = {
   pendingFrom: AgentRef | null;
   agents: readonly AgentChoice[];
   reason: string | null;
-  /* per agent: the chat's mode may rule it out */
   modeBlock(agent: AgentChoice): string | null;
   pick(target: PickTarget): void;
 };

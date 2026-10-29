@@ -146,7 +146,6 @@ export function namedThemes(): readonly Theme[] {
 
 const FEATURED = ["dusk"];
 
-/* the current set beside the Night and Paper built-ins */
 export function featuredThemes(): readonly Theme[] {
   return namedThemes().filter((theme) => FEATURED.includes(theme.name));
 }
