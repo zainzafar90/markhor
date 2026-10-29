@@ -42,7 +42,7 @@ final class ComposerStagedStrip: UIView {
         thumb.tintColor = .r4(\.muted)
         thumb.layer.cornerRadius = 4
         name.text = item.name
-        name.font = R4Font.mono(12, .regular, style: .footnote)
+        name.font = R4Font.ui(13, .regular, style: .footnote)
         name.textColor = .r4(\.muted)
         name.lineBreakMode = .byTruncatingMiddle
         name.widthAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true

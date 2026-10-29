@@ -8,7 +8,7 @@ final class ChatAttachmentChip: UIView {
 
         icon.tintColor = .r4(\.muted)
         label.text = name
-        label.font = R4Font.mono(12, .regular, style: .footnote)
+        label.font = R4Font.ui(13, .regular, style: .footnote)
         label.textColor = .r4(\.muted)
         label.lineBreakMode = .byTruncatingMiddle
 

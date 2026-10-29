@@ -18,9 +18,4 @@ final class ComposerQuickRow: UIView {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not used")
     }
-
-    func show(visible: Bool, running: Bool) {
-        isHidden = !visible
-        proceed.isHidden = running
-    }
 }

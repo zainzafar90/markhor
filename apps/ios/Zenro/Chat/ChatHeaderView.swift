@@ -1,39 +1,54 @@
 import UIKit
 
+/* back, one-line title over "project · agent", rings, Stop only while running */
 final class ChatHeaderView: UIView {
     let back = UIButton(type: .system)
     let stop = UIButton(type: .system)
     private let title = UILabel()
+    private let subtitle = UILabel()
     private let ring = StatusRingView()
     private let context = ChatContextRing()
-    private let mark = AgentMarkView(size: 16)
     private let rule = UIView()
 
     init() {
         super.init(frame: .zero)
         back.setImage(LucideIcon.arrowLeft.image, for: .normal)
-        back.tintColor = .r4(\.text)
         back.accessibilityLabel = "Back"
-        title.numberOfLines = 2
-        title.lineBreakMode = .byTruncatingTail
-        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        title.font = R4Font.ui(17, .semibold, style: .headline)
+        subtitle.font = R4Font.ui(13, .regular, style: .footnote)
+        [title, subtitle].forEach {
+            $0.lineBreakMode = .byTruncatingTail
+            $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
+
         stop.setTitle("Stop", for: .normal)
         stop.titleLabel?.font = R4Font.ui(14, .medium, style: .subheadline)
-        stop.setTitleColor(.r4(\.failed), for: .normal)
         stop.contentEdgeInsets = UIEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
         stop.layer.borderWidth = 1 / UIScreen.main.scale
         stop.isHidden = true
         stop.setContentCompressionResistancePriority(.required, for: .horizontal)
         stop.setContentHuggingPriority(.required, for: .horizontal)
-        for fixed in [ring, context, mark] {
-            fixed.setContentCompressionResistancePriority(.required, for: .horizontal)
+        [ring, context].forEach {
+            $0.setContentCompressionResistancePriority(.required, for: .horizontal)
+            $0.setContentHuggingPriority(.required, for: .horizontal)
         }
 
-        let row = UIStackView(arrangedSubviews: [back, title, ring, context, mark, stop])
+        let text = UIStackView(arrangedSubviews: [title, subtitle])
+
+        text.axis = .vertical
+        text.spacing = 1
+        text.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        let spacer = UIView()
+        let row = UIStackView(arrangedSubviews: [back, text, spacer, ring, context, stop])
+
+        spacer.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
+        spacer.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
 
         row.spacing = 10
         row.alignment = .center
-        row.pin(to: self, top: 8, bottom: 8, side: 8)
+        row.pin(to: self, top: 6, bottom: 6, side: 8)
+        row.setCustomSpacing(4, after: back)
         back.widthAnchor.constraint(equalToConstant: 44).isActive = true
         back.heightAnchor.constraint(equalToConstant: 44).isActive = true
         rule.translatesAutoresizingMaskIntoConstraints = false
@@ -55,26 +70,19 @@ final class ChatHeaderView: UIView {
     }
 
     func show(_ header: ChatHeader, status: CardStatus) {
-        let text = NSMutableAttributedString()
-
-        if let project = header.projectName {
-            text.append(NSAttributedString(string: "\(project) \u{203A} ", attributes: [
-                .font: R4Font.ui(13, .regular, style: .footnote), .foregroundColor: UIColor.r4(\.muted),
-            ]))
-        }
-
-        text.append(NSAttributedString(string: header.title, attributes: [
-            .font: R4Font.ui(15, .medium), .foregroundColor: UIColor.r4(\.text),
-        ]))
-        title.attributedText = text
+        title.text = header.title
+        subtitle.text = [header.projectName, header.agent.displayName].compactMap { $0 }.joined(separator: " \u{00B7} ")
         ring.configure(status: status, steps: (0, 0), shelved: false)
         context.show(percent: header.contextPercent)
-        mark.configure(header.agent)
-        stop.isHidden = !header.stopAvailable
+        stop.isHidden = !header.running
         accessibilityLabel = "\(header.title), \(status.word)"
     }
 
     private func recolor() {
+        back.tintColor = .r4(\.text)
+        title.textColor = .r4(\.text)
+        subtitle.textColor = .r4(\.muted)
+        stop.setTitleColor(.r4(\.failed), for: .normal)
         rule.backgroundColor = .r4(\.line)
         backgroundColor = .r4(\.ground)
         stop.layer.cornerRadius = R4Theme.radii.button

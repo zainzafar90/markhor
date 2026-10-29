@@ -23,7 +23,7 @@ extension ChatViewController {
             removeStaged: { [weak self] in self?.viewModel.unstage($0) },
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
-            setting: { [weak self] in self?.showSetting($0) }
+            openSettings: { [weak self] in self?.showSettings() }
         )
     }
 

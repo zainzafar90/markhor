@@ -1,0 +1,81 @@
+import SwiftUI
+
+struct ChatSettingsModels: View {
+    @ObservedObject var draft: ChatSettingsDraft
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                AgentMark(agent: draft.initial.agent, size: 18, tint: draft.initial.agent.keepsOwnColor ? Color.r4(\.accent) : Color.r4(\.muted))
+                Text(draft.initial.agent.displayName).font(.r4(15, .medium)).foregroundStyle(Color.r4(\.muted))
+            }
+            .padding(.leading, 4)
+            panel
+            if let note = draft.models?.problem {
+                Text(note).font(.r4(13)).foregroundStyle(Color.r4(\.needsYou))
+            }
+            if draft.showsSearch {
+                search
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var panel: some View {
+        if draft.models == nil {
+            ProgressView().frame(maxWidth: .infinity, minHeight: 80).r4Panel()
+        } else {
+            VStack(spacing: 0) {
+                ForEach(draft.visibleModels, id: \.id) { option in
+                    row(option)
+                    if option.id != draft.visibleModels.last?.id {
+                        RowDivider()
+                    }
+                }
+            }
+            .r4Panel()
+        }
+    }
+
+    private func row(_ option: ModelOption) -> some View {
+        Button {
+            Haptics.tick()
+            draft.model = option.id
+
+            if !option.efforts.contains(draft.effort), !option.efforts.isEmpty, !ComposerLabels.isPlaceholder(draft.effort) {
+                draft.effort = option.efforts.first ?? draft.effort
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text(draft.title(option)).font(.r4(16)).foregroundStyle(Color.r4(\.text))
+                if option.isDefault {
+                    Text("Default")
+                        .font(.r4(12, .medium))
+                        .foregroundStyle(Color.r4(\.muted))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.r4(\.raised), in: RoundedRectangle(cornerRadius: 6))
+                }
+                Spacer()
+                if draft.isSelected(option) {
+                    Image.lucide(.check).resizable().frame(width: 16, height: 16).foregroundStyle(Color.r4(\.text))
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(draft.isSelected(option) ? .isSelected : [])
+    }
+
+    private var search: some View {
+        TextField("Find a model", text: $draft.query)
+            .font(.r4(16))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(Color.r4(\.card), in: Capsule())
+            .overlay(Capsule().stroke(Color.r4(\.line), lineWidth: 1))
+            .autocorrectionDisabled()
+    }
+}

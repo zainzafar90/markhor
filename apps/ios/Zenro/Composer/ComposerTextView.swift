@@ -2,6 +2,10 @@ import UIKit
 
 final class ComposerTextView: UITextView {
     private let placeholder = UILabel()
+
+    var placeholderText = "Message" {
+        didSet { placeholder.text = placeholderText }
+    }
     private let maxLines: CGFloat = 6
 
     init() {
@@ -9,15 +13,15 @@ final class ComposerTextView: UITextView {
         font = R4Font.ui(16, .regular)
         adjustsFontForContentSizeCategory = true
         backgroundColor = .clear
-        textContainerInset = UIEdgeInsets(top: 9, left: 4, bottom: 9, right: 4)
+        textContainerInset = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 4)
         textContainer.lineFragmentPadding = 0
         placeholder.text = "Message"
         placeholder.font = font
         placeholder.translatesAutoresizingMaskIntoConstraints = false
         addSubview(placeholder)
         NSLayoutConstraint.activate([
-            placeholder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            placeholder.topAnchor.constraint(equalTo: topAnchor, constant: 9),
+            placeholder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            placeholder.topAnchor.constraint(equalTo: topAnchor, constant: 8),
         ])
         recolor()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ComposerTextView, _) in
@@ -36,7 +40,7 @@ final class ComposerTextView: UITextView {
 
         isScrollEnabled = fitting.height > cap
 
-        return CGSize(width: UIView.noIntrinsicMetric, height: max(min(fitting.height, cap), line + 18))
+        return CGSize(width: UIView.noIntrinsicMetric, height: max(min(fitting.height, cap), line + 16))
     }
 
     override var text: String! {

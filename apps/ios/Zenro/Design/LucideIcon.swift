@@ -25,6 +25,7 @@ enum LucideIcon: String {
     case images = "lucide-images"
     case wrench = "lucide-wrench"
     case copy = "lucide-copy"
+    case plus = "lucide-plus"
 
     var image: UIImage {
         UIImage(named: rawValue)?.withRenderingMode(.alwaysTemplate) ?? UIImage()

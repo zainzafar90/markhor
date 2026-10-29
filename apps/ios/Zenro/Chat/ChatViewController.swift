@@ -8,7 +8,6 @@ final class ChatViewController: UIViewController {
     var transcript: ChatTranscriptController!
     var composer: ComposerBar!
     let picker = ComposerAttachmentPicker()
-    private let floor = UIView()
     private var bench: ChatScrollBenchmark?
 
     init(model: AppModel, conversationId: String) throws {
@@ -24,7 +23,6 @@ final class ChatViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .r4(\.ground)
-        floor.backgroundColor = .r4(\.panel)
         transcript = ChatTranscriptController(viewModel: viewModel, actions: rowActions())
         composer = ComposerBar(actions: composerActions())
         layout()
@@ -38,7 +36,6 @@ final class ChatViewController: UIViewController {
         }
 
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chat: ChatViewController, _) in
-            chat.floor.backgroundColor = .r4(\.panel)
             chat.view.backgroundColor = .r4(\.ground)
         }
     }
@@ -63,15 +60,30 @@ final class ChatViewController: UIViewController {
     }
 
     func refreshComposer() {
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, models: viewModel.models, text: viewModel.text)
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, models: viewModel.models, text: viewModel.text, quickAllowed: quickAllowed)
+    }
+
+    private var quickAllowed: Bool {
+        guard let key = viewModel.store.keys.last, case .runEnd? = viewModel.store.row(key)?.body else {
+            return false
+        }
+
+        return !viewModel.composer.running
     }
 
     func toast(_ message: String) {
         ToastView.show(message, in: transcript.view)
     }
 
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
+
     private func bind() {
-        viewModel.onRows = { [weak self] in self?.transcript.apply($0) }
+        viewModel.onRows = { [weak self] in
+            self?.transcript.apply($0)
+            self?.refreshComposer()
+        }
         viewModel.onHeader = { [weak self] in
             guard let self else {
                 return
@@ -82,6 +94,10 @@ final class ChatViewController: UIViewController {
         viewModel.onComposer = { [weak self] in self?.refreshComposer() }
         viewModel.onSettings = { [weak self] in self?.refreshComposer() }
         viewModel.onProblem = { [weak self] in self?.toast($0) }
+        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+
+        tap.cancelsTouchesInView = false
+        transcript.view.addGestureRecognizer(tap)
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
         header.stop.addAction(UIAction { [weak self] _ in self?.confirmStop() }, for: .touchUpInside)
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
@@ -90,7 +106,7 @@ final class ChatViewController: UIViewController {
 
     private func layout() {
         addChild(transcript)
-        for subview in [floor, header, transcript.view!, composer!] {
+        for subview in [header, transcript.view!, composer!] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
         }
@@ -107,10 +123,6 @@ final class ChatViewController: UIViewController {
             composer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             composer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             composer.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
-            floor.topAnchor.constraint(equalTo: composer.bottomAnchor),
-            floor.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            floor.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            floor.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
     }
 }

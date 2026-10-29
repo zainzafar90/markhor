@@ -1,9 +1,9 @@
 import UIKit
 
 final class ComposerChipButton: UIButton {
-    init(title: String, mono: Bool = false) {
+    init(title: String) {
         super.init(frame: .zero)
-        titleLabel?.font = mono ? R4Font.mono(13, .regular, style: .footnote) : R4Font.ui(13, .medium, style: .footnote)
+        titleLabel?.font = R4Font.ui(13, .medium, style: .footnote)
         setTitle(title, for: .normal)
         contentEdgeInsets = UIEdgeInsets(top: 7, left: 11, bottom: 7, right: 11)
         layer.borderWidth = 1 / UIScreen.main.scale

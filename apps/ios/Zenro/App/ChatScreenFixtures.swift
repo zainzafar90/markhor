@@ -21,6 +21,12 @@ enum ChatScreenFixtures {
         case "chat-queue": await queue(chat)
         case "chat-steer": steer(chat)
         case "chat-reasoning": reasoning(chat)
+        case "chat-focus": chat.composer.field.becomeFirstResponder()
+        case "chat-text": chat.viewModel.edit("Please also check the Android side and make sure the queue survives a restart.")
+        case "chat-staged": staged(chat)
+        case "chat-quick": await quick(chat)
+        case "chat-settings": chat.showSettings()
+        case "chat-longtitle": longTitle(chat)
         default: break
         }
     }
@@ -31,6 +37,24 @@ enum ChatScreenFixtures {
             chat.viewModel.send(mode: .queue)
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
+    }
+
+    private static func staged(_ chat: ChatViewController) {
+        chat.viewModel.staged = [StagedAttachment(id: "fixture", name: "screenshot-2026-10-29.png", isImage: true, thumbnail: nil)]
+        chat.viewModel.refreshComposer()
+        chat.composer.field.becomeFirstResponder()
+    }
+
+    private static func quick(_ chat: ChatViewController) async {
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        chat.composer.field.becomeFirstResponder()
+    }
+
+    private static func longTitle(_ chat: ChatViewController) {
+        var header = chat.viewModel.header
+
+        header.title = "Investigate why the flaky sync test fails only on the second CI run of the day"
+        chat.header.show(header, status: chat.viewModel.status)
     }
 
     private static func steer(_ chat: ChatViewController) {

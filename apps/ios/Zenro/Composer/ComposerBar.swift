@@ -1,21 +1,25 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
+/* one surface: a capsule at rest, a card while composing */
 final class ComposerBar: UIView, UITextViewDelegate {
     var actions: ComposerActions
     let field = ComposerTextView()
-    private let queue = ComposerQueueView()
-    private let strip = ComposerStagedStrip()
-    private let quick = ComposerQuickRow()
-    private let footer = ComposerFooterRow()
-    private let attach = UIButton(type: .system)
-    private let action = UIButton(type: .system)
-    private let modeChip = ComposerChipButton(title: "Queue")
-    private let box = UIView()
-    private let modeRow = UIStackView()
-    private let rule = UIView()
+    let queue = ComposerQueueView()
+    let strip = ComposerStagedStrip()
+    let quick = ComposerQuickRow()
+    let surface = UIView()
+    let fieldRow = UIStackView()
+    let bottomRow = UIStackView()
+    let attach = UIButton(type: .system)
+    let send = ComposerSendButton()
+    let model = ComposerModelChip()
+    let modeChip = ComposerModeChip()
     private var mode: SendMode = .queue
     private var state: ComposerState?
-    private var hasText = false
+    private var isCard = false
+    private var hasContent = false
+    private var quickAllowed = false
 
     init(actions: ComposerActions) {
         self.actions = actions
@@ -33,9 +37,10 @@ final class ComposerBar: UIView, UITextViewDelegate {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, models: ModelsView?, text: String) {
+    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, models: ModelsView?, text: String, quickAllowed: Bool) {
         state = next
-        hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !staged.isEmpty
+        self.quickAllowed = quickAllowed
+        hasContent = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !staged.isEmpty
 
         if field.text != text {
             field.text = text
@@ -43,15 +48,23 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
         queue.show(next.queued)
         strip.show(staged)
-        quick.show(visible: text.isEmpty && !next.running, running: next.running)
-        footer.show(settings, models: models)
+        model.show(agent: settings.agent, title: ComposerLabels.model(settings, models), enabled: settings.canChange)
         pickMode(next)
-        styleAction(next)
+        field.placeholderText = placeholder(next)
+        updateMode(animated: window != nil)
     }
 
     func textViewDidChange(_ textView: UITextView) {
         field.refresh()
         actions.edit(textView.text)
+    }
+
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        updateMode(animated: true)
+    }
+
+    func textViewDidEndEditing(_ textView: UITextView) {
+        updateMode(animated: true)
     }
 
     func useSteer() {
@@ -65,27 +78,78 @@ final class ComposerBar: UIView, UITextViewDelegate {
         actions.edit(text)
     }
 
-    private func pickMode(_ next: ComposerState) {
-        if case .ready = next.steer {
-            modeChip.isHidden = !next.running
-        } else {
-            modeChip.isHidden = true
-            mode = next.defaultMode
+    private var wantsCard: Bool {
+        field.isFirstResponder || hasContent
+    }
+
+    private func placeholder(_ next: ComposerState) -> String {
+        if next.running, case .off(let reason) = next.steer {
+            return reason
         }
 
-        modeRow.isHidden = modeChip.isHidden
-        modeChip.setTitle(mode == .steer ? "Steer" : "Queue", for: .normal)
+        return "Message"
+    }
+
+    private func pickMode(_ next: ComposerState) {
+        if case .ready = next.steer {
+            modeChip.show(mode: mode, steer: next.steer)
+        } else {
+            mode = next.defaultMode
+            modeChip.show(mode: mode, steer: next.steer)
+        }
+
+        modeChip.isHidden = !next.running || !isCard
+        styleAction(next)
     }
 
     private func styleAction(_ next: ComposerState) {
-        let stopping = next.running && !hasText
-        let icon = stopping ? LucideIcon.square : .arrowUp
+        if next.running, !hasContent {
+            send.show(.stop, enabled: !next.stopping && next.stopRunId != nil)
+        } else {
+            send.show(next.running ? (mode == .steer ? .steer : .queue) : .send, enabled: next.canSend)
+        }
+    }
 
-        action.setImage(icon.image, for: .normal)
-        action.accessibilityLabel = stopping ? "Stop" : (mode == .steer ? "Steer" : (next.running ? "Queue" : "Send"))
-        action.isEnabled = stopping ? !next.stopping && next.stopRunId != nil : next.canSend
-        action.backgroundColor = action.isEnabled ? .r4(\.text) : .r4(\.raised)
-        action.tintColor = action.isEnabled ? .r4(\.ground) : .r4(\.faint)
+    private func updateMode(animated: Bool) {
+        let card = wantsCard
+        let showQuick = quickAllowed && field.isFirstResponder && !hasContent && state?.running == false
+
+        quick.isHidden = !showQuick
+        state.map(pickMode)
+
+        guard card != isCard else {
+            return
+        }
+
+        isCard = card
+
+        let change = {
+            self.arrange(card: card)
+            self.modeChip.isHidden = !(self.state?.running ?? false) || !card
+            self.surface.layer.cornerRadius = card ? R4Theme.radii.composer : 26
+            self.field.refresh()
+            self.layoutIfNeeded()
+            self.superview?.layoutIfNeeded()
+        }
+
+        guard animated, !UIAccessibility.isReduceMotionEnabled else {
+            return change()
+        }
+
+        UIView.animate(withDuration: 0.15, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState], animations: change)
+    }
+
+    func arrange(card: Bool) {
+        bottomRow.isHidden = !card
+
+        if card {
+            fieldRow.arrangedSubviews.filter { $0 !== field }.forEach { $0.removeFromSuperview() }
+            [attach, modeChip, model, UIView(), send].forEach(bottomRow.addArrangedSubview)
+        } else {
+            bottomRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            fieldRow.insertArrangedSubview(attach, at: 0)
+            fieldRow.addArrangedSubview(send)
+        }
     }
 
     private func wire() {
@@ -93,68 +157,31 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.resolve = { [weak self] in self?.actions.resolve($0, $1) }
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
-        footer.open = { [weak self] in self?.actions.setting($0) }
         attach.addAction(UIAction { [weak self] _ in self?.actions.attach() }, for: .touchUpInside)
-        modeChip.addAction(UIAction { [weak self] _ in
+        model.addAction(UIAction { [weak self] _ in
             Haptics.tick()
-            self?.mode = self?.mode == .steer ? .queue : .steer
-            self?.state.map { self?.pickMode($0) }
+            self?.actions.openSettings()
         }, for: .touchUpInside)
-        action.addAction(UIAction { [weak self] _ in self?.actionTapped() }, for: .touchUpInside)
+        modeChip.onPick = { [weak self] picked in
+            Haptics.tick()
+            self?.mode = picked
+            self?.state.map { self?.pickMode($0) }
+        }
+        send.addAction(UIAction { [weak self] _ in self?.sendTapped() }, for: .touchUpInside)
     }
 
-    private func actionTapped() {
-        if state?.running == true, !hasText {
+    private func sendTapped() {
+        if state?.running == true, !hasContent {
             actions.stop()
         } else {
             actions.send(mode)
         }
     }
 
-    private func build() {
-        attach.setImage(LucideIcon.paperclip.image, for: .normal)
-        attach.accessibilityLabel = "Attach"
-        action.layer.cornerRadius = 18
-        box.layer.borderWidth = 1 / UIScreen.main.scale
-        box.addSubview(field)
-        field.pin(to: box, top: 0, bottom: 0, side: 10)
-
-        let input = UIStackView(arrangedSubviews: [attach, box, action])
-        modeRow.addArrangedSubview(modeChip)
-        modeRow.addArrangedSubview(UIView())
-        let column = UIStackView(arrangedSubviews: [queue, strip, quick, modeRow, input, footer])
-
-        input.spacing = 6
-        input.alignment = .bottom
-        modeRow.layoutMargins = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
-        modeRow.isLayoutMarginsRelativeArrangement = true
-        column.axis = .vertical
-        column.spacing = 8
-        column.setCustomSpacing(8, after: input)
-        column.pin(to: self, top: 10, bottom: 6, side: 0)
-        queue.layoutMargins = UIEdgeInsets(top: 0, left: 14, bottom: 0, right: 8)
-        queue.isLayoutMarginsRelativeArrangement = true
-        input.layoutMargins = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 12)
-        input.isLayoutMarginsRelativeArrangement = true
-        [attach, action].forEach { $0.widthAnchor.constraint(equalToConstant: 36).isActive = true }
-        [attach, action].forEach { $0.heightAnchor.constraint(equalToConstant: 36).isActive = true }
-        rule.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(rule)
-        NSLayoutConstraint.activate([
-            rule.topAnchor.constraint(equalTo: topAnchor),
-            rule.leadingAnchor.constraint(equalTo: leadingAnchor),
-            rule.trailingAnchor.constraint(equalTo: trailingAnchor),
-            rule.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
-        ])
-    }
-
     private func recolor() {
-        backgroundColor = .r4(\.panel)
-        rule.backgroundColor = .r4(\.line)
+        surface.backgroundColor = .r4(\.panel)
+        surface.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         attach.tintColor = .r4(\.muted)
-        box.layer.cornerRadius = R4Theme.radii.composer
-        box.layer.borderColor = UIColor.r4(\.strongLine).resolvedColor(with: traitCollection).cgColor
-        box.backgroundColor = .r4(\.card)
         state.map(styleAction)
     }
 }
