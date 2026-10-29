@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* LC2 names; the full texts live in THIRD_PARTY_NOTICES.md */
 struct LicencesView: View {
     private let entries: [(name: String, licence: String)] = [
         ("Zeron", "MIT, \u{00A9} 2026 Wing"),

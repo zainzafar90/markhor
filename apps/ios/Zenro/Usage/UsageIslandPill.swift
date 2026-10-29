@@ -1,6 +1,5 @@
 import UIKit
 
-/* flat black pill in every theme: mark, percent, reset */
 final class UsageIslandPill: UIControl {
     private let mark = AgentMarkView(size: 14)
     private let percent = UILabel()

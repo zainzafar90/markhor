@@ -1,6 +1,5 @@
 import UIKit
 
-/* flat progress track with a mono fraction */
 final class DeckStepsBar: UIStackView {
     private let track = UIView()
     private let fill = UIView()

@@ -1,6 +1,5 @@
 import Foundation
 
-/* v2 record from the old paired-server and per-origin token items */
 enum LegacyPairingRecord {
     static let originAccount = "paired-server"
 
@@ -21,7 +20,6 @@ enum LegacyPairingRecord {
         }
     }
 
-    /* same JSON as pair-record.rs: {"origin":..,"token":..|null} */
     static func make(origin: String, token: String?) throws -> String {
         let encoder = JSONEncoder()
 

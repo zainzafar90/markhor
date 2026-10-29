@@ -1,6 +1,6 @@
 import UIKit
 
-/* taps, swipes and peek; none of these can allow anything (X4) */
+/* nothing here can allow (X4) */
 extension DeckViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
         if case .header? = dataSource.itemIdentifier(for: indexPath) {
@@ -41,8 +41,17 @@ extension DeckViewController: UICollectionViewDelegate {
         }
 
         let isShelved = shelved.contains(card.id)
+        var actions = [shelveAction(card, isShelved: isShelved)]
 
-        return UISwipeActionsConfiguration(actions: [action(isShelved ? "Unshelve" : "Shelve", .archive) { [weak self] in
+        if card.status == .working {
+            actions.append(stopAction(card))
+        }
+
+        return UISwipeActionsConfiguration(actions: actions)
+    }
+
+    private func shelveAction(_ card: InboxCard, isShelved: Bool) -> UIContextualAction {
+        action(isShelved ? "Unshelve" : "Shelve", .archive) { [weak self] in
             await self?.model.perform("shelve") {
                 if isShelved {
                     try await self?.model.client.unshelve(conversationId: card.id)
@@ -50,7 +59,18 @@ extension DeckViewController: UICollectionViewDelegate {
                     try await self?.model.client.shelve(conversationId: card.id)
                 }
             }
-        }])
+        }
+    }
+
+    private func stopAction(_ card: InboxCard) -> UIContextualAction {
+        let stop = UIContextualAction(style: .destructive, title: "Stop") { [weak self] _, _, done in
+            self?.confirmStop(card)
+            done(true)
+        }
+
+        stop.image = LucideIcon.close.image
+        stop.backgroundColor = .r4(\.failed)
+        return stop
     }
 
     func collectionView(
@@ -73,6 +93,12 @@ extension DeckViewController: UICollectionViewDelegate {
         if card.ask != nil {
             items.append(UIAction(title: "Review", image: LucideIcon.shieldAlert.image) { [weak self] _ in
                 self?.actions.review(card)
+            })
+        }
+
+        if card.status == .working {
+            items.append(UIAction(title: "Stop", image: LucideIcon.close.image, attributes: .destructive) { [weak self] _ in
+                self?.confirmStop(card)
             })
         }
 

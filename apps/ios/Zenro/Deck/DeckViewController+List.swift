@@ -1,6 +1,5 @@
 import UIKit
 
-/* list layout, cell registrations and swipe providers */
 extension DeckViewController {
     func makeList() {
         var config = UICollectionLayoutListConfiguration(appearance: .plain)

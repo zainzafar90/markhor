@@ -1,6 +1,5 @@
 import Foundation
 
-/* -demo serves fixtures; -screen <name> opens one sheet for captures */
 struct LaunchOptions {
     let demo: Bool
     let screen: String?

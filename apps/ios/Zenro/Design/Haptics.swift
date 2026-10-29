@@ -1,6 +1,5 @@
 import UIKit
 
-/* honours the haptics switch in settings */
 enum Haptics {
     private static let key = "zenro.haptics"
 
@@ -19,6 +18,10 @@ enum Haptics {
 
     static func needsYou() {
         notify(.warning)
+    }
+
+    static func stop() {
+        impact(.medium)
     }
 
     static func tick() {

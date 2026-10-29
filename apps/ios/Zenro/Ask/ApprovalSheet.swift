@@ -1,13 +1,12 @@
 import SwiftUI
 
-/* S3: read the whole command, then Allow; Deny is always one tap */
 struct ApprovalSheet: View {
     @StateObject var viewModel: ApprovalViewModel
     @ObservedObject var model: AppModel
     let close: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             switch viewModel.phase {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -16,6 +15,7 @@ struct ApprovalSheet: View {
             case .ready(let detail):
                 content(detail)
             }
+            buttons
         }
         .padding(.horizontal, 16)
         .padding(.top, 24)
@@ -35,37 +35,55 @@ struct ApprovalSheet: View {
             ApprovalSummaryView(text: detail.summary, reachedEnd: $viewModel.reachedEnd)
             ApprovalNotice(detail: detail, reachedEnd: viewModel.reachedEnd, connection: model.connection, error: viewModel.notice)
             Spacer(minLength: 0)
-            buttons(detail)
         }
     }
 
-    private func buttons(_ detail: ApprovalDetail) -> some View {
+    private var buttons: some View {
         HStack(spacing: 12) {
-            Button("Deny") { decide(detail, allow: false) }
+            Button("Deny") { finish { await viewModel.deny() } }
                 .buttonStyle(R4ButtonStyle(kind: .secondary))
+                .disabled(viewModel.busy)
                 .accessibilityIdentifier("approval-deny")
-
-            if detail.allowBlocked != .tooLong {
-                Button("Allow") { decide(detail, allow: true) }
-                    .buttonStyle(R4ButtonStyle(kind: .primary))
-                    .disabled(!viewModel.allowEnabled(detail, connection: model.connection))
-                    .accessibilityIdentifier("approval-allow")
-            }
+            primary
         }
         .padding(.top, 4)
     }
 
+    @ViewBuilder
+    private var primary: some View {
+        switch viewModel.phase {
+        case .ready(let detail) where detail.allowBlocked == .tooLong:
+            EmptyView()
+        case .ready(let detail):
+            Button("Allow") { finish { await viewModel.decide(detail, allow: true) } }
+                .buttonStyle(R4ButtonStyle(kind: .primary))
+                .disabled(!viewModel.allowEnabled(detail, connection: model.connection))
+                .accessibilityIdentifier("approval-allow")
+        case .failed:
+            Button("Retry") { Task { await viewModel.retry() } }
+                .buttonStyle(R4ButtonStyle(kind: .primary))
+                .accessibilityIdentifier("approval-retry")
+        case .loading:
+            Button("Allow") {}
+                .buttonStyle(R4ButtonStyle(kind: .primary))
+                .disabled(true)
+        }
+    }
+
     private func failure(_ message: String) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 8) {
+            Text("Could not load this approval").font(.r4(17, .semibold)).foregroundStyle(Color.r4(\.text))
             Text(message).font(.r4(15)).foregroundStyle(Color.r4(\.muted)).multilineTextAlignment(.center)
-            Button("Close", action: close).buttonStyle(R4ButtonStyle(kind: .secondary))
+            if let notice = viewModel.notice {
+                Text(notice).font(.r4(14)).foregroundStyle(Color.r4(\.needsYou))
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func decide(_ detail: ApprovalDetail, allow: Bool) {
+    private func finish(_ work: @escaping () async -> Bool) {
         Task {
-            if await viewModel.decide(detail, allow: allow) {
+            if await work() {
                 close()
             }
         }

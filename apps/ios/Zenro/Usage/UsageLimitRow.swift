@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* label, percent, flat bar, reset */
 struct UsageLimitRow: View {
     let limit: UsageLimit
 

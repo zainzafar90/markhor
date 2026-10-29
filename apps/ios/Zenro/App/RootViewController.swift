@@ -3,12 +3,12 @@ import Combine
 import SwiftUI
 import UIKit
 
-/* one stack: the inbox; sheets for everything else (L6) */
 final class RootViewController: UINavigationController {
     let model: AppModel
     private var bag = Set<AnyCancellable>()
     private weak var pairHost: UIViewController?
     private var launched = false
+    private var pairLocked = false
 
     init(model: AppModel) {
         self.model = model
@@ -60,12 +60,12 @@ final class RootViewController: UINavigationController {
         switch card.ask?.kind {
         case .approval:
             show(ApprovalSheet(
-                viewModel: ApprovalViewModel(model: model, conversationId: card.id),
+                viewModel: ApprovalViewModel(model: model, conversationId: card.id, approvalId: card.ask?.approvalId),
                 model: model, close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case .question:
             show(QuestionSheet(
-                viewModel: QuestionViewModel(model: model, conversationId: card.id),
+                viewModel: QuestionViewModel(model: model, conversationId: card.id, questionId: card.ask?.questionId),
                 close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case nil:
@@ -89,10 +89,23 @@ final class RootViewController: UINavigationController {
         pairHost?.dismiss(animated: false)
 
         let model = self.model
-        let pair = PairSheet(viewModel: PairViewModel(model: model, initialLink: model.pairLink), model: model)
+        let link = model.pairLink
+        let close: () -> Void = { [weak self] in self?.closePair() }
+        let viewModel = PairViewModel(model: model, initialLink: link, onClaimed: close)
 
-        SheetPresenter.present(pair, from: self, fullScreen: true, locked: locked)
+        model.consumePairLink()
+        pairLocked = locked
+        SheetPresenter.present(
+            PairSheet(viewModel: viewModel, model: model, close: locked ? nil : close),
+            from: self, fullScreen: true, locked: locked
+        )
         pairHost = SheetPresenter.top(of: self)
+    }
+
+    private func closePair() {
+        pairHost?.dismiss(animated: true)
+        pairHost = nil
+        pairLocked = false
     }
 
     private func syncPair(connection: ConnectionState, link: String?) {
@@ -100,17 +113,21 @@ final class RootViewController: UINavigationController {
             return
         }
 
-        if connection == .unpaired || link != nil {
+        if connection == .unpaired {
             if pairHost == nil || link != nil {
-                showPair(locked: connection == .unpaired)
+                showPair(locked: true)
             }
 
             return
         }
 
-        if let host = pairHost {
-            host.dismiss(animated: true)
-            pairHost = nil
+        if link != nil {
+            showPair(locked: false)
+            return
+        }
+
+        if pairLocked {
+            closePair()
         }
     }
 }

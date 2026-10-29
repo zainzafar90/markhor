@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* S9: appearance, haptics, server, unpair, licences, versions */
 struct SettingsSheet: View {
     @ObservedObject var model: AppModel
     let close: () -> Void

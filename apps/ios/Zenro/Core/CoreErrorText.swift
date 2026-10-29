@@ -1,7 +1,6 @@
 import Foundation
 import os
 
-/* messages for people; log codes carry no content (X6) */
 extension CoreError {
     var userMessage: String {
         switch self {

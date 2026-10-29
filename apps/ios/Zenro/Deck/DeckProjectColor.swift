@@ -1,6 +1,5 @@
 import UIKit
 
-/* a stable palette slot per project id */
 enum DeckProjectColor {
     static func color(for projectId: String?) -> UIColor {
         guard let projectId else {

@@ -15,10 +15,12 @@ final class ApprovalViewModel: ObservableObject {
 
     let model: AppModel
     private let conversationId: String
+    private let approvalId: String?
 
-    init(model: AppModel, conversationId: String, preset: ApprovalDetail? = nil) {
+    init(model: AppModel, conversationId: String, approvalId: String? = nil, preset: ApprovalDetail? = nil) {
         self.model = model
         self.conversationId = conversationId
+        self.approvalId = approvalId
 
         if let preset {
             phase = .ready(preset)
@@ -30,6 +32,37 @@ final class ApprovalViewModel: ObservableObject {
             return
         }
 
+        await fetch()
+    }
+
+    func retry() async {
+        phase = .loading
+        await fetch()
+    }
+
+    /* deny uses the card's id; fetching is the fallback */
+    func deny() async -> Bool {
+        if case .ready(let detail) = phase {
+            return await decide(detail, allow: false)
+        }
+
+        if let approvalId {
+            return await send(allow: false, approvalId: approvalId)
+        }
+
+        busy = true
+        await fetch()
+        busy = false
+
+        guard case .ready(let detail) = phase else {
+            notice = "Could not reach the server to deny. Try again."
+            return false
+        }
+
+        return await decide(detail, allow: false)
+    }
+
+    private func fetch() async {
         do {
             phase = .ready(try await model.client.approvalDetail(conversationId: conversationId))
         } catch {
@@ -38,18 +71,21 @@ final class ApprovalViewModel: ObservableObject {
         }
     }
 
-    /* Allow needs core consent, the whole summary seen, and a live link (X4) */
+    /* allow needs full summary seen (X4) */
     func allowEnabled(_ detail: ApprovalDetail, connection: ConnectionState) -> Bool {
         detail.canAllow && reachedEnd && connection == .connected && !busy
     }
 
-    /* true when the sheet should close */
     func decide(_ detail: ApprovalDetail, allow: Bool) async -> Bool {
+        await send(allow: allow, approvalId: detail.approvalId)
+    }
+
+    private func send(allow: Bool, approvalId: String) async -> Bool {
         busy = true
         defer { busy = false }
 
         let message = await model.perform("decide-approval") { [client = model.client] in
-            try await client.decideApproval(approvalId: detail.approvalId, allow: allow)
+            try await client.decideApproval(approvalId: approvalId, allow: allow)
         }
 
         guard let message else {

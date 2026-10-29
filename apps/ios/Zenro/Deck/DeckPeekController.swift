@@ -1,6 +1,5 @@
 import UIKit
 
-/* long-press preview: facts only, nothing to decide on */
 final class DeckPeekController: UIViewController {
     private let card: InboxCard
 

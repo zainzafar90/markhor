@@ -19,10 +19,12 @@ final class QuestionViewModel: ObservableObject {
 
     private let model: AppModel
     private let conversationId: String
+    private let questionId: String?
 
-    init(model: AppModel, conversationId: String) {
+    init(model: AppModel, conversationId: String, questionId: String? = nil) {
         self.model = model
         self.conversationId = conversationId
+        self.questionId = questionId
     }
 
     func load() async {
@@ -69,16 +71,32 @@ final class QuestionViewModel: ObservableObject {
         answers(detail).allSatisfy { !$0.labels.isEmpty || $0.other != nil }
     }
 
-    /* true when the sheet should close */
     func submit(_ detail: QuestionDetail) async -> Bool {
         await finish("answer-question") { [client = model.client, answers = answers(detail)] in
             try await client.answerQuestion(questionId: detail.questionId, answers: answers)
         }
     }
 
-    func skip(_ detail: QuestionDetail) async -> Bool {
-        await finish("skip-question") { [client = model.client] in
-            try await client.skipQuestion(questionId: detail.questionId)
+    func retry() async {
+        phase = .loading
+        await load()
+    }
+
+    /* skip works from the card's id, even before the detail loads */
+    func skip() async -> Bool {
+        var id = questionId
+
+        if id == nil, case .ready(let detail) = phase {
+            id = detail.questionId
+        }
+
+        guard let id else {
+            notice = "Could not find this question. Try again."
+            return false
+        }
+
+        return await finish("skip-question") { [client = model.client] in
+            try await client.skipQuestion(questionId: id)
         }
     }
 

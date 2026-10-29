@@ -1,6 +1,5 @@
 import Foundation
 
-/* "now", "4m", "2h", "3d" from epoch milliseconds */
 enum ElapsedText {
     static func short(sinceMs: Int64, nowMs: Int64) -> String {
         let seconds = max(0, (nowMs - sinceMs) / 1000)

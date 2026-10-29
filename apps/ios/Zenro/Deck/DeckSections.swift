@@ -31,7 +31,7 @@ enum DeckGroup: String {
     }
 }
 
-/* groups runs of the core's triage order; never re-sorts */
+/* never re-sort core triage order */
 enum DeckSections {
     static func build(cards: [InboxCard], shelf: [InboxCard], shelfOpen: Bool) -> [DeckSection] {
         var sections: [DeckSection] = []

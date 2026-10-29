@@ -1,7 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import Foundation
 
-/* core calls arrive off the main thread; hop, then pull */
+/* hop to main before pulling snapshots */
 final class CoreListener: ClientListener, @unchecked Sendable {
     private let lock = NSLock()
     private weak var model: AppModel?

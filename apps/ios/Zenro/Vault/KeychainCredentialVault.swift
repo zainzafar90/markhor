@@ -1,10 +1,10 @@
 import Foundation
 import Security
 
-/* port of apps/desktop/src-tauri/src/mobile/pair-keychain.rs */
 final class KeychainCredentialVault: CredentialVault {
     private let service = "local.zenro.mobile"
     private let account = "pairing-v2"
+    private static let migratedMarker = "legacy-migrated-v1"
 
     func load() throws -> String? {
         if let saved = try read(account) {
@@ -19,11 +19,17 @@ final class KeychainCredentialVault: CredentialVault {
     }
 
     func clear() throws {
+        try removeLegacy()
         try delete(account)
+        try write("1", account: Self.migratedMarker)
     }
 
-    /* the legacy items go only after the v2 write succeeded */
+    /* delete legacy items after v2 save */
     private func migrateLegacy() throws -> String? {
+        if try read(Self.migratedMarker) != nil {
+            return nil
+        }
+
         guard let origin = try read(LegacyPairingRecord.originAccount) else {
             return nil
         }
@@ -31,16 +37,27 @@ final class KeychainCredentialVault: CredentialVault {
         let record = try LegacyPairingRecord.make(origin: origin, token: try read(origin))
 
         try write(record, account: account)
-
-        for legacy in [LegacyPairingRecord.originAccount, origin] {
-            do {
-                try delete(legacy)
-            } catch {
-                CoreLog.logger.error("legacy keychain cleanup failed")
-            }
-        }
+        try removeLegacy()
+        try write("1", account: Self.migratedMarker)
 
         return record
+    }
+
+    /* token item is keyed by the origin the legacy item names */
+    private func removeLegacy() throws {
+        if let origin = try legacyOrigin() {
+            try delete(origin)
+        }
+
+        try delete(LegacyPairingRecord.originAccount)
+    }
+
+    private func legacyOrigin() throws -> String? {
+        do {
+            return try read(LegacyPairingRecord.originAccount)
+        } catch VaultError.Corrupt {
+            return nil
+        }
     }
 
     private func read(_ name: String) throws -> String? {

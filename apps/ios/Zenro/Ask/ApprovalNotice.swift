@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* the one line above the buttons: why Allow is off, or an error */
 struct ApprovalNotice: View {
     let detail: ApprovalDetail
     let reachedEnd: Bool

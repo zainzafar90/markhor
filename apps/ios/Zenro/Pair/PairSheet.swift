@@ -1,16 +1,22 @@
 import SwiftUI
 import VisionKit
 
-/* S1: paste, deep link or QR, then confirm the host */
 struct PairSheet: View {
     @StateObject var viewModel: PairViewModel
     @ObservedObject var model: AppModel
+    let close: (() -> Void)?
     @State private var scanning = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Pair this phone").font(.r4(28, .semibold)).foregroundStyle(Color.r4(\.text))
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Pair this phone").font(.r4(28, .semibold)).foregroundStyle(Color.r4(\.text))
+                    Spacer()
+                    if let close {
+                        Button("Close", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+                    }
+                }
                 if model.unpairedNotice {
                     notice("This phone was unpaired.")
                 }

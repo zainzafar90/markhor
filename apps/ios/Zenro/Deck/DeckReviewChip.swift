@@ -1,6 +1,5 @@
 import UIKit
 
-/* looks like a button; the card tap opens the sheet */
 final class DeckReviewChip: UILabel {
     override init(frame: CGRect) {
         super.init(frame: frame)

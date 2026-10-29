@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* -screen approval-long-end scrolls the summary for captures */
 enum ScrollCapture {
     @MainActor
     static func toEnd(_ reader: ScrollViewProxy, id: String) async {

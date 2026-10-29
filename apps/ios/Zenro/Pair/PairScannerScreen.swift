@@ -1,7 +1,6 @@
 import SwiftUI
 import VisionKit
 
-/* QR scan with VisionKit; the first code wins */
 struct PairScannerScreen: View {
     let found: (String) -> Void
     let close: () -> Void
