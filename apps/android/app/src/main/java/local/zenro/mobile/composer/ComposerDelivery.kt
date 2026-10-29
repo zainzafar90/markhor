@@ -12,6 +12,7 @@ import androidx.core.app.ServiceCompat
 import java.util.concurrent.atomic.AtomicInteger
 
 private const val CHANNEL = "delivery"
+private const val STOP = "stop"
 
 /* A5: keeps the process alive while a send is in flight */
 class ComposerDeliveryService : Service() {
@@ -30,6 +31,11 @@ class ComposerDeliveryService : Service() {
 
         ServiceCompat.startForeground(this, 41, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
 
+        if (intent?.action == STOP) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        }
+
         return START_NOT_STICKY
     }
 }
@@ -46,7 +52,8 @@ object ComposerDelivery {
     fun end(context: Context) {
         if (active.decrementAndGet() <= 0) {
             active.set(0)
-            context.stopService(Intent(context, ComposerDeliveryService::class.java))
+            /* a stop is a start too, so startForeground always runs first */
+            runCatching { context.startForegroundService(Intent(context, ComposerDeliveryService::class.java).setAction(STOP)) }
         }
     }
 }

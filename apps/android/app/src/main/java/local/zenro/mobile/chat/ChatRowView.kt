@@ -12,6 +12,8 @@ class ChatRowActions(
     val question: (String) -> Unit,
     val retry: (String) -> Unit,
     val openChat: (String) -> Unit,
+    val reasoningOpen: (String) -> Boolean,
+    val toggleReasoning: (String) -> Unit,
 )
 
 @Composable
@@ -19,7 +21,7 @@ fun ChatRowView(row: ChatRow, actions: ChatRowActions) {
     when (val body = row.body) {
         is RowBody.User -> ChatUserRow(body, actions)
         is RowBody.Assistant -> ChatAssistantRow(body, actions)
-        is RowBody.Reasoning -> ChatReasoningRow(row.key, body)
+        is RowBody.Reasoning -> ChatReasoningRow(row.key, body, actions)
         is RowBody.ToolGroup -> ChatToolGroupRow(body, actions)
         is RowBody.Approval -> ChatApprovalRow(body, actions)
         is RowBody.Question -> ChatQuestionRow(body, actions)

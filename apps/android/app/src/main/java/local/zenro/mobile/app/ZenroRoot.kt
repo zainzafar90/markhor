@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import local.zenro.mobile.core.ConnectionState
+import local.zenro.mobile.core.InboxSnapshot
 import local.zenro.mobile.chat.ChatScreen
 import local.zenro.mobile.deck.DeckScreen
 import local.zenro.mobile.design.Design
@@ -53,13 +54,13 @@ private fun RootContent(model: ZenroModel, launch: Launch) {
     when {
         startError != null -> StartFailure(startError.orEmpty())
         routeFor(inbox.connection, forcePair) == Route.Pair -> PairScreen(model, onPaired = { forcePair = false })
-        routeFor(inbox.connection, forcePair) == Route.Deck -> DeckOrChat(model, launch, sheet) { sheetText = it.encode() }
+        routeFor(inbox.connection, forcePair) == Route.Deck -> DeckOrChat(model, launch, sheet, inbox) { sheetText = it.encode() }
     }
 }
 
 /* one stack: the inbox keeps its scroll while a chat is open */
 @Composable
-private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, onSheet: (Sheet) -> Unit) {
+private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, inbox: InboxSnapshot, onSheet: (Sheet) -> Unit) {
     val holder = rememberSaveableStateHolder()
     val target by model.chatTarget.collectAsState()
     var chatId by rememberSaveable { mutableStateOf(if (launch.lab) LAB_CHAT else null) }
@@ -71,12 +72,18 @@ private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, onSheet:
         }
     }
 
+    val staged = remember(launch.screen, inbox.cards.isNotEmpty()) { fixtureChat(launch.screen, inbox) }
+
+    LaunchedEffect(staged) {
+        staged?.let { chatId = it.second }
+    }
+
     val open = chatId
 
     if (open == null) {
         holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { chatId = it }) }
     } else {
-        ChatScreen(model, open, launch.probe, onBack = { chatId = null }, onOpenChat = { chatId = it })
+        ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { chatId = null }, onOpenChat = { chatId = it })
     }
 }
 

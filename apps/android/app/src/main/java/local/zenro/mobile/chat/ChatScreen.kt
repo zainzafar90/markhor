@@ -37,19 +37,19 @@ import local.zenro.mobile.design.ZText
 private val appScope = MainScope()
 
 @Composable
-fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
+fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
     BackHandler(onBack = onBack)
 
     val opened = remember(chatId) { model.openChat(chatId) }
 
     opened.fold(
-        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, onBack, onOpenChat) },
+        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat) },
         onFailure = { ChatOpenFailed(it, onBack) },
     )
 }
 
 @Composable
-private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
+private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
     val context = LocalContext.current
     val actions = remember(chat) { ChatActions(chat.handle) }
     val composer = remember(chat) { ComposerModel(chat, actions, appScope, context.applicationContext) }
@@ -67,6 +67,7 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, onBa
 
     ChatRecentsCover()
     ChatFrameProbe(probe)
+    ChatFixture(fixture, chat, composer, listState)
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, onOpenChat)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
@@ -95,6 +96,8 @@ private fun rowActions(chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (St
     question = { show(ChatSheet.Question(it)) },
     retry = { id -> appScope.launch { ChatActions(chat.handle).retry(id) } },
     openChat = openChat,
+    reasoningOpen = { chat.reasoningOpen[it] == true },
+    toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },
 )
 
 @Composable

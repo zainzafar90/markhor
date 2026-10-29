@@ -30,6 +30,8 @@ enum class Icon(@DrawableRes val res: Int) {
     Down(R.drawable.icon_arrow_down),
     Attach(R.drawable.icon_paperclip),
     Stop(R.drawable.icon_square),
+    Shield(R.drawable.icon_shield),
+    Help(R.drawable.icon_help),
 }
 
 @Composable

@@ -2,13 +2,17 @@ package local.zenro.mobile.composer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +31,8 @@ import local.zenro.mobile.core.SteerAvailability
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Icon
 import local.zenro.mobile.design.ZIcon
+import local.zenro.mobile.design.TextKind
+import local.zenro.mobile.design.ZText
 
 fun CoroutineScope.launchSendNow(actions: ChatActions, id: String) {
     launch { actions.sendNow(id) }
@@ -60,19 +66,51 @@ fun ComposerSendButton(model: ComposerModel, state: ComposerState?, onSent: () -
 @Composable
 fun ComposerModeRow(model: ComposerModel, state: ComposerState, onStop: () -> Unit) {
     val picked = chosenMode(model, state)
+    val steer = state.steer
 
-    Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ComposerChip(if (picked == SendMode.QUEUE) "Queue  ✓" else "Queue", { model.mode = SendMode.QUEUE })
+    Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            ModeToggle(picked, steer, onPick = { model.mode = it })
 
-        when (state.steer) {
-            is SteerAvailability.Ready -> ComposerChip(if (picked == SendMode.STEER) "Steer  ✓" else "Steer", { model.mode = SendMode.STEER })
-            is SteerAvailability.Off -> ComposerChip("Steer", null)
-            is SteerAvailability.Hidden -> Unit
+            Spacer(Modifier.weight(1f))
+
+            if (state.stopRunId != null) {
+                ComposerChip(if (state.stopping) "Stopping…" else "Stop", if (state.stopping) null else onStop, tone = Design.colors.failed)
+            }
         }
 
-        if (state.stopRunId != null) {
-            ComposerChip(if (state.stopping) "Stopping…" else "Stop", if (state.stopping) null else onStop, tone = Design.colors.failed)
+        if (steer is SteerAvailability.Off) {
+            ZText(steer.reason, TextKind.Meta, Design.colors.faint, maxLines = 1)
         }
+    }
+}
+
+/* two segments in one pill; Steer is muted unless the core says Ready */
+@Composable
+private fun ModeToggle(picked: SendMode, steer: SteerAvailability, onPick: (SendMode) -> Unit) {
+    val colors = Design.colors
+    val shape = RoundedCornerShape(Design.radii.chip.dp)
+
+    Row(Modifier.clip(shape).background(colors.panel, shape).border(1.dp, colors.line, shape)) {
+        Segment("Queue", picked == SendMode.QUEUE, true) { onPick(SendMode.QUEUE) }
+
+        if (steer !is SteerAvailability.Hidden) {
+            Segment("Steer", picked == SendMode.STEER, steer is SteerAvailability.Ready) { onPick(SendMode.STEER) }
+        }
+    }
+}
+
+@Composable
+private fun Segment(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val colors = Design.colors
+    val ink = if (!enabled) colors.faint else if (selected) colors.text else colors.muted
+
+    Box(
+        Modifier.defaultMinSize(minWidth = 64.dp, minHeight = 36.dp).background(if (selected) colors.raised else colors.panel)
+            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick).padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        ZText(label, TextKind.MetaStrong, ink, maxLines = 1)
     }
 }
 

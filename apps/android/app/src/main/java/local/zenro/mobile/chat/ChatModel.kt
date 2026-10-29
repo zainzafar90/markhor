@@ -33,6 +33,8 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
     var composerTick by mutableIntStateOf(0)
         private set
 
+    val reasoningOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+
     val keys: List<String> get() = rows.keys
 
     fun row(key: String): ChatRow? = rows.get(key)

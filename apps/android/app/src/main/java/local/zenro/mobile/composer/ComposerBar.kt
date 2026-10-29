@@ -62,6 +62,6 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
             ComposerSendButton(model, state) { haptics.play(Haptic.Allow) }
         }
 
-        ComposerFooter(chat, onSheet)
+        ComposerFooter(chat, actions, onSheet)
     }
 }

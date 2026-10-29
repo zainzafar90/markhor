@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -26,12 +22,12 @@ import local.zenro.mobile.design.ZText
 
 /* collapsed to one line; tap shows the whole thought */
 @Composable
-fun ChatReasoningRow(key: String, body: RowBody.Reasoning) {
+fun ChatReasoningRow(key: String, body: RowBody.Reasoning, actions: ChatRowActions) {
     val colors = Design.colors
-    var open by rememberSaveable(key) { mutableStateOf(false) }
+    val open = actions.reasoningOpen(key)
 
     Column(
-        Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.padding(vertical = 2.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { actions.toggleReasoning(key) }.padding(vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -48,3 +48,17 @@ suspend fun demoApprovalGate(launch: Launch): Result<ApprovalDetail>? = when {
 /* demo-only: fail the question detail so its frame can be shown */
 fun demoQuestionGate(launch: Launch): Result<QuestionDetail>? =
     if (launch.demo && launch.screen == "question-failed") Result.failure(CoreException.Offline("demo")) else null
+
+private val demoTitles = listOf(
+    "Dark mode toggle", "Regenerate the lockfile", "Pick a test runner", "Fix the flaky sync test",
+    "Migrate the billing job", "Tidy the README", "Old spike on caching",
+)
+
+/* demo-only: "chat-queue:4" is a fixture name and the Nth demo chat */
+fun fixtureChat(screen: String?, inbox: InboxSnapshot): Pair<String, String>? {
+    val (kind, number) = screen?.split(':', limit = 2)?.takeIf { it.size == 2 } ?: return null
+    val title = demoTitles.getOrNull((number.toIntOrNull() ?: return null) - 1) ?: return null
+    val card = (inbox.cards + inbox.shelf).firstOrNull { it.title == title } ?: return null
+
+    return if (kind.startsWith("chat")) kind to card.id else null
+}
