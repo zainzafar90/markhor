@@ -5,11 +5,13 @@ import {
   commandExtras,
   interruptCommand,
   NO_EXTRAS,
+  NOT_SAVED,
   pendingSend,
   queueNextCommand,
   recordCommand,
   type OutboxEntry,
   type PendingSend,
+  type SendAgainResult,
   type SendExtras,
 } from "./send-entry.ts";
 import { listStoredSends, saveSendRecord } from "./send-record.ts";
@@ -129,17 +131,29 @@ export function createOutbox(options: OutboxOptions) {
 
       enqueue(pendingSend(conversationId, environmentId, null, command));
     },
-    sendAgain(key: string, environmentId: string): void {
+    /* the replacement is saved before the original goes */
+    sendAgain(key: string, environmentId: string): SendAgainResult {
       const entry = entries.get(key);
 
-      if (entry?.kind === "pending") {
-        const { command } = entry;
+      if (entry?.kind !== "pending") {
+        return { kind: "failed", message: "That message is already gone." };
+      }
 
-        discard(key);
+      const { command } = entry;
+
+      try {
         send(entry.conversationId, command.text, environmentId, command.settings.model, {
           ...commandExtras(command),
         });
+      } catch (failure) {
+        console.error("zenro: could not save the replacement send", failure);
+
+        return { kind: "failed", message: NOT_SAVED };
       }
+
+      discard(key);
+
+      return { kind: "sent" };
     },
     resumeUnauthorized(): void {
       for (const [key, entry] of entries) {

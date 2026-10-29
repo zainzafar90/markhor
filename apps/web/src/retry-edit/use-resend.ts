@@ -1,10 +1,13 @@
 import { useRef, useState } from "react";
 
+import { failureMessage } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import type { Block } from "../contract/block-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import { clearEditDraft, editDraftKey } from "../transcript/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { planFailedRetry, type FailedRetryPlan } from "./resend-failed-plan.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
 import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
@@ -26,12 +29,17 @@ export type Resend = {
   rewind: ResendRewind;
 };
 
-export function useResend(store: TranscriptStore, blockId: string): Resend {
+export function useResend(
+  store: TranscriptStore,
+  block: Extract<Block, { kind: "user_text" }>,
+): Resend {
+  const blockId = block.block_id;
   const session = useAppSession();
   const [state, setState] = useState<ResendState>({ kind: "idle" });
   const chat = store.conversationId;
 
   const rewound = useRef<string | null>(null);
+  const retryId = useRef<string | undefined>(undefined);
   const attempt = useRef(0);
   const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
 
@@ -46,10 +54,41 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
 
     setState({ kind: "checking" });
 
+    const plan: FailedRetryPlan =
+      text === null
+        ? await planFailedRetry(block, (id) => store.blocks.get(id) !== undefined)
+        : { kind: "plain" };
+
+    if (attempt.current !== mine) {
+      return;
+    }
+
+    if (plan.kind === "refused") {
+      setState({ kind: "failed", message: plan.message });
+
+      return;
+    }
+
+    if (plan.kind === "server") {
+      const sent = await session.api.sendAgain(plan.original);
+
+      if (attempt.current === mine) {
+        setState(
+          sent.kind === "ok"
+            ? { kind: "idle" }
+            : { kind: "failed", message: failureMessage(sent, session.reportUnauthorized) },
+        );
+      }
+
+      return;
+    }
+
+    retryId.current = plan.kind === "rewind" ? plan.sendId : undefined;
+
     const started = await startResend(
       {
         api: session.api,
-        rewind: keeping,
+        rewind: (request, own) => keeping(request, own, retryId.current),
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -94,7 +133,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     rewind: (request, text) => {
       rewound.current = request.command_id;
 
-      return keeping(request, text);
+      return keeping(request, text, text === null ? retryId.current : undefined);
     },
   };
 }
