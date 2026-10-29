@@ -11,7 +11,10 @@ pub mod haptic;
 #[cfg(target_vendor = "apple")]
 #[path = "pair-keychain.rs"]
 pub mod keychain;
-#[cfg(not(target_vendor = "apple"))]
+#[cfg(target_os = "android")]
+#[path = "pair-keystore.rs"]
+pub mod keychain;
+#[cfg(not(any(target_vendor = "apple", target_os = "android")))]
 #[path = "pair-storage-unavailable.rs"]
 pub mod keychain;
 #[path = "pair-link.rs"]

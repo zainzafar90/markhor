@@ -50,6 +50,10 @@ objc2-foundation = { version = "0.3", features = ["NSNotification", "NSString", 
 objc2-app-kit = { version = "0.3", features = ["NSWorkspace"] }
 objc2-user-notifications = { version = "0.3", features = ["UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotification", "UNNotificationTrigger", "block2"] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-zenro-android = { path = "plugins/zenro-android" }
+openssl = { version = "0.10", features = ["vendored"] }
+
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-ui-kit = { version = "0.3", features = ["UIFeedbackGenerator", "UIImpactFeedbackGenerator", "UINotificationFeedbackGenerator"] }
 

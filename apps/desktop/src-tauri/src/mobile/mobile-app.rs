@@ -132,8 +132,17 @@ fn finish_setup(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+fn builder() -> tauri::Builder<tauri::Wry> {
+    let builder = tauri::Builder::default();
+
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_zenro_android::init());
+
+    builder
+}
+
 pub fn run(context: tauri::Context<tauri::Wry>) -> tauri::Result<()> {
-    tauri::Builder::default()
+    builder()
         .plugin(tauri_plugin_deep_link::init())
         .plugin(log_plugin())
         .plugin(tauri_plugin_dialog::init())

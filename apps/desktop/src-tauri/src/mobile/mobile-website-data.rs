@@ -48,7 +48,16 @@ pub fn clear_legacy_data(
         .map_err(|_| "Cannot schedule legacy website data cleanup.".to_owned())
 }
 
-#[cfg(not(target_vendor = "apple"))]
+/* a fresh Android install has no legacy page storage */
+#[cfg(target_os = "android")]
+pub fn clear_legacy_data(
+    app: &AppHandle,
+    ready: fn(&AppHandle) -> Result<(), String>,
+) -> Result<(), String> {
+    ready(app)
+}
+
+#[cfg(not(any(target_vendor = "apple", target_os = "android")))]
 pub fn clear_legacy_data(
     _app: &AppHandle,
     _ready: fn(&AppHandle) -> Result<(), String>,

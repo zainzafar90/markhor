@@ -1,0 +1,30 @@
+# Android shell
+
+Tauri 2 shell, bundle id `local.zenro.mobile`, min SDK 24. It opens the same pair page and paired-server page as iOS. `gen/android` is generated and git-ignored; `cargo tauri android init` recreates it.
+
+## Toolchain (one time)
+
+- JDK: Android Studio's JBR. `ANDROID_HOME=~/Library/Android/sdk`.
+- `cmdline-tools` and an NDK (`ndk;27.2.12479018`) through `sdkmanager`. `NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018`.
+- `rustup target add aarch64-linux-android x86_64-linux-android`.
+
+- Vendored OpenSSL builds need `aarch64-linux-android-ranlib` and `-ar` on PATH; symlink the NDK's `llvm-ranlib` and `llvm-ar` to those names in a scratch dir.
+- The emulator image here is arm64 (`aarch64`); the bundled page is served from `http://tauri.localhost`.
+
+## Build and run
+
+```sh
+cd apps/desktop/src-tauri
+cargo tauri android init --ci
+cargo tauri android build --debug --apk -t aarch64   # x86_64 for an Intel emulator
+adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+adb shell am start -n local.zenro.mobile/.MainActivity
+```
+
+Debug builds allow `http` to loopback only. For a local server: `adb reverse tcp:<port> tcp:<port>`, then pair with `zenro://pair?...` using `127.0.0.1:<port>`. Release builds need `https`.
+
+## What is native
+
+- `plugins/zenro-android`: Kotlin plugin, Rust-callable only (no page command). Pairing is AES-GCM sealed with an Android Keystore key; preferences hold ciphertext only. Haptics use the system vibrator.
+- Deep link `zenro://` comes from the deep-link plugin's manifest intent filter. External links go to the system browser through the opener plugin.
+- Page IPC is the same origin-pinned runtime capability as iOS.

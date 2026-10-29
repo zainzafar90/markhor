@@ -14,6 +14,23 @@ test("mobile deep links register the zenro custom scheme", () => {
   );
 });
 
+test("the Android shell shares the iOS bundle id and bundled page", () => {
+  const android = JSON.parse(read("tauri.android.conf.json"));
+  const ios = JSON.parse(read("tauri.ios.conf.json"));
+
+  assert.equal(android.identifier, ios.identifier);
+  assert.equal(android.build.frontendDist, ios.build.frontendDist);
+  assert.ok(android.bundle.android.minSdkVersion >= 24);
+});
+
+test("the Android plugin exposes no page-callable command and refuses backups", () => {
+  const build = read("plugins/zenro-android/build.rs");
+  const manifest = read("plugins/zenro-android/android/src/main/AndroidManifest.xml");
+
+  assert.ok(build.includes("COMMANDS: &[&str] = &[]"));
+  assert.ok(manifest.includes('android:allowBackup="false"'));
+});
+
 test("release ATS does not permit local cleartext networking", () => {
   assert.equal(read("Info.ios.plist").includes("NSAllowsLocalNetworking"), false);
 });
