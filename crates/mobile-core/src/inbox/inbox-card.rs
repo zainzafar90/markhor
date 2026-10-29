@@ -29,13 +29,23 @@ pub fn status_of(chat: &ConversationSummary) -> CardStatus {
 
 fn ask_of(chat: &ConversationSummary) -> Option<CardAsk> {
     chat.pending_ask.as_ref().map(|ask| match ask {
-        PendingAsk::Approval { summary, .. } => CardAsk {
+        PendingAsk::Approval {
+            approval_id,
+            summary,
+        } => CardAsk {
             kind: AskKind::Approval,
             label: summary.clone(),
+            approval_id: Some(approval_id.to_string()),
+            question_id: None,
         },
-        PendingAsk::Question { summary, .. } => CardAsk {
+        PendingAsk::Question {
+            question_id,
+            summary,
+        } => CardAsk {
             kind: AskKind::Question,
             label: summary.clone(),
+            approval_id: None,
+            question_id: Some(question_id.to_string()),
         },
     })
 }

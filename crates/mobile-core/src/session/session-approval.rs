@@ -5,7 +5,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::Decision;
 
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::AgentKind;
+use crate::ffi::ffi_records::{AgentKind, ConnectionState};
 use crate::ffi::ffi_records_ask::ApprovalDetail;
 use crate::inbox::inbox_agent::agent_kind;
 use crate::inbox::inbox_ask::pending_approval;
@@ -85,7 +85,8 @@ impl Session {
                 transport,
                 epoch: state.epoch,
             },
-            issued_on: state.link,
+            link: state.link,
+            issued_on: state.marks,
             cancelled: state.link_tx.subscribe(),
         })
     }
@@ -97,13 +98,45 @@ impl Session {
     ) -> Option<(Pinned, ApiResult<ApprovalReply>)> {
         let AllowTicket {
             pinned,
+            link,
             issued_on,
             mut cancelled,
         } = ticket;
+        let _gate = self.gate.read().await;
+
+        {
+            let state = self.lock();
+
+            if state.needs_bump
+                || state.link != link
+                || state.epoch != pinned.epoch
+                || state.connection != ConnectionState::Connected
+            {
+                return None;
+            }
+        }
+
+        #[cfg(test)]
+        self.pause_after_gate().await;
+
         let send = writes::decide_approval(&pinned, id, Decision::Allow);
         let result = unless_cancelled(issued_on, &mut cancelled, send).await?;
 
         Some((pinned, result))
+    }
+
+    #[cfg(test)]
+    async fn pause_after_gate(&self) {
+        let hold = self
+            .hold_after_gate
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+
+        if let Some(hold) = hold {
+            hold.reached.notify_one();
+            hold.proceed.notified().await;
+        }
     }
 
     pub async fn decide_approval(
