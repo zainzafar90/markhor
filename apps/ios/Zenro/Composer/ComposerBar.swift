@@ -11,6 +11,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     private let action = UIButton(type: .system)
     private let modeChip = ComposerChipButton(title: "Queue")
     private let box = UIView()
+    private let modeRow = UIStackView()
     private let rule = UIView()
     private var mode: SendMode = .queue
     private var state: ComposerState?
@@ -67,6 +68,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
             mode = next.defaultMode
         }
 
+        modeRow.isHidden = modeChip.isHidden
         modeChip.setTitle(mode == .steer ? "Steer" : "Queue", for: .normal)
     }
 
@@ -113,7 +115,8 @@ final class ComposerBar: UIView, UITextViewDelegate {
         field.pin(to: box, top: 0, bottom: 0, side: 10)
 
         let input = UIStackView(arrangedSubviews: [attach, box, action])
-        let modeRow = UIStackView(arrangedSubviews: [modeChip, UIView()])
+        modeRow.addArrangedSubview(modeChip)
+        modeRow.addArrangedSubview(UIView())
         let column = UIStackView(arrangedSubviews: [queue, strip, quick, modeRow, input, footer])
 
         input.spacing = 6

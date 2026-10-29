@@ -26,6 +26,7 @@ final class ChatTableBlockView: UIView {
             grid.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
             grid.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             grid.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            grid.widthAnchor.constraint(greaterThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor),
         ])
         applyTheme()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChatTableBlockView, _) in
@@ -86,6 +87,7 @@ final class ChatTableBlockView: UIView {
             row.addArrangedSubview(inset(label))
         }
 
+        row.addArrangedSubview(UIView())
         return row
     }
 

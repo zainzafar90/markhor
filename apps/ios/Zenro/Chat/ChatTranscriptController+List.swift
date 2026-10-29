@@ -7,7 +7,10 @@ extension ChatTranscriptController {
         let group = NSCollectionLayoutGroup.vertical(layoutSize: size, subitems: [item])
         let layout = UICollectionViewCompositionalLayout(section: NSCollectionLayoutSection(group: group))
 
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        let list = ChatCollectionView(frame: .zero, collectionViewLayout: layout)
+
+        list.didLayout = { [weak self] in self?.pinTail() }
+        collectionView = list
         collectionView.backgroundColor = .clear
         collectionView.delegate = self
         collectionView.keyboardDismissMode = .interactive

@@ -9,6 +9,7 @@ final class ChatViewController: UIViewController {
     var composer: ComposerBar!
     let picker = ComposerAttachmentPicker()
     private let floor = UIView()
+    private var bench: ChatScrollBenchmark?
 
     init(model: AppModel, conversationId: String) throws {
         self.model = model
@@ -30,6 +31,12 @@ final class ChatViewController: UIViewController {
         bind()
         viewModel.start()
         refreshAll()
+
+        if model.options.bench {
+            bench = ChatScrollBenchmark(transcript: transcript)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.bench?.start() }
+        }
+
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (chat: ChatViewController, _) in
             chat.floor.backgroundColor = .r4(\.panel)
             chat.view.backgroundColor = .r4(\.ground)

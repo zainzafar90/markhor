@@ -54,6 +54,12 @@ final class ChatTranscriptController: UIViewController {
     private func patch(prepended: Bool, updated: [String]) {
         let keys = viewModel.store.keys
         var snapshot = dataSource.snapshot()
+
+        guard snapshot.numberOfSections > 0 else {
+            reload()
+            return
+        }
+
         let grewAtTail = snapshot.itemIdentifiers.last != keys.last
         let anchor = prepended ? captureAnchor() : nil
 
@@ -98,11 +104,28 @@ final class ChatTranscriptController: UIViewController {
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
+    func pinTail() {
+        guard following, !collectionView.isDragging, !collectionView.isDecelerating else {
+            return
+        }
+
+        let target = bottomOffset()
+
+        if abs(collectionView.contentOffset.y - target) > 0.5 {
+            collectionView.contentOffset.y = target
+        }
+    }
+
+    private func bottomOffset() -> CGFloat {
+        let bottom = collectionView.contentSize.height + collectionView.adjustedContentInset.bottom - collectionView.bounds.height
+
+        return max(bottom, -collectionView.adjustedContentInset.top)
+    }
+
     func scrollToBottom() {
         collectionView.layoutIfNeeded()
 
-        let bottom = collectionView.contentSize.height + collectionView.adjustedContentInset.bottom - collectionView.bounds.height
-        let target = max(bottom, -collectionView.adjustedContentInset.top)
+        let target = bottomOffset()
 
         if abs(collectionView.contentOffset.y - target) > 0.5 {
             collectionView.contentOffset.y = target
