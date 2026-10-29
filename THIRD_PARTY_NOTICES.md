@@ -16,6 +16,13 @@ Source: https://github.com/zeronsh/comet. Zenro's mobile apps borrow structure a
 | `scripts/android/build-core.sh` | `scripts/android/build-core.sh` |
 | `apps/android/app/build.gradle.kts` | `apps/android/app/build.gradle.kts` |
 | `apps/android/gradle/libs.versions.toml` | `apps/android/gradle/libs.versions.toml` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/MainActivity.kt` | `apps/android/app/src/main/java/sh/zeron/android/MainActivity.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroApplication.kt` | `apps/android/app/src/main/java/sh/zeron/android/ZeronApplication.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/core/AppModel.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckScreen.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckCard.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/ask/AskQuestionSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/QuestionPanel.kt` |
 
 ```
 MIT License

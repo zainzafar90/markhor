@@ -21,6 +21,12 @@ val buildCore by tasks.registering(Exec::class) {
     onlyIf { !skip || libs.walkTopDown().none { it.name == "libzenro_mobile.so" } }
 }
 
+val noticesOut = layout.buildDirectory.dir("generated/notices").get().asFile
+val copyNotices by tasks.registering(Copy::class) {
+    from(repoRoot.resolve("THIRD_PARTY_NOTICES.md"))
+    into(noticesOut)
+}
+
 android {
     namespace = "local.zenro.mobile"
     compileSdk = 37
@@ -42,13 +48,33 @@ android {
 
     buildFeatures { compose = true }
 
+    testOptions { unitTests.isReturnDefaultValues = true }
+
     sourceSets["main"].apply {
         kotlin.directories.add(coreOut.resolve("kotlin").path)
         jniLibs.directories.add(coreOut.resolve("jniLibs").path)
+        assets.directories.add(noticesOut.path)
     }
 }
 
-tasks.named("preBuild") { dependsOn(buildCore) }
+/* Kotlin exceptions own `message`; core should rename it in uniffi.toml */
+val patchCoreBindings by tasks.registering {
+    dependsOn(buildCore)
+    val bindings = coreOut.resolve("kotlin/local/zenro/mobile/core/zenro_core.kt")
+    doLast {
+        if (bindings.exists()) {
+            bindings.writeText(
+                bindings.readText()
+                    .replace("val `message`: kotlin.String", "val `detail`: kotlin.String")
+                    .replace("message=\${ `message` }", "message=\${ `detail` }")
+                    .replace("value.`message`", "value.`detail`"),
+            )
+        }
+    }
+}
+
+tasks.named("preBuild") { dependsOn(patchCoreBindings, copyNotices) }
+tasks.matching { it.name.endsWith("Assets") }.configureEach { dependsOn(copyNotices) }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -56,5 +82,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    testImplementation(libs.junit)
     implementation("${libs.jna.get()}@aar")
 }

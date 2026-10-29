@@ -1,0 +1,195 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.app
+
+import android.app.Application
+import android.os.Handler
+import android.os.Looper
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import local.zenro.mobile.core.AnswerInput
+import local.zenro.mobile.core.ChangeScope
+import local.zenro.mobile.core.ClientConfig
+import local.zenro.mobile.core.ClientListener
+import local.zenro.mobile.core.ConnectionState
+import local.zenro.mobile.core.CoreException
+import local.zenro.mobile.core.InboxSnapshot
+import local.zenro.mobile.core.UsageIsland
+import local.zenro.mobile.core.ZenroClient
+import local.zenro.mobile.pair.PairVault
+
+/* owns the Rust client; republishes its snapshots as flows on main */
+class ZenroModel(private val app: Application) : ClientListener {
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = MainScope()
+    private var client: ZenroClient? = null
+    private var unpairedByUser = false
+    private var lastConnection = ConnectionState.CONNECTING
+
+    val settings = ZenroSettings(app)
+    var launch: Launch = Launch.Live
+        private set
+
+    private val inboxState = MutableStateFlow(emptyInbox())
+    private val usageState = MutableStateFlow<UsageIsland?>(null)
+    private val noticeState = MutableStateFlow<String?>(null)
+    private val linkState = MutableStateFlow<String?>(null)
+    private val startState = MutableStateFlow<String?>(null)
+
+    val inbox: StateFlow<InboxSnapshot> = inboxState.asStateFlow()
+    val usage: StateFlow<UsageIsland?> = usageState.asStateFlow()
+    val notice: StateFlow<String?> = noticeState.asStateFlow()
+    val pendingLink: StateFlow<String?> = linkState.asStateFlow()
+    val startError: StateFlow<String?> = startState.asStateFlow()
+
+    fun start(options: Launch) {
+        if (client != null) {
+            return
+        }
+
+        launch = options
+
+        try {
+            client = if (options.demo) ZenroClient.demo(this) else ZenroClient(config(), PairVault(app), this)
+        } catch (error: CoreException) {
+            logFailure("start", error)
+            startState.value = userText(error)
+        }
+    }
+
+    fun resume() {
+        client?.resume()
+        pullAll()
+        scope.launch { refresh() }
+    }
+
+    fun suspend() {
+        client?.suspend()
+    }
+
+    /* listener thread is the core's, so hop to main before reading */
+    override fun onChange(scope: ChangeScope) {
+        main.post { pull(scope) }
+    }
+
+    fun openLink(link: String?) {
+        if (link != null) {
+            linkState.value = link
+        }
+    }
+
+    fun consumeLink() {
+        linkState.value = null
+    }
+
+    fun pairedHost(): String? = client?.pairedHost()
+
+    fun previewPair(link: String) = client?.pairPreview(link)
+
+    suspend fun claimPair(link: String): Result<Unit> = call("pair") { it.pairClaim(link) }
+
+    suspend fun refresh(): Result<Unit> = call("refresh") { it.refresh() }
+
+    suspend fun approvalDetail(chatId: String) =
+        call("approval detail") { it.approvalDetail(chatId) }.map { demoStretch(launch, it) }
+
+    suspend fun decideApproval(approvalId: String, allow: Boolean) =
+        call("decide approval") { it.decideApproval(approvalId, allow) }
+
+    suspend fun questionDetail(chatId: String) = call("question detail") { it.questionDetail(chatId) }
+
+    suspend fun answerQuestion(questionId: String, answers: List<AnswerInput>) =
+        call("answer question") { it.answerQuestion(questionId, answers) }
+
+    suspend fun skipQuestion(questionId: String) = call("skip question") { it.skipQuestion(questionId) }
+
+    suspend fun shelve(chatId: String) = call("shelve") { it.shelve(chatId) }
+
+    suspend fun unshelve(chatId: String) = call("unshelve") { it.unshelve(chatId) }
+
+    suspend fun markSeen(chatId: String) = call("mark seen") { it.markSeen(chatId) }
+
+    fun unpair(): Result<Unit> {
+        val held = client ?: return Result.failure(IllegalStateException("not started"))
+
+        unpairedByUser = true
+
+        return try {
+            held.unpair()
+            Result.success(Unit)
+        } catch (error: CoreException) {
+            logFailure("unpair", error)
+            Result.failure(error)
+        }
+    }
+
+    private suspend fun <T> call(step: String, work: suspend (ZenroClient) -> T): Result<T> {
+        val held = client ?: return Result.failure(IllegalStateException("not started"))
+
+        return try {
+            Result.success(work(held))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: CoreException) {
+            logFailure(step, error)
+            Result.failure(error)
+        }
+    }
+
+    private fun pullAll() {
+        ChangeScope.entries.forEach { pull(it) }
+    }
+
+    private fun pull(scope: ChangeScope) {
+        val held = client ?: return
+
+        if (scope == ChangeScope.CONNECTION) {
+            noteConnection(held.connectionState())
+        }
+
+        /* usage rides along with refreshes that only announce the inbox */
+        inboxState.value = held.inboxSnapshot()
+        usageState.value = held.usageIsland()
+    }
+
+    /* a 401 returns to pair; leaving by choice shows no notice */
+    private fun noteConnection(next: ConnectionState) {
+        val previous = lastConnection
+
+        lastConnection = next
+
+        if (next == ConnectionState.UNPAIRED && previous.isPaired() && !unpairedByUser) {
+            noticeState.value = userText(CoreException.Unpaired())
+        }
+
+        if (next != ConnectionState.UNPAIRED) {
+            noticeState.value = null
+            unpairedByUser = false
+        }
+    }
+
+    private fun config() = ClientConfig(
+        userAgent = "Zenro/${versionName()} (Android; Mobile)",
+        cacheDir = app.noBackupFilesDir.path,
+        allowLoopbackHttp = isDebuggable(),
+    )
+
+    private fun versionName(): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0"
+
+    private fun isDebuggable(): Boolean =
+        app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+}
+
+private fun ConnectionState.isPaired() = this != ConnectionState.UNPAIRED && this != ConnectionState.CONNECTING
+
+fun emptyInbox() = InboxSnapshot(
+    revision = 0uL,
+    connection = ConnectionState.CONNECTING,
+    updating = false,
+    serverNewer = false,
+    cards = emptyList(),
+    shelf = emptyList(),
+)

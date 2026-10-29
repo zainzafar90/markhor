@@ -1,14 +1,49 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
 package local.zenro.mobile.app
 
+import android.content.Intent
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : ComponentActivity() {
+    private val model: ZenroModel get() = (application as ZenroApplication).model
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent { CoreVersionScreen() }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        val launch = Launch.from(intent, firstStart = savedInstanceState == null)
+
+        model.start(launch)
+        model.openLink(pairLinkOf(intent))
+        setContent { ZenroRoot(model, launch) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        model.openLink(pairLinkOf(intent))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        model.resume()
+    }
+
+    override fun onStop() {
+        model.suspend()
+        super.onStop()
     }
 }
