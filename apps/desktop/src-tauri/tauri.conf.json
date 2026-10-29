@@ -15,6 +15,7 @@
   },
   "plugins": {
     "deep-link": {
+      "mobile": [{ "scheme": ["zenro"], "appLink": false }],
       "desktop": {
         "schemes": ["zenro"]
       }

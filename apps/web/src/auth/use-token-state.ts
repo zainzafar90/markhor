@@ -55,13 +55,23 @@ export function useTokenState(mock: boolean): [TokenState, (state: TokenState) =
 
     let live = true;
 
-    void claimOnce(code).then((result) => {
+    void claimOnce(code).then(async (result) => {
       if (!live) {
         return;
       }
 
       if (result.kind === "paired") {
-        storeToken(result.token);
+        try {
+          await storeToken(result.token);
+        } catch (error) {
+          setState({ kind: "missing", reason: String(error) });
+          return;
+        }
+
+        if (!live) {
+          return;
+        }
+
         setState({ kind: "present" });
         return;
       }

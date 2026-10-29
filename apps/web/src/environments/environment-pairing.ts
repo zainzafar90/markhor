@@ -6,6 +6,8 @@ import {
   readOptionalStr,
 } from "../contract/contract-reader.ts";
 
+import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
+
 /* name and off exist only in v2 */
 export type Pairing = { url: string; token: string; name?: string; off?: boolean };
 
@@ -53,6 +55,10 @@ export type StoredPairings =
 
 /* storage can throw or hold junk */
 export function loadPairings(storage: StorageGetter): StoredPairings {
+  if (inMobileApp()) {
+    return { kind: "ok", pairings: [] };
+  }
+
   let raw: string | null;
 
   try {
@@ -81,6 +87,10 @@ function mirror(pairings: readonly Pairing[]): string {
 
 /* false when the browser refused to store */
 export function savePairings(storage: StorageGetter, pairings: readonly Pairing[]): boolean {
+  if (inMobileApp()) {
+    return false;
+  }
+
   try {
     const target = storage();
 
@@ -95,6 +105,10 @@ export function savePairings(storage: StorageGetter, pairings: readonly Pairing[
 
 /* accepts the link zenro serve prints */
 export function parsePairingLink(text: string, currentOrigin: string): PairingParse {
+  if (inMobileApp()) {
+    return { kind: "invalid", reason: MOBILE_PAIRING_DISABLED };
+  }
+
   let url: URL;
 
   try {

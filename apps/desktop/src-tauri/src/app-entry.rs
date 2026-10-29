@@ -3,29 +3,7 @@
 mod desktop_app;
 
 #[cfg(any(mobile, test))]
-mod mobile {
-    #[cfg(mobile)]
-    #[path = "mobile-app.rs"]
-    pub mod app;
-    #[cfg(mobile)]
-    #[path = "mobile-commands.rs"]
-    pub mod commands;
-    #[path = "haptic-feedback.rs"]
-    pub mod haptic;
-    #[cfg(mobile)]
-    #[path = "pair-keychain.rs"]
-    pub mod keychain;
-    #[path = "pair-link.rs"]
-    pub mod link;
-    #[path = "token-seed.rs"]
-    pub mod seed;
-    #[cfg(mobile)]
-    #[path = "mobile-state.rs"]
-    pub mod state;
-    #[cfg(mobile)]
-    #[path = "mobile-window.rs"]
-    pub mod window;
-}
+mod mobile;
 
 #[cfg(mobile)]
 mod server {
@@ -185,7 +163,7 @@ pub fn run() {
     #[cfg(desktop)]
     let result = desktop_app::run();
     #[cfg(mobile)]
-    let result = mobile::app::run();
+    let result = mobile::app::run(tauri::generate_context!());
 
     if let Err(error) = result {
         eprintln!("zenro: {error}");

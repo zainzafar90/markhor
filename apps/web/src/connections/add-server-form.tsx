@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
+import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 
 export function AddServerForm(): ReactElement {
@@ -21,6 +22,10 @@ export function AddServerForm(): ReactElement {
     if (result === null) {
       setLink("");
     }
+  }
+
+  if (inMobileApp()) {
+    return <p role="status">{MOBILE_PAIRING_DISABLED}</p>;
   }
 
   return (

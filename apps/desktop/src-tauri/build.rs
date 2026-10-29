@@ -18,6 +18,7 @@ fn main() {
         "preview_pop_out",
         "mobile_pair",
         "mobile_page_token",
+        "mobile_store_token",
         "haptic",
     ]);
 

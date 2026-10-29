@@ -1,18 +1,20 @@
 use security_framework::access_control::{ProtectionMode, SecAccessControl};
 use security_framework::passwords::{
-    PasswordOptions, delete_generic_password, get_generic_password, set_generic_password_options,
+    PasswordOptions, get_generic_password, set_generic_password_options,
 };
 
-const SERVICE: &str = "local.zenro.mobile";
-const SERVER_ACCOUNT: &str = "paired-server";
+use crate::mobile::state::Pairing;
 
-fn read(account: &str) -> Option<String> {
+const SERVICE: &str = "local.zenro.mobile";
+const PAIRING_ACCOUNT: &str = "pairing-v2";
+
+fn read(account: &str) -> Result<Option<String>, String> {
     match get_generic_password(SERVICE, account) {
-        Ok(bytes) => String::from_utf8(bytes).ok(),
-        Err(error) => {
-            log::info!("no keychain item (code {})", error.code());
-            None
-        }
+        Ok(bytes) => String::from_utf8(bytes)
+            .map(Some)
+            .map_err(|_| "The saved pairing is not valid text.".to_owned()),
+        Err(error) if error.code() == -25300 => Ok(None),
+        Err(error) => Err(format!("keychain read failed (code {})", error.code())),
     }
 }
 
@@ -25,34 +27,28 @@ fn write(account: &str, value: &str) -> Result<(), String> {
     let mut options = PasswordOptions::new_generic_password(SERVICE, account);
 
     options.set_access_control(access);
-    forget(account);
-
     set_generic_password_options(value.as_bytes(), options)
         .map_err(|error| format!("keychain write failed (code {})", error.code()))
 }
 
-fn forget(account: &str) {
-    if let Err(error) = delete_generic_password(SERVICE, account) {
-        log::info!("keychain delete skipped (code {})", error.code());
+pub fn read_pairing() -> Result<Option<Pairing>, String> {
+    if let Some(saved) = read(PAIRING_ACCOUNT)? {
+        return serde_json::from_str(&saved)
+            .map(Some)
+            .map_err(|_| "The saved pairing is invalid.".to_owned());
     }
+
+    let Some(origin) = read("paired-server")? else {
+        return Ok(None);
+    };
+    let token = read(&origin)?;
+
+    Ok(Some(Pairing { origin, token }))
 }
 
-pub fn read_server() -> Option<String> {
-    read(SERVER_ACCOUNT)
-}
+pub fn save_pairing(pairing: &Pairing) -> Result<(), String> {
+    let saved =
+        serde_json::to_string(pairing).map_err(|_| "Cannot encode the pairing.".to_owned())?;
 
-pub fn save_server(origin: &str) -> Result<(), String> {
-    write(SERVER_ACCOUNT, origin)
-}
-
-pub fn read_token(origin: &str) -> Option<String> {
-    read(origin)
-}
-
-pub fn save_token(origin: &str, token: &str) -> Result<(), String> {
-    write(origin, token)
-}
-
-pub fn forget_token(origin: &str) {
-    forget(origin);
+    write(PAIRING_ACCOUNT, &saved)
 }

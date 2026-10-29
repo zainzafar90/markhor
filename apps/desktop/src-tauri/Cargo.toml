@@ -33,8 +33,10 @@ url = "2"
 zenro-contract = { path = "../../../crates/contract" }
 log = "0.4"
 libc = "0.2"
-security-framework = "3"
 tauri-plugin-opener = "2"
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+security-framework = "3"
 objc2 = "0.6"
 block2 = "0.6"
 
@@ -42,6 +44,8 @@ block2 = "0.6"
 tauri-plugin-global-shortcut = "2.3"
 tauri-plugin-single-instance = { version = "2.4", features = ["deep-link"] }
 tauri-plugin-window-state = "2.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
 objc2-foundation = { version = "0.3", features = ["NSNotification", "NSString", "NSOperation", "NSBundle", "NSError", "block2"] }
 objc2-app-kit = { version = "0.3", features = ["NSWorkspace"] }
 objc2-user-notifications = { version = "0.3", features = ["UNUserNotificationCenter", "UNNotificationContent", "UNNotificationRequest", "UNNotificationResponse", "UNNotification", "UNNotificationTrigger", "block2"] }

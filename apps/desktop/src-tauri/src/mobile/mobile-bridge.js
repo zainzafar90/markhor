@@ -4,43 +4,59 @@
     return;
   }
 
-  const TOKEN_KEY = "zenro.token";
+  const credentialKeys = new Set([
+    "zenro.token",
+    "zenro.environments.v1",
+    "zenro.environments.v2",
+  ]);
+  let cleanupFailed = false;
   const invoke = (cmd, args) => {
+    if (cleanupFailed) {
+      return Promise.reject(new Error("Cannot clear legacy credentials. Reopen the app to retry."));
+    }
+
     const ipc = window.__TAURI_INTERNALS__;
 
-    return ipc
-      ? ipc.invoke(cmd, args).catch((error) => console.warn(`zenro shell: ${cmd} failed`, error))
-      : Promise.resolve();
-  };
+    if (!ipc) {
+      return Promise.reject(new Error("The mobile credential bridge is unavailable."));
+    }
 
-  /* held in memory; the shell re-seeds it as #token= on each load */
-  let token = null;
+    return ipc.invoke(cmd, args);
+  };
   const plainGet = Storage.prototype.getItem;
   const plainSet = Storage.prototype.setItem;
   const plainRemove = Storage.prototype.removeItem;
-  const isTokenSlot = (storage, key) => storage === window.localStorage && key === TOKEN_KEY;
+
+  try {
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+      for (const key of credentialKeys) {
+        plainRemove.call(storage, key);
+      }
+    }
+  } catch {
+    cleanupFailed = true;
+  }
 
   Storage.prototype.getItem = function (key) {
-    return isTokenSlot(this, key) ? token : plainGet.call(this, key);
+    return credentialKeys.has(String(key)) ? null : plainGet.call(this, key);
   };
   Storage.prototype.setItem = function (key, value) {
-    if (!isTokenSlot(this, key)) {
-      return plainSet.call(this, key, value);
+    if (credentialKeys.has(String(key))) {
+      throw new Error("Credentials require Keychain; additional servers are unavailable.");
     }
 
-    token = String(value);
-    void invoke("mobile_page_token", { token });
+    return plainSet.call(this, key, value);
   };
   Storage.prototype.removeItem = function (key) {
-    if (!isTokenSlot(this, key)) {
-      return plainRemove.call(this, key);
-    }
-
-    token = null;
-    void invoke("mobile_page_token", { token: null });
+    return plainRemove.call(this, key);
   };
 
   Object.defineProperty(window, "__zenroShell", {
-    value: { haptic: (kind) => invoke("haptic", { kind }) },
+    value: {
+      mobile: true,
+      readToken: () => invoke("mobile_page_token"),
+      storeToken: (token) => invoke("mobile_store_token", { token }),
+      haptic: (kind) => invoke("haptic", { kind }),
+    },
   });
 })();
