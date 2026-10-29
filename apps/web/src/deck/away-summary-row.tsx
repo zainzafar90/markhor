@@ -56,6 +56,7 @@ function Body(props: {
         row={row}
         reason={entry.reason}
         ask={data?.ask ?? null}
+        decidable={data?.decidable === true}
         onOpen={props.onOpen}
       />
     </div>

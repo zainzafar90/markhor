@@ -72,7 +72,7 @@ function PeekCard(props: {
     data?.ask?.kind === "approval" ? data.ask.approvalId : "",
   );
   const summary = todoSummary(useTodoList(row.id));
-  const waiting = data?.ask?.kind === "approval";
+  const waiting = data?.ask?.kind === "approval" && data.decidable;
 
   useLayoutEffect(() => {
     const node = root.current;

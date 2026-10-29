@@ -39,13 +39,16 @@ export function AwayRowActions(props: {
   row: ChatRow;
   reason: AwayReason;
   ask: DeckAsk | null;
+  decidable: boolean;
   onOpen(): void;
 }): ReactElement {
-  const { row, reason, ask } = props;
+  const { row, reason, ask, decidable } = props;
 
   return (
     <div className="away-row-actions">
-      {ask?.kind === "approval" && <Decision row={row} approvalId={ask.approvalId} />}
+      {ask?.kind === "approval" && (
+        <Decision row={row} approvalId={ask.approvalId} disabled={!decidable} />
+      )}
       {reason === "finished" && <CommitAndPush row={row} />}
       <button type="button" className="deck-ask-button" onClick={props.onOpen}>
         Open

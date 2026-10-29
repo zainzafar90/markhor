@@ -18,6 +18,13 @@ export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null
   return fetched ?? fromRow ?? null;
 }
 
+export type AskView = { ask: ChatAsk | null; decidable: boolean };
+
+/* every decision surface reads this; the label alone never decides */
+export function askView(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): AskView {
+  return { ask: resolveAsk(fromRow, fetched), decidable: canDecide(fetched) };
+}
+
 /* never a blind yes: needs the fetched approval */
 export function canDecide(fetched: ChatAsk | null): boolean {
   return fetched?.kind === "approval";

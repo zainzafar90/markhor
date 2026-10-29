@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
-import { resolveAsk } from "../status/chat-ask.ts";
+import { askView } from "../status/chat-ask.ts";
 import {
   peekQuery,
   peekRefreshDelay,
@@ -13,16 +13,17 @@ import {
 
 export type { PeekData } from "./deck-peek-query.ts";
 
-/* the summary ask replaces the fetched one */
-export function usePeekData(row: ChatRow): { data: PeekData | undefined; error: Error | null } {
+export type PeekView = PeekData & { decidable: boolean };
+
+/* decidable only with the fetched ask */
+export function usePeekData(row: ChatRow): { data: PeekView | undefined; error: Error | null } {
   const session = useAppSession();
   const query = useQuery(peekQuery(row, session));
   const { id, envKey, lastActivityAt, status } = row;
   const previous = useRef<PeekActivity>({ id, envKey, lastActivityAt, status });
   const { refetch, data: fetched, error } = query;
   const data = useMemo(
-    () =>
-      fetched === undefined ? undefined : { ...fetched, ask: resolveAsk(row.ask, fetched.ask) },
+    () => (fetched === undefined ? undefined : { ...fetched, ...askView(row.ask, fetched.ask) }),
     [fetched, row.ask],
   );
 
