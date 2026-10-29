@@ -7,8 +7,6 @@ use crate::session::session_core::Session;
 impl Session {
     /* sends saved before a kill, or left unconfirmed, go again with the same command id */
     pub fn restore_outbox(self: &Arc<Self>) {
-        self.retry_resolutions();
-
         let (origin, pairing_gen) = {
             let state = self.lock();
 
@@ -27,7 +25,7 @@ impl Session {
                 .filter(|item| {
                     !self
                         .deliveries()
-                        .reconnect(&item.command.command_id.to_string())
+                        .running(&item.command.command_id.to_string())
                 })
                 .for_each(|item| {
                     self.resume_row(&item);

@@ -1,8 +1,7 @@
 use std::sync::{Mutex, PoisonError};
 
 use crate::cache::cache_file::{read_json, remove, write_json};
-use crate::cache::cache_outbox_record::trim;
-pub use crate::cache::cache_outbox_record::{Bound, Disposition, StoredSend};
+pub use crate::cache::cache_outbox_record::StoredSend;
 use crate::ffi::ffi_error::CoreError;
 
 const FILE: &str = "outbox.json";
@@ -49,9 +48,8 @@ impl OutboxStore {
     pub(crate) fn publish(
         &self,
         state: &mut State,
-        mut next: Vec<StoredSend>,
+        next: Vec<StoredSend>,
     ) -> Result<(), CoreError> {
-        trim(&mut next);
         self.save(&next)?;
         state.items = Some(next);
 
@@ -93,36 +91,25 @@ impl OutboxStore {
         self.publish(&mut state, next)
     }
 
-    fn of_origin(&self, origin: &str, deliver: bool) -> Result<Vec<StoredSend>, CoreError> {
+    /* the sends still to be delivered */
+    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
 
         Ok(self
             .items(&mut state)?
             .iter()
             .filter(|each| each.origin == origin)
-            .filter(|each| (each.disposition == Disposition::Deliver) == deliver)
             .cloned()
             .collect())
-    }
-
-    /* the sends still to be delivered */
-    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
-        self.of_origin(origin, true)
-    }
-
-    /* decisions kept as records: never sent, shown as what they were */
-    pub fn records(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
-        self.of_origin(origin, false)
     }
 
     pub fn deliverable(&self, command_id: &str) -> bool {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
 
         self.items(&mut state).is_ok_and(|items| {
-            items.iter().any(|each| {
-                each.command.command_id.to_string() == command_id
-                    && each.disposition == Disposition::Deliver
-            })
+            items
+                .iter()
+                .any(|each| each.command.command_id.to_string() == command_id)
         })
     }
 

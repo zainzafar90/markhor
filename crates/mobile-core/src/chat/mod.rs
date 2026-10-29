@@ -88,8 +88,6 @@ pub mod chat_live_part;
 mod chat_live_part_tests;
 #[path = "chat-live-resolve.rs"]
 pub mod chat_live_resolve;
-#[path = "chat-live-resolve-bind.rs"]
-pub mod chat_live_resolve_bind;
 #[path = "chat-live-resolve-local.rs"]
 pub mod chat_live_resolve_local;
 #[path = "chat-live-resolve-real.rs"]
@@ -121,12 +119,6 @@ pub mod chat_project_rows;
 #[cfg(test)]
 #[path = "chat-prompt-tests.rs"]
 mod chat_prompt_tests;
-#[cfg(test)]
-#[path = "chat-resolve-bind-tests.rs"]
-mod chat_resolve_bind_tests;
-#[cfg(test)]
-#[path = "chat-resolve-keep-tests.rs"]
-mod chat_resolve_keep_tests;
 #[path = "chat-rows.rs"]
 pub mod chat_rows;
 #[path = "chat-rows-log.rs"]

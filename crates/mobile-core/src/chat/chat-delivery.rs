@@ -101,13 +101,8 @@ impl Session {
             }
         }
 
-        let again = self
-            .deliveries()
+        self.deliveries()
             .end(&item.command.command_id.to_string(), fence.serial);
-
-        if again {
-            self.restore_outbox();
-        }
     }
 
     fn settle_delivery<T>(

@@ -26,7 +26,7 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
             SendResolution::SendAsNew,
             SendResolution::Cancel,
         ],
-        SendState::Cancelled | SendState::CancelledUnknown => Vec::new(),
+        SendState::Cancelled => Vec::new(),
     }
 }
 

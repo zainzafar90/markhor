@@ -4,10 +4,8 @@ use zenro_contract::block::BlockKind;
 use zenro_contract::command::{CommandStatus, SubmitCommand};
 use zenro_contract::event::ResolveAction;
 
-use crate::cache::cache_outbox::Disposition;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::{fresh, invalid, parse};
-use crate::chat::chat_live_resolve_bind::shadow;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::SendResolution;
 
@@ -38,13 +36,11 @@ impl ChatCtx {
                 ResolveAction::Cancel
             }
             (CommandStatus::DispatchUnknown, SendResolution::MarkDone) => ResolveAction::MarkDone,
-            (CommandStatus::DispatchUnknown, SendResolution::Cancel) => {
-                return self.cancel_unknown_real(command_id).await;
-            }
-            (CommandStatus::DispatchUnknown, SendResolution::SendAsNew) => {
-                return self.send_unknown_again(command_id).await;
-            }
-            (CommandStatus::Failed, SendResolution::Retry | SendResolution::SendAsNew) => {
+            (CommandStatus::DispatchUnknown, SendResolution::Cancel) => ResolveAction::Cancel,
+            (
+                CommandStatus::DispatchUnknown | CommandStatus::Failed,
+                SendResolution::Retry | SendResolution::SendAsNew,
+            ) => {
                 return self.send_again(command_id);
             }
             _ => return Err(invalid()),
@@ -62,25 +58,6 @@ impl ChatCtx {
             BlockKind::UserText { status, .. } => Some(*status),
             _ => None,
         }
-    }
-
-    /* the original's cancel is retried until it lands; the replacement is made once */
-    async fn send_unknown_again(self: &Arc<Self>, command_id: &str) -> Result<String, CoreError> {
-        let original = self.block_command(command_id)?;
-        let used = self.bind_replacement(original.clone(), Disposition::ResolvePending)?;
-
-        self.session.cancel_unknown(self.stored(original)?).await?;
-
-        Ok(used)
-    }
-
-    /* a cancel after an unknown outcome stays marked as one that may have run */
-    async fn cancel_unknown_real(self: &Arc<Self>, command_id: &str) -> Result<String, CoreError> {
-        let original = self.block_command(command_id)?;
-
-        self.session.cancel_unknown(self.stored(original)?).await?;
-
-        Ok(command_id.to_owned())
     }
 
     /* a failed run's message goes again as a new command (a replay would not run) */
@@ -115,11 +92,9 @@ impl ChatCtx {
         };
         let files = attachments.iter().map(|each| each.attachment_id).collect();
 
-        Ok(shadow(
-            id,
-            text.clone(),
-            files,
-            self.session.lock().environment_id,
-        ))
+        Ok(SubmitCommand {
+            command_id: id,
+            ..fresh(text.clone(), files, self.session.lock().environment_id)
+        })
     }
 }
