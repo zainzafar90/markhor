@@ -52,7 +52,7 @@ final class ChatCodeBlockView: UIView {
     }
 
     private func applyTheme() {
-        layer.cornerRadius = R4Theme.radii.chip
+        layer.cornerRadius = R4Theme.radii.card
         layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
         backgroundColor = .r4(\.panel)
         label.font = R4Font.mono(13, .regular, style: .footnote)
