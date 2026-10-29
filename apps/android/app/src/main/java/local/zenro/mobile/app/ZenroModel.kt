@@ -14,6 +14,7 @@ import local.zenro.mobile.BuildConfig
 import local.zenro.mobile.core.AnswerInput
 import local.zenro.mobile.core.ApprovalDetail
 import local.zenro.mobile.core.ChangeScope
+import local.zenro.mobile.core.ChatHandle
 import local.zenro.mobile.core.ClientConfig
 import local.zenro.mobile.core.ClientListener
 import local.zenro.mobile.core.ConnectionState
@@ -34,6 +35,7 @@ class ZenroModel(private val app: Application) : ClientListener {
     private var hadPairing = false
 
     val settings = ZenroSettings(app)
+    val chatTarget = MutableStateFlow<String?>(null)
     var launch: Launch = Launch.Live
         private set
 
@@ -93,6 +95,9 @@ class ZenroModel(private val app: Application) : ClientListener {
     fun takeLink(): String? = linkState.value.also { linkState.value = null }
 
     fun pairedHost(): String? = client?.pairedHost()
+
+    fun openChat(id: String): Result<ChatHandle> = runCatching { client?.openChat(id) ?: error("not started") }
+        .onFailure { (it as? CoreException)?.let { e -> logFailure("open chat", e) } }
 
     fun previewPair(link: String) = client?.pairPreview(link)
 

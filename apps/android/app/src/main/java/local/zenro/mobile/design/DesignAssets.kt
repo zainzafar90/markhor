@@ -26,6 +26,10 @@ enum class Icon(@DrawableRes val res: Int) {
     Alert(R.drawable.icon_alert),
     Refresh(R.drawable.icon_refresh),
     Inbox(R.drawable.icon_inbox),
+    Send(R.drawable.icon_arrow_up),
+    Down(R.drawable.icon_arrow_down),
+    Attach(R.drawable.icon_paperclip),
+    Stop(R.drawable.icon_square),
 }
 
 @Composable

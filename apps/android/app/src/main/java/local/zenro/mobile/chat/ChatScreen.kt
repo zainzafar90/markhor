@@ -1,0 +1,108 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.chat
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import local.zenro.mobile.app.ZenroModel
+import local.zenro.mobile.app.userText
+import local.zenro.mobile.composer.ComposerBar
+import local.zenro.mobile.composer.ComposerModel
+import local.zenro.mobile.core.CoreException
+import local.zenro.mobile.design.Design
+import local.zenro.mobile.design.TextKind
+import local.zenro.mobile.design.ZText
+
+/* sends outlive the screen, so they run in a scope the screen does not own */
+private val appScope = MainScope()
+
+@Composable
+fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
+    BackHandler(onBack = onBack)
+
+    val opened = remember(chatId) { model.openChat(chatId) }
+
+    opened.fold(
+        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, onBack, onOpenChat) },
+        onFailure = { ChatOpenFailed(it, onBack) },
+    )
+}
+
+@Composable
+private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
+    val context = LocalContext.current
+    val actions = remember(chat) { ChatActions(chat.handle) }
+    val composer = remember(chat) { ComposerModel(chat, actions, appScope, context.applicationContext) }
+    val listState = rememberLazyListState()
+    val tail = remember { TailState() }
+    val scope = rememberCoroutineScope()
+    var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
+    val rowActions = remember(chat) { rowActions(chat, { sheet = it }, onOpenChat) }
+
+    DisposableEffect(chat) {
+        chat.start()
+
+        onDispose { chat.close() }
+    }
+
+    ChatRecentsCover()
+    ChatFrameProbe(probe)
+
+    CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, onOpenChat)) {
+        Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
+            ChatTopBar(chat.header, onBack, onStop = { sheet = ChatSheet.Stop })
+
+            Box(Modifier.weight(1f)) {
+                ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize())
+                ChatNewPill(
+                    visible = !tail.following && tail.unseen > 0,
+                    onClick = { scope.launch { listState.scrollToItem(0) } },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+                )
+            }
+
+            ComposerBar(chat, composer, actions) { sheet = it }
+        }
+    }
+
+    ChatSheetHost(sheet, model, chat, actions) { sheet = ChatSheet.None }
+}
+
+private fun rowActions(chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
+    tool = { show(ChatSheet.Tool(it)) },
+    copy = { show(ChatSheet.Copy(it)) },
+    approval = { show(ChatSheet.Approval(it)) },
+    question = { show(ChatSheet.Question(it)) },
+    retry = { id -> appScope.launch { ChatActions(chat.handle).retry(id) } },
+    openChat = openChat,
+)
+
+@Composable
+private fun ChatOpenFailed(error: Throwable, onBack: () -> Unit) {
+    val text = (error as? CoreException)?.let(::userText) ?: "This chat could not be opened."
+
+    Column(Modifier.fillMaxSize().background(Design.colors.ground)) {
+        ChatTopBar(null, onBack, onStop = {})
+        ZText(text, TextKind.Body, Design.colors.failed, Modifier.padding(20.dp))
+    }
+}

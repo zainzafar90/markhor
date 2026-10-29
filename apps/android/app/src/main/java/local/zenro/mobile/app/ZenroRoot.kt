@@ -11,9 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import local.zenro.mobile.core.ConnectionState
+import local.zenro.mobile.chat.ChatScreen
 import local.zenro.mobile.deck.DeckScreen
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.ZenroTheme
@@ -51,6 +53,31 @@ private fun RootContent(model: ZenroModel, launch: Launch) {
     when {
         startError != null -> StartFailure(startError.orEmpty())
         routeFor(inbox.connection, forcePair) == Route.Pair -> PairScreen(model, onPaired = { forcePair = false })
-        routeFor(inbox.connection, forcePair) == Route.Deck -> DeckScreen(model, sheet, onSheet = { sheetText = it.encode() })
+        routeFor(inbox.connection, forcePair) == Route.Deck -> DeckOrChat(model, launch, sheet) { sheetText = it.encode() }
     }
 }
+
+/* one stack: the inbox keeps its scroll while a chat is open */
+@Composable
+private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, onSheet: (Sheet) -> Unit) {
+    val holder = rememberSaveableStateHolder()
+    val target by model.chatTarget.collectAsState()
+    var chatId by rememberSaveable { mutableStateOf(if (launch.lab) LAB_CHAT else null) }
+
+    LaunchedEffect(target) {
+        target?.let {
+            chatId = it
+            model.chatTarget.value = null
+        }
+    }
+
+    val open = chatId
+
+    if (open == null) {
+        holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { chatId = it }) }
+    } else {
+        ChatScreen(model, open, launch.probe, onBack = { chatId = null }, onOpenChat = { chatId = it })
+    }
+}
+
+private const val LAB_CHAT = "lab-600"

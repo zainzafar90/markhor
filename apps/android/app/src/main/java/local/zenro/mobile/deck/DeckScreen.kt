@@ -26,14 +26,14 @@ import local.zenro.mobile.core.InboxCard
 import local.zenro.mobile.usage.UsageSheet
 
 @Composable
-fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit) {
+fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat: (String) -> Unit) {
     val inbox by model.inbox.collectAsState()
     val usage by model.usage.collectAsState()
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf<String?>(null) }
     val nowMs = rememberNow()
-    val actions = rememberActions(model, onSheet) { flash = it }
+    val actions = rememberActions(model, onSheet, onChat) { flash = it }
 
     NewAskHaptics(inbox.cards)
     FlashClear(flash) { flash = null }

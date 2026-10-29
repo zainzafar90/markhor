@@ -13,7 +13,7 @@ import local.zenro.mobile.design.Haptic
 import local.zenro.mobile.design.LocalHaptics
 
 @Composable
-fun rememberActions(model: ZenroModel, onSheet: (Sheet) -> Unit, flash: (String) -> Unit): DeckActions {
+fun rememberActions(model: ZenroModel, onSheet: (Sheet) -> Unit, onChat: (String) -> Unit, flash: (String) -> Unit): DeckActions {
     val scope = rememberCoroutineScope()
     val haptics = LocalHaptics.current
 
@@ -21,7 +21,7 @@ fun rememberActions(model: ZenroModel, onSheet: (Sheet) -> Unit, flash: (String)
         val review = { card: InboxCard -> onSheet(reviewSheet(card)) }
 
         DeckActions(
-            open = { card -> if (card.ask != null) review(card) else onSheet(Sheet.Peek(card.id)) },
+            open = { card -> onChat(card.id) },
             peek = { card -> onSheet(Sheet.Peek(card.id)) },
             review = review,
             shelve = { card -> run(scope, flash, haptics::play) { model.shelve(card.id) }.also { onSheet(Sheet.None) } },

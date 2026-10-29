@@ -1,0 +1,96 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.composer
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import local.zenro.mobile.chat.ChatActions
+import local.zenro.mobile.chat.ChatModel
+import local.zenro.mobile.chat.failureMessage
+import local.zenro.mobile.core.ComposerState
+import local.zenro.mobile.core.SendMode
+
+data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
+
+/* per chat: the field, staged files and the in-flight send */
+class ComposerModel(
+    private val chat: ChatModel,
+    private val actions: ChatActions,
+    private val appScope: CoroutineScope,
+    private val context: Context,
+) {
+    var text by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
+    var mode by mutableStateOf<SendMode?>(null)
+    var error by mutableStateOf<String?>(null)
+    var busy by mutableStateOf(false)
+        private set
+    val staged = mutableStateListOf<Staged>()
+
+    val readyIds: List<String> get() = staged.mapNotNull { it.id }
+    val uploading: Boolean get() = staged.any { it.id == null && !it.failed }
+
+    fun state(): ComposerState? =
+        runCatching { chat.handle.composerState(text, readyIds.size.toUInt()) }.getOrNull()
+
+    fun prefill(start: String) {
+        text = start
+    }
+
+    fun send(mode: SendMode, onSent: () -> Unit) {
+        val body = text.trim()
+        val ids = readyIds
+
+        if (busy || (body.isEmpty() && ids.isEmpty())) {
+            return
+        }
+
+        busy = true
+        error = null
+        appScope.launch {
+            ComposerDelivery.begin(context)
+            actions.send(body, ids, mode)
+                .onSuccess { clear(); onSent() }
+                .onFailure { error = failureMessage(it) }
+            ComposerDelivery.end(context)
+            busy = false
+        }
+    }
+
+    fun sendText(body: String, mode: SendMode, onSent: () -> Unit) {
+        val keep = text
+
+        text = body
+        send(mode) { text = keep; onSent() }
+    }
+
+    fun stage(item: Staged) {
+        staged.add(item)
+    }
+
+    fun finish(localId: Long, result: Result<String>) {
+        val at = staged.indexOfFirst { it.localId == localId }
+
+        if (at < 0) {
+            return
+        }
+
+        result
+            .onSuccess { staged[at] = staged[at].copy(id = it) }
+            .onFailure { staged[at] = staged[at].copy(failed = true); error = failureMessage(it) }
+    }
+
+    fun unstage(item: Staged, scope: CoroutineScope) {
+        staged.remove(item)
+        item.id?.let { scope.launch { actions.removeAttachment(it) } }
+    }
+
+    private fun clear() {
+        text = ""
+        staged.clear()
+        actions.saveDraft("")
+    }
+}
