@@ -112,7 +112,7 @@ async fn resolving_an_unknown_outcome_keeps_the_row_and_its_metadata() {
         panic!("the row must stay");
     };
 
-    assert_eq!(state, SendState::Failed);
+    assert_eq!(state, SendState::Cancelled);
     assert!(text.contains("Retry the migration"));
     assert!(handle.rows_since(seen).removed.is_empty());
 }

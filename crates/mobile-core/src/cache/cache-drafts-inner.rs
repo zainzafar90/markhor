@@ -7,6 +7,7 @@ use crate::ffi::ffi_error::CoreError;
 
 pub const FILE: &str = "drafts.json";
 const COALESCE: Duration = Duration::from_millis(300);
+const RETRY: Duration = Duration::from_secs(2);
 
 pub type Map = HashMap<String, String>;
 
@@ -17,6 +18,8 @@ pub struct State {
     pub closed: bool,
     pub generation: u64,
     pub problem: Option<String>,
+    /* last background write failed; the draft stays dirty */
+    pub unsaved: Option<String>,
 }
 
 pub struct Inner {
@@ -62,10 +65,19 @@ impl Inner {
 
         let map = state.map.clone().unwrap_or_default();
 
-        write_json(&self.dir, FILE, &map)?;
-        state.dirty = false;
+        match write_json(&self.dir, FILE, &map) {
+            Ok(()) => {
+                state.dirty = false;
+                state.unsaved = None;
 
-        Ok(())
+                Ok(())
+            }
+            Err(error) => {
+                state.unsaved = Some(error.to_string());
+
+                Err(error)
+            }
+        }
     }
 
     pub fn run(&self) {
@@ -85,13 +97,22 @@ impl Inner {
                 return;
             }
 
+            let pause = if state.unsaved.is_some() {
+                RETRY
+            } else {
+                COALESCE
+            };
+
             drop(state);
-            std::thread::sleep(COALESCE);
+            std::thread::sleep(pause);
             state = self.state();
 
-            if let Err(error) = self.write_now(&mut state) {
+            let first = state.unsaved.is_none();
+
+            if let Err(error) = self.write_now(&mut state)
+                && first
+            {
                 tracing::warn!(class = error.class(), "could not save drafts");
-                state.dirty = false;
             }
         }
     }

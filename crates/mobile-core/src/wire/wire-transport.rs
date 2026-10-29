@@ -9,6 +9,8 @@ use crate::wire::wire_result::{ApiResult, Failure, decode_reply};
 pub enum Transport {
     Demo(Box<DemoServer>),
     Http(HttpTransport),
+    #[cfg(test)]
+    Stub(crate::wire::wire_stub::Stub),
 }
 
 impl Transport {
@@ -16,6 +18,8 @@ impl Transport {
         match self {
             Self::Demo(server) => Ok(server.handle(request)),
             Self::Http(http) => http.send(request).await,
+            #[cfg(test)]
+            Self::Stub(stub) => stub.send(request),
         }
     }
 }
@@ -31,6 +35,8 @@ impl Transport {
         match self {
             Self::Demo(_) => Err("no files in the demo".to_owned()),
             Self::Http(http) => http.fetch(path, cap, sink).await,
+            #[cfg(test)]
+            Self::Stub(stub) => stub.fetch(sink),
         }
     }
 }

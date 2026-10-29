@@ -1,4 +1,4 @@
-use crate::chat::chat_live_apply::{apply, state_low};
+use crate::chat::chat_live_apply::{apply, restored_turn_text, state_low};
 use crate::chat::chat_live_splice::{pending_row, splice_start};
 use std::sync::Arc;
 
@@ -67,11 +67,17 @@ pub fn reproject(chat: &str, state: &mut ChatState, from: Option<u64>) {
 
 impl ChatCtx {
     pub fn on_event(self: &Arc<Self>, env: EventEnvelope) {
+        if self.fence().is_err() {
+            return;
+        }
+
         let mut state = self.lock();
 
         if !state.live.loaded {
             if state.live.buffer.len() < BUFFER_CAP {
                 state.live.buffer.push(env);
+            } else {
+                state.live.overflowed = true;
             }
 
             return;
@@ -109,8 +115,22 @@ impl ChatCtx {
     }
 
     /* the page is the truth at its seq; buffered newer events follow it */
-    pub fn install_page(&self, page: zenro_contract::block::BlockPage) {
+    pub fn install_page(self: &Arc<Self>, page: zenro_contract::block::BlockPage) {
+        if self.fence().is_err() {
+            return;
+        }
+
         let mut state = self.lock();
+
+        if std::mem::take(&mut state.live.overflowed) {
+            state.live.buffer.clear();
+            state.live.loading = false;
+            drop(state);
+            self.reload();
+
+            return;
+        }
+
         let live = &mut state.live;
 
         live.blocks.clear();
@@ -127,6 +147,7 @@ impl ChatCtx {
         live.failure = None;
         state.running = page.active_run.is_some();
         state.run_id = page.active_run.map(|run| run.run_id.to_string());
+        state.turn_text = restored_turn_text(&state);
 
         let held: Vec<Block> = state.live.blocks.ordered().cloned().collect();
 
@@ -150,12 +171,18 @@ impl ChatCtx {
     }
 
     pub fn pending_state(&self, command_id: &str, next: SendState) {
+        self.move_pending(command_id, None, next);
+    }
+
+    /* from: only a send still in that state moves */
+    pub fn move_pending(&self, command_id: &str, from: Option<SendState>, next: SendState) {
         let mut state = self.lock();
         let Some(pending) = state
             .live
             .pending
             .iter_mut()
             .find(|each| each.command.command_id.to_string() == command_id)
+            .filter(|each| from.is_none_or(|from| each.state == from))
         else {
             return;
         };

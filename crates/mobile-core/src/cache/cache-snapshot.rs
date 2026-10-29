@@ -60,12 +60,28 @@ pub fn save(dir: &str, snapshot: &Snapshot, temp_name: &str) -> Result<(), CoreE
     })
 }
 
+/* numbered temp files from interrupted writes go with the cache */
 pub fn clear(dir: &str) -> Result<(), CoreError> {
     match std::fs::remove_file(path_of(dir)) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(storage(&error)),
+        Ok(()) => {}
+        Err(error) if error.kind() == ErrorKind::NotFound => {}
+        Err(error) => return Err(storage(&error)),
     }
+
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Ok(());
+    };
+
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+
+        if name.starts_with("inbox-cache.") && name.ends_with(".tmp") {
+            std::fs::remove_file(entry.path()).map_err(|error| storage(&error))?;
+        }
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]

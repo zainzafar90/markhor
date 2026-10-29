@@ -107,6 +107,10 @@ pub struct LiveEvents(pub Arc<Session>, pub u64);
 impl StreamEvents for LiveEvents {
     fn on_connection(&self, state: ConnectionState) {
         self.0.set_connection_if(Some(self.1), state);
+
+        if state == ConnectionState::Connected && self.0.lock().epoch == self.1 {
+            self.0.restore_outbox();
+        }
     }
 
     fn on_event(&self, envelope: EventEnvelope) {

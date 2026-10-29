@@ -123,6 +123,7 @@ enum ChatSendStateText {
         case .failed: "Not sent."
         case .unconfirmed: "Sent. Waiting for the server."
         case .dispatchUnknown: "May have run."
+        case .cancelled: "Cancelled."
         case .sent: nil
         }
     }
@@ -131,7 +132,7 @@ enum ChatSendStateText {
     static func actions(_ state: SendState) -> [SendResolution] {
         switch state {
         case .failed, .unconfirmed: [.retry, .cancel]
-        case .dispatchUnknown: [.markDone, .cancel]
+        case .dispatchUnknown: [.markDone, .sendAsNew, .cancel]
         default: []
         }
     }
@@ -142,6 +143,7 @@ extension SendResolution {
         switch self {
         case .retry: "Retry"
         case .markDone: "Mark done"
+        case .sendAsNew: "Send again"
         case .cancel: "Cancel"
         }
     }

@@ -67,18 +67,32 @@ impl ChatHandle {
     }
 
     pub fn row_keys(&self) -> Vec<String> {
+        if self.ctx.fence().is_err() {
+            return Vec::new();
+        }
+
         self.ctx.lock().rows.keys()
     }
 
     pub fn rows_since(&self, revision: u64) -> RowDelta {
+        if self.ctx.fence().is_err() {
+            return crate::chat::chat_rows::RowStore::default().delta_since(revision);
+        }
+
         self.ctx.lock().rows.delta_since(revision)
     }
 
     pub fn row(&self, key: String) -> Option<ChatRow> {
+        self.ctx.fence().ok()?;
+
         self.ctx.lock().rows.get(&key).cloned()
     }
 
     pub fn rows(&self, keys: Vec<String>) -> Vec<ChatRow> {
+        if self.ctx.fence().is_err() {
+            return Vec::new();
+        }
+
         let state = self.ctx.lock();
 
         keys.iter()

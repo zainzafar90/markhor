@@ -8,15 +8,15 @@ use crate::ffi::ffi_records_ask::{QuestionChoice, QuestionItem};
 use crate::ffi::ffi_records_chat::{AttachmentView, RunEndKind, SendState};
 use crate::wire::wire_redact::without_secrets;
 
-pub fn send_state(status: CommandStatus) -> Option<SendState> {
-    Some(match status {
+pub fn send_state(status: CommandStatus) -> SendState {
+    match status {
         CommandStatus::Queued => SendState::Queued,
         CommandStatus::Steering => SendState::Steering,
         CommandStatus::Failed => SendState::Failed,
         CommandStatus::DispatchUnknown => SendState::DispatchUnknown,
-        CommandStatus::Cancelled => return None,
+        CommandStatus::Cancelled => SendState::Cancelled,
         _ => SendState::Sent,
-    })
+    }
 }
 
 pub fn view(attachment: &AttachmentRef) -> AttachmentView {
@@ -82,4 +82,15 @@ pub fn ended(
 
 pub fn tokens(count: Option<u64>) -> String {
     count.map_or("?".to_owned(), |each| format!("{}k", each.div_ceil(1000)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cancelled_message_keeps_a_row_marked_cancelled() {
+        assert_eq!(send_state(CommandStatus::Cancelled), SendState::Cancelled);
+        assert_eq!(send_state(CommandStatus::Completed), SendState::Sent);
+    }
 }

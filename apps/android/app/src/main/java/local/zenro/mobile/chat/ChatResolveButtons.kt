@@ -12,7 +12,7 @@ import local.zenro.mobile.core.SendState
 /* the contract's allowed actions per send state */
 fun rowResolutions(state: SendState): List<SendResolution> = when (state) {
     SendState.FAILED, SendState.UNCONFIRMED -> listOf(SendResolution.RETRY, SendResolution.CANCEL)
-    SendState.DISPATCH_UNKNOWN -> listOf(SendResolution.MARK_DONE, SendResolution.CANCEL)
+    SendState.DISPATCH_UNKNOWN -> listOf(SendResolution.MARK_DONE, SendResolution.SEND_AS_NEW, SendResolution.CANCEL)
     else -> emptyList()
 }
 

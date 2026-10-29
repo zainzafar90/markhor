@@ -8,6 +8,8 @@ pub mod session_clock;
 pub mod session_connection;
 #[path = "session-core.rs"]
 pub mod session_core;
+#[path = "session-deliveries.rs"]
+pub mod session_deliveries;
 #[path = "session-events.rs"]
 pub mod session_events;
 #[path = "session-gate.rs"]
@@ -53,7 +55,7 @@ pub mod session_demo_kit;
 mod session_demo_run_tests;
 #[cfg(test)]
 #[path = "session-dispatch-kit.rs"]
-mod session_dispatch_kit;
+pub(crate) mod session_dispatch_kit;
 #[cfg(test)]
 #[path = "session-dispatch-tests.rs"]
 mod session_dispatch_tests;

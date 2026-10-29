@@ -4,6 +4,17 @@ pub mod chat_blocks;
 pub mod chat_composer;
 #[path = "chat-ctx.rs"]
 pub mod chat_ctx;
+#[path = "chat-delivery.rs"]
+pub mod chat_delivery;
+#[cfg(test)]
+#[path = "chat-delivery-kit.rs"]
+pub(crate) mod chat_delivery_kit;
+#[cfg(test)]
+#[path = "chat-delivery-retry-tests.rs"]
+mod chat_delivery_retry_tests;
+#[cfg(test)]
+#[path = "chat-delivery-tests.rs"]
+mod chat_delivery_tests;
 #[path = "chat-demo.rs"]
 pub mod chat_demo;
 #[path = "chat-demo-cards.rs"]
@@ -62,10 +73,20 @@ pub mod chat_live_files;
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
 pub mod chat_live_open;
+#[cfg(test)]
+#[path = "chat-live-overflow-tests.rs"]
+mod chat_live_overflow_tests;
+#[path = "chat-live-part.rs"]
+pub mod chat_live_part;
+#[cfg(test)]
+#[path = "chat-live-part-tests.rs"]
+mod chat_live_part_tests;
 #[path = "chat-live-resolve.rs"]
 pub mod chat_live_resolve;
 #[path = "chat-live-resolve-local.rs"]
 pub mod chat_live_resolve_local;
+#[path = "chat-live-resolve-real.rs"]
+pub mod chat_live_resolve_real;
 #[path = "chat-live-send.rs"]
 pub mod chat_live_send;
 #[path = "chat-live-settings.rs"]
@@ -74,6 +95,8 @@ pub mod chat_live_settings;
 pub mod chat_live_source;
 #[path = "chat-live-splice.rs"]
 pub mod chat_live_splice;
+#[path = "chat-live-stop.rs"]
+pub mod chat_live_stop;
 #[path = "chat-live-tool.rs"]
 pub mod chat_live_tool;
 #[path = "chat-notifier.rs"]
@@ -104,5 +127,13 @@ pub mod chat_state;
 pub mod chat_steer;
 #[path = "chat-tool-line.rs"]
 pub mod chat_tool_line;
+#[cfg(test)]
+#[path = "chat-tool-secret-tests.rs"]
+mod chat_tool_secret_tests;
 #[path = "chat-tools.rs"]
 pub mod chat_tools;
+#[path = "chat-wipe.rs"]
+pub mod chat_wipe;
+#[cfg(test)]
+#[path = "chat-wipe-tests.rs"]
+mod chat_wipe_tests;

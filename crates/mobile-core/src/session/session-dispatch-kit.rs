@@ -17,13 +17,13 @@ use crate::wire::wire_transport::Transport;
 pub const APPROVAL: &str = "01920000-0000-7000-8000-00000000d001";
 const ALLOWED: &str = r#"{"environment_id":"01920000-0000-7000-8000-00000000e001","approval_id":"01920000-0000-7000-8000-00000000d001","status":"allowed"}"#;
 
-struct Quiet;
+pub(crate) struct Quiet;
 
 impl ClientListener for Quiet {
     fn on_change(&self, _scope: ChangeScope) {}
 }
 
-struct NoVault;
+pub(crate) struct NoVault;
 
 impl CredentialVault for NoVault {
     fn load(&self) -> Result<Option<String>, VaultError> {

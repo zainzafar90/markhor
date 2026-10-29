@@ -98,3 +98,39 @@ fn a_failed_probe_blocks_the_claim() {
 
     assert!(prepare_storage(&vault).is_err());
 }
+
+#[tokio::test]
+async fn a_fresh_claim_begins_the_chat_cache_so_saves_are_accepted() {
+    use crate::cache::cache_chats::ChatEntry;
+    use crate::chat::chat_delivery_kit::{down, rig};
+    use crate::wire::wire_http::{HttpTransport, build_client};
+
+    let rig = rig(|_, _| down());
+    let pairing = Pairing {
+        origin: "https://new.test".into(),
+        token: Some("t".into()),
+    };
+    let http = HttpTransport::new(
+        build_client("t").unwrap(),
+        pairing.origin.clone(),
+        "t".into(),
+    );
+
+    rig.session.adopt(&pairing, http).unwrap();
+
+    let entry = ChatEntry {
+        conversation_id: "c1".into(),
+        journal_generation: 1,
+        seq: 1,
+        next_before: None,
+        blocks: Vec::new(),
+    };
+    let epoch = rig.session.lock().epoch;
+
+    assert!(
+        rig.session
+            .chat_cache
+            .save(epoch, "https://new.test", entry)
+            .unwrap()
+    );
+}

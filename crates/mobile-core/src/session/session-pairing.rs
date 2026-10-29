@@ -1,5 +1,6 @@
 use std::sync::{Arc, PoisonError};
 
+use crate::chat::chat_wipe::retry_once;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
 use crate::ffi::ffi_traits::VaultError;
@@ -21,7 +22,7 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    fn forget_state_if(&self, only_epoch: Option<u64>) -> Option<u64> {
+    fn forget_state_if(&self, only_epoch: Option<u64>) -> Option<(u64, Result<(), CoreError>)> {
         let epoch = {
             let mut state = self.lock();
 
@@ -42,11 +43,12 @@ impl Session {
             epoch
         };
 
-        self.wipe_user_data();
+        let wiped = self.wipe_user_data();
+
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
-        Some(epoch)
+        Some((epoch, wiped))
     }
 
     fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
@@ -71,19 +73,30 @@ impl Session {
 
     pub fn forget(&self) -> Result<(), CoreError> {
         match self.forget_state_if(None) {
-            Some(epoch) => self.wipe_storage(epoch),
+            Some((epoch, wiped)) => {
+                let stored = retry_once("storage", || self.wipe_storage(epoch));
+
+                wiped.and(stored)
+            }
             None => Ok(()),
         }
     }
 
     pub fn unpaired_if(self: &Arc<Self>, epoch: u64) -> bool {
-        let Some(new_epoch) = self.forget_state_if(Some(epoch)) else {
+        let Some((new_epoch, wiped)) = self.forget_state_if(Some(epoch)) else {
             return false;
         };
         let session = Arc::clone(self);
 
+        if let Err(error) = wiped {
+            tracing::warn!(
+                class = error.class(),
+                "could not clear user data after a 401"
+            );
+        }
+
         self.handle.spawn_blocking(move || {
-            if let Err(error) = session.wipe_storage(new_epoch) {
+            if let Err(error) = retry_once("storage", || session.wipe_storage(new_epoch)) {
                 tracing::warn!(class = error.class(), "could not clear storage after a 401");
             }
         });

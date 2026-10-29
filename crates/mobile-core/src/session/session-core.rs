@@ -13,6 +13,7 @@ use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_traits::CredentialVault;
 use crate::pair::pair_record::Pairing;
+use crate::session::session_deliveries::Deliveries;
 pub use crate::session::session_pinned::{Cursor, Pinned};
 use crate::session::session_state::State;
 use crate::wire::wire_http::build_client;
@@ -35,6 +36,7 @@ pub struct Session {
     pub(crate) cache: Arc<CacheStore>,
     pub(crate) drafts: DraftStore,
     pub(crate) outbox: OutboxStore,
+    pub(crate) deliveries: Mutex<Deliveries>,
     pub(crate) chat_cache: ChatCache,
     pub(crate) sinks: Mutex<Vec<std::sync::Weak<crate::chat::chat_ctx::ChatCtx>>>,
     pub(crate) options: Options,
@@ -90,6 +92,7 @@ impl Session {
             cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
             drafts: DraftStore::new(options.cache_dir.clone()),
             outbox: OutboxStore::new(options.cache_dir.clone()),
+            deliveries: Mutex::default(),
             chat_cache: ChatCache::new(options.cache_dir.clone()),
             sinks: Mutex::default(),
             options,

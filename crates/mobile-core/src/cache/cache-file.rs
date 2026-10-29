@@ -43,12 +43,17 @@ pub fn write_json<T: Serialize>(dir: &str, file: &str, value: &T) -> Result<(), 
     })
 }
 
+/* the temp file goes too: a failed write can leave one behind */
 pub fn remove(dir: &str, file: &str) -> Result<(), CoreError> {
-    match std::fs::remove_file(Path::new(dir).join(file)) {
-        Ok(()) => Ok(()),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
-        Err(error) => Err(storage(file, &error)),
+    for name in [file.to_owned(), format!("{file}.tmp")] {
+        match std::fs::remove_file(Path::new(dir).join(&name)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == ErrorKind::NotFound => {}
+            Err(error) => return Err(storage(&name, &error)),
+        }
     }
+
+    Ok(())
 }
 
 #[cfg(test)]

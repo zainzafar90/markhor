@@ -70,6 +70,10 @@ impl Session {
             tracing::warn!(class = error.class(), "could not clear the cache");
         }
 
+        if let Err(error) = self.chat_cache.clear(epoch) {
+            tracing::warn!(class = error.class(), "could not clear the chat cache");
+        }
+
         Ok(())
     }
 

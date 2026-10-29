@@ -30,7 +30,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         } => RowBody::User {
             text: text.clone(),
             attachments: attachments.iter().map(view).collect(),
-            state: send_state(*status)?,
+            state: send_state(*status),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
         },

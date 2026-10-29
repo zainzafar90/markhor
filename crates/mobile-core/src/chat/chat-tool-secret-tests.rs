@@ -1,0 +1,65 @@
+use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::ids::{BlobId, BlockId};
+
+use crate::chat::chat_delivery_kit::{down, ok, rig};
+
+fn tool(input: &str, output: Option<&str>, blob: Option<BlobId>) -> Block {
+    Block {
+        block_id: BlockId("tool:t1".into()),
+        ordinal: 1,
+        command_id: None,
+        run_id: None,
+        rewound: None,
+        kind: BlockKind::Tool {
+            tool_id: "t1".into(),
+            name: "Bash".into(),
+            input_preview: input.into(),
+            input_blob_id: None,
+            is_error: None,
+            output_preview: output.map(str::to_owned),
+            blob_id: blob,
+        },
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn previews_hide_the_pairing_token_and_secret_looking_values() {
+    let rig = rig(|_, _| down());
+
+    rig.ctx.lock().live.blocks.upsert(tool(
+        "curl -H 'Authorization: Bearer abcdef0123456789' tok-in-input",
+        Some("ghp_abcdefghijklmnopqrstuvwxyz and tok in output"),
+        None,
+    ));
+
+    let detail = rig.ctx.tool_detail_real("tool:t1").await.unwrap();
+    let output = detail.output.unwrap();
+
+    assert!(!detail.input.contains("abcdef0123456789"));
+    assert!(!output.contains("ghp_abcdef"));
+    assert!(detail.input.contains("[hidden]") && output.contains("[hidden]"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn blob_text_is_masked_before_it_leaves_the_core() {
+    let rig = rig(|_, _| ok("password=hunter2hunter2 sk-abcdefghijklmnopqrstuv tok"));
+    let blob = BlobId("blob-1".into());
+
+    rig.ctx
+        .lock()
+        .live
+        .blocks
+        .upsert(tool("ls", Some("short"), Some(blob)));
+
+    let output = rig
+        .ctx
+        .tool_detail_real("tool:t1")
+        .await
+        .unwrap()
+        .output
+        .unwrap();
+
+    assert!(!output.contains("hunter2hunter2"));
+    assert!(!output.contains("sk-abcdef"));
+    assert!(!output.split_whitespace().any(|word| word == "tok"));
+}

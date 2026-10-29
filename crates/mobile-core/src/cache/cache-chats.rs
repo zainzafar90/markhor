@@ -54,6 +54,15 @@ impl ChatCache {
     }
 
     fn book<'a>(&self, state: &'a mut State, origin: &str) -> Result<&'a mut Book, CoreError> {
+        /* a book loaded for another server is never reused */
+        if state
+            .book
+            .as_ref()
+            .is_some_and(|book| book.origin != origin)
+        {
+            state.book = None;
+        }
+
         if state.book.is_none() {
             let found = if self.dir.is_empty() {
                 None

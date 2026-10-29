@@ -25,9 +25,27 @@ pub fn is_unknown_outcome(failure: &Failure) -> bool {
     }
 }
 
-pub async fn retry_idempotent<T, S, SFut, W, WFut>(mut send: S, mut wait: W) -> RetryOutcome<T>
+pub async fn retry_idempotent<T, S, SFut, W, WFut>(mut send: S, wait: W) -> RetryOutcome<T>
 where
     S: FnMut() -> SFut,
+    SFut: Future<Output = ApiResult<T>>,
+    W: FnMut(u64) -> WFut,
+    WFut: Future<Output = ()>,
+{
+    retry_while(|| Some(()), |()| send(), wait)
+        .await
+        .unwrap_or_else(|| RetryOutcome::Exhausted(Failure::unknown("stopped")))
+}
+
+/* gate runs before every attempt; None stops without another request */
+pub async fn retry_while<C, T, G, S, SFut, W, WFut>(
+    mut gate: G,
+    mut send: S,
+    mut wait: W,
+) -> Option<RetryOutcome<T>>
+where
+    G: FnMut() -> Option<C>,
+    S: FnMut(C) -> SFut,
     SFut: Future<Output = ApiResult<T>>,
     W: FnMut(u64) -> WFut,
     WFut: Future<Output = ()>,
@@ -35,17 +53,18 @@ where
     let mut last = Failure::unknown("no attempt was made");
 
     for attempt in 0..MAX_ATTEMPTS {
-        let failure = match send().await {
-            Ok(value) => return RetryOutcome::Ok(value),
+        let context = gate()?;
+        let failure = match send(context).await {
+            Ok(value) => return Some(RetryOutcome::Ok(value)),
             Err(failure) => failure,
         };
 
         if failure.is_unauthorized() {
-            return RetryOutcome::Unauthorized;
+            return Some(RetryOutcome::Unauthorized);
         }
 
         if !is_unknown_outcome(&failure) {
-            return RetryOutcome::Failed(failure);
+            return Some(RetryOutcome::Failed(failure));
         }
 
         let after = match &failure {
@@ -57,7 +76,7 @@ where
         wait(after.unwrap_or_else(|| backoff_delay_ms(attempt))).await;
     }
 
-    RetryOutcome::Exhausted(last)
+    Some(RetryOutcome::Exhausted(last))
 }
 
 #[cfg(test)]

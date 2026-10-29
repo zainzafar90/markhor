@@ -1,0 +1,127 @@
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+
+use tokio::runtime::Handle;
+use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use zenro_contract::ids::CommandId;
+
+use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_open::open;
+use crate::ffi::ffi_listener::Notifier;
+use crate::ffi::ffi_records::ConnectionState;
+use crate::ffi::ffi_records_chat::SendState;
+use crate::pair::pair_record::Pairing;
+use crate::session::session_core::{Options, Session};
+use crate::session::session_dispatch_kit::{NoVault, Quiet};
+use crate::wire::wire_request::{Reply, Request};
+pub use crate::wire::wire_stub::ok;
+use crate::wire::wire_stub::{Stub, gone};
+use crate::wire::wire_transport::Transport;
+
+pub const CHAT: &str = "01920000-0000-7000-8000-0000000000c1";
+pub const ORIGIN: &str = "https://phone.test";
+const ACCEPTED: &str = include_str!("../../../contract/fixtures/reply-accepted.json");
+
+pub struct Rig {
+    pub session: Arc<Session>,
+    pub ctx: Arc<ChatCtx>,
+    pub seen: Arc<Mutex<Vec<Request>>>,
+    pub dir: tempfile::TempDir,
+}
+
+pub fn accepted() -> Result<Reply, String> {
+    ok(ACCEPTED)
+}
+
+pub fn down() -> Result<Reply, String> {
+    Err("network error".to_owned())
+}
+
+/* the script answers command posts and blob reads; other routes are 404 */
+pub fn rig(
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+) -> Rig {
+    let dir = tempfile::tempdir().unwrap();
+    let options = Options {
+        user_agent: "test".into(),
+        cache_dir: dir.path().to_str().unwrap().into(),
+        allow_loopback_http: false,
+    };
+    let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
+    let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
+    let posts = AtomicUsize::new(0);
+    let stub = Stub::new(move |request, _| {
+        if request.path.ends_with("/commands") || request.path.contains("/blobs/") {
+            return script(request, posts.fetch_add(1, Ordering::SeqCst) + 1);
+        }
+
+        gone(404)
+    });
+    let seen = Arc::clone(&stub.seen);
+
+    session.install(Some(Arc::new(Transport::Stub(stub))));
+
+    {
+        let mut state = session.lock();
+
+        state.pairing = Some(Pairing {
+            origin: ORIGIN.into(),
+            token: Some("tok".into()),
+        });
+        state.connection = ConnectionState::Connected;
+    }
+
+    let ctx = open(Arc::clone(&session), CHAT).unwrap();
+
+    Rig {
+        session,
+        ctx,
+        seen,
+        dir,
+    }
+}
+
+pub fn command(text: &str) -> SubmitCommand {
+    SubmitCommand {
+        command_id: CommandId::new_v7(),
+        kind: CommandKind::QueueNext,
+        text: text.into(),
+        settings: CommandSettings::default(),
+        expected_run_id: None,
+        expected_environment_id: None,
+        attachments: Vec::new(),
+        images_as_files: false,
+    }
+}
+
+impl Rig {
+    pub fn posts(&self) -> usize {
+        self.commands().len()
+    }
+
+    pub fn commands(&self) -> Vec<String> {
+        self.seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .filter(|request| request.path.ends_with("/commands"))
+            .filter_map(|request| request.body.clone())
+            .collect()
+    }
+
+    pub fn state_of(&self, id: &CommandId) -> Option<SendState> {
+        self.ctx
+            .lock()
+            .live
+            .pending
+            .iter()
+            .find(|each| each.command.command_id == *id)
+            .map(|each| each.state)
+    }
+}
+
+/* the whole eight-attempt backoff, on a paused clock */
+pub async fn exhaust() {
+    tokio::time::sleep(Duration::from_secs(200)).await;
+}
