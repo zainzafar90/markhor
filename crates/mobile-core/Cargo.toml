@@ -30,6 +30,7 @@ url = "2"
 tracing.workspace = true
 uuid.workspace = true
 zenro-contract = { path = "../contract" }
+pulldown-cmark = { version = "0.13.5", default-features = false }
 
 [lints]
 workspace = true

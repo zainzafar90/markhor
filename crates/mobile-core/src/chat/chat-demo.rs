@@ -180,5 +180,5 @@ pub fn seed(chat: &ConversationSummary, lab_chat: bool) -> Seed {
 }
 
 pub fn streaming_words() -> Vec<&'static str> {
-    "I found the flaky assertion. The sync test reads the clock twice, so it races. I pinned the clock in the fixture and reran the suite ten times with no failures.".split(' ').collect()
+    "I found the flaky `assertion`. The sync test **reads the clock twice**, so it races. I pinned the clock in the fixture and reran the suite ten times, see [the log](https://zenro.test/log) for details.".split(' ').collect()
 }

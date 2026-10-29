@@ -2,12 +2,13 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use crate::chat::chat_ctx::ChatCtx;
-use crate::chat::chat_demo_rich::reply;
 use crate::ffi::ffi_records_chat::{ChatChange, RowBody, RunEndKind};
+use crate::rich::rich_model::RichBlock;
+use crate::rich::rich_stream::RichStream;
 
 const TOKEN_GAP: Duration = Duration::from_millis(40);
 
-fn step(ctx: &Arc<ChatCtx>, key: &str, words: &[&str], upto: usize, last: bool) -> bool {
+fn step(ctx: &Arc<ChatCtx>, key: &str, blocks: Vec<RichBlock>, last: bool) -> bool {
     let mut state = ctx.lock();
 
     if !state.running {
@@ -15,7 +16,7 @@ fn step(ctx: &Arc<ChatCtx>, key: &str, words: &[&str], upto: usize, last: bool) 
     }
 
     let body = RowBody::Assistant {
-        blocks: reply(&words[..upto]),
+        blocks,
         streaming: !last,
     };
 
@@ -40,12 +41,22 @@ fn step(ctx: &Arc<ChatCtx>, key: &str, words: &[&str], upto: usize, last: bool) 
 }
 
 async fn run(weak: Weak<ChatCtx>, key: String, words: Vec<&'static str>) {
-    for upto in 1..=words.len() {
+    let (mut rich, mut text) = (RichStream::default(), String::new());
+
+    for (n, word) in words.iter().enumerate() {
         let Some(ctx) = weak.upgrade() else {
             return;
         };
 
-        if !step(&ctx, &key, &words, upto, upto == words.len()) {
+        if n > 0 {
+            text.push(' ');
+        }
+
+        text.push_str(word);
+
+        let last = n + 1 == words.len();
+
+        if !step(&ctx, &key, rich.render(&text, !last), last) {
             return;
         }
 
