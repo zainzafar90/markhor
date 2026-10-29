@@ -33,12 +33,7 @@ async fn project_dir(app: &App, project: ProjectId) -> Result<std::path::PathBuf
     Ok(found.project.path.into())
 }
 
-pub async fn get_worktree_settings(
-    State(app): State<Arc<App>>,
-    Extension(asker): Extension<DeviceOwner>,
-) -> Reply<WorktreeSettings> {
-    require_owner(&app, &asker)?;
-
+pub async fn get_worktree_settings(State(app): State<Arc<App>>) -> Reply<WorktreeSettings> {
     reply(&app, "settings read", read_settings(&app.store).await)
 }
 
@@ -59,11 +54,8 @@ pub async fn post_worktree_settings(
 
 pub async fn get_env_copy(
     State(app): State<Arc<App>>,
-    Extension(asker): Extension<DeviceOwner>,
     Path(project): Path<String>,
 ) -> Reply<ProjectEnvCopy> {
-    require_owner(&app, &asker)?;
-
     let project = ProjectId(parse_id(app.environment_id(), &project)?);
 
     reply(

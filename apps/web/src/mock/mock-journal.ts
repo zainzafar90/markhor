@@ -33,6 +33,7 @@ export type MockConversation = {
   cwd: string;
   requestedTitle: string | null;
   requestedCwd: string | null;
+  requestedBranch?: string;
   harness: Harness;
   subagents: Subagents;
   defaultModel: string;

@@ -58,6 +58,7 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
         acp_agent: facts.acp_agent.clone(),
         base: None,
         reuse_worktree: None,
+        branch: None,
     };
     let base = scratch_stored(ctx.data_dir, &create, title, facts.harness)?;
     let stored = match ctx.folder {

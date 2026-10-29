@@ -16,6 +16,7 @@ import {
 } from "./worktree-setup-model.ts";
 import { useWorktreeAction } from "../actions/use-worktree-action.ts";
 import { setupQuery } from "../worktree-queries.ts";
+import { setupVisible } from "./worktree-setup-view.ts";
 import "./worktree-setup.css";
 
 const cancel = (api: ZenroApi, conversationId: string) => api.cancelWorktreeSetup(conversationId);
@@ -39,14 +40,15 @@ export function WorktreeSetupCard(props: { conversationId: string }): ReactEleme
   const session = useAppSession();
   const notice = useCreateNotice(props.conversationId);
   const query = useQuery(setupQuery(session, props.conversationId));
-  const stop = useWorktreeAction(session, cancel);
-  const again = useWorktreeAction(session, rerun);
+  const refresh = { conversationId: props.conversationId };
+  const stop = useWorktreeAction(session, cancel, undefined, refresh);
+  const again = useWorktreeAction(session, rerun, undefined, refresh);
   const steps = query.data?.steps ?? [];
   const running = setupRunning(steps);
   const quiet = steps.length > 0 && setupSettled(steps) && !setupFailed(steps);
   const failure = [stop.state, again.state].find((state) => state.kind === "failed");
 
-  if (steps.length === 0 && notice === null) {
+  if (!setupVisible(steps, notice, query.error)) {
     return null;
   }
 
@@ -60,6 +62,19 @@ export function WorktreeSetupCard(props: { conversationId: string }): ReactEleme
         <p className="wt-notice" role="status">
           {notice}
         </p>
+      )}
+      {query.isError && (
+        <div role="alert">
+          <p className="form-error">Couldn't read setup status: {query.error.message}</p>
+          <button
+            type="button"
+            className="button small quiet"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            Retry
+          </button>
+        </div>
       )}
       {quiet ? (
         <p className="wt-setup-line">{setupSummary(steps)}</p>

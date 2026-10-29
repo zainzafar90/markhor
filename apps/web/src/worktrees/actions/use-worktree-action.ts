@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { ApiResult, ZenroApi } from "../../api/zenro-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import { envRootKey } from "../../environments/env-query-keys.ts";
+import { refreshWorktreeAction, type ActionRefresh } from "./worktree-action-refresh.ts";
 import { refusalText } from "./worktree-refusal-text.ts";
 
 export type ActionState<T> =
@@ -12,13 +12,13 @@ export type ActionState<T> =
   | { kind: "failed"; message: string }
   | { kind: "done"; value: T };
 
-/* one server call; every cached read of the server refreshes after */
+/* one server call; affected cached reads refresh after */
 export function useWorktreeAction<A extends unknown[], T>(
   session: AppSession,
   call: (api: ZenroApi, ...args: A) => Promise<ApiResult<T>>,
   onDone?: (value: T) => void,
   /* false for reads like a dry run */
-  refresh = true,
+  refresh: false | ActionRefresh | ((value: T) => ActionRefresh) = false,
 ): { state: ActionState<T>; run(...args: A): void; reset(): void } {
   const queryClient = useQueryClient();
   const [state, setState] = useState<ActionState<T>>({ kind: "idle" });
@@ -35,7 +35,11 @@ export function useWorktreeAction<A extends unknown[], T>(
         setState({ kind: "done", value: result.value });
 
         if (refresh) {
-          void queryClient.invalidateQueries({ queryKey: envRootKey(session.environment.key) });
+          void refreshWorktreeAction(
+            queryClient,
+            session.environment.key,
+            typeof refresh === "function" ? refresh(result.value) : refresh,
+          );
         }
 
         onDone?.(result.value);

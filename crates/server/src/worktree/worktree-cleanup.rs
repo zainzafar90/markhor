@@ -39,6 +39,7 @@ pub async fn apply_rules(
         dry_run,
         removed: Vec::new(),
         kept: Vec::new(),
+        skipped: Vec::new(),
     };
 
     for (record, reason) in decided {
@@ -65,7 +66,7 @@ pub async fn apply_rules(
 }
 
 /* idle only for settled chats */
-async fn reason_for(
+pub(super) async fn reason_for(
     record: &Worktree,
     settings: &Settings,
 ) -> Result<Option<CleanupReason>, OpError> {

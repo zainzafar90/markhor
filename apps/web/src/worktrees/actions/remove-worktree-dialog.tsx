@@ -22,7 +22,11 @@ function ForceForm(props: {
   const id = useId();
   const { worktree } = props;
   const [typed, setTyped] = useState("");
-  const { state, run } = useWorktreeAction(props.session, force, () => props.onClose());
+  const { state, run } = useWorktreeAction(props.session, force, () => props.onClose(), {
+    worktreeId: worktree.worktree_id,
+    conversationId: worktree.conversation_id,
+    projectId: worktree.project_id,
+  });
   const body = forceRemoveBody(worktree, typed);
   const unknown = worktree.uncommitted === null || worktree.unpushed === null;
 
@@ -80,11 +84,20 @@ function AskForm(props: {
   onClose(): void;
 }): ReactElement {
   const { worktree } = props;
-  const { state, run } = useWorktreeAction(props.session, remove, (reply) => {
-    if (reply.outcome === "removed") {
-      props.onClose();
-    }
-  });
+  const { state, run } = useWorktreeAction(
+    props.session,
+    remove,
+    (reply) => {
+      if (reply.outcome === "removed") {
+        props.onClose();
+      }
+    },
+    {
+      worktreeId: worktree.worktree_id,
+      conversationId: worktree.conversation_id,
+      projectId: worktree.project_id,
+    },
+  );
   const kept = state.kind === "done" && state.value.outcome === "kept" ? state.value : null;
 
   return (

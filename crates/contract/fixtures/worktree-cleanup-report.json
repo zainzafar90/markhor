@@ -19,5 +19,11 @@
         "run_active"
       ]
     }
+  ],
+  "skipped": [
+    {
+      "worktree_id": "01920000-0000-7000-8000-000000002002",
+      "reason": "Worktree is busy; nothing was removed"
+    }
   ]
 }

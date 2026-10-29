@@ -17,6 +17,7 @@ export type ChatPlacement = {
   acpAgent?: string;
   /* worktree chats: the ref to branch from */
   base?: string;
+  branch?: string;
   /* worktree chats: continue in this idle worktree */
   reuseWorktree?: string;
 };
@@ -42,6 +43,7 @@ export async function createConversation(
         project_id: placement.projectId,
         mode: placement.mode,
         ...(placement.base === undefined ? {} : { base: placement.base }),
+        ...(placement.branch === undefined ? {} : { branch: placement.branch }),
         ...(placement.reuseWorktree === undefined
           ? {}
           : { reuse_worktree: placement.reuseWorktree }),

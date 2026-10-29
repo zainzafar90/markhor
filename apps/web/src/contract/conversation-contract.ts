@@ -88,6 +88,7 @@ export type CreateConversation = {
   subagents?: Subagents | null;
   /* branch or commit; absent uses checked-out head */
   base?: string;
+  branch?: string;
   /* worktree mode: continue in this idle worktree instead */
   reuse_worktree?: string;
 };
@@ -158,9 +159,10 @@ export function readCreateConversation(value: unknown): CreateConversation {
     value,
     "create",
     ["conversation_id", "title", "cwd"],
-    ["harness", "acp_agent", "project_id", "mode", "subagents", "base", "reuse_worktree"],
+    ["harness", "acp_agent", "project_id", "mode", "subagents", "base", "branch", "reuse_worktree"],
   );
   const base = readOptionalStr(body, "base");
+  const branch = readOptionalStr(body, "branch");
   const reuse = readOptionalUuid(body, "reuse_worktree");
 
   return {
@@ -173,6 +175,7 @@ export function readCreateConversation(value: unknown): CreateConversation {
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
     subagents: body.nullableOneOf("subagents", SUBAGENTS),
     ...(base !== null && { base }),
+    ...(branch !== null && { branch }),
     ...(reuse !== null && { reuse_worktree: reuse }),
   };
 }

@@ -8,7 +8,7 @@ use support::devices::{as_device, guest_device, start};
 use support::workspace::{error_code, home, make_repo, open_project, worktree_chat};
 
 #[tokio::test]
-async fn guests_cannot_read_settings_or_change_worktree_ownership() {
+async fn guests_read_settings_but_cannot_change_worktree_ownership() {
     let (_dir, server) = start();
     let owner = server.client();
     let guest = guest_device(&server, &owner, "").await;
@@ -22,7 +22,16 @@ async fn guests_cannot_read_settings_or_change_worktree_ownership() {
         "/v1/settings/worktrees".to_owned(),
         format!("/v1/projects/{project}/worktree-env-copy"),
     ] {
-        assert_eq!(error_code(&guest.get(&path).await), "owner_only", "{path}");
+        let view = guest.get(&path).await;
+        let expected = owner.get(&path).await;
+
+        assert_eq!(view.status, 200, "{path}: {}", view.body);
+        assert_eq!(view.value(), expected.value(), "{path}");
+        assert_eq!(
+            error_code(&guest.post(&path, &json!({})).await),
+            "owner_only",
+            "{path}"
+        );
     }
 
     for path in [

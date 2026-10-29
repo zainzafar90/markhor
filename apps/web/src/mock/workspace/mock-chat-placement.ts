@@ -42,8 +42,9 @@ export function attachMockWorktree(
   conversation: MockConversation,
   project: MockProject,
   base?: string,
+  branch?: string,
 ): void {
-  const worktree = addMockWorktree(journal, project, conversation.id, "folder", { base });
+  const worktree = addMockWorktree(journal, project, conversation.id, "folder", { base, branch });
 
   conversation.worktreeId = worktree.worktree_id;
   conversation.cwd = worktree.path;

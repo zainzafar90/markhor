@@ -109,6 +109,7 @@ pub fn replay(
         && existing.stored.acp_agent == body.acp_agent
         && existing.stored.project_id == body.project_id
         && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder)
+        && crate::conversation::worktree_branch::matches_original(conn, body)?
         && existing.created_subagents == requested_subagents(body, harness);
 
     if !same {

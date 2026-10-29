@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { BranchIcon } from "../art/icon.tsx";
@@ -8,6 +8,7 @@ import { baseName } from "../projects/project-rules.ts";
 import { worktreeBadge, type WorktreeBadge } from "./worktree-badge.ts";
 import { WorktreeDialogs, useWorktreeDialog } from "./actions/worktree-dialogs.tsx";
 import { WORKTREE_STATE_LABEL, worktreeCounts } from "./worktree-labels.ts";
+import { WorktreeMergeDialog } from "./worktree-merge-dialog.tsx";
 import { WorktreeItemMenu } from "./worktree-item-menu.tsx";
 import { sizeLabel } from "./worktree-size.ts";
 
@@ -33,6 +34,7 @@ export function WorktreeItem(props: {
 }): ReactElement {
   const { worktree } = props;
   const [dialog, setDialog] = useWorktreeDialog();
+  const [merging, setMerging] = useState(false);
   const age = relativeTime(worktree.created_at, props.now);
   const badge = worktreeBadge(worktree, props.lastActivity, props.now, props.idleDays);
   const branchOnly = worktree.kind === "branch";
@@ -72,8 +74,19 @@ export function WorktreeItem(props: {
         >
           Remove
         </button>
-        <WorktreeItemMenu worktree={worktree} onDialog={setDialog} />
+        <WorktreeItemMenu
+          worktree={worktree}
+          onDialog={setDialog}
+          onMerge={() => setMerging(true)}
+        />
       </div>
+      {merging && (
+        <WorktreeMergeDialog
+          session={props.session}
+          worktree={worktree}
+          onClose={() => setMerging(false)}
+        />
+      )}
       <WorktreeDialogs
         dialog={dialog}
         session={props.session}

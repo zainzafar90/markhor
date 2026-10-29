@@ -38,6 +38,7 @@ pub fn write_import(
         acp_agent: None,
         base: None,
         reuse_worktree: None,
+        branch: None,
     };
     let stored = Stored {
         title: tail.title.clone(),

@@ -55,6 +55,7 @@ pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateCon
         acp_agent: None,
         base: None,
         reuse_worktree: None,
+        branch: None,
     }
 }
 

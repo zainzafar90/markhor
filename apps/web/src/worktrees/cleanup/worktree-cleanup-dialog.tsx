@@ -48,6 +48,19 @@ function PlanList(props: { plan: CleanupPlan; done: boolean }): ReactElement {
           </ul>
         </section>
       )}
+      {plan.skipped.length > 0 && (
+        <section className="cleanup-group">
+          <h3 className="label">Skipped · {plan.skipped.length}</h3>
+          <ul className="cleanup-rows">
+            {plan.skipped.map((row) => (
+              <li key={row.worktree_id}>
+                <span className="cleanup-branch">{row.worktree_id}</span>
+                <span className="cleanup-path">{row.reason}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {plan.count === 0 && (
         <p className="modal-text">
           {props.done ? "Nothing was removed." : "Nothing qualifies for cleanup right now."}
@@ -71,7 +84,9 @@ export function CleanupDialog(props: {
   onClose(): void;
 }): ReactElement {
   const dry = useWorktreeAction(props.session, cleanup, undefined, false);
-  const real = useWorktreeAction(props.session, cleanup);
+  const real = useWorktreeAction(props.session, cleanup, undefined, (report) => ({
+    cleanup: report,
+  }));
   const scope = props.projectId === null ? {} : { project_id: props.projectId };
   const { run: runDry } = dry;
   const shown = real.state.kind === "done" ? real.state : dry.state;
@@ -108,7 +123,7 @@ export function CleanupDialog(props: {
             type="button"
             className="button primary"
             disabled={busy || plan === null || plan.count === 0}
-            onClick={() => real.run({ dry_run: false, ...scope })}
+            onClick={() => plan !== null && real.run({ dry_run: false, ids: plan.ids, ...scope })}
           >
             {real.state.kind === "busy" ? "Removing…" : `Remove ${plan?.count ?? 0}`}
           </button>

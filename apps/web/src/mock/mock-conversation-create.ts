@@ -6,6 +6,7 @@ import type { BaseFetch } from "../contract/worktree-base-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { namedBranchProblem } from "./workspace/mock-worktree-named-create.ts";
 import { continueInWorktree, mockBaseFetch, reusableFor } from "./workspace/mock-worktree-reuse.ts";
 import {
   attachMockWorktree,
@@ -34,6 +35,7 @@ function newMockConversation(body: CreateConversation, placement: Placement): Mo
     cwd: cwdFor(body, placement),
     requestedTitle: body.title,
     requestedCwd: body.cwd,
+    requestedBranch: body.branch,
     harness: placement.harness,
     subagents: body.subagents ?? (placement.harness === "codex" ? "off" : "on"),
     defaultModel: "default",
@@ -56,6 +58,7 @@ function sameBody(existing: MockConversation, body: CreateConversation, harness:
   return (
     existing.requestedTitle === body.title &&
     existing.requestedCwd === body.cwd &&
+    (body.branch === undefined || existing.requestedBranch === body.branch) &&
     existing.harness === harness &&
     existing.projectId === body.project_id &&
     existing.mode === body.mode
@@ -112,6 +115,12 @@ export function createMockConversation(
         );
   }
 
+  const branchProblem = namedBranchProblem(journal, body);
+
+  if (branchProblem !== null) {
+    return rejection(journal, "invalid", branchProblem);
+  }
+
   const reuseResult = reusableFor(journal, body);
 
   if (reuseResult.kind !== "ok") {
@@ -143,7 +152,7 @@ export function createMockConversation(
   if (project !== null && body.mode === "worktree" && reuse !== null) {
     continueInWorktree(conversation, reuse);
   } else if (project !== null && body.mode === "worktree") {
-    attachMockWorktree(journal, conversation, project, body.base);
+    attachMockWorktree(journal, conversation, project, body.base, body.branch);
   }
 
   touchMockProject(journal, conversation.projectId);

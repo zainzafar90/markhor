@@ -2,11 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
+import { devicesQuery } from "../../devices/devices-queries.ts";
 import { useEnvironments } from "../../environments/environments-context.tsx";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { WorktreeEnvCopy } from "./worktree-env-copy.tsx";
 import { worktreeSettingsQuery } from "../worktree-queries.ts";
 import { WorktreeSettingsForm } from "./worktree-settings-form.tsx";
+import { canEditWorktreeSettings } from "./worktree-settings-access.ts";
 import "./worktree-settings.css";
 import "../worktree-fields.css";
 
@@ -35,6 +37,8 @@ function ServerPick(props: {
 
 function Panel(props: { session: AppSession }): ReactElement {
   const query = useQuery(worktreeSettingsQuery(props.session));
+  const devices = useQuery(devicesQuery(props.session));
+  const readOnly = !canEditWorktreeSettings(devices.data);
 
   if (query.isPending) {
     return <p className="modal-text">Reading settings…</p>;
@@ -43,20 +47,27 @@ function Panel(props: { session: AppSession }): ReactElement {
   if (query.isError) {
     return (
       <p className="modal-text" role="status">
-        Read-only here: {query.error.message}
+        Couldn't read settings: {query.error.message}
       </p>
     );
   }
 
   return (
     <>
+      {readOnly && <p className="modal-text">Read-only: only owner devices can change settings.</p>}
+      {devices.isError && (
+        <p className="form-error" role="alert">
+          {devices.error.message}
+        </p>
+      )}
       <WorktreeSettingsForm
         key={props.session.environment.key}
         session={props.session}
         settings={query.data}
+        readOnly={readOnly}
       />
       <h3 className="wt-section label">Files copied into new worktrees</h3>
-      <WorktreeEnvCopy session={props.session} />
+      <WorktreeEnvCopy session={props.session} readOnly={readOnly} />
     </>
   );
 }

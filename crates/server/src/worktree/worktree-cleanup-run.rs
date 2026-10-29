@@ -13,6 +13,10 @@ pub async fn run_cleanup(
     ctx: &WorktreeCtx,
     request: CleanupRequest,
 ) -> Result<CleanupReport, OpError> {
+    if let Some(ids) = request.ids {
+        return confirmed::run_confirmed(ctx, ids, request.project_id, request.dry_run).await;
+    }
+
     if !request.dry_run {
         reconcile_at_boot(ctx.clone()).await;
     }
@@ -36,3 +40,10 @@ pub async fn run_cleanup(
 
     apply_rules(ctx, records, request.dry_run).await
 }
+
+#[cfg(test)]
+#[path = "worktree-cleanup-confirm-tests.rs"]
+mod tests;
+
+#[path = "worktree-cleanup-confirmed.rs"]
+mod confirmed;

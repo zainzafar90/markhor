@@ -47,3 +47,6 @@ pub mod title;
 
 #[path = "conversation-unarchive.rs"]
 pub mod unarchive;
+
+#[path = "conversation-worktree-branch.rs"]
+pub mod worktree_branch;

@@ -37,7 +37,7 @@ async fn git_creation_and_env_copy_stay_on_the_pinned_root_after_a_swap() {
         copy_paths: &[],
     };
 
-    create(&request, &base, &pin).await.unwrap();
+    create(&request, &base, &pin, None).await.unwrap();
     std::fs::write(world.project.join(".env"), "TEST=1").unwrap();
 
     let target = pin.folder().unwrap();

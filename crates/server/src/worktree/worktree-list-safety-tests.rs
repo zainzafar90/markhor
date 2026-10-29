@@ -45,6 +45,7 @@ async fn listing_never_removes_a_merged_archived_worktree() {
     let cleaned = run_cleanup(
         &world.ctx,
         CleanupRequest {
+            ids: None,
             project_id: Some(row.project_id),
             dry_run: false,
         },
