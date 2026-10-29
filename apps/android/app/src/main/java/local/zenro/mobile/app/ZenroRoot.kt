@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import local.zenro.mobile.core.ConnectionState
 import local.zenro.mobile.core.InboxSnapshot
 import local.zenro.mobile.chat.ChatScreen
@@ -79,12 +80,18 @@ private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, inbox: I
     }
 
     val open = chatId
+    val wide = LocalConfiguration.current.screenWidthDp >= SPLIT_DP
 
-    if (open == null) {
+    if (wide) {
+        SplitPanes(model, launch, sheet, onSheet, open, staged, holder) { chatId = it }
+    } else if (open == null) {
         holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { chatId = it }) }
     } else {
         ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { chatId = null }, onOpenChat = { chatId = it })
     }
 }
+
+/* two columns from this width, as on iPad */
+private const val SPLIT_DP = 700
 
 private const val LAB_CHAT = "lab-600"

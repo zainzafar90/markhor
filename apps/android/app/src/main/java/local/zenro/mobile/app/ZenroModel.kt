@@ -142,7 +142,7 @@ class ZenroModel(private val app: Application) : ClientListener {
         }
     }
 
-    private suspend fun <T> call(step: String, work: suspend (ZenroClient) -> T): Result<T> {
+    internal suspend fun <T> call(step: String, work: suspend (ZenroClient) -> T): Result<T> {
         val held = client ?: return Result.failure(IllegalStateException("not started"))
 
         return try {

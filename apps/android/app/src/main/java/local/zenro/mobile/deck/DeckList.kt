@@ -24,7 +24,7 @@ import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
 
 @Composable
-fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: Modifier = Modifier) {
+fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, openId: String? = null, modifier: Modifier = Modifier) {
     val rows = remember(inbox.cards) { deckRows(inbox.cards) }
     var shelfOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -36,7 +36,7 @@ fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: 
         items(rows, key = { it.key }) { row ->
             when (row) {
                 is DeckRow.Header -> DeckSectionHeader(row.group.title, row.count)
-                is DeckRow.Item -> SwipeCard(row.card, nowMs, false, actions)
+                is DeckRow.Item -> SwipeCard(row.card, nowMs, false, actions, row.card.id == openId)
             }
         }
 
@@ -47,7 +47,7 @@ fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: 
         }
 
         if (shelfOpen) {
-            items(inbox.shelf, key = { "shelf:${it.id}" }) { SwipeCard(it, nowMs, true, actions) }
+            items(inbox.shelf, key = { "shelf:${it.id}" }) { SwipeCard(it, nowMs, true, actions, it.id == openId) }
         } else if (rows.isEmpty()) {
             item(key = "empty") { DeckEmpty(Modifier.fillParentMaxHeight(0.6f)) }
         }
@@ -55,7 +55,7 @@ fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: 
 }
 
 @Composable
-private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: DeckActions) {
+private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: DeckActions, open: Boolean) {
     val primary = if (shelved) {
         SwipeAction("Unshelve", Icon.Inbox) { actions.unshelve(card) }
     } else if (card.status == CardStatus.WORKING) {
@@ -70,6 +70,7 @@ private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: D
             card = card,
             nowMs = nowMs,
             shelved = shelved,
+            open = open,
             onOpen = { actions.open(card) },
             onPeek = { actions.peek(card) },
         )

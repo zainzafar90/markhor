@@ -40,19 +40,19 @@ import local.zenro.mobile.design.ZText
 private val appScope = MainScope()
 
 @Composable
-fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
-    BackHandler(onBack = onBack)
+fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit, showBack: Boolean = true) {
+    BackHandler(enabled = showBack, onBack = onBack)
 
     val opened = remember(chatId) { model.openChat(chatId) }
 
     opened.fold(
-        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat) },
+        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack) },
         onFailure = { ChatOpenFailed(it, onBack) },
     )
 }
 
 @Composable
-private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit) {
+private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit, showBack: Boolean) {
     val context = LocalContext.current
     val actions = remember(chat) { ChatActions(chat.handle) }
     val composer = remember(chat) { ComposerModel(chat, actions, appScope, context.applicationContext) }
@@ -75,7 +75,7 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, onOpenChat)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
-            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } })
+            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack)
 
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 

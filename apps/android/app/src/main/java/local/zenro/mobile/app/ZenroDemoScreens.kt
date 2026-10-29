@@ -20,6 +20,7 @@ fun sheetForScreen(screen: String?, inbox: InboxSnapshot): Sheet? {
         "stop" -> inbox.cards.firstOrNull { it.status == CardStatus.WORKING }?.let { Sheet.Stop(it.id) }
         "usage" -> Sheet.Usage
         "settings" -> Sheet.Settings
+        "new-chat", "new-chat-picker", "new-chat-filled" -> Sheet.NewChat(screen)
         "peek" -> inbox.cards.firstOrNull { it.ask == null }?.let { Sheet.Peek(it.id) }
         else -> null
     }

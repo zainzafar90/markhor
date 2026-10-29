@@ -25,12 +25,16 @@ import local.zenro.mobile.design.agentLabel
 
 /* one-line bold title, muted "project · agent" under it */
 @Composable
-fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit) {
+fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit, showBack: Boolean = true) {
     val colors = Design.colors
 
     Column(Modifier.fillMaxWidth().background(colors.ground)) {
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconTap(Icon.ChevronLeft, "Back", onBack)
+            if (showBack) {
+                IconTap(Icon.ChevronLeft, "Back", onBack)
+            } else {
+                Spacer(Modifier.padding(start = 16.dp))
+            }
 
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                 ZText(header?.title ?: "Chat", TextKind.BodyStrong, colors.text, maxLines = 1)

@@ -5,6 +5,7 @@ sealed interface Sheet {
     data object None : Sheet
     data object Usage : Sheet
     data object Settings : Sheet
+    data class NewChat(val fixture: String = "") : Sheet
     data class Approval(val chatId: String) : Sheet
     data class Question(val chatId: String) : Sheet
     data class Peek(val chatId: String) : Sheet
@@ -15,6 +16,7 @@ fun Sheet.encode(): String = when (this) {
     Sheet.None -> ""
     Sheet.Usage -> "usage"
     Sheet.Settings -> "settings"
+    is Sheet.NewChat -> "newchat:$fixture"
     is Sheet.Approval -> "approval:$chatId"
     is Sheet.Question -> "question:$chatId"
     is Sheet.Peek -> "peek:$chatId"
@@ -28,6 +30,7 @@ fun decodeSheet(text: String): Sheet {
     return when {
         text == "usage" -> Sheet.Usage
         text == "settings" -> Sheet.Settings
+        kind == "newchat" -> Sheet.NewChat(id)
         id.isEmpty() -> Sheet.None
         kind == "approval" -> Sheet.Approval(id)
         kind == "question" -> Sheet.Question(id)
