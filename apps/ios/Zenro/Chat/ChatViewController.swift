@@ -61,7 +61,7 @@ final class ChatViewController: UIViewController {
     }
 
     func refreshComposer() {
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
     }
 
     private var quickAllowed: Bool {

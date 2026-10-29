@@ -123,6 +123,31 @@ impl OutboxStore {
             .collect())
     }
 
+    /* originals an older build replaced: the server must not replace them again */
+    pub fn bound(&self, origin: &str, pairing_id: &str) -> Result<Vec<String>, CoreError> {
+        Ok(self
+            .pending(origin)?
+            .into_iter()
+            .filter(|each| each.belongs_to(pairing_id) && each.replaced_by.is_some())
+            .map(|each| each.id())
+            .collect())
+    }
+
+    /* a same-origin re-pair: every record waits for the user under the new pairing */
+    pub fn rebind(&self, origin: &str, pairing_id: &str) -> Result<(), CoreError> {
+        let mut state = self.lock();
+        let mut next = self.items(&mut state)?.clone();
+
+        next.retain(|each| each.origin == origin);
+        next.iter_mut().for_each(|each| {
+            each.pairing_id = pairing_id.to_owned();
+            each.phase = Phase::Held;
+        });
+        state.generation += 1;
+
+        self.publish(&mut state, next)
+    }
+
     pub fn wipe(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
 

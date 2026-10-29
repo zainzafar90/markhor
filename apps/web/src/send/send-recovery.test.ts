@@ -94,3 +94,34 @@ test("environment_mismatch blocks without retrying", async () => {
   assert.equal(api.calls.length, 1);
   assert.equal(storage.items.size, 1);
 });
+
+test("send again on a full browser keeps the original and reports the failure", async () => {
+  const api = scriptedApi([() => rejected(409, "environment_mismatch")]);
+  const { outbox, storage } = setup(api);
+  const original = outbox.send(CONVERSATION, "keep me", ENVIRONMENT);
+
+  await settle();
+
+  const setItem = storage.setItem;
+
+  storage.setItem = () => {
+    throw new Error("QuotaExceededError");
+  };
+
+  const result = outbox.sendAgain(original.command.command_id, ENVIRONMENT);
+
+  assert.equal(result.kind, "failed");
+  assert.equal(outbox.entries().length, 1, "the original is still shown");
+  assert.equal(storage.items.size, 1, "and still saved");
+  assert.equal(api.calls.length, 1, "nothing was posted");
+
+  storage.setItem = setItem;
+
+  assert.equal(outbox.sendAgain(original.command.command_id, ENVIRONMENT).kind, "sent");
+  assert.equal(outbox.entries().length, 1, "swapped for the replacement");
+
+  const [replacement] = outbox.entries();
+
+  assert.ok(replacement?.kind === "pending");
+  assert.notEqual(replacement.command.command_id, original.command.command_id);
+});

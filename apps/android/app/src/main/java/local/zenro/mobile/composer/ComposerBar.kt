@@ -51,6 +51,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }) }
 
+        state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+
         draftProblem?.let { ZText("Drafts are not being saved on this phone.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
         model.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }

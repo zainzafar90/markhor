@@ -128,8 +128,13 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
   return {
     list,
     /* a new operation: its own record, whatever else is stored */
-    begin(chat: string, text: string | null, rewind: RewindRequest | null): UnsentHold {
-      const record = newRecord({ text, rewind });
+    begin(
+      chat: string,
+      text: string | null,
+      rewind: RewindRequest | null,
+      sendId?: string,
+    ): UnsentHold {
+      const record = newRecord({ text, rewind }, sendId);
 
       /* an intent that dies with the page is no intent */
       if (!durable && rewind !== null) {

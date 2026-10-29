@@ -102,7 +102,10 @@ async fn a_reconnect_during_the_attempts_earns_one_more_round_before_held() {
     assert_eq!(rig.posts(), 9, "the extra round went out");
     assert_eq!(
         rig.state_of(&id),
-        Some(send_state(zenro_contract::command::CommandStatus::Queued))
+        Some(send_state(
+            zenro_contract::command::CommandStatus::Queued,
+            false
+        ))
     );
 }
 

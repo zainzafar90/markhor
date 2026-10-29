@@ -8,6 +8,8 @@ export type ResendRewind = (
   request: RewindRequest,
   /* null: the rewind's own text */
   text: string | null,
+  /* a retry of a failed run sends under the shared derived id */
+  sendId?: string,
 ) => Promise<ApiResult<RewindReply>>;
 
 const NOT_KEPT =
@@ -23,8 +25,8 @@ export function resendRewind(
   deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "begin" | "remove"> },
   chat: string,
 ): ResendRewind {
-  return async (request, text) => {
-    const held = deps.unsent.begin(chat, text, request);
+  return async (request, text, sendId) => {
+    const held = deps.unsent.begin(chat, text, request, sendId);
 
     /* no durable intent, no mutation */
     if (held.kind === "unsaved") {

@@ -1,3 +1,6 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use crate::cache::cache_outbox::Phase;
 use crate::chat::chat_delivery_kit::{ORIGIN, accepted, command, down, exhaust, rig};
 use crate::ffi::ffi_records::ConnectionState;
@@ -85,4 +88,25 @@ async fn retrying_a_held_send_twice_keeps_one_id_and_delivers_once_the_server_an
             .all(|body| body.contains(&id.to_string()))
     );
     assert_eq!(rig.commands().len(), 9);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_wake_cannot_land_between_the_wake_check_and_the_hold() {
+    let rig = rig(|_, _| down());
+    let blocked = Arc::new(AtomicBool::new(false));
+    let seen = Arc::clone(&blocked);
+
+    crate::chat::chat_delivery_probe::on_gap(move |session| {
+        /* a wake needs this lock: it must wait for the hold to finish */
+        seen.store(session.deliveries.try_lock().is_err(), Ordering::SeqCst);
+    });
+
+    rig.ctx.queue_pending(command("racing")).unwrap();
+    exhaust().await;
+
+    assert!(blocked.load(Ordering::SeqCst), "the gap is serialized");
+    assert_eq!(
+        rig.session.outbox.pending(ORIGIN).unwrap()[0].phase,
+        Phase::Held
+    );
 }

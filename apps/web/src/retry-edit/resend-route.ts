@@ -1,6 +1,7 @@
 import type { Block } from "../contract/block-contract.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
 import { canRewindTo } from "../rewind/rewind-choices.ts";
+import { failedRunOf } from "./resend-failed-plan.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
@@ -32,7 +33,7 @@ export function resendGate(
     return { kind: "hidden" };
   }
 
-  if ((block.attachments ?? []).length > 0) {
+  if ((block.attachments ?? []).length > 0 && !(kind === "retry" && failedRunOf(block) !== null)) {
     return {
       kind: "off",
       reason: "This message has files. Use Rewind to here, then add them again",

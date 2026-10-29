@@ -7,7 +7,8 @@ use zenro_contract::event::{Event, ResolveAction};
 use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::write::OkReply;
 
-use crate::command::receipt::parse_uuid;
+use crate::command::derived_id::{AFTER_UNKNOWN, derive_command_id};
+use crate::command::receipt::{find_receipt, parse_uuid};
 use crate::command::status::{parse_status, set_status};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
@@ -78,6 +79,7 @@ pub fn apply_resolve(
     let (conversation_id, status, resolution) = load_state(tx, command_id)?;
 
     refuse_if_leaving(tx, conversation_id)?;
+    refuse_cancel_after_send_again(tx, command_id, action, status)?;
 
     let Decision::Apply(next) = decide(action, status, resolution.as_deref())? else {
         return Ok(());
@@ -103,6 +105,24 @@ pub fn apply_resolve(
 
     if status == CommandStatus::DispatchUnknown {
         resume_queue(tx, meta, &at, conversation_id, COMMAND_RESOLVED)?;
+    }
+
+    Ok(())
+}
+
+/* a replacement exists, so cancel is not a repeat */
+fn refuse_cancel_after_send_again(
+    tx: &Transaction<'_>,
+    command_id: CommandId,
+    action: ResolveAction,
+    status: CommandStatus,
+) -> Result<(), OpError> {
+    let replaced = find_receipt(tx, derive_command_id(AFTER_UNKNOWN, command_id))?.is_some();
+
+    if replaced && matches!(action, ResolveAction::Cancel) && status == CommandStatus::Cancelled {
+        return Err(OpError::invalid(
+            "already sent again; the new message owns it",
+        ));
     }
 
     Ok(())

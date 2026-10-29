@@ -98,6 +98,13 @@ function PendingSendRow(props: {
     (entry.state.kind === "rejected" ||
       (entry.state.kind === "blocked" && entry.state.code === "environment_mismatch"));
   const files = entry.command.attachments?.length ?? 0;
+  const [failure, setFailure] = useState<string | null>(null);
+
+  function sendAgain(environmentId: string): void {
+    const result = outbox.sendAgain(entry.command.command_id, environmentId);
+
+    setFailure(result.kind === "failed" ? result.message : null);
+  }
 
   if (landed) {
     return null;
@@ -110,6 +117,11 @@ function PendingSendRow(props: {
         {stateChip(entry.state)}
         {files > 0 && <span className="muted">{files === 1 ? "1 file" : `${files} files`}</span>}
       </div>
+      {failure !== null && (
+        <p className="message-error" role="alert">
+          {failure}
+        </p>
+      )}
       {edit && <EditInComposerActions entry={entry} />}
       {stopped && (
         <div className="message-actions">
@@ -117,7 +129,7 @@ function PendingSendRow(props: {
             <button
               type="button"
               className="button small"
-              onClick={() => outbox.sendAgain(entry.command.command_id, environment.environment_id)}
+              onClick={() => sendAgain(environment.environment_id)}
             >
               Send again as new message
             </button>

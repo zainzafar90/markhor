@@ -36,7 +36,7 @@ export const STATUS_TEXT: Record<CommandStatus, string | null> = {
   running: "Running",
   completed: null,
   failed: "Failed",
-  interrupted: "Stopped",
+  interrupted: "Run interrupted",
   dispatch_unknown: "Outcome unknown",
   cancelled: "Cancelled",
   steering: "Sent · waiting for the agent",
@@ -56,7 +56,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
   const message = useRef<HTMLElement>(null);
   const reveal = useTapReveal(message);
   const newest = useIsNewestPrompt(store, block.block_id);
-  const resend = useResend(store, block.block_id);
+  const resend = useResend(store, block);
   const draftKey = editDraftKey(store.conversationId, block.block_id);
   const [editing, setEditing] = useState(() => readEditDraft(draftKey) !== null);
 

@@ -2,11 +2,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use zenro_contract::command::CommandStatus;
-
-use crate::cache::cache_outbox::{Phase, StoredSend};
-use crate::chat::chat_project_bits::send_state;
-use crate::ffi::ffi_records_chat::SendState;
+use crate::cache::cache_outbox::StoredSend;
 use crate::session::session_core::{Pinned, Session};
 use crate::session::session_deliveries::Deliveries;
 use crate::session::session_ids::conversation_id;
@@ -120,12 +116,7 @@ impl Session {
             Some(RetryOutcome::Exhausted(failure)) => {
                 tracing::debug!(class = failure.class(), "send not confirmed");
 
-                /* a reconnect during the attempts earns one more round */
-                if self.deliveries().take_rewake() {
-                    return true;
-                }
-
-                self.give_up(&record)
+                self.give_up_unless_woken(&record)
             }
             Some(RetryOutcome::Failed(failure)) => {
                 tracing::debug!(class = failure.class(), "send refused");
@@ -134,65 +125,5 @@ impl Session {
             }
             None => true,
         }
-    }
-
-    /* only the delivery that still owns the record may delete it */
-    fn acknowledged(self: &Arc<Self>, record: &StoredSend, status: CommandStatus) -> bool {
-        match self
-            .outbox
-            .remove_if(&record.id(), Phase::Deliver, record.attempt)
-        {
-            Ok(true) => {
-                self.set_pending(record, send_state(status));
-                self.request_refresh(0);
-
-                true
-            }
-            Ok(false) => {
-                self.reload_chat(&record.conversation_id);
-
-                true
-            }
-            Err(error) => {
-                tracing::warn!(class = error.class(), "could not update the outbox");
-
-                false
-            }
-        }
-    }
-
-    fn give_up(&self, record: &StoredSend) -> bool {
-        match self.outbox.hold(&record.id(), Some(record.attempt)) {
-            Ok(held) => {
-                if held {
-                    self.set_pending(record, SendState::Unconfirmed);
-                }
-
-                true
-            }
-            Err(error) => {
-                tracing::warn!(class = error.class(), "could not update the outbox");
-
-                false
-            }
-        }
-    }
-
-    /* a sync shows the server holds these, so the phone stops keeping them */
-    pub fn release_seen(&self, seen: &[String]) {
-        if seen.is_empty() {
-            return;
-        }
-
-        if let Err(error) = self.outbox.remove_seen(seen) {
-            tracing::warn!(class = error.class(), "could not update the outbox");
-        }
-    }
-
-    fn reload_chat(&self, chat: &str) {
-        self.live_chats()
-            .iter()
-            .filter(|ctx| ctx.id == chat)
-            .for_each(|ctx| ctx.reload());
     }
 }

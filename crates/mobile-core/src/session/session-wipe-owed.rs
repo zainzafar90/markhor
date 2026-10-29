@@ -6,7 +6,9 @@ use std::sync::{MutexGuard, PoisonError};
 use crate::cache::cache_file::{read_json, remove};
 use crate::chat::chat_wipe::retry_once;
 use crate::ffi::ffi_error::CoreError;
+use crate::pair::pair_record::encode;
 use crate::session::session_core::Session;
+use crate::session::session_pairing::storage as storage_error;
 
 const FILE: &str = "wipe-owed.json";
 
@@ -58,9 +60,12 @@ impl Session {
     pub(crate) fn pay_wipe(&self) -> Result<(), CoreError> {
         let epoch = self.lock().epoch;
 
+        /* the vault goes first: the token must not outlive any other step */
         retry_once("owed", || {
-            self.wipe_user_data()?;
-            self.wipe_storage(epoch)
+            let storage = self.wipe_storage(epoch);
+            let user = self.wipe_user_data();
+
+            storage.and(user)
         })?;
 
         let removed = match self.options.cache_dir.as_str() {
@@ -73,6 +78,31 @@ impl Session {
         }
 
         removed
+    }
+
+    /* a vault that will not clear is overwritten, so the token is gone either way */
+    pub(crate) fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
+        let _gate = self
+            .vault_gate
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+
+        if self.lock().epoch != epoch {
+            return Ok(());
+        }
+
+        let wiped = self.vault.as_ref().map_or(Ok(()), |vault| {
+            vault
+                .clear()
+                .or_else(|_| vault.save(encode(None).unwrap_or_default()))
+        });
+        let cache = self.cache.clear(epoch);
+        let chats = self.chat_cache.clear(epoch);
+
+        wiped.map_err(storage_error)?;
+        chats?;
+
+        cache
     }
 
     /* the error reaches whoever tries next: resume or a new pairing */

@@ -125,3 +125,8 @@ export function stateAfter(decision: SendDecision, attempt: number, now: number)
     }
   }
 }
+
+export type SendAgainResult = { kind: "sent" } | { kind: "failed"; message: string };
+
+export const NOT_SAVED =
+  "Not sent: this browser could not save the message first. The original is kept.";

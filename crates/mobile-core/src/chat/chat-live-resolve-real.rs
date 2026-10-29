@@ -39,7 +39,14 @@ impl ChatCtx {
                 self.call_resolve(id, ResolveAction::MarkDone).await?;
             }
             (CommandStatus::DispatchUnknown, SendResolution::SendAsNew)
-            | (CommandStatus::Failed, SendResolution::Retry) => {
+                if self.lock().live.bound.contains(command_id) =>
+            {
+                return Err(CoreError::invalid(
+                    "An earlier version already sent this again. Mark it done or cancel it.",
+                ));
+            }
+            (CommandStatus::DispatchUnknown, SendResolution::SendAsNew)
+            | (CommandStatus::Failed | CommandStatus::Interrupted, SendResolution::Retry) => {
                 return self.send_again(id).await;
             }
             _ => return Err(invalid()),

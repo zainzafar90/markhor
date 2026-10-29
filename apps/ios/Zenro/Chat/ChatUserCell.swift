@@ -123,7 +123,8 @@ enum ChatSendStateText {
         case .failed: "Run failed."
         case .unconfirmed: "Not confirmed."
         case .checking: "Checking…"
-        case .dispatchUnknown: "May have run."
+        case .dispatchUnknown, .unknownReplaced: "May have run."
+        case .interrupted: "Run interrupted."
         case .cancelled: "Cancelled."
         case .sent: nil
         }
@@ -134,8 +135,9 @@ enum ChatSendStateText {
         switch state {
         case .sending: [.stop]
         case .unconfirmed: [.retry, .discard]
-        case .failed: [.retry]
+        case .failed, .interrupted: [.retry]
         case .dispatchUnknown: [.markDone, .sendAsNew, .cancel]
+        case .unknownReplaced: [.markDone, .cancel]
         default: []
         }
     }

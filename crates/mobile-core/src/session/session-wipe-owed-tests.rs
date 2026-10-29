@@ -26,6 +26,12 @@ impl CredentialVault for Flaky {
     }
 
     fn save(&self, _record: String) -> Result<(), VaultError> {
+        if self.fails.load(Ordering::SeqCst) {
+            return Err(VaultError::Transient {
+                reason: "locked".into(),
+            });
+        }
+
         *self.saved.lock().unwrap() += 1;
 
         Ok(())

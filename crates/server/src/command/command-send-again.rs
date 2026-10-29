@@ -1,12 +1,13 @@
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::Transaction;
 use zenro_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
 use zenro_contract::event::ResolveAction;
-use zenro_contract::ids::{AttachmentId, CommandId, ConversationId};
+use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::write::SendAgainReply;
 
-use crate::command::derived_id::uuid_from_digest;
-use crate::command::receipt::{find_receipt, parse_uuid};
+use crate::command::derived_id::{AFTER_FAILED, AFTER_UNKNOWN, derive_command_id};
+use crate::command::receipt::find_receipt;
 use crate::command::resolve::apply_resolve;
+use crate::command::send_again_load::{load_original, release_attachments};
 use crate::command::submit::{SubmitContext, accept};
 use crate::command::wake::{Wake, wake};
 use crate::journal::append::now;
@@ -16,24 +17,10 @@ use crate::store::open::EnvironmentMeta;
 
 /* the resolution check allows only these */
 const RESOLUTION: &str = "cancel";
-const AFTER_UNKNOWN: &[u8] = b"zenro-send-again";
-const AFTER_FAILED: &[u8] = b"zenro-retry-failed";
-
-struct Original {
-    conversation_id: ConversationId,
-    text: String,
-    model: Option<String>,
-    status: CommandStatus,
-    resolution: Option<String>,
-}
 
 struct Plan {
     derived: CommandId,
     cancel_original: bool,
-}
-
-fn derive(domain: &[u8], original: CommandId) -> CommandId {
-    CommandId(uuid_from_digest(domain, &[original.0.as_bytes()]))
 }
 
 fn plan(
@@ -43,93 +30,21 @@ fn plan(
 ) -> Result<Plan, OpError> {
     match (status, resolution) {
         (CommandStatus::DispatchUnknown, _) => Ok(Plan {
-            derived: derive(AFTER_UNKNOWN, original),
+            derived: derive_command_id(AFTER_UNKNOWN, original),
             cancel_original: true,
         }),
         (CommandStatus::Cancelled, Some(RESOLUTION)) => Ok(Plan {
-            derived: derive(AFTER_UNKNOWN, original),
+            derived: derive_command_id(AFTER_UNKNOWN, original),
             cancel_original: false,
         }),
         (CommandStatus::Failed | CommandStatus::Interrupted, _) => Ok(Plan {
-            derived: derive(AFTER_FAILED, original),
+            derived: derive_command_id(AFTER_FAILED, original),
             cancel_original: false,
         }),
         _ => Err(OpError::invalid(
             "send again needs a dispatch_unknown or failed command",
         )),
     }
-}
-
-fn load_original(tx: &Connection, command_id: CommandId) -> Result<Original, OpError> {
-    let row = tx.query_row(
-        "SELECT r.conversation_id, r.text, r.model, s.status, s.resolution
-         FROM receipts r JOIN command_states s ON s.command_id = r.command_id
-         WHERE r.command_id = ?1 AND r.kind IN ('queue_next', 'steer')",
-        params![command_id.to_string()],
-        |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, Option<String>>(2)?,
-                row.get::<_, String>(3)?,
-                row.get::<_, Option<String>>(4)?,
-            ))
-        },
-    );
-    let (conversation, text, model, status, resolution) = match row {
-        Ok(row) => row,
-        Err(rusqlite::Error::QueryReturnedNoRows) => {
-            return Err(OpError::not_found("no queued execution with that id"));
-        }
-        Err(error) => return Err(error.into()),
-    };
-
-    Ok(Original {
-        conversation_id: ConversationId(parse_uuid(&conversation)?),
-        text,
-        model,
-        status: crate::command::status::parse_status(&status)?,
-        resolution,
-    })
-}
-
-/* frees files for the new claim */
-fn release_attachments(
-    tx: &Transaction<'_>,
-    command_id: CommandId,
-) -> Result<(Vec<AttachmentId>, bool), OpError> {
-    let mut statement = tx.prepare(
-        "SELECT attachment_id, as_file FROM (
-             SELECT attachment_id, position, as_file FROM attachments WHERE command_id = ?1
-             UNION ALL
-             SELECT attachment_id, position, as_file FROM attachment_links WHERE command_id = ?1
-         ) ORDER BY position",
-    )?;
-    let rows = statement.query_map(params![command_id.to_string()], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?))
-    })?;
-    let mut ids = Vec::new();
-    let mut as_file = false;
-
-    for row in rows {
-        let (id, file) = row?;
-
-        ids.push(AttachmentId(parse_uuid(&id)?));
-        as_file |= file;
-    }
-
-    tx.execute(
-        "UPDATE attachments SET state = 'ready', command_id = NULL, position = NULL, as_file = 0
-         WHERE command_id = ?1",
-        params![command_id.to_string()],
-    )?;
-    tx.execute(
-        "UPDATE attachment_links SET command_id = NULL, position = NULL, as_file = 0
-         WHERE command_id = ?1",
-        params![command_id.to_string()],
-    )?;
-
-    Ok((ids, as_file))
 }
 
 /* retry resumes only run-end pauses */
@@ -164,6 +79,13 @@ fn send_again_in(
     command_id: CommandId,
 ) -> Result<Outcome, OpError> {
     let original = load_original(tx, command_id)?;
+
+    if original.is_steer {
+        return Err(OpError::invalid(
+            "a steer cannot be sent again; send a new message instead",
+        ));
+    }
+
     let Plan {
         derived,
         cancel_original,

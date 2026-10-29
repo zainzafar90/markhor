@@ -3,20 +3,8 @@
 #[path = "server-flow-kit/mod.rs"]
 mod kit;
 
-use std::sync::Arc;
-
-use kit::{pair, start, until};
+use kit::{open, pair, start, until};
 use serde_json::json;
-use zenro_mobile::{ChatHandle, ZenroClient};
-
-async fn open(client: &ZenroClient, id: &str) -> Arc<ChatHandle> {
-    until("the chat in the list", || {
-        client.open_chat(id.to_owned()).ok().map(|_| ())
-    })
-    .await;
-
-    client.open_chat(id.to_owned()).unwrap()
-}
 
 fn command(text: &str) -> serde_json::Value {
     json!({ "command_id": zenro_contract::ids::CommandId::new_v7().to_string(), "kind": "queue_next",

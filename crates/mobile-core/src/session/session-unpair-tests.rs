@@ -4,8 +4,12 @@ use crate::ffi::ffi_records::ConnectionState;
 use crate::pair::pair_record::Pairing;
 use crate::wire::wire_http::{HttpTransport, build_client};
 
-fn fresh_pairing() -> (Pairing, HttpTransport) {
-    let pairing = Pairing::new(ORIGIN.into(), Some("new".into()));
+pub(crate) fn fresh_pairing() -> (Pairing, HttpTransport) {
+    pairing_at(ORIGIN)
+}
+
+pub(crate) fn pairing_at(origin: &str) -> (Pairing, HttpTransport) {
+    let pairing = Pairing::new(origin.into(), Some("new".into()));
     let http = HttpTransport::new(
         build_client("t").unwrap(),
         pairing.origin.clone(),
@@ -15,7 +19,7 @@ fn fresh_pairing() -> (Pairing, HttpTransport) {
     (pairing, http)
 }
 
-async fn with_unsent_data(rig: &Rig) {
+pub(crate) async fn with_unsent_data(rig: &Rig) {
     rig.ctx
         .queue_pending(command("old pairing's text"))
         .unwrap();
@@ -32,13 +36,13 @@ fn unblock(rig: &Rig, file: &str) {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_claim_over_a_live_pairing_to_the_same_origin_wipes_the_old_data_first() {
+async fn a_claim_over_a_live_pairing_to_another_origin_wipes_the_old_data_first() {
     let rig = rig(|_, _| down());
 
     with_unsent_data(&rig).await;
     assert_eq!(rig.session.outbox.pending(ORIGIN).unwrap().len(), 1);
 
-    let (pairing, http) = fresh_pairing();
+    let (pairing, http) = pairing_at("https://other.test");
     let before = rig
         .session
         .lock()
