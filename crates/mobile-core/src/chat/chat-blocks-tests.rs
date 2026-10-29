@@ -47,3 +47,23 @@ fn the_same_block_twice_is_one_block() {
 
     assert_eq!(index.len(), 1);
 }
+
+#[test]
+fn swapping_two_ordinals_in_one_batch_keeps_both_blocks_in_order() {
+    let mut index = BlockIndex::default();
+
+    index.upsert(block("a", 1));
+    index.upsert(block("b", 2));
+
+    assert_eq!(
+        index.upsert_batch(vec![block("a", 2), block("b", 1)]),
+        Some(1)
+    );
+    assert_eq!(
+        index
+            .ordered()
+            .map(|each| each.block_id.0.as_str())
+            .collect::<Vec<_>>(),
+        ["b", "a"]
+    );
+}

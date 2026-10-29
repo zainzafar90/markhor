@@ -25,17 +25,41 @@ impl BlockIndex {
 
     /* an ordinal that moved frees its old slot; returns that slot */
     pub fn upsert(&mut self, block: Block) -> Option<u64> {
-        let id = block.block_id.0.clone();
-        let old = self.by_id.get(&id).map(|each| each.ordinal);
+        let old = self.by_id.get(&block.block_id.0).map(|each| each.ordinal);
 
-        if let Some(old) = old.filter(|old| *old != block.ordinal) {
-            self.order.remove(&old);
-        }
-
-        self.order.insert(block.ordinal, id.clone());
-        self.by_id.insert(id, block);
+        self.upsert_batch(vec![block]);
 
         old
+    }
+
+    /* every old slot is freed before any new one is taken, so a swap keeps both */
+    pub fn upsert_batch(&mut self, blocks: Vec<Block>) -> Option<u64> {
+        let mut low: Option<u64> = None;
+
+        for block in &blocks {
+            let old = self.by_id.get(&block.block_id.0).map(|each| each.ordinal);
+
+            low = Some(
+                low.unwrap_or(u64::MAX)
+                    .min(block.ordinal)
+                    .min(old.unwrap_or(u64::MAX)),
+            );
+
+            if let Some(old) = old.filter(|old| *old != block.ordinal)
+                && self.order.get(&old) == Some(&block.block_id.0)
+            {
+                self.order.remove(&old);
+            }
+        }
+
+        for block in blocks {
+            let id = block.block_id.0.clone();
+
+            self.order.insert(block.ordinal, id.clone());
+            self.by_id.insert(id, block);
+        }
+
+        low
     }
 
     pub fn clear(&mut self) {

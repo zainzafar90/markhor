@@ -31,18 +31,10 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     }
 
     let changed = fold_event(env, &state.live.blocks);
-    let mut low: Option<u64> = None;
+    let low = state.live.blocks.upsert_batch(changed.clone());
 
-    for block in changed {
-        let ordinal = block.ordinal;
-        let old = state.live.blocks.upsert(block.clone());
-
-        low = Some(
-            low.unwrap_or(u64::MAX)
-                .min(ordinal)
-                .min(old.unwrap_or(u64::MAX)),
-        );
-        settle(state, &block);
+    for block in &changed {
+        settle(state, block);
     }
 
     low

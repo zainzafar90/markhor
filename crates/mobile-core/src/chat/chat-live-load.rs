@@ -101,9 +101,7 @@ impl ChatCtx {
         }
 
         state.live.next_before = page.next_before;
-        page.blocks.into_iter().for_each(|block| {
-            state.live.blocks.upsert(block);
-        });
+        state.live.blocks.upsert_batch(page.blocks);
         reproject(&self.id, &mut state, None);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Header]);
