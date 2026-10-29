@@ -76,6 +76,8 @@ impl ChatCtx {
         if !state.live.loaded {
             if state.live.buffer.len() < BUFFER_CAP {
                 state.live.buffer.push(env);
+            } else {
+                state.live.overflowed = true;
             }
 
             return;
@@ -113,12 +115,22 @@ impl ChatCtx {
     }
 
     /* the page is the truth at its seq; buffered newer events follow it */
-    pub fn install_page(&self, page: zenro_contract::block::BlockPage) {
+    pub fn install_page(self: &Arc<Self>, page: zenro_contract::block::BlockPage) {
         if self.fence().is_err() {
             return;
         }
 
         let mut state = self.lock();
+
+        if std::mem::take(&mut state.live.overflowed) {
+            state.live.buffer.clear();
+            state.live.loading = false;
+            drop(state);
+            self.reload();
+
+            return;
+        }
+
         let live = &mut state.live;
 
         live.blocks.clear();

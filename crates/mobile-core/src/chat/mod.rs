@@ -73,6 +73,9 @@ pub mod chat_live_files;
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
 pub mod chat_live_open;
+#[cfg(test)]
+#[path = "chat-live-overflow-tests.rs"]
+mod chat_live_overflow_tests;
 #[path = "chat-live-part.rs"]
 pub mod chat_live_part;
 #[cfg(test)]

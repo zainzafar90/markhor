@@ -34,6 +34,8 @@ pub struct Live {
     pub loaded: bool,
     pub loading: bool,
     pub buffer: Vec<EventEnvelope>,
+    /* events were dropped while the page loaded; that page is stale */
+    pub overflowed: bool,
     pub pending: Vec<Pending>,
     pub streaming: Option<String>,
     pub failure: Option<String>,
