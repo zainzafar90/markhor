@@ -1,0 +1,22 @@
+import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
+import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
+import type { ChatWorkspace } from "./chat-workspace.ts";
+import type { MainView } from "./use-main-view.ts";
+import type { PanelControls } from "./use-panel-state.ts";
+
+export type MainContentProps = {
+  view: MainView;
+  selected: string | null;
+  workspace: ChatWorkspace | null;
+  creator: ConversationCreator;
+  allChatsSettled: boolean;
+  panel: PanelControls;
+  inert: boolean;
+  /* the deck's chats, for the away summary */
+  awayRows: readonly ChatRow[];
+  onCreate(): void;
+  onOpen(id: string): void;
+  onOpenView(view: MainView): void;
+  onOpenDrawer: (() => void) | null;
+  onSearchProject: (() => void) | null;
+};

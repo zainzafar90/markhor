@@ -1,0 +1,68 @@
+.details-fold-head {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--motion-quick) var(--ease-standard);
+}
+
+.details-fold-head:hover {
+  color: var(--text);
+}
+
+.details-chevron {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--text-faint);
+  border-bottom: 1.5px solid var(--text-faint);
+  transform: rotate(-45deg);
+  transition: transform 180ms ease-out;
+}
+
+.details-fold[data-open="true"] .details-chevron {
+  transform: rotate(45deg);
+}
+
+.details-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fade-in 180ms ease-out;
+}
+
+/* the old session cards read as plain sections here */
+.details-fold .panel-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.details-fold .panel-card-head {
+  min-height: 0;
+  padding: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.details-fold .panel-card[open] .panel-card-head {
+  border-bottom: 0;
+}
+
+.details-fold .panel-card-body {
+  padding: 0;
+}
+
+.details-fold .label {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.details-fold .button {
+  border-radius: 999px;
+}

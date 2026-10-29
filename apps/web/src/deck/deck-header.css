@@ -1,0 +1,57 @@
+:root {
+  --deck-width: 330px;
+  --motion-flip: 260ms;
+  --ease-flip: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* desktop: the deck takes the rail and the list's place */
+@media (width >= 1024px) {
+  .app:has(.deck) {
+    grid-template-columns: var(--deck-width) minmax(0, 1fr);
+  }
+}
+
+.deck {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.deck-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-4);
+}
+
+/* room for the native window buttons */
+.deck-traffic {
+  flex: 1;
+  height: 44px;
+}
+
+.deck-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  transition:
+    background var(--motion-quick) var(--ease-standard),
+    color var(--motion-quick) var(--ease-standard);
+}
+
+.deck-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}

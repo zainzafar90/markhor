@@ -1,41 +1,12 @@
 import type { Block } from "../contract/block-contract.ts";
-import { createActivityIndex, type ActivityView } from "./activity-index.ts";
+import { createActivityIndex } from "./activity-index.ts";
 import { byOrdinal, byPlacement, placementChanged } from "./transcript-block-order.ts";
 import { blocksFrom, newestAwaiting, newestUserOrdinal } from "./transcript-block-scan.ts";
+import { isAwaitingUser, type BlockIndex, type Listener } from "./transcript-block-index.ts";
 import { createRewoundIndex } from "./transcript-rewound-index.ts";
 import { createTurnIndex } from "./transcript-turn-index.ts";
 
-type Listener = () => void;
-
-/* mutable block index; each block object is immutable */
-export type BlockIndex = {
-  get(blockId: string): Block | undefined;
-  order(): readonly string[];
-  nextOrdinal(): number;
-  from(ordinal: number): readonly Block[];
-  newestUserOrdinal(): number;
-  rewoundBy(rewindId: string): readonly Block[];
-  rewoundIds(): ReadonlySet<string>;
-  subscribeRewound(listener: Listener): () => void;
-  notifyRewound(): void;
-  newestAwaiting(): string | null;
-  newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
-  activity(runId: string | null): ActivityView;
-  upsert(blocks: readonly Block[]): void;
-  /* upserts inside notify once, when the outermost batch ends */
-  batch<T>(apply: () => T): T;
-  prepend(blocks: readonly Block[]): void;
-  replaceAll(blocks: readonly Block[]): void;
-  subscribeBlock(blockId: string, listener: Listener): () => void;
-  subscribeOrder(listener: Listener): () => void;
-  subscribeAny(listener: Listener): () => void;
-  listenerCount(): number;
-  dispose(): void;
-};
-
-export function isAwaitingUser(block: Block): boolean {
-  return (block.kind === "approval" || block.kind === "question") && block.status === "pending";
-}
+export { isAwaitingUser, type BlockIndex } from "./transcript-block-index.ts";
 
 export function createBlockIndex(): BlockIndex {
   const blocks = new Map<string, Block>();
