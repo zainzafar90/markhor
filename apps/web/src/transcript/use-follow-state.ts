@@ -19,7 +19,7 @@ export function useFollowState(): FollowControl {
   const deferred = useMemo(() => createDeferredStop(), []);
   const unstick = useCallback(() => {
     state.current.stuck = false;
-    state.current.followWrite = false;
+    state.current.followWrite = null;
   }, []);
 
   useEffect(() => deferred.cancel, [deferred]);
@@ -32,7 +32,7 @@ export function useFollowState(): FollowControl {
     };
 
     pressed.current = true;
-    state.current.followWrite = false;
+    state.current.followWrite = null;
     window.addEventListener("pointerup", release);
     window.addEventListener("pointercancel", release);
   }, []);
@@ -44,7 +44,11 @@ export function useFollowState(): FollowControl {
       /* the browser clamps scrollTop when layout shrinks, with no input */
       const maybeLayout = wasStuck && !stuck && !pressed.current;
 
-      state.current = { ...state.current, stuck: stuck || maybeLayout, lastTop: reading.scrollTop };
+      state.current = {
+        stuck: stuck || maybeLayout,
+        lastTop: reading.scrollTop,
+        followWrite: null,
+      };
 
       if (maybeLayout) {
         deferred.defer(stop);

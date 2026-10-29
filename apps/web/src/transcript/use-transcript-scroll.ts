@@ -46,7 +46,7 @@ export function useTranscriptScroll(
       if (element && follow.current.stuck) {
         instance.scrollToEnd();
         follow.current.lastTop = element.scrollTop;
-        follow.current.followWrite = true;
+        follow.current.followWrite = element.scrollTop;
       }
     },
     [follow],

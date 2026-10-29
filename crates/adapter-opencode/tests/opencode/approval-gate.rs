@@ -4,6 +4,7 @@ use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::approval::wait_for_approval;
+use crate::approval_gate_signal::{observe_gate, wait_for_held_steer};
 use crate::fake_opencode::{FakeOpenCode, collect, fake_with, next_event};
 use crate::steer::{hold, steer};
 
@@ -109,6 +110,8 @@ async fn a_denial_arriving_during_a_skip_is_drained_before_the_steer() {
 
 #[tokio::test]
 async fn an_unsupported_question_that_could_not_be_cancelled_holds_the_steer() {
+    let (observer, mut observed) = observe_gate();
+    let _trace = tracing::subscriber::set_default(observer);
     let fake = fake_with("question-turn", json!({"reply_fail": "form"}));
     let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(1)), fake.request());
     let started = next_event(&mut handle).await;
@@ -142,17 +145,12 @@ async fn an_unsupported_question_that_could_not_be_cancelled_holds_the_steer() {
     .await
     .expect("the unsupported form was never cancelled");
     handle.steers.try_send(steer("do this instead")).unwrap();
-    tokio::time::timeout(Duration::from_secs(10), async {
-        while handle.steers.capacity() != handle.steers.max_capacity() {
-            assert!(
-                !handle.steers.is_closed(),
-                "turn ended before reading the steer"
-            );
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .expect("the steer was never read");
+    wait_for_held_steer(&mut observed).await;
+
+    assert!(
+        !handle.steers.is_closed(),
+        "turn ended before reading the steer"
+    );
 
     handle.request_interrupt();
     collect(&mut handle).await;

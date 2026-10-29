@@ -48,19 +48,37 @@ test("content shrinking to the bottom keeps following", () => {
 });
 
 test("a follow write survives a clamp whose scroll event arrives after regrowth", () => {
-  const state = { stuck: true, lastTop: 800, followWrite: true };
+  const state = { stuck: true, lastTop: 800, followWrite: 700 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 700, scrollHeight: 2_000 }), true);
 });
 
+test("an upward scroll after the clamp unsticks without an input event", () => {
+  const state = { stuck: true, lastTop: 800, followWrite: 700 };
+  const clamp = { ...VIEW, scrollTop: 700, scrollHeight: 2_000 };
+  const stuck = keepsFollowing(state, clamp);
+
+  assert.equal(stuck, true);
+  assert.equal(
+    keepsFollowing({ ...state, stuck, lastTop: clamp.scrollTop }, { ...clamp, scrollTop: 650 }),
+    false,
+  );
+});
+
+test("an upward scroll before the write's event unsticks unless it matches the write", () => {
+  const state = { stuck: true, lastTop: 800, followWrite: 700 };
+
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 750, scrollHeight: 2_000 }), false);
+});
+
 test("reader input after a follow write still stops following", () => {
-  const state = { stuck: false, lastTop: 800, followWrite: false };
+  const state = { stuck: false, lastTop: 800, followWrite: null };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 700, scrollHeight: 2_000 }), false);
 });
 
 test("dragging the scrollbar stops a follow write", () => {
-  const state = { stuck: true, lastTop: 800, followWrite: true };
+  const state = { stuck: true, lastTop: 800, followWrite: 700 };
 
   assert.equal(
     keepsFollowing(state, { ...VIEW, scrollTop: 700, scrollHeight: 2_000 }, true),

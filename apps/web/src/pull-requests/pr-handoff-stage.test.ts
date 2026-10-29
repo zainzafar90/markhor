@@ -72,6 +72,7 @@ test("staging 20 threads with 10 comments each reads each body once per staging"
         Object.defineProperty(entry, "body", {
           get() {
             bodyReads += 1;
+
             return body;
           },
         });
@@ -81,11 +82,13 @@ test("staging 20 threads with 10 comments each reads each body once per staging"
     ),
   );
   const box = openComposer("chat-perf", "my notes");
+
   for (let run = 0; run < 20; run += 1) {
     assert.deepEqual(
       stageHandoff("chat-perf", "address-review", buildAddressReview(header(), threads)),
       { kind: "staged" },
     );
+
     assert.equal(bodyReads, (run + 1) * 200);
   }
 

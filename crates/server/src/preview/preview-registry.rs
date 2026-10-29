@@ -10,6 +10,7 @@ use zenro_contract::preview::{GatewayState, MAX_SLOTS, PreviewServer, PreviewSlo
 use crate::preview::access::{AccessError, Grant};
 use crate::preview::listener_check::{Reader, system_reader};
 use crate::preview::registry_types::{Entry, Inner, Issued, TicketError};
+use crate::preview::retire::retire;
 use crate::preview::scan::{Located, Scanner};
 use crate::preview::slot::Limits;
 
@@ -121,7 +122,7 @@ impl Previews {
         };
 
         if entry.shared.access.release(owner) {
-            retire(cell.take()).await;
+            retire(cell).await;
         }
 
         true
@@ -131,7 +132,7 @@ impl Previews {
         let mut table = self.inner.table.lock().await;
 
         for cell in table.iter_mut() {
-            retire(cell.take()).await;
+            retire(cell).await;
         }
     }
 
@@ -175,24 +176,6 @@ pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
             false => SlotState::Running,
         },
     }
-}
-
-pub(super) async fn retire(entry: Option<Entry>) {
-    let Some(entry) = entry else {
-        return;
-    };
-
-    entry.shared.close();
-
-    entry.shared.access.clear();
-
-    entry.serve.abort();
-    if let Err(error) = entry.serve.await
-        && !error.is_cancelled()
-    {
-        tracing::warn!(%error, "preview listener task failed");
-    }
-    tracing::info!(slot = entry.shared.index, "preview slot closed");
 }
 
 #[cfg(test)]
