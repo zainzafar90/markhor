@@ -11,12 +11,12 @@ use crate::conversation::ask_summary::{QUESTION_LABEL, approval_label};
 use crate::conversation::reason_label::reason_label;
 use crate::op_error::OpError;
 
-/* rewound ends never count */
+/* rewound ends never count; cross join keeps chats outer */
 const OUTCOMES_SQL: &str = "SELECT c.conversation_id, e.run_status, e.error, e.end_reason
-    FROM conversations c JOIN blocks e ON e.conversation_id = c.conversation_id
-        AND e.ordinal = (SELECT b.ordinal FROM blocks b
+    FROM conversations c CROSS JOIN blocks e ON e.conversation_id = c.conversation_id
+        AND e.ordinal = (SELECT MAX(b.ordinal) FROM blocks b
             WHERE b.conversation_id = c.conversation_id AND b.kind = 'run_status'
-                AND b.rewind_id IS NULL ORDER BY b.ordinal DESC LIMIT 1)
+                AND b.rewind_id IS NULL)
     WHERE (c.archived_at IS NOT NULL) = ?1";
 
 /* the item's block ordinal orders items; timestamps can tie */
@@ -155,3 +155,7 @@ pub fn attention_for(
 #[cfg(test)]
 #[path = "conversation-summary-facts-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "conversation-summary-plan-tests.rs"]
+mod plan_tests;

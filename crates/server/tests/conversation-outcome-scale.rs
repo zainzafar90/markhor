@@ -2,7 +2,7 @@
 
 mod support;
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::ConversationList;
@@ -11,37 +11,38 @@ use zenro_contract::event::RunEndStatus;
 use support::recovery::database;
 use support::server::TestServer;
 
-const CHATS: u32 = 10_000;
-const BLOCKS_PER_CHAT: u32 = 20;
+const BUDGET: Duration = Duration::from_millis(500);
 
-/* filler blocks, then one run end */
-fn seed() -> String {
+/* filler blocks, a run end every 1000, then a final one */
+fn seed(chats: u32, blocks: u32) -> String {
     format!(
-        "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {CHATS})
+        "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {chats})
          INSERT INTO conversations (conversation_id, title, cwd, default_model,
              native_session_id, last_activity_at, harness)
          SELECT printf('01920000-0000-7000-8000-%012d', i), 'chat', '/', 'default', 'n',
              '2026-10-29T00:00:00Z', 'fake' FROM n;
-         WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {CHATS}),
-             m(j) AS (SELECT 1 UNION ALL SELECT j + 1 FROM m WHERE j <= {BLOCKS_PER_CHAT})
+         WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {chats}),
+             m(j) AS (SELECT 1 UNION ALL SELECT j + 1 FROM m WHERE j <= {blocks})
          INSERT INTO blocks (conversation_id, ordinal, block_id, kind, text, run_status)
          SELECT printf('01920000-0000-7000-8000-%012d', i), j,
              printf('b-%d-%d', i, j),
-             CASE WHEN j = {last} THEN 'run_status' ELSE 'notice' END,
+             CASE WHEN j = {last} OR j % 1000 = 0 THEN 'run_status' ELSE 'notice' END,
              'filler',
-             CASE WHEN j = {last} THEN (CASE WHEN i % 2 = 1 THEN 'failed' ELSE 'completed' END) END
+             CASE WHEN j = {last} THEN (CASE WHEN i % 2 = 1 THEN 'failed' ELSE 'completed' END)
+                  WHEN j % 1000 = 0 THEN 'interrupted' END
          FROM n, m;",
-        last = BLOCKS_PER_CHAT + 1
+        last = blocks + 1
     )
 }
 
-#[tokio::test]
-async fn ten_thousand_chats_list_with_their_outcomes_in_one_pass() {
+async fn listed_in(chats: u32, blocks: u32) -> (Duration, usize, usize) {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
 
     TestServer::start(dir.path(), adapter.clone()).stop();
-    database(dir.path()).execute_batch(&seed()).unwrap();
+    database(dir.path())
+        .execute_batch(&seed(chats, blocks))
+        .unwrap();
 
     let server = TestServer::start(dir.path(), adapter);
     let started = Instant::now();
@@ -50,7 +51,10 @@ async fn ten_thousand_chats_list_with_their_outcomes_in_one_pass() {
         .send(
             "GET",
             "/v1/conversations",
-            &[("Accept", "application/json; zenro-summary=1")],
+            &[(
+                "Accept",
+                "application/json; zenro-worktrees=1; zenro-summary=1",
+            )],
             None,
         )
         .await;
@@ -65,7 +69,23 @@ async fn ten_thousand_chats_list_with_their_outcomes_in_one_pass() {
         .count();
 
     println!("listed {} chats in {elapsed:?}", list.conversations.len());
-    assert_eq!(list.conversations.len(), CHATS as usize);
-    assert_eq!(failed, CHATS as usize / 2);
-    assert!(elapsed.as_secs() < 5, "{elapsed:?}");
+    (elapsed, list.conversations.len(), failed)
+}
+
+#[tokio::test]
+async fn ten_thousand_small_chats_list_with_their_outcomes() {
+    let (elapsed, listed, failed) = listed_in(10_000, 20).await;
+
+    assert_eq!(listed, 10_000);
+    assert_eq!(failed, 5_000);
+    assert!(elapsed < BUDGET, "{elapsed:?}");
+}
+
+#[tokio::test]
+async fn two_chats_of_fifty_thousand_blocks_list_with_their_outcomes() {
+    let (elapsed, listed, failed) = listed_in(2, 50_000).await;
+
+    assert_eq!(listed, 2);
+    assert_eq!(failed, 1);
+    assert!(elapsed < BUDGET, "{elapsed:?}");
 }
