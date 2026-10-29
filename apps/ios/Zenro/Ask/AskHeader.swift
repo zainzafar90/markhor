@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* agent mark, then project > chat */
 struct AskHeader: View {
     let agent: AgentKind
     let project: String?

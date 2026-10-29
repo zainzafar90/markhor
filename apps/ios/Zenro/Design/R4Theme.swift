@@ -21,7 +21,6 @@ enum RoundnessChoice: String, CaseIterable {
     }
 }
 
-/* the two stored appearance choices; views re-read on change */
 enum R4Theme {
     static let didChange = Notification.Name("zenro.theme.didChange")
     private static let themeKey = "zenro.theme"

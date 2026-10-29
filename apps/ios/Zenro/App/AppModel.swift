@@ -2,7 +2,6 @@
 import Combine
 import Foundation
 
-/* owns the client; screens read published state, never core calls */
 @MainActor
 final class AppModel: ObservableObject {
     let client: ZenroClient
@@ -66,7 +65,6 @@ final class AppModel: ObservableObject {
         pairLink = nil
     }
 
-    /* returns a message to show, or nil on success */
     func perform(_ name: String, _ work: () async throws -> Void) async -> String? {
         do {
             try await BackgroundWork.run(name, work)
@@ -112,7 +110,6 @@ final class AppModel: ObservableObject {
         connection = next
     }
 
-    /* warning haptic once per ask while the app is open */
     private func announceNewAsks() {
         let keys = snapshot.cards.compactMap { card -> String? in
             card.ask == nil ? nil : "\(card.id)-\(card.waitingSinceMs ?? 0)"

@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/* vector marks from apps/web/src/harness/harness-mark.tsx */
 extension AgentKind {
     var markAsset: String {
         switch self {

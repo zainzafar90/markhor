@@ -1,6 +1,5 @@
 import UIKit
 
-/* native port of apps/web/src/status/status-ring.tsx, 16-unit box */
 final class StatusRingView: UIView {
     private static let pieLength: CGFloat = 15.71
     private let box = CALayer()

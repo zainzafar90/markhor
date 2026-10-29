@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* reports once the whole summary has been on screen */
 struct ApprovalSummaryView: View {
     let text: String
     @Binding var reachedEnd: Bool

@@ -1,7 +1,6 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
-/* one flat line that fades in, waits, fades out */
 final class ToastView: UILabel {
     static func show(_ message: String, in host: UIView) {
         let toast = ToastView()

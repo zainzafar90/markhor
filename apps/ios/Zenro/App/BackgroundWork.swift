@@ -1,6 +1,6 @@
 import UIKit
 
-/* a send in flight finishes after the app is backgrounded (A5) */
+/* sends finish after backgrounding (A5) */
 @MainActor
 enum BackgroundWork {
     private final class Ticket: @unchecked Sendable {

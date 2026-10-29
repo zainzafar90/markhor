@@ -1,6 +1,5 @@
 import UIKit
 
-/* the third line of a card: ask, failure reason or change counts */
 struct DeckCardDetail {
     let text: NSAttributedString
     let showsReview: Bool

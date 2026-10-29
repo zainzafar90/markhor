@@ -11,7 +11,6 @@ extension UIColor {
         )
     }
 
-    /* night or dusk in dark mode, paper in light */
     static func r4(_ role: KeyPath<R4Palette, UInt32>) -> UIColor {
         UIColor { traits in
             let palette = traits.userInterfaceStyle == .dark ? R4Theme.darkPalette : R4.paper

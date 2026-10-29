@@ -1,6 +1,5 @@
 import UIKit
 
-/* group title with a mono count; the shelf toggle reuses it */
 final class DeckSectionHeaderCell: UICollectionViewCell {
     private let title = UILabel()
     private let count = UILabel()

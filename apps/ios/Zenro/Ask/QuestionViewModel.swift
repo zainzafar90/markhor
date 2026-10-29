@@ -69,7 +69,6 @@ final class QuestionViewModel: ObservableObject {
         answers(detail).allSatisfy { !$0.labels.isEmpty || $0.other != nil }
     }
 
-    /* true when the sheet should close */
     func submit(_ detail: QuestionDetail) async -> Bool {
         await finish("answer-question") { [client = model.client, answers = answers(detail)] in
             try await client.answerQuestion(questionId: detail.questionId, answers: answers)

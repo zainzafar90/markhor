@@ -1,7 +1,6 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import SwiftUI
 
-/* S4: options, optional Other, then Answer or Skip */
 struct QuestionSheet: View {
     @StateObject var viewModel: QuestionViewModel
     let close: () -> Void

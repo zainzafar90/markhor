@@ -1,6 +1,5 @@
 import UIKit
 
-/* -screen <name> opens one screen over the demo data, for captures */
 @MainActor
 enum ScreenFixtures {
     static func run(_ name: String?, root: RootViewController) async {
@@ -19,6 +18,8 @@ enum ScreenFixtures {
         case "approval-cap": review("Regenerate the lockfile", root)
         case "question": review("Pick a test runner", root)
         case "approval-long", "approval-long-end": longApproval(root)
+        case "approval-failed": failedApproval(root)
+        case "stop": stopConfirm(root)
         default: break
         }
     }
@@ -28,6 +29,20 @@ enum ScreenFixtures {
 
         if let card = all.first(where: { $0.title == title }) {
             root.review(card)
+        }
+    }
+
+    private static func failedApproval(_ root: RootViewController) {
+        let viewModel = ApprovalViewModel(model: root.model, conversationId: "fixture-missing")
+
+        root.show(ApprovalSheet(viewModel: viewModel, model: root.model, close: { [weak root] in root?.dismissSheet() }))
+    }
+
+    private static func stopConfirm(_ root: RootViewController) {
+        let all = root.model.snapshot.cards
+
+        if let card = all.first(where: { $0.status == .working }) {
+            (root.viewControllers.first as? DeckViewController)?.confirmStop(card)
         }
     }
 

@@ -1,6 +1,5 @@
 import UIKit
 
-/* S1/X3: preview first, claim only after a tap */
 @MainActor
 final class PairViewModel: ObservableObject {
     enum Phase {
@@ -14,10 +13,12 @@ final class PairViewModel: ObservableObject {
     @Published private(set) var error: String?
 
     private let model: AppModel
+    private let onClaimed: () -> Void
     private var link = ""
 
-    init(model: AppModel, initialLink: String?) {
+    init(model: AppModel, initialLink: String?, onClaimed: @escaping () -> Void) {
         self.model = model
+        self.onClaimed = onClaimed
 
         if let initialLink {
             text = initialLink
@@ -25,7 +26,7 @@ final class PairViewModel: ObservableObject {
         }
     }
 
-    /* the clipboard is read only here, on a tap */
+    /* clipboard read only on tap (X3) */
     func paste() {
         text = UIPasteboard.general.string ?? ""
         review()
@@ -50,8 +51,10 @@ final class PairViewModel: ObservableObject {
             error = nil
         } catch {
             CoreLog.failed("pair-preview", error)
-            self.error = userMessage(for: error)
+            self.error = Self.reason(error)
         }
+
+        text = ""
     }
 
     func cancel() {
@@ -73,9 +76,9 @@ final class PairViewModel: ObservableObject {
         }
 
         link = ""
-        model.consumePairLink()
 
         guard let message else {
+            onClaimed()
             model.unpairedNotice = false
             model.pull(.connection)
             model.pull(.inbox)
@@ -84,5 +87,14 @@ final class PairViewModel: ObservableObject {
 
         phase = .entry
         error = message
+    }
+
+    /* the core's own reason for a refused link shows as is */
+    private static func reason(_ error: Error) -> String {
+        guard case .Invalid(let reason)? = error as? CoreError else {
+            return userMessage(for: error)
+        }
+
+        return reason
     }
 }

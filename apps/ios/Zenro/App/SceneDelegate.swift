@@ -73,7 +73,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         model?.receivePairLink(context.url.absoluteString)
     }
 
-    /* re-adding the views forces dynamic colours to resolve again */
+    /* re-adding views refreshes dynamic colours */
     @objc private func themeChanged() {
         guard let window else {
             return

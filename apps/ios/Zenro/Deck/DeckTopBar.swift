@@ -1,6 +1,5 @@
 import UIKit
 
-/* title, connection dot, usage pill, settings */
 final class DeckTopBar: UIView {
     let pill = UsageIslandPill()
     let settings = UIButton(type: .system)

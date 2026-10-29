@@ -30,6 +30,33 @@ final class ApprovalViewModel: ObservableObject {
             return
         }
 
+        await fetch()
+    }
+
+    func retry() async {
+        phase = .loading
+        await fetch()
+    }
+
+    /* deny needs the approval id, so it fetches the detail if missing */
+    func deny() async -> Bool {
+        busy = true
+
+        if case .ready = phase {} else {
+            await fetch()
+        }
+
+        busy = false
+
+        guard case .ready(let detail) = phase else {
+            notice = "Could not reach the server to deny. Try again."
+            return false
+        }
+
+        return await decide(detail, allow: false)
+    }
+
+    private func fetch() async {
         do {
             phase = .ready(try await model.client.approvalDetail(conversationId: conversationId))
         } catch {
@@ -38,12 +65,11 @@ final class ApprovalViewModel: ObservableObject {
         }
     }
 
-    /* Allow needs core consent, the whole summary seen, and a live link (X4) */
+    /* allow needs full summary seen (X4) */
     func allowEnabled(_ detail: ApprovalDetail, connection: ConnectionState) -> Bool {
         detail.canAllow && reachedEnd && connection == .connected && !busy
     }
 
-    /* true when the sheet should close */
     func decide(_ detail: ApprovalDetail, allow: Bool) async -> Bool {
         busy = true
         defer { busy = false }

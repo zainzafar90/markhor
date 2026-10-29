@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* names the host and waits for a tap before the code is spent */
 struct PairConfirmView: View {
     let preview: PairPreview
     let claiming: Bool

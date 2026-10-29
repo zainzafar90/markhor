@@ -1,7 +1,6 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
-/* three lines: project and time, title, status and detail */
 final class DeckCardCell: UICollectionViewCell {
     private let panel = UIView()
     private let dot = UIView()

@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/* lucide subset (ISC) shipped as vector assets */
 enum LucideIcon: String {
     case sliders = "lucide-sliders"
     case chevronRight = "lucide-chevron-right"

@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/* system face; Plex is not bundled yet */
 enum R4Font {
     static func ui(_ size: CGFloat, _ weight: UIFont.Weight = .regular, style: UIFont.TextStyle = .body) -> UIFont {
         UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight))

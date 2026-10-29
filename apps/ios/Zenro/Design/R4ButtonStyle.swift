@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* primary is text on ground inverted; never accent */
 struct R4ButtonStyle: ButtonStyle {
     enum Kind {
         case primary

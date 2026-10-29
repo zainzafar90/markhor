@@ -2,7 +2,6 @@
 import Combine
 import UIKit
 
-/* the inbox: one diffable list in the core's triage order */
 final class DeckViewController: UIViewController {
     struct Actions {
         var review: (InboxCard) -> Void

@@ -1,7 +1,6 @@
 import UIKit
 
 extension CardStatus {
-    /* same words as STATUS_WORD in chat-status.ts */
     var word: String {
         switch self {
         case .queued: "Queued"

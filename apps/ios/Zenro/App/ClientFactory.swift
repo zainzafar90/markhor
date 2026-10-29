@@ -1,6 +1,5 @@
 import UIKit
 
-/* demo serves fixtures; live reads the Keychain vault */
 enum ClientFactory {
     static func make(_ options: LaunchOptions, listener: CoreListener) throws -> ZenroClient {
         if options.demo {

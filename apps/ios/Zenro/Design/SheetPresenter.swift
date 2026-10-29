@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 
-/* SwiftUI only lives in sheets; this is the one bridge */
 enum SheetPresenter {
     static func present<Content: View>(
         _ content: Content,

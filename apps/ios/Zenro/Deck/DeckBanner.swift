@@ -1,6 +1,5 @@
 import UIKit
 
-/* one quiet strip: offline, updating or server newer */
 final class DeckBanner: UIView {
     private let label = UILabel()
 

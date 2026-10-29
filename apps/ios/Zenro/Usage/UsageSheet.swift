@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* S8: every limit window, most used first */
 struct UsageSheet: View {
     @ObservedObject var model: AppModel
 

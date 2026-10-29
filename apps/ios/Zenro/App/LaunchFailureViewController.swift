@@ -1,6 +1,5 @@
 import UIKit
 
-/* the client could not start; say why instead of a blank screen */
 final class LaunchFailureViewController: UIViewController {
     private let message: String
 
