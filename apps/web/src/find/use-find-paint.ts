@@ -1,4 +1,4 @@
-import { createMatchQueue, type MatchReply } from "./find-match-queue.ts";
+import { createMatchQueue, startMatchWorker } from "./find-match-queue.ts";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import { useEffect, type RefObject } from "react";
 
@@ -27,12 +27,17 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
   let stepToken: number | null = null;
   let nestedToken: number | null = null;
   const cache: RowCache = new WeakMap();
-  const worker = new Worker(new URL("./find-match-worker.ts", import.meta.url), { type: "module" });
-  const matches = createMatchQueue((request) => worker.postMessage(request, []));
+  let worker: Worker | null = null;
+  let windowed = false;
+  const matches = createMatchQueue((request) => {
+    if (worker === null) {
+      worker = startMatchWorker((reply) => {
+        matches.receive(reply);
+        schedule();
+      });
+    }
 
-  worker.addEventListener("message", (event: MessageEvent<MatchReply>) => {
-    matches.receive(event.data);
-    schedule();
+    worker.postMessage(request, []);
   });
 
   const observer = new MutationObserver((records) => {
@@ -64,13 +69,16 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     const target = find.target();
     const current = view.current;
     const blockId = current === null ? null : blockAtOrdinal(store.blocks, current.ordinal);
-    const range = paintMatches(
+    const painted = paintMatches(
       canvas,
       view.open ? find.pattern() : null,
       blockId === null || current === null ? null : { blockId, k: current.k },
       cache,
       matches.request,
     );
+    const { current: range } = painted;
+
+    windowed = painted.windowed;
 
     if (range === null || target === null) {
       return;
@@ -131,13 +139,20 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
 
   const stop = find.subscribe(sync);
 
-  viewport.addEventListener("scroll", schedule, { capture: true, passive: true });
+  /* whole-row ranges stay put while scrolling */
+  const onScroll = (): void => {
+    if (windowed) {
+      schedule();
+    }
+  };
+
+  viewport.addEventListener("scroll", onScroll, { capture: true, passive: true });
   sync();
 
   return () => {
     stop();
-    worker.terminate();
-    viewport.removeEventListener("scroll", schedule, true);
+    worker?.terminate();
+    viewport.removeEventListener("scroll", onScroll, true);
     observer.disconnect();
     cancelAnimationFrame(frame);
     clearMatches();

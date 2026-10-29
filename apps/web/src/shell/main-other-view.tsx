@@ -1,7 +1,6 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { DevicesSection } from "../devices/devices-section.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import type { MainView } from "./use-main-view.ts";
 
@@ -34,6 +33,9 @@ const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
 
+const DevicesSection = lazy(() =>
+  import("../devices/devices-section.tsx").then((module) => ({ default: module.DevicesSection })),
+);
 const AwaySummaryView = lazy(() =>
   import("../deck/away-summary-view.tsx").then((module) => ({
     default: module.AwaySummaryView,

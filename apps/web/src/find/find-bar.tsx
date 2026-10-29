@@ -5,15 +5,8 @@ import { FindInput, focusComposer } from "./find-input.tsx";
 import { closesFind } from "./find-keys.ts";
 import type { FindStatus, FindStore, FindView } from "./find-types.ts";
 
-export const FIND_BUTTON_ID = "chat-find-button";
-
 /* the server's MAX_LISTED_BLOCKS */
 const MAX_LISTED_BLOCKS = 50_000;
-
-/* after the palette closes and refocuses */
-export function clickFindButton(): void {
-  setTimeout(() => document.getElementById(FIND_BUTTON_ID)?.click(), 0);
-}
 
 function position(view: FindView): number {
   return view.index === null ? 0 : view.index + 1;

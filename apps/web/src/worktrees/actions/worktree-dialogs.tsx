@@ -1,10 +1,22 @@
-import { useState, type ReactElement } from "react";
+import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
 import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
-import { MoveFolderDialog, type MoveDirection } from "./move-folder-dialog.tsx";
-import { RemoveWorktreeDialog } from "./remove-worktree-dialog.tsx";
-import { RenameBranchDialog } from "./rename-branch-dialog.tsx";
+import type { MoveDirection } from "./move-folder-dialog.tsx";
+
+const MoveFolderDialog = lazy(() =>
+  import("./move-folder-dialog.tsx").then((module) => ({ default: module.MoveFolderDialog })),
+);
+const RemoveWorktreeDialog = lazy(() =>
+  import("./remove-worktree-dialog.tsx").then((module) => ({
+    default: module.RemoveWorktreeDialog,
+  })),
+);
+const RenameBranchDialog = lazy(() =>
+  import("./rename-branch-dialog.tsx").then((module) => ({
+    default: module.RenameBranchDialog,
+  })),
+);
 
 export type WorktreeDialog =
   | { kind: "none" }
@@ -16,8 +28,7 @@ export function useWorktreeDialog(): [WorktreeDialog, (next: WorktreeDialog) => 
   return useState<WorktreeDialog>({ kind: "none" });
 }
 
-/* one place for the dialogs the chip, Details and the list open */
-export function WorktreeDialogs(props: {
+function DialogSwitch(props: {
   dialog: WorktreeDialog;
   session: AppSession;
   conversationId: string;
@@ -62,4 +73,17 @@ export function WorktreeDialogs(props: {
       onClose={props.onClose}
     />
   ) : null;
+}
+
+/* one place for the dialogs the chip, Details and the list open */
+export function WorktreeDialogs(props: Parameters<typeof DialogSwitch>[0]): ReactElement | null {
+  if (props.dialog.kind === "none") {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <DialogSwitch {...props} />
+    </Suspense>
+  );
 }

@@ -1,8 +1,11 @@
-import { useState, type ReactElement } from "react";
+import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
-import { DeckWall } from "./deck-wall.tsx";
 import type { DeckState } from "./use-deck-state.ts";
+
+const DeckWall = lazy(() =>
+  import("./deck-wall.tsx").then((module) => ({ default: module.DeckWall })),
+);
 
 /* ⇧⌘D toggles the wall; null deck: not shown, so the key is left alone */
 export function DeckWallHost(props: {
@@ -23,15 +26,17 @@ export function DeckWallHost(props: {
   }
 
   return (
-    <DeckWall
-      cards={deck.deck.cards}
-      openId={props.openId}
-      now={props.now}
-      onOpen={(id) => {
-        setOpen(false);
-        props.onOpen(id);
-      }}
-      onClose={() => setOpen(false)}
-    />
+    <Suspense fallback={null}>
+      <DeckWall
+        cards={deck.deck.cards}
+        openId={props.openId}
+        now={props.now}
+        onOpen={(id) => {
+          setOpen(false);
+          props.onOpen(id);
+        }}
+        onClose={() => setOpen(false)}
+      />
+    </Suspense>
   );
 }

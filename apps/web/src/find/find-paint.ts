@@ -5,7 +5,8 @@ import { rowMatchesAbove } from "./find-above.ts";
 import { revealCodeFences } from "./find-code-reveal.ts";
 import { rowRanges, type RowCache } from "./find-ranges.ts";
 
-export { BLOCKS, type RowCache } from "./find-ranges.ts";
+export { BLOCKS } from "./find-place.ts";
+export type { RowCache } from "./find-ranges.ts";
 
 const ALL = "zenro-find";
 const CURRENT = "zenro-find-current";
@@ -32,21 +33,24 @@ export function clearMatches(): void {
   registry()?.delete(CURRENT);
 }
 
-/* paints mounted rows only; returns the current range */
+export type Painted = { current: Range | null; windowed: boolean };
+
+/* paints mounted rows only; windowed means a scroll must repaint */
 export function paintMatches(
   canvas: Element,
   pattern: RegExp | null,
   target: PaintTarget | null,
   cache: RowCache,
   requestMatches: (text: string, pattern: RegExp, ready: (spans: MatchSpan[]) => void) => void,
-): Range | null {
+): Painted {
   if (pattern === null) {
     clearMatches();
-    return null;
+    return { current: null, windowed: false };
   }
 
   const all: Range[] = [];
   let current: Range | null = null;
+  let windowed = false;
   const view = canvas.parentElement?.getBoundingClientRect() ?? null;
 
   for (const row of canvas.querySelectorAll<HTMLElement>(".transcript-row")) {
@@ -56,20 +60,13 @@ export function paintMatches(
     }
 
     const selected = target !== null && row.dataset["blockId"] === target.blockId;
-    const bounds = row.getBoundingClientRect();
+    const {
+      ranges,
+      current: picked,
+      windowed: cut,
+    } = rowRanges(row, pattern, cache, view, selected ? target.k : null, requestMatches);
 
-    if (!selected && view !== null && (bounds.bottom < view.top || bounds.top > view.bottom)) {
-      continue;
-    }
-
-    const { ranges, current: picked } = rowRanges(
-      row,
-      pattern,
-      cache,
-      view,
-      selected ? target.k : null,
-      requestMatches,
-    );
+    windowed ||= cut;
 
     if (picked !== null) {
       current = picked;
@@ -94,7 +91,7 @@ export function paintMatches(
     highlights.set(CURRENT, current ? new Highlight(current) : new Highlight());
   }
 
-  return current ?? null;
+  return { current, windowed };
 }
 
 /* null once the range sits mid-viewport */

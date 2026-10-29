@@ -25,3 +25,14 @@ export function createMatchQueue(send: (request: MatchRequest) => void): {
     },
   };
 }
+
+/* off the main thread; started by the first long row */
+export function startMatchWorker(onReply: (reply: MatchReply) => void): Worker {
+  const worker = new Worker(new URL("./find-match-worker.ts", import.meta.url), {
+    type: "module",
+  });
+
+  worker.addEventListener("message", (event: MessageEvent<MatchReply>) => onReply(event.data));
+
+  return worker;
+}

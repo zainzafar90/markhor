@@ -1,17 +1,16 @@
-import { useState, type ReactElement } from "react";
+import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import { BackIcon } from "../art/icon.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
-import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
+import { LazySidebarSettings } from "../conversations/sidebar-settings-lazy.tsx";
 import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckHeader } from "./deck-header.tsx";
 import { DeckList } from "./deck-list.tsx";
-import { DeckPeek } from "./deck-peek.tsx";
 import { focusPick, inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
 import { DeckViewPills, type DeckViewKind } from "./deck-view-pills.tsx";
@@ -20,6 +19,10 @@ import { useMetaHint } from "./use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./use-deck-state.ts";
 import "./deck.css";
+
+const DeckPeek = lazy(() =>
+  import("./deck-peek.tsx").then((module) => ({ default: module.DeckPeek })),
+);
 
 function Settings(props: { sidebar: SidebarProps }): ReactElement {
   const { sidebar } = props;
@@ -30,7 +33,7 @@ function Settings(props: { sidebar: SidebarProps }): ReactElement {
         <BackIcon />
         <span>Deck</span>
       </button>
-      <SidebarSettings
+      <LazySidebarSettings
         picker={sidebar.harness.picker}
         acpAgents={sidebar.harness.acpAgents}
         onChoose={sidebar.harness.choose}
@@ -105,26 +108,24 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
         onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
       />
       <UsageIsland chatId={actions.selected} />
-      <DeckPeek
-        row={peeked ?? null}
-        controls={peek}
-        actions={{
-          onOpen: () => {
-            if (peeked !== undefined) {
-              actions.select(peeked.id);
-            }
-
-            peek.close();
-          },
-          onShelve: () => {
-            if (peeked !== undefined) {
-              shelve(peeked);
-            }
-
-            peek.close();
-          },
-        }}
-      />
+      {peeked !== undefined && (
+        <Suspense fallback={null}>
+          <DeckPeek
+            row={peeked}
+            controls={peek}
+            actions={{
+              onOpen: () => {
+                actions.select(peeked.id);
+                peek.close();
+              },
+              onShelve: () => {
+                shelve(peeked);
+                peek.close();
+              },
+            }}
+          />
+        </Suspense>
+      )}
     </nav>
   );
 }

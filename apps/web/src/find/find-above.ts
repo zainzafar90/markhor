@@ -1,4 +1,4 @@
-import { place, spanRange, type Segment } from "./find-ranges.ts";
+import { place, spanRange, type Segment } from "./find-place.ts";
 
 export function countMatchesAbove(
   text: string,

@@ -8,7 +8,7 @@ import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
 import { PlusIcon, SearchIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
-import { SidebarSettings } from "./sidebar-settings.tsx";
+import { LazySidebarSettings } from "./sidebar-settings-lazy.tsx";
 
 export type SidebarProps = {
   items: readonly SidebarItem[];
@@ -78,7 +78,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           <ConversationList items={props.items} load={props.load} />
         </div>
         {props.mode === "settings" && (
-          <SidebarSettings
+          <LazySidebarSettings
             picker={props.harness.picker}
             acpAgents={props.harness.acpAgents}
             onChoose={props.harness.choose}

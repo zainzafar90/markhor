@@ -1,6 +1,10 @@
-import { useId, useState, type ReactElement } from "react";
+import { lazy, Suspense, useId, useState, type ReactElement } from "react";
 
-import { WorktreeSettingsDialog } from "./worktree-settings-dialog.tsx";
+const WorktreeSettingsDialog = lazy(() =>
+  import("./worktree-settings-dialog.tsx").then((module) => ({
+    default: module.WorktreeSettingsDialog,
+  })),
+);
 
 export function WorktreeSettingsEntry(): ReactElement {
   const titleId = useId();
@@ -14,7 +18,11 @@ export function WorktreeSettingsEntry(): ReactElement {
       <button type="button" className="button" onClick={() => setOpen(true)}>
         Branches, folder and cleanup…
       </button>
-      {open && <WorktreeSettingsDialog onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <WorktreeSettingsDialog onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }
