@@ -1,0 +1,116 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+import Combine
+import SwiftUI
+import UIKit
+
+/* one stack: the inbox; sheets for everything else (L6) */
+final class RootViewController: UINavigationController {
+    let model: AppModel
+    private var bag = Set<AnyCancellable>()
+    private weak var pairHost: UIViewController?
+    private var launched = false
+
+    init(model: AppModel) {
+        self.model = model
+        super.init(nibName: nil, bundle: nil)
+        setNavigationBarHidden(true, animated: false)
+        viewControllers = [DeckViewController(model: model, actions: actions())]
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .r4(\.ground)
+        Publishers.CombineLatest(model.$connection, model.$pairLink)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] connection, link in self?.syncPair(connection: connection, link: link) }
+            .store(in: &bag)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+
+        guard !launched else {
+            return
+        }
+
+        launched = true
+        syncPair(connection: model.connection, link: model.pairLink)
+        Task { await ScreenFixtures.run(model.options.screen, root: self) }
+    }
+
+    private func actions() -> DeckViewController.Actions {
+        DeckViewController.Actions(
+            review: { [weak self] in self?.review($0) },
+            usage: { [weak self] in self?.showUsage() },
+            settings: { [weak self] in self?.showSettings() }
+        )
+    }
+
+    func dismissSheet() {
+        SheetPresenter.top(of: self).dismiss(animated: true)
+    }
+
+    func review(_ card: InboxCard) {
+        let model = self.model
+
+        switch card.ask?.kind {
+        case .approval:
+            show(ApprovalSheet(
+                viewModel: ApprovalViewModel(model: model, conversationId: card.id),
+                model: model, close: { [weak self] in self?.dismissSheet() }
+            ), detents: [.medium(), .large()])
+        case .question:
+            show(QuestionSheet(
+                viewModel: QuestionViewModel(model: model, conversationId: card.id),
+                close: { [weak self] in self?.dismissSheet() }
+            ), detents: [.medium(), .large()])
+        case nil:
+            break
+        }
+    }
+
+    func showUsage() {
+        show(UsageSheet(model: model), detents: [.medium(), .large()])
+    }
+
+    func showSettings() {
+        show(SettingsSheet(model: model, close: { [weak self] in self?.dismissSheet() }))
+    }
+
+    func show<Content: View>(_ content: Content, detents: [UISheetPresentationController.Detent] = [.large()]) {
+        SheetPresenter.present(content, from: self, detents: detents)
+    }
+
+    func showPair(locked: Bool) {
+        pairHost?.dismiss(animated: false)
+
+        let model = self.model
+        let pair = PairSheet(viewModel: PairViewModel(model: model, initialLink: model.pairLink), model: model)
+
+        SheetPresenter.present(pair, from: self, fullScreen: true, locked: locked)
+        pairHost = SheetPresenter.top(of: self)
+    }
+
+    private func syncPair(connection: ConnectionState, link: String?) {
+        guard launched else {
+            return
+        }
+
+        if connection == .unpaired || link != nil {
+            if pairHost == nil || link != nil {
+                showPair(locked: connection == .unpaired)
+            }
+
+            return
+        }
+
+        if let host = pairHost {
+            host.dismiss(animated: true)
+            pairHost = nil
+        }
+    }
+}

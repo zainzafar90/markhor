@@ -1,0 +1,132 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+import Combine
+import Foundation
+
+/* owns the client; screens read published state, never core calls */
+@MainActor
+final class AppModel: ObservableObject {
+    let client: ZenroClient
+    let options: LaunchOptions
+
+    @Published private(set) var snapshot: InboxSnapshot
+    @Published private(set) var usage: UsageIsland?
+    @Published private(set) var connection: ConnectionState
+    @Published var unpairedNotice = false
+    @Published private(set) var pairLink: String?
+
+    private var announced = Set<String>()
+    private var seededAsks = false
+
+    init(options: LaunchOptions) throws {
+        let listener = CoreListener()
+        let client = try ClientFactory.make(options, listener: listener)
+
+        self.client = client
+        self.options = options
+        snapshot = client.inboxSnapshot()
+        usage = client.usageIsland()
+        connection = client.connectionState()
+        listener.attach(self)
+        announceNewAsks()
+    }
+
+    var host: String? {
+        client.pairedHost()
+    }
+
+    func pull(_ scope: ChangeScope) {
+        switch scope {
+        case .inbox:
+            snapshot = client.inboxSnapshot()
+            announceNewAsks()
+        case .connection:
+            setConnection(client.connectionState())
+        case .usage:
+            usage = client.usageIsland()
+        }
+    }
+
+    func resume() {
+        client.resume()
+
+        if options.demo {
+            Task { _ = await refresh() }
+        }
+    }
+
+    func suspend() {
+        client.suspend()
+    }
+
+    func receivePairLink(_ link: String) {
+        pairLink = link
+    }
+
+    func consumePairLink() {
+        pairLink = nil
+    }
+
+    /* returns a message to show, or nil on success */
+    func perform(_ name: String, _ work: () async throws -> Void) async -> String? {
+        do {
+            try await BackgroundWork.run(name, work)
+            return nil
+        } catch {
+            CoreLog.failed(name, error)
+            noteUnpaired(error)
+            return userMessage(for: error)
+        }
+    }
+
+    func refresh() async -> String? {
+        await perform("refresh") { [client] in try await client.refresh() }
+    }
+
+    func unpair() -> String? {
+        do {
+            try client.unpair()
+            unpairedNotice = false
+            pull(.connection)
+            pull(.inbox)
+            return nil
+        } catch {
+            CoreLog.failed("unpair", error)
+            return userMessage(for: error)
+        }
+    }
+
+    private func noteUnpaired(_ error: Error) {
+        guard case .Unpaired? = error as? CoreError else {
+            return
+        }
+
+        unpairedNotice = true
+        setConnection(.unpaired)
+    }
+
+    private func setConnection(_ next: ConnectionState) {
+        if next == .unpaired, connection != .unpaired {
+            unpairedNotice = true
+        }
+
+        connection = next
+    }
+
+    /* warning haptic once per ask while the app is open */
+    private func announceNewAsks() {
+        let keys = snapshot.cards.compactMap { card -> String? in
+            card.ask == nil ? nil : "\(card.id)-\(card.waitingSinceMs ?? 0)"
+        }
+
+        defer { announced.formUnion(keys) }
+
+        guard seededAsks else {
+            seededAsks = true
+            return
+        }
+
+        if keys.contains(where: { !announced.contains($0) }) {
+            Haptics.needsYou()
+        }
+    }
+}

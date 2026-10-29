@@ -1,0 +1,43 @@
+import Foundation
+import os
+
+/* messages for people; log codes carry no content (X6) */
+extension CoreError {
+    var userMessage: String {
+        switch self {
+        case .Invalid(let reason): "That did not work: \(reason)"
+        case .Unpaired: "This phone was unpaired."
+        case .Offline: "No answer from the server. Check the connection and try again."
+        case .Rejected(_, _, let message, _): message.isEmpty ? "The server refused this." : message
+        case .Storage: "Secure storage on this phone failed. Try again."
+        case .NotPending: "Nothing is waiting on this any more."
+        case .Internal: "Something went wrong inside the app."
+        }
+    }
+
+    var logCode: String {
+        switch self {
+        case .Invalid: "invalid"
+        case .Unpaired: "unpaired"
+        case .Offline: "offline"
+        case .Rejected(let status, let code, _, _): "rejected-\(status)-\(code)"
+        case .Storage(let transient, _): transient ? "storage-transient" : "storage-corrupt"
+        case .NotPending: "not-pending"
+        case .Internal: "internal"
+        }
+    }
+}
+
+enum CoreLog {
+    static let logger = Logger(subsystem: "local.zenro.mobile", category: "core")
+
+    static func failed(_ call: String, _ error: Error) {
+        let code = (error as? CoreError)?.logCode ?? "unknown"
+
+        logger.error("\(call, privacy: .public) failed: \(code, privacy: .public)")
+    }
+}
+
+func userMessage(for error: Error) -> String {
+    (error as? CoreError)?.userMessage ?? "Something went wrong."
+}

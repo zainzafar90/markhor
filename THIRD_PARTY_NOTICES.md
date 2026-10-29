@@ -16,6 +16,16 @@ Source: https://github.com/zeronsh/comet. Zenro's mobile apps borrow structure a
 | `scripts/android/build-core.sh` | `scripts/android/build-core.sh` |
 | `apps/android/app/build.gradle.kts` | `apps/android/app/build.gradle.kts` |
 | `apps/android/gradle/libs.versions.toml` | `apps/android/gradle/libs.versions.toml` |
+| `apps/ios/Zenro/App/SceneDelegate.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
+| `apps/ios/Zenro/App/AppModel.swift` | `apps/ios/Zeron/App/AppModel.swift` |
+| `apps/ios/Zenro/App/CoreListener.swift` | `apps/ios/Zeron/App/AppModel.swift` |
+| `apps/ios/Zenro/App/RootViewController.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
+| `apps/ios/Zenro/Deck/DeckViewController.swift` | `apps/ios/Zeron/Threads/SessionListController.swift` |
+| `apps/ios/Zenro/Deck/DeckCardCell.swift` | `apps/ios/Zeron/Threads/SessionCell.swift` |
+| `apps/ios/Zenro/Ask/QuestionSheet.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Zenro/Ask/QuestionViewModel.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Zenro/Ask/QuestionItemView.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Zenro/Design/ToastView.swift` | `apps/ios/Zeron/Design/Toast.swift` |
 
 ```
 MIT License

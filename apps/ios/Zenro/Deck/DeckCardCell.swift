@@ -1,0 +1,115 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+import UIKit
+
+/* flat R4 panel: project and time, title, ring and steps, detail */
+final class DeckCardCell: UICollectionViewCell {
+    private let panel = UIView()
+    private let dot = UIView()
+    private let project = UILabel()
+    private let time = UILabel()
+    private let title = UILabel()
+    private let ring = StatusRingView()
+    private let status = UILabel()
+    private let steps = DeckStepsBar()
+    private let mark = AgentMarkView(size: 16)
+    private let detail = UILabel()
+    private let review = DeckReviewChip()
+    private let detailRow = UIStackView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        panel.layer.borderWidth = 1 / UIScreen.main.scale
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(panel)
+        build()
+        applyTheme()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: DeckCardCell, _) in
+            cell.applyTheme()
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override var isHighlighted: Bool {
+        didSet { applyTheme() }
+    }
+
+    func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64) {
+        project.text = card.projectName ?? "No project"
+        dot.backgroundColor = DeckProjectColor.color(for: card.projectId)
+        time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
+        title.text = card.title
+        title.font = R4Font.ui(15, card.unread ? .semibold : .medium, style: .body)
+        ring.configure(status: card.status, steps: (card.stepsDone, card.stepsTotal), shelved: shelved)
+        status.text = shelved ? "Shelved" : card.status.word
+        steps.configure(done: card.stepsDone, total: card.stepsTotal)
+        mark.configure(card.agent)
+
+        let line = DeckCardDetail.make(for: card)
+        detail.attributedText = line?.text
+        review.isHidden = line?.showsReview != true
+        detailRow.isHidden = line == nil
+        panel.alpha = shelved ? 0.7 : 1
+        accessibilityLabel = DeckCardSpeech.label(for: card)
+        accessibilityTraits = .button
+        isAccessibilityElement = true
+        applyTheme()
+    }
+
+    private func build() {
+        let top = row([dot, project, UIView(), time], spacing: 6)
+        let state = row([ring, status, steps, UIView(), mark], spacing: 8)
+
+        project.font = R4Font.ui(13, .regular, style: .footnote)
+        time.font = R4Font.mono(12, .regular, style: .footnote)
+        status.font = R4Font.ui(13, .regular, style: .footnote)
+        title.numberOfLines = 2
+        detail.numberOfLines = 2
+        detail.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        detailRow.axis = .horizontal
+        detailRow.alignment = .center
+        detailRow.spacing = 12
+        detailRow.addArrangedSubview(detail)
+        detailRow.addArrangedSubview(review)
+
+        let stack = UIStackView(arrangedSubviews: [top, title, state, detailRow])
+        stack.axis = .vertical
+        stack.spacing = 8
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            panel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
+            panel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
+            panel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            panel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            stack.topAnchor.constraint(equalTo: panel.topAnchor, constant: 14),
+            stack.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -14),
+            stack.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 14),
+            stack.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -14),
+            dot.widthAnchor.constraint(equalToConstant: 8),
+            dot.heightAnchor.constraint(equalToConstant: 8),
+        ])
+        dot.layer.cornerRadius = 4
+    }
+
+    private func row(_ views: [UIView], spacing: CGFloat) -> UIStackView {
+        let stack = UIStackView(arrangedSubviews: views)
+        stack.alignment = .center
+        stack.spacing = spacing
+        return stack
+    }
+
+    private func applyTheme() {
+        let radii = R4Theme.radii
+        panel.layer.cornerRadius = radii.card
+        panel.backgroundColor = isHighlighted ? .r4(\.raised) : .r4(\.card)
+        panel.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
+        project.textColor = .r4(\.muted)
+        time.textColor = .r4(\.faint)
+        title.textColor = .r4(\.text)
+        status.textColor = .r4(\.muted)
+    }
+}

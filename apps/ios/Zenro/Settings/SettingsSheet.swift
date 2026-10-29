@@ -1,0 +1,108 @@
+import SwiftUI
+
+/* S9: appearance, haptics, server, unpair, licences, versions */
+struct SettingsSheet: View {
+    @ObservedObject var model: AppModel
+    let close: () -> Void
+    @State private var theme = R4Theme.theme
+    @State private var roundness = R4Theme.roundness
+    @State private var haptics = Haptics.enabled
+    @State private var confirmUnpair = false
+    @State private var notice: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    header
+                    group("Appearance") {
+                        picker("Theme", ThemeChoice.allCases, $theme, title: \.title)
+                        RowDivider()
+                        picker("Roundness", RoundnessChoice.allCases, $roundness, title: \.title)
+                        RowDivider()
+                        Toggle("Haptics", isOn: $haptics).tint(Color.r4(\.text)).padding(14)
+                    }
+                    group("Server") {
+                        SettingsRow(label: "Server", value: model.host ?? "Not paired")
+                        RowDivider()
+                        SettingsRow(label: "This phone", value: UIDevice.current.name)
+                    }
+                    group("About") {
+                        SettingsRow(label: "App", value: appVersion)
+                        RowDivider()
+                        SettingsRow(label: "Core", value: coreVersion())
+                        RowDivider()
+                        NavigationLink { LicencesView() } label: {
+                            HStack {
+                                Text("Licences").font(.r4(16))
+                                Spacer()
+                                Image.lucide(.chevronRight).resizable().frame(width: 14, height: 14)
+                            }
+                            .padding(14)
+                            .foregroundStyle(Color.r4(\.text))
+                        }
+                    }
+                    unpair
+                }
+                .padding(16)
+            }
+            .background(Color.r4(\.ground).ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .onChange(of: theme) { _, value in R4Theme.theme = value }
+        .onChange(of: roundness) { _, value in R4Theme.roundness = value }
+        .onChange(of: haptics) { _, value in Haptics.enabled = value }
+        .confirmationDialog("Unpair this phone?", isPresented: $confirmUnpair, titleVisibility: .visible) {
+            Button("Unpair", role: .destructive) { notice = model.unpair() }
+        } message: {
+            Text("This removes the saved pairing and cached chats from this phone.")
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            Text("Settings").font(.r4(24, .semibold)).foregroundStyle(Color.r4(\.text))
+            Spacer()
+            Button("Done", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+        }
+        .padding(.top, 12)
+    }
+
+    private var unpair: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button("Unpair this phone") { confirmUnpair = true }
+                .buttonStyle(R4ButtonStyle(kind: .secondary))
+                .disabled(model.host == nil)
+            if let notice {
+                Text(notice).font(.r4(13)).foregroundStyle(Color.r4(\.failed))
+            }
+        }
+    }
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    }
+
+    private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.r4(13, .semibold)).foregroundStyle(Color.r4(\.muted))
+            VStack(spacing: 0, content: content).r4Panel()
+        }
+    }
+
+    private func picker<Value: Hashable>(
+        _ label: String, _ options: [Value], _ selection: Binding<Value>, title: KeyPath<Value, String>
+    ) -> some View {
+        HStack {
+            Text(label).font(.r4(16)).foregroundStyle(Color.r4(\.text))
+            Spacer()
+            Picker(label, selection: selection) {
+                ForEach(options, id: \.self) { Text($0[keyPath: title]).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .tint(Color.r4(\.muted))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+    }
+}
