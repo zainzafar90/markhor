@@ -134,7 +134,11 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner)
             .forget();
         self.wake_delivery();
-        self.request_refresh(0);
+
+        /* so opening the chat finds its list entry */
+        if let Err(error) = self.refresh_list().await {
+            tracing::debug!(class = error.class(), "list fetch after create failed");
+        }
 
         Ok(chat.to_string())
     }

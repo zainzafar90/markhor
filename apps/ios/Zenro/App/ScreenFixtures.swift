@@ -2,9 +2,14 @@ import UIKit
 
 @MainActor
 enum ScreenFixtures {
-    static func run(_ name: String?, root: RootViewController) async {
-        guard let name else {
+    static func run(_ requested: String?, root: RootViewController) async {
+        guard var name = requested else {
             return
+        }
+
+        if name.hasSuffix("@landscape") {
+            name = String(name.dropLast("@landscape".count))
+            root.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
         }
 
         _ = await root.model.refresh()
@@ -24,6 +29,7 @@ enum ScreenFixtures {
         case "pair": root.showPair(locked: false)
         case "usage": root.showUsage()
         case "settings": root.showSettings()
+        case "new-chat", "new-chat-picker", "new-chat-filled", "new-chat-start": root.showNewChat(fixture: name)
         case "approval-short": review("Dark mode toggle", root)
         case "approval-cap": review("Regenerate the lockfile", root)
         case "question": review("Pick a test runner", root)
@@ -64,7 +70,7 @@ enum ScreenFixtures {
         let all = root.model.snapshot.cards
 
         if let card = all.first(where: { $0.status == .working }) {
-            (root.viewControllers.first as? DeckViewController)?.confirmStop(card)
+            root.deck?.confirmStop(card)
         }
     }
 

@@ -3,6 +3,7 @@ import UIKit
 final class DeckTopBar: UIView {
     let pill = UsageIslandPill()
     let settings = UIButton(type: .system)
+    let newChat = UIButton(type: .system)
     private let title = UILabel()
     private let dot = UIView()
     private let connection = UILabel()
@@ -18,13 +19,17 @@ final class DeckTopBar: UIView {
         settings.setImage(LucideIcon.sliders.image, for: .normal)
         settings.tintColor = .r4(\.text)
         settings.accessibilityLabel = "Settings"
+        newChat.setImage(LucideIcon.plus.image, for: .normal)
+        newChat.tintColor = .r4(\.text)
+        newChat.accessibilityLabel = "New chat"
+        newChat.accessibilityIdentifier = "new-chat"
         pill.accessibilityIdentifier = "usage-pill"
 
         let status = UIStackView(arrangedSubviews: [dot, connection])
         status.spacing = 5
         status.alignment = .center
 
-        let stack = UIStackView(arrangedSubviews: [title, status, UIView(), pill, settings])
+        let stack = UIStackView(arrangedSubviews: [title, status, UIView(), pill, newChat, settings])
         stack.spacing = 10
         stack.alignment = .center
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -33,6 +38,8 @@ final class DeckTopBar: UIView {
         NSLayoutConstraint.activate([
             dot.widthAnchor.constraint(equalToConstant: 8),
             dot.heightAnchor.constraint(equalToConstant: 8),
+            newChat.widthAnchor.constraint(equalToConstant: 40),
+            newChat.heightAnchor.constraint(equalToConstant: 44),
             settings.widthAnchor.constraint(equalToConstant: 40),
             settings.heightAnchor.constraint(equalToConstant: 44),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),

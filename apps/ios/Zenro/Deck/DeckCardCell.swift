@@ -14,6 +14,7 @@ final class DeckCardCell: UICollectionViewCell {
     private let detail = UILabel()
     private let review = DeckReviewChip()
     private let markTop = AgentMarkView(size: 16)
+    private var isOpen = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -35,7 +36,8 @@ final class DeckCardCell: UICollectionViewCell {
         didSet { applyTheme() }
     }
 
-    func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64) {
+    func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64, open: Bool = false) {
+        isOpen = open
         project.text = card.projectName ?? "No project"
         dot.backgroundColor = DeckProjectColor.color(for: card.projectId)
         time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
@@ -108,7 +110,7 @@ final class DeckCardCell: UICollectionViewCell {
         let radii = R4Theme.radii
         panel.layer.cornerRadius = radii.card
         panel.backgroundColor = isHighlighted ? .r4(\.raised) : .r4(\.card)
-        panel.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor
+        panel.layer.borderColor = UIColor.r4(isOpen ? \.accent : \.line).resolvedColor(with: traitCollection).cgColor
         project.textColor = .r4(\.muted)
         time.textColor = .r4(\.faint)
         title.textColor = .r4(\.text)

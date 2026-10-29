@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::user;
 use crate::chat::chat_demo_stream;
+use crate::chat::chat_rows::RowStore;
 use crate::chat::chat_state::ChatState;
 
 const RUN: &str = "demo-run";
@@ -17,6 +18,8 @@ fn reply_words() -> Vec<&'static str> {
 pub fn seed_first(state: &mut ChatState, text: &str) {
     let (key, body) = user(1, text);
 
+    state.rows = RowStore::default();
+    state.older.clear();
     state.rows.push(&key, body);
     state.running = true;
     state.run_id = Some(RUN.to_owned());

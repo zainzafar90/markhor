@@ -37,7 +37,7 @@ extension ChatViewController {
     }
 
     func openChat(_ id: String) {
-        (navigationController as? RootViewController)?.openChat(id: id)
+        (splitViewController as? RootViewController)?.openChat(id: id)
     }
 
     func dismissTop() {
