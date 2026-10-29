@@ -13,21 +13,15 @@ use tokio::process::{Child, ChildStdin, Command};
 use support::agent_crash::{adapter_fixture, wait_group_gone};
 use support::binary::spawn_zenro_with;
 
-struct FakeGroup(u32);
+#[path = "support/test-fake-group.rs"]
+mod fake_group;
 
-impl Drop for FakeGroup {
-    fn drop(&mut self) {
-        let group = i32::try_from(self.0).unwrap();
-        let sent = unsafe { libc::killpg(group, libc::SIGKILL) };
+use fake_group::FakeGroup;
 
-        /* a just-emptied group can answer EPERM */
-        let gone = [Some(libc::ESRCH), Some(libc::EPERM)];
+#[path = "support/test-agent-fake-ready.rs"]
+mod ready;
 
-        if sent != 0 {
-            assert!(gone.contains(&std::io::Error::last_os_error().raw_os_error()));
-        }
-    }
-}
+use ready::prompted;
 
 fn fake_binary(harness: &str) -> PathBuf {
     adapter_fixture(&format!("adapter-{harness}"), &format!("fake-{harness}.sh"))
@@ -46,24 +40,6 @@ fn spawn_fake(mut command: Command, harness: &str, mode: &str, root: &Path) -> C
         .kill_on_drop(true)
         .spawn()
         .unwrap()
-}
-
-/* the pid is logged once the watchdog runs */
-async fn prompted(child: &mut Child, root: &Path) -> (ChildStdin, FakeGroup) {
-    let mut stdin = child.stdin.take().unwrap();
-
-    stdin.write_all(b"{}\n").await.unwrap();
-    tokio::time::timeout(Duration::from_secs(5), async {
-        while !root.join("pid").exists() {
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .unwrap();
-
-    let pid = std::fs::read_to_string(root.join("pid")).unwrap();
-
-    (stdin, FakeGroup(pid.trim().parse().unwrap()))
 }
 
 async fn hanging_fake(

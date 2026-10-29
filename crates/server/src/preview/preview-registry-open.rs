@@ -39,7 +39,7 @@ impl Previews {
                 });
             }
 
-            retire(table[index].take());
+            retire(table[index].take()).await;
         }
 
         let Some(index) = table.iter().position(Option::is_none) else {

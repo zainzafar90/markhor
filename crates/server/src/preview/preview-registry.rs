@@ -121,7 +121,7 @@ impl Previews {
         };
 
         if entry.shared.access.release(owner) {
-            retire(cell.take());
+            retire(cell.take()).await;
         }
 
         true
@@ -131,7 +131,7 @@ impl Previews {
         let mut table = self.inner.table.lock().await;
 
         for cell in table.iter_mut() {
-            retire(cell.take());
+            retire(cell.take()).await;
         }
     }
 
@@ -177,7 +177,7 @@ pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
     }
 }
 
-pub(super) fn retire(entry: Option<Entry>) {
+pub(super) async fn retire(entry: Option<Entry>) {
     let Some(entry) = entry else {
         return;
     };
@@ -187,5 +187,14 @@ pub(super) fn retire(entry: Option<Entry>) {
     entry.shared.access.clear();
 
     entry.serve.abort();
+    if let Err(error) = entry.serve.await
+        && !error.is_cancelled()
+    {
+        tracing::warn!(%error, "preview listener task failed");
+    }
     tracing::info!(slot = entry.shared.index, "preview slot closed");
 }
+
+#[cfg(test)]
+#[path = "preview-retire-tests.rs"]
+mod tests;

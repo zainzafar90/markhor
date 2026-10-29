@@ -120,7 +120,7 @@ impl Previews {
 
         if same {
             tracing::info!(slot = shared.index, "preview slot closed after idle time");
-            retire(table[index].take());
+            retire(table[index].take()).await;
         }
     }
 }

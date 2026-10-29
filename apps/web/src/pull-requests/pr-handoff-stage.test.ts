@@ -60,25 +60,37 @@ test("a storage failure is reported, never swallowed", () => {
   assert.equal(result.kind, "failed");
 });
 
-test("staging 20 threads with 10 comments each takes under 50 ms", () => {
+test("staging 20 threads with 10 comments each reads each body once per staging", () => {
+  let bodyReads = 0;
   const threads = Array.from({ length: 20 }, (_, index) =>
     thread(
       `t${index}`,
-      Array.from({ length: 10 }, (_item, at) => comment(`comment ${at} ${"word ".repeat(150)}`)),
+      Array.from({ length: 10 }, (_item, at) => {
+        const body = `comment ${at} ${"word ".repeat(150)}`;
+        const entry = comment(body);
+
+        Object.defineProperty(entry, "body", {
+          get() {
+            bodyReads += 1;
+            return body;
+          },
+        });
+
+        return entry;
+      }),
     ),
   );
   const box = openComposer("chat-perf", "my notes");
-  const timings: number[] = [];
-
   for (let run = 0; run < 20; run += 1) {
-    const from = performance.now();
-
-    stageHandoff("chat-perf", "address-review", buildAddressReview(header(), threads));
-    timings.push(performance.now() - from);
+    assert.deepEqual(
+      stageHandoff("chat-perf", "address-review", buildAddressReview(header(), threads)),
+      { kind: "staged" },
+    );
+    assert.equal(bodyReads, (run + 1) * 200);
   }
 
   box.stop();
-  timings.sort((a, b) => a - b);
-
-  assert.ok((timings[18] ?? 1_000) < 50, `p95 was ${timings[18]} ms`);
+  assert.ok(box.text().startsWith("my notes\n\n<!-- zenro-handoff:address-review -->"));
+  assert.equal(box.text().split("<!-- zenro-handoff:address-review -->").length, 2);
+  assert.ok(box.text().length <= 60_100);
 });

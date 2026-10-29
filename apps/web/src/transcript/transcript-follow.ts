@@ -5,12 +5,17 @@ export type FollowState = {
   stuck: boolean;
   /* scrollTop at the previous reading or follow write */
   lastTop: number | null;
+  followWrite?: boolean;
 };
 
 export type ScrollReading = { scrollTop: number; scrollHeight: number; clientHeight: number };
 
-/* content growth alone never stops following; any scroll up does */
-export function keepsFollowing(state: FollowState, reading: ScrollReading): boolean {
+/* content growth never stops following; reader input does */
+export function keepsFollowing(
+  state: FollowState,
+  reading: ScrollReading,
+  pointerDown = false,
+): boolean {
   const gap = reading.scrollHeight - reading.scrollTop - reading.clientHeight;
 
   /* a late event of an earlier write: nothing scrolled */
@@ -25,7 +30,7 @@ export function keepsFollowing(state: FollowState, reading: ScrollReading): bool
   const scrolledUp = state.lastTop !== null && reading.scrollTop < state.lastTop;
 
   if (scrolledUp) {
-    return false;
+    return state.stuck && state.followWrite === true && !pointerDown;
   }
 
   return gap < STICK_DISTANCE_PX || state.stuck;

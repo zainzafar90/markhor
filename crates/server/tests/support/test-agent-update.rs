@@ -25,6 +25,14 @@ pub fn slow_success(version_file: &Path) -> String {
     )
 }
 
+pub fn held_success(version_file: &Path) -> String {
+    format!(
+        "echo Downloading; while [ ! -f '{}' ]; do sleep 0.01; done; echo 0.200.0 > '{}'; echo Installed",
+        version_file.with_extension("release").display(),
+        version_file.display()
+    )
+}
+
 pub async fn start(client: &Client) -> HttpReply {
     client.post("/v1/agents/codex/update", &json!({})).await
 }
@@ -34,6 +42,12 @@ pub struct World {
     pub fakes: Fakes,
     pub barriers: Arc<Barriers>,
     pub server: TestServer,
+}
+
+impl World {
+    pub fn release_update(&self) {
+        std::fs::write(self.fakes.dir.parent().unwrap().join("codex.release"), "go").unwrap();
+    }
 }
 
 pub fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World {

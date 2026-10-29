@@ -51,3 +51,40 @@ async fn a_v19_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text
     assert_eq!((inputs, reasons), (0, 0));
     assert_eq!(adapter.reconciles()[0].prompt, prompt);
 }
+
+#[tokio::test]
+async fn undo_refuses_notices_before_changing_the_schema_or_the_journal() {
+    let conn = rusqlite::Connection::open_in_memory().unwrap();
+
+    conn.execute_batch(
+        "CREATE TABLE environment (schema_version INTEGER);
+         CREATE TABLE journal (seq INTEGER, generation INTEGER, type TEXT, envelope TEXT);",
+    )
+    .unwrap();
+
+    conn.execute("INSERT INTO environment VALUES (?1)", [SCHEMA_VERSION])
+        .unwrap();
+
+    conn.execute(
+        "INSERT INTO journal (seq, generation, type, envelope) VALUES (1, 1, 'run.notice', '{}')",
+        [],
+    )
+    .unwrap();
+
+    let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| undo_v20(&conn)));
+    let (version, notices): (i64, i64) = conn
+        .query_row(
+            "SELECT (SELECT schema_version FROM environment),
+                (SELECT COUNT(*) FROM journal WHERE type = 'run.notice')",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+
+    assert!(refused.is_err());
+    assert_eq!(
+        refused.unwrap_err().downcast_ref::<&str>(),
+        Some(&"v19 cannot represent run.notice")
+    );
+    assert_eq!((version, notices), (SCHEMA_VERSION, 1));
+}
