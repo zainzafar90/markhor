@@ -12,7 +12,7 @@ const BOW = 7;
 
 const TURNS = 2.75;
 
-const WIDE = 15;
+const WIDE = 12.6;
 
 const THIN = 0.5;
 

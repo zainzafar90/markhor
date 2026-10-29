@@ -1,4 +1,4 @@
-import { group, lineNode, rampNode, type HeroNode } from "./hero-node.ts";
+import { group, rampNode, type HeroNode } from "./hero-node.ts";
 import { add, cross, dot, scale, sub, unit } from "./hero-vec.ts";
 import { iso, pathOf } from "./iso/iso-projection.ts";
 import { convexHull } from "./iso/iso-ring-math.ts";
@@ -15,6 +15,9 @@ export const LEVELS = 12;
 const SIDES = 24;
 
 const RIDGE_EVERY = 6;
+
+/* the hull under the facets gives the edge one clean line */
+const EDGE_LEVEL = 2;
 
 type Frame = { u: Vec3; v: Vec3 };
 
@@ -84,12 +87,6 @@ function facesOf(
   });
 }
 
-function extremes(points: readonly Vec2[]): readonly [Vec2, Vec2] {
-  const ordered = points.toSorted((p, q) => p[0] - q[0]);
-
-  return [ordered[0] ?? [0, 0], ordered[ordered.length - 1] ?? [0, 0]];
-}
-
 export function ribbonChunks(sections: readonly Section[], P: Projection): Chunk[] {
   const frames = framesOf(sections);
   const rings = sections.map((section, i) =>
@@ -107,18 +104,16 @@ export function ribbonChunks(sections: readonly Section[], P: Projection): Chunk
       return [];
     }
 
-    const [left, right] = extremes(here);
-    const [nextLeft, nextRight] = extremes(there);
-    const edges = pathOf([left, nextLeft]) + pathOf([right, nextRight]);
     const mid = scale(add(section.c, sections[i + 1]?.c ?? section.c), 0.5);
+    const hull = pathOf(convexHull([...here, ...there]), true);
 
     return [
       {
         depth: dot(viewOf(P), mid),
-        hull: pathOf(convexHull([...here, ...there]), true),
+        hull,
         node: group({ className: "hero-chunk" }, [
+          rampNode(hull, EDGE_LEVEL),
           ...facesOf(ring, far, section.c, i % RIDGE_EVERY === 0, P),
-          lineNode(edges, "lo"),
         ]),
       },
     ];
