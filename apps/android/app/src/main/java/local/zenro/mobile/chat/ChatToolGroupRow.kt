@@ -45,8 +45,8 @@ private fun ToolLineView(line: ToolLine, onClick: () -> Unit) {
     val colors = Design.colors
 
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 32.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -47,7 +47,7 @@ fun ComposerSendButton(model: ComposerModel, state: ComposerState?, onSent: () -
     val enabled = state?.canSend == true && hasInput && !model.busy && !model.uploading
 
     Box(
-        Modifier.padding(4.dp).size(48.dp).clip(CircleShape)
+        Modifier.padding(4.dp).size(44.dp).clip(CircleShape)
             .background(if (enabled) colors.text else colors.raised, CircleShape)
             .clickable(enabled = enabled, role = Role.Button) { model.send(chosenMode(model, state), onSent) }
             .semantics { contentDescription = "Send" },
@@ -64,9 +64,9 @@ fun ComposerModeRow(model: ComposerModel, state: ComposerState, onStop: () -> Un
     Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ComposerChip(if (picked == SendMode.QUEUE) "Queue  ✓" else "Queue", { model.mode = SendMode.QUEUE })
 
-        when (val steer = state.steer) {
+        when (state.steer) {
             is SteerAvailability.Ready -> ComposerChip(if (picked == SendMode.STEER) "Steer  ✓" else "Steer", { model.mode = SendMode.STEER })
-            is SteerAvailability.Off -> ComposerChip("Steer: ${steer.reason}", null)
+            is SteerAvailability.Off -> ComposerChip("Steer", null)
             is SteerAvailability.Hidden -> Unit
         }
 

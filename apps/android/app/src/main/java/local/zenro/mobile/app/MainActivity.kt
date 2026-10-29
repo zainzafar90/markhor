@@ -43,6 +43,10 @@ class MainActivity : ComponentActivity() {
         if (launch.demo) {
             model.start(launch)
             model.resume()
+
+            if (launch.lab) {
+                model.chatTarget.value = "lab-600"
+            }
         }
 
         model.openLink(pairLinkOf(intent))
