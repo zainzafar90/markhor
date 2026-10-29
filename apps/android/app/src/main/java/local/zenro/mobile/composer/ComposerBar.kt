@@ -52,7 +52,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         state?.let { ComposerQueued(it.queued, { id, action -> scope.launchResolve(actions, id, action) }, { id -> scope.launchSendNow(actions, id, expectedRunId(it, SendMode.QUEUE)) }) }
 
-        model.draftProblem?.let { ZText("Drafts could not be read. New text is not saved.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+        model.draftProblem?.let { ZText("Drafts are not being saved on this phone.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
         model.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
