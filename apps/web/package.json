@@ -10,6 +10,7 @@
     "lint": "oxlint src",
     "format": "oxfmt --check src package.json tsconfig.json index.html vite.config.ts .oxfmtrc.json .oxlintrc.json",
     "format:write": "oxfmt src package.json tsconfig.json index.html vite.config.ts .oxfmtrc.json .oxlintrc.json",
+    "tokens:check": "node --experimental-strip-types ../../scripts/mobile/gen-tokens.ts --check",
     "test": "node --test \"src/**/*.test.ts\" \"../desktop/src-tauri/src/**/*.test.mjs\""
   },
   "dependencies": {
