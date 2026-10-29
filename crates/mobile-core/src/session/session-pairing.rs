@@ -40,6 +40,7 @@ impl Session {
             epoch
         };
 
+        self.wipe_user_data();
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
@@ -58,8 +59,10 @@ impl Session {
 
         let wiped = self.vault.as_ref().map_or(Ok(()), |vault| vault.clear());
         let cache = self.cache.clear(epoch);
+        let chats = self.chat_cache.clear(epoch);
 
         wiped.map_err(storage)?;
+        chats?;
 
         cache
     }

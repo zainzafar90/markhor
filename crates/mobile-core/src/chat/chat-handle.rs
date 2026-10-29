@@ -2,7 +2,6 @@ use std::future::Future;
 use std::sync::Arc;
 
 use zenro_contract::block::ConversationSummary;
-use zenro_contract::harness::Harness;
 
 use crate::chat::chat_composer::{Facts, compose};
 use crate::chat::chat_ctx::ChatCtx;
@@ -21,7 +20,7 @@ pub struct ChatHandle {
 }
 
 pub fn unavailable() -> CoreError {
-    CoreError::invalid("chat is not wired to the server yet")
+    CoreError::invalid("this chat is not in the list yet")
 }
 
 impl ChatHandle {
@@ -42,7 +41,7 @@ impl ChatHandle {
         let connection = self.ctx.session.lock().connection;
 
         Facts {
-            can_steer: matches!(summary.harness, Harness::Claude | Harness::Codex),
+            can_steer: self.ctx.session.lock().steer.contains(&summary.harness),
             offline: matches!(
                 connection,
                 ConnectionState::Offline | ConnectionState::Unpaired
@@ -99,7 +98,7 @@ impl ChatHandle {
                 return demo_load_older(&ctx);
             }
 
-            Err(unavailable())
+            ctx.load_older_real().await
         })
         .await
     }
@@ -112,7 +111,7 @@ impl ChatHandle {
                 return demo_tool_detail(&key);
             }
 
-            Err(unavailable())
+            ctx.tool_detail_real(&key).await
         })
         .await
     }
@@ -128,10 +127,15 @@ impl ChatHandle {
     }
 
     pub fn draft(&self) -> String {
-        self.ctx.session.drafts.get(&self.ctx.id)
+        self.ctx.draft()
+    }
+
+    /* why saved drafts could not be read, if they could not */
+    pub fn draft_problem(&self) -> Option<String> {
+        self.ctx.session.drafts.problem()
     }
 
     pub fn set_draft(&self, text: String) -> Result<(), CoreError> {
-        self.ctx.session.drafts.set(&self.ctx.id, &text)
+        self.ctx.set_draft(&text)
     }
 }

@@ -36,6 +36,9 @@ pub struct State {
     pub revision: u64,
     pub updating: bool,
     pub server_newer: bool,
+    /* harnesses whose agent can steer a live turn, from the server */
+    pub steer: Vec<zenro_contract::harness::Harness>,
+    pub environment_id: Option<zenro_contract::ids::EnvironmentId>,
 }
 
 impl State {
@@ -60,6 +63,8 @@ impl State {
             revision: 0,
             updating: false,
             server_newer: false,
+            steer: Vec::new(),
+            environment_id: None,
         }
     }
 

@@ -1,3 +1,5 @@
+#[path = "chat-blocks.rs"]
+pub mod chat_blocks;
 #[path = "chat-composer.rs"]
 pub mod chat_composer;
 #[path = "chat-ctx.rs"]
@@ -14,6 +16,9 @@ pub mod chat_demo_misc;
 pub mod chat_demo_ops;
 #[path = "chat-demo-resolve.rs"]
 pub mod chat_demo_resolve;
+#[cfg(test)]
+#[path = "chat-demo-review-tests.rs"]
+mod chat_demo_review_tests;
 #[path = "chat-demo-rich.rs"]
 pub mod chat_demo_rich;
 #[cfg(test)]
@@ -26,6 +31,14 @@ pub mod chat_demo_stream;
 #[cfg(test)]
 #[path = "chat-demo-tests.rs"]
 mod chat_demo_tests;
+#[path = "chat-fold.rs"]
+pub mod chat_fold;
+#[path = "chat-fold-ask.rs"]
+pub mod chat_fold_ask;
+#[path = "chat-fold-misc.rs"]
+pub mod chat_fold_misc;
+#[path = "chat-fold-run.rs"]
+pub mod chat_fold_run;
 #[path = "chat-handle.rs"]
 pub mod chat_handle;
 #[path = "chat-handle-files.rs"]
@@ -34,15 +47,59 @@ pub mod chat_handle_files;
 pub mod chat_handle_send;
 #[path = "chat-handle-settings.rs"]
 pub mod chat_handle_settings;
+#[path = "chat-live.rs"]
+pub mod chat_live;
+#[path = "chat-live-apply.rs"]
+pub mod chat_live_apply;
+#[path = "chat-live-cache.rs"]
+pub mod chat_live_cache;
+#[path = "chat-live-files.rs"]
+pub mod chat_live_files;
+#[path = "chat-live-load.rs"]
+pub mod chat_live_load;
+#[path = "chat-live-open.rs"]
+pub mod chat_live_open;
+#[path = "chat-live-resolve.rs"]
+pub mod chat_live_resolve;
+#[path = "chat-live-resolve-local.rs"]
+pub mod chat_live_resolve_local;
+#[path = "chat-live-send.rs"]
+pub mod chat_live_send;
+#[path = "chat-live-settings.rs"]
+pub mod chat_live_settings;
+#[path = "chat-live-source.rs"]
+pub mod chat_live_source;
+#[path = "chat-live-splice.rs"]
+pub mod chat_live_splice;
+#[path = "chat-live-tool.rs"]
+pub mod chat_live_tool;
 #[path = "chat-notifier.rs"]
 pub mod chat_notifier;
+#[path = "chat-notifier-lane.rs"]
+pub mod chat_notifier_lane;
 #[path = "chat-open.rs"]
 pub mod chat_open;
+#[path = "chat-project.rs"]
+pub mod chat_project;
+#[path = "chat-project-bits.rs"]
+pub mod chat_project_bits;
+#[path = "chat-project-rows.rs"]
+pub mod chat_project_rows;
 #[path = "chat-rows.rs"]
 pub mod chat_rows;
 #[path = "chat-rows-log.rs"]
 pub mod chat_rows_log;
+#[path = "chat-rows-splice.rs"]
+pub mod chat_rows_splice;
+#[path = "chat-run-check.rs"]
+pub mod chat_run_check;
+#[path = "chat-sinks.rs"]
+pub mod chat_sinks;
 #[path = "chat-state.rs"]
 pub mod chat_state;
 #[path = "chat-steer.rs"]
 pub mod chat_steer;
+#[path = "chat-tool-line.rs"]
+pub mod chat_tool_line;
+#[path = "chat-tools.rs"]
+pub mod chat_tools;

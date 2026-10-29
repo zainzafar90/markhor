@@ -1,0 +1,167 @@
+use std::sync::Arc;
+
+use zenro_contract::agent_controls::{PermissionMode, PlanMode};
+use zenro_contract::chat_settings::ChatSettings;
+use zenro_contract::harness::Harness;
+use zenro_contract::model_list::ModelsReply;
+
+use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_notifier::ChatChange;
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records::AgentKind;
+use crate::ffi::ffi_records_settings::{
+    ChatSettingsView, ModelOption, ModelsView, PermissionKind, SettingsChange,
+};
+use crate::wire::wire_api_chat as api;
+
+fn harness(agent: AgentKind) -> Harness {
+    match agent {
+        AgentKind::Claude => Harness::Claude,
+        AgentKind::Codex => Harness::Codex,
+        AgentKind::Opencode => Harness::Opencode,
+        AgentKind::Pi => Harness::Pi,
+        AgentKind::Acp => Harness::Acp,
+        AgentKind::Fake => Harness::Fake,
+    }
+}
+
+fn mode(kind: PermissionKind) -> PermissionMode {
+    match kind {
+        PermissionKind::Ask => PermissionMode::Ask,
+        PermissionKind::AutoAcceptEdits => PermissionMode::AutoAcceptEdits,
+        PermissionKind::Auto => PermissionMode::Auto,
+        PermissionKind::FullAccess => PermissionMode::FullAccess,
+    }
+}
+
+fn is_alias(model: &zenro_contract::model_list::ModelInfo) -> bool {
+    model.id == "default" || model.label.eq_ignore_ascii_case("default")
+}
+
+fn option(model: &zenro_contract::model_list::ModelInfo) -> ModelOption {
+    ModelOption {
+        id: model.id.clone(),
+        label: model.label.clone(),
+        is_default: model.is_default,
+        efforts: model.efforts.clone().unwrap_or_default(),
+        default_effort: model
+            .efforts
+            .as_ref()
+            .and_then(|each| each.iter().find(|name| *name == "medium").cloned()),
+    }
+}
+
+/* the alias row never shows: the real model it resolves to is marked default */
+fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
+    let found = reply
+        .agents
+        .iter()
+        .find(|each| each.harness == harness(agent));
+    let listed = found
+        .and_then(|each| each.models.as_ref())
+        .cloned()
+        .unwrap_or_default();
+    let alias_was_default = listed
+        .iter()
+        .any(|model| is_alias(model) && model.is_default);
+    let mut models: Vec<ModelOption> = listed
+        .iter()
+        .filter(|model| !is_alias(model))
+        .map(option)
+        .collect();
+
+    if alias_was_default && !models.iter().any(|model| model.is_default) {
+        models.insert(
+            0,
+            ModelOption {
+                id: "default".to_owned(),
+                label: "Agent default".to_owned(),
+                is_default: true,
+                efforts: Vec::new(),
+                default_effort: None,
+            },
+        );
+    }
+
+    ModelsView {
+        agent,
+        models,
+        problem: found.and_then(|each| each.problem.clone()),
+    }
+}
+
+#[cfg(test)]
+pub fn shown(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
+    view(agent, reply)
+}
+
+impl ChatCtx {
+    pub async fn models_real(self: &Arc<Self>, agent: AgentKind) -> Result<ModelsView, CoreError> {
+        let transport = self.pinned()?;
+        let reply = self.settle(&transport, api::models(&transport, harness(agent)).await)?;
+        let shown = view(agent, &reply);
+        let mut state = self.lock();
+
+        if state.settings.agent == agent {
+            let id = state.settings.model.clone();
+
+            state.settings.model_label = crate::chat::chat_demo_settings::label_of(&shown, &id);
+        }
+
+        drop(state);
+        self.changed(&[ChatChange::Settings]);
+
+        Ok(shown)
+    }
+
+    pub async fn apply_real(
+        self: &Arc<Self>,
+        change: SettingsChange,
+    ) -> Result<ChatSettingsView, CoreError> {
+        let transport = self.pinned()?;
+        let chat = self.chat_id()?;
+
+        if change == SettingsChange::default() {
+            return Err(CoreError::invalid("nothing to change"));
+        }
+
+        let body = ChatSettings {
+            subagents: None,
+            default_model: change.model.clone(),
+            permission_mode: change.permission.map(mode),
+            plan: change
+                .plan
+                .map(|on| if on { PlanMode::On } else { PlanMode::Off }),
+            effort: change.effort.clone(),
+            expected_settings_revision: Some(self.lock().settings.revision),
+        };
+        let reply = self.settle(
+            &transport,
+            api::change_settings(&transport, chat, &body).await,
+        )?;
+        let mut state = self.lock();
+        let settings = &mut state.settings;
+
+        settings.revision = reply.settings_revision;
+        settings.effort = reply.effort;
+        settings.plan = reply.plan == PlanMode::On;
+        settings.permission =
+            crate::chat::chat_demo_settings::permission_kind(reply.permission_mode);
+
+        if settings.model != reply.default_model {
+            settings.model_label = crate::chat::chat_demo_settings::shown_id(&reply.default_model);
+            settings.model = reply.default_model;
+        }
+
+        let shown = settings.clone();
+
+        drop(state);
+        self.changed(&[ChatChange::Settings]);
+
+        Ok(shown)
+    }
+}
+
+#[cfg(test)]
+#[path = "chat-live-settings-tests.rs"]
+mod tests;

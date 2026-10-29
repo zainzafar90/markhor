@@ -20,6 +20,21 @@ impl Transport {
     }
 }
 
+impl Transport {
+    /* demo has no files; HTTP streams them */
+    pub async fn fetch(
+        &self,
+        path: &str,
+        cap: u64,
+        sink: &mut (dyn FnMut(&[u8]) -> Result<(), String> + Send),
+    ) -> Result<u16, String> {
+        match self {
+            Self::Demo(_) => Err("no files in the demo".to_owned()),
+            Self::Http(http) => http.fetch(path, cap, sink).await,
+        }
+    }
+}
+
 pub async fn call<T: DeserializeOwned>(transport: &Transport, request: Request) -> ApiResult<T> {
     match transport.send(&request).await {
         Ok(reply) => decode_reply(&reply),

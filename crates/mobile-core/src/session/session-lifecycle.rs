@@ -18,7 +18,10 @@ impl Session {
 
         match self.load_pairing() {
             Ok(None) => self.set_connection(ConnectionState::Unpaired),
-            Ok(Some(pairing)) => self.connect(pairing),
+            Ok(Some(pairing)) => {
+                self.connect(pairing);
+                self.restore_outbox();
+            }
             Err(error) => {
                 tracing::warn!(class = error.class(), "could not read the saved pairing");
                 self.set_connection(ConnectionState::Offline);
@@ -47,6 +50,7 @@ impl Session {
         let epoch = self.install(Some(Arc::new(Transport::Http(http))));
 
         self.cache.begin(epoch);
+        self.chat_cache.begin(epoch);
         self.lock().pairing = Some(pairing);
 
         if !warm {
@@ -68,6 +72,11 @@ impl Session {
         }
 
         self.stop_stream();
+
+        if let Err(error) = self.drafts.flush() {
+            tracing::warn!(class = error.class(), "could not save drafts");
+        }
+
         self.set_connection(ConnectionState::Suspended);
     }
 

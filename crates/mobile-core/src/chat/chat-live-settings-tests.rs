@@ -1,0 +1,56 @@
+use zenro_contract::harness::Harness;
+use zenro_contract::model_list::{AgentModels, ModelInfo};
+
+use super::*;
+
+fn info(id: &str, label: &str, is_default: bool) -> ModelInfo {
+    ModelInfo {
+        id: id.into(),
+        label: label.into(),
+        is_default,
+        efforts: Some(vec!["low".into(), "medium".into()]),
+    }
+}
+
+fn reply(models: Vec<ModelInfo>) -> ModelsReply {
+    serde_json::from_value(serde_json::json!({
+        "environment_id": "01920000-0000-7000-8000-000000000001",
+        "agents": [AgentModels { harness: Harness::Claude, source: None, fetched_at: None, models: Some(models), problem: None }],
+    }))
+    .unwrap()
+}
+
+#[test]
+fn an_alias_row_never_shows_and_the_real_model_carries_default() {
+    let shown = shown(
+        AgentKind::Claude,
+        &reply(vec![
+            info("default", "Default", false),
+            info("opus", "Claude Opus 5.5", true),
+            info("sonnet", "Claude Sonnet 5.5", false),
+        ]),
+    );
+
+    assert_eq!(shown.models.len(), 2);
+    assert_eq!(
+        shown.models.iter().filter(|model| model.is_default).count(),
+        1
+    );
+    assert_eq!(shown.models[0].label, "Claude Opus 5.5");
+    assert_eq!(shown.models[0].default_effort.as_deref(), Some("medium"));
+}
+
+#[test]
+fn an_unresolved_alias_stays_as_one_agent_default_row() {
+    let shown = shown(
+        AgentKind::Claude,
+        &reply(vec![
+            info("default", "Default", true),
+            info("opus", "Claude Opus 5.5", false),
+        ]),
+    );
+
+    assert_eq!(shown.models[0].label, "Agent default");
+    assert!(shown.models[0].is_default);
+    assert_eq!(shown.models.len(), 2);
+}

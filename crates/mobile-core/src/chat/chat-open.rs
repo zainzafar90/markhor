@@ -6,13 +6,14 @@ use zenro_contract::event::RunEndStatus;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};
-use crate::chat::chat_demo_settings::settings_of;
+use crate::chat::chat_demo_settings::{demo_models, settings_of};
 use crate::chat::chat_demo_stream;
 use crate::chat::chat_notifier::ChatNotifier;
 use crate::chat::chat_rows::RowStore;
-use crate::chat::chat_state::{ChatState, Queued};
+use crate::chat::chat_state::{ChatState, Live, Queued};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::SendMode;
+use crate::inbox::inbox_agent::agent_kind;
 use crate::session::session_core::Session;
 use crate::session::session_ids::conversation_id;
 
@@ -26,20 +27,21 @@ fn lab_summary(session: &Session) -> Option<ConversationSummary> {
     Some(summary)
 }
 
-fn resolve(session: &Session, id: &str) -> Result<(ConversationSummary, bool), CoreError> {
+fn resolve(session: &Session, id: &str) -> Result<(Option<ConversationSummary>, bool), CoreError> {
     if session.demo && id == LAB_ID {
         let summary = lab_summary(session).ok_or_else(|| CoreError::invalid("no chats yet"))?;
 
-        return Ok((summary, true));
+        return Ok((Some(summary), true));
     }
 
     conversation_id(id)?;
 
-    let summary = session
-        .lock()
-        .chat(id)
-        .cloned()
-        .ok_or_else(|| CoreError::invalid("this chat is not in the list"))?;
+    let summary = session.lock().chat(id).cloned();
+
+    /* a live chat may not be in the list yet; the list is fetched below */
+    if summary.is_none() && session.demo {
+        return Err(CoreError::invalid("this chat is not in the list"));
+    }
 
     Ok((summary, false))
 }
@@ -76,8 +78,34 @@ fn state_of(summary: &ConversationSummary, lab: bool, demo: bool) -> ChatState {
         context,
         queued: Vec::new(),
         failed: Vec::new(),
-        settings: settings_of(summary, true),
+        settings: settings_of(
+            summary,
+            true,
+            demo.then(|| demo_models(agent_kind(summary.harness)))
+                .as_ref(),
+        ),
         preferred: SendMode::Queue,
+        live: Live::default(),
+    }
+}
+
+fn empty_state(summary: Option<&ConversationSummary>, lab: bool, demo: bool) -> ChatState {
+    match summary {
+        Some(summary) => state_of(summary, lab, demo),
+        None => ChatState {
+            rows: RowStore::default(),
+            older: Vec::new(),
+            running: false,
+            run_id: None,
+            stopping: false,
+            turn_text: String::new(),
+            context: None,
+            queued: Vec::new(),
+            failed: Vec::new(),
+            settings: crate::chat::chat_demo_settings::unknown_settings(),
+            preferred: SendMode::Queue,
+            live: Live::default(),
+        },
     }
 }
 
@@ -85,10 +113,18 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
     let (summary, lab) = resolve(&session, id)?;
     let handle: Handle = session.handle.clone();
     let demo = session.demo;
-    let streams = demo && !lab && summary.status == ConversationStatus::Running;
-    let mut state = state_of(&summary, lab, demo);
+    let streams = demo
+        && !lab
+        && summary
+            .as_ref()
+            .is_some_and(|each| each.status == ConversationStatus::Running);
+    let mut state = empty_state(summary.as_ref(), lab, demo);
 
-    if demo && !lab && failed_run(&summary) {
+    if let Some(summary) = summary.as_ref()
+        && demo
+        && !lab
+        && failed_run(summary)
+    {
         state.failed.push(Queued {
             command_id: "failed-demo".to_owned(),
             text: "Retry the migration with the new config".to_owned(),
@@ -102,17 +138,25 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
         state.turn_text = "Fix the flaky sync test".to_owned();
     }
 
+    let epoch = session.lock().epoch;
+    let draft_gen = session.drafts.generation();
     let ctx = Arc::new(ChatCtx {
         session,
         id: id.to_owned(),
-        fallback: lab.then(|| summary.clone()),
+        fallback: if lab { summary.clone() } else { None },
         state: Mutex::new(state),
         notifier: ChatNotifier::new(handle),
         tasks: Mutex::default(),
+        epoch,
+        draft_gen,
     });
 
     if streams {
-        chat_demo_stream::start(&ctx, "stream", streaming_words());
+        chat_demo_stream::start(&ctx, "stream", "demo-run", streaming_words());
+    }
+
+    if !demo {
+        crate::chat::chat_live_open::start(&ctx, summary.is_none());
     }
 
     Ok(ctx)

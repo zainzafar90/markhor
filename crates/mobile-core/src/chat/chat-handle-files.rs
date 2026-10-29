@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use crate::chat::chat_demo_misc::demo_upload;
-use crate::chat::chat_handle::{ChatHandle, unavailable};
+use crate::chat::chat_handle::ChatHandle;
+use crate::chat::chat_live_source::Source;
 use crate::ffi::ffi_error::CoreError;
 
 /* a 1x1 PNG stands in for demo thumbnails */
@@ -27,7 +28,7 @@ impl ChatHandle {
                 return demo_upload(bytes.len() as u64, &name, &mime);
             }
 
-            Err(unavailable())
+            ctx.upload_real(Source::Bytes(bytes), &name, &mime).await
         })
         .await
     }
@@ -42,7 +43,9 @@ impl ChatHandle {
 
         self.run(async move {
             if !ctx.session.demo {
-                return Err(unavailable());
+                return ctx
+                    .upload_real(Source::File(file_path.into()), &name, &mime)
+                    .await;
             }
 
             let size = std::fs::metadata(&file_path)
@@ -64,7 +67,7 @@ impl ChatHandle {
                 return Ok(());
             }
 
-            Err(unavailable())
+            ctx.remove_attachment_real(&attachment_id).await
         })
         .await
     }
@@ -88,7 +91,7 @@ impl ChatHandle {
                 return Ok(DEMO_PNG.to_vec());
             }
 
-            Err(unavailable())
+            ctx.thumbnail_real(&attachment_id).await
         })
         .await
     }
@@ -105,7 +108,7 @@ impl ChatHandle {
             let _ = &attachment_id;
 
             if !ctx.session.demo {
-                return Err(unavailable());
+                return ctx.file_real(&attachment_id, &dest_path).await;
             }
 
             std::fs::write(&dest_path, b"demo attachment\n")

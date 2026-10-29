@@ -1,5 +1,4 @@
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
 
 use tokio::runtime::Handle;
 
@@ -7,7 +6,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ChatChangeSet;
 use crate::ffi::ffi_traits::ChatListener;
 
-const WINDOW: Duration = Duration::from_millis(16);
+use crate::chat::chat_notifier_lane::{Lane, NONE, Sub, WINDOW};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChatChange {
@@ -15,91 +14,6 @@ pub enum ChatChange {
     Header,
     Composer,
     Settings,
-}
-
-impl ChatChangeSet {
-    fn merge(&mut self, other: Self) {
-        self.rows |= other.rows;
-        self.header |= other.header;
-        self.composer |= other.composer;
-        self.settings |= other.settings;
-    }
-
-    fn any(&self) -> bool {
-        self.rows || self.header || self.composer || self.settings
-    }
-
-    fn of(change: ChatChange) -> Self {
-        Self {
-            rows: change == ChatChange::Rows,
-            header: change == ChatChange::Header,
-            composer: change == ChatChange::Composer,
-            settings: change == ChatChange::Settings,
-        }
-    }
-
-    pub fn all() -> Self {
-        Self {
-            rows: true,
-            header: true,
-            composer: true,
-            settings: true,
-        }
-    }
-}
-
-const NONE: ChatChangeSet = ChatChangeSet {
-    rows: false,
-    header: false,
-    composer: false,
-    settings: false,
-};
-
-/* held back until the 16 ms window closes, then until delivered */
-struct Lane {
-    pending: ChatChangeSet,
-    ready: ChatChangeSet,
-    armed: bool,
-    closed: bool,
-}
-
-pub struct Sub {
-    lane: Mutex<Lane>,
-    wake: Condvar,
-}
-
-impl Sub {
-    fn lane(&self) -> MutexGuard<'_, Lane> {
-        self.lane.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn close(&self) {
-        self.lane().closed = true;
-        self.wake.notify_all();
-    }
-
-    fn flush(&self) {
-        let mut lane = self.lane();
-        let pending = std::mem::replace(&mut lane.pending, NONE);
-
-        lane.armed = false;
-        lane.ready.merge(pending);
-        self.wake.notify_one();
-    }
-
-    fn next(&self) -> Option<ChatChangeSet> {
-        let mut lane = self.lane();
-
-        while !lane.ready.any() && !lane.closed {
-            lane = self.wake.wait(lane).unwrap_or_else(PoisonError::into_inner);
-        }
-
-        if lane.closed {
-            return None;
-        }
-
-        Some(std::mem::replace(&mut lane.ready, NONE))
-    }
 }
 
 pub struct ChatNotifier {
@@ -148,6 +62,7 @@ impl ChatNotifier {
                 ready: ChatChangeSet::all(),
                 armed: false,
                 closed: false,
+                last: None,
             }),
             wake: Condvar::new(),
         });
@@ -158,6 +73,7 @@ impl ChatNotifier {
             .spawn(move || {
                 while let Some(changes) = worker.next() {
                     listener.on_chat_change(changes);
+                    worker.lane().last = Some(std::time::Instant::now());
                 }
             })
             .map_err(|error| CoreError::internal(format!("chat listener thread: {error}")))?;

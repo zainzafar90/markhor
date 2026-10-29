@@ -62,6 +62,8 @@ impl Session {
             return;
         }
 
+        self.forward_event(&envelope);
+
         match &envelope.event {
             event if is_delta(event) || leaves_list_alone(event) => {}
             Event::RunTodos(plan) => {

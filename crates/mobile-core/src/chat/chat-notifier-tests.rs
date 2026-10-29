@@ -100,3 +100,32 @@ async fn dropping_the_subscription_cancels_it() {
 
     assert!(calls(&seen).is_empty());
 }
+
+#[tokio::test]
+async fn calls_are_spaced_from_the_last_return_not_from_the_timer() {
+    struct Stamps(Mutex<Vec<std::time::Instant>>);
+
+    impl ChatListener for Stamps {
+        fn on_chat_change(&self, _changes: ChatChangeSet) {
+            self.0.lock().unwrap().push(std::time::Instant::now());
+            std::thread::sleep(Duration::from_millis(40));
+        }
+    }
+
+    let notifier = ChatNotifier::new(Handle::current());
+    let stamps = Arc::new(Stamps(Mutex::new(Vec::new())));
+    let _sub = notifier.subscribe(stamps.clone()).unwrap();
+
+    for _ in 0..12 {
+        notifier.notify(ChatChange::Rows);
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+
+    tokio::time::sleep(Duration::from_millis(150)).await;
+
+    let seen = stamps.0.lock().unwrap().clone();
+
+    for pair in seen.windows(2) {
+        assert!(pair[1].duration_since(pair[0]) >= Duration::from_millis(40 + 15));
+    }
+}
