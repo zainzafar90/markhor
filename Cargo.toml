@@ -47,6 +47,8 @@ strip = false
 debug = "line-tables-only"
 incremental = true
 codegen-units = 16
+# debug app builds only: gates loopback http in the core
+debug-assertions = true
 
 [profile.mobile-dist]
 inherits = "release"

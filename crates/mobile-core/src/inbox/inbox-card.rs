@@ -1,0 +1,88 @@
+use std::collections::HashMap;
+
+use zenro_contract::block::ConversationSummary;
+use zenro_contract::conversation_outcome::PendingAsk;
+
+use crate::ffi::ffi_records::AskKind;
+use crate::ffi::ffi_records_inbox::{CardAsk, CardChanges, CardStatus, InboxCard};
+use crate::inbox::inbox_agent::agent_kind;
+use crate::inbox::inbox_marks::{activity_ms, is_unread};
+use crate::inbox::inbox_status::chat_status;
+use crate::inbox::inbox_steps::Steps;
+
+#[derive(Default)]
+pub struct CardFacts {
+    pub projects: HashMap<String, String>,
+    pub steps: HashMap<String, Steps>,
+    pub changes: HashMap<String, CardChanges>,
+    pub waits: HashMap<String, i64>,
+}
+
+pub fn status_of(chat: &ConversationSummary) -> CardStatus {
+    chat_status(
+        chat.status,
+        chat.attention,
+        is_unread(chat),
+        chat.last_run_outcome.as_ref().map(|outcome| outcome.status),
+    )
+}
+
+fn ask_of(chat: &ConversationSummary) -> Option<CardAsk> {
+    chat.pending_ask.as_ref().map(|ask| match ask {
+        PendingAsk::Approval { summary, .. } => CardAsk {
+            kind: AskKind::Approval,
+            label: summary.clone(),
+        },
+        PendingAsk::Question { summary, .. } => CardAsk {
+            kind: AskKind::Question,
+            label: summary.clone(),
+        },
+    })
+}
+
+fn fail_reason(chat: &ConversationSummary, status: CardStatus) -> Option<String> {
+    if status != CardStatus::Failed {
+        return None;
+    }
+
+    chat.last_run_outcome.as_ref()?.reason.clone()
+}
+
+fn waiting_since(chat: &ConversationSummary, id: &str, facts: &CardFacts) -> Option<i64> {
+    facts.waits.get(id).copied().or_else(|| activity_ms(chat))
+}
+
+pub fn build_card(chat: &ConversationSummary, facts: &CardFacts) -> InboxCard {
+    let id = chat.conversation_id.to_string();
+    let status = status_of(chat);
+    let project_id = chat.project_id.map(|project| project.to_string());
+    let steps = facts.steps.get(&id).copied().unwrap_or_default();
+    let waiting = (status == CardStatus::NeedsYou)
+        .then(|| waiting_since(chat, &id, facts))
+        .flatten();
+
+    InboxCard {
+        title: chat.title.clone(),
+        project_name: project_id
+            .as_ref()
+            .and_then(|key| facts.projects.get(key))
+            .cloned(),
+        agent: agent_kind(chat.harness),
+        steps_done: steps.done,
+        steps_total: steps.total,
+        active_at_ms: activity_ms(chat).unwrap_or(0),
+        waiting_since_ms: waiting,
+        ask: ask_of(chat),
+        fail_reason: fail_reason(chat, status),
+        changes: facts
+            .changes
+            .get(&id)
+            .copied()
+            .filter(|_| status == CardStatus::Done),
+        unread: is_unread(chat),
+        pinned: chat.marks.pinned,
+        project_id,
+        status,
+        id,
+    }
+}

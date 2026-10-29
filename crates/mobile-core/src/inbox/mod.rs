@@ -1,0 +1,21 @@
+#[path = "inbox-agent.rs"]
+pub mod inbox_agent;
+#[path = "inbox-ask.rs"]
+pub mod inbox_ask;
+#[path = "inbox-card.rs"]
+pub mod inbox_card;
+#[cfg(test)]
+#[path = "inbox-kit.rs"]
+pub mod inbox_kit;
+#[path = "inbox-marks.rs"]
+pub mod inbox_marks;
+#[path = "inbox-order.rs"]
+pub mod inbox_order;
+#[path = "inbox-snapshot.rs"]
+pub mod inbox_snapshot;
+#[path = "inbox-status.rs"]
+pub mod inbox_status;
+#[path = "inbox-steps.rs"]
+pub mod inbox_steps;
+#[path = "inbox-waits.rs"]
+pub mod inbox_waits;
