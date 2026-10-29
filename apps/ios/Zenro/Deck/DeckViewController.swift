@@ -129,7 +129,7 @@ final class DeckViewController: UIViewController {
     private func chrome(_ snapshot: InboxSnapshot, connection: ConnectionState, usage: UsageIsland?) {
         topBar.show(connection: connection, usage: usage)
         banner.show(DeckBanner.message(for: snapshot, connection: connection))
-        empty.isHidden = !(snapshot.cards.isEmpty && snapshot.shelf.isEmpty && connection == .connected)
+        empty.isHidden = !(snapshot.cards.isEmpty && (snapshot.shelf.isEmpty || !shelfOpen) && connection == .connected)
         collectionView.backgroundView = empty
     }
 }

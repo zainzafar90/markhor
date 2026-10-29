@@ -15,6 +15,8 @@ final class AppModel: ObservableObject {
 
     private var announced = Set<String>()
     private var seededAsks = false
+    private var unpairedByUser = false
+    private var hadPairing = false
 
     init(options: LaunchOptions) throws {
         let listener = CoreListener()
@@ -81,13 +83,15 @@ final class AppModel: ObservableObject {
     }
 
     func unpair() -> String? {
+        unpairedByUser = true
+
         do {
             try client.unpair()
-            unpairedNotice = false
             pull(.connection)
             pull(.inbox)
             return nil
         } catch {
+            unpairedByUser = false
             CoreLog.failed("unpair", error)
             return userMessage(for: error)
         }
@@ -98,13 +102,22 @@ final class AppModel: ObservableObject {
             return
         }
 
-        unpairedNotice = true
         setConnection(.unpaired)
     }
 
     private func setConnection(_ next: ConnectionState) {
-        if next == .unpaired, connection != .unpaired {
+        let previous = connection
+
+        if UnpairNotice.shows(next: next, hadPairing: hadPairing || previous.isPaired, leftByChoice: unpairedByUser) {
             unpairedNotice = true
+        }
+
+        if next == .unpaired {
+            hadPairing = false
+        } else {
+            unpairedNotice = false
+            unpairedByUser = false
+            hadPairing = hadPairing || previous.isPaired || client.pairedHost() != nil
         }
 
         connection = next

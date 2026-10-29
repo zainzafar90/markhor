@@ -48,6 +48,8 @@ fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: 
 
         if (shelfOpen) {
             items(inbox.shelf, key = { "shelf:${it.id}" }) { SwipeCard(it, nowMs, true, actions) }
+        } else if (rows.isEmpty()) {
+            item(key = "empty") { DeckEmpty(Modifier.fillParentMaxHeight(0.6f)) }
         }
     }
 }
