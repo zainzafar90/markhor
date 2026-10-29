@@ -56,7 +56,16 @@ export async function runPreloadedSwitches(
       requested.length = 0;
 
       if (hover) {
-        await page.hover(`.conversation-row[data-conversation-id="${target}"]`);
+        const card = `:is(.conversation-row, .deck-card-open)[data-conversation-id="${target}"]`;
+
+        /* the deck shows a chat on deck or shelf */
+        if ((await page.locator(card).count()) === 0) {
+          await page.locator(".deck-pills button:not([aria-pressed='true'])").first().click();
+          await page.locator(card).waitFor();
+          requested.length = 0;
+        }
+
+        await page.hover(card);
         await sleep(dwellMs);
         result.hoverFetches += requested.includes(target) ? 1 : 0;
       } else {

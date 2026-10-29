@@ -7,9 +7,23 @@ export async function openChatInPage(args: OpenChat): Promise<number> {
   let started = 0;
 
   if (args.click) {
-    const row = document.querySelector<HTMLButtonElement>(
-      `.conversation-row[data-conversation-id="${args.conversationId}"]`,
-    );
+    const find = (): HTMLButtonElement | null =>
+      document.querySelector<HTMLButtonElement>(
+        `:is(.conversation-row, .deck-card-open)[data-conversation-id="${args.conversationId}"]`,
+      );
+    let row = find();
+
+    /* the deck shows a chat on deck or shelf */
+    if (!row) {
+      const other = document.querySelector<HTMLButtonElement>(
+        ".deck-pills button:not([aria-pressed='true'])",
+      );
+
+      other?.click();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      row = find();
+    }
 
     if (!row) {
       throw new Error(`no sidebar row for ${args.conversationId}`);

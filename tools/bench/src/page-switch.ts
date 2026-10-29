@@ -3,9 +3,24 @@ export async function switchInFrameInPage(conversationId: string): Promise<numbe
   const selector =
     `.transcript[data-conversation-id="${conversationId}"][data-phase="ready"] ` +
     ".transcript-row";
-  const row = document.querySelector<HTMLButtonElement>(
-    `.conversation-row[data-conversation-id="${conversationId}"]`,
-  );
+  const find = (): HTMLButtonElement | null =>
+    document.querySelector<HTMLButtonElement>(
+      `:is(.conversation-row, .deck-card-open)[data-conversation-id="${conversationId}"]`,
+    );
+  let row = find();
+
+  /* the deck shows a chat on deck or shelf */
+  if (!row) {
+    const other = document.querySelector<HTMLButtonElement>(
+      ".deck-pills button:not([aria-pressed='true'])",
+    );
+
+    other?.click();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    row = find();
+  }
+
   const channel = new MessageChannel();
   const painted: Array<() => void> = [];
 

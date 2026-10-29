@@ -37,7 +37,14 @@ export type FindResult = {
 
 async function openFind(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
-  await page.locator("#chat-find-button").click();
+
+  /* desktop keeps find in the header overflow */
+  if (await page.locator("#chat-find-button").isVisible()) {
+    await page.locator("#chat-find-button").click();
+  } else {
+    await page.keyboard.press("ControlOrMeta+f");
+  }
+
   await page.locator("#chat-find-input").waitFor();
 }
 

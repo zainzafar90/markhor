@@ -1,6 +1,7 @@
 import type { DragEvent, KeyboardEvent, ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
+import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { chatStatus } from "../status/chat-status.ts";
@@ -58,6 +59,7 @@ function moveStep(event: KeyboardEvent): 1 | -1 | null {
 
 function CardBody(props: DeckCardProps): ReactElement {
   const { row, now } = props;
+  const actions = useSidebarActions();
   const branch = useDeckBranch(row);
   const items = useTodoList(row.id);
   const summary = todoSummary(items);
@@ -70,9 +72,12 @@ function CardBody(props: DeckCardProps): ReactElement {
       <button
         type="button"
         className="deck-card-open"
+        data-conversation-id={row.id}
         aria-current={props.current ? "true" : undefined}
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
         onClick={props.onOpen}
+        onPointerEnter={() => actions.preload(row)}
+        onFocus={() => actions.preload(row)}
         onKeyUp={(event) => {
           /* space would otherwise click the card */
           if (event.key === " ") {
