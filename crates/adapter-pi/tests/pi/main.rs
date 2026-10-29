@@ -14,6 +14,8 @@ mod reconcile;
 mod reference;
 #[path = "session-lost.rs"]
 mod session_lost;
+#[path = "shown-text.rs"]
+mod shown_text;
 mod startup;
 mod stdout;
 mod steer;

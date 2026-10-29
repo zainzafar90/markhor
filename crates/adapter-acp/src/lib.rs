@@ -38,6 +38,8 @@ mod acp_prompt_incoming;
 mod acp_prompt_permission;
 #[path = "acp-session.rs"]
 mod acp_session;
+#[path = "acp-setup.rs"]
+mod acp_setup;
 #[path = "acp-spec.rs"]
 mod acp_spec;
 #[cfg(test)]
@@ -53,6 +55,8 @@ mod acp_turn;
 mod acp_turn_explain;
 #[path = "acp-update.rs"]
 mod acp_update;
+#[path = "acp-update-tool.rs"]
+mod acp_update_tool;
 #[path = "acp-watch.rs"]
 mod acp_watch;
 #[path = "acp-wire.rs"]

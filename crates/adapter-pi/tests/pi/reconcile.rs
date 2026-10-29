@@ -11,7 +11,7 @@ const DISPATCHED_AT: &str = "2026-10-25T10:00:00.000Z";
 const DISPATCHED_MS: i64 = 1_792_922_400_000;
 const SESSION: &str = "0190f0a0-0000-7000-8000-0000000000aa";
 
-fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
+pub fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
         started: false,
         steers: Vec::new(),
@@ -35,7 +35,7 @@ fn session_file(fake: &FakePi) -> PathBuf {
     dir.join(format!("2026-10-25T10-00-01-000Z_{SESSION}.jsonl"))
 }
 
-fn write_history(fake: &FakePi, said: &str, stop: &str) {
+pub fn write_history(fake: &FakePi, said: &str, stop: &str) {
     let message = |message: Value| json!({ "type": "message", "message": message }).to_string();
     let lines = [
         json!({ "type": "session", "version": 3, "id": SESSION }).to_string(),

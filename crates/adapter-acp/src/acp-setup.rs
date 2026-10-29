@@ -1,0 +1,84 @@
+use tokio::sync::mpsc;
+use zenro_contract::adapter::{AdapterEvent, TurnRequest};
+use zenro_contract::ids::NativeSessionId;
+
+use crate::acp_auth::sign_in_message;
+use crate::acp_call::await_response;
+use crate::acp_end::TurnEnd;
+use crate::acp_init::{AgentCaps, initialize_params, parse_init};
+use crate::acp_io::Conn;
+use crate::acp_mode::apply_mode;
+use crate::acp_model::apply_model;
+use crate::acp_session::{OpenError, Opened, describe, open_session};
+use crate::acp_spec::AcpAgentSpec;
+use crate::acp_timeouts::Timeouts;
+
+pub async fn prepare(
+    conn: &mut Conn,
+    spec: &AcpAgentSpec,
+    request: &TurnRequest,
+    events: &mpsc::Sender<AdapterEvent>,
+    timeouts: Timeouts,
+) -> Result<(Opened, Option<String>, AgentCaps), TurnEnd> {
+    let caps = match handshake(conn, &spec.label, timeouts).await {
+        Ok(caps) => caps,
+        Err(end) => return Err(end),
+    };
+    let opened = match open_session(conn, &caps, request, &timeouts).await {
+        Ok(opened) => {
+            /* a load replays old mode updates; only newer ones count */
+            conn.watch.forget_mode();
+            conn.watch.session = Some(opened.session_id.clone());
+
+            opened
+        }
+        Err(OpenError::Auth) => {
+            let text = sign_in_message(&spec.label, &spec.command, &caps.auth_methods);
+
+            return Err(TurnEnd::signed_out(text));
+        }
+        Err(OpenError::Failed(message)) => return Err(TurnEnd::failed(message)),
+    };
+    let started = AdapterEvent::SessionStarted {
+        native_session_id: NativeSessionId(opened.session_id.clone()),
+        model: opened
+            .current_model
+            .clone()
+            .unwrap_or_else(|| "default".to_owned()),
+    };
+
+    events
+        .send(started)
+        .await
+        .map_err(|_| TurnEnd::interrupted())?;
+
+    if let Some(lost) = opened.lost.clone() {
+        events
+            .send(AdapterEvent::Notice(lost))
+            .await
+            .map_err(|_| TurnEnd::interrupted())?;
+    }
+
+    if let Err(message) = apply_model(conn, request.model.as_deref(), &opened, &timeouts).await {
+        return Err(TurnEnd::failed(message));
+    }
+
+    let ceiling = request.controls.permission_mode;
+    let held = match apply_mode(conn, (spec, &caps), ceiling, &opened, &timeouts).await {
+        Ok(held) => held,
+        Err(message) => return Err(TurnEnd::failed(message)),
+    };
+
+    Ok((opened, held, caps))
+}
+
+async fn handshake(conn: &mut Conn, label: &str, timeouts: Timeouts) -> Result<AgentCaps, TurnEnd> {
+    let id = conn.request("initialize", &initialize_params());
+    let reply = await_response(conn, id, timeouts.initialize, |_, _| {}).await;
+    let result = reply.map_err(|error| match error.is_auth_required() {
+        true => TurnEnd::signed_out(format!("Sign in to {label}.")),
+        false => TurnEnd::failed(describe("initialize", &error)),
+    })?;
+
+    parse_init(&result).map_err(TurnEnd::failed)
+}

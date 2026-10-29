@@ -174,7 +174,7 @@ while True:
     elif method == "session/set_model":
         time.sleep(cfg.get("set_model_sleep", 0))
         if cfg.get("mode_on_set_model"):
-            update(msg["params"]["sessionId"], {"sessionUpdate": "current_mode_update",
+            update(cfg.get("mode_session", msg["params"]["sessionId"]), {"sessionUpdate": "current_mode_update",
                                                 "currentModeId": cfg["mode_on_set_model"]})
         reply(msg_id, {})
     elif method == "session/set_mode":

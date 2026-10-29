@@ -93,6 +93,11 @@ impl Prompt<'_> {
                 }
             }
             Mapped::Ignored(kind) => *self.ignored.entry(kind).or_default() += 1,
+            Mapped::Exhausted => {
+                return Some(PromptResult::End(TurnEnd::unknown(
+                    "The agent exceeded the tool tracking budget; its work may have run.",
+                )));
+            }
         }
 
         None

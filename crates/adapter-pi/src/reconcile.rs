@@ -50,7 +50,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
     match read_entries(&path) {
         Ok(Some(entries)) if entries.is_empty() => unknown("pi's history could not be read"),
         Ok(Some(entries)) if compacts => judge_compaction(&entries, dispatched),
-        Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched),
+        Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched, &request.shown_text),
         Ok(None) => unknown("pi's history is too long to check"),
         Err(error) => read_failed(&path, &error),
     }

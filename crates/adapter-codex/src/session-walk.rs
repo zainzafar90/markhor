@@ -14,7 +14,22 @@ pub struct Rollout {
     pub size_bytes: u64,
 }
 
-fn sorted_dir(dir: &Path, keep: fn(&FileType) -> bool) -> io::Result<Vec<PathBuf>> {
+const ENTRY_BUDGET: usize = 16_384;
+
+struct Budget {
+    remaining: usize,
+    truncated: bool,
+}
+
+fn sorted_dir(
+    dir: &Path,
+    keep: fn(&FileType) -> bool,
+    budget: &mut Budget,
+) -> io::Result<Vec<PathBuf>> {
+    if budget.truncated {
+        return Ok(Vec::new());
+    }
+
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -23,6 +38,14 @@ fn sorted_dir(dir: &Path, keep: fn(&FileType) -> bool) -> io::Result<Vec<PathBuf
     let mut paths = Vec::new();
 
     for entry in entries {
+        if budget.remaining == 0 {
+            budget.truncated = true;
+
+            break;
+        }
+
+        budget.remaining -= 1;
+
         let path = entry?.path();
         let kind = match path.metadata() {
             Ok(metadata) => metadata.file_type(),
@@ -49,12 +72,16 @@ fn is_rollout(path: &Path) -> bool {
 /* sessions/YYYY/MM/DD, newest created first, capped */
 pub fn rollouts(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
     let mut found = Vec::new();
+    let mut budget = Budget {
+        remaining: ENTRY_BUDGET,
+        truncated: false,
+    };
 
-    for year in sorted_dir(&root.join("sessions"), FileType::is_dir)? {
-        for month in sorted_dir(&year, FileType::is_dir)? {
-            for day in sorted_dir(&month, FileType::is_dir)? {
+    for year in sorted_dir(&root.join("sessions"), FileType::is_dir, &mut budget)? {
+        for month in sorted_dir(&year, FileType::is_dir, &mut budget)? {
+            for day in sorted_dir(&month, FileType::is_dir, &mut budget)? {
                 found.extend(
-                    sorted_dir(&day, FileType::is_file)?
+                    sorted_dir(&day, FileType::is_file, &mut budget)?
                         .into_iter()
                         .filter(|path| is_rollout(path)),
                 );
@@ -67,7 +94,7 @@ pub fn rollouts(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
         }
     }
 
-    Ok((found, false))
+    Ok((found, budget.truncated))
 }
 
 pub fn stat_all(paths: Vec<PathBuf>) -> Vec<Rollout> {
@@ -95,3 +122,7 @@ pub fn file_id(path: &Path) -> Option<String> {
 
     is_uuid(id).then(|| id.to_owned())
 }
+
+#[cfg(test)]
+#[path = "session-walk-budget-tests.rs"]
+mod budget_tests;

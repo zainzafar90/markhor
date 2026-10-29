@@ -4,35 +4,24 @@ use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::context_window::ContextFill;
 
-use crate::acp_tool::{content_block_text, tool_name_and_input, tool_output};
+use crate::acp_tool::content_block_text;
+use crate::acp_update_tool::{Tool, tool_events};
 
 /* the to-do panel reads this tool name */
 const PLAN_TOOL: &str = "TodoWrite";
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-enum Phase {
-    #[default]
-    Open,
-    Done,
-}
-
-/* output sent before a status-only completion */
-#[derive(Debug, Default)]
-struct Tool {
-    phase: Phase,
-    output: String,
-}
-
 #[derive(Debug, Default)]
 pub struct UpdateState {
-    tools: HashMap<String, Tool>,
+    pub(crate) tools: HashMap<String, Tool>,
     plans: u32,
+    pub(crate) retained_bytes: usize,
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Mapped {
     Events(Vec<AdapterEvent>),
     Ignored(String),
+    Exhausted,
 }
 
 pub fn map_update(update: &Value, state: &mut UpdateState) -> Mapped {
@@ -60,59 +49,6 @@ fn chunk(update: &Value, kind: &str, wrap: fn(String) -> AdapterEvent) -> Mapped
     match text {
         Some(text) => Mapped::Events(vec![wrap(text.to_owned())]),
         None => Mapped::Ignored(format!("{kind}:non-text")),
-    }
-}
-
-fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
-    let id = update
-        .get("toolCallId")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-
-    if id.is_empty() {
-        return Mapped::Ignored("tool_call:no-id".to_owned());
-    }
-
-    let mut events = Vec::new();
-
-    if !state.tools.contains_key(id) {
-        let (name, input) = tool_name_and_input(update);
-
-        state.tools.insert(id.to_owned(), Tool::default());
-        events.push(AdapterEvent::ToolCall {
-            tool_id: id.to_owned(),
-            name,
-            input,
-        });
-    }
-
-    let failed = match update.get("status").and_then(Value::as_str) {
-        Some("completed") => Some(false),
-        Some("failed") => Some(true),
-        _ => None,
-    };
-
-    let tool = state.tools.entry(id.to_owned()).or_default();
-    let output = tool_output(update);
-
-    /* a content update replaces the earlier one */
-    if tool.phase == Phase::Open && !output.is_empty() {
-        tool.output = output;
-    }
-
-    if let Some(is_error) = failed
-        && std::mem::replace(&mut tool.phase, Phase::Done) == Phase::Open
-    {
-        events.push(AdapterEvent::ToolResult {
-            tool_id: id.to_owned(),
-            is_error,
-            output: std::mem::take(&mut tool.output),
-        });
-    }
-
-    match events.is_empty() {
-        true => Mapped::Ignored("tool_call_update:repeat".to_owned()),
-        false => Mapped::Events(events),
     }
 }
 
@@ -171,3 +107,7 @@ mod tests;
 #[cfg(test)]
 #[path = "acp-update-output-tests.rs"]
 mod output_tests;
+
+#[cfg(test)]
+#[path = "acp-update-budget-tests.rs"]
+mod budget_tests;

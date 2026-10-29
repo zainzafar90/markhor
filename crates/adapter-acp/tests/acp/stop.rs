@@ -47,7 +47,8 @@ async fn an_agent_that_ignores_cancel_is_killed_after_the_grace_and_the_stop_sti
 
     let events = collect(&mut handle).await;
 
-    assert_eq!(ended(&events).0, TurnEndStatus::Interrupted);
+    assert_eq!(ended(&events).0, TurnEndStatus::Unknown);
+    assert!(ended(&events).1.unwrap().contains("cancel"));
     assert!(
         wait_until(|| group_is_gone(leader as i32)).await,
         "agent group survived"

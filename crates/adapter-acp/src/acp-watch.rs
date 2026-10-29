@@ -7,6 +7,7 @@ use crate::acp_wire::Incoming;
 /* the newest mode an update announced, and messages read ahead of their turn */
 #[derive(Default)]
 pub struct Watch {
+    pub session: Option<String>,
     seen_mode: Option<String>,
     ahead: VecDeque<Incoming>,
 }
@@ -14,6 +15,14 @@ pub struct Watch {
 impl Watch {
     /* true when it was a mode update: that one is consumed here */
     pub fn note(&mut self, method: &str, params: &Value) -> bool {
+        if self
+            .session
+            .as_deref()
+            .is_some_and(|session| params.get("sessionId").and_then(Value::as_str) != Some(session))
+        {
+            return false;
+        }
+
         let update = params.get("update").unwrap_or(&Value::Null);
         let kind = update.get("sessionUpdate").and_then(Value::as_str);
 

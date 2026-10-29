@@ -41,6 +41,8 @@ mod server_life;
 #[path = "server-owner.rs"]
 mod server_owner;
 mod shared;
+#[path = "shown-text.rs"]
+mod shown_text;
 mod steer;
 #[path = "steer-reconnect.rs"]
 mod steer_reconnect;
