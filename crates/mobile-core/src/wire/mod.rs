@@ -1,3 +1,5 @@
+#[path = "wire-api-chat.rs"]
+pub mod wire_api_chat;
 #[path = "wire-api-reads.rs"]
 pub mod wire_api_reads;
 #[path = "wire-api-writes.rs"]
@@ -6,6 +8,8 @@ pub mod wire_api_writes;
 pub mod wire_backoff;
 #[path = "wire-http.rs"]
 pub mod wire_http;
+#[path = "wire-http-fetch.rs"]
+pub mod wire_http_fetch;
 #[path = "wire-redact.rs"]
 pub mod wire_redact;
 #[path = "wire-redact-keyed.rs"]

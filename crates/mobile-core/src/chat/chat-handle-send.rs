@@ -25,7 +25,8 @@ impl ChatHandle {
                 return demo_send(&ctx, &facts, &text, attachment_ids, mode, expected_run_id);
             }
 
-            Err(unavailable())
+            ctx.send_real(&facts, text, attachment_ids, mode, expected_run_id)
+                .await
         })
         .await
     }
@@ -40,23 +41,31 @@ impl ChatHandle {
 
         self.run(async move {
             if ctx.session.demo {
-                return demo_resolve(&ctx, &command_id, action);
+                return demo_resolve(&ctx, &command_id, action).map(|_| ());
             }
 
-            Err(unavailable())
+            ctx.resolve_real(&command_id, action).await.map(|_| ())
         })
         .await
     }
 
     /* kept from the first freeze; same as resolve_send with Retry */
     pub async fn retry_send(&self, command_id: String) -> Result<SendReceipt, CoreError> {
-        self.resolve_send(command_id.clone(), SendResolution::Retry)
-            .await?;
+        let ctx = Arc::clone(&self.ctx);
 
-        Ok(SendReceipt {
-            command_id,
-            mode: SendMode::Queue,
+        self.run(async move {
+            let used = if ctx.session.demo {
+                demo_resolve(&ctx, &command_id, SendResolution::Retry)?
+            } else {
+                ctx.resolve_real(&command_id, SendResolution::Retry).await?
+            };
+
+            Ok(SendReceipt {
+                command_id: used,
+                mode: SendMode::Queue,
+            })
         })
+        .await
     }
 
     pub fn remove_queued(&self, command_id: String) -> Result<(), CoreError> {
@@ -64,7 +73,7 @@ impl ChatHandle {
             return demo_remove_queued(&self.ctx, &command_id);
         }
 
-        Err(unavailable())
+        self.ctx.remove_queued_real(&command_id)
     }
 
     pub async fn send_queued_now(
@@ -81,7 +90,8 @@ impl ChatHandle {
                 return demo_send_now(&ctx, &facts, &command_id, expected_run_id);
             }
 
-            Err(unavailable())
+            ctx.send_now_real(&facts, &command_id, expected_run_id)
+                .await
         })
         .await
     }
@@ -94,7 +104,7 @@ impl ChatHandle {
                 return demo_stop(&ctx, &expected_run_id);
             }
 
-            Err(unavailable())
+            ctx.stop_real(&expected_run_id).await
         })
         .await
     }

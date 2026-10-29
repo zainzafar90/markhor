@@ -178,3 +178,17 @@ async fn the_delivery_thread_ends_when_the_last_notifier_drops() {
     assert_eq!(take(rx, 1).await.len(), 1);
     drop(notifier);
 }
+
+#[tokio::test]
+async fn a_released_listener_hears_nothing_more_and_is_dropped() {
+    let (tx, rx) = channel();
+    let listener = Arc::new(Recorder(Mutex::new(tx)));
+    let notifier = Notifier::new(listener.clone(), Handle::current()).unwrap();
+
+    notifier.release();
+    notifier.notify(ChangeScope::Inbox);
+    tokio::time::sleep(Duration::from_millis(80)).await;
+
+    assert!(rx.try_recv().is_err());
+    assert_eq!(Arc::strong_count(&listener), 1);
+}

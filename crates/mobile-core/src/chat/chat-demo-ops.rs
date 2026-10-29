@@ -1,4 +1,5 @@
 use crate::chat::chat_notifier::ChatChange;
+use crate::chat::chat_run_check::{check_run, require_run};
 use std::sync::Arc;
 
 use zenro_contract::event::RunEndStatus;
@@ -43,27 +44,18 @@ fn user_row(command_id: &str, text: &str, state: SendState) -> (String, RowBody)
 
 fn begin_reply(ctx: &Arc<ChatCtx>, command_id: &str) {
     ctx.settle_summary(None);
+    let run = format!("run-{command_id}");
+
     ctx.lock().running = true;
-    ctx.lock().run_id = Some(format!("run-{command_id}"));
+    ctx.lock().run_id = Some(run.clone());
     chat_demo_stream::start(
         ctx,
         &format!("a:{command_id}"),
+        &run,
         vec![
             "Working", "on", "that", "now", "with", "the", "settings", "file", "open.",
         ],
     );
-}
-
-fn check_run(
-    state: &crate::chat::chat_state::ChatState,
-    expected: Option<&str>,
-) -> Result<(), CoreError> {
-    match expected {
-        Some(run) if !state.running || state.run_id.as_deref() != Some(run) => {
-            Err(CoreError::RunChanged)
-        }
-        _ => Ok(()),
-    }
 }
 
 pub fn demo_send(
@@ -81,7 +73,11 @@ pub fn demo_send(
     let command_id = CommandId::new_v7().to_string();
     let mut state = ctx.lock();
 
-    check_run(&state, expected_run_id.as_deref())?;
+    if mode == SendMode::Steer {
+        require_run(&state, expected_run_id.as_deref())?;
+    } else {
+        check_run(&state, expected_run_id.as_deref())?;
+    }
 
     let gate = steer_gate(&SteerInput {
         run_id: state.run_id.as_deref().filter(|_| state.running),
@@ -148,7 +144,7 @@ pub fn demo_send_now(
 ) -> Result<(), CoreError> {
     let mut state = ctx.lock();
 
-    check_run(&state, expected_run_id.as_deref())?;
+    require_run(&state, expected_run_id.as_deref())?;
 
     let at = state.queued_at(command_id).ok_or(CoreError::NotPending)?;
 

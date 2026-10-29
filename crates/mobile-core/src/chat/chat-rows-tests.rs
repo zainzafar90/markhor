@@ -121,3 +121,18 @@ fn delta_cost_follows_changes_not_length() {
 
     assert!(started.elapsed().as_millis() < 200);
 }
+
+#[test]
+fn a_page_with_a_repeated_key_inserts_it_once() {
+    let mut store = filled(1);
+    let seen = store.revision();
+
+    store.prepend(vec![
+        ("a".into(), note("1")),
+        ("a".into(), note("2")),
+        ("b".into(), note("3")),
+    ]);
+
+    assert_eq!(store.keys(), ["a", "b", "r0"]);
+    assert_eq!(store.delta_since(seen).inserted.len(), 2);
+}

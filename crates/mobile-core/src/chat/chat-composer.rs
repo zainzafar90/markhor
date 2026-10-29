@@ -1,3 +1,4 @@
+use crate::chat::chat_live_resolve::queued_items;
 use crate::chat::chat_state::{ChatState, Queued};
 use crate::chat::chat_steer::{SteerInput, default_mode, steer_gate};
 use crate::ffi::ffi_records_chat::SendState;
@@ -62,8 +63,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
     let blocked_reason = facts
         .offline
         .then(|| "Offline: sending resumes when the server is back.".to_owned());
-    let mut queued: Vec<QueuedMessage> = state
-        .queued
+    let mut queued: Vec<QueuedMessage> = queued_items(state)
         .iter()
         .map(|item| {
             let ready = matches!(
@@ -81,6 +81,24 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
             .iter()
             .map(|item| queued_view(item, SendState::Failed, false)),
     );
+    queued.extend(state.live.pending.iter().filter_map(|each| {
+        let shown = matches!(each.state, SendState::Failed | SendState::Unconfirmed);
+
+        shown.then(|| {
+            let item = Queued {
+                command_id: each.command.command_id.to_string(),
+                text: each.command.text.clone(),
+                attachments: each
+                    .command
+                    .attachments
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect(),
+            };
+
+            queued_view(&item, each.state, false)
+        })
+    }));
 
     ComposerState {
         can_send: has_input && blocked_reason.is_none(),

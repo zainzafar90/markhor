@@ -63,6 +63,7 @@ impl Session {
             state.cursor = None;
             state.forget_server_data();
             state.pairing = Some(pairing.clone());
+            state.pairing_gen += 1;
         }
 
         if let Err(error) = self.cache.clear(epoch) {

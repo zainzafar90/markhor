@@ -149,3 +149,13 @@ pub fn seed(chat: &ConversationSummary, lab_chat: bool) -> Seed {
 pub fn streaming_words() -> Vec<&'static str> {
     "I found the flaky `assertion`. The sync test **reads the clock twice**, so it races. I pinned the clock in the fixture and reran the suite ten times, see [the log](https://zenro.test/log) for details.".split(' ').collect()
 }
+
+#[cfg(test)]
+pub fn sample_summary() -> ConversationSummary {
+    serde_json::from_str::<zenro_contract::block::ConversationList>(include_str!(
+        "../../../contract/fixtures/conversation-list-outcome.json"
+    ))
+    .ok()
+    .and_then(|list| list.conversations.into_iter().next())
+    .unwrap_or_else(|| unreachable!("fixture"))
+}
