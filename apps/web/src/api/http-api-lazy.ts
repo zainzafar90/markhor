@@ -30,7 +30,6 @@ type LazyClients = AccountsApi &
   TransferApi &
   WorktreeApi;
 
-/* clients no first paint calls; each loads on its first use */
 export function createLazyClients(call: HttpCall): LazyClients {
   return {
     ...createLazyApi<AccountsApi>(

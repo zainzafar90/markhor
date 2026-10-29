@@ -1,9 +1,9 @@
-import { lazy, Suspense, useId, useState, type ReactElement } from "react";
+import { Suspense, useId, useState, type ReactElement } from "react";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const WorktreeSettingsDialog = lazy(() =>
-  import("./worktree-settings-dialog.tsx").then((module) => ({
-    default: module.WorktreeSettingsDialog,
-  })),
+const WorktreeSettingsDialog = lazyPane(
+  () => import("./worktree-settings-dialog.tsx"),
+  (module) => module.WorktreeSettingsDialog,
 );
 
 export function WorktreeSettingsEntry(): ReactElement {

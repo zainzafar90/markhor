@@ -1,13 +1,6 @@
-import { lazy, Suspense, type ComponentProps, type ReactElement } from "react";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const RewindDialog = lazy(() =>
-  import("./rewind-dialog.tsx").then((module) => ({ default: module.RewindDialog })),
+export const LazyRewindDialog = lazyPane(
+  () => import("./rewind-dialog.tsx"),
+  (module) => module.RewindDialog,
 );
-
-export function LazyRewindDialog(props: ComponentProps<typeof RewindDialog>): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <RewindDialog {...props} />
-    </Suspense>
-  );
-}

@@ -1,21 +1,21 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
 import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
 import type { MoveDirection } from "./move-folder-dialog.tsx";
+import { lazyPane } from "../../ui/lazy-pane.tsx";
 
-const MoveFolderDialog = lazy(() =>
-  import("./move-folder-dialog.tsx").then((module) => ({ default: module.MoveFolderDialog })),
+const MoveFolderDialog = lazyPane(
+  () => import("./move-folder-dialog.tsx"),
+  (module) => module.MoveFolderDialog,
 );
-const RemoveWorktreeDialog = lazy(() =>
-  import("./remove-worktree-dialog.tsx").then((module) => ({
-    default: module.RemoveWorktreeDialog,
-  })),
+const RemoveWorktreeDialog = lazyPane(
+  () => import("./remove-worktree-dialog.tsx"),
+  (module) => module.RemoveWorktreeDialog,
 );
-const RenameBranchDialog = lazy(() =>
-  import("./rename-branch-dialog.tsx").then((module) => ({
-    default: module.RenameBranchDialog,
-  })),
+const RenameBranchDialog = lazyPane(
+  () => import("./rename-branch-dialog.tsx"),
+  (module) => module.RenameBranchDialog,
 );
 
 export type WorktreeDialog =

@@ -1,17 +1,6 @@
-import { lazy, Suspense, type ComponentProps, type ReactElement } from "react";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const ReplyCommentPopover = lazy(() =>
-  import("./reply-comment-popover.tsx").then((module) => ({
-    default: module.ReplyCommentPopover,
-  })),
+export const LazyReplyCommentPopover = lazyPane(
+  () => import("./reply-comment-popover.tsx"),
+  (module) => module.ReplyCommentPopover,
 );
-
-export function LazyReplyCommentPopover(
-  props: ComponentProps<typeof ReplyCommentPopover>,
-): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <ReplyCommentPopover {...props} />
-    </Suspense>
-  );
-}

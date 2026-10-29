@@ -15,7 +15,6 @@ function callMethod(client: object, name: string, args: unknown[]): unknown {
   return Reflect.apply(method, client, args);
 }
 
-/* keeps rarely used clients out of the main bundle; methods all return promises */
 export function createLazyApi<A extends object>(
   methods: Record<keyof A, true>,
   load: () => Promise<A>,

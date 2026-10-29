@@ -1,15 +1,16 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
+import { lazyPane } from "../ui/lazy-pane.tsx";
+import { noteFindOpener } from "./find-opener.ts";
 import type { FindStore } from "./find-types.ts";
 
-const FindBar = lazy(() =>
-  import("./find-bar.tsx").then((module) => ({ default: module.FindBar })),
+const FindBar = lazyPane(
+  () => import("./find-bar.tsx"),
+  (module) => module.FindBar,
 );
 
 export function LazyFindBar(props: { find: FindStore }): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <FindBar find={props.find} />
-    </Suspense>
-  );
+  useState(noteFindOpener);
+
+  return <FindBar find={props.find} />;
 }

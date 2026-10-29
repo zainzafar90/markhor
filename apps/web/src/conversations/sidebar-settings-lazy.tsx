@@ -1,14 +1,6 @@
-import { lazy, Suspense, type ComponentProps, type ReactElement } from "react";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const SidebarSettings = lazy(() =>
-  import("./sidebar-settings.tsx").then((module) => ({ default: module.SidebarSettings })),
+export const LazySidebarSettings = lazyPane(
+  () => import("./sidebar-settings.tsx"),
+  (module) => module.SidebarSettings,
 );
-
-/* settings stay off the first paint */
-export function LazySidebarSettings(props: ComponentProps<typeof SidebarSettings>): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <SidebarSettings {...props} />
-    </Suspense>
-  );
-}

@@ -3,6 +3,7 @@ import { lazy, Suspense, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
 import type { MainView } from "./use-main-view.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
 const WorktreesView = lazy(() =>
   import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
@@ -33,8 +34,9 @@ const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
 
-const DevicesSection = lazy(() =>
-  import("../devices/devices-section.tsx").then((module) => ({ default: module.DevicesSection })),
+const DevicesSection = lazyPane(
+  () => import("../devices/devices-section.tsx"),
+  (module) => module.DevicesSection,
 );
 const AwaySummaryView = lazy(() =>
   import("../deck/away-summary-view.tsx").then((module) => ({

@@ -1,10 +1,12 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import type { DeckState } from "./use-deck-state.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const DeckWall = lazy(() =>
-  import("./deck-wall.tsx").then((module) => ({ default: module.DeckWall })),
+const DeckWall = lazyPane(
+  () => import("./deck-wall.tsx"),
+  (module) => module.DeckWall,
 );
 
 /* ⇧⌘D toggles the wall; null deck: not shown, so the key is left alone */

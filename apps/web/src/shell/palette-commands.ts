@@ -103,16 +103,10 @@ export function paletteCommands(
 
           return;
         }
-        case "usage": {
-          inputs.actions.openView({ kind: "usage", envKey: inputs.currentEnv });
-          return;
-        }
-        case "schedule": {
-          inputs.actions.openView({ kind: "schedule", envKey: inputs.currentEnv });
-          return;
-        }
+        case "usage":
+        case "schedule":
         case "agents": {
-          inputs.actions.openView({ kind: "agents", envKey: inputs.currentEnv });
+          inputs.actions.openView({ kind: action, envKey: inputs.currentEnv });
           return;
         }
         case "connections": {

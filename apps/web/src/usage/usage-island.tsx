@@ -1,13 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type RefObject,
-} from "react";
+import { Suspense, useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { contextMeter } from "../context/context-meter-model.ts";
@@ -21,9 +13,11 @@ import { islandView, resetShort } from "./usage-island-model.ts";
 import { islandChatSession } from "./usage-island-session.ts";
 import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
 import "./usage-island.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const IslandCard = lazy(() =>
-  import("./usage-island-card.tsx").then((module) => ({ default: module.IslandCard })),
+const IslandCard = lazyPane(
+  () => import("./usage-island-card.tsx"),
+  (module) => module.IslandCard,
 );
 
 /* closes on Escape or a press outside */

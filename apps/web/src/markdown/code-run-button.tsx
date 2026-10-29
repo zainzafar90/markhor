@@ -1,13 +1,15 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { CheckIcon, PlayIcon } from "./code-icons.tsx";
 import { asksBeforeRun } from "./code-run-setting.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import type { RunCommand } from "./code-run.ts";
 import { useFlash } from "./use-flash.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const CodeRunSheet = lazy(() =>
-  import("./code-run-sheet.tsx").then((module) => ({ default: module.CodeRunSheet })),
+const CodeRunSheet = lazyPane(
+  () => import("./code-run-sheet.tsx"),
+  (module) => module.CodeRunSheet,
 );
 
 type Sheet = { kind: "closed" } | { kind: "open"; error: string | null };

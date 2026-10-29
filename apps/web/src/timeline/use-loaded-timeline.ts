@@ -9,7 +9,7 @@ const NO_BLOCKS: readonly string[] = [];
 
 const NEVER = (): (() => void) => () => undefined;
 
-/* subscribes only while on: a stream's new blocks must not render the strip */
+/* subscribes only while on */
 export function useLoadedTimeline(
   store: TranscriptStore,
   slots: number,

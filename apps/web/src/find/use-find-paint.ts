@@ -139,7 +139,6 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
 
   const stop = find.subscribe(sync);
 
-  /* whole-row ranges stay put while scrolling */
   const onScroll = (): void => {
     if (windowed) {
       schedule();

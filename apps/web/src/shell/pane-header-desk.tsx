@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { lazy, Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
@@ -9,9 +9,11 @@ import type { ChatWorkspace } from "./chat-workspace.ts";
 import { BranchChip } from "../worktrees/chip/branch-chip.tsx";
 import { AgentsChip, ContextChip } from "./pane-header-chips.tsx";
 import "../styles/desktop-header.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const HeaderShip = lazy(() =>
-  import("./pane-header-ship.tsx").then((module) => ({ default: module.HeaderShip })),
+const HeaderShip = lazyPane(
+  () => import("./pane-header-ship.tsx"),
+  (module) => module.HeaderShip,
 );
 
 /* desktop only: chips and ship buttons before the actions */

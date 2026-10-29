@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { BackIcon } from "../art/icon.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
@@ -19,9 +19,11 @@ import { useMetaHint } from "./use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./use-deck-state.ts";
 import "./deck.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 
-const DeckPeek = lazy(() =>
-  import("./deck-peek.tsx").then((module) => ({ default: module.DeckPeek })),
+const DeckPeek = lazyPane(
+  () => import("./deck-peek.tsx"),
+  (module) => module.DeckPeek,
 );
 
 function Settings(props: { sidebar: SidebarProps }): ReactElement {

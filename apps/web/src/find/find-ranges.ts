@@ -33,7 +33,6 @@ function characterRect(placed: Placed, at: number): DOMRect | ReturnType<typeof 
   return layoutRect(rect, closed);
 }
 
-/* one range per match, built once per pattern */
 function wholeRanges(placed: Placed, pattern: RegExp): (Range | null)[] {
   if (placed.whole?.source !== pattern.source) {
     placed.whole = {
