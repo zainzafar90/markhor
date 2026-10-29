@@ -13,6 +13,7 @@ use crate::ffi::ffi_records_inbox::InboxSnapshot;
 use crate::inbox::inbox_card::CardFacts;
 use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
+use crate::session::session_away::AwayState;
 use crate::session::session_pinned::Cursor;
 use crate::wire::wire_transport::Transport;
 
@@ -45,6 +46,7 @@ pub struct State {
     pub environment_id: Option<zenro_contract::ids::EnvironmentId>,
     /* changes only when a pairing starts or ends, not on reconnects */
     pub pairing_gen: u64,
+    pub away: AwayState,
 }
 
 impl State {
@@ -74,6 +76,7 @@ impl State {
             demo_firsts: HashMap::new(),
             environment_id: None,
             pairing_gen: 0,
+            away: AwayState::default(),
         }
     }
 
@@ -87,6 +90,7 @@ impl State {
             server_newer: self.server_newer,
             cards,
             shelf,
+            away: self.away.summary(&self.chats),
         }
     }
 
@@ -110,6 +114,7 @@ impl State {
         self.confirmed.clear();
         self.updating = false;
         self.server_newer = false;
+        self.away = AwayState::default();
     }
 
     pub fn stop_stream(&mut self) {

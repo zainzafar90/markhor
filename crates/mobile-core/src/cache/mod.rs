@@ -1,3 +1,7 @@
+#[path = "cache-alerts.rs"]
+pub mod cache_alerts;
+#[path = "cache-away.rs"]
+pub mod cache_away;
 #[path = "cache-chats.rs"]
 pub mod cache_chats;
 #[path = "cache-drafts.rs"]

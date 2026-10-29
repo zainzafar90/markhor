@@ -1,7 +1,11 @@
 #[path = "inbox-agent.rs"]
 pub mod inbox_agent;
+#[path = "inbox-alerts.rs"]
+pub mod inbox_alerts;
 #[path = "inbox-ask.rs"]
 pub mod inbox_ask;
+#[path = "inbox-away.rs"]
+pub mod inbox_away;
 #[path = "inbox-card.rs"]
 pub mod inbox_card;
 #[cfg(test)]

@@ -1,5 +1,9 @@
 #[path = "session-approval.rs"]
 pub mod session_approval;
+#[path = "session-away.rs"]
+pub mod session_away;
+#[path = "session-check.rs"]
+pub mod session_check;
 #[path = "session-claim.rs"]
 pub mod session_claim;
 #[cfg(test)]

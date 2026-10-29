@@ -68,6 +68,13 @@ pub fn clear(dir: &str) -> Result<(), CoreError> {
         Err(error) => return Err(storage(&error)),
     }
 
+    for file in [
+        crate::cache::cache_alerts::FILE,
+        crate::cache::cache_away::FILE,
+    ] {
+        crate::cache::cache_file::remove(dir, file)?;
+    }
+
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Ok(());
     };
