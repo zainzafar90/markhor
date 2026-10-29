@@ -103,7 +103,9 @@ export function SessionHost(props: {
             return;
           }
 
-          clearToken();
+          void clearToken().catch((error) => {
+            setToken({ kind: "missing", reason: String(error) });
+          });
           void forgetPushDevice();
           setToken({
             kind: "missing",
@@ -140,8 +142,10 @@ export function SessionHost(props: {
       <TokenScreen
         reason={token.kind === "missing" ? token.reason : null}
         onToken={(value) => {
-          storeToken(value);
-          setToken({ kind: "present" });
+          void storeToken(value).then(
+            () => setToken({ kind: "present" }),
+            (error) => setToken({ kind: "missing", reason: String(error) }),
+          );
         }}
         onCode={(code) => setToken({ kind: "claiming", code })}
       />

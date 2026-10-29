@@ -8,6 +8,7 @@ use crate::mobile::commands::{self, start_pairing};
 use crate::mobile::keychain;
 use crate::mobile::link::parse_pair_target;
 use crate::mobile::state::MobileState;
+use crate::mobile::website_data::clear_legacy_data;
 use crate::mobile::window::{allow_server_page, open_main, server_url};
 
 fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
@@ -23,8 +24,8 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 fn confirm_link(app: &AppHandle, link: &str) {
     let target = match parse_pair_target(link) {
         Ok(target) => target,
-        Err(reason) => {
-            log::warn!("ignored a link: {reason}");
+        Err(_) => {
+            log::warn!("ignored a link: invalid pairing link");
             return;
         }
     };
@@ -42,20 +43,27 @@ fn confirm_link(app: &AppHandle, link: &str) {
                 return;
             }
 
-            if let Err(error) = start_pairing(&app, target) {
-                log::warn!("{error}");
-            }
+            tauri::async_runtime::spawn(async move {
+                if let Err(error) = start_pairing(&app, target).await {
+                    app.dialog().message(error).show(|_| {});
+                }
+            });
         });
 }
 
 fn start_page(app: &AppHandle) -> Result<WebviewUrl, String> {
-    let Some(origin) = keychain::read_server() else {
+    let Some(pairing) = keychain::read_pairing()? else {
         return Ok(WebviewUrl::App("index.html".into()));
     };
 
-    allow_server_page(app, &origin)?;
-    app.state::<MobileState>().set_origin(&origin);
-    server_url(&origin).map(WebviewUrl::External)
+    let url = server_url(&pairing.origin)?;
+
+    app.state::<MobileState>().commit(
+        Ok(pairing),
+        |_| Ok(()),
+        |grant| allow_server_page(app, grant),
+    )?;
+    Ok(WebviewUrl::External(url))
 }
 
 /* debug builds only: pair without typing, for simulator checks */
@@ -65,21 +73,45 @@ fn pair_from_env(app: &AppHandle) {
         return;
     };
 
-    match parse_pair_target(&link).and_then(|target| start_pairing(app, target)) {
-        Ok(()) => log::info!("paired from ZENRO_PAIR_LINK"),
-        Err(error) => log::warn!("{error}"),
-    }
+    let app = app.clone();
+
+    tauri::async_runtime::spawn(async move {
+        let result = match parse_pair_target(&link) {
+            Ok(target) => start_pairing(&app, target).await,
+            Err(error) => Err(error),
+        };
+
+        match result {
+            Ok(()) => log::info!("paired from ZENRO_PAIR_LINK"),
+            Err(error) => app.dialog().message(error).show(|_| {}),
+        }
+    });
 }
 
 #[cfg(not(debug_assertions))]
 fn pair_from_env(_app: &AppHandle) {}
 
+fn recover_start(start: Result<WebviewUrl, String>) -> (WebviewUrl, Option<String>) {
+    match start {
+        Ok(page) => (page, None),
+        Err(error) => (WebviewUrl::App("index.html".into()), Some(error)),
+    }
+}
+
 fn setup(app: &AppHandle) -> Result<(), String> {
     app.manage(MobileState::default());
 
-    let start = start_page(app)?;
+    clear_legacy_data(app, finish_setup)
+}
+
+fn finish_setup(app: &AppHandle) -> Result<(), String> {
+    let (start, error) = recover_start(start_page(app));
 
     open_main(app, start)?;
+
+    if let Some(error) = error {
+        app.dialog().message(error).show(|_| {});
+    }
 
     pair_from_env(app);
 
@@ -100,7 +132,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-pub fn run() -> tauri::Result<()> {
+pub fn run(context: tauri::Context<tauri::Wry>) -> tauri::Result<()> {
     tauri::Builder::default()
         .plugin(tauri_plugin_deep_link::init())
         .plugin(log_plugin())
@@ -109,8 +141,31 @@ pub fn run() -> tauri::Result<()> {
         .invoke_handler(tauri::generate_handler![
             commands::mobile_pair,
             commands::mobile_page_token,
+            commands::mobile_store_token,
             commands::haptic
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
-        .run(tauri::generate_context!())
+        .run(context)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn rejected_legacy_server_or_locked_keychain_returns_to_pairing() {
+        let insecure = super::server_url("http://legacy-mac.test").map(tauri::WebviewUrl::External);
+
+        for failure in [insecure, Err("keychain locked".to_owned())] {
+            let (page, error) = super::recover_start(failure);
+
+            assert!(
+                matches!(page, tauri::WebviewUrl::App(path) if path == std::path::Path::new("index.html"))
+            );
+            assert!(error.is_some());
+        }
+    }
+
+    #[test]
+    fn mobile_entry_compiles_on_the_host() {
+        let _run: fn(tauri::Context<tauri::Wry>) -> tauri::Result<()> = super::run;
+    }
 }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mobile-store-token"
+description = "Enables the mobile_store_token command without any pre-configured scope."
+commands.allow = ["mobile_store_token"]
+
+[[permission]]
+identifier = "deny-mobile-store-token"
+description = "Denies the mobile_store_token command without any pre-configured scope."
+commands.deny = ["mobile_store_token"]

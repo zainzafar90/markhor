@@ -1,6 +1,21 @@
+import { inMobileApp, mobileShell } from "../shell/mobile-shell.ts";
+
 const TOKEN_KEY = "zenro.token";
+let mobileToken: string | null = null;
+
+export async function initializeMobileToken(): Promise<void> {
+  const shell = mobileShell();
+
+  if (shell) {
+    mobileToken = await shell.readToken();
+  }
+}
 
 export function readStoredToken(): string | null {
+  if (inMobileApp()) {
+    return mobileToken;
+  }
+
   try {
     return localStorage.getItem(TOKEN_KEY);
   } catch {
@@ -8,11 +23,28 @@ export function readStoredToken(): string | null {
   }
 }
 
-export function storeToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token.trim());
+export async function storeToken(token: string): Promise<void> {
+  const next = token.trim();
+  const shell = mobileShell();
+
+  if (shell) {
+    await shell.storeToken(next);
+    mobileToken = next;
+    return;
+  }
+
+  localStorage.setItem(TOKEN_KEY, next);
 }
 
-export function clearToken(): void {
+export async function clearToken(): Promise<void> {
+  const shell = mobileShell();
+
+  if (shell) {
+    await shell.storeToken(null);
+    mobileToken = null;
+    return;
+  }
+
   localStorage.removeItem(TOKEN_KEY);
 }
 
@@ -22,7 +54,10 @@ export function adoptFragmentToken(location: Location, history: History): string
   const token = fragment.get("token")?.trim();
 
   if (token) {
-    storeToken(token);
+    if (!inMobileApp()) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+
     history.replaceState(history.state, "", `${location.pathname}${location.search}`);
   }
 

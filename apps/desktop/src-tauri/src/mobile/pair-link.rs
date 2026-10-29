@@ -1,5 +1,6 @@
 use tauri::Url;
 
+use crate::mobile::policy::require_secure_server;
 use crate::server::origin::{chat_url, has_pair_token, origin_of};
 
 /* where a pasted or deep link sends the app */
@@ -33,6 +34,11 @@ fn inner_link(text: &str) -> Result<String, String> {
 pub fn parse_pair_target(text: &str) -> Result<PairTarget, String> {
     let link = inner_link(text)?;
     let origin = origin_of(&link)?;
+
+    require_secure_server(
+        &Url::parse(&origin).map_err(|_| "Invalid server address.")?,
+        cfg!(debug_assertions),
+    )?;
     let carries_credential = has_pair_token(&link);
     let url = if carries_credential {
         Url::parse(&link).map_err(|_| "the pairing link is not a URL".to_owned())?
@@ -78,6 +84,17 @@ mod tests {
     }
 
     #[test]
+    fn mobile_refuses_cleartext_servers() {
+        for link in [
+            "http://mac.ts.net/#pair=x",
+            "http://100.1.2.3/#token=x",
+            "http://tauri.localhost/",
+        ] {
+            assert!(parse_pair_target(link).is_err(), "{link}");
+        }
+    }
+
+    #[test]
     fn other_schemes_and_hosts_are_refused() {
         for text in [
             "zenro://chat/x",
@@ -88,6 +105,20 @@ mod tests {
             "garbage",
         ] {
             assert!(parse_pair_target(text).is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn malformed_deep_links_never_echo_credentials() {
+        for link in [
+            "zenro://pair?link=BARE_SECRET",
+            "zenro://pair?link=scheme%3ABARE_SECRET",
+            "zenro://pair?link=https%3A%2F%2F%5BBARE_SECRET",
+        ] {
+            let error = parse_pair_target(link).unwrap_err();
+
+            assert!(!error.contains("BARE_SECRET"));
+            assert!(!error.contains(link));
         }
     }
 }

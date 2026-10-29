@@ -3,67 +3,51 @@ use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::mobile::keychain;
-use crate::mobile::seed::{needs_seed, seeded};
-use crate::mobile::state::MobileState;
-use crate::server::origin::{chat_url, origin_of};
+use crate::mobile::external::{external_url, has_credential_fragment};
+use crate::mobile::policy::{is_local, require_secure_server};
+use crate::mobile::state::{Grant, MobileState};
+use crate::server::origin::chat_url;
 
 pub const MAIN: &str = "main";
 const PAGE_BRIDGE: &str = include_str!("mobile-bridge.js");
 
-fn is_local(url: &Url) -> bool {
-    url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost") || url.scheme() == "about"
-}
-
 pub fn open_outside(app: &AppHandle, url: &Url) {
-    if !matches!(url.scheme(), "http" | "https" | "mailto") {
-        log::warn!("refused to open a {} link", url.scheme());
+    let Ok(url) = external_url(url.clone()) else {
+        log::warn!("refused external link: unsupported or credential-bearing URL");
         return;
-    }
+    };
 
-    if let Err(error) = app.opener().open_url(url.as_str(), None::<&str>) {
-        log::warn!("cannot open a link in Safari: {error}");
-    }
-}
-
-/* the saved token rides in as a one-time fragment */
-fn with_saved_token(origin: &str, url: Url) -> Url {
-    match keychain::read_token(origin) {
-        Some(token) if needs_seed(&url) => seeded(&url, &token),
-        _ => url,
+    if app.opener().open_url(url.as_str(), None::<&str>).is_err() {
+        log::warn!("cannot open external link");
     }
 }
 
 pub fn server_url(origin: &str) -> Result<Url, String> {
-    chat_url(origin, None).map(|url| with_saved_token(origin, url))
+    let url = chat_url(origin, None)?;
+
+    require_secure_server(&url, cfg!(debug_assertions))?;
+    Ok(url)
 }
 
 /* navigations to the paired server stay; the rest leave for Safari */
 fn decide(app: &AppHandle, url: &Url) -> bool {
+    if has_credential_fragment(url) {
+        return false;
+    }
+
     if is_local(url) {
         return true;
     }
 
     let paired = app.state::<MobileState>().origin();
-    let Some(origin) =
-        paired.filter(|origin| origin_of(url.as_str()).ok().as_ref() == Some(origin))
-    else {
-        open_outside(app, url);
-        return false;
-    };
 
-    if !needs_seed(url) || keychain::read_token(&origin).is_none() {
+    if require_secure_server(url, cfg!(debug_assertions)).is_ok()
+        && paired.as_deref() == Some(url.origin().ascii_serialization().as_str())
+    {
         return true;
     }
 
-    let retry = with_saved_token(&origin, url.clone());
-    let app = app.clone();
-
-    tauri::async_runtime::spawn(async move {
-        if let Err(error) = navigate(&app, retry) {
-            log::warn!("{error}");
-        }
-    });
+    open_outside(app, url);
     false
 }
 
@@ -93,21 +77,61 @@ pub fn open_main(app: &AppHandle, start: WebviewUrl) -> Result<WebviewWindow, St
 }
 
 /* only this exact origin may call the page commands */
-pub fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
-    if !app.state::<MobileState>().first_allow(origin) {
-        return Ok(());
-    }
+fn server_capability(grant: &Grant) -> CapabilityBuilder {
+    let origin = &grant.origin;
 
-    let id: String = origin
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
-        .collect();
-    let capability = CapabilityBuilder::new(format!("server-{id}"))
+    CapabilityBuilder::new(format!("mobile-server-{}", grant.generation))
+        .local(false)
         .remote(format!("{origin}/*"))
         .window(MAIN)
-        .permission("allow-mobile-page-token")
-        .permission("allow-haptic");
+        .permission_scoped(
+            "allow-mobile-page-token",
+            vec![grant.clone()],
+            Vec::<Grant>::new(),
+        )
+        .permission_scoped(
+            "allow-mobile-store-token",
+            vec![grant.clone()],
+            Vec::<Grant>::new(),
+        )
+        .permission_scoped("allow-haptic", vec![grant.clone()], Vec::<Grant>::new())
+}
 
-    app.add_capability(capability)
-        .map_err(|error| format!("cannot allow {origin} to report: {error}"))
+pub fn allow_server_page(app: &AppHandle, grant: &Grant) -> Result<(), String> {
+    app.add_capability(server_capability(grant))
+        .map_err(|_| "Cannot authorize the paired page.".to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri::ipc::RuntimeCapability;
+
+    #[test]
+    fn remote_capability_excludes_local_pages_and_scopes_every_command() {
+        let grant = Grant {
+            origin: "https://server.test".to_owned(),
+            generation: 7,
+        };
+        let tauri::utils::acl::capability::CapabilityFile::Capability(capability) =
+            server_capability(&grant).build()
+        else {
+            panic!("expected one remote capability");
+        };
+        let capability = serde_json::to_value(capability).unwrap();
+
+        assert_eq!(capability["local"], false);
+        assert_eq!(
+            capability["remote"]["urls"],
+            serde_json::json!(["https://server.test/*"])
+        );
+        assert_eq!(capability["windows"], serde_json::json!([MAIN]));
+
+        let permissions = capability["permissions"].as_array().unwrap();
+
+        assert_eq!(permissions.len(), 3);
+        for permission in permissions {
+            assert_eq!(permission["allow"], serde_json::json!([grant]));
+        }
+    }
 }

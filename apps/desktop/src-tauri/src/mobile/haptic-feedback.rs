@@ -39,7 +39,7 @@ pub fn fire(kind: Haptic) {
     }
 }
 
-#[cfg(all(mobile, not(target_os = "ios")))]
+#[cfg(not(target_os = "ios"))]
 pub fn fire(_kind: Haptic) {}
 
 #[cfg(test)]

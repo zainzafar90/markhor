@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { initializeMobileToken } from "./auth/auth-token.ts";
 import { AppRoot } from "./app/app-root.tsx";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
 import { applySavedRoundness } from "./theme/roundness-store.ts";
@@ -73,8 +74,16 @@ if (!root) {
   throw new Error("index.html is missing #root");
 }
 
-createRoot(root).render(
-  <StrictMode>
-    <AppRoot />
-  </StrictMode>,
+void initializeMobileToken().then(
+  () => {
+    createRoot(root).render(
+      <StrictMode>
+        <AppRoot />
+      </StrictMode>,
+    );
+  },
+  (error) => {
+    root.textContent = `Zenro could not read secure credentials: ${String(error)}. Reopen the app to retry.`;
+    root.setAttribute("role", "alert");
+  },
 );
