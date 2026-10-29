@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
 
+import { focusStillWithOpener } from "./find-opener.ts";
 import { isComposingKey } from "./find-keys.ts";
 import type { FindStore } from "./find-types.ts";
 
@@ -18,7 +19,9 @@ export const FindInput = memo(function FindInput(props: {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    input.current?.focus();
+    if (focusStillWithOpener()) {
+      input.current?.focus();
+    }
   }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {

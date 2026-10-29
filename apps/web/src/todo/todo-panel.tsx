@@ -17,7 +17,8 @@ import {
 } from "./todo-model.ts";
 import { PlanHead } from "./todo-plan-head.tsx";
 import { TodoRows, TodoSegments } from "./todo-rows.tsx";
-import { useTodoList } from "./use-todo-list.ts";
+import { TodoLoadFailed } from "./todo-load-failed.tsx";
+import { useTodoLoad } from "./use-todo-list.ts";
 import "../styles/todo-panel.css";
 import "../styles/desktop-plan.css";
 
@@ -32,11 +33,15 @@ export function TodoPanel(props: {
   conversationId: string;
   store: TranscriptStore;
 }): ReactElement | null {
-  const items = useTodoList(props.conversationId);
+  const { items, failed, retry } = useTodoLoad(props.conversationId);
   const runId = useActiveRunId(props.store);
   const signature = useMemo(() => todoSignature(items), [items]);
   const [dismissed, dismiss] = useTodoDismissal(props.conversationId, signature);
   const desktop = useDrawerScope() === null;
+
+  if (failed) {
+    return <TodoLoadFailed onRetry={retry} />;
+  }
 
   if (items.length === 0 || dismissed) {
     return null;

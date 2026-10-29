@@ -7,7 +7,7 @@ import { useFlash } from "../markdown/use-flash.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
-import { RewindDialog } from "./rewind-dialog.tsx";
+import { LazyRewindDialog } from "./rewind-dialog-lazy.tsx";
 import { useChatGate } from "./use-chat-gate.ts";
 import { useForkChat } from "./use-fork-chat.ts";
 
@@ -73,7 +73,11 @@ export function RewindForkButtons(props: {
       )}
       {open &&
         createPortal(
-          <RewindDialog store={store} blockId={block.block_id} onClose={() => setOpen(false)} />,
+          <LazyRewindDialog
+            store={store}
+            blockId={block.block_id}
+            onClose={() => setOpen(false)}
+          />,
           document.body,
         )}
     </>

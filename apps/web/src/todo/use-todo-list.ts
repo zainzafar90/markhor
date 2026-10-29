@@ -9,8 +9,10 @@ import { newerTodos } from "./todo-model.ts";
 
 const NONE: readonly TodoItem[] = [];
 
+export type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
+
 /* the server derives it; events keep it fresh */
-export function useTodoList(conversationId: string): readonly TodoItem[] {
+export function useTodoLoad(conversationId: string): TodoLoad {
   const session = useAppSession();
   const client = useQueryClient();
   const key = todosKey(session.environment.key, conversationId);
@@ -28,7 +30,15 @@ export function useTodoList(conversationId: string): readonly TodoItem[] {
     staleTime: Number.POSITIVE_INFINITY,
   });
 
-  return query.data?.items ?? NONE;
+  return {
+    items: query.data?.items ?? NONE,
+    failed: query.isError && query.data === undefined,
+    retry: () => void query.refetch(),
+  };
+}
+
+export function useTodoList(conversationId: string): readonly TodoItem[] {
+  return useTodoLoad(conversationId).items;
 }
 
 /* newest seq wins; older snapshots are dropped */

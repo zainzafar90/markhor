@@ -1,11 +1,16 @@
-import { useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 
 import { CheckIcon, PlayIcon } from "./code-icons.tsx";
 import { asksBeforeRun } from "./code-run-setting.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
-import { CodeRunSheet } from "./code-run-sheet.tsx";
 import type { RunCommand } from "./code-run.ts";
 import { useFlash } from "./use-flash.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
+
+const CodeRunSheet = lazyPane(
+  () => import("./code-run-sheet.tsx"),
+  (module) => module.CodeRunSheet,
+);
 
 type Sheet = { kind: "closed" } | { kind: "open"; error: string | null };
 
@@ -41,16 +46,18 @@ export function CodeRunButton(props: { code: string; run: RunCommand }): ReactEl
         <span aria-hidden="true">{sent ? "Sent" : "Run"}</span>
       </button>
       {sheet.kind === "open" && (
-        <CodeRunSheet
-          code={props.code}
-          run={props.run}
-          error={sheet.error}
-          onSent={() => {
-            setSheet({ kind: "closed" });
-            flashSent(true);
-          }}
-          onClose={() => setSheet({ kind: "closed" })}
-        />
+        <Suspense fallback={null}>
+          <CodeRunSheet
+            code={props.code}
+            run={props.run}
+            error={sheet.error}
+            onSent={() => {
+              setSheet({ kind: "closed" });
+              flashSent(true);
+            }}
+            onClose={() => setSheet({ kind: "closed" })}
+          />
+        </Suspense>
       )}
     </>
   );

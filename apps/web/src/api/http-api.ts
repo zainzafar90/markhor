@@ -9,6 +9,7 @@ import { readConversationRenamedReply } from "../contract/conversation-rename-co
 import { readAcceptedReply, readEnvironmentInfo, readOkReply } from "../contract/reply-contract.ts";
 import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
+import { createLazyClients } from "./http-api-lazy.ts";
 import { openEventStream } from "./event-stream.ts";
 import {
   chatPath,
@@ -22,31 +23,17 @@ import { createHttpAttachmentApi } from "../attachments/attachment-api.ts";
 import { createHttpAgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import { createHttpStashApi } from "../composer/stash/stash-api.ts";
 import { createHttpChatGroupApi } from "../fan-out/fan-out-api.ts";
-import { createHttpDevicesApi } from "../devices/devices-api.ts";
-import { createHttpFileEditorApi } from "../file-editor/file-editor-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
-import { createHttpHandoffApi } from "../handoff/handoff-api.ts";
-import { createHttpTransferApi } from "../transfer/transfer-api.ts";
 import { createHttpProjectSearchApi } from "../project-search/project-search-api.ts";
 import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
-import { createHttpImportApi } from "../import/import-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
 import { createHttpPreviewApi } from "../preview/preview-api.ts";
-import { createHttpPrApi } from "../pull-requests/pr-api.ts";
-import { createHttpPrWriteApi } from "../pull-requests/pr-write-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpRewindApi } from "../rewind/rewind-api.ts";
-import { createHttpAgentToolsApi } from "../agent-tools/agent-tools-api.ts";
-import { createHttpAccountsApi } from "../accounts/accounts-api.ts";
-import { createHttpAgentsApi } from "../agents/agents-api.ts";
-import { createHttpScheduleApi } from "../schedule/schedule-api.ts";
-import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
-import { createHttpShareApi } from "../share/share-api.ts";
 import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
-import { createHttpWorktreeApi } from "../worktrees/worktree-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type ZenroApi } from "./zenro-api.ts";
 
@@ -61,18 +48,10 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
   return {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
-    ...createHttpScheduleApi(call),
-    ...createHttpAgentsApi(call),
-    ...createHttpAccountsApi(call),
-    ...createHttpAgentToolsApi(call),
+    ...createLazyClients(call),
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
-    ...createHttpDevicesApi(call),
-    ...createHttpPrApi(call),
-    ...createHttpPrWriteApi(call),
     ...createHttpQueueApi(call),
-    ...createHttpScriptsApi(call),
-    ...createHttpWorktreeApi(call),
     ...createLazyTerminalApi(call, {
       baseUrl: options.baseUrl,
       token: options.token,
@@ -80,15 +59,10 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     }),
     ...createHttpPreviewApi(call),
     ...createHttpFilesApi(call),
-    ...createHttpFileEditorApi(call),
     ...createHttpFindApi(call),
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),
     ...createHttpRewindApi(call),
-    ...createHttpHandoffApi(call),
-    ...createHttpTransferApi(call),
-    ...createHttpShareApi(call),
-    ...createHttpImportApi(call),
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),
     ...createHttpAgentCommandsApi(call),

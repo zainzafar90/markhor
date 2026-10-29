@@ -1,14 +1,12 @@
 import { lazy, Suspense, useCallback, useState, type ReactElement } from "react";
 
+import { SessionPanel } from "../git/session-panel.tsx";
 import { ShellResizeHandle } from "./shell-resize-handle.tsx";
 import { usePaneFocus } from "./use-pane-focus.ts";
 import type { ReferenceDir } from "../contract/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
 
-const SessionPanel = lazy(() =>
-  import("../git/session-panel.tsx").then((module) => ({ default: module.SessionPanel })),
-);
 const DiffPane = lazy(() =>
   import("../git/diff-pane.tsx").then((module) => ({ default: module.DiffPane })),
 );

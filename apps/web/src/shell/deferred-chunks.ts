@@ -6,13 +6,18 @@ function fetchDeferredChunks(): void {
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),
     import("../transcript/recovery-note.tsx"),
+    import("../deck/deck-peek.tsx"),
+    import("../find/find-bar.tsx"),
+    import("../deck/deck-wall.tsx"),
   ]).catch((error: unknown) => console.warn("zenro: a deferred chunk failed to load", error));
 }
 
 /* off the first paint; fetched once the page idles */
 export function prefetchDeferredChunks(): () => void {
   if (typeof window.requestIdleCallback === "function") {
-    const handle = window.requestIdleCallback(fetchDeferredChunks);
+    const handle = window.requestIdleCallback(fetchDeferredChunks, {
+      timeout: IDLE_FALLBACK_MS * 4,
+    });
 
     return () => window.cancelIdleCallback(handle);
   }
