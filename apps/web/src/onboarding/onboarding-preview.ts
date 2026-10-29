@@ -4,6 +4,10 @@ import type { Theme } from "../theme/theme-roles.ts";
 export type PreviewKind = "system" | "light" | "dark";
 
 /* a faint sidebar strip then the ground, as the real layout reads */
+export function themePreview(theme: Theme): string {
+  return strip(theme);
+}
+
 function strip(theme: Theme): string {
   const { bg, "bg-sidebar": sidebar } = theme.colors;
 

@@ -5,9 +5,8 @@
   margin-top: var(--space-2);
 }
 
-.onboarding-themes {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  margin-top: var(--space-4);
+.onboarding-looks {
+  grid-template-columns: repeat(4, 1fr);
 }
 
 .onboarding-roundness {
@@ -39,11 +38,6 @@
 .onboarding-card[aria-pressed="true"] {
   border-color: var(--accent-tint);
   color: var(--text);
-}
-
-.onboarding-theme {
-  flex-direction: row;
-  align-items: center;
 }
 
 .onboarding-card-label {
@@ -154,8 +148,10 @@
   .onboarding-cards {
     gap: var(--space-2);
   }
+}
 
-  .onboarding-themes {
+@media (max-width: 560px) {
+  .onboarding-looks {
     grid-template-columns: repeat(2, 1fr);
   }
 }
