@@ -39,6 +39,8 @@ pub struct State {
     /* harnesses whose agent can steer a live turn, from the server */
     pub steer: Vec<zenro_contract::harness::Harness>,
     pub environment_id: Option<zenro_contract::ids::EnvironmentId>,
+    /* changes only when a pairing starts or ends, not on reconnects */
+    pub pairing_gen: u64,
 }
 
 impl State {
@@ -65,6 +67,7 @@ impl State {
             server_newer: false,
             steer: Vec::new(),
             environment_id: None,
+            pairing_gen: 0,
         }
     }
 

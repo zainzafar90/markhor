@@ -142,3 +142,28 @@ async fn a_stopped_runs_stream_never_ends_the_next_run() {
     tokio::time::sleep(std::time::Duration::from_millis(900)).await;
     assert!(!handle.header().unwrap().running);
 }
+
+#[tokio::test]
+async fn steer_capability_follows_the_servers_steer_harnesses() {
+    use crate::ffi::ffi_records_composer::SteerAvailability;
+    use zenro_contract::harness::Harness;
+
+    let handle = chat(4).await;
+    let gate = |handle: &crate::chat::chat_handle::ChatHandle| {
+        handle.composer_state("change it".into(), 0).unwrap().steer
+    };
+
+    assert!(matches!(gate(&handle), SteerAvailability::Ready { .. }));
+    handle
+        .ctx
+        .session
+        .lock()
+        .steer
+        .retain(|each| *each != Harness::Claude);
+    assert!(matches!(
+        gate(&handle),
+        SteerAvailability::Hidden { reason: Some(_) }
+    ));
+    handle.ctx.session.lock().steer.push(Harness::Claude);
+    assert!(matches!(gate(&handle), SteerAvailability::Ready { .. }));
+}

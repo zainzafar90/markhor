@@ -31,6 +31,8 @@ impl Session {
 
             let epoch = state.begin_generation(None);
 
+            state.pairing_gen += 1;
+
             state.cursor = None;
             state.forget_server_data();
             state.pairing = None;

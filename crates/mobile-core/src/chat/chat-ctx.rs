@@ -40,7 +40,7 @@ fn header_status(summary: &ConversationSummary, running: bool, listed: bool) -> 
 impl ChatCtx {
     /* a handle from an earlier pairing does nothing */
     pub fn fence(&self) -> Result<(), CoreError> {
-        if self.session.lock().epoch == self.epoch {
+        if self.session.lock().pairing_gen == self.epoch {
             return Ok(());
         }
 

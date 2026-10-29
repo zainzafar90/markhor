@@ -50,7 +50,7 @@ impl ChatCtx {
         drop(state);
 
         let session = Arc::clone(&self.session);
-        let epoch = self.epoch;
+        let epoch = self.session.lock().epoch;
 
         self.session.handle.spawn_blocking(move || {
             if let Err(error) = session.chat_cache.save(epoch, &origin, entry) {

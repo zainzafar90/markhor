@@ -138,7 +138,7 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
         state.turn_text = "Fix the flaky sync test".to_owned();
     }
 
-    let epoch = session.lock().epoch;
+    let epoch = session.lock().pairing_gen;
     let draft_gen = session.drafts.generation();
     let ctx = Arc::new(ChatCtx {
         session,
