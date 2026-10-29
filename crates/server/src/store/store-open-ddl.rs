@@ -22,6 +22,7 @@ use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
+use crate::store::schema_run_ends::RUN_ENDS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
@@ -89,6 +90,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         TURNS_COVERING_DDL,
         WORKTREE_SETTINGS_DDL,
         WORKTREE_MOVES_DDL,
+        RUN_ENDS_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }
