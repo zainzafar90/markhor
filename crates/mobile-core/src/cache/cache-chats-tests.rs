@@ -75,3 +75,13 @@ fn another_server_never_reads_this_servers_blocks() {
     other.begin(1);
     assert!(other.load("https://b.test", "c1").unwrap().is_none());
 }
+
+#[test]
+fn a_book_loaded_for_one_server_is_never_shown_for_another() {
+    let (_guard, _path, cache) = store();
+
+    cache.save(1, "https://a.test", entry("c1", 3)).unwrap();
+
+    assert!(cache.load("https://b.test", "c1").unwrap().is_none());
+    assert!(cache.load("https://a.test", "c1").unwrap().is_some());
+}

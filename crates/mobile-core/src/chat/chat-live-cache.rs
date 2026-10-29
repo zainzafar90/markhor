@@ -10,7 +10,7 @@ use crate::chat::chat_notifier::ChatChange;
 impl ChatCtx {
     /* cached blocks paint at once, marked updating until the page lands */
     pub fn paint_cache(&self) {
-        let Some(origin) = self.origin() else {
+        let Some(origin) = self.origin().filter(|_| self.fence().is_ok()) else {
             return;
         };
 
@@ -34,7 +34,7 @@ impl ChatCtx {
     }
 
     pub fn save_cache(&self) {
-        let Some(origin) = self.origin() else {
+        let Some(origin) = self.origin().filter(|_| self.fence().is_ok()) else {
             return;
         };
         let state = self.lock();
