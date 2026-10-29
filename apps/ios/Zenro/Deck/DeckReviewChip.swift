@@ -28,6 +28,6 @@ final class DeckReviewChip: UILabel {
 
     override var intrinsicContentSize: CGSize {
         let size = super.intrinsicContentSize
-        return CGSize(width: size.width + 24, height: 30)
+        return CGSize(width: size.width + 24, height: 28)
     }
 }

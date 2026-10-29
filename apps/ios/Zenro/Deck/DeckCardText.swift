@@ -6,6 +6,20 @@ struct DeckCardDetail {
     let showsReview: Bool
 
     static func make(for card: InboxCard) -> DeckCardDetail? {
+        guard let detail = body(for: card) else {
+            return nil
+        }
+
+        let dot = NSMutableAttributedString(string: "\u{00B7}  ", attributes: [
+            .font: R4Font.ui(13, .regular, style: .footnote),
+            .foregroundColor: UIColor.r4(\.faint),
+        ])
+
+        dot.append(detail.text)
+        return DeckCardDetail(text: dot, showsReview: detail.showsReview)
+    }
+
+    private static func body(for card: InboxCard) -> DeckCardDetail? {
         if let ask = card.ask {
             return DeckCardDetail(text: plain(ask.label, .r4(\.muted)), showsReview: true)
         }

@@ -7,7 +7,44 @@ final class KeychainCredentialVault: CredentialVault {
     private let account = "pairing-v2"
 
     func load() throws -> String? {
-        var query = identity()
+        if let saved = try read(account) {
+            return saved
+        }
+
+        return try migrateLegacy()
+    }
+
+    func save(record: String) throws {
+        try write(record, account: account)
+    }
+
+    func clear() throws {
+        try delete(account)
+    }
+
+    /* the legacy items go only after the v2 write succeeded */
+    private func migrateLegacy() throws -> String? {
+        guard let origin = try read(LegacyPairingRecord.originAccount) else {
+            return nil
+        }
+
+        let record = try LegacyPairingRecord.make(origin: origin, token: try read(origin))
+
+        try write(record, account: account)
+
+        for legacy in [LegacyPairingRecord.originAccount, origin] {
+            do {
+                try delete(legacy)
+            } catch {
+                CoreLog.logger.error("legacy keychain cleanup failed")
+            }
+        }
+
+        return record
+    }
+
+    private func read(_ name: String) throws -> String? {
+        var query = identity(name)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -29,12 +66,12 @@ final class KeychainCredentialVault: CredentialVault {
         return text
     }
 
-    func save(record: String) throws {
+    private func write(_ text: String, account name: String) throws {
         let value: [String: Any] = [
-            kSecValueData as String: Data(record.utf8),
+            kSecValueData as String: Data(text.utf8),
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
-        let updated = SecItemUpdate(identity() as CFDictionary, value as CFDictionary)
+        let updated = SecItemUpdate(identity(name) as CFDictionary, value as CFDictionary)
 
         if updated == errSecSuccess {
             return
@@ -44,26 +81,26 @@ final class KeychainCredentialVault: CredentialVault {
             throw KeychainStatus.vaultError(updated, action: "write")
         }
 
-        let added = SecItemAdd(identity().merging(value) { _, new in new } as CFDictionary, nil)
+        let added = SecItemAdd(identity(name).merging(value) { _, new in new } as CFDictionary, nil)
 
         guard added == errSecSuccess else {
             throw KeychainStatus.vaultError(added, action: "write")
         }
     }
 
-    func clear() throws {
-        let status = SecItemDelete(identity() as CFDictionary)
+    private func delete(_ name: String) throws {
+        let status = SecItemDelete(identity(name) as CFDictionary)
 
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw KeychainStatus.vaultError(status, action: "clear")
         }
     }
 
-    private func identity() -> [String: Any] {
+    private func identity(_ name: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
+            kSecAttrAccount as String: name,
         ]
     }
 }

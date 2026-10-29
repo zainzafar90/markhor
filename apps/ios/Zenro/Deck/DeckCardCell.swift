@@ -1,7 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
-/* flat R4 panel: project and time, title, ring and steps, detail */
+/* three lines: project and time, title, status and detail */
 final class DeckCardCell: UICollectionViewCell {
     private let panel = UIView()
     private let dot = UIView()
@@ -14,7 +14,7 @@ final class DeckCardCell: UICollectionViewCell {
     private let mark = AgentMarkView(size: 16)
     private let detail = UILabel()
     private let review = DeckReviewChip()
-    private let detailRow = UIStackView()
+    private let markTop = AgentMarkView(size: 16)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -46,11 +46,17 @@ final class DeckCardCell: UICollectionViewCell {
         status.text = shelved ? "Shelved" : card.status.word
         steps.configure(done: card.stepsDone, total: card.stepsTotal)
         mark.configure(card.agent)
+        markTop.configure(card.agent)
 
         let line = DeckCardDetail.make(for: card)
+        let reviewing = line?.showsReview == true
+
         detail.attributedText = line?.text
-        review.isHidden = line?.showsReview != true
-        detailRow.isHidden = line == nil
+        detail.numberOfLines = card.status == .failed ? 2 : 1
+        detail.isHidden = line == nil
+        review.isHidden = !reviewing
+        markTop.isHidden = !reviewing
+        mark.isHidden = reviewing
         panel.alpha = shelved ? 0.7 : 1
         accessibilityLabel = DeckCardSpeech.label(for: card)
         accessibilityTraits = .button
@@ -59,34 +65,31 @@ final class DeckCardCell: UICollectionViewCell {
     }
 
     private func build() {
-        let top = row([dot, project, UIView(), time], spacing: 6)
-        let state = row([ring, status, steps, UIView(), mark], spacing: 8)
+        let top = row([dot, project, UIView(), markTop, time], spacing: 6)
+        let state = row([ring, status, detail, steps, UIView(), review, mark], spacing: 8)
 
         project.font = R4Font.ui(13, .regular, style: .footnote)
         time.font = R4Font.mono(12, .regular, style: .footnote)
         status.font = R4Font.ui(13, .regular, style: .footnote)
         title.numberOfLines = 2
-        detail.numberOfLines = 2
         detail.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        detailRow.axis = .horizontal
-        detailRow.alignment = .center
-        detailRow.spacing = 12
-        detailRow.addArrangedSubview(detail)
-        detailRow.addArrangedSubview(review)
+        detail.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        status.setContentCompressionResistancePriority(.required, for: .horizontal)
+        state.setCustomSpacing(4, after: status)
 
-        let stack = UIStackView(arrangedSubviews: [top, title, state, detailRow])
+        let stack = UIStackView(arrangedSubviews: [top, title, state])
         stack.axis = .vertical
-        stack.spacing = 8
+        stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false
         panel.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            panel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
-            panel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
+            panel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 3),
+            panel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -3),
             panel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
             panel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            stack.topAnchor.constraint(equalTo: panel.topAnchor, constant: 14),
-            stack.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -14),
+            stack.topAnchor.constraint(equalTo: panel.topAnchor, constant: 11),
+            stack.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -11),
             stack.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 14),
             stack.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -14),
             dot.widthAnchor.constraint(equalToConstant: 8),
