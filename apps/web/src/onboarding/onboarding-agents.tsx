@@ -7,6 +7,7 @@ import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
 import { OnboardingAgentRow } from "./onboarding-agent-row.tsx";
+import { AgentDock } from "./hero/dock/dock-figure.tsx";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 function answerOf(access: {
@@ -87,6 +88,7 @@ export function OnboardingAgents(props: {
 
   return (
     <>
+      <AgentDock machines={props.scan.machines} />
       {props.scan.machines.map((machine) => {
         const session = sessionFor(environments, machine.key);
 
