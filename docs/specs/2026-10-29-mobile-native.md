@@ -1,6 +1,6 @@
 # Mobile native: iOS and Android on a Rust core
 
-2026-10-29. Build spec, in build, phase 0 (decision 58). Replaces the Phase 2 note (M12) in [mobile-apps](2026-10-29-mobile-apps.md): the phones get native apps now, not after the Tauri shells ship. Sources: Zeron (`zeronsh/comet`, MIT, © 2026 Wing; paths below are from its repo root, line counts from the clone of 2026-10-29), Zenro main @b14c4e21. Zenro paths are repo-relative. Look and feel: [desktop-deck](2026-10-29-desktop-deck.md) (R4). Code rules: `ENGINEERING.md`.
+2026-10-29. Build spec, in build: phases 0–2 built (phase 2 needs S15 on a real phone and T1 before it counts as done) (decision 58). Replaces the Phase 2 note (M12) in [mobile-apps](2026-10-29-mobile-apps.md): the phones get native apps now, not after the Tauri shells ship. Sources: Zeron (`zeronsh/comet`, MIT, © 2026 Wing; paths below are from its repo root, line counts from the clone of 2026-10-29), Zenro main @b14c4e21. Zenro paths are repo-relative. Look and feel: [desktop-deck](2026-10-29-desktop-deck.md) (R4). Code rules: `ENGINEERING.md`.
 
 ## Goal
 

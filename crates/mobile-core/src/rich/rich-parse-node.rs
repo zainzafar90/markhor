@@ -1,20 +1,20 @@
 use crate::rich::rich_build::link_allowed;
-use crate::rich::rich_model::{ColumnAlign, ListItem, RichBlock, Span, TableCell};
+use crate::rich::rich_model::{ColumnAlign, InlineSpan, ListItem, RichBlock, TableCell};
 
 pub enum Node {
-    Para(Vec<Span>),
-    Heading(u8, Vec<Span>),
+    Para(Vec<InlineSpan>),
+    Heading(u8, Vec<InlineSpan>),
     Code(Option<String>, String),
     Quote(Vec<RichBlock>),
     List(bool, Option<u64>, Vec<ListItem>),
-    Item(Option<bool>, Vec<RichBlock>, Vec<Span>),
+    Item(Option<bool>, Vec<RichBlock>, Vec<InlineSpan>),
     Table(
         Vec<ColumnAlign>,
         Vec<TableCell>,
         Vec<Vec<TableCell>>,
         Vec<TableCell>,
     ),
-    Cell(Vec<Span>),
+    Cell(Vec<InlineSpan>),
 }
 
 #[derive(Default, Clone)]
@@ -25,8 +25,8 @@ pub struct Style {
     pub link: Option<String>,
 }
 
-pub fn span(text: &str, style: &Style, code: bool) -> Span {
-    Span {
+pub fn span(text: &str, style: &Style, code: bool) -> InlineSpan {
+    InlineSpan {
         text: text.to_owned(),
         bold: style.bold > 0,
         italic: style.italic > 0,
@@ -36,7 +36,7 @@ pub fn span(text: &str, style: &Style, code: bool) -> Span {
     }
 }
 
-fn merged(spans: &mut Vec<Span>, next: Span) {
+fn merged(spans: &mut Vec<InlineSpan>, next: InlineSpan) {
     if let Some(last) = spans.last_mut()
         && !last.code
         && !next.code
@@ -52,7 +52,7 @@ fn merged(spans: &mut Vec<Span>, next: Span) {
 }
 
 impl Node {
-    pub fn spans(&mut self) -> Option<&mut Vec<Span>> {
+    pub fn spans(&mut self) -> Option<&mut Vec<InlineSpan>> {
         match self {
             Self::Para(spans) | Self::Heading(_, spans) | Self::Cell(spans) => Some(spans),
             Self::Item(_, _, loose) => Some(loose),
@@ -60,7 +60,7 @@ impl Node {
         }
     }
 
-    pub fn push_span(&mut self, next: Span) {
+    pub fn push_span(&mut self, next: InlineSpan) {
         if let Some(spans) = self.spans() {
             merged(spans, next);
         }

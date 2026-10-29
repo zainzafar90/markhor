@@ -16,14 +16,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import local.zenro.mobile.core.Span
+import local.zenro.mobile.core.InlineSpan
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.styleOf
 
 data class RichInk(val link: Color, val codeBackground: Color)
 
-fun annotate(spans: List<Span>, ink: RichInk): AnnotatedString = buildAnnotatedString {
+fun annotate(spans: List<InlineSpan>, ink: RichInk): AnnotatedString = buildAnnotatedString {
     spans.forEach { span ->
         val link = span.link
 
@@ -37,7 +37,7 @@ fun annotate(spans: List<Span>, ink: RichInk): AnnotatedString = buildAnnotatedS
     }
 }
 
-private fun styleOf(span: Span, ink: RichInk): SpanStyle = SpanStyle(
+private fun styleOf(span: InlineSpan, ink: RichInk): SpanStyle = SpanStyle(
     fontWeight = if (span.bold) FontWeight.SemiBold else null,
     fontStyle = if (span.italic) FontStyle.Italic else null,
     textDecoration = if (span.strike) TextDecoration.LineThrough else null,
@@ -46,7 +46,7 @@ private fun styleOf(span: Span, ink: RichInk): SpanStyle = SpanStyle(
 )
 
 @Composable
-fun RichText(spans: List<Span>, kind: TextKind, color: Color, modifier: Modifier = Modifier) {
+fun RichText(spans: List<InlineSpan>, kind: TextKind, color: Color, modifier: Modifier = Modifier) {
     val colors = Design.colors
     val ink = RichInk(colors.accent, colors.raised)
     val text = remember(spans, ink) { annotate(spans, ink) }

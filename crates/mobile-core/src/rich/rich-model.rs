@@ -1,6 +1,6 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct Span {
+pub struct InlineSpan {
     pub text: String,
     pub bold: bool,
     pub italic: bool,
@@ -26,17 +26,17 @@ pub struct ListItem {
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct TableCell {
-    pub spans: Vec<Span>,
+    pub spans: Vec<InlineSpan>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum RichBlock {
     Paragraph {
-        spans: Vec<Span>,
+        spans: Vec<InlineSpan>,
     },
     Heading {
         level: u8,
-        spans: Vec<Span>,
+        spans: Vec<InlineSpan>,
     },
     List {
         ordered: bool,

@@ -1,4 +1,4 @@
-use crate::rich::rich_model::{ListItem, RichBlock, Span, TableCell};
+use crate::rich::rich_model::{InlineSpan, ListItem, RichBlock, TableCell};
 
 const SCHEMES: [&str; 3] = ["https://", "http://", "zenro://"];
 
@@ -8,8 +8,8 @@ pub fn link_allowed(target: &str) -> bool {
     SCHEMES.iter().any(|scheme| lower.starts_with(scheme))
 }
 
-pub fn plain(text: &str) -> Span {
-    Span {
+pub fn plain(text: &str) -> InlineSpan {
+    InlineSpan {
         text: text.to_owned(),
         bold: false,
         italic: false,
@@ -19,35 +19,35 @@ pub fn plain(text: &str) -> Span {
     }
 }
 
-pub fn bold(text: &str) -> Span {
-    Span {
+pub fn bold(text: &str) -> InlineSpan {
+    InlineSpan {
         bold: true,
         ..plain(text)
     }
 }
 
-pub fn italic(text: &str) -> Span {
-    Span {
+pub fn italic(text: &str) -> InlineSpan {
+    InlineSpan {
         italic: true,
         ..plain(text)
     }
 }
 
-pub fn code(text: &str) -> Span {
-    Span {
+pub fn code(text: &str) -> InlineSpan {
+    InlineSpan {
         code: true,
         ..plain(text)
     }
 }
 
-pub fn link(text: &str, target: &str) -> Span {
-    Span {
+pub fn link(text: &str, target: &str) -> InlineSpan {
+    InlineSpan {
         link: link_allowed(target).then(|| target.to_owned()),
         ..plain(text)
     }
 }
 
-pub fn para(spans: Vec<Span>) -> RichBlock {
+pub fn para(spans: Vec<InlineSpan>) -> RichBlock {
     RichBlock::Paragraph { spans }
 }
 

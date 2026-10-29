@@ -2,7 +2,7 @@ import UIKit
 
 /* rich blocks become attributed text; links keep only safe schemes (X7) */
 enum ChatRichText {
-    static func inline(_ spans: [Span], style: ChatRichStyle, indent: CGFloat = 0, hanging: CGFloat = 0) -> NSAttributedString {
+    static func inline(_ spans: [InlineSpan], style: ChatRichStyle, indent: CGFloat = 0, hanging: CGFloat = 0) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let paragraph = style.paragraph(indent: indent, hanging: hanging)
 
@@ -77,7 +77,7 @@ enum ChatRichText {
         return result
     }
 
-    private static func attributes(_ span: Span, _ style: ChatRichStyle, _ paragraph: NSParagraphStyle) -> [NSAttributedString.Key: Any] {
+    private static func attributes(_ span: InlineSpan, _ style: ChatRichStyle, _ paragraph: NSParagraphStyle) -> [NSAttributedString.Key: Any] {
         var traits = UIFontDescriptor.SymbolicTraits()
         var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: style.color, .paragraphStyle: paragraph]
 

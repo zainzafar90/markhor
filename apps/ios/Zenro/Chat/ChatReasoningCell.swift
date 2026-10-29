@@ -52,8 +52,8 @@ final class ChatReasoningCell: UICollectionViewCell {
         accessibilityTraits = .button
     }
 
-    private func plain(_ text: String) -> Span {
-        Span(text: text, bold: false, italic: false, strike: false, code: false, link: nil)
+    private func plain(_ text: String) -> InlineSpan {
+        InlineSpan(text: text, bold: false, italic: false, strike: false, code: false, link: nil)
     }
 
     @objc private func tapped() {

@@ -2,12 +2,12 @@ package local.zenro.mobile.chat
 
 import local.zenro.mobile.core.ListItem
 import local.zenro.mobile.core.RichBlock
-import local.zenro.mobile.core.Span
+import local.zenro.mobile.core.InlineSpan
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ChatPlainTextTest {
-    private fun span(text: String) = Span(text, bold = true, italic = false, strike = false, code = false, link = null)
+    private fun span(text: String) = InlineSpan(text, bold = true, italic = false, strike = false, code = false, link = null)
 
     @Test
     fun joinsBlocksWithBlankLines() {
