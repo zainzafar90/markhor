@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import local.zenro.mobile.composer.ComposerModel
+import local.zenro.mobile.composer.Staged
 import local.zenro.mobile.core.RowBody
 import local.zenro.mobile.core.SendMode
 
@@ -21,6 +22,7 @@ fun ChatFixture(kind: String?, chat: ChatModel, composer: ComposerModel, list: L
                 composer.mode = SendMode.STEER
             }
             "chat-reasoning" -> openReasoning(chat, list)
+            "chat-staged" -> composer.stage(Staged(1, "build-log.txt", "demo-attachment"))
         }
     }
 }

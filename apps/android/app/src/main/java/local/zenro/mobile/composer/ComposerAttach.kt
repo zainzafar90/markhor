@@ -42,7 +42,7 @@ fun ComposerAttachButton(model: ComposerModel, actions: ChatActions) {
         uri?.let { uploadUri(context, it, model, actions, scope) }
     }
 
-    IconTap(Icon.Attach, "Attach", { haptics.play(Haptic.Tick); asking = true })
+    IconTap(Icon.Plus, "Attach", { haptics.play(Haptic.Tick); asking = true })
 
     if (asking) {
         ZSheet({ asking = false }) {

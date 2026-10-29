@@ -1,0 +1,13 @@
+package local.zenro.mobile.composer
+
+/* collapsed only when idle: not focused, empty, nothing staged */
+fun composerExpanded(focused: Boolean, text: String, staged: Int): Boolean =
+    focused || text.isNotEmpty() || staged > 0
+
+/* quick replies: focused, empty, and the run has just finished */
+fun quickChipsVisible(focused: Boolean, text: String, staged: Int, running: Boolean, afterRun: Boolean): Boolean =
+    focused && text.isEmpty() && staged == 0 && !running && afterRun
+
+/* Stop replaces Send only while running with nothing to send */
+fun showsStop(running: Boolean, hasContent: Boolean, stopRunId: String?): Boolean =
+    running && !hasContent && stopRunId != null

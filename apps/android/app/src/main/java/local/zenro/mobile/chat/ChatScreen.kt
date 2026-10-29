@@ -19,6 +19,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -56,6 +59,7 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
     val listState = rememberLazyListState()
     val tail = remember { TailState() }
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
     val rowActions = remember(chat) { rowActions(chat, { sheet = it }, onOpenChat) }
 
@@ -75,7 +79,7 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
 
             chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).pointerInput(Unit) { detectTapGestures { focus.clearFocus() } }) {
                 ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize())
                 ChatNewPill(
                     visible = !tail.following && tail.unseen > 0,

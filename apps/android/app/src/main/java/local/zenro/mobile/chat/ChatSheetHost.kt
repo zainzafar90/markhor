@@ -23,7 +23,6 @@ import local.zenro.mobile.ask.AskApprovalSheet
 import local.zenro.mobile.ask.AskQuestionSheet
 import local.zenro.mobile.ask.Load
 import local.zenro.mobile.ask.rememberLoad
-import local.zenro.mobile.composer.ComposerSettingsSheet
 import local.zenro.mobile.core.ToolDetail
 import local.zenro.mobile.design.ButtonKind
 import local.zenro.mobile.design.Design
@@ -43,7 +42,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: ZenroModel, chat: ChatModel, actions:
     when (sheet) {
         ChatSheet.None -> Unit
         is ChatSheet.Stop -> ChatStopSheet(actions, sheet.runId, header?.title.orEmpty(), onClose)
-        ChatSheet.Model, ChatSheet.Effort, ChatSheet.Permission, ChatSheet.Plan -> ComposerSettingsSheet(sheet, chat, actions, onClose)
+        ChatSheet.Settings -> ChatSettingsSheet(chat, actions, onClose)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)
         is ChatSheet.Approval -> AskApprovalSheet(model, sheet.chatId, header?.title ?: "Approval", header?.projectName, null, onClose)

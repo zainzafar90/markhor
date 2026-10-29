@@ -13,16 +13,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.zenro.mobile.core.ChatHeader
-import local.zenro.mobile.design.AgentMark
 import local.zenro.mobile.design.ButtonKind
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Icon
 import local.zenro.mobile.design.IconTap
 import local.zenro.mobile.design.StatusRing
 import local.zenro.mobile.design.TextKind
-import local.zenro.mobile.design.ZText
 import local.zenro.mobile.design.ZButton
+import local.zenro.mobile.design.ZText
+import local.zenro.mobile.design.agentLabel
 
+/* one-line bold title, muted "project · agent" under it */
 @Composable
 fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit) {
     val colors = Design.colors
@@ -31,9 +32,9 @@ fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconTap(Icon.ChevronLeft, "Back", onBack)
 
-            Column(Modifier.weight(1f)) {
-                header?.projectName?.let { ZText("$it ›", TextKind.Meta, colors.muted, maxLines = 1) }
-                ZText(header?.title ?: "Chat", TextKind.Card, colors.text, maxLines = 1)
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                ZText(header?.title ?: "Chat", TextKind.BodyStrong, colors.text, maxLines = 1)
+                header?.let { ZText(subtitle(it), TextKind.Meta, colors.muted, maxLines = 1) }
             }
 
             if (header != null) {
@@ -49,20 +50,17 @@ fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit) {
     }
 }
 
+fun subtitle(header: ChatHeader): String =
+    listOfNotNull(header.projectName, agentLabel(header.agent)).joinToString(" · ")
+
 @Composable
 private fun HeaderTrailing(header: ChatHeader, onStop: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         StatusRing(header.status, null, false, Design.colors.ground)
         header.contextPercent?.let { ChatContextRing(it.toInt()) }
-        AgentMark(header.agent)
 
-        if (header.stopAvailable) {
-            StopPill(onStop)
+        if (header.running && header.stopAvailable) {
+            ZButton("Stop", ButtonKind.Secondary, onStop, Modifier.height(36.dp))
         }
     }
-}
-
-@Composable
-private fun StopPill(onClick: () -> Unit) {
-    ZButton("Stop", ButtonKind.Secondary, onClick, Modifier.height(36.dp))
 }

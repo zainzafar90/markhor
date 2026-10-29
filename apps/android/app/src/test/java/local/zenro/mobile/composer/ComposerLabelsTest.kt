@@ -13,20 +13,20 @@ class ComposerLabelsTest {
     fun defaultModelShowsItsOwnLabel() {
         val models = view(ModelOption("default", "Sonnet 4.5", true, emptyList()))
 
-        assertEquals("Sonnet 4.5", modelLabel("default", models))
+        assertEquals("Sonnet 4.5", modelLabel("default", models, AgentKind.CLAUDE))
     }
 
     @Test
     fun rawDefaultWordNeverShows() {
-        assertEquals("Default model", modelLabel("default", null))
-        assertEquals("Default model", modelLabel("", view(ModelOption("default", "Default", true, emptyList()))))
-        assertEquals("Default effort", effortLabel("default"))
+        assertEquals("Claude", modelLabel("default", null, AgentKind.CLAUDE))
+        assertEquals("Claude", modelLabel("", view(ModelOption("default", "Default", true, emptyList())), AgentKind.CLAUDE))
+        assertEquals("Default", effortLabel("default"))
     }
 
     @Test
     fun namedModelUsesLabelOrId() {
-        assertEquals("Opus", modelLabel("opus", view(ModelOption("opus", "Opus", false, emptyList()))))
-        assertEquals("opus", modelLabel("opus", null))
+        assertEquals("Opus", modelLabel("opus", view(ModelOption("opus", "Opus", false, emptyList())), AgentKind.CLAUDE))
+        assertEquals("opus", modelLabel("opus", null, AgentKind.CLAUDE))
         assertEquals("High", effortLabel("high"))
     }
 }

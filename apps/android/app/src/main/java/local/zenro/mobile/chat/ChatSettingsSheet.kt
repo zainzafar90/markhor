@@ -1,0 +1,93 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.chat
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import local.zenro.mobile.ask.Load
+import local.zenro.mobile.ask.rememberLoad
+import local.zenro.mobile.composer.ComposerChip
+import local.zenro.mobile.core.ModelsView
+import local.zenro.mobile.design.Design
+import local.zenro.mobile.design.Haptic
+import local.zenro.mobile.design.LocalHaptics
+import local.zenro.mobile.design.TextKind
+import local.zenro.mobile.design.ZSheet
+import local.zenro.mobile.design.ZText
+
+private enum class Page { Main, Effort, Permission }
+
+/* one sheet; Cancel discards, Done applies the changed fields in one call */
+@Composable
+fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
+    val settings = chat.settings
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHaptics.current
+    var draft by remember { mutableStateOf(draftOf(settings)) }
+    var page by remember { mutableStateOf(Page.Main) }
+    var failure by remember { mutableStateOf<String?>(null) }
+    val models by rememberLoad(settings.agent, { actions.models(settings.agent) }, ::failureMessage)
+
+    ZSheet(onClose) {
+        SettingsHeader(page != Page.Main, onCancel = { if (page == Page.Main) onClose() else page = Page.Main }) {
+            val change = changeOf(settings, draft)
+
+            if (change == null) {
+                onClose()
+            } else {
+                scope.launch {
+                    actions.apply(change)
+                        .onSuccess { haptics.play(Haptic.Tick); onClose() }
+                        .onFailure { failure = failureMessage(it) }
+                }
+            }
+        }
+
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            failure?.let { ZText(it, TextKind.Meta, Design.colors.failed) }
+
+            when (page) {
+                Page.Main -> {
+                    ChatSettingsModels(settings.agent, models, draft.model) { draft = draft.copy(model = it) }
+                    ChatSettingsOptions(draft, efforts(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
+                }
+                Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(it, null, it == draft.effort) }) { draft = draft.copy(effort = it); page = Page.Main }
+                Page.Permission -> ChoiceList("Permission", settings.permissionOptions.map { Triple(it.label, it.detail, it.kind == draft.permission) }) { label ->
+                    settings.permissionOptions.firstOrNull { it.label == label }?.let { draft = draft.copy(permission = it.kind) }
+                    page = Page.Main
+                }
+            }
+        }
+    }
+}
+
+private fun efforts(load: Load<ModelsView>, model: String): List<String> {
+    val options = (load as? Load.Ready)?.value?.models.orEmpty()
+    val chosen = options.firstOrNull { isSelected(it, model) }
+
+    return chosen?.efforts.orEmpty()
+}
+
+@Composable
+private fun SettingsHeader(sub: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ComposerChip(if (sub) "Back" else "Cancel", onCancel)
+        ZText("Chat settings", TextKind.BodyStrong, Design.colors.text, Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1)
+        ComposerChip("Done", onDone)
+    }
+}
