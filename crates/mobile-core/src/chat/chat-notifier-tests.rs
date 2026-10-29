@@ -85,3 +85,18 @@ async fn dropping_the_notifier_ends_every_worker() {
 
     assert_eq!(Arc::strong_count(&seen), 1);
 }
+
+#[tokio::test]
+async fn dropping_the_subscription_cancels_it() {
+    let notifier = ChatNotifier::new(Handle::current());
+    let seen = Arc::new(Seen::default());
+    let sub = notifier.subscribe(seen.clone()).unwrap();
+
+    tokio::time::sleep(Duration::from_millis(40)).await;
+    drop(sub);
+    seen.calls.lock().unwrap().clear();
+    notifier.notify(ChatChange::Rows);
+    tokio::time::sleep(Duration::from_millis(80)).await;
+
+    assert!(calls(&seen).is_empty());
+}

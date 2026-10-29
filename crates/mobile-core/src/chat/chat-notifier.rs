@@ -114,8 +114,14 @@ pub struct ChatSubscription {
 
 #[uniffi::export]
 impl ChatSubscription {
-    /* drops the listener and ends its worker thread */
+    /* also runs when the object is dropped */
     pub fn cancel(&self) {
+        self.sub.close();
+    }
+}
+
+impl Drop for ChatSubscription {
+    fn drop(&mut self) {
         self.sub.close();
     }
 }
