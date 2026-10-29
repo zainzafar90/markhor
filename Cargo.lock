@@ -2856,8 +2856,16 @@ dependencies = [
 name = "zenro-mobile"
 version = "0.1.0"
 dependencies = [
+ "futures",
+ "serde",
+ "serde_json",
  "thiserror",
+ "tokio",
+ "tracing",
  "uniffi",
+ "url",
+ "uuid",
+ "zenro-contract",
 ]
 
 [[package]]

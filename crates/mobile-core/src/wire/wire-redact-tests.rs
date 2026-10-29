@@ -1,0 +1,87 @@
+use super::*;
+
+fn hides(raw: &str, secret: &str, expected: Option<&str>) {
+    let shown = without_secrets(raw);
+
+    assert!(!shown.contains(secret), "{secret} shown in {shown}");
+    assert!(shown.contains(HIDDEN), "{shown}");
+
+    if let Some(expected) = expected {
+        assert_eq!(shown, expected);
+    }
+}
+
+#[test]
+fn bearer_tokens_are_hidden() {
+    hides(
+        "request failed: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl",
+        "eyJhbGciOiJIUzI1NiJ9",
+        Some("request failed: Bearer [hidden]"),
+    );
+}
+
+#[test]
+fn url_query_fragment_and_userinfo_are_hidden_but_host_and_path_stay() {
+    hides(
+        "GET https://api.example.com/v1/runs?token=abc123&page=2 failed (401).",
+        "abc123",
+        Some("GET https://api.example.com/v1/runs?[hidden] failed (401)."),
+    );
+    hides(
+        "open http://127.0.0.1:7420/#pair=9f8e7d6c5b4a",
+        "9f8e7d6c5b4a",
+        None,
+    );
+    hides(
+        "unable to access 'https://zain:ghp_secretvalue@github.com/z/zenro.git/'",
+        "ghp_secretvalue",
+        Some("unable to access 'https://[hidden]@github.com/z/zenro.git/'"),
+    );
+}
+
+#[test]
+fn values_of_secret_named_keys_are_hidden() {
+    hides(
+        "password=hunter2 rejected",
+        "hunter2",
+        Some("password=[hidden] rejected"),
+    );
+    hides(
+        r#"{"api_key":"abc-def"}"#,
+        "abc-def",
+        Some(r#"{"api_key":"[hidden]"}"#),
+    );
+    hides("Authorization: Basic dXNlcjpwYXNz", "dXNlcjpwYXNz", None);
+}
+
+#[test]
+fn counts_of_tokens_are_not_credentials() {
+    for text in ["max_tokens: 4096", "tokenCount=12", "usage_tokens=9"] {
+        assert_eq!(without_secrets(text), text);
+    }
+}
+
+#[test]
+fn well_known_key_shapes_are_hidden_anywhere() {
+    hides(
+        "failed with sk-ant-api03-abcdefghijklmnop1234",
+        "abcdefghijklmnop",
+        None,
+    );
+    hides(
+        "env ghp_16C7e42F292c6912E7710c838347Ae178B4a leaked",
+        "16C7e42F",
+        None,
+    );
+}
+
+#[test]
+fn plain_text_is_untouched() {
+    for text in [
+        "Could not reach the server. Try again.",
+        "HTTP 503 without a contract error body",
+        "no such route",
+    ] {
+        assert_eq!(without_secrets(text), text);
+    }
+}

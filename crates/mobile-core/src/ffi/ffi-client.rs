@@ -1,0 +1,122 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+use std::future::Future;
+use std::sync::Arc;
+
+use tokio::runtime::{Builder, Runtime};
+
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_listener::Notifier;
+use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview};
+use crate::ffi::ffi_records_inbox::InboxSnapshot;
+use crate::ffi::ffi_records_usage::UsageIsland;
+use crate::ffi::ffi_traits::{ClientListener, CredentialVault};
+use crate::session::session_clock::now_ms;
+use crate::session::session_core::{Options, Session};
+use crate::usage::usage_island::island_view;
+
+/* the one object native holds; calls hop onto the core's runtime */
+#[derive(uniffi::Object)]
+pub struct ZenroClient {
+    runtime: Runtime,
+    pub(crate) session: Arc<Session>,
+}
+
+fn runtime() -> Result<Runtime, CoreError> {
+    Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_name("zenro-core")
+        .enable_all()
+        .build()
+        .map_err(|error| CoreError::internal(format!("runtime: {error}")))
+}
+
+impl ZenroClient {
+    pub(crate) async fn run<T, F>(&self, work: F) -> Result<T, CoreError>
+    where
+        T: Send + 'static,
+        F: Future<Output = Result<T, CoreError>> + Send + 'static,
+    {
+        self.runtime
+            .spawn(work)
+            .await
+            .map_err(|error| CoreError::internal(format!("task: {error}")))?
+    }
+}
+
+#[uniffi::export]
+impl ZenroClient {
+    #[uniffi::constructor]
+    pub fn new(
+        config: ClientConfig,
+        vault: Arc<dyn CredentialVault>,
+        listener: Arc<dyn ClientListener>,
+    ) -> Result<Arc<Self>, CoreError> {
+        let runtime = runtime()?;
+        let notifier = Notifier::new(listener, runtime.handle().clone());
+        let options = Options {
+            allow_loopback_http: config.allow_loopback_http,
+        };
+        let session = Session::new(runtime.handle().clone(), notifier, vault, options);
+
+        Ok(Arc::new(Self { runtime, session }))
+    }
+
+    /* fixtures stand in for a server, so screens can be built first */
+    #[uniffi::constructor]
+    pub fn demo(listener: Arc<dyn ClientListener>) -> Result<Arc<Self>, CoreError> {
+        let runtime = runtime()?;
+        let notifier = Notifier::new(listener, runtime.handle().clone());
+        let session = Session::demo(runtime.handle().clone(), notifier)?;
+
+        Ok(Arc::new(Self { runtime, session }))
+    }
+
+    pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {
+        self.session.preview(&link)
+    }
+
+    pub async fn pair_claim(&self, link: String) -> Result<(), CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.claim(&link).await }).await
+    }
+
+    pub fn unpair(&self) -> Result<(), CoreError> {
+        self.session.forget()
+    }
+
+    pub fn resume(&self) {
+        let _guard = self.runtime.enter();
+
+        self.session.resume();
+    }
+
+    pub fn suspend(&self) {
+        self.session.suspend();
+    }
+
+    pub async fn refresh(&self) -> Result<(), CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.refresh().await }).await
+    }
+
+    pub fn inbox_snapshot(&self) -> InboxSnapshot {
+        self.session.lock().snapshot(now_ms())
+    }
+
+    pub fn usage_island(&self) -> Option<UsageIsland> {
+        island_view(&self.session.lock().agents, now_ms())
+    }
+
+    pub fn connection_state(&self) -> ConnectionState {
+        self.session.lock().connection
+    }
+
+    pub fn paired_host(&self) -> Option<String> {
+        let state = self.session.lock();
+        let origin = &state.pairing.as_ref()?.origin;
+
+        url::Url::parse(origin).ok()?.host_str().map(str::to_owned)
+    }
+}

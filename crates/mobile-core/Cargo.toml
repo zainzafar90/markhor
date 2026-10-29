@@ -19,8 +19,19 @@ required-features = ["bindgen"]
 bindgen = ["uniffi/cli"]
 
 [dependencies]
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 uniffi = "0.32"
+url = "2"
+tracing.workspace = true
+uuid.workspace = true
+zenro-contract = { path = "../contract" }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

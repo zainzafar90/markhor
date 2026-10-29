@@ -1,0 +1,129 @@
+use url::Url;
+
+use crate::ffi::ffi_error::CoreError;
+use crate::pair::pair_origin::{has_pair_token, origin_of};
+use crate::pair::pair_policy::require_secure_server;
+
+/* where a pasted or deep link sends the app */
+#[derive(Debug, PartialEq, Eq)]
+pub struct PairTarget {
+    pub origin: String,
+    pub url: Url,
+    pub carries_credential: bool,
+}
+
+/* zenro://pair?link=<encoded server link> unwraps to the link */
+fn inner_link(text: &str) -> Result<String, CoreError> {
+    let trimmed = text.trim();
+
+    if !trimmed.to_ascii_lowercase().starts_with("zenro://") {
+        return Ok(trimmed.to_owned());
+    }
+
+    let url = Url::parse(trimmed).map_err(|_| CoreError::invalid("not a link"))?;
+
+    if url.host_str() != Some("pair") {
+        return Err(CoreError::invalid("only zenro://pair links open here"));
+    }
+
+    url.query_pairs()
+        .find(|(key, _)| key == "link")
+        .map(|(_, value)| value.into_owned())
+        .ok_or_else(|| CoreError::invalid("the link has no server address"))
+}
+
+pub fn parse_pair_target(text: &str, allow_loopback_http: bool) -> Result<PairTarget, CoreError> {
+    let link = inner_link(text)?;
+    let origin = origin_of(&link)?;
+    let root = Url::parse(&origin).map_err(|_| CoreError::invalid("Invalid server address."))?;
+
+    require_secure_server(&root, allow_loopback_http)?;
+
+    let carries_credential = has_pair_token(&link);
+    let url = if carries_credential {
+        Url::parse(&link).map_err(|_| CoreError::invalid("the pairing link is not a URL"))?
+    } else {
+        Url::parse(&format!("{origin}/"))
+            .map_err(|_| CoreError::invalid("Invalid server address."))?
+    };
+
+    Ok(PairTarget {
+        origin,
+        url,
+        carries_credential,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(text: &str) -> Result<PairTarget, CoreError> {
+        parse_pair_target(text, false)
+    }
+
+    #[test]
+    fn a_pasted_pair_link_keeps_its_code() {
+        let target = parse(" https://mac.tail.ts.net/#pair=ab12 ").unwrap();
+
+        assert_eq!(target.origin, "https://mac.tail.ts.net");
+        assert!(target.carries_credential);
+        assert_eq!(target.url.fragment(), Some("pair=ab12"));
+    }
+
+    #[test]
+    fn a_bare_address_opens_the_server_root() {
+        let target = parse_pair_target("http://127.0.0.1:8787/some/path", true).unwrap();
+
+        assert!(!target.carries_credential);
+        assert_eq!(target.url.path(), "/");
+    }
+
+    #[test]
+    fn the_deep_link_wraps_a_server_link() {
+        let wrapped = "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23token%3Dabc";
+        let target = parse(wrapped).unwrap();
+
+        assert_eq!(target.origin, "https://mac.ts.net");
+        assert!(target.carries_credential);
+    }
+
+    #[test]
+    fn cleartext_servers_are_refused_in_release() {
+        for link in [
+            "http://mac.ts.net/#pair=x",
+            "http://100.1.2.3/#token=x",
+            "http://127.0.0.1/#pair=x",
+        ] {
+            assert!(parse(link).is_err(), "{link}");
+        }
+    }
+
+    #[test]
+    fn other_schemes_and_hosts_are_refused() {
+        for text in [
+            "zenro://chat/x",
+            "zenro://pair",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "https://user:pw@host.example/",
+            "garbage",
+        ] {
+            assert!(parse(text).is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn malformed_deep_links_never_echo_credentials() {
+        for link in [
+            "zenro://pair?link=BARE_SECRET",
+            "zenro://pair?link=scheme%3ABARE_SECRET",
+            "zenro://pair?link=https%3A%2F%2F%5BBARE_SECRET",
+        ] {
+            let error = parse(link).unwrap_err().to_string();
+
+            assert!(!error.contains("BARE_SECRET"));
+            assert!(!error.contains(link));
+        }
+    }
+}

@@ -1,0 +1,33 @@
+#[path = "session-approval.rs"]
+pub mod session_approval;
+#[path = "session-clock.rs"]
+pub mod session_clock;
+#[path = "session-core.rs"]
+pub mod session_core;
+#[path = "session-ids.rs"]
+pub mod session_ids;
+#[path = "session-lifecycle.rs"]
+pub mod session_lifecycle;
+#[path = "session-pairing.rs"]
+pub mod session_pairing;
+#[path = "session-question.rs"]
+pub mod session_question;
+#[path = "session-run.rs"]
+pub mod session_run;
+#[path = "session-state.rs"]
+pub mod session_state;
+#[path = "session-sync.rs"]
+pub mod session_sync;
+
+#[cfg(test)]
+#[path = "session-demo-ask-tests.rs"]
+mod session_demo_ask_tests;
+#[cfg(test)]
+#[path = "session-demo-inbox-tests.rs"]
+mod session_demo_inbox_tests;
+#[cfg(test)]
+#[path = "session-demo-kit.rs"]
+mod session_demo_kit;
+#[cfg(test)]
+#[path = "session-demo-run-tests.rs"]
+mod session_demo_run_tests;
