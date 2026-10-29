@@ -8,6 +8,8 @@ val ndkRelease = "27.2.12479018"
 val repoRoot = rootProject.projectDir.resolve("../..").canonicalFile
 val coreOut = layout.buildDirectory.dir("generated/zenro-core").get().asFile
 val skipCore = providers.gradleProperty("zenroSkipCore").isPresent
+/* release builds need the profile without debug assertions */
+val coreProfile = if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) "mobile-dist" else "mobile"
 
 val buildCore by tasks.registering(Exec::class) {
     description = "Builds crates/mobile-core for Android and generates Kotlin bindings."
@@ -18,6 +20,7 @@ val buildCore by tasks.registering(Exec::class) {
     workingDir = repoRoot
     commandLine("bash", "scripts/android/build-core.sh", coreOut.path)
     environment("ANDROID_NDK_HOME", ndk)
+    environment("ZENRO_ANDROID_PROFILE", coreProfile)
     onlyIf { !skip || libs.walkTopDown().none { it.name == "libzenro_mobile.so" } }
 }
 
@@ -46,7 +49,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     testOptions { unitTests.isReturnDefaultValues = true }
 

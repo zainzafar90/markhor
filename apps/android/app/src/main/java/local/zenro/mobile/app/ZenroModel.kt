@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import local.zenro.mobile.BuildConfig
 import local.zenro.mobile.core.AnswerInput
 import local.zenro.mobile.core.ChangeScope
 import local.zenro.mobile.core.ClientConfig
@@ -174,13 +175,10 @@ class ZenroModel(private val app: Application) : ClientListener {
     private fun config() = ClientConfig(
         userAgent = "Zenro/${versionName()} (Android; Mobile)",
         cacheDir = app.noBackupFilesDir.path,
-        allowLoopbackHttp = isDebuggable(),
+        allowLoopbackHttp = BuildConfig.DEBUG,
     )
 
     private fun versionName(): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0"
-
-    private fun isDebuggable(): Boolean =
-        app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
 }
 
 private fun ConnectionState.isPaired() = this != ConnectionState.UNPAIRED && this != ConnectionState.CONNECTING
