@@ -1,5 +1,7 @@
 #[path = "conversation-acp.rs"]
 pub mod acp;
+#[path = "conversation-admission-path.rs"]
+mod admission_path;
 #[path = "conversation-archive.rs"]
 pub mod archive;
 #[path = "agent-controls.rs"]

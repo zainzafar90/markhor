@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::future::Future;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -9,6 +9,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_run_active::shares_folder;
+use crate::dispatch::folder_send_policy::{SendAdmission, refuses_send};
 use crate::op_error::OpError;
 use crate::sync::poison_lock::lock;
 
@@ -16,7 +17,7 @@ use crate::sync::poison_lock::lock;
 pub struct FolderLocks {
     /* claims and acquires take turns, so a claim never straddles one */
     gate: AsyncMutex<()>,
-    held: Mutex<HashSet<String>>,
+    held: Mutex<HashMap<String, SendAdmission>>,
     freed: Notify,
     scheduler: Arc<Notify>,
 }
@@ -36,7 +37,7 @@ impl FolderLocks {
     pub fn new(scheduler: Arc<Notify>) -> Arc<Self> {
         Arc::new(Self {
             gate: AsyncMutex::new(()),
-            held: Mutex::new(HashSet::new()),
+            held: Mutex::new(HashMap::new()),
             freed: Notify::new(),
             scheduler,
         })
@@ -106,6 +107,28 @@ impl FolderLocks {
         Ok(())
     }
 
+    pub(super) fn require_send_available(&self, folders: &[String]) -> Result<(), OpError> {
+        let held = self.lock();
+
+        for folder in folders {
+            let Ok(identity) = folder_identity(Path::new(folder)) else {
+                continue;
+            };
+
+            if held
+                .iter()
+                .any(|(path, admission)| refuses_send(*admission, Path::new(path), &identity))
+            {
+                return Err(OpError::rejected(
+                    ErrorCode::GitBusy,
+                    "this folder is changing; retry after it finishes",
+                ));
+            }
+        }
+
+        Ok(())
+    }
+
     pub(crate) fn require_no_holders(&self) -> Result<(), OpError> {
         if self.lock().is_empty() {
             return Ok(());
@@ -124,13 +147,13 @@ impl FolderLocks {
         work.await
     }
 
-    fn lock(&self) -> MutexGuard<'_, HashSet<String>> {
+    fn lock(&self) -> MutexGuard<'_, HashMap<String, SendAdmission>> {
         lock(&self.held)
     }
 }
 
-fn is_held(held: &HashSet<String>, folder: &Path) -> bool {
-    held.iter()
+fn is_held(held: &HashMap<String, SendAdmission>, folder: &Path) -> bool {
+    held.keys()
         .any(|path| shares_folder(Path::new(path), folder))
 }
 

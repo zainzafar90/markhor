@@ -68,7 +68,7 @@ pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, O
     let folder = chat.folder().to_string_lossy().into_owned();
     let guard = ctx
         .locks
-        .acquire_or(&folder, LOCK_WAIT, || {
+        .acquire_for_queue(&folder, LOCK_WAIT, || {
             OpError::rejected(
                 ErrorCode::GitBusy,
                 "another git action is still running in this folder",

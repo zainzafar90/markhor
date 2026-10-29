@@ -6,6 +6,8 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use serde_json::json;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
 use zenro_contract::ids::ConversationId;
 
@@ -42,16 +44,43 @@ async fn crash_between_worktree_add_and_record_leaves_only_an_untracked_folder()
         let client = client.clone();
         let body = body.clone();
 
-        tokio::spawn(async move { client.post("/v1/conversations", &body).await })
+        tokio::spawn(async move {
+            let mut socket = TcpStream::connect(client.addr).await.unwrap();
+            let raw = client.raw_request("POST", "/v1/conversations", &[], Some(&body.to_string()));
+
+            socket.write_all(raw.as_bytes()).await.unwrap();
+
+            let mut bytes = Vec::new();
+
+            socket.read_to_end(&mut bytes).await.unwrap();
+
+            bytes
+        })
     };
 
     reached(&barriers, Point::AfterWorktreeAdd).await;
     server.crash();
-    let _ = pending.await;
+    assert!(
+        tokio::time::timeout(WAIT, pending)
+            .await
+            .unwrap()
+            .unwrap()
+            .is_empty(),
+        "crash sends no HTTP reply"
+    );
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
     let folder = repo.join(".zenro-worktrees").join(chat.to_string());
+    let young = worktrees(&client, project).await;
+
+    assert_eq!(young["untracked"], json!([]), "unfinished creation grace");
+    assert!(folder.join(".git").is_file());
+    std::fs::File::open(&folder)
+        .unwrap()
+        .set_modified(std::time::SystemTime::UNIX_EPOCH)
+        .unwrap();
+
     let list = worktrees(&client, project).await;
 
     assert_eq!(

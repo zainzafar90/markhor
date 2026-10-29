@@ -13,7 +13,7 @@ use support::workspace::{error_code, git, home, make_repo, new_chat, open_projec
 async fn a_shell_from_another_project_cd_into_the_worktree_blocks_destructive_actions() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
+    let client = support::terminal_world::terminal_client(&server);
     let repo = make_repo(&home(&server).join("site"));
     let other = make_repo(&home(&server).join("other"));
     let project = open_project(&client, &repo).await;

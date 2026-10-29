@@ -16,6 +16,28 @@ impl FolderLocks {
         folders: &[&str],
         wait: Duration,
     ) -> Result<Option<Vec<FolderGuard>>, OpError> {
+        self.acquire_with_admission(folders, wait, SendAdmission::Refuse)
+            .await
+    }
+
+    pub async fn acquire_for_queue(
+        self: &Arc<Self>,
+        folder: &str,
+        wait: Duration,
+        busy: impl FnOnce() -> OpError,
+    ) -> Result<FolderGuard, OpError> {
+        self.acquire_with_admission(&[folder], wait, SendAdmission::Queue)
+            .await?
+            .and_then(|mut guards| guards.pop())
+            .ok_or_else(busy)
+    }
+
+    async fn acquire_with_admission(
+        self: &Arc<Self>,
+        folders: &[&str],
+        wait: Duration,
+        admission: SendAdmission,
+    ) -> Result<Option<Vec<FolderGuard>>, OpError> {
         let mut folders = folders
             .iter()
             .map(|folder| {
@@ -44,7 +66,7 @@ impl FolderLocks {
                     .iter()
                     .all(|folder| !is_held(&held, Path::new(folder)))
                 {
-                    held.extend(folders.iter().cloned());
+                    held.extend(folders.iter().map(|folder| (folder.clone(), admission)));
 
                     return Ok(Some(
                         folders

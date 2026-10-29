@@ -165,7 +165,15 @@ pub fn list_json(numbers: &[u64]) -> String {
 }
 
 pub async fn journal_with_pr_events(client: &Client) -> Vec<Value> {
-    let mut events: Vec<Value> = journal(client)
+    let head = crate::support::flow::head(client).await;
+    let mut stream = crate::support::sse::SseStream::open_headers(
+        client,
+        "/v1/events?after=0",
+        &[("X-Zenro-Worktrees", "1")],
+    )
+    .await;
+    let mut events: Vec<Value> = stream
+        .events_until(head, crate::support::flow::WAIT)
         .await
         .iter()
         .map(|event| serde_json::to_value(event).unwrap())

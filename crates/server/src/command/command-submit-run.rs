@@ -12,7 +12,7 @@ pub async fn submit_command(
     body: SubmitCommand,
 ) -> Result<AcceptedReply, OpError> {
     ctx.folders
-        .admit_chat(
+        .admit_send(
             &ctx.store,
             conversation_id,
             Some(body.command_id),

@@ -161,4 +161,19 @@ mod tests {
         assert!(!is_managed(&root.join("link"), &roots));
         assert!(!is_managed(&root, &roots));
     }
+
+    #[test]
+    fn roots_resolve_system_parent_aliases_before_pinning() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path().canonicalize().unwrap();
+        let alias = base.join("var");
+
+        std::os::unix::fs::symlink(&base, &alias).unwrap();
+
+        let root = alias.join("managed");
+        let resolved = validate_root(root.to_str().unwrap(), &base).unwrap();
+
+        assert_eq!(resolved, base.join("managed"));
+        assert!(crate::files::write_fd::Dir::open_pinned(&resolved).is_ok());
+    }
 }

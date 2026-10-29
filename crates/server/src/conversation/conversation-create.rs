@@ -12,6 +12,7 @@ use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateCo
 
 use crate::adapter_select::Adapters;
 use crate::conversation::acp::acp_choice;
+use crate::conversation::admission_path::admission_path;
 use crate::conversation::controls::agent_controls;
 use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
@@ -69,18 +70,17 @@ pub async fn create_conversation(
     let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();
 
-    let admission = body.cwd.clone().unwrap_or_else(|| {
-        data_dir
+    let admission = admission_path(
+        body.cwd.as_deref(),
+        &data_dir
             .join("scratch")
-            .join(body.conversation_id.to_string())
-            .to_string_lossy()
-            .into_owned()
-    });
+            .join(body.conversation_id.to_string()),
+    );
 
     ctx.worktrees
         .folders
         .admit_folders(
-            async { Ok(vec![admission]) },
+            async { Ok(admission.into_iter().collect()) },
             ctx.store.write(move |tx| {
                 if let Some(reply) = replay(tx, meta, &body, harness)? {
                     return Ok(reply);

@@ -1,6 +1,7 @@
 use rusqlite::{Connection, params};
 use zenro_contract::event::Event;
 use zenro_contract::ids::ConversationId;
+use zenro_contract::reply::ErrorCode;
 use zenro_contract::rewind::{ForkReply, ForkRequest, Forked};
 use zenro_contract::session_cut::StoredCut;
 use zenro_contract::write::CreateConversation;
@@ -68,7 +69,11 @@ pub async fn fork(
         .await?;
     let _folder = rewinds
         .folders
-        .acquire_or_busy(&source.facts.cwd, std::time::Duration::from_secs(30))
+        .acquire_for_queue(
+            &source.facts.cwd,
+            std::time::Duration::from_secs(30),
+            || OpError::rejected(ErrorCode::GitBusy, "another operation holds this folder"),
+        )
         .await?;
 
     if !std::path::Path::new(&source.facts.cwd).is_dir() {

@@ -16,7 +16,7 @@ use crate::terminal::pty::Launch;
 use crate::terminal::registry_rules::{Started, check_caps, known_terminal};
 use crate::terminal::session::{Session, StartArgs};
 
-const CLOSE_WAIT: Duration = Duration::from_secs(15);
+pub(super) const CLOSE_WAIT: Duration = Duration::from_secs(15);
 /* a viewer with nobody on it for this long is ended */
 pub const IDLE_LIMIT: Duration = Duration::from_secs(12 * 60 * 60);
 

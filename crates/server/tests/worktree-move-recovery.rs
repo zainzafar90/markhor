@@ -38,6 +38,7 @@ async fn restart_completes_move_after_folder_removal_before_cwd_commit() {
         .await;
 
     assert_eq!(failed.status, 500, "{}", failed.body);
+    assert_eq!(failed.value()["error"], "persistence_failed");
     assert!(!folder.exists());
     assert_eq!(
         std::fs::read_to_string(repo.join("README.md")).unwrap(),

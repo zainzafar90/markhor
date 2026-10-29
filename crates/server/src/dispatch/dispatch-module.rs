@@ -12,6 +12,8 @@ pub mod folder_identity;
 pub mod folder_locks;
 #[path = "folder-run-active.rs"]
 pub mod folder_run_active;
+#[path = "folder-send-policy.rs"]
+mod folder_send_policy;
 #[path = "dispatch-input.rs"]
 pub mod input;
 #[path = "dispatch-outcome.rs"]

@@ -86,7 +86,7 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let task = task.clone();
 
     app.folder_locks
-        .admit_chat(
+        .admit_send(
             &app.store,
             conversation,
             Some(command_id),

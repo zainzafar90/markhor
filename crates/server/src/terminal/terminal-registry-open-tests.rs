@@ -93,3 +93,31 @@ async fn a_shell_whose_group_cannot_be_recorded_is_refused_and_not_left_running(
     assert!(matches!(refused, Err(OpError::Persistence(_))));
     assert!(world.terminals.get(id).is_none());
 }
+
+#[tokio::test]
+async fn archiving_waits_until_the_shell_no_longer_blocks_worktree_cleanup() {
+    let world = world().await;
+    let id = TerminalId::new_v7();
+    let opening = spec(id, world.dir.path());
+    let chat = opening.conversation;
+
+    world.terminals.open(opening).await.unwrap();
+
+    let session = world.terminals.get(id).unwrap();
+    let mut ending = Box::pin(world.terminals.end_chat(chat));
+
+    std::future::poll_fn(|cx| {
+        assert!(std::future::Future::poll(ending.as_mut(), cx).is_pending());
+
+        std::task::Poll::Ready(())
+    })
+    .await;
+    ending.await.unwrap();
+
+    assert!(!world.terminals.has_live());
+    assert!(world.terminals.live_conversations().is_empty());
+    assert_eq!(
+        session.info().ended.unwrap().reason,
+        zenro_contract::terminal::EndReason::ChatArchived
+    );
+}

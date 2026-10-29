@@ -104,8 +104,11 @@ pub async fn post_archive(
 
     /* before the fallible worktree cleanup */
     app.warm.release(conversation_id, None).await;
-    app.terminals.end_chat(conversation_id);
     app.mcp.revoke_chat(conversation_id);
+    app.terminals
+        .end_chat(conversation_id)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
 
     let mut reply = finish_archive(&app.worktrees, archived, body)
         .await

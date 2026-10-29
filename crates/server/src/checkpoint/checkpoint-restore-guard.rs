@@ -27,7 +27,7 @@ impl Checkpoints {
 
         self.inner
             .folders
-            .acquire_or(folder, std::time::Duration::from_secs(30), || {
+            .acquire_for_queue(folder, std::time::Duration::from_secs(30), || {
                 checkpoint_unavailable("another operation still holds this folder")
             })
             .await

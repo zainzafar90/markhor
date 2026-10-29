@@ -95,7 +95,7 @@ async fn rename_and_move_refuse_a_running_script() {
 async fn a_terminal_from_the_project_checkout_blocks_worktree_rename() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
+    let client = support::terminal_world::terminal_client(&server);
     let repo = make_repo(&home(&server).join("site"));
     let project = open_project(&client, &repo).await;
     let (_, created) = worktree_chat(&client, project).await;

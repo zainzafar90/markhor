@@ -4,10 +4,11 @@ use std::sync::Arc;
 use zenro_contract::ids::{ConversationId, TerminalId};
 use zenro_contract::terminal::{EndReason, TerminalEnd, TerminalInfo};
 
+use crate::op_error::OpError;
 use crate::process::marker::read_start_marker_async;
 use crate::sync::poison_lock::lock;
 use crate::terminal::groups::{forget_group, record_group};
-use crate::terminal::registry::Terminals;
+use crate::terminal::registry::{CLOSE_WAIT, Terminals};
 use crate::terminal::session::{Running, Session, supervise};
 
 /* ended shells kept per chat; the oldest is dropped */
@@ -92,18 +93,37 @@ impl Terminals {
     }
 
     /* archiving a chat ends its shells and forgets its ended ones */
-    pub fn end_chat(&self, conversation: ConversationId) {
-        let mut state = lock(&self.inner.state);
+    pub async fn end_chat(&self, conversation: ConversationId) -> Result<(), OpError> {
+        let waiting = {
+            let mut state = lock(&self.inner.state);
 
-        state
-            .ended
-            .retain(|_, info| info.conversation_id != conversation);
+            state
+                .ended
+                .retain(|_, info| info.conversation_id != conversation);
 
-        for session in state.live.values() {
-            if session.conversation == conversation {
-                session.request_end(EndReason::ChatArchived);
+            state
+                .live
+                .values()
+                .filter(|session| session.conversation == conversation)
+                .map(|session| {
+                    session.request_end(EndReason::ChatArchived);
+
+                    session.shared.ended.subscribe()
+                })
+                .collect::<Vec<_>>()
+        };
+
+        tokio::time::timeout(CLOSE_WAIT, async move {
+            for mut ended in waiting {
+                ended.wait_for(|end| end.is_some()).await.map_err(|error| {
+                    OpError::Persistence(format!("terminal end unconfirmed: {error}"))
+                })?;
             }
-        }
+
+            Ok(())
+        })
+        .await
+        .map_err(|_| OpError::Persistence("terminal end timed out".into()))?
     }
 
     /* every shell is asked to end; wait until each is gone */

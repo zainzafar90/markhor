@@ -14,6 +14,7 @@ pub struct ApiError {
     pub detail: Option<String>,
     pub retry_after_secs: Option<u64>,
     pub reset_at: Option<String>,
+    status: Option<StatusCode>,
 }
 
 impl ApiError {
@@ -29,6 +30,7 @@ impl ApiError {
             detail: None,
             retry_after_secs: None,
             reset_at: None,
+            status: None,
         }
     }
 
@@ -72,12 +74,20 @@ impl ApiError {
             }
         }
     }
+
+    pub fn with_status(mut self, status: StatusCode) -> Self {
+        self.status = Some(status);
+
+        self
+    }
 }
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let status = StatusCode::from_u16(self.code.http_status())
-            .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+        let status = self.status.unwrap_or_else(|| {
+            StatusCode::from_u16(self.code.http_status())
+                .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR)
+        });
         let body = ErrorReply {
             environment_id: self.environment_id,
             error: self.code,

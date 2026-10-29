@@ -14,7 +14,7 @@ use zenro_contract::worktree_setup::WorktreeSetup;
 use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::http::worktree_owner::require_owner;
-use crate::http::worktree_reply::reply;
+use crate::http::worktree_reply::{move_reply, reply};
 use crate::http::worktree_wire::{modern, reasons_for_client};
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
@@ -140,7 +140,7 @@ pub async fn post_move_to_local(
     /* a parked agent still holds the old folder */
     app.warm.release(id, None).await;
 
-    reply(
+    move_reply(
         &app,
         "move to local",
         move_to_local(&app.worktrees, id).await,
@@ -159,7 +159,7 @@ pub async fn post_move_to_worktree(
     /* a parked agent still holds the old folder */
     app.warm.release(id, None).await;
 
-    reply(
+    move_reply(
         &app,
         "move to worktree",
         move_to_worktree(&app.worktrees, id).await,

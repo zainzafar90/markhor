@@ -47,7 +47,7 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
     let accepted = app
         .folder_locks
-        .admit_chat(
+        .admit_send(
             &app.store,
             chat,
             Some(command),
@@ -87,7 +87,7 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
 
     app.folder_locks
-        .admit_chat(
+        .admit_send(
             &app.store,
             chat,
             None,

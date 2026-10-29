@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use zenro_contract::ids::ConversationId;
 use zenro_contract::project_script::{ScriptTrigger, StartScriptRun};
 use zenro_contract::reply::ErrorCode;
@@ -12,18 +14,24 @@ use crate::store::handle::Store;
 pub async fn start_run(
     store: &Store,
     runner: &ScriptRunner,
-    folders: &FolderLocks,
+    folders: &Arc<FolderLocks>,
     conversation: ConversationId,
     body: StartScriptRun,
 ) -> Result<Started, OpError> {
-    folders
-        .admit_chat(
-            store,
-            conversation,
-            None,
-            start_admitted(store, runner, conversation, body),
-        )
-        .await?
+    let (store, runner, folders) = (store.clone(), runner.clone(), folders.clone());
+
+    tokio::spawn(async move {
+        folders
+            .admit_chat(
+                &store,
+                conversation,
+                None,
+                start_admitted(&store, &runner, conversation, body),
+            )
+            .await?
+    })
+    .await
+    .map_err(|error| OpError::Persistence(format!("script start task failed: {error}")))?
 }
 
 /* same run_id and name replays */

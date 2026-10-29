@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use zenro_contract::ids::ProjectId;
 
 use crate::support::client::Client;
-use crate::support::workspace::{git, make_repo, open_project, worktree_chat};
+use crate::support::workspace::{git, make_repo, new_chat, open_project, worktree_chat};
 
 pub struct WorkspaceFlow {
     pub project: ProjectId,
@@ -62,6 +62,21 @@ pub async fn workspace_flow(client: &Client, home: &Path) -> WorkspaceFlow {
         .await);
 
     assert_eq!(removed["worktree"]["outcome"], "removed", "{removed}");
+
+    let (moving, _) = new_chat(client, project, "in_folder").await;
+
+    ok(&client
+        .post(
+            &format!("/v1/conversations/{moving}/move-to-worktree"),
+            &json!({}),
+        )
+        .await);
+    ok(&client
+        .post(
+            &format!("/v1/conversations/{moving}/archive"),
+            &json!({ "remove_worktree": true }),
+        )
+        .await);
 
     let scratch = home.join("scratch-project");
 
