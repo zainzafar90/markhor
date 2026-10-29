@@ -34,6 +34,7 @@ export type FrameProps = {
   rail: readonly RailItem[];
   title: string;
   titleMark?: ReactNode;
+  hero?: ReactNode;
   line: string;
   field: FieldVariant | null;
   footer: ReactNode;
@@ -51,6 +52,7 @@ export function OnboardingFrame(props: FrameProps): ReactElement {
       <div className="onboarding-main">
         {props.position && <PhoneProgress position={props.position} />}
         <section className="onboarding-body" key={props.step} aria-labelledby="onboarding-title">
+          {props.hero}
           <h1 id="onboarding-title" ref={focusHeading} tabIndex={-1} className="onboarding-title">
             {props.titleMark}
             {props.title}

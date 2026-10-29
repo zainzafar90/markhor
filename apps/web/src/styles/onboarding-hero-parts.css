@@ -1,0 +1,117 @@
+.hero-ramp[data-r="0"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 0%);
+}
+
+.hero-ramp[data-r="1"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 1%);
+}
+
+.hero-ramp[data-r="2"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 5%);
+}
+
+.hero-ramp[data-r="3"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 9%);
+}
+
+.hero-ramp[data-r="4"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 15%);
+}
+
+.hero-ramp[data-r="5"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 23%);
+}
+
+.hero-ramp[data-r="6"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 31%);
+}
+
+.hero-ramp[data-r="7"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 40%);
+}
+
+.hero-ramp[data-r="8"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 50%);
+}
+
+.hero-ramp[data-r="9"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 61%);
+}
+
+.hero-ramp[data-r="10"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 73%);
+}
+
+.hero-ramp[data-r="11"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 86%);
+}
+
+.hero-ramp[data-r="12"] {
+  --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 100%);
+}
+
+.hero-mark {
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-lamp-bezel {
+  fill: var(--hero-k1);
+  stroke: var(--hero-hi);
+  stroke-width: 1px;
+}
+
+.hero-lamp {
+  fill: var(--hero-k0);
+  stroke: var(--hero-lo);
+  stroke-width: 0.8px;
+}
+
+.hero-lamp[data-lamp="ready"] {
+  fill: var(--tone-green);
+  stroke: none;
+}
+
+.hero-lamp[data-lamp="attention"] {
+  fill: var(--tone-amber);
+  stroke: none;
+}
+
+.hero-lamp-glow {
+  fill: none;
+  stroke: none;
+  filter: blur(3.4px);
+}
+
+.hero-lamp-glow[data-lamp="ready"] {
+  fill: var(--tone-green);
+  opacity: 0.5;
+}
+
+.hero-lamp-glow[data-lamp="attention"] {
+  fill: var(--tone-amber);
+  opacity: 0.5;
+}
+
+.hero-lamp-spark {
+  fill: var(--hero-spec);
+  stroke: none;
+  opacity: 0.8;
+}
+
+.hero-lamp-spark[data-lamp="off"] {
+  opacity: 0.18;
+}
+
+.hero-markhor {
+  width: min(240px, 52vw);
+  margin-bottom: var(--space-3);
+}
+
+.hero-dock {
+  width: min(360px, 100%);
+  margin-inline: 0;
+  margin-bottom: var(--space-3);
+}
