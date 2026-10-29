@@ -30,7 +30,7 @@ pub async fn read_setup(
         .await
 }
 
-/* the stage list updates when the stopped script ends */
+/* stage updates follow the stopped script's exit */
 pub async fn cancel_setup(
     store: &Store,
     runner: &ScriptRunner,
@@ -51,7 +51,7 @@ pub async fn cancel_setup(
     }
 }
 
-/* copies again (never over a file), then runs the setup script */
+/* recopy without overwriting, then run setup */
 pub async fn rerun_setup(
     store: &Store,
     runner: &ScriptRunner,

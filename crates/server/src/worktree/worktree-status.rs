@@ -31,7 +31,7 @@ pub async fn unpushed_of(worktree: &Worktree) -> Result<u32, ToolError> {
     .await
 }
 
-/* a cached size, else a background measure for the next list */
+/* cached sizes; missing sizes trigger background measurement */
 pub fn status_of(
     sizes: SizeCache,
     worktree: Worktree,

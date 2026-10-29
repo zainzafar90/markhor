@@ -40,7 +40,7 @@ async fn last_commit(worktree: &Worktree) -> SystemTime {
     UNIX_EPOCH + Duration::from_secs(seconds)
 }
 
-/* no commit and no file change for this long */
+/* no commits or file changes since cutoff */
 pub async fn idle_for(worktree: &Worktree) -> Option<Duration> {
     let root = worktree.path.clone();
     let files = tokio::task::spawn_blocking(move || newest_file_change(Path::new(&root)))

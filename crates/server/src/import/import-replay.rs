@@ -7,7 +7,7 @@ use crate::import::list::chat_for;
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
-/* same key replays; same session opens the first chat */
+/* keys replay; sessions return the first chat */
 pub fn earlier_import(
     conn: &Connection,
     meta: EnvironmentMeta,

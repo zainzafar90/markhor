@@ -9,7 +9,7 @@ use zenro_contract::reply::ErrorCode;
 
 const MAX_BRANCH_TRIES: u32 = 20;
 
-/* a taken name gets -2, -3; losing a race moves on the same way */
+/* suffix collisions, including concurrent branch creation */
 pub async fn create(
     request: &AddRequest<'_>,
     base: &ResolvedBase,

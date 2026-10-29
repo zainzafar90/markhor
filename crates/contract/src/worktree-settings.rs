@@ -13,7 +13,7 @@ pub struct WorktreeSettings {
     pub idle_days: Option<u32>,
 }
 
-/* absent keeps; empty root or prefix resets; idle_days 0 turns it off */
+/* absent keeps; empty resets; zero idle_days disables */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SetWorktreeSettings {
@@ -27,7 +27,7 @@ pub struct SetWorktreeSettings {
     pub idle_days: Option<u32>,
 }
 
-/* paths relative to the project, copied into each new worktree */
+/* project-relative paths copied into each new worktree */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectEnvCopy {
     pub environment_id: EnvironmentId,

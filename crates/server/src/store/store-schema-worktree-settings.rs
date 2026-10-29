@@ -1,4 +1,4 @@
-/* v45; key/value so a new setting needs no migration */
+/* v45; new settings need no migration */
 pub const WORKTREE_SETTINGS_DDL: &str = "
 CREATE TABLE worktree_settings (
     key TEXT PRIMARY KEY CHECK (key <> ''),

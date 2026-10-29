@@ -13,7 +13,7 @@ use crate::worktree::dependents::open_dependent;
 use crate::worktree::replace::replace_worktree;
 use crate::worktree::row::{find_worktree, select_worktrees};
 
-/* kept after archive, folder still there, no open chat inside */
+/* archived folders without open chats only */
 fn reusable(conn: &Connection, project: ProjectId) -> Result<Vec<Worktree>, OpError> {
     let kept = select_worktrees(
         conn,
@@ -83,7 +83,7 @@ pub async fn list_reusable(ctx: &WorktreeCtx, project: ProjectId) -> Result<Reus
     })
 }
 
-/* before the new chat exists, or its own folder would read as a second user */
+/* check before creation to avoid counting ourselves */
 pub fn require_free(
     tx: &Connection,
     id: WorktreeId,
@@ -110,7 +110,7 @@ pub fn require_free(
     }
 }
 
-/* the new chat takes over the folder; never commits */
+/* transfer folder ownership; never commit here */
 pub fn claim_worktree(
     tx: &Connection,
     meta: EnvironmentMeta,

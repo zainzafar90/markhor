@@ -4,7 +4,7 @@ use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::repo::branch_exists;
 use crate::op_error::OpError;
 
-/* gh wants the branch name: origin/x becomes x; a commit base has none */
+/* strip remote prefixes; commit bases lack branches */
 pub async fn pr_base(dir: &Path, recorded: &str) -> Result<String, OpError> {
     if branch_exists(dir, recorded).await? {
         return Ok(recorded.to_owned());

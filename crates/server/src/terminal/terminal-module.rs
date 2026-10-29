@@ -16,6 +16,7 @@ pub mod input_log;
 pub mod open;
 #[path = "terminal-paths.rs"]
 pub mod paths;
+#[cfg(test)]
 #[path = "terminal-process-cwd.rs"]
 pub mod process_cwd;
 #[path = "terminal-pty.rs"]

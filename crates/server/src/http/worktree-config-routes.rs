@@ -42,7 +42,7 @@ pub async fn get_worktree_settings(
     reply(&app, "settings read", read_settings(&app.store).await)
 }
 
-/* a root change moves where files are made, so owners only */
+/* root changes move file creation; owners only */
 pub async fn post_worktree_settings(
     State(app): State<Arc<App>>,
     Extension(asker): Extension<DeviceOwner>,

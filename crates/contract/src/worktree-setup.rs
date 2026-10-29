@@ -27,7 +27,7 @@ pub struct SetupStep {
     pub detail: Option<String>,
 }
 
-/* run_id is the setup script's latest run, for cancel */
+/* run_id identifies the latest setup for cancellation */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorktreeSetup {
     pub environment_id: EnvironmentId,

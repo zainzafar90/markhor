@@ -12,7 +12,7 @@ export type BaseCandidate = {
   is_default: boolean;
 };
 
-/* current is null on a detached HEAD */
+/* current is null on a detached head */
 export type BaseList = {
   environment_id: string;
   current: string | null;

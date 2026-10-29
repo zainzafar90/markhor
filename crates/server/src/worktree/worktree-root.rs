@@ -42,7 +42,7 @@ pub fn folder_for(
     })
 }
 
-/* `~/` expands; the result is canonical, never a filesystem root or inside .git */
+/* expand home; canonicalize; forbid roots and .git */
 pub fn validate_root(text: &str, home: &Path) -> Result<PathBuf, OpError> {
     let expanded = match text.strip_prefix("~/") {
         Some(rest) => home.join(rest),
@@ -93,7 +93,7 @@ fn inside_git_dir(path: &Path) -> bool {
         .any(|part| matches!(part, Component::Normal(name) if name == ".git"))
 }
 
-/* every folder Zenro may create or delete worktrees in */
+/* all folders permitting worktree creation and deletion */
 pub fn managed_roots(project: &Path, config: &WorktreeConfig) -> Vec<PathBuf> {
     let mut roots = vec![project.join(WORKTREES_DIR)];
 
@@ -106,7 +106,7 @@ pub fn managed_roots(project: &Path, config: &WorktreeConfig) -> Vec<PathBuf> {
         .collect()
 }
 
-/* resolves symlinks first; the root itself is not a worktree */
+/* resolve symlinks; exclude the managed root itself */
 pub fn is_managed(path: &Path, roots: &[PathBuf]) -> bool {
     let Ok(canonical) = std::fs::canonicalize(path) else {
         return false;

@@ -38,13 +38,12 @@ pub async fn open_terminal(
     body: OpenTerminal,
 ) -> Result<Opened, OpError> {
     folders
-        .admit_chat(
-            store,
-            conversation,
-            None,
-            open_admitted(terminals, store, conversation, owner, body),
-        )
-        .await?
+        .in_turn(async {
+            folders.require_no_holders()?;
+
+            open_admitted(terminals, store, conversation, owner, body).await
+        })
+        .await
 }
 
 async fn open_admitted(

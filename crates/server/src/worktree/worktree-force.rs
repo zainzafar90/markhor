@@ -19,7 +19,7 @@ pub fn recovery_ref(worktree_id: WorktreeId) -> String {
     format!("refs/zenro/recovery/{worktree_id}")
 }
 
-/* keeps the worktree's commits reachable after the folder and branch go */
+/* keep commits reachable after folder and branch removal */
 pub async fn write_recovery_ref(
     project: &Path,
     dir: &Path,
@@ -39,7 +39,7 @@ pub async fn write_recovery_ref(
     Ok(name)
 }
 
-/* drops uncommitted files and unpushed commits the person confirmed */
+/* discard only confirmed files and commits */
 pub async fn force_remove(
     ctx: &WorktreeCtx,
     worktree_id: WorktreeId,

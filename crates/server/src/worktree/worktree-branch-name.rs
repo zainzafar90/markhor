@@ -32,7 +32,7 @@ pub fn require_ref(name: &str) -> Result<(), OpError> {
     }
 }
 
-/* lowercase words joined by dashes; None when nothing is left */
+/* lowercase dashed words; none when empty */
 pub fn slug(title: &str) -> Option<String> {
     let mut out = String::new();
 
@@ -56,7 +56,7 @@ pub fn short_id(conversation_id: ConversationId) -> String {
     hex[hex.len() - 12..].to_owned()
 }
 
-/* the first choice; callers add -2, -3 on a collision */
+/* callers suffix collisions with -2, -3 */
 pub fn branch_name(prefix: &str, title: Option<&str>, conversation_id: ConversationId) -> String {
     let tail = title
         .and_then(slug)

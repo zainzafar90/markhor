@@ -20,7 +20,7 @@ use crate::worktree::folder::change_folder;
 use crate::worktree::patch::{apply_patch, changes_since, copy_untracked, remove_untracked};
 use crate::worktree::row::{insert_worktree, live_worktree_of};
 
-/* a new worktree from HEAD takes the checkout's edits; the checkout is cleaned after */
+/* carry checkout edits before cleaning their source */
 pub async fn move_to_worktree(
     ctx: &WorktreeCtx,
     chat: ConversationId,
@@ -145,7 +145,7 @@ pub async fn move_to_worktree(
     })
 }
 
-/* the edits now live in the worktree; a failed revert leaves a copy, not a loss */
+/* failed reverts leave duplicate edits, never loss */
 async fn revert_checkout(project: &Path, patch: &[u8], untracked: &[String]) {
     if let Err(error) = apply_patch(project, patch, true).await {
         tracing::warn!(%error, "checkout edits not reverted after the move");

@@ -116,7 +116,7 @@ pub fn store_idle_days(conn: &Connection, days: u32) -> Result<(), OpError> {
     )
 }
 
-/* the old root is remembered so its worktrees stay managed */
+/* retain old roots to keep managing worktrees */
 pub fn store_root(conn: &Connection, root: Option<&str>) -> Result<(), OpError> {
     let current = get(conn, ROOT)?;
 

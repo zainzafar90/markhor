@@ -22,7 +22,7 @@ enum Entry {
     },
 }
 
-/* sizes measured off the request path, kept 10 minutes */
+/* measure outside requests; cache for ten minutes */
 #[derive(Clone)]
 pub struct SizeCache {
     entries: Arc<Mutex<HashMap<String, Entry>>>,
@@ -51,7 +51,7 @@ impl SizeCache {
         }
     }
 
-    /* starts one measurement unless a fresh or running one exists */
+    /* skip measurement when fresh or already running */
     pub fn request(&self, path: &str) {
         {
             let mut entries = self.entries.lock().unwrap_or_else(|e| e.into_inner());
@@ -106,7 +106,7 @@ impl SizeCache {
     }
 }
 
-/* disk blocks used, hardlinks counted once; approx when the cap hit */
+/* deduplicate hardlinks; capped block counts are approximate */
 pub fn measure(root: &Path, cap: Duration) -> (u64, bool) {
     let mut total = 0u64;
     let mut linked: HashSet<(u64, u64)> = HashSet::new();

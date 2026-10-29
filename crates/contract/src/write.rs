@@ -36,7 +36,7 @@ pub struct CreateConversation {
     /* absent: the harness default */
     #[serde(default)]
     pub subagents: Option<Subagents>,
-    /* worktree mode: a branch or commit; absent: the checked-out HEAD */
+    /* branch or commit; absent uses checked-out head */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<String>,
     /* worktree mode: continue in this idle worktree instead */
@@ -58,7 +58,7 @@ pub struct ConversationCreatedReply {
     pub subagents: Subagents,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
-    /* new worktree only; a replay does not repeat it */
+    /* only new worktrees fetch; replays never repeat */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base_fetch: Option<BaseFetch>,
 }

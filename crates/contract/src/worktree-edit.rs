@@ -8,7 +8,7 @@ pub struct RenameBranch {
     pub branch: String,
 }
 
-/* a rename records a new worktree row, so the id changes */
+/* renaming creates a row with another id */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BranchRenamedReply {
     pub environment_id: EnvironmentId,
@@ -16,7 +16,7 @@ pub struct BranchRenamedReply {
     pub branch: String,
 }
 
-/* the counts the person confirmed; a change since refuses */
+/* changed counts invalidate confirmation */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ForceRemove {

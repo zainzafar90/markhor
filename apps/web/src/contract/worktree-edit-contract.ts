@@ -12,10 +12,10 @@ export type ReusableList = { environment_id: string; worktrees: ReusableWorktree
 
 export type RenameBranch = { branch: string };
 
-/* a rename records a new worktree row, so the id changes */
+/* renaming creates a row with another id */
 export type BranchRenamedReply = { environment_id: string; worktree_id: string; branch: string };
 
-/* the counts the person confirmed; a change since refuses */
+/* changed counts invalidate confirmation */
 export type ForceRemove = { uncommitted: number; unpushed: number; confirmation?: string };
 
 export type ForceRemoveReply = {
@@ -51,7 +51,7 @@ export type StageStatus = (typeof STAGE_STATUSES)[number];
 
 export type SetupStep = { stage: SetupStage; status: StageStatus; detail: string | null };
 
-/* run_id is the setup script's latest run, for cancel */
+/* run_id identifies the latest setup for cancellation */
 export type WorktreeSetup = {
   environment_id: string;
   conversation_id: string;

@@ -23,7 +23,7 @@ async fn chat_on(client: &Client, project: ProjectId, base: &str) -> support::cl
     client.post("/v1/conversations", &body).await
 }
 
-/* a repo with a bare origin holding main and feature */
+/* bare origin contains main and feature branches */
 fn with_origin(root: &Path, repo: &Path) -> std::path::PathBuf {
     let origin = root.join("origin.git");
 

@@ -15,7 +15,7 @@ struct PrFacts {
     base_ref_name: String,
 }
 
-/* a squash merge leaves no ancestor; the PR's head sha stands in */
+/* squash merges require the pr's exact head */
 fn pr_covers_worktree(pr: &PrFacts, local_head: &str, base_branch: &str) -> bool {
     let base_matches =
         base_branch == pr.base_ref_name || base_branch.ends_with(&format!("/{}", pr.base_ref_name));
@@ -23,7 +23,7 @@ fn pr_covers_worktree(pr: &PrFacts, local_head: &str, base_branch: &str) -> bool
     pr.state == "MERGED" && pr.head_ref_oid == local_head && base_matches
 }
 
-/* ancestor of base, or its PR merged with this exact head */
+/* base ancestor or pr merged this head */
 pub async fn is_merged(worktree: &Worktree) -> Result<bool, OpError> {
     let dir = Path::new(&worktree.path);
     let local = merged_into_base(

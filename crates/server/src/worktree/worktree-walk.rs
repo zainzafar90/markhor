@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-/* links are never followed; false: the deadline stopped the walk early */
+/* never follow links; false signals deadline truncation */
 pub fn walk(
     root: &Path,
     deadline: Instant,

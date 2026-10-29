@@ -183,3 +183,15 @@ mod review_probe_tests;
 #[cfg(test)]
 #[path = "worktree-creation-admission-tests.rs"]
 mod creation_admission_tests;
+
+#[cfg(test)]
+#[path = "worktree-move-race-tests.rs"]
+mod move_race_tests;
+
+#[cfg(test)]
+#[path = "worktree-terminal-race-tests.rs"]
+mod terminal_race_tests;
+
+#[cfg(test)]
+#[path = "worktree-overlap-admission-tests.rs"]
+mod overlap_admission_tests;

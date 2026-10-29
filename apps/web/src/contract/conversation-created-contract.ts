@@ -16,7 +16,7 @@ export type ConversationCreatedReply = {
   worktree_id: string | null;
   subagents: Subagents;
   acp_agent?: string;
-  /* new worktree only; a replay does not repeat it */
+  /* only new worktrees fetch; replays never repeat */
   base_fetch?: BaseFetch;
 };
 

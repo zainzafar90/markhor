@@ -16,7 +16,7 @@ use crate::worktree::row::select_worktrees;
 
 pub const LIVE_IN_PROJECT: &str = "project_id = ?1 AND state <> 'removed'";
 
-/* a folder this young may be a create still in flight */
+/* young folders may belong to unfinished creation */
 const ORPHAN_GRACE: Duration = Duration::from_secs(3600);
 
 /* gone folders become removed; strays only reported */
@@ -53,7 +53,7 @@ pub async fn reconcile_project(
     Ok(untracked)
 }
 
-/* every managed root's folder for this project, default one included */
+/* include every managed root, including the default */
 fn scan_dirs(project: &Path, project_id: ProjectId, config: &WorktreeConfig) -> Vec<PathBuf> {
     let mut dirs = vec![project.join(WORKTREES_DIR)];
 

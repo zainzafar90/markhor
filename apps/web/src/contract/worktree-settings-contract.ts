@@ -11,7 +11,7 @@ export type WorktreeSettings = {
   idle_days: number | null;
 };
 
-/* absent keeps; empty root or prefix resets; idle_days 0 turns it off */
+/* absent keeps; empty resets; zero idle_days disables */
 export type SetWorktreeSettings = {
   worktree_branch_prefix?: string;
   worktrees_root?: string;

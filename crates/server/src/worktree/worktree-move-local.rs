@@ -23,7 +23,7 @@ use crate::worktree::remove::{find_for_removal, prune};
 use crate::worktree::root::require_managed;
 use crate::worktree::row::live_worktree_of;
 
-/* the worktree's edits land in the project checkout, then the folder goes */
+/* transfer edits before removing the worktree */
 pub async fn move_to_local(
     ctx: &WorktreeCtx,
     chat: ConversationId,
@@ -45,12 +45,11 @@ pub async fn move_to_local(
 
     let project = Path::new(&project_text);
     let wait = Duration::from_secs(30);
-    let _project_lock = ctx.folders.acquire_or_busy(&project_text, wait).await?;
-    /* a folder inside the project is already covered by its lock */
-    let _worktree_lock = match Path::new(&worktree.path).starts_with(project) {
-        true => None,
-        false => Some(ctx.folders.acquire_or_busy(&worktree.path, wait).await?),
-    };
+    /* overlapping folders share admission */
+    let _folders = ctx
+        .folders
+        .acquire_many_or_busy(&[&project_text, &worktree.path], wait)
+        .await?;
     let locked_path = worktree.path.clone();
     let found = find_for_removal(ctx, worktree.worktree_id).await?;
     let worktree = found.worktree;
@@ -92,6 +91,10 @@ pub async fn move_to_local(
     }
 
     check_untracked(wt, project, &changes.untracked)?;
+
+    ctx.barriers
+        .reach(zenro_adapter_fake::Point::BeforeWorktreeMove)
+        .await;
 
     let (recorded, target) = (worktree.clone(), project_text.clone());
 

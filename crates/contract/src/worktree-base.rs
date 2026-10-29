@@ -18,7 +18,7 @@ pub struct BaseCandidate {
     pub is_default: bool,
 }
 
-/* current is null on a detached HEAD */
+/* current is null on a detached head */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BaseList {
     pub environment_id: EnvironmentId,

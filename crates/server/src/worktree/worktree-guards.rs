@@ -13,7 +13,7 @@ use crate::worktree::move_ignored::has_ignored_files;
 use crate::worktree::status::{uncommitted_of, unpushed_of};
 use zenro_contract::reply::ErrorCode;
 
-/* manual skips not_merged; automatic needs it; idle needs only a clean push state */
+/* automatic requires merging; idle only requires clean/pushed */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rules {
     Manual,
@@ -78,7 +78,7 @@ pub async fn live_reasons(
         reasons.push(KeepReason::RunActive);
     }
 
-    if terminal || ctx.terminals.live_within(&folder) {
+    if terminal || ctx.terminals.has_live() {
         reasons.push(KeepReason::TerminalOpen);
     }
 

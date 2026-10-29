@@ -18,7 +18,7 @@ use crate::worktree::guards::{Rules, keep_reasons};
 use crate::worktree::root::{managed_roots, require_managed};
 use crate::worktree::row::{change_state, find_worktree};
 
-/* the record, its project folder, and the managed roots */
+/* record, project folder, and managed roots */
 pub struct Found {
     pub worktree: Worktree,
     pub project: PathBuf,

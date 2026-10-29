@@ -15,7 +15,7 @@ pub struct ResolvedBase {
     pub fetch: Option<BaseFetch>,
 }
 
-/* no request: the checked-out branch at HEAD, no fetch */
+/* absent request uses checked-out head without fetching */
 pub async fn resolve_base(
     project: &Path,
     requested: Option<&str>,
@@ -65,7 +65,7 @@ async fn head_base(project: &Path) -> Result<ResolvedBase, OpError> {
     })
 }
 
-/* origin/main -> (origin, main), only for a real tracking ref */
+/* split remote prefixes only for tracking refs */
 async fn remote_split(project: &Path, name: &str) -> Result<Option<(String, String)>, OpError> {
     let Some((remote, branch)) = name.split_once('/') else {
         return Ok(None);
@@ -105,7 +105,7 @@ async fn remote_base(
     })
 }
 
-/* the remote tip when it is ahead; the local tip when it holds more */
+/* prefer remote unless local holds more commits */
 async fn local_base(project: &Path, name: &str) -> Result<ResolvedBase, OpError> {
     let local = commit_of(project, &format!("refs/heads/{name}")).await?;
     let upstream = upstream_of(project, name).await?;
@@ -169,7 +169,7 @@ async fn is_ancestor(project: &Path, older: &str, newer: &str) -> Result<bool, O
     Ok(output.success)
 }
 
-/* one ref, explicit refspec, so the tracking ref is never stale on Fetched */
+/* explicit refspec prevents stale fetched tracking refs */
 async fn fetch_branch(project: &Path, remote: &str, branch: &str) -> BaseFetch {
     let refspec = format!("+refs/heads/{branch}:refs/remotes/{remote}/{branch}");
     let args = ["fetch", "--no-tags", "--quiet", remote, &refspec];

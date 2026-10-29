@@ -10,7 +10,7 @@ use crate::op_error::OpError;
 
 const MAX_UNTRACKED: usize = 500;
 
-/* tracked edits as a patch; new files travel by copy */
+/* patch tracked edits; copy untracked files */
 pub struct Changes {
     pub patch: Vec<u8>,
     pub tracked: Vec<String>,
@@ -131,7 +131,7 @@ pub async fn apply_patch(dir: &Path, patch: &[u8], reverse: bool) -> Result<(), 
     result.map_err(|error| OpError::rejected(ErrorCode::FileConflict, error.to_string()))
 }
 
-/* plain files only; an existing target or a link refuses the whole move */
+/* reject links and existing destinations before moving */
 pub fn check_untracked(from: &Path, to: &Path, files: &[String]) -> Result<(), OpError> {
     for name in files {
         let meta = std::fs::symlink_metadata(from.join(name))

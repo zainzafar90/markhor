@@ -8,7 +8,7 @@ use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::reconcile::reconcile_at_boot;
 use crate::worktree::row::select_worktrees;
 
-/* every live folder worktree, or one project's; sizes warm for the next look */
+/* live folders only; warm sizes for later */
 pub async fn run_cleanup(
     ctx: &WorktreeCtx,
     request: CleanupRequest,

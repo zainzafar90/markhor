@@ -38,7 +38,7 @@ pub struct AddRequest<'a> {
     pub copy_paths: &'a [String],
 }
 
-/* an in-folder chat's PR branch */
+/* an in-folder chat's pr branch */
 pub fn branch_for(conversation_id: ConversationId) -> String {
     format!("zenro/{}", short_id(conversation_id))
 }

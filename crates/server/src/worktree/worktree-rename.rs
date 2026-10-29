@@ -14,7 +14,7 @@ use crate::worktree::guards::require_idle;
 use crate::worktree::remove::{Found, find_for_removal};
 use crate::worktree::replace::replace_worktree;
 
-/* a tracking ref or a configured upstream means the branch left this machine */
+/* remote refs or upstreams mean already published */
 async fn is_pushed(project: &std::path::Path, branch: &str) -> Result<bool, OpError> {
     let key = format!("branch.{branch}.remote");
     let configured = run(Tool::Git, project, &["config", "--get", &key], READ_STEP).await?;

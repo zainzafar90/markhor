@@ -9,7 +9,7 @@ use crate::op_error::OpError;
 
 const FORMAT: &str = "--format=%(refname)%09%(objectname:short=12)";
 
-/* three git reads at once; local branches first, then remote */
+/* parallel git reads; locals precede remotes */
 pub async fn list_bases(project: &Path, env: EnvironmentId) -> Result<BaseList, OpError> {
     require_repo(project).await?;
 

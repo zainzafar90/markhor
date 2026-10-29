@@ -9,7 +9,7 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
-/* the stored effect of a folder change; replay uses it too */
+/* durable folder changes also drive replay */
 pub fn store_folder(
     conn: &Connection,
     chat: ConversationId,
@@ -24,7 +24,7 @@ pub fn store_folder(
     Ok(())
 }
 
-/* journals the move so the timeline can show a divider; never commits */
+/* journal timeline dividers; never commit here */
 pub fn change_folder(
     tx: &Connection,
     meta: EnvironmentMeta,

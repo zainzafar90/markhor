@@ -9,7 +9,7 @@ use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 use crate::worktree::row::{change_state, insert_worktree};
 
-/* the old row ends and a new one starts, so a rebuild replays both; never commits */
+/* replace rows for replay; never commit here */
 pub fn replace_worktree(
     tx: &Connection,
     meta: EnvironmentMeta,

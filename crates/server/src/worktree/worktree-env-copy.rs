@@ -25,7 +25,7 @@ impl CopyReport {
     }
 }
 
-/* relative, no .., at most one trailing * in the last part */
+/* relative; no traversal; only one trailing wildcard */
 pub fn require_copy_paths(paths: &[String]) -> Result<(), OpError> {
     if paths.len() > MAX_ENTRIES {
         return Err(OpError::invalid("too many files in the copy list"));
@@ -45,7 +45,7 @@ pub fn require_copy_paths(paths: &[String]) -> Result<(), OpError> {
     Ok(())
 }
 
-/* a trailing * in the last part matches by prefix */
+/* trailing wildcards match the final component's prefix */
 fn expand(project: &Path, text: &str) -> Vec<PathBuf> {
     let Some((head, _)) = text.split_once('*') else {
         return vec![PathBuf::from(text)];

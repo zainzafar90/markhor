@@ -21,7 +21,7 @@ async fn cleanup(client: &Client, dry_run: bool) -> Value {
     reply.value()
 }
 
-/* a worktree whose branch is merged into main and whose chat is archived */
+/* merged worktree with an archived chat */
 async fn merged_and_archived(
     client: &Client,
     repo: &Path,

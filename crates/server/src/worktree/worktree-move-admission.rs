@@ -18,7 +18,7 @@ pub async fn require_checkout_idle(
 ) -> Result<bool, OpError> {
     let cwd = cwd.to_owned();
     let terminals = ctx.terminals.live_conversations();
-    let terminal_inside = ctx.terminals.live_within(Path::new(&cwd));
+    let terminal_inside = ctx.terminals.has_live();
 
     ctx.store
         .read(move |conn| {
@@ -55,7 +55,7 @@ pub async fn require_project_idle(
 ) -> Result<(), OpError> {
     let cwd = cwd.to_owned();
     let terminals = ctx.terminals.live_conversations();
-    let terminal_inside = ctx.terminals.live_within(Path::new(&cwd));
+    let terminal_inside = ctx.terminals.has_live();
 
     ctx.store
         .read(move |conn| {

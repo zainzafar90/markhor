@@ -52,7 +52,7 @@ async fn unrelated_folder_admission_and_receipt_replay_ignore_other_locks() {
 }
 
 #[tokio::test]
-async fn admission_to_a_linked_worktree_ignores_a_main_checkout_operation() {
+async fn admission_to_a_linked_worktree_refuses_a_main_checkout_operation() {
     let world = world().await;
     let held = world
         .ctx
@@ -66,7 +66,10 @@ async fn admission_to_a_linked_worktree_ignores_a_main_checkout_operation() {
         .admit_chat(&world.ctx.store, world.chat, None, async { true })
         .await;
 
-    assert_eq!(admitted.unwrap(), true);
+    assert_eq!(
+        admitted.unwrap_err().code(),
+        zenro_contract::reply::ErrorCode::GitBusy
+    );
     drop(held);
 }
 

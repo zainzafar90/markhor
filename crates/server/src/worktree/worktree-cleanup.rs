@@ -13,7 +13,7 @@ use crate::worktree::row::change_state;
 use crate::worktree::stale::{idle_enough, idle_for};
 use crate::worktree::status::GIT_PARALLEL;
 
-/* dry_run reads only; otherwise removes what the rules allow */
+/* dry_run reads; removal obeys the rules */
 pub async fn apply_rules(
     ctx: &WorktreeCtx,
     records: Vec<Worktree>,

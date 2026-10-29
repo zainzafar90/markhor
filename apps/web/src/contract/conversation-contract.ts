@@ -86,7 +86,7 @@ export type CreateConversation = {
   mode: ConversationMode | null;
   /* absent: the harness default */
   subagents?: Subagents | null;
-  /* worktree mode: a branch or commit; absent: the checked-out HEAD */
+  /* branch or commit; absent uses checked-out head */
   base?: string;
   /* worktree mode: continue in this idle worktree instead */
   reuse_worktree?: string;

@@ -43,7 +43,7 @@ export type WorktreeStatus = Worktree & {
   uncommitted: number | null;
   unpushed: number | null;
   size_bytes: number | null;
-  /* present and true when the 5 s cap stopped the count early */
+  /* true when the five-second cap truncates counting */
   size_approx?: boolean;
 };
 
