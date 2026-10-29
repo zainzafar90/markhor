@@ -67,6 +67,10 @@ pub fn reproject(chat: &str, state: &mut ChatState, from: Option<u64>) {
 
 impl ChatCtx {
     pub fn on_event(self: &Arc<Self>, env: EventEnvelope) {
+        if self.fence().is_err() {
+            return;
+        }
+
         let mut state = self.lock();
 
         if !state.live.loaded {
@@ -110,6 +114,10 @@ impl ChatCtx {
 
     /* the page is the truth at its seq; buffered newer events follow it */
     pub fn install_page(&self, page: zenro_contract::block::BlockPage) {
+        if self.fence().is_err() {
+            return;
+        }
+
         let mut state = self.lock();
         let live = &mut state.live;
 
@@ -150,12 +158,18 @@ impl ChatCtx {
     }
 
     pub fn pending_state(&self, command_id: &str, next: SendState) {
+        self.move_pending(command_id, None, next);
+    }
+
+    /* from: only a send still in that state moves */
+    pub fn move_pending(&self, command_id: &str, from: Option<SendState>, next: SendState) {
         let mut state = self.lock();
         let Some(pending) = state
             .live
             .pending
             .iter_mut()
             .find(|each| each.command.command_id.to_string() == command_id)
+            .filter(|each| from.is_none_or(|from| each.state == from))
         else {
             return;
         };

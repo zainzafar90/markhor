@@ -18,6 +18,8 @@ pub enum SendResolution {
     Retry,
     MarkDone,
     Cancel,
+    /* the same text under a fresh command id */
+    SendAsNew,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

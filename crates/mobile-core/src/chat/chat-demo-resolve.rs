@@ -54,6 +54,26 @@ fn failed_at(ctx: &ChatCtx, command_id: &str) -> Option<usize> {
         .position(|item| item.command_id == command_id)
 }
 
+/* the old row stays as a record; the text goes again under a fresh id */
+fn resend_unknown(ctx: &ChatCtx, command_id: &str) -> String {
+    let text = match ctx
+        .lock()
+        .rows
+        .get(&format!("u:{command_id}"))
+        .map(|row| &row.body)
+    {
+        Some(RowBody::User { text, .. }) => text.clone(),
+        _ => String::new(),
+    };
+    let fresh = CommandId::new_v7().to_string();
+    let (key, body) = user_row(&fresh, &text, SendState::Sent);
+
+    move_state(ctx, command_id, SendState::Cancelled);
+    ctx.lock().rows.push(&key, body);
+
+    fresh
+}
+
 fn on_row(
     ctx: &ChatCtx,
     command_id: &str,
@@ -73,7 +93,7 @@ fn on_row(
             move_state(ctx, command_id, SendState::Sent);
         }
         (SendState::DispatchUnknown, SendResolution::Cancel) => {
-            move_state(ctx, command_id, SendState::Failed);
+            move_state(ctx, command_id, SendState::Cancelled);
         }
         _ => return Err(CoreError::invalid("that does not apply to this message")),
     }
@@ -101,7 +121,7 @@ pub fn demo_resolve(
 
         match action {
             /* a failed run's message goes again as a new command */
-            SendResolution::Retry => {
+            SendResolution::Retry | SendResolution::SendAsNew => {
                 used = CommandId::new_v7().to_string();
 
                 let (key, body) = user_row(&used, &item.text, SendState::Sent);
@@ -118,7 +138,11 @@ pub fn demo_resolve(
     } else {
         let sent = row_state(ctx, command_id).ok_or(CoreError::NotPending)?;
 
-        on_row(ctx, command_id, sent, action)?;
+        if sent == SendState::DispatchUnknown && action == SendResolution::SendAsNew {
+            used = resend_unknown(ctx, command_id);
+        } else {
+            on_row(ctx, command_id, sent, action)?;
+        }
     }
 
     ctx.changed(&[ChatChange::Rows, ChatChange::Composer]);

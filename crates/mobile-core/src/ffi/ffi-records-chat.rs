@@ -55,6 +55,8 @@ pub enum SendState {
     Unconfirmed,
     /* the server cannot say if it ran; only mark done or cancel */
     DispatchUnknown,
+    /* resolved by the user; the row stays as a record */
+    Cancelled,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

@@ -8,15 +8,15 @@ use crate::ffi::ffi_records_ask::{QuestionChoice, QuestionItem};
 use crate::ffi::ffi_records_chat::{AttachmentView, RunEndKind, SendState};
 use crate::wire::wire_redact::without_secrets;
 
-pub fn send_state(status: CommandStatus) -> Option<SendState> {
-    Some(match status {
+pub fn send_state(status: CommandStatus) -> SendState {
+    match status {
         CommandStatus::Queued => SendState::Queued,
         CommandStatus::Steering => SendState::Steering,
         CommandStatus::Failed => SendState::Failed,
         CommandStatus::DispatchUnknown => SendState::DispatchUnknown,
-        CommandStatus::Cancelled => return None,
+        CommandStatus::Cancelled => SendState::Cancelled,
         _ => SendState::Sent,
-    })
+    }
 }
 
 pub fn view(attachment: &AttachmentRef) -> AttachmentView {

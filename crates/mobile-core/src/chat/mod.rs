@@ -4,6 +4,17 @@ pub mod chat_blocks;
 pub mod chat_composer;
 #[path = "chat-ctx.rs"]
 pub mod chat_ctx;
+#[path = "chat-delivery.rs"]
+pub mod chat_delivery;
+#[cfg(test)]
+#[path = "chat-delivery-kit.rs"]
+pub(crate) mod chat_delivery_kit;
+#[cfg(test)]
+#[path = "chat-delivery-retry-tests.rs"]
+mod chat_delivery_retry_tests;
+#[cfg(test)]
+#[path = "chat-delivery-tests.rs"]
+mod chat_delivery_tests;
 #[path = "chat-demo.rs"]
 pub mod chat_demo;
 #[path = "chat-demo-cards.rs"]
@@ -66,6 +77,8 @@ pub mod chat_live_open;
 pub mod chat_live_resolve;
 #[path = "chat-live-resolve-local.rs"]
 pub mod chat_live_resolve_local;
+#[path = "chat-live-resolve-real.rs"]
+pub mod chat_live_resolve_real;
 #[path = "chat-live-send.rs"]
 pub mod chat_live_send;
 #[path = "chat-live-settings.rs"]
@@ -106,3 +119,8 @@ pub mod chat_steer;
 pub mod chat_tool_line;
 #[path = "chat-tools.rs"]
 pub mod chat_tools;
+#[path = "chat-wipe.rs"]
+pub mod chat_wipe;
+#[cfg(test)]
+#[path = "chat-wipe-tests.rs"]
+mod chat_wipe_tests;

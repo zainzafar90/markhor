@@ -24,5 +24,8 @@ pub mod wire_retry;
 pub mod wire_routes;
 #[path = "wire-scrub.rs"]
 pub mod wire_scrub;
+#[cfg(test)]
+#[path = "wire-stub.rs"]
+pub mod wire_stub;
 #[path = "wire-transport.rs"]
 pub mod wire_transport;

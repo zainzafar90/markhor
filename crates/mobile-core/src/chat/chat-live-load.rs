@@ -58,6 +58,10 @@ impl ChatCtx {
     }
 
     pub fn reload(self: &Arc<Self>) {
+        if self.fence().is_err() {
+            return;
+        }
+
         {
             let mut state = self.lock();
 

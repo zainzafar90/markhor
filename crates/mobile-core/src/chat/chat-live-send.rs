@@ -40,16 +40,27 @@ fn run_id(text: &str) -> Result<RunId, CoreError> {
 }
 
 impl ChatCtx {
-    pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
-        let item = StoredSend {
+    pub fn stored(&self, command: SubmitCommand) -> Result<StoredSend, CoreError> {
+        Ok(StoredSend {
             origin: self.origin().ok_or(CoreError::Unpaired)?,
             conversation_id: self.id.clone(),
-            command: command.clone(),
-        };
+            command,
+        })
+    }
+
+    /* disk first, so a send the user was told about survives a kill */
+    pub fn persist_send(&self, item: &StoredSend) -> Result<(), CoreError> {
+        self.fence()?;
 
         self.session
             .outbox
-            .add(item.clone(), self.session.outbox.generation())?;
+            .add(item.clone(), self.session.outbox.generation())
+    }
+
+    pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
+        let item = self.stored(command.clone())?;
+
+        self.persist_send(&item)?;
 
         let mut state = self.lock();
 
@@ -60,7 +71,7 @@ impl ChatCtx {
         reproject_pending(&self.id, &mut state);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
-        self.session.run_outbox_item(item);
+        self.session.run_outbox_item(item, self.epoch);
 
         Ok(())
     }
