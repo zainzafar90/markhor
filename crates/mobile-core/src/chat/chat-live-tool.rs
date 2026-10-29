@@ -1,0 +1,94 @@
+use std::sync::Arc;
+
+use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::ids::BlobId;
+
+use crate::chat::chat_ctx::ChatCtx;
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records_chat::ToolDetail;
+use crate::session::session_core::Pinned;
+use crate::wire::wire_api_chat as api;
+
+const BLOB_CAP: usize = 256 * 1024;
+
+impl ChatCtx {
+    /* the call's input and output; the full output comes from its blob */
+    pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
+        let transport = self.pinned()?;
+        let found = self.lock().live.blocks.get(key).cloned();
+        let Some(Block {
+            kind:
+                BlockKind::Tool {
+                    name,
+                    input_preview,
+                    input_blob_id,
+                    is_error,
+                    output_preview,
+                    blob_id,
+                    ..
+                },
+            ..
+        }) = found
+        else {
+            return Err(CoreError::invalid("no such tool call"));
+        };
+        let input = self
+            .read_blob(&transport, input_blob_id.as_ref(), input_preview)
+            .await;
+        let (output, truncated) = match &blob_id {
+            Some(blob) => {
+                let text = self
+                    .read_blob(&transport, Some(blob), output_preview.unwrap_or_default())
+                    .await;
+
+                clip(text)
+            }
+            None => (output_preview, false),
+        };
+
+        Ok(ToolDetail {
+            name,
+            input,
+            output,
+            failed: is_error == Some(true),
+            truncated,
+        })
+    }
+
+    async fn read_blob(
+        &self,
+        transport: &Pinned,
+        blob: Option<&BlobId>,
+        preview: String,
+    ) -> String {
+        let Some(blob) = blob else {
+            return preview;
+        };
+
+        match self
+            .session
+            .guard(transport, api::blob_text(transport, blob).await)
+        {
+            Ok(text) => text,
+            Err(error) => {
+                tracing::debug!(class = error.class(), "blob read failed");
+
+                preview
+            }
+        }
+    }
+}
+
+fn clip(text: String) -> (Option<String>, bool) {
+    if text.len() <= BLOB_CAP {
+        return (Some(text), false);
+    }
+
+    let mut end = BLOB_CAP;
+
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+
+    (Some(text[..end].to_owned()), true)
+}

@@ -1,0 +1,127 @@
+use crate::cache::cache_drafts_inner::{FILE, Inner, Map};
+use std::sync::{Arc, Condvar, Mutex};
+
+use crate::cache::cache_file::remove;
+use crate::ffi::ffi_error::CoreError;
+
+pub const MAX_DRAFT_BYTES: usize = 64 * 1024;
+
+/* writes happen on a coalescing background thread, or at flush */
+pub struct DraftStore {
+    inner: Arc<Inner>,
+}
+
+impl DraftStore {
+    pub fn new(dir: String) -> Self {
+        let inner = Arc::new(Inner {
+            dir,
+            state: Mutex::default(),
+            wake: Condvar::new(),
+        });
+
+        if !inner.dir.is_empty() {
+            let worker = Arc::clone(&inner);
+
+            if std::thread::Builder::new()
+                .name("zenro-drafts".to_owned())
+                .spawn(move || worker.run())
+                .is_err()
+            {
+                tracing::warn!("could not start the drafts writer");
+            }
+        }
+
+        Self { inner }
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.inner.state().generation
+    }
+
+    pub fn problem(&self) -> Option<String> {
+        let mut state = self.inner.state();
+
+        self.inner.loaded(&mut state);
+
+        state.problem.clone()
+    }
+
+    pub fn get(&self, chat: &str) -> String {
+        let mut state = self.inner.state();
+
+        self.inner
+            .loaded(&mut state)
+            .get(chat)
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    /* an empty draft deletes its entry; generation fences old handles */
+    pub fn set(&self, chat: &str, text: &str, generation: u64) -> Result<(), CoreError> {
+        if text.len() > MAX_DRAFT_BYTES {
+            return Err(CoreError::invalid("the draft is too long"));
+        }
+
+        let mut state = self.inner.state();
+
+        if state.generation != generation {
+            return Err(CoreError::Unpaired);
+        }
+
+        self.inner.loaded(&mut state);
+
+        if state.problem.is_some() {
+            return Err(CoreError::Storage {
+                transient: false,
+                reason: "the saved drafts are unreadable and were kept".to_owned(),
+            });
+        }
+
+        let map = self.inner.loaded(&mut state);
+
+        if text.is_empty() {
+            map.remove(chat);
+        } else {
+            map.insert(chat.to_owned(), text.to_owned());
+        }
+
+        state.dirty = true;
+        self.inner.wake.notify_one();
+
+        Ok(())
+    }
+
+    /* suspend: nothing waits in memory */
+    pub fn flush(&self) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        self.inner.write_now(&mut state)
+    }
+
+    /* unpair or 401: drafts of the old pairing go, and old handles are fenced */
+    pub fn wipe(&self) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        state.generation += 1;
+        state.map = Some(Map::new());
+        state.dirty = false;
+        state.problem = None;
+
+        if self.inner.dir.is_empty() {
+            return Ok(());
+        }
+
+        remove(&self.inner.dir, FILE)
+    }
+}
+
+impl Drop for DraftStore {
+    fn drop(&mut self) {
+        self.inner.state().closed = true;
+        self.inner.wake.notify_all();
+    }
+}
+
+#[cfg(test)]
+#[path = "cache-drafts-tests.rs"]
+mod tests;

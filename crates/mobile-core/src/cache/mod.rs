@@ -1,3 +1,13 @@
+#[path = "cache-chats.rs"]
+pub mod cache_chats;
+#[path = "cache-drafts.rs"]
+pub mod cache_drafts;
+#[path = "cache-drafts-inner.rs"]
+pub mod cache_drafts_inner;
+#[path = "cache-file.rs"]
+pub mod cache_file;
+#[path = "cache-outbox.rs"]
+pub mod cache_outbox;
 #[path = "cache-snapshot.rs"]
 pub mod cache_snapshot;
 #[path = "cache-store.rs"]

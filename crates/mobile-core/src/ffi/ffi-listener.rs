@@ -36,6 +36,14 @@ impl Shared {
     fn push(&self, scope: ChangeScope) {
         let mut queue = self.queue();
 
+        if queue.closed {
+            return;
+        }
+
+        if queue.closed {
+            return;
+        }
+
         if !queue.scopes.contains(&scope) {
             queue.scopes.push(scope);
         }
@@ -94,6 +102,13 @@ impl Notifier {
             _closer: Arc::new(Closer(Arc::clone(&shared))),
             shared,
         })
+    }
+
+    /* drops the listener: the worker ends and later changes are ignored */
+    pub fn release(&self) {
+        self.shared.queue().closed = true;
+        self.shared.queue().scopes.clear();
+        self.shared.wake.notify_all();
     }
 
     pub fn notify(&self, scope: ChangeScope) {

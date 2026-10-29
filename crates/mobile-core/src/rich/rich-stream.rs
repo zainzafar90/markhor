@@ -1,0 +1,144 @@
+use crate::rich::rich_mend::mend_tail;
+use crate::rich::rich_model::RichBlock;
+use crate::rich::rich_parse::{Parsed, parse};
+
+const GUARD_BYTES: usize = 64;
+
+/* a blank line after the leaf means it is finished */
+fn finished(rest: &str) -> bool {
+    let lines: Vec<&str> = rest.split('\n').collect();
+
+    lines.len() >= 3
+        && lines[1..lines.len() - 1]
+            .iter()
+            .any(|line| line.chars().all(|ch| ch == ' ' || ch == '\t'))
+}
+
+/* the tail block with its hanging marks closed */
+fn mended(source: &str, parsed: &Parsed) -> Option<Vec<RichBlock>> {
+    let leaf = parsed.leaf.as_ref()?;
+    let top = parsed.tops.last()?.0;
+    let end = leaf.end.min(source.len());
+
+    if leaf.kind != crate::rich::rich_mend::Leaf::Code && finished(&source[end..]) {
+        return None;
+    }
+
+    let fixed = mend_tail(&source[leaf.start..], leaf.kind)?;
+    let text = format!("{}{fixed}", &source[top..leaf.start]);
+
+    Some(parse(&text).blocks)
+}
+
+/* the blocks from the last top-level one on: mended while streaming */
+fn tail_of(source: &str, parsed: &Parsed, streaming: bool) -> (usize, Vec<RichBlock>) {
+    let Some(&(_, keep)) = parsed.tops.last() else {
+        return (0, parsed.blocks.clone());
+    };
+
+    let mended = if streaming {
+        mended(source, parsed)
+    } else {
+        None
+    };
+
+    (
+        keep,
+        mended.unwrap_or_else(|| parsed.blocks[keep..].to_vec()),
+    )
+}
+
+/* a link reference can be defined after the text that uses it */
+fn has_definition(text: &str) -> bool {
+    text.lines().any(|line| {
+        let line = line.trim_start();
+
+        line.starts_with('[') && line.contains("]:")
+    })
+}
+
+/* blocks of a finished or streaming text, mended while streaming */
+pub fn render(source: &str, streaming: bool) -> Vec<RichBlock> {
+    let parsed = parse(source);
+    let (keep, tail) = tail_of(source, &parsed, streaming);
+    let mut blocks = parsed.blocks;
+
+    blocks.truncate(keep);
+    blocks.extend(tail);
+
+    blocks
+}
+
+/* settled blocks are kept; only the last top-level block reparses */
+#[derive(Default)]
+pub struct RichStream {
+    settled: Vec<RichBlock>,
+    from: usize,
+    guard: String,
+    /* a definition anywhere means every block can change: parse it all */
+    defined: bool,
+}
+
+/* the last bytes before an offset, starting on a char boundary */
+fn guard_of(head: &str) -> &str {
+    let mut start = head.len().saturating_sub(GUARD_BYTES);
+
+    while !head.is_char_boundary(start) {
+        start += 1;
+    }
+
+    &head[start..]
+}
+
+impl RichStream {
+    fn follows(&self, text: &str) -> bool {
+        text.get(..self.from)
+            .is_some_and(|head| guard_of(head) == self.guard)
+    }
+
+    pub fn render(&mut self, text: &str, streaming: bool) -> Vec<RichBlock> {
+        if !self.follows(text) {
+            *self = Self::default();
+        }
+
+        if self.defined || has_definition(&text[self.from..]) {
+            *self = Self {
+                defined: true,
+                ..Self::default()
+            };
+
+            return render(text, streaming);
+        }
+
+        let rest = &text[self.from..];
+        let mut parsed = parse(rest);
+        let (keep, tail) = tail_of(rest, &parsed, streaming);
+        /* a table can still gain rows from the block after it */
+        let open_table = matches!(
+            parsed.blocks.get(keep.wrapping_sub(1)),
+            Some(RichBlock::Table { .. })
+        );
+
+        let mut blocks = self.settled.clone();
+
+        if streaming && keep > 0 && !open_table {
+            let start = parsed.tops.last().map_or(0, |top| top.0);
+            let moved: Vec<RichBlock> = parsed.blocks.drain(..keep).collect();
+
+            blocks.extend(moved.iter().cloned());
+            self.settled.extend(moved);
+            self.from += start;
+            self.guard = guard_of(&text[..self.from]).to_owned();
+        } else {
+            blocks.extend(parsed.blocks.into_iter().take(keep));
+        }
+
+        blocks.extend(tail);
+
+        blocks
+    }
+}
+
+#[cfg(test)]
+#[path = "rich-stream-tests.rs"]
+mod tests;

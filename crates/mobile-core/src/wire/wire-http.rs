@@ -8,14 +8,15 @@ use crate::wire::wire_redact::without_secrets;
 use crate::wire::wire_request::{Method, Reply, Request};
 
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
+pub const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
 const ACCEPT_JSON: &str = "application/json; zenro-worktrees=1; zenro-summary=1";
 const ACCEPT_STREAM: &str = "text/event-stream; zenro-worktrees=1";
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 
 pub struct HttpTransport {
-    client: Client,
-    origin: String,
-    token: String,
+    pub(crate) client: Client,
+    pub(crate) origin: String,
+    pub(crate) token: String,
 }
 
 pub fn build_client(user_agent: &str) -> Result<Client, CoreError> {
@@ -77,6 +78,7 @@ impl HttpTransport {
         let builder = match request.method {
             Method::Get => self.client.get(url),
             Method::Post => self.client.post(url),
+            Method::Put => self.client.put(url),
         };
         let mut builder = builder
             .bearer_auth(&self.token)
@@ -87,6 +89,13 @@ impl HttpTransport {
             builder = builder
                 .header("Content-Type", "application/json")
                 .body(body.clone());
+        }
+
+        if let Some(raw) = &request.raw {
+            builder = builder
+                .header("Content-Type", "application/octet-stream")
+                .timeout(UPLOAD_TIMEOUT)
+                .body(raw.clone());
         }
 
         let response = builder.send().await.map_err(network_reason)?;

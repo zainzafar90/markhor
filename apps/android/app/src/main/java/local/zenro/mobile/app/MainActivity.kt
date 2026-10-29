@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
         model.start(launch)
         model.openLink(pairLinkOf(intent))
+        chatLinkOf(intent)?.let { model.chatTarget.value = it }
         intent.data = null
         setContent { ZenroRoot(model, launch) }
     }
@@ -42,9 +43,14 @@ class MainActivity : ComponentActivity() {
         if (launch.demo) {
             model.start(launch)
             model.resume()
+
+            if (launch.lab) {
+                model.chatTarget.value = "lab-600"
+            }
         }
 
         model.openLink(pairLinkOf(intent))
+        chatLinkOf(intent)?.let { model.chatTarget.value = it }
         intent.data = null
     }
 

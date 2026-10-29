@@ -2,6 +2,7 @@
 pub enum Method {
     Get,
     Post,
+    Put,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,6 +10,7 @@ pub struct Request {
     pub method: Method,
     pub path: String,
     pub body: Option<String>,
+    pub raw: Option<Vec<u8>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +26,7 @@ impl Request {
             method: Method::Get,
             path,
             body: None,
+            raw: None,
         }
     }
 
@@ -32,6 +35,16 @@ impl Request {
             method: Method::Post,
             path,
             body: Some(body),
+            raw: None,
+        }
+    }
+
+    pub fn put_bytes(path: String, raw: Vec<u8>) -> Self {
+        Self {
+            method: Method::Put,
+            path,
+            body: None,
+            raw: Some(raw),
         }
     }
 }

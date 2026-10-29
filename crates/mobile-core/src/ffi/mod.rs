@@ -2,6 +2,8 @@
 pub mod ffi_client;
 #[path = "ffi-client-actions.rs"]
 pub mod ffi_client_actions;
+#[path = "ffi-client-chat.rs"]
+pub mod ffi_client_chat;
 #[path = "ffi-error.rs"]
 pub mod ffi_error;
 #[path = "ffi-listener.rs"]
@@ -10,8 +12,14 @@ pub mod ffi_listener;
 pub mod ffi_records;
 #[path = "ffi-records-ask.rs"]
 pub mod ffi_records_ask;
+#[path = "ffi-records-chat.rs"]
+pub mod ffi_records_chat;
+#[path = "ffi-records-composer.rs"]
+pub mod ffi_records_composer;
 #[path = "ffi-records-inbox.rs"]
 pub mod ffi_records_inbox;
+#[path = "ffi-records-settings.rs"]
+pub mod ffi_records_settings;
 #[path = "ffi-records-usage.rs"]
 pub mod ffi_records_usage;
 #[path = "ffi-traits.rs"]

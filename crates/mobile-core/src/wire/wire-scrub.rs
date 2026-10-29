@@ -24,6 +24,7 @@ pub fn scrub(error: CoreError, secrets: &[&str]) -> CoreError {
         CoreError::Offline { reason } => CoreError::Offline {
             reason: clean(reason, secrets),
         },
+        CoreError::RunChanged => CoreError::RunChanged,
         CoreError::Internal { reason } => CoreError::Internal {
             reason: clean(reason, secrets),
         },

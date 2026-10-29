@@ -1,4 +1,4 @@
-#![allow(clippy::unwrap_used, clippy::expect_used)]
+#![allow(clippy::unwrap_used, clippy::expect_used, dead_code)]
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -136,6 +136,22 @@ pub async fn start(dir: &std::path::Path) -> (zenro_server::RunningServer, Owner
         deny,
     ));
     adapter.push_script(Script::new().session().text("hello").completed());
+    adapter.push_script(
+        Script::new()
+            .session()
+            .reasoning("Checking the files")
+            .context(500, Some(1000))
+            .tool_call("t1", "Bash", r#"{"command":"ls -la"}"#)
+            .tool_result("t1", false, "a b c")
+            .tool_call("t2", "Read", r#"{"file_path":"/w/a.rs"}"#)
+            .tool_result("t2", false, "x")
+            .text("Done with **bold** and `code`:\n\n- one\n- two\n")
+            .completed(),
+    );
+
+    for _ in 0..60 {
+        adapter.push_script(Script::new().session().text("again").completed());
+    }
 
     let barriers = adapter.barriers();
     let home = dir.join("home");
@@ -165,3 +181,7 @@ pub async fn start(dir: &std::path::Path) -> (zenro_server::RunningServer, Owner
 
     (server, owner)
 }
+
+pub mod chat;
+#[allow(unused_imports)]
+pub use chat::{assistant_texts, pair, rows_of};
