@@ -30,7 +30,7 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     let run_id = request.run_id.to_string();
 
     if let Some(turn) = turns.iter().find(|turn| sent_with_id(turn, &run_id)) {
-        return verdict(turn, "");
+        return verdict(turn, "", &request.shown_text);
     }
 
     if is_compact_command(&request.prompt) {
@@ -56,7 +56,7 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     }
 
     match in_window.as_slice() {
-        [turn] => verdict(turn, ""),
+        [turn] => verdict(turn, "", &request.shown_text),
         [] => Reconciled::NotStarted {
             evidence: "prompt not in codex history since dispatch".to_owned(),
         },
@@ -64,7 +64,7 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     }
 }
 
-/* a bare "not found" can be any I/O error */
+/* bare "not found" cannot prove thread absence */
 fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
     if thread_missing(error) && !request.history_expected() {
         return Reconciled::NotStarted {
@@ -75,14 +75,14 @@ fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
     unknown(&format!("codex could not read the thread: {error}"))
 }
 
-fn verdict(turn: &Value, note: &str) -> Reconciled {
+fn verdict(turn: &Value, note: &str, shown: &str) -> Reconciled {
     let id = text_at(turn, "/id");
     let status = text_at(turn, "/status");
 
     match status {
         "completed" => Reconciled::Completed {
             evidence: format!("codex turn {id} completed{note}"),
-            text: agent_text(turn),
+            text: agent_text(turn, shown),
         },
         "interrupted" | "failed" => {
             let error = text_at(turn, "/error/message");
@@ -124,11 +124,14 @@ fn started_at(turn: &Value) -> Option<i64> {
     turn.get("startedAt").and_then(Value::as_i64)
 }
 
-fn agent_text(turn: &Value) -> Option<String> {
-    items(turn)
+fn agent_text(turn: &Value, shown: &str) -> Option<String> {
+    let all: String = items(turn)
         .filter(|item| text_at(item, "/type") == "agentMessage")
-        .last()
-        .map(|item| clip(text_at(item, "/text")))
+        .map(|item| text_at(item, "/text"))
+        .collect();
+    let text = clip(all.strip_prefix(shown).unwrap_or(&all));
+
+    (!text.is_empty()).then_some(text)
 }
 
 fn items(turn: &Value) -> impl Iterator<Item = &Value> {
@@ -153,6 +156,10 @@ fn unknown(reason: &str) -> Reconciled {
         reason: reason.to_owned(),
     }
 }
+
+#[cfg(test)]
+#[path = "reconcile-shown-tests.rs"]
+mod shown_tests;
 
 #[cfg(test)]
 mod tests {

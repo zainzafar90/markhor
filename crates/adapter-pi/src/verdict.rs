@@ -9,7 +9,7 @@ const MAX_TEXT_BYTES: usize = 64 * 1024;
 const CLOCK_SLACK_MS: i64 = 5_000;
 
 /* slack entries are never affirmative evidence */
-pub fn judge(entries: &[Entry], prompt: &str, dispatched: i64) -> Reconciled {
+pub fn judge(entries: &[Entry], prompt: &str, dispatched: i64, shown: &str) -> Reconciled {
     let window_start = dispatched - CLOCK_SLACK_MS;
     let mut matches: Vec<(usize, i64)> = Vec::new();
     let mut unmatched_early = false;
@@ -49,7 +49,7 @@ pub fn judge(entries: &[Entry], prompt: &str, dispatched: i64) -> Reconciled {
             evidence: "prompt not found in pi's history".to_owned(),
         },
         [(_, at)] if *at < dispatched => unknown("ambiguous: the prompt was saved before dispatch"),
-        [(index, _)] => judge_turn(&entries[index + 1..]),
+        [(index, _)] => judge_turn(&entries[index + 1..], shown),
         many => unknown(&format!(
             "ambiguous: the prompt appears {} times in pi's history",
             many.len()
@@ -57,7 +57,7 @@ pub fn judge(entries: &[Entry], prompt: &str, dispatched: i64) -> Reconciled {
     }
 }
 
-fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
+fn judge_turn(after_prompt: &[Entry], shown: &str) -> Reconciled {
     let mut text = String::new();
     let mut pending = HashSet::new();
     let mut last_stop: Option<&str> = None;
@@ -81,6 +81,8 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
         }
     }
 
+    let text = text.strip_prefix(shown).unwrap_or(&text);
+
     match last_stop {
         None => Reconciled::Interrupted {
             evidence: "prompt found, pi never answered".to_owned(),
@@ -88,7 +90,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
         },
         Some("stop") if pending.is_empty() => Reconciled::Completed {
             evidence: "prompt found, pi finished the turn".to_owned(),
-            text: (!text.is_empty()).then(|| capped(text)),
+            text: (!text.is_empty()).then(|| capped(text.to_owned())),
         },
         Some(_) => Reconciled::Interrupted {
             evidence: "prompt found, pi did not finish the turn".to_owned(),

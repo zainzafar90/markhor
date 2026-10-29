@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use serde_json::Value;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::AdapterError;
@@ -21,10 +22,11 @@ pub struct HistoryCheck {
     pub session: String,
     pub cwd: String,
     pub prompt: String,
-    /* the id the turn's prompt was sent with */
+    /* match the id sent with the prompt */
     pub message_id: Option<String>,
     pub since: f64,
     pub resume: bool,
+    pub shown_text: String,
 }
 
 pub enum Plan {
@@ -58,6 +60,7 @@ pub fn plan(request: ReconcileRequest) -> Result<Plan, AdapterError> {
         prompt: request.prompt,
         since: (dispatched - CLOCK_SLACK_MS) as f64,
         resume,
+        shown_text: request.shown_text,
     }))
 }
 
@@ -90,6 +93,13 @@ pub async fn reconcile(
 }
 
 impl HistoryCheck {
+    fn judge(&self, messages: &[Value]) -> Reconciled {
+        self.message_id
+            .as_deref()
+            .and_then(|id| judge_by_id(messages, id, &self.shown_text))
+            .unwrap_or_else(|| judge(messages, &self.prompt, self.since, &self.shown_text))
+    }
+
     async fn run(self, server: Starting, limit: Duration) -> Reconciled {
         let live = match server.live().await {
             Ok(live) => live,
@@ -102,17 +112,13 @@ impl HistoryCheck {
 
         let api = SessionApi {
             endpoint: live.endpoint,
-            session: self.session,
-            directory: self.cwd,
+            session: self.session.clone(),
+            directory: self.cwd.clone(),
             limit,
         };
 
         match api.history_since(self.since).await {
-            Ok(Lookup::Found(messages)) => self
-                .message_id
-                .as_deref()
-                .and_then(|id| judge_by_id(&messages, id))
-                .unwrap_or_else(|| judge(&messages, &self.prompt, self.since)),
+            Ok(Lookup::Found(messages)) => self.judge(&messages),
             Ok(Lookup::SessionMissing) if !self.resume => Reconciled::NotStarted {
                 evidence: "OpenCode has no such session".to_owned(),
             },
@@ -123,3 +129,7 @@ impl HistoryCheck {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "history-shown-tests.rs"]
+mod shown_tests;

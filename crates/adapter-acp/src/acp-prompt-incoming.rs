@@ -93,12 +93,17 @@ impl Prompt<'_> {
                 }
             }
             Mapped::Ignored(kind) => *self.ignored.entry(kind).or_default() += 1,
+            Mapped::Exhausted => {
+                return Some(PromptResult::End(TurnEnd::unknown(
+                    "The agent exceeded the tool tracking budget; its work may have run.",
+                )));
+            }
         }
 
         None
     }
 
-    /* an agent that leaves the verified mode is stopped, not trusted */
+    /* verified mode drift must stop the agent */
     fn drift(&self, update: &Value) -> Option<TurnEnd> {
         let wanted = self.enforced_mode.as_deref()?;
         let kind = update.get("sessionUpdate").and_then(Value::as_str);

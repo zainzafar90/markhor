@@ -26,7 +26,7 @@ pub fn since(turns: &[Value], dispatched: i64, timestamp: &str) -> Reconciled {
         .collect();
 
     match compacted.as_slice() {
-        [turn] => verdict(turn, ""),
+        [turn] => verdict(turn, "", ""),
         [] => unknown("no compaction recorded after dispatch"),
         _ => unknown("multiple compactions recorded after dispatch"),
     }

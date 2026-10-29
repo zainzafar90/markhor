@@ -69,3 +69,50 @@ fn import_refuses_another_folder_a_bad_id_and_a_missing_rollout() {
     assert_eq!(read("x/../y"), Err(SessionError::InvalidId));
     assert_eq!(read(IDS[1]), Err(SessionError::NotFound));
 }
+
+#[test]
+fn session_search_reports_incomplete_when_the_walk_budget_is_exhausted() {
+    let home = home();
+
+    write_rollout(&home, &home.project, IDS[0], CURRENT, 1);
+
+    for index in 0..16_385 {
+        std::fs::write(home.root.join("sessions").join(format!("junk-{index}")), "").unwrap();
+    }
+
+    let result = store(&home).read(
+        &NativeSessionId(IDS[0].to_owned()),
+        std::slice::from_ref(&home.project),
+    );
+
+    assert!(
+        matches!(result, Err(SessionError::Unreadable(ref reason)) if reason.contains("incomplete")),
+        "a bounded search cannot prove absence: {result:?}"
+    );
+}
+
+#[test]
+fn session_search_can_read_a_found_session_despite_truncation() {
+    let home = home();
+    let path = write_rollout(&home, &home.project, IDS[0], CURRENT, 1);
+
+    for index in 0..zenro_contract::session_store::SOURCE_FILE_CAP {
+        std::fs::write(
+            path.with_file_name(format!("rollout-0000-{index}.jsonl")),
+            "",
+        )
+        .unwrap();
+    }
+
+    assert!(crate::session_walk::rollouts(&home.root).unwrap().1);
+
+    let tail = store(&home)
+        .read(
+            &NativeSessionId(IDS[0].to_owned()),
+            std::slice::from_ref(&home.project),
+        )
+        .unwrap();
+
+    assert_eq!(tail.path, path);
+    assert_eq!(tail.total, 4);
+}

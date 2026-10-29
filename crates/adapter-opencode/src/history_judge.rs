@@ -7,8 +7,8 @@ use crate::payload::error_text;
 
 const MAX_TEXT: usize = 64 * 1024;
 
-/* messages oldest first; since in Unix milliseconds */
-pub fn judge(messages: &[Value], prompt: &str, since: f64) -> Reconciled {
+/* messages oldest first; since in unix milliseconds */
+pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Reconciled {
     let mut matches = Vec::new();
 
     for (index, message) in messages.iter().enumerate() {
@@ -29,7 +29,7 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64) -> Reconciled {
         [] => Reconciled::NotStarted {
             evidence: "OpenCode never received the prompt".to_owned(),
         },
-        [index] => after_prompt(&messages[index + 1..]),
+        [index] => after_prompt(&messages[index + 1..], shown),
         many => unknown(&format!(
             "the prompt appears {} times in OpenCode since dispatch",
             many.len()
@@ -37,19 +37,19 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64) -> Reconciled {
     }
 }
 
-/* None: no user message carries that id */
-pub fn judge_by_id(messages: &[Value], id: &str) -> Option<Reconciled> {
+/* none: no user message carries that id */
+pub fn judge_by_id(messages: &[Value], id: &str, shown: &str) -> Option<Reconciled> {
     let index = messages.iter().position(|message| {
         kind(message) == Some("user") && message.get("id").and_then(Value::as_str) == Some(id)
     })?;
 
-    Some(after_prompt(&messages[index + 1..]))
+    Some(after_prompt(&messages[index + 1..], shown))
 }
 
-fn after_prompt(rest: &[Value]) -> Reconciled {
+fn after_prompt(rest: &[Value], shown: &str) -> Reconciled {
     for (index, message) in rest.iter().enumerate() {
         match kind(message) {
-            Some("idle") => return idle(message, &rest[..index]),
+            Some("idle") => return idle(message, &rest[..index], shown),
             Some("user") => return unknown("another prompt followed before the turn ended"),
             _ => {}
         }
@@ -57,18 +57,20 @@ fn after_prompt(rest: &[Value]) -> Reconciled {
 
     match rest.last() {
         None => unknown("OpenCode had not replied to the prompt"),
-        Some(last) if is_final_reply(last) => completed("OpenCode's last reply is complete", rest),
+        Some(last) if is_final_reply(last) => {
+            completed("OpenCode's last reply is complete", rest, shown)
+        }
         Some(_) => unknown("OpenCode was still working on the turn"),
     }
 }
 
-fn idle(message: &Value, turn: &[Value]) -> Reconciled {
+fn idle(message: &Value, turn: &[Value], shown: &str) -> Reconciled {
     let failure = error_text(message.get("error").unwrap_or(&Value::Null))
         .map(|error| format!(": {error:.200}"))
         .unwrap_or_default();
 
     match message.get("outcome").and_then(Value::as_str) {
-        Some("succeeded") => completed("OpenCode finished the turn", turn),
+        Some("succeeded") => completed("OpenCode finished the turn", turn, shown),
         Some("failed") => Reconciled::Interrupted {
             evidence: format!("OpenCode reports the turn failed{failure}"),
             text: None,
@@ -89,8 +91,8 @@ fn is_final_reply(message: &Value) -> bool {
         && message.get("error").is_none()
 }
 
-fn completed(evidence: &str, turn: &[Value]) -> Reconciled {
-    let mut text: String = turn
+fn completed(evidence: &str, turn: &[Value], shown: &str) -> Reconciled {
+    let text: String = turn
         .iter()
         .filter(|message| kind(message) == Some("assistant"))
         .filter_map(|message| message.get("content").and_then(Value::as_array))
@@ -98,6 +100,8 @@ fn completed(evidence: &str, turn: &[Value]) -> Reconciled {
         .filter(|item| item.get("type").and_then(Value::as_str) == Some("text"))
         .filter_map(|item| item.get("text").and_then(Value::as_str))
         .collect();
+
+    let mut text = text.strip_prefix(shown).unwrap_or(&text).to_owned();
 
     if text.len() > MAX_TEXT {
         let mut end = MAX_TEXT;
@@ -115,7 +119,7 @@ fn completed(evidence: &str, turn: &[Value]) -> Reconciled {
     }
 }
 
-/* /compact is a manual compaction, not a prompt */
+/* /compact triggers compaction without a user prompt */
 fn is_prompt(message: &Value, prompt: &str) -> bool {
     if is_compact_command(prompt) {
         return kind(message) == Some("compaction")

@@ -13,7 +13,7 @@ const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
 
 /* read-only: never opens pi's files for writing */
 pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconciled {
-    /* an account's sessions live under its own agent folder */
+    /* account sessions stay under their agent folder */
     let account_dirs = request.config_dir.clone().map(|agent| PiDirs {
         agent: Some(agent),
         ..dirs.clone()
@@ -50,13 +50,13 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
     match read_entries(&path) {
         Ok(Some(entries)) if entries.is_empty() => unknown("pi's history could not be read"),
         Ok(Some(entries)) if compacts => judge_compaction(&entries, dispatched),
-        Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched),
+        Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched, &request.shown_text),
         Ok(None) => unknown("pi's history is too long to check"),
         Err(error) => read_failed(&path, &error),
     }
 }
 
-/* None when over the read cap */
+/* none when over the read cap */
 fn read_entries(path: &Path) -> io::Result<Option<Vec<Entry>>> {
     if std::fs::metadata(path)?.len() > READ_CAP_BYTES {
         return Ok(None);

@@ -9,7 +9,7 @@ use crate::fake_opencode::{FakeOpenCode, collect, fake, fast_timeouts};
 
 const DISPATCHED: &str = "2026-10-24T12:00:00.000Z";
 
-fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
+pub fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
         started: false,
         steers: Vec::new(),

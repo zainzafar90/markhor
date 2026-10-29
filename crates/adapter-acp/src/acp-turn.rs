@@ -3,21 +3,16 @@ use std::time::Duration;
 use serde_json::json;
 use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
+use zenro_contract::stderr_drain::StderrDrain;
+use zenro_contract::stderr_tail::StderrTail;
 
-use crate::acp_auth::sign_in_message;
-use crate::acp_call::await_response;
 use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
-use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
-use crate::acp_mode::apply_mode;
-use crate::acp_model::apply_model;
 use crate::acp_process::ProcessGroup;
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
-use crate::acp_session::{OpenError, describe, open_session};
+use crate::acp_setup::prepare;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 use crate::acp_turn_explain::explain;
@@ -46,7 +41,7 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
     } = setup;
     let tail = StderrTail::default();
-    let drain = tokio::spawn(drain_stderr(pipes.stderr, tail.clone(), "acp"));
+    let mut drain = start_stderr(pipes.stderr, tail.clone());
     let mut conn = Conn::attach(pipes.stdin, pipes.stdout);
     let end = drive(&mut conn, &spec, &request, &events, &mut channels, timeouts).await;
     let graceful = end
@@ -54,7 +49,7 @@ pub async fn run_turn(setup: TurnSetup) {
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
     let died = !group.alive();
 
-    /* stdin EOF lets the agent save */
+    /* stdin eof lets the agent save */
     drop(conn);
 
     let grace = if graceful {
@@ -64,9 +59,7 @@ pub async fn run_turn(setup: TurnSetup) {
     };
     let cleanup = group.stop(grace, timeouts.kill_grace).await;
 
-    if tokio::time::timeout(DRAIN_BOUND, drain).await.is_err() {
-        tracing::debug!("agent stderr still open after its exit");
-    }
+    drain.settle(DRAIN_BOUND).await;
 
     let Some(end) = end else {
         return;
@@ -82,6 +75,17 @@ pub async fn run_turn(setup: TurnSetup) {
     }
 }
 
+fn start_stderr<R>(stderr: R, tail: StderrTail) -> StderrDrain
+where
+    R: tokio::io::AsyncRead + Unpin + Send + 'static,
+{
+    StderrDrain::start(stderr, tail, "acp")
+}
+
+#[cfg(test)]
+#[path = "acp-stderr-tests.rs"]
+mod stderr_tests;
+
 async fn drive(
     conn: &mut Conn,
     spec: &AcpAgentSpec,
@@ -90,53 +94,19 @@ async fn drive(
     channels: &mut Channels,
     timeouts: Timeouts,
 ) -> Option<TurnEnd> {
-    let caps = match handshake(conn, &spec.label, timeouts).await {
-        Ok(caps) => caps,
-        Err(end) => return Some(end),
-    };
-    let opened = match open_session(conn, &caps, request, &timeouts).await {
-        Ok(opened) => {
-            /* a load replays old mode updates; only newer ones count */
-            conn.watch.forget_mode();
-
-            opened
+    let (opened, held, caps) = tokio::select! {
+        result = prepare(conn, spec, request, events, timeouts) => match result {
+            Ok(prepared) => prepared,
+            Err(end) => return Some(end),
+        },
+        Ok(_) = channels.interrupt.wait_for(|stop| *stop) => {
+            return Some(TurnEnd::interrupted());
         }
-        Err(OpenError::Auth) => {
-            let text = sign_in_message(&spec.label, &spec.command, &caps.auth_methods);
-
-            return Some(TurnEnd::signed_out(text));
-        }
-        Err(OpenError::Failed(message)) => return Some(TurnEnd::failed(message)),
-    };
-    let started = AdapterEvent::SessionStarted {
-        native_session_id: NativeSessionId(opened.session_id.clone()),
-        model: opened
-            .current_model
-            .clone()
-            .unwrap_or_else(|| "default".to_owned()),
+        _ = channels.shutdown.changed() => return Some(TurnEnd::interrupted()),
+        _ = events.closed() => return None,
     };
 
-    events.send(started).await.ok()?;
-
-    if let Some(lost) = opened.lost.clone() {
-        events.send(AdapterEvent::Notice(lost)).await.ok()?;
-    }
-
-    if *channels.interrupt.borrow() {
-        return Some(TurnEnd::interrupted());
-    }
-
-    if let Err(message) = apply_model(conn, request.model.as_deref(), &opened, &timeouts).await {
-        return Some(TurnEnd::failed(message));
-    }
-
-    let ceiling = request.controls.permission_mode;
-    let held = match apply_mode(conn, (spec, &caps), ceiling, &opened, &timeouts).await {
-        Ok(held) => held,
-        Err(message) => return Some(TurnEnd::failed(message)),
-    };
-
-    /* a stop during setup must not be followed by a prompt */
+    /* setup cancellation forbids prompt dispatch */
     if *channels.interrupt.borrow() {
         return Some(TurnEnd::interrupted());
     }
@@ -164,18 +134,9 @@ async fn drive(
             TurnEndStatus::Interrupted,
             Some("adapter shut down".to_owned()),
         )),
-        PromptResult::CancelTimedOut => Some(TurnEnd::interrupted()),
+        PromptResult::CancelTimedOut => Some(TurnEnd::unknown(
+            "The agent did not confirm cancel; its work may have run.",
+        )),
         PromptResult::ConsumerGone => None,
     }
-}
-
-async fn handshake(conn: &mut Conn, label: &str, timeouts: Timeouts) -> Result<AgentCaps, TurnEnd> {
-    let id = conn.request("initialize", &initialize_params());
-    let reply = await_response(conn, id, timeouts.initialize, |_, _| {}).await;
-    let result = reply.map_err(|error| match error.is_auth_required() {
-        true => TurnEnd::signed_out(format!("Sign in to {label}.")),
-        false => TurnEnd::failed(describe("initialize", &error)),
-    })?;
-
-    parse_init(&result).map_err(TurnEnd::failed)
 }

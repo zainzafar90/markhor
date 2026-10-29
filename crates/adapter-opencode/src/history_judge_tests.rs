@@ -20,7 +20,7 @@ fn assistant(text: &str, finish: &str) -> Value {
 }
 
 fn outcome(messages: &[Value]) -> ReconcileOutcome {
-    judge(messages, "go", SINCE).outcome()
+    judge(messages, "go", SINCE, "").outcome()
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn a_failed_idle_names_its_error() {
     });
 
     assert_eq!(
-        judge(&[user("go", 1_500.0), idle], "go", SINCE),
+        judge(&[user("go", 1_500.0), idle], "go", SINCE, ""),
         Reconciled::Interrupted {
             evidence: "OpenCode reports the turn failed: Bad key".to_owned(),
             text: None,
@@ -81,6 +81,7 @@ fn completed_text_is_capped_at_a_char_boundary() {
         &[user("go", 1_500.0), assistant(&long, "stop")],
         "go",
         SINCE,
+        "",
     );
 
     let Reconciled::Completed {

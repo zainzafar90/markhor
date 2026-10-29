@@ -34,7 +34,7 @@ fn result(call: &str) -> Entry {
 }
 
 fn verdict(entries: &[Entry]) -> Reconciled {
-    judge(entries, "go", DISPATCH)
+    judge(entries, "go", DISPATCH, "")
 }
 
 #[test]
