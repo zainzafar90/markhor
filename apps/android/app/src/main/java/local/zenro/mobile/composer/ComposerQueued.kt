@@ -56,13 +56,16 @@ fun resolutionLabel(action: SendResolution, state: SendState): String = when (ac
     SendResolution.MARK_DONE -> "Mark done"
     SendResolution.SEND_AS_NEW -> "Send again"
     SendResolution.CANCEL -> if (state == SendState.QUEUED) "Remove" else "Cancel"
+    SendResolution.STOP -> "Stop"
+    SendResolution.DISCARD -> "Discard"
 }
 
 private fun queuedLine(message: QueuedMessage): String {
     val files = if (message.attachments > 0u) " (+${message.attachments} files)" else ""
     val note = when (message.state) {
         SendState.FAILED -> "Failed. "
-        SendState.UNCONFIRMED -> "Unconfirmed. "
+        SendState.UNCONFIRMED -> "Not confirmed. "
+        SendState.CHECKING -> "Checking. "
         SendState.DISPATCH_UNKNOWN -> "May have run. "
         else -> ""
     }

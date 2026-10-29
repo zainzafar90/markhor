@@ -20,9 +20,31 @@ impl ChatCtx {
     }
 
     pub fn pinned(&self) -> Result<Pinned, CoreError> {
-        self.fence()?;
+        self.identity().map(|(pinned, _)| pinned)
+    }
 
-        self.session.transport()
+    /* generation, transport and token are read as one value */
+    pub fn identity(&self) -> Result<(Pinned, String), CoreError> {
+        let state = self.session.lock();
+
+        if state.pairing_gen != self.epoch {
+            return Err(CoreError::Unpaired);
+        }
+
+        let transport = state.transport.clone().ok_or(CoreError::Unpaired)?;
+        let token = state
+            .pairing
+            .as_ref()
+            .and_then(|pairing| pairing.token.clone())
+            .unwrap_or_default();
+
+        Ok((
+            Pinned {
+                transport,
+                epoch: state.epoch,
+            },
+            token,
+        ))
     }
 
     pub fn origin(&self) -> Option<String> {
@@ -124,7 +146,7 @@ impl ChatCtx {
         learn_turn(&mut state);
         reproject(&self.id, &mut state, None);
         drop(state);
-        self.changed(&[ChatChange::Rows, ChatChange::Header]);
+        self.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);
 
         Ok(())
     }

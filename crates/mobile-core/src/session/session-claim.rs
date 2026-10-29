@@ -34,6 +34,15 @@ pub fn prepare_storage(vault: &dyn CredentialVault) -> Result<(), CoreError> {
     vault.save(saved.unwrap_or(tombstone)).map_err(storage)
 }
 
+pub(crate) fn unwiped(error: CoreError) -> CoreError {
+    tracing::warn!(class = error.class(), "an earlier wipe is still owed");
+
+    CoreError::Storage {
+        transient: true,
+        reason: "Could not clear the previous pairing's data on this phone.".to_owned(),
+    }
+}
+
 fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
     let all: Vec<&str> = secrets
         .iter()
@@ -45,11 +54,21 @@ fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
 }
 
 impl Session {
-    fn adopt(self: &Arc<Self>, pairing: &Pairing, http: HttpTransport) -> Result<(), CoreError> {
+    pub(crate) fn adopt(
+        self: &Arc<Self>,
+        pairing: &Pairing,
+        http: HttpTransport,
+    ) -> Result<(), CoreError> {
         let vault = self
             .vault
             .as_ref()
             .ok_or_else(|| CoreError::internal("no vault"))?;
+        let _pairing = self.pairing_lock();
+
+        if self.wipe_owed() {
+            self.pay_wipe().map_err(unwiped)?;
+        }
+
         let _gate = self
             .vault_gate
             .lock()
@@ -84,7 +103,7 @@ impl Session {
 
         self.blocking(move || owed.settle_owed_wipe())
             .await
-            .map_err(|error| scrub_all(error, &secrets, &[]))?;
+            .map_err(unwiped)?;
         self.blocking(move || prepare_storage(vault.as_ref()))
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;

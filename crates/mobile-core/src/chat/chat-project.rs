@@ -1,5 +1,5 @@
 use crate::chat::chat_project_rows::single;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use zenro_contract::block::{Block, BlockKind};
 
@@ -18,7 +18,6 @@ pub struct Env<'a> {
     /* the assistant block still receiving text */
     pub streaming: Option<&'a str>,
     pub streams: &'a mut HashMap<String, RichStream>,
-    pub uncertain: &'a HashSet<String>,
 }
 
 fn tool_line(block: &Block) -> Option<ToolLine> {

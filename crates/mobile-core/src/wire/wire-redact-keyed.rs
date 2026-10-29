@@ -97,17 +97,16 @@ pub fn mask_keyed(text: &str) -> String {
             i += 1;
         }
 
-        if i < chars.len() && (chars[i] == '"' || chars[i] == '\'') {
-            out.push(chars[i]);
+        let quote = chars.get(i).copied().filter(|c| *c == '"' || *c == '\'');
+
+        if let Some(quote) = quote {
+            out.push(quote);
             i += 1;
         }
 
         let start = i;
-        let whole_line = header && start < chars.len();
 
-        while i < chars.len() && !ends_value(chars[i], whole_line) {
-            i += 1;
-        }
+        i = value_end(&chars, start, quote, header && start < chars.len());
 
         if i > start {
             out.push_str(HIDDEN);
@@ -115,6 +114,26 @@ pub fn mask_keyed(text: &str) -> String {
     }
 
     out
+}
+
+/* a quoted value runs to its closing quote, spaces included */
+fn value_end(chars: &[char], start: usize, quote: Option<char>, whole_line: bool) -> usize {
+    let mut at = start;
+
+    while at < chars.len() {
+        let c = chars[at];
+
+        match quote {
+            Some(_) if c == '\\' => at += 1,
+            Some(quote) if c == quote => break,
+            None if ends_value(c, whole_line) => break,
+            _ => {}
+        }
+
+        at += 1;
+    }
+
+    at.min(chars.len())
 }
 
 /* a header value never starts on the next line */

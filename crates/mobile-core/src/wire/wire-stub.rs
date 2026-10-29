@@ -40,11 +40,14 @@ impl Stub {
     }
 
     pub fn send(&self, request: &Request) -> Result<Reply, String> {
-        let mut seen = self.seen.lock().unwrap_or_else(PoisonError::into_inner);
+        let count = {
+            let mut seen = self.seen.lock().unwrap_or_else(PoisonError::into_inner);
 
-        seen.push(request.clone());
+            seen.push(request.clone());
+            seen.len()
+        };
 
-        (self.script)(request, seen.len())
+        (self.script)(request, count)
     }
 }
 

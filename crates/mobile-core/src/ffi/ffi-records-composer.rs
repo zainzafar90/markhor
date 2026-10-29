@@ -15,11 +15,16 @@ pub enum SteerAvailability {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum SendResolution {
+    /* the same id again, or the derived id after a failed run */
     Retry,
     MarkDone,
     Cancel,
-    /* the same text under a fresh command id */
+    /* cancel the unknown one, then send its text under a derived id */
     SendAsNew,
+    /* stop sending an unacknowledged message */
+    Stop,
+    /* let go of an unacknowledged message the server does not hold */
+    Discard,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

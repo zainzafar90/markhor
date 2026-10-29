@@ -1,35 +1,27 @@
 use serde::{Deserialize, Serialize};
 use zenro_contract::command::SubmitCommand;
-use zenro_contract::ids::CommandId;
 
-/* only Deliver is ever sent; the rest are durable records of a decision */
+/* Deliver is retried by the worker; Held waits for the user */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Disposition {
+pub enum Phase {
     #[default]
     Deliver,
-    MayHaveRun,
-    ResolvePending,
-    CancelledUnknown,
-    Done,
+    Held,
 }
 
-impl Disposition {
-    pub fn settled(self) -> bool {
-        !matches!(self, Self::Deliver | Self::ResolvePending)
-    }
-}
-
-/* a send saved before its first POST, retried with the same command id */
+/* a send the server has not acknowledged, kept under its command id */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StoredSend {
     pub origin: String,
     pub conversation_id: String,
     pub command: SubmitCommand,
     #[serde(default)]
-    pub disposition: Disposition,
+    pub phase: Phase,
     #[serde(default)]
-    pub replaced_by: Option<CommandId>,
+    pub attempt: u64,
+    #[serde(skip)]
+    pub in_flight: bool,
 }
 
 impl StoredSend {
@@ -38,33 +30,13 @@ impl StoredSend {
             origin,
             conversation_id,
             command,
-            disposition: Disposition::Deliver,
-            replaced_by: None,
+            phase: Phase::Deliver,
+            attempt: 0,
+            in_flight: false,
         }
     }
-}
 
-/* did a replacement already exist for the original */
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Bound {
-    New,
-    Again(CommandId),
-}
-
-const MAX_SETTLED: usize = 64;
-
-pub fn trim(items: &mut Vec<StoredSend>) {
-    let settled = items
-        .iter()
-        .filter(|each| each.disposition.settled())
-        .count();
-    let mut drop = settled.saturating_sub(MAX_SETTLED);
-
-    items.retain(|each| {
-        let old = drop > 0 && each.disposition.settled();
-
-        drop -= usize::from(old);
-
-        !old
-    });
+    pub fn id(&self) -> String {
+        self.command.command_id.to_string()
+    }
 }

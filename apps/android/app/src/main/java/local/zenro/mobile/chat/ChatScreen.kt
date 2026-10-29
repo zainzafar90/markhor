@@ -61,7 +61,7 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
-    val rowActions = remember(chat) { rowActions(chat, { sheet = it }, onOpenChat) }
+    val rowActions = remember(chat, composer) { rowActions(composer, chat, { sheet = it }, onOpenChat) }
 
     DisposableEffect(chat) {
         chat.start()
@@ -95,12 +95,12 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
     ChatSheetHost(sheet, model, chat, actions) { sheet = ChatSheet.None }
 }
 
-private fun rowActions(chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
+private fun rowActions(composer: ComposerModel, chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(
     tool = { show(ChatSheet.Tool(it)) },
     copy = { show(ChatSheet.Copy(it)) },
     approval = { show(ChatSheet.Approval(it)) },
     question = { show(ChatSheet.Question(it)) },
-    resolve = { id, action -> appScope.launch { ChatActions(chat.handle).resolve(id, action) } },
+    resolve = composer::resolve,
     openChat = openChat,
     updating = { chat.header?.updating == true },
     reasoningOpen = { chat.reasoningOpen[it] == true },

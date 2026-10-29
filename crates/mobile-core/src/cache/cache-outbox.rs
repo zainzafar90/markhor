@@ -1,16 +1,17 @@
 use std::sync::{Mutex, PoisonError};
 
 use crate::cache::cache_file::{read_json, remove, write_json};
-use crate::cache::cache_outbox_record::trim;
-pub use crate::cache::cache_outbox_record::{Bound, Disposition, StoredSend};
+pub use crate::cache::cache_outbox_record::{Phase, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
 const FILE: &str = "outbox.json";
+const MAX_UNACKED: usize = 200;
 
 #[derive(Default)]
 pub(crate) struct State {
     pub(crate) items: Option<Vec<StoredSend>>,
     pub(crate) generation: u64,
+    pub(crate) attempts: u64,
 }
 
 pub struct OutboxStore {
@@ -24,6 +25,10 @@ impl OutboxStore {
             dir,
             state: Mutex::default(),
         }
+    }
+
+    pub(crate) fn lock(&self) -> std::sync::MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     pub(crate) fn items<'a>(
@@ -49,9 +54,8 @@ impl OutboxStore {
     pub(crate) fn publish(
         &self,
         state: &mut State,
-        mut next: Vec<StoredSend>,
+        next: Vec<StoredSend>,
     ) -> Result<(), CoreError> {
-        trim(&mut next);
         self.save(&next)?;
         state.items = Some(next);
 
@@ -59,14 +63,12 @@ impl OutboxStore {
     }
 
     pub fn generation(&self) -> u64 {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .generation
+        self.lock().generation
     }
 
-    pub fn add(&self, item: StoredSend, generation: u64) -> Result<(), CoreError> {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+    /* false: the id is already held, so nothing changed */
+    pub fn add(&self, mut item: StoredSend, generation: u64) -> Result<bool, CoreError> {
+        let mut state = self.lock();
 
         if state.generation != generation {
             return Err(CoreError::Unpaired);
@@ -74,60 +76,37 @@ impl OutboxStore {
 
         let mut next = self.items(&mut state)?.clone();
 
-        next.retain(|each| each.command.command_id != item.command.command_id);
-        next.push(item);
-        self.publish(&mut state, next)
-    }
-
-    pub fn remove(&self, command_id: &str) -> Result<(), CoreError> {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let mut next = self.items(&mut state)?.clone();
-        let before = next.len();
-
-        next.retain(|each| each.command.command_id.to_string() != command_id);
-
-        if next.len() == before {
-            return Ok(());
+        if next.iter().any(|each| each.id() == item.id()) {
+            return Ok(false);
         }
 
-        self.publish(&mut state, next)
+        if next.len() >= MAX_UNACKED {
+            return Err(CoreError::invalid(
+                "Too many messages are waiting to send. Wait for them or discard some.",
+            ));
+        }
+
+        state.attempts += 1;
+        item.attempt = state.attempts;
+        next.push(item);
+        self.publish(&mut state, next)?;
+
+        Ok(true)
     }
 
-    fn of_origin(&self, origin: &str, deliver: bool) -> Result<Vec<StoredSend>, CoreError> {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
+        let mut state = self.lock();
 
         Ok(self
             .items(&mut state)?
             .iter()
             .filter(|each| each.origin == origin)
-            .filter(|each| (each.disposition == Disposition::Deliver) == deliver)
             .cloned()
             .collect())
     }
 
-    /* the sends still to be delivered */
-    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
-        self.of_origin(origin, true)
-    }
-
-    /* decisions kept as records: never sent, shown as what they were */
-    pub fn records(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
-        self.of_origin(origin, false)
-    }
-
-    pub fn deliverable(&self, command_id: &str) -> bool {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-
-        self.items(&mut state).is_ok_and(|items| {
-            items.iter().any(|each| {
-                each.command.command_id.to_string() == command_id
-                    && each.disposition == Disposition::Deliver
-            })
-        })
-    }
-
     pub fn wipe(&self) -> Result<(), CoreError> {
-        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut state = self.lock();
 
         state.generation += 1;
         state.items = Some(Vec::new());

@@ -117,14 +117,14 @@ final class ChatUserCell: UICollectionViewCell {
 enum ChatSendStateText {
     static func label(_ state: SendState) -> String? {
         switch state {
-        case .sending: "Sending"
+        case .sending: "Sending…"
         case .queued: "Queued"
         case .steering: "Steering"
         case .failed: "Not sent."
-        case .unconfirmed: "Sent. Waiting for the server."
+        case .unconfirmed: "Not confirmed."
+        case .checking: "Checking…"
         case .dispatchUnknown: "May have run."
         case .cancelled: "Cancelled."
-        case .cancelledUnknown: "Cancelled. May have run."
         case .sent: nil
         }
     }
@@ -132,7 +132,9 @@ enum ChatSendStateText {
     /* mirrors the core's allowed actions per state */
     static func actions(_ state: SendState) -> [SendResolution] {
         switch state {
-        case .failed, .unconfirmed: [.retry, .cancel]
+        case .sending: [.stop]
+        case .unconfirmed: [.retry, .discard]
+        case .failed: [.retry]
         case .dispatchUnknown: [.markDone, .sendAsNew, .cancel]
         default: []
         }
@@ -146,6 +148,8 @@ extension SendResolution {
         case .markDone: "Mark done"
         case .sendAsNew: "Send again"
         case .cancel: "Cancel"
+        case .stop: "Stop"
+        case .discard: "Discard"
         }
     }
 }

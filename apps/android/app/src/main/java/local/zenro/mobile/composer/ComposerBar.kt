@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,7 +30,6 @@ import local.zenro.mobile.design.ZText
 fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onSheet: (ChatSheet) -> Unit) {
     val colors = Design.colors
     val haptics = LocalHaptics.current
-    val scope = rememberCoroutineScope()
     var focused by remember { mutableStateOf(false) }
     val ready = model.staged.count { it.id != null }
     val state = remember(chat.composerTick, model.text, ready) { model.state() }
@@ -51,7 +49,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        state?.let { ComposerQueued(it.queued, { id, action -> scope.launchResolve(actions, id, action) }, { id -> scope.launchSendNow(actions, id, expectedRunId(it, SendMode.QUEUE)) }) }
+        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }) }
 
         draftProblem?.let { ZText("Drafts are not being saved on this phone.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 

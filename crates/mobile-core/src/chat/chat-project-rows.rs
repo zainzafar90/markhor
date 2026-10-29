@@ -1,12 +1,11 @@
 use crate::chat::chat_project_bits::{ended, items, send_state, tokens, view};
 use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
 use zenro_contract::event::ApprovalStatus;
 use zenro_contract::handoff::SwitchKind;
 use zenro_contract::question::QuestionStatus;
 
 use crate::chat::chat_project::Env;
-use crate::ffi::ffi_records_chat::{AskState, RowBody, SendState};
+use crate::ffi::ffi_records_chat::{AskState, RowBody};
 use crate::rich::rich_stream::render;
 
 pub fn first_line(text: &str) -> String {
@@ -16,17 +15,6 @@ pub fn first_line(text: &str) -> String {
         .unwrap_or_default();
 
     line.trim().chars().take(80).collect()
-}
-
-fn user_state(status: CommandStatus, block: &Block, env: &Env) -> SendState {
-    let uncertain = block
-        .command_id
-        .is_some_and(|id| env.uncertain.contains(&id.to_string()));
-
-    match send_state(status) {
-        SendState::Cancelled if uncertain => SendState::CancelledUnknown,
-        other => other,
-    }
 }
 
 pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
@@ -42,7 +30,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         } => RowBody::User {
             text: text.clone(),
             attachments: attachments.iter().map(view).collect(),
-            state: user_state(*status, block, env),
+            state: send_state(*status),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
         },

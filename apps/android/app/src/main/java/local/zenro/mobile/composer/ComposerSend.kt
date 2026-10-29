@@ -22,26 +22,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import local.zenro.mobile.chat.ChatActions
 import local.zenro.mobile.core.ComposerState
 import local.zenro.mobile.core.SendMode
-import local.zenro.mobile.core.SendResolution
 import local.zenro.mobile.core.SteerAvailability
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Icon
 import local.zenro.mobile.design.ZIcon
 import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
-
-fun CoroutineScope.launchSendNow(actions: ChatActions, id: String, runId: String?) {
-    launch { actions.sendNow(id, runId) }
-}
-
-fun CoroutineScope.launchResolve(actions: ChatActions, id: String, action: SendResolution) {
-    launch { actions.resolve(id, action) }
-}
 
 fun steerReady(state: ComposerState): Boolean = state.steer is SteerAvailability.Ready
 

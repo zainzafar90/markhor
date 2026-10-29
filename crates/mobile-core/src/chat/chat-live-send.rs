@@ -44,8 +44,8 @@ impl ChatCtx {
         ))
     }
 
-    /* disk first, so a send the user was told about survives a kill */
-    pub fn persist_send(&self, item: &StoredSend) -> Result<(), CoreError> {
+    /* disk first, so a send the user was told about survives a kill; false: already held */
+    pub fn persist_send(&self, item: &StoredSend) -> Result<bool, CoreError> {
         let generation = self.fenced_generation()?;
 
         self.session.outbox.add(item.clone(), generation)
@@ -63,14 +63,35 @@ impl ChatCtx {
     pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
         let item = self.stored(command)?;
 
-        self.persist_send(&item)?;
-        self.start_pending(item);
+        if self.persist_send(&item)? {
+            self.start_pending(&item);
+        }
 
         Ok(())
     }
 
+    /* a follow-up under a derived id is sent once, however often it is asked for */
+    pub fn queue_once(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
+        let id = command.command_id;
+        let state = self.lock();
+        let known = state
+            .live
+            .pending
+            .iter()
+            .any(|each| each.command.command_id == id)
+            || state.live.blocks.get(&format!("cmd:{id}")).is_some();
+
+        drop(state);
+
+        if known {
+            return Ok(());
+        }
+
+        self.queue_pending(command)
+    }
+
     /* the saved send gets its row and its delivery */
-    pub fn start_pending(self: &Arc<Self>, item: StoredSend) {
+    pub fn start_pending(self: &Arc<Self>, item: &StoredSend) {
         let mut state = self.lock();
 
         state.live.pending.push(Pending {
@@ -80,7 +101,7 @@ impl ChatCtx {
         reproject_pending(&self.id, &mut state);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
-        self.session.run_outbox_item(item, self.epoch);
+        self.session.wake_delivery();
     }
 
     pub async fn send_real(

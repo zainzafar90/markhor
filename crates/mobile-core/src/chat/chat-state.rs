@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::event::EventEnvelope;
@@ -37,8 +37,8 @@ pub struct Live {
     /* events were dropped while the page loaded; that page is stale */
     pub overflowed: bool,
     pub pending: Vec<Pending>,
-    /* commands cancelled while the server could not say if they ran */
-    pub uncertain: HashSet<String>,
+    /* commands whose rows the server sent, until the outbox lets go */
+    pub held_by_server: Vec<String>,
     pub streaming: Option<String>,
     pub failure: Option<String>,
 }
