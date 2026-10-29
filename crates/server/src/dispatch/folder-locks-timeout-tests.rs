@@ -18,7 +18,7 @@ async fn a_save_lock_deadline_returns_git_busy_without_releasing_the_holder() {
     assert_eq!(error.code(), ErrorCode::GitBusy);
     assert!(
         locks
-            .claim_unless_held("/save", async { () })
+            .claim_unless_held("/save", async {})
             .await
             .unwrap()
             .is_none()

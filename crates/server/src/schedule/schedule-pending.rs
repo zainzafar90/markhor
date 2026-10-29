@@ -49,6 +49,29 @@ pub fn retry_pending(conn: &Connection) -> Result<Vec<Claim>, OpError> {
     Ok(claims)
 }
 
+pub async fn recover(app: &Arc<App>) -> Result<(), OpError> {
+    let (failed, settled, retries) = app
+        .store
+        .write(|tx| {
+            Ok((
+                fail_pending(tx, "server restarted")?,
+                sync_open_runs(tx)?,
+                crate::schedule::pending::retry_pending(tx)?,
+            ))
+        })
+        .await?;
+
+    for claim in retries {
+        tokio::spawn(send_claimed(app.clone(), claim));
+    }
+
+    if failed + settled > 0 {
+        tracing::info!(failed, settled, "settled scheduled runs at boot");
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -97,27 +120,4 @@ mod tests {
         );
         assert_eq!(retries[0].run.ended_at, None);
     }
-}
-
-pub async fn recover(app: &Arc<App>) -> Result<(), OpError> {
-    let (failed, settled, retries) = app
-        .store
-        .write(|tx| {
-            Ok((
-                fail_pending(tx, "server restarted")?,
-                sync_open_runs(tx)?,
-                crate::schedule::pending::retry_pending(tx)?,
-            ))
-        })
-        .await?;
-
-    for claim in retries {
-        tokio::spawn(send_claimed(app.clone(), claim));
-    }
-
-    if failed + settled > 0 {
-        tracing::info!(failed, settled, "settled scheduled runs at boot");
-    }
-
-    Ok(())
 }

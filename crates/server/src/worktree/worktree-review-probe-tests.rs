@@ -86,7 +86,7 @@ async fn older_git_probe() {
 
     for _ in 0..2 {
         let counts = crate::worktree::status_batch::unpushed_counts(
-            &[record.clone()],
+            std::slice::from_ref(&record),
             std::sync::Arc::new(tokio::sync::Semaphore::new(8)),
         )
         .await;
