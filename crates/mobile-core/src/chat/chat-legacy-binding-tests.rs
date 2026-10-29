@@ -43,17 +43,22 @@ async fn a_legacy_binding_survives_the_server_row_and_blocks_send_again() {
         CommandStatus::DispatchUnknown,
     )]));
 
-    let state = ctx.lock();
-    let row = state.rows.get(&format!("cmd:{ORIGINAL}")).map(|r| &r.body);
+    let replaced = {
+        let state = ctx.lock();
 
-    assert!(matches!(
-        row,
-        Some(RowBody::User {
-            state: SendState::UnknownReplaced,
-            ..
-        })
-    ));
-    drop(state);
+        matches!(
+            state
+                .rows
+                .get(&format!("cmd:{ORIGINAL}"))
+                .map(|row| &row.body),
+            Some(RowBody::User {
+                state: SendState::UnknownReplaced,
+                ..
+            })
+        )
+    };
+
+    assert!(replaced);
 
     let result = ctx.resolve_real(ORIGINAL, SendResolution::SendAsNew).await;
 
