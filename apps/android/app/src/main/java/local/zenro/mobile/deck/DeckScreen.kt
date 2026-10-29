@@ -82,10 +82,10 @@ private fun DeckSheets(
         is Sheet.Approval -> {
             val card = cards.firstOrNull { it.id == sheet.chatId }
 
-            AskApprovalSheet(model, sheet.chatId, card?.title ?: "Approval", card?.projectName, onClose)
+            AskApprovalSheet(model, sheet.chatId, card?.title ?: "Approval", card?.projectName, card?.ask?.approvalId, onClose)
         }
         is Sheet.Stop -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckStopSheet(model, it, flash, onClose) }
-        is Sheet.Question -> AskQuestionSheet(model, sheet.chatId, onClose)
+        is Sheet.Question -> AskQuestionSheet(model, sheet.chatId, cards.firstOrNull { it.id == sheet.chatId }, onClose)
         is Sheet.Peek -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckPeekSheet(it, actions, onClose) }
     }
 }

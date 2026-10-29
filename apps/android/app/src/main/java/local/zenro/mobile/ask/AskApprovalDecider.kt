@@ -18,6 +18,7 @@ import local.zenro.mobile.design.Haptics
 class ApprovalDecider(
     private val model: ZenroModel,
     private val chatId: String,
+    private val knownId: String?,
     private val detail: ApprovalDetail?,
     private val haptics: Haptics,
     private val scope: CoroutineScope,
@@ -36,7 +37,7 @@ class ApprovalDecider(
         busy = true
         error = null
         scope.launch {
-            val id = detail?.approvalId ?: model.approvalDetail(chatId).fold({ it.approvalId }, { fail(it); null })
+            val id = if (allow) detail?.approvalId else denyId()
 
             if (id != null) {
                 send(id, allow)
@@ -45,6 +46,10 @@ class ApprovalDecider(
             busy = false
         }
     }
+
+    /* the card's id needs no detail; the fetch is a fallback only */
+    private suspend fun denyId(): String? =
+        knownId ?: detail?.approvalId ?: model.approvalDetail(chatId).fold({ it.approvalId }, { fail(it); null })
 
     private suspend fun send(id: String, allow: Boolean) {
         model.decideApproval(id, allow).fold(
@@ -71,10 +76,11 @@ class ApprovalDecider(
 fun rememberApprovalDecider(
     model: ZenroModel,
     chatId: String,
+    knownId: String?,
     detail: ApprovalDetail?,
     haptics: Haptics,
     scope: CoroutineScope,
     onClose: () -> Unit,
-): ApprovalDecider = remember(model, chatId, detail, haptics) {
-    ApprovalDecider(model, chatId, detail, haptics, scope, onClose)
+): ApprovalDecider = remember(model, chatId, knownId, detail, haptics) {
+    ApprovalDecider(model, chatId, knownId, detail, haptics, scope, onClose)
 }

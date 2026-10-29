@@ -28,13 +28,13 @@ import local.zenro.mobile.design.agentLabel
 
 /* title and project come from the card, so the sheet frames before detail loads */
 @Composable
-fun AskApprovalSheet(model: ZenroModel, chatId: String, title: String, project: String?, onClose: () -> Unit) {
+fun AskApprovalSheet(model: ZenroModel, chatId: String, title: String, project: String?, approvalId: String?, onClose: () -> Unit) {
     var attempt by remember { mutableIntStateOf(0) }
     val load by rememberLoad(chatId to attempt, { model.approvalDetail(chatId) }, ::describe)
     val detail = (load as? Load.Ready)?.value
     val inbox by model.inbox.collectAsState()
     val reached = rememberReachedEnd(chatId to attempt)
-    val decider = rememberApprovalDecider(model, chatId, detail, LocalHaptics.current, rememberCoroutineScope(), onClose)
+    val decider = rememberApprovalDecider(model, chatId, approvalId, detail, LocalHaptics.current, rememberCoroutineScope(), onClose)
 
     ZSheet(onClose) {
         SheetHeader(detail?.chatTitle ?: title, contextLine(detail?.projectName ?: project, detail?.agent?.let(::agentLabel)), onClose)

@@ -19,6 +19,7 @@ import local.zenro.mobile.core.ClientListener
 import local.zenro.mobile.core.ConnectionState
 import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.core.InboxSnapshot
+import local.zenro.mobile.core.QuestionDetail
 import local.zenro.mobile.core.UsageIsland
 import local.zenro.mobile.core.ZenroClient
 import local.zenro.mobile.pair.PairVault
@@ -106,7 +107,8 @@ class ZenroModel(private val app: Application) : ClientListener {
     suspend fun decideApproval(approvalId: String, allow: Boolean) =
         call("decide approval") { it.decideApproval(approvalId, allow) }
 
-    suspend fun questionDetail(chatId: String) = call("question detail") { it.questionDetail(chatId) }
+    suspend fun questionDetail(chatId: String): Result<QuestionDetail> =
+        demoQuestionGate(launch) ?: call("question detail") { it.questionDetail(chatId) }
 
     suspend fun answerQuestion(questionId: String, answers: List<AnswerInput>) =
         call("answer question") { it.answerQuestion(questionId, answers) }
