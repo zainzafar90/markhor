@@ -62,22 +62,6 @@
   font-size: var(--text-sm);
 }
 
-.onboarding-stage {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  height: 218px;
-  margin-bottom: var(--space-3);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
-.onboarding-stage .iso-figure {
-  position: relative;
-  z-index: 1;
-  width: 620px;
-}
-
 .onboarding-chips {
   display: flex;
   flex-wrap: wrap;
@@ -99,21 +83,6 @@
   color: var(--text-muted);
   font-size: 12px;
   white-space: nowrap;
-}
-
-.onboarding-project {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.onboarding-project-art {
-  display: flex;
-  justify-content: center;
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg-raised);
 }
 
 .onboarding-project-main {
@@ -142,18 +111,5 @@
 @media (max-width: 760px) {
   .onboarding-options {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .onboarding-project {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .onboarding-stage {
-    height: auto;
-    aspect-ratio: 620 / 218;
-  }
-
-  .onboarding-stage .iso-figure {
-    width: 100%;
   }
 }

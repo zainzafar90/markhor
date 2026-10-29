@@ -36,7 +36,6 @@ export type FrameProps = {
   titleMark?: ReactNode;
   line: string;
   field: FieldVariant | null;
-  art?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 };
@@ -52,7 +51,6 @@ export function OnboardingFrame(props: FrameProps): ReactElement {
       <div className="onboarding-main">
         {props.position && <PhoneProgress position={props.position} />}
         <section className="onboarding-body" key={props.step} aria-labelledby="onboarding-title">
-          {props.art}
           <h1 id="onboarding-title" ref={focusHeading} tabIndex={-1} className="onboarding-title">
             {props.titleMark}
             {props.title}
