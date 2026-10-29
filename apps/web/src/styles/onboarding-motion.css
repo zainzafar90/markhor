@@ -1,4 +1,4 @@
-/* theme crossfade; zero specificity so a component's own transition wins */
+/* theme crossfade; zero specificity lets components override */
 :where(.onboarding) * {
   transition:
     background-color var(--motion-pane) linear,
@@ -8,7 +8,6 @@
     stroke var(--motion-pane) linear;
 }
 
-/* a token drops, then its light fades on; each socket a beat after the last */
 .dock-token {
   transition:
     transform var(--motion-token) var(--ease-token) calc(var(--n, 0) * var(--motion-stagger)),
@@ -35,7 +34,6 @@
   transition-delay: calc(var(--n, 0) * var(--motion-stagger) + var(--motion-token));
 }
 
-/* the picked drawer slides out */
 .cabinet-drawer {
   transition: transform var(--motion-drawer) var(--ease-token);
 }
@@ -44,7 +42,6 @@
   transform: translate(calc(var(--slide-x) * 1px), calc(var(--slide-y) * 1px));
 }
 
-/* the first card drops into slot one like a token */
 .rack-card {
   transition:
     transform var(--motion-token) var(--ease-token),
@@ -63,10 +60,16 @@
 
 .iso-dots circle[data-pulse] {
   animation: iso-pulse var(--motion-blink) steps(1, end) infinite;
-  animation-delay: var(--pulse-at);
 }
 
-/* a dimmed machine: asleep or out of reach */
+.iso-dots circle[data-pulse="1"] {
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+.iso-dots circle[data-pulse="2"] {
+  animation-delay: calc(var(--motion-stagger) * 4);
+}
+
 .machine-figure[data-dim="true"] {
   opacity: 0.6;
   transition: opacity var(--motion-light) linear;

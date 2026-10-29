@@ -135,7 +135,6 @@ function fillOf(
   return [pathOf(oriented(top), true), pathOf(oriented(bottom), true), ...quads].join("");
 }
 
-/* a prism: the ring lifted from z by height, shaded by facing */
 export function extrude(
   ring: readonly Vec2[],
   z: number,

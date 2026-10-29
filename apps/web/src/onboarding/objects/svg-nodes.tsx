@@ -10,7 +10,6 @@ function render(node: SvgNode, key: number): ReactElement {
   return createElement(node.tag, { ...node.props, key }, ...children);
 }
 
-/* parsed art as real elements: nothing is ever set as markup */
 export function SvgNodes(props: { nodes: readonly SvgNode[] }): ReactElement {
   return <>{props.nodes.map((node, index) => render(node, index))}</>;
 }

@@ -7,9 +7,7 @@ import { rackBase, rackCard } from "./done-card-rack.ts";
 import { inkOf } from "./look-monitor-screen.ts";
 import { lookMonitor } from "./look-monitor.ts";
 import { lookTile } from "./look-tile.ts";
-import { machineLaptop } from "./machine-laptop.ts";
 import { machineMiniPc } from "./machine-minipc.ts";
-import { machineRack } from "./machine-rack.ts";
 import { cabinetBase, cabinetDrawer, drawerSlide } from "./project-cabinet.ts";
 import { parseSvg, type SvgNode } from "./svg-markup.ts";
 import { welcomePlaque } from "./welcome-plaque.ts";
@@ -45,20 +43,15 @@ test("the Look objects draw", () => {
   }
 });
 
-test("the three machines draw in every look", () => {
-  assertDrawn(machineLaptop(true, SIZE).body);
-  assertDrawn(machineLaptop(false, SIZE).body);
-  assertDrawn(machineMiniPc(true, SIZE).body);
-  assertDrawn(machineMiniPc(false, SIZE).body);
-
+test("the computer draws in every look", () => {
   for (const look of ["awake", "checking", "dark"] as const) {
-    assertDrawn(machineRack(look, SIZE).body);
+    assertDrawn(machineMiniPc(look, SIZE).body);
   }
 });
 
-test("a machine being asked blinks its lights, and a steady one does not", () => {
-  assert.match(machineRack("checking", SIZE).body, /data-pulse/);
-  assert.doesNotMatch(machineRack("awake", SIZE).body, /data-pulse/);
+test("a computer being asked blinks its light, and a steady one does not", () => {
+  assert.match(machineMiniPc("checking", SIZE).body, /data-pulse/);
+  assert.doesNotMatch(machineMiniPc("awake", SIZE).body, /data-pulse/);
 });
 
 test("the dock draws its base, and a token and a light for each socket", () => {

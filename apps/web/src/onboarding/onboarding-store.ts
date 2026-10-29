@@ -21,11 +21,10 @@ export function createOnboardingStore(storage: RecordStorage | null): Onboarding
   let held: SavedRecord | null = null;
   const store = createDeviceStore<OnboardingRecord>(() => held ?? readRecord(storage));
 
-  /* the keys card stays seen across every later save */
+  /* seen carries across every save */
   function save(next: SavedRecord): void {
     const prior = store.get();
-    const record =
-      "keysSeen" in prior && prior.keysSeen ? { ...next, keysSeen: true as const } : next;
+    const record = "seen" in prior && prior.seen ? { ...next, seen: true as const } : next;
 
     held = writeRecord(storage, record) ? null : record;
     store.refresh();

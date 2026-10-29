@@ -36,7 +36,6 @@ function RailRing(props: { mark: RailMark }): ReactElement {
   }
 }
 
-/* the steps down the side: done, here, ahead, skipped, in the status rings' own shapes */
 export function OnboardingRail(props: {
   items: readonly RailItem[];
   position: Position | null;

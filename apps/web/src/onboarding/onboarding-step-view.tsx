@@ -17,7 +17,6 @@ import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 export type StepData = {
   kind: FlowKind;
-  /* numbered steps this flow has, for the welcome note */
   stepCount: number;
   infos: readonly MachineInfo[];
   scan: OnboardingScan;
@@ -38,7 +37,6 @@ export type StepActions = {
   onKeysSeen(): void;
 };
 
-/* the one object that stands above the title */
 export function stepArt(step: StepId, data: StepData): ReactElement | null {
   if (step === "welcome") {
     return <PlaqueFigure />;

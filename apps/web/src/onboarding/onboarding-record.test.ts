@@ -103,16 +103,16 @@ test("a rerun keeps its mark across a reload", () => {
 test("the seen flag survives a write and a read, in a run and once done", () => {
   const storage = memory();
 
-  writeRecord(storage, { kind: "running", step: "done", auto: true, keysSeen: true });
+  writeRecord(storage, { kind: "running", step: "done", auto: true, seen: true });
   assert.deepEqual(readRecord(storage), {
     kind: "running",
     step: "done",
     auto: true,
-    keysSeen: true,
+    seen: true,
   });
 
-  writeRecord(storage, { kind: "done", keysSeen: true });
-  assert.deepEqual(readRecord(storage), { kind: "done", keysSeen: true });
+  writeRecord(storage, { kind: "done", seen: true });
+  assert.deepEqual(readRecord(storage), { kind: "done", seen: true });
 });
 
 test("a record written without the flag reads without it", () => {

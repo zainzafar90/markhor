@@ -1,23 +1,18 @@
-/* a pool of colour: centre, radius, which colour, strength */
 export type FieldPool = { x: number; y: number; r: number; hue: number; a: number };
 
-/* a hole the field keeps clear, so copy and objects stay readable */
 export type FieldClear = { x: number; y: number; rx: number; ry: number; k: number; p?: number };
 
 export type FieldSpec = {
   cols: number;
   rows: number;
-  /* layout pixels per cell */
   cell: number;
   base: number;
-  /* overall strength, 0..1 */
   alpha: number;
   pools: readonly FieldPool[];
   clears: readonly FieldClear[];
 };
 
 export type FieldFrame = {
-  /* 0 is off; 1 to 6 is the alpha step to draw */
   step: Uint8Array;
   hue: Uint8Array;
 };
@@ -51,14 +46,12 @@ function noise(x: number, y: number, seed: number): number {
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
-/* ordered dither: a level beats the cell's threshold or it stays dark */
 export function ditherOn(level: number, col: number, row: number): boolean {
   const threshold = ((BAYER[(row % 4) * 4 + (col % 4)] ?? 0) + 0.5) / 16;
 
   return level > threshold * 0.8;
 }
 
-/* drift moves the pools and the noise a little with time, in seconds */
 export function poolAt(pool: FieldPool, index: number, t: number): { x: number; y: number } {
   return {
     x: pool.x + Math.sin(t * 0.35 + index) * 28,
@@ -98,7 +91,6 @@ function cleared(spec: FieldSpec, x: number, y: number, v: number): number {
   return out;
 }
 
-/* intensity 0..1 of one cell at time t */
 export function cellLevel(
   spec: FieldSpec,
   col: number,

@@ -8,7 +8,6 @@ import { plate, rig, type ObjectArt } from "./object-rig.ts";
 
 const BASE: Plan = { x: -44, y: -44, w: 88, d: 88, r: 12 };
 
-/* the Z outline in letter space, y down */
 const LETTER: readonly Vec2[] = [
   [-26, -20],
   [26, -20],
@@ -22,7 +21,6 @@ const LETTER: readonly Vec2[] = [
   [-26, -12],
 ];
 
-/* the letter is drawn flat on screen, so map it back onto the floor */
 function floorLetter(P: Projection): Vec2[] {
   const [ox, oy] = iso([0, 0, 0], P);
   const [ax, ay] = iso([1, 0, 0], P);
@@ -37,7 +35,6 @@ function floorLetter(P: Projection): Vec2[] {
   ]);
 }
 
-/* the Zenro Z as a raised plaque on a plinth */
 export function welcomePlaque(size: { w: number; h: number }): ObjectArt {
   const R = rig(boxCorners(BASE, -8, 22), size.w, size.h, 30, 14);
   const { P, at } = R;

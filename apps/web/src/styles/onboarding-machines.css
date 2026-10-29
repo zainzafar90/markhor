@@ -18,7 +18,6 @@
   background: var(--bg-raised);
 }
 
-/* the object sits in a well of the window's own ground */
 .machine-figure {
   display: flex;
   justify-content: center;

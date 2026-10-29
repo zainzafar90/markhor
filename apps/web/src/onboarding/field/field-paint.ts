@@ -6,7 +6,6 @@ const FALLBACK: Rgb = [138, 143, 152];
 
 const ALPHA = [0.14, 0.22, 0.32, 0.45, 0.6, 0.76] as const;
 
-/* a computed colour back to numbers; rgb() and color(srgb) both resolve this way */
 export function parseRgb(css: string): Rgb {
   const channels = css.match(/-?\d*\.?\d+/g)?.map(Number) ?? [];
   const [a, b, c] = channels;
@@ -28,7 +27,6 @@ export function alphaOf(step: number, strength: number): number {
   return Math.round(255 * level * strength);
 }
 
-/* one pixel per cell; the page scales it up and masks it to dots */
 export function paintField(
   ctx: CanvasRenderingContext2D,
   spec: FieldSpec,

@@ -8,7 +8,6 @@ export type Ground = "card" | "window";
 
 export type FigureSize = { w: number; h: number };
 
-/* a group of parsed art; props are the group's own, such as its state marks */
 export function ArtGroup(props: {
   markup: string;
   className?: string;
@@ -24,7 +23,6 @@ export function ArtGroup(props: {
   );
 }
 
-/* one isometric object: a scaled svg whose colours are theme roles */
 export function IsoFigure(props: {
   label: string;
   size: FigureSize;
@@ -51,7 +49,6 @@ export function IsoFigure(props: {
   );
 }
 
-/* a figure with one static body */
 export function StaticFigure(props: {
   art: ObjectArt;
   size: FigureSize;

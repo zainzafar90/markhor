@@ -8,11 +8,10 @@ import { OnboardingCommand } from "./onboarding-command.tsx";
 import {
   machineNote,
   machineRing,
-  peerIndex,
   statusText,
   type MachineInfo,
 } from "./onboarding-machines-model.ts";
-import { machineForm, machineLook } from "./onboarding-object-state.ts";
+import { machineLook } from "./onboarding-object-state.ts";
 import { MachineFigure } from "./objects/machine-figure.tsx";
 
 function MachineChip(props: { info: MachineInfo }): ReactElement {
@@ -30,12 +29,12 @@ function MachineChip(props: { info: MachineInfo }): ReactElement {
   );
 }
 
-function MachineCard(props: { info: MachineInfo; peerIndex: number }): ReactElement {
+function MachineCard(props: { info: MachineInfo }): ReactElement {
   const { info } = props;
 
   return (
     <li className="onboarding-machine-card" data-status={info.status}>
-      <MachineFigure form={machineForm(info, props.peerIndex)} look={machineLook(info)} />
+      <MachineFigure look={machineLook(info)} />
       <div className="onboarding-machine-name">
         <span className="onboarding-row-name">{info.label}</span>
         <MachineChip info={info} />
@@ -89,8 +88,8 @@ export function OnboardingMachines(props: { infos: readonly MachineInfo[] }): Re
   return (
     <>
       <ul className="onboarding-machines" aria-label="Machines">
-        {props.infos.map((info, at) => (
-          <MachineCard key={info.key} info={info} peerIndex={peerIndex(props.infos, at)} />
+        {props.infos.map((info) => (
+          <MachineCard key={info.key} info={info} />
         ))}
       </ul>
       <AddMachine />

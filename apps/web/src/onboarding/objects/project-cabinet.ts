@@ -48,7 +48,6 @@ function front(R: Rig, y: number, span: { z0: number; z1: number }, lit: boolean
   ].join("");
 }
 
-/* the carcase with its two shut drawers; never moves */
 export function cabinetBase(size: CabinetSize): string {
   const R = cabinetRig(size);
   const { P } = R;
@@ -85,7 +84,6 @@ function files(R: Rig, y0: number): string {
   return out.join("");
 }
 
-/* the middle drawer built shut; the page slides it out */
 export function cabinetDrawer(size: CabinetSize): string {
   const R = cabinetRig(size);
   const { P } = R;
@@ -104,7 +102,6 @@ export function cabinetDrawer(size: CabinetSize): string {
   ].join("");
 }
 
-/* screen offset of the full pull, as a CSS translate */
 export function drawerSlide(size: CabinetSize): Vec2 {
   const { P } = cabinetRig(size);
   const from = iso([0, 0, 0], P);

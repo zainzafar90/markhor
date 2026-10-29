@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { keyRows } from "./onboarding-keys-card-model.ts";
 
-/* shown once; the keys come from the live bindings, so a remap shows here */
 export function OnboardingKeysCard(props: { onSeen(): void }): ReactElement {
   const rows = keyRows({
     jump: useShortcutHint("chat.jump.1"),

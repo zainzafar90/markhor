@@ -17,7 +17,6 @@ const RAIL: Plan = { x: -116, y: -17, w: 232, d: 34, r: 4 };
 
 const SEAT = 5;
 
-/* how high a token waits above its socket, in floor units */
 const HOVER = 22;
 
 export type DockSize = { w: number; h: number };
@@ -69,14 +68,12 @@ function socket(R: Rig, x: number): string {
   ].join("");
 }
 
-/* everything that never moves: plate, rail, ruler and the empty sockets */
 export function dockBase(size: DockSize): string {
   const R = dockRig(size);
 
   return [plate(R, PLATE), frame(R), ...SOCKETS.map((x) => socket(R, x))].join("");
 }
 
-/* the signed-in light over a socket; fades in when it is lit */
 export function dockLed(size: DockSize, index: number): string {
   const R = dockRig(size);
   const x = SOCKETS[index] ?? 0;
@@ -84,7 +81,6 @@ export function dockLed(size: DockSize, index: number): string {
   return `<g transform="${R.face(17)}"><circle cx="${x}" cy="-4" r="1.5" fill="var(--tone-green)"/></g>`;
 }
 
-/* a token seated in its socket; the page lifts it with a translate */
 export function dockToken(size: DockSize, index: number, agent: DockAgent, lit: boolean): string {
   const R = dockRig(size);
   const { P } = R;
@@ -102,7 +98,6 @@ export function dockToken(size: DockSize, index: number, agent: DockAgent, lit: 
   ].join("");
 }
 
-/* screen pixels a token hovers above its seat */
 export function dockRise(size: DockSize): number {
   return screenRise(HOVER, dockRig(size).P);
 }

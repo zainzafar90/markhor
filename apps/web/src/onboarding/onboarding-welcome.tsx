@@ -5,7 +5,6 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { welcomeNote } from "./onboarding-lines.ts";
 
-/* the agents Zenro knows, as chips; the same four the dock has sockets for */
 function AgentChips(): ReactElement {
   return (
     <ul className="onboarding-chips" aria-label="Agents Zenro works with">

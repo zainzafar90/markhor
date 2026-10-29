@@ -1,4 +1,3 @@
-/* welcome and done: no rail, the field behind, everything centred */
 .onboarding-shell[data-numbered="false"] .onboarding-main {
   justify-content: center;
 }
@@ -35,7 +34,6 @@
   pointer-events: none;
 }
 
-/* one pixel per cell, scaled up and cut to dots */
 .onboarding-field canvas {
   display: block;
   image-rendering: pixelated;

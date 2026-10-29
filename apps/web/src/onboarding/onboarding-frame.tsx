@@ -6,7 +6,6 @@ import type { RailItem } from "./onboarding-rail.ts";
 import { OnboardingRail } from "./onboarding-rail-view.tsx";
 import type { Position, StepId } from "./onboarding-steps.ts";
 
-/* the rail is hidden on a phone, so this carries the count */
 function PhoneProgress(props: { position: Position }): ReactElement {
   const { number, total } = props.position;
 
@@ -36,14 +35,13 @@ export type FrameProps = {
   title: string;
   titleMark?: ReactNode;
   line: string;
-  /* the dithered field behind the window: welcome and done only */
   field: FieldVariant | null;
   art?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 };
 
-/* rail and footer keep their place; only the body is keyed per step */
+/* rail, footer stay; only body keys per step */
 export function OnboardingFrame(props: FrameProps): ReactElement {
   const numbered = props.position !== null;
 

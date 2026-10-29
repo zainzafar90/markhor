@@ -1,6 +1,5 @@
 import type { Theme } from "../../theme/theme-roles.ts";
 
-/* the colours a theme paints its own Deck with */
 export type ScreenInk = {
   bg: string;
   panel: string;
@@ -25,7 +24,8 @@ export function inkOf(theme: Theme): ScreenInk {
   };
 }
 
-/* rx follows the live roundness through CSS; the attribute is the fallback */
+const RX_CLASS: Record<string, string> = { "1.2": "iso-rx-l", "1.4": "iso-rx-xl" };
+
 function box(
   x: number,
   y: number,
@@ -34,7 +34,7 @@ function box(
   stroke: string,
   scale: string,
 ): string {
-  return `<rect class="iso-rx" style="--rx-k:${scale}" x="${x}" y="${y}" width="${size[0]}" height="${size[1]}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width=".5"/>`;
+  return `<rect class="iso-rx ${RX_CLASS[scale] ?? ""}" x="${x}" y="${y}" width="${size[0]}" height="${size[1]}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width=".5"/>`;
 }
 
 function bar(
@@ -72,7 +72,6 @@ function panel(ink: ScreenInk): string {
   ].join("");
 }
 
-/* the Deck as one theme paints it: card list left, open chat right */
 export function deckScreen(ink: ScreenInk): string {
   const cards = [66, 55, 44].map((z, index) => sideCard(ink, z, index === 0)).join("");
 

@@ -1,4 +1,3 @@
-/* the footer holds its place, 60 px tall, on the ground */
 .onboarding-footer {
   position: sticky;
   bottom: 0;
@@ -36,6 +35,7 @@
   margin-inline-start: auto;
 }
 
+/* holds its height; buttons stay put */
 .onboarding-reason {
   min-height: 18px;
   margin: 0 0 0 var(--space-2);
@@ -52,6 +52,7 @@
     max-width: calc(100% - 40px);
   }
 
+  /* holds its height; buttons stay put */
   .onboarding-reason {
     display: none;
   }

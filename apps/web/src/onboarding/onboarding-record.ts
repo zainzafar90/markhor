@@ -11,8 +11,8 @@ export type RecordStorage = SettingStorage;
 /* running with neither mark: written before runs were marked, so unknown */
 export type OnboardingRecord =
   | { kind: "none" }
-  | { kind: "running"; step: StepId; rerun?: true; auto?: true; keysSeen?: true }
-  | { kind: "done"; keysSeen?: true }
+  | { kind: "running"; step: StepId; rerun?: true; auto?: true; seen?: true }
+  | { kind: "done"; seen?: true }
   | { kind: "unreadable" };
 
 export type SavedRecord = Exclude<OnboardingRecord, { kind: "none" | "unreadable" }>;
@@ -27,8 +27,8 @@ function parseRecord(raw: string): OnboardingRecord {
   const state = Reflect.get(value, "state");
   const step = Reflect.get(value, "step");
 
-  /* the four-keys card is shown once, however often setup runs */
-  const seen = Reflect.get(value, "keysSeen") === true && { keysSeen: true as const };
+  /* seen: keys card shows once */
+  const seen = Reflect.get(value, "seen") === true && { seen: true as const };
 
   if (state === "done") {
     return { kind: "done", ...seen };
@@ -38,13 +38,12 @@ function parseRecord(raw: string): OnboardingRecord {
     return { kind: "unreadable" };
   }
 
-  if (Reflect.get(value, "rerun") === true) {
-    return { kind: "running", step, rerun: true, ...seen };
-  }
+  const mark =
+    Reflect.get(value, "rerun") === true
+      ? { rerun: true as const }
+      : Reflect.get(value, "auto") === true && { auto: true as const };
 
-  return Reflect.get(value, "auto") === true
-    ? { kind: "running", step, auto: true, ...seen }
-    : { kind: "running", step, ...seen };
+  return { kind: "running", step, ...mark, ...seen };
 }
 
 /* only these may be finished without asking the user */
@@ -74,5 +73,5 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
       ? { v: VERSION, state: "done" }
       : { v: VERSION, state: "running", step: record.step, rerun: record.rerun, auto: record.auto };
 
-  return writeKey(storage, ONBOARDING_KEY, JSON.stringify({ ...body, keysSeen: record.keysSeen }));
+  return writeKey(storage, ONBOARDING_KEY, JSON.stringify({ ...body, seen: record.seen }));
 }

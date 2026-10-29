@@ -124,13 +124,13 @@ test("a refused done write is exposed until a later save succeeds", () => {
 test("run setup again keeps the keys card seen, so it stays shown once", () => {
   const store = createOnboardingStore(memory());
 
-  store.save({ kind: "done", keysSeen: true });
+  store.save({ kind: "done", seen: true });
   store.restart();
 
   assert.deepEqual(store.get(), {
     kind: "running",
     step: "welcome",
     rerun: true,
-    keysSeen: true,
+    seen: true,
   });
 });

@@ -8,7 +8,6 @@ import { rig, type ObjectArt } from "./object-rig.ts";
 
 const RADIUS: Record<Roundness, number> = { sharp: 1, soft: 6, round: 14 };
 
-/* a card tile on a stand, its corners at the chosen roundness */
 export function lookTile(roundness: Roundness, size: { w: number; h: number }): ObjectArt {
   const r = RADIUS[roundness];
   const base: Plan = { x: -42, y: -30, w: 84, d: 60, r: Math.max(2, r * 0.6) };

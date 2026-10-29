@@ -26,9 +26,9 @@ export type OnboardingRun = {
   keysSeen(): void;
 };
 
-/* finishing from the done step means the keys card was on screen */
+/* finish implies the keys card was seen */
 function finish(then: () => void): void {
-  onboardingStore.save({ kind: "done", keysSeen: true });
+  onboardingStore.save({ kind: "done", seen: true });
   then();
 }
 
@@ -40,7 +40,6 @@ function saveKeysSeen(): void {
   }
 }
 
-/* where the setup goes next, and what each button does */
 export function useOnboardingRun(input: RunInput): OnboardingRun {
   const { steps, step, first } = input;
   const [adding, setAdding] = useState(false);

@@ -3,7 +3,6 @@ import type { ThemeChoice } from "../theme/theme-choice.ts";
 import type { Roundness } from "../theme/roundness-store.ts";
 import type { Theme } from "../theme/theme-roles.ts";
 
-/* what a monitor shows: one theme, or the system split down the middle */
 export type LookShows =
   | { kind: "one"; theme: Theme }
   | { kind: "split"; left: Theme; right: Theme };
@@ -28,7 +27,6 @@ export function choiceKey(choice: ThemeChoice): string {
   return choice.kind === "named" ? `named:${choice.name}` : choice.kind;
 }
 
-/* system, the two built-ins, then each featured theme */
 export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
   const named = featured.map<ThemeOption>((theme) => {
     const choice: ThemeChoice = { kind: "named", name: theme.name };
@@ -68,7 +66,7 @@ export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
   ];
 }
 
-/* -1 when the saved choice is a theme this list does not offer */
+/* -1: saved choice not offered */
 export function chosenIndex(options: readonly { key: string }[], key: string): number {
   return options.findIndex((option) => option.key === key);
 }

@@ -57,7 +57,7 @@ const ROUNDNESS_GRID: readonly GridOption[] = ROUNDNESS_OPTIONS.map((option) => 
   graphic: <StaticFigure art={lookTile(option.value, TILE)} size={TILE} decorative />,
 }));
 
-/* applied and saved on pick, before Continue */
+/* applied and saved on click, before Continue */
 export function OnboardingLook(): ReactElement {
   const state = useThemeState();
   const roundness = useRoundnessState();

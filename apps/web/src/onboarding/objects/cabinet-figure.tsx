@@ -8,7 +8,6 @@ const SIZE = { w: 298, h: 300 };
 
 type Slide = CSSProperties & { "--slide-x": number; "--slide-y": number };
 
-/* the middle drawer slides out once a project is chosen */
 export function CabinetFigure(props: { open: boolean }): ReactElement {
   const base = useMemo(() => cabinetBase(SIZE), []);
   const drawer = useMemo(() => cabinetDrawer(SIZE), []);

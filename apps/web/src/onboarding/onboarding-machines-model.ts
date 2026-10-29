@@ -23,7 +23,6 @@ export function statusText(info: MachineInfo): string {
   return info.status === "offline" ? "Can't reach" : ENV_STATUS_LABEL[info.status];
 }
 
-/* one line under each machine; only what the status itself tells */
 export function machineNote(info: MachineInfo): string {
   switch (planOf(info)) {
     case "scan": {
@@ -56,9 +55,4 @@ export function machineRing(info: MachineInfo): MachineRing {
       return "failed";
     }
   }
-}
-
-/* how many peers come before this one, so forms alternate */
-export function peerIndex(infos: readonly MachineInfo[], at: number): number {
-  return infos.slice(0, at).filter((info) => !info.current).length;
 }

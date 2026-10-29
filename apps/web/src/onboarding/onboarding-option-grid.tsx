@@ -10,7 +10,6 @@ export type GridOption = {
   graphic: ReactNode;
 };
 
-/* one choice among a few; arrows move and choose, Enter keeps it */
 export function OptionGrid(props: {
   label: string;
   options: readonly GridOption[];

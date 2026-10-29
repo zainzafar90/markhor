@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* false for the first paint, so a state that starts true still animates in */
+/* false on first paint, so state animates */
 export function useArmed(): boolean {
   const [armed, setArmed] = useState(false);
 

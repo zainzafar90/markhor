@@ -71,7 +71,6 @@ export function coordinate(value: number): string {
 
 export type FitOptions = { pad?: number; azimuth?: number };
 
-/* scales and centres the points so the object fills its figure */
 export function fitProjection(
   points: readonly Vec3[],
   width: number,

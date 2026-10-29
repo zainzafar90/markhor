@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import type { MachineScan } from "./onboarding-agents-model.ts";
-import { dockSockets, firstSeated, machineForm, machineLook } from "./onboarding-object-state.ts";
+import { dockSockets, firstSeated, machineLook } from "./onboarding-object-state.ts";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 
 function info(patch: Partial<MachineInfo>): MachineInfo {
@@ -41,12 +41,6 @@ test("an online machine is awake, a connecting one is asked, any other is dark",
   assert.equal(machineLook(info({ status: "connecting" })), "checking");
   assert.equal(machineLook(info({ status: "offline" })), "dark");
   assert.equal(machineLook(info({ status: "unauthorized" })), "dark");
-});
-
-test("this machine is the laptop and peers take turns as rack and mini PC", () => {
-  assert.equal(machineForm(info({ current: true }), 0), "laptop");
-  assert.equal(machineForm(info({}), 0), "rack");
-  assert.equal(machineForm(info({}), 1), "minipc");
 });
 
 test("a socket stays empty until the check has found its agent", () => {

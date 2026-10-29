@@ -1,4 +1,3 @@
-/* anatomy tones come from theme roles, so every object re-themes */
 .iso-figure {
   --iso-ground: var(--bg-raised);
   --anatomy-paper: var(--iso-ground);
@@ -149,7 +148,14 @@
   --anatomy-dot: var(--tone-blue);
 }
 
-/* corners follow the live roundness; the attribute is the fallback */
+.iso-rx-l {
+  --rx-k: 1.2;
+}
+
+.iso-rx-xl {
+  --rx-k: 1.4;
+}
+
 .iso-rx {
   rx: calc(var(--iso-rad) * var(--rx-k, 1) * 1px);
   transition: rx var(--motion-dialog) var(--ease-pane);

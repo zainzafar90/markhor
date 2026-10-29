@@ -50,7 +50,7 @@
   font-weight: 500;
 }
 
-/* the current step reads in text colour, not the amber of a waiting chat */
+/* current step uses text colour, not amber */
 .onboarding-rail-step[data-mark="here"] .status-ring {
   color: var(--text);
 }

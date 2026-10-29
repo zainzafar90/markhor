@@ -54,7 +54,6 @@ export function convexHull(points: readonly Vec2[]): Vec2[] {
   return [...lower.slice(0, -1), ...upper.slice(0, -1)];
 }
 
-/* index runs where flags equal want, wrapping round the ring */
 export function runsOf(flags: readonly boolean[], want: boolean): number[][] {
   const count = flags.length;
   const start = flags.findIndex((flag, index) => flag !== flags[(index + count - 1) % count]);

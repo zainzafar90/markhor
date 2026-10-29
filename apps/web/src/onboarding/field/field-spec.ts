@@ -1,16 +1,12 @@
 import type { FieldClear, FieldPool, FieldSpec } from "./field-frame.ts";
 
-/* where the field lives: welcome and done fill the window, the dock only whispers */
 export type FieldVariant = "welcome" | "done" | "dock";
 
-/* hue indexes: accent, working blue, Claude, Codex */
 export const HUE_ROLES = ["--accent-tint", "--tone-blue", "--tone-orange", "--text-muted"] as const;
 
-/* pixels of the page per cell: the canvas runs at one eighth */
 export const CELL = 8;
 
 type Layout = {
-  /* the board each shape was drawn on */
   board: { w: number; h: number };
   base: number;
   alpha: number;
@@ -59,7 +55,6 @@ const LAYOUTS: Record<FieldVariant, Layout> = {
   },
 };
 
-/* the board's shapes scaled to the real size, laid on a grid of cells */
 export function fieldSpec(variant: FieldVariant, width: number, height: number): FieldSpec {
   const layout = LAYOUTS[variant];
   const sx = width / layout.board.w;

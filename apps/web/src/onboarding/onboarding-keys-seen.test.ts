@@ -15,9 +15,9 @@ test("marking a run or a done record sets the flag and keeps the rest", () => {
     kind: "running",
     step: "done",
     rerun: true,
-    keysSeen: true,
+    seen: true,
   });
-  assert.deepEqual(markKeysSeen({ kind: "done" }), { kind: "done", keysSeen: true });
+  assert.deepEqual(markKeysSeen({ kind: "done" }), { kind: "done", seen: true });
 });
 
 test("a device with no readable record has nothing to mark", () => {

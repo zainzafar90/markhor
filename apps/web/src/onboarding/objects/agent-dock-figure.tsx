@@ -13,7 +13,6 @@ function socketStyle(rise: number, index: number): SocketStyle {
   return { "--rise": rise, "--n": index };
 }
 
-/* a token drops into its socket when found; a missing agent leaves it empty */
 export function AgentDockFigure(props: { sockets: readonly SocketView[] }): ReactElement {
   const base = useMemo(() => dockBase(SIZE), []);
   const rise = useMemo(() => dockRise(SIZE), []);

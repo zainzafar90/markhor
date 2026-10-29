@@ -5,7 +5,6 @@ import { OnboardingKeysCard } from "./onboarding-keys-card.tsx";
 
 export type SummaryLine = { label: string; value: string };
 
-/* what is ready, one row per area, then the keys worth knowing once */
 export function OnboardingDone(props: {
   lines: readonly SummaryLine[];
   model: FooterModel;

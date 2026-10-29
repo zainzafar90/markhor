@@ -3,16 +3,21 @@ import { cylinder, haloOf, slabOf } from "../iso/iso-solids.ts";
 import { planOutline, sideSeam } from "../iso/iso-strokes.ts";
 import { dotsSvg, ledSvg, lineSvg, solidSvg } from "../iso/iso-svg.ts";
 import type { Plan } from "../iso/iso-types.ts";
+import type { MachineLook } from "./machine-look.ts";
 import { rig, type ObjectArt } from "./object-rig.ts";
 
 const BOX: Plan = { x: -30, y: -30, w: 60, d: 60, r: 9 };
 
-/* a mini PC; the LED fades on when it is awake */
-export function machineMiniPc(awake: boolean, size: { w: number; h: number }): ObjectArt {
+export function machineMiniPc(look: MachineLook, size: { w: number; h: number }): ObjectArt {
+  const awake = look === "awake";
   const R = rig(boxCorners({ x: -36, y: -36, w: 72, d: 72, r: 9 }, -2, 18), size.w, size.h, 58, 20);
   const { P } = R;
   const vents = dotGrid([-12, -12], { columns: 7, rows: 7, gap: 4 }, 16, P);
-  const light = awake ? "var(--tone-green)" : "var(--anatomy-faint)";
+  const spot = R.at([20, 30, 9]);
+  const light =
+    look === "checking"
+      ? dotsSvg([spot], { size: 0.9, tone: "hi", pulse: true, working: true })
+      : ledSvg(spot, awake ? "var(--tone-green)" : "var(--anatomy-faint)", 0.9);
   const port = `<g transform="${R.face(30)}"><rect x="-14" y="-10" width="10" height="2.4" rx="1.2" fill="var(--anatomy-shade-0)" stroke="var(--anatomy-lo)" stroke-width=".6"/></g>`;
   const body = [
     `<path class="iso-halo" d="${haloOf(BOX, 0, 2, P)}"/>`,
@@ -26,8 +31,8 @@ export function machineMiniPc(awake: boolean, size: { w: number; h: number }): O
       crease: "none",
     }),
     port,
-    ledSvg(R.at([20, 30, 9]), light, 0.9),
+    light,
   ];
 
-  return { label: `A mini PC, ${awake ? "awake" : "asleep"}`, body: body.join("") };
+  return { label: `A computer, ${look}`, body: body.join("") };
 }

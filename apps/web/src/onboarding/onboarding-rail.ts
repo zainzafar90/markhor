@@ -33,7 +33,6 @@ function markOf(
   return skipped.has(id) ? "skipped" : "done";
 }
 
-/* the numbered steps only; welcome and done sit outside the rail */
 export function railItems(
   steps: readonly StepId[],
   current: StepId,

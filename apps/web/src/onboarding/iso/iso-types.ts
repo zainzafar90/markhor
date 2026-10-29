@@ -9,7 +9,6 @@ export type Projection = {
   elevation: number;
 };
 
-/* a rounded rectangle on the floor: x, y corner, w by d, corner radius r */
 export type Plan = { x: number; y: number; w: number; d: number; r: number };
 
 export type SolidPaths = {

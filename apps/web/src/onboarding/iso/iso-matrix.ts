@@ -27,14 +27,12 @@ function matrixOf(u: Vec2, v: Vec2, origin: Vec2): string {
   return `matrix(${parts.join(" ")})`;
 }
 
-/* flat art laid on a top face */
 export function topMatrix(at: Vec2, z: number, projection: Projection): string {
   const { origin, x, y } = axesAt(at, z, projection);
 
   return matrixOf(x, y, origin);
 }
 
-/* flat art stood on a vertical face, left or right */
 export function sideMatrix(
   at: Vec2,
   z: number,

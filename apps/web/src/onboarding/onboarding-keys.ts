@@ -5,7 +5,7 @@ export type TargetFacts = {
   editable: boolean;
   insideTerminal: boolean;
   insideDialog: boolean;
-  /* an option already chosen: Enter keeps it and moves on */
+  /* chosen option: Enter continues */
   chosen: boolean;
 };
 

@@ -74,7 +74,6 @@ function dividers(R: Rig): string {
     .join("");
 }
 
-/* the rack without cards; the card is its own group so it can drop in */
 export function rackBase(size: RackSize, filled: number): string {
   const R = rackRig(size);
   const { P, at } = R;
@@ -89,7 +88,6 @@ export function rackBase(size: RackSize, filled: number): string {
   ].join("");
 }
 
-/* the first card, seated in slot one, marked with its agent when known */
 export function rackCard(size: RackSize, agent: DockAgent | null): string {
   const R = rackRig(size);
   const { P } = R;
@@ -102,7 +100,6 @@ export function rackCard(size: RackSize, agent: DockAgent | null): string {
   return solidSvg(slabOf(card, 6, 42, P, 2, 0.4), { tone: "hi", crease: "lo", lit: true }) + art;
 }
 
-/* how far above its slot the card starts, in floor units */
 const CARD_HOVER = 36;
 
 export function rackRise(size: RackSize): number {

@@ -9,7 +9,6 @@ const SIZE = { w: 540, h: 220 };
 
 type Rise = CSSProperties & { "--rise": number };
 
-/* the Deck as a rack of six slots; the first card drops into slot one */
 export function RackFigure(props: { filled: boolean; agent: DockAgent | null }): ReactElement {
   const base = useMemo(() => rackBase(SIZE, props.filled ? 1 : 0), [props.filled]);
   const card = useMemo(() => rackCard(SIZE, props.agent), [props.agent]);

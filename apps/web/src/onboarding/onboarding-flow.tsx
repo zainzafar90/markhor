@@ -62,7 +62,6 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
-/* the field fills the window on welcome and done only */
 function fieldFor(step: StepId): "welcome" | "done" | null {
   return step === "welcome" || step === "done" ? step : null;
 }

@@ -6,7 +6,6 @@ import { fieldAnimates, frameDue, type FieldPlay } from "./field-loop.ts";
 import { paintField, parseRgb, type Rgb } from "./field-paint.ts";
 import { CELL, fieldSpec, HUE_ROLES, type FieldVariant } from "./field-spec.ts";
 
-/* the one frame drawn when motion is not welcome */
 const STILL_SECONDS = 4;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -27,7 +26,6 @@ function currentPlay(media: MediaQueryList): FieldPlay {
   };
 }
 
-/* one canvas at one eighth size; the page scales it up and masks it to dots */
 export function useFieldPlayer(
   boxRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,

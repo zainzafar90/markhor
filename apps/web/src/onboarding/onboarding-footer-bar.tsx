@@ -8,7 +8,7 @@ export type FooterHandlers = {
   onPrimary(action: PrimaryAction): void;
 };
 
-/* the reason holds its place, so the buttons never move */
+/* reason line holds height; buttons never move */
 export function OnboardingFooterBar(props: {
   model: FooterModel;
   handlers: FooterHandlers;

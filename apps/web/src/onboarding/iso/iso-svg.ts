@@ -7,7 +7,7 @@ export type SolidStyle = {
   lit?: boolean;
 };
 
-/* every string here is built from numbers and fixed names, never user text */
+/* never pass user text into builders */
 export function solidSvg(paths: SolidPaths, style: SolidStyle = {}): string {
   const { tone = "hi", crease = "faint", lit = false } = style;
   const parts = [`<path class="iso-fill" d="${paths.fill}"/>`];
@@ -43,7 +43,7 @@ export function dotsSvg(
 ): string {
   const { size = 0.5, tone = "mid", pulse = false, working = false } = options;
   const dots = points.map(([x, y], index) => {
-    const blink = pulse ? ` data-pulse="" style="--pulse-at:${(index * 137) % 1600}ms"` : "";
+    const blink = pulse ? ` data-pulse="${index % 3}"` : "";
 
     return `<circle cx="${coordinate(x)}" cy="${coordinate(y)}" r="${size}"${blink}/>`;
   });
@@ -60,7 +60,6 @@ export function wireSvg(from: Vec2, to: Vec2, tone: Tone = "lo", size = 1.2): st
   return `<g class="iso-wire" data-tone="${tone}">${lineSvg(pathOf([from, to]), tone)}${end(from)}${end(to)}</g>`;
 }
 
-/* a lit status dot: the colour is a theme variable, so it re-themes */
 export function ledSvg([x, y]: Vec2, colour: string, size = 1.1): string {
   return `<circle cx="${coordinate(x)}" cy="${coordinate(y)}" r="${size}" fill="${colour}"/>`;
 }

@@ -1,4 +1,3 @@
-/* an option is an object with a label; the chosen one wears the accent border */
 .onboarding-options {
   display: grid;
   gap: 10px;

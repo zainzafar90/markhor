@@ -1,4 +1,3 @@
-/* arrows move through an option grid; null means the key is not ours */
 export function optionMove(key: string, index: number, count: number): number | null {
   if (count < 1) {
     return null;
@@ -25,7 +24,7 @@ export function optionMove(key: string, index: number, count: number): number | 
   }
 }
 
-/* only the chosen option is a tab stop; with none chosen, the first */
+/* roving tab stop: chosen, else first */
 export function tabStop(chosen: number, index: number): boolean {
   return chosen < 0 ? index === 0 : index === chosen;
 }

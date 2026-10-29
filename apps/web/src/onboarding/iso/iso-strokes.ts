@@ -59,7 +59,6 @@ export function knurl(
   return lines.join("");
 }
 
-/* the near half of a circle seen from the side */
 export function sideArc(
   at: { cx: number; cy: number; radius: number },
   z: number,
@@ -111,7 +110,6 @@ export function sideSeam(plan: Plan, z: number, projection: Projection, steps = 
 
 export type TickSpan = { from: number; to: number; step: number; every: number };
 
-/* ruler ticks along a top edge, long ones every Nth */
 export function topTicks(
   span: TickSpan,
   edge: { at: number; z: number },

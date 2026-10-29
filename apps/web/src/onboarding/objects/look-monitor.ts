@@ -56,7 +56,6 @@ function stand(R: Rig): string {
   ].join("");
 }
 
-/* a desk monitor whose screen shows the Deck in a theme */
 export function lookMonitor(
   shows: MonitorShows,
   id: string,

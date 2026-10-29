@@ -15,7 +15,6 @@ export type Rig = {
   byDepth(points: readonly Vec2[]): Vec2[];
 };
 
-/* one projection per object, fitted to its figure */
 export function rig(
   points: readonly Vec3[],
   width: number,
@@ -34,7 +33,6 @@ export function rig(
   };
 }
 
-/* the feet-and-slab base most objects stand on */
 export function plate(R: Rig, plan: Plan, height = 5, foot = 3): string {
   const { P, at, byDepth } = R;
   const out = [`<path class="iso-halo" d="${haloOf(plan, -height - foot, height, P)}"/>`];
