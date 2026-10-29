@@ -9,6 +9,7 @@ pub struct Stub {
     script: Arc<Script>,
     pub seen: Arc<Mutex<Vec<Request>>>,
     pub file: Option<Vec<u8>>,
+    before_fetch: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 impl Stub {
@@ -19,6 +20,7 @@ impl Stub {
             script: Arc::new(script),
             seen: Arc::default(),
             file: None,
+            before_fetch: None,
         }
     }
 
@@ -28,11 +30,22 @@ impl Stub {
         self
     }
 
+    /* runs once the download starts, before any byte is delivered */
+    pub fn on_fetch(mut self, hook: impl Fn() + Send + Sync + 'static) -> Self {
+        self.before_fetch = Some(Arc::new(hook));
+
+        self
+    }
+
     pub fn fetch(
         &self,
         sink: &mut (dyn FnMut(&[u8]) -> Result<(), String> + Send),
     ) -> Result<u16, String> {
         let bytes = self.file.as_ref().ok_or("no file in the stub")?;
+
+        if let Some(hook) = &self.before_fetch {
+            hook();
+        }
 
         sink(bytes)?;
 

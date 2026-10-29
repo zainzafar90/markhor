@@ -1,7 +1,7 @@
 use std::sync::{Mutex, PoisonError};
 
 use crate::cache::cache_file::{read_json, remove, write_json};
-pub use crate::cache::cache_outbox_record::{Phase, StoredSend};
+pub use crate::cache::cache_outbox_record::{Phase, StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
 const FILE: &str = "outbox.json";
@@ -36,7 +36,10 @@ impl OutboxStore {
         state: &'a mut State,
     ) -> Result<&'a mut Vec<StoredSend>, CoreError> {
         if state.items.is_none() && !self.dir.is_empty() {
-            state.items = Some(read_json(&self.dir, FILE)?.unwrap_or_default());
+            let mut saved: Vec<StoredSend> = read_json(&self.dir, FILE)?.unwrap_or_default();
+
+            saved.iter_mut().for_each(StoredSend::settle_format);
+            state.items = Some(saved);
         }
 
         Ok(state.items.get_or_insert_with(Vec::new))
@@ -60,6 +63,12 @@ impl OutboxStore {
         state.items = Some(next);
 
         Ok(())
+    }
+
+    /* tests only: read the file again on the next use */
+    #[cfg(test)]
+    pub(crate) fn forget_cache(&self) {
+        self.lock().items = None;
     }
 
     pub fn generation(&self) -> u64 {
@@ -102,6 +111,15 @@ impl OutboxStore {
             .iter()
             .filter(|each| each.origin == origin)
             .cloned()
+            .collect())
+    }
+
+    /* what the rows show: this pairing's records, and held ones from before ids */
+    pub fn shown(&self, origin: &str, pairing_id: &str) -> Result<Vec<StoredSend>, CoreError> {
+        Ok(self
+            .pending(origin)?
+            .into_iter()
+            .filter(|each| each.belongs_to(pairing_id) && each.replaced_by.is_none())
             .collect())
     }
 

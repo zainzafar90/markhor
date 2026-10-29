@@ -3,8 +3,9 @@ use zenro_contract::command::SubmitCommand;
 use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo};
 use zenro_contract::write::{
-    AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
-    CreateConversation, OkReply, RenameConversation, ResolveCommand, SendAgainReply,
+    AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply,
+    ConversationRenamedReply, CreateConversation, OkReply, RenameConversation, ResolveCommand,
+    SendAgainReply,
 };
 
 use super::{FixtureCheck, assert_round_trip};

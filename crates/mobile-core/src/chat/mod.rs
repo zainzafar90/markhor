@@ -42,8 +42,9 @@ pub mod chat_demo_stream;
 #[cfg(test)]
 #[path = "chat-demo-tests.rs"]
 mod chat_demo_tests;
-#[path = "chat-derived-id.rs"]
-pub mod chat_derived_id;
+#[cfg(test)]
+#[path = "chat-discard-tests.rs"]
+mod chat_discard_tests;
 #[cfg(test)]
 #[path = "chat-fence-tests.rs"]
 mod chat_fence_tests;
@@ -74,6 +75,8 @@ pub mod chat_live_apply;
 pub mod chat_live_cache;
 #[path = "chat-live-discard.rs"]
 pub mod chat_live_discard;
+#[path = "chat-live-download.rs"]
+pub mod chat_live_download;
 #[path = "chat-live-files.rs"]
 pub mod chat_live_files;
 #[path = "chat-live-load.rs"]
@@ -115,6 +118,9 @@ pub mod chat_open;
 #[cfg(test)]
 #[path = "chat-outbox-tests.rs"]
 mod chat_outbox_tests;
+#[cfg(test)]
+#[path = "chat-pairing-tests.rs"]
+mod chat_pairing_tests;
 #[path = "chat-project.rs"]
 pub mod chat_project;
 #[path = "chat-project-bits.rs"]
@@ -127,6 +133,9 @@ mod chat_prompt_composer_tests;
 #[cfg(test)]
 #[path = "chat-prompt-tests.rs"]
 mod chat_prompt_tests;
+#[cfg(test)]
+#[path = "chat-recovery-edge-tests.rs"]
+mod chat_recovery_edge_tests;
 #[path = "chat-rows.rs"]
 pub mod chat_rows;
 #[path = "chat-rows-log.rs"]

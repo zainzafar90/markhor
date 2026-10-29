@@ -202,7 +202,10 @@ async fn send_again_after_a_dispatch_unknown_cancels_it_and_runs_the_text_once()
         chat.resolve_send(unknown.clone(), SendResolution::SendAsNew),
     );
 
-    assert!(first.is_ok() || second.is_ok());
+    assert!(
+        first.is_ok() && second.is_ok(),
+        "both taps get the one new command"
+    );
     until("the old row cancelled and the second run done", || {
         let rows = user_rows(&chat);
         let cancelled = rows

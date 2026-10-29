@@ -1,4 +1,3 @@
-use crate::chat::chat_live_part::PartFile;
 use crate::chat::chat_live_source::{Source, clean_name};
 use std::sync::Arc;
 use std::time::Duration;
@@ -8,13 +7,12 @@ use zenro_contract::attachment::{
 };
 use zenro_contract::ids::AttachmentId;
 
+use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Pinned;
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_retry::{RetryOutcome, retry_idempotent};
-
-const THUMBNAIL_CAP: u64 = 256 * 1024;
 
 impl ChatCtx {
     pub async fn upload_real(
@@ -28,6 +26,13 @@ impl ChatCtx {
         let size = source.size()?;
         let name = clean_name(name);
         let image = mime.starts_with("image/");
+        let shown = StoredFile {
+            attachment_id: String::new(),
+            name: name.clone(),
+            mime: mime.to_owned(),
+            is_image: image,
+            size,
+        };
 
         if name.is_empty()
             || size == 0
@@ -81,7 +86,17 @@ impl ChatCtx {
             status = next;
         }
 
-        Ok(id.to_string())
+        let key = id.to_string();
+
+        self.lock().live.staged.insert(
+            key.clone(),
+            StoredFile {
+                attachment_id: key.clone(),
+                ..shown
+            },
+        );
+
+        Ok(key)
     }
 
     fn finish<T>(&self, transport: &Pinned, outcome: RetryOutcome<T>) -> Result<T, CoreError> {
@@ -103,68 +118,11 @@ impl ChatCtx {
             .map_err(|_| CoreError::invalid("not an attachment id"))?;
         let result = api::remove_attachment(&transport, id).await;
 
+        self.lock().live.staged.remove(&id.to_string());
+
         match self.settle(&transport, result) {
             Err(CoreError::Rejected { status: 404, .. }) | Ok(_) => Ok(()),
             Err(error) => Err(error),
-        }
-    }
-
-    pub async fn thumbnail_real(self: &Arc<Self>, id: &str) -> Result<Vec<u8>, CoreError> {
-        let transport = self.pinned()?;
-        let mut bytes = Vec::new();
-
-        self.download(
-            &transport,
-            &format!("/v1/attachments/{id}/thumbnail"),
-            THUMBNAIL_CAP,
-            &mut |chunk| {
-                bytes.extend_from_slice(chunk);
-
-                Ok(())
-            },
-        )
-        .await?;
-
-        Ok(bytes)
-    }
-
-    /* streams to a part file beside dest; dest is replaced only on success */
-    pub async fn file_real(self: &Arc<Self>, id: &str, dest: &str) -> Result<(), CoreError> {
-        let transport = self.pinned()?;
-        let mut part = PartFile::beside(dest)?;
-        let result = self
-            .download(
-                &transport,
-                &format!("/v1/attachments/{id}/content"),
-                MAX_FILE_BYTES,
-                &mut |chunk| part.write(chunk),
-            )
-            .await;
-
-        result?;
-        part.finish(dest)
-    }
-
-    async fn download(
-        &self,
-        transport: &Pinned,
-        path: &str,
-        cap: u64,
-        sink: &mut (dyn FnMut(&[u8]) -> Result<(), String> + Send),
-    ) -> Result<(), CoreError> {
-        match transport.fetch(path, cap, sink).await {
-            Ok(200..=299) => Ok(()),
-            Ok(401) => self.settle(
-                transport,
-                Err(crate::wire::wire_result::Failure::Unauthorized),
-            ),
-            Ok(status) => Err(CoreError::Rejected {
-                status,
-                code: "download".to_owned(),
-                message: "the file could not be read".to_owned(),
-                retry_after_ms: None,
-            }),
-            Err(reason) => Err(CoreError::Offline { reason }),
         }
     }
 }

@@ -64,19 +64,13 @@ fn setup(dir: &std::path::Path, failing: bool) -> (Arc<Session>, Arc<Flaky>) {
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
     let session = Session::new(Handle::current(), notifier, vault.clone(), options).unwrap();
 
-    session.lock().pairing = Some(Pairing {
-        origin: "https://phone.test".into(),
-        token: Some("t".into()),
-    });
+    session.lock().pairing = Some(Pairing::new("https://phone.test".into(), Some("t".into())));
 
     (session, vault)
 }
 
 fn pairing() -> (Pairing, HttpTransport) {
-    let pairing = Pairing {
-        origin: "https://new.test".into(),
-        token: Some("new".into()),
-    };
+    let pairing = Pairing::new("https://new.test".into(), Some("new".into()));
     let http = HttpTransport::new(
         build_client("t").unwrap(),
         pairing.origin.clone(),

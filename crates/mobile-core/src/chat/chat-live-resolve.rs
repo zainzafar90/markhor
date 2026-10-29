@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use zenro_contract::block::BlockKind;
-use zenro_contract::command::{CommandStatus, SubmitCommand};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::ResolveAction;
 use zenro_contract::ids::{CommandId, RunId};
 use zenro_contract::queue_edit::SteerQueued;
@@ -13,7 +13,7 @@ use crate::chat::chat_sinks::run_guard;
 use crate::chat::chat_state::Queued;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::SteerAvailability;
-use crate::session::session_core::Pinned;
+use crate::session::session_core::{Pinned, stale_pairing};
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_result::ApiResult;
 
@@ -63,7 +63,8 @@ impl ChatCtx {
     /* a run mismatch is RunChanged; a 401 unpairs */
     pub fn settle<T>(&self, transport: &Pinned, result: ApiResult<T>) -> Result<T, CoreError> {
         match result {
-            Ok(value) => Ok(value),
+            Ok(value) if self.session.is_current(transport) => Ok(value),
+            Ok(_) => Err(stale_pairing()),
             Err(failure) => match run_guard(&failure) {
                 Some(changed) => Err(changed),
                 None => self.session.guard(transport, Err(failure)),
@@ -145,23 +146,6 @@ impl ChatCtx {
 
             self.settle(&transport, result).map(|_| ())
         }
-    }
-}
-
-pub fn fresh(
-    text: String,
-    attachments: Vec<zenro_contract::ids::AttachmentId>,
-    environment: Option<zenro_contract::ids::EnvironmentId>,
-) -> SubmitCommand {
-    SubmitCommand {
-        command_id: CommandId::new_v7(),
-        kind: zenro_contract::command::CommandKind::QueueNext,
-        text,
-        settings: zenro_contract::command::CommandSettings::default(),
-        expected_run_id: None,
-        expected_environment_id: environment,
-        attachments,
-        images_as_files: false,
     }
 }
 

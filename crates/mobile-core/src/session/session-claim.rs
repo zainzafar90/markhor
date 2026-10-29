@@ -65,9 +65,8 @@ impl Session {
             .ok_or_else(|| CoreError::internal("no vault"))?;
         let _pairing = self.pairing_lock();
 
-        if self.wipe_owed() {
-            self.pay_wipe().map_err(unwiped)?;
-        }
+        /* every claim starts clean, even over a live pairing */
+        self.pay_wipe().map_err(unwiped)?;
 
         let _gate = self
             .vault_gate
@@ -111,10 +110,7 @@ impl Session {
         let token = claim(&target, &client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
-        let pairing = Pairing {
-            origin: target.origin,
-            token: Some(token.clone()),
-        };
+        let pairing = Pairing::new(target.origin, Some(token.clone()));
         let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
         let session = Arc::clone(self);
         let adopted = self

@@ -33,13 +33,12 @@ async fn drafts_outbox_and_unpair_across_a_relaunch() {
 
     /* a send saved before a kill goes again with the same command id */
     let command_id = zenro_contract::ids::CommandId::new_v7().to_string();
-    let origin =
+    let saved =
         serde_json::from_str::<serde_json::Value>(vault.0.lock().unwrap().as_deref().unwrap())
-            .unwrap()["origin"]
-            .as_str()
-            .unwrap()
-            .to_owned();
-    let stored = json!([{ "origin": origin, "conversation_id": target,
+            .unwrap();
+    let origin = saved["origin"].as_str().unwrap().to_owned();
+    let pairing_id = saved["pairing_id"].as_str().unwrap().to_owned();
+    let stored = json!([{ "origin": origin, "pairing_id": pairing_id, "format": 3, "conversation_id": target,
         "command": { "command_id": command_id, "kind": "queue_next", "text": "sent before the kill", "settings": { "model": null } } }]);
 
     std::fs::write(cache.path().join("outbox.json"), stored.to_string()).unwrap();

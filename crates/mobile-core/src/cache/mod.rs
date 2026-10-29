@@ -8,6 +8,9 @@ pub mod cache_drafts_inner;
 pub mod cache_file;
 #[path = "cache-outbox.rs"]
 pub mod cache_outbox;
+#[cfg(test)]
+#[path = "cache-outbox-format-tests.rs"]
+mod cache_outbox_format_tests;
 #[path = "cache-outbox-ops.rs"]
 pub mod cache_outbox_ops;
 #[path = "cache-outbox-record.rs"]

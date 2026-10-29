@@ -106,10 +106,7 @@ async fn a_fresh_claim_begins_the_chat_cache_so_saves_are_accepted() {
     use crate::wire::wire_http::{HttpTransport, build_client};
 
     let rig = rig(|_, _| down());
-    let pairing = Pairing {
-        origin: "https://new.test".into(),
-        token: Some("t".into()),
-    };
+    let pairing = Pairing::new("https://new.test".into(), Some("t".into()));
     let http = HttpTransport::new(
         build_client("t").unwrap(),
         pairing.origin.clone(),

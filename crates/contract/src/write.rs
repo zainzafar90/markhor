@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::acp_agent::AcpAgentId;
-use crate::command::CommandStatus;
 use crate::chat_settings::Subagents;
+use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
 use crate::ids::{ApprovalId, CommandId, ConversationId, EnvironmentId, ProjectId, WorktreeId};

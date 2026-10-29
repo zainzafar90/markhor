@@ -2,7 +2,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use zenro_contract::command::CommandStatus;
+
 use crate::cache::cache_outbox::{Phase, StoredSend};
+use crate::chat::chat_project_bits::send_state;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::session::session_core::{Pinned, Session};
 use crate::session::session_deliveries::Deliveries;
@@ -24,6 +27,8 @@ impl Session {
         let pairing_gen = self.lock().pairing_gen;
 
         if !self.deliveries().claim(pairing_gen) {
+            self.deliveries().remember_wake();
+
             return;
         }
 
@@ -38,10 +43,9 @@ impl Session {
     fn pinned_for(&self, record: &StoredSend, pairing_gen: u64) -> Option<Pinned> {
         let state = self.lock();
         let same = state.pairing_gen == pairing_gen
-            && state
-                .pairing
-                .as_ref()
-                .is_some_and(|pairing| pairing.origin == record.origin);
+            && state.pairing.as_ref().is_some_and(|pairing| {
+                pairing.origin == record.origin && pairing.pairing_id == record.pairing_id
+            });
 
         Some(Pinned {
             transport: state.transport.clone().filter(|_| same)?,
@@ -107,14 +111,24 @@ impl Session {
         .await;
 
         match outcome {
-            Some(RetryOutcome::Ok(_)) => self.acknowledged(&record),
+            Some(RetryOutcome::Ok(reply)) => self.acknowledged(&record, reply.status),
             Some(RetryOutcome::Unauthorized) => {
                 self.unpaired_if(epoch.load(Ordering::Relaxed));
 
                 true
             }
-            Some(RetryOutcome::Failed(failure) | RetryOutcome::Exhausted(failure)) => {
+            Some(RetryOutcome::Exhausted(failure)) => {
                 tracing::debug!(class = failure.class(), "send not confirmed");
+
+                /* a reconnect during the attempts earns one more round */
+                if self.deliveries().take_rewake() {
+                    return true;
+                }
+
+                self.give_up(&record)
+            }
+            Some(RetryOutcome::Failed(failure)) => {
+                tracing::debug!(class = failure.class(), "send refused");
 
                 self.give_up(&record)
             }
@@ -123,13 +137,13 @@ impl Session {
     }
 
     /* only the delivery that still owns the record may delete it */
-    fn acknowledged(self: &Arc<Self>, record: &StoredSend) -> bool {
+    fn acknowledged(self: &Arc<Self>, record: &StoredSend, status: CommandStatus) -> bool {
         match self
             .outbox
             .remove_if(&record.id(), Phase::Deliver, record.attempt)
         {
             Ok(true) => {
-                self.set_pending(record, SendState::Sent);
+                self.set_pending(record, send_state(status));
                 self.request_refresh(0);
 
                 true

@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, PoisonError};
 
 use crate::ffi::ffi_error::CoreError;
@@ -21,7 +22,7 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    /* the owed wipe is on disk before the pairing goes, inside one state step */
+    /* Err: an explicit unpair whose owed wipe cannot be recorded keeps the pairing */
     fn drop_pairing(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         let mut state = self.lock();
 
@@ -29,7 +30,15 @@ impl Session {
             return None;
         }
 
-        let marked = self.owe_wipe();
+        if let Err(error) = self.owe_wipe() {
+            if only_epoch.is_none() {
+                return Some(Err(error));
+            }
+
+            /* a 401 must still drop the token; the claim wipes first anyway */
+            tracing::warn!(class = error.class(), "could not record the owed wipe");
+            self.owed_in_memory.store(true, Ordering::SeqCst);
+        }
 
         state.begin_generation(None);
         state.pairing_gen += 1;
@@ -39,15 +48,14 @@ impl Session {
         state.connection = ConnectionState::Unpaired;
         state.revision += 1;
 
-        Some(marked)
+        Some(Ok(()))
     }
 
     fn unpair(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         let _pairing = self.pairing_lock();
-        let marked = self.drop_pairing(only_epoch)?;
 
-        if let Err(error) = marked {
-            tracing::warn!(class = error.class(), "could not record the owed wipe");
+        if let Err(error) = self.drop_pairing(only_epoch)? {
+            return Some(Err(error));
         }
 
         let paid = self.pay_wipe();
@@ -116,7 +124,9 @@ impl Session {
         };
 
         match decode(&saved) {
-            Ok(pairing) => Ok(pairing.filter(|each| each.token.is_some())),
+            Ok(pairing) => {
+                self.with_id(vault.as_ref(), pairing.filter(|each| each.token.is_some()))
+            }
             Err(error) => {
                 vault.clear().map_err(storage)?;
                 tracing::warn!(class = error.class(), "wiped an unreadable pairing");

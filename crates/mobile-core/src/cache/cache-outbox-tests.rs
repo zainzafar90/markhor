@@ -1,11 +1,11 @@
+use super::*;
 use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
 use zenro_contract::ids::CommandId;
-
-use super::*;
 
 fn send(text: &str) -> StoredSend {
     StoredSend::new(
         "https://a.test".into(),
+        "p1".into(),
         "c1".into(),
         SubmitCommand {
             command_id: CommandId::new_v7(),
@@ -17,6 +17,7 @@ fn send(text: &str) -> StoredSend {
             attachments: Vec::new(),
             images_as_files: false,
         },
+        Vec::new(),
     )
 }
 
@@ -160,7 +161,7 @@ fn a_stale_token_cannot_delete_or_hold_a_record() {
     let first = store.pending("https://a.test").unwrap().remove(0);
 
     assert!(store.hold(&id, Some(first.attempt)).unwrap());
-    assert!(store.retry(&id).unwrap());
+    assert!(store.retry(&id, "p1").unwrap());
     assert!(!store.hold(&id, Some(first.attempt)).unwrap());
     assert!(!store.remove_if(&id, Phase::Deliver, first.attempt).unwrap());
     assert_eq!(store.pending("https://a.test").unwrap().len(), 1);
