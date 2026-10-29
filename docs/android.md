@@ -8,6 +8,7 @@ Tauri 2 shell, bundle id `local.zenro.mobile`, min SDK 24. It opens the same pai
 - `cmdline-tools` and an NDK (`ndk;27.2.12479018`) through `sdkmanager`. `NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018`.
 - `rustup target add aarch64-linux-android x86_64-linux-android`.
 
+- TLS: vendored OpenSSL, system CA store. rustls was tried: its platform verifier needs a Maven AAR from GitHub plus JNI init, so it stayed out.
 - Vendored OpenSSL builds need `aarch64-linux-android-ranlib` and `-ar` on PATH; symlink the NDK's `llvm-ranlib` and `llvm-ar` to those names in a scratch dir.
 - The emulator image here is arm64 (`aarch64`); the bundled page is served from `http://tauri.localhost`.
 
@@ -27,4 +28,7 @@ Debug builds allow `http` to loopback only. For a local server: `adb reverse tcp
 
 - `plugins/zenro-android`: Kotlin plugin, Rust-callable only (no page command). Pairing is AES-GCM sealed with an Android Keystore key; preferences hold ciphertext only. Haptics use the system vibrator.
 - Deep link `zenro://` comes from the deep-link plugin's manifest intent filter. External links go to the system browser through the opener plugin.
+- Backup: vault prefs are excluded from cloud backup and device transfer. Release refuses cleartext; debug allows `127.0.0.1` and `localhost` only (network security config in the plugin's debug and release source sets).
+- A corrupt or key-invalidated vault is wiped, then pairing continues; storage is checked before a one-use code is claimed.
+- System bars: the plugin pads the WebView for status bar, cutout and keyboard.
 - Page IPC is the same origin-pinned runtime capability as iOS.

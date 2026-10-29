@@ -16,6 +16,8 @@ pub async fn start_pairing(app: &AppHandle, target: PairTarget) -> Result<(), St
         .map_err(|_| "A pairing is already in progress.")?;
     let url = server_url(&target.origin)?;
 
+    keychain::prepare_pairing_storage()?;
+
     state.switch(
         claim::claim(target).await,
         keychain::read_pairing,

@@ -35,7 +35,7 @@ fn handle() -> Result<&'static PluginHandle<Wry>, String> {
         .ok_or_else(|| "The Android bridge is not ready.".to_owned())
 }
 
-/* a fresh thread keeps the caller from deadlocking the UI thread */
+/* off-thread: avoids UI thread deadlock */
 fn off_thread<T: Send>(call: impl FnOnce() -> Result<T, String> + Send) -> Result<T, String> {
     thread::scope(|scope| {
         scope
@@ -76,6 +76,17 @@ pub fn write_secret(account: &str, value: &str) -> Result<(), String> {
             )
             .map(|_| ())
             .map_err(|error| format!("keystore write failed: {error}"))
+    })
+}
+
+pub fn reset_vault() -> Result<(), String> {
+    let handle = handle()?;
+
+    off_thread(|| {
+        handle
+            .run_mobile_plugin::<serde_json::Value>("secretReset", serde_json::json!({}))
+            .map(|_| ())
+            .map_err(|error| format!("keystore reset failed: {error}"))
     })
 }
 

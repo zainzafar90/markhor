@@ -28,6 +28,9 @@ pub mod state;
 #[cfg(all(test, target_vendor = "apple"))]
 #[path = "pair-storage-unavailable.rs"]
 mod unavailable;
+#[cfg(any(target_os = "android", test))]
+#[path = "pair-vault-recovery.rs"]
+pub mod vault;
 #[path = "mobile-website-data.rs"]
 pub mod website_data;
 #[path = "mobile-window.rs"]

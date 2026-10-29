@@ -1,6 +1,7 @@
 package local.zenro.android
 
 import android.app.Activity
+import android.webkit.WebView
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -20,9 +21,13 @@ class VibrateArgs {
 }
 
 @TauriPlugin
-class ZenroAndroidPlugin(activity: Activity) : Plugin(activity) {
+class ZenroAndroidPlugin(private val activity: Activity) : Plugin(activity) {
     private val vault = SecretVault(activity.applicationContext)
     private val vibration = Vibration(activity.applicationContext)
+
+    override fun load(webView: WebView) {
+        padForSystemBars(activity, webView)
+    }
 
     @Command
     fun secretRead(invoke: Invoke) {
@@ -47,6 +52,14 @@ class ZenroAndroidPlugin(activity: Activity) : Plugin(activity) {
     }
 
     @Command
+    fun secretReset(invoke: Invoke) {
+        guarded(invoke) {
+            vault.reset()
+            invoke.resolve()
+        }
+    }
+
+    @Command
     fun vibrate(invoke: Invoke) {
         guarded(invoke) {
             vibration.play(invoke.parseArgs(VibrateArgs::class.java).kind)
@@ -54,7 +67,7 @@ class ZenroAndroidPlugin(activity: Activity) : Plugin(activity) {
         }
     }
 
-    /* failures reject with a class name only; secrets never reach logs */
+    /* reject carries class name only */
     private fun guarded(invoke: Invoke, action: () -> Unit) {
         try {
             action()

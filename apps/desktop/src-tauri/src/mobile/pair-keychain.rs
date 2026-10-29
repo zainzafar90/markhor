@@ -33,6 +33,10 @@ fn write(account: &str, value: &str) -> Result<(), String> {
         .map_err(|error| format!("keychain write failed (code {})", error.code()))
 }
 
+pub fn prepare_pairing_storage() -> Result<(), String> {
+    Ok(())
+}
+
 pub fn read_pairing() -> Result<Option<Pairing>, String> {
     if let Some(saved) = read(PAIRING_ACCOUNT)? {
         return decode(&saved);

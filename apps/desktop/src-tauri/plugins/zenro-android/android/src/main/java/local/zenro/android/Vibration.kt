@@ -27,7 +27,7 @@ class Vibration(private val context: Context) {
         else -> null
     }
 
-    /* predefined effects follow system haptic settings (API 29+) */
+    /* predefined effects honour system haptics */
     private fun tick(predefined: Int, millis: Long, amplitude: Int): VibrationEffect =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             VibrationEffect.createPredefined(predefined)

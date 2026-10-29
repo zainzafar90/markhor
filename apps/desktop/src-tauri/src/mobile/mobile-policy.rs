@@ -10,7 +10,7 @@ pub fn require_secure_server(url: &Url, debug: bool) -> Result<(), String> {
     Err("Mobile servers require HTTPS (debug simulator: HTTP loopback only).".to_owned())
 }
 
-/* Android serves the bundle from http://tauri.localhost */
+/* android bundle origin is http://tauri.localhost */
 fn is_bundle_origin(url: &Url, scheme: &str, host: &str) -> bool {
     url.scheme() == scheme
         && url.host_str() == Some(host)
@@ -86,6 +86,17 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "android")]
+    fn only_the_bundled_android_origin_is_local() {
+        assert!(is_local(
+            &Url::parse("http://tauri.localhost/index.html").unwrap()
+        ));
+        assert!(!is_local(&Url::parse("tauri://localhost").unwrap()));
+        assert!(!is_local(&Url::parse("https://tauri.localhost").unwrap()));
+    }
+
+    #[test]
+    #[cfg(not(target_os = "android"))]
     fn only_the_bundled_ios_origin_is_local() {
         assert!(is_local(
             &Url::parse("tauri://localhost/index.html").unwrap()

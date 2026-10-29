@@ -6,12 +6,11 @@ mod bridge;
 use tauri::Wry;
 use tauri::plugin::{Builder, TauriPlugin};
 
-pub use bridge::{read_secret, vibrate, write_secret};
+pub use bridge::{read_secret, reset_vault, vibrate, write_secret};
 
 const ANDROID_PACKAGE: &str = "local.zenro.android";
 const ANDROID_CLASS: &str = "ZenroAndroidPlugin";
 
-/* Rust-only plugin: no command is reachable from a page */
 pub fn init() -> TauriPlugin<Wry> {
     Builder::new("zenro-android")
         .setup(|_app, api| {

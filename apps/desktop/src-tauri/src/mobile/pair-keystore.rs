@@ -1,11 +1,13 @@
 use crate::mobile::record::{decode, encode};
 use crate::mobile::state::Pairing;
+use crate::mobile::vault::{CORRUPT_MARKER, prepare_storage};
 
 const PAIRING_ACCOUNT: &str = "pairing-v2";
+const PROBE_ACCOUNT: &str = "probe-v1";
 
 pub fn read_pairing() -> Result<Option<Pairing>, String> {
     match tauri_plugin_zenro_android::read_secret(PAIRING_ACCOUNT)? {
-        Some(saved) => decode(&saved),
+        Some(saved) => decode(&saved).map_err(|error| format!("{CORRUPT_MARKER}: {error}")),
         None => Ok(None),
     }
 }
@@ -18,4 +20,17 @@ pub fn restore_pairing(pairing: Option<&Pairing>) -> Result<(), String> {
     let saved = encode(pairing)?;
 
     tauri_plugin_zenro_android::write_secret(PAIRING_ACCOUNT, &saved)
+}
+
+fn probe() -> Result<(), String> {
+    tauri_plugin_zenro_android::write_secret(PROBE_ACCOUNT, "ok")?;
+
+    match tauri_plugin_zenro_android::read_secret(PROBE_ACCOUNT)?.as_deref() {
+        Some("ok") => Ok(()),
+        _ => Err("Secure storage did not return what it saved.".to_owned()),
+    }
+}
+
+pub fn prepare_pairing_storage() -> Result<(), String> {
+    prepare_storage(read_pairing, tauri_plugin_zenro_android::reset_vault, probe)
 }
