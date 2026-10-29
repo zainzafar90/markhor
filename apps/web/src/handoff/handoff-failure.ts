@@ -7,6 +7,10 @@ export type SwitchFailure = {
 
 export function switchFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): SwitchFailure {
   if (result.kind === "rejected") {
+    if (result.error.error === "invalid") {
+      return { message: result.error.message, refresh: false };
+    }
+
     const moved = result.error.error === "switch_stale" || result.error.error === "switch_running";
 
     if (moved) {

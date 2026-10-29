@@ -7,7 +7,10 @@ import { WAIT_FOR_TURN } from "./handoff-pick-reason.ts";
 
 const ENV = "01920000-0000-7000-8000-00000000e001";
 
-function rejected(error: "switch_stale" | "switch_running" | "unsupported", message: string) {
+function rejected(
+  error: "switch_stale" | "switch_running" | "unsupported" | "invalid",
+  message: string,
+) {
   const result: ApiResult<never> = {
     kind: "rejected",
     status: 409,
@@ -44,4 +47,10 @@ test("other refusals and lost connections are reported, not turned into a refres
     message: "network error",
     refresh: false,
   });
+});
+
+test("a refused mode shows the server's words without the invalid code", () => {
+  const message = "Pi cannot run in a mode as safe as the one picked; it only has: Full access";
+
+  assert.deepEqual(switchFailure(rejected("invalid", message)), { message, refresh: false });
 });
