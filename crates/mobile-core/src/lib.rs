@@ -13,11 +13,17 @@ mod stream;
 mod usage;
 mod wire;
 
+pub use chat::chat_handle::ChatHandle;
+pub use chat::chat_notifier::ChatSubscription;
 pub use ffi::ffi_client::ZenroClient;
 pub use ffi::ffi_error::CoreError;
 pub use ffi::ffi_records::{ChangeScope, ClientConfig, ConnectionState};
+pub use ffi::ffi_records_chat::*;
+pub use ffi::ffi_records_composer::*;
 pub use ffi::ffi_records_inbox::CardStatus;
+pub use ffi::ffi_records_settings::*;
 pub use ffi::ffi_traits::{ChatListener, ClientListener, CredentialVault, VaultError};
+pub use rich::rich_model::*;
 
 #[uniffi::export]
 pub fn core_version() -> String {

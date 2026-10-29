@@ -1,67 +1,83 @@
-use std::collections::HashMap;
-use std::path::Path;
-use std::sync::{Mutex, PoisonError};
+use crate::cache::cache_drafts_inner::{FILE, Inner, Map};
+use std::sync::{Arc, Condvar, Mutex};
 
+use crate::cache::cache_file::remove;
 use crate::ffi::ffi_error::CoreError;
 
-const FILE: &str = "drafts.json";
 pub const MAX_DRAFT_BYTES: usize = 64 * 1024;
 
-type Map = HashMap<String, String>;
-
+/* writes happen on a coalescing background thread, or at flush */
 pub struct DraftStore {
-    dir: String,
-    map: Mutex<Option<Map>>,
-}
-
-fn storage(error: &std::io::Error) -> CoreError {
-    CoreError::Storage {
-        transient: true,
-        reason: format!("drafts: {}", error.kind()),
-    }
-}
-
-/* a missing or corrupt file starts empty */
-fn read(dir: &str) -> Map {
-    std::fs::read_to_string(Path::new(dir).join(FILE))
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .unwrap_or_default()
-}
-
-fn write(dir: &str, map: &Map) -> Result<(), CoreError> {
-    let text = serde_json::to_string(map)
-        .map_err(|_| CoreError::internal("the drafts could not be encoded"))?;
-    let temp = Path::new(dir).join("drafts.tmp");
-
-    std::fs::create_dir_all(dir).map_err(|error| storage(&error))?;
-    std::fs::write(&temp, text).map_err(|error| storage(&error))?;
-    std::fs::rename(&temp, Path::new(dir).join(FILE)).map_err(|error| storage(&error))
+    inner: Arc<Inner>,
 }
 
 impl DraftStore {
     pub fn new(dir: String) -> Self {
-        Self {
+        let inner = Arc::new(Inner {
             dir,
-            map: Mutex::new(None),
+            state: Mutex::default(),
+            wake: Condvar::new(),
+        });
+
+        if !inner.dir.is_empty() {
+            let worker = Arc::clone(&inner);
+
+            if std::thread::Builder::new()
+                .name("zenro-drafts".to_owned())
+                .spawn(move || worker.run())
+                .is_err()
+            {
+                tracing::warn!("could not start the drafts writer");
+            }
         }
+
+        Self { inner }
+    }
+
+    pub fn generation(&self) -> u64 {
+        self.inner.state().generation
+    }
+
+    pub fn problem(&self) -> Option<String> {
+        let mut state = self.inner.state();
+
+        self.inner.loaded(&mut state);
+
+        state.problem.clone()
     }
 
     pub fn get(&self, chat: &str) -> String {
-        let mut guard = self.map.lock().unwrap_or_else(PoisonError::into_inner);
-        let map = guard.get_or_insert_with(|| read(&self.dir));
+        let mut state = self.inner.state();
 
-        map.get(chat).cloned().unwrap_or_default()
+        self.inner
+            .loaded(&mut state)
+            .get(chat)
+            .cloned()
+            .unwrap_or_default()
     }
 
-    /* an empty draft deletes its entry */
-    pub fn set(&self, chat: &str, text: &str) -> Result<(), CoreError> {
+    /* an empty draft deletes its entry; generation fences old handles */
+    pub fn set(&self, chat: &str, text: &str, generation: u64) -> Result<(), CoreError> {
         if text.len() > MAX_DRAFT_BYTES {
             return Err(CoreError::invalid("the draft is too long"));
         }
 
-        let mut guard = self.map.lock().unwrap_or_else(PoisonError::into_inner);
-        let map = guard.get_or_insert_with(|| read(&self.dir));
+        let mut state = self.inner.state();
+
+        if state.generation != generation {
+            return Err(CoreError::Unpaired);
+        }
+
+        self.inner.loaded(&mut state);
+
+        if state.problem.is_some() {
+            return Err(CoreError::Storage {
+                transient: false,
+                reason: "the saved drafts are unreadable and were kept".to_owned(),
+            });
+        }
+
+        let map = self.inner.loaded(&mut state);
 
         if text.is_empty() {
             map.remove(chat);
@@ -69,38 +85,43 @@ impl DraftStore {
             map.insert(chat.to_owned(), text.to_owned());
         }
 
-        if self.dir.is_empty() {
+        state.dirty = true;
+        self.inner.wake.notify_one();
+
+        Ok(())
+    }
+
+    /* suspend: nothing waits in memory */
+    pub fn flush(&self) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        self.inner.write_now(&mut state)
+    }
+
+    /* unpair or 401: drafts of the old pairing go, and old handles are fenced */
+    pub fn wipe(&self) -> Result<(), CoreError> {
+        let mut state = self.inner.state();
+
+        state.generation += 1;
+        state.map = Some(Map::new());
+        state.dirty = false;
+        state.problem = None;
+
+        if self.inner.dir.is_empty() {
             return Ok(());
         }
 
-        write(&self.dir, map)
+        remove(&self.inner.dir, FILE)
+    }
+}
+
+impl Drop for DraftStore {
+    fn drop(&mut self) {
+        self.inner.state().closed = true;
+        self.inner.wake.notify_all();
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_draft_survives_a_new_store_on_the_same_dir() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().to_str().unwrap().to_owned();
-
-        DraftStore::new(path.clone())
-            .set("c1", "half a thought")
-            .unwrap();
-
-        assert_eq!(DraftStore::new(path).get("c1"), "half a thought");
-    }
-
-    #[test]
-    fn clearing_removes_and_memory_only_stores_work() {
-        let store = DraftStore::new(String::new());
-
-        store.set("c1", "x").unwrap();
-        assert_eq!(store.get("c1"), "x");
-        store.set("c1", "").unwrap();
-        assert_eq!(store.get("c1"), "");
-        assert!(store.set("c1", &"y".repeat(MAX_DRAFT_BYTES + 1)).is_err());
-    }
-}
+#[path = "cache-drafts-tests.rs"]
+mod tests;

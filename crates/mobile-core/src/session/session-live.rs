@@ -73,6 +73,13 @@ impl Session {
     async fn cold_begin(self: &Arc<Self>) -> Result<Cursor, CoreError> {
         let transport = self.transport()?;
         let environment = self.guard(&transport, reads::environment(&transport).await)?;
+        {
+            let mut state = self.lock();
+
+            state.steer.clone_from(&environment.steer_harnesses);
+            state.environment_id = Some(environment.environment_id);
+        }
+
         let journal = Journal {
             environment_id: environment.environment_id,
             generation: environment.journal_generation,
@@ -129,6 +136,10 @@ impl Session {
                 }
 
                 state.cursor = Some(cursor);
+            }
+
+            if saved.is_none() {
+                self.resync_chats();
             }
 
             let mut source = HttpSource::new(transport.transport);

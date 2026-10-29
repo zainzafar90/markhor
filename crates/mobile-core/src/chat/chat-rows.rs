@@ -7,8 +7,8 @@ const LOG_CAP: usize = 512;
 
 #[derive(Default)]
 pub struct RowStore {
-    rows: Vec<ChatRow>,
-    index: HashMap<String, usize>,
+    pub(crate) rows: Vec<ChatRow>,
+    pub(crate) index: HashMap<String, usize>,
     log: VecDeque<Entry>,
     revision: u64,
     floor: u64,
@@ -28,7 +28,7 @@ impl RowStore {
         self.index.get(key).and_then(|at| self.rows.get(*at))
     }
 
-    fn note(&mut self, key: &str, change: Change) -> u64 {
+    pub(crate) fn note(&mut self, key: &str, change: Change) -> u64 {
         self.revision += 1;
         self.log.push_back(Entry {
             revision: self.revision,
@@ -45,7 +45,7 @@ impl RowStore {
         self.revision
     }
 
-    fn reindex(&mut self) {
+    pub(crate) fn reindex(&mut self) {
         self.index = self
             .rows
             .iter()
@@ -106,8 +106,10 @@ impl RowStore {
     pub fn prepend(&mut self, older: Vec<(String, RowBody)>) {
         let mut head = Vec::with_capacity(older.len());
 
+        let mut seen = std::collections::HashSet::new();
+
         for (key, body) in older {
-            if self.index.contains_key(&key) {
+            if self.index.contains_key(&key) || !seen.insert(key.clone()) {
                 continue;
             }
 

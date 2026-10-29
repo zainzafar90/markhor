@@ -41,5 +41,6 @@ impl Session {
     pub fn touch(&self) {
         self.lock().revision += 1;
         self.notifier.notify(ChangeScope::Inbox);
+        self.chat_list_changed();
     }
 }

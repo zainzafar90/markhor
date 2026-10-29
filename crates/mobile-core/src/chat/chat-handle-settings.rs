@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use crate::chat::chat_demo_settings::demo_models;
-use crate::chat::chat_handle::{ChatHandle, unavailable};
+use crate::chat::chat_demo_settings::{demo_models, label_of};
+use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
@@ -20,6 +20,7 @@ fn apply(
         }
 
         state.settings.model.clone_from(model);
+        state.settings.model_label = label_of(&known, model);
     }
 
     if let Some(effort) = &change.effort {
@@ -58,7 +59,7 @@ impl ChatHandle {
                 return Ok(demo_models(agent));
             }
 
-            Err(unavailable())
+            ctx.models_real(agent).await
         })
         .await
     }
@@ -74,7 +75,7 @@ impl ChatHandle {
                 return apply(&ctx, &change);
             }
 
-            Err(unavailable())
+            ctx.apply_real(change).await
         })
         .await
     }

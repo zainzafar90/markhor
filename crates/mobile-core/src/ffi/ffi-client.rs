@@ -116,6 +116,11 @@ impl ZenroClient {
         self.session.resume();
     }
 
+    /* ends delivery to the listener; the client keeps working without it */
+    pub fn release_listener(&self) {
+        self.session.notifier.release();
+    }
+
     pub fn suspend(&self) {
         self.session.suspend();
     }

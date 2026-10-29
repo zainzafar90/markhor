@@ -67,8 +67,9 @@ fn close_innermost(scan: &mut Scan, ch: char, run: usize) -> usize {
     run - taken
 }
 
+/* the web tests one UTF-16 unit, so a supplementary letter is never a word char */
 fn word(ch: Option<char>) -> bool {
-    ch.is_some_and(char::is_alphanumeric)
+    ch.is_some_and(|ch| u32::from(ch) <= 0xFFFF && ch.is_alphanumeric())
 }
 
 pub fn scan_mark_run(scan: &mut Scan, ch: char, text: &[char], at: usize, run: usize) {

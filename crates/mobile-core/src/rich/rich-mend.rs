@@ -33,13 +33,37 @@ fn uniform(text: &str, set: &[char]) -> Option<(char, usize)> {
         .then(|| (first, text.chars().count()))
 }
 
+/* list and quote markers in front of a line, as the web strips them */
+fn without_container(line: &str) -> &str {
+    let mut rest = indent_stripped(line);
+
+    loop {
+        if let Some(after) = rest.strip_prefix('>') {
+            rest = indent_stripped(after.strip_prefix(' ').unwrap_or(after));
+            continue;
+        }
+
+        let digits = rest.chars().take_while(char::is_ascii_digit).count();
+        let marker = if digits > 0 { digits + 1 } else { 1 };
+        let bullet = digits == 0 && rest.starts_with(['-', '*', '+']);
+        let ordered = digits > 0 && rest[digits..].starts_with(['.', ')']);
+
+        if (bullet || ordered) && rest[marker..].starts_with(' ') {
+            rest = indent_stripped(&rest[marker + 1..]);
+            continue;
+        }
+
+        return rest;
+    }
+}
+
 /* a half-typed closing fence never shows as code */
 fn mend_fence(source: &str) -> Option<String> {
-    let first = indent_stripped(source.lines().next()?);
+    let first = without_container(source.lines().next()?);
     let mark = first.chars().next().filter(|ch| matches!(ch, '`' | '~'))?;
     let open = first.chars().take_while(|ch| *ch == mark).count();
     let (newline, last) = last_line(source);
-    let (_, size) = uniform(indent_stripped(last), &[mark])?;
+    let (_, size) = uniform(without_container(last), &[mark])?;
 
     (open >= 3 && size < open).then(|| source[..newline.unwrap_or(0)].to_owned())
 }
@@ -47,7 +71,7 @@ fn mend_fence(source: &str) -> Option<String> {
 /* one or two backticks may be opening a fence */
 fn mend_fence_start(source: &str) -> Option<String> {
     let (newline, last) = last_line(source);
-    let marks = uniform(indent_stripped(last), &['`', '~'])?;
+    let marks = uniform(without_container(last), &['`', '~'])?;
 
     (marks.1 <= 2).then(|| source[..newline.unwrap_or(0)].to_owned())
 }

@@ -11,10 +11,11 @@ use crate::rich::rich_stream::RichStream;
 
 const TOKEN_GAP: Duration = Duration::from_millis(40);
 
-fn step(ctx: &Arc<ChatCtx>, key: &str, blocks: Vec<RichBlock>, last: bool) -> bool {
+fn step(ctx: &Arc<ChatCtx>, key: &str, run: &str, blocks: Vec<RichBlock>, last: bool) -> bool {
     let mut state = ctx.lock();
 
-    if !state.running {
+    /* a stopped run's task must never touch the next run */
+    if !state.running || state.run_id.as_deref() != Some(run) {
         return false;
     }
 
@@ -48,7 +49,7 @@ fn step(ctx: &Arc<ChatCtx>, key: &str, blocks: Vec<RichBlock>, last: bool) -> bo
     true
 }
 
-async fn run(weak: Weak<ChatCtx>, key: String, words: Vec<&'static str>) {
+async fn run(weak: Weak<ChatCtx>, key: String, run_id: String, words: Vec<&'static str>) {
     let (mut rich, mut text) = (RichStream::default(), String::new());
 
     for (n, word) in words.iter().enumerate() {
@@ -64,7 +65,7 @@ async fn run(weak: Weak<ChatCtx>, key: String, words: Vec<&'static str>) {
 
         let last = n + 1 == words.len();
 
-        if !step(&ctx, &key, rich.render(&text, !last), last) {
+        if !step(&ctx, &key, &run_id, rich.render(&text, !last), last) {
             return;
         }
 
@@ -73,6 +74,11 @@ async fn run(weak: Weak<ChatCtx>, key: String, words: Vec<&'static str>) {
     }
 }
 
-pub fn start(ctx: &Arc<ChatCtx>, key: &str, words: Vec<&'static str>) {
-    ctx.spawn(run(Arc::downgrade(ctx), key.to_owned(), words));
+pub fn start(ctx: &Arc<ChatCtx>, key: &str, run_id: &str, words: Vec<&'static str>) {
+    ctx.spawn(run(
+        Arc::downgrade(ctx),
+        key.to_owned(),
+        run_id.to_owned(),
+        words,
+    ));
 }

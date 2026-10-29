@@ -9,6 +9,7 @@ use zenro_contract::event::RunEndStatus;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_notifier::ChatNotifier;
 use crate::chat::chat_state::ChatState;
+use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ChatHeader;
 use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::inbox::inbox_agent::agent_kind;
@@ -22,6 +23,9 @@ pub struct ChatCtx {
     pub state: Mutex<ChatState>,
     pub notifier: ChatNotifier,
     pub tasks: Mutex<Vec<JoinHandle<()>>>,
+    /* the pairing this handle was opened under */
+    pub epoch: u64,
+    pub draft_gen: u64,
 }
 
 /* the lab chat has no list entry, so its own run state decides */
@@ -34,6 +38,32 @@ fn header_status(summary: &ConversationSummary, running: bool, listed: bool) -> 
 }
 
 impl ChatCtx {
+    /* a handle from an earlier pairing does nothing */
+    pub fn fence(&self) -> Result<(), CoreError> {
+        if self.session.lock().pairing_gen == self.epoch {
+            return Ok(());
+        }
+
+        Err(CoreError::Unpaired)
+    }
+
+    pub fn set_draft(&self, text: &str) -> Result<(), CoreError> {
+        self.fence()?;
+        self.session.drafts.set(&self.id, text, self.draft_gen)
+    }
+
+    pub fn draft(&self) -> String {
+        if self.fence().is_err() {
+            return String::new();
+        }
+
+        self.session.drafts.get(&self.id)
+    }
+
+    pub fn live(&self) -> bool {
+        !self.session.demo
+    }
+
     pub fn lock(&self) -> MutexGuard<'_, ChatState> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -108,7 +138,7 @@ impl ChatCtx {
             running: state.running,
             stop_available: state.running && !state.stopping,
             has_older: state.has_older(),
-            updating: self.session.lock().updating,
+            updating: self.session.lock().updating || (self.live() && !state.live.loaded),
         })
     }
 }

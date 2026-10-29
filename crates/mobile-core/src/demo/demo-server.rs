@@ -158,6 +158,7 @@ impl DemoServer {
         let outcome = match request.method {
             Method::Get => read(&state, &parts),
             Method::Post => write(&mut state, request, &parts),
+            Method::Put => Err((ErrorCode::NotFound, "no such route")),
         };
 
         outcome.unwrap_or_else(|failure| rejection(&state, failure))

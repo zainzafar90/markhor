@@ -150,3 +150,44 @@ fn span_boundaries_stay_exact_while_streaming() {
             .any(|span| span.bold && span.text == "reads the clock")
     );
 }
+
+#[test]
+fn a_definition_that_arrives_late_resolves_earlier_references() {
+    let doc = "[x][id]\n\nNext\n\n[id]: https://example.test";
+    let mut stream = RichStream::default();
+
+    for end in (0..=doc.len()).filter(|at| doc.is_char_boundary(*at)) {
+        assert_eq!(
+            stream.render(&doc[..end], true),
+            render(&doc[..end], true),
+            "{:?}",
+            &doc[..end]
+        );
+    }
+
+    assert_eq!(stream.render(doc, false), render(doc, false));
+}
+
+#[test]
+fn a_multibyte_char_at_the_guard_edge_does_not_force_reparsing() {
+    let text = format!("\u{1F600}{}\n\nmore text", "a".repeat(61));
+    let mut stream = RichStream::default();
+
+    let _ = stream.render(&text, true);
+    let settled = stream.from;
+
+    let _ = stream.render(&format!("{text} and more"), true);
+
+    assert!(settled > 0);
+    assert!(stream.from >= settled);
+}
+
+#[test]
+fn the_tail_is_parsed_once_per_update() {
+    let mut stream = RichStream::default();
+    let long = format!("{}tail", "para\n\n".repeat(500));
+    let _ = stream.render(&long, true);
+    let blocks = stream.render(&format!("{long} **x"), true);
+
+    assert_eq!(blocks.len(), 501);
+}

@@ -3,7 +3,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tokio::runtime::Handle;
 
+use crate::cache::cache_chats::ChatCache;
 use crate::cache::cache_drafts::DraftStore;
+use crate::cache::cache_outbox::OutboxStore;
 use crate::cache::cache_store::CacheStore;
 use crate::demo::demo_server::DemoServer;
 use crate::ffi::ffi_error::CoreError;
@@ -32,6 +34,9 @@ pub struct Session {
     pub(crate) vault_gate: Arc<Mutex<()>>,
     pub(crate) cache: Arc<CacheStore>,
     pub(crate) drafts: DraftStore,
+    pub(crate) outbox: OutboxStore,
+    pub(crate) chat_cache: ChatCache,
+    pub(crate) sinks: Mutex<Vec<std::sync::Weak<crate::chat::chat_ctx::ChatCtx>>>,
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) demo: bool,
@@ -84,6 +89,9 @@ impl Session {
             vault_gate: Arc::default(),
             cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
             drafts: DraftStore::new(options.cache_dir.clone()),
+            outbox: OutboxStore::new(options.cache_dir.clone()),
+            chat_cache: ChatCache::new(options.cache_dir.clone()),
+            sinks: Mutex::default(),
             options,
             refresh_armed: AtomicBool::new(false),
             demo: client.is_none(),
@@ -143,6 +151,10 @@ impl Session {
             token: None,
         });
         state.connection = ConnectionState::Connected;
+        state.steer = vec![
+            zenro_contract::harness::Harness::Claude,
+            zenro_contract::harness::Harness::Codex,
+        ];
 
         Ok(())
     }
