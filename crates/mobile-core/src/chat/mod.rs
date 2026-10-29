@@ -124,6 +124,9 @@ pub mod chat_state;
 pub mod chat_steer;
 #[path = "chat-tool-line.rs"]
 pub mod chat_tool_line;
+#[cfg(test)]
+#[path = "chat-tool-secret-tests.rs"]
+mod chat_tool_secret_tests;
 #[path = "chat-tools.rs"]
 pub mod chat_tools;
 #[path = "chat-wipe.rs"]

@@ -12,7 +12,7 @@ pub fn without_values(text: &str, secrets: &[&str]) -> String {
         })
 }
 
-fn clean(text: String, secrets: &[&str]) -> String {
+pub fn clean(text: String, secrets: &[&str]) -> String {
     without_values(&without_secrets(&text), secrets)
 }
 

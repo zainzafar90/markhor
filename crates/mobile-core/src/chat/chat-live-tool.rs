@@ -8,6 +8,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ToolDetail;
 use crate::session::session_core::Pinned;
 use crate::wire::wire_api_chat as api;
+use crate::wire::wire_scrub::clean;
 
 const BLOB_CAP: usize = 256 * 1024;
 
@@ -43,7 +44,7 @@ impl ChatCtx {
 
                 clip(text)
             }
-            None => (output_preview, false),
+            None => (output_preview.map(|text| self.hide(text)), false),
         };
 
         Ok(ToolDetail {
@@ -62,20 +63,32 @@ impl ChatCtx {
         preview: String,
     ) -> String {
         let Some(blob) = blob else {
-            return preview;
+            return self.hide(preview);
         };
 
         match self
             .session
             .guard(transport, api::blob_text(transport, blob).await)
         {
-            Ok(text) => text,
+            Ok(text) => self.hide(text),
             Err(error) => {
                 tracing::debug!(class = error.class(), "blob read failed");
 
-                preview
+                self.hide(preview)
             }
         }
+    }
+
+    /* X1/X6: the pairing token and secret-looking values never reach native */
+    fn hide(&self, text: String) -> String {
+        let token = self
+            .session
+            .lock()
+            .pairing
+            .as_ref()
+            .and_then(|p| p.token.clone());
+
+        clean(text, &[token.as_deref().unwrap_or_default()])
     }
 }
 

@@ -15,7 +15,8 @@ use crate::pair::pair_record::Pairing;
 use crate::session::session_core::{Options, Session};
 use crate::session::session_dispatch_kit::{NoVault, Quiet};
 use crate::wire::wire_request::{Reply, Request};
-use crate::wire::wire_stub::{Stub, gone, ok};
+pub use crate::wire::wire_stub::ok;
+use crate::wire::wire_stub::{Stub, gone};
 use crate::wire::wire_transport::Transport;
 
 pub const CHAT: &str = "01920000-0000-7000-8000-0000000000c1";
@@ -37,7 +38,7 @@ pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
 
-/* the script answers command posts; every other route is a 404 */
+/* the script answers command posts and blob reads; other routes are 404 */
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
@@ -51,7 +52,7 @@ pub fn rig(
     let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
     let posts = AtomicUsize::new(0);
     let stub = Stub::new(move |request, _| {
-        if request.path.ends_with("/commands") {
+        if request.path.ends_with("/commands") || request.path.contains("/blobs/") {
             return script(request, posts.fetch_add(1, Ordering::SeqCst) + 1);
         }
 
