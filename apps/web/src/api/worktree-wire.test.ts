@@ -20,7 +20,7 @@ test("http capability negotiation stays inside the legacy cors allowlist", async
     "/v1/worktrees",
     json((value) => value),
   );
-  assert.equal(capability, "application/json; zenro-worktrees=1; zenro-summary=1");
+  assert.equal(capability, "application/json; zenro-worktrees=1");
 });
 
 test("event capability negotiation stays inside the legacy cors allowlist", async () => {
