@@ -35,7 +35,7 @@ export function clearMatches(): void {
 
 export type Painted = { current: Range | null; windowed: boolean };
 
-/* paints mounted rows only; windowed means a scroll must repaint */
+/* mounted rows only; windowed needs scroll repaint */
 export function paintMatches(
   canvas: Element,
   pattern: RegExp | null,

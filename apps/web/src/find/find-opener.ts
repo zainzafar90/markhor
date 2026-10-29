@@ -1,6 +1,6 @@
 let opener: Element | null | undefined;
 
-/* the focus owner when find opened, before its chunk loaded */
+/* who held focus when find opened */
 export function noteFindOpener(): void {
   opener = document.activeElement;
 }
