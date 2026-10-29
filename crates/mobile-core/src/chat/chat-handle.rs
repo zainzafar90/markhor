@@ -8,9 +8,10 @@ use crate::chat::chat_composer::{Facts, compose};
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo_misc::demo_tool_detail;
 use crate::chat::chat_demo_ops::demo_load_older;
+use crate::chat::chat_notifier::ChatSubscription;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ConnectionState;
-use crate::ffi::ffi_records_chat::{ChatChange, ChatHeader, ChatRow, RowDelta, ToolDetail};
+use crate::ffi::ffi_records_chat::{ChatHeader, ChatRow, RowDelta, ToolDetail};
 use crate::ffi::ffi_records_composer::ComposerState;
 use crate::ffi::ffi_traits::ChatListener;
 
@@ -53,10 +54,11 @@ impl ChatHandle {
 
 #[uniffi::export]
 impl ChatHandle {
-    pub fn subscribe(&self, listener: Arc<dyn ChatListener>) {
-        self.ctx.notifier.subscribe(listener);
-        self.ctx
-            .changed(&[ChatChange::Header, ChatChange::Rows, ChatChange::Composer]);
+    pub fn subscribe(
+        &self,
+        listener: Arc<dyn ChatListener>,
+    ) -> Result<Arc<ChatSubscription>, CoreError> {
+        self.ctx.notifier.subscribe(listener)
     }
 
     pub fn header(&self) -> Result<ChatHeader, CoreError> {

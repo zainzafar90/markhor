@@ -128,14 +128,21 @@ impl RowStore {
     pub fn delta_since(&self, since: u64) -> RowDelta {
         let mut delta = RowDelta {
             revision: self.revision,
-            reset: since < self.floor,
+            reset: since == 0 || since < self.floor || since > self.revision,
+            keys: Vec::new(),
             total: u32::try_from(self.rows.len()).unwrap_or(u32::MAX),
             inserted: Vec::new(),
             updated: Vec::new(),
             removed: Vec::new(),
         };
 
-        if delta.reset || since >= self.revision {
+        if delta.reset {
+            delta.keys = self.keys();
+
+            return delta;
+        }
+
+        if since == self.revision {
             return delta;
         }
 

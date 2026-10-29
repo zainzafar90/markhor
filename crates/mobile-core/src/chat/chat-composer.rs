@@ -1,7 +1,9 @@
 use crate::chat::chat_state::{ChatState, Queued};
 use crate::chat::chat_steer::{SteerInput, default_mode, steer_gate};
 use crate::ffi::ffi_records_chat::SendState;
-use crate::ffi::ffi_records_composer::{ComposerState, QueuedMessage};
+use crate::ffi::ffi_records_composer::{
+    ComposerState, QueuedMessage, SendResolution, SteerAvailability,
+};
 
 pub struct Facts {
     pub can_steer: bool,
@@ -9,13 +11,40 @@ pub struct Facts {
     pub awaiting_user: bool,
 }
 
-fn queued_view(queued: &Queued, state: SendState, can_send_now: bool) -> QueuedMessage {
+/* which resolutions the contract allows for each state */
+pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
+    match state {
+        SendState::Queued | SendState::Sending | SendState::Steering | SendState::Sent => {
+            vec![SendResolution::Cancel]
+        }
+        SendState::Failed | SendState::Unconfirmed => {
+            vec![SendResolution::Retry, SendResolution::Cancel]
+        }
+        SendState::DispatchUnknown => vec![SendResolution::MarkDone, SendResolution::Cancel],
+    }
+}
+
+/* Send now is a steer: the whole steer gate must pass for that message */
+pub fn steer_item_gate(state: &ChatState, facts: &Facts, item: &Queued) -> SteerAvailability {
+    steer_gate(&SteerInput {
+        run_id: state.run_id.as_deref().filter(|_| state.running),
+        turn_text: &state.turn_text,
+        can_steer: facts.can_steer,
+        stopping: state.stopping,
+        offline: facts.offline,
+        staged: u32::try_from(item.attachments.len()).unwrap_or(u32::MAX),
+        text: &item.text,
+    })
+}
+
+fn queued_view(queued: &Queued, send: SendState, can_send_now: bool) -> QueuedMessage {
     QueuedMessage {
         command_id: queued.command_id.clone(),
         text: queued.text.clone(),
         attachments: u32::try_from(queued.attachments.len()).unwrap_or(u32::MAX),
-        state,
+        state: send,
         can_send_now,
+        resolutions: resolutions_for(send),
     }
 }
 
@@ -33,16 +62,16 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
     let blocked_reason = facts
         .offline
         .then(|| "Offline: sending resumes when the server is back.".to_owned());
-    let can_send_now = state.running && !state.stopping;
     let mut queued: Vec<QueuedMessage> = state
         .queued
         .iter()
         .map(|item| {
-            queued_view(
-                item,
-                SendState::Queued,
-                can_send_now && item.attachments.is_empty(),
-            )
+            let ready = matches!(
+                steer_item_gate(state, facts, item),
+                SteerAvailability::Ready { .. }
+            );
+
+            queued_view(item, SendState::Queued, ready)
         })
         .collect();
 

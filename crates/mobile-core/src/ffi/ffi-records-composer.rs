@@ -13,6 +13,13 @@ pub enum SteerAvailability {
     Ready { run_id: String },
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SendResolution {
+    Retry,
+    MarkDone,
+    Cancel,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct QueuedMessage {
     pub command_id: String,
@@ -20,6 +27,7 @@ pub struct QueuedMessage {
     pub attachments: u32,
     pub state: SendState,
     pub can_send_now: bool,
+    pub resolutions: Vec<SendResolution>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

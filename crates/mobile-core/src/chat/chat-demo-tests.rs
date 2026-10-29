@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_open::open;
 use crate::ffi::ffi_records_chat::{AskState, RowBody};
@@ -7,7 +5,7 @@ use crate::ffi::ffi_records_composer::SendMode;
 use crate::session::session_demo_kit::demo;
 use crate::session::session_ids::conversation_id;
 
-async fn chat(n: u16) -> ChatHandle {
+pub async fn chat(n: u16) -> ChatHandle {
     let session = demo().await;
     let id = crate::demo::demo_ids::conversation(n).unwrap().to_string();
 
@@ -118,7 +116,7 @@ async fn the_lab_chat_holds_six_hundred_turns_across_pages() {
 async fn send_appends_a_user_row_and_queue_waits_while_running() {
     let handle = chat(6).await;
     let receipt = handle
-        .send("hello".into(), vec![], SendMode::Queue)
+        .send("hello".into(), vec![], SendMode::Queue, None)
         .await
         .unwrap();
 
@@ -126,7 +124,7 @@ async fn send_appends_a_user_row_and_queue_waits_while_running() {
     assert!(handle.header().unwrap().running);
 
     let queued = handle
-        .send("and then this".into(), vec![], SendMode::Queue)
+        .send("and then this".into(), vec![], SendMode::Queue, None)
         .await
         .unwrap();
     let state = handle.composer_state(String::new(), 0).unwrap();
@@ -142,7 +140,13 @@ async fn send_appends_a_user_row_and_queue_waits_while_running() {
             .queued
             .is_empty()
     );
-    handle.stop().await.unwrap();
+    let run = handle
+        .composer_state(String::new(), 0)
+        .unwrap()
+        .stop_run_id
+        .unwrap();
+
+    handle.stop(run).await.unwrap();
     assert!(!handle.header().unwrap().running);
 }
 
@@ -154,5 +158,4 @@ async fn drafts_are_kept_per_chat() {
 
     assert_eq!(handle.draft(), "half");
     assert_eq!(chat(6).await.draft(), "");
-    let _: Arc<()> = Arc::new(());
 }
