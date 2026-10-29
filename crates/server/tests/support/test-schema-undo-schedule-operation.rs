@@ -2,6 +2,13 @@ use rusqlite::Connection;
 
 /* v41: runs have no operation id and one run per task second */
 pub fn undo_v42(conn: &Connection) {
+    let duplicates: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM schedule_runs GROUP BY task_id, due_at HAVING COUNT(*) > 1)",
+        [], |row| row.get(0),
+    ).unwrap();
+
+    assert!(!duplicates, "v41 cannot represent same-second runs");
+
     crate::support::schema_undo_shared_owner::undo_v43(conn);
     conn.execute_batch(
         "DROP TABLE pr_draft_clock;
@@ -21,7 +28,7 @@ pub fn undo_v42(conn: &Connection) {
              UNIQUE (task_id, due_at),
              CHECK ((state IN ('done', 'failed', 'skipped', 'missed')) = (ended_at IS NOT NULL))
          );
-         INSERT OR IGNORE INTO schedule_runs
+         INSERT INTO schedule_runs
          SELECT run_id, task_id, due_at, state, reason, conversation_id, command_id, created_at,
              ended_at FROM schedule_runs_v42;
          DROP TABLE schedule_runs_v42;

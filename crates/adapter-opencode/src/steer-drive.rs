@@ -64,6 +64,10 @@ impl Driver {
             && self.steering.posting.is_none();
 
         if !can_post {
+            if !self.unsettled.is_empty() && !self.steering.waiting.is_empty() {
+                tracing::debug!(session = %self.api.session, "opencode steer held for unsettled asks");
+            }
+
             return;
         }
 

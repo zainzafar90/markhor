@@ -1,10 +1,11 @@
 use std::time::Duration;
 
 use serde_json::json;
-use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::approval::wait_for_approval;
-use crate::fake_opencode::{FakeOpenCode, collect, fake_with};
+use crate::approval_gate_signal::{observe_gate, wait_for_held_steer};
+use crate::fake_opencode::{FakeOpenCode, collect, fake_with, next_event};
 use crate::steer::{hold, steer};
 
 fn deny(id: &str) -> ApprovalDecision {
@@ -109,17 +110,52 @@ async fn a_denial_arriving_during_a_skip_is_drained_before_the_steer() {
 
 #[tokio::test]
 async fn an_unsupported_question_that_could_not_be_cancelled_holds_the_steer() {
+    let (observer, mut observed) = observe_gate();
+    let _trace = tracing::subscriber::set_default(observer);
     let fake = fake_with("question-turn", json!({"reply_fail": "form"}));
     let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(1)), fake.request());
+    let started = next_event(&mut handle).await;
 
-    tokio::time::sleep(Duration::from_millis(600)).await;
+    assert!(
+        matches!(started, Some(AdapterEvent::SessionStarted { .. })),
+        "{started:?}"
+    );
+
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let requests =
+                std::fs::read_to_string(fake.log.join("requests.jsonl")).unwrap_or_default();
+
+            if requests
+                .lines()
+                .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+                .any(|call| {
+                    call["method"] == "DELETE"
+                        && call["path"]
+                            .as_str()
+                            .is_some_and(|path| path.contains("/form/frm_1?"))
+                })
+            {
+                break;
+            }
+
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the unsupported form was never cancelled");
     handle.steers.try_send(steer("do this instead")).unwrap();
-    tokio::time::sleep(Duration::from_millis(800)).await;
+    wait_for_held_steer(&mut observed).await;
 
-    let posted = order_log(&fake);
+    assert!(
+        !handle.steers.is_closed(),
+        "turn ended before reading the steer"
+    );
 
     handle.request_interrupt();
     collect(&mut handle).await;
+
+    let posted = order_log(&fake);
 
     assert!(!posted.contains("steer"), "{posted}");
 }

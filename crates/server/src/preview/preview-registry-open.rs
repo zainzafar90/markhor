@@ -2,8 +2,9 @@ use tokio::net::TcpListener;
 use zenro_contract::ids::ConversationId;
 
 use crate::preview::listener_check::ListenerCheck;
-use crate::preview::registry::{Previews, describe, retire};
+use crate::preview::registry::{Previews, describe};
 use crate::preview::registry_types::{Entry, OpenError, Opened};
+use crate::preview::retire::retire;
 use crate::preview::scan::Found;
 use crate::preview::slot::SlotShared;
 use crate::preview::target::check_upstream;
@@ -39,7 +40,7 @@ impl Previews {
                 });
             }
 
-            retire(table[index].take());
+            retire(&mut table[index]).await;
         }
 
         let Some(index) = table.iter().position(Option::is_none) else {

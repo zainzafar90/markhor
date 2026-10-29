@@ -4,8 +4,9 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use crate::access::device_store::list_devices;
-use crate::preview::registry::{Previews, retire};
+use crate::preview::registry::Previews;
 use crate::preview::registry_types::Entry;
+use crate::preview::retire::retire;
 use crate::preview::slot::SlotShared;
 use crate::preview::sweep_ports::still_running;
 
@@ -120,7 +121,7 @@ impl Previews {
 
         if same {
             tracing::info!(slot = shared.index, "preview slot closed after idle time");
-            retire(table[index].take());
+            retire(&mut table[index]).await;
         }
     }
 }

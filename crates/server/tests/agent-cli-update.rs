@@ -8,11 +8,11 @@ use zenro_contract::agent_cli::{AgentUpdateReply, UpdateOutcome};
 use zenro_contract::harness::Harness;
 
 use support::agent_cli::{current_update, finished_update, list, view};
-use support::agent_update::{slow_success, start, world};
+use support::agent_update::{held_success, start, world};
 
 #[tokio::test]
 async fn an_update_with_no_running_chat_streams_its_output_then_reports_the_new_version() {
-    let world = world(slow_success, Duration::from_secs(30));
+    let world = world(held_success, Duration::from_secs(30));
     let client = world.server.client();
     let started: AgentUpdateReply = {
         let reply = start(&client).await;
@@ -45,7 +45,7 @@ async fn an_update_with_no_running_chat_streams_its_output_then_reports_the_new_
         UpdateOutcome::Running,
         "output came before the end"
     );
-    assert!(began.elapsed() < Duration::from_millis(1_400));
+    world.release_update();
 
     let done = finished_update(&client, "codex").await;
 
@@ -63,7 +63,7 @@ async fn an_update_with_no_running_chat_streams_its_output_then_reports_the_new_
 
 #[tokio::test]
 async fn a_second_press_while_one_update_runs_follows_it_instead_of_starting_another() {
-    let world = world(slow_success, Duration::from_secs(30));
+    let world = world(held_success, Duration::from_secs(30));
     let client = world.server.client();
 
     assert_eq!(start(&client).await.status, 202);
@@ -73,6 +73,7 @@ async fn a_second_press_while_one_update_runs_follows_it_instead_of_starting_ano
     assert_eq!(second.status, 200, "{}", second.body);
     assert!(second.json::<AgentUpdateReply>().replayed);
 
+    world.release_update();
     finished_update(&client, "codex").await;
 
     assert_eq!(world.fakes.count("update"), 1);
@@ -81,7 +82,7 @@ async fn a_second_press_while_one_update_runs_follows_it_instead_of_starting_ano
 #[tokio::test]
 async fn a_failing_updater_is_failed_with_its_exit_code_and_last_line() {
     let world = world(
-        |_| "echo Fetching; echo 'EACCES: permission denied' >&2; exit 1".to_owned(),
+        |_| "{ echo Fetching; echo 'EACCES: permission denied'; } >&2; exit 1".to_owned(),
         Duration::from_secs(30),
     );
     let client = world.server.client();

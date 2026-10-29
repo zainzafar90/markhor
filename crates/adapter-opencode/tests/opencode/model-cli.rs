@@ -116,12 +116,31 @@ async fn a_cli_with_no_models_is_a_failed_probe() {
 #[tokio::test]
 async fn a_hung_cli_times_out_and_is_killed() {
     let rig = rig("", "hang");
-    let answer = rig
+    tokio::time::pause();
+
+    let probe = rig
         .adapter(Duration::from_millis(500))
-        .probe_models(rig.path())
-        .await
-        .unwrap();
-    let pid: i32 = rig.file("models-pid").trim().parse().unwrap();
+        .probe_models(rig.path());
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let pid: i32 = loop {
+        if let Some(pid) = std::fs::read_to_string(rig.path().join("models-pid"))
+            .ok()
+            .and_then(|text| text.trim().parse().ok())
+        {
+            break pid;
+        }
+
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the CLI never started"
+        );
+        tokio::task::yield_now().await;
+    };
+
+    tokio::time::advance(Duration::from_millis(500)).await;
+    tokio::time::resume();
+
+    let answer = probe.await.unwrap();
 
     assert!(
         matches!(&answer, Err(ProbeError::Failed(why)) if why.contains("timed out")),

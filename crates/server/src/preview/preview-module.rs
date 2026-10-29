@@ -42,6 +42,8 @@ pub mod registry;
 mod registry_open;
 #[path = "preview-registry-types.rs"]
 pub mod registry_types;
+#[path = "preview-retire.rs"]
+mod retire;
 #[path = "preview-scan.rs"]
 pub mod scan;
 #[cfg(any(target_os = "macos", test))]

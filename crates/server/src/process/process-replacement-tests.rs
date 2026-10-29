@@ -12,7 +12,9 @@ mod fixture;
 
 async fn prompt_owned(log: &std::path::Path) {
     tokio::time::timeout(Duration::from_secs(10), async {
-        while !log.join("owned-before-prompt").exists() {
+        while !std::fs::read_to_string(log.join("owned-before-prompt"))
+            .is_ok_and(|text| !text.is_empty())
+        {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     })
@@ -23,6 +25,26 @@ async fn prompt_owned(log: &std::path::Path) {
         std::fs::read_to_string(log.join("owned-before-prompt")).unwrap(),
         "yes"
     );
+}
+
+#[tokio::test]
+async fn ownership_waits_for_the_record_after_the_file_is_created() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("owned-before-prompt");
+
+    std::fs::write(&path, "").unwrap();
+
+    let owned = prompt_owned(root.path());
+
+    tokio::pin!(owned);
+    tokio::select! {
+        biased;
+        () = &mut owned => panic!("an empty file is not an ownership record"),
+        () = tokio::task::yield_now() => {}
+    }
+
+    std::fs::write(path, "yes").unwrap();
+    owned.await;
 }
 
 #[tokio::test]
