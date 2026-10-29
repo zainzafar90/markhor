@@ -27,6 +27,7 @@ struct Session {
 pub struct MobileState {
     session: Mutex<Session>,
     pub claim: tokio::sync::Mutex<()>,
+    pub storage: Mutex<()>,
 }
 
 impl MobileState {

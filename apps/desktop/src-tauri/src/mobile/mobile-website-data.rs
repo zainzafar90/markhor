@@ -48,7 +48,7 @@ pub fn clear_legacy_data(
         .map_err(|_| "Cannot schedule legacy website data cleanup.".to_owned())
 }
 
-/* no legacy storage on Android */
+/* android has no legacy storage */
 #[cfg(target_os = "android")]
 pub fn clear_legacy_data(
     app: &AppHandle,

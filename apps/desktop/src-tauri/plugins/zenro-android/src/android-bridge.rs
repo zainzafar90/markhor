@@ -35,7 +35,7 @@ fn handle() -> Result<&'static PluginHandle<Wry>, String> {
         .ok_or_else(|| "The Android bridge is not ready.".to_owned())
 }
 
-/* off-thread: avoids UI thread deadlock */
+/* off-thread avoids main thread deadlock */
 fn off_thread<T: Send>(call: impl FnOnce() -> Result<T, String> + Send) -> Result<T, String> {
     thread::scope(|scope| {
         scope

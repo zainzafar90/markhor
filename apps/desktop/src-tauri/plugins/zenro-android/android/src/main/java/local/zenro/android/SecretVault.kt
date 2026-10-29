@@ -2,12 +2,9 @@ package local.zenro.android
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.security.KeyStore
-import java.security.UnrecoverableKeyException
-import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -18,10 +15,6 @@ private const val STORE_NAME = "zenro-vault"
 private const val IV_BYTES = 12
 private const val TAG_BITS = 128
 
-/* rust matches this marker to allow a wipe */
-class VaultCorruptException(cause: Throwable?) :
-    Exception("vault-corrupt: ${cause?.javaClass?.simpleName ?: "malformed"}")
-
 class SecretVault(context: Context) {
     private val prefs = context.getSharedPreferences(STORE_NAME, Context.MODE_PRIVATE)
 
@@ -30,14 +23,12 @@ class SecretVault(context: Context) {
 
         try {
             return open(Base64.decode(saved, Base64.NO_WRAP))
-        } catch (error: AEADBadTagException) {
-            throw VaultCorruptException(error)
-        } catch (error: KeyPermanentlyInvalidatedException) {
-            throw VaultCorruptException(error)
-        } catch (error: UnrecoverableKeyException) {
-            throw VaultCorruptException(error)
-        } catch (error: IllegalArgumentException) {
-            throw VaultCorruptException(error)
+        } catch (error: Exception) {
+            if (!isPermanentVaultFailure(error)) {
+                throw error
+            }
+
+            throw error as? VaultCorruptException ?: VaultCorruptException(error)
         }
     }
 

@@ -5,6 +5,7 @@ use crate::mobile::haptic::{Haptic, fire};
 use crate::mobile::link::{PairTarget, parse_pair_target};
 use crate::mobile::policy::is_local;
 use crate::mobile::state::{Grant, MobileState};
+use crate::mobile::vault::guarded;
 use crate::mobile::window::{allow_server_page, navigate, open_main, server_url};
 use crate::mobile::{claim, keychain};
 
@@ -16,7 +17,7 @@ pub async fn start_pairing(app: &AppHandle, target: PairTarget) -> Result<(), St
         .map_err(|_| "A pairing is already in progress.")?;
     let url = server_url(&target.origin)?;
 
-    keychain::prepare_pairing_storage()?;
+    keychain::prepare_pairing_storage(&state.storage)?;
 
     state.switch(
         claim::claim(target).await,
@@ -72,13 +73,15 @@ pub fn mobile_store_token(
         .map(|token| token.trim().to_owned())
         .filter(|token| !token.is_empty());
 
-    state.with_grant(&page, &grants(&scope), |pairing| {
-        let mut next = pairing.clone();
+    guarded(&state.storage, || {
+        state.with_grant(&page, &grants(&scope), |pairing| {
+            let mut next = pairing.clone();
 
-        next.token = token;
-        keychain::save_pairing(&next)?;
-        *pairing = next;
-        Ok(())
+            next.token = token;
+            keychain::save_pairing(&next)?;
+            *pairing = next;
+            Ok(())
+        })
     })
 }
 

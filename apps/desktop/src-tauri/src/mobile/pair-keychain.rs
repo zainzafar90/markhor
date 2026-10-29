@@ -33,7 +33,7 @@ fn write(account: &str, value: &str) -> Result<(), String> {
         .map_err(|error| format!("keychain write failed (code {})", error.code()))
 }
 
-pub fn prepare_pairing_storage() -> Result<(), String> {
+pub fn prepare_pairing_storage(_gate: &std::sync::Mutex<()>) -> Result<(), String> {
     Ok(())
 }
 

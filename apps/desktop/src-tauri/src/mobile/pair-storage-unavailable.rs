@@ -3,7 +3,7 @@ use crate::mobile::state::Pairing;
 const UNAVAILABLE: &str =
     "Secure credential storage is unavailable on this platform. Pairing is disabled.";
 
-pub fn prepare_pairing_storage() -> Result<(), String> {
+pub fn prepare_pairing_storage(_gate: &std::sync::Mutex<()>) -> Result<(), String> {
     Err(UNAVAILABLE.to_owned())
 }
 
@@ -27,7 +27,7 @@ mod tests {
     fn unsupported_platform_storage_is_explicitly_unavailable() {
         assert!(read_pairing().err().unwrap().contains("unavailable"));
         assert!(
-            prepare_pairing_storage()
+            prepare_pairing_storage(&std::sync::Mutex::new(()))
                 .unwrap_err()
                 .contains("unavailable")
         );

@@ -1,3 +1,5 @@
+use std::sync::Mutex;
+
 use crate::mobile::record::{decode, encode};
 use crate::mobile::state::Pairing;
 use crate::mobile::vault::{CORRUPT_MARKER, prepare_storage};
@@ -31,6 +33,11 @@ fn probe() -> Result<(), String> {
     }
 }
 
-pub fn prepare_pairing_storage() -> Result<(), String> {
-    prepare_storage(read_pairing, tauri_plugin_zenro_android::reset_vault, probe)
+pub fn prepare_pairing_storage(gate: &Mutex<()>) -> Result<(), String> {
+    prepare_storage(
+        gate,
+        read_pairing,
+        tauri_plugin_zenro_android::reset_vault,
+        probe,
+    )
 }

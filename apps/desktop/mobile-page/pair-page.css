@@ -24,17 +24,32 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #111214);
-  --bg-subtle: light-dark(#f2f3f5, #1c1e22);
-  --border: light-dark(#e1e4e8, #1f2125);
-  --border-strong: light-dark(#cdd2d8, #2c2f35);
-  --text: light-dark(#15171a, #e7e8ea);
-  --text-muted: light-dark(#4f555e, #a3a7ae);
-  --accent: light-dark(#15171a, #e7e8ea);
-  --accent-text: light-dark(#ffffff, #0b0c0e);
-  --focus: light-dark(#0a7563, #45c2a8);
-  --danger: light-dark(#bf3428, #f38b80);
+  --bg: #ffffff;
+  --bg-subtle: #f2f3f5;
+  --border: #e1e4e8;
+  --border-strong: #cdd2d8;
+  --text: #15171a;
+  --text-muted: #4f555e;
+  --accent: #15171a;
+  --accent-text: #ffffff;
+  --focus: #0a7563;
+  --danger: #bf3428;
   font: 16px/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111214;
+    --bg-subtle: #1c1e22;
+    --border: #1f2125;
+    --border-strong: #2c2f35;
+    --text: #e7e8ea;
+    --text-muted: #a3a7ae;
+    --accent: #e7e8ea;
+    --accent-text: #0b0c0e;
+    --focus: #45c2a8;
+    --danger: #f38b80;
+  }
 }
 
 html,
