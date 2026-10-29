@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -24,6 +25,9 @@ pub struct State {
     pub agents: Vec<AgentLimits>,
     pub confirmed: HashMap<String, u64>,
     pub link: u64,
+    pub marks: u64,
+    pub needs_bump: bool,
+    pub bump_tx: Option<UnboundedSender<()>>,
     pub epoch: u64,
     pub transport: Option<Arc<Transport>>,
     pub cursor: Option<Cursor>,
@@ -45,6 +49,9 @@ impl State {
             agents: Vec::new(),
             confirmed: HashMap::new(),
             link: 0,
+            marks: 0,
+            needs_bump: false,
+            bump_tx: None,
             epoch: 0,
             transport: None,
             cursor: None,

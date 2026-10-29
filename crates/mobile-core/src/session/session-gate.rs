@@ -5,9 +5,21 @@ use crate::session::session_state::State;
 
 impl State {
     pub fn invalidate_link(&mut self) {
-        self.link += 1;
+        self.marks += 1;
+        self.needs_bump = true;
         self.confirmed.clear();
-        self.link_tx.send_replace(self.link);
+        self.link_tx.send_replace(self.marks);
+
+        if let Some(bump) = &self.bump_tx {
+            let _ = bump.send(());
+        }
+    }
+
+    pub fn apply_bump(&mut self) {
+        if self.needs_bump {
+            self.needs_bump = false;
+            self.link += 1;
+        }
     }
 
     pub fn confirm(
@@ -16,7 +28,9 @@ impl State {
         started_on: u64,
         summary_bytes: usize,
     ) -> (bool, Option<AllowBlock>) {
-        let live = self.connection == ConnectionState::Connected && self.link == started_on;
+        let live = self.connection == ConnectionState::Connected
+            && self.link == started_on
+            && !self.needs_bump;
         let (can_allow, blocked) = allow_rule(summary_bytes, live);
 
         if can_allow {
@@ -31,7 +45,9 @@ impl State {
     pub fn take_confirmation(&mut self, approval: &str) -> bool {
         let shown_on = self.confirmed.remove(approval);
 
-        self.connection == ConnectionState::Connected && shown_on == Some(self.link)
+        self.connection == ConnectionState::Connected
+            && !self.needs_bump
+            && shown_on == Some(self.link)
     }
 }
 

@@ -20,6 +20,7 @@ pub async fn demo() -> Arc<Session> {
     let session = Session::demo(Handle::current(), notifier).unwrap();
 
     session.refresh_all().await.unwrap();
+    session.settle_now().await;
     session
 }
 
