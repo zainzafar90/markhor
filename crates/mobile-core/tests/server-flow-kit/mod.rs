@@ -153,6 +153,13 @@ pub async fn start(dir: &std::path::Path) -> (zenro_server::RunningServer, Owner
         adapter.push_script(Script::new().session().text("again").completed());
     }
 
+    start_with(dir, adapter).await
+}
+
+pub async fn start_with(
+    dir: &std::path::Path,
+    adapter: Arc<FakeAdapter>,
+) -> (zenro_server::RunningServer, Owner) {
     let barriers = adapter.barriers();
     let home = dir.join("home");
 

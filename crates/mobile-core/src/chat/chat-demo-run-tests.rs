@@ -75,10 +75,7 @@ async fn resolutions_follow_the_state_and_reject_the_rest() {
         .find(|item| item.state == SendState::Failed)
         .unwrap();
 
-    assert_eq!(
-        failed.resolutions,
-        [SendResolution::Retry, SendResolution::Cancel]
-    );
+    assert_eq!(failed.resolutions, [SendResolution::Retry]);
     assert!(
         handle
             .resolve_send(failed.command_id.clone(), SendResolution::MarkDone)

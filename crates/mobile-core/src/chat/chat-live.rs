@@ -1,4 +1,4 @@
-use crate::chat::chat_live_apply::{apply, restored_turn_text, state_low};
+use crate::chat::chat_live_apply::{apply, restored_turn_text};
 use crate::chat::chat_live_splice::{pending_row, splice_start};
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_project::{Env, project};
 use crate::chat::chat_state::ChatState;
-use crate::ffi::ffi_records_chat::{RowBody, SendState};
+use crate::ffi::ffi_records_chat::RowBody;
 
 const ALL: [ChatChange; 3] = [ChatChange::Rows, ChatChange::Header, ChatChange::Composer];
 const BUFFER_CAP: usize = 4_000;
@@ -106,7 +106,10 @@ impl ChatCtx {
             reproject(&self.id, &mut state, Some(low));
         }
 
+        let seen = std::mem::take(&mut state.live.held_by_server);
+
         drop(state);
+        self.session.release_seen(&seen);
         self.changed(&ALL);
 
         if matches!(env.event, Event::RunEnded { .. }) {
@@ -151,6 +154,12 @@ impl ChatCtx {
 
         let held: Vec<Block> = state.live.blocks.ordered().cloned().collect();
 
+        state.live.held_by_server.extend(
+            held.iter()
+                .filter(|block| matches!(block.kind, BlockKind::UserText { .. }))
+                .filter_map(|block| block.command_id.map(|id| id.to_string())),
+        );
+
         state.live.pending.retain(|each| {
             !held
                 .iter()
@@ -165,33 +174,12 @@ impl ChatCtx {
         }
 
         reproject(&self.id, &mut state, None);
+
+        let seen = std::mem::take(&mut state.live.held_by_server);
+
         drop(state);
+        self.session.release_seen(&seen);
         self.changed(&ALL);
         self.save_cache();
-    }
-
-    pub fn pending_state(&self, command_id: &str, next: SendState) {
-        self.move_pending(command_id, None, next);
-    }
-
-    /* from: only a send still in that state moves */
-    pub fn move_pending(&self, command_id: &str, from: Option<SendState>, next: SendState) {
-        let mut state = self.lock();
-        let Some(pending) = state
-            .live
-            .pending
-            .iter_mut()
-            .find(|each| each.command.command_id.to_string() == command_id)
-            .filter(|each| from.is_none_or(|from| each.state == from))
-        else {
-            return;
-        };
-
-        pending.state = next;
-        let low = state_low(&state);
-
-        reproject(&self.id, &mut state, low);
-        drop(state);
-        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 }

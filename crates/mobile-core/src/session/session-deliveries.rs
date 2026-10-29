@@ -1,39 +1,37 @@
-use std::collections::HashMap;
-
-/* one live delivery loop per command id; a newer one replaces it */
+/* at most one delivery worker runs, for one pairing generation */
 #[derive(Default)]
 pub struct Deliveries {
-    next: u64,
-    active: HashMap<String, u64>,
+    worker: Option<u64>,
 }
 
 impl Deliveries {
-    pub fn begin(&mut self, command: &str) -> u64 {
-        self.next += 1;
-        self.active.insert(command.to_owned(), self.next);
-
-        self.next
-    }
-
-    pub fn holds(&self, command: &str, serial: u64) -> bool {
-        self.active.get(command) == Some(&serial)
-    }
-
-    pub fn running(&self, command: &str) -> bool {
-        self.active.contains_key(command)
-    }
-
-    pub fn end(&mut self, command: &str, serial: u64) {
-        if self.holds(command, serial) {
-            self.active.remove(command);
+    /* true: the caller starts a worker for this generation */
+    pub fn claim(&mut self, pairing_gen: u64) -> bool {
+        if self.worker == Some(pairing_gen) {
+            return false;
         }
+
+        self.worker = Some(pairing_gen);
+
+        true
     }
 
-    pub fn cancel(&mut self, command: &str) {
-        self.active.remove(command);
+    /* true: the worker ends. The idle check shares the lock with claim, so no wake is missed. */
+    pub fn release_if(&mut self, pairing_gen: u64, idle: impl FnOnce() -> bool) -> bool {
+        if self.worker != Some(pairing_gen) {
+            return true;
+        }
+
+        let done = idle();
+
+        if done {
+            self.worker = None;
+        }
+
+        done
     }
 
     pub fn clear(&mut self) {
-        self.active.clear();
+        self.worker = None;
     }
 }

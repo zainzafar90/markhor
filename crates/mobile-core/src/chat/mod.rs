@@ -9,8 +9,6 @@ pub mod chat_delivery;
 #[cfg(test)]
 #[path = "chat-delivery-kit.rs"]
 pub(crate) mod chat_delivery_kit;
-#[path = "chat-delivery-restore.rs"]
-pub mod chat_delivery_restore;
 #[cfg(test)]
 #[path = "chat-delivery-retry-tests.rs"]
 mod chat_delivery_retry_tests;
@@ -44,6 +42,8 @@ pub mod chat_demo_stream;
 #[cfg(test)]
 #[path = "chat-demo-tests.rs"]
 mod chat_demo_tests;
+#[path = "chat-derived-id.rs"]
+pub mod chat_derived_id;
 #[cfg(test)]
 #[path = "chat-fence-tests.rs"]
 mod chat_fence_tests;
@@ -72,6 +72,8 @@ pub mod chat_live;
 pub mod chat_live_apply;
 #[path = "chat-live-cache.rs"]
 pub mod chat_live_cache;
+#[path = "chat-live-discard.rs"]
+pub mod chat_live_discard;
 #[path = "chat-live-files.rs"]
 pub mod chat_live_files;
 #[path = "chat-live-load.rs"]
@@ -110,6 +112,9 @@ pub mod chat_notifier;
 pub mod chat_notifier_lane;
 #[path = "chat-open.rs"]
 pub mod chat_open;
+#[cfg(test)]
+#[path = "chat-outbox-tests.rs"]
+mod chat_outbox_tests;
 #[path = "chat-project.rs"]
 pub mod chat_project;
 #[path = "chat-project-bits.rs"]
@@ -127,12 +132,18 @@ pub mod chat_rows_log;
 pub mod chat_rows_splice;
 #[path = "chat-run-check.rs"]
 pub mod chat_run_check;
+#[cfg(test)]
+#[path = "chat-send-again-tests.rs"]
+mod chat_send_again_tests;
 #[path = "chat-sinks.rs"]
 pub mod chat_sinks;
 #[path = "chat-state.rs"]
 pub mod chat_state;
 #[path = "chat-steer.rs"]
 pub mod chat_steer;
+#[cfg(test)]
+#[path = "chat-stop-tests.rs"]
+mod chat_stop_tests;
 #[path = "chat-tool-line.rs"]
 pub mod chat_tool_line;
 #[cfg(test)]

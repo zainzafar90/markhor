@@ -85,7 +85,7 @@ fn on_row(
         (SendState::Unconfirmed, SendResolution::Retry) => {
             move_state(ctx, command_id, SendState::Sent)
         }
-        (SendState::Unconfirmed, SendResolution::Cancel) => {
+        (SendState::Unconfirmed, SendResolution::Discard) => {
             ctx.lock().rows.remove(&format!("u:{command_id}"));
         }
         /* an unknown outcome is resolved, never erased */
@@ -129,7 +129,7 @@ pub fn demo_resolve(
                 ctx.lock().rows.push(&key, body);
             }
             SendResolution::Cancel => {}
-            SendResolution::MarkDone => {
+            SendResolution::MarkDone | SendResolution::Stop | SendResolution::Discard => {
                 ctx.lock().failed.insert(at, item);
 
                 return Err(CoreError::invalid("that does not apply to this message"));

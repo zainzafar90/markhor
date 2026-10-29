@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::cache::cache_outbox::Phase;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo_settings::settings_of;
 use crate::chat::chat_live::reproject;
@@ -51,7 +52,7 @@ fn adopt_summary(ctx: &ChatCtx) {
     ]);
 }
 
-/* sends not yet on the server show as waiting until the worker runs */
+/* sends the server has not acknowledged: delivering, or held for the user */
 fn seed_pending(ctx: &ChatCtx) {
     let Some(origin) = ctx.origin() else {
         return;
@@ -65,9 +66,14 @@ fn seed_pending(ctx: &ChatCtx) {
         .into_iter()
         .filter(|item| item.conversation_id == ctx.id)
     {
+        let shown = match item.phase {
+            Phase::Deliver => SendState::Sending,
+            Phase::Held => SendState::Unconfirmed,
+        };
+
         state.live.pending.push(Pending {
             command: item.command,
-            state: SendState::Unconfirmed,
+            state: shown,
         });
     }
 

@@ -37,6 +37,8 @@ pub struct Live {
     /* events were dropped while the page loaded; that page is stale */
     pub overflowed: bool,
     pub pending: Vec<Pending>,
+    /* commands whose rows the server sent, until the outbox lets go */
+    pub held_by_server: Vec<String>,
     pub streaming: Option<String>,
     pub failure: Option<String>,
 }

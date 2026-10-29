@@ -1,3 +1,4 @@
+use crate::cache::cache_outbox::Phase;
 use crate::chat::chat_delivery_kit::{ORIGIN, accepted, command, down, exhaust, rig};
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_chat::SendState;
@@ -6,8 +7,8 @@ use crate::session::session_events::LiveEvents;
 use crate::stream::stream_source::StreamEvents;
 
 #[tokio::test(start_paused = true)]
-async fn a_returning_connection_re_arms_an_unconfirmed_send_with_the_same_id() {
-    let rig = rig(|_, count| if count <= 8 { down() } else { accepted() });
+async fn a_returning_connection_only_wakes_the_worker_and_never_sends_a_held_record() {
+    let rig = rig(|_, _| down());
     let sent = command("later");
     let id = sent.command_id;
 
@@ -15,23 +16,22 @@ async fn a_returning_connection_re_arms_an_unconfirmed_send_with_the_same_id() {
     exhaust().await;
     assert_eq!(rig.state_of(&id), Some(SendState::Unconfirmed));
 
+    let posts = rig.posts();
     let epoch = rig.session.lock().epoch;
 
     LiveEvents(rig.session.clone(), epoch).on_connection(ConnectionState::Connected);
-    assert_eq!(rig.state_of(&id), Some(SendState::Sending));
     exhaust().await;
 
-    assert_eq!(rig.state_of(&id), Some(SendState::Sent));
-    assert!(
-        rig.commands()
-            .iter()
-            .all(|body| body.contains(&id.to_string()))
+    assert_eq!(rig.posts(), posts);
+    assert_eq!(rig.state_of(&id), Some(SendState::Unconfirmed));
+    assert_eq!(
+        rig.session.outbox.pending(ORIGIN).unwrap()[0].phase,
+        Phase::Held
     );
-    assert!(rig.session.outbox.pending(ORIGIN).unwrap().is_empty());
 }
 
 #[tokio::test(start_paused = true)]
-async fn retrying_an_unconfirmed_send_never_removes_it_from_disk_first() {
+async fn a_retry_that_cannot_be_written_leaves_the_record_held_on_disk() {
     let rig = rig(|_, _| down());
     let sent = command("keep");
     let id = sent.command_id;
@@ -39,7 +39,7 @@ async fn retrying_an_unconfirmed_send_never_removes_it_from_disk_first() {
     rig.ctx.queue_pending(sent).unwrap();
     exhaust().await;
 
-    /* a blocked temp file fails every write, removal included */
+    /* a blocked temp file fails every write */
     std::fs::create_dir(rig.dir.path().join("outbox.json.tmp")).unwrap();
 
     let retried = rig
@@ -48,17 +48,16 @@ async fn retrying_an_unconfirmed_send_never_removes_it_from_disk_first() {
         .await;
 
     assert!(retried.is_err());
-    assert_eq!(rig.session.outbox.pending(ORIGIN).unwrap().len(), 1);
     assert_eq!(rig.state_of(&id), Some(SendState::Unconfirmed));
     assert!(
         std::fs::read_to_string(rig.dir.path().join("outbox.json"))
             .unwrap()
-            .contains(&id.to_string())
+            .contains("held")
     );
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_retry_keeps_the_same_id_and_delivers_once_the_server_answers() {
+async fn retrying_a_held_send_twice_keeps_one_id_and_delivers_once_the_server_answers() {
     let rig = rig(|_, count| if count <= 8 { down() } else { accepted() });
     let sent = command("same");
     let id = sent.command_id;
@@ -66,14 +65,24 @@ async fn a_retry_keeps_the_same_id_and_delivers_once_the_server_answers() {
     rig.ctx.queue_pending(sent).unwrap();
     exhaust().await;
 
-    let used = rig
-        .ctx
-        .resolve_real(&id.to_string(), SendResolution::Retry)
-        .await
-        .unwrap();
+    for _ in 0..2 {
+        let used = rig
+            .ctx
+            .resolve_real(&id.to_string(), SendResolution::Retry)
+            .await
+            .unwrap();
+
+        assert_eq!(used, id.to_string());
+    }
 
     exhaust().await;
 
-    assert_eq!(used, id.to_string());
     assert_eq!(rig.state_of(&id), Some(SendState::Sent));
+    assert!(rig.session.outbox.pending(ORIGIN).unwrap().is_empty());
+    assert!(
+        rig.commands()
+            .iter()
+            .all(|body| body.contains(&id.to_string()))
+    );
+    assert_eq!(rig.commands().len(), 9);
 }

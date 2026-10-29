@@ -51,8 +51,10 @@ pub enum SendState {
     Steering,
     Sent,
     Failed,
-    /* sent, but no answer yet; retry reuses the command id */
+    /* no answer yet and not being sent; retry reuses the command id */
     Unconfirmed,
+    /* a discard is reading the server's side before it lets go */
+    Checking,
     /* the server cannot say if it ran; only mark done or cancel */
     DispatchUnknown,
     /* resolved by the user; the row stays as a record */

@@ -109,7 +109,7 @@ impl StreamEvents for LiveEvents {
         self.0.set_connection_if(Some(self.1), state);
 
         if state == ConnectionState::Connected && self.0.lock().epoch == self.1 {
-            self.0.restore_outbox();
+            self.0.wake_delivery();
         }
     }
 

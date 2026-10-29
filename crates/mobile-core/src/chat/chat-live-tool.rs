@@ -15,8 +15,7 @@ const BLOB_CAP: usize = 256 * 1024;
 impl ChatCtx {
     /* the call's input and output; the full output comes from its blob */
     pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
-        let transport = self.pinned()?;
-        let token = self.pairing_token();
+        let (transport, token) = self.identity()?;
         let found = self.lock().live.blocks.get(key).cloned();
         let Some(Block {
             kind:
@@ -53,6 +52,8 @@ impl ChatCtx {
             None => (output_preview.map(|text| hide(text, &token)), false),
         };
 
+        self.fence()?;
+
         Ok(ToolDetail {
             name,
             input,
@@ -84,16 +85,6 @@ impl ChatCtx {
                 hide(preview, token)
             }
         }
-    }
-
-    /* read before any request: a 401 clears the live token */
-    fn pairing_token(&self) -> String {
-        self.session
-            .lock()
-            .pairing
-            .as_ref()
-            .and_then(|p| p.token.clone())
-            .unwrap_or_default()
     }
 }
 

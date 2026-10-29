@@ -1,7 +1,11 @@
 use zenro_contract::block::{Block, BlockKind};
 use zenro_contract::ids::{BlobId, BlockId};
 
+use std::sync::{Arc, Mutex};
+
 use crate::chat::chat_delivery_kit::{down, ok, rig};
+use crate::ffi::ffi_error::CoreError;
+use crate::session::session_core::Session;
 
 fn tool(input: &str, output: Option<&str>, blob: Option<BlobId>) -> Block {
     Block {
@@ -65,7 +69,7 @@ async fn blob_text_is_masked_before_it_leaves_the_core() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_401_mid_request_still_masks_with_the_pinned_token() {
+async fn a_401_mid_request_drops_the_result_instead_of_returning_it() {
     let rig = rig(|_, _| crate::wire::wire_stub::gone(401));
     let mut block = tool("run with tok inside", Some("done"), None);
 
@@ -75,7 +79,33 @@ async fn a_401_mid_request_still_masks_with_the_pinned_token() {
 
     rig.ctx.lock().live.blocks.upsert(block);
 
-    let detail = rig.ctx.tool_detail_real("tool:t1").await.unwrap();
+    assert!(matches!(
+        rig.ctx.tool_detail_real("tool:t1").await,
+        Err(CoreError::Unpaired)
+    ));
+}
 
-    assert!(!detail.input.split_whitespace().any(|word| word == "tok"));
+#[tokio::test(start_paused = true)]
+async fn a_pairing_change_during_the_read_drops_the_result() {
+    let slot: Arc<Mutex<Option<Arc<Session>>>> = Arc::default();
+    let hook = Arc::clone(&slot);
+    let rig = rig(move |_, _| {
+        if let Some(session) = hook.lock().unwrap().take() {
+            session.lock().pairing_gen += 1;
+        }
+
+        ok("plain output")
+    });
+
+    *slot.lock().unwrap() = Some(Arc::clone(&rig.session));
+    rig.ctx
+        .lock()
+        .live
+        .blocks
+        .upsert(tool("ls", Some("short"), Some(BlobId("blob-1".into()))));
+
+    assert!(matches!(
+        rig.ctx.tool_detail_real("tool:t1").await,
+        Err(CoreError::Unpaired)
+    ));
 }

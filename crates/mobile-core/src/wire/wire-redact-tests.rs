@@ -105,3 +105,25 @@ fn a_header_value_does_not_swallow_the_next_line() {
 
     assert!(shown.contains("Content-Type: text/plain"), "{shown}");
 }
+
+#[test]
+fn a_quoted_secret_with_spaces_is_fully_masked() {
+    for (raw, tail) in [
+        ("password=\"hunter two three\" next", "next"),
+        ("{\"token\": \"abc def ghi\", \"ok\": 1}", "\"ok\": 1"),
+        ("api_key = 'one two' tail", "tail"),
+    ] {
+        let shown = without_secrets(raw);
+
+        for word in ["two", "three", "def", "ghi", "one"] {
+            assert!(
+                !shown
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == word),
+                "{word} shown in {shown}"
+            );
+        }
+
+        assert!(shown.contains(tail), "{shown}");
+    }
+}

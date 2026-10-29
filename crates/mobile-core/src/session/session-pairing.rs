@@ -1,6 +1,5 @@
 use std::sync::{Arc, PoisonError};
 
-use crate::chat::chat_wipe::retry_once;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
 use crate::ffi::ffi_traits::VaultError;
@@ -22,33 +21,41 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    fn forget_state_if(&self, only_epoch: Option<u64>) -> Option<(u64, Result<(), CoreError>)> {
-        let epoch = {
-            let mut state = self.lock();
+    /* the owed wipe is on disk before the pairing goes, inside one state step */
+    fn drop_pairing(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
+        let mut state = self.lock();
 
-            if only_epoch.is_some_and(|epoch| state.epoch != epoch) {
-                return None;
-            }
+        if only_epoch.is_some_and(|epoch| state.epoch != epoch) {
+            return None;
+        }
 
-            let epoch = state.begin_generation(None);
+        let marked = self.owe_wipe();
 
-            state.pairing_gen += 1;
+        state.begin_generation(None);
+        state.pairing_gen += 1;
+        state.cursor = None;
+        state.forget_server_data();
+        state.pairing = None;
+        state.connection = ConnectionState::Unpaired;
+        state.revision += 1;
 
-            state.cursor = None;
-            state.forget_server_data();
-            state.pairing = None;
-            state.connection = ConnectionState::Unpaired;
-            state.revision += 1;
+        Some(marked)
+    }
 
-            epoch
-        };
+    fn unpair(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
+        let _pairing = self.pairing_lock();
+        let marked = self.drop_pairing(only_epoch)?;
 
-        let wiped = self.wipe_user_data();
+        if let Err(error) = marked {
+            tracing::warn!(class = error.class(), "could not record the owed wipe");
+        }
+
+        let paid = self.pay_wipe();
 
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
-        Some((epoch, wiped))
+        Some(paid)
     }
 
     pub(crate) fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
@@ -72,43 +79,23 @@ impl Session {
     }
 
     pub fn forget(&self) -> Result<(), CoreError> {
-        match self.forget_state_if(None) {
-            Some((epoch, wiped)) => {
-                let stored = retry_once("storage", || self.wipe_storage(epoch));
-                let result = wiped.and(stored);
-
-                self.wiped(result.is_ok());
-
-                result
-            }
-            None => Ok(()),
-        }
+        self.unpair(None).unwrap_or(Ok(()))
     }
 
-    pub fn unpaired_if(self: &Arc<Self>, epoch: u64) -> bool {
-        let Some((new_epoch, wiped)) = self.forget_state_if(Some(epoch)) else {
-            return false;
-        };
-        let session = Arc::clone(self);
+    pub fn unpaired_if(&self, epoch: u64) -> bool {
+        match self.unpair(Some(epoch)) {
+            None => false,
+            Some(paid) => {
+                if let Err(error) = paid {
+                    tracing::warn!(
+                        class = error.class(),
+                        "could not clear user data after a 401"
+                    );
+                }
 
-        if let Err(error) = &wiped {
-            tracing::warn!(
-                class = error.class(),
-                "could not clear user data after a 401"
-            );
-        }
-
-        self.handle.spawn_blocking(move || {
-            let stored = retry_once("storage", || session.wipe_storage(new_epoch));
-
-            if let Err(error) = &stored {
-                tracing::warn!(class = error.class(), "could not clear storage after a 401");
+                true
             }
-
-            session.wiped(wiped.is_ok() && stored.is_ok());
-        });
-
-        true
+        }
     }
 
     pub fn load_pairing(&self) -> Result<Option<Pairing>, CoreError> {

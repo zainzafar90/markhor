@@ -94,6 +94,7 @@ pub fn settle(state: &mut ChatState, block: &Block) {
             .live
             .pending
             .retain(|each| each.command.command_id != command);
+        state.live.held_by_server.push(command.to_string());
     }
 }
 

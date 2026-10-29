@@ -15,18 +15,16 @@ pub struct Facts {
 /* which resolutions the contract allows for each state */
 pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
     match state {
-        SendState::Queued | SendState::Sending | SendState::Steering | SendState::Sent => {
-            vec![SendResolution::Cancel]
-        }
-        SendState::Failed | SendState::Unconfirmed => {
-            vec![SendResolution::Retry, SendResolution::Cancel]
-        }
+        SendState::Queued | SendState::Steering => vec![SendResolution::Cancel],
+        SendState::Sending => vec![SendResolution::Stop],
+        SendState::Unconfirmed => vec![SendResolution::Retry, SendResolution::Discard],
+        SendState::Failed => vec![SendResolution::Retry],
         SendState::DispatchUnknown => vec![
             SendResolution::MarkDone,
             SendResolution::SendAsNew,
             SendResolution::Cancel,
         ],
-        SendState::Cancelled => Vec::new(),
+        SendState::Sent | SendState::Checking | SendState::Cancelled => Vec::new(),
     }
 }
 
@@ -87,7 +85,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
             .map(|item| queued_view(item, SendState::Failed, false)),
     );
     queued.extend(state.live.pending.iter().filter_map(|each| {
-        let shown = matches!(each.state, SendState::Failed | SendState::Unconfirmed);
+        let shown = matches!(each.state, SendState::Unconfirmed | SendState::Checking);
 
         shown.then(|| {
             let item = Queued {

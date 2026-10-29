@@ -27,7 +27,7 @@ impl Session {
             Ok(None) => self.set_connection(ConnectionState::Unpaired),
             Ok(Some(pairing)) => {
                 self.connect(pairing);
-                self.restore_outbox();
+                self.wake_delivery();
             }
             Err(error) => {
                 tracing::warn!(class = error.class(), "could not read the saved pairing");
