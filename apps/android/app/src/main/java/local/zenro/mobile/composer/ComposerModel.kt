@@ -13,6 +13,7 @@ import local.zenro.mobile.chat.ChatModel
 import local.zenro.mobile.chat.failureMessage
 import local.zenro.mobile.core.ComposerState
 import local.zenro.mobile.core.SendMode
+import local.zenro.mobile.core.SendResolution
 
 data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
 
@@ -61,6 +62,17 @@ class ComposerModel(
             ComposerDelivery.end(context)
             busy = false
         }
+    }
+
+    /* a failed cancel or Send again shows under the queue like a failed send */
+    fun resolve(id: String, action: SendResolution) {
+        error = null
+        appScope.launch { actions.resolve(id, action).onFailure { error = failureMessage(it) } }
+    }
+
+    fun sendNow(id: String, runId: String?) {
+        error = null
+        appScope.launch { actions.sendNow(id, runId).onFailure { error = failureMessage(it) } }
     }
 
     fun sendText(body: String, mode: SendMode, onSent: () -> Unit) {

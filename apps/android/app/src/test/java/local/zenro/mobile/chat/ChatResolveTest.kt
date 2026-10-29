@@ -7,11 +7,14 @@ import org.junit.Test
 
 class ChatResolveTest {
     @Test
-    fun failedAndUnconfirmedOfferRetryAndCancel() {
-        val expected = listOf(SendResolution.RETRY, SendResolution.CANCEL)
+    fun anUnacknowledgedSendOffersStopWhileSendingAndRetryOrDiscardOnceHeld() {
+        assertEquals(listOf(SendResolution.STOP), rowResolutions(SendState.SENDING))
+        assertEquals(listOf(SendResolution.RETRY, SendResolution.DISCARD), rowResolutions(SendState.UNCONFIRMED))
+    }
 
-        assertEquals(expected, rowResolutions(SendState.FAILED))
-        assertEquals(expected, rowResolutions(SendState.UNCONFIRMED))
+    @Test
+    fun aFailedRunOffersRetryOnly() {
+        assertEquals(listOf(SendResolution.RETRY), rowResolutions(SendState.FAILED))
     }
 
     @Test
@@ -22,15 +25,17 @@ class ChatResolveTest {
     }
 
     @Test
-    fun settledStatesOfferNothing() {
+    fun settledAndCheckingStatesOfferNothing() {
         assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.SENT))
         assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CANCELLED))
-        assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CANCELLED_UNKNOWN))
+        assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CHECKING))
     }
 
     @Test
-    fun aCancelledUnknownKeepsTheMayHaveRunWord() {
+    fun theWordsMatchTheStates() {
+        assertEquals("Not confirmed", sendStateWord(SendState.UNCONFIRMED)?.first)
+        assertEquals("Checking…", sendStateWord(SendState.CHECKING)?.first)
+        assertEquals("May have run", sendStateWord(SendState.DISPATCH_UNKNOWN)?.first)
         assertEquals("Cancelled", sendStateWord(SendState.CANCELLED)?.first)
-        assertEquals("Cancelled. May have run", sendStateWord(SendState.CANCELLED_UNKNOWN)?.first)
     }
 }

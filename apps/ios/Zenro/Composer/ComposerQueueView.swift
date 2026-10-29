@@ -51,7 +51,8 @@ final class ComposerQueueView: UIStackView {
         switch message.state {
         case .failed: return "Not sent: \(body)"
         case .dispatchUnknown: return "May have run: \(body)"
-        case .unconfirmed: return "Waiting: \(body)"
+        case .unconfirmed: return "Not confirmed: \(body)"
+        case .checking: return "Checking: \(body)"
         default: return body
         }
     }
