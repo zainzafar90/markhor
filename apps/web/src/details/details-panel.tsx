@@ -17,6 +17,7 @@ import { DetailsContext } from "./details-context.tsx";
 import { DetailsDevServer } from "./details-dev-server.tsx";
 import { DetailsFold } from "./details-fold.tsx";
 import { DetailsTodos } from "./details-todos.tsx";
+import { DetailsWorktree } from "./details-worktree.tsx";
 
 export type DetailsPanelProps = {
   conversationId: string;
@@ -84,7 +85,7 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
 
 /* desktop session panel: context, agents, to-dos, changes, dev server */
 export function DetailsPanel(props: DetailsPanelProps): ReactElement {
-  const { conversationId, workspace } = props;
+  const { conversationId, workspace, projectId } = props;
 
   return (
     <aside className="session-panel details-panel" aria-label="Details">
@@ -115,6 +116,12 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
           onOpenDiff={props.onOpenDiff}
         />
         <DetailsDevServer conversationId={conversationId} onOpenTab={props.onOpenTab} />
+        <DetailsWorktree
+          conversationId={conversationId}
+          worktree={props.worktree}
+          status={props.bar.status}
+          inProject={projectId !== null}
+        />
         <MoreSection {...props} />
       </div>
     </aside>

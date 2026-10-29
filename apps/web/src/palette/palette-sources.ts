@@ -39,7 +39,7 @@ export function projectItems(envs: readonly EnvSnapshot[]): PaletteItem[] {
   const multiEnv = envs.length > 1;
 
   return envs.flatMap((env) =>
-    (env.projects ?? []).map((project) =>
+    (env.projects ?? []).flatMap((project) => [
       paletteItem(
         `project:${env.key}:${project.project_id}`,
         project.name,
@@ -47,7 +47,14 @@ export function projectItems(envs: readonly EnvSnapshot[]): PaletteItem[] {
         { kind: "project", envKey: env.key, projectId: project.project_id },
         { keywords: project.path, hint: "New chat" },
       ),
-    ),
+      paletteItem(
+        `project-worktree:${env.key}:${project.project_id}`,
+        `${project.name} worktree`,
+        [multiEnv ? env.label : null],
+        { kind: "project", envKey: env.key, projectId: project.project_id, worktree: true },
+        { keywords: project.path, hint: "New worktree chat" },
+      ),
+    ]),
   );
 }
 

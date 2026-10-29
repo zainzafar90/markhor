@@ -1,11 +1,15 @@
 import type { ReactElement } from "react";
 
+import type { AppSession } from "../app/app-session.ts";
 import { BranchIcon } from "../art/icon.tsx";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { baseName } from "../projects/project-rules.ts";
-import type { RemoveState } from "./use-remove-worktree.ts";
+import { worktreeBadge, type WorktreeBadge } from "./worktree-badge.ts";
+import { WorktreeDialogs, useWorktreeDialog } from "./actions/worktree-dialogs.tsx";
 import { WORKTREE_STATE_LABEL, worktreeCounts } from "./worktree-labels.ts";
+import { WorktreeItemMenu } from "./worktree-item-menu.tsx";
+import { sizeLabel } from "./worktree-size.ts";
 
 export function projectFolderOf(worktree: Pick<WorktreeStatus, "kind" | "path">): string {
   const marker = worktree.path.indexOf("/.zenro-worktrees/");
@@ -13,53 +17,43 @@ export function projectFolderOf(worktree: Pick<WorktreeStatus, "kind" | "path">)
   return marker === -1 ? worktree.path : worktree.path.slice(0, marker);
 }
 
-function RemoveResult(props: { state: RemoveState | undefined }): ReactElement | null {
-  const { state } = props;
-
-  if (state === undefined || state.kind === "removing") {
-    return null;
-  }
-
-  if (state.kind === "removed") {
-    return <p className="worktree-result">Removed. The branch was deleted locally.</p>;
-  }
-
-  return (
-    <p
-      className="worktree-result worktree-result-kept"
-      role={state.kind === "failed" ? "alert" : "status"}
-    >
-      {state.message}
-    </p>
-  );
-}
+const BADGE_CLASS: Record<WorktreeBadge["kind"], string> = {
+  merged: "badge badge-green",
+  stale: "badge badge-amber",
+  idle: "badge",
+};
 
 export function WorktreeItem(props: {
+  session: AppSession;
   worktree: WorktreeStatus;
   now: number;
-  state: RemoveState | undefined;
-  onRemove(): void;
+  lastActivity: string | null;
+  idleDays: number | null;
   onOpenChat(): void;
 }): ReactElement {
-  const { worktree, state } = props;
+  const { worktree } = props;
+  const [dialog, setDialog] = useWorktreeDialog();
   const age = relativeTime(worktree.created_at, props.now);
+  const badge = worktreeBadge(worktree, props.lastActivity, props.now, props.idleDays);
+  const branchOnly = worktree.kind === "branch";
 
   return (
     <li className="worktree-item">
       <div className="worktree-main">
         <BranchIcon size={15} />
         <span className="worktree-branch">{worktree.branch}</span>
-        <span className={`state-pill state-${worktree.state}`}>
-          {WORKTREE_STATE_LABEL[worktree.state]}
-        </span>
+        {badge && <span className={BADGE_CLASS[badge.kind]}>{badge.label}</span>}
+        {badge?.kind !== "merged" && (
+          <span className={`state-pill state-${worktree.state}`}>
+            {WORKTREE_STATE_LABEL[worktree.state]}
+          </span>
+        )}
       </div>
       <p className="worktree-meta tabular">
         <span>{baseName(projectFolderOf(worktree))}</span>
-        <span>
-          {worktree.kind === "branch" ? "PR branch, no folder" : worktreeCounts(worktree)}
-        </span>
+        <span>{branchOnly ? "PR branch, no folder" : worktreeCounts(worktree)}</span>
+        {!branchOnly && <span>{sizeLabel(worktree)}</span>}
         {age && <span>made {age}</span>}
-        {worktree.size_bytes === null && <span className="muted">size not measured</span>}
       </p>
       <p className="panel-path">{worktree.path}</p>
       <div className="worktree-actions">
@@ -74,13 +68,19 @@ export function WorktreeItem(props: {
         <button
           type="button"
           className="button small"
-          disabled={state?.kind === "removing" || state?.kind === "removed"}
-          onClick={props.onRemove}
+          onClick={() => setDialog({ kind: "remove" })}
         >
-          {state?.kind === "removing" ? "Checking…" : "Remove"}
+          Remove
         </button>
+        <WorktreeItemMenu worktree={worktree} onDialog={setDialog} />
       </div>
-      <RemoveResult state={state} />
+      <WorktreeDialogs
+        dialog={dialog}
+        session={props.session}
+        conversationId={worktree.conversation_id}
+        worktree={worktree}
+        onClose={() => setDialog({ kind: "none" })}
+      />
     </li>
   );
 }

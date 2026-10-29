@@ -2,9 +2,11 @@ import { nativeControls } from "../controls/agent-controls.ts";
 import type { CreateConversation } from "../contract/conversation-contract.ts";
 import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import type { BaseFetch } from "../contract/worktree-base-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { continueInWorktree, mockBaseFetch, reusableFor } from "./workspace/mock-worktree-reuse.ts";
 import {
   attachMockWorktree,
   placeMockChat,
@@ -64,6 +66,7 @@ function reply(
   journal: MockJournal,
   conversation: MockConversation,
   replayed: boolean,
+  baseFetch?: BaseFetch,
 ): ApiResult<ConversationCreatedReply> {
   return ok(replayed ? 200 : 201, {
     environment_id: journal.environmentId,
@@ -76,6 +79,7 @@ function reply(
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,
     subagents: conversation.subagents,
+    ...(baseFetch === undefined ? {} : { base_fetch: baseFetch }),
   });
 }
 
@@ -108,6 +112,14 @@ export function createMockConversation(
         );
   }
 
+  const reuseResult = reusableFor(journal, body);
+
+  if (reuseResult.kind !== "ok") {
+    return reuseResult;
+  }
+
+  const reuse = reuseResult.value;
+
   const conversation = newMockConversation(body, placement);
 
   journal.conversations.set(conversation.id, conversation);
@@ -128,11 +140,15 @@ export function createMockConversation(
     },
   );
 
-  if (project !== null && body.mode === "worktree") {
-    attachMockWorktree(journal, conversation, project);
+  if (project !== null && body.mode === "worktree" && reuse !== null) {
+    continueInWorktree(conversation, reuse);
+  } else if (project !== null && body.mode === "worktree") {
+    attachMockWorktree(journal, conversation, project, body.base);
   }
 
   touchMockProject(journal, conversation.projectId);
 
-  return reply(journal, conversation, false);
+  const fetched = body.mode === "worktree" && reuse === null ? mockBaseFetch(body.base) : undefined;
+
+  return reply(journal, conversation, false, fetched);
 }

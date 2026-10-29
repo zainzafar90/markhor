@@ -52,6 +52,11 @@ function moveStep(event: KeyboardEvent): 1 | -1 | null {
   return event.key === "ArrowDown" ? 1 : null;
 }
 
+/* the branch only matters when the chat has a folder of its own */
+function inWorktree(row: ChatRow): boolean {
+  return row.branch !== null && row.worktree !== null && row.worktree !== "removed";
+}
+
 function CardBody(props: DeckCardProps): ReactElement {
   const { row, now } = props;
   const items = useTodoList(row.id);
@@ -96,6 +101,7 @@ function CardBody(props: DeckCardProps): ReactElement {
           <span className="deck-project">
             {row.projectName ?? "No project"}
             {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
+            {inWorktree(row) && <span className="deck-branch"> · {row.branch}</span>}
           </span>
           {props.away !== null && <AwayTag reason={props.away} />}
           <DeckCardTime row={row} now={now} />

@@ -46,6 +46,7 @@ import { createHttpShareApi } from "../share/share-api.ts";
 import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
+import { createHttpWorktreeApi } from "../worktrees/worktree-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type ZenroApi } from "./zenro-api.ts";
 
@@ -71,6 +72,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpPrWriteApi(call),
     ...createHttpQueueApi(call),
     ...createHttpScriptsApi(call),
+    ...createHttpWorktreeApi(call),
     ...createLazyTerminalApi(call, {
       baseUrl: options.baseUrl,
       token: options.token,

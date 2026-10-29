@@ -24,20 +24,24 @@ export function shortChatId(conversationId: string): string {
   return conversationId.replaceAll("-", "").slice(-12);
 }
 
+export type WorktreeOptions = { base?: string };
+
 export function addMockWorktree(
   journal: MockJournal,
   project: MockProject,
   conversationId: string,
   kind: WorktreeKind,
+  options: WorktreeOptions = {},
 ): MockWorktree {
+  const prefix = journal.workspace.worktreeSettings.worktree_branch_prefix;
   const worktree: MockWorktree = {
     worktree_id: uuidV7(),
     project_id: project.project_id,
     conversation_id: conversationId,
     kind,
     path: kind === "folder" ? `${project.path}/.zenro-worktrees/${conversationId}` : project.path,
-    branch: `zenro/${shortChatId(conversationId)}`,
-    base_branch: project.branch,
+    branch: `${prefix}${shortChatId(conversationId)}`,
+    base_branch: options.base ?? project.branch,
     base_commit: BASE_COMMIT,
     state: "active",
     pr_url: null,
@@ -50,6 +54,18 @@ export function addMockWorktree(
   };
 
   journal.workspace.worktrees.set(worktree.worktree_id, worktree);
+
+  if (kind === "folder") {
+    journal.workspace.setups.set(conversationId, {
+      environment_id: journal.environmentId,
+      conversation_id: conversationId,
+      steps: [
+        { stage: "copy_files", status: "succeeded", detail: "2 files copied" },
+        { stage: "script", status: "succeeded", detail: "pnpm install" },
+      ],
+      run_id: null,
+    });
+  }
 
   return worktree;
 }
@@ -71,9 +87,9 @@ export function setWorktreeState(
 }
 
 function statusOf(worktree: MockWorktree): WorktreeStatus {
-  const { commits: _commits, merged: _merged, ...status } = worktree;
+  const { commits: _commits, merged: _merged, sizeBytes, ...status } = worktree;
 
-  return { ...status, size_bytes: null };
+  return { ...status, size_bytes: sizeBytes ?? null };
 }
 
 export function keepReasons(journal: MockJournal, worktree: MockWorktree): KeepReason[] {

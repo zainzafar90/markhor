@@ -5,9 +5,15 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { finishCreate } from "../worktrees/new-chat/worktree-after-create.ts";
 import { createConversation, type ChatPlacement } from "./conversation-create.ts";
 
-export type CreationRequest = ChatPlacement & { envKey: string; harness: Harness | null };
+/* branch: a typed worktree branch name, applied after creation */
+export type CreationRequest = ChatPlacement & {
+  envKey: string;
+  harness: Harness | null;
+  branch?: string;
+};
 
 export type CreationState = CreationRequest &
   ({ kind: "creating" } | { kind: "failed"; message: string });
@@ -51,6 +57,9 @@ export function useConversationCreator(): ConversationCreator {
             await queryClient.invalidateQueries({ queryKey: conversationsKey(request.envKey) });
             void queryClient.invalidateQueries({ queryKey: envRootKey(request.envKey) });
             set(null);
+            void finishCreate(session.api, outcome.reply, request, session.environment.label).then(
+              () => queryClient.invalidateQueries({ queryKey: envRootKey(request.envKey) }),
+            );
             return;
           }
 

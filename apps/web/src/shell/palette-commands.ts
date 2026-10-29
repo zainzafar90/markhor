@@ -172,8 +172,14 @@ export function paletteCommands(
     openHit(envKey, hit) {
       openOwnedHit(owners, shell, envKey, hit);
     },
-    newChatIn(envKey, projectId) {
+    newChatIn(envKey, projectId, worktree = false) {
       toChat();
+
+      if (worktree) {
+        inputs.setDialog({ kind: "new-worktree", envKey, projectId });
+        return;
+      }
+
       inputs.open(inputs.creator.create({ envKey, harness: null, projectId, mode: null }));
     },
     openSetting(setting) {
