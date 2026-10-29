@@ -60,12 +60,12 @@ final class RootViewController: UINavigationController {
         switch card.ask?.kind {
         case .approval:
             show(ApprovalSheet(
-                viewModel: ApprovalViewModel(model: model, conversationId: card.id),
+                viewModel: ApprovalViewModel(model: model, conversationId: card.id, approvalId: card.ask?.approvalId),
                 model: model, close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case .question:
             show(QuestionSheet(
-                viewModel: QuestionViewModel(model: model, conversationId: card.id),
+                viewModel: QuestionViewModel(model: model, conversationId: card.id, questionId: card.ask?.questionId),
                 close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case nil:

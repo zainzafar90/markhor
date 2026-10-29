@@ -19,10 +19,12 @@ final class QuestionViewModel: ObservableObject {
 
     private let model: AppModel
     private let conversationId: String
+    private let questionId: String?
 
-    init(model: AppModel, conversationId: String) {
+    init(model: AppModel, conversationId: String, questionId: String? = nil) {
         self.model = model
         self.conversationId = conversationId
+        self.questionId = questionId
     }
 
     func load() async {
@@ -76,8 +78,10 @@ final class QuestionViewModel: ObservableObject {
     }
 
     func skip(_ detail: QuestionDetail) async -> Bool {
-        await finish("skip-question") { [client = model.client] in
-            try await client.skipQuestion(questionId: detail.questionId)
+        let id = questionId ?? detail.questionId
+
+        return await finish("skip-question") { [client = model.client] in
+            try await client.skipQuestion(questionId: id)
         }
     }
 

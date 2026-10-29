@@ -15,10 +15,12 @@ final class ApprovalViewModel: ObservableObject {
 
     let model: AppModel
     private let conversationId: String
+    private let approvalId: String?
 
-    init(model: AppModel, conversationId: String, preset: ApprovalDetail? = nil) {
+    init(model: AppModel, conversationId: String, approvalId: String? = nil, preset: ApprovalDetail? = nil) {
         self.model = model
         self.conversationId = conversationId
+        self.approvalId = approvalId
 
         if let preset {
             phase = .ready(preset)
@@ -38,14 +40,18 @@ final class ApprovalViewModel: ObservableObject {
         await fetch()
     }
 
-    /* deny needs the approval id, so it fetches the detail if missing */
+    /* deny uses the card's id; fetching is the fallback */
     func deny() async -> Bool {
-        busy = true
-
-        if case .ready = phase {} else {
-            await fetch()
+        if case .ready(let detail) = phase {
+            return await decide(detail, allow: false)
         }
 
+        if let approvalId {
+            return await send(allow: false, approvalId: approvalId)
+        }
+
+        busy = true
+        await fetch()
         busy = false
 
         guard case .ready(let detail) = phase else {
@@ -71,11 +77,15 @@ final class ApprovalViewModel: ObservableObject {
     }
 
     func decide(_ detail: ApprovalDetail, allow: Bool) async -> Bool {
+        await send(allow: allow, approvalId: detail.approvalId)
+    }
+
+    private func send(allow: Bool, approvalId: String) async -> Bool {
         busy = true
         defer { busy = false }
 
         let message = await model.perform("decide-approval") { [client = model.client] in
-            try await client.decideApproval(approvalId: detail.approvalId, allow: allow)
+            try await client.decideApproval(approvalId: approvalId, allow: allow)
         }
 
         guard let message else {

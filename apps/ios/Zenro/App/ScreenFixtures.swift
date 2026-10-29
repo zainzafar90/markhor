@@ -33,7 +33,10 @@ enum ScreenFixtures {
     }
 
     private static func failedApproval(_ root: RootViewController) {
-        let viewModel = ApprovalViewModel(model: root.model, conversationId: "fixture-missing")
+        let card = root.model.snapshot.cards.first { $0.title == "Dark mode toggle" }
+        let viewModel = ApprovalViewModel(
+            model: root.model, conversationId: "fixture-missing", approvalId: card?.ask?.approvalId
+        )
 
         root.show(ApprovalSheet(viewModel: viewModel, model: root.model, close: { [weak root] in root?.dismissSheet() }))
     }
