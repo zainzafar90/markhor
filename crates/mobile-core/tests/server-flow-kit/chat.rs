@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
 use serde_json::json;
-use zenro_mobile::ZenroClient;
+use zenro_mobile::{ChatHandle, ZenroClient};
 
-use super::{Calls, MemoryVault, Owner};
+use super::{Calls, MemoryVault, Owner, until};
 
 pub async fn pair(owner: &Owner, cache: &std::path::Path) -> (Arc<ZenroClient>, Arc<MemoryVault>) {
     let link = owner
@@ -49,4 +49,13 @@ pub fn assistant_texts(chat: &zenro_mobile::ChatHandle) -> Vec<String> {
             _ => None,
         })
         .collect()
+}
+
+pub async fn open(client: &ZenroClient, id: &str) -> Arc<ChatHandle> {
+    until("the chat in the list", || {
+        client.open_chat(id.to_owned()).ok().map(|_| ())
+    })
+    .await;
+
+    client.open_chat(id.to_owned()).unwrap()
 }

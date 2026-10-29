@@ -5,18 +5,9 @@ mod kit;
 
 use std::sync::Arc;
 
-use kit::{Calls, pair, rows_of, start, until};
+use kit::{Calls, open, pair, rows_of, start, until};
 use serde_json::json;
-use zenro_mobile::{ChatHandle, ClientConfig, CoreError, RowBody, ZenroClient};
-
-async fn open(client: &ZenroClient, id: &str) -> Arc<ChatHandle> {
-    until("the chat in the list", || {
-        client.open_chat(id.to_owned()).ok().map(|_| ())
-    })
-    .await;
-
-    client.open_chat(id.to_owned()).unwrap()
-}
+use zenro_mobile::{ClientConfig, CoreError, RowBody, ZenroClient};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn drafts_outbox_and_unpair_across_a_relaunch() {

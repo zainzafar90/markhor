@@ -65,15 +65,38 @@ impl Session {
             .ok_or_else(|| CoreError::internal("no vault"))?;
         let _pairing = self.pairing_lock();
 
-        /* every claim starts clean, even over a live pairing */
-        self.pay_wipe().map_err(unwiped)?;
+        /* every claim starts clean, even over a live pairing; the fence closes first */
+        let keep = self.keeps_sends_for(pairing);
+        let earlier = self
+            .lock()
+            .pairing
+            .as_ref()
+            .map(|each| each.pairing_id.clone());
+        let closed = self.close_admission();
+        let cleaned = if keep {
+            self.wipe_keeping_sends(pairing)
+        } else {
+            self.pay_wipe()
+        };
+
+        if let Err(error) = cleaned {
+            self.reopen_admission(closed);
+
+            return Err(unwiped(error));
+        }
 
         let _gate = self
             .vault_gate
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
 
-        vault.save(encode(Some(pairing))?).map_err(storage)?;
+        if let Err(error) = vault.save(encode(Some(pairing))?) {
+            self.reopen_admission(closed);
+            self.restore_sends(keep, earlier.as_deref(), &pairing.origin);
+
+            return Err(storage(error));
+        }
+
         let epoch =
             self.lock()
                 .begin_pairing(Arc::new(Transport::Http(http)), pairing.clone(), true);

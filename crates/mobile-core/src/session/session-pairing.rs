@@ -1,5 +1,5 @@
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, PoisonError};
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
@@ -66,26 +66,6 @@ impl Session {
         Some(paid)
     }
 
-    pub(crate) fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
-        let _gate = self
-            .vault_gate
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-
-        if self.lock().epoch != epoch {
-            return Ok(());
-        }
-
-        let wiped = self.vault.as_ref().map_or(Ok(()), |vault| vault.clear());
-        let cache = self.cache.clear(epoch);
-        let chats = self.chat_cache.clear(epoch);
-
-        wiped.map_err(storage)?;
-        chats?;
-
-        cache
-    }
-
     pub fn forget(&self) -> Result<(), CoreError> {
         self.unpair(None).unwrap_or(Ok(()))
     }
@@ -110,6 +90,12 @@ impl Session {
         let Some(vault) = &self.vault else {
             return Ok(None);
         };
+
+        /* a token whose pairing ended is never adopted while its wipe is owed */
+        if self.wipe_owed() {
+            self.settle_owed_wipe()
+                .map_err(crate::session::session_claim::unwiped)?;
+        }
 
         let saved = match vault.load() {
             Ok(saved) => saved,

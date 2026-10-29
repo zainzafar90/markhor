@@ -133,6 +133,21 @@ impl OutboxStore {
             .collect())
     }
 
+    /* a same-origin re-pair: every record waits for the user under the new pairing */
+    pub fn rebind(&self, origin: &str, pairing_id: &str) -> Result<(), CoreError> {
+        let mut state = self.lock();
+        let mut next = self.items(&mut state)?.clone();
+
+        next.retain(|each| each.origin == origin);
+        next.iter_mut().for_each(|each| {
+            each.pairing_id = pairing_id.to_owned();
+            each.phase = Phase::Held;
+        });
+        state.generation += 1;
+
+        self.publish(&mut state, next)
+    }
+
     pub fn wipe(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
 

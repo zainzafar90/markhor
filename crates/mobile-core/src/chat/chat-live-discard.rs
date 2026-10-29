@@ -78,7 +78,11 @@ impl ChatCtx {
     }
 
     /* the server holds it, so its own row replaces the local copy */
-    fn adopt_server_row(self: &Arc<Self>, id: &str, status: CommandStatus) -> Result<(), CoreError> {
+    fn adopt_server_row(
+        self: &Arc<Self>,
+        id: &str,
+        status: CommandStatus,
+    ) -> Result<(), CoreError> {
         /* the row shows the server's state even if the reload below fails */
         let shown = send_state(status, false);
 

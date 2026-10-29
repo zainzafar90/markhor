@@ -2,6 +2,11 @@
 pub mod session_approval;
 #[path = "session-claim.rs"]
 pub mod session_claim;
+#[cfg(test)]
+#[path = "session-claim-fence-tests.rs"]
+mod session_claim_fence_tests;
+#[path = "session-claim-keep.rs"]
+pub mod session_claim_keep;
 #[path = "session-clock.rs"]
 pub mod session_clock;
 #[path = "session-connection.rs"]
@@ -33,6 +38,9 @@ pub mod session_pairing_id;
 pub mod session_pinned;
 #[path = "session-question.rs"]
 pub mod session_question;
+#[cfg(test)]
+#[path = "session-restart-401-tests.rs"]
+mod session_restart_401_tests;
 #[path = "session-run.rs"]
 pub mod session_run;
 #[path = "session-state.rs"]
@@ -41,7 +49,7 @@ pub mod session_state;
 pub mod session_sync;
 #[cfg(test)]
 #[path = "session-unpair-tests.rs"]
-mod session_unpair_tests;
+pub(crate) mod session_unpair_tests;
 #[path = "session-wipe-owed.rs"]
 pub mod session_wipe_owed;
 

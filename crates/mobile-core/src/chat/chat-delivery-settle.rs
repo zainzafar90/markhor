@@ -9,7 +9,11 @@ use crate::session::session_core::Session;
 
 impl Session {
     /* only the delivery that still owns the record may delete it */
-    pub(crate) fn acknowledged(self: &Arc<Self>, record: &StoredSend, status: CommandStatus) -> bool {
+    pub(crate) fn acknowledged(
+        self: &Arc<Self>,
+        record: &StoredSend,
+        status: CommandStatus,
+    ) -> bool {
         match self
             .outbox
             .remove_if(&record.id(), Phase::Deliver, record.attempt)
@@ -57,7 +61,11 @@ impl Session {
         self.show_held(record, held)
     }
 
-    fn show_held(&self, record: &StoredSend, held: Result<bool, crate::ffi::ffi_error::CoreError>) -> bool {
+    fn show_held(
+        &self,
+        record: &StoredSend,
+        held: Result<bool, crate::ffi::ffi_error::CoreError>,
+    ) -> bool {
         match held {
             Ok(held) => {
                 if held {

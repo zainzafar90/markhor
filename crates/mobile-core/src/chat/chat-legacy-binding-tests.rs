@@ -48,7 +48,10 @@ async fn a_legacy_binding_survives_the_server_row_and_blocks_send_again() {
 
     assert!(matches!(
         row,
-        Some(RowBody::User { state: SendState::UnknownReplaced, .. })
+        Some(RowBody::User {
+            state: SendState::UnknownReplaced,
+            ..
+        })
     ));
     drop(state);
 

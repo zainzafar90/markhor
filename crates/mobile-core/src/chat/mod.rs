@@ -7,16 +7,16 @@ pub mod chat_ctx;
 #[path = "chat-delivery.rs"]
 pub mod chat_delivery;
 #[cfg(test)]
-#[path = "chat-delivery-probe.rs"]
-pub(crate) mod chat_delivery_probe;
-#[path = "chat-delivery-settle.rs"]
-mod chat_delivery_settle;
-#[cfg(test)]
 #[path = "chat-delivery-kit.rs"]
 pub(crate) mod chat_delivery_kit;
 #[cfg(test)]
+#[path = "chat-delivery-probe.rs"]
+pub(crate) mod chat_delivery_probe;
+#[cfg(test)]
 #[path = "chat-delivery-retry-tests.rs"]
 mod chat_delivery_retry_tests;
+#[path = "chat-delivery-settle.rs"]
+mod chat_delivery_settle;
 #[cfg(test)]
 #[path = "chat-delivery-tests.rs"]
 mod chat_delivery_tests;
@@ -75,9 +75,6 @@ mod chat_heap_tests;
 #[cfg(test)]
 #[path = "chat-legacy-binding-tests.rs"]
 mod chat_legacy_binding_tests;
-#[cfg(test)]
-#[path = "chat-recovery-action-tests.rs"]
-mod chat_recovery_action_tests;
 #[path = "chat-live.rs"]
 pub mod chat_live;
 #[path = "chat-live-apply.rs"]
@@ -144,6 +141,9 @@ mod chat_prompt_composer_tests;
 #[cfg(test)]
 #[path = "chat-prompt-tests.rs"]
 mod chat_prompt_tests;
+#[cfg(test)]
+#[path = "chat-recovery-action-tests.rs"]
+mod chat_recovery_action_tests;
 #[cfg(test)]
 #[path = "chat-recovery-edge-tests.rs"]
 mod chat_recovery_edge_tests;
