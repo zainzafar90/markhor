@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatSettingsDraftTest {
-    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "default", PermissionKind.ASK, emptyList(), false, 1uL, true)
+    private val view = ChatSettingsView(AgentKind.CLAUDE, "default", "Opus", "default", PermissionKind.ASK, emptyList(), false, 1uL, true)
 
     @Test
     fun unchangedDraftSendsNothing() {
@@ -30,16 +30,16 @@ class ChatSettingsDraftTest {
 
     @Test
     fun defaultModelIsSelectedWhenSettingIsDefaultWord() {
-        val option = ModelOption("opus-5", "Opus", true, emptyList())
+        val option = ModelOption("opus-5", "Opus", true, emptyList(), null)
 
         assertTrue(isSelected(option, "default"))
         assertTrue(isSelected(option, ""))
-        assertFalse(isSelected(ModelOption("x", "X", false, emptyList()), "default"))
+        assertFalse(isSelected(ModelOption("x", "X", false, emptyList(), null), "default"))
     }
 
     @Test
     fun searchFiltersByLabel() {
-        val models = listOf(ModelOption("a", "Claude Opus", false, emptyList()), ModelOption("b", "Haiku", false, emptyList()))
+        val models = listOf(ModelOption("a", "Claude Opus", false, emptyList(), null), ModelOption("b", "Haiku", false, emptyList(), null))
 
         assertEquals(listOf("b"), visibleModels(models, " hai ").map { it.id })
         assertEquals(2, visibleModels(models, "").size)

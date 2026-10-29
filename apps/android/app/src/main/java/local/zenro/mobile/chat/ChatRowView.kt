@@ -13,6 +13,7 @@ class ChatRowActions(
     val question: (String) -> Unit,
     val resolve: (String, SendResolution) -> Unit,
     val openChat: (String) -> Unit,
+    val updating: () -> Boolean,
     val reasoningOpen: (String) -> Boolean,
     val toggleReasoning: (String) -> Unit,
 )

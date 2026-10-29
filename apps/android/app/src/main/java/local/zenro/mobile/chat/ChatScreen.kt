@@ -102,6 +102,7 @@ private fun rowActions(chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (St
     question = { show(ChatSheet.Question(it)) },
     resolve = { id, action -> appScope.launch { ChatActions(chat.handle).resolve(id, action) } },
     openChat = openChat,
+    updating = { chat.header?.updating == true },
     reasoningOpen = { chat.reasoningOpen[it] == true },
     toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },
 )

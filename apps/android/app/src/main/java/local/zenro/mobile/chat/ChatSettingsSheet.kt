@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import local.zenro.mobile.ask.Load
 import local.zenro.mobile.ask.rememberLoad
 import local.zenro.mobile.composer.ComposerChip
+import local.zenro.mobile.composer.effortLabel
 import local.zenro.mobile.core.ModelsView
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Haptic
@@ -64,9 +65,12 @@ fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit
             when (page) {
                 Page.Main -> {
                     ChatSettingsModels(settings.agent, models, draft.model) { draft = draft.copy(model = it) }
-                    ChatSettingsOptions(draft, efforts(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
+                    ChatSettingsOptions(draft, efforts(models, draft.model), defaultEffort(models, draft.model), settings, onEffort = { page = Page.Effort }, onPermission = { page = Page.Permission }) { draft = draft.copy(plan = it) }
                 }
-                Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(it, null, it == draft.effort) }) { draft = draft.copy(effort = it); page = Page.Main }
+                Page.Effort -> ChoiceList("Reasoning", efforts(models, draft.model).map { Triple(effortLabel(it), null, it == draft.effort) }) { label ->
+                    efforts(models, draft.model).firstOrNull { effortLabel(it) == label }?.let { draft = draft.copy(effort = it) }
+                    page = Page.Main
+                }
                 Page.Permission -> ChoiceList("Permission", settings.permissionOptions.map { Triple(it.label, it.detail, it.kind == draft.permission) }) { label ->
                     settings.permissionOptions.firstOrNull { it.label == label }?.let { draft = draft.copy(permission = it.kind) }
                     page = Page.Main
@@ -82,6 +86,9 @@ private fun efforts(load: Load<ModelsView>, model: String): List<String> {
 
     return chosen?.efforts.orEmpty()
 }
+
+private fun defaultEffort(load: Load<ModelsView>, model: String): String? =
+    (load as? Load.Ready)?.value?.models.orEmpty().firstOrNull { isSelected(it, model) }?.defaultEffort
 
 @Composable
 private fun SettingsHeader(sub: Boolean, onCancel: () -> Unit, onDone: () -> Unit) {

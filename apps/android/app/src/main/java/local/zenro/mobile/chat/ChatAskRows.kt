@@ -26,7 +26,7 @@ import local.zenro.mobile.design.ZText
 fun ChatApprovalRow(body: RowBody.Approval, actions: ChatRowActions) {
     val pending = body.state == AskState.PENDING
 
-    AskCard(Icon.Shield, "Allow ${body.toolName}?", body.summary, body.state) {
+    AskCard(Icon.Shield, "Allow ${body.toolName}?", body.summary, body.state, actions.updating()) {
         if (pending) actions.approval(body.conversationId)
     }
 }
@@ -35,17 +35,17 @@ fun ChatApprovalRow(body: RowBody.Approval, actions: ChatRowActions) {
 fun ChatQuestionRow(body: RowBody.Question, actions: ChatRowActions) {
     val pending = body.state == AskState.PENDING
 
-    AskCard(Icon.Help, body.headline, null, body.state) {
+    AskCard(Icon.Help, body.headline, null, body.state, actions.updating()) {
         if (pending) actions.question(body.conversationId)
     }
 }
 
 @Composable
-private fun AskCard(icon: Icon, title: String, summary: String?, state: AskState, onClick: () -> Unit) {
+private fun AskCard(icon: Icon, title: String, summary: String?, state: AskState, updating: Boolean, onClick: () -> Unit) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
     val pending = state == AskState.PENDING
-    val tap = if (pending) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
+    val tap = if (pending && !updating) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
 
     Row(
         Modifier.fillMaxWidth().clip(shape).background(colors.panel, shape)
@@ -57,7 +57,7 @@ private fun AskCard(icon: Icon, title: String, summary: String?, state: AskState
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ZText(title, TextKind.BodyStrong, colors.text, maxLines = 3)
             summary?.let { ZText(it, TextKind.MonoMeta, colors.muted, maxLines = 3) }
-            ZText(askLine(state), TextKind.Meta, if (pending) colors.needsYou else colors.faint)
+            ZText(if (pending && updating) "Updating…" else askLine(state), TextKind.Meta, if (pending && !updating) colors.needsYou else colors.faint)
         }
     }
 }

@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import local.zenro.mobile.composer.effortLabel
+import local.zenro.mobile.composer.shownEffort
 import local.zenro.mobile.core.ChatSettingsView
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Icon
@@ -29,6 +29,7 @@ import local.zenro.mobile.design.ZText
 fun ChatSettingsOptions(
     draft: SettingsDraft,
     efforts: List<String>,
+    defaultEffort: String?,
     settings: ChatSettingsView,
     onEffort: () -> Unit,
     onPermission: () -> Unit,
@@ -40,7 +41,7 @@ fun ChatSettingsOptions(
     ZText("Options", TextKind.MetaStrong, colors.muted, Modifier.padding(start = 4.dp, top = 12.dp))
 
     Group {
-        ValueRow("Reasoning", if (efforts.isEmpty()) "Not offered" else effortLabel(draft.effort), efforts.isNotEmpty(), onEffort)
+        ValueRow("Reasoning", if (efforts.isEmpty()) "Not offered" else shownEffort(draft.effort, defaultEffort), efforts.isNotEmpty(), onEffort)
         ValueRow("Permission", permission, true, onPermission)
         ToggleRow("Plan", draft.plan) { onPlan(!draft.plan) }
     }

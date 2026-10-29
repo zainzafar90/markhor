@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -19,7 +18,6 @@ import kotlinx.coroutines.delay
 import local.zenro.mobile.chat.ChatActions
 import local.zenro.mobile.chat.ChatModel
 import local.zenro.mobile.chat.ChatSheet
-import local.zenro.mobile.core.ModelsView
 import local.zenro.mobile.core.RowBody
 import local.zenro.mobile.core.SendMode
 import local.zenro.mobile.core.SteerAvailability
@@ -38,7 +36,6 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val ready = model.staged.count { it.id != null }
     val state = remember(chat.composerTick, model.text, ready) { model.state() }
     val settings = chat.settings
-    val models by produceState<ModelsView?>(null, settings.agent) { value = actions.models(settings.agent).getOrNull() }
     val running = state?.running == true
     val picked = chosenMode(model, state)
     val hasContent = model.text.isNotBlank() || model.readyIds.isNotEmpty()
@@ -54,6 +51,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
 
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         state?.let { ComposerQueued(it.queued, { id, action -> scope.launchResolve(actions, id, action) }, { id -> scope.launchSendNow(actions, id, expectedRunId(it, SendMode.QUEUE)) }) }
+
+        model.draftProblem?.let { ZText("Drafts could not be read. New text is not saved.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
         model.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 
@@ -73,7 +72,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
                 ComposerField(model.text, hintFor(running, picked, state?.steer), { model.text = it; model.error = null }, { focused = it }, modifier)
             },
             controls = {
-                ComposerModelChip(settings.agent, modelLabel(settings.model, models, settings.agent), settings.canChange, { onSheet(ChatSheet.Settings) })
+                ComposerModelChip(settings.agent, chipLabel(settings.modelLabel, settings.agent), settings.canChange, { onSheet(ChatSheet.Settings) })
 
                 if (running) {
                     ComposerModeChip(picked, state?.let(::steerReady) == true) {

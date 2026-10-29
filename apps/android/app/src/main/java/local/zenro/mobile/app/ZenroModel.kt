@@ -57,7 +57,7 @@ class ZenroModel(private val app: Application) : ClientListener {
             return
         }
 
-        client?.close()
+        client?.run { releaseListener(); close() }
         client = null
         launch = options
 
