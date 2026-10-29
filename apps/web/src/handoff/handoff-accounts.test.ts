@@ -80,6 +80,7 @@ function rows(current: { account?: string }) {
     pendingFrom: null,
     agents: choices(ACCOUNTS),
     reason: null,
+    modeBlock: () => null,
     pick: (target) => picked.push(target),
   });
 
@@ -119,6 +120,7 @@ test("undo of a pending switch is offered on the account the chat came from", ()
     pendingFrom: PENDING.from,
     agents: choices(ACCOUNTS),
     reason: null,
+    modeBlock: () => null,
     pick: (target) => picked.push(target),
   });
   const back = items.find((item) => item.id === `agent:claude#${WORK}`);

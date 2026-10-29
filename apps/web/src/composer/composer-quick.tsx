@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useAgentReply } from "./composer-quick-model.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 import "../styles/desktop-composer.css";
@@ -20,6 +21,7 @@ export function ComposerQuick(props: {
   const session = useAppSession();
   const [error, setError] = useState<string | null>(null);
   const desktop = useDrawerScope() === null;
+  const replied = useAgentReply(props.store);
   const { draft } = props;
 
   if (!desktop) {
@@ -42,25 +44,29 @@ export function ComposerQuick(props: {
 
   return (
     <div className="composer-quick">
-      <button type="button" className="quick-chip" onClick={startYes}>
-        Yes, …
-      </button>
-      <button
-        type="button"
-        className="quick-chip"
-        disabled={props.blocked}
-        onClick={() => say("continue")}
-      >
-        Continue
-      </button>
-      <button
-        type="button"
-        className="quick-chip"
-        disabled={props.blocked}
-        onClick={() => say("commit and push")}
-      >
-        Commit and push
-      </button>
+      {replied && (
+        <>
+          <button type="button" className="quick-chip" onClick={startYes}>
+            Yes, …
+          </button>
+          <button
+            type="button"
+            className="quick-chip"
+            disabled={props.blocked}
+            onClick={() => say("continue")}
+          >
+            Continue
+          </button>
+          <button
+            type="button"
+            className="quick-chip"
+            disabled={props.blocked}
+            onClick={() => say("commit and push")}
+          >
+            Commit and push
+          </button>
+        </>
+      )}
       <span className="quick-hint">
         <span className="quick-key">@</span> files · <span className="quick-key">/</span> skills
       </span>

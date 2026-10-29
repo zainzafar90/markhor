@@ -10,6 +10,10 @@
   margin-top: var(--space-4);
 }
 
+.onboarding-roundness {
+  margin: var(--space-4) calc(-1 * var(--space-2)) 0;
+}
+
 /* border and label blend to the accent; the first paint snaps */
 .onboarding-card {
   display: flex;

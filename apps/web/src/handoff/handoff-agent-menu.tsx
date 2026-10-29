@@ -6,6 +6,7 @@ import type { AgentRef } from "../contract/handoff-contract.ts";
 import { ControlMenu } from "../controls/control-menu.tsx";
 import { accountLabel } from "../accounts/accounts-model.ts";
 import { acpKey, optionLabel } from "../harness/harness-choice.ts";
+import { modeBlockReason } from "./handoff-mode-block.ts";
 import { AGENT_MENU_ID } from "./handoff-open.ts";
 import { switchItems } from "./handoff-picker-items.ts";
 import { useAgentChoices } from "./use-agent-choices.ts";
@@ -15,6 +16,7 @@ export function HandoffAgentMenu(props: {
   current: AgentRef;
   pendingFrom: AgentRef | null;
   agentSwitch: AgentSwitch;
+  chat: { mode: string; plan: string };
 }): ReactElement {
   const { current, agentSwitch } = props;
   const { environment } = useSyncSnapshot();
@@ -36,6 +38,7 @@ export function HandoffAgentMenu(props: {
         pendingFrom: props.pendingFrom,
         agents,
         reason: agentSwitch.reason,
+        modeBlock: (agent) => modeBlockReason(agent.harness, props.chat),
         pick: agentSwitch.choose,
       })}
       busy={agentSwitch.working}
