@@ -1,35 +1,43 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactElement } from "react";
 
+import { StatusRing } from "../status/status-ring.tsx";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
 import { continueModel } from "./onboarding-agents-model.ts";
 import { OnboardingFooterBar } from "./onboarding-footer-bar.tsx";
-import { footerModel, type PrimaryAction } from "./onboarding-footer.ts";
+import { footerModel } from "./onboarding-footer.ts";
 import { OnboardingFrame } from "./onboarding-frame.tsx";
-import { runMode } from "./onboarding-record.ts";
+import { keysSeen } from "./onboarding-keys-seen.ts";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { stepLine } from "./onboarding-lines.ts";
+import { dockSockets, firstSeated } from "./onboarding-object-state.ts";
+import { railItems } from "./onboarding-rail.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import {
   flowSteps,
   positionOf,
   resolveStep,
-  stepAfter,
   stepAnnouncement,
-  stepBefore,
   STEP_TITLE,
   type StepId,
 } from "./onboarding-steps.ts";
-import { StepBody, stepMark } from "./onboarding-step-view.tsx";
+import { StepBody, stepArt, type StepData } from "./onboarding-step-view.tsx";
 import { onboardingSummary } from "./onboarding-summary-lines.ts";
 import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
+import { useOnboardingRun } from "./use-onboarding-run.ts";
 import { useOnboardingScan } from "./use-onboarding-scan.ts";
-import { onboardingStore } from "./use-onboarding-record.ts";
+import { useOnboardingRecord } from "./use-onboarding-record.ts";
 import "../styles/onboarding.css";
+import "../styles/onboarding-rail.css";
+import "../styles/onboarding-footer.css";
 import "../styles/onboarding-ends.css";
 import "../styles/onboarding-steps.css";
+import "../styles/onboarding-rows.css";
+import "../styles/onboarding-machines.css";
 import "../styles/onboarding-detail.css";
+import "../styles/onboarding-iso.css";
+import "../styles/onboarding-motion.css";
 
 export type OnboardingFlowProps = {
   step: StepId;
@@ -54,9 +62,9 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
-function finish(then: () => void): void {
-  onboardingStore.save({ kind: "done" });
-  then();
+/* the field fills the window on welcome and done only */
+function fieldFor(step: StepId): "welcome" | "done" | null {
+  return step === "welcome" || step === "done" ? step : null;
 }
 
 /* the lazy chunk: setup runs here, and is never loaded again once done */
@@ -68,46 +76,24 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const infos = useMachineInfos();
   const scan = useOnboardingScan(infos, step !== "welcome");
   const look = useThemeState();
-  const [adding, setAdding] = useState(false);
+  const record = useOnboardingRecord();
   const first = props.projects[0];
+  const run = useOnboardingRun({
+    steps,
+    step,
+    first,
+    onStartChat: props.onStartChat,
+    onAddProject: props.onAddProject,
+  });
   const model = footerModel({
     step,
     agents: continueModel(scan.machines),
     hasProject: first !== undefined,
-    adding,
+    adding: run.adding,
   });
-
-  function go(to: StepId | null): void {
-    if (to !== null) {
-      setAdding(false);
-      onboardingStore.save({ kind: "running", step: to, ...runMode(onboardingStore.get()) });
-    }
-  }
-
-  function primary(action: PrimaryAction): void {
-    switch (action) {
-      case "next": {
-        go(stepAfter(steps, step));
-        return;
-      }
-      case "add-folder": {
-        setAdding(true);
-        return;
-      }
-      case "start-chat": {
-        finish(() => {
-          if (first) {
-            props.onStartChat(first);
-          }
-        });
-        return;
-      }
-      case "add-project": {
-        finish(props.onAddProject);
-        return;
-      }
-    }
-  }
+  const rail = railItems(steps, step, run.skipped);
+  const primaryScan = scan.machines[0]?.scan;
+  const agent = primaryScan ? firstSeated(dockSockets(primaryScan)) : null;
 
   function onKeyDown(event: KeyboardEvent<HTMLDialogElement>): void {
     /* the app's own keys stay quiet behind setup */
@@ -129,9 +115,9 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     event.preventDefault();
 
     if (action === "back") {
-      go(stepBefore(steps, step));
+      run.back();
     } else if (model.primary) {
-      primary(model.primary.action);
+      run.primary(model.primary.action);
     }
   }
 
@@ -144,10 +130,25 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     projectsKnown: props.projectsKnown,
   });
 
+  const data: StepData = {
+    kind,
+    stepCount: rail.length,
+    infos,
+    scan,
+    chatIds: props.chatIds,
+    projects: props.projects,
+    adding: run.adding,
+    summary,
+    model,
+    agent,
+    showKeys: !keysSeen(record),
+  };
+
   return (
     <dialog
       ref={dialog}
       className="onboarding"
+      data-step={step}
       aria-label="Set up Zenro"
       onKeyDown={onKeyDown}
       onCancel={(event) => event.preventDefault()}
@@ -158,37 +159,28 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       <OnboardingFrame
         step={step}
         position={positionOf(steps, step)}
+        rail={rail}
         title={STEP_TITLE[step]}
+        titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
         line={stepLine(step, { machines: scan.machines, hasProject: first !== undefined })}
-        mark={stepMark(step)}
+        field={fieldFor(step)}
+        art={stepArt(step, data)}
         footer={
           <OnboardingFooterBar
             model={model}
-            handlers={{
-              onBack: () => go(stepBefore(steps, step)),
-              onSkip: () => go(stepAfter(steps, step)),
-              onPrimary: primary,
-            }}
+            handlers={{ onBack: run.back, onSkip: run.skip, onPrimary: run.primary }}
           />
         }
       >
         <StepBody
           step={step}
-          data={{
-            kind,
-            infos,
-            scan,
-            chatIds: props.chatIds,
-            projects: props.projects,
-            adding,
-            summary,
-            model,
-          }}
+          data={data}
           actions={{
-            onAdding: setAdding,
+            onAdding: run.setAdding,
             onShowTerminal: props.onShowTerminal,
-            onPrimary: primary,
-            onLater: () => finish(() => undefined),
+            onPrimary: run.primary,
+            onLater: run.later,
+            onKeysSeen: run.keysSeen,
           }}
         />
       </OnboardingFrame>

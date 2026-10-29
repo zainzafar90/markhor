@@ -72,6 +72,36 @@
   --radius-xs: 3px;
 }
 
+/* onboarding objects: how far each face leaves its ground, light then dark */
+:root {
+  --iso-ink: #8c93a0;
+  --iso-halo: #8a8f984d;
+  --iso-face: 0%;
+  --iso-top: 0%;
+  --iso-lit-top: 0%;
+  --iso-lit-ink: var(--iso-ink);
+}
+
+:root[data-theme="dark"] {
+  --iso-ink: #000000;
+  --iso-halo: #000000d9;
+  --iso-face: 4%;
+  --iso-top: 7%;
+  --iso-lit-top: 12%;
+  --iso-lit-ink: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --iso-ink: #000000;
+    --iso-halo: #000000d9;
+    --iso-face: 4%;
+    --iso-top: 7%;
+    --iso-lit-top: 12%;
+    --iso-lit-ink: var(--text);
+  }
+}
+
 :root {
   --font-sans:
     "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable", "Segoe UI",
@@ -136,6 +166,11 @@
   --ease-float: ease;
   --ease-pane: ease-out;
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-token: 300ms;
+  --motion-drawer: 240ms;
+  --motion-light: 160ms;
+  --motion-blink: 1600ms;
+  --ease-token: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --rail-width: 48px;
   --sidebar-width: 268px;

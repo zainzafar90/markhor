@@ -1,0 +1,104 @@
+/* theme crossfade; zero specificity so a component's own transition wins */
+:where(.onboarding) * {
+  transition:
+    background-color var(--motion-pane) linear,
+    border-color var(--motion-pane) linear,
+    color var(--motion-pane) linear,
+    fill var(--motion-pane) linear,
+    stroke var(--motion-pane) linear;
+}
+
+/* a token drops, then its light fades on; each socket a beat after the last */
+.dock-token {
+  transition:
+    transform var(--motion-token) var(--ease-token) calc(var(--n, 0) * var(--motion-stagger)),
+    opacity var(--motion-in) linear calc(var(--n, 0) * var(--motion-stagger));
+}
+
+.dock-token[data-seat="empty"] {
+  opacity: 0;
+  transform: translateY(calc(var(--rise) * -1px));
+}
+
+.dock-token[data-seat="seated"] {
+  opacity: 1;
+  transform: none;
+}
+
+.dock-led {
+  opacity: 0;
+  transition: opacity var(--motion-light) linear;
+}
+
+.dock-led[data-lit="true"] {
+  opacity: 1;
+  transition-delay: calc(var(--n, 0) * var(--motion-stagger) + var(--motion-token));
+}
+
+/* the picked drawer slides out */
+.cabinet-drawer {
+  transition: transform var(--motion-drawer) var(--ease-token);
+}
+
+.cabinet-drawer[data-open="true"] {
+  transform: translate(calc(var(--slide-x) * 1px), calc(var(--slide-y) * 1px));
+}
+
+/* the first card drops into slot one like a token */
+.rack-card {
+  transition:
+    transform var(--motion-token) var(--ease-token),
+    opacity var(--motion-in) linear;
+}
+
+.rack-card[data-seat="empty"] {
+  opacity: 0;
+  transform: translateY(calc(var(--rise) * -1px));
+}
+
+.rack-card[data-seat="seated"] {
+  opacity: 1;
+  transform: none;
+}
+
+.iso-dots circle[data-pulse] {
+  animation: iso-pulse var(--motion-blink) steps(1, end) infinite;
+  animation-delay: var(--pulse-at);
+}
+
+/* a dimmed machine: asleep or out of reach */
+.machine-figure[data-dim="true"] {
+  opacity: 0.6;
+  transition: opacity var(--motion-light) linear;
+}
+
+@keyframes iso-pulse {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 0.18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.onboarding) *,
+  .dock-token,
+  .dock-led,
+  .cabinet-drawer,
+  .rack-card,
+  .iso-rx {
+    transition: none;
+  }
+
+  .iso-dots circle[data-pulse] {
+    animation: none;
+    opacity: 0.6;
+  }
+}

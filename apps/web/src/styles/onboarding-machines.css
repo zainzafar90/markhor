@@ -1,0 +1,70 @@
+.onboarding-machines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-machine-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 10px 12px 14px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-raised);
+}
+
+/* the object sits in a well of the window's own ground */
+.machine-figure {
+  display: flex;
+  justify-content: center;
+  border-radius: calc(var(--radius-card) - 4px);
+  background: var(--bg-sidebar);
+}
+
+.onboarding-machine-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 4px;
+}
+
+.onboarding-machine-name .onboarding-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-md);
+}
+
+.onboarding-machine-name .onboarding-chip {
+  margin-inline-start: auto;
+  font-size: var(--text-xs);
+}
+
+.onboarding-machine-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.onboarding-add {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--space-6);
+}
+
+.onboarding-add-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .onboarding-machines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

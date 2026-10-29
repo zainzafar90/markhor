@@ -1,0 +1,58 @@
+/* the footer holds its place, 60 px tall, on the ground */
+.onboarding-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 60px;
+  background: var(--bg-sidebar);
+  animation: onboarding-fade var(--motion-step) var(--ease-enter) both;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(640px, calc(100% - 48px));
+}
+
+.onboarding-actions .kbd {
+  margin-inline-start: var(--space-1);
+  color: var(--text-faint);
+}
+
+.onboarding-actions .button.primary .kbd {
+  border-color: currentcolor;
+  color: inherit;
+  opacity: 0.55;
+}
+
+.onboarding-actions-end {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.onboarding-reason {
+  min-height: 18px;
+  margin: 0 0 0 var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 760px) {
+  .onboarding-footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .onboarding-actions {
+    max-width: calc(100% - 40px);
+  }
+
+  .onboarding-reason {
+    display: none;
+  }
+}

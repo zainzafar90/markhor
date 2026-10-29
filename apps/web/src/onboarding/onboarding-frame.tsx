@@ -1,8 +1,13 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { OnboardingField } from "./field/onboarding-field.tsx";
+import type { FieldVariant } from "./field/field-spec.ts";
+import type { RailItem } from "./onboarding-rail.ts";
+import { OnboardingRail } from "./onboarding-rail-view.tsx";
 import type { Position, StepId } from "./onboarding-steps.ts";
 
-function Progress(props: { position: Position }): ReactElement {
+/* the rail is hidden on a phone, so this carries the count */
+function PhoneProgress(props: { position: Position }): ReactElement {
   const { number, total } = props.position;
 
   return (
@@ -24,34 +29,41 @@ function focusHeading(node: HTMLHeadingElement | null): void {
   node?.focus({ preventScroll: true });
 }
 
-/* header and footer keep their place; only the body is keyed per step */
-export function OnboardingFrame(props: {
+export type FrameProps = {
   step: StepId;
   position: Position | null;
+  rail: readonly RailItem[];
   title: string;
+  titleMark?: ReactNode;
   line: string;
-  mark?: ReactNode;
+  /* the dithered field behind the window: welcome and done only */
+  field: FieldVariant | null;
+  art?: ReactNode;
   footer: ReactNode;
   children: ReactNode;
-}): ReactElement {
+};
+
+/* rail and footer keep their place; only the body is keyed per step */
+export function OnboardingFrame(props: FrameProps): ReactElement {
   const numbered = props.position !== null;
 
   return (
-    <div className="onboarding-column" data-fixed={numbered}>
-      {props.position && (
-        <div className="onboarding-header">
-          <Progress position={props.position} />
-        </div>
-      )}
-      <section className="onboarding-body" key={props.step} aria-labelledby="onboarding-title">
-        {props.mark}
-        <h1 id="onboarding-title" ref={focusHeading} tabIndex={-1} className="onboarding-title">
-          {props.title}
-        </h1>
-        <p className="onboarding-line">{props.line}</p>
-        {props.children}
-      </section>
-      {numbered && <div className="onboarding-footer">{props.footer}</div>}
+    <div className="onboarding-shell" data-numbered={numbered} data-step={props.step}>
+      {props.field && <OnboardingField variant={props.field} />}
+      {numbered && <OnboardingRail items={props.rail} position={props.position} />}
+      <div className="onboarding-main">
+        {props.position && <PhoneProgress position={props.position} />}
+        <section className="onboarding-body" key={props.step} aria-labelledby="onboarding-title">
+          {props.art}
+          <h1 id="onboarding-title" ref={focusHeading} tabIndex={-1} className="onboarding-title">
+            {props.titleMark}
+            {props.title}
+          </h1>
+          <p className="onboarding-line">{props.line}</p>
+          {props.children}
+        </section>
+        {numbered && <div className="onboarding-footer">{props.footer}</div>}
+      </div>
     </div>
   );
 }

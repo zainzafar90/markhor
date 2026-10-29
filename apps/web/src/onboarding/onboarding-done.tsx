@@ -1,22 +1,16 @@
 import type { ReactElement } from "react";
 
-import { CheckIcon } from "../markdown/code-icons.tsx";
 import type { FooterModel, PrimaryAction } from "./onboarding-footer.ts";
+import { OnboardingKeysCard } from "./onboarding-keys-card.tsx";
 
 export type SummaryLine = { label: string; value: string };
 
-export function DoneMark(): ReactElement {
-  return (
-    <span className="onboarding-check" aria-hidden="true">
-      <CheckIcon />
-    </span>
-  );
-}
-
-/* what is ready, one row per area */
+/* what is ready, one row per area, then the keys worth knowing once */
 export function OnboardingDone(props: {
   lines: readonly SummaryLine[];
   model: FooterModel;
+  showKeys: boolean;
+  onSeen(): void;
   onPrimary(action: PrimaryAction): void;
   onLater(): void;
 }): ReactElement {
@@ -32,6 +26,7 @@ export function OnboardingDone(props: {
           </div>
         ))}
       </dl>
+      {props.showKeys && <OnboardingKeysCard onSeen={props.onSeen} />}
       <div className="onboarding-finish">
         {primary && (
           <button
@@ -40,6 +35,7 @@ export function OnboardingDone(props: {
             onClick={() => props.onPrimary(primary.action)}
           >
             {primary.label}
+            <span className="kbd">↵</span>
           </button>
         )}
         {props.model.later && (

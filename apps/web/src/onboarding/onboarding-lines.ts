@@ -41,3 +41,12 @@ export function stepLine(step: StepId, context: LineContext): string {
     }
   }
 }
+
+const COUNT_WORD = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+/* the small print under Get started, from the steps this flow really has */
+export function welcomeNote(steps: number): string {
+  const word = COUNT_WORD[steps] ?? String(steps);
+
+  return `${word} short ${steps === 1 ? "step" : "steps"}. Zenro does most of the looking.`;
+}

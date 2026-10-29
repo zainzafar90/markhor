@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { Machine } from "./onboarding-agents-model.ts";
-import { stepLine } from "./onboarding-lines.ts";
+import { stepLine, welcomeNote } from "./onboarding-lines.ts";
 
 const CHECKING: Machine = { key: "vps", label: "VPS", scan: { kind: "checking", slow: false } };
 const ASLEEP: Machine = { key: "mac", label: "Mac", scan: { kind: "asleep" } };
@@ -41,4 +41,10 @@ test("the other steps use their fixed copy", () => {
     stepLine("welcome", { machines: [], hasProject: false }),
     "Your coding agents, on your computers, from any screen.",
   );
+});
+
+test("the welcome note counts the steps of the flow in use, in words", () => {
+  assert.equal(welcomeNote(5), "Five short steps. Zenro does most of the looking.");
+  assert.equal(welcomeNote(2), "Two short steps. Zenro does most of the looking.");
+  assert.equal(welcomeNote(1), "One short step. Zenro does most of the looking.");
 });

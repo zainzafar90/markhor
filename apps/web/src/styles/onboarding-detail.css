@@ -35,35 +35,3 @@
 .onboarding-toggle {
   margin-top: var(--space-4);
 }
-
-.onboarding-summary {
-  width: min(100%, 400px);
-  margin: 28px 0 0;
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  text-align: left;
-}
-
-.onboarding-summary > div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 10px 14px;
-}
-
-.onboarding-summary > div + div {
-  border-top: var(--hairline) solid var(--border);
-}
-
-.onboarding-summary dt {
-  flex: none;
-  color: var(--text-muted);
-}
-
-.onboarding-summary dd {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
-}

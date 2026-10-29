@@ -6,7 +6,13 @@ import { keyAction, type KeyFacts } from "./onboarding-keys.ts";
 const PLAIN: KeyFacts = {
   key: "Enter",
   step: "look",
-  target: { tag: "div", editable: false, insideTerminal: false, insideDialog: false },
+  target: {
+    tag: "div",
+    editable: false,
+    insideTerminal: false,
+    insideDialog: false,
+    chosen: false,
+  },
   defaultPrevented: false,
 };
 
@@ -54,4 +60,12 @@ test("a key something else already handled is not handled twice", () => {
 
 test("other keys do nothing", () => {
   assert.equal(keyAction(press({ key: "a" })), "none");
+});
+
+test("Enter on the option already chosen keeps it and runs the primary button", () => {
+  assert.equal(keyAction(press({}, { tag: "button", chosen: true })), "primary");
+});
+
+test("Enter on an option not yet chosen is left to the button, which chooses it", () => {
+  assert.equal(keyAction(press({}, { tag: "button", chosen: false })), "none");
 });

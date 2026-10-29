@@ -22,3 +22,43 @@ export function statusText(info: MachineInfo): string {
 
   return info.status === "offline" ? "Can't reach" : ENV_STATUS_LABEL[info.status];
 }
+
+/* one line under each machine; only what the status itself tells */
+export function machineNote(info: MachineInfo): string {
+  switch (planOf(info)) {
+    case "scan": {
+      if (info.status === "connecting") {
+        return "Its lights blink until it answers.";
+      }
+
+      return info.current ? "Folders here run here." : "Folders on it run on it.";
+    }
+    case "asleep": {
+      return "Wake it and we'll look again.";
+    }
+    case "unreachable": {
+      return "Zenro can't reach it. Check it is on, then check again.";
+    }
+  }
+}
+
+export type MachineRing = "done" | "working" | "shelved" | "failed";
+
+export function machineRing(info: MachineInfo): MachineRing {
+  switch (planOf(info)) {
+    case "scan": {
+      return info.status === "connecting" ? "working" : "done";
+    }
+    case "asleep": {
+      return "shelved";
+    }
+    case "unreachable": {
+      return "failed";
+    }
+  }
+}
+
+/* how many peers come before this one, so forms alternate */
+export function peerIndex(infos: readonly MachineInfo[], at: number): number {
+  return infos.slice(0, at).filter((info) => !info.current).length;
+}
