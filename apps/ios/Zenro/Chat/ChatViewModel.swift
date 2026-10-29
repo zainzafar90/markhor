@@ -10,6 +10,7 @@ final class ChatViewModel {
     private(set) var status: CardStatus
     private(set) var composer: ComposerState
     private(set) var settings: ChatSettingsView
+    private(set) var models: ModelsView?
     var text = ""
     var staged: [StagedAttachment] = []
     var onRows: (ChatRowChange) -> Void = { _ in }
@@ -39,6 +40,7 @@ final class ChatViewModel {
     func start() {
         relay = ChatFrameRelay { [weak self] pulls in self?.deliver(pulls) }
         pullRows()
+        loadModels()
         core.listen { [weak self] pulls in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.relay?.request(pulls) } }
         }
@@ -49,6 +51,17 @@ final class ChatViewModel {
         relay = nil
         core.close()
         flushDraft()
+    }
+
+    private func loadModels() {
+        Task { @MainActor in
+            do {
+                models = try await core.models(settings.agent)
+                onSettings()
+            } catch {
+                CoreLog.failed("chat-models", error)
+            }
+        }
     }
 
     private func deliver(_ pulls: ChatPulls) {

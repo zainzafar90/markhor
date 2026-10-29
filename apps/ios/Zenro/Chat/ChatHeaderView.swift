@@ -23,6 +23,11 @@ final class ChatHeaderView: UIView {
         stop.contentEdgeInsets = UIEdgeInsets(top: 6, left: 10, bottom: 6, right: 10)
         stop.layer.borderWidth = 1 / UIScreen.main.scale
         stop.isHidden = true
+        stop.setContentCompressionResistancePriority(.required, for: .horizontal)
+        stop.setContentHuggingPriority(.required, for: .horizontal)
+        for fixed in [ring, context, mark] {
+            fixed.setContentCompressionResistancePriority(.required, for: .horizontal)
+        }
 
         let row = UIStackView(arrangedSubviews: [back, title, ring, context, mark, stop])
 

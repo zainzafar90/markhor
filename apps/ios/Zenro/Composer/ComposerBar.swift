@@ -33,7 +33,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, text: String) {
+    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, models: ModelsView?, text: String) {
         state = next
         hasText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !staged.isEmpty
 
@@ -44,7 +44,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.show(next.queued)
         strip.show(staged)
         quick.show(visible: text.isEmpty && !next.running, running: next.running)
-        footer.show(settings)
+        footer.show(settings, models: models)
         pickMode(next)
         styleAction(next)
     }
@@ -52,6 +52,11 @@ final class ComposerBar: UIView, UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         field.refresh()
         actions.edit(textView.text)
+    }
+
+    func useSteer() {
+        mode = .steer
+        state.map(pickMode)
     }
 
     func prefill(_ text: String) {

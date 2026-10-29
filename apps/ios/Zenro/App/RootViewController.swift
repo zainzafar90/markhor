@@ -39,6 +39,11 @@ final class RootViewController: UINavigationController {
         }
 
         launched = true
+
+        if model.options.selftest {
+            ChatRowStoreSelfTest.run()
+        }
+
         syncPair(connection: model.connection, link: model.pairLink)
         Task { await ScreenFixtures.run(model.options.screen, root: self) }
 

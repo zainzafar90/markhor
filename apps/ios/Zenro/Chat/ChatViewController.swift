@@ -63,7 +63,7 @@ final class ChatViewController: UIViewController {
     }
 
     func refreshComposer() {
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text)
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, models: viewModel.models, text: viewModel.text)
     }
 
     func toast(_ message: String) {

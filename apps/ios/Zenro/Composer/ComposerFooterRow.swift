@@ -27,9 +27,9 @@ final class ComposerFooterRow: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ settings: ChatSettingsView) {
-        model.setTitle(settings.model.isEmpty ? "Model" : settings.model, for: .normal)
-        effort.setTitle(settings.effort.isEmpty ? "Effort" : settings.effort, for: .normal)
+    func show(_ settings: ChatSettingsView, models: ModelsView?) {
+        model.setTitle(ComposerLabels.model(settings, models), for: .normal)
+        effort.setTitle(ComposerLabels.effort(settings), for: .normal)
         permission.setTitle(settings.permissionOptions.first { $0.kind == settings.permission }?.label ?? "Permission", for: .normal)
         plan.setTitle(settings.plan ? "Plan on" : "Plan off", for: .normal)
         agent.text = settings.agent.displayName
