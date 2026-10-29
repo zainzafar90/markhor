@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import local.zenro.mobile.core.CardStatus
 import local.zenro.mobile.core.InboxCard
 import local.zenro.mobile.core.InboxSnapshot
 import local.zenro.mobile.design.Design
@@ -55,6 +56,8 @@ fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: 
 private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: DeckActions) {
     val primary = if (shelved) {
         SwipeAction("Unshelve", Icon.Inbox) { actions.unshelve(card) }
+    } else if (card.status == CardStatus.WORKING) {
+        SwipeAction("Stop", Icon.Close) { actions.stop(card) }
     } else {
         SwipeAction("Shelve", Icon.Archive) { actions.shelve(card) }
     }

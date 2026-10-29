@@ -48,9 +48,13 @@ fun DeckPeekSheet(card: InboxCard, actions: DeckActions, onClose: () -> Unit) {
 @Composable
 private fun PeekActions(card: InboxCard, actions: DeckActions) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (card.status == CardStatus.WORKING) {
+            ZButton("Stop", ButtonKind.Secondary, { actions.stop(card) }, Modifier.weight(1f))
+        }
+
         ZButton("Shelve", ButtonKind.Secondary, { actions.shelve(card) }, Modifier.weight(1f))
 
-        if (card.unread || card.status != CardStatus.NEEDS_YOU) {
+        if (card.status != CardStatus.WORKING && (card.unread || card.status != CardStatus.NEEDS_YOU)) {
             ZButton("Mark seen", ButtonKind.Secondary, { actions.markSeen(card) }, Modifier.weight(1f))
         }
     }

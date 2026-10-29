@@ -12,7 +12,7 @@ import org.junit.Test
 class DeckCardDetailTest {
     @Test
     fun askShowsReviewNeverAllow() {
-        val ask = card("a", CardStatus.NEEDS_YOU).copy(ask = CardAsk(AskKind.APPROVAL, "Run a command"))
+        val ask = card("a", CardStatus.NEEDS_YOU).copy(ask = CardAsk(AskKind.APPROVAL, "Run a command", "a1", null))
 
         assertEquals(CardDetail("Run a command", DetailTone.Muted, review = true), cardDetail(ask))
     }

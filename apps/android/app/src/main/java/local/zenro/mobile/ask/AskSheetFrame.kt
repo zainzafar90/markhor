@@ -23,4 +23,4 @@ fun AskFailure(message: String) {
     }
 }
 
-fun contextLine(project: String?, agent: String): String = listOfNotNull(project, agent).joinToString(" › ")
+fun contextLine(project: String?, agent: String?): String = listOfNotNull(project, agent).joinToString(" › ")
