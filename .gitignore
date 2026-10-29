@@ -6,3 +6,13 @@ tools/bench/results/
 .playwright-mcp/
 tools/agent-bench/results/
 apps/desktop/src-tauri/gen/
+
+# mobile apps
+apps/ios/Zenro/Generated/
+apps/ios/build/
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+*.xcuserstate
+xcuserdata/
