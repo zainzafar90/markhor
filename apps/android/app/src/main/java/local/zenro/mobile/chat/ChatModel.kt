@@ -8,7 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import local.zenro.mobile.core.ChatChange
+import local.zenro.mobile.core.ChatChangeSet
+import local.zenro.mobile.core.ChatSubscription
+import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.core.ChatHandle
 import local.zenro.mobile.core.ChatHeader
 import local.zenro.mobile.core.ChatListener
@@ -20,7 +22,8 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
     private val main = Handler(Looper.getMainLooper())
     private val rows = ChatRowStore()
     private var revision = 0uL
-    private var pending = mutableSetOf<ChatChange>()
+    private var pending = ChatChangeSet(rows = false, header = false, composer = false, settings = false)
+    private var subscription: ChatSubscription? = null
     private var scheduled = false
     private var closed = false
 
@@ -39,21 +42,29 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
 
     fun row(key: String): ChatRow? = rows.get(key)
 
+    var failure by mutableStateOf<String?>(null)
+        private set
+
     fun start() {
-        handle.subscribe(this)
+        try {
+            subscription = handle.subscribe(this)
+        } catch (error: CoreException) {
+            failure = failureMessage(error)
+        }
     }
 
     /* the core thread calls this; hop to main, then wait for a frame */
-    override fun onChatChange(change: ChatChange) {
-        main.post { note(change) }
+    override fun onChatChange(changes: ChatChangeSet) {
+        main.post { note(changes) }
     }
 
     fun close() {
         closed = true
+        subscription?.cancel()
     }
 
-    private fun note(change: ChatChange) {
-        pending += change
+    private fun note(changes: ChatChangeSet) {
+        pending = merge(pending, changes)
 
         if (!scheduled && !closed) {
             scheduled = true
@@ -66,21 +77,21 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
 
         val changes = pending
 
-        pending = mutableSetOf()
+        pending = ChatChangeSet(rows = false, header = false, composer = false, settings = false)
 
         if (closed) {
             return
         }
 
-        if (ChatChange.ROWS in changes) {
+        if (changes.rows) {
             pullRows()
         }
 
-        if (ChatChange.HEADER in changes) {
+        if (changes.header) {
             header = runCatching { handle.header() }.getOrNull()
         }
 
-        if (ChatChange.SETTINGS in changes) {
+        if (changes.settings) {
             settings = handle.settings()
         }
 
@@ -92,7 +103,7 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
         val delta = handle.rowsSince(revision)
 
         if (delta.reset) {
-            rows.reset(handle.rowKeys(), handle::rows)
+            rows.reset(delta.keys, handle::rows)
         } else {
             rows.apply(delta.removed, delta.inserted.map { it.key to it.index.toInt() }, delta.updated, handle::rows)
         }
@@ -100,3 +111,10 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
         revision = delta.revision
     }
 }
+
+private fun merge(a: ChatChangeSet, b: ChatChangeSet) = ChatChangeSet(
+    rows = a.rows || b.rows,
+    header = a.header || b.header,
+    composer = a.composer || b.composer,
+    settings = a.settings || b.settings,
+)

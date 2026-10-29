@@ -29,7 +29,7 @@ import local.zenro.mobile.design.ZText
 fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
-    val failed = body.state == SendState.FAILED
+    val failed = body.state in listOf(SendState.FAILED, SendState.UNCONFIRMED, SendState.DISPATCH_UNKNOWN)
     val limit = (LocalConfiguration.current.screenWidthDp * 0.85f).dp
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -38,7 +38,7 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
                 .background(colors.raised, shape)
                 .border(1.dp, if (failed) colors.failed else colors.line, shape)
                 .combinedClickable(
-                    onClick = { body.commandId?.takeIf { failed }?.let(actions.retry) },
+                    onClick = { },
                     onLongClick = { actions.copy(body.text) },
                 )
                 .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -52,6 +52,7 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
         }
 
         sendStateWord(body.state)?.let { (word, tone) -> ZText(word, TextKind.Meta, tone(colors)) }
+        body.commandId?.let { id -> ResolveButtons(rowResolutions(body.state), body.state, id, actions) }
     }
 }
 
@@ -65,6 +66,8 @@ fun sendStateWord(state: SendState): Pair<String, (local.zenro.mobile.design.Des
     SendState.SENDING -> "Sending…" to { it.muted }
     SendState.QUEUED -> "Queued" to { it.muted }
     SendState.STEERING -> "Steering" to { it.muted }
-    SendState.FAILED -> "Failed. Tap to retry." to { it.failed }
+    SendState.FAILED -> "Failed" to { it.failed }
+    SendState.UNCONFIRMED -> "Unconfirmed" to { it.needsYou }
+    SendState.DISPATCH_UNKNOWN -> "May have run" to { it.needsYou }
     SendState.SENT -> null
 }

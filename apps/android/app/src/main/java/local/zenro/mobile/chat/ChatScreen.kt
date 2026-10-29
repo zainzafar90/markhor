@@ -71,7 +71,9 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
 
     CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, onOpenChat)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
-            ChatTopBar(chat.header, onBack, onStop = { sheet = ChatSheet.Stop })
+            ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } })
+
+            chat.failure?.let { ZText(it, TextKind.Meta, Design.colors.failed, Modifier.padding(16.dp)) }
 
             Box(Modifier.weight(1f)) {
                 ChatRowList(chat, actions, rowActions, listState, tail, Modifier.fillMaxSize())
@@ -94,7 +96,7 @@ private fun rowActions(chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (St
     copy = { show(ChatSheet.Copy(it)) },
     approval = { show(ChatSheet.Approval(it)) },
     question = { show(ChatSheet.Question(it)) },
-    retry = { id -> appScope.launch { ChatActions(chat.handle).retry(id) } },
+    resolve = { id, action -> appScope.launch { ChatActions(chat.handle).resolve(id, action) } },
     openChat = openChat,
     reasoningOpen = { chat.reasoningOpen[it] == true },
     toggleReasoning = { chat.reasoningOpen[it] = chat.reasoningOpen[it] != true },

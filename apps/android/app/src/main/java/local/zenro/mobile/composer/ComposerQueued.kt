@@ -15,12 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import local.zenro.mobile.core.QueuedMessage
+import local.zenro.mobile.core.SendResolution
+import local.zenro.mobile.core.SendState
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
 
+/* buttons come from the core's resolutions, never guessed here */
 @Composable
-fun ComposerQueued(queued: List<QueuedMessage>, onRemove: (String) -> Unit, onSendNow: (String) -> Unit) {
+fun ComposerQueued(
+    queued: List<QueuedMessage>,
+    onResolve: (String, SendResolution) -> Unit,
+    onSendNow: (String) -> Unit,
+) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
 
@@ -36,14 +43,31 @@ fun ComposerQueued(queued: List<QueuedMessage>, onRemove: (String) -> Unit, onSe
                     Action("Send now") { onSendNow(message.commandId) }
                 }
 
-                Action("Remove") { onRemove(message.commandId) }
+                message.resolutions.forEach { action ->
+                    Action(resolutionLabel(action, message.state)) { onResolve(message.commandId, action) }
+                }
             }
         }
     }
 }
 
-private fun queuedLine(message: QueuedMessage): String =
-    if (message.attachments > 0u) "${message.text} (+${message.attachments} files)" else message.text
+fun resolutionLabel(action: SendResolution, state: SendState): String = when (action) {
+    SendResolution.RETRY -> "Retry"
+    SendResolution.MARK_DONE -> "Mark done"
+    SendResolution.CANCEL -> if (state == SendState.QUEUED) "Remove" else "Cancel"
+}
+
+private fun queuedLine(message: QueuedMessage): String {
+    val files = if (message.attachments > 0u) " (+${message.attachments} files)" else ""
+    val note = when (message.state) {
+        SendState.FAILED -> "Failed. "
+        SendState.UNCONFIRMED -> "Unconfirmed. "
+        SendState.DISPATCH_UNKNOWN -> "May have run. "
+        else -> ""
+    }
+
+    return note + message.text + files
+}
 
 @Composable
 private fun Action(label: String, onClick: () -> Unit) {

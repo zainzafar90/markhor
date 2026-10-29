@@ -3,7 +3,7 @@ package local.zenro.mobile.chat
 /* the one sheet a chat screen can show */
 sealed interface ChatSheet {
     data object None : ChatSheet
-    data object Stop : ChatSheet
+    data class Stop(val runId: String) : ChatSheet
     data object Model : ChatSheet
     data object Effort : ChatSheet
     data object Permission : ChatSheet

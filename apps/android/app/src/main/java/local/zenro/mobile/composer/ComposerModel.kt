@@ -48,11 +48,13 @@ class ComposerModel(
             return
         }
 
+        val runState = state()
+
         busy = true
         error = null
         appScope.launch {
             ComposerDelivery.begin(context)
-            actions.send(body, ids, mode)
+            actions.send(body, ids, mode, expectedRunId(runState, mode))
                 .onSuccess { clear(); onSent() }
                 .onFailure { error = failureMessage(it) }
             ComposerDelivery.end(context)

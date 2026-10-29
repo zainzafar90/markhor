@@ -12,6 +12,7 @@ fun userText(error: CoreException): String = when (error) {
     is CoreException.Rejected -> error.detail
     is CoreException.Storage -> if (error.transient) "Secure storage is busy. Try again." else "Secure storage could not be read."
     is CoreException.NotPending -> "That was already handled."
+    is CoreException.RunChanged -> "The run changed. Check the chat and try again."
     is CoreException.Internal -> "Something went wrong in the app core."
 }
 

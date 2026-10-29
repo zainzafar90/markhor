@@ -3,6 +3,7 @@ package local.zenro.mobile.chat
 import androidx.compose.runtime.Composable
 import local.zenro.mobile.core.ChatRow
 import local.zenro.mobile.core.RowBody
+import local.zenro.mobile.core.SendResolution
 
 /* what a row can ask the screen to do */
 class ChatRowActions(
@@ -10,7 +11,7 @@ class ChatRowActions(
     val copy: (String) -> Unit,
     val approval: (String) -> Unit,
     val question: (String) -> Unit,
-    val retry: (String) -> Unit,
+    val resolve: (String, SendResolution) -> Unit,
     val openChat: (String) -> Unit,
     val reasoningOpen: (String) -> Boolean,
     val toggleReasoning: (String) -> Unit,

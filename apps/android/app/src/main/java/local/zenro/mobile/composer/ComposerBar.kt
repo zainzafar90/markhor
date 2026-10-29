@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 import local.zenro.mobile.chat.ChatActions
 import local.zenro.mobile.chat.ChatModel
 import local.zenro.mobile.chat.ChatSheet
+import local.zenro.mobile.core.SendMode
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.Haptic
 import local.zenro.mobile.design.LocalHaptics
@@ -42,7 +43,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     Column(Modifier.fillMaxWidth().background(colors.ground), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
 
-        state?.let { ComposerQueued(it.queued, { id -> actions.removeQueued(id) }, { id -> scope.launchSendNow(actions, id) }) }
+        state?.let { ComposerQueued(it.queued, { id, action -> scope.launchResolve(actions, id, action) }, { id -> scope.launchSendNow(actions, id, expectedRunId(it, SendMode.QUEUE)) }) }
 
         if (model.staged.isNotEmpty()) {
             ComposerStagedRow(model, actions)
@@ -51,7 +52,7 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
         model.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.padding(horizontal = 16.dp)) }
 
         if (state?.running == true) {
-            ComposerModeRow(model, state) { onSheet(ChatSheet.Stop) }
+            ComposerModeRow(model, state) { state.stopRunId?.let { id -> onSheet(ChatSheet.Stop(id)) } }
         } else if (model.text.isEmpty() && model.staged.isEmpty()) {
             ComposerQuickChips(model, state) { haptics.play(Haptic.Allow) }
         }

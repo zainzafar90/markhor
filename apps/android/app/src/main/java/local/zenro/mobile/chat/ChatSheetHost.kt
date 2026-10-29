@@ -42,7 +42,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: ZenroModel, chat: ChatModel, actions:
 
     when (sheet) {
         ChatSheet.None -> Unit
-        ChatSheet.Stop -> ChatStopSheet(actions, header?.title.orEmpty(), onClose)
+        is ChatSheet.Stop -> ChatStopSheet(actions, sheet.runId, header?.title.orEmpty(), onClose)
         ChatSheet.Model, ChatSheet.Effort, ChatSheet.Permission, ChatSheet.Plan -> ComposerSettingsSheet(sheet, chat, actions, onClose)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)
@@ -52,7 +52,7 @@ fun ChatSheetHost(sheet: ChatSheet, model: ZenroModel, chat: ChatModel, actions:
 }
 
 @Composable
-private fun ChatStopSheet(actions: ChatActions, title: String, onClose: () -> Unit) {
+private fun ChatStopSheet(actions: ChatActions, runId: String, title: String, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val haptics = LocalHaptics.current
 
@@ -63,7 +63,7 @@ private fun ChatStopSheet(actions: ChatActions, title: String, onClose: () -> Un
             ZButton("Cancel", ButtonKind.Secondary, onClose, Modifier.weight(1f))
             ZButton("Stop", ButtonKind.Primary, {
                 haptics.play(Haptic.Stop)
-                scope.launch { actions.stop(); onClose() }
+                scope.launch { actions.stop(runId); onClose() }
             }, Modifier.weight(1f))
         }
     }

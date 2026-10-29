@@ -52,7 +52,7 @@ fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit) {
 @Composable
 private fun HeaderTrailing(header: ChatHeader, onStop: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatusRing(ringStatus(header), null, false, Design.colors.ground)
+        StatusRing(header.status, null, false, Design.colors.ground)
         header.contextPercent?.let { ChatContextRing(it.toInt()) }
         AgentMark(header.agent)
 

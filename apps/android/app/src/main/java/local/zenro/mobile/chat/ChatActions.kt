@@ -9,6 +9,7 @@ import local.zenro.mobile.core.ChatSettingsView
 import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.core.ModelsView
 import local.zenro.mobile.core.SendMode
+import local.zenro.mobile.core.SendResolution
 import local.zenro.mobile.core.SendReceipt
 import local.zenro.mobile.core.SettingsChange
 import local.zenro.mobile.core.ToolDetail
@@ -19,14 +20,16 @@ class ChatActions(private val handle: ChatHandle) {
 
     suspend fun toolDetail(key: String): Result<ToolDetail> = guard("tool detail") { handle.toolDetail(key) }
 
-    suspend fun send(text: String, ids: List<String>, mode: SendMode): Result<SendReceipt> =
-        guard("send") { handle.send(text, ids, mode) }
+    suspend fun send(text: String, ids: List<String>, mode: SendMode, runId: String?): Result<SendReceipt> =
+        guard("send") { handle.send(text, ids, mode, runId) }
 
-    suspend fun retry(commandId: String): Result<SendReceipt> = guard("retry send") { handle.retrySend(commandId) }
+    suspend fun resolve(commandId: String, action: SendResolution): Result<Unit> =
+        guard("resolve send") { handle.resolveSend(commandId, action) }
 
-    suspend fun sendNow(commandId: String): Result<Unit> = guard("send now") { handle.sendQueuedNow(commandId) }
+    suspend fun sendNow(commandId: String, runId: String?): Result<Unit> =
+        guard("send now") { handle.sendQueuedNow(commandId, runId) }
 
-    suspend fun stop(): Result<Unit> = guard("stop") { handle.stop() }
+    suspend fun stop(runId: String): Result<Unit> = guard("stop") { handle.stop(runId) }
 
     suspend fun models(agent: AgentKind): Result<ModelsView> = guard("models") { handle.models(agent) }
 
@@ -36,8 +39,6 @@ class ChatActions(private val handle: ChatHandle) {
         guard("upload") { handle.uploadAttachmentFile(path, name, mime) }
 
     suspend fun removeAttachment(id: String): Result<Unit> = guard("remove attachment") { handle.removeAttachment(id) }
-
-    fun removeQueued(commandId: String): Result<Unit> = runCatchingCore("remove queued") { handle.removeQueued(commandId) }
 
     fun saveDraft(text: String): Result<Unit> = runCatchingCore("save draft") { handle.setDraft(text) }
 
