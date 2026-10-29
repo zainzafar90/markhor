@@ -67,9 +67,11 @@ fn seed_pending(ctx: &ChatCtx) {
         .map(|each| each.pairing_id.clone())
         .unwrap_or_default();
     let saved = ctx.session.outbox.shown(&origin, &pairing_id);
+    let bound = ctx.session.outbox.bound(&origin, &pairing_id);
     let mut state = ctx.lock();
 
     state.live.outbox_error = None;
+    state.live.bound = bound.unwrap_or_default().into_iter().collect();
 
     let saved = match saved {
         Ok(saved) => saved,

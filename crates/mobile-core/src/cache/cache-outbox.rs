@@ -123,6 +123,16 @@ impl OutboxStore {
             .collect())
     }
 
+    /* originals an older build replaced: the server must not replace them again */
+    pub fn bound(&self, origin: &str, pairing_id: &str) -> Result<Vec<String>, CoreError> {
+        Ok(self
+            .pending(origin)?
+            .into_iter()
+            .filter(|each| each.belongs_to(pairing_id) && each.replaced_by.is_some())
+            .map(|each| each.id())
+            .collect())
+    }
+
     pub fn wipe(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
 

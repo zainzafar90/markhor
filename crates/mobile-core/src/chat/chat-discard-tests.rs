@@ -129,3 +129,18 @@ async fn a_record_that_changed_during_the_discard_keeps_its_row_and_delivers_on(
     assert!(held(&rig, &id), "the record is still there");
     assert_eq!(rig.state_of(&id), Some(SendState::Sending));
 }
+
+#[tokio::test(start_paused = true)]
+async fn an_exists_answer_shows_the_servers_state_even_if_the_reload_fails() {
+    let rig = rig_with_pages(|request, _| match request.path.ends_with("/abandon") {
+        true => ok(r#"{"outcome":"exists","status":"dispatch_unknown"}"#),
+        false => down(),
+    });
+    let id = held_send(&rig, "it may have run").await;
+
+    discard(&rig, &id).await.unwrap();
+    exhaust().await;
+
+    assert!(!held(&rig, &id), "the local record is gone");
+    assert_eq!(rig.state_of(&id), Some(SendState::DispatchUnknown));
+}

@@ -62,13 +62,13 @@ impl OutboxStore {
         Ok(true)
     }
 
-    /* the server holds these now, so the phone stops keeping them */
+    /* the server holds these now, so the phone stops keeping them; bindings stay */
     pub fn remove_seen(&self, seen: &[String]) -> Result<(), CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
         let before = next.len();
 
-        next.retain(|each| !seen.contains(&each.id()));
+        next.retain(|each| each.replaced_by.is_some() || !seen.contains(&each.id()));
 
         if next.len() == before {
             return Ok(());

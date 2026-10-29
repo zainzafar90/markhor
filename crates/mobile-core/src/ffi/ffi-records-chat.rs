@@ -59,6 +59,10 @@ pub enum SendState {
     DispatchUnknown,
     /* resolved by the user; the row stays as a record */
     Cancelled,
+    /* the run ended without finishing; retry asks the server */
+    Interrupted,
+    /* as DispatchUnknown, but an older build already sent a replacement */
+    UnknownReplaced,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

@@ -1,10 +1,12 @@
 use std::sync::Arc;
 
+use zenro_contract::command::CommandStatus;
 use zenro_contract::write::AbandonReply;
 
 use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::parse;
+use crate::chat::chat_project_bits::send_state;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::wire::wire_api_writes as writes;
@@ -31,7 +33,7 @@ impl ChatCtx {
 
         match reply {
             AbandonReply::Abandoned => self.drop_held(id, attempt),
-            AbandonReply::Exists { .. } => self.adopt_server_row(id),
+            AbandonReply::Exists { status } => self.adopt_server_row(id, status),
         }
     }
 
@@ -76,9 +78,14 @@ impl ChatCtx {
     }
 
     /* the server holds it, so its own row replaces the local copy */
-    fn adopt_server_row(self: &Arc<Self>, id: &str) -> Result<(), CoreError> {
+    fn adopt_server_row(self: &Arc<Self>, id: &str, status: CommandStatus) -> Result<(), CoreError> {
+        /* the row shows the server's state even if the reload below fails */
+        let shown = send_state(status, false);
+
+        self.move_pending(id, Some(SendState::Checking), shown);
+
         if let Err(error) = self.session.outbox.remove_seen(&[id.to_owned()]) {
-            self.move_pending(id, Some(SendState::Checking), SendState::Unconfirmed);
+            self.move_pending(id, Some(shown), SendState::Unconfirmed);
 
             return Err(error);
         }

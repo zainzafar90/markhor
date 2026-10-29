@@ -18,7 +18,8 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
         SendState::Queued | SendState::Steering => vec![SendResolution::Cancel],
         SendState::Sending => vec![SendResolution::Stop],
         SendState::Unconfirmed => vec![SendResolution::Retry, SendResolution::Discard],
-        SendState::Failed => vec![SendResolution::Retry],
+        SendState::Failed | SendState::Interrupted => vec![SendResolution::Retry],
+        SendState::UnknownReplaced => vec![SendResolution::MarkDone, SendResolution::Cancel],
         SendState::DispatchUnknown => vec![
             SendResolution::MarkDone,
             SendResolution::SendAsNew,
