@@ -58,6 +58,8 @@ so drift fails a test on either side. TypeScript types are written by hand next 
 | `POST /v1/conversations/{id}/commands` | below | Send or interrupt |
 | `POST /v1/conversations/{id}/queue/resume` | `{}` | Resumes a paused queue; no-op if active |
 | `POST /v1/commands/{command_id}/resolve` | `action: cancel \| mark_done` | `cancel` for `queued` or `dispatch_unknown`; `mark_done` for `dispatch_unknown` only |
+| `POST /v1/commands/{command_id}/send-again` | empty body | reply `{ command_id, environment_id }`: the new command, id derived from the original (`zenro-send-again` after dispatch_unknown, `zenro-retry-failed` after a failed or interrupted run); one transaction cancels an unknown original, carries its files and submits; repeats return the same id; any other status is 400 |
+| `POST /v1/conversations/{id}/commands/{command_id}/abandon` | empty body | reply `{ outcome: abandoned }` (that id is refused for good, 409 `command_id_conflict`) or `{ outcome: exists, status }` (a receipt exists; nothing changes) |
 
 New conversations only; wave 1 never imports an existing Claude session. `cwd` must be an existing
 absolute directory; without it the server makes `<data_dir>/scratch/{conversation_id}`.

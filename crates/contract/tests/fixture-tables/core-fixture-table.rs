@@ -3,8 +3,8 @@ use zenro_contract::command::SubmitCommand;
 use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo};
 use zenro_contract::write::{
-    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
-    CreateConversation, OkReply, RenameConversation, ResolveCommand,
+    AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
+    CreateConversation, OkReply, RenameConversation, ResolveCommand, SendAgainReply,
 };
 
 use super::{FixtureCheck, assert_round_trip};
@@ -40,6 +40,9 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ),
     ("command-resolve", assert_round_trip::<ResolveCommand>),
     ("reply-ok", assert_round_trip::<OkReply>),
+    ("reply-abandon-abandoned", assert_round_trip::<AbandonReply>),
+    ("reply-abandon-exists", assert_round_trip::<AbandonReply>),
+    ("reply-send-again", assert_round_trip::<SendAgainReply>),
     ("reply-accepted", assert_round_trip::<AcceptedReply>),
     ("reply-replayed", assert_round_trip::<AcceptedReply>),
     ("environment", assert_round_trip::<EnvironmentInfo>),

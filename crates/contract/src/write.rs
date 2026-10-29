@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::acp_agent::AcpAgentId;
+use crate::command::CommandStatus;
 use crate::chat_settings::Subagents;
 use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
-use crate::ids::{ApprovalId, ConversationId, EnvironmentId, ProjectId, WorktreeId};
+use crate::ids::{ApprovalId, CommandId, ConversationId, EnvironmentId, ProjectId, WorktreeId};
 use crate::worktree::WorktreeRemoval;
 use crate::worktree_base::BaseFetch;
 
@@ -87,6 +88,21 @@ pub struct ResolveCommand {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OkReply {
+    pub environment_id: EnvironmentId,
+}
+
+/* abandoned: later submits of that id are refused for good */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum AbandonReply {
+    Abandoned,
+    Exists { status: CommandStatus },
+}
+
+/* command_id is the new command; the same id on every repeat */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SendAgainReply {
+    pub command_id: CommandId,
     pub environment_id: EnvironmentId,
 }
 

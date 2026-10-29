@@ -20,7 +20,9 @@ import {
   readAcceptedReply,
   readEnvironmentInfo,
   readErrorReply,
+  readAbandonReply,
   readOkReply,
+  readSendAgainReply,
   readResolveCommand,
 } from "./reply-contract.ts";
 import { readQuestionAnswerBody, readQuestionReply } from "./question-contract.ts";
@@ -54,6 +56,9 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-approval.json": readApprovalReply,
   "reply-replayed.json": readAcceptedReply,
   "reply-ok.json": readOkReply,
+  "reply-abandon-abandoned.json": readAbandonReply,
+  "reply-abandon-exists.json": readAbandonReply,
+  "reply-send-again.json": readSendAgainReply,
   "stream-resync-required.json": readResyncRequired,
   "search-results.json": readSearchResults,
 };

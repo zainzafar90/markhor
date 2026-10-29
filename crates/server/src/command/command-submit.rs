@@ -11,6 +11,7 @@ use zenro_contract::reply::{AcceptedReply, ErrorCode};
 
 use crate::adapter_select::Adapters;
 use crate::attachment::claim::claim_attachments;
+use crate::command::abandon::is_abandoned;
 use crate::command::decline::decline_pending;
 use crate::command::receipt::{find_receipt, insert_receipt};
 use crate::command::status::{command_status, status_text};
@@ -73,6 +74,13 @@ pub fn accept(
             reply,
             wake: Wake::Nothing,
         });
+    }
+
+    if is_abandoned(tx, body.command_id)? {
+        return Err(OpError::rejected(
+            ErrorCode::CommandIdConflict,
+            "command_id was abandoned and can no longer be sent",
+        ));
     }
 
     crate::worktree::move_state::require_settled(tx, conversation_id)?;
