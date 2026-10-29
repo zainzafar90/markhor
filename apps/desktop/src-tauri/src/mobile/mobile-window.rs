@@ -3,21 +3,22 @@ use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
+use crate::mobile::external::{external_url, has_credential_fragment};
 use crate::mobile::policy::{is_local, require_secure_server};
 use crate::mobile::state::{Grant, MobileState};
-use crate::server::origin::{chat_url, has_pair_token};
+use crate::server::origin::chat_url;
 
 pub const MAIN: &str = "main";
 const PAGE_BRIDGE: &str = include_str!("mobile-bridge.js");
 
 pub fn open_outside(app: &AppHandle, url: &Url) {
-    if !matches!(url.scheme(), "http" | "https" | "mailto") {
-        log::warn!("refused to open a {} link", url.scheme());
+    let Ok(url) = external_url(url.clone()) else {
+        log::warn!("refused external link: unsupported or credential-bearing URL");
         return;
-    }
+    };
 
-    if let Err(error) = app.opener().open_url(url.as_str(), None::<&str>) {
-        log::warn!("cannot open a link in Safari: {error}");
+    if app.opener().open_url(url.as_str(), None::<&str>).is_err() {
+        log::warn!("cannot open external link");
     }
 }
 
@@ -30,6 +31,10 @@ pub fn server_url(origin: &str) -> Result<Url, String> {
 
 /* navigations to the paired server stay; the rest leave for Safari */
 fn decide(app: &AppHandle, url: &Url) -> bool {
+    if has_credential_fragment(url) {
+        return false;
+    }
+
     if is_local(url) {
         return true;
     }
@@ -38,7 +43,6 @@ fn decide(app: &AppHandle, url: &Url) -> bool {
 
     if require_secure_server(url, cfg!(debug_assertions)).is_ok()
         && paired.as_deref() == Some(url.origin().ascii_serialization().as_str())
-        && !has_pair_token(url.as_str())
     {
         return true;
     }

@@ -3,10 +3,12 @@ use security_framework::passwords::{
     PasswordOptions, get_generic_password, set_generic_password_options,
 };
 
+use crate::mobile::record::{decode, encode};
 use crate::mobile::state::Pairing;
 
 const SERVICE: &str = "local.zenro.mobile";
 const PAIRING_ACCOUNT: &str = "pairing-v2";
+const WEBSITE_DATA_CLEANED: &str = "website-data-cleaned-v1";
 
 fn read(account: &str) -> Result<Option<String>, String> {
     match get_generic_password(SERVICE, account) {
@@ -33,9 +35,7 @@ fn write(account: &str, value: &str) -> Result<(), String> {
 
 pub fn read_pairing() -> Result<Option<Pairing>, String> {
     if let Some(saved) = read(PAIRING_ACCOUNT)? {
-        return serde_json::from_str(&saved)
-            .map(Some)
-            .map_err(|_| "The saved pairing is invalid.".to_owned());
+        return decode(&saved);
     }
 
     let Some(origin) = read("paired-server")? else {
@@ -47,8 +47,19 @@ pub fn read_pairing() -> Result<Option<Pairing>, String> {
 }
 
 pub fn save_pairing(pairing: &Pairing) -> Result<(), String> {
-    let saved =
-        serde_json::to_string(pairing).map_err(|_| "Cannot encode the pairing.".to_owned())?;
+    restore_pairing(Some(pairing))
+}
+
+pub fn restore_pairing(pairing: Option<&Pairing>) -> Result<(), String> {
+    let saved = encode(pairing)?;
 
     write(PAIRING_ACCOUNT, &saved)
+}
+
+pub fn website_data_cleaned() -> Result<bool, String> {
+    Ok(read(WEBSITE_DATA_CLEANED)?.as_deref() == Some("1"))
+}
+
+pub fn mark_website_data_cleaned() -> Result<(), String> {
+    write(WEBSITE_DATA_CLEANED, "1")
 }

@@ -107,4 +107,18 @@ mod tests {
             assert!(parse_pair_target(text).is_err(), "{text}");
         }
     }
+
+    #[test]
+    fn malformed_deep_links_never_echo_credentials() {
+        for link in [
+            "zenro://pair?link=BARE_SECRET",
+            "zenro://pair?link=scheme%3ABARE_SECRET",
+            "zenro://pair?link=https%3A%2F%2F%5BBARE_SECRET",
+        ] {
+            let error = parse_pair_target(link).unwrap_err();
+
+            assert!(!error.contains("BARE_SECRET"));
+            assert!(!error.contains(link));
+        }
+    }
 }

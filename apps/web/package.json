@@ -10,7 +10,7 @@
     "lint": "oxlint src",
     "format": "oxfmt --check src package.json tsconfig.json index.html vite.config.ts .oxfmtrc.json .oxlintrc.json",
     "format:write": "oxfmt src package.json tsconfig.json index.html vite.config.ts .oxfmtrc.json .oxlintrc.json",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\" \"../desktop/src-tauri/src/**/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

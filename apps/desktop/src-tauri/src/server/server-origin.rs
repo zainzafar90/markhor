@@ -2,36 +2,22 @@ use tauri::Url;
 
 /* scheme://host[:port] only; tokens never travel here */
 pub fn origin_of(text: &str) -> Result<String, String> {
-    let url = Url::parse(text.trim()).map_err(|_| format!("{} is not a URL", shown(text)))?;
+    let url = Url::parse(text.trim()).map_err(|_| "Invalid server URL.".to_owned())?;
 
     if !matches!(url.scheme(), "http" | "https") {
-        return Err(format!(
-            "{} must start with http:// or https://",
-            shown(text)
-        ));
+        return Err("Server URL must start with http:// or https://.".to_owned());
     }
 
     if url.host_str().is_none() || !url.username().is_empty() || url.password().is_some() {
-        return Err(format!("{} needs a host and no user name", shown(text)));
+        return Err(format!("{} needs a host and no user name", shown(&url)));
     }
 
     Ok(url.origin().ascii_serialization())
 }
 
 /* errors and logs never carry secrets */
-fn shown(text: &str) -> String {
-    let trimmed = text.trim();
-    let bare = trimmed.split(['#', '?']).next().unwrap_or_default();
-
-    match bare.split_once("://") {
-        Some((scheme, rest)) => {
-            let (authority, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
-            let host = authority.rsplit('@').next().unwrap_or_default();
-
-            format!("{scheme}://{host}{path}")
-        }
-        None => bare.to_owned(),
-    }
+fn shown(url: &Url) -> String {
+    url.origin().ascii_serialization()
 }
 
 /* fragment keys in any order */
@@ -96,7 +82,7 @@ mod tests {
             assert!(!error.contains(secret), "{error}");
         }
         assert!(error.contains("host.ts.net"));
-        assert_eq!(shown("nope?a=b"), "nope");
+        assert_eq!(origin_of("nope?a=b"), Err("Invalid server URL.".to_owned()));
     }
 
     #[test]

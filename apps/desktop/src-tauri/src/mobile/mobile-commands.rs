@@ -16,16 +16,16 @@ pub async fn start_pairing(app: &AppHandle, target: PairTarget) -> Result<(), St
         .map_err(|_| "A pairing is already in progress.")?;
     let url = server_url(&target.origin)?;
 
-    state.commit(
+    state.switch(
         claim::claim(target).await,
-        keychain::save_pairing,
+        keychain::read_pairing,
+        keychain::restore_pairing,
         |grant| allow_server_page(app, grant),
-    )?;
-
-    match app.get_webview_window(crate::mobile::window::MAIN) {
-        Some(_) => navigate(app, url),
-        None => open_main(app, tauri::WebviewUrl::External(url)).map(|_| ()),
-    }
+        || match app.get_webview_window(crate::mobile::window::MAIN) {
+            Some(_) => navigate(app, url),
+            None => open_main(app, tauri::WebviewUrl::External(url)).map(|_| ()),
+        },
+    )
 }
 
 /* the bundled pair page; never a server page */

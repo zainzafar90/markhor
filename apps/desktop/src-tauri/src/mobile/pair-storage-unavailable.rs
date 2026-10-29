@@ -11,6 +11,10 @@ pub fn save_pairing(_pairing: &Pairing) -> Result<(), String> {
     Err(UNAVAILABLE.to_owned())
 }
 
+pub fn restore_pairing(_pairing: Option<&Pairing>) -> Result<(), String> {
+    Err(UNAVAILABLE.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -25,6 +29,11 @@ mod tests {
             })
             .unwrap_err()
             .contains("Pairing is disabled")
+        );
+        assert!(
+            restore_pairing(None)
+                .unwrap_err()
+                .contains("Pairing is disabled")
         );
     }
 }

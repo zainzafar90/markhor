@@ -120,6 +120,9 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build
 ```
 
+The web `pnpm test` command also runs the desktop JavaScript security tests in
+`apps/desktop/src-tauri/src/**/*.test.mjs`.
+
 ```bash
 cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```

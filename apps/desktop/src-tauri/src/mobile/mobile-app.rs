@@ -8,6 +8,7 @@ use crate::mobile::commands::{self, start_pairing};
 use crate::mobile::keychain;
 use crate::mobile::link::parse_pair_target;
 use crate::mobile::state::MobileState;
+use crate::mobile::website_data::clear_legacy_data;
 use crate::mobile::window::{allow_server_page, open_main, server_url};
 
 fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
@@ -23,8 +24,8 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 fn confirm_link(app: &AppHandle, link: &str) {
     let target = match parse_pair_target(link) {
         Ok(target) => target,
-        Err(reason) => {
-            log::warn!("ignored a link: {reason}");
+        Err(_) => {
+            log::warn!("ignored a link: invalid pairing link");
             return;
         }
     };
@@ -100,6 +101,10 @@ fn recover_start(start: Result<WebviewUrl, String>) -> (WebviewUrl, Option<Strin
 fn setup(app: &AppHandle) -> Result<(), String> {
     app.manage(MobileState::default());
 
+    clear_legacy_data(app, finish_setup)
+}
+
+fn finish_setup(app: &AppHandle) -> Result<(), String> {
     let (start, error) = recover_start(start_page(app));
 
     open_main(app, start)?;
