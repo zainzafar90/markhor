@@ -1,0 +1,97 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+import Foundation
+
+@MainActor
+final class QuestionViewModel: ObservableObject {
+    enum Phase {
+        case loading
+        case ready(QuestionDetail)
+        case failed(String)
+    }
+
+    private static let otherLimit = 1000
+
+    @Published private(set) var phase: Phase = .loading
+    @Published private(set) var picked: [String: [String]] = [:]
+    @Published var other: [String: String] = [:]
+    @Published private(set) var busy = false
+    @Published private(set) var notice: String?
+
+    private let model: AppModel
+    private let conversationId: String
+
+    init(model: AppModel, conversationId: String) {
+        self.model = model
+        self.conversationId = conversationId
+    }
+
+    func load() async {
+        do {
+            phase = .ready(try await model.client.questionDetail(conversationId: conversationId))
+        } catch {
+            CoreLog.failed("question-detail", error)
+            phase = .failed(userMessage(for: error))
+        }
+    }
+
+    func toggle(_ label: String, in item: QuestionItem) {
+        Haptics.tick()
+
+        var labels = picked[item.id] ?? []
+
+        if let index = labels.firstIndex(of: label) {
+            labels.remove(at: index)
+        } else if item.multiSelect {
+            labels.append(label)
+        } else {
+            labels = [label]
+            other[item.id] = ""
+        }
+
+        picked[item.id] = labels
+    }
+
+    func typedOther(for item: QuestionItem) {
+        if !item.multiSelect, !(other[item.id] ?? "").isEmpty {
+            picked[item.id] = []
+        }
+    }
+
+    func answers(_ detail: QuestionDetail) -> [AnswerInput] {
+        detail.items.map { item in
+            let typed = Self.clean(other[item.id])
+
+            return AnswerInput(itemId: item.id, labels: picked[item.id] ?? [], other: typed.isEmpty ? nil : typed)
+        }
+    }
+
+    func complete(_ detail: QuestionDetail) -> Bool {
+        answers(detail).allSatisfy { !$0.labels.isEmpty || $0.other != nil }
+    }
+
+    /* true when the sheet should close */
+    func submit(_ detail: QuestionDetail) async -> Bool {
+        await finish("answer-question") { [client = model.client, answers = answers(detail)] in
+            try await client.answerQuestion(questionId: detail.questionId, answers: answers)
+        }
+    }
+
+    func skip(_ detail: QuestionDetail) async -> Bool {
+        await finish("skip-question") { [client = model.client] in
+            try await client.skipQuestion(questionId: detail.questionId)
+        }
+    }
+
+    private func finish(_ name: String, _ work: () async throws -> Void) async -> Bool {
+        busy = true
+        defer { busy = false }
+
+        notice = await model.perform(name, work)
+
+        return notice == nil || notice == CoreError.NotPending.userMessage
+    }
+
+    private static func clean(_ text: String?) -> String {
+        String((text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(otherLimit))
+    }
+}
