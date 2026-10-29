@@ -26,6 +26,7 @@ import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerContext } from "./composer-context.tsx";
 import { focusOnChrome } from "./composer-focus.ts";
+import { hasReplied } from "./composer-quick-replied.ts";
 import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
@@ -110,6 +111,7 @@ export function Composer(props: {
         store={props.store}
         draft={draft}
         model={chat.send}
+        replied={hasReplied(props.workspace.summary)}
         blocked={handoff.refusal !== null || fanOut.sender.armed || fanOut.sender.blocked !== null}
       />
       <form

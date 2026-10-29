@@ -49,4 +49,5 @@
   color: var(--text-faint);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  font-feature-settings: "zero" 1;
 }

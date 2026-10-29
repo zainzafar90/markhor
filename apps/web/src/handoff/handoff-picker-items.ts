@@ -44,6 +44,7 @@ type Input = {
   pendingFrom: AgentRef | null;
   agents: readonly AgentChoice[];
   reason: string | null;
+  modeBlock(agent: AgentChoice): string | null;
   pick(target: PickTarget): void;
 };
 
@@ -91,7 +92,11 @@ function otherRows(input: Input, agent: AgentChoice): MenuItem[] {
     run: () => input.pick(targetOf(agent, model.id, false)),
   }));
 
-  return [first, ...models].map((item) => row(input, item));
+  const blocked = input.modeBlock(agent);
+
+  return [first, ...models].map((item) =>
+    blocked === null ? row(input, item) : { ...item, disabled: true, hint: blocked },
+  );
 }
 
 export function switchItems(input: Input): MenuItem[] {

@@ -16,11 +16,12 @@ export function ComposerQuick(props: {
   model: string | null;
   /* nothing to say to while a handoff or fan-out holds the send */
   blocked: boolean;
+  replied: boolean;
 }): ReactElement | null {
   const session = useAppSession();
   const [error, setError] = useState<string | null>(null);
   const desktop = useDrawerScope() === null;
-  const { draft } = props;
+  const { draft, replied } = props;
 
   if (!desktop) {
     return null;
@@ -42,25 +43,29 @@ export function ComposerQuick(props: {
 
   return (
     <div className="composer-quick">
-      <button type="button" className="quick-chip" onClick={startYes}>
-        Yes, …
-      </button>
-      <button
-        type="button"
-        className="quick-chip"
-        disabled={props.blocked}
-        onClick={() => say("continue")}
-      >
-        Continue
-      </button>
-      <button
-        type="button"
-        className="quick-chip"
-        disabled={props.blocked}
-        onClick={() => say("commit and push")}
-      >
-        Commit and push
-      </button>
+      {replied && (
+        <>
+          <button type="button" className="quick-chip" onClick={startYes}>
+            Yes, …
+          </button>
+          <button
+            type="button"
+            className="quick-chip"
+            disabled={props.blocked}
+            onClick={() => say("continue")}
+          >
+            Continue
+          </button>
+          <button
+            type="button"
+            className="quick-chip"
+            disabled={props.blocked}
+            onClick={() => say("commit and push")}
+          >
+            Commit and push
+          </button>
+        </>
+      )}
       <span className="quick-hint">
         <span className="quick-key">@</span> files · <span className="quick-key">/</span> skills
       </span>
