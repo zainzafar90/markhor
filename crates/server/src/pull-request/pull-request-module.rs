@@ -8,6 +8,8 @@ pub mod cache_bytes;
 pub mod checks;
 #[path = "pull-request-checks-shape.rs"]
 pub mod checks_shape;
+#[path = "pull-request-cooldown.rs"]
+pub mod cooldown;
 #[path = "pull-request-deadline.rs"]
 pub mod deadline;
 #[path = "pull-request-diff.rs"]

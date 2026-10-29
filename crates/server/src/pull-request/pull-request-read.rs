@@ -47,7 +47,10 @@ impl Reader<'_> {
                 key,
                 force,
                 |_| DETAIL_TTL,
-                || read_header(self.scope, number),
+                || {
+                    self.caches
+                        .load(self.scope, force, || read_header(self.scope, number))
+                },
             )
             .await
     }
@@ -72,7 +75,10 @@ impl Reader<'_> {
 
         self.caches
             .checks
-            .get(key, force, checks_ttl, || read_checks(self.scope, number))
+            .get(key, force, checks_ttl, || {
+                self.caches
+                    .load(self.scope, force, || read_checks(self.scope, number))
+            })
             .await
     }
 
@@ -89,7 +95,10 @@ impl Reader<'_> {
                 key,
                 force,
                 |_| DETAIL_TTL,
-                || read_conversation(self.scope, number),
+                || {
+                    self.caches
+                        .load(self.scope, force, || read_conversation(self.scope, number))
+                },
             )
             .await
     }

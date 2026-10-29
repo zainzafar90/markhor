@@ -147,6 +147,7 @@ pub fn list_runs(
 
 /* open runs and live worktree owners are never pruned */
 pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, _now: i64) -> Result<(), OpError> {
+    /* retries need their original click receipt */
     conn.execute(
         "DELETE FROM schedule_runs WHERE task_id = ?1 AND ended_at IS NOT NULL
          AND operation_id IS NULL

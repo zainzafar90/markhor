@@ -1,4 +1,3 @@
-use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -17,7 +16,7 @@ pub async fn read_list(
     force: bool,
 ) -> Result<ListRead, PrFailure> {
     let (login, held) = join!(
-        login(scope.dir, caches),
+        login(scope, caches, force),
         held_rows(scope, caches, cursor, force)
     );
     let (login, held) = (login?, held?);
@@ -51,7 +50,9 @@ async fn held_rows(
 
     caches
         .list
-        .get(scope.key(0), force, ttl, || load_rows(scope, cursor))
+        .get(scope.key(0), force, ttl, || {
+            caches.load(scope, force, || load_rows(scope, cursor))
+        })
         .await
 }
 
@@ -65,11 +66,16 @@ async fn load_rows(scope: Scope<'_>, cursor: usize) -> Result<HeldRows, PrFailur
     })
 }
 
-async fn login(dir: &Path, caches: &PrCaches) -> Result<Arc<String>, PrFailure> {
-    let key = dir.display().to_string();
+async fn login(scope: Scope<'_>, caches: &PrCaches, force: bool) -> Result<Arc<String>, PrFailure> {
+    let key = scope.dir.display().to_string();
 
     caches
         .identity
-        .get(key, false, |_| IDENTITY_TTL, || read_login(dir))
+        .get(
+            key,
+            false,
+            |_| IDENTITY_TTL,
+            || caches.load(scope, force, || read_login(scope.dir)),
+        )
         .await
 }

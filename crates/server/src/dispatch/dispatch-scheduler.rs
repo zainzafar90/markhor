@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{Notify, watch};
+use tokio::time::Instant;
 use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
@@ -49,29 +50,35 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
             return;
         }
 
-        let retry = match dispatch_ready(&ctx, &mut starts).await {
-            Ok(()) => false,
+        let next = match dispatch_ready(&ctx, &mut starts).await {
+            Ok(next) => next,
             Err(error) => {
                 tracing::error!(%error, "dispatch pass failed; retrying");
-                true
+                Some(Instant::now() + RETRY_DELAY)
             }
         };
+        let wake = next.unwrap_or_else(Instant::now);
 
         tokio::select! {
             () = ctx.scheduler.notified() => {}
             _ = shutdown.changed() => return,
-            () = tokio::time::sleep(RETRY_DELAY), if retry => {}
+            () = tokio::time::sleep_until(wake), if next.is_some() => {}
         }
     }
 }
 
-async fn dispatch_ready(ctx: &Arc<Dispatcher>, starts: &mut StartStagger) -> Result<(), OpError> {
+async fn dispatch_ready(
+    ctx: &Arc<Dispatcher>,
+    starts: &mut StartStagger,
+) -> Result<Option<Instant>, OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
     if ready.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
 
     ctx.barriers.reach(Point::BeforeClaim).await;
+
+    let mut next: Option<Instant> = None;
 
     for chat in ready {
         let (conversation_id, folder) = (chat.id, chat.folder);
@@ -80,8 +87,14 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>, starts: &mut StartStagger) -> Res
             continue;
         }
 
-        tokio::time::sleep_until(starts.due(chat.group.as_deref(), tokio::time::Instant::now()))
-            .await;
+        let now = Instant::now();
+        let due = starts.due(chat.group.as_deref(), now);
+
+        if due > now {
+            next = Some(next.map_or(due, |next| next.min(due)));
+
+            continue;
+        }
 
         ctx.barriers.reach(Point::BeforeClaimAdmission).await;
 
@@ -110,7 +123,7 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>, starts: &mut StartStagger) -> Res
 
         match claimed {
             Ok(Some(claim)) => {
-                starts.started(chat.group.as_deref(), tokio::time::Instant::now());
+                starts.started(chat.group.as_deref(), Instant::now());
 
                 tracing::info!(
                     %conversation_id,
@@ -138,5 +151,9 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>, starts: &mut StartStagger) -> Res
         }
     }
 
-    Ok(())
+    Ok(next)
 }
+
+#[cfg(test)]
+#[path = "dispatch-scheduler-tests.rs"]
+mod tests;

@@ -4,11 +4,9 @@ use std::hash::Hash;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use zenro_contract::pull_request_facts::PrFailure;
 
 use crate::pull_request::cache_bytes::fits;
-
-const RATE_COOLDOWN: Duration = Duration::from_secs(60);
 
 type Slots<K, V> = HashMap<K, (Instant, Arc<Slot<V>>)>;
 
@@ -59,14 +57,8 @@ impl<K: Hash + Eq + Clone, V: serde::Serialize> TtlCache<K, V> {
         Fut: Future<Output = Result<V, PrFailure>>,
     {
         let asked = Instant::now();
-        let slot = self.slot(key);
+        let slot = self.slot(key.clone());
         let mut held = slot.gate.lock().await;
-
-        if let Some((_, failure)) = held.failure.as_ref().filter(|(at, failure)| {
-            failure.class == PrFailureClass::GhRateLimited && at.elapsed() < RATE_COOLDOWN
-        }) {
-            return Err(failure.clone());
-        }
 
         if let Some((at, value)) = held.value.as_ref() {
             let joined = *at >= asked;
@@ -88,8 +80,12 @@ impl<K: Hash + Eq + Clone, V: serde::Serialize> TtlCache<K, V> {
                 let keep = fits(&value, self.capacity);
                 let value = Arc::new(value);
 
-                held.value = keep.then(|| (Instant::now(), value.clone()));
+                held.value = Some((Instant::now(), value.clone()));
                 held.failure = None;
+
+                if !keep {
+                    self.release(&key, &slot);
+                }
 
                 Ok(value)
             }
@@ -111,6 +107,16 @@ impl<K: Hash + Eq + Clone, V: serde::Serialize> TtlCache<K, V> {
     pub fn clear(&self) {
         if let Ok(mut slots) = self.slots.lock() {
             slots.clear();
+        }
+    }
+
+    fn release(&self, key: &K, finished: &Arc<Slot<V>>) {
+        if let Ok(mut slots) = self.slots.lock()
+            && slots
+                .get(key)
+                .is_some_and(|(_, slot)| Arc::ptr_eq(slot, finished))
+        {
+            slots.remove(key);
         }
     }
 
@@ -162,10 +168,6 @@ fn evict_oldest<K: Hash + Eq + Clone, V>(slots: &mut Slots<K, V>) {
 #[cfg(test)]
 #[path = "pull-request-cache-tests.rs"]
 mod tests;
-
-#[cfg(test)]
-#[path = "pull-request-rate-cache-tests.rs"]
-mod rate_tests;
 
 #[cfg(test)]
 #[path = "pull-request-byte-cache-tests.rs"]
