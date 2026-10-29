@@ -36,7 +36,7 @@ impl Transport {
             Self::Demo(_) => Err("no files in the demo".to_owned()),
             Self::Http(http) => http.fetch(path, cap, sink).await,
             #[cfg(test)]
-            Self::Stub(_) => Err("no files in the stub".to_owned()),
+            Self::Stub(stub) => stub.fetch(sink),
         }
     }
 }

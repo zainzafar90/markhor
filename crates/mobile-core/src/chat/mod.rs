@@ -73,6 +73,11 @@ pub mod chat_live_files;
 pub mod chat_live_load;
 #[path = "chat-live-open.rs"]
 pub mod chat_live_open;
+#[path = "chat-live-part.rs"]
+pub mod chat_live_part;
+#[cfg(test)]
+#[path = "chat-live-part-tests.rs"]
+mod chat_live_part_tests;
 #[path = "chat-live-resolve.rs"]
 pub mod chat_live_resolve;
 #[path = "chat-live-resolve-local.rs"]
@@ -87,6 +92,8 @@ pub mod chat_live_settings;
 pub mod chat_live_source;
 #[path = "chat-live-splice.rs"]
 pub mod chat_live_splice;
+#[path = "chat-live-stop.rs"]
+pub mod chat_live_stop;
 #[path = "chat-live-tool.rs"]
 pub mod chat_live_tool;
 #[path = "chat-notifier.rs"]

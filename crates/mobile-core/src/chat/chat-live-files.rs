@@ -1,5 +1,5 @@
+use crate::chat::chat_live_part::PartFile;
 use crate::chat::chat_live_source::{Source, clean_name};
-use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -128,31 +128,21 @@ impl ChatCtx {
         Ok(bytes)
     }
 
-    /* a full file streams to disk; a partial file is removed on failure */
+    /* streams to a part file beside dest; dest is replaced only on success */
     pub async fn file_real(self: &Arc<Self>, id: &str, dest: &str) -> Result<(), CoreError> {
         let transport = self.pinned()?;
-
-        if dest.is_empty() {
-            return Err(CoreError::invalid("no destination"));
-        }
-
-        let mut file = std::fs::File::create(dest)
-            .map_err(|_| CoreError::invalid("the file could not be written"))?;
+        let mut part = PartFile::beside(dest)?;
         let result = self
             .download(
                 &transport,
                 &format!("/v1/attachments/{id}/content"),
                 MAX_FILE_BYTES,
-                &mut |chunk| file.write_all(chunk).map_err(|_| "write failed".to_owned()),
+                &mut |chunk| part.write(chunk),
             )
             .await;
 
-        if result.is_err() {
-            drop(file);
-            let _ = std::fs::remove_file(dest);
-        }
-
-        result
+        result?;
+        part.finish(dest)
     }
 
     async fn download(
