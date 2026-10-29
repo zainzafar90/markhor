@@ -7,4 +7,5 @@ struct ChatRowActions {
     var resolve: (String, SendResolution) -> Void
     var fork: (String) -> Void
     var toggleReasoning: (String) -> Void
+    var updating: () -> Bool
 }

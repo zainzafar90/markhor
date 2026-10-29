@@ -97,6 +97,19 @@ final class ChatTranscriptController: UIViewController {
         }
     }
 
+    func reconfigureAsks() {
+        var snapshot = dataSource.snapshot()
+        let asks = snapshot.itemIdentifiers.filter { key in
+            switch viewModel.store.row(key)?.body {
+            case .approval?, .question?: true
+            default: false
+            }
+        }
+
+        snapshot.reconfigureItems(asks)
+        dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
     func reconfigure(_ key: String) {
         var snapshot = dataSource.snapshot()
 

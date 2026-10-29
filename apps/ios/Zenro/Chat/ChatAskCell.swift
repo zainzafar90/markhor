@@ -8,6 +8,7 @@ final class ChatAskCell: UICollectionViewCell {
     private let state = UILabel()
     private var row: ChatRow?
     private var open: ((ChatRow) -> Void)?
+    private var updating: () -> Bool = { false }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -43,6 +44,7 @@ final class ChatAskCell: UICollectionViewCell {
     func configure(_ row: ChatRow, actions: ChatRowActions) {
         self.row = row
         open = actions.ask
+        updating = actions.updating
 
         switch row.body {
         case .approval(_, _, let tool, let summary, let ask):
@@ -59,8 +61,10 @@ final class ChatAskCell: UICollectionViewCell {
         title.text = text
         detail.text = line
         detail.isHidden = line.isEmpty
-        state.text = Self.word(ask)
-        state.textColor = ask == .pending ? .r4(\.needsYou) : .r4(\.faint)
+        let waiting = ask == .pending && updating()
+
+        state.text = waiting ? "Updating\u{2026}" : Self.word(ask)
+        state.textColor = ask == .pending && !waiting ? .r4(\.needsYou) : .r4(\.faint)
         isAccessibilityElement = true
         accessibilityLabel = "\(text). \(Self.word(ask))"
         accessibilityTraits = .button

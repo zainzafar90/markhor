@@ -9,6 +9,7 @@ final class ChatViewController: UIViewController {
     var composer: ComposerBar!
     let picker = ComposerAttachmentPicker()
     private var bench: ChatScrollBenchmark?
+    private var wasUpdating = false
 
     init(model: AppModel, conversationId: String) throws {
         self.model = model
@@ -60,7 +61,7 @@ final class ChatViewController: UIViewController {
     }
 
     func refreshComposer() {
-        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, models: viewModel.models, text: viewModel.text, quickAllowed: quickAllowed)
+        composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.core.draftProblem().map { _ in "Drafts could not be read. New text is not saved." })
     }
 
     private var quickAllowed: Bool {
@@ -90,6 +91,11 @@ final class ChatViewController: UIViewController {
             }
 
             header.show(viewModel.header, status: viewModel.status)
+
+            if viewModel.header.updating != wasUpdating {
+                wasUpdating = viewModel.header.updating
+                transcript.reconfigureAsks()
+            }
         }
         viewModel.onComposer = { [weak self] in self?.refreshComposer() }
         viewModel.onSettings = { [weak self] in self?.refreshComposer() }

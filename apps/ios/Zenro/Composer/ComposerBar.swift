@@ -6,6 +6,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     var actions: ComposerActions
     let field = ComposerTextView()
     let queue = ComposerQueueView()
+    let noticeLabel = UILabel()
     let strip = ComposerStagedStrip()
     let quick = ComposerQuickRow()
     let surface = UIView()
@@ -37,7 +38,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, models: ModelsView?, text: String, quickAllowed: Bool) {
+    func show(_ next: ComposerState, staged: [StagedAttachment], settings: ChatSettingsView, text: String, quickAllowed: Bool, notice: String?) {
         state = next
         self.quickAllowed = quickAllowed
         hasContent = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !staged.isEmpty
@@ -47,8 +48,10 @@ final class ComposerBar: UIView, UITextViewDelegate {
         }
 
         queue.show(next.queued)
+        noticeLabel.text = notice
+        noticeLabel.isHidden = notice == nil
         strip.show(staged)
-        model.show(agent: settings.agent, title: ComposerLabels.model(settings, models), enabled: settings.canChange)
+        model.show(agent: settings.agent, title: settings.modelLabel, enabled: settings.canChange)
         pickMode(next)
         field.placeholderText = placeholder(next)
         updateMode(animated: window != nil)

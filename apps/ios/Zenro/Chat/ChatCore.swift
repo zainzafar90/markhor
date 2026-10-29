@@ -30,6 +30,7 @@ final class ChatCore: @unchecked Sendable {
         try handle.composerState(text: text, staged: UInt32(staged))
     }
     func draft() -> String { handle.draft() }
+    func draftProblem() -> String? { handle.draftProblem() }
     func setDraft(_ text: String) throws { try handle.setDraft(text: text) }
 
     func rowsSince(_ revision: UInt64) -> RowDelta { handle.rowsSince(revision: revision) }

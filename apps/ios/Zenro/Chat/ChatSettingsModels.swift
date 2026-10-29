@@ -47,7 +47,7 @@ struct ChatSettingsModels: View {
             }
         } label: {
             HStack(spacing: 10) {
-                Text(draft.title(option)).font(.r4(16)).foregroundStyle(Color.r4(\.text))
+                Text(option.label).font(.r4(16)).foregroundStyle(Color.r4(\.text))
                 if option.isDefault {
                     Text("Default")
                         .font(.r4(12, .medium))

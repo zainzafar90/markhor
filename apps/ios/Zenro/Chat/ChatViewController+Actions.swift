@@ -10,7 +10,8 @@ extension ChatViewController {
             ask: { [weak self] in self?.review($0) },
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             fork: { [weak self] in self?.openChat($0) },
-            toggleReasoning: { [weak self] in self?.transcript.toggleReasoning($0) }
+            toggleReasoning: { [weak self] in self?.transcript.toggleReasoning($0) },
+            updating: { [weak self] in self?.viewModel.header.updating ?? false }
         )
     }
 
@@ -83,6 +84,11 @@ extension ChatViewController {
     }
 
     private func review(_ row: ChatRow) {
+        guard !viewModel.header.updating else {
+            toast("Updating\u{2026} try again in a moment.")
+            return
+        }
+
         let close: () -> Void = { [weak self] in self?.dismissTop() }
 
         switch row.body {

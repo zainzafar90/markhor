@@ -41,7 +41,11 @@ final class ChatSettingsDraft: ObservableObject {
     }
 
     var effortLabel: String {
-        ComposerLabels.isPlaceholder(effort) ? "Default" : effort.capitalized
+        guard ComposerLabels.isPlaceholder(effort) else {
+            return effort.capitalized
+        }
+
+        return options.first { isSelected($0) }?.defaultEffort?.capitalized ?? "Default"
     }
 
     var permissionLabel: String {
@@ -54,10 +58,6 @@ final class ChatSettingsDraft: ObservableObject {
         }
 
         return ComposerLabels.isPlaceholder(model) && option.isDefault && !options.contains { $0.id == model }
-    }
-
-    func title(_ option: ModelOption) -> String {
-        ComposerLabels.isPlaceholder(option.label) ? initial.agent.displayName : option.label
     }
 
     var change: SettingsChange? {
