@@ -15,6 +15,7 @@ export type FanOutDraft = {
   targets: readonly FanOutTarget[];
   attachments: readonly string[];
   imagesAsFiles: boolean;
+  base?: string | null;
 };
 
 /* target 0 is the open chat; the rest are new */
@@ -58,5 +59,6 @@ export function buildGroupRequest(ids: FanOutIds, draft: FanOutDraft): CreateCha
     })),
     ...(draft.attachments.length > 0 && { attachments: [...draft.attachments] }),
     ...(draft.imagesAsFiles && { images_as_files: true }),
+    ...(draft.placement === "worktree" && draft.base && { base: draft.base }),
   };
 }
