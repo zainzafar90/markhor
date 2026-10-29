@@ -8,6 +8,10 @@ pub mod cache_drafts_inner;
 pub mod cache_file;
 #[path = "cache-outbox.rs"]
 pub mod cache_outbox;
+#[path = "cache-outbox-edit.rs"]
+pub mod cache_outbox_edit;
+#[path = "cache-outbox-record.rs"]
+pub mod cache_outbox_record;
 #[path = "cache-snapshot.rs"]
 pub mod cache_snapshot;
 #[path = "cache-store.rs"]

@@ -25,5 +25,12 @@ class ChatResolveTest {
     fun settledStatesOfferNothing() {
         assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.SENT))
         assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CANCELLED))
+        assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CANCELLED_UNKNOWN))
+    }
+
+    @Test
+    fun aCancelledUnknownKeepsTheMayHaveRunWord() {
+        assertEquals("Cancelled", sendStateWord(SendState.CANCELLED)?.first)
+        assertEquals("Cancelled. May have run", sendStateWord(SendState.CANCELLED_UNKNOWN)?.first)
     }
 }

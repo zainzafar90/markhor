@@ -56,15 +56,9 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner);
 
         vault.save(encode(Some(pairing))?).map_err(storage)?;
-        let epoch = self.install(Some(Arc::new(Transport::Http(http))));
-        {
-            let mut state = self.lock();
-
-            state.cursor = None;
-            state.forget_server_data();
-            state.pairing = Some(pairing.clone());
-            state.pairing_gen += 1;
-        }
+        let epoch =
+            self.lock()
+                .begin_pairing(Arc::new(Transport::Http(http)), pairing.clone(), true);
 
         if let Err(error) = self.cache.clear(epoch) {
             tracing::warn!(class = error.class(), "could not clear the cache");
@@ -86,7 +80,11 @@ impl Session {
             return Err(CoreError::internal("this client cannot pair"));
         };
         let secrets = credentials(&target);
+        let owed = Arc::clone(self);
 
+        self.blocking(move || owed.settle_owed_wipe())
+            .await
+            .map_err(|error| scrub_all(error, &secrets, &[]))?;
         self.blocking(move || prepare_storage(vault.as_ref()))
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
@@ -124,6 +122,9 @@ impl Session {
     }
 }
 
+#[cfg(test)]
+#[path = "session-adopt-tests.rs"]
+mod adopt_tests;
 #[cfg(test)]
 #[path = "session-claim-tests.rs"]
 mod tests;

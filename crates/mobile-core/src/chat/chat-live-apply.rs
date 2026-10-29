@@ -20,7 +20,7 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
             state.running = true;
             state.stopping = false;
             state.run_id = run;
-            state.turn_text = turn_text(state, env).unwrap_or_default();
+            state.turn_text = turn_text(state, env);
         }
         Event::RunEnded { .. } if state.run_id == run => {
             state.running = false;
@@ -38,6 +38,8 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
         settle(state, block);
     }
 
+    learn_turn(state);
+
     low
 }
 
@@ -51,7 +53,7 @@ pub fn turn_text(state: &ChatState, env: &EventEnvelope) -> Option<String> {
 }
 
 /* a restored run's prompt: its own message, else the last running one */
-pub fn restored_turn_text(state: &ChatState) -> String {
+pub fn restored_turn_text(state: &ChatState) -> Option<String> {
     let run = state.run_id.as_deref();
     let running = |block: &&Block| match &block.kind {
         BlockKind::UserText { status, .. } => *status == CommandStatus::Running,
@@ -71,8 +73,15 @@ pub fn restored_turn_text(state: &ChatState) -> String {
     };
 
     match found.map(|block| &block.kind) {
-        Some(BlockKind::UserText { text, .. }) => text.clone(),
-        _ => String::new(),
+        Some(BlockKind::UserText { text, .. }) => Some(text.clone()),
+        _ => None,
+    }
+}
+
+/* a prompt that arrives or loads after the run began still settles it */
+pub fn learn_turn(state: &mut ChatState) {
+    if state.running && state.turn_text.is_none() {
+        state.turn_text = restored_turn_text(state);
     }
 }
 

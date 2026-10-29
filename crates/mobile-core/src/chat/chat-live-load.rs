@@ -4,12 +4,15 @@ use zenro_contract::ids::ConversationId;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live::reproject;
+use crate::chat::chat_live_apply::learn_turn;
 use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Pinned;
 use crate::session::session_ids::conversation_id;
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_api_reads::PAGE_LIMIT;
+
+const MAX_PROMPT_PAGES: usize = 4;
 
 impl ChatCtx {
     pub fn chat_id(&self) -> Result<ConversationId, CoreError> {
@@ -41,6 +44,7 @@ impl ChatCtx {
         match page {
             Ok(page) => {
                 self.install_page(page);
+                self.find_prompt().await;
 
                 Ok(())
             }
@@ -53,6 +57,21 @@ impl ChatCtx {
                 self.changed(&[ChatChange::Header]);
 
                 Err(error)
+            }
+        }
+    }
+
+    /* the active turn's prompt may sit before the tail; look a few pages back */
+    async fn find_prompt(self: &Arc<Self>) {
+        for _ in 0..MAX_PROMPT_PAGES {
+            let lost = {
+                let state = self.lock();
+
+                state.running && state.turn_text.is_none() && state.live.next_before.is_some()
+            };
+
+            if !lost || self.load_older_real().await.is_err() {
+                return;
             }
         }
     }
@@ -102,6 +121,7 @@ impl ChatCtx {
 
         state.live.next_before = page.next_before;
         state.live.blocks.upsert_batch(page.blocks);
+        learn_turn(&mut state);
         reproject(&self.id, &mut state, None);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Header]);

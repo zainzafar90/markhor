@@ -16,6 +16,13 @@ impl Session {
             return;
         }
 
+        if let Err(error) = self.settle_owed_wipe() {
+            tracing::warn!(class = error.class(), "an earlier wipe is still owed");
+            self.set_connection(ConnectionState::Unpaired);
+
+            return;
+        }
+
         match self.load_pairing() {
             Ok(None) => self.set_connection(ConnectionState::Unpaired),
             Ok(Some(pairing)) => {
@@ -47,11 +54,12 @@ impl Session {
         let warm = self.lock().cursor.is_some();
         let http = HttpTransport::new(client, pairing.origin.clone(), token);
 
-        let epoch = self.install(Some(Arc::new(Transport::Http(http))));
+        let epoch = self
+            .lock()
+            .begin_pairing(Arc::new(Transport::Http(http)), pairing, false);
 
         self.cache.begin(epoch);
         self.chat_cache.begin(epoch);
-        self.lock().pairing = Some(pairing);
 
         if !warm {
             self.paint_cache();

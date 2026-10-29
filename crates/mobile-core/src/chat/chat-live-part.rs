@@ -21,10 +21,12 @@ impl PartFile {
             return Err(CoreError::invalid("no destination"));
         }
 
-        let path = PathBuf::from(format!(
-            "{dest}.{}.part",
+        /* short and independent: dest + suffix can pass the name limit */
+        let name = format!(
+            ".zenro-{}.part",
             zenro_contract::ids::AttachmentId::new_v7()
-        ));
+        );
+        let path = Path::new(dest).with_file_name(name);
         let file = File::create_new(&path).map_err(|_| cannot_write())?;
 
         Ok(Self {

@@ -74,7 +74,7 @@ async fn a_restored_compact_run_keeps_steer_off() {
     let state = rig.ctx.lock();
     let gate = steer_gate(&SteerInput {
         run_id: state.run_id.as_deref(),
-        turn_text: &state.turn_text,
+        turn_text: state.turn_text.as_deref(),
         can_steer: true,
         stopping: false,
         offline: false,
@@ -82,6 +82,6 @@ async fn a_restored_compact_run_keeps_steer_off() {
         text: "change course",
     });
 
-    assert_eq!(state.turn_text, "/compact");
+    assert_eq!(state.turn_text.as_deref(), Some("/compact"));
     assert!(matches!(gate, SteerAvailability::Off { .. }));
 }

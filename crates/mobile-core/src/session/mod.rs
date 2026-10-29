@@ -37,6 +37,8 @@ pub mod session_run;
 pub mod session_state;
 #[path = "session-sync.rs"]
 pub mod session_sync;
+#[path = "session-wipe-owed.rs"]
+pub mod session_wipe_owed;
 
 #[cfg(test)]
 #[path = "session-demo-ask-tests.rs"]

@@ -1,13 +1,13 @@
-use zenro_contract::command::{CommandKind, CommandSettings};
+use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
 use zenro_contract::ids::CommandId;
 
 use super::*;
 
 fn send(text: &str) -> StoredSend {
-    StoredSend {
-        origin: "https://a.test".into(),
-        conversation_id: "c1".into(),
-        command: SubmitCommand {
+    StoredSend::new(
+        "https://a.test".into(),
+        "c1".into(),
+        SubmitCommand {
             command_id: CommandId::new_v7(),
             kind: CommandKind::QueueNext,
             text: text.into(),
@@ -17,7 +17,7 @@ fn send(text: &str) -> StoredSend {
             attachments: Vec::new(),
             images_as_files: false,
         },
-    }
+    )
 }
 
 #[test]

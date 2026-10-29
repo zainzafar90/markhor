@@ -62,3 +62,18 @@ async fn an_abandoned_part_file_deletes_itself() {
     assert!(leftovers(&rig).is_empty());
     assert!(!std::path::Path::new(&dest).exists());
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_destination_with_a_full_length_name_still_downloads() {
+    let rig = rig(|_, _| down());
+    let dest = rig.dir.path().join("n".repeat(255));
+    let dest = dest.to_str().unwrap().to_owned();
+
+    rig.session.install(Some(Arc::new(Transport::Stub(
+        Stub::new(|_, _| down()).serving(b"new"),
+    ))));
+    rig.ctx.file_real(ATTACHMENT, &dest).await.unwrap();
+
+    assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
+    assert!(leftovers(&rig).is_empty());
+}

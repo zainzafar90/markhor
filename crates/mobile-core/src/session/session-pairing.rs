@@ -51,7 +51,7 @@ impl Session {
         Some((epoch, wiped))
     }
 
-    fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
+    pub(crate) fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
         let _gate = self
             .vault_gate
             .lock()
@@ -75,8 +75,11 @@ impl Session {
         match self.forget_state_if(None) {
             Some((epoch, wiped)) => {
                 let stored = retry_once("storage", || self.wipe_storage(epoch));
+                let result = wiped.and(stored);
 
-                wiped.and(stored)
+                self.wiped(result.is_ok());
+
+                result
             }
             None => Ok(()),
         }
@@ -88,7 +91,7 @@ impl Session {
         };
         let session = Arc::clone(self);
 
-        if let Err(error) = wiped {
+        if let Err(error) = &wiped {
             tracing::warn!(
                 class = error.class(),
                 "could not clear user data after a 401"
@@ -96,9 +99,13 @@ impl Session {
         }
 
         self.handle.spawn_blocking(move || {
-            if let Err(error) = retry_once("storage", || session.wipe_storage(new_epoch)) {
+            let stored = retry_once("storage", || session.wipe_storage(new_epoch));
+
+            if let Err(error) = &stored {
                 tracing::warn!(class = error.class(), "could not clear storage after a 401");
             }
+
+            session.wiped(wiped.is_ok() && stored.is_ok());
         });
 
         true

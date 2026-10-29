@@ -42,6 +42,20 @@ pub fn down() -> Result<Reply, String> {
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
+    build(script, false)
+}
+
+/* the same, and block pages are the script's too */
+pub fn rig_with_pages(
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+) -> Rig {
+    build(script, true)
+}
+
+fn build(
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+    pages: bool,
+) -> Rig {
     let dir = tempfile::tempdir().unwrap();
     let options = Options {
         user_agent: "test".into(),
@@ -52,7 +66,11 @@ pub fn rig(
     let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
     let posts = AtomicUsize::new(0);
     let stub = Stub::new(move |request, _| {
-        if request.path.ends_with("/commands") || request.path.contains("/blobs/") {
+        if request.path.ends_with("/commands")
+            || request.path.ends_with("/resolve")
+            || request.path.contains("/blobs/")
+            || (pages && request.path.contains("/blocks"))
+        {
             return script(request, posts.fetch_add(1, Ordering::SeqCst) + 1);
         }
 

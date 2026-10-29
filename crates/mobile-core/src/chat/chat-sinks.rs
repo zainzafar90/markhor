@@ -46,6 +46,23 @@ impl Session {
             .for_each(|ctx| ctx.changed(&[ChatChange::Header, ChatChange::Composer]));
     }
 
+    pub(crate) fn watch_drafts(self: &Arc<Self>) {
+        let weak = Arc::downgrade(self);
+
+        self.drafts.on_problem_change(Arc::new(move || {
+            if let Some(session) = weak.upgrade() {
+                session.draft_problem_changed();
+            }
+        }));
+    }
+
+    /* the composer re-reads whether drafts are being saved */
+    pub fn draft_problem_changed(&self) {
+        self.live_chats()
+            .iter()
+            .for_each(|ctx| ctx.changed(&[ChatChange::Composer]));
+    }
+
     pub(crate) fn set_pending(&self, item: &StoredSend, next: SendState) {
         let id = item.command.command_id.to_string();
 

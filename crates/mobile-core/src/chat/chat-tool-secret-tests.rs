@@ -63,3 +63,19 @@ async fn blob_text_is_masked_before_it_leaves_the_core() {
     assert!(!output.contains("sk-abcdef"));
     assert!(!output.split_whitespace().any(|word| word == "tok"));
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_401_mid_request_still_masks_with_the_pinned_token() {
+    let rig = rig(|_, _| crate::wire::wire_stub::gone(401));
+    let mut block = tool("run with tok inside", Some("done"), None);
+
+    if let BlockKind::Tool { input_blob_id, .. } = &mut block.kind {
+        *input_blob_id = Some(BlobId("blob-in".into()));
+    }
+
+    rig.ctx.lock().live.blocks.upsert(block);
+
+    let detail = rig.ctx.tool_detail_real("tool:t1").await.unwrap();
+
+    assert!(!detail.input.split_whitespace().any(|word| word == "tok"));
+}
