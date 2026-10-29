@@ -59,6 +59,7 @@ async fn a_detail_then_a_reconnect_refuses_allow_at_the_session_level() {
     assert!(detail.can_allow);
     session.set_connection(ConnectionState::Reconnecting);
     session.set_connection(ConnectionState::Connected);
+    session.settle_now().await;
 
     let refused = session.decide_approval(&detail.approval_id, true).await;
 

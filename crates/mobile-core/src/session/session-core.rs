@@ -7,14 +7,12 @@ use crate::cache::cache_store::CacheStore;
 use crate::demo::demo_server::DemoServer;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_listener::Notifier;
-use crate::ffi::ffi_records::{ChangeScope, ConnectionState};
+use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_traits::CredentialVault;
 use crate::pair::pair_record::Pairing;
 pub use crate::session::session_pinned::{Cursor, Pinned};
 use crate::session::session_state::State;
 use crate::wire::wire_http::build_client;
-use crate::wire::wire_result::{ApiResult, into_core};
-use crate::wire::wire_scrub::scrub;
 use crate::wire::wire_transport::Transport;
 
 pub const DEMO_ORIGIN: &str = "https://demo.zenro.test";
@@ -37,6 +35,24 @@ pub struct Session {
     pub(crate) demo: bool,
     pub(crate) client: Option<reqwest::Client>,
     pub(crate) claiming: tokio::sync::Mutex<()>,
+    pub(crate) gate: Arc<tokio::sync::RwLock<()>>,
+    #[cfg(test)]
+    pub(crate) hold_after_gate: Mutex<Option<Arc<crate::session::session_hook::Hold>>>,
+}
+
+async fn settle_loop(
+    session: std::sync::Weak<Session>,
+    mut bumps: tokio::sync::mpsc::UnboundedReceiver<()>,
+) {
+    while bumps.recv().await.is_some() {
+        let Some(session) = session.upgrade() else {
+            return;
+        };
+        let gate = Arc::clone(&session.gate);
+        let _write = gate.write().await;
+
+        session.lock().apply_bump();
+    }
 }
 
 pub fn stale_pairing() -> CoreError {
@@ -53,8 +69,13 @@ impl Session {
         options: Options,
         client: Option<reqwest::Client>,
     ) -> Arc<Self> {
-        Arc::new(Self {
-            state: Mutex::new(State::new(ConnectionState::Connecting)),
+        let (bump_tx, bumps) = tokio::sync::mpsc::unbounded_channel();
+        let mut initial = State::new(ConnectionState::Connecting);
+
+        initial.bump_tx = Some(bump_tx);
+
+        let session = Arc::new(Self {
+            state: Mutex::new(initial),
             notifier,
             handle,
             vault,
@@ -65,7 +86,16 @@ impl Session {
             demo: client.is_none(),
             client,
             claiming: tokio::sync::Mutex::new(()),
-        })
+            gate: Arc::default(),
+            #[cfg(test)]
+            hold_after_gate: Mutex::new(None),
+        });
+
+        session
+            .handle
+            .spawn(settle_loop(Arc::downgrade(&session), bumps));
+
+        session
     }
 
     pub fn new(
@@ -114,6 +144,13 @@ impl Session {
         Ok(())
     }
 
+    #[cfg(test)]
+    pub async fn settle_now(&self) {
+        let _write = self.gate.write().await;
+
+        self.lock().apply_bump();
+    }
+
     pub fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -134,58 +171,5 @@ impl Session {
 
     pub fn is_current(&self, pinned: &Pinned) -> bool {
         self.lock().epoch == pinned.epoch
-    }
-
-    pub fn set_connection(&self, connection: ConnectionState) {
-        let changed = {
-            let mut state = self.lock();
-            let changed = state.connection != connection;
-
-            if changed {
-                state.connection = connection;
-                state.revision += 1;
-                state.invalidate_link();
-            }
-
-            changed
-        };
-
-        if changed {
-            self.notifier.notify(ChangeScope::Connection);
-            self.notifier.notify(ChangeScope::Inbox);
-        }
-    }
-
-    pub fn touch(&self) {
-        self.lock().revision += 1;
-        self.notifier.notify(ChangeScope::Inbox);
-    }
-
-    pub fn scrubbed(&self, error: CoreError) -> CoreError {
-        let token = self.lock().pairing.as_ref().and_then(|p| p.token.clone());
-
-        scrub(error, &[token.as_deref().unwrap_or_default()])
-    }
-
-    pub fn guard<T>(
-        self: &Arc<Self>,
-        pinned: &Pinned,
-        result: ApiResult<T>,
-    ) -> Result<T, CoreError> {
-        if !self.is_current(pinned) {
-            return Err(stale_pairing());
-        }
-
-        match result {
-            Ok(value) => Ok(value),
-            Err(failure) if failure.is_unauthorized() => {
-                if self.unpaired_if(pinned.epoch) {
-                    return Err(CoreError::Unpaired);
-                }
-
-                Err(stale_pairing())
-            }
-            Err(failure) => Err(self.scrubbed(into_core(failure))),
-        }
     }
 }
