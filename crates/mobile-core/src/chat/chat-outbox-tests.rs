@@ -157,3 +157,33 @@ async fn send_again_is_the_only_follow_up_a_dispatch_unknown_row_makes() {
     assert_eq!(rig.posts(), 0);
     assert_ne!(derived_id(SEND_AGAIN, old), old);
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_reopened_chat_shows_deliver_as_sending_and_held_as_not_confirmed() {
+    let rig = rig(|_, _| down());
+    let held_id = held_send(&rig, "held").await;
+    let waiting = command("waiting");
+    let waiting_id = waiting.command_id;
+    let item = rig.ctx.stored(waiting).unwrap();
+
+    rig.session
+        .outbox
+        .add(item, rig.session.outbox.generation())
+        .unwrap();
+
+    let reopened =
+        crate::chat::chat_open::open(rig.session.clone(), crate::chat::chat_delivery_kit::CHAT)
+            .unwrap();
+    let state = reopened.lock();
+    let shown = |id: &CommandId| {
+        state
+            .live
+            .pending
+            .iter()
+            .find(|each| each.command.command_id == *id)
+            .map(|each| each.state)
+    };
+
+    assert_eq!(shown(&held_id), Some(SendState::Unconfirmed));
+    assert_eq!(shown(&waiting_id), Some(SendState::Sending));
+}

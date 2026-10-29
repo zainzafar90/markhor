@@ -122,6 +122,9 @@ pub mod chat_project_bits;
 #[path = "chat-project-rows.rs"]
 pub mod chat_project_rows;
 #[cfg(test)]
+#[path = "chat-prompt-composer-tests.rs"]
+mod chat_prompt_composer_tests;
+#[cfg(test)]
 #[path = "chat-prompt-tests.rs"]
 mod chat_prompt_tests;
 #[path = "chat-rows.rs"]

@@ -146,7 +146,7 @@ impl ChatCtx {
         learn_turn(&mut state);
         reproject(&self.id, &mut state, None);
         drop(state);
-        self.changed(&[ChatChange::Rows, ChatChange::Header]);
+        self.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);
 
         Ok(())
     }
