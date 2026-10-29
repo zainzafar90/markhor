@@ -54,6 +54,7 @@ fun ComposerQueued(
 fun resolutionLabel(action: SendResolution, state: SendState): String = when (action) {
     SendResolution.RETRY -> "Retry"
     SendResolution.MARK_DONE -> "Mark done"
+    SendResolution.SEND_AS_NEW -> "Send again"
     SendResolution.CANCEL -> if (state == SendState.QUEUED) "Remove" else "Cancel"
 }
 

@@ -15,12 +15,15 @@ class ChatResolveTest {
     }
 
     @Test
-    fun dispatchUnknownOffersMarkDoneAndCancel() {
-        assertEquals(listOf(SendResolution.MARK_DONE, SendResolution.CANCEL), rowResolutions(SendState.DISPATCH_UNKNOWN))
+    fun dispatchUnknownOffersMarkDoneSendAgainAndCancel() {
+        val expected = listOf(SendResolution.MARK_DONE, SendResolution.SEND_AS_NEW, SendResolution.CANCEL)
+
+        assertEquals(expected, rowResolutions(SendState.DISPATCH_UNKNOWN))
     }
 
     @Test
     fun settledStatesOfferNothing() {
         assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.SENT))
+        assertEquals(emptyList<SendResolution>(), rowResolutions(SendState.CANCELLED))
     }
 }
