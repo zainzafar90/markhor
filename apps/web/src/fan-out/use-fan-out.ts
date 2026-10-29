@@ -74,14 +74,14 @@ export function useFanOut(input: FanOutInput): FanOut {
     worktree: (summary?.worktree_id ?? null) !== null,
   };
   const check = checkFanOut(targets, place);
-  const base = useFanOutBase(
-    session,
-    place.projectId,
-    on && check.kind === "ok" && check.placement === "worktree",
-  );
+  const inWorktree = on && check.kind === "ok" && check.placement === "worktree";
+  const base = useFanOutBase(session, place.projectId, summary?.worktree_id ?? null, inWorktree);
+
+  const baseBlock = inWorktree ? base.blocked : null;
+  const sendBlock = on && check.kind === "blocked" ? check.message : baseBlock;
 
   function submit(payload: FanOutPayload, onSent: () => void): void {
-    if (check.kind !== "ok") {
+    if (check.kind !== "ok" || baseBlock !== null) {
       return;
     }
 
@@ -116,7 +116,7 @@ export function useFanOut(input: FanOutInput): FanOut {
     base,
     sender: {
       armed: on,
-      blocked: on && check.kind === "blocked" ? check.message : null,
+      blocked: sendBlock,
       sending: send.state.kind === "sending",
       send: submit,
     },

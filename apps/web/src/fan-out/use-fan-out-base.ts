@@ -4,34 +4,49 @@ import { useState } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { BaseList } from "../contract/worktree-base-contract.ts";
 import { initialBase } from "../worktrees/new-chat/base-picker-model.ts";
+import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { basesQuery } from "../worktrees/worktree-queries.ts";
+import {
+  baseScope,
+  baseView,
+  syncPick,
+  type BasePick,
+  type BaseView,
+} from "./fan-out-base-model.ts";
 
-export type FanOutBase = {
+export type FanOutBase = BaseView & {
   list: BaseList | undefined;
-  loading: boolean;
-  error: string | null;
-  value: string | null;
+  source: string | null;
   choose(name: string): void;
 };
 
-/* the query runs only while worktree compare is open */
 export function useFanOutBase(
   session: AppSession,
   projectId: string | null,
+  worktreeId: string | null,
   active: boolean,
 ): FanOutBase {
-  const [picked, setPicked] = useState<string | null>(null);
-  const query = useQuery({
-    ...basesQuery(session, projectId ?? ""),
-    enabled: active && projectId !== null,
-  });
-  const list = query.data;
+  const scope = baseScope(projectId, active);
+  const [stored, setStored] = useState<BasePick>({ scope, value: null });
+  const pick = syncPick(stored, scope);
+  const enabled = scope !== null;
+  const bases = useQuery({ ...basesQuery(session, projectId ?? ""), enabled });
+  const worktrees = useQuery({ ...worktreesQuery(session, projectId), enabled });
+  const list = bases.data;
+  const source =
+    worktrees.data?.worktrees.find((each) => each.worktree_id === worktreeId)?.branch ?? null;
 
-  return {
-    list,
-    loading: query.isPending && active,
-    error: query.isError ? query.error.message : null,
-    value: picked ?? (list === undefined ? null : initialBase(list)),
-    choose: setPicked,
-  };
+  if (pick !== stored) {
+    setStored(pick);
+  }
+
+  const view = baseView({
+    picked: pick.value,
+    source,
+    initial: list === undefined ? null : initialBase(list),
+    loading: enabled && (bases.isPending || (worktreeId !== null && worktrees.isPending)),
+    failure: bases.isError ? bases.error.message : null,
+  });
+
+  return { ...view, list, source, choose: (name) => setStored({ scope, value: name }) };
 }

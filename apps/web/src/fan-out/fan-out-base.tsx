@@ -3,20 +3,30 @@ import type { ReactElement } from "react";
 import { BasePicker } from "../worktrees/new-chat/base-picker.tsx";
 import type { FanOutBase } from "./use-fan-out-base.ts";
 
-export function FanOutBaseField(props: { base: FanOutBase }): ReactElement | null {
+export function FanOutBaseField(props: { base: FanOutBase }): ReactElement {
   const { base } = props;
 
-  if (base.list !== undefined) {
-    return <BasePicker list={base.list} value={base.value} onChange={base.choose} />;
-  }
-
-  if (base.error !== null) {
-    return (
-      <p className="form-hint" role="status">
-        Branches didn't load ({base.error}). Each agent starts from the checked-out branch.
-      </p>
-    );
-  }
-
-  return base.loading ? <p className="form-hint">Reading branches…</p> : null;
+  return (
+    <>
+      {base.list !== undefined && (
+        <BasePicker
+          list={base.list}
+          value={base.value}
+          label="New agents start from"
+          onChange={base.choose}
+        />
+      )}
+      {base.source !== null && <p className="form-hint">This chat stays on {base.source}.</p>}
+      {base.notice !== null && (
+        <p className="form-hint" role="status">
+          {base.notice}
+        </p>
+      )}
+      {base.blocked !== null && (
+        <p className="form-hint" role="status">
+          {base.blocked}
+        </p>
+      )}
+    </>
+  );
 }
