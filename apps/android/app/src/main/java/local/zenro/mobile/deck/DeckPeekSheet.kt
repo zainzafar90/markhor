@@ -38,7 +38,7 @@ fun DeckPeekSheet(card: InboxCard, actions: DeckActions, onClose: () -> Unit) {
                 ZText(statusWord(card.status), TextKind.Body, colors.text)
             }
 
-            DeckCardDetail(card) { actions.review(card) }
+            PeekDetail(card, actions)
 
             PeekActions(card, actions)
         }
@@ -53,5 +53,17 @@ private fun PeekActions(card: InboxCard, actions: DeckActions) {
         if (card.unread || card.status != CardStatus.NEEDS_YOU) {
             ZButton("Mark seen", ButtonKind.Secondary, { actions.markSeen(card) }, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun PeekDetail(card: InboxCard, actions: DeckActions) {
+    val detail = cardDetail(card) ?: return
+    val tone = if (detail.tone == DetailTone.Failed) Design.colors.failed else Design.colors.text
+
+    ZText(detail.text, TextKind.Body, tone)
+
+    if (detail.review) {
+        ZButton("Review", ButtonKind.Primary, { actions.review(card) }, Modifier.fillMaxWidth())
     }
 }

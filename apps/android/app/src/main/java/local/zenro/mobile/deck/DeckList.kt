@@ -67,7 +67,6 @@ private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: D
             shelved = shelved,
             onOpen = { actions.open(card) },
             onPeek = { actions.peek(card) },
-            onReview = { actions.review(card) },
         )
     }
 }

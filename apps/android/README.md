@@ -13,6 +13,6 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n local.zenro.mobile/.app.MainActivity
 ```
 
-The `buildCore` task runs `scripts/android/build-core.sh`; bindings land in `app/build/generated/zenro-core/`.
+The `buildCoreDebug` and `buildCoreRelease` tasks run `scripts/android/build-core.sh`; each variant builds the core into `app/build/rustJniLibs/<debug|release>/` (release uses the `mobile-dist` profile).
 `-PzenroSkipCore` reuses the last core build. `ZENRO_ANDROID_ABIS=x86_64` builds one ABI.
 Colours in `design/R4Tokens.kt` are generated: `node --experimental-strip-types scripts/mobile/gen-tokens.ts`.

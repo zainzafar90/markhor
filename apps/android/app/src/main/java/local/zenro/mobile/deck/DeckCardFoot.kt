@@ -17,6 +17,7 @@ import local.zenro.mobile.core.CardStatus
 import local.zenro.mobile.core.InboxCard
 import local.zenro.mobile.design.AgentMark
 import local.zenro.mobile.design.Design
+import local.zenro.mobile.design.DesignColors
 import local.zenro.mobile.design.StatusRing
 import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
@@ -40,23 +41,42 @@ fun stepFraction(card: InboxCard): Float? {
 }
 
 @Composable
-fun DeckCardFoot(card: InboxCard, shelved: Boolean) {
+fun DeckCardFoot(card: InboxCard, shelved: Boolean, detail: CardDetail?) {
     val colors = Design.colors
     val fraction = stepFraction(card)
+    val inline = detail?.takeUnless { reasonOwnsLine(it) }
+    val review = detail?.review == true
 
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatusRing(card.status, fraction, shelved, cut = colors.card)
-        ZText(statusWord(card.status), TextKind.Meta, colors.muted, maxLines = 1)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        StatusRing(card.status, fraction, shelved, cut = colors.card, size = 15.dp)
+        ZText(if (shelved) "Shelved" else statusWord(card.status), TextKind.Meta, colors.muted, maxLines = 1)
+
+        if (inline != null) {
+            ZText("\u00B7", TextKind.Meta, colors.faint)
+            ZText(inline.text, TextKind.Meta, detailInk(inline, colors), Modifier.weight(1f), maxLines = 1)
+        }
+
+        DeckCardCounts(card)
 
         if (fraction != null && card.status == CardStatus.WORKING) {
             StepsBar(fraction, Modifier.width(56.dp))
             ZText("${card.stepsDone}/${card.stepsTotal}", TextKind.MonoMeta, colors.faint)
         }
 
-        Box(Modifier.weight(1f))
-        AgentMark(card.agent)
+        if (inline == null) {
+            Box(Modifier.weight(1f))
+        }
+
+        if (review) {
+            ReviewChip()
+        } else {
+            AgentMark(card.agent)
+        }
     }
 }
+
+private fun detailInk(detail: CardDetail, colors: DesignColors) =
+    if (detail.tone == DetailTone.Failed) colors.failed else colors.muted
 
 @Composable
 private fun StepsBar(fraction: Float, modifier: Modifier) {

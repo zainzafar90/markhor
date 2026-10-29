@@ -2,6 +2,7 @@
 package local.zenro.mobile.deck
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,11 +21,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import local.zenro.mobile.core.CardStatus
 import local.zenro.mobile.core.InboxCard
+import local.zenro.mobile.design.AgentMark
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
 import local.zenro.mobile.design.flatPanel
 
+/* three lines: project and time, title, status and detail */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DeckCard(
@@ -34,11 +36,10 @@ fun DeckCard(
     shelved: Boolean,
     onOpen: () -> Unit,
     onPeek: () -> Unit,
-    onReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
+    val detail = cardDetail(card)
 
     Column(
         modifier = modifier
@@ -46,24 +47,31 @@ fun DeckCard(
             .flatPanel()
             .clip(shape)
             .combinedClickable(role = Role.Button, onClick = onOpen, onLongClick = onPeek)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        DeckCardHead(card, nowMs)
-        ZText(card.title, TextKind.Card, colors.text, maxLines = 2)
-        DeckCardFoot(card, shelved)
-        DeckCardDetail(card, onReview)
+        DeckCardHead(card, nowMs, markUp = detail?.review == true)
+        ZText(card.title, TextKind.Card, Design.colors.text, maxLines = 2)
+        DeckCardFoot(card, shelved, detail)
+
+        if (detail != null && reasonOwnsLine(detail)) {
+            ZText(detail.text, TextKind.Meta, Design.colors.failed, maxLines = 3)
+        }
     }
 }
 
 @Composable
-private fun DeckCardHead(card: InboxCard, nowMs: Long) {
+private fun DeckCardHead(card: InboxCard, nowMs: Long, markUp: Boolean) {
     val colors = Design.colors
     val since = if (card.status == CardStatus.NEEDS_YOU) card.waitingSinceMs ?: card.activeAtMs else card.activeAtMs
 
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ProjectMark(card.projectId)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ProjectMark(card.projectId, card.projectName)
         ZText(card.projectName ?: "No project", TextKind.Meta, colors.muted, Modifier.weight(1f), maxLines = 1)
+
+        if (markUp) {
+            AgentMark(card.agent, Modifier.padding(end = 4.dp))
+        }
 
         if (card.unread) {
             Spacer(Modifier.size(6.dp).background(colors.text, CircleShape))

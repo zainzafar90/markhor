@@ -46,11 +46,14 @@ class ZenroModel(private val app: Application) : ClientListener {
     val pendingLink: StateFlow<String?> = linkState.asStateFlow()
     val startError: StateFlow<String?> = startState.asStateFlow()
 
+    /* one client per process; only a changed demo flag replaces it */
     fun start(options: Launch) {
-        if (client != null) {
+        if (client != null && launch.demo == options.demo) {
             return
         }
 
+        client?.close()
+        client = null
         launch = options
 
         try {

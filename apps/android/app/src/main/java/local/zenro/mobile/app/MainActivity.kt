@@ -34,6 +34,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+
+        /* a re-sent demo launch must not be dropped by singleTop */
+        val launch = Launch.from(intent, firstStart = true)
+
+        if (launch.demo) {
+            model.start(launch)
+            model.resume()
+        }
+
         model.openLink(pairLinkOf(intent))
     }
 
