@@ -24,7 +24,7 @@ class ComposerModel(
     private val context: Context,
 ) {
     var text by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
-    val draftProblem: String? = runCatching { chat.handle.draftProblem() }.getOrNull()
+    fun draftProblem(): String? = runCatching { chat.handle.draftProblem() }.getOrNull()
     var mode by mutableStateOf<SendMode?>(null)
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)

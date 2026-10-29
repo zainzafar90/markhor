@@ -70,5 +70,6 @@ fun sendStateWord(state: SendState): Pair<String, (local.zenro.mobile.design.Des
     SendState.UNCONFIRMED -> "Unconfirmed" to { it.needsYou }
     SendState.DISPATCH_UNKNOWN -> "May have run" to { it.needsYou }
     SendState.CANCELLED -> "Cancelled" to { it.muted }
+    SendState.CANCELLED_UNKNOWN -> "Cancelled. May have run" to { it.needsYou }
     SendState.SENT -> null
 }

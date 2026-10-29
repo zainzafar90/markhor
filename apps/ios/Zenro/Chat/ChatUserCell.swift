@@ -124,6 +124,7 @@ enum ChatSendStateText {
         case .unconfirmed: "Sent. Waiting for the server."
         case .dispatchUnknown: "May have run."
         case .cancelled: "Cancelled."
+        case .cancelledUnknown: "Cancelled. May have run."
         case .sent: nil
         }
     }
