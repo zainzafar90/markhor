@@ -5,81 +5,20 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, HANG_DIRECTIVE, QUESTION_DIRECTIVE, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::block::{AttentionKind, ConversationList, ConversationSummary};
+use zenro_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE, Script};
+use zenro_contract::block::AttentionKind;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::conversation_outcome::{LastRunOutcome, PendingAsk};
+use zenro_contract::conversation_outcome::PendingAsk;
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
-use support::approval::{ask, decide, wait_approval};
+use support::approval::{decide, wait_approval};
 use support::binary::zenro_cli;
-use support::client::Client;
 use support::flow::{create_conversation, send_new, wait_status};
+use support::outcome::{
+    NEW_CLIENT, completed_chat, failed_chat, interrupted_chat, list_value, outcome, summary,
+};
 use support::question::wait_question;
 use support::server::TestServer;
-
-async fn summary(client: &Client, id: ConversationId) -> ConversationSummary {
-    let list: ConversationList = client.get("/v1/conversations").await.json();
-
-    list.conversations
-        .into_iter()
-        .find(|item| item.conversation_id == id)
-        .unwrap()
-}
-
-async fn outcome(client: &Client, id: ConversationId) -> Option<LastRunOutcome> {
-    summary(client, id).await.last_run_outcome
-}
-
-async fn failed_chat(client: &Client, adapter: &FakeAdapter, error: &str) -> ConversationId {
-    let id = create_conversation(client).await;
-
-    adapter.push_script(
-        Script::new()
-            .session()
-            .end(TurnEndStatus::Failed, Some(error)),
-    );
-
-    let command = send_new(client, id, "break").await;
-
-    wait_status(client, id, command, CommandStatus::Failed).await;
-
-    id
-}
-
-async fn interrupted_chat(client: &Client, adapter: &FakeAdapter) -> ConversationId {
-    let id = create_conversation(client).await;
-    let running = send_new(client, id, &format!("{HANG_DIRECTIVE} stop me")).await;
-
-    wait_status(client, id, running, CommandStatus::Running).await;
-
-    let interrupt = json!({
-        "command_id": CommandId::new_v7(),
-        "kind": "interrupt",
-        "text": "",
-        "settings": { "model": null },
-        "expected_run_id": adapter.starts().last().unwrap().run_id,
-    });
-
-    client
-        .post(&format!("/v1/conversations/{id}/commands"), &interrupt)
-        .await;
-    wait_status(client, id, running, CommandStatus::Interrupted).await;
-
-    id
-}
-
-async fn completed_chat(client: &Client) -> ConversationId {
-    let id = create_conversation(client).await;
-    let command = send_new(client, id, "hello").await;
-
-    wait_status(client, id, command, CommandStatus::Completed).await;
-
-    id
-}
 
 async fn rebuild(dir: &Path) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
@@ -114,54 +53,109 @@ async fn every_run_end_shows_as_the_chats_last_outcome() {
     }
 
     server.stop();
-
-    let server = TestServer::start(dir.path(), adapter.clone());
-    let before = summary(&server.client(), failed).await;
-
-    server.stop();
     rebuild(dir.path()).await;
 
     let server = TestServer::start(dir.path(), adapter);
-    let after = summary(&server.client(), failed).await;
 
-    assert_eq!(after.last_run_outcome, before.last_run_outcome);
     assert_eq!(
-        after.last_run_outcome.map(|o| o.status),
+        outcome(&server.client(), failed).await.map(|o| o.status),
         Some(RunEndStatus::Failed)
     );
 }
 
 #[tokio::test]
-async fn a_pending_approval_or_question_is_named_in_the_summary() {
+async fn a_client_that_does_not_ask_gets_the_old_summary_shape() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+
+    failed_chat(&client, &adapter, "boom").await;
+    completed_chat(&client).await;
+
+    let old = list_value(&client, &[]).await;
+    let worktrees_only = list_value(
+        &client,
+        &[("Accept", "application/json; zenro-worktrees=1")],
+    )
+    .await;
+    let new = list_value(&client, &NEW_CLIENT).await;
+
+    for list in [&old, &worktrees_only] {
+        for chat in list["conversations"].as_array().unwrap() {
+            assert!(chat.get("last_run_outcome").is_none(), "{chat}");
+            assert!(chat.get("pending_ask").is_none(), "{chat}");
+        }
+    }
+
+    assert!(
+        new["conversations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|chat| chat.get("last_run_outcome").is_some())
+    );
+}
+
+#[tokio::test]
+async fn a_pending_approval_names_the_tool_never_its_input() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
     let done = Script::new().completed();
+    let secret_input = "API_KEY=hunter2 curl -H 'Authorization: Bearer abc' https://u:pw@host/x";
 
-    adapter.push_script(
-        Script::new()
-            .session()
-            .approval(ask("a1"), done.clone(), done),
-    );
+    adapter.push_script(Script::new().session().approval(
+        ["a1", "Bash", secret_input],
+        done.clone(),
+        done,
+    ));
 
     let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
-    let approving = create_conversation(&client).await;
-    let command = send_new(&client, approving, "needs a yes").await;
-    let approval_id = wait_approval(&client, approving).await;
-    let waiting = summary(&client, approving).await;
+    let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "needs a yes").await;
+    let approval_id = wait_approval(&client, chat).await;
+    let waiting = summary(&client, chat).await;
 
     assert_eq!(waiting.attention, Some(AttentionKind::Approval));
     assert_eq!(
         waiting.pending_ask,
         Some(PendingAsk::Approval {
             approval_id,
-            summary: "touch zenro-approval-test".to_owned()
+            summary: "Bash: curl".to_owned()
         })
+    );
+    assert!(
+        list_value(&client, &[])
+            .await
+            .to_string()
+            .find("hunter2")
+            .is_none()
     );
 
     assert_eq!(decide(&client, approval_id, "allow").await.status, 200);
-    wait_status(&client, approving, command, CommandStatus::Completed).await;
-    assert_eq!(summary(&client, approving).await.pending_ask, None);
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+    assert_eq!(summary(&client, chat).await.pending_ask, None);
+}
+
+#[tokio::test]
+async fn a_pending_question_is_named_and_an_expired_approval_is_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let done = Script::new().completed();
+
+    adapter.push_script(Script::new().session().approval(
+        ["a1", "Bash", "touch x"],
+        done.clone(),
+        done,
+    ));
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let hanging = create_conversation(&client).await;
+
+    send_new(&client, hanging, "pending at crash").await;
+    wait_approval(&client, hanging).await;
 
     let asking = create_conversation(&client).await;
 
@@ -175,4 +169,12 @@ async fn a_pending_approval_or_question_is_named_in_the_summary() {
         waiting.pending_ask,
         Some(PendingAsk::Question { question_id: id, ref summary }) if id == question_id && !summary.is_empty()
     ));
+
+    server.crash();
+
+    let server = TestServer::start(dir.path(), adapter);
+    let expired = summary(&server.client(), hanging).await;
+
+    assert_eq!(expired.pending_ask, None);
+    assert_ne!(expired.attention, Some(AttentionKind::Approval));
 }

@@ -98,6 +98,8 @@ pub mod settings_routes;
 pub mod share_routes;
 #[path = "stash-routes.rs"]
 pub mod stash_routes;
+#[path = "summary-wire.rs"]
+pub mod summary_wire;
 #[path = "terminal-io-routes.rs"]
 pub mod terminal_io_routes;
 #[path = "terminal-routes.rs"]

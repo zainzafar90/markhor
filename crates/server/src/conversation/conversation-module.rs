@@ -4,6 +4,8 @@ pub mod acp;
 mod admission_path;
 #[path = "conversation-archive.rs"]
 pub mod archive;
+#[path = "conversation-ask-summary.rs"]
+pub mod ask_summary;
 #[path = "agent-controls.rs"]
 pub mod controls;
 #[path = "conversation-create.rs"]
@@ -28,6 +30,8 @@ pub mod marks_rule;
 pub mod project;
 #[path = "conversation-project-insert.rs"]
 pub mod project_insert;
+#[path = "conversation-reason-redact.rs"]
+pub mod reason_redact;
 #[path = "conversation-rename.rs"]
 pub mod rename;
 #[path = "conversation-settings.rs"]

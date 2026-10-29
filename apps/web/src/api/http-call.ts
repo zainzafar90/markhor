@@ -113,7 +113,7 @@ function contentType(body: unknown): boolean | string {
 }
 
 function authHeaders(options: HttpApiOptions, body: boolean | string): Headers {
-  const result = new Headers({ Accept: "application/json; zenro-worktrees=1" });
+  const result = new Headers({ Accept: "application/json; zenro-worktrees=1; zenro-summary=1" });
   const token = options.token();
 
   if (token) {

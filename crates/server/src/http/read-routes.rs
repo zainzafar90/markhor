@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
-use axum::http::header;
+use axum::http::{HeaderMap, header};
 use axum::response::IntoResponse;
 use serde::Deserialize;
 use zenro_contract::block::{BlockPage, ConversationList};
@@ -16,6 +16,7 @@ use crate::history::blob_read::read_blob;
 use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
+use crate::http::summary_wire::reads_outcome;
 use crate::http::write_routes::parse_id;
 use crate::search::query::parse_search;
 use crate::search::read::search_blocks;
@@ -66,15 +67,20 @@ pub struct ListQuery {
 
 pub async fn get_conversations(
     State(app): State<Arc<App>>,
+    headers: HeaderMap,
     query: Result<Query<ListQuery>, QueryRejection>,
 ) -> Result<Json<ConversationList>, ApiError> {
     let env = app.environment_id();
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    list_conversations(&app.store, query.archived.unwrap_or(false))
-        .await
-        .map(Json)
-        .map_err(|error| ApiError::from_op(env, error))
+    list_conversations(
+        &app.store,
+        query.archived.unwrap_or(false),
+        reads_outcome(&headers),
+    )
+    .await
+    .map(Json)
+    .map_err(|error| ApiError::from_op(env, error))
 }
 
 pub async fn get_blocks(

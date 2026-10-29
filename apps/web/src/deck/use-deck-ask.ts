@@ -14,7 +14,7 @@ const askKey = chatKey("deck-ask");
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/* summary names the ask; older servers read blocks */
+/* fallback read once per change; null: none */
 export function useDeckAsk(row: ChatRow, wanted: boolean): DeckAsk | null {
   const session = useAppSession();
   const query = useQuery({

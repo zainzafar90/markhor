@@ -1,6 +1,6 @@
 import type { PendingAsk } from "../contract/conversation-outcome-contract.ts";
 
-/* what a Needs you chat is waiting on */
+/* what a needs-you chat waits on */
 export type ChatAsk =
   | { kind: "approval"; approvalId: string; summary: string }
   | { kind: "question"; summary: string };
@@ -13,7 +13,7 @@ export function askFromSummary(pending: PendingAsk): ChatAsk {
   return { kind: "question", summary: pending.summary };
 }
 
-/* the summary's ask wins; the fetched one serves older servers */
+/* summary ask wins; fetch serves older servers */
 export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): ChatAsk | null {
   return fromRow ?? fetched;
 }
