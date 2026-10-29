@@ -26,6 +26,13 @@ Source: https://github.com/zeronsh/comet. Zenro's mobile apps borrow structure a
 | `apps/ios/Zenro/Ask/QuestionViewModel.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
 | `apps/ios/Zenro/Ask/QuestionItemView.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
 | `apps/ios/Zenro/Design/ToastView.swift` | `apps/ios/Zeron/Design/Toast.swift` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/MainActivity.kt` | `apps/android/app/src/main/java/sh/zeron/android/MainActivity.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroApplication.kt` | `apps/android/app/src/main/java/sh/zeron/android/ZeronApplication.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/core/AppModel.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckScreen.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckCard.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/zenro/mobile/ask/AskQuestionSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/QuestionPanel.kt` |
 
 ```
 MIT License

@@ -6,19 +6,17 @@ plugins {
 
 val ndkRelease = "27.2.12479018"
 val repoRoot = rootProject.projectDir.resolve("../..").canonicalFile
-val coreOut = layout.buildDirectory.dir("generated/zenro-core").get().asFile
 val skipCore = providers.gradleProperty("zenroSkipCore").isPresent
 
-val buildCore by tasks.registering(Exec::class) {
-    description = "Builds crates/mobile-core for Android and generates Kotlin bindings."
-    val ndk = System.getenv("ANDROID_NDK_HOME")
-        ?: androidComponents.sdkComponents.sdkDirectory.get().dir("ndk/$ndkRelease").asFile.path
-    val libs = coreOut.resolve("jniLibs")
-    val skip = skipCore
-    workingDir = repoRoot
-    commandLine("bash", "scripts/android/build-core.sh", coreOut.path)
-    environment("ANDROID_NDK_HOME", ndk)
-    onlyIf { !skip || libs.walkTopDown().none { it.name == "libzenro_mobile.so" } }
+/* each variant gets its own core build; release never sees debug code */
+val coreProfiles = mapOf("debug" to "mobile", "release" to "mobile-dist")
+
+fun coreOut(variant: String) = layout.buildDirectory.dir("rustJniLibs/$variant").get().asFile
+
+val noticesOut = layout.buildDirectory.dir("generated/notices").get().asFile
+val copyNotices by tasks.registering(Copy::class) {
+    from(repoRoot.resolve("THIRD_PARTY_NOTICES.md"))
+    into(noticesOut)
 }
 
 android {
@@ -40,15 +38,45 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
-    sourceSets["main"].apply {
-        kotlin.directories.add(coreOut.resolve("kotlin").path)
-        jniLibs.directories.add(coreOut.resolve("jniLibs").path)
+    testOptions { unitTests.isReturnDefaultValues = true }
+
+    sourceSets["main"].assets.directories.add(noticesOut.path)
+
+    coreProfiles.keys.forEach { variant ->
+        sourceSets[variant].apply {
+            kotlin.directories.add(coreOut(variant).resolve("kotlin").path)
+            jniLibs.directories.add(coreOut(variant).resolve("jniLibs").path)
+        }
     }
 }
 
-tasks.named("preBuild") { dependsOn(buildCore) }
+coreProfiles.forEach { (variant, profile) ->
+    val name = variant.replaceFirstChar { it.uppercase() }
+    val out = coreOut(variant)
+
+    val buildCore = tasks.register<Exec>("buildCore$name") {
+        description = "Builds crates/mobile-core ($profile) for Android and generates Kotlin bindings."
+        val ndk = System.getenv("ANDROID_NDK_HOME")
+            ?: androidComponents.sdkComponents.sdkDirectory.get().dir("ndk/$ndkRelease").asFile.path
+        val skip = skipCore
+        workingDir = repoRoot
+        commandLine("bash", "scripts/android/build-core.sh", out.path)
+        environment("ANDROID_NDK_HOME", ndk)
+        environment("ZENRO_ANDROID_PROFILE", profile)
+        inputs.property("profile", profile)
+        onlyIf { !skip || out.resolve("jniLibs").walkTopDown().none { it.name == "libzenro_mobile.so" } }
+    }
+
+    tasks.matching { it.name == "pre${name}Build" }.configureEach { dependsOn(buildCore) }
+}
+
+tasks.named("preBuild") { dependsOn(copyNotices) }
+tasks.matching { it.name.endsWith("Assets") }.configureEach { dependsOn(copyNotices) }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -56,5 +84,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    testImplementation(libs.junit)
     implementation("${libs.jna.get()}@aar")
 }

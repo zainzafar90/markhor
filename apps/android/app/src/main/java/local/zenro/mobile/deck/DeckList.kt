@@ -1,0 +1,82 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.deck
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import local.zenro.mobile.core.InboxCard
+import local.zenro.mobile.core.InboxSnapshot
+import local.zenro.mobile.design.Design
+import local.zenro.mobile.design.Icon
+import local.zenro.mobile.design.TextKind
+import local.zenro.mobile.design.ZText
+
+@Composable
+fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, modifier: Modifier = Modifier) {
+    val rows = remember(inbox.cards) { deckRows(inbox.cards) }
+    var shelfOpen by rememberSaveable { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = modifier.navigationBarsPadding(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(rows, key = { it.key }) { row ->
+            when (row) {
+                is DeckRow.Header -> DeckSectionHeader(row.group.title, row.count)
+                is DeckRow.Item -> SwipeCard(row.card, nowMs, false, actions)
+            }
+        }
+
+        if (inbox.shelf.isNotEmpty()) {
+            item(key = "shelf-pill") {
+                DeckShelfPill(inbox.shelf.size, shelfOpen) { shelfOpen = !shelfOpen }
+            }
+        }
+
+        if (shelfOpen) {
+            items(inbox.shelf, key = { "shelf:${it.id}" }) { SwipeCard(it, nowMs, true, actions) }
+        }
+    }
+}
+
+@Composable
+private fun SwipeCard(card: InboxCard, nowMs: Long, shelved: Boolean, actions: DeckActions) {
+    val primary = if (shelved) {
+        SwipeAction("Unshelve", Icon.Inbox) { actions.unshelve(card) }
+    } else {
+        SwipeAction("Shelve", Icon.Archive) { actions.shelve(card) }
+    }
+    val seen = SwipeAction("Mark seen", Icon.Eye) { actions.markSeen(card) }
+
+    DeckSwipe(left = primary, right = seen) {
+        DeckCard(
+            card = card,
+            nowMs = nowMs,
+            shelved = shelved,
+            onOpen = { actions.open(card) },
+            onPeek = { actions.peek(card) },
+        )
+    }
+}
+
+@Composable
+private fun DeckSectionHeader(title: String, count: Int) {
+    local.zenro.mobile.design.ZText(
+        "$title · $count",
+        local.zenro.mobile.design.TextKind.MetaStrong,
+        Design.colors.muted,
+        Modifier.padding(start = 4.dp, top = 10.dp),
+    )
+}

@@ -1,0 +1,105 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.zenro.mobile.deck
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import local.zenro.mobile.app.SettingsSheet
+import local.zenro.mobile.app.Sheet
+import local.zenro.mobile.app.ZenroModel
+import local.zenro.mobile.app.userText
+import local.zenro.mobile.ask.AskApprovalSheet
+import local.zenro.mobile.ask.AskQuestionSheet
+import local.zenro.mobile.core.CoreException
+import local.zenro.mobile.core.InboxCard
+import local.zenro.mobile.usage.UsageSheet
+
+@Composable
+fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit) {
+    val inbox by model.inbox.collectAsState()
+    val usage by model.usage.collectAsState()
+    val scope = rememberCoroutineScope()
+    var refreshing by remember { mutableStateOf(false) }
+    var flash by remember { mutableStateOf<String?>(null) }
+    val nowMs = rememberNow()
+    val actions = rememberActions(model, onSheet) { flash = it }
+
+    NewAskHaptics(inbox.cards)
+    FlashClear(flash) { flash = null }
+
+    Column(Modifier.fillMaxSize()) {
+        DeckHeader(usage, inbox.connection, onUsage = { onSheet(Sheet.Usage) }, onSettings = { onSheet(Sheet.Settings) })
+
+        (flash ?: bannerText(inbox))?.let { DeckBanner(it) }
+
+        DeckRefresh(
+            refreshing = refreshing,
+            onRefresh = {
+                scope.launch {
+                    refreshing = true
+                    model.refresh().onFailure { flash = failureText(it) }
+                    refreshing = false
+                }
+            },
+        ) {
+            if (inbox.cards.isEmpty() && inbox.shelf.isEmpty()) {
+                DeckEmpty()
+            } else {
+                DeckList(inbox, nowMs, actions)
+            }
+        }
+    }
+
+    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, onClose = { onSheet(Sheet.None) })
+}
+
+@Composable
+private fun DeckSheets(model: ZenroModel, sheet: Sheet, cards: List<InboxCard>, actions: DeckActions, onClose: () -> Unit) {
+    val usage by model.usage.collectAsState()
+
+    when (sheet) {
+        Sheet.None -> Unit
+        Sheet.Usage -> UsageSheet(usage, onClose)
+        Sheet.Settings -> SettingsSheet(model, onClose)
+        is Sheet.Approval -> AskApprovalSheet(model, sheet.chatId, onClose)
+        is Sheet.Question -> AskQuestionSheet(model, sheet.chatId, onClose)
+        is Sheet.Peek -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckPeekSheet(it, actions, onClose) }
+    }
+}
+
+@Composable
+private fun rememberNow(): Long {
+    val now = remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now.longValue = System.currentTimeMillis()
+        }
+    }
+
+    return now.longValue
+}
+
+@Composable
+private fun FlashClear(flash: String?, clear: () -> Unit) {
+    LaunchedEffect(flash) {
+        if (flash != null) {
+            delay(4_000)
+            clear()
+        }
+    }
+}
+
+fun failureText(error: Throwable): String = (error as? CoreException)?.let(::userText) ?: "Something went wrong."
