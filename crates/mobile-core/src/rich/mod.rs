@@ -14,5 +14,7 @@ pub mod rich_model;
 pub mod rich_parse;
 #[path = "rich-parse-node.rs"]
 pub mod rich_parse_node;
+#[path = "rich-parse-tags.rs"]
+pub mod rich_parse_tags;
 #[path = "rich-stream.rs"]
 pub mod rich_stream;

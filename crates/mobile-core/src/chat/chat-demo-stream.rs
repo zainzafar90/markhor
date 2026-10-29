@@ -1,8 +1,11 @@
+use zenro_contract::event::RunEndStatus;
+
+use crate::chat::chat_notifier::ChatChange;
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use crate::chat::chat_ctx::ChatCtx;
-use crate::ffi::ffi_records_chat::{ChatChange, RowBody, RunEndKind};
+use crate::ffi::ffi_records_chat::{RowBody, RunEndKind};
 use crate::rich::rich_model::RichBlock;
 use crate::rich::rich_stream::RichStream;
 
@@ -35,6 +38,11 @@ fn step(ctx: &Arc<ChatCtx>, key: &str, blocks: Vec<RichBlock>, last: bool) -> bo
     }
 
     drop(state);
+
+    if last {
+        ctx.settle_summary(Some(RunEndStatus::Completed));
+    }
+
     ctx.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);
 
     true

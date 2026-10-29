@@ -143,6 +143,10 @@ fn queue_mode_always_queues_and_steer_follows_the_gate() {
     ));
     assert!(matches!(
         choose_send(&hidden, SendMode::Steer),
+        SendChoice::Blocked(_)
+    ));
+    assert!(matches!(
+        choose_send(&hidden, SendMode::Queue),
         SendChoice::Queue
     ));
 }

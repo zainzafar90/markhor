@@ -117,3 +117,36 @@ fn only_the_tail_block_is_reparsed_after_the_first_blocks_settle() {
 
     assert!(started.elapsed().as_millis() < 300);
 }
+
+#[test]
+fn span_boundaries_stay_exact_while_streaming() {
+    let text = "I found the flaky `assertion`. The sync test **reads the clock**, pinned in the fixture and";
+    let mut stream = RichStream::default();
+
+    for end in (0..=text.len()).filter(|at| text.is_char_boundary(*at)) {
+        let blocks = stream.render(&text[..end], true);
+        let Some(RichBlock::Paragraph { spans }) = blocks.first() else {
+            continue;
+        };
+
+        for span in spans.iter().filter(|span| span.code) {
+            assert_eq!(span.text.trim(), span.text, "{:?}", &text[..end]);
+        }
+    }
+
+    let done = stream.render(text, true);
+    let RichBlock::Paragraph { spans } = &done[0] else {
+        panic!("paragraph");
+    };
+
+    assert!(
+        spans
+            .iter()
+            .any(|span| span.code && span.text == "assertion")
+    );
+    assert!(
+        spans
+            .iter()
+            .any(|span| span.bold && span.text == "reads the clock")
+    );
+}

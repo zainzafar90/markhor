@@ -1,18 +1,20 @@
 use std::sync::Arc;
 
-use crate::chat::chat_demo_misc::demo_upload;
 use crate::chat::chat_demo_ops::{demo_remove_queued, demo_send, demo_send_now, demo_stop};
+use crate::chat::chat_demo_resolve::demo_resolve;
 use crate::chat::chat_handle::{ChatHandle, unavailable};
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records_composer::{SendMode, SendReceipt};
+use crate::ffi::ffi_records_composer::{SendMode, SendReceipt, SendResolution};
 
 #[uniffi::export]
 impl ChatHandle {
+    /* expected_run_id: the run the user saw; a mismatch is RunChanged */
     pub async fn send(
         &self,
         text: String,
         attachment_ids: Vec<String>,
         mode: SendMode,
+        expected_run_id: Option<String>,
     ) -> Result<SendReceipt, CoreError> {
         let ctx = Arc::clone(&self.ctx);
         let summary = ctx.summary().ok_or_else(unavailable)?;
@@ -20,7 +22,7 @@ impl ChatHandle {
 
         self.run(async move {
             if ctx.session.demo {
-                return demo_send(&ctx, &facts, &text, attachment_ids, mode);
+                return demo_send(&ctx, &facts, &text, attachment_ids, mode, expected_run_id);
             }
 
             Err(unavailable())
@@ -28,16 +30,33 @@ impl ChatHandle {
         .await
     }
 
-    /* a failed send goes again with its original command id */
-    pub async fn retry_send(&self, command_id: String) -> Result<SendReceipt, CoreError> {
+    /* Retry, MarkDone or Cancel, as the contract allows for the state */
+    pub async fn resolve_send(
+        &self,
+        command_id: String,
+        action: SendResolution,
+    ) -> Result<(), CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
         self.run(async move {
-            let _ = (&ctx, &command_id);
+            if ctx.session.demo {
+                return demo_resolve(&ctx, &command_id, action);
+            }
 
             Err(unavailable())
         })
         .await
+    }
+
+    /* kept from the first freeze; same as resolve_send with Retry */
+    pub async fn retry_send(&self, command_id: String) -> Result<SendReceipt, CoreError> {
+        self.resolve_send(command_id.clone(), SendResolution::Retry)
+            .await?;
+
+        Ok(SendReceipt {
+            command_id,
+            mode: SendMode::Queue,
+        })
     }
 
     pub fn remove_queued(&self, command_id: String) -> Result<(), CoreError> {
@@ -48,43 +67,18 @@ impl ChatHandle {
         Err(unavailable())
     }
 
-    pub async fn send_queued_now(&self, command_id: String) -> Result<(), CoreError> {
-        let ctx = Arc::clone(&self.ctx);
-
-        self.run(async move {
-            if ctx.session.demo {
-                return demo_send_now(&ctx, &command_id);
-            }
-
-            Err(unavailable())
-        })
-        .await
-    }
-
-    pub async fn stop(&self) -> Result<(), CoreError> {
-        let ctx = Arc::clone(&self.ctx);
-
-        self.run(async move {
-            if ctx.session.demo {
-                return demo_stop(&ctx);
-            }
-
-            Err(unavailable())
-        })
-        .await
-    }
-
-    pub async fn upload_attachment_bytes(
+    pub async fn send_queued_now(
         &self,
-        bytes: Vec<u8>,
-        name: String,
-        mime: String,
-    ) -> Result<String, CoreError> {
+        command_id: String,
+        expected_run_id: Option<String>,
+    ) -> Result<(), CoreError> {
         let ctx = Arc::clone(&self.ctx);
+        let summary = ctx.summary().ok_or_else(unavailable)?;
+        let facts = self.facts(&summary);
 
         self.run(async move {
             if ctx.session.demo {
-                return demo_upload(bytes.len() as u64, &name, &mime);
+                return demo_send_now(&ctx, &facts, &command_id, expected_run_id);
             }
 
             Err(unavailable())
@@ -92,50 +86,16 @@ impl ChatHandle {
         .await
     }
 
-    pub async fn upload_attachment_file(
-        &self,
-        file_path: String,
-        name: String,
-        mime: String,
-    ) -> Result<String, CoreError> {
+    pub async fn stop(&self, expected_run_id: String) -> Result<(), CoreError> {
         let ctx = Arc::clone(&self.ctx);
 
         self.run(async move {
-            if !ctx.session.demo {
-                return Err(unavailable());
-            }
-
-            let size = std::fs::metadata(&file_path)
-                .map_err(|_| CoreError::invalid("the file could not be read"))?
-                .len();
-
-            demo_upload(size, &name, &mime)
-        })
-        .await
-    }
-
-    pub async fn remove_attachment(&self, attachment_id: String) -> Result<(), CoreError> {
-        let ctx = Arc::clone(&self.ctx);
-
-        self.run(async move {
-            let _ = &attachment_id;
-
             if ctx.session.demo {
-                return Ok(());
+                return demo_stop(&ctx, &expected_run_id);
             }
 
             Err(unavailable())
         })
         .await
-    }
-
-    pub async fn attachment_bytes(
-        &self,
-        attachment_id: String,
-        thumbnail: bool,
-    ) -> Result<Vec<u8>, CoreError> {
-        let _ = (&attachment_id, thumbnail);
-
-        Err(CoreError::invalid("attachment bytes are not available yet"))
     }
 }
