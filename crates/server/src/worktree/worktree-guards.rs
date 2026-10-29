@@ -40,7 +40,7 @@ pub async fn keep_reasons(
         reasons.push(KeepReason::UnpushedCommits);
     }
 
-    if rules == Rules::Automatic && !is_merged(worktree).await {
+    if rules == Rules::Automatic && !is_merged(worktree).await? {
         reasons.push(KeepReason::NotMerged);
     }
 
@@ -78,7 +78,7 @@ pub async fn live_reasons(
         reasons.push(KeepReason::RunActive);
     }
 
-    if terminal {
+    if terminal || ctx.terminals.live_within(&folder) {
         reasons.push(KeepReason::TerminalOpen);
     }
 

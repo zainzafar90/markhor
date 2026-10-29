@@ -4,6 +4,8 @@ pub mod active_run_delivery;
 pub mod active_runs;
 #[path = "dispatch-claim.rs"]
 pub mod claim;
+#[path = "folder-admission.rs"]
+mod folder_admission;
 #[path = "folder-identity.rs"]
 pub mod folder_identity;
 #[path = "folder-locks.rs"]

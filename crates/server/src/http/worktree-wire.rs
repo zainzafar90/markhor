@@ -5,7 +5,16 @@ use zenro_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, Worktree
 use crate::op_error::OpError;
 
 pub fn modern(headers: &HeaderMap) -> bool {
-    headers
+    headers.get_all("accept").iter().any(|value| {
+        value.to_str().is_ok_and(|accept| {
+            accept.split(',').any(|media| {
+                media
+                    .split(';')
+                    .skip(1)
+                    .any(|part| part.trim() == "zenro-worktrees=1")
+            })
+        })
+    }) || headers
         .get("x-zenro-worktrees")
         .is_some_and(|value| value == "1")
 }

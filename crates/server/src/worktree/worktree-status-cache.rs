@@ -25,7 +25,7 @@ struct Entry {
 #[derive(Clone)]
 pub struct StatusCache {
     entries: Arc<Mutex<HashMap<WorktreeId, Entry>>>,
-    jobs: Arc<Semaphore>,
+    pub(crate) jobs: Arc<Semaphore>,
 }
 
 impl Default for StatusCache {
@@ -69,13 +69,18 @@ impl StatusCache {
             });
             let fresh = entry.record == record
                 && entry.at.is_some_and(|at| at.elapsed() < STATUS_FRESH_FOR);
-            let counts = if fresh {
+            let counts = if entry.record == record {
                 (entry.uncommitted, entry.unpushed)
             } else {
                 (None, None)
             };
 
             if !fresh && !entry.refreshing {
+                if entry.record != record {
+                    entry.uncommitted = None;
+                    entry.unpushed = None;
+                }
+
                 entry.record = record.clone();
                 entry.at = None;
                 entry.refreshing = true;

@@ -1,3 +1,8 @@
+import {
+  readStartedBy,
+  readPendingSwitchField,
+  readChatMoveField,
+} from "./conversation-optional-fields.ts";
 import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import {
@@ -6,11 +11,10 @@ import {
   readOptionalStr,
   readOptionalUuid,
   readUuid,
-  type Reader,
 } from "./contract-reader.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
-import { readPendingSwitch, type PendingSwitch } from "./handoff-contract.ts";
-import { readChatMove, type ChatMove } from "./transfer-link-contract.ts";
+import { type PendingSwitch } from "./handoff-contract.ts";
+import { type ChatMove } from "./transfer-link-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
@@ -136,34 +140,6 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       : { account_id: readUuid(summary, "account_id") }),
     ...readChatMoveField(summary, path),
   };
-}
-
-function readStartedBy(summary: Reader): { started_by?: string } {
-  if (summary.raw("started_by") === undefined) {
-    return {};
-  }
-
-  return { started_by: readUuid(summary, "started_by") };
-}
-
-function readPendingSwitchField(summary: Reader, path: string): { pending_switch?: PendingSwitch } {
-  const pending = summary.raw("pending_switch");
-
-  if (pending === undefined || pending === null) {
-    return {};
-  }
-
-  return { pending_switch: readPendingSwitch(pending, `${path}.pending_switch`) };
-}
-
-function readChatMoveField(summary: Reader, path: string): { chat_move?: ChatMove } {
-  const link = summary.raw("chat_move");
-
-  if (link === undefined || link === null) {
-    return {};
-  }
-
-  return { chat_move: readChatMove(link, `${path}.chat_move`) };
 }
 
 export function readConversationList(value: unknown): ConversationList {

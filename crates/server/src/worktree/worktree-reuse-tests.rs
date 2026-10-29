@@ -162,3 +162,28 @@ async fn stale_archive_state_cannot_resurrect_a_replaced_worktree() {
         .await
         .unwrap();
 }
+
+#[tokio::test]
+async fn reuse_refuses_unknown_merge_state() {
+    let world = world().await;
+
+    abandon(&world).await;
+    std::fs::write(world.folder.join("feature"), "feature").unwrap();
+    git(&world.folder, &["add", "feature"]);
+    git(&world.folder, &["commit", "-qm", "feature"]);
+    git(&world.project, &["checkout", "--detach"]);
+    git(&world.project, &["branch", "-D", "main"]);
+
+    let project = world
+        .ctx
+        .store
+        .read(move |conn| Ok(find_worktree(conn, world.id)?.unwrap().project_id))
+        .await
+        .unwrap();
+
+    assert!(
+        admit_reuse(&world.ctx, Some(world.id), project)
+            .await
+            .is_err()
+    );
+}

@@ -6,6 +6,8 @@ pub mod archive;
 pub mod controls;
 #[path = "conversation-create.rs"]
 pub mod create;
+#[path = "conversation-event.rs"]
+pub mod event;
 #[path = "conversation-existing.rs"]
 pub mod existing;
 #[path = "chat-folder.rs"]

@@ -156,7 +156,7 @@ async fn terminal_and_script_admission_refuses_a_held_folder() {
         .unwrap();
     let reached = std::sync::atomic::AtomicBool::new(false);
     let admitted = locks
-        .admit_unless_busy(async {
+        .admit_folders(async { Ok(vec!["/activity".into()]) }, async {
             reached.store(true, std::sync::atomic::Ordering::SeqCst);
         })
         .await;
@@ -164,5 +164,10 @@ async fn terminal_and_script_admission_refuses_a_held_folder() {
     assert!(admitted.is_err());
     assert!(!reached.load(std::sync::atomic::Ordering::SeqCst));
     drop(guard);
-    assert!(locks.admit_unless_busy(async { true }).await.unwrap());
+    assert!(
+        locks
+            .admit_folders(async { Ok(vec!["/activity".into()]) }, async { true })
+            .await
+            .unwrap()
+    );
 }

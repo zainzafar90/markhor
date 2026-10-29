@@ -5,6 +5,7 @@ use zenro_contract::worktree::Worktree;
 
 use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::repo::{commit_of, merged_into_base};
+use crate::op_error::OpError;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,7 +24,7 @@ fn pr_covers_worktree(pr: &PrFacts, local_head: &str, base_branch: &str) -> bool
 }
 
 /* ancestor of base, or its PR merged with this exact head */
-pub async fn is_merged(worktree: &Worktree) -> bool {
+pub async fn is_merged(worktree: &Worktree) -> Result<bool, OpError> {
     let dir = Path::new(&worktree.path);
     let local = merged_into_base(
         dir,
@@ -31,18 +32,18 @@ pub async fn is_merged(worktree: &Worktree) -> bool {
         &worktree.base_branch,
         &worktree.base_commit,
     )
-    .await;
+    .await?;
 
-    if matches!(local, Ok(true)) {
-        return true;
+    if local {
+        return Ok(true);
     }
 
     pr_merged(dir, worktree).await
 }
 
-async fn pr_merged(dir: &Path, worktree: &Worktree) -> bool {
+async fn pr_merged(dir: &Path, worktree: &Worktree) -> Result<bool, OpError> {
     let Some(number) = worktree.pr_number else {
-        return false;
+        return Ok(false);
     };
     let number = number.to_string();
     let args = [
@@ -52,23 +53,16 @@ async fn pr_merged(dir: &Path, worktree: &Worktree) -> bool {
         "--json",
         "state,headRefOid,baseRefName",
     ];
-    let output = match run(Tool::Gh, dir, &args, READ_STEP).await {
-        Ok(output) if output.success => output,
-        Ok(_) => return false,
-        Err(error) => {
-            tracing::info!(%error, "could not ask gh whether the PR merged");
+    let output = run(Tool::Gh, dir, &args, READ_STEP).await?;
 
-            return false;
-        }
-    };
-    let Ok(pr) = serde_json::from_str::<PrFacts>(&output.stdout) else {
-        return false;
-    };
-    let Ok(head) = commit_of(dir, &worktree.branch).await else {
-        return false;
-    };
+    if !output.success {
+        return Err(crate::git::command::failure(Tool::Gh, &args, &output).into());
+    }
 
-    pr_covers_worktree(&pr, &head, &worktree.base_branch)
+    let pr = serde_json::from_str::<PrFacts>(&output.stdout)?;
+    let head = commit_of(dir, &worktree.branch).await?;
+
+    Ok(pr_covers_worktree(&pr, &head, &worktree.base_branch))
 }
 
 #[cfg(test)]

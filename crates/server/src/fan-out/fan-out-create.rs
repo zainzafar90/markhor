@@ -38,7 +38,30 @@ pub async fn create_group(app: &App, body: CreateChatGroup) -> Result<ChatGroupR
     let settings = (config, copy_paths);
     let prepared = prepare(app, &body, &plan, &checked, &settings).await;
 
-    crate::fan_out::commit::commit(app, body, plan, checked, prepared).await
+    let rollback: Vec<_> = prepared
+        .iter()
+        .filter_map(|(_, outcome)| match outcome {
+            Prepared::Ready(Some(added)) if added.created => Some(added.clone()),
+            _ => None,
+        })
+        .collect();
+    let project_path = checked.project.as_ref().map(|project| project.path.clone());
+    let result = crate::fan_out::commit::commit(app, body, plan, checked, prepared).await;
+
+    if result.is_err()
+        && let Some(project) = project_path
+    {
+        for added in rollback {
+            crate::worktree::add_rollback::rollback_created(
+                &app.worktrees,
+                Path::new(&project),
+                &added,
+            )
+            .await?;
+        }
+    }
+
+    result
 }
 
 async fn prepare(

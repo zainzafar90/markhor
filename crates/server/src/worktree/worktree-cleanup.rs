@@ -20,19 +20,20 @@ pub async fn apply_rules(
     dry_run: bool,
 ) -> Result<CleanupReport, OpError> {
     let settings = ctx.store.read(|conn| load_rules(conn)).await?;
-    let decided: Vec<(Worktree, Option<CleanupReason>)> = futures::stream::iter(records)
-        .map(|record| {
-            let settings = &settings;
+    let decided: Vec<(Worktree, Result<Option<CleanupReason>, OpError>)> =
+        futures::stream::iter(records)
+            .map(|record| {
+                let settings = &settings;
 
-            async move {
-                let reason = reason_for(&record, settings).await;
+                async move {
+                    let reason = reason_for(&record, settings).await;
 
-                (record, reason)
-            }
-        })
-        .buffered(GIT_PARALLEL)
-        .collect()
-        .await;
+                    (record, reason)
+                }
+            })
+            .buffered(GIT_PARALLEL)
+            .collect()
+            .await;
     let mut report = CleanupReport {
         environment_id: ctx.store.meta().environment_id,
         dry_run,
@@ -41,6 +42,8 @@ pub async fn apply_rules(
     };
 
     for (record, reason) in decided {
+        let reason = reason?;
+
         if record.state == WorktreeState::Active && reason == Some(CleanupReason::Merged) {
             mark_merged(ctx, record, dry_run).await;
 
@@ -62,18 +65,23 @@ pub async fn apply_rules(
 }
 
 /* idle only for settled chats */
-async fn reason_for(record: &Worktree, settings: &Settings) -> Option<CleanupReason> {
-    if is_merged(record).await {
-        return Some(CleanupReason::Merged);
+async fn reason_for(
+    record: &Worktree,
+    settings: &Settings,
+) -> Result<Option<CleanupReason>, OpError> {
+    if is_merged(record).await? {
+        return Ok(Some(CleanupReason::Merged));
     }
 
-    let days = settings.idle_days?;
+    let Some(days) = settings.idle_days else {
+        return Ok(None);
+    };
 
     if record.state == WorktreeState::Active {
-        return None;
+        return Ok(None);
     }
 
-    idle_enough(idle_for(record).await, days).then_some(CleanupReason::Idle)
+    Ok(idle_enough(idle_for(record).await, days).then_some(CleanupReason::Idle))
 }
 
 async fn settle(

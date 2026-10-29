@@ -59,7 +59,12 @@ pub async fn rerun_setup(
     conversation: ConversationId,
 ) -> Result<WorktreeSetup, OpError> {
     folders
-        .admit_unless_busy(rerun_admitted(store, runner, conversation))
+        .admit_chat(
+            store,
+            conversation,
+            None,
+            rerun_admitted(store, runner, conversation),
+        )
         .await?
 }
 

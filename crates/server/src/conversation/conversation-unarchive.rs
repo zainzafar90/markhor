@@ -16,32 +16,37 @@ pub async fn unarchive_conversation(
     let meta = store.meta();
 
     folders
-        .admit_unless_busy(store.write(move |tx| {
-            refuse_if_leaving(tx, conversation_id)?;
+        .admit_chat(
+            store,
+            conversation_id,
+            None,
+            store.write(move |tx| {
+                refuse_if_leaving(tx, conversation_id)?;
 
-            if archived_at(tx, conversation_id)?.is_none() {
-                return Ok(archive_reply(
+                if archived_at(tx, conversation_id)?.is_none() {
+                    return Ok(archive_reply(
+                        meta.environment_id,
+                        conversation_id,
+                        true,
+                        false,
+                    ));
+                }
+
+                set_archived(tx, meta, conversation_id, false)?;
+
+                if let Some(worktree) = live_worktree_of(tx, conversation_id)?
+                    && worktree.state == WorktreeState::Abandoned
+                {
+                    change_state(tx, meta, &worktree, WorktreeState::Active)?;
+                }
+
+                Ok(archive_reply(
                     meta.environment_id,
                     conversation_id,
-                    true,
                     false,
-                ));
-            }
-
-            set_archived(tx, meta, conversation_id, false)?;
-
-            if let Some(worktree) = live_worktree_of(tx, conversation_id)?
-                && worktree.state == WorktreeState::Abandoned
-            {
-                change_state(tx, meta, &worktree, WorktreeState::Active)?;
-            }
-
-            Ok(archive_reply(
-                meta.environment_id,
-                conversation_id,
-                false,
-                false,
-            ))
-        }))
+                    false,
+                ))
+            }),
+        )
         .await?
 }

@@ -120,3 +120,27 @@ async fn status_refreshes_share_the_eight_job_budget() {
 
     drop(permits);
 }
+
+#[tokio::test]
+async fn expired_counts_stay_visible_while_refreshing() {
+    let world = world().await;
+    let id = world.id;
+    let record = world
+        .ctx
+        .store
+        .read(move |conn| find_worktree(conn, id))
+        .await
+        .unwrap()
+        .unwrap();
+
+    measured(&world, &record, Some(0)).await;
+    tokio::time::sleep(STATUS_FRESH_FOR).await;
+
+    let status = world
+        .ctx
+        .statuses
+        .snapshot(vec![record], &world.ctx.sizes)
+        .remove(0);
+
+    assert_eq!((status.uncommitted, status.unpushed), (Some(0), Some(0)));
+}

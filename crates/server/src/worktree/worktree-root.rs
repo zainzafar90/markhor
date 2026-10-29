@@ -12,7 +12,7 @@ pub fn folder_for(
     project_id: ProjectId,
     chat: ConversationId,
     config: &WorktreeConfig,
-) -> Result<PathBuf, OpError> {
+) -> Result<crate::worktree::root_pin::PinnedWorktree, OpError> {
     let configured = config
         .root
         .clone()
@@ -36,7 +36,10 @@ pub fn folder_for(
         require_managed(&folder, &[root])?;
     }
 
-    Ok(folder)
+    Ok(crate::worktree::root_pin::PinnedWorktree {
+        parent,
+        name: chat.to_string(),
+    })
 }
 
 /* `~/` expands; the result is canonical, never a filesystem root or inside .git */

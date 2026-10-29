@@ -41,7 +41,8 @@ fn read_source(project: &Dir, relative: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
-/* never follows a symlink: not the file, not a parent */
+/* never follows a symlink: */
+/* not the file, not a parent */
 pub fn copy_one(
     project: &Dir,
     folder: &Dir,

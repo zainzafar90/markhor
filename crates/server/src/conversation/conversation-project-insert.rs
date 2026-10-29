@@ -19,7 +19,8 @@ use crate::worktree::reuse::{claim_worktree, require_free};
 use crate::worktree::row::insert_worktree;
 use crate::worktree::setup_steps::save_copy;
 
-/* rows and events for one project chat; never commits */
+/* rows and events for one project chat; */
+/* never commits */
 pub fn insert_project_chat(
     tx: &Connection,
     meta: EnvironmentMeta,

@@ -17,7 +17,6 @@ use crate::files::cache::FileCache;
 use crate::mcp::sessions::McpSessions;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
-use crate::preview::{registry::Previews, slot::Limits};
 use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
@@ -77,10 +76,10 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let file_edits = load_file_edits(&config.data_dir)?;
     let local_only = !config.terminal.public_bind;
-    let previews = Previews::new(
-        local_only.then_some(config.bind.ip()),
-        config.data_dir.clone(),
-        Limits::default(),
+    let previews = crate::server_start_background::start_previews(
+        local_only,
+        config.bind,
+        &config.data_dir,
         shutdown_rx.clone(),
     );
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);

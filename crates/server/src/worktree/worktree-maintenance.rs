@@ -22,8 +22,20 @@ pub async fn maintain_worktrees(ctx: WorktreeCtx, mut shutdown: watch::Receiver<
         }
 
         tokio::select! {
-            _ = tokio::time::sleep(Duration::from_secs(30)) => {}
+            _ = tokio::time::sleep(cleanup_interval()) => {}
             _ = shutdown.changed() => return,
         }
+    }
+}
+
+pub fn cleanup_interval() -> Duration {
+    Duration::from_secs(21_600)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn full_cleanup_waits_at_least_six_hours() {
+        assert!(super::cleanup_interval() >= std::time::Duration::from_secs(21_600));
     }
 }

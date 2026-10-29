@@ -12,7 +12,12 @@ pub async fn submit_command(
     body: SubmitCommand,
 ) -> Result<AcceptedReply, OpError> {
     ctx.folders
-        .admit_unless_busy(submit_admitted(ctx, conversation_id, body))
+        .admit_chat(
+            &ctx.store,
+            conversation_id,
+            Some(body.command_id),
+            submit_admitted(ctx, conversation_id, body),
+        )
         .await?
 }
 

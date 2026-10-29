@@ -16,6 +16,8 @@ pub mod input;
 pub mod notice;
 #[path = "schedule-ops.rs"]
 pub mod ops;
+#[path = "schedule-pending.rs"]
+pub mod pending;
 #[path = "schedule-reads.rs"]
 pub mod reads;
 #[path = "schedule-resume.rs"]
@@ -26,6 +28,8 @@ pub mod run_now;
 pub mod run_row;
 #[path = "schedule-send.rs"]
 pub mod send;
+#[path = "schedule-send-retry.rs"]
+pub mod send_retry;
 #[path = "schedule-settle.rs"]
 pub mod settle;
 #[path = "schedule-task-row.rs"]

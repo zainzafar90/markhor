@@ -14,6 +14,40 @@ pub async fn unpushed_counts(
     records: &[Worktree],
     jobs: Arc<Semaphore>,
 ) -> HashMap<WorktreeId, Option<u32>> {
+    let batch = match records.first() {
+        Some(record) => crate::git::version::batch_counts_available(Path::new(&record.path))
+            .await
+            .unwrap_or(false),
+        None => return HashMap::new(),
+    };
+
+    counts_for_version(records, jobs, batch).await
+}
+
+async fn counts_for_version(
+    records: &[Worktree],
+    jobs: Arc<Semaphore>,
+    batch: bool,
+) -> HashMap<WorktreeId, Option<u32>> {
+    if !batch {
+        return futures::stream::iter(records.to_vec())
+            .map(|record| {
+                let jobs = jobs.clone();
+
+                async move {
+                    let Ok(_permit) = jobs.acquire_owned().await else {
+                        return (record.worktree_id, None);
+                    };
+                    let count = legacy_unpushed(&record).await.ok();
+
+                    (record.worktree_id, count)
+                }
+            })
+            .buffered(GIT_PARALLEL)
+            .collect()
+            .await;
+    }
+
     let mut groups: HashMap<(ProjectId, String), Vec<Worktree>> = HashMap::new();
 
     for record in records {
@@ -43,6 +77,30 @@ pub async fn unpushed_counts(
         .await;
 
     batches.into_iter().flatten().collect()
+}
+
+async fn legacy_unpushed(record: &Worktree) -> Result<u32, crate::git::command::ToolError> {
+    let dir = Path::new(&record.path);
+    let reference = format!("refs/heads/{}", record.branch);
+    let upstream = git(dir, &["for-each-ref", "--format=%(upstream)", &reference]).await?;
+    let against = if upstream.is_empty() {
+        &record.base_branch
+    } else {
+        &upstream
+    };
+    let count = git(
+        dir,
+        &[
+            "rev-list",
+            "--count",
+            &format!("{against}..{}", record.branch),
+        ],
+    )
+    .await?;
+
+    count
+        .parse()
+        .map_err(|_| crate::git::command::ToolError::Failed("invalid ahead count".into()))
 }
 
 async fn read_group(records: Vec<Worktree>) -> Vec<(WorktreeId, Option<u32>)> {
@@ -100,62 +158,5 @@ fn parse_count(line: &str) -> Option<(&str, Option<u32>)> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{parse_count, unpushed_counts};
-
-    use std::sync::Arc;
-    use tokio::sync::Semaphore;
-
-    use crate::worktree::move_test_world::{git, world};
-    use crate::worktree::row::find_worktree;
-
-    #[test]
-    fn upstream_counts_take_precedence_over_base_and_gone_is_unknown() {
-        assert_eq!(parse_count("a\t\t\t3 2"), Some(("a", Some(3))));
-        assert_eq!(
-            parse_count("a\torigin/a\tahead 2, behind 1\t8 4"),
-            Some(("a", Some(2)))
-        );
-        assert_eq!(
-            parse_count("a\torigin/a\tbehind 1\t8 4"),
-            Some(("a", Some(0)))
-        );
-        assert_eq!(parse_count("a\torigin/a\tgone\t8 4"), Some(("a", None)));
-    }
-
-    #[tokio::test]
-    async fn batch_counts_follow_real_branch_commits_and_missing_bases_are_unknown() {
-        let world = world().await;
-        let id = world.id;
-        let mut record = world
-            .ctx
-            .store
-            .read(move |conn| find_worktree(conn, id))
-            .await
-            .unwrap()
-            .unwrap();
-
-        git(&world.project, &["tag", "zenro/test"]);
-
-        assert_eq!(
-            unpushed_counts(&[record.clone()], Arc::new(Semaphore::new(8))).await[&id],
-            Some(0)
-        );
-
-        std::fs::write(world.folder.join("feature"), "done\n").unwrap();
-        git(&world.folder, &["add", "-A"]);
-        git(&world.folder, &["commit", "-qm", "feature"]);
-
-        assert_eq!(
-            unpushed_counts(&[record.clone()], Arc::new(Semaphore::new(8))).await[&id],
-            Some(1)
-        );
-
-        record.base_branch = "missing".into();
-
-        assert_eq!(
-            unpushed_counts(&[record], Arc::new(Semaphore::new(8))).await[&id],
-            None
-        );
-    }
-}
+#[path = "worktree-status-batch-tests.rs"]
+mod tests;

@@ -65,3 +65,17 @@ fn legacy_stream_filters_only_the_new_folder_event() {
     assert!(visible_event(false, title).unwrap());
     assert!(visible_event(false, "invalid").is_err());
 }
+
+#[test]
+fn accept_parameters_negotiate_without_new_cors_headers() {
+    let mut headers = axum::http::HeaderMap::new();
+
+    for accept in [
+        "application/json; zenro-worktrees=1",
+        "text/event-stream; zenro-worktrees=1",
+    ] {
+        headers.insert("accept", accept.parse().unwrap());
+
+        assert!(super::modern(&headers));
+    }
+}

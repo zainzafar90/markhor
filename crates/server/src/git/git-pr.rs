@@ -42,8 +42,6 @@ pub async fn pr_action(
         return Err(OpError::invalid("a pull request needs a GitHub remote"));
     }
 
-    let base = base_branch(&chat, &dir, remote.as_deref()).await?;
-
     require_gh(&dir).await?;
 
     if let Some(pr) = open_one(&dir, &branch).await? {
@@ -51,6 +49,8 @@ pub async fn pr_action(
 
         return Ok(reply(ctx.env(), &chat, &branch, false, pr));
     }
+
+    let base = base_branch(&chat, &dir, remote.as_deref()).await?;
 
     if facts.upstream.is_none() || facts.ahead.unwrap_or(0) > 0 {
         return Err(OpError::invalid(

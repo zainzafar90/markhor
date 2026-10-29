@@ -1,0 +1,41 @@
+.deck-ask-text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.deck-ask-foot {
+  gap: 6px;
+}
+
+.deck-ask-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.deck-ask-button {
+  height: 24px;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-button);
+  background: var(--bg-subtle);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.deck-ask-button:disabled {
+  opacity: 0.5;
+}
+
+.deck-ask-error {
+  color: var(--tone-red);
+  font-size: var(--text-xs);
+}

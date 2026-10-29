@@ -4,10 +4,13 @@ import { test } from "node:test";
 import { createHttpCall, json } from "./http-call.ts";
 import { openEventStream } from "./event-stream.ts";
 
-test("http requests advertise worktree wire support", async () => {
+test("http capability negotiation stays inside the legacy cors allowlist", async () => {
   let capability: string | null = null;
   const call = createHttpCall({ baseUrl: "", token: () => null }, async (_url, init) => {
-    capability = new Headers(init?.headers).get("X-Zenro-Worktrees");
+    const headers = new Headers(init?.headers);
+
+    assert.equal(headers.has("X-Zenro-Worktrees"), false);
+    capability = headers.get("Accept");
 
     return new Response("{}");
   });
@@ -17,17 +20,19 @@ test("http requests advertise worktree wire support", async () => {
     "/v1/worktrees",
     json((value) => value),
   );
-  assert.equal(capability, "1");
+  assert.equal(capability, "application/json; zenro-worktrees=1");
 });
 
-test("event streams advertise worktree wire support", async () => {
-  const { promise, resolve } = Promise.withResolvers<string | null>();
+test("event capability negotiation stays inside the legacy cors allowlist", async () => {
+  const { promise, resolve } = Promise.withResolvers<Headers>();
   const stop = openEventStream({
     baseUrl: "",
     token: () => null,
     after: 0,
     fetch: async (_url, init) => {
-      resolve(new Headers(init?.headers).get("X-Zenro-Worktrees"));
+      const headers = new Headers(init?.headers);
+
+      resolve(headers);
 
       return new Response("", { status: 401 });
     },
@@ -40,6 +45,9 @@ test("event streams advertise worktree wire support", async () => {
     },
   });
 
-  assert.equal(await promise, "1");
+  const headers = await promise;
+
   stop();
+  assert.equal(headers.has("X-Zenro-Worktrees"), false);
+  assert.equal(headers.get("Accept"), "text/event-stream; zenro-worktrees=1");
 });

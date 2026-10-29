@@ -59,3 +59,27 @@ async fn legacy_stream_skips_folder_events_and_modern_stream_receives_them() {
     )));
     assert_eq!(old.last().unwrap().seq, seq);
 }
+
+#[tokio::test]
+async fn a_legacy_one_shot_list_returns_real_counts_without_polling() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+    let project = open_project(&client, &repo).await;
+    let (_, created) = worktree_chat(&client, project).await;
+
+    std::fs::write(
+        std::path::Path::new(created["cwd"].as_str().unwrap()).join("dirty"),
+        "work",
+    )
+    .unwrap();
+
+    let list = client
+        .get(&format!("/v1/worktrees?project_id={project}"))
+        .await;
+
+    assert_eq!(list.status, 200);
+    assert_eq!(list.value()["worktrees"][0]["uncommitted"], 1);
+    assert_eq!(list.value()["worktrees"][0]["unpushed"], 0);
+}

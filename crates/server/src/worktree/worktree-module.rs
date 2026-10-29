@@ -1,5 +1,7 @@
 #[path = "worktree-add.rs"]
 pub mod add;
+#[path = "worktree-add-rollback.rs"]
+pub mod add_rollback;
 #[path = "worktree-base.rs"]
 pub mod base;
 #[path = "worktree-base-fallback.rs"]
@@ -16,6 +18,8 @@ pub mod cleanup_run;
 pub mod config;
 #[path = "worktree-config-set.rs"]
 pub mod config_set;
+#[path = "worktree-create.rs"]
+pub mod create;
 #[path = "worktree-ctx.rs"]
 pub mod ctx;
 #[path = "worktree-dependents.rs"]
@@ -30,6 +34,8 @@ pub mod folder;
 pub mod force;
 #[path = "worktree-guards.rs"]
 pub mod guards;
+#[path = "worktree-legacy-status.rs"]
+pub mod legacy_status;
 #[path = "worktree-list.rs"]
 pub mod list;
 #[path = "worktree-maintenance.rs"]
@@ -58,6 +64,8 @@ pub mod replace;
 pub mod reuse;
 #[path = "worktree-root.rs"]
 pub mod root;
+#[path = "worktree-root-pin.rs"]
+pub mod root_pin;
 #[path = "worktree-row.rs"]
 pub mod row;
 #[path = "worktree-setup-run.rs"]
@@ -151,3 +159,27 @@ mod reuse_replay_tests;
 #[cfg(test)]
 #[path = "worktree-ignored-removal-tests.rs"]
 mod ignored_removal_tests;
+
+#[cfg(test)]
+#[path = "worktree-root-swap-tests.rs"]
+mod root_swap_tests;
+
+#[cfg(test)]
+#[path = "worktree-debug-performance-tests.rs"]
+mod debug_performance_tests;
+
+#[cfg(test)]
+#[path = "worktree-folder-admission-tests.rs"]
+mod folder_admission_tests;
+
+#[cfg(test)]
+#[path = "worktree-terminal-cwd-tests.rs"]
+mod terminal_cwd_tests;
+
+#[cfg(test)]
+#[path = "worktree-review-probe-tests.rs"]
+mod review_probe_tests;
+
+#[cfg(test)]
+#[path = "worktree-creation-admission-tests.rs"]
+mod creation_admission_tests;

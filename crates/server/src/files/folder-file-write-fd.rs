@@ -1,3 +1,6 @@
+#[path = "folder-file-pinned-command.rs"]
+mod pinned_command;
+
 use std::ffi::{CString, OsStr};
 use std::fs::File;
 use std::io;
@@ -190,10 +193,5 @@ impl Dir {
         let flags = if folder { libc::AT_REMOVEDIR } else { 0 };
 
         checked(unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), flags) }).map(drop)
-    }
-
-    /* a rename survives a crash after this */
-    pub fn sync(&self) -> io::Result<()> {
-        self.fd.try_clone().map(File::from)?.sync_all()
     }
 }

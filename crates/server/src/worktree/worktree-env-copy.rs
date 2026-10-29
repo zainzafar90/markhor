@@ -86,10 +86,33 @@ pub fn copy_env_files(project: &Path, folder: &Path, paths: &[String]) -> CopyRe
             return report;
         }
     };
+    copy_pinned(&source, &target, paths)
+}
+
+pub fn copy_env_to_pinned(
+    project: &Path,
+    target: &crate::files::write_fd::Dir,
+    paths: &[String],
+) -> CopyReport {
+    match pin_folder(project) {
+        Ok(source) => copy_pinned(&source, target, paths),
+        Err(error) => CopyReport {
+            copied: Vec::new(),
+            skipped: vec![format!("copy refused ({error})")],
+        },
+    }
+}
+
+fn copy_pinned(
+    source: &crate::files::write_fd::Dir,
+    target: &crate::files::write_fd::Dir,
+    paths: &[String],
+) -> CopyReport {
+    let mut report = CopyReport::default();
     let mut candidates = std::collections::BTreeSet::new();
 
     for text in paths {
-        for relative in expand(project, text) {
+        for relative in expand(source.path(), text) {
             candidates.insert(relative);
 
             if candidates.len() > MAX_ENTRIES {
@@ -109,7 +132,7 @@ pub fn copy_env_files(project: &Path, folder: &Path, paths: &[String]) -> CopyRe
     for relative in candidates.into_iter().take(MAX_ENTRIES) {
         let label = relative.to_string_lossy().into_owned();
 
-        match copy_one(&source, &target, &relative, &mut remaining) {
+        match copy_one(source, target, &relative, &mut remaining) {
             Ok(()) => report.copied.push(label),
             Err(reason) => report.skipped.push(format!("{label} ({reason})")),
         }
@@ -119,43 +142,8 @@ pub fn copy_env_files(project: &Path, folder: &Path, paths: &[String]) -> CopyRe
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn copies_plain_files_and_skips_symlinks_and_big_ones() {
-        let dir = tempfile::tempdir().unwrap();
-        let project = dir.path().join("p");
-        let folder = dir.path().join("f");
-
-        std::fs::create_dir_all(&project).unwrap();
-        std::fs::create_dir_all(&folder).unwrap();
-
-        let project = std::fs::canonicalize(project).unwrap();
-        let folder = std::fs::canonicalize(folder).unwrap();
-
-        std::fs::write(project.join(".env"), "A=1\n").unwrap();
-        std::fs::write(project.join(".env.local"), "B=2\n").unwrap();
-        std::fs::write(project.join("big.env"), vec![0u8; 2 * 1024 * 1024]).unwrap();
-        std::fs::write(dir.path().join("secret"), "x").unwrap();
-        std::os::unix::fs::symlink(dir.path().join("secret"), project.join(".env.link")).unwrap();
-
-        let paths = vec![".env*".to_owned(), "big.env".to_owned()];
-        let report = copy_env_files(&project, &folder, &paths);
-
-        assert_eq!(report.copied, vec![".env", ".env.local"]);
-        assert_eq!(report.skipped.len(), 2);
-        assert!(!folder.join(".env.link").exists());
-        assert!(!folder.join("big.env").exists());
-    }
-
-    #[test]
-    fn copy_paths_must_stay_relative() {
-        assert!(require_copy_paths(&[".env".to_owned()]).is_ok());
-        assert!(require_copy_paths(&["../x".to_owned()]).is_err());
-        assert!(require_copy_paths(&["/etc/passwd".to_owned()]).is_err());
-    }
-}
+#[path = "worktree-env-copy-tests.rs"]
+mod tests;
 
 #[cfg(test)]
 #[path = "worktree-filesystem-safety-tests.rs"]

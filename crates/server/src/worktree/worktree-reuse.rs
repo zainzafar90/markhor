@@ -150,7 +150,7 @@ async fn admit_candidate(
         .await?;
 
     if crate::worktree::status::uncommitted_of(&old).await? > 0
-        || crate::worktree::merged::is_merged(&old).await
+        || crate::worktree::merged::is_merged(&old).await?
         || !crate::worktree::guards::live_reasons(ctx, &old)
             .await?
             .is_empty()

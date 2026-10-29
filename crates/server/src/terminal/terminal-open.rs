@@ -38,7 +38,12 @@ pub async fn open_terminal(
     body: OpenTerminal,
 ) -> Result<Opened, OpError> {
     folders
-        .admit_unless_busy(open_admitted(terminals, store, conversation, owner, body))
+        .admit_chat(
+            store,
+            conversation,
+            None,
+            open_admitted(terminals, store, conversation, owner, body),
+        )
         .await?
 }
 

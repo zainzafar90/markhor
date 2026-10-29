@@ -5,18 +5,16 @@ use zenro_contract::ids::{ConversationId, ProjectId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::worktree_base::BaseFetch;
 
-use crate::git::command::{PUBLISH_STEP, Tool, run};
-use crate::git::repo::{branch_exists, common_dir, current_branch, git};
+use crate::git::repo::{common_dir, current_branch, git};
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
 use crate::worktree::base::{ResolvedBase, resolve_base};
-use crate::worktree::branch_name::{branch_name, short_id, with_suffix};
+use crate::worktree::branch_name::short_id;
 use crate::worktree::config::WorktreeConfig;
-use crate::worktree::env_copy::{CopyReport, copy_env_files};
+use crate::worktree::env_copy::CopyReport;
 use crate::worktree::root::folder_for as root_folder;
 
 const EXCLUDE_LINE: &str = ".zenro-worktrees/";
-const MAX_BRANCH_TRIES: u32 = 20;
 
 #[derive(Clone)]
 pub struct AddedWorktree {
@@ -64,14 +62,21 @@ pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpEr
 
     exclude_worktrees(project).await?;
 
-    let created = !folder.exists();
+    let created = !folder.path()?.exists();
     let (branch, base_commit) = match created {
-        true => (create(&request, &base, &folder).await?, base.commit.clone()),
-        false => adopt(project, &folder, &base).await?,
+        true => (
+            crate::worktree::create::create(&request, &base, &folder).await?,
+            base.commit.clone(),
+        ),
+        false => adopt(project, &folder.path()?, &base).await?,
     };
-    let folder = std::fs::canonicalize(&folder)
+    let target = folder.folder()?;
+    let folder = target
+        .current_path()
         .map_err(|error| OpError::Persistence(format!("worktree folder: {error}")))?;
-    let copy = created.then(|| copy_env_files(project, &folder, request.copy_paths));
+    let copy = created.then(|| {
+        crate::worktree::env_copy::copy_env_to_pinned(project, &target, request.copy_paths)
+    });
 
     Ok(AddedWorktree {
         folder: path_text(&folder)?,
@@ -82,47 +87,6 @@ pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpEr
         fetch: base.fetch,
         copy,
     })
-}
-
-/* a taken name gets -2, -3; losing a race moves on the same way */
-async fn create(
-    request: &AddRequest<'_>,
-    base: &ResolvedBase,
-    folder: &Path,
-) -> Result<String, OpError> {
-    let first = branch_name(
-        request.config.prefix(),
-        request.title,
-        request.conversation_id,
-    );
-    let target = path_text(folder)?;
-
-    for attempt in 1..=MAX_BRANCH_TRIES {
-        let branch = with_suffix(&first, attempt);
-
-        if branch_exists(request.project, &branch).await? {
-            continue;
-        }
-
-        let args = ["worktree", "add", "-b", &branch, &target, &base.commit];
-        let output = run(Tool::Git, request.project, &args, PUBLISH_STEP).await?;
-
-        if output.success {
-            return Ok(branch);
-        }
-
-        if !branch_exists(request.project, &branch).await? {
-            return Err(OpError::rejected(
-                ErrorCode::GitFailed,
-                format!("git worktree add failed: {}", output.stderr.trim()),
-            ));
-        }
-    }
-
-    Err(OpError::rejected(
-        ErrorCode::GitFailed,
-        "could not find a free branch name",
-    ))
 }
 
 /* a retry after a crash reuses its folder */

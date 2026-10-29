@@ -111,6 +111,12 @@ pub async fn create_project_chat(
         }
     };
 
+    let admission = added
+        .as_ref()
+        .map(|added| added.folder.clone())
+        .unwrap_or_else(|| project.path.clone());
+    let rollback = added.clone().filter(|added| added.created);
+    let project_path = project.path.clone();
     let scripts = ctx.scripts.clone();
     let reusing = body.reuse_worktree.is_some();
     let writing = ctx.store.write_then(
@@ -130,10 +136,30 @@ pub async fn create_project_chat(
             }
         },
     );
-    let (reply, _) = if reusing {
-        writing.await?
+    let result = if reusing {
+        writing.await
     } else {
-        ctx.worktrees.folders.admit_unless_busy(writing).await??
+        ctx.worktrees
+            .folders
+            .admit_folders(async { Ok(vec![admission]) }, writing)
+            .await
+            .and_then(|result| result)
+    };
+
+    let (reply, _) = match result {
+        Ok(reply) => reply,
+        Err(error) => {
+            if let Some(added) = rollback {
+                crate::worktree::add_rollback::rollback_created(
+                    ctx.worktrees,
+                    Path::new(&project_path),
+                    &added,
+                )
+                .await?;
+            }
+
+            return Err(error);
+        }
     };
 
     Ok(reply)

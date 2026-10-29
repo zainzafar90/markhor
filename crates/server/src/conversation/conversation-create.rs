@@ -17,7 +17,7 @@ use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
 use crate::conversation::project::create_project_chat;
 use crate::conversation::settings::requested_subagents;
-use crate::journal::append::{NewEvent, append, now};
+use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::scripts::runner::ScriptRunner;
@@ -69,25 +69,36 @@ pub async fn create_conversation(
     let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();
 
+    let admission = body.cwd.clone().unwrap_or_else(|| {
+        data_dir
+            .join("scratch")
+            .join(body.conversation_id.to_string())
+            .to_string_lossy()
+            .into_owned()
+    });
+
     ctx.worktrees
         .folders
-        .admit_unless_busy(ctx.store.write(move |tx| {
-            if let Some(reply) = replay(tx, meta, &body, harness)? {
-                return Ok(reply);
-            }
+        .admit_folders(
+            async { Ok(vec![admission]) },
+            ctx.store.write(move |tx| {
+                if let Some(reply) = replay(tx, meta, &body, harness)? {
+                    return Ok(reply);
+                }
 
-            require_enabled(enabled, harness)?;
+                require_enabled(enabled, harness)?;
 
-            let stored = scratch_stored(&data_dir, &body, title, harness)?;
-            let stored = Stored {
-                acp_agent: acp_agent?,
-                ..stored
-            };
+                let stored = scratch_stored(&data_dir, &body, title, harness)?;
+                let stored = Stored {
+                    acp_agent: acp_agent?,
+                    ..stored
+                };
 
-            insert(tx, meta, &body, &stored, &now(tx)?)?;
+                insert(tx, meta, &body, &stored, &now(tx)?)?;
 
-            Ok(reply(meta, body.conversation_id, false, stored))
-        }))
+                Ok(reply(meta, body.conversation_id, false, stored))
+            }),
+        )
         .await?
 }
 
@@ -184,11 +195,4 @@ pub fn reply(
     }
 }
 
-pub fn chat_event(conversation_id: ConversationId, event: Event) -> NewEvent {
-    NewEvent {
-        conversation_id,
-        run_id: None,
-        command_id: None,
-        event,
-    }
-}
+pub use crate::conversation::event::chat_event;

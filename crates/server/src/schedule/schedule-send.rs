@@ -29,34 +29,25 @@ use crate::server_app::App;
 const LIMIT_PAUSE: &str = "run failed";
 /* a send after the claim re-checks the chat */
 const MOVED_ON: &str = "chat moved on";
-const RETRIES: u32 = 3;
 const RETRY_PAUSE: Duration = Duration::from_secs(2);
 
 pub async fn send_claimed(app: Arc<App>, claim: Claim) {
     app.barriers.reach(Point::AfterScheduleClaim).await;
 
     let run_id = claim.run.run_id;
-    let mut attempt = 0;
+    let delivered = crate::schedule::send_retry::retry_send(&app.shutdown, RETRY_PAUSE, || {
+        deliver_retryable(&app, &claim)
+    })
+    .await;
 
-    loop {
-        attempt += 1;
-
-        match deliver(&app, &claim).await {
-            Ok(()) => return,
-            Err(OpError::Rejected { message, .. }) => {
-                tracing::info!(%run_id, %message, "scheduled run not sent");
-
-                return fail(&app, &claim, &message).await;
-            }
-            Err(OpError::Persistence(error)) if attempt < RETRIES => {
-                tracing::warn!(%run_id, attempt, %error, "scheduled send unconfirmed; retrying");
-                tokio::time::sleep(RETRY_PAUSE).await;
-            }
-            Err(OpError::Persistence(error)) => {
-                tracing::error!(%run_id, %error, "scheduled send unconfirmed; boot will settle it");
-
-                return;
-            }
+    match delivered {
+        Ok(()) => {}
+        Err(OpError::Rejected { message, .. }) => {
+            tracing::info!(%run_id, %message, "scheduled run not sent");
+            fail(&app, &claim, &message).await;
+        }
+        Err(OpError::Persistence(error)) => {
+            tracing::error!(%run_id, %error, "scheduled send unconfirmed; boot will settle it");
         }
     }
 }
@@ -95,24 +86,31 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let task = task.clone();
 
     app.folder_locks
-        .admit_unless_busy(app.store.write_then(
-            move |tx| {
-                if moved_on(tx, &task, &conversation.to_string())? {
-                    return Err(OpError::invalid(MOVED_ON));
-                }
+        .admit_chat(
+            &app.store,
+            conversation,
+            Some(command_id),
+            app.store.write_then(
+                move |tx| {
+                    if moved_on(tx, &task, &conversation.to_string())? {
+                        return Err(OpError::invalid(MOVED_ON));
+                    }
 
-                if lifts_pause && paused_reason(tx, conversation)?.as_deref() == Some(LIMIT_PAUSE) {
-                    resume_queue(tx, meta, &stamp_now(tx)?, conversation, "scheduled resume")?;
-                }
+                    if lifts_pause
+                        && paused_reason(tx, conversation)?.as_deref() == Some(LIMIT_PAUSE)
+                    {
+                        resume_queue(tx, meta, &stamp_now(tx)?, conversation, "scheduled resume")?;
+                    }
 
-                let accepted = accept(tx, meta, &adapters, conversation, &body)?;
+                    let accepted = accept(tx, meta, &adapters, conversation, &body)?;
 
-                mark_queued(tx, run_id, command_id, conversation)?;
+                    mark_queued(tx, run_id, command_id, conversation)?;
 
-                Ok(accepted)
-            },
-            move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-        ))
+                    Ok(accepted)
+                },
+                move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
+            ),
+        )
         .await?
         .map(|_| ())
 }
@@ -174,4 +172,21 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
         .await?;
 
     Ok(id)
+}
+
+async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
+    let result = deliver(app, claim).await;
+
+    if result
+        .as_ref()
+        .is_err_and(|error| error.code() == zenro_contract::reply::ErrorCode::GitBusy)
+    {
+        let run = claim.run.run_id;
+
+        app.store
+            .write(move |tx| crate::schedule::pending::mark_folder_busy(tx, run))
+            .await?;
+    }
+
+    result
 }

@@ -1,3 +1,5 @@
+use rusqlite::OptionalExtension;
+
 use zenro_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupMemberState};
 
 use crate::fan_out::check::{Checked, conflict};
@@ -31,30 +33,61 @@ pub(super) async fn commit(
     let replayed = checked.replayed;
     let project = checked.project;
 
+    let chats: Vec<_> = prepared
+        .iter()
+        .map(|(position, _)| plan.targets[*position].target.conversation_id)
+        .collect();
+    let created: Vec<_> = prepared
+        .iter()
+        .filter_map(|(_, outcome)| match outcome {
+            Prepared::Ready(Some(added)) => Some(added.folder.clone()),
+            _ => None,
+        })
+        .collect();
+    let admission = app.store.read(move |conn| {
+        let mut folders = created;
+
+        for chat in chats {
+            let cwd = conn
+                .query_row(
+                    "SELECT cwd FROM conversations WHERE conversation_id = ?1",
+                    [chat.to_string()],
+                    |row| row.get::<_, String>(0),
+                )
+                .optional()?;
+
+            folders.extend(cwd);
+        }
+
+        Ok(folders)
+    });
     let committed = app
         .folder_locks
-        .admit_unless_busy(app.store.write_then(
-            move |tx| {
-                let cx = StartContext {
-                    meta,
-                    adapters: &adapters,
-                    body: &body,
-                    project: project.as_ref(),
-                    data_dir: &data_dir,
-                };
+        .admit_folders(
+            admission,
+            app.store.write_then(
+                move |tx| {
+                    let cx = StartContext {
+                        meta,
+                        adapters: &adapters,
+                        body: &body,
+                        project: project.as_ref(),
+                        data_dir: &data_dir,
+                    };
 
-                write_group(tx, &cx, &plan, prepared, replayed)
-            },
-            move |committed: &Committed| {
-                for job in &committed.setups {
-                    scripts.launch(job.clone());
-                }
+                    write_group(tx, &cx, &plan, prepared, replayed)
+                },
+                move |committed: &Committed| {
+                    for job in &committed.setups {
+                        scripts.launch(job.clone());
+                    }
 
-                if committed.queued {
-                    scheduler.notify_one();
-                }
-            },
-        ))
+                    if committed.queued {
+                        scheduler.notify_one();
+                    }
+                },
+            ),
+        )
         .await??;
 
     Ok(committed.reply)

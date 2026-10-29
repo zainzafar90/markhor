@@ -43,6 +43,11 @@ pub async fn get_worktrees(
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
+    if !modern(&headers) {
+        list.worktrees =
+            crate::worktree::legacy_status::complete_statuses(&app.worktrees, list.worktrees).await;
+    }
+
     list_for_client(modern(&headers), &mut list);
 
     Ok(Json(list))

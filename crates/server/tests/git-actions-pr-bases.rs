@@ -106,6 +106,17 @@ async fn both_pr_paths_refuse_a_missing_recorded_base_before_creating_a_pr() {
             git_post(client, chat, "pr", &json!({})).await
         };
 
+        if !publish && existing {
+            assert_eq!(reply.status, 200, "{}", reply.body);
+            assert_eq!(reply.value()["done"], false);
+            let listed = worktrees(client, world.project).await;
+
+            assert_eq!(listed["worktrees"][0]["pr_number"], 7);
+            assert!(!world.gh.calls().contains("pr create"));
+
+            continue;
+        }
+
         assert_eq!(error_code(&reply), "invalid", "{}", reply.body);
         assert!(
             reply.value()["message"]

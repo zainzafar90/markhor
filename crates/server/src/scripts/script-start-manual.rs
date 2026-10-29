@@ -17,7 +17,12 @@ pub async fn start_run(
     body: StartScriptRun,
 ) -> Result<Started, OpError> {
     folders
-        .admit_unless_busy(start_admitted(store, runner, conversation, body))
+        .admit_chat(
+            store,
+            conversation,
+            None,
+            start_admitted(store, runner, conversation, body),
+        )
         .await?
 }
 

@@ -12,7 +12,7 @@ use crate::worktree::list::list_worktrees;
 use crate::worktree::move_test_world::{World, git, world};
 use crate::worktree::row::{find_worktree, insert_worktree};
 
-async fn create(world: &World, project_id: ProjectId) -> Duration {
+pub(super) async fn create(world: &World, project_id: ProjectId) -> Duration {
     let started = Instant::now();
     let chat = ConversationId::new_v7();
     let added = add_worktree(AddRequest {
@@ -138,7 +138,7 @@ async fn worktree_performance_medium_repo_meets_spec_budgets() {
         second
             .worktrees
             .iter()
-            .all(|row| row.uncommitted.is_some() && row.unpushed.is_some())
+            .all(|row| row.uncommitted == Some(0) && row.unpushed == Some(0))
     );
     assert!(slowest < Duration::from_secs(2), "create {slowest:?}");
     assert!(cold < Duration::from_millis(400), "cold {cold:?}");
