@@ -31,6 +31,7 @@ import { mockUsageApi } from "./mock-usage.ts";
 import { defaultDevices, mockDevicesApi, type MockDevicesOptions } from "./mock-devices.ts";
 import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
+import { mockWorktreeApi } from "./workspace/mock-worktree-api.ts";
 
 export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
 
@@ -83,6 +84,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
 
   return {
     ...mockWorkspaceApi(server.journal, read, write),
+    ...mockWorktreeApi(server.journal, read, write),
     ...mockUsageApi(server.journal, read),
     ...mockScheduleApi(server.journal, read, write, options.stepDelayMs),
     ...mockAgentsApi(server.journal, read, write),

@@ -29,7 +29,7 @@ export type PaletteTarget =
   | { kind: "action"; action: ActionId }
   | { kind: "submenu"; menu: Exclude<PaletteMenu, "root"> }
   | { kind: "chat"; envKey: string; conversationId: string }
-  | { kind: "project"; envKey: string; projectId: string }
+  | { kind: "project"; envKey: string; projectId: string; worktree?: boolean }
   | { kind: "setting"; setting: SettingId }
   | { kind: "theme"; choice: ThemeChoice }
   | { kind: "hit"; envKey: string; hit: SearchHit }
@@ -41,7 +41,7 @@ export type PaletteCommands = {
   run(action: ActionId): void;
   openChat(envKey: string, conversationId: string): void;
   openHit(envKey: string, hit: SearchHit): void;
-  newChatIn(envKey: string, projectId: string): void;
+  newChatIn(envKey: string, projectId: string, worktree?: boolean): void;
   openSetting(setting: SettingId): void;
   openFile(envKey: string, conversationId: string, path: string): void;
   runScript(envKey: string, conversationId: string, name: string): void;

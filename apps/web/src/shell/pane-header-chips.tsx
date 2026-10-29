@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
 
-import { BranchIcon } from "../art/icon.tsx";
 import { ContextRing } from "../context/context-ring.tsx";
 import { formatTokens, meterText } from "../context/context-meter-model.ts";
 import { useChatContext } from "../context/use-chat-context.ts";
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import { StatusRing } from "../status/status-ring.tsx";
 import "../styles/desktop-header.css";
 
@@ -54,40 +52,6 @@ export function AgentsChip(props: { count: number; onOpen(): void }): ReactEleme
     >
       <StatusRing status="working" decorative />
       <span aria-hidden="true">{label}</span>
-    </button>
-  );
-}
-
-export function BranchChip(props: {
-  status: GitStatusReply | null;
-  onOpen(): void;
-}): ReactElement | null {
-  const { status } = props;
-
-  if (status === null || status.branch === null) {
-    return null;
-  }
-
-  const ahead = status.ahead ?? 0;
-  const aheadNote = ahead > 0 ? `, ${ahead} ahead` : "";
-
-  return (
-    <button
-      type="button"
-      className="header-chip header-chip-mono"
-      title={`${status.branch}${aheadNote}`}
-      aria-label={`Branch ${status.branch}${aheadNote}. Open session panel`}
-      onClick={props.onOpen}
-    >
-      <BranchIcon size={13} />
-      <span className="header-chip-name" aria-hidden="true">
-        {status.branch}
-      </span>
-      {ahead > 0 && (
-        <span className="header-chip-mono" aria-hidden="true">
-          ↑{ahead}
-        </span>
-      )}
     </button>
   );
 }

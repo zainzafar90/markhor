@@ -54,8 +54,14 @@
 }
 
 .deck-remote,
+.deck-branch,
 .deck-time {
   color: var(--text-faint);
+}
+
+.deck-branch {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
 }
 
 .deck-time {

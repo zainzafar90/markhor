@@ -6,7 +6,8 @@ import { useEnvironmentStatuses } from "../environments/environments-context.tsx
 import { diffQuery } from "../git/use-diff.ts";
 import { useGitStatus } from "../git/use-git-status.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
-import { AgentsChip, BranchChip, ContextChip } from "./pane-header-chips.tsx";
+import { BranchChip } from "../worktrees/chip/branch-chip.tsx";
+import { AgentsChip, ContextChip } from "./pane-header-chips.tsx";
 import { HeaderShip } from "./pane-header-ship.tsx";
 import "../styles/desktop-header.css";
 
@@ -32,7 +33,13 @@ export function DeskHeaderTools(props: {
         onOpen={props.onOpenSession}
       />
       <AgentsChip count={workspace.runningAgents} onOpen={props.onOpenSession} />
-      <BranchChip status={bar.status} onOpen={props.onOpenSession} />
+      <BranchChip
+        conversationId={conversationId}
+        status={bar.status}
+        worktree={workspace.worktree}
+        inProject={projectId !== null}
+        onOpenDetails={props.onOpenSession}
+      />
       <HeaderShip
         conversationId={conversationId}
         title={workspace.summary?.title ?? "Changes"}

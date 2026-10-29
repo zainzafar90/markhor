@@ -14,6 +14,7 @@ import { ShortcutSettingsEntry } from "../shortcuts/shortcut-settings-entry.tsx"
 import { RoundnessPicker } from "../theme/roundness-picker.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
 import { TimelineToggle } from "../timeline/timeline-toggle.tsx";
+import { WorktreeSettingsEntry } from "../worktrees/settings/worktree-settings-entry.tsx";
 
 const VoiceModeSettingsPanel = lazy(() =>
   import("../voice/voice-mode-settings-panel.tsx").then((module) => ({
@@ -60,6 +61,7 @@ export function SidebarSettings(props: {
       <Suspense fallback={null}>
         <VoiceModeSettingsPanel />
       </Suspense>
+      <WorktreeSettingsEntry />
       <ConnectionsEntry />
       <OnboardingRerun />
     </section>

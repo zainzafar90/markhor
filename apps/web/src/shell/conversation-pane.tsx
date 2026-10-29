@@ -14,7 +14,7 @@ import { ScheduleChatClock } from "../schedule/schedule-chat-clock.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { MoveChatButton } from "../transfer/move-chat-button.tsx";
 import { TransferChatBanner } from "../transfer/transfer-chat-banner.tsx";
-import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
+import { WorktreeSetupSection } from "../worktrees/setup/worktree-setup-section.tsx";
 import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
 import { ReplyCommentPopover } from "../markdown/reply-comment-popover.tsx";
@@ -108,7 +108,7 @@ function ConversationView(props: {
         />
       )}
       <ImportBanner conversationId={props.conversationId} />
-      {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
+      {summary?.worktree_id && <WorktreeSetupSection conversationId={props.conversationId} />}
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
           <ShareStartContext value={startShare}>

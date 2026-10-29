@@ -1,0 +1,109 @@
+import { chatPath, json, projectPath, type HttpCall } from "../api/http-call.ts";
+import type { ApiResult } from "../api/zenro-api.ts";
+import { readBaseList, type BaseList } from "../contract/worktree-base-contract.ts";
+import {
+  readBranchRenamedReply,
+  readForceRemoveReply,
+  readMovedFolderReply,
+  readReusableList,
+  readWorktreeSetup,
+  type BranchRenamedReply,
+  type ForceRemove,
+  type ForceRemoveReply,
+  type MovedFolderReply,
+  type ReusableList,
+  type WorktreeSetup,
+} from "../contract/worktree-edit-contract.ts";
+import {
+  readCleanupReport,
+  readProjectEnvCopy,
+  readWorktreeSettings,
+  type CleanupReport,
+  type CleanupRequest,
+  type ProjectEnvCopy,
+  type SetProjectEnvCopy,
+  type SetWorktreeSettings,
+  type WorktreeSettings,
+} from "../contract/worktree-settings-contract.ts";
+
+/* git runs on the server: wait past its timeouts */
+const GIT_MS = 60_000;
+
+export type WorktreeApi = {
+  listBases(projectId: string): Promise<ApiResult<BaseList>>;
+  listReusableWorktrees(projectId: string): Promise<ApiResult<ReusableList>>;
+  getWorktreeSettings(): Promise<ApiResult<WorktreeSettings>>;
+  setWorktreeSettings(body: SetWorktreeSettings): Promise<ApiResult<WorktreeSettings>>;
+  getEnvCopy(projectId: string): Promise<ApiResult<ProjectEnvCopy>>;
+  setEnvCopy(projectId: string, body: SetProjectEnvCopy): Promise<ApiResult<ProjectEnvCopy>>;
+  renameBranch(worktreeId: string, branch: string): Promise<ApiResult<BranchRenamedReply>>;
+  forceRemoveWorktree(worktreeId: string, body: ForceRemove): Promise<ApiResult<ForceRemoveReply>>;
+  cleanupWorktrees(body: CleanupRequest): Promise<ApiResult<CleanupReport>>;
+  getWorktreeSetup(conversationId: string): Promise<ApiResult<WorktreeSetup>>;
+  cancelWorktreeSetup(conversationId: string): Promise<ApiResult<WorktreeSetup>>;
+  rerunWorktreeSetup(conversationId: string): Promise<ApiResult<WorktreeSetup>>;
+  moveToLocal(conversationId: string): Promise<ApiResult<MovedFolderReply>>;
+  moveToWorktree(conversationId: string): Promise<ApiResult<MovedFolderReply>>;
+};
+
+function setup(conversationId: string, tail: string): string {
+  return chatPath(conversationId, `worktree-setup${tail}`);
+}
+
+export function createHttpWorktreeApi(call: HttpCall): WorktreeApi {
+  const id = encodeURIComponent;
+
+  return {
+    listBases: (projectId) =>
+      call("GET", projectPath(projectId, "bases"), json(readBaseList), undefined, GIT_MS),
+    listReusableWorktrees: (projectId) =>
+      call("GET", projectPath(projectId, "reusable-worktrees"), json(readReusableList)),
+    getWorktreeSettings: () => call("GET", "/v1/settings/worktrees", json(readWorktreeSettings)),
+    setWorktreeSettings: (body) =>
+      call("POST", "/v1/settings/worktrees", json(readWorktreeSettings), body),
+    getEnvCopy: (projectId) =>
+      call("GET", projectPath(projectId, "worktree-env-copy"), json(readProjectEnvCopy)),
+    setEnvCopy: (projectId, body) =>
+      call("POST", projectPath(projectId, "worktree-env-copy"), json(readProjectEnvCopy), body),
+    renameBranch: (worktreeId, branch) =>
+      call(
+        "POST",
+        `/v1/worktrees/${id(worktreeId)}/rename-branch`,
+        json(readBranchRenamedReply),
+        { branch },
+        GIT_MS,
+      ),
+    forceRemoveWorktree: (worktreeId, body) =>
+      call(
+        "POST",
+        `/v1/worktrees/${id(worktreeId)}/force-remove`,
+        json(readForceRemoveReply),
+        body,
+        GIT_MS,
+      ),
+    cleanupWorktrees: (body) =>
+      call("POST", "/v1/worktrees/cleanup", json(readCleanupReport), body, GIT_MS),
+    getWorktreeSetup: (conversationId) =>
+      call("GET", setup(conversationId, ""), json(readWorktreeSetup)),
+    cancelWorktreeSetup: (conversationId) =>
+      call("POST", setup(conversationId, "/cancel"), json(readWorktreeSetup), {}),
+    rerunWorktreeSetup: (conversationId) =>
+      call("POST", setup(conversationId, "/rerun"), json(readWorktreeSetup), {}),
+    moveToLocal: (conversationId) =>
+      call(
+        "POST",
+        chatPath(conversationId, "move-to-local"),
+        json(readMovedFolderReply),
+        {},
+        GIT_MS,
+      ),
+    moveToWorktree: (conversationId) =>
+      call(
+        "POST",
+        chatPath(conversationId, "move-to-worktree"),
+        json(readMovedFolderReply),
+        {},
+        GIT_MS,
+      ),
+  };
+}

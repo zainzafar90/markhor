@@ -44,3 +44,24 @@ export function worktreeCounts(worktree: Pick<WorktreeStatus, "uncommitted" | "u
 
   return `${uncommitted} · ${unpushed}`;
 }
+
+/* what force removal costs, in the counts the server will check */
+export function lossSummary(
+  worktree: Pick<WorktreeStatus, "branch" | "uncommitted" | "unpushed">,
+): string {
+  const files = plural(worktree.uncommitted ?? 0, "uncommitted file");
+  const commits = plural(worktree.unpushed ?? 0, "unpushed commit");
+
+  const stay = worktree.unpushed === 1 ? "stays" : "stay";
+
+  return `${files} will be deleted for good. ${commits} ${stay} recoverable from refs/zenro/recovered/${worktree.branch}.`;
+}
+
+/* null: git has no upstream to compare with */
+export function aheadBehind(ahead: number | null, behind: number | null): string {
+  if (ahead === null || behind === null) {
+    return "no upstream";
+  }
+
+  return ahead === 0 && behind === 0 ? "up to date" : `↑${ahead} ↓${behind}`;
+}

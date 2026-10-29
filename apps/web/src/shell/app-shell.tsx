@@ -183,6 +183,8 @@ export function AppShell(props: {
         dialog={dialog}
         index={sidebar.index}
         onShow={setDialog}
+        creator={creator}
+        onOpenChat={open}
         onClose={() => setDialog({ kind: "none" })}
       />
       <OnboardingHost

@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
+import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ProjectTab } from "../projects/new-project-dialog.tsx";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
@@ -28,6 +29,11 @@ const ImportSessionDialog = lazy(() =>
     default: module.ImportSessionDialog,
   })),
 );
+const NewWorktreeDialog = lazy(() =>
+  import("../worktrees/new-chat/new-worktree-dialog.tsx").then((module) => ({
+    default: module.NewWorktreeDialog,
+  })),
+);
 const ArchiveDialog = lazy(() =>
   import("../archive/archive-dialog.tsx").then((module) => ({ default: module.ArchiveDialog })),
 );
@@ -37,6 +43,7 @@ export type ShellDialog =
   | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
   | { kind: "import-session"; envKey: string; projectId: string }
+  | { kind: "new-worktree"; envKey: string; projectId: string }
   | {
       kind: "file";
       envKey: string;
@@ -59,6 +66,8 @@ export function AppDialogs(props: {
   dialog: ShellDialog;
   index: WorkspaceIndex;
   onShow(dialog: ShellDialog): void;
+  creator: ConversationCreator;
+  onOpenChat(id: string): void;
   onClose(): void;
 }): ReactElement | null {
   const { dialog } = props;
@@ -115,6 +124,18 @@ export function AppDialogs(props: {
               fromSearch: true,
             })
           }
+          onClose={props.onClose}
+        />
+      )}
+      {dialog.kind === "new-worktree" && (
+        <NewWorktreeDialog
+          envKey={dialog.envKey}
+          projectId={dialog.projectId}
+          projectName={props.index.project(dialog.envKey, dialog.projectId)?.name ?? "project"}
+          onStart={(request) => {
+            props.onClose();
+            props.onOpenChat(props.creator.create(request));
+          }}
           onClose={props.onClose}
         />
       )}

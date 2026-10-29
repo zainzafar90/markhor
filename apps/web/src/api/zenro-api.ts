@@ -49,6 +49,7 @@ import type { ShareApi } from "../share/share-api.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
+import type { WorktreeApi } from "../worktrees/worktree-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
 
 export type ApiResult<T> =
@@ -82,6 +83,7 @@ export type ZenroApi = WorkspaceApi &
   PrWriteApi &
   QueueApi &
   ScriptsApi &
+  WorktreeApi &
   TerminalApi &
   PreviewApi &
   FilesApi &

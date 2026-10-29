@@ -21,7 +21,7 @@ export function runTarget(
       return;
     }
     case "project": {
-      commands.newChatIn(target.envKey, target.projectId);
+      commands.newChatIn(target.envKey, target.projectId, target.worktree === true);
       return;
     }
     case "setting": {

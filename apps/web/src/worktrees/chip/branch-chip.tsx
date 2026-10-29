@@ -1,0 +1,96 @@
+import { useMemo, useRef, useState, type ReactElement } from "react";
+
+import { useAppSession } from "../../app/app-context.tsx";
+import { BranchIcon } from "../../art/icon.tsx";
+import type { GitStatusReply } from "../../contract/git-status-contract.ts";
+import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
+import { Menu } from "../../ui/menu.tsx";
+import { copyText } from "../../ui/browser-copy.ts";
+import { branchChipLabel, branchChipParts } from "./branch-chip-model.ts";
+import { branchMenuItems } from "./branch-menu-items.ts";
+import { canOpenFolder, openFolder } from "../actions/worktree-folder.ts";
+import { WorktreeDialogs, useWorktreeDialog } from "../actions/worktree-dialogs.tsx";
+import "../../styles/desktop-header.css";
+import "./worktree-chip.css";
+
+/* click for the menu: copy, rename, open folder, move */
+export function BranchChip(props: {
+  conversationId: string;
+  status: GitStatusReply | null;
+  worktree: WorktreeStatus | null;
+  inProject: boolean;
+  onOpenDetails(): void;
+}): ReactElement | null {
+  const session = useAppSession();
+  const anchor = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [dialog, setDialog] = useWorktreeDialog();
+  const { status, worktree } = props;
+  const parts = branchChipParts(status, worktree);
+  const folder = worktree?.kind === "folder" ? worktree.path : (status?.folder ?? null);
+  const items = useMemo(
+    () => [
+      ...branchMenuItems({
+        branch: parts?.branch ?? "",
+        worktree,
+        inProject: props.inProject,
+        folderOpenable: canOpenFolder() && folder !== null,
+        onCopy: () => void copyText(parts?.branch ?? ""),
+        onOpenFolder: () => folder !== null && openFolder(folder),
+        onDialog: setDialog,
+      }),
+      { id: "details", label: "Show details", run: props.onOpenDetails },
+    ],
+    [parts?.branch, worktree, props, folder, setDialog],
+  );
+
+  if (parts === null) {
+    return null;
+  }
+
+  return (
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        className="header-chip header-chip-mono branch-chip"
+        data-worktree={worktree?.kind === "folder" ? "true" : undefined}
+        title={branchChipLabel(parts)}
+        aria-label={`${branchChipLabel(parts)}. Branch actions`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <BranchIcon size={13} />
+        <span className="header-chip-name" aria-hidden="true">
+          {parts.branch}
+        </span>
+        {parts.ahead > 0 && <span aria-hidden="true">↑{parts.ahead}</span>}
+        {parts.behind > 0 && <span aria-hidden="true">↓{parts.behind}</span>}
+        {parts.dirty && <span className="branch-dot" aria-hidden="true" />}
+        {parts.pr !== null && <span aria-hidden="true">#{parts.pr}</span>}
+      </button>
+      {open && (
+        <Menu
+          label="Branch actions"
+          items={items}
+          anchor={anchor}
+          onClose={(refocus) => {
+            setOpen(false);
+
+            if (refocus) {
+              anchor.current?.focus();
+            }
+          }}
+        />
+      )}
+      <WorktreeDialogs
+        dialog={dialog}
+        session={session}
+        conversationId={props.conversationId}
+        worktree={worktree}
+        onClose={() => setDialog({ kind: "none" })}
+      />
+    </>
+  );
+}

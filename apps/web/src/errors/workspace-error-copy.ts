@@ -52,6 +52,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
   file_conflict: () =>
     "The file changed on disk since you opened it. Compare, reload or overwrite.",
   confirm_required: (message) => message,
+  owner_only: () => "Only an owner device can do that.",
   checkpoint_unavailable: (message) => message,
   git_busy: () => "Another git action is still running in this folder. Try again in a moment.",
   peer_unreachable: (_, { envLabel }) => `${envLabel} is offline or asleep. Nothing was sent.`,

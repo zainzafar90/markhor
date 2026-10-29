@@ -52,7 +52,16 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         }),
       setCollapsed,
       setSettledOpen,
-      newChat: (group, mode) =>
+      newChat: (group, mode) => {
+        if (mode === "worktree") {
+          setDialog({
+            kind: "new-worktree",
+            envKey: group.envKey,
+            projectId: group.project.project_id,
+          });
+          return;
+        }
+
         open(
           create({
             envKey: group.envKey,
@@ -60,7 +69,8 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
             projectId: group.project.project_id,
             mode,
           }),
-        ),
+        );
+      },
       openProjectSettings: (group) =>
         setDialog({
           kind: "project-settings",

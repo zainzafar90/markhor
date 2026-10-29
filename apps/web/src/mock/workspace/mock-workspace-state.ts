@@ -3,6 +3,8 @@ import type { EventBody, ZenroEvent } from "../../contract/event-contract.ts";
 import type { DiffFile } from "../../contract/git-contract.ts";
 import type { Project } from "../../contract/project-contract.ts";
 import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
+import type { WorktreeSetup } from "../../contract/worktree-edit-contract.ts";
+import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import type { MockTurnDiff } from "./mock-turn-diff.ts";
 
@@ -19,6 +21,7 @@ export type MockWorktree = Worktree & {
   unpushed: number | null;
   commits: number;
   merged: boolean;
+  sizeBytes?: number | null;
 };
 
 export const PUBLISH_FAULTS = [
@@ -43,6 +46,9 @@ export type MockWorkspace = {
   turnDiffs: Map<string, MockTurnDiff[]>;
   publishFault: PublishFault;
   nextPr: number;
+  worktreeSettings: WorktreeSettings;
+  envCopy: Map<string, string[]>;
+  setups: Map<string, WorktreeSetup>;
 };
 
 export function createWorkspace(home: string): MockWorkspace {
@@ -60,6 +66,16 @@ export function createWorkspace(home: string): MockWorkspace {
     turnDiffs: new Map(),
     publishFault: "none",
     nextPr: 1,
+    worktreeSettings: {
+      environment_id: "",
+      worktree_branch_prefix: "zenro/",
+      worktrees_root: null,
+      previous_roots: [],
+      cleanup_after_merge: true,
+      idle_days: null,
+    },
+    envCopy: new Map(),
+    setups: new Map(),
   };
 }
 

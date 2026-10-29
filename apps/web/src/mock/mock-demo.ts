@@ -3,6 +3,7 @@ import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedAgentChildDemo } from "./mock-demo-agent-tools.ts";
 import { pinConnections, quietBackground, seedDeckDemoVps } from "./mock-demo-deck.ts";
+import { seedWorktreeDemo } from "./mock-demo-worktrees.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
 import { createDemoMac } from "./mock-demo-mac.ts";
@@ -117,6 +118,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   seedConversation(api, "Rich replies", [...RICH_TURNS], null, zenro);
   seedScheduleDemo(api, projects);
   seedDeckDemoVps(api, projects);
+  seedWorktreeDemo(api, projects);
   quietBackground(api);
   pinConnections(api);
 

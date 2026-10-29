@@ -15,6 +15,10 @@ export type ChatPlacement = {
   mode: ConversationMode | null;
   /* acp chats only: which configured agent */
   acpAgent?: string;
+  /* worktree chats: the ref to branch from */
+  base?: string;
+  /* worktree chats: continue in this idle worktree */
+  reuseWorktree?: string;
 };
 
 export const PROJECTLESS: ChatPlacement = { projectId: null, mode: null };
@@ -37,6 +41,10 @@ export async function createConversation(
         ...(placement.acpAgent === undefined ? {} : { acp_agent: placement.acpAgent }),
         project_id: placement.projectId,
         mode: placement.mode,
+        ...(placement.base === undefined ? {} : { base: placement.base }),
+        ...(placement.reuseWorktree === undefined
+          ? {}
+          : { reuse_worktree: placement.reuseWorktree }),
       }),
     sleep,
   );
