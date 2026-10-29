@@ -77,8 +77,23 @@ final class QuestionViewModel: ObservableObject {
         }
     }
 
-    func skip(_ detail: QuestionDetail) async -> Bool {
-        let id = questionId ?? detail.questionId
+    func retry() async {
+        phase = .loading
+        await load()
+    }
+
+    /* skip works from the card's id, even before the detail loads */
+    func skip() async -> Bool {
+        var id = questionId
+
+        if id == nil, case .ready(let detail) = phase {
+            id = detail.questionId
+        }
+
+        guard let id else {
+            notice = "Could not find this question. Try again."
+            return false
+        }
 
         return await finish("skip-question") { [client = model.client] in
             try await client.skipQuestion(questionId: id)
