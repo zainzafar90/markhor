@@ -99,3 +99,44 @@ fn a_missing_file_is_just_empty() {
     assert_eq!(store.get("c1"), "");
     assert!(store.problem().is_none());
 }
+
+#[test]
+fn a_failed_write_stays_dirty_is_reported_and_flush_retries() {
+    let (guard, path) = on_disk();
+    let store = DraftStore::new(path);
+
+    std::fs::create_dir(guard.path().join(format!("{FILE}.tmp"))).unwrap();
+    store.set("c1", "keep me", 0).unwrap();
+
+    assert!(store.flush().is_err());
+    assert!(store.problem().is_some());
+    assert!(store.flush().is_err());
+
+    std::fs::remove_dir(guard.path().join(format!("{FILE}.tmp"))).unwrap();
+    store.flush().unwrap();
+
+    assert!(store.problem().is_none());
+    assert_eq!(
+        DraftStore::new(guard.path().to_str().unwrap().to_owned()).get("c1"),
+        "keep me"
+    );
+}
+
+#[test]
+fn the_background_writer_keeps_retrying_after_a_failure() {
+    let (guard, path) = on_disk();
+    let store = DraftStore::new(path);
+    let blocker = guard.path().join(format!("{FILE}.tmp"));
+
+    std::fs::create_dir(&blocker).unwrap();
+    store.set("c1", "later", 0).unwrap();
+    std::thread::sleep(Duration::from_millis(700));
+    std::fs::remove_dir(&blocker).unwrap();
+    std::thread::sleep(Duration::from_millis(2_700));
+
+    assert!(
+        std::fs::read_to_string(guard.path().join(FILE))
+            .unwrap()
+            .contains("later")
+    );
+}

@@ -51,6 +51,14 @@ impl OutboxStore {
         write_json(&self.dir, FILE, &items)
     }
 
+    /* disk first: a failed write leaves memory as it was */
+    fn publish(&self, state: &mut State, next: Vec<StoredSend>) -> Result<(), CoreError> {
+        self.save(&next)?;
+        state.items = Some(next);
+
+        Ok(())
+    }
+
     pub fn generation(&self) -> u64 {
         self.state
             .lock()
@@ -65,30 +73,25 @@ impl OutboxStore {
             return Err(CoreError::Unpaired);
         }
 
-        let items = self.items(&mut state)?;
+        let mut next = self.items(&mut state)?.clone();
 
-        items.retain(|each| each.command.command_id != item.command.command_id);
-        items.push(item);
-
-        let snapshot = items.clone();
-
-        self.save(&snapshot)
+        next.retain(|each| each.command.command_id != item.command.command_id);
+        next.push(item);
+        self.publish(&mut state, next)
     }
 
     pub fn remove(&self, command_id: &str) -> Result<(), CoreError> {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let items = self.items(&mut state)?;
-        let before = items.len();
+        let mut next = self.items(&mut state)?.clone();
+        let before = next.len();
 
-        items.retain(|each| each.command.command_id.to_string() != command_id);
+        next.retain(|each| each.command.command_id.to_string() != command_id);
 
-        if items.len() == before {
+        if next.len() == before {
             return Ok(());
         }
 
-        let snapshot = items.clone();
-
-        self.save(&snapshot)
+        self.publish(&mut state, next)
     }
 
     pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {

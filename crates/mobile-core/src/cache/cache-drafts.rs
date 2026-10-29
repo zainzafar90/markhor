@@ -43,7 +43,7 @@ impl DraftStore {
 
         self.inner.loaded(&mut state);
 
-        state.problem.clone()
+        state.problem.clone().or_else(|| state.unsaved.clone())
     }
 
     pub fn get(&self, chat: &str) -> String {
@@ -106,6 +106,7 @@ impl DraftStore {
         state.map = Some(Map::new());
         state.dirty = false;
         state.problem = None;
+        state.unsaved = None;
 
         if self.inner.dir.is_empty() {
             return Ok(());
