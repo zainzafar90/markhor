@@ -3,11 +3,10 @@ import UIKit
 /* nothing here can allow (X4) */
 extension DeckViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        if case .header? = dataSource.itemIdentifier(for: indexPath) {
-            return false
+        switch dataSource.itemIdentifier(for: indexPath) {
+        case .header?, .away?: false
+        default: true
         }
-
-        return true
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

@@ -59,6 +59,11 @@ final class AppModel: ObservableObject {
         client.suspend()
     }
 
+    func dismissAway() {
+        client.dismissAway()
+        pull(.inbox)
+    }
+
     func receivePairLink(_ link: String) {
         pairLink = link
     }

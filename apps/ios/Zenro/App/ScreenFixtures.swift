@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 
 @MainActor
 enum ScreenFixtures {
@@ -26,6 +27,8 @@ enum ScreenFixtures {
         }
 
         switch name {
+        case "away", "catch-up": awayFixture(name, root)
+        case "notify": notifyFixture(root)
         case "pair": root.showPair(locked: false)
         case "usage": root.showUsage()
         case "settings": root.showSettings()
@@ -37,6 +40,27 @@ enum ScreenFixtures {
         case "approval-failed": failedApproval(root)
         case "stop": stopConfirm(root)
         default: break
+        }
+    }
+
+    /* demo only: the 134-minute break; catch-up also starts the walk */
+    private static func awayFixture(_ name: String, _ root: RootViewController) {
+        root.model.client.demoAway(minutes: 134)
+        root.model.pull(.inbox)
+
+        if name == "catch-up" {
+            root.startCatchUp()
+        }
+    }
+
+    /* asks permission, then delivers the real notice in four seconds */
+    private static func notifyFixture(_ root: RootViewController) {
+        let failed = root.model.snapshot.cards.first { $0.status == .failed }
+        let alerts = failed.map { [AttentionAlert(id: $0.id, title: $0.title, failed: true)] } ?? []
+
+        Task {
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
+            await AttentionNotices.post(alerts, after: 4)
         }
     }
 

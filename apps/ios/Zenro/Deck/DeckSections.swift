@@ -4,6 +4,7 @@ enum DeckItem: Hashable {
     case header(String)
     case card(String)
     case shelfToggle
+    case away
 }
 
 struct DeckSection {
@@ -33,8 +34,8 @@ enum DeckGroup: String {
 
 /* never re-sort core triage order */
 enum DeckSections {
-    static func build(cards: [InboxCard], shelf: [InboxCard], shelfOpen: Bool) -> [DeckSection] {
-        var sections: [DeckSection] = []
+    static func build(cards: [InboxCard], shelf: [InboxCard], shelfOpen: Bool, away: Bool = false) -> [DeckSection] {
+        var sections: [DeckSection] = away ? [DeckSection(id: "away", title: "Away", count: 1, items: [.away])] : []
         var current: (group: DeckGroup, items: [DeckItem])?
 
         func flush() {
