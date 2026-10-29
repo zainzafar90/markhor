@@ -44,6 +44,7 @@ function rows(over: Partial<Parameters<typeof switchItems>[0]> = {}) {
     pendingFrom: null,
     agents: AGENTS,
     reason: null,
+    modeBlock: () => null,
     pick: (target) => picked.push(target),
     ...over,
   });

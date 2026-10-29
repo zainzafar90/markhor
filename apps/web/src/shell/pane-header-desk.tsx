@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
@@ -8,8 +8,13 @@ import { useGitStatus } from "../git/use-git-status.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { BranchChip } from "../worktrees/chip/branch-chip.tsx";
 import { AgentsChip, ContextChip } from "./pane-header-chips.tsx";
-import { HeaderShip } from "./pane-header-ship.tsx";
 import "../styles/desktop-header.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
+
+const HeaderShip = lazyPane(
+  () => import("./pane-header-ship.tsx"),
+  (module) => module.HeaderShip,
+);
 
 /* desktop only: chips and ship buttons before the actions */
 export function DeskHeaderTools(props: {
@@ -40,13 +45,15 @@ export function DeskHeaderTools(props: {
         inProject={projectId !== null}
         onOpenDetails={props.onOpenSession}
       />
-      <HeaderShip
-        conversationId={conversationId}
-        title={workspace.summary?.title ?? "Changes"}
-        envLabel={workspace.envLabel}
-        online={(statuses.get(workspace.envKey) ?? "connecting") === "online"}
-        bar={bar}
-      />
+      <Suspense fallback={null}>
+        <HeaderShip
+          conversationId={conversationId}
+          title={workspace.summary?.title ?? "Changes"}
+          envLabel={workspace.envLabel}
+          online={(statuses.get(workspace.envKey) ?? "connecting") === "online"}
+          bar={bar}
+        />
+      </Suspense>
     </div>
   );
 }

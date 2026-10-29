@@ -9,7 +9,7 @@ import type { Block } from "../contract/block-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 import { useFlash } from "../markdown/use-flash.ts";
 import { resendCopy } from "../rewind/rewind-copy.ts";
-import { RewindDialog } from "../rewind/rewind-dialog.tsx";
+import { LazyRewindDialog } from "../rewind/rewind-dialog-lazy.tsx";
 import { useChatGate } from "../rewind/use-chat-gate.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -117,7 +117,7 @@ export function ResendButtons(props: {
       )}
       {confirming !== null &&
         createPortal(
-          <RewindDialog
+          <LazyRewindDialog
             store={store}
             blockId={block.block_id}
             copy={resendCopy(props.editing ? "Send the edited message" : "Retry this turn")}

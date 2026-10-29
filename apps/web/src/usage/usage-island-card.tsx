@@ -1,20 +1,13 @@
 import type { ReactElement } from "react";
 
 import type { ContextMeter } from "../context/context-meter-model.ts";
+import { IslandBar } from "./usage-island-bar.tsx";
 import {
   resetShort,
   updatedText,
   type IslandLimit,
   type IslandView,
 } from "./usage-island-model.ts";
-
-export function IslandBar(props: { percent: number; level: IslandLimit["level"] }): ReactElement {
-  return (
-    <span className="island-bar" data-level={props.level} aria-hidden="true">
-      <span className="island-bar-fill" style={{ width: `${props.percent}%` }} />
-    </span>
-  );
-}
 
 function LimitRow(props: { limit: IslandLimit }): ReactElement {
   const { limit } = props;

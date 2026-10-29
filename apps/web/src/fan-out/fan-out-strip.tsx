@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
 import { useFanOutContext } from "./fan-out-context.tsx";
 import { targetLabels } from "./fan-out-labels.ts";
+import { FanOutBaseField } from "./fan-out-base.tsx";
 import { FanOutSpendLine } from "./fan-out-spend-line.tsx";
 import { FanOutStatus } from "./fan-out-status.tsx";
 import { FanOutTargetRow } from "./fan-out-target-row.tsx";
@@ -61,6 +62,9 @@ function Editor(props: { fanOut: FanOut }): ReactElement | null {
       </button>
       {fanOut.check.kind === "blocked" && fanOut.check.because !== null && (
         <p className="fan-out-because">{fanOut.check.because}</p>
+      )}
+      {fanOut.check.kind === "ok" && fanOut.check.placement === "worktree" && (
+        <FanOutBaseField base={fanOut.base} />
       )}
       <FanOutSpendLine
         targets={fanOut.targets}

@@ -12,6 +12,7 @@ import { buildGroupRequest, newFanOutIds } from "./fan-out-request.ts";
 import type { FanOutPayload, FanOutSender } from "./fan-out-sender.ts";
 import { partnerTarget, targetFromChat, type FanOutTarget } from "./fan-out-target.ts";
 import { OFF, planReducer } from "./fan-out-targets.ts";
+import { useFanOutBase, type FanOutBase } from "./use-fan-out-base.ts";
 import { useFanOutSend, type FanOutSendControls } from "./use-fan-out-send.ts";
 
 /* target 0 is the open chat; its model and effort stay editable */
@@ -30,6 +31,7 @@ export type FanOut = {
   check: FanOutCheck;
   first: FanOutFirst | null;
   send: FanOutSendControls;
+  base: FanOutBase;
   sender: FanOutSender;
   start(): void;
   stop(): void;
@@ -72,9 +74,14 @@ export function useFanOut(input: FanOutInput): FanOut {
     worktree: (summary?.worktree_id ?? null) !== null,
   };
   const check = checkFanOut(targets, place);
+  const inWorktree = on && check.kind === "ok" && check.placement === "worktree";
+  const base = useFanOutBase(session, place.projectId, summary?.worktree_id ?? null, inWorktree);
+
+  const baseBlock = inWorktree ? base.blocked : null;
+  const sendBlock = on && check.kind === "blocked" ? check.message : baseBlock;
 
   function submit(payload: FanOutPayload, onSent: () => void): void {
-    if (check.kind !== "ok") {
+    if (check.kind !== "ok" || baseBlock !== null) {
       return;
     }
 
@@ -85,6 +92,7 @@ export function useFanOut(input: FanOutInput): FanOut {
       targets,
       attachments: payload.attachments,
       imagesAsFiles: payload.imagesAsFiles,
+      base: base.value,
     });
 
     send.begin(request, () => {
@@ -105,9 +113,10 @@ export function useFanOut(input: FanOutInput): FanOut {
         ? null
         : { target: first, chooseModel: chat.choose, chooseEffort: controls.effort.choose },
     send,
+    base,
     sender: {
       armed: on,
-      blocked: on && check.kind === "blocked" ? check.message : null,
+      blocked: sendBlock,
       sending: send.state.kind === "sending",
       send: submit,
     },

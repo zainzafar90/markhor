@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { contextMeter } from "../context/context-meter-model.ts";
@@ -8,11 +8,17 @@ import { useNow } from "../conversations/use-now.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
-import { IslandBar, IslandCard } from "./usage-island-card.tsx";
+import { IslandBar } from "./usage-island-bar.tsx";
 import { islandView, resetShort } from "./usage-island-model.ts";
 import { islandChatSession } from "./usage-island-session.ts";
 import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
 import "./usage-island.css";
+import { lazyPane } from "../ui/lazy-pane.tsx";
+
+const IslandCard = lazyPane(
+  () => import("./usage-island-card.tsx"),
+  (module) => module.IslandCard,
+);
 
 /* closes on Escape or a press outside */
 function useDismiss(open: boolean, close: () => void, root: RefObject<HTMLElement | null>): void {
@@ -90,7 +96,11 @@ export function UsageIsland(props: { chatId: string | null }): ReactElement | nu
         <IslandBar percent={primary.percent} level={primary.level} />
         <span className="island-mono island-faint">{resetShort(primary.reset)}</span>
       </button>
-      {open && <IslandCard view={view} meter={meter} now={now} />}
+      {open && (
+        <Suspense fallback={null}>
+          <IslandCard view={view} meter={meter} now={now} />
+        </Suspense>
+      )}
     </div>
   );
 }

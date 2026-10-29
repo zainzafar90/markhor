@@ -17,7 +17,7 @@ import { TransferChatBanner } from "../transfer/transfer-chat-banner.tsx";
 import { WorktreeSetupSection } from "../worktrees/setup/worktree-setup-section.tsx";
 import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
-import { ReplyCommentPopover } from "../markdown/reply-comment-popover.tsx";
+import { LazyReplyCommentPopover } from "../markdown/reply-comment-popover-lazy.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab } from "./panel-memory.ts";
@@ -120,7 +120,7 @@ function ConversationView(props: {
               }
             />
           </ShareStartContext>
-          <ReplyCommentPopover store={store} />
+          <LazyReplyCommentPopover store={store} />
         </ChatHarnessContext>
       </FindContext>
       {share !== null && (

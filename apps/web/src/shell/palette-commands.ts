@@ -4,7 +4,7 @@ import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
-import { clickFindButton } from "../find/find-bar.tsx";
+import { clickFindButton } from "../find/find-button.ts";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { clickShareButton } from "../share/share-open.ts";
 import { clickMoveButton } from "../transfer/transfer-open.ts";
@@ -103,16 +103,10 @@ export function paletteCommands(
 
           return;
         }
-        case "usage": {
-          inputs.actions.openView({ kind: "usage", envKey: inputs.currentEnv });
-          return;
-        }
-        case "schedule": {
-          inputs.actions.openView({ kind: "schedule", envKey: inputs.currentEnv });
-          return;
-        }
+        case "usage":
+        case "schedule":
         case "agents": {
-          inputs.actions.openView({ kind: "agents", envKey: inputs.currentEnv });
+          inputs.actions.openView({ kind: action, envKey: inputs.currentEnv });
           return;
         }
         case "connections": {

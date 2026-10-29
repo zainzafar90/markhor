@@ -69,6 +69,7 @@ export function ComposerBar(props: {
             }}
             pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}
             agentSwitch={props.handoff.agent}
+            chat={{ mode: props.controls.mode.shown, plan: props.controls.plan.shown }}
           />
         }
       />

@@ -5,8 +5,8 @@ import { AwayBanner } from "../deck/away-banner.tsx";
 import { useAwayDivider } from "../deck/use-away-divider.ts";
 import { UnsentResend } from "../retry-edit/unsent-resend.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
-import { FindBar } from "../find/find-bar.tsx";
 import type { FindStore } from "../find/find-types.ts";
+import { LazyFindBar } from "../find/find-bar-lazy.tsx";
 import { useTranscriptFind } from "../find/use-transcript-find.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { TimelineStrip } from "../timeline/timeline-strip.tsx";
@@ -115,7 +115,7 @@ export function TranscriptView(props: {
 
   return (
     <div className="transcript-frame">
-      {find && <FindBar find={find} />}
+      {find && <LazyFindBar find={find} />}
       <TimelineStrip store={store} find={find} viewport={viewport} />
       <div
         className="transcript"

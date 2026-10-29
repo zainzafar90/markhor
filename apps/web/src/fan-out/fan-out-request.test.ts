@@ -17,6 +17,17 @@ function counter(): () => string {
   };
 }
 
+test("worktree requests carry the picked base; folder requests drop it", () => {
+  const ids = newFanOutIds(OPEN_CHAT, 3, counter());
+
+  assert.equal(buildGroupRequest(ids, { ...DRAFT, base: "main" }).base, "main");
+  assert.equal("base" in buildGroupRequest(ids, { ...DRAFT, base: null }), false);
+  assert.equal(
+    "base" in buildGroupRequest(ids, { ...DRAFT, placement: "in_folder", base: "main" }),
+    false,
+  );
+});
+
 const DRAFT: FanOutDraft = {
   text: "Fix the flaky login test.",
   projectId: "01920000-0000-7000-8000-0000000b0001",

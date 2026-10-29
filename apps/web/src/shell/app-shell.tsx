@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { envRows, newChatPlace } from "../conversations/new-chat-project.ts";
 import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
@@ -68,14 +69,10 @@ export function AppShell(props: {
   );
 
   function createChat(): void {
-    open(
-      creator.create({
-        envKey: current.environment.key,
-        ...harnessFields(harnessChoice.picker),
-        projectId: null,
-        mode: null,
-      }),
-    );
+    const rows = envRows(sidebar.index.envs, sidebar.now);
+    const place = newChatPlace(rows, creator.creations, selected, current.environment.key);
+
+    open(creator.create({ ...place, ...harnessFields(harnessChoice.picker), mode: null }));
   }
 
   /* browsers may keep ⌘N for a new window */
