@@ -1,4 +1,6 @@
-use zenro_contract::block::{ConversationList, ConversationSummary};
+use std::collections::HashMap;
+
+use zenro_contract::block::{AttentionKind, ConversationList, ConversationSummary};
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
 use crate::account::store::stored_account;
@@ -10,6 +12,7 @@ use crate::conversation::settings::SETTINGS_REVISION;
 use crate::conversation::status::{
     STATUS_COLUMNS, StatusColumns, attention_kind, summarize_status,
 };
+use crate::conversation::summary_facts::{attention_for, last_outcomes, pending_asks};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -47,11 +50,18 @@ pub fn list_sql() -> String {
 pub async fn list_conversations(
     store: &Store,
     archived: bool,
+    with_outcome: bool,
 ) -> Result<ConversationList, OpError> {
     let meta = store.meta();
 
     store
         .read(move |conn| {
+            let mut asks = pending_asks(conn)?;
+            let mut outcomes = if with_outcome {
+                last_outcomes(conn, archived)?
+            } else {
+                HashMap::new()
+            };
             let mut statement = conn.prepare_cached(&list_sql())?;
             let rows = statement.query_map([archived], |row| {
                 Ok((
@@ -94,6 +104,18 @@ pub async fn list_conversations(
                     (output_seq, marks, started_by, acp_agent, pending, account, chat_move),
                 ) = row?;
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
+                let ask = asks.remove(&id);
+                let attention = attention_for(
+                    attention_kind(status, status_columns.approval, status_columns.question),
+                    ask.as_ref(),
+                );
+                let ask = ask.filter(|_| {
+                    with_outcome
+                        && matches!(
+                            attention,
+                            Some(AttentionKind::Approval | AttentionKind::Question)
+                        )
+                });
 
                 conversations.push(ConversationSummary {
                     conversation_id: ConversationId(parse_uuid(&id)?),
@@ -109,11 +131,7 @@ pub async fn list_conversations(
                     permission_mode: parse_mode(&mode)?,
                     plan: parse_plan(&plan)?,
                     effort,
-                    attention: attention_kind(
-                        status,
-                        status_columns.approval,
-                        status_columns.question,
-                    ),
+                    attention,
                     project_id: project
                         .map(|id| parse_uuid(&id).map(ProjectId))
                         .transpose()?,
@@ -128,6 +146,8 @@ pub async fn list_conversations(
                         .map(|id| parse_uuid(&id).map(ConversationId))
                         .transpose()?,
                     chat_move: chat_move.map(parse_move).transpose()?,
+                    last_run_outcome: outcomes.remove(&id),
+                    pending_ask: ask,
                 });
             }
 

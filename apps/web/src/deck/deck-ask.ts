@@ -1,9 +1,7 @@
 import type { Block } from "../contract/block-contract.ts";
+import type { ChatAsk } from "../status/chat-ask.ts";
 
-/* what a Needs you chat is waiting on */
-export type DeckAsk =
-  | { kind: "approval"; approvalId: string; summary: string }
-  | { kind: "question"; summary: string };
+export type DeckAsk = ChatAsk;
 
 function askOf(block: Block): DeckAsk | null {
   if (block.kind === "approval" && block.status === "pending") {

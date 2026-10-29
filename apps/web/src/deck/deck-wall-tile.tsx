@@ -14,7 +14,7 @@ import { Decision } from "./deck-card-ask.tsx";
 import { ReplyField } from "./deck-peek-body.tsx";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import { DeckStepsBar } from "./deck-steps-bar.tsx";
-import type { PeekData } from "./deck-peek-query.ts";
+import type { PeekView } from "./use-deck-peek-data.ts";
 import { wallAgentLine } from "./deck-wall-model.ts";
 import { usePeekData } from "./use-deck-peek-data.ts";
 import "./deck-card.css";
@@ -30,7 +30,7 @@ export type WallTileProps = {
 
 function Decisions(props: {
   row: ChatRow;
-  data: PeekData | undefined;
+  data: PeekView | undefined;
   onOpen(): void;
 }): ReactElement | null {
   const { row } = props;
@@ -44,7 +44,7 @@ function Decisions(props: {
         <p className="wall-tile-question">{ask.summary}</p>
         <div className="wall-tile-actions">
           {ask.kind === "approval" ? (
-            <Decision row={row} approvalId={ask.approvalId} />
+            <Decision row={row} approvalId={ask.approvalId} disabled={!data?.decidable} />
           ) : (
             <button type="button" className="deck-ask-button" onClick={props.onOpen}>
               Answer
@@ -66,7 +66,9 @@ function Decisions(props: {
   if (status === "failed") {
     return (
       <div className="wall-tile-actions">
-        <p className="wall-tile-reason">{changeLine(data?.exchange.agent ?? null) ?? "Failed"}</p>
+        <p className="wall-tile-reason">
+          {row.failReason ?? changeLine(data?.exchange.agent ?? null) ?? "Failed"}
+        </p>
         <button type="button" className="deck-ask-button" onClick={props.onOpen}>
           Open
         </button>

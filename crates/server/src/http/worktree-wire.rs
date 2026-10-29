@@ -4,19 +4,22 @@ use zenro_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, Worktree
 
 use crate::op_error::OpError;
 
-pub fn modern(headers: &HeaderMap) -> bool {
+/* an Accept media-type parameter the client names */
+pub fn accepts(headers: &HeaderMap, param: &str) -> bool {
     headers.get_all("accept").iter().any(|value| {
         value.to_str().is_ok_and(|accept| {
-            accept.split(',').any(|media| {
-                media
-                    .split(';')
-                    .skip(1)
-                    .any(|part| part.trim() == "zenro-worktrees=1")
-            })
+            accept
+                .split(',')
+                .any(|media| media.split(';').skip(1).any(|part| part.trim() == param))
         })
-    }) || headers
-        .get("x-zenro-worktrees")
-        .is_some_and(|value| value == "1")
+    })
+}
+
+pub fn modern(headers: &HeaderMap) -> bool {
+    accepts(headers, "zenro-worktrees=1")
+        || headers
+            .get("x-zenro-worktrees")
+            .is_some_and(|value| value == "1")
 }
 
 pub fn list_for_client(modern: bool, list: &mut WorktreeList) {

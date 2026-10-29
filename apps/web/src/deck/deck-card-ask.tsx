@@ -4,9 +4,13 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
 import { cardDecision } from "./deck-key-model.ts";
 
-export function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
+export function Decision(props: {
+  row: ChatRow;
+  approvalId: string;
+  disabled?: boolean;
+}): ReactElement {
   const { state, decide } = useDeckDecision(props.row, props.approvalId);
-  const busy = state.kind === "sending";
+  const busy = state.kind === "sending" || props.disabled === true;
   const root = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -83,7 +87,7 @@ export function DeckCardAsk(props: {
 }): ReactElement | null {
   const { row } = props;
   const asks = asksYou(row);
-  const ask = useDeckAsk(row, asks);
+  const { ask, decidable } = useDeckAsk(row, asks);
 
   if (!asks) {
     return null;
@@ -96,7 +100,7 @@ export function DeckCardAsk(props: {
         {props.status}
         <div className="deck-ask-actions">
           {ask?.kind === "approval" ? (
-            <Decision row={row} approvalId={ask.approvalId} />
+            <Decision row={row} approvalId={ask.approvalId} disabled={!decidable} />
           ) : (
             <button type="button" className="deck-ask-button" onClick={props.onOpen}>
               {row.attention === "question" ? "Answer" : "Open"}

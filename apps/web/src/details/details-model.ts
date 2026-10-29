@@ -31,7 +31,12 @@ export function agentChildren(
 }
 
 export function childStatus(chat: ConversationSummary): ChatStatus {
-  return chatStatus({ status: chat.status, attention: chat.attention, unread: isUnread(chat) });
+  return chatStatus({
+    status: chat.status,
+    attention: chat.attention,
+    unread: isUnread(chat),
+    outcome: chat.last_run_outcome?.status ?? null,
+  });
 }
 
 const TODO_STATUS: Record<TodoStatus, ChatStatus> = {

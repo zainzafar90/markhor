@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { PeekData } from "./use-deck-peek-data.ts";
+import type { PeekView } from "./use-deck-peek-data.ts";
 import { usePeekReply } from "./use-peek-reply.ts";
 import { replyDraft } from "./deck-reply-model.ts";
 import type { DeckDecision } from "./use-deck-ask.ts";
@@ -19,7 +19,7 @@ function Said(props: { who: string; text: string | null }): ReactElement | null 
 }
 
 function Question(props: {
-  data: PeekData;
+  data: PeekView;
   decision: DeckDecision;
   onYes(): void;
   onNo(): void;
@@ -35,12 +35,25 @@ function Question(props: {
   return (
     <div className="peek-ask">
       <p className="peek-ask-text">{ask.summary}</p>
+      {ask.kind === "approval" && !props.data.decidable && (
+        <p className="peek-ask-text">Open to review</p>
+      )}
       {ask.kind === "approval" && (
         <div className="peek-ask-actions">
-          <button type="button" className="deck-ask-button" disabled={busy} onClick={props.onYes}>
+          <button
+            type="button"
+            className="deck-ask-button"
+            disabled={busy || !props.data.decidable}
+            onClick={props.onYes}
+          >
             Yes <kbd>Y</kbd>
           </button>
-          <button type="button" className="deck-ask-button" disabled={busy} onClick={props.onNo}>
+          <button
+            type="button"
+            className="deck-ask-button"
+            disabled={busy || !props.data.decidable}
+            onClick={props.onNo}
+          >
             No <kbd>N</kbd>
           </button>
           {props.decision.kind === "failed" && (
@@ -97,7 +110,7 @@ export function ReplyField(props: {
 
 export function DeckPeekBody(props: {
   conversationId: string;
-  data: PeekData | null;
+  data: PeekView | null;
   decision: DeckDecision;
   onYes(): void;
   onNo(): void;

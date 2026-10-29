@@ -4,6 +4,8 @@ import type { Project } from "../contract/project-contract.ts";
 import type { WorktreeState, WorktreeStatus } from "../contract/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { askFromSummary, type ChatAsk } from "../status/chat-ask.ts";
+import type { RunOutcome } from "../status/chat-status.ts";
 import { isSnoozed, isUnread } from "./chat-marks.ts";
 import type { SidebarRow } from "./sidebar-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
@@ -39,7 +41,30 @@ export type ChatRow = SidebarRow & {
   outputSeq?: number;
   /* the chat whose agent started this one; absent: a person did */
   startedBy?: string;
+  /* how the last run ended */
+  outcome?: RunOutcome;
+  /* set when the run did not complete */
+  failReason?: string;
+  /* absent: nothing pending */
+  ask?: ChatAsk;
 };
+
+function outcomeFields(item: ConversationSummary): Pick<ChatRow, "outcome" | "failReason"> {
+  const last = item.last_run_outcome;
+
+  if (last === undefined) {
+    return {};
+  }
+
+  return {
+    outcome: last.status,
+    ...(last.reason === undefined ? {} : { failReason: last.reason }),
+  };
+}
+
+function askFields(item: ConversationSummary): Pick<ChatRow, "ask"> {
+  return item.pending_ask === undefined ? {} : { ask: askFromSummary(item.pending_ask) };
+}
 
 export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
   const names = new Map((env.projects ?? []).map((item) => [item.project_id, item.name]));
@@ -68,6 +93,8 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       snoozed: isSnoozed(item.marks, item.output_seq, now),
       returnAt: item.marks.snooze?.until ?? null,
       ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),
+      ...outcomeFields(item),
+      ...askFields(item),
     };
   });
 }

@@ -3,6 +3,7 @@ import {
   readPendingSwitchField,
   readChatMoveField,
 } from "./conversation-optional-fields.ts";
+import { readSummaryOutcome, type SummaryOutcome } from "./conversation-outcome-contract.ts";
 import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import {
@@ -41,34 +42,35 @@ export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
 export type AttentionKind = (typeof ATTENTION_KINDS)[number];
 
-export type ConversationSummary = AgentControls & {
-  conversation_id: string;
-  title: string;
-  status: ConversationStatus;
-  last_activity_at: string;
-  queue_paused_reason: string | null;
-  harness: Harness;
-  /* acp chats only */
-  acp_agent?: string;
-  /* "default": the agent's own default */
-  default_model: string;
-  /* seq of the last settings change; 0: never */
-  settings_revision: number;
-  attention: AttentionKind | null;
-  project_id: string | null;
-  worktree_id: string | null;
-  archived: boolean;
-  /* seq of the last finished or needs-you output; 0: none */
-  output_seq: number;
-  marks: ConversationMarks;
-  /* the chat whose agent started this one; absent: a person did */
-  started_by?: string;
-  pending_switch?: PendingSwitch;
-  /* absent: the Default account */
-  account_id?: string;
-  /* set while moving, once moved away, and on a chat that arrived by a move */
-  chat_move?: ChatMove;
-};
+export type ConversationSummary = AgentControls &
+  SummaryOutcome & {
+    conversation_id: string;
+    title: string;
+    status: ConversationStatus;
+    last_activity_at: string;
+    queue_paused_reason: string | null;
+    harness: Harness;
+    /* acp chats only */
+    acp_agent?: string;
+    /* "default": the agent's own default */
+    default_model: string;
+    /* seq of the last settings change; 0: never */
+    settings_revision: number;
+    attention: AttentionKind | null;
+    project_id: string | null;
+    worktree_id: string | null;
+    archived: boolean;
+    /* seq of the last finished or needs-you output; 0: none */
+    output_seq: number;
+    marks: ConversationMarks;
+    /* the chat whose agent started this one; absent: a person did */
+    started_by?: string;
+    pending_switch?: PendingSwitch;
+    /* absent: the Default account */
+    account_id?: string;
+    /* set while moving, once moved away, and on a chat that arrived by a move */
+    chat_move?: ChatMove;
+  };
 
 export type ConversationList = {
   environment_id: string;
@@ -114,7 +116,15 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "output_seq",
       "marks",
     ],
-    ["started_by", "acp_agent", "pending_switch", "account_id", "chat_move"],
+    [
+      "started_by",
+      "acp_agent",
+      "pending_switch",
+      "account_id",
+      "chat_move",
+      "last_run_outcome",
+      "pending_ask",
+    ],
   );
 
   return {
@@ -140,6 +150,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       ? {}
       : { account_id: readUuid(summary, "account_id") }),
     ...readChatMoveField(summary, path),
+    ...readSummaryOutcome(summary, path),
   };
 }
 
