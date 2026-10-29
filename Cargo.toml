@@ -38,3 +38,18 @@ jiff = { version = "0.2", default-features = false, features = ["std", "tz-fat",
 [workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+# mobile core: always optimised, even for debug app builds
+[profile.mobile]
+inherits = "release"
+lto = false
+strip = false
+debug = "line-tables-only"
+incremental = true
+codegen-units = 16
+
+[profile.mobile-dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

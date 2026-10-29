@@ -1,0 +1,26 @@
+[package]
+name = "zenro-mobile"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "UniFFI core shared by the iOS and Android apps"
+
+[lib]
+name = "zenro_mobile"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+thiserror.workspace = true
+uniffi = "0.32"
+
+[lints]
+workspace = true

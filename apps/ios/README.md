@@ -1,0 +1,16 @@
+# Zenro iOS
+
+iOS 17+ UIKit app on the Rust core (`crates/mobile-core`). Simulator builds only; no signing.
+
+```sh
+xcodebuild -project apps/ios/Zenro.xcodeproj -scheme Zenro -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath apps/ios/build \
+  CODE_SIGNING_ALLOWED=NO build
+xcrun simctl boot "iPhone 17 Pro"
+xcrun simctl install booted apps/ios/build/Build/Products/Debug-iphonesimulator/Zenro.app
+xcrun simctl launch booted local.zenro.mobile
+```
+
+The "Rust core" build phase runs `scripts/ios/build-core.sh` and writes bindings to the git-ignored `Zenro/Generated/`.
+`ZENRO_SKIP_CORE=1` reuses the last core build. Colours in `Zenro/Design/R4Tokens.swift` are generated:
+`node --experimental-strip-types scripts/mobile/gen-tokens.ts`.

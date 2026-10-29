@@ -117,7 +117,7 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ```bash
-cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build
+cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm tokens:check && pnpm build
 ```
 
 The web `pnpm test` command also runs the desktop JavaScript security tests in

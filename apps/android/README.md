@@ -1,0 +1,18 @@
+# Zenro Android
+
+Compose app (minSdk 26, targetSdk 36) on the Rust core (`crates/mobile-core`).
+
+Needs JDK 17+, the Android SDK with NDK 27.2.12479018, `cargo install cargo-ndk --locked`, and
+`rustup target add aarch64-linux-android x86_64-linux-android`.
+
+```sh
+cd apps/android
+echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n local.zenro.mobile/.app.MainActivity
+```
+
+The `buildCore` task runs `scripts/android/build-core.sh`; bindings land in `app/build/generated/zenro-core/`.
+`-PzenroSkipCore` reuses the last core build. `ZENRO_ANDROID_ABIS=x86_64` builds one ABI.
+Colours in `design/R4Tokens.kt` are generated: `node --experimental-strip-types scripts/mobile/gen-tokens.ts`.
