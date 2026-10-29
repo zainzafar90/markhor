@@ -27,7 +27,7 @@ function failureNotice(failure: string, value: string | null): string {
   return `Couldn't load branches (${failure}); new agents start from ${value}`;
 }
 
-/* like for like: new agents start where this chat is */
+/* new agents default to this chat's branch */
 export function baseView(input: BaseInputs): BaseView {
   const value = input.picked ?? input.source ?? input.initial;
 
