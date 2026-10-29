@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use tokio::runtime::Handle;
 use zenro_contract::block::{ConversationStatus, ConversationSummary};
+use zenro_contract::event::RunEndStatus;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};
@@ -9,7 +10,7 @@ use crate::chat::chat_demo_settings::settings_of;
 use crate::chat::chat_demo_stream;
 use crate::chat::chat_notifier::ChatNotifier;
 use crate::chat::chat_rows::RowStore;
-use crate::chat::chat_state::ChatState;
+use crate::chat::chat_state::{ChatState, Queued};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::SendMode;
 use crate::session::session_core::Session;
@@ -41,6 +42,13 @@ fn resolve(session: &Session, id: &str) -> Result<(ConversationSummary, bool), C
         .ok_or_else(|| CoreError::invalid("this chat is not in the list"))?;
 
     Ok((summary, false))
+}
+
+fn failed_run(summary: &ConversationSummary) -> bool {
+    summary
+        .last_run_outcome
+        .as_ref()
+        .is_some_and(|outcome| outcome.status == RunEndStatus::Failed)
 }
 
 fn state_of(summary: &ConversationSummary, lab: bool, demo: bool) -> ChatState {
@@ -80,6 +88,14 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
     let streams = demo && !lab && summary.status == ConversationStatus::Running;
     let mut state = state_of(&summary, lab, demo);
 
+    if demo && !lab && failed_run(&summary) {
+        state.failed.push(Queued {
+            command_id: "failed-demo".to_owned(),
+            text: "Retry the migration with the new config".to_owned(),
+            attachments: Vec::new(),
+        });
+    }
+
     if streams {
         state.running = true;
         state.run_id = Some("demo-run".to_owned());
@@ -91,7 +107,7 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
         id: id.to_owned(),
         fallback: lab.then(|| summary.clone()),
         state: Mutex::new(state),
-        notifier: ChatNotifier::new(handle)?,
+        notifier: ChatNotifier::new(handle),
         tasks: Mutex::default(),
     });
 

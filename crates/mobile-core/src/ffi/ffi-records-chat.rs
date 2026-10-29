@@ -1,22 +1,14 @@
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_ask::QuestionItem;
+use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::rich::rich_model::RichBlock;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum ChatStatus {
-    Idle,
-    Queued,
-    Working,
-    NeedsYou,
-    Paused,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
-pub enum ChatChange {
-    Rows,
-    Header,
-    Composer,
-    Settings,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct ChatChangeSet {
+    pub rows: bool,
+    pub header: bool,
+    pub composer: bool,
+    pub settings: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -24,7 +16,7 @@ pub struct ChatHeader {
     pub conversation_id: String,
     pub project_name: Option<String>,
     pub title: String,
-    pub status: ChatStatus,
+    pub status: CardStatus,
     pub agent: AgentKind,
     pub context_percent: Option<u8>,
     pub running: bool,
@@ -45,6 +37,8 @@ pub struct RowDelta {
     pub revision: u64,
     pub reset: bool,
     pub total: u32,
+    /* the full ordered keys; filled only when reset is true */
+    pub keys: Vec<String>,
     pub inserted: Vec<RowInsert>,
     pub updated: Vec<String>,
     pub removed: Vec<String>,
@@ -57,6 +51,10 @@ pub enum SendState {
     Steering,
     Sent,
     Failed,
+    /* sent, but no answer yet; retry reuses the command id */
+    Unconfirmed,
+    /* the server cannot say if it ran; only mark done or cancel */
+    DispatchUnknown,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

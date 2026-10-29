@@ -86,7 +86,11 @@ pub fn choose_send(gate: &SteerAvailability, mode: SendMode) -> SendChoice {
     }
 
     match gate {
-        SteerAvailability::Hidden { .. } => SendChoice::Queue,
+        SteerAvailability::Hidden { reason } => SendChoice::Blocked(
+            reason
+                .clone()
+                .unwrap_or_else(|| "Nothing is running to steer.".to_owned()),
+        ),
         SteerAvailability::Off { reason } => SendChoice::Blocked(reason.clone()),
         SteerAvailability::Ready { .. } => SendChoice::Steer,
     }

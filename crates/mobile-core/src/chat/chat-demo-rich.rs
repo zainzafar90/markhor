@@ -1,6 +1,6 @@
 use crate::ffi::ffi_records_chat::{ToolLine, ToolStatus};
 use crate::rich::rich_build::*;
-use crate::rich::rich_model::{ColumnAlign, ListItem, RichBlock, Span};
+use crate::rich::rich_model::{ColumnAlign, ListItem, RichBlock};
 
 const SNIPPET: &str = "fn toggle(theme: Theme) -> Theme {\n    match theme {\n        Theme::Light => Theme::Dark,\n        Theme::Dark => Theme::Light,\n    }\n}";
 
@@ -59,28 +59,6 @@ pub fn showcase() -> Vec<RichBlock> {
         RichBlock::Rule,
         text("Say the word and I will cover the Android side too."),
     ]
-}
-
-pub fn reply(words: &[&str]) -> Vec<RichBlock> {
-    let spans: Vec<Span> = words
-        .iter()
-        .enumerate()
-        .map(|(n, word)| {
-            let text = if n == 0 {
-                (*word).to_owned()
-            } else {
-                format!(" {word}")
-            };
-
-            match n % 9 {
-                4 => code(&text),
-                7 => bold(&text),
-                _ => plain(&text),
-            }
-        })
-        .collect();
-
-    vec![para(spans)]
 }
 
 pub fn tools() -> Vec<ToolLine> {

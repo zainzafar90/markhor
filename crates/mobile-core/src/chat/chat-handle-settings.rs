@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use crate::chat::chat_demo_settings::demo_models;
 use crate::chat::chat_handle::{ChatHandle, unavailable};
+use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
-use crate::ffi::ffi_records_chat::ChatChange;
 use crate::ffi::ffi_records_settings::{ChatSettingsView, ModelsView, SettingsChange};
 
 fn apply(

@@ -3,3 +3,4 @@ package_name = "local.zenro.mobile.core"
 
 [bindings.kotlin.rename]
 "CoreError.Rejected.message" = "detail"
+"RichBlock.List" = "Bullets"
