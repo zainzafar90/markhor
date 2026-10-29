@@ -60,3 +60,27 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 36 | 6 | Symlinked account folders | Keep following them; your own machine and folders (Zain, 2026-10-28) |
 | 37 | 5 | Preview idle timeout | Stays fixed at 30 minutes; it only closes an unused preview (Zain, 2026-10-28) |
 | 38 | 4 | Uploads in flight | One server-wide budget of 512 MiB across concurrent uploads (Zain, 2026-10-28) |
+
+| # | Wave | Question | Decision |
+|---|---|---|---|
+| 39 | 3 | Ctrl+Enter on Mac for Send | Fixed alias for Send only; other bindings stay one combo |
+| 40 | 6 | "Continue on another account" after a limit | Resend the last unanswered prompt on the new account, with the chat brief |
+| 41 | 6 | Account credential test | Check the login files exist and are readable (stat only, never read contents); same rule for pi |
+| 42 | 5 | Terminal idle timeout | A setting under Terminal: default 12 h, 1 to 72 h |
+| 43 | 5 | xterm 6.0.0 | Keep |
+| 44 | 5 | Multi-send to 4 worktrees on a 10k-file repo | Target 3.5 s (git itself takes about 3 s) |
+| 45 | 5 | Turn-list cache size | Cap by bytes as well: 64 MiB |
+| 46 | 5 | v44 covering index (+0.9 MB per 25k turns) and rewind temp rows | Accept both |
+| 47 | 1 | Unbounded parked readers and agent stdin | Bounded queue of 256; past it a steer is refused with "agent busy, try again" |
+| 48 | 1 | Agent processes that outlive a killed server (OpenCode spawn gap, warm chats) | Write an intent row before spawn; boot sweeps the process groups it names. No supervisor process |
+| 49 | 6 | Move: crash between patch apply and the Applied row | Record the expected tree hash; a retry that finds it already there marks Applied |
+| 50 | 6 | Move: source lock with no expiry | Expires after 24 h with a notice; the source unlocks |
+| 51 | 3 | A file growing between search's size check and git's read | Accept; cap the read output instead |
+| 52 | 5 | Preview: a paired device reaches any loopback listener it confirms | Accept as a known residual |
+| 53 | 5 | MCP tools for OpenCode and pi; warm parking of MCP turns | Later |
+| 54 | 6 | Hermes (ACP) identity | Pin the resolved binary path on first use; warn and ask on change |
+| 55 | 1 | Keychain token mode in the Mac app | On by default |
+| 56 | 1 | Open in editor | A dedicated bridge command limited to known editors |
+| 57 | 1 | Claude 4 h parked pin, Full access, env markers | Keep the pin; refuse Full access where unsupported (never downgrade); keep env markers |
+
+Decisions 39 to 57: Claude's picks, OK'd by Zain in one pass, 2026-10-29.

@@ -143,3 +143,9 @@ export function namedThemes(): readonly Theme[] {
   derived ??= SEEDS.map(deriveTheme);
   return derived;
 }
+
+const FEATURED = ["dusk"];
+
+export function featuredThemes(): readonly Theme[] {
+  return namedThemes().filter((theme) => FEATURED.includes(theme.name));
+}
