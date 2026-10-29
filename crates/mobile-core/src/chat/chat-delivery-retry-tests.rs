@@ -18,6 +18,7 @@ async fn a_returning_connection_re_arms_an_unconfirmed_send_with_the_same_id() {
     let epoch = rig.session.lock().epoch;
 
     LiveEvents(rig.session.clone(), epoch).on_connection(ConnectionState::Connected);
+    assert_eq!(rig.state_of(&id), Some(SendState::Sending));
     exhaust().await;
 
     assert_eq!(rig.state_of(&id), Some(SendState::Sent));

@@ -45,9 +45,23 @@ impl Session {
                         .deliveries()
                         .running(&item.command.command_id.to_string())
                 })
-                .for_each(|item| self.run_outbox_item(item, pairing_gen)),
+                .for_each(|item| {
+                    self.resume_row(&item);
+                    self.run_outbox_item(item, pairing_gen);
+                }),
             Err(error) => tracing::warn!(class = error.class(), "could not read the outbox"),
         }
+    }
+
+    fn resume_row(&self, item: &StoredSend) {
+        let id = item.command.command_id.to_string();
+
+        self.live_chats()
+            .iter()
+            .filter(|ctx| ctx.id == item.conversation_id)
+            .for_each(|ctx| {
+                ctx.move_pending(&id, Some(SendState::Unconfirmed), SendState::Sending)
+            });
     }
 
     pub fn run_outbox_item(self: &Arc<Self>, item: StoredSend, pairing_gen: u64) {

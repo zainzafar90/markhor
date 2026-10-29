@@ -21,7 +21,10 @@ impl PartFile {
             return Err(CoreError::invalid("no destination"));
         }
 
-        let path = PathBuf::from(format!("{dest}.{}.part", uuid::Uuid::new_v4()));
+        let path = PathBuf::from(format!(
+            "{dest}.{}.part",
+            zenro_contract::ids::AttachmentId::new_v7()
+        ));
         let file = File::create_new(&path).map_err(|_| cannot_write())?;
 
         Ok(Self {
