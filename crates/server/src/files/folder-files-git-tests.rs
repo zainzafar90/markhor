@@ -1,6 +1,34 @@
 use super::*;
 
 #[tokio::test]
+async fn git_listing_uses_the_pinned_folder_after_its_name_is_replaced() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("repo");
+    let outside = temp.path().join("outside");
+
+    for (dir, name) in [(&root, "inside"), (&outside, "outside")] {
+        std::fs::create_dir(dir).unwrap();
+        let done = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .current_dir(dir)
+            .status()
+            .unwrap();
+
+        assert!(done.success());
+        std::fs::write(dir.join(name), "x").unwrap();
+    }
+
+    let pinned = Dir::open_pinned(&std::fs::canonicalize(&root).unwrap()).unwrap();
+
+    std::fs::rename(&root, temp.path().join("moved")).unwrap();
+    std::os::unix::fs::symlink(&outside, &root).unwrap();
+
+    let listing = git_files_at(&root, &pinned).await.unwrap().unwrap();
+
+    assert_eq!(listing.files, ["inside"]);
+}
+
+#[tokio::test]
 async fn byte_budgets_stop_reading_before_allocating_an_overlong_entry() {
     let bytes = vec![b'x'; MAX_BYTES + 1];
     let (output, truncated) = bounded_output(bytes.as_slice()).await.unwrap();

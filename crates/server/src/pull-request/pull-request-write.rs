@@ -92,7 +92,7 @@ async fn rerun(
     /* started runs are announced despite later failures */
     let reply = settle(writer, header, request).await;
 
-    result?;
+    result.map_err(|failure| WriteStop::Partial { started, failure })?;
 
     Ok(reply)
 }

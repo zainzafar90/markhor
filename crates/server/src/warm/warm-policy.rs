@@ -140,6 +140,7 @@ pub fn over_cap(candidates: &[WarmCandidate], settings: WarmChatsSettings) -> Ve
 
     first_out
         .into_iter()
+        .filter(|candidate| !candidate.busy)
         .take(excess)
         .map(|candidate| (candidate.conversation_id, candidate.generation))
         .collect()
@@ -171,3 +172,7 @@ mod tests;
 #[cfg(test)]
 #[path = "warm-tools-tests.rs"]
 mod tools_tests;
+
+#[cfg(test)]
+#[path = "warm-busy-cap-tests.rs"]
+mod busy_cap_tests;

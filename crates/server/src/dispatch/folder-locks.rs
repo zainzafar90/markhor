@@ -170,5 +170,9 @@ impl Drop for FolderGuard {
 #[path = "folder-locks-tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "folder-locks-timeout-tests.rs"]
+mod timeout_tests;
+
 #[path = "folder-locks-acquire.rs"]
 mod acquire;

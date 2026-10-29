@@ -27,22 +27,31 @@ pub async fn set_enabled(
     project: ProjectId,
     enabled: bool,
 ) -> Result<(), OpError> {
+    let sessions = sessions.clone();
+
     store
-        .write(move |tx| {
-            live_project(tx, project)?;
-            tx.execute(
-                "INSERT INTO project_agent_tools (project_id, enabled) VALUES (?1, ?2)
+        .write_then(
+            move |tx| {
+                live_project(tx, project)?;
+                tx.execute(
+                    "INSERT INTO project_agent_tools (project_id, enabled) VALUES (?1, ?2)
                  ON CONFLICT (project_id) DO UPDATE SET enabled = excluded.enabled",
-                params![project.to_string(), enabled],
-            )?;
+                    params![project.to_string(), enabled],
+                )?;
 
-            Ok(())
-        })
+                Ok(())
+            },
+            move |_| {
+                if !enabled {
+                    sessions.revoke_project(project);
+                }
+            },
+        )
         .await?;
-
-    if !enabled {
-        sessions.revoke_project(project);
-    }
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "mcp-project-setting-tests.rs"]
+mod tests;

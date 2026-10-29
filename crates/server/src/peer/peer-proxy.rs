@@ -4,13 +4,12 @@ use axum::body::Body;
 use axum::extract::{Path, Request, State};
 use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use hyper::body::Incoming;
 use zenro_contract::ids::EnvironmentId;
 use zenro_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::peer::client::PeerFailure;
-use crate::peer::route::forward_rule;
+use crate::peer::route::{Forward, forward_rule};
 use crate::peer::store::{Peer, find_peer};
 use crate::server_app::App;
 
@@ -69,11 +68,16 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
     };
     let upstream = upstream_request(request, &target, &peer.token)
         .map_err(|message| ApiError::invalid(env, message))?;
-    let reply = app
-        .peer_client
-        .send(upstream, rule.deadline())
-        .await
-        .map_err(|failure| failure_error(env, &peer, failure))?;
+    let deadline = rule.deadline();
+    let reply = match rule {
+        Forward::Stream(_) => app
+            .peer_client
+            .send_stream(upstream, deadline)
+            .await
+            .map(|reply| reply.map(Body::new)),
+        Forward::Call(_) => app.peer_client.send(upstream, deadline).await,
+    }
+    .map_err(|failure| failure_error(env, &peer, failure))?;
 
     if matches!(
         reply.status(),
@@ -120,7 +124,7 @@ fn upstream_request(
 }
 
 /* streams the body as it arrives; no buffering */
-fn downstream(reply: axum::http::Response<Incoming>) -> Response {
+fn downstream(reply: axum::http::Response<Body>) -> Response {
     let (parts, body) = reply.into_parts();
     let mut response = Response::new(Body::new(body));
 

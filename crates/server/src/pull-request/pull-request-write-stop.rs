@@ -8,6 +8,7 @@ use crate::op_error::OpError;
 pub enum WriteStop {
     Refused(OpError),
     Gh(PrFailure),
+    Partial { started: usize, failure: PrFailure },
 }
 
 impl From<OpError> for WriteStop {
@@ -40,9 +41,9 @@ pub fn require_head(live: &str, seen: &str) -> Result<(), OpError> {
 /* writes report unknown outcomes, never unreadable */
 pub fn write_message(class: PrFailureClass) -> Option<&'static str> {
     match class {
-        PrFailureClass::GhUnreachable => {
-            Some("GitHub did not take the change. Check the pull request before sending it again.")
-        }
+        PrFailureClass::GhUnreachable => Some(
+            "The connection failed; the outcome is unknown. Check the pull request before sending it again.",
+        ),
         PrFailureClass::GhTimeout => Some(
             "gh took too long; the outcome is unknown. Check the pull request before sending it again.",
         ),
@@ -50,9 +51,31 @@ pub fn write_message(class: PrFailureClass) -> Option<&'static str> {
     }
 }
 
+pub fn partial_message(started: usize, class: PrFailureClass) -> String {
+    let reason = write_message(class).unwrap_or("gh stopped before all runs could be started.");
+
+    format!("{started} runs already started. {reason} Check the remaining runs before retrying.")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_partial_rerun_names_the_runs_already_started_and_the_unknown_remainder() {
+        let text = partial_message(2, PrFailureClass::GhTimeout);
+
+        assert!(text.contains("2 runs already started"));
+        assert!(text.contains("outcome is unknown"));
+    }
+
+    #[test]
+    fn a_connection_failure_never_claims_the_write_did_not_land() {
+        let text = write_message(PrFailureClass::GhUnreachable).unwrap();
+
+        assert!(text.contains("outcome is unknown"));
+        assert!(!text.contains("did not take"));
+    }
 
     #[test]
     fn a_timeout_message_says_the_outcome_is_unknown() {

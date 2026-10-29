@@ -140,7 +140,7 @@ async fn a_mode_less_edit_of_an_existing_link_is_refused() {
 
     let refused = apply(repo.path(), &edit_of("link")).await.unwrap_err();
 
-    assert!(refused.to_string().contains("link"), "{refused}");
+    assert!(refused.to_string().contains("edit a link"), "{refused}");
     assert_eq!(std::fs::read_link(&link).unwrap().to_str(), Some("old"));
 }
 
@@ -159,4 +159,33 @@ async fn small_edits_to_files_that_add_up_past_the_cap_are_refused_before_git_ru
     let refused = apply(repo.path(), &patch).await.unwrap_err();
 
     assert!(refused.to_string().contains("200 MiB"), "{refused}");
+}
+
+#[tokio::test]
+async fn non_utf8_numstat_paths_keep_every_byte() {
+    use std::os::unix::ffi::OsStrExt;
+
+    let repo = repo();
+    let scratch = repo.path().join(".git/apply");
+    let patch = edit_of("link-\\377")
+        .replace("a/link-\\377", "\"a/link-\\377\"")
+        .replace("b/link-\\377", "\"b/link-\\377\"");
+
+    super::clean_git_dir(&scratch).await.unwrap();
+
+    let paths = super::touched(repo.path(), &scratch, patch.as_bytes())
+        .await
+        .unwrap();
+
+    assert_eq!(paths.len(), 1);
+    assert_eq!(Path::new(&paths[0]).as_os_str().as_bytes(), b"link-\xff");
+}
+
+#[test]
+fn metadata_errors_other_than_missing_files_refuse_the_patch() {
+    let repo = repo();
+
+    std::fs::write(repo.path().join("file"), "old").unwrap();
+
+    assert!(super::check_targets(repo.path(), &["file/child".into()], 0).is_err());
 }

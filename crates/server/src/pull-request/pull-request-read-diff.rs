@@ -36,9 +36,15 @@ impl Reader<'_> {
         for attempt in 0..ATTEMPTS {
             /* a retry follows a push, so the cached head is stale */
             let before = self.header(number, attempt > 0).await?;
-            let mut read = read_diff(self.scope, number).await?;
+            let mut read = self
+                .caches
+                .load(self.scope, false, || read_diff(self.scope, number))
+                .await?;
             /* a joined read may predate the diff */
-            let after = read_header(self.scope, number).await?;
+            let after = self
+                .caches
+                .load(self.scope, false, || read_header(self.scope, number))
+                .await?;
 
             if after.head_sha == before.head_sha {
                 read.head.clone_from(&after.head_sha);

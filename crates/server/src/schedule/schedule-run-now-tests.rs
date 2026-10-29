@@ -77,13 +77,13 @@ async fn a_clicks_run_is_still_found_after_the_history_is_pruned() {
                 )?;
             }
 
-            prune_runs(tx, id, NOW + 2_000)
+            prune_runs(tx, id, NOW + 60 * 86_400)
         })
         .await
         .unwrap();
 
     let retry = store
-        .write(move |tx| claim_manual(tx, id, NOW + 3_000, click))
+        .write(move |tx| claim_manual(tx, id, NOW + 61 * 86_400, click))
         .await
         .unwrap();
 

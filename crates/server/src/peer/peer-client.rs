@@ -45,8 +45,19 @@ impl PeerClient {
         Self { client }
     }
 
-    /* deadline covers connect and response headers only */
     pub async fn send(
+        &self,
+        request: Request<Body>,
+        deadline: Duration,
+    ) -> Result<Response<Body>, PeerFailure> {
+        let end = tokio::time::Instant::now() + deadline;
+        let reply = self.send_stream(request, deadline).await?;
+
+        Ok(reply.map(|body| crate::peer::body::bounded(Body::new(body), end)))
+    }
+
+    /* deadline covers connect and response headers only */
+    pub async fn send_stream(
         &self,
         request: Request<Body>,
         deadline: Duration,

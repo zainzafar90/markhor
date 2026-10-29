@@ -83,7 +83,8 @@ async fn no_list_ever_is_unknown_not_empty() {
         Some("no OpenCode server is running")
     );
     assert_eq!(unsupported.models, None);
-    assert_eq!(fake.probes.models_asked(), 2);
+    assert_eq!(unsupported, unknown);
+    assert_eq!(fake.probes.models_asked(), 1);
 }
 
 const PROBE_TIMEOUT_CEILING: Duration = Duration::from_secs(8);

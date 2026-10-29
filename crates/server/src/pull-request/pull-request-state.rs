@@ -1,14 +1,16 @@
+use std::future::Future;
 use std::time::Duration;
 
 use serde_json::Value;
 use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_conversation::PrConversation;
 use zenro_contract::pull_request_detail::PrHeader;
-use zenro_contract::pull_request_facts::PrPart;
+use zenro_contract::pull_request_facts::{PrFailure, PrPart};
 use zenro_contract::pull_request_list::PrListRow;
 
 use crate::pull_request::cache::TtlCache;
 use crate::pull_request::checks::ChecksRead;
+use crate::pull_request::cooldown::Cooldown;
 use crate::pull_request::diff::DiffRead;
 use crate::pull_request::list::fetch_limit;
 use crate::pull_request::repo::Scope;
@@ -24,6 +26,7 @@ const DETAILS_KEPT: usize = 24;
 const DIFFS_KEPT: usize = 4;
 
 /* the largest open-PR list fetched for one repo */
+#[derive(serde::Serialize)]
 pub struct HeldRows {
     pub rows: Vec<Value>,
     pub complete: bool,
@@ -42,6 +45,7 @@ pub struct ListRead {
 }
 
 pub struct PrCaches {
+    cooldown: Cooldown,
     pub list: TtlCache<String, HeldRows>,
     pub identity: TtlCache<String, String>,
     pub header: TtlCache<String, PrHeader>,
@@ -53,6 +57,7 @@ pub struct PrCaches {
 impl Default for PrCaches {
     fn default() -> Self {
         Self {
+            cooldown: Cooldown::default(),
             list: TtlCache::new(DETAILS_KEPT),
             identity: TtlCache::new(DETAILS_KEPT),
             header: TtlCache::new(DETAILS_KEPT),
@@ -64,6 +69,18 @@ impl Default for PrCaches {
 }
 
 impl PrCaches {
+    pub async fn load<V, Fut>(
+        &self,
+        scope: Scope<'_>,
+        force: bool,
+        load: impl FnOnce() -> Fut,
+    ) -> Result<V, PrFailure>
+    where
+        Fut: Future<Output = Result<V, PrFailure>>,
+    {
+        self.cooldown.read(scope.key(0), force, load).await
+    }
+
     /* forget only the written parts */
     pub fn forget_parts(&self, scope: Scope<'_>, number: u64, parts: &[PrPart]) {
         let key = scope.key(number);
@@ -102,3 +119,7 @@ pub fn diff_ttl(read: &DiffRead) -> Duration {
         DETAIL_TTL
     }
 }
+
+#[cfg(test)]
+#[path = "pull-request-scope-cooldown-tests.rs"]
+mod scope_cooldown_tests;

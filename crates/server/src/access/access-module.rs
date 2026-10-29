@@ -44,3 +44,7 @@ pub mod rate_limit_keyed;
 pub mod revoke_cut;
 #[path = "access-token.rs"]
 pub mod token;
+
+#[cfg(test)]
+#[path = "device-rename-boundary-tests.rs"]
+mod rename_boundary_tests;

@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{Notify, watch};
+use tokio::time::Instant;
 use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
@@ -15,6 +16,7 @@ use crate::dispatch::claim::{claim_command, fail_claimed, fail_unidentified};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
+use crate::dispatch::start_stagger::StartStagger;
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::queue::ready::ready_conversations;
@@ -41,39 +43,56 @@ pub struct Dispatcher {
 
 /* the claim enforces one run per conversation */
 pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<bool>) {
+    let mut starts = StartStagger::default();
+
     loop {
         if *shutdown.borrow() {
             return;
         }
 
-        let retry = match dispatch_ready(&ctx).await {
-            Ok(()) => false,
+        let next = match dispatch_ready(&ctx, &mut starts).await {
+            Ok(next) => next,
             Err(error) => {
                 tracing::error!(%error, "dispatch pass failed; retrying");
-                true
+                Some(Instant::now() + RETRY_DELAY)
             }
         };
+        let wake = next.unwrap_or_else(Instant::now);
 
         tokio::select! {
             () = ctx.scheduler.notified() => {}
             _ = shutdown.changed() => return,
-            () = tokio::time::sleep(RETRY_DELAY), if retry => {}
+            () = tokio::time::sleep_until(wake), if next.is_some() => {}
         }
     }
 }
 
-async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
+async fn dispatch_ready(
+    ctx: &Arc<Dispatcher>,
+    starts: &mut StartStagger,
+) -> Result<Option<Instant>, OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
     if ready.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
 
     ctx.barriers.reach(Point::BeforeClaim).await;
+
+    let mut next: Option<Instant> = None;
 
     for chat in ready {
         let (conversation_id, folder) = (chat.id, chat.folder);
 
         if ctx.recovering.holds(conversation_id) {
+            continue;
+        }
+
+        let now = Instant::now();
+        let due = starts.due(chat.group.as_deref(), now);
+
+        if due > now {
+            next = Some(next.map_or(due, |next| next.min(due)));
+
             continue;
         }
 
@@ -104,6 +123,8 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
         match claimed {
             Ok(Some(claim)) => {
+                starts.started(chat.group.as_deref(), Instant::now());
+
                 tracing::info!(
                     %conversation_id,
                     command_id = %claim.command_id,
@@ -130,5 +151,9 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
         }
     }
 
-    Ok(())
+    Ok(next)
 }
+
+#[cfg(test)]
+#[path = "dispatch-scheduler-tests.rs"]
+mod tests;

@@ -47,7 +47,10 @@ impl Reader<'_> {
                 key,
                 force,
                 |_| DETAIL_TTL,
-                || read_header(self.scope, number),
+                || {
+                    self.caches
+                        .load(self.scope, force, || read_header(self.scope, number))
+                },
             )
             .await
     }
@@ -72,7 +75,10 @@ impl Reader<'_> {
 
         self.caches
             .checks
-            .get(key, force, checks_ttl, || read_checks(self.scope, number))
+            .get(key, force, checks_ttl, || {
+                self.caches
+                    .load(self.scope, force, || read_checks(self.scope, number))
+            })
             .await
     }
 
@@ -89,12 +95,23 @@ impl Reader<'_> {
                 key,
                 force,
                 |_| DETAIL_TTL,
-                || read_conversation(self.scope, number),
+                || {
+                    self.caches
+                        .load(self.scope, force, || read_conversation(self.scope, number))
+                },
             )
             .await
     }
 
     pub async fn detail(&self, number: u64, force: bool) -> Result<DetailRead, PrFailure> {
+        crate::pull_request::deadline::within(
+            self.read_detail(number, force),
+            crate::pull_request::gh::GH_DEADLINE,
+        )
+        .await
+    }
+
+    async fn read_detail(&self, number: u64, force: bool) -> Result<DetailRead, PrFailure> {
         let (header, checks, conversation, diff) = tokio::join!(
             self.header(number, force),
             self.checks(number, force),

@@ -3,8 +3,9 @@ use std::path::Path;
 use zenro_contract::folder_files::FileSource;
 
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, MAX_FILES, SCAN_LIMIT, WalkCancellation};
-use crate::files::git::git_files;
-use crate::files::walk::walk_cancellable;
+use crate::files::git::git_files_at;
+use crate::files::walk::walk_pinned;
+use crate::files::write_fd::Dir;
 use crate::files::write_remove::is_scratch_path;
 use crate::git::command::{Tool, ToolError};
 use crate::op_error::OpError;
@@ -51,16 +52,33 @@ pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
         return Err(path_not_found());
     }
 
-    match git_files(root).await {
+    let dir = Dir::open_root(root)
+        .map_err(|error| OpError::Persistence(format!("cannot open the folder: {error}")))?;
+
+    list_at(root, dir).await
+}
+
+pub async fn list_reference(root: &Path) -> Result<Listing, OpError> {
+    let dir = Dir::open_pinned(root).map_err(|error| {
+        OpError::rejected(
+            zenro_contract::reply::ErrorCode::PathOutsideHome,
+            format!("cannot pin the reference folder: {error}"),
+        )
+    })?;
+
+    list_at(root, dir).await
+}
+
+async fn list_at(root: &Path, dir: Dir) -> Result<Listing, OpError> {
+    match git_files_at(root, &dir).await {
         Ok(Some(listing)) => return Ok(listing),
         Ok(None) | Err(ToolError::Missing(Tool::Git)) => {}
         Err(error) => return Err(error.into()),
     }
 
-    let root = root.to_path_buf();
     let cancellation = WalkCancellation::default();
     let cancelled = cancellation.0.clone();
-    let walking = tokio::task::spawn_blocking(move || walk_cancellable(&root, cancelled));
+    let walking = tokio::task::spawn_blocking(move || walk_pinned(dir, cancelled));
     let (files, truncated) = tokio::time::timeout(SCAN_LIMIT, walking)
         .await
         .map_err(|_| OpError::Persistence("file walk timed out".to_owned()))?

@@ -20,6 +20,8 @@ pub mod list;
 pub mod open;
 #[path = "folder-file-read.rs"]
 pub mod read;
+#[path = "folder-file-read-dir.rs"]
+mod read_dir;
 #[cfg(test)]
 #[path = "folder-file-read-reason-tests.rs"]
 mod read_reason_tests;

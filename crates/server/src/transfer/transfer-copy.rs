@@ -3,6 +3,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_inbox::StageBlocks;
 use zenro_contract::transfer_manifest::Locked;
 
+use crate::transfer::copy_cancel::require_copy;
 use crate::transfer::endpoint::Endpoint;
 use crate::transfer::files::FileName;
 use crate::transfer::step_error::StepError;
@@ -44,12 +45,16 @@ pub async fn copy_blocks(
     let mut staged = 0_u64;
 
     loop {
+        require_copy(source, tid).await?;
+
         let page = source.blocks(tid, chat, after).await?;
 
         let count = page.blocks.len() as u64;
         let next = after_page(after, page.next_after, staged + count, expected)?;
 
         if count > 0 {
+            require_copy(source, tid).await?;
+
             let stage = StageBlocks {
                 first: staged + 1,
                 blocks: page.blocks,
@@ -77,6 +82,8 @@ async fn copy_file(
     let mut offset = 0;
 
     while offset < size {
+        require_copy(source, tid).await?;
+
         let chunk = source.read_file(tid, name, offset).await?;
 
         if chunk.is_empty() {
@@ -89,6 +96,7 @@ async fn copy_file(
 
         let length = chunk.len() as u64;
 
+        require_copy(source, tid).await?;
         target.put_file(tid, name, offset, chunk).await?;
         offset += length;
     }
@@ -111,6 +119,8 @@ pub async fn copy_files(
 
         copy_file(source, target, tid, name, file.reference.size).await?;
     }
+
+    require_copy(source, tid).await?;
 
     Ok(())
 }
