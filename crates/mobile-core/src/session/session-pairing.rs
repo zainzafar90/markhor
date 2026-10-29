@@ -130,7 +130,7 @@ impl Session {
 
         if !target.carries_credential {
             return Err(CoreError::invalid(
-                "Paste a pairing link containing #pair= or #token=.",
+                "Paste a pairing link containing #pair=.",
             ));
         }
 

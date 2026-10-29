@@ -6,7 +6,7 @@ use crate::pair::pair_link::PairTarget;
 use crate::wire::wire_http::{REQUEST_TIMEOUT, network_reason};
 
 const MAX_REPLY_BYTES: usize = 65_536;
-const NEED_CREDENTIAL: &str = "Paste a pairing link containing #pair= or #token=.";
+const NEED_CREDENTIAL: &str = "Paste a pairing link containing #pair=.";
 
 fn refused(status: u16) -> CoreError {
     CoreError::Rejected {
@@ -77,10 +77,7 @@ fn fragment_value(target: &PairTarget, key: &str) -> Option<String> {
 }
 
 pub fn credentials(target: &PairTarget) -> Vec<String> {
-    ["pair", "token"]
-        .iter()
-        .filter_map(|key| fragment_value(target, key))
-        .collect()
+    fragment_value(target, "pair").into_iter().collect()
 }
 
 pub async fn claim(target: &PairTarget, client: &Client) -> Result<String, CoreError> {
@@ -88,32 +85,18 @@ pub async fn claim(target: &PairTarget, client: &Client) -> Result<String, CoreE
         return Err(CoreError::invalid(NEED_CREDENTIAL));
     }
 
-    if let Some(code) = fragment_value(target, "pair") {
-        let body = serde_json::to_string(&PairClaim { code })
-            .map_err(|_| CoreError::internal("pair claim encoding"))?;
-        let response = client
-            .post(format!("{}/v1/pair", target.origin))
-            .header("Content-Type", "application/json")
-            .body(body)
-            .timeout(REQUEST_TIMEOUT)
-            .send()
-            .await;
-
-        return read_claim_reply(checked(response)?).await;
-    }
-
-    let token =
-        fragment_value(target, "token").ok_or_else(|| CoreError::invalid(NEED_CREDENTIAL))?;
+    let code = fragment_value(target, "pair").ok_or_else(|| CoreError::invalid(NEED_CREDENTIAL))?;
+    let body = serde_json::to_string(&PairClaim { code })
+        .map_err(|_| CoreError::internal("pair claim encoding"))?;
     let response = client
-        .get(format!("{}/v1/environment", target.origin))
-        .bearer_auth(&token)
+        .post(format!("{}/v1/pair", target.origin))
+        .header("Content-Type", "application/json")
+        .body(body)
         .timeout(REQUEST_TIMEOUT)
         .send()
         .await;
 
-    checked(response)?;
-
-    Ok(token)
+    read_claim_reply(checked(response)?).await
 }
 
 #[cfg(test)]

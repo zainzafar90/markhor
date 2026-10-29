@@ -51,9 +51,15 @@ fn fold_limits(agents: &mut Vec<AgentLimits>, limits: &UsageLimits) {
 }
 
 impl Session {
-    pub fn apply_event(self: &Arc<Self>, envelope: EventEnvelope) {
-        if let Some(cursor) = self.lock().cursor.as_mut() {
-            cursor.seq = cursor.seq.max(envelope.seq);
+    pub fn apply_event(self: &Arc<Self>, epoch: u64, envelope: EventEnvelope) {
+        let moved = self.mutate_if(epoch, |state| {
+            if let Some(cursor) = state.cursor.as_mut() {
+                cursor.seq = cursor.seq.max(envelope.seq);
+            }
+        });
+
+        if moved.is_none() {
+            return;
         }
 
         match &envelope.event {
@@ -62,20 +68,32 @@ impl Session {
                 let Some(chat) = envelope.conversation_id else {
                     return;
                 };
+                let steps = steps_of(&plan.items);
 
-                self.lock()
-                    .facts
-                    .steps
-                    .insert(chat.to_string(), steps_of(&plan.items));
-                self.touch();
+                let applied = self.mutate_if(epoch, |state| {
+                    state.facts.steps.insert(chat.to_string(), steps);
+                    state.revision += 1;
+                });
+
+                if applied.is_some() {
+                    self.notifier.notify(ChangeScope::Inbox);
+                }
             }
             Event::RunApprovalResolved { approval_id, .. } => {
-                self.lock().confirmed.remove(&approval_id.to_string());
-                self.request_refresh(250);
+                let applied = self.mutate_if(epoch, |state| {
+                    state.confirmed.remove(&approval_id.to_string());
+                });
+
+                if applied.is_some() {
+                    self.request_refresh(250);
+                }
             }
             Event::UsageLimitsObserved(limits) => {
-                fold_limits(&mut self.lock().agents, limits);
-                self.notifier.notify(ChangeScope::Usage);
+                let applied = self.mutate_if(epoch, |state| fold_limits(&mut state.agents, limits));
+
+                if applied.is_some() {
+                    self.notifier.notify(ChangeScope::Usage);
+                }
             }
             _ => self.request_refresh(250),
         }
@@ -86,20 +104,26 @@ pub struct LiveEvents(pub Arc<Session>, pub u64);
 
 impl StreamEvents for LiveEvents {
     fn on_connection(&self, state: ConnectionState) {
-        self.0.set_connection(state);
+        self.0.set_connection_if(Some(self.1), state);
     }
 
     fn on_event(&self, envelope: EventEnvelope) {
-        self.0.apply_event(envelope);
+        self.0.apply_event(self.1, envelope);
     }
 
     fn on_unknown_event(&self) {
-        self.0.lock().server_newer = true;
-        self.0.touch();
+        let applied = self.0.mutate_if(self.1, |state| {
+            state.server_newer = true;
+            state.revision += 1;
+        });
+
+        if applied.is_some() {
+            self.0.notifier.notify(ChangeScope::Inbox);
+        }
     }
 
     fn on_resync(&self, why: Resync) {
-        self.0.lock().invalidate_link();
+        self.0.mutate_if(self.1, |state| state.invalidate_link());
         tracing::info!(?why, "stream resync");
     }
 

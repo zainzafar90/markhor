@@ -28,6 +28,7 @@ impl Deref for Pinned {
 
 pub struct AllowTicket {
     pub pinned: Pinned,
+    pub link: u64,
     pub issued_on: u64,
     pub cancelled: watch::Receiver<u64>,
 }

@@ -15,6 +15,8 @@ pub enum CardStatus {
 pub struct CardAsk {
     pub kind: AskKind,
     pub label: String,
+    pub approval_id: Option<String>,
+    pub question_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]

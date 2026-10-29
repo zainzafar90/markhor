@@ -24,18 +24,24 @@ fn shown(url: &Url) -> String {
     url.origin().ascii_serialization()
 }
 
-pub fn has_pair_token(text: &str) -> bool {
-    Url::parse(text.trim())
-        .ok()
-        .and_then(|url| url.fragment().map(fragment_has_credential))
-        .unwrap_or(false)
+pub fn has_pair_code(text: &str) -> bool {
+    fragment_keys(text)
+        .iter()
+        .any(|(key, value)| key == "pair" && !value.trim().is_empty())
 }
 
-fn fragment_has_credential(fragment: &str) -> bool {
-    fragment.split('&').any(|part| {
-        part.split_once('=')
-            .is_some_and(|(key, value)| matches!(key, "token" | "pair") && !value.trim().is_empty())
-    })
+pub fn has_owner_token(text: &str) -> bool {
+    fragment_keys(text).iter().any(|(key, _)| key == "token")
+}
+
+fn fragment_keys(text: &str) -> Vec<(String, String)> {
+    let Some(url) = Url::parse(text.trim()).ok() else {
+        return Vec::new();
+    };
+
+    url::form_urlencoded::parse(url.fragment().unwrap_or_default().as_bytes())
+        .map(|(key, value)| (key.into_owned(), value.into_owned()))
+        .collect()
 }
 
 #[cfg(test)]
@@ -67,10 +73,12 @@ mod tests {
 
     #[test]
     fn finds_a_credential_in_any_fragment_position() {
-        assert!(has_pair_token("https://a.test/#pair=x"));
-        assert!(has_pair_token("https://a.test/#a=1&token=x"));
-        assert!(!has_pair_token("https://a.test/#pair="));
-        assert!(!has_pair_token("https://a.test/?token=x"));
-        assert!(!has_pair_token("garbage"));
+        assert!(has_pair_code("https://a.test/#pair=x"));
+        assert!(has_pair_code("https://a.test/#a=1&pair=x"));
+        assert!(!has_pair_code("https://a.test/#pair="));
+        assert!(!has_pair_code("https://a.test/#token=x"));
+        assert!(!has_pair_code("garbage"));
+        assert!(has_owner_token("https://a.test/#a=1&token=x"));
+        assert!(!has_owner_token("https://a.test/?token=x"));
     }
 }

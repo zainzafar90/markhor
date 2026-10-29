@@ -82,3 +82,22 @@ fn an_approval_at_the_cap_is_never_confirmed() {
     );
     assert!(!state.take_confirmation("big"));
 }
+
+#[test]
+fn the_generation_moves_only_when_the_bump_is_applied() {
+    let mut state = live_state();
+    let started = state.link;
+
+    state.invalidate_link();
+    assert_eq!(state.link, started, "marking does not move it");
+    assert!(state.needs_bump);
+
+    state.apply_bump();
+    assert_eq!(state.link, started + 1);
+    assert!(!state.needs_bump);
+
+    let fresh = state.link;
+
+    assert!(!state.confirm("a2", started, 24).0, "old read is stale");
+    assert_eq!(state.confirm("a2", fresh, 24), (true, None));
+}
