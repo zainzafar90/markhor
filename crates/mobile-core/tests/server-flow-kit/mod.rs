@@ -97,7 +97,7 @@ impl Owner {
     }
 }
 
-fn uuid_text() -> String {
+pub fn uuid_text() -> String {
     zenro_contract::ids::CommandId::new_v7().to_string()
 }
 

@@ -2,6 +2,8 @@
 pub mod demo_actions;
 #[path = "demo-chats.rs"]
 pub mod demo_chats;
+#[path = "demo-create.rs"]
+pub mod demo_create;
 #[path = "demo-fixtures.rs"]
 pub mod demo_fixtures;
 #[path = "demo-ids.rs"]

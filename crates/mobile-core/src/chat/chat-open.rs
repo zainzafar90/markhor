@@ -6,6 +6,7 @@ use zenro_contract::event::RunEndStatus;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};
+use crate::chat::chat_demo_created;
 use crate::chat::chat_demo_settings::{demo_models, settings_of};
 use crate::chat::chat_demo_stream;
 use crate::chat::chat_notifier::ChatNotifier;
@@ -113,12 +114,18 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
     let (summary, lab) = resolve(&session, id)?;
     let handle: Handle = session.handle.clone();
     let demo = session.demo;
+    let first = session.lock().demo_firsts.get(id).cloned();
     let streams = demo
         && !lab
+        && first.is_none()
         && summary
             .as_ref()
             .is_some_and(|each| each.status == ConversationStatus::Running);
     let mut state = empty_state(summary.as_ref(), lab, demo);
+
+    if let Some(text) = first.as_deref() {
+        chat_demo_created::seed_first(&mut state, text);
+    }
 
     if let Some(summary) = summary.as_ref()
         && demo
@@ -153,6 +160,10 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
 
     if streams {
         chat_demo_stream::start(&ctx, "stream", "demo-run", streaming_words());
+    }
+
+    if first.is_some() {
+        chat_demo_created::start_reply(&ctx);
     }
 
     if !demo {

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use zenro_contract::block::ConversationList;
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::ProjectId;
 use zenro_contract::project::ProjectList;
 use zenro_contract::reply::EnvironmentInfo;
@@ -31,19 +32,47 @@ fn demo_limits(now_ms: i64) -> Result<LimitsReply, CoreError> {
     Ok(limits)
 }
 
-fn demo_projects() -> Result<Vec<zenro_contract::project::Project>, CoreError> {
+const PROJECTS: [(&str, &str, Harness, i64); 4] = [
+    (
+        "zenro-site",
+        "/Users/sam/projects/zenro-site",
+        Harness::Claude,
+        6,
+    ),
+    ("comet", "/Users/sam/projects/fun/comet", Harness::Codex, 90),
+    (
+        "billing-service",
+        "/Users/sam/work/billing-service",
+        Harness::Claude,
+        2_880,
+    ),
+    ("dotfiles", "/Users/sam/dotfiles", Harness::Opencode, 10_080),
+];
+
+fn demo_projects(now_ms: i64) -> Result<Vec<zenro_contract::project::Project>, CoreError> {
     let list: ProjectList = load("projects", fx::PROJECTS)?;
-    let first = list
+    let base = list
         .projects
         .into_iter()
         .next()
         .ok_or_else(|| CoreError::internal("demo projects"))?;
-    let mut second = first.clone();
 
-    second.project_id = ProjectId(id('1', 2)?);
-    second.name = "comet".to_owned();
+    PROJECTS
+        .iter()
+        .zip(1u16..)
+        .map(|((name, path, harness, ago), n)| {
+            let mut project = base.clone();
 
-    Ok(vec![first, second])
+            project.project_id = ProjectId(id('1', n)?);
+            project.name = (*name).to_owned();
+            project.path = (*path).to_owned();
+            project.default_harness = *harness;
+            project.references = Vec::new();
+            project.last_active_at = at(now_ms, *ago)?;
+
+            Ok(project)
+        })
+        .collect()
 }
 
 pub fn build(now_ms: i64) -> Result<DemoState, CoreError> {
@@ -62,7 +91,7 @@ pub fn build(now_ms: i64) -> Result<DemoState, CoreError> {
         pages: HashMap::new(),
         todos: HashMap::new(),
         turns: HashMap::new(),
-        projects: demo_projects()?,
+        projects: demo_projects(now_ms)?,
         limits: demo_limits(now_ms)?,
     };
 

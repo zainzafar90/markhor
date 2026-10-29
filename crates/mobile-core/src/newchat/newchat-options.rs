@@ -1,0 +1,87 @@
+use zenro_contract::harness::Harness;
+use zenro_contract::project::Project;
+
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records::AgentKind;
+use crate::ffi::ffi_records_newchat::{AgentOption, ProjectOption};
+use crate::inbox::inbox_agent::agent_kind;
+use crate::session::session_core::Session;
+use crate::wire::wire_api_reads as api;
+
+const MAX_PAGES: usize = 4;
+
+/* the last two folders say enough on a phone */
+pub fn path_label(path: &str) -> String {
+    let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
+    let from = parts.len().saturating_sub(2);
+
+    parts[from..].join("/")
+}
+
+/* iso utc strings sort in time order */
+pub fn project_options(projects: &[Project]) -> Vec<ProjectOption> {
+    let mut sorted: Vec<&Project> = projects.iter().collect();
+
+    sorted.sort_by(|a, b| b.last_active_at.cmp(&a.last_active_at));
+
+    sorted
+        .into_iter()
+        .map(|project| ProjectOption {
+            id: project.project_id.to_string(),
+            name: project.name.clone(),
+            path_label: path_label(&project.path),
+            default_agent: agent_kind(project.default_harness),
+        })
+        .collect()
+}
+
+/* the first offered agent is the default, as on the web; ACP agents need a name the phone lacks */
+pub fn agent_options(harnesses: &[Harness]) -> Vec<AgentOption> {
+    harnesses
+        .iter()
+        .filter(|harness| **harness != Harness::Acp)
+        .enumerate()
+        .map(|(index, harness)| AgentOption {
+            agent: agent_kind(*harness),
+            is_default: index == 0,
+        })
+        .collect()
+}
+
+pub fn harness_of(agent: AgentKind) -> Result<Harness, CoreError> {
+    match agent {
+        AgentKind::Claude => Ok(Harness::Claude),
+        AgentKind::Codex => Ok(Harness::Codex),
+        AgentKind::Opencode => Ok(Harness::Opencode),
+        AgentKind::Pi => Ok(Harness::Pi),
+        AgentKind::Fake => Ok(Harness::Fake),
+        AgentKind::Acp => Err(CoreError::invalid("this agent cannot start from the phone")),
+    }
+}
+
+impl Session {
+    pub fn agent_options(&self) -> Vec<AgentOption> {
+        agent_options(&self.lock().harnesses)
+    }
+
+    pub async fn project_options(
+        self: &std::sync::Arc<Self>,
+    ) -> Result<Vec<ProjectOption>, CoreError> {
+        let transport = self.transport()?;
+        let mut found = Vec::new();
+        let mut cursor = None;
+
+        for _ in 0..MAX_PAGES {
+            let page = self.guard(&transport, api::projects(&transport, cursor.take()).await)?;
+
+            found.extend(page.projects);
+            cursor = page.next_cursor;
+
+            if cursor.is_none() {
+                break;
+            }
+        }
+
+        Ok(project_options(&found))
+    }
+}
