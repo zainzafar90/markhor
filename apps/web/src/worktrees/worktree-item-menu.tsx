@@ -5,10 +5,16 @@ import type { WorktreeStatus } from "../contract/worktree-contract.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import type { WorktreeDialog } from "./actions/worktree-dialogs.tsx";
+import { worktreeMergeReason } from "./worktree-merge-model.ts";
 import { OPEN_FOLDER_HINT, canOpenFolder, openFolder } from "./actions/worktree-folder.ts";
 
-function items(worktree: WorktreeStatus, onDialog: (dialog: WorktreeDialog) => void): MenuItem[] {
+function items(
+  worktree: WorktreeStatus,
+  onDialog: (dialog: WorktreeDialog) => void,
+  onMerge: () => void,
+): MenuItem[] {
   const folder = worktree.kind === "folder";
+  const mergeReason = worktreeMergeReason(worktree);
 
   return [
     {
@@ -27,6 +33,13 @@ function items(worktree: WorktreeStatus, onDialog: (dialog: WorktreeDialog) => v
       run: () => onDialog({ kind: "rename" }),
     },
     {
+      id: "merge-base",
+      label: "Merge into base…",
+      disabled: mergeReason !== null,
+      hint: mergeReason ?? undefined,
+      run: onMerge,
+    },
+    {
       id: "force-remove",
       label: "Force remove…",
       danger: true,
@@ -39,6 +52,7 @@ function items(worktree: WorktreeStatus, onDialog: (dialog: WorktreeDialog) => v
 export function WorktreeItemMenu(props: {
   worktree: WorktreeStatus;
   onDialog(dialog: WorktreeDialog): void;
+  onMerge(): void;
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -59,7 +73,7 @@ export function WorktreeItemMenu(props: {
       {open && (
         <Menu
           label={`Actions for ${props.worktree.branch}`}
-          items={items(props.worktree, props.onDialog)}
+          items={items(props.worktree, props.onDialog, props.onMerge)}
           anchor={anchor}
           onClose={(refocus) => {
             setOpen(false);

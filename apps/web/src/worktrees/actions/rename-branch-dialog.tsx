@@ -12,12 +12,18 @@ const rename = (api: ZenroApi, worktreeId: string, branch: string) =>
 export function RenameBranchDialog(props: {
   session: AppSession;
   worktreeId: string;
+  conversationId: string;
+  projectId: string;
   branch: string;
   onClose(): void;
 }): ReactElement {
   const id = useId();
   const [value, setValue] = useState(props.branch);
-  const { state, run } = useWorktreeAction(props.session, rename, () => props.onClose());
+  const { state, run } = useWorktreeAction(props.session, rename, () => props.onClose(), {
+    worktreeId: props.worktreeId,
+    conversationId: props.conversationId,
+    projectId: props.projectId,
+  });
   const clean = sanitizeBranchName(value);
   const problem = value === clean ? branchProblem(clean) : null;
   const unchanged = clean === props.branch;

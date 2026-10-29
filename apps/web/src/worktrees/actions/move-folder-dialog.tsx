@@ -42,8 +42,11 @@ export function MoveFolderDialog(props: {
   onClose(): void;
 }): ReactElement {
   const copy = COPY[props.direction];
-  const { state, run } = useWorktreeAction(props.session, MOVE_CALLS[props.direction], () =>
-    props.onClose(),
+  const { state, run } = useWorktreeAction(
+    props.session,
+    MOVE_CALLS[props.direction],
+    () => props.onClose(),
+    { conversationId: props.conversationId },
   );
   const busy = state.kind === "busy";
 

@@ -41,3 +41,12 @@ test("nothing to remove gives no groups", () => {
   assert.equal(plan.count, 0);
   assert.equal(plan.bytes, 0);
 });
+
+test("confirmation IDs include only removable preview rows", () => {
+  const preview = report([row("a", "merged", 10)]);
+
+  preview.kept.push({ worktree_id: "kept", branch: "b", reasons: ["shared"] });
+
+  assert.deepEqual(planCleanup(preview).ids, [ID]);
+  assert.deepEqual(planCleanup(report([])).ids, []);
+});

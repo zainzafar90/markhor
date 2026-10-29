@@ -110,7 +110,8 @@ subsequent supported events retain their original sequence numbers. History
 continues using the existing notice block kind. Capability clients receive the
 folder-change event and render the timeline divider.
 
-Worktree settings and env-copy GET/POST routes require an owner, as do removal,
+Any paired device may read worktree settings and env-copy lists (shown read-only);
+changing them (POST) requires an owner, as do removal,
 force removal, cleanup (including dry runs), branch rename and both move routes.
 Archive requires an owner when `remove_worktree` is requested. Force removal
 requires `confirmation` matching the exact branch name, in addition to matching

@@ -9,7 +9,7 @@ use crate::git::repo::{common_dir, current_branch, git};
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
 use crate::worktree::base::{ResolvedBase, resolve_base};
-use crate::worktree::branch_name::short_id;
+use crate::worktree::branch_name::{require_ref, short_id};
 use crate::worktree::config::WorktreeConfig;
 use crate::worktree::env_copy::CopyReport;
 use crate::worktree::root::folder_for as root_folder;
@@ -51,6 +51,17 @@ pub fn folder_for(project: &Path, conversation_id: ConversationId) -> PathBuf {
 
 /* git first; a crash leaves an untracked folder */
 pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpError> {
+    add_named_worktree(request, None).await
+}
+
+pub async fn add_named_worktree(
+    request: AddRequest<'_>,
+    requested_branch: Option<&str>,
+) -> Result<AddedWorktree, OpError> {
+    if let Some(branch) = requested_branch {
+        require_ref(branch)?;
+    }
+
     let project = request.project;
     let base = resolve_base(project, request.base).await?;
     let folder = root_folder(
@@ -65,11 +76,18 @@ pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpEr
     let created = !folder.path()?.exists();
     let (branch, base_commit) = match created {
         true => (
-            crate::worktree::create::create(&request, &base, &folder).await?,
+            crate::worktree::create::create(&request, &base, &folder, requested_branch).await?,
             base.commit.clone(),
         ),
         false => adopt(project, &folder.path()?, &base).await?,
     };
+
+    if requested_branch.is_some_and(|requested| requested != branch) {
+        return Err(OpError::invalid(
+            "the existing worktree has a different branch",
+        ));
+    }
+
     let target = folder.folder()?;
     let folder = target
         .current_path()
@@ -137,3 +155,7 @@ pub async fn exclude_worktrees(project: &Path) -> Result<(), OpError> {
 
     written.map_err(|error| OpError::Persistence(format!("cannot update info/exclude: {error}")))
 }
+
+#[cfg(test)]
+#[path = "worktree-named-create-tests.rs"]
+mod named_create_tests;

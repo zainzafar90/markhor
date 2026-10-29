@@ -46,6 +46,8 @@ export function WorktreeDialogs(props: {
       <RenameBranchDialog
         session={session}
         worktreeId={worktree.worktree_id}
+        conversationId={props.conversationId}
+        projectId={worktree.project_id}
         branch={worktree.branch}
         onClose={props.onClose}
       />

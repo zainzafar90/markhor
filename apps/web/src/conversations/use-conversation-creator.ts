@@ -3,16 +3,14 @@ import { useCallback, useState } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { finishCreate } from "../worktrees/new-chat/worktree-after-create.ts";
 import { createConversation, type ChatPlacement } from "./conversation-create.ts";
+import { createRefresh } from "./conversation-create-refresh.ts";
 
-/* branch: a typed worktree branch name, applied after creation */
 export type CreationRequest = ChatPlacement & {
   envKey: string;
   harness: Harness | null;
-  branch?: string;
 };
 
 export type CreationState = CreationRequest &
@@ -54,12 +52,11 @@ export function useConversationCreator(): ConversationCreator {
       void createConversation(session.api, conversationId, request.harness, request).then(
         async (outcome) => {
           if (outcome.kind === "created") {
-            await queryClient.invalidateQueries({ queryKey: conversationsKey(request.envKey) });
-            void queryClient.invalidateQueries({ queryKey: envRootKey(request.envKey) });
+            finishCreate(outcome.reply, request);
+            await queryClient.invalidateQueries({
+              predicate: createRefresh(request.envKey, request.projectId, conversationId),
+            });
             set(null);
-            void finishCreate(session.api, outcome.reply, request, session.environment.label).then(
-              () => queryClient.invalidateQueries({ queryKey: envRootKey(request.envKey) }),
-            );
             return;
           }
 

@@ -116,6 +116,7 @@ fn create_fork(
         acp_agent: stored.acp_agent.clone(),
         base: None,
         reuse_worktree: None,
+        branch: None,
     };
 
     insert(tx, meta, &create, &stored, &at)?;

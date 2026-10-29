@@ -16,6 +16,10 @@ use super::{FixtureCheck, assert_round_trip};
 
 pub const WORKTREE_TYPED: &[FixtureCheck] = &[
     (
+        "conversation-create-worktree-named",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
         "conversation-create-worktree-base",
         assert_round_trip::<CreateConversation>,
     ),

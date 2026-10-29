@@ -9,7 +9,7 @@ use crate::conversation::existing::{replay, require_enabled};
 pub use crate::conversation::project_insert::insert_project_chat;
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
-use crate::worktree::add::{AddRequest, add_worktree};
+use crate::worktree::add::{AddRequest, add_named_worktree};
 use crate::worktree::config::{env_copy_of, load_config};
 
 /* worktree: git first, then one transaction */
@@ -18,6 +18,8 @@ pub async fn create_project_chat(
     body: CreateConversation,
     title: String,
 ) -> Result<ConversationCreatedReply, OpError> {
+    crate::conversation::worktree_branch::require_new_worktree(&body)?;
+
     let Some(project_id) = body.project_id else {
         return Err(OpError::invalid("project_id is required here"));
     };
@@ -103,7 +105,7 @@ pub async fn create_project_chat(
                 config: &config,
                 copy_paths: &copy_paths,
             };
-            let added = add_worktree(request).await?;
+            let added = add_named_worktree(request, body.branch.as_deref()).await?;
 
             ctx.barriers.reach(Point::AfterWorktreeAdd).await;
 

@@ -14,16 +14,24 @@ pub async fn create(
     request: &AddRequest<'_>,
     base: &ResolvedBase,
     folder: &crate::worktree::root_pin::PinnedWorktree,
+    requested_branch: Option<&str>,
 ) -> Result<String, OpError> {
-    let first = branch_name(
-        request.config.prefix(),
-        request.title,
-        request.conversation_id,
-    );
+    let first = requested_branch.map(str::to_owned).unwrap_or_else(|| {
+        branch_name(
+            request.config.prefix(),
+            request.title,
+            request.conversation_id,
+        )
+    });
+    let attempts = if requested_branch.is_some() {
+        1
+    } else {
+        MAX_BRANCH_TRIES
+    };
     let git_dir = path_text(&common_dir(request.project).await?)?;
     let project_path = path_text(request.project)?;
 
-    for attempt in 1..=MAX_BRANCH_TRIES {
+    for attempt in 1..=attempts {
         let branch = with_suffix(&first, attempt);
 
         if branch_exists(request.project, &branch).await? {
@@ -66,6 +74,12 @@ pub async fn create(
                 ),
             ));
         }
+    }
+
+    if requested_branch.is_some() {
+        return Err(OpError::invalid(format!(
+            "branch {first} already exists; choose another name"
+        )));
     }
 
     Err(OpError::rejected(

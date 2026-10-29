@@ -12,6 +12,10 @@ import type { AwayReason } from "./away-reason.ts";
 import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
 import { DeckStatusLine } from "./deck-card-status.tsx";
 import { DeckCardTime } from "./deck-card-time.tsx";
+import { DeckCardMenu } from "./deck-card-menu.tsx";
+import { useDeckBranch } from "./use-deck-branch.ts";
+import { branchChipLabel } from "../worktrees/chip/branch-chip-model.ts";
+import "./deck-branch.css";
 import { slotKey } from "./deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import "./deck-card.css";
@@ -52,13 +56,9 @@ function moveStep(event: KeyboardEvent): 1 | -1 | null {
   return event.key === "ArrowDown" ? 1 : null;
 }
 
-/* the branch only matters when the chat has a folder of its own */
-function inWorktree(row: ChatRow): boolean {
-  return row.branch !== null && row.worktree !== null && row.worktree !== "removed";
-}
-
 function CardBody(props: DeckCardProps): ReactElement {
   const { row, now } = props;
+  const branch = useDeckBranch(row);
   const items = useTodoList(row.id);
   const summary = todoSummary(items);
   const status = chatStatus(row);
@@ -101,7 +101,16 @@ function CardBody(props: DeckCardProps): ReactElement {
           <span className="deck-project">
             {row.projectName ?? "No project"}
             {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
-            {inWorktree(row) && <span className="deck-branch"> · {row.branch}</span>}
+            {branch && (
+              <span className="deck-branch" title={branchChipLabel(branch)}>
+                {" · "}
+                {branch.branch}
+                {branch.dirty && (
+                  <span className="deck-branch-dot" aria-label="uncommitted changes" />
+                )}
+                {branch.pr !== null && ` #${branch.pr}`}
+              </span>
+            )}
           </span>
           {props.away !== null && <AwayTag reason={props.away} />}
           <DeckCardTime row={row} now={now} />
@@ -114,6 +123,7 @@ function CardBody(props: DeckCardProps): ReactElement {
         <span className="deck-title">{row.title}</span>
         {!asksYou(row) && line}
       </button>
+      <DeckCardMenu title={row.title} branch={branch?.branch ?? null} onShelve={props.onShelve} />
       <DeckCardAsk
         row={row}
         status={<StatusLabel status={status} progress={progress} />}
@@ -146,15 +156,6 @@ export function DeckCard(props: DeckCardProps): ReactElement | null {
         onMouseLeave={props.onPeekLeave}
       >
         <CardBody {...props} />
-        <button
-          type="button"
-          className="deck-card-shelve"
-          aria-label={`Shelve ${props.row.title}`}
-          title="Shelve"
-          onClick={props.onShelve}
-        >
-          Shelve
-        </button>
       </li>
     </AppSessionContext.Provider>
   );

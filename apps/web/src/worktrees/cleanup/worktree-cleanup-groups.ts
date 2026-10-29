@@ -3,6 +3,7 @@ import type {
   CleanupReason,
   CleanupRemoved,
   CleanupReport,
+  CleanupSkipped,
 } from "../../contract/worktree-settings-contract.ts";
 
 export const CLEANUP_REASON_LABEL: Record<CleanupReason, string> = {
@@ -16,6 +17,8 @@ export type CleanupPlan = {
   groups: CleanupGroup[];
   kept: CleanupKept[];
   count: number;
+  ids: string[];
+  skipped: CleanupSkipped[];
   /* null when any size is unmeasured */
   bytes: number | null;
 };
@@ -47,6 +50,8 @@ export function planCleanup(report: CleanupReport): CleanupPlan {
     groups,
     kept: report.kept,
     count: report.removed.length,
+    ids: report.removed.map((row) => row.worktree_id),
+    skipped: report.skipped ?? [],
     bytes: totalBytes(report.removed),
   };
 }

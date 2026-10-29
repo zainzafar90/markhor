@@ -24,7 +24,7 @@ export function shortChatId(conversationId: string): string {
   return conversationId.replaceAll("-", "").slice(-12);
 }
 
-export type WorktreeOptions = { base?: string };
+export type WorktreeOptions = { base?: string; branch?: string };
 
 export function addMockWorktree(
   journal: MockJournal,
@@ -40,7 +40,7 @@ export function addMockWorktree(
     conversation_id: conversationId,
     kind,
     path: kind === "folder" ? `${project.path}/.zenro-worktrees/${conversationId}` : project.path,
-    branch: `${prefix}${shortChatId(conversationId)}`,
+    branch: options.branch ?? `${prefix}${shortChatId(conversationId)}`,
     base_branch: options.base ?? project.branch,
     base_commit: BASE_COMMIT,
     state: "active",

@@ -22,6 +22,7 @@ import {
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
 
 export const WORKTREE_READERS: Record<string, (value: unknown) => unknown> = {
+  "conversation-create-worktree-named.json": readCreateConversation,
   "conversation-create-worktree-base.json": readCreateConversation,
   "conversation-created-reply-base-fetch.json": readConversationCreatedReply,
   "chat-group-create-base.json": readCreateChatGroup,
@@ -44,6 +45,14 @@ export const WORKTREE_READERS: Record<string, (value: unknown) => unknown> = {
 };
 
 export const WORKTREE_OPTIONAL: Record<string, readonly string[]> = {
+  "conversation-create-worktree-named.json": [
+    "harness",
+    "project_id",
+    "mode",
+    "subagents",
+    "base",
+    "branch",
+  ],
   "conversation-create-worktree-base.json": [
     "harness",
     "project_id",
@@ -69,5 +78,6 @@ export const WORKTREE_OPTIONAL: Record<string, readonly string[]> = {
     "cleanup_after_merge",
     "idle_days",
   ],
-  "worktree-cleanup-request.json": ["project_id"],
+  "worktree-cleanup-request.json": ["project_id", "ids"],
+  "worktree-cleanup-report.json": ["skipped"],
 };

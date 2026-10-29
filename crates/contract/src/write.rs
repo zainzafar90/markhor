@@ -39,6 +39,8 @@ pub struct CreateConversation {
     /* branch or commit; absent uses checked-out head */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub branch: Option<String>,
     /* worktree mode: continue in this idle worktree instead */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reuse_worktree: Option<WorktreeId>,

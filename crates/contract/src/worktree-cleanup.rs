@@ -15,6 +15,8 @@ pub enum CleanupReason {
 pub struct CleanupRequest {
     pub dry_run: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ids: Option<Vec<WorktreeId>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub project_id: Option<ProjectId>,
 }
 
@@ -34,6 +36,12 @@ pub struct CleanupKept {
     pub reasons: Vec<KeepReason>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CleanupSkipped {
+    pub worktree_id: WorktreeId,
+    pub reason: String,
+}
+
 /* dry run: removed lists what would go */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CleanupReport {
@@ -41,4 +49,6 @@ pub struct CleanupReport {
     pub dry_run: bool,
     pub removed: Vec<CleanupRemoved>,
     pub kept: Vec<CleanupKept>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub skipped: Vec<CleanupSkipped>,
 }

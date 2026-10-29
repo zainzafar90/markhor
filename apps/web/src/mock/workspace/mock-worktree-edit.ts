@@ -10,6 +10,7 @@ import type {
   CleanupRemoved,
   CleanupReport,
   CleanupRequest,
+  CleanupSkipped,
 } from "../../contract/worktree-settings-contract.ts";
 import { branchProblem } from "../../worktrees/new-chat/branch-name.ts";
 import type { MockJournal } from "../mock-journal.ts";
@@ -117,12 +118,25 @@ function removedRow(worktree: MockWorktree, reason: CleanupReason): CleanupRemov
 export function cleanupMock(journal: MockJournal, body: CleanupRequest): ApiResult<CleanupReport> {
   const removed: CleanupRemoved[] = [];
   const kept: CleanupKept[] = [];
+  const skipped: CleanupSkipped[] = [];
+  const ids = body.ids ?? [...journal.workspace.worktrees.keys()];
 
-  for (const worktree of journal.workspace.worktrees.values()) {
+  for (const id of new Set(ids)) {
+    const worktree = journal.workspace.worktrees.get(id);
+
+    if (worktree === undefined) {
+      skipped.push({ worktree_id: id, reason: "Worktree no longer exists" });
+      continue;
+    }
+
     const reason = reasonFor(journal, worktree, Date.now());
     const inScope = body.project_id === undefined || worktree.project_id === body.project_id;
 
     if (worktree.state === "removed" || worktree.kind !== "folder" || !inScope || !reason) {
+      if (body.ids !== undefined) {
+        skipped.push({ worktree_id: id, reason: "Worktree no longer qualifies for cleanup" });
+      }
+
       continue;
     }
 
@@ -142,5 +156,11 @@ export function cleanupMock(journal: MockJournal, body: CleanupRequest): ApiResu
     }
   }
 
-  return ok(200, { environment_id: journal.environmentId, dry_run: body.dry_run, removed, kept });
+  return ok(200, {
+    environment_id: journal.environmentId,
+    dry_run: body.dry_run,
+    removed,
+    kept,
+    ...(skipped.length > 0 && { skipped }),
+  });
 }

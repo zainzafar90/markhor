@@ -95,6 +95,7 @@ export function useGitAction(
   session: AppSession,
   conversationId: string,
   context: CopyContext,
+  refresh?: () => void,
 ): {
   state: ActionState;
   run(request: ShipRequest): void;
@@ -109,9 +110,13 @@ export function useGitAction(
     (request: ShipRequest) => {
       setState({ kind: "running", label: runningLabel(request) });
       void call(session, conversationId, request).then((result) => {
-        gitActionStaleKeys(session.environment.key).forEach(
-          (queryKey) => void queryClient.invalidateQueries({ queryKey }),
-        );
+        if (refresh) {
+          refresh();
+        } else {
+          gitActionStaleKeys(session.environment.key).forEach(
+            (queryKey) => void queryClient.invalidateQueries({ queryKey }),
+          );
+        }
 
         if (result.kind === "ok") {
           const message = doneLabel(request.action, result.facts);
@@ -132,7 +137,7 @@ export function useGitAction(
         setState(failed(result, { envLabel, baseBranch }));
       });
     },
-    [baseBranch, conversationId, envLabel, queryClient, session],
+    [baseBranch, conversationId, envLabel, queryClient, refresh, session],
   );
 
   const answer = useCallback(

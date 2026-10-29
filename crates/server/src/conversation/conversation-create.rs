@@ -59,7 +59,7 @@ pub async fn create_conversation(
         return create_project_chat(ctx, body, title).await;
     }
 
-    if body.mode == Some(ConversationMode::Worktree) {
+    if body.mode == Some(ConversationMode::Worktree) || body.branch.is_some() {
         return Err(OpError::invalid("a worktree chat needs a project"));
     }
 

@@ -18,6 +18,7 @@ import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
+import { chooseSidebarMode } from "./sidebar-mode-navigation.ts";
 import { useDrawer } from "./use-drawer.ts";
 import { useAutoSelectChat } from "./auto-select-chat.ts";
 import { useMainView } from "./use-main-view.ts";
@@ -48,15 +49,6 @@ export function AppShell(props: {
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
-
-  /* at medium the rail opens and closes the list */
-  function chooseMode(mode: typeof sidebar.mode): void {
-    setMode(mode);
-
-    if (drawerScope === "medium") {
-      drawer.setOpen(!(drawer.open && sidebar.mode === mode));
-    }
-  }
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
@@ -127,7 +119,7 @@ export function AppShell(props: {
           mode: sidebar.mode,
           archivedOpen: view.kind === "archived",
           filter: sidebar.filter,
-          onMode: chooseMode,
+          onMode: (mode) => chooseSidebarMode(mode, sidebar, drawer, drawerScope),
           onSearch: openPalette,
           onArchived: () => {
             closeDrawer();

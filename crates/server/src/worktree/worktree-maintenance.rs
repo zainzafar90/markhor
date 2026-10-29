@@ -13,6 +13,7 @@ pub async fn maintain_worktrees(ctx: WorktreeCtx, mut shutdown: watch::Receiver<
         }
 
         let request = CleanupRequest {
+            ids: None,
             project_id: None,
             dry_run: false,
         };

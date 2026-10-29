@@ -68,6 +68,20 @@ pub async fn remove_worktree(
         .folders
         .acquire_or_busy(&worktree.path, folder_wait(rules))
         .await?;
+
+    remove_locked(ctx, worktree_id, rules).await
+}
+
+/* caller holds the folder lock */
+pub(super) async fn remove_locked(
+    ctx: &WorktreeCtx,
+    worktree_id: WorktreeId,
+    rules: Rules,
+) -> Result<WorktreeRemoval, OpError> {
+    let removed = WorktreeRemoval {
+        worktree_id,
+        outcome: RemoveOutcome::Removed,
+    };
     let Found {
         worktree,
         project,
