@@ -38,7 +38,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
-        guard window?.rootViewController?.presentedViewController != nil else {
+        guard isCoverable else {
             return
         }
 
@@ -51,6 +51,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         model?.suspend()
+    }
+
+    private var isCoverable: Bool {
+        let root = window?.rootViewController as? RootViewController
+
+        return root?.presentedViewController != nil || (root?.viewControllers.count ?? 0) > 1
     }
 
     private func makeRoot() -> UIViewController {
@@ -66,11 +72,23 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func open(_ context: UIOpenURLContext) {
-        guard context.url.scheme == "zenro", context.url.host == "pair" else {
+        guard context.url.scheme == "zenro" else {
             return
         }
 
-        model?.receivePairLink(context.url.absoluteString)
+        switch context.url.host {
+        case "pair": model?.receivePairLink(context.url.absoluteString)
+        case "chat": openChat(context.url)
+        default: break
+        }
+    }
+
+    private func openChat(_ url: URL) {
+        guard let id = url.pathComponents.dropFirst().first, let root = window?.rootViewController as? RootViewController else {
+            return
+        }
+
+        root.openChat(id: id)
     }
 
     /* re-adding views refreshes dynamic colours */

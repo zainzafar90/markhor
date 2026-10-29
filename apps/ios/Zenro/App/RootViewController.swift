@@ -24,6 +24,7 @@ final class RootViewController: UINavigationController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .r4(\.ground)
+        interactivePopGestureRecognizer?.delegate = self
         Publishers.CombineLatest(model.$connection, model.$pairLink)
             .receive(on: RunLoop.main)
             .sink { [weak self] connection, link in self?.syncPair(connection: connection, link: link) }
@@ -40,14 +41,32 @@ final class RootViewController: UINavigationController {
         launched = true
         syncPair(connection: model.connection, link: model.pairLink)
         Task { await ScreenFixtures.run(model.options.screen, root: self) }
+
+        if model.options.lab {
+            openChat(id: "lab-600")
+        }
     }
 
     private func actions() -> DeckViewController.Actions {
         DeckViewController.Actions(
             review: { [weak self] in self?.review($0) },
             usage: { [weak self] in self?.showUsage() },
-            settings: { [weak self] in self?.showSettings() }
+            settings: { [weak self] in self?.showSettings() },
+            chat: { [weak self] in self?.openChat(id: $0) }
         )
+    }
+
+    func openChat(id: String) {
+        if let open = topViewController as? ChatViewController, open.viewModel.conversationId == id {
+            return
+        }
+
+        do {
+            pushViewController(try ChatViewController(model: model, conversationId: id), animated: true)
+        } catch {
+            CoreLog.failed("open-chat", error)
+            ToastView.show(userMessage(for: error), in: topViewController?.view ?? view)
+        }
     }
 
     func dismissSheet() {
@@ -129,5 +148,12 @@ final class RootViewController: UINavigationController {
         if pairLocked {
             closePair()
         }
+    }
+}
+
+/* the nav bar is hidden, so swipe-back needs this */
+extension RootViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
     }
 }

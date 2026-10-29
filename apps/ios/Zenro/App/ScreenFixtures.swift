@@ -10,6 +10,11 @@ enum ScreenFixtures {
         _ = await root.model.refresh()
         root.model.pull(.inbox)
 
+        if name.hasPrefix("chat:") {
+            chat(String(name.dropFirst(5)), root)
+            return
+        }
+
         switch name {
         case "pair": root.showPair(locked: false)
         case "usage": root.showUsage()
@@ -22,6 +27,15 @@ enum ScreenFixtures {
         case "stop": stopConfirm(root)
         default: break
         }
+    }
+
+    /* "chat:4" opens demo chat 4 by its c004 id suffix */
+    private static func chat(_ tag: String, _ root: RootViewController) {
+        let suffix = "c" + String(repeating: "0", count: max(0, 3 - tag.count)) + tag
+        let all = root.model.snapshot.cards + root.model.snapshot.shelf
+        let id = all.first { $0.id.hasSuffix(suffix) }?.id ?? tag
+
+        root.openChat(id: id)
     }
 
     private static func review(_ title: String, _ root: RootViewController) {

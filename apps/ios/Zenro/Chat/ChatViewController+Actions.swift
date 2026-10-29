@@ -1,0 +1,103 @@
+import SafariServices
+import SwiftUI
+import UIKit
+
+extension ChatViewController {
+    func rowActions() -> ChatRowActions {
+        ChatRowActions(
+            link: { [weak self] in self?.open(link: $0) },
+            tool: { [weak self] in self?.showTool($0) },
+            ask: { [weak self] in self?.review($0) },
+            retry: { [weak self] in self?.viewModel.retry($0) },
+            fork: { [weak self] in self?.openChat($0) },
+            toggleReasoning: { [weak self] in self?.transcript.toggleReasoning($0) }
+        )
+    }
+
+    func composerActions() -> ComposerActions {
+        ComposerActions(
+            edit: { [weak self] in self?.viewModel.edit($0) },
+            send: { [weak self] in self?.viewModel.send(mode: $0) },
+            stop: { [weak self] in self?.confirmStop() },
+            attach: { [weak self] in self.map { $0.picker.present(from: $0) } },
+            removeStaged: { [weak self] in self?.viewModel.unstage($0) },
+            removeQueued: { [weak self] in self?.viewModel.removeQueued($0) },
+            sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
+            setting: { [weak self] in self?.showSetting($0) }
+        )
+    }
+
+    func confirmStop() {
+        let alert = UIAlertController(title: "Stop this run?", message: viewModel.header.title, preferredStyle: .alert)
+
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Stop", style: .destructive) { [weak self] _ in self?.viewModel.stop() })
+        SheetPresenter.top(of: self).present(alert, animated: true)
+    }
+
+    func openChat(_ id: String) {
+        (navigationController as? RootViewController)?.openChat(id: id)
+    }
+
+    func dismissTop() {
+        SheetPresenter.top(of: self).dismiss(animated: true)
+    }
+
+    func open(link: URL) {
+        guard ChatRichText.isSafe(link), let scheme = link.scheme?.lowercased() else {
+            toast("That link type is not opened.")
+            return
+        }
+
+        if scheme == "zenro" {
+            routeZenro(link)
+            return
+        }
+
+        SheetPresenter.top(of: self).present(SFSafariViewController(url: link), animated: true)
+    }
+
+    private func routeZenro(_ link: URL) {
+        guard link.host == "chat", let id = link.pathComponents.dropFirst().first else {
+            toast("That link is not for this app.")
+            return
+        }
+
+        openChat(id)
+    }
+
+    private func showTool(_ tool: ToolLine) {
+        Task { @MainActor in
+            do {
+                let detail = try await viewModel.core.toolDetail(key: tool.key)
+
+                SheetPresenter.present(
+                    ChatToolDetailSheet(detail: detail, close: { [weak self] in self?.dismissTop() }),
+                    from: self, detents: [.medium(), .large()]
+                )
+            } catch {
+                CoreLog.failed("tool-detail", error)
+                toast(userMessage(for: error))
+            }
+        }
+    }
+
+    private func review(_ row: ChatRow) {
+        let close: () -> Void = { [weak self] in self?.dismissTop() }
+
+        switch row.body {
+        case .approval(let chat, let id, _, _, .pending):
+            SheetPresenter.present(
+                ApprovalSheet(viewModel: ApprovalViewModel(model: self.model, conversationId: chat, approvalId: id), model: self.model, close: close),
+                from: self, detents: [.medium(), .large()]
+            )
+        case .question(let chat, let id, _, _, .pending):
+            SheetPresenter.present(
+                QuestionSheet(viewModel: QuestionViewModel(model: self.model, conversationId: chat, questionId: id), close: close),
+                from: self, detents: [.medium(), .large()]
+            )
+        default:
+            break
+        }
+    }
+}
