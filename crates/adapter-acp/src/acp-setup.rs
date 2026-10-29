@@ -26,7 +26,7 @@ pub async fn prepare(
     };
     let opened = match open_session(conn, &caps, request, &timeouts).await {
         Ok(opened) => {
-            /* a load replays old mode updates; only newer ones count */
+            /* ignore modes replayed by session load */
             conn.watch.forget_mode();
             conn.watch.session = Some(opened.session_id.clone());
 

@@ -22,7 +22,7 @@ pub struct HistoryCheck {
     pub session: String,
     pub cwd: String,
     pub prompt: String,
-    /* the id the turn's prompt was sent with */
+    /* match the id sent with the prompt */
     pub message_id: Option<String>,
     pub since: f64,
     pub resume: bool,

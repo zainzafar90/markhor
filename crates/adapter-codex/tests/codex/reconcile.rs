@@ -95,7 +95,7 @@ async fn a_prompt_missing_since_dispatch_was_not_started() {
 }
 
 #[tokio::test]
-async fn a_completed_turn_returns_its_last_agent_message() {
+async fn a_completed_turn_returns_all_unshown_agent_messages() {
     let fake = fake_history(&history(vec![
         turn("old", PROMPT, Some(AT - 60), "interrupted", &[]),
         turn(
@@ -111,7 +111,7 @@ async fn a_completed_turn_returns_its_last_agent_message() {
         reconcile(&fake, true).await,
         Reconciled::Completed {
             evidence: "codex turn ours completed".into(),
-            text: Some("Hello there!".into()),
+            text: Some("Looking.Hello there!".into()),
         }
     );
 }

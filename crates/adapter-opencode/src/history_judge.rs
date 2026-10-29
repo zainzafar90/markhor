@@ -7,7 +7,7 @@ use crate::payload::error_text;
 
 const MAX_TEXT: usize = 64 * 1024;
 
-/* messages oldest first; since in Unix milliseconds */
+/* messages oldest first; since in unix milliseconds */
 pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Reconciled {
     let mut matches = Vec::new();
 
@@ -37,7 +37,7 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64, shown: &str) -> Recon
     }
 }
 
-/* None: no user message carries that id */
+/* none: no user message carries that id */
 pub fn judge_by_id(messages: &[Value], id: &str, shown: &str) -> Option<Reconciled> {
     let index = messages.iter().position(|message| {
         kind(message) == Some("user") && message.get("id").and_then(Value::as_str) == Some(id)
@@ -119,7 +119,7 @@ fn completed(evidence: &str, turn: &[Value], shown: &str) -> Reconciled {
     }
 }
 
-/* /compact is a manual compaction, not a prompt */
+/* /compact triggers compaction without a user prompt */
 fn is_prompt(message: &Value, prompt: &str) -> bool {
     if is_compact_command(prompt) {
         return kind(message) == Some("compaction")

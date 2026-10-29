@@ -55,7 +55,7 @@ impl Conn {
         }
     }
 
-    /* what already arrived: a mode update must not wait for the prompt */
+    /* mode updates must precede prompt dispatch */
     pub fn drain_notes(&mut self) {
         while let Ok(Inbound::Msg(message, _held)) = self.input.try_recv() {
             self.watch.read_ahead(message);
@@ -165,10 +165,10 @@ async fn write_loop(
         if let Err(error) = result {
             tracing::warn!(%error, "agent stdin write failed");
 
-            /* the turn would wait on an agent it cannot reach */
+            /* write failures must wake waiting turns */
             let failed = Inbound::Failed(format!("cannot write to the agent: {error}"));
 
-            /* weak: a live writer must not keep the channel open after EOF */
+            /* weak sender preserves eof despite live writers */
             match inbound.upgrade() {
                 Some(sender) if sender.send(failed).await.is_ok() => {}
                 _ => tracing::debug!("agent write failure had no listener"),

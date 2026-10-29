@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::acp_wire::Incoming;
 
-/* the newest mode an update announced, and messages read ahead of their turn */
+/* preserve latest mode and messages read ahead */
 #[derive(Default)]
 pub struct Watch {
     pub session: Option<String>,
@@ -13,7 +13,7 @@ pub struct Watch {
 }
 
 impl Watch {
-    /* true when it was a mode update: that one is consumed here */
+    /* consume mode updates before turn processing */
     pub fn note(&mut self, method: &str, params: &Value) -> bool {
         if self
             .session

@@ -8,12 +8,18 @@ use crate::session_rollout::{Said, parse_said};
 use crate::session_walk::{file_id, rollouts};
 
 pub fn find_rollout(root: &Path, id: &str) -> Result<PathBuf, SessionError> {
-    let (paths, _) = rollouts(root).map_err(unreadable)?;
-
-    paths
+    let (paths, truncated) = rollouts(root).map_err(unreadable)?;
+    let found = paths
         .into_iter()
-        .find(|path| file_id(path).as_deref() == Some(id))
-        .ok_or(SessionError::NotFound)
+        .find(|path| file_id(path).as_deref() == Some(id));
+
+    match found {
+        Some(path) => Ok(path),
+        None if truncated => Err(SessionError::Unreadable(
+            "codex session search incomplete: walk limit reached".to_owned(),
+        )),
+        None => Err(SessionError::NotFound),
+    }
 }
 
 fn unreadable(error: std::io::Error) -> SessionError {

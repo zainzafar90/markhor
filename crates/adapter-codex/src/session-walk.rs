@@ -8,7 +8,7 @@ use zenro_contract::session_store::{SOURCE_FILE_CAP, is_uuid};
 #[derive(Debug, Clone)]
 pub struct Rollout {
     pub path: PathBuf,
-    /* the UUID that ends the file name */
+    /* uuid must end the file name */
     pub id: String,
     pub modified_ms: u64,
     pub size_bytes: u64,
@@ -69,7 +69,7 @@ fn is_rollout(path: &Path) -> bool {
         .is_some_and(|name| name.starts_with("rollout-") && name.ends_with(".jsonl"))
 }
 
-/* sessions/YYYY/MM/DD, newest created first, capped */
+/* sessions/yyyy/mm/dd, newest created first, capped */
 pub fn rollouts(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
     let mut found = Vec::new();
     let mut budget = Budget {

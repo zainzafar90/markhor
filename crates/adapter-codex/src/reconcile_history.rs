@@ -64,7 +64,7 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     }
 }
 
-/* a bare "not found" can be any I/O error */
+/* bare "not found" cannot prove thread absence */
 fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
     if thread_missing(error) && !request.history_expected() {
         return Reconciled::NotStarted {
@@ -125,18 +125,11 @@ fn started_at(turn: &Value) -> Option<i64> {
 }
 
 fn agent_text(turn: &Value, shown: &str) -> Option<String> {
-    let parts: Vec<&str> = items(turn)
+    let all: String = items(turn)
         .filter(|item| text_at(item, "/type") == "agentMessage")
         .map(|item| text_at(item, "/text"))
         .collect();
-    let (last, earlier) = parts.split_last()?;
-    let mut rest = shown;
-
-    for part in earlier {
-        rest = rest.strip_prefix(part).unwrap_or("");
-    }
-
-    let text = clip(last.strip_prefix(rest).unwrap_or(last));
+    let text = clip(all.strip_prefix(shown).unwrap_or(&all));
 
     (!text.is_empty()).then_some(text)
 }
@@ -163,6 +156,10 @@ fn unknown(reason: &str) -> Reconciled {
         reason: reason.to_owned(),
     }
 }
+
+#[cfg(test)]
+#[path = "reconcile-shown-tests.rs"]
+mod shown_tests;
 
 #[cfg(test)]
 mod tests {

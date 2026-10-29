@@ -103,7 +103,7 @@ impl Prompt<'_> {
         None
     }
 
-    /* an agent that leaves the verified mode is stopped, not trusted */
+    /* verified mode drift must stop the agent */
     fn drift(&self, update: &Value) -> Option<TurnEnd> {
         let wanted = self.enforced_mode.as_deref()?;
         let kind = update.get("sessionUpdate").and_then(Value::as_str);

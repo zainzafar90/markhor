@@ -49,7 +49,7 @@ pub async fn run_turn(setup: TurnSetup) {
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
     let died = !group.alive();
 
-    /* stdin EOF lets the agent save */
+    /* stdin eof lets the agent save */
     drop(conn);
 
     let grace = if graceful {
@@ -106,7 +106,7 @@ async fn drive(
         _ = events.closed() => return None,
     };
 
-    /* a stop during setup must not be followed by a prompt */
+    /* setup cancellation forbids prompt dispatch */
     if *channels.interrupt.borrow() {
         return Some(TurnEnd::interrupted());
     }
