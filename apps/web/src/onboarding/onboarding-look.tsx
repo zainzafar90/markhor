@@ -4,31 +4,15 @@ import { setRoundness, useRoundnessState } from "../theme/roundness-store.ts";
 import { featuredThemes } from "../theme/theme-named.ts";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
-import { StaticFigure } from "./objects/iso-figure.tsx";
-import { inkOf } from "./objects/look-monitor-screen.ts";
-import { lookMonitor, type MonitorShows } from "./objects/look-monitor.ts";
-import { lookTile } from "./objects/look-tile.ts";
 import {
   choiceKey,
   chosenIndex,
   ROUNDNESS_OPTIONS,
   themeOptions,
-  type LookShows,
   type ThemeOption,
 } from "./onboarding-look-model.ts";
+import { RoundnessSwatch, ThemeSwatch } from "./onboarding-look-swatch.tsx";
 import { OptionGrid, type GridOption } from "./onboarding-option-grid.tsx";
-
-const MONITOR = { w: 180, h: 124 };
-
-const TILE = { w: 220, h: 96 };
-
-function monitorShows(shows: LookShows): MonitorShows {
-  if (shows.kind === "one") {
-    return { kind: "one", ink: inkOf(shows.theme) };
-  }
-
-  return { kind: "split", left: inkOf(shows.left), right: inkOf(shows.right) };
-}
 
 function useThemeOptions(): { options: readonly ThemeOption[]; grid: readonly GridOption[] } {
   return useMemo(() => {
@@ -37,13 +21,7 @@ function useThemeOptions(): { options: readonly ThemeOption[]; grid: readonly Gr
       key: option.key,
       label: option.label,
       sub: option.sub,
-      graphic: (
-        <StaticFigure
-          art={lookMonitor(monitorShows(option.shows), `scr-${option.key}`, MONITOR)}
-          size={MONITOR}
-          decorative
-        />
-      ),
+      graphic: <ThemeSwatch shows={option.shows} />,
     }));
 
     return { options, grid };
@@ -54,7 +32,7 @@ const ROUNDNESS_GRID: readonly GridOption[] = ROUNDNESS_OPTIONS.map((option) => 
   key: option.value,
   label: option.label,
   sub: option.sub,
-  graphic: <StaticFigure art={lookTile(option.value, TILE)} size={TILE} decorative />,
+  graphic: <RoundnessSwatch value={option.value} />,
 }));
 
 /* applied and saved on click, before Continue */
@@ -95,8 +73,7 @@ export function OnboardingLook(): ReactElement {
       />
       <p className="onboarding-hint">
         <span className="kbd">←</span>
-        <span className="kbd">→</span> to move, <span className="kbd">↵</span> to keep it. The
-        screens show your real Deck.
+        <span className="kbd">→</span> to move, <span className="kbd">↵</span> to keep it.
       </p>
       {(state.unsaved || roundness.unsaved) && (
         <p className="onboarding-note">

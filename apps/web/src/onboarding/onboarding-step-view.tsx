@@ -7,9 +7,6 @@ import { OnboardingLook } from "./onboarding-look.tsx";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 import { OnboardingMachines } from "./onboarding-machines.tsx";
 import { OnboardingNotify } from "./onboarding-notify.tsx";
-import type { DockAgent } from "./objects/agent-marks.ts";
-import { PlaqueFigure } from "./objects/plaque-figure.tsx";
-import { RackFigure } from "./objects/rack-figure.tsx";
 import { OnboardingProject, type OnboardingProjectItem } from "./onboarding-project.tsx";
 import type { FlowKind, StepId } from "./onboarding-steps.ts";
 import { OnboardingWelcome } from "./onboarding-welcome.tsx";
@@ -25,7 +22,6 @@ export type StepData = {
   adding: boolean;
   summary: readonly SummaryLine[];
   model: FooterModel;
-  agent: DockAgent | null;
   showKeys: boolean;
 };
 
@@ -36,16 +32,6 @@ export type StepActions = {
   onLater(): void;
   onKeysSeen(): void;
 };
-
-export function stepArt(step: StepId, data: StepData): ReactElement | null {
-  if (step === "welcome") {
-    return <PlaqueFigure />;
-  }
-
-  return step === "done" ? (
-    <RackFigure filled={data.projects.length > 0} agent={data.agent} />
-  ) : null;
-}
 
 export function StepBody(props: {
   step: StepId;

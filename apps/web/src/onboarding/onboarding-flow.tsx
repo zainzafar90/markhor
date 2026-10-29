@@ -10,7 +10,6 @@ import { OnboardingFrame } from "./onboarding-frame.tsx";
 import { keysSeen } from "./onboarding-keys-seen.ts";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { stepLine } from "./onboarding-lines.ts";
-import { dockSockets, firstSeated } from "./onboarding-object-state.ts";
 import { railItems } from "./onboarding-rail.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import {
@@ -21,7 +20,7 @@ import {
   STEP_TITLE,
   type StepId,
 } from "./onboarding-steps.ts";
-import { StepBody, stepArt, type StepData } from "./onboarding-step-view.tsx";
+import { StepBody, type StepData } from "./onboarding-step-view.tsx";
 import { onboardingSummary } from "./onboarding-summary-lines.ts";
 import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
@@ -36,7 +35,7 @@ import "../styles/onboarding-steps.css";
 import "../styles/onboarding-rows.css";
 import "../styles/onboarding-machines.css";
 import "../styles/onboarding-detail.css";
-import "../styles/onboarding-iso.css";
+import "../styles/onboarding-look.css";
 import "../styles/onboarding-motion.css";
 
 export type OnboardingFlowProps = {
@@ -91,8 +90,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     adding: run.adding,
   });
   const rail = railItems(steps, step, run.skipped);
-  const primaryScan = scan.machines[0]?.scan;
-  const agent = primaryScan ? firstSeated(dockSockets(primaryScan)) : null;
 
   function onKeyDown(event: KeyboardEvent<HTMLDialogElement>): void {
     /* the app's own keys stay quiet behind setup */
@@ -139,7 +136,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     adding: run.adding,
     summary,
     model,
-    agent,
     showKeys: !keysSeen(record),
   };
 
@@ -163,7 +159,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
         line={stepLine(step, { machines: scan.machines, hasProject: first !== undefined })}
         field={fieldFor(step)}
-        art={stepArt(step, data)}
         footer={
           <OnboardingFooterBar
             model={model}

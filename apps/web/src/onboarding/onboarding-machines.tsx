@@ -11,8 +11,6 @@ import {
   statusText,
   type MachineInfo,
 } from "./onboarding-machines-model.ts";
-import { machineLook } from "./onboarding-object-state.ts";
-import { MachineFigure } from "./objects/machine-figure.tsx";
 
 function MachineChip(props: { info: MachineInfo }): ReactElement {
   const ring = machineRing(props.info);
@@ -34,7 +32,6 @@ function MachineCard(props: { info: MachineInfo }): ReactElement {
 
   return (
     <li className="onboarding-machine-card" data-status={info.status}>
-      <MachineFigure look={machineLook(info)} />
       <div className="onboarding-machine-name">
         <span className="onboarding-row-name">{info.label}</span>
         <MachineChip info={info} />

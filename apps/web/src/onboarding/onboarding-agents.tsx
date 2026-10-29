@@ -7,7 +7,6 @@ import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
 import { OnboardingAgentRow } from "./onboarding-agent-row.tsx";
-import { OnboardingAgentStage } from "./onboarding-agent-stage.tsx";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 function answerOf(access: {
@@ -85,11 +84,9 @@ export function OnboardingAgents(props: {
   onShowTerminal(chatId: string): void;
 }): ReactElement {
   const environments = useEnvironments();
-  const primary = props.scan.machines[0];
 
   return (
     <>
-      {primary && <OnboardingAgentStage scan={primary.scan} />}
       {props.scan.machines.map((machine) => {
         const session = sessionFor(environments, machine.key);
 

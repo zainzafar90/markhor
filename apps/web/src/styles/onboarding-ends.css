@@ -80,11 +80,6 @@
   opacity: 0.5;
 }
 
-.rack-figure {
-  width: 540px;
-  margin-bottom: var(--space-2);
-}
-
 .onboarding-summary {
   width: min(100%, 460px);
   margin: 24px 0 0;
@@ -167,10 +162,6 @@
 }
 
 @media (max-width: 760px) {
-  .rack-figure {
-    width: 100%;
-  }
-
   .onboarding-keys-grid {
     grid-template-columns: minmax(0, 1fr);
   }

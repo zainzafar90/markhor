@@ -45,7 +45,7 @@ export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
       key: "system",
       choice: { kind: "system" },
       label: "System",
-      sub: "follows your system",
+      sub: "auto",
       shows: { kind: "split", left: DARK_THEME, right: LIGHT_THEME },
     },
     {

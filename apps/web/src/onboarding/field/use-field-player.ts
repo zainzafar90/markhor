@@ -2,8 +2,10 @@ import { useEffect, type RefObject } from "react";
 
 import { themeStore } from "../../theme/theme-store.ts";
 import { buildFrame } from "./field-frame.ts";
+import { glareAt, NO_LIGHTS, type Lights } from "./field-light.ts";
 import { fieldAnimates, frameDue, type FieldPlay } from "./field-loop.ts";
 import { paintField, parseRgb, type Rgb } from "./field-paint.ts";
+import { trackPointer } from "./field-pointer.ts";
 import { CELL, fieldSpec, HUE_ROLES, type FieldVariant } from "./field-spec.ts";
 
 const STILL_SECONDS = 4;
@@ -46,6 +48,8 @@ export function useFieldPlayer(
     let seconds = media.matches ? STILL_SECONDS : 0;
     let last: number | null = null;
     let frame = 0;
+    let lights: Lights = NO_LIGHTS;
+    const pointer = trackPointer(box);
 
     function draw(): void {
       if (canvas === null || ctx === null) {
@@ -59,13 +63,19 @@ export function useFieldPlayer(
         canvas.style.height = `${spec.rows * CELL}px`;
       }
 
-      paintField(ctx, spec, buildFrame(spec, seconds), colours);
+      paintField(ctx, spec, buildFrame(spec, seconds, lights), colours);
     }
 
     function tick(now: number): void {
       if (frameDue(now, last)) {
-        seconds += last === null ? 0 : (now - last) / 1000;
+        const dt = last === null ? 0 : (now - last) / 1000;
+
+        seconds += dt;
         last = now;
+        lights = {
+          pointer: pointer.step(dt),
+          glare: glareAt(seconds, box?.clientWidth ?? 0, box?.clientHeight ?? 0),
+        };
         draw();
       }
 
@@ -81,6 +91,7 @@ export function useFieldPlayer(
         return;
       }
 
+      lights = NO_LIGHTS;
       draw();
     }
 
@@ -106,6 +117,7 @@ export function useFieldPlayer(
 
     return () => {
       cancelAnimationFrame(frame);
+      pointer.stop();
       observer.disconnect();
       unsubscribe();
       media.removeEventListener("change", sync);
