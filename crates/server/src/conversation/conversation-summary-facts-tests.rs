@@ -1,60 +1,62 @@
 use super::*;
 use zenro_contract::ids::{ApprovalId, QuestionId};
 
-fn row(chat: &str, at: &str, ask: PendingAsk) -> PendingRow {
+fn row(chat: &str, ordinal: i64, ask: PendingAsk) -> PendingRow {
     PendingRow {
         chat: chat.to_owned(),
-        at: at.to_owned(),
+        ordinal,
         ask,
     }
 }
 
-fn approval(summary: &str) -> PendingAsk {
+fn approval() -> PendingAsk {
     PendingAsk::Approval {
         approval_id: ApprovalId::new_v7(),
-        summary: summary.to_owned(),
+        summary: "Run a command".to_owned(),
     }
 }
 
-fn question(summary: &str) -> PendingAsk {
+fn question() -> PendingAsk {
     PendingAsk::Question {
         question_id: QuestionId::new_v7(),
-        summary: summary.to_owned(),
+        summary: QUESTION_LABEL.to_owned(),
     }
 }
 
 #[test]
-fn the_newest_pending_item_wins_across_kinds() {
+fn the_highest_ordinal_wins_across_and_within_kinds() {
     let found = newest_per_chat(vec![
-        row("a", "2026-10-29T01:00:00Z", question("old question")),
-        row("a", "2026-10-29T02:00:00Z", approval("newer approval")),
-        row("b", "2026-10-29T03:00:00Z", question("only")),
+        row("a", 3, question()),
+        row("a", 7, approval()),
+        row("a", 5, question()),
+        row("b", 2, approval()),
+        row("b", 9, approval()),
     ]);
 
-    assert!(
-        matches!(&found["a"], PendingAsk::Approval { summary, .. } if summary == "newer approval")
-    );
-    assert!(matches!(&found["b"], PendingAsk::Question { .. }));
+    assert!(matches!(found["a"], PendingAsk::Approval { .. }));
+    assert!(matches!(found["b"], PendingAsk::Approval { .. }));
+    assert_eq!(found.len(), 2);
 }
 
 #[test]
-fn a_tie_goes_to_the_question() {
-    let at = "2026-10-29T01:00:00Z";
+fn input_order_does_not_change_the_winner() {
+    let rows = || vec![row("a", 7, question()), row("a", 3, approval())];
+    let mut reversed = rows();
 
-    for rows in [
-        vec![row("a", at, approval("x")), row("a", at, question("y"))],
-        vec![row("a", at, question("y")), row("a", at, approval("x"))],
-    ] {
-        assert!(matches!(
-            newest_per_chat(rows)["a"],
-            PendingAsk::Question { .. }
-        ));
-    }
+    reversed.reverse();
+    assert!(matches!(
+        newest_per_chat(rows())["a"],
+        PendingAsk::Question { .. }
+    ));
+    assert!(matches!(
+        newest_per_chat(reversed)["a"],
+        PendingAsk::Question { .. }
+    ));
 }
 
 #[test]
 fn attention_follows_the_newest_item_only_when_something_is_asked() {
-    let ask = approval("x");
+    let ask = approval();
 
     assert_eq!(
         attention_for(Some(AttentionKind::Question), Some(&ask)),
@@ -72,32 +74,14 @@ fn attention_follows_the_newest_item_only_when_something_is_asked() {
 }
 
 #[test]
-fn a_failed_run_keeps_a_redacted_capped_reason() {
-    let outcome =
-        outcome_of("failed", Some("x".repeat(500)), None).unwrap_or_else(|_| unreachable!());
+fn outcomes_carry_labels_never_error_text() {
+    let failed = outcome_of("failed", Some("password=hunter2 boom"), None)
+        .unwrap_or_else(|_| unreachable!());
+    let done = outcome_of("completed", Some("noise"), None).unwrap_or_else(|_| unreachable!());
+    let limited =
+        outcome_of("failed", Some("x"), Some("rate_limit")).unwrap_or_else(|_| unreachable!());
 
-    assert_eq!(outcome.reason.map(|text| text.chars().count()), Some(200));
-}
-
-#[test]
-fn a_completed_run_has_no_reason_and_a_blank_error_uses_the_end_reason() {
-    let done =
-        outcome_of("completed", Some("noise".to_owned()), None).unwrap_or_else(|_| unreachable!());
-    let limited = outcome_of(
-        "failed",
-        Some("  ".to_owned()),
-        Some("rate_limit".to_owned()),
-    )
-    .unwrap_or_else(|_| unreachable!());
-
+    assert_eq!(failed.reason.as_deref(), Some("Agent error"));
     assert_eq!(done.reason, None);
-    assert_eq!(limited.reason.as_deref(), Some("rate_limit"));
-}
-
-#[test]
-fn a_question_summary_is_its_first_question() {
-    let raw = r#"[{"id":"q1","header":"h","question":"Which runner?","options":[],"multi_select":false,"allow_other":true}]"#;
-
-    assert_eq!(question_summary(raw).unwrap_or_default(), "Which runner?");
-    assert_eq!(question_summary("[]").unwrap_or_default(), NO_QUESTION_TEXT);
+    assert_eq!(limited.reason.as_deref(), Some("Rate limited"));
 }

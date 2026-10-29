@@ -13,7 +13,11 @@ export function askFromSummary(pending: PendingAsk): ChatAsk {
   return { kind: "question", summary: pending.summary };
 }
 
-/* summary ask wins; fetch serves older servers */
+/* fetched detail wins for the same approval */
 export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): ChatAsk | null {
+  if (fromRow?.kind === "approval" && fetched?.kind === "approval") {
+    return fromRow.approvalId === fetched.approvalId ? fetched : fromRow;
+  }
+
   return fromRow ?? fetched;
 }

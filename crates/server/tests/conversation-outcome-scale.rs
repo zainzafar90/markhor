@@ -14,7 +14,7 @@ use support::server::TestServer;
 const CHATS: u32 = 10_000;
 const BLOCKS_PER_CHAT: u32 = 20;
 
-/* every chat: filler blocks, then an end; odd chats failed */
+/* filler blocks, then one run end */
 fn seed() -> String {
     format!(
         "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {CHATS})

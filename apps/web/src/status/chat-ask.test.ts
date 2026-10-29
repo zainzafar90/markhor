@@ -23,6 +23,15 @@ test("the summary's ask wins over a fetched one", () => {
   assert.equal(resolveAsk(fromRow, FETCHED), fromRow);
 });
 
+test("fetched detail replaces the label only for the same approval", () => {
+  const label: ChatAsk = { kind: "approval", approvalId: "a1", summary: "Run a command" };
+  const detail: ChatAsk = { kind: "approval", approvalId: "a1", summary: "touch x" };
+  const other: ChatAsk = { kind: "approval", approvalId: "a2", summary: "stale" };
+
+  assert.equal(resolveAsk(label, detail), detail);
+  assert.equal(resolveAsk(label, other), label);
+});
+
 test("an older server's missing ask falls back to the fetched one", () => {
   assert.equal(resolveAsk(undefined, FETCHED), FETCHED);
   assert.equal(resolveAsk(undefined, null), null);

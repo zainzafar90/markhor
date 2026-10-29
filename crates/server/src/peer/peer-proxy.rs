@@ -109,7 +109,7 @@ fn upstream_request(
         .uri(target);
 
     for name in REQUEST_HEADERS {
-        if let Some(value) = parts.headers.get(*name) {
+        for value in parts.headers.get_all(*name) {
             builder = builder.header(*name, value);
         }
     }

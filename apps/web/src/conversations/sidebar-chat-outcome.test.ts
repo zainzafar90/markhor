@@ -15,12 +15,12 @@ test("a failed outcome shows Failed with its reason on the row", () => {
     output_seq: 5,
     marks: UNREAD,
     status: "paused" as const,
-    last_run_outcome: { status: "failed" as const, reason: "2 of 48 tests" },
+    last_run_outcome: { status: "failed" as const, reason: "Agent error" },
   };
   const [row] = summaryRows(env({ chats: [failed] }), NOW);
 
   assert.equal(chatStatus(row!), "failed");
-  assert.equal(row?.failReason, "2 of 48 tests");
+  assert.equal(row?.failReason, "Agent error");
 });
 
 test("an interrupted outcome reads Stopped and a missing one reads as before", () => {

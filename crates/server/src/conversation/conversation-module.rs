@@ -30,8 +30,8 @@ pub mod marks_rule;
 pub mod project;
 #[path = "conversation-project-insert.rs"]
 pub mod project_insert;
-#[path = "conversation-reason-redact.rs"]
-pub mod reason_redact;
+#[path = "conversation-reason-label.rs"]
+pub mod reason_label;
 #[path = "conversation-rename.rs"]
 pub mod rename;
 #[path = "conversation-settings.rs"]

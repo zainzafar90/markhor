@@ -25,7 +25,7 @@
       },
       "last_run_outcome": {
         "status": "failed",
-        "reason": "2 of 48 tests failed"
+        "reason": "Agent error"
       }
     },
     {
@@ -59,7 +59,7 @@
       "pending_ask": {
         "kind": "question",
         "question_id": "01920000-0000-7000-8000-00000000d001",
-        "summary": "Which test runner should I use?"
+        "summary": "Answer a question"
       }
     }
   ]

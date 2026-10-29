@@ -37,11 +37,11 @@ async fn every_run_end_shows_as_the_chats_last_outcome() {
     let completed = completed_chat(&client).await;
     let fresh = create_conversation(&client).await;
     let expected = [
+        (failed, Some((RunEndStatus::Failed, Some("Agent error")))),
         (
-            failed,
-            Some((RunEndStatus::Failed, Some("2 of 48 tests failed"))),
+            interrupted,
+            Some((RunEndStatus::Interrupted, Some("Stopped"))),
         ),
-        (interrupted, Some((RunEndStatus::Interrupted, None))),
         (completed, Some((RunEndStatus::Completed, None))),
         (fresh, None),
     ];
@@ -122,7 +122,7 @@ async fn a_pending_approval_names_the_tool_never_its_input() {
         waiting.pending_ask,
         Some(PendingAsk::Approval {
             approval_id,
-            summary: "Bash: curl".to_owned()
+            summary: "Run a command".to_owned()
         })
     );
     assert!(

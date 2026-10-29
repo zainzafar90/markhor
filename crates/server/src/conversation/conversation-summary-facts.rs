@@ -5,15 +5,11 @@ use zenro_contract::block::AttentionKind;
 use zenro_contract::conversation_outcome::{LastRunOutcome, PendingAsk};
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::ids::{ApprovalId, QuestionId};
-use zenro_contract::question::AgentQuestion;
 
 use crate::command::receipt::parse_uuid;
-use crate::conversation::ask_summary::safe_approval_summary;
-use crate::conversation::reason_redact::{short_reason, short_text};
+use crate::conversation::ask_summary::{QUESTION_LABEL, approval_label};
+use crate::conversation::reason_label::reason_label;
 use crate::op_error::OpError;
-
-const NO_QUESTION_TEXT: &str = "Has a question";
-const QUESTION_MAX: usize = 200;
 
 /* rewound ends never count */
 const OUTCOMES_SQL: &str = "SELECT c.conversation_id, e.run_status, e.error, e.end_reason
@@ -23,11 +19,14 @@ const OUTCOMES_SQL: &str = "SELECT c.conversation_id, e.run_status, e.error, e.e
                 AND b.rewind_id IS NULL ORDER BY b.ordinal DESC LIMIT 1)
     WHERE (c.archived_at IS NOT NULL) = ?1";
 
-const PENDING_SQL: &str = "SELECT conversation_id, 0, approval_id, tool_name, summary, requested_at
-        FROM approvals WHERE status = 'pending'
+/* the item's block ordinal orders items; timestamps can tie */
+const PENDING_SQL: &str = "SELECT a.conversation_id, 0, a.approval_id, a.tool_name, b.ordinal
+        FROM approvals a JOIN blocks b ON b.block_id = 'apr:' || a.approval_id
+        WHERE a.status = 'pending'
     UNION ALL
-    SELECT conversation_id, 1, question_id, '', questions, asked_at
-        FROM questions WHERE status = 'pending'";
+    SELECT q.conversation_id, 1, q.question_id, '', b.ordinal
+        FROM questions q JOIN blocks b ON b.block_id = 'qst:' || q.question_id
+        WHERE q.status = 'pending'";
 
 fn stored_status(text: &str) -> Result<RunEndStatus, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
@@ -36,16 +35,11 @@ fn stored_status(text: &str) -> Result<RunEndStatus, OpError> {
 
 fn outcome_of(
     status: &str,
-    error: Option<String>,
-    end_reason: Option<String>,
+    error: Option<&str>,
+    end_reason: Option<&str>,
 ) -> Result<LastRunOutcome, OpError> {
     let status = stored_status(status)?;
-    let reason = match status {
-        RunEndStatus::Completed => None,
-        _ => Some(short_reason(error.as_deref().unwrap_or_default()))
-            .filter(|text| !text.is_empty())
-            .or(end_reason),
-    };
+    let reason = reason_label(status, error, end_reason).map(str::to_owned);
 
     Ok(LastRunOutcome { status, reason })
 }
@@ -69,25 +63,18 @@ pub fn last_outcomes(
     for row in rows {
         let (id, status, error, end_reason) = row?;
 
-        found.insert(id, outcome_of(&status, error, end_reason)?);
+        found.insert(
+            id,
+            outcome_of(&status, error.as_deref(), end_reason.as_deref())?,
+        );
     }
 
     Ok(found)
 }
 
-fn question_summary(raw: &str) -> Result<String, OpError> {
-    let questions: Vec<AgentQuestion> = serde_json::from_str(raw)?;
-    let text = questions
-        .into_iter()
-        .next()
-        .map_or_else(|| NO_QUESTION_TEXT.to_owned(), |first| first.question);
-
-    Ok(short_text(&text, QUESTION_MAX))
-}
-
 struct PendingRow {
     chat: String,
-    at: String,
+    ordinal: i64,
     ask: PendingAsk,
 }
 
@@ -95,40 +82,36 @@ fn pending_row(row: &rusqlite::Row<'_>) -> Result<PendingRow, OpError> {
     let kind: i64 = row.get(1)?;
     let id: String = row.get(2)?;
     let tool_name: String = row.get(3)?;
-    let text: String = row.get(4)?;
     let ask = if kind == 0 {
         PendingAsk::Approval {
             approval_id: ApprovalId(parse_uuid(&id)?),
-            summary: safe_approval_summary(&tool_name, &text),
+            summary: approval_label(&tool_name).to_owned(),
         }
     } else {
         PendingAsk::Question {
             question_id: QuestionId(parse_uuid(&id)?),
-            summary: question_summary(&text)?,
+            summary: QUESTION_LABEL.to_owned(),
         }
     };
 
     Ok(PendingRow {
         chat: row.get(0)?,
-        at: row.get(5)?,
+        ordinal: row.get(4)?,
         ask,
     })
 }
 
-/* newest per chat; question wins ties */
+/* highest block ordinal per chat; ordinals never tie within a chat */
 fn newest_per_chat(rows: Vec<PendingRow>) -> HashMap<String, PendingAsk> {
-    let mut newest: HashMap<String, (String, PendingAsk)> = HashMap::new();
+    let mut newest: HashMap<String, (i64, PendingAsk)> = HashMap::new();
 
     for row in rows {
-        let wins = newest.get(&row.chat).is_none_or(|(at, held)| {
-            row.at > *at
-                || (row.at == *at
-                    && matches!(row.ask, PendingAsk::Question { .. })
-                    && matches!(held, PendingAsk::Approval { .. }))
-        });
+        let wins = newest
+            .get(&row.chat)
+            .is_none_or(|(held, _)| row.ordinal > *held);
 
         if wins {
-            newest.insert(row.chat, (row.at, row.ask));
+            newest.insert(row.chat, (row.ordinal, row.ask));
         }
     }
 
