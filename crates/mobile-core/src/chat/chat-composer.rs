@@ -1,0 +1,70 @@
+use crate::chat::chat_state::{ChatState, Queued};
+use crate::chat::chat_steer::{SteerInput, default_mode, steer_gate};
+use crate::ffi::ffi_records_chat::SendState;
+use crate::ffi::ffi_records_composer::{ComposerState, QueuedMessage};
+
+pub struct Facts {
+    pub can_steer: bool,
+    pub offline: bool,
+    pub awaiting_user: bool,
+}
+
+fn queued_view(queued: &Queued, state: SendState, can_send_now: bool) -> QueuedMessage {
+    QueuedMessage {
+        command_id: queued.command_id.clone(),
+        text: queued.text.clone(),
+        attachments: u32::try_from(queued.attachments.len()).unwrap_or(u32::MAX),
+        state,
+        can_send_now,
+    }
+}
+
+pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> ComposerState {
+    let steer = steer_gate(&SteerInput {
+        run_id: state.run_id.as_deref().filter(|_| state.running),
+        turn_text: &state.turn_text,
+        can_steer: facts.can_steer,
+        stopping: state.stopping,
+        offline: facts.offline,
+        staged,
+        text,
+    });
+    let has_input = !text.trim().is_empty() || staged > 0;
+    let blocked_reason = facts
+        .offline
+        .then(|| "Offline: sending resumes when the server is back.".to_owned());
+    let can_send_now = state.running && !state.stopping;
+    let mut queued: Vec<QueuedMessage> = state
+        .queued
+        .iter()
+        .map(|item| {
+            queued_view(
+                item,
+                SendState::Queued,
+                can_send_now && item.attachments.is_empty(),
+            )
+        })
+        .collect();
+
+    queued.extend(
+        state
+            .failed
+            .iter()
+            .map(|item| queued_view(item, SendState::Failed, false)),
+    );
+
+    ComposerState {
+        can_send: has_input && blocked_reason.is_none(),
+        blocked_reason,
+        running: state.running,
+        offline: facts.offline,
+        default_mode: default_mode(state.preferred, facts.awaiting_user && state.running),
+        steer,
+        stop_run_id: state
+            .run_id
+            .clone()
+            .filter(|_| state.running && !state.stopping),
+        stopping: state.stopping,
+        queued,
+    }
+}

@@ -1,0 +1,59 @@
+use std::sync::{Arc, Weak};
+use std::time::Duration;
+
+use crate::chat::chat_ctx::ChatCtx;
+use crate::chat::chat_demo_rich::reply;
+use crate::ffi::ffi_records_chat::{ChatChange, RowBody, RunEndKind};
+
+const TOKEN_GAP: Duration = Duration::from_millis(40);
+
+fn step(ctx: &Arc<ChatCtx>, key: &str, words: &[&str], upto: usize, last: bool) -> bool {
+    let mut state = ctx.lock();
+
+    if !state.running {
+        return false;
+    }
+
+    let body = RowBody::Assistant {
+        blocks: reply(&words[..upto]),
+        streaming: !last,
+    };
+
+    state.rows.push(key, body);
+
+    if last {
+        state.running = false;
+        state.run_id = None;
+        state.rows.push(
+            &format!("end:{key}"),
+            RowBody::RunEnd {
+                kind: RunEndKind::Completed,
+                label: "Finished".to_owned(),
+            },
+        );
+    }
+
+    drop(state);
+    ctx.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);
+
+    true
+}
+
+async fn run(weak: Weak<ChatCtx>, key: String, words: Vec<&'static str>) {
+    for upto in 1..=words.len() {
+        let Some(ctx) = weak.upgrade() else {
+            return;
+        };
+
+        if !step(&ctx, &key, &words, upto, upto == words.len()) {
+            return;
+        }
+
+        drop(ctx);
+        tokio::time::sleep(TOKEN_GAP).await;
+    }
+}
+
+pub fn start(ctx: &Arc<ChatCtx>, key: &str, words: Vec<&'static str>) {
+    ctx.spawn(run(Arc::downgrade(ctx), key.to_owned(), words));
+}

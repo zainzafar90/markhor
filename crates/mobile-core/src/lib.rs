@@ -2,10 +2,12 @@
 uniffi::setup_scaffolding!("zenro_core");
 
 mod cache;
+mod chat;
 mod demo;
 mod ffi;
 mod inbox;
 mod pair;
+mod rich;
 mod session;
 mod stream;
 mod usage;
@@ -15,7 +17,7 @@ pub use ffi::ffi_client::ZenroClient;
 pub use ffi::ffi_error::CoreError;
 pub use ffi::ffi_records::{ChangeScope, ClientConfig, ConnectionState};
 pub use ffi::ffi_records_inbox::CardStatus;
-pub use ffi::ffi_traits::{ClientListener, CredentialVault, VaultError};
+pub use ffi::ffi_traits::{ChatListener, ClientListener, CredentialVault, VaultError};
 
 #[uniffi::export]
 pub fn core_version() -> String {

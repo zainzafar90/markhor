@@ -1,0 +1,173 @@
+use crate::ffi::ffi_records::AgentKind;
+use crate::ffi::ffi_records_ask::QuestionItem;
+use crate::rich::rich_model::RichBlock;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ChatStatus {
+    Idle,
+    Queued,
+    Working,
+    NeedsYou,
+    Paused,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ChatChange {
+    Rows,
+    Header,
+    Composer,
+    Settings,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ChatHeader {
+    pub conversation_id: String,
+    pub project_name: Option<String>,
+    pub title: String,
+    pub status: ChatStatus,
+    pub agent: AgentKind,
+    pub context_percent: Option<u8>,
+    pub running: bool,
+    pub stop_available: bool,
+    pub has_older: bool,
+    pub updating: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RowInsert {
+    pub key: String,
+    pub index: u32,
+}
+
+/* apply removed, then inserted by ascending index; updated keys keep place */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RowDelta {
+    pub revision: u64,
+    pub reset: bool,
+    pub total: u32,
+    pub inserted: Vec<RowInsert>,
+    pub updated: Vec<String>,
+    pub removed: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SendState {
+    Sending,
+    Queued,
+    Steering,
+    Sent,
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AttachmentView {
+    pub attachment_id: String,
+    pub name: String,
+    pub mime: String,
+    pub is_image: bool,
+    pub size: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ToolStatus {
+    Running,
+    Done,
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ToolLine {
+    pub key: String,
+    pub name: String,
+    pub summary: String,
+    pub status: ToolStatus,
+    pub has_output: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ToolDetail {
+    pub name: String,
+    pub input: String,
+    pub output: Option<String>,
+    pub failed: bool,
+    pub truncated: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum AskState {
+    Pending,
+    Allowed,
+    Denied,
+    Answered,
+    Skipped,
+    Expired,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum RunEndKind {
+    Completed,
+    Failed,
+    Stopped,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RowBody {
+    User {
+        text: String,
+        attachments: Vec<AttachmentView>,
+        state: SendState,
+        command_id: Option<String>,
+        sent_at: Option<String>,
+    },
+    Assistant {
+        blocks: Vec<RichBlock>,
+        streaming: bool,
+    },
+    Reasoning {
+        summary: String,
+        text: String,
+    },
+    ToolGroup {
+        title: String,
+        tools: Vec<ToolLine>,
+        running: bool,
+    },
+    Approval {
+        conversation_id: String,
+        approval_id: String,
+        tool_name: String,
+        summary: String,
+        state: AskState,
+    },
+    Question {
+        conversation_id: String,
+        question_id: String,
+        headline: String,
+        items: Vec<QuestionItem>,
+        state: AskState,
+    },
+    RunEnd {
+        kind: RunEndKind,
+        label: String,
+    },
+    Notice {
+        text: String,
+    },
+    Compaction {
+        label: String,
+    },
+    ForkSeam {
+        source_conversation_id: String,
+        source_title: String,
+    },
+    AgentSwitch {
+        label: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ChatRow {
+    pub key: String,
+    pub revision: u64,
+    pub body: RowBody,
+}

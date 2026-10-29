@@ -28,3 +28,8 @@ pub trait CredentialVault: Send + Sync {
     fn save(&self, record: String) -> Result<(), VaultError>;
     fn clear(&self) -> Result<(), VaultError>;
 }
+
+#[uniffi::export(with_foreign)]
+pub trait ChatListener: Send + Sync {
+    fn on_chat_change(&self, change: crate::ffi::ffi_records_chat::ChatChange);
+}

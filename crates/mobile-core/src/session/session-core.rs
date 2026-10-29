@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tokio::runtime::Handle;
 
+use crate::cache::cache_drafts::DraftStore;
 use crate::cache::cache_store::CacheStore;
 use crate::demo::demo_server::DemoServer;
 use crate::ffi::ffi_error::CoreError;
@@ -30,6 +31,7 @@ pub struct Session {
     pub(crate) vault: Option<Arc<dyn CredentialVault>>,
     pub(crate) vault_gate: Arc<Mutex<()>>,
     pub(crate) cache: Arc<CacheStore>,
+    pub(crate) drafts: DraftStore,
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) demo: bool,
@@ -81,6 +83,7 @@ impl Session {
             vault,
             vault_gate: Arc::default(),
             cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
+            drafts: DraftStore::new(options.cache_dir.clone()),
             options,
             refresh_armed: AtomicBool::new(false),
             demo: client.is_none(),

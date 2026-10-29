@@ -47,7 +47,7 @@ mod session_demo_deny_tests;
 mod session_demo_inbox_tests;
 #[cfg(test)]
 #[path = "session-demo-kit.rs"]
-mod session_demo_kit;
+pub mod session_demo_kit;
 #[cfg(test)]
 #[path = "session-demo-run-tests.rs"]
 mod session_demo_run_tests;
