@@ -26,7 +26,7 @@ import local.zenro.mobile.design.ZText
 @Composable
 fun RichCode(block: RichBlock.Code) {
     val colors = Design.colors
-    val shape = RoundedCornerShape(Design.radii.chip.dp)
+    val shape = RoundedCornerShape(Design.radii.card.dp)
 
     Column(
         Modifier.fillMaxWidth().background(colors.card, shape).border(1.dp, colors.line, shape).padding(12.dp),
