@@ -92,7 +92,7 @@ pub fn mask_keyed(text: &str) -> String {
 
         let header = c == ':' && is_header(&out[..out.len() - 1]);
 
-        while i < chars.len() && (chars[i] == ' ' || chars[i] == '\t') {
+        while i < chars.len() && skips(chars[i], header) {
             out.push(chars[i]);
             i += 1;
         }
@@ -117,6 +117,11 @@ pub fn mask_keyed(text: &str) -> String {
     out
 }
 
+/* a header value never starts on the next line */
+fn skips(c: char, header: bool) -> bool {
+    c == ' ' || c == '\t' || (!header && c.is_whitespace())
+}
+
 fn is_header(before: &str) -> bool {
     let name = before.trim_end().to_ascii_lowercase();
 
@@ -134,7 +139,7 @@ fn ends_value(c: char, whole_line: bool) -> bool {
 }
 
 fn key_before_is_secret(before: &str) -> bool {
-    let trimmed = before.trim_end_matches(['"', '\'']);
+    let trimmed = before.trim_end_matches(|c: char| c.is_whitespace() || c == '"' || c == '\'');
     let key: String = trimmed
         .chars()
         .rev()

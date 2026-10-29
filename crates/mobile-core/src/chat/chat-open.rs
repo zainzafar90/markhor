@@ -74,7 +74,7 @@ fn state_of(summary: &ConversationSummary, lab: bool, demo: bool) -> ChatState {
         running: false,
         run_id: None,
         stopping: false,
-        turn_text: String::new(),
+        turn_text: Some(String::new()),
         context,
         queued: Vec::new(),
         failed: Vec::new(),
@@ -98,7 +98,7 @@ fn empty_state(summary: Option<&ConversationSummary>, lab: bool, demo: bool) -> 
             running: false,
             run_id: None,
             stopping: false,
-            turn_text: String::new(),
+            turn_text: Some(String::new()),
             context: None,
             queued: Vec::new(),
             failed: Vec::new(),
@@ -135,7 +135,7 @@ pub fn open(session: Arc<Session>, id: &str) -> Result<Arc<ChatCtx>, CoreError> 
     if streams {
         state.running = true;
         state.run_id = Some("demo-run".to_owned());
-        state.turn_text = "Fix the flaky sync test".to_owned();
+        state.turn_text = Some("Fix the flaky sync test".to_owned());
     }
 
     let epoch = session.lock().pairing_gen;

@@ -37,39 +37,50 @@ pub fn run_id(text: &str) -> Result<RunId, CoreError> {
 
 impl ChatCtx {
     pub fn stored(&self, command: SubmitCommand) -> Result<StoredSend, CoreError> {
-        Ok(StoredSend {
-            origin: self.origin().ok_or(CoreError::Unpaired)?,
-            conversation_id: self.id.clone(),
+        Ok(StoredSend::new(
+            self.origin().ok_or(CoreError::Unpaired)?,
+            self.id.clone(),
             command,
-        })
+        ))
     }
 
     /* disk first, so a send the user was told about survives a kill */
     pub fn persist_send(&self, item: &StoredSend) -> Result<(), CoreError> {
+        let generation = self.fenced_generation()?;
+
+        self.session.outbox.add(item.clone(), generation)
+    }
+
+    /* read before the fence: a wipe after it must reject the write */
+    pub fn fenced_generation(&self) -> Result<u64, CoreError> {
+        let generation = self.session.outbox.generation();
+
         self.fence()?;
 
-        self.session
-            .outbox
-            .add(item.clone(), self.session.outbox.generation())
+        Ok(generation)
     }
 
     pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
-        let item = self.stored(command.clone())?;
+        let item = self.stored(command)?;
 
         self.persist_send(&item)?;
+        self.start_pending(item);
 
+        Ok(())
+    }
+
+    /* the saved send gets its row and its delivery */
+    pub fn start_pending(self: &Arc<Self>, item: StoredSend) {
         let mut state = self.lock();
 
         state.live.pending.push(Pending {
-            command,
+            command: item.command.clone(),
             state: SendState::Sending,
         });
         reproject_pending(&self.id, &mut state);
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
         self.session.run_outbox_item(item, self.epoch);
-
-        Ok(())
     }
 
     pub async fn send_real(
@@ -101,7 +112,7 @@ impl ChatCtx {
 
         let gate = steer_gate(&SteerInput {
             run_id: state.run_id.as_deref().filter(|_| state.running),
-            turn_text: &state.turn_text,
+            turn_text: state.turn_text.as_deref(),
             can_steer: facts.can_steer,
             stopping: state.stopping,
             offline: facts.offline,

@@ -16,6 +16,7 @@ impl ChatCtx {
     /* the call's input and output; the full output comes from its blob */
     pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
         let transport = self.pinned()?;
+        let token = self.pairing_token();
         let found = self.lock().live.blocks.get(key).cloned();
         let Some(Block {
             kind:
@@ -34,17 +35,22 @@ impl ChatCtx {
             return Err(CoreError::invalid("no such tool call"));
         };
         let input = self
-            .read_blob(&transport, input_blob_id.as_ref(), input_preview)
+            .read_blob(&transport, &token, input_blob_id.as_ref(), input_preview)
             .await;
         let (output, truncated) = match &blob_id {
             Some(blob) => {
                 let text = self
-                    .read_blob(&transport, Some(blob), output_preview.unwrap_or_default())
+                    .read_blob(
+                        &transport,
+                        &token,
+                        Some(blob),
+                        output_preview.unwrap_or_default(),
+                    )
                     .await;
 
                 clip(text)
             }
-            None => (output_preview.map(|text| self.hide(text)), false),
+            None => (output_preview.map(|text| hide(text, &token)), false),
         };
 
         Ok(ToolDetail {
@@ -59,37 +65,41 @@ impl ChatCtx {
     async fn read_blob(
         &self,
         transport: &Pinned,
+        token: &str,
         blob: Option<&BlobId>,
         preview: String,
     ) -> String {
         let Some(blob) = blob else {
-            return self.hide(preview);
+            return hide(preview, token);
         };
 
         match self
             .session
             .guard(transport, api::blob_text(transport, blob).await)
         {
-            Ok(text) => self.hide(text),
+            Ok(text) => hide(text, token),
             Err(error) => {
                 tracing::debug!(class = error.class(), "blob read failed");
 
-                self.hide(preview)
+                hide(preview, token)
             }
         }
     }
 
-    /* X1/X6: the pairing token and secret-looking values never reach native */
-    fn hide(&self, text: String) -> String {
-        let token = self
-            .session
+    /* read before any request: a 401 clears the live token */
+    fn pairing_token(&self) -> String {
+        self.session
             .lock()
             .pairing
             .as_ref()
-            .and_then(|p| p.token.clone());
-
-        clean(text, &[token.as_deref().unwrap_or_default()])
+            .and_then(|p| p.token.clone())
+            .unwrap_or_default()
     }
+}
+
+/* X1/X6: the pairing token and secret-looking values never reach native */
+fn hide(text: String, token: &str) -> String {
+    clean(text, &[token])
 }
 
 fn clip(text: String) -> (Option<String>, bool) {

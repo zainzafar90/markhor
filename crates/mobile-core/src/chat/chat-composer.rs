@@ -26,7 +26,7 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
             SendResolution::SendAsNew,
             SendResolution::Cancel,
         ],
-        SendState::Cancelled => Vec::new(),
+        SendState::Cancelled | SendState::CancelledUnknown => Vec::new(),
     }
 }
 
@@ -34,7 +34,7 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
 pub fn steer_item_gate(state: &ChatState, facts: &Facts, item: &Queued) -> SteerAvailability {
     steer_gate(&SteerInput {
         run_id: state.run_id.as_deref().filter(|_| state.running),
-        turn_text: &state.turn_text,
+        turn_text: state.turn_text.as_deref(),
         can_steer: facts.can_steer,
         stopping: state.stopping,
         offline: facts.offline,
@@ -57,7 +57,7 @@ fn queued_view(queued: &Queued, send: SendState, can_send_now: bool) -> QueuedMe
 pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> ComposerState {
     let steer = steer_gate(&SteerInput {
         run_id: state.run_id.as_deref().filter(|_| state.running),
-        turn_text: &state.turn_text,
+        turn_text: state.turn_text.as_deref(),
         can_steer: facts.can_steer,
         stopping: state.stopping,
         offline: facts.offline,

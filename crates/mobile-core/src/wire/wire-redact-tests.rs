@@ -85,3 +85,23 @@ fn plain_text_is_untouched() {
         assert_eq!(without_secrets(text), text);
     }
 }
+
+#[test]
+fn whitespace_around_the_separator_does_not_hide_a_secret() {
+    for raw in [
+        "{\"password\" : \"puddles\"}",
+        "password\t=\tpuddles",
+        "{\"password\"\n:\n\"puddles\"}",
+        "token =\r\n puddles",
+        "api_key\n= puddles",
+    ] {
+        hides(raw, "puddles", None);
+    }
+}
+
+#[test]
+fn a_header_value_does_not_swallow_the_next_line() {
+    let shown = without_secrets("Authorization: \nContent-Type: text/plain");
+
+    assert!(shown.contains("Content-Type: text/plain"), "{shown}");
+}

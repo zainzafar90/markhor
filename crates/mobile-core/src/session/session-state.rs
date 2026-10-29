@@ -112,6 +112,26 @@ impl State {
         }
     }
 
+    /* transport, origin and generation change together or not at all */
+    pub fn begin_pairing(
+        &mut self,
+        transport: Arc<Transport>,
+        pairing: Pairing,
+        fresh: bool,
+    ) -> u64 {
+        let epoch = self.begin_generation(Some(transport));
+
+        if fresh {
+            self.cursor = None;
+            self.forget_server_data();
+            self.pairing_gen += 1;
+        }
+
+        self.pairing = Some(pairing);
+
+        epoch
+    }
+
     pub fn begin_generation(&mut self, transport: Option<Arc<Transport>>) -> u64 {
         self.stop_stream();
         self.epoch += 1;

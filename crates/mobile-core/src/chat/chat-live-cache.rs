@@ -33,8 +33,19 @@ impl ChatCtx {
         }
     }
 
+    /* identity and cache epoch are read together, before the snapshot */
+    fn cache_identity(&self) -> Option<(String, u64)> {
+        let state = self.session.lock();
+
+        if state.pairing_gen != self.epoch {
+            return None;
+        }
+
+        Some((state.pairing.as_ref()?.origin.clone(), state.epoch))
+    }
+
     pub fn save_cache(&self) {
-        let Some(origin) = self.origin().filter(|_| self.fence().is_ok()) else {
+        let Some((origin, epoch)) = self.cache_identity() else {
             return;
         };
         let state = self.lock();
@@ -50,7 +61,6 @@ impl ChatCtx {
         drop(state);
 
         let session = Arc::clone(&self.session);
-        let epoch = self.session.lock().epoch;
 
         self.session.handle.spawn_blocking(move || {
             if let Err(error) = session.chat_cache.save(epoch, &origin, entry) {

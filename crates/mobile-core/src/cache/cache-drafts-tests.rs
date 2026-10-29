@@ -140,3 +140,28 @@ fn the_background_writer_keeps_retrying_after_a_failure() {
             .contains("later")
     );
 }
+
+#[test]
+fn a_save_failure_and_its_recovery_are_announced_once_each() {
+    let (guard, path) = on_disk();
+    let store = DraftStore::new(path);
+    let told = Arc::new(std::sync::atomic::AtomicU32::new(0));
+    let count = told.clone();
+
+    store.on_problem_change(Arc::new(move || {
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }));
+    store.set("c1", "kept", 0).unwrap();
+    std::fs::create_dir(guard.path().join("drafts.json.tmp")).unwrap();
+    assert!(store.flush().is_err());
+    assert!(store.flush().is_err());
+    assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert!(store.problem().is_some());
+
+    std::fs::remove_dir(guard.path().join("drafts.json.tmp")).unwrap();
+    store.set("c1", "kept again", 0).unwrap();
+    store.flush().unwrap();
+
+    assert_eq!(told.load(std::sync::atomic::Ordering::SeqCst), 2);
+    assert!(store.problem().is_none());
+}

@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::cache::cache_outbox::Disposition;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo_settings::settings_of;
 use crate::chat::chat_live::reproject;
@@ -51,24 +52,51 @@ fn adopt_summary(ctx: &ChatCtx) {
     ]);
 }
 
+/* sends not yet on the server, and the decisions made about them */
 fn seed_pending(ctx: &ChatCtx) {
     let Some(origin) = ctx.origin() else {
         return;
     };
-    let Ok(saved) = ctx.session.outbox.pending(&origin) else {
+    let (Ok(saved), Ok(records)) = (
+        ctx.session.outbox.pending(&origin),
+        ctx.session.outbox.records(&origin),
+    ) else {
         return;
     };
     let mut state = ctx.lock();
 
     for item in saved
         .into_iter()
+        .chain(records)
         .filter(|item| item.conversation_id == ctx.id)
     {
+        let Some(shown) = shown_as(item.disposition) else {
+            continue;
+        };
+
+        if item.disposition == Disposition::CancelledUnknown {
+            state
+                .live
+                .uncertain
+                .insert(item.command.command_id.to_string());
+        }
+
         state.live.pending.push(Pending {
             command: item.command,
-            state: SendState::Unconfirmed,
+            state: shown,
         });
     }
 
     reproject(&ctx.id, &mut state, None);
+}
+
+/* a cancel still owed to the server shows as the server's own row */
+fn shown_as(disposition: Disposition) -> Option<SendState> {
+    match disposition {
+        Disposition::Deliver => Some(SendState::Unconfirmed),
+        Disposition::MayHaveRun => Some(SendState::DispatchUnknown),
+        Disposition::CancelledUnknown => Some(SendState::CancelledUnknown),
+        Disposition::Done => Some(SendState::Sent),
+        Disposition::ResolvePending => None,
+    }
 }

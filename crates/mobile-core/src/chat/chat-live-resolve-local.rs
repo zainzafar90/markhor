@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use zenro_contract::command::SubmitCommand;
 
+use crate::cache::cache_outbox::Disposition;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live::reproject;
 use crate::chat::chat_live_resolve::{fresh, invalid};
@@ -26,8 +27,7 @@ impl ChatCtx {
 
                 Ok(old)
             }
-            (SendState::Failed, SendResolution::Retry | SendResolution::SendAsNew)
-            | (SendState::DispatchUnknown, SendResolution::SendAsNew) => {
+            (SendState::Failed, SendResolution::Retry | SendResolution::SendAsNew) => {
                 let again = fresh(
                     command.text,
                     command.attachments,
@@ -40,15 +40,33 @@ impl ChatCtx {
 
                 Ok(used)
             }
+            (SendState::DispatchUnknown, SendResolution::SendAsNew) => {
+                let used = self.bind_replacement(command, Disposition::CancelledUnknown)?;
+
+                self.move_pending(&old, None, SendState::CancelledUnknown);
+
+                Ok(used)
+            }
             (SendState::Unconfirmed | SendState::Sending, SendResolution::Cancel) => {
                 self.disown(&old)?;
 
                 Ok(old)
             }
-            (
-                SendState::Failed | SendState::DispatchUnknown,
-                SendResolution::Cancel | SendResolution::MarkDone,
-            ) => {
+            (SendState::DispatchUnknown, SendResolution::Cancel) => {
+                self.keep(
+                    &old,
+                    Disposition::CancelledUnknown,
+                    SendState::CancelledUnknown,
+                )?;
+
+                Ok(old)
+            }
+            (SendState::DispatchUnknown, SendResolution::MarkDone) => {
+                self.keep(&old, Disposition::Done, SendState::Sent)?;
+
+                Ok(old)
+            }
+            (SendState::Failed, SendResolution::Cancel | SendResolution::MarkDone) => {
                 self.drop_pending(&old);
 
                 Ok(old)
@@ -74,10 +92,29 @@ impl ChatCtx {
 
     /* cancel stops our delivery but cannot undo a request already out */
     fn disown(&self, command_id: &str) -> Result<(), CoreError> {
-        self.fence()?;
-        self.session.outbox.remove(command_id)?;
+        self.keep(
+            command_id,
+            Disposition::MayHaveRun,
+            SendState::DispatchUnknown,
+        )?;
         self.session.deliveries().cancel(command_id);
-        self.move_pending(command_id, None, SendState::DispatchUnknown);
+
+        Ok(())
+    }
+
+    /* the decision stays on disk and on screen; nothing is deleted */
+    fn keep(&self, command_id: &str, how: Disposition, shown: SendState) -> Result<(), CoreError> {
+        let generation = self.fenced_generation()?;
+
+        if !self
+            .session
+            .outbox
+            .set_disposition(command_id, how, generation)?
+        {
+            return Err(CoreError::NotPending);
+        }
+
+        self.move_pending(command_id, None, shown);
 
         Ok(())
     }

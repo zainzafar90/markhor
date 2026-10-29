@@ -1,30 +1,21 @@
 use std::sync::{Mutex, PoisonError};
 
-use serde::{Deserialize, Serialize};
-use zenro_contract::command::SubmitCommand;
-
 use crate::cache::cache_file::{read_json, remove, write_json};
+use crate::cache::cache_outbox_record::trim;
+pub use crate::cache::cache_outbox_record::{Bound, Disposition, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
 const FILE: &str = "outbox.json";
 
-/* a send saved before its first POST, retried with the same command id */
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct StoredSend {
-    pub origin: String,
-    pub conversation_id: String,
-    pub command: SubmitCommand,
-}
-
 #[derive(Default)]
-struct State {
-    items: Option<Vec<StoredSend>>,
-    generation: u64,
+pub(crate) struct State {
+    pub(crate) items: Option<Vec<StoredSend>>,
+    pub(crate) generation: u64,
 }
 
 pub struct OutboxStore {
     dir: String,
-    state: Mutex<State>,
+    pub(crate) state: Mutex<State>,
 }
 
 impl OutboxStore {
@@ -35,7 +26,10 @@ impl OutboxStore {
         }
     }
 
-    fn items<'a>(&self, state: &'a mut State) -> Result<&'a mut Vec<StoredSend>, CoreError> {
+    pub(crate) fn items<'a>(
+        &self,
+        state: &'a mut State,
+    ) -> Result<&'a mut Vec<StoredSend>, CoreError> {
         if state.items.is_none() && !self.dir.is_empty() {
             state.items = Some(read_json(&self.dir, FILE)?.unwrap_or_default());
         }
@@ -52,7 +46,12 @@ impl OutboxStore {
     }
 
     /* disk first: a failed write leaves memory as it was */
-    fn publish(&self, state: &mut State, next: Vec<StoredSend>) -> Result<(), CoreError> {
+    pub(crate) fn publish(
+        &self,
+        state: &mut State,
+        mut next: Vec<StoredSend>,
+    ) -> Result<(), CoreError> {
+        trim(&mut next);
         self.save(&next)?;
         state.items = Some(next);
 
@@ -94,15 +93,37 @@ impl OutboxStore {
         self.publish(&mut state, next)
     }
 
-    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
+    fn of_origin(&self, origin: &str, deliver: bool) -> Result<Vec<StoredSend>, CoreError> {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
 
         Ok(self
             .items(&mut state)?
             .iter()
             .filter(|each| each.origin == origin)
+            .filter(|each| (each.disposition == Disposition::Deliver) == deliver)
             .cloned()
             .collect())
+    }
+
+    /* the sends still to be delivered */
+    pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
+        self.of_origin(origin, true)
+    }
+
+    /* decisions kept as records: never sent, shown as what they were */
+    pub fn records(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
+        self.of_origin(origin, false)
+    }
+
+    pub fn deliverable(&self, command_id: &str) -> bool {
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+
+        self.items(&mut state).is_ok_and(|items| {
+            items.iter().any(|each| {
+                each.command.command_id.to_string() == command_id
+                    && each.disposition == Disposition::Deliver
+            })
+        })
     }
 
     pub fn wipe(&self) -> Result<(), CoreError> {

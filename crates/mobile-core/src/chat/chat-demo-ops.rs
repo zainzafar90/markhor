@@ -81,7 +81,7 @@ pub fn demo_send(
 
     let gate = steer_gate(&SteerInput {
         run_id: state.run_id.as_deref().filter(|_| state.running),
-        turn_text: &state.turn_text,
+        turn_text: state.turn_text.as_deref(),
         can_steer: facts.can_steer,
         stopping: state.stopping,
         offline: facts.offline,
@@ -106,7 +106,7 @@ pub fn demo_send(
         let (key, body) = user_row(&command_id, text, SendState::Sent);
 
         state.rows.push(&key, body);
-        state.turn_text = text.to_owned();
+        state.turn_text = Some(text.to_owned());
     }
 
     let idle = !state.running;

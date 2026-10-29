@@ -41,6 +41,7 @@ pub struct Session {
     pub(crate) sinks: Mutex<Vec<std::sync::Weak<crate::chat::chat_ctx::ChatCtx>>>,
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
+    pub(crate) wipe_owed: AtomicBool,
     pub(crate) demo: bool,
     pub(crate) client: Option<reqwest::Client>,
     pub(crate) claiming: tokio::sync::Mutex<()>,
@@ -97,6 +98,7 @@ impl Session {
             sinks: Mutex::default(),
             options,
             refresh_armed: AtomicBool::new(false),
+            wipe_owed: AtomicBool::new(false),
             demo: client.is_none(),
             client,
             claiming: tokio::sync::Mutex::new(()),
@@ -108,6 +110,7 @@ impl Session {
         session
             .handle
             .spawn(settle_loop(Arc::downgrade(&session), bumps));
+        session.watch_drafts();
 
         session
     }

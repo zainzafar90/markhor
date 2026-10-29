@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use crate::cache::cache_file::{read_json, write_json};
@@ -22,10 +22,14 @@ pub struct State {
     pub unsaved: Option<String>,
 }
 
+pub type Announce = Arc<dyn Fn() + Send + Sync>;
+
 pub struct Inner {
     pub dir: String,
     pub state: Mutex<State>,
     pub wake: Condvar,
+    /* told when the save problem appears or clears */
+    pub announce: Mutex<Option<Announce>>,
 }
 
 impl Inner {
@@ -48,6 +52,18 @@ impl Inner {
         state.map.get_or_insert_with(Map::new)
     }
 
+    pub fn announce(&self) {
+        let told = self
+            .announce
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+
+        if let Some(told) = told {
+            told();
+        }
+    }
+
     pub fn write_now(&self, state: &mut State) -> Result<(), CoreError> {
         if !state.dirty || self.dir.is_empty() {
             state.dirty = false;
@@ -68,12 +84,21 @@ impl Inner {
         match write_json(&self.dir, FILE, &map) {
             Ok(()) => {
                 state.dirty = false;
-                state.unsaved = None;
+
+                if state.unsaved.take().is_some() {
+                    self.announce();
+                }
 
                 Ok(())
             }
             Err(error) => {
+                let first = state.unsaved.is_none();
+
                 state.unsaved = Some(error.to_string());
+
+                if first {
+                    self.announce();
+                }
 
                 Err(error)
             }

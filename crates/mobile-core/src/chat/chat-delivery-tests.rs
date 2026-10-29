@@ -63,6 +63,7 @@ async fn cancelling_an_unconfirmed_send_keeps_it_as_may_have_run_and_stops_repla
     assert_eq!(rig.state_of(&id), Some(SendState::DispatchUnknown));
     assert_eq!(rig.posts(), after);
     assert!(rig.session.outbox.pending(ORIGIN).unwrap().is_empty());
+    assert_eq!(rig.session.outbox.records(ORIGIN).unwrap().len(), 1);
 }
 
 #[tokio::test(start_paused = true)]
@@ -109,7 +110,7 @@ async fn send_as_new_uses_a_fresh_id_and_closes_the_unknown_one() {
 
     assert_ne!(used, old.to_string());
     assert!(rig.commands().last().unwrap().contains(&used));
-    assert_eq!(rig.state_of(&old), None);
+    assert_eq!(rig.state_of(&old), Some(SendState::CancelledUnknown));
 }
 
 #[tokio::test(start_paused = true)]
@@ -132,7 +133,7 @@ async fn mark_done_on_a_local_unknown_closes_it_without_sending() {
         .await
         .unwrap();
 
-    assert_eq!(rig.state_of(&id), None);
+    assert_eq!(rig.state_of(&id), Some(SendState::Sent));
     assert_eq!(rig.posts(), posts);
 }
 

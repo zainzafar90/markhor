@@ -3,7 +3,7 @@ use super::*;
 fn input<'a>() -> SteerInput<'a> {
     SteerInput {
         run_id: Some("r1"),
-        turn_text: "build it",
+        turn_text: Some("build it"),
         can_steer: true,
         stopping: false,
         offline: false,
@@ -92,7 +92,7 @@ fn staged_offline_compact_and_empty_turn_steer_off() {
         ),
         (
             SteerInput {
-                turn_text: "/compact",
+                turn_text: Some("/compact"),
                 ..input()
             },
             "Compacting",

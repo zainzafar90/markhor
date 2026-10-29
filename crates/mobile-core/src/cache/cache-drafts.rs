@@ -1,4 +1,4 @@
-use crate::cache::cache_drafts_inner::{FILE, Inner, Map};
+use crate::cache::cache_drafts_inner::{Announce, FILE, Inner, Map};
 use std::sync::{Arc, Condvar, Mutex};
 
 use crate::cache::cache_file::remove;
@@ -17,6 +17,7 @@ impl DraftStore {
             dir,
             state: Mutex::default(),
             wake: Condvar::new(),
+            announce: Mutex::default(),
         });
 
         if !inner.dir.is_empty() {
@@ -32,6 +33,15 @@ impl DraftStore {
         }
 
         Self { inner }
+    }
+
+    /* runs on the writer thread when saving starts failing or recovers */
+    pub fn on_problem_change(&self, told: Announce) {
+        *self
+            .inner
+            .announce
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(told);
     }
 
     pub fn generation(&self) -> u64 {
@@ -106,7 +116,10 @@ impl DraftStore {
         state.map = Some(Map::new());
         state.dirty = false;
         state.problem = None;
-        state.unsaved = None;
+
+        if state.unsaved.take().is_some() {
+            self.inner.announce();
+        }
 
         if self.inner.dir.is_empty() {
             return Ok(());

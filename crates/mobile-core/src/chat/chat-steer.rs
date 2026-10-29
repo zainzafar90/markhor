@@ -5,7 +5,7 @@ pub const CANNOT_STEER: &str = "This agent cannot steer mid-turn, so Send queues
 
 pub struct SteerInput<'a> {
     pub run_id: Option<&'a str>,
-    pub turn_text: &'a str,
+    pub turn_text: Option<&'a str>,
     pub can_steer: bool,
     pub stopping: bool,
     pub offline: bool,
@@ -40,7 +40,11 @@ pub fn steer_gate(input: &SteerInput) -> SteerAvailability {
         return hidden(Some(CANNOT_STEER));
     }
 
-    if input.turn_text.trim() == COMPACT {
+    let Some(turn) = input.turn_text else {
+        return off("Loading this turn: steer once it is known.");
+    };
+
+    if turn.trim() == COMPACT {
         return off("Compacting: steer once it finishes.");
     }
 

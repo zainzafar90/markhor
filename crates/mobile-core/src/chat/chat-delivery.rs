@@ -23,47 +23,6 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /* sends saved before a kill, or left unconfirmed, go again with the same command id */
-    pub fn restore_outbox(self: &Arc<Self>) {
-        let (origin, pairing_gen) = {
-            let state = self.lock();
-
-            (
-                state.pairing.as_ref().map(|pairing| pairing.origin.clone()),
-                state.pairing_gen,
-            )
-        };
-        let Some(origin) = origin else {
-            return;
-        };
-
-        match self.outbox.pending(&origin) {
-            Ok(items) => items
-                .into_iter()
-                .filter(|item| {
-                    !self
-                        .deliveries()
-                        .running(&item.command.command_id.to_string())
-                })
-                .for_each(|item| {
-                    self.resume_row(&item);
-                    self.run_outbox_item(item, pairing_gen);
-                }),
-            Err(error) => tracing::warn!(class = error.class(), "could not read the outbox"),
-        }
-    }
-
-    fn resume_row(&self, item: &StoredSend) {
-        let id = item.command.command_id.to_string();
-
-        self.live_chats()
-            .iter()
-            .filter(|ctx| ctx.id == item.conversation_id)
-            .for_each(|ctx| {
-                ctx.move_pending(&id, Some(SendState::Unconfirmed), SendState::Sending)
-            });
-    }
-
     pub fn run_outbox_item(self: &Arc<Self>, item: StoredSend, pairing_gen: u64) {
         let serial = self
             .deliveries()
@@ -95,12 +54,20 @@ impl Session {
             }
         };
 
-        self.owns_delivery(item, fence).then_some(pinned)
+        self.may_deliver(item, fence).then_some(pinned)
     }
 
     fn owns_delivery(&self, item: &StoredSend, fence: &Fence) -> bool {
         self.deliveries()
             .holds(&item.command.command_id.to_string(), fence.serial)
+    }
+
+    /* a cancelled send is no longer deliverable, even if a copy was taken first */
+    fn may_deliver(&self, item: &StoredSend, fence: &Fence) -> bool {
+        self.owns_delivery(item, fence)
+            && self
+                .outbox
+                .deliverable(&item.command.command_id.to_string())
     }
 
     fn paired_for(&self, item: &StoredSend, fence: &Fence) -> bool {
@@ -134,8 +101,13 @@ impl Session {
             }
         }
 
-        self.deliveries()
+        let again = self
+            .deliveries()
             .end(&item.command.command_id.to_string(), fence.serial);
+
+        if again {
+            self.restore_outbox();
+        }
     }
 
     fn settle_delivery<T>(

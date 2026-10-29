@@ -27,7 +27,7 @@ impl ChatCtx {
         state.running = false;
         state.run_id = None;
         state.stopping = false;
-        state.turn_text.clear();
+        state.turn_text = Some(String::new());
         state.context = None;
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Header, ChatChange::Composer]);

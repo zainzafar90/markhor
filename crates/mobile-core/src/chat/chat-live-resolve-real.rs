@@ -1,11 +1,13 @@
 use std::sync::Arc;
 
 use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
+use zenro_contract::command::{CommandStatus, SubmitCommand};
 use zenro_contract::event::ResolveAction;
 
+use crate::cache::cache_outbox::Disposition;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::{fresh, invalid, parse};
+use crate::chat::chat_live_resolve_bind::shadow;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_composer::SendResolution;
 
@@ -36,7 +38,9 @@ impl ChatCtx {
                 ResolveAction::Cancel
             }
             (CommandStatus::DispatchUnknown, SendResolution::MarkDone) => ResolveAction::MarkDone,
-            (CommandStatus::DispatchUnknown, SendResolution::Cancel) => ResolveAction::Cancel,
+            (CommandStatus::DispatchUnknown, SendResolution::Cancel) => {
+                return self.cancel_unknown_real(command_id).await;
+            }
             (CommandStatus::DispatchUnknown, SendResolution::SendAsNew) => {
                 return self.send_unknown_again(command_id).await;
             }
@@ -60,49 +64,62 @@ impl ChatCtx {
         }
     }
 
-    /* the old row is cancelled only after the new send is saved */
+    /* the original's cancel is retried until it lands; the replacement is made once */
     async fn send_unknown_again(self: &Arc<Self>, command_id: &str) -> Result<String, CoreError> {
-        let used = self.send_again(command_id)?;
+        let original = self.block_command(command_id)?;
+        let used = self.bind_replacement(original.clone(), Disposition::ResolvePending)?;
 
-        if let Err(error) = self
-            .call_resolve(parse(command_id)?, ResolveAction::Cancel)
-            .await
-        {
-            tracing::debug!(class = error.class(), "could not close the old message");
-        }
+        self.session.cancel_unknown(self.stored(original)?).await?;
 
         Ok(used)
     }
 
+    /* a cancel after an unknown outcome stays marked as one that may have run */
+    async fn cancel_unknown_real(self: &Arc<Self>, command_id: &str) -> Result<String, CoreError> {
+        let original = self.block_command(command_id)?;
+
+        self.session.cancel_unknown(self.stored(original)?).await?;
+
+        Ok(command_id.to_owned())
+    }
+
     /* a failed run's message goes again as a new command (a replay would not run) */
     pub fn send_again(self: &Arc<Self>, command_id: &str) -> Result<String, CoreError> {
-        let (text, files) = {
-            let state = self.lock();
-            let block = state
-                .live
-                .blocks
-                .get(&format!("cmd:{command_id}"))
-                .ok_or(CoreError::NotPending)?;
-            let BlockKind::UserText {
-                text, attachments, ..
-            } = &block.kind
-            else {
-                return Err(invalid());
-            };
-
-            (
-                text.clone(),
-                attachments
-                    .iter()
-                    .map(|each| each.attachment_id)
-                    .collect::<Vec<_>>(),
-            )
-        };
-        let command = fresh(text, files, self.session.lock().environment_id);
+        let original = self.block_command(command_id)?;
+        let command = fresh(
+            original.text,
+            original.attachments,
+            original.expected_environment_id,
+        );
         let used = command.command_id.to_string();
 
         self.queue_pending(command)?;
 
         Ok(used)
+    }
+
+    /* the server row's message, under its own id */
+    fn block_command(&self, command_id: &str) -> Result<SubmitCommand, CoreError> {
+        let id = parse(command_id)?;
+        let state = self.lock();
+        let block = state
+            .live
+            .blocks
+            .get(&format!("cmd:{command_id}"))
+            .ok_or(CoreError::NotPending)?;
+        let BlockKind::UserText {
+            text, attachments, ..
+        } = &block.kind
+        else {
+            return Err(invalid());
+        };
+        let files = attachments.iter().map(|each| each.attachment_id).collect();
+
+        Ok(shadow(
+            id,
+            text.clone(),
+            files,
+            self.session.lock().environment_id,
+        ))
     }
 }
