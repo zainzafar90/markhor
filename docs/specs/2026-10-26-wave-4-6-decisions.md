@@ -82,5 +82,6 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 55 | 1 | Keychain token mode in the Mac app | On by default |
 | 56 | 1 | Open in editor | A dedicated bridge command limited to known editors |
 | 57 | 1 | Claude 4 h parked pin, Full access, env markers | Keep the pin; refuse Full access where unsupported (never downgrade); keep env markers |
+| 58 | mobile | Native phone apps | The Rust core over UniFFI with native Swift and Kotlin shells (`specs/2026-10-29-mobile-native.md`); parked, not started; Tauri shells stay until it resumes (Zain, 2026-10-29) |
 
 Decisions 39 to 57: Claude's picks, OK'd by Zain in one pass, 2026-10-29.
