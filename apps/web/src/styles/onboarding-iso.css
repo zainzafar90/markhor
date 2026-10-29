@@ -1,0 +1,174 @@
+.iso-figure {
+  --iso-ground: var(--bg-raised);
+  --anatomy-paper: var(--iso-ground);
+  --anatomy-face: color-mix(in srgb, var(--anatomy-paper), var(--text) var(--iso-face));
+  --anatomy-top: color-mix(in srgb, var(--anatomy-paper), var(--text) var(--iso-top));
+  --anatomy-shade-0: color-mix(in srgb, var(--anatomy-paper), var(--iso-ink) 30%);
+  --anatomy-shade-1: color-mix(in srgb, var(--anatomy-paper), var(--iso-ink) 22%);
+  --anatomy-shade-2: color-mix(in srgb, var(--anatomy-paper), var(--iso-ink) 14%);
+  --anatomy-shade-3: color-mix(in srgb, var(--anatomy-paper), var(--iso-ink) 8%);
+  --anatomy-lit-top: color-mix(in srgb, var(--anatomy-paper), var(--text) var(--iso-lit-top));
+  --anatomy-lit-shade: color-mix(in srgb, var(--anatomy-paper), var(--iso-lit-ink) 6%);
+  --anatomy-hi: color-mix(in srgb, var(--text) 92%, var(--anatomy-paper));
+  --anatomy-mid: var(--tone-gray);
+  --anatomy-lo: color-mix(in srgb, var(--border-strong), var(--text-faint) 35%);
+  --anatomy-faint: var(--border-strong);
+  --anatomy-lit: var(--text);
+  --anatomy-dot: var(--text);
+  --anatomy-halo: var(--iso-halo);
+  --anatomy-weight: 0.6px;
+
+  display: block;
+  flex: none;
+}
+
+.iso-on-window {
+  --iso-ground: var(--bg-sidebar);
+}
+
+.onboarding-option .iso-figure,
+.machine-figure .iso-figure {
+  width: 100%;
+}
+
+.iso-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.iso-svg path,
+.iso-svg circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.iso-fill {
+  fill: var(--anatomy-paper);
+  stroke: none;
+}
+
+.iso-solid[data-lit] > .iso-fill {
+  fill: var(--anatomy-face);
+}
+
+.iso-shade,
+.iso-top {
+  stroke: none;
+}
+
+.iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+
+.iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+
+.iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+
+.iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+
+.iso-top {
+  fill: var(--anatomy-top);
+}
+
+.iso-solid[data-lit] > .iso-top {
+  fill: var(--anatomy-lit-top);
+}
+
+.iso-solid[data-lit] > .iso-shade {
+  fill: var(--anatomy-lit-shade);
+}
+
+.iso-solid[data-lit] > .iso-edge {
+  stroke: var(--anatomy-lit);
+}
+
+.iso-halo {
+  fill: var(--anatomy-halo);
+  stroke: none;
+  filter: blur(9px);
+  transform: translateY(3px);
+}
+
+.iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+
+.iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+
+.iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+
+.iso-wire-end {
+  fill: var(--anatomy-paper);
+  stroke: var(--anatomy-lo);
+  stroke-width: var(--anatomy-weight);
+}
+
+.iso-dots circle {
+  fill: var(--anatomy-dot);
+  stroke: none;
+  opacity: 0.32;
+}
+
+.iso-dots[data-tone="hi"] circle {
+  opacity: 0.85;
+}
+
+.iso-dots[data-tone="mid"] circle {
+  opacity: 0.45;
+}
+
+.iso-dots[data-tone="lo"] circle {
+  opacity: 0.22;
+}
+
+.iso-dots[data-tone="faint"] circle {
+  opacity: 0.12;
+}
+
+.iso-dots[data-working] {
+  --anatomy-dot: var(--tone-blue);
+}
+
+.iso-rx-l {
+  --rx-k: 1.2;
+}
+
+.iso-rx-xl {
+  --rx-k: 1.4;
+}
+
+.iso-rx {
+  rx: calc(var(--iso-rad) * var(--rx-k, 1) * 1px);
+  transition: rx var(--motion-dialog) var(--ease-pane);
+}
+
+:root {
+  --iso-rad: 3.6;
+}
+
+:root[data-roundness="soft"] {
+  --iso-rad: 2;
+}
+
+:root[data-roundness="sharp"] {
+  --iso-rad: 0.6;
+}

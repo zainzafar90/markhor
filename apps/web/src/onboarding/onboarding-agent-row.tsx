@@ -7,8 +7,10 @@ import { useAgentUpdate } from "../agents/use-agent-update.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
+import { StatusRing } from "../status/status-ring.tsx";
 import { OnboardingCommand } from "./onboarding-command.tsx";
-import { rowOf } from "./onboarding-agents-model.ts";
+import { agentRing, rowOf } from "./onboarding-agents-model.ts";
 
 type Props = {
   session: AppSession;
@@ -81,8 +83,17 @@ export function OnboardingAgentRow(props: Props): ReactElement {
 
   return (
     <li className="onboarding-row onboarding-agent" data-status={props.view.status}>
-      <span className="onboarding-row-name">{HARNESS_LABEL[props.view.harness]}</span>
-      <span className="onboarding-row-status">{row.status}</span>
+      <span className="onboarding-row-name">
+        <HarnessMark harness={props.view.harness} size={14} />
+        {HARNESS_LABEL[props.view.harness]}
+        {props.view.version !== null && (
+          <span className="onboarding-version">{props.view.version}</span>
+        )}
+      </span>
+      <span className="onboarding-row-status">
+        <StatusRing status={agentRing(props.view)} decorative />
+        {row.status}
+      </span>
       <div className="onboarding-row-actions">
         {action.kind === "sign-in" && plan.kind === "terminal" && <SignIn {...props} plan={plan} />}
         {action.kind === "update" && <Update {...props} />}

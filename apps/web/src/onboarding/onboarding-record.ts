@@ -11,22 +11,9 @@ export type RecordStorage = SettingStorage;
 /* running with neither mark: written before runs were marked, so unknown */
 export type OnboardingRecord =
   | { kind: "none" }
-  | { kind: "running"; step: StepId; rerun?: true; auto?: true }
-  | { kind: "done" }
+  | { kind: "running"; step: StepId; rerun?: true; auto?: true; seen?: true }
+  | { kind: "done"; seen?: true }
   | { kind: "unreadable" };
-
-/* a legacy run stays unmarked until resumed */
-export function runMode(record: OnboardingRecord): { rerun?: true; auto?: true } {
-  if (record.kind !== "running") {
-    return { auto: true };
-  }
-
-  if (record.rerun === true) {
-    return { rerun: true };
-  }
-
-  return record.auto === true ? { auto: true } : {};
-}
 
 export type SavedRecord = Exclude<OnboardingRecord, { kind: "none" | "unreadable" }>;
 
@@ -40,21 +27,23 @@ function parseRecord(raw: string): OnboardingRecord {
   const state = Reflect.get(value, "state");
   const step = Reflect.get(value, "step");
 
+  /* seen: keys card shows once */
+  const seen = Reflect.get(value, "seen") === true && { seen: true as const };
+
   if (state === "done") {
-    return { kind: "done" };
+    return { kind: "done", ...seen };
   }
 
   if (state !== "running" || !isStepId(step)) {
     return { kind: "unreadable" };
   }
 
-  if (Reflect.get(value, "rerun") === true) {
-    return { kind: "running", step, rerun: true };
-  }
+  const mark =
+    Reflect.get(value, "rerun") === true
+      ? { rerun: true as const }
+      : Reflect.get(value, "auto") === true && { auto: true as const };
 
-  return Reflect.get(value, "auto") === true
-    ? { kind: "running", step, auto: true }
-    : { kind: "running", step };
+  return { kind: "running", step, ...mark, ...seen };
 }
 
 /* only these may be finished without asking the user */
@@ -84,5 +73,5 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
       ? { v: VERSION, state: "done" }
       : { v: VERSION, state: "running", step: record.step, rerun: record.rerun, auto: record.auto };
 
-  return writeKey(storage, ONBOARDING_KEY, JSON.stringify(body));
+  return writeKey(storage, ONBOARDING_KEY, JSON.stringify({ ...body, seen: record.seen }));
 }

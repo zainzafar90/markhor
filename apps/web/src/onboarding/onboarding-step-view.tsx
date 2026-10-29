@@ -1,19 +1,23 @@
 import type { ReactElement } from "react";
 
 import { OnboardingAgents } from "./onboarding-agents.tsx";
-import { DoneMark, OnboardingDone, type SummaryLine } from "./onboarding-done.tsx";
+import { OnboardingDone, type SummaryLine } from "./onboarding-done.tsx";
 import type { FooterModel, PrimaryAction } from "./onboarding-footer.ts";
 import { OnboardingLook } from "./onboarding-look.tsx";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 import { OnboardingMachines } from "./onboarding-machines.tsx";
 import { OnboardingNotify } from "./onboarding-notify.tsx";
+import type { DockAgent } from "./objects/agent-marks.ts";
+import { PlaqueFigure } from "./objects/plaque-figure.tsx";
+import { RackFigure } from "./objects/rack-figure.tsx";
 import { OnboardingProject, type OnboardingProjectItem } from "./onboarding-project.tsx";
 import type { FlowKind, StepId } from "./onboarding-steps.ts";
-import { OnboardingWelcome, WelcomeMark } from "./onboarding-welcome.tsx";
+import { OnboardingWelcome } from "./onboarding-welcome.tsx";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 export type StepData = {
   kind: FlowKind;
+  stepCount: number;
   infos: readonly MachineInfo[];
   scan: OnboardingScan;
   chatIds: ReadonlyMap<string, string>;
@@ -21,6 +25,8 @@ export type StepData = {
   adding: boolean;
   summary: readonly SummaryLine[];
   model: FooterModel;
+  agent: DockAgent | null;
+  showKeys: boolean;
 };
 
 export type StepActions = {
@@ -28,14 +34,17 @@ export type StepActions = {
   onShowTerminal(chatId: string): void;
   onPrimary(action: PrimaryAction): void;
   onLater(): void;
+  onKeysSeen(): void;
 };
 
-export function stepMark(step: StepId): ReactElement | null {
+export function stepArt(step: StepId, data: StepData): ReactElement | null {
   if (step === "welcome") {
-    return <WelcomeMark />;
+    return <PlaqueFigure />;
   }
 
-  return step === "done" ? <DoneMark /> : null;
+  return step === "done" ? (
+    <RackFigure filled={data.projects.length > 0} agent={data.agent} />
+  ) : null;
 }
 
 export function StepBody(props: {
@@ -49,7 +58,13 @@ export function StepBody(props: {
     case "welcome": {
       const label = data.model.primary?.label ?? "Get started";
 
-      return <OnboardingWelcome label={label} onStart={() => actions.onPrimary("next")} />;
+      return (
+        <OnboardingWelcome
+          label={label}
+          steps={data.stepCount}
+          onStart={() => actions.onPrimary("next")}
+        />
+      );
     }
     case "look": {
       return <OnboardingLook />;
@@ -83,6 +98,8 @@ export function StepBody(props: {
         <OnboardingDone
           lines={data.summary}
           model={data.model}
+          showKeys={data.showKeys}
+          onSeen={actions.onKeysSeen}
           onPrimary={actions.onPrimary}
           onLater={actions.onLater}
         />

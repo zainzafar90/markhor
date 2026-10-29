@@ -1,26 +1,38 @@
 import type { ReactElement } from "react";
 
-export function WelcomeMark(): ReactElement {
+import { DOCK_AGENTS } from "./objects/agent-marks.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
+import { welcomeNote } from "./onboarding-lines.ts";
+
+function AgentChips(): ReactElement {
   return (
-    <svg className="onboarding-logo" viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d="M5 5h6L5 11h6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <ul className="onboarding-chips" aria-label="Agents Zenro works with">
+      {DOCK_AGENTS.map((agent) => (
+        <li key={agent} className="onboarding-chip">
+          <HarnessMark harness={agent} size={12} />
+          {HARNESS_LABEL[agent]}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-export function OnboardingWelcome(props: { label: string; onStart(): void }): ReactElement {
+export function OnboardingWelcome(props: {
+  label: string;
+  steps: number;
+  onStart(): void;
+}): ReactElement {
   return (
-    <div className="onboarding-finish">
-      <button type="button" className="button primary onboarding-wide" onClick={props.onStart}>
-        {props.label}
-      </button>
-    </div>
+    <>
+      <AgentChips />
+      <div className="onboarding-finish">
+        <button type="button" className="button primary onboarding-start" onClick={props.onStart}>
+          {props.label}
+          <span className="kbd">↵</span>
+        </button>
+        <p className="onboarding-hint-text">{welcomeNote(props.steps)}</p>
+      </div>
+    </>
   );
 }

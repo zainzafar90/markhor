@@ -1,0 +1,7 @@
+.onboarding-resume {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  box-shadow: var(--shadow-raised);
+}

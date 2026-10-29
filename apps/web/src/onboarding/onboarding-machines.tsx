@@ -1,22 +1,45 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
+import { StatusRing } from "../status/status-ring.tsx";
 import { HUB_PEERS_KEY } from "../environments/hub-peers-key.ts";
 import { ADD_MACHINE_STEPS } from "./onboarding-copy.ts";
 import { OnboardingCommand } from "./onboarding-command.tsx";
-import { planOf, statusText, type MachineInfo } from "./onboarding-machines-model.ts";
+import {
+  machineNote,
+  machineRing,
+  statusText,
+  type MachineInfo,
+} from "./onboarding-machines-model.ts";
+import { machineLook } from "./onboarding-object-state.ts";
+import { MachineFigure } from "./objects/machine-figure.tsx";
 
-const PLAN_TONE = { scan: "ok", asleep: "muted", unreachable: "bad" } as const;
+function MachineChip(props: { info: MachineInfo }): ReactElement {
+  const ring = machineRing(props.info);
 
-function MachineRow(props: { info: MachineInfo }): ReactElement {
+  return (
+    <span className="onboarding-chip">
+      <StatusRing
+        status={ring === "shelved" ? "queued" : ring}
+        shelved={ring === "shelved"}
+        decorative
+      />
+      {statusText(props.info)}
+    </span>
+  );
+}
+
+function MachineCard(props: { info: MachineInfo }): ReactElement {
   const { info } = props;
 
   return (
-    <li className="onboarding-row">
-      <span className="onboarding-row-name">{info.label}</span>
-      <span className={`status-chip onboarding-chip-${PLAN_TONE[planOf(info)]}`}>
-        {statusText(info)}
-      </span>
+    <li className="onboarding-machine-card" data-status={info.status}>
+      <MachineFigure look={machineLook(info)} />
+      <div className="onboarding-machine-name">
+        <span className="onboarding-row-name">{info.label}</span>
+        <MachineChip info={info} />
+      </div>
+      <p className="onboarding-machine-note">{machineNote(info)}</p>
     </li>
   );
 }
@@ -27,15 +50,22 @@ function AddMachine(): ReactElement {
 
   return (
     <div className="onboarding-add">
-      <button
-        type="button"
-        className="button small"
-        aria-expanded={open}
-        aria-controls="onboarding-add-machine"
-        onClick={() => setOpen(!open)}
-      >
-        Add a machine
-      </button>
+      <div className="onboarding-add-head">
+        <button
+          type="button"
+          className="button small"
+          aria-expanded={open}
+          aria-controls="onboarding-add-machine"
+          onClick={() => setOpen(!open)}
+        >
+          Add a machine
+        </button>
+        {open && (
+          <span className="onboarding-hint-text">
+            Run this on the new machine. The token goes through the pipe.
+          </span>
+        )}
+      </div>
       {open && (
         <div id="onboarding-add-machine" className="onboarding-drop">
           {ADD_MACHINE_STEPS.map((each) => (
@@ -57,9 +87,9 @@ function AddMachine(): ReactElement {
 export function OnboardingMachines(props: { infos: readonly MachineInfo[] }): ReactElement {
   return (
     <>
-      <ul className="onboarding-list" aria-label="Machines">
+      <ul className="onboarding-machines" aria-label="Machines">
         {props.infos.map((info) => (
-          <MachineRow key={info.key} info={info} />
+          <MachineCard key={info.key} info={info} />
         ))}
       </ul>
       <AddMachine />

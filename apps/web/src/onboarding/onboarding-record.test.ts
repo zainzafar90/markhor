@@ -4,7 +4,6 @@ import { test } from "node:test";
 import {
   ONBOARDING_KEY,
   readRecord,
-  runMode,
   writeRecord,
   type RecordStorage,
 } from "./onboarding-record.ts";
@@ -101,8 +100,24 @@ test("a rerun keeps its mark across a reload", () => {
   assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", rerun: true });
 });
 
-test("moving through a legacy run keeps it unmarked, so a later chat cannot finish it silently", () => {
-  assert.deepEqual(runMode({ kind: "running", step: "agents" }), {});
-  assert.deepEqual(runMode({ kind: "running", step: "agents", rerun: true }), { rerun: true });
-  assert.deepEqual(runMode({ kind: "none" }), { auto: true });
+test("the seen flag survives a write and a read, in a run and once done", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "running", step: "done", auto: true, seen: true });
+  assert.deepEqual(readRecord(storage), {
+    kind: "running",
+    step: "done",
+    auto: true,
+    seen: true,
+  });
+
+  writeRecord(storage, { kind: "done", seen: true });
+  assert.deepEqual(readRecord(storage), { kind: "done", seen: true });
+});
+
+test("a record written without the flag reads without it", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "done" });
+  assert.deepEqual(readRecord(storage), { kind: "done" });
 });

@@ -15,7 +15,7 @@ import { isAutomatic } from "./onboarding-record.ts";
 import { projectsOf, firstChatIds, projectsKnown } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 import { useOnboardingChats } from "./use-onboarding-chats.ts";
-import "../styles/onboarding-ends.css";
+import "../styles/onboarding-resume.css";
 
 const OnboardingFlow = lazy(() =>
   import("./onboarding-flow.tsx").then((module) => ({ default: module.OnboardingFlow })),

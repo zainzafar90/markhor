@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import {
+  agentRing,
   agentsLine,
   continueModel,
   rowOf,
@@ -171,4 +172,13 @@ test("the agents line names an unreachable or asleep machine without scanning it
     agentsLine(machine({ kind: "asleep" }, "Mac")),
     "Mac is asleep. Wake it to check its agents.",
   );
+});
+
+test("a ready agent is a done ring, one that wants you is amber, a missing one is an empty ring", () => {
+  assert.equal(agentRing(view()), "done");
+  assert.equal(agentRing(view({ enabled: false })), "needs_you");
+  assert.equal(agentRing(view({ status: "signed_out" })), "needs_you");
+  assert.equal(agentRing(view({ status: "too_old" })), "needs_you");
+  assert.equal(agentRing(view({ status: "not_installed", binary_path: null })), "queued");
+  assert.equal(agentRing(view({ status: "unknown" })), "queued");
 });
