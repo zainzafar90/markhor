@@ -1,6 +1,7 @@
 use zenro_contract::block::{BlockPage, ConversationList};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::project::ProjectList;
+use zenro_contract::reply::EnvironmentInfo;
 use zenro_contract::todo_list::TodoListReply;
 use zenro_contract::turn_diff::TurnList;
 use zenro_contract::usage_limits::LimitsReply;
@@ -12,6 +13,10 @@ use crate::wire::wire_transport::{Transport, call};
 
 pub const PAGE_LIMIT: u32 = 100;
 pub const PROJECT_PAGE_LIMIT: u32 = 50;
+
+pub async fn environment(transport: &Transport) -> ApiResult<EnvironmentInfo> {
+    call(transport, Request::get("/v1/environment".into())).await
+}
 
 pub async fn conversations(transport: &Transport) -> ApiResult<ConversationList> {
     call(transport, Request::get("/v1/conversations".into())).await

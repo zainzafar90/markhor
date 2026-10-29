@@ -1,3 +1,5 @@
+#[path = "pair-claim.rs"]
+pub mod pair_claim;
 #[path = "pair-link.rs"]
 pub mod pair_link;
 #[path = "pair-origin.rs"]

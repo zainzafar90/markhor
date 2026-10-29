@@ -24,6 +24,10 @@ fn corrupt(reason: &str) -> CoreError {
     }
 }
 
+pub fn encode(pairing: Option<&Pairing>) -> Result<String, CoreError> {
+    serde_json::to_string(&pairing).map_err(|_| corrupt("Cannot encode the pairing."))
+}
+
 pub fn decode(saved: &str) -> Result<Option<Pairing>, CoreError> {
     serde_json::from_str(saved).map_err(|_| corrupt("The saved pairing is invalid."))
 }
@@ -34,15 +38,20 @@ mod tests {
 
     #[test]
     fn restoring_absence_writes_a_readable_tombstone() {
-        assert!(decode("null").unwrap().is_none());
+        let saved = encode(None).unwrap();
+
+        assert_eq!(saved, "null");
+        assert!(decode(&saved).unwrap().is_none());
     }
 
     #[test]
     fn existing_v2_records_and_restored_tokens_round_trip() {
         let legacy = r#"{"origin":"https://old.test","token":"old-token"}"#;
         let pairing = decode(legacy).unwrap().unwrap();
-        assert_eq!(pairing.origin, "https://old.test");
-        assert_eq!(pairing.token.as_deref(), Some("old-token"));
+        let restored = decode(&encode(Some(&pairing)).unwrap()).unwrap().unwrap();
+
+        assert_eq!(restored.origin, "https://old.test");
+        assert_eq!(restored.token.as_deref(), Some("old-token"));
 
         let error = decode("malformed-secret").unwrap_err().to_string();
 

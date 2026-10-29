@@ -73,3 +73,7 @@ pub fn is_live(chat: &ConversationSummary, now: i64) -> bool {
 
     chat.marks.pinned || (!is_settled(chat, now) && !went_quiet(chat, now))
 }
+
+#[cfg(test)]
+#[path = "inbox-marks-tests.rs"]
+mod tests;

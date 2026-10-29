@@ -4,6 +4,9 @@ pub mod inbox_agent;
 pub mod inbox_ask;
 #[path = "inbox-card.rs"]
 pub mod inbox_card;
+#[cfg(test)]
+#[path = "inbox-kit.rs"]
+pub mod inbox_kit;
 #[path = "inbox-marks.rs"]
 pub mod inbox_marks;
 #[path = "inbox-order.rs"]

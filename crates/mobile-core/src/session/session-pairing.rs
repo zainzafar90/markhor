@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::cache::cache_snapshot;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
 use crate::ffi::ffi_traits::VaultError;
@@ -7,7 +8,7 @@ use crate::pair::pair_link::parse_pair_target;
 use crate::pair::pair_record::{Pairing, decode};
 use crate::session::session_core::Session;
 
-fn storage(error: VaultError) -> CoreError {
+pub(crate) fn storage(error: VaultError) -> CoreError {
     match error {
         VaultError::Transient { reason } => CoreError::Storage {
             transient: true,
@@ -24,7 +25,13 @@ impl Session {
     /* wipe every trace of the server on this phone */
     pub fn forget(&self) -> Result<(), CoreError> {
         let wiped = self.vault.as_ref().map_or(Ok(()), |vault| vault.clear());
+        let cache = cache_snapshot::clear(&self.options.cache_dir);
 
+        self.stop_stream();
+        *self
+            .cursor
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
         self.set_transport(None);
         {
             let mut state = self.lock();
@@ -37,7 +44,9 @@ impl Session {
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
-        wiped.map_err(storage)
+        wiped.map_err(storage)?;
+
+        cache
     }
 
     /* the server said 401: it revoked this phone */
@@ -103,9 +112,7 @@ impl Session {
             return self.refresh_all().await;
         }
 
-        Err(CoreError::internal(
-            "pairing over the network is not wired yet",
-        ))
+        self.claim_live(target).await
     }
 }
 

@@ -2857,15 +2857,19 @@ name = "zenro-mobile"
 version = "0.1.0"
 dependencies = [
  "futures",
+ "reqwest",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror",
  "tokio",
  "tracing",
  "uniffi",
  "url",
  "uuid",
+ "zenro-adapter-fake",
  "zenro-contract",
+ "zenro-server",
 ]
 
 [[package]]

@@ -74,6 +74,7 @@ impl Session {
             state.updating = false;
         }
         self.touch();
+        self.save_cache();
 
         Ok(())
     }

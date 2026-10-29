@@ -22,6 +22,7 @@ bindgen = ["uniffi/cli"]
 serde.workspace = true
 serde_json.workspace = true
 futures.workspace = true
+reqwest.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 uniffi = "0.32"
@@ -34,4 +35,7 @@ zenro-contract = { path = "../contract" }
 workspace = true
 
 [dev-dependencies]
+zenro-adapter-fake = { path = "../adapter-fake" }
+zenro-server = { path = "../server" }
+tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

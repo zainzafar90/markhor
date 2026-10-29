@@ -39,3 +39,7 @@ pub fn triage_order(cards: &mut [InboxCard]) {
 pub fn shelf_order(cards: &mut [InboxCard]) {
     cards.sort_by_key(|card| std::cmp::Reverse(card.active_at_ms));
 }
+
+#[cfg(test)]
+#[path = "inbox-order-tests.rs"]
+mod tests;

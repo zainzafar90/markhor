@@ -17,7 +17,7 @@ use crate::usage::usage_island::island_view;
 /* the one object native holds; calls hop onto the core's runtime */
 #[derive(uniffi::Object)]
 pub struct ZenroClient {
-    runtime: Runtime,
+    runtime: Option<Runtime>,
     pub(crate) session: Arc<Session>,
 }
 
@@ -30,13 +30,30 @@ fn runtime() -> Result<Runtime, CoreError> {
         .map_err(|error| CoreError::internal(format!("runtime: {error}")))
 }
 
+fn closed() -> CoreError {
+    CoreError::internal("the client was closed")
+}
+
+/* native may drop this on any thread, even inside a runtime */
+impl Drop for ZenroClient {
+    fn drop(&mut self) {
+        self.session.stop_stream();
+
+        if let Some(runtime) = self.runtime.take() {
+            runtime.shutdown_background();
+        }
+    }
+}
+
 impl ZenroClient {
     pub(crate) async fn run<T, F>(&self, work: F) -> Result<T, CoreError>
     where
         T: Send + 'static,
         F: Future<Output = Result<T, CoreError>> + Send + 'static,
     {
-        self.runtime
+        let runtime = self.runtime.as_ref().ok_or_else(closed)?;
+
+        runtime
             .spawn(work)
             .await
             .map_err(|error| CoreError::internal(format!("task: {error}")))?
@@ -54,11 +71,16 @@ impl ZenroClient {
         let runtime = runtime()?;
         let notifier = Notifier::new(listener, runtime.handle().clone());
         let options = Options {
+            user_agent: config.user_agent,
+            cache_dir: config.cache_dir,
             allow_loopback_http: config.allow_loopback_http,
         };
-        let session = Session::new(runtime.handle().clone(), notifier, vault, options);
+        let session = Session::new(runtime.handle().clone(), notifier, vault, options)?;
 
-        Ok(Arc::new(Self { runtime, session }))
+        Ok(Arc::new(Self {
+            runtime: Some(runtime),
+            session,
+        }))
     }
 
     /* fixtures stand in for a server, so screens can be built first */
@@ -68,7 +90,10 @@ impl ZenroClient {
         let notifier = Notifier::new(listener, runtime.handle().clone());
         let session = Session::demo(runtime.handle().clone(), notifier)?;
 
-        Ok(Arc::new(Self { runtime, session }))
+        Ok(Arc::new(Self {
+            runtime: Some(runtime),
+            session,
+        }))
     }
 
     pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {
@@ -86,7 +111,10 @@ impl ZenroClient {
     }
 
     pub fn resume(&self) {
-        let _guard = self.runtime.enter();
+        let Some(runtime) = &self.runtime else {
+            return;
+        };
+        let _guard = runtime.enter();
 
         self.session.resume();
     }

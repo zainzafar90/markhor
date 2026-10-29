@@ -4,6 +4,8 @@ pub mod wire_api_reads;
 pub mod wire_api_writes;
 #[path = "wire-backoff.rs"]
 pub mod wire_backoff;
+#[path = "wire-http.rs"]
+pub mod wire_http;
 #[path = "wire-redact.rs"]
 pub mod wire_redact;
 #[path = "wire-redact-keyed.rs"]

@@ -2,12 +2,14 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::demo::demo_server::DemoServer;
+use crate::wire::wire_http::HttpTransport;
 use crate::wire::wire_request::{Reply, Request};
 use crate::wire::wire_result::{ApiResult, Failure, decode_reply};
 
 /* where bytes go: a real server, or the built-in demo */
 pub enum Transport {
-    Demo(DemoServer),
+    Demo(Box<DemoServer>),
+    Http(HttpTransport),
 }
 
 impl Transport {
@@ -15,6 +17,7 @@ impl Transport {
     pub async fn send(&self, request: &Request) -> Result<Reply, String> {
         match self {
             Self::Demo(server) => Ok(server.handle(request)),
+            Self::Http(http) => http.send(request).await,
         }
     }
 }
