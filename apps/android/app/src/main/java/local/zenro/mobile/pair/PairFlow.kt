@@ -10,7 +10,7 @@ import local.zenro.mobile.app.userText
 import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.core.PairPreview
 
-/* pair state: edit, confirm the host, then claim */
+/* pair state: edit, confirm the host, then claim; the link never outlives that */
 class PairFlow(private val model: ZenroModel, private val scope: CoroutineScope) {
     var link by mutableStateOf("")
         private set
@@ -21,45 +21,65 @@ class PairFlow(private val model: ZenroModel, private val scope: CoroutineScope)
     var busy by mutableStateOf(false)
         private set
 
+    /* held only between a good preview and the claim */
+    private var confirming = ""
+
     fun edit(raw: String) {
         link = cleanLink(raw)
         preview = null
         error = null
     }
 
+    /* a deep link goes straight to the confirm step, never to a claim */
+    fun open(raw: String) {
+        edit(raw)
+        review()
+    }
+
     fun review() {
-        if (link.isEmpty()) {
+        val candidate = link
+
+        if (candidate.isEmpty()) {
             error = "Paste the pairing link first."
             return
         }
 
         try {
-            preview = model.previewPair(link)
+            preview = model.previewPair(candidate)
+            confirming = candidate
             error = null
         } catch (failure: CoreException) {
             preview = null
             error = userText(failure)
         }
+
+        link = ""
     }
 
     fun back() {
+        confirming = ""
         preview = null
     }
 
     fun claim(onDone: () -> Unit) {
-        if (busy) {
+        if (busy || confirming.isEmpty()) {
             return
         }
 
         busy = true
         scope.launch {
-            model.claimPair(link).fold(
+            val result = model.claimPair(confirming)
+
+            confirming = ""
+            result.fold(
                 onSuccess = {
-                    link = ""
                     preview = null
                     onDone()
                 },
-                onFailure = { error = (it as? CoreException)?.let(::userText) ?: "Pairing failed." },
+                onFailure = {
+                    preview = null
+                    error = (it as? CoreException)?.let(::userText) ?: "Pairing failed."
+                },
             )
             busy = false
         }

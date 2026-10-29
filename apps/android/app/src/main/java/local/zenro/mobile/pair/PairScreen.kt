@@ -28,15 +28,14 @@ fun PairScreen(model: ZenroModel, onPaired: () -> Unit) {
     val scope = rememberCoroutineScope()
     val flow = remember(model) { PairFlow(model, scope) }
     val notice by model.notice.collectAsState()
-    val deepLink by model.pendingLink.collectAsState()
     val context = LocalContext.current
     val colors = Design.colors
 
-    LaunchedEffect(deepLink) {
-        deepLink?.let {
-            flow.edit(it)
-            flow.review()
-            model.consumeLink()
+    LaunchedEffect(model) {
+        model.pendingLink.collect { pending ->
+            if (pending != null) {
+                model.takeLink()?.let(flow::open)
+            }
         }
     }
 

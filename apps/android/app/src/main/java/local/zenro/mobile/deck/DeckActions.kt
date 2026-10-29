@@ -10,4 +10,5 @@ class DeckActions(
     val shelve: (InboxCard) -> Unit,
     val unshelve: (InboxCard) -> Unit,
     val markSeen: (InboxCard) -> Unit,
+    val stop: (InboxCard) -> Unit,
 )

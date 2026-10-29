@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import local.zenro.mobile.BuildConfig
 import local.zenro.mobile.core.AnswerInput
+import local.zenro.mobile.core.ApprovalDetail
 import local.zenro.mobile.core.ChangeScope
 import local.zenro.mobile.core.ClientConfig
 import local.zenro.mobile.core.ClientListener
@@ -29,6 +30,7 @@ class ZenroModel(private val app: Application) : ClientListener {
     private var client: ZenroClient? = null
     private var unpairedByUser = false
     private var lastConnection = ConnectionState.CONNECTING
+    private var hadPairing = false
 
     val settings = ZenroSettings(app)
     var launch: Launch = Launch.Live
@@ -66,6 +68,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     fun resume() {
         client?.resume()
+        hadPairing = hadPairing || client?.pairedHost() != null
         pullAll()
         scope.launch { refresh() }
     }
@@ -85,9 +88,8 @@ class ZenroModel(private val app: Application) : ClientListener {
         }
     }
 
-    fun consumeLink() {
-        linkState.value = null
-    }
+    /* a deep link is handed over once and never kept */
+    fun takeLink(): String? = linkState.value.also { linkState.value = null }
 
     fun pairedHost(): String? = client?.pairedHost()
 
@@ -97,8 +99,9 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     suspend fun refresh(): Result<Unit> = call("refresh") { it.refresh() }
 
-    suspend fun approvalDetail(chatId: String) =
-        call("approval detail") { it.approvalDetail(chatId) }.map { demoStretch(launch, it) }
+    suspend fun approvalDetail(chatId: String): Result<ApprovalDetail> =
+        demoApprovalGate(launch)
+            ?: call("approval detail") { it.approvalDetail(chatId) }.map { demoStretch(launch, it) }
 
     suspend fun decideApproval(approvalId: String, allow: Boolean) =
         call("decide approval") { it.decideApproval(approvalId, allow) }
@@ -113,6 +116,8 @@ class ZenroModel(private val app: Application) : ClientListener {
     suspend fun shelve(chatId: String) = call("shelve") { it.shelve(chatId) }
 
     suspend fun unshelve(chatId: String) = call("unshelve") { it.unshelve(chatId) }
+
+    suspend fun stopRun(chatId: String) = call("stop run") { it.stopRun(chatId) }
 
     suspend fun markSeen(chatId: String) = call("mark seen") { it.markSeen(chatId) }
 
@@ -165,13 +170,16 @@ class ZenroModel(private val app: Application) : ClientListener {
 
         lastConnection = next
 
-        if (next == ConnectionState.UNPAIRED && previous.isPaired() && !unpairedByUser) {
+        if (showUnpairedNotice(next, hadPairing || previous.isPaired(), unpairedByUser)) {
             noticeState.value = userText(CoreException.Unpaired())
         }
 
-        if (next != ConnectionState.UNPAIRED) {
+        if (next == ConnectionState.UNPAIRED) {
+            hadPairing = false
+        } else {
             noticeState.value = null
             unpairedByUser = false
+            hadPairing = hadPairing || previous.isPaired() || client?.pairedHost() != null
         }
     }
 
@@ -183,14 +191,3 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     private fun versionName(): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0"
 }
-
-private fun ConnectionState.isPaired() = this != ConnectionState.UNPAIRED && this != ConnectionState.CONNECTING
-
-fun emptyInbox() = InboxSnapshot(
-    revision = 0uL,
-    connection = ConnectionState.CONNECTING,
-    updating = false,
-    serverNewer = false,
-    cards = emptyList(),
-    shelf = emptyList(),
-)

@@ -61,18 +61,30 @@ fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit) {
         }
     }
 
-    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, onClose = { onSheet(Sheet.None) })
+    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, flash = { flash = it }, onClose = { onSheet(Sheet.None) })
 }
 
 @Composable
-private fun DeckSheets(model: ZenroModel, sheet: Sheet, cards: List<InboxCard>, actions: DeckActions, onClose: () -> Unit) {
+private fun DeckSheets(
+    model: ZenroModel,
+    sheet: Sheet,
+    cards: List<InboxCard>,
+    actions: DeckActions,
+    flash: (String) -> Unit,
+    onClose: () -> Unit,
+) {
     val usage by model.usage.collectAsState()
 
     when (sheet) {
         Sheet.None -> Unit
         Sheet.Usage -> UsageSheet(usage, onClose)
         Sheet.Settings -> SettingsSheet(model, onClose)
-        is Sheet.Approval -> AskApprovalSheet(model, sheet.chatId, onClose)
+        is Sheet.Approval -> {
+            val card = cards.firstOrNull { it.id == sheet.chatId }
+
+            AskApprovalSheet(model, sheet.chatId, card?.title ?: "Approval", card?.projectName, onClose)
+        }
+        is Sheet.Stop -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckStopSheet(model, it, flash, onClose) }
         is Sheet.Question -> AskQuestionSheet(model, sheet.chatId, onClose)
         is Sheet.Peek -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckPeekSheet(it, actions, onClose) }
     }

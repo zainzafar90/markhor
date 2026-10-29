@@ -26,6 +26,7 @@ fun rememberActions(model: ZenroModel, onSheet: (Sheet) -> Unit, flash: (String)
             review = review,
             shelve = { card -> run(scope, flash, haptics::play) { model.shelve(card.id) }.also { onSheet(Sheet.None) } },
             unshelve = { card -> run(scope, flash, haptics::play) { model.unshelve(card.id) }.also { onSheet(Sheet.None) } },
+            stop = { card -> onSheet(Sheet.Stop(card.id)) },
             markSeen = { card -> run(scope, flash, haptics::play) { model.markSeen(card.id) }.also { onSheet(Sheet.None) } },
         )
     }
