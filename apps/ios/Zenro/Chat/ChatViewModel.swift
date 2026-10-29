@@ -31,7 +31,7 @@ final class ChatViewModel {
         self.model = model
         self.conversationId = conversationId
         self.header = header
-        status = core.status(of: header)
+        status = header.status
         settings = core.settings()
         text = draft
         composer = try core.composerState(text: draft, staged: 0)
@@ -41,8 +41,13 @@ final class ChatViewModel {
         relay = ChatFrameRelay { [weak self] pulls in self?.deliver(pulls) }
         pullRows()
         loadModels()
-        core.listen { [weak self] pulls in
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.relay?.request(pulls) } }
+        do {
+            try core.listen { [weak self] pulls in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.relay?.request(pulls) } }
+            }
+        } catch {
+            CoreLog.failed("chat-subscribe", error)
+            onProblem(userMessage(for: error))
         }
     }
 
@@ -86,7 +91,7 @@ final class ChatViewModel {
     private func pullHeader() {
         do {
             header = try core.header()
-            status = core.status(of: header)
+            status = header.status
             onHeader()
         } catch {
             CoreLog.failed("chat-header", error)
@@ -107,9 +112,7 @@ final class ChatViewModel {
         let change = store.apply(delta) { [core] in core.rows($0) }
 
         if change == .reset {
-            let keys = core.resetKeys(delta)
-
-            store.rebuild(keys: keys, rows: core.rows(keys), revision: delta.revision)
+            store.rebuild(keys: delta.keys, rows: core.rows(delta.keys), revision: delta.revision)
             onRows(.reset)
             return
         }

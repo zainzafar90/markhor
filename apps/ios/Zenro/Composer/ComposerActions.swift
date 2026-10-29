@@ -13,7 +13,7 @@ struct ComposerActions {
     var stop: () -> Void
     var attach: () -> Void
     var removeStaged: (String) -> Void
-    var removeQueued: (String) -> Void
+    var resolve: (String, SendResolution) -> Void
     var sendNow: (String) -> Void
     var setting: (ComposerSetting) -> Void
 }

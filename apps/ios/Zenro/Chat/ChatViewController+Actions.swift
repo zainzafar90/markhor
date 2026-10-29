@@ -8,7 +8,7 @@ extension ChatViewController {
             link: { [weak self] in self?.open(link: $0) },
             tool: { [weak self] in self?.showTool($0) },
             ask: { [weak self] in self?.review($0) },
-            retry: { [weak self] in self?.viewModel.retry($0) },
+            resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             fork: { [weak self] in self?.openChat($0) },
             toggleReasoning: { [weak self] in self?.transcript.toggleReasoning($0) }
         )
@@ -21,7 +21,7 @@ extension ChatViewController {
             stop: { [weak self] in self?.confirmStop() },
             attach: { [weak self] in self.map { $0.picker.present(from: $0) } },
             removeStaged: { [weak self] in self?.viewModel.unstage($0) },
-            removeQueued: { [weak self] in self?.viewModel.removeQueued($0) },
+            resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
             setting: { [weak self] in self?.showSetting($0) }
         )

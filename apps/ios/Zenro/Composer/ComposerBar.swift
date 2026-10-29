@@ -90,7 +90,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
 
     private func wire() {
         quick.pick = { [weak self] text in self?.prefill(text) }
-        queue.remove = { [weak self] in self?.actions.removeQueued($0) }
+        queue.resolve = { [weak self] in self?.actions.resolve($0, $1) }
         queue.sendNow = { [weak self] in self?.actions.sendNow($0) }
         strip.remove = { [weak self] in self?.actions.removeStaged($0) }
         footer.open = { [weak self] in self?.actions.setting($0) }

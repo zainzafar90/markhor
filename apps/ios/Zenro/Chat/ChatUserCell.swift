@@ -4,10 +4,10 @@ final class ChatUserCell: UICollectionViewCell {
     private let bubble = UIView()
     private let text = UILabel()
     private let chips = UIStackView()
-    private let state = UIButton(type: .system)
+    private let footer = UIStackView()
     private let column = UIStackView()
     private var commandId: String?
-    private var retry: ((String) -> Void)?
+    private var resolve: ((String, SendResolution) -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -17,9 +17,8 @@ final class ChatUserCell: UICollectionViewCell {
         chips.axis = .vertical
         chips.alignment = .leading
         chips.spacing = 6
-        state.titleLabel?.font = R4Font.ui(12, .regular, style: .caption1)
-        state.contentHorizontalAlignment = .trailing
-        state.addAction(UIAction { [weak self] _ in self?.retryTapped() }, for: .touchUpInside)
+        footer.spacing = 4
+        footer.alignment = .center
         buildLayout()
         applyTheme()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: ChatUserCell, _) in
@@ -37,7 +36,7 @@ final class ChatUserCell: UICollectionViewCell {
         }
 
         commandId = command
-        retry = actions.retry
+        resolve = actions.resolve
         text.text = body
         text.isHidden = body.isEmpty
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -47,20 +46,42 @@ final class ChatUserCell: UICollectionViewCell {
     }
 
     private func configureState(_ value: SendState) {
+        footer.arrangedSubviews.forEach { $0.removeFromSuperview() }
+
         let label = ChatSendStateText.label(value)
 
-        state.isHidden = label == nil
-        state.setTitle(label, for: .normal)
-        state.isEnabled = value == .failed
-        state.setTitleColor(value == .failed ? .r4(\.failed) : .r4(\.faint), for: .normal)
+        footer.isHidden = label == nil
+        footer.addArrangedSubview(caption(label ?? "", tone: value == .failed ? .r4(\.failed) : .r4(\.faint)))
+
+        for action in ChatSendStateText.actions(value) {
+            footer.addArrangedSubview(button(action))
+        }
     }
 
-    private func retryTapped() {
-        guard let commandId else {
-            return
-        }
+    private func caption(_ text: String, tone: UIColor) -> UILabel {
+        let label = UILabel()
 
-        retry?(commandId)
+        label.text = text
+        label.font = R4Font.ui(12, .regular, style: .caption1)
+        label.textColor = tone
+        return label
+    }
+
+    private func button(_ action: SendResolution) -> UIButton {
+        let button = UIButton(type: .system)
+
+        button.setTitle(action.title, for: .normal)
+        button.titleLabel?.font = R4Font.ui(12, .medium, style: .caption1)
+        button.setTitleColor(.r4(\.text), for: .normal)
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 4)
+        button.addAction(UIAction { [weak self] _ in
+            guard let id = self?.commandId else {
+                return
+            }
+
+            self?.resolve?(id, action)
+        }, for: .touchUpInside)
+        return button
     }
 
     private func buildLayout() {
@@ -74,7 +95,7 @@ final class ChatUserCell: UICollectionViewCell {
         column.alignment = .trailing
         column.spacing = 2
         column.addArrangedSubview(bubble)
-        column.addArrangedSubview(state)
+        column.addArrangedSubview(footer)
         column.pin(to: contentView, top: 6, bottom: 6)
         NSLayoutConstraint.activate([
             inner.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),
@@ -99,8 +120,29 @@ enum ChatSendStateText {
         case .sending: "Sending"
         case .queued: "Queued"
         case .steering: "Steering"
-        case .failed: "Not sent. Tap to retry"
+        case .failed: "Not sent."
+        case .unconfirmed: "Sent. Waiting for the server."
+        case .dispatchUnknown: "May have run."
         case .sent: nil
+        }
+    }
+
+    /* mirrors the core's allowed actions per state */
+    static func actions(_ state: SendState) -> [SendResolution] {
+        switch state {
+        case .failed, .unconfirmed: [.retry, .cancel]
+        case .dispatchUnknown: [.markDone, .cancel]
+        default: []
+        }
+    }
+}
+
+extension SendResolution {
+    var title: String {
+        switch self {
+        case .retry: "Retry"
+        case .markDone: "Mark done"
+        case .cancel: "Cancel"
         }
     }
 }

@@ -4,22 +4,24 @@ import Foundation
 final class ChatCore: @unchecked Sendable {
     private let handle: ChatHandle
     private let events = ChatEvents()
+    private var subscription: ChatSubscription?
 
     init(client: ZenroClient, conversationId: String) throws {
         handle = try client.openChat(conversationId: conversationId)
     }
 
-    func listen(_ onChange: @escaping @Sendable (ChatPulls) -> Void) {
+    func listen(_ onChange: @escaping @Sendable (ChatPulls) -> Void) throws {
         events.onChange = onChange
-        handle.subscribe(listener: events)
+        subscription = try handle.subscribe(listener: events)
     }
 
     func close() {
         events.onChange = nil
+        subscription?.cancel()
+        subscription = nil
     }
 
     func header() throws -> ChatHeader { try handle.header() }
-    func status(of header: ChatHeader) -> CardStatus { cardStatus(header.status) }
     func settings() -> ChatSettingsView { handle.settings() }
     func hasOlder() -> Bool { handle.hasOlder() }
     func loadOlder() async throws { try await handle.loadOlder() }
@@ -32,17 +34,24 @@ final class ChatCore: @unchecked Sendable {
 
     func rowsSince(_ revision: UInt64) -> RowDelta { handle.rowsSince(revision: revision) }
     func rows(_ keys: [String]) -> [ChatRow] { handle.rows(keys: keys) }
-    func resetKeys(_ delta: RowDelta) -> [String] { handle.rowKeys() }
 
     func send(text: String, ids: [String], mode: SendMode, runId: String?) async throws -> SendReceipt {
-        try await handle.send(text: text, attachmentIds: ids, mode: mode)
+        try await handle.send(text: text, attachmentIds: ids, mode: mode, expectedRunId: runId)
     }
     func retry(_ commandId: String) async throws { _ = try await handle.retrySend(commandId: commandId) }
-    func removeQueued(_ commandId: String) throws { try handle.removeQueued(commandId: commandId) }
-    func sendQueuedNow(_ commandId: String, runId: String?) async throws {
-        try await handle.sendQueuedNow(commandId: commandId)
+    func resolve(_ commandId: String, _ action: SendResolution) async throws {
+        try await handle.resolveSend(commandId: commandId, action: action)
     }
-    func stop(runId: String?) async throws { try await handle.stop() }
+    func sendQueuedNow(_ commandId: String, runId: String?) async throws {
+        try await handle.sendQueuedNow(commandId: commandId, expectedRunId: runId)
+    }
+    func stop(runId: String?) async throws {
+        guard let runId else {
+            throw CoreError.Invalid(reason: "There is no run to stop.")
+        }
+
+        try await handle.stop(expectedRunId: runId)
+    }
 
     func upload(bytes: Data, name: String, mime: String) async throws -> String {
         try await handle.uploadAttachmentBytes(bytes: bytes, name: name, mime: mime)
@@ -55,16 +64,6 @@ final class ChatCore: @unchecked Sendable {
     func apply(_ change: SettingsChange) async throws -> ChatSettingsView {
         try await handle.applySettings(change: change)
     }
-
-    private func cardStatus(_ status: ChatStatus) -> CardStatus {
-        switch status {
-        case .idle: .idle
-        case .queued: .queued
-        case .working: .working
-        case .needsYou: .needsYou
-        case .paused: .stopped
-        }
-    }
 }
 
 private final class ChatEvents: ChatListener, @unchecked Sendable {
@@ -76,16 +75,14 @@ private final class ChatEvents: ChatListener, @unchecked Sendable {
         set { lock.withLock { handler = newValue } }
     }
 
-    func onChatChange(change: ChatChange) {
-        onChange?(Self.pulls(change))
-    }
+    func onChatChange(changes: ChatChangeSet) {
+        var pulls: ChatPulls = []
 
-    private static func pulls(_ change: ChatChange) -> ChatPulls {
-        switch change {
-        case .rows: .rows
-        case .header: .header
-        case .composer: .composer
-        case .settings: .settings
-        }
+        if changes.rows { pulls.insert(.rows) }
+        if changes.header { pulls.insert(.header) }
+        if changes.composer { pulls.insert(.composer) }
+        if changes.settings { pulls.insert(.settings) }
+
+        onChange?(pulls)
     }
 }

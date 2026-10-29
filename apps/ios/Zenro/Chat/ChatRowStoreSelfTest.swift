@@ -26,7 +26,7 @@ enum ChatRowStoreSelfTest {
         _ revision: UInt64, reset: Bool = false, inserted: [(String, UInt32)] = [], updated: [String] = [], removed: [String] = []
     ) -> RowDelta {
         RowDelta(
-            revision: revision, reset: reset, total: 0,
+            revision: revision, reset: reset, total: 0, keys: [],
             inserted: inserted.map { RowInsert(key: $0.0, index: $0.1) }, updated: updated, removed: removed
         )
     }

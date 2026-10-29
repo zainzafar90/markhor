@@ -57,16 +57,13 @@ extension ChatViewModel {
         run("stop") { [core] in try await core.stop(runId: runId) }
     }
 
-    func retry(_ commandId: String) {
-        run("retry") { [core] in try await core.retry(commandId) }
-    }
-
-    func removeQueued(_ commandId: String) {
-        do {
-            try core.removeQueued(commandId)
-        } catch {
-            CoreLog.failed("remove-queued", error)
-            onProblem(userMessage(for: error))
+    func resolve(_ commandId: String, _ action: SendResolution) {
+        run("resolve-send") { [core] in
+            if action == .retry {
+                try await core.retry(commandId)
+            } else {
+                try await core.resolve(commandId, action)
+            }
         }
     }
 

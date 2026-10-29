@@ -2,7 +2,7 @@ import UIKit
 
 /* queued messages wait above the field */
 final class ComposerQueueView: UIStackView {
-    var remove: (String) -> Void = { _ in }
+    var resolve: (String, SendResolution) -> Void = { _, _ in }
     var sendNow: (String) -> Void = { _ in }
 
     init() {
@@ -23,21 +23,46 @@ final class ComposerQueueView: UIStackView {
 
     private func row(_ message: QueuedMessage) -> UIView {
         let text = UILabel()
-        let removeButton = button("Remove") { [weak self] in self?.remove(message.commandId) }
         let now = button("Send now") { [weak self] in self?.sendNow(message.commandId) }
 
-        text.text = message.attachments > 0 ? "\(message.text) +\(message.attachments)" : message.text
+        text.text = Self.line(message)
         text.font = R4Font.ui(14, .regular, style: .subheadline)
-        text.textColor = .r4(\.muted)
+        text.textColor = message.state == .failed ? .r4(\.failed) : .r4(\.muted)
         text.lineBreakMode = .byTruncatingTail
         text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         now.isHidden = !message.canSendNow
 
-        let stack = UIStackView(arrangedSubviews: [text, now, removeButton])
+        let stack = UIStackView(arrangedSubviews: [text, now])
 
-        stack.spacing = 6
+        for action in message.resolutions {
+            stack.addArrangedSubview(button(Self.title(action, message.state)) { [weak self] in
+                self?.resolve(message.commandId, action)
+            })
+        }
+
+        stack.spacing = 2
         stack.alignment = .center
         return stack
+    }
+
+    private static func line(_ message: QueuedMessage) -> String {
+        let body = message.attachments > 0 ? "\(message.text) +\(message.attachments)" : message.text
+
+        switch message.state {
+        case .failed: return "Not sent: \(body)"
+        case .dispatchUnknown: return "May have run: \(body)"
+        case .unconfirmed: return "Waiting: \(body)"
+        default: return body
+        }
+    }
+
+    /* "Remove" while it only waits; "Cancel" once it was tried */
+    private static func title(_ action: SendResolution, _ state: SendState) -> String {
+        if action == .cancel, state == .queued {
+            return "Remove"
+        }
+
+        return action.title
     }
 
     private func button(_ title: String, _ work: @escaping () -> Void) -> UIButton {

@@ -4,7 +4,7 @@ struct ChatRowActions {
     var link: (URL) -> Void
     var tool: (ToolLine) -> Void
     var ask: (ChatRow) -> Void
-    var retry: (String) -> Void
+    var resolve: (String, SendResolution) -> Void
     var fork: (String) -> Void
     var toggleReasoning: (String) -> Void
 }
