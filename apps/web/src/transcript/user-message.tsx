@@ -118,23 +118,13 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           {label && <StatusChip tone={block.status} label={label} />}
         </div>
       )}
-      {block.recovery && (
+      {block.recovery && block.command_id && (
         <Suspense fallback={null}>
-          <RecoveryNote
-            recovery={block.recovery}
-            conversationId={store.conversationId}
-            text={block.text}
-          />
+          <RecoveryNote recovery={block.recovery} commandId={block.command_id} />
         </Suspense>
       )}
       {block.command_id && <HeldEditNote commandId={block.command_id} />}
-      {canResolve && block.command_id && (
-        <UnknownActions
-          block={block}
-          conversationId={store.conversationId}
-          recovery={block.recovery}
-        />
-      )}
+      {canResolve && block.command_id && <UnknownActions block={block} recovery={block.recovery} />}
     </article>
   );
 }

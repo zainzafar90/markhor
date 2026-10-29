@@ -67,7 +67,7 @@ pub async fn resolve_command(
     })
 }
 
-/* the label is the stored resolution; repeats of it are idempotent */
+/* label is the stored resolution */
 pub fn apply_resolve(
     tx: &Transaction<'_>,
     meta: EnvironmentMeta,

@@ -177,6 +177,38 @@ test("dispatch_unknown waits for the user, and mark done resumes the queue", asy
   app.dispose();
 });
 
+test("send again cancels the unknown command and runs one new command", async () => {
+  const { api, app, conversationId, store } = await start();
+  const unknown = app.outbox.send(conversationId, "an /unknown outcome", environmentId(app));
+  const originalId = unknown.command.command_id;
+
+  await waitFor(() => {
+    const block = store.blocks.get(`cmd:${originalId}`);
+    return block?.kind === "user_text" && block.status === "dispatch_unknown";
+  }, "dispatch_unknown");
+
+  const first = await api.sendAgain(originalId);
+  const second = await api.sendAgain(originalId);
+
+  assert.ok(first.kind === "ok" && second.kind === "ok");
+  assert.equal(second.value.command_id, first.value.command_id);
+  assert.notEqual(first.value.command_id, originalId);
+  await waitFor(
+    () => store.blocks.get(`cmd:${first.value.command_id}`) !== undefined,
+    "new command",
+  );
+
+  const original = store.blocks.get(`cmd:${originalId}`);
+  assert.ok(original?.kind === "user_text" && original.status === "cancelled");
+  assert.equal(
+    [...api.server.journal.commands.values()].filter((command) => command.text.includes("unknown"))
+      .length,
+    2,
+  );
+  assert.equal((await api.sendAgain("00000000-0000-7000-8000-000000000000")).kind, "rejected");
+  app.dispose();
+});
+
 test("resync_required reloads the transcript and reconnects", async () => {
   const { api, app, conversationId, store } = await start();
   const phases: string[] = [];

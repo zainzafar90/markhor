@@ -139,6 +139,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
       write(() => server.submitCommand(conversationId, body)),
     resumeQueue: (conversationId) => write(() => server.resumeQueue(conversationId)),
     resolveCommand: (commandId, body) => write(() => server.resolveCommand(commandId, body)),
+    sendAgain: (commandId) => write(() => server.sendAgain(commandId)),
     decideApproval: (approvalId, body) => write(() => server.decideApproval(approvalId, body)),
     answerQuestion: (questionId, body) => write(() => server.answerQuestion(questionId, body)),
     getBlocks: (conversationId, before) => read(() => server.getBlocks(conversationId, before)),

@@ -18,7 +18,7 @@ pub fn is_abandoned(tx: &Transaction<'_>, command_id: CommandId) -> Result<bool,
     Ok(found == 1)
 }
 
-/* one writer orders this against accept, so exactly one wins */
+/* one writer orders this against accept */
 pub fn abandon_in(
     tx: &Transaction<'_>,
     conversation_id: ConversationId,

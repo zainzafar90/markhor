@@ -14,7 +14,7 @@ use crate::op_error::OpError;
 use crate::queue::state::{COMMAND_RESOLVED, paused_reason, resume_queue};
 use crate::store::open::EnvironmentMeta;
 
-/* the stored resolution is a cancel; the derived receipt marks the send again */
+/* the resolution check allows only these */
 const RESOLUTION: &str = "cancel";
 const AFTER_UNKNOWN: &[u8] = b"zenro-send-again";
 const AFTER_FAILED: &[u8] = b"zenro-retry-failed";
@@ -93,7 +93,7 @@ fn load_original(tx: &Connection, command_id: CommandId) -> Result<Original, OpE
     })
 }
 
-/* frees the files so the new command's own claim takes them */
+/* frees files for the new claim */
 fn release_attachments(
     tx: &Transaction<'_>,
     command_id: CommandId,
@@ -132,7 +132,7 @@ fn release_attachments(
     Ok((ids, as_file))
 }
 
-/* a retry is an explicit go-ahead; other pause reasons stay */
+/* retry resumes only run-end pauses */
 fn resume_after_run_end(
     tx: &Transaction<'_>,
     meta: EnvironmentMeta,
@@ -209,7 +209,7 @@ fn send_again_in(
     })
 }
 
-/* cancel, new command and file hand-over commit as one */
+/* all three steps commit as one */
 pub async fn send_again(
     ctx: &SubmitContext,
     command_id: CommandId,

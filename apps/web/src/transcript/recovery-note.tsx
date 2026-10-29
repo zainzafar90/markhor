@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import type { ReconcileOutcome, Reconciled } from "../contract/reconcile-contract.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { sendRecoveredAgain, type SendAgainResult } from "./recovery-send-again.ts";
+import { runRecoveryAction } from "./recovery-action.ts";
 
 export const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
   not_started: "Never reached the agent (checked its history)",
@@ -10,17 +10,31 @@ export const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string>
   interrupted: "Stopped when Zenro restarted",
 };
 
-function SendAgain(props: { conversationId: string; text: string }): ReactElement {
+type SendAgainState =
+  | { kind: "idle" }
+  | { kind: "working" }
+  | { kind: "sent" }
+  | { kind: "failed"; message: string };
+
+function SendAgain(props: { commandId: string }): ReactElement {
   const session = useAppSession();
-  const [state, setState] = useState<SendAgainResult | { kind: "idle" }>({ kind: "idle" });
+  const [state, setState] = useState<SendAgainState>({ kind: "idle" });
+
+  async function sendAgain(): Promise<void> {
+    setState({ kind: "working" });
+
+    const outcome = await runRecoveryAction(() => session.api.sendAgain(props.commandId));
+
+    setState(outcome.kind === "done" ? { kind: "sent" } : outcome);
+  }
 
   return (
     <>
       <button
         type="button"
         className="button small"
-        disabled={state.kind === "sent"}
-        onClick={() => setState(sendRecoveredAgain(session, props.conversationId, props.text))}
+        disabled={state.kind === "working" || state.kind === "sent"}
+        onClick={() => void sendAgain()}
       >
         {state.kind === "sent" ? "Sent again" : "Send again"}
       </button>
@@ -35,8 +49,7 @@ function SendAgain(props: { conversationId: string; text: string }): ReactElemen
 
 export function RecoveryNote(props: {
   recovery: Reconciled;
-  conversationId: string;
-  text: string;
+  commandId: string;
 }): ReactElement | null {
   const { outcome } = props.recovery;
 
@@ -47,9 +60,7 @@ export function RecoveryNote(props: {
   return (
     <div className="message-actions">
       <p className="message-hint">{RECOVERY_TEXT[outcome]}</p>
-      {outcome === "not_started" && (
-        <SendAgain conversationId={props.conversationId} text={props.text} />
-      )}
+      {outcome === "not_started" && <SendAgain commandId={props.commandId} />}
     </div>
   );
 }

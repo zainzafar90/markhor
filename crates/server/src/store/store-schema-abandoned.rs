@@ -1,4 +1,4 @@
-/* v48; an abandoned command id is refused for good */
+/* v48; abandoned ids stay refused */
 pub const ABANDONED_DDL: &str = "
 CREATE TABLE abandoned_commands (
     command_id TEXT PRIMARY KEY,

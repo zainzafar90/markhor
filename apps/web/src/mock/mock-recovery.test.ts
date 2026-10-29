@@ -7,7 +7,6 @@ import { isRecoveredText } from "../contract/block-ids.ts";
 import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import { sendRecoveredAgain } from "../transcript/recovery-send-again.ts";
 import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { RECOVERED_PAUSE_REASON, RECOVERED_TEXT } from "./mock-recovery.ts";
@@ -153,15 +152,18 @@ test("/recover-completed labels only the recovered text", async () => {
 });
 
 test("send again after not_started sends a new command and leaves the old one", async () => {
-  const { api, app, store, conversationId, commandId, text } = await crash("/recover-not-started");
+  const { api, app, store, commandId, text } = await crash("/recover-not-started");
   const eventsBefore = typesFor(api, commandId);
-  const result = sendRecoveredAgain(app, conversationId, text);
+  const result = await api.sendAgain(commandId);
 
-  assert.ok(result.kind === "sent");
-  assert.notEqual(result.commandId, commandId);
-  await waitFor(() => store.blocks.get(`cmd:${result.commandId}`) !== undefined, "new command");
+  assert.ok(result.kind === "ok");
+  assert.notEqual(result.value.command_id, commandId);
+  await waitFor(
+    () => store.blocks.get(`cmd:${result.value.command_id}`) !== undefined,
+    "new command",
+  );
 
-  const fresh = api.server.journal.commands.get(result.commandId);
+  const fresh = api.server.journal.commands.get(result.value.command_id);
 
   assert.equal(fresh?.text, text);
   assert.equal(fresh?.status, "queued");

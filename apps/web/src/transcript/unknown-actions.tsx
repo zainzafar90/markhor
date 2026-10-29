@@ -3,8 +3,9 @@ import { lazy, Suspense, useState, type ReactElement } from "react";
 import type { Block } from "../contract/block-contract.ts";
 import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
+import type { ApiResult } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { resolveThenSend, sendRecoveredAgain } from "./recovery-send-again.ts";
+import { runRecoveryAction } from "./recovery-action.ts";
 
 const RecoveryEvidence = lazy(() =>
   import("./recovery-note.tsx").then((module) => ({ default: module.RecoveryEvidence })),
@@ -17,25 +18,22 @@ type ActionState = { kind: "idle" } | { kind: "working" } | { kind: "failed"; me
 /* Mark done, Send again or Cancel for a message whose outcome is unknown */
 export function UnknownActions(props: {
   block: UserBlock;
-  conversationId: string;
   recovery: Reconciled | null;
 }): ReactElement {
   const session = useAppSession();
   const [action, setAction] = useState<ActionState>({ kind: "idle" });
   const commandId = props.block.command_id ?? "";
 
-  async function resolve(choice: ResolveAction, sendAgain: boolean): Promise<void> {
+  async function run(call: () => Promise<ApiResult<unknown>>): Promise<void> {
     setAction({ kind: "working" });
 
-    const outcome = await resolveThenSend({
-      resolve: () => session.api.resolveCommand(commandId, { action: choice }),
-      sendAgain: sendAgain
-        ? () => sendRecoveredAgain(session, props.conversationId, props.block.text)
-        : null,
-    });
+    const outcome = await runRecoveryAction(call);
 
     setAction(outcome.kind === "done" ? { kind: "idle" } : outcome);
   }
+
+  const resolve = (choice: ResolveAction): Promise<void> =>
+    run(() => session.api.resolveCommand(commandId, { action: choice }));
 
   const busy = action.kind === "working";
   const isUnknown = props.block.status === "dispatch_unknown";
@@ -57,7 +55,7 @@ export function UnknownActions(props: {
           type="button"
           className="button small"
           disabled={busy}
-          onClick={() => void resolve("mark_done", false)}
+          onClick={() => void resolve("mark_done")}
         >
           Mark done
         </button>
@@ -67,7 +65,7 @@ export function UnknownActions(props: {
           type="button"
           className="button small"
           disabled={busy}
-          onClick={() => void resolve("cancel", true)}
+          onClick={() => void run(() => session.api.sendAgain(commandId))}
         >
           Send again as new message
         </button>
@@ -76,7 +74,7 @@ export function UnknownActions(props: {
         type="button"
         className="button small quiet"
         disabled={busy}
-        onClick={() => void resolve("cancel", false)}
+        onClick={() => void resolve("cancel")}
       >
         Cancel
       </button>

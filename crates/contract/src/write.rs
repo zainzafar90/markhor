@@ -91,7 +91,7 @@ pub struct OkReply {
     pub environment_id: EnvironmentId,
 }
 
-/* abandoned: later submits of that id are refused for good */
+/* abandoned ids are refused for good */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "outcome", rename_all = "snake_case")]
 pub enum AbandonReply {
@@ -99,7 +99,7 @@ pub enum AbandonReply {
     Exists { status: CommandStatus },
 }
 
-/* command_id is the new command; the same id on every repeat */
+/* the new command; same id each repeat */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SendAgainReply {
     pub command_id: CommandId,

@@ -6,7 +6,12 @@ import { readMarksReply } from "../contract/conversation-marks-contract.ts";
 import { readConversationList } from "../contract/conversation-contract.ts";
 import { readConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import { readConversationRenamedReply } from "../contract/conversation-rename-contract.ts";
-import { readAcceptedReply, readEnvironmentInfo, readOkReply } from "../contract/reply-contract.ts";
+import {
+  readAcceptedReply,
+  readEnvironmentInfo,
+  readOkReply,
+  readSendAgainReply,
+} from "../contract/reply-contract.ts";
 import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { createLazyClients } from "./http-api-lazy.ts";
@@ -86,6 +91,8 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       call("POST", chatPath(conversationId, "queue/resume"), json(readOkReply), {}),
     resolveCommand: (commandId, body) =>
       call("POST", `/v1/commands/${id(commandId)}/resolve`, json(readOkReply), body),
+    sendAgain: (commandId) =>
+      call("POST", `/v1/commands/${id(commandId)}/send-again`, json(readSendAgainReply), {}),
     decideApproval: (approvalId, body) =>
       call("POST", `/v1/approvals/${id(approvalId)}/decision`, json(readApprovalReply), body),
     answerQuestion: (questionId, body) =>
