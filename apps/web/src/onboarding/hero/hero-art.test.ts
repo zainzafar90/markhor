@@ -27,11 +27,12 @@ test("the markhor plaque draws many finite parts", () => {
 });
 
 test("the dock draws in every lamp state, and the lamp shows the state", () => {
-  const art = dockArt(["ready", "attention", "off", "off"]);
+  const art = dockArt(["ready", "update", "signed-out", "off"]);
 
   assertDrawn(art, 150);
   assert.match(text(art.over ?? []), /"data-lamp":"ready"/);
-  assert.match(text(art.over ?? []), /"data-lamp":"attention"/);
+  assert.match(text(art.over ?? []), /"data-lamp":"amber"/);
+  assert.notEqual(text(art.body), text(dockArt(["ready", "update", "update", "off"]).body));
 });
 
 test("an empty socket has no token and a seated one does", () => {

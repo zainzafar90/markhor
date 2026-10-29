@@ -10,10 +10,10 @@
   --hero-k2: color-mix(in srgb, var(--hero-paper), var(--text) var(--hero-d2));
   --hero-k3: color-mix(in srgb, var(--hero-paper), var(--text) var(--hero-d3));
   --hero-k4: color-mix(in srgb, var(--hero-paper), var(--text) var(--hero-d4));
-  --hero-hi: color-mix(in srgb, var(--text) 88%, var(--hero-paper));
-  --hero-mid: color-mix(in srgb, var(--text) 52%, var(--hero-paper));
-  --hero-lo: color-mix(in srgb, var(--text) 30%, var(--hero-paper));
-  --hero-faint: color-mix(in srgb, var(--text) 24%, var(--hero-paper));
+  --hero-hi: color-mix(in srgb, var(--hero-t3), var(--text) 22%);
+  --hero-mid: color-mix(in srgb, var(--hero-t3), var(--text) 15%);
+  --hero-lo: color-mix(in srgb, var(--hero-t3), var(--text) 9%);
+  --hero-faint: color-mix(in srgb, var(--hero-t3), var(--text) 5%);
 
   display: block;
   width: 100%;
@@ -94,7 +94,9 @@
 
 .hero-ramp {
   fill: var(--hero-ramp);
-  stroke: none;
+  stroke: var(--hero-ramp);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
 }
 
 .hero-halo {
@@ -122,11 +124,6 @@
 
 .hero-line[data-tone="faint"] {
   stroke: var(--hero-faint);
-}
-
-.hero-glint-line {
-  stroke: var(--hero-t4);
-  stroke-width: 1px;
 }
 
 .hero-dots circle {

@@ -2,13 +2,13 @@ import type { AgentCliView } from "../../../contract/agent-cli-contract.ts";
 import type { Harness } from "../../../contract/harness-contract.ts";
 import type { Machine } from "../../onboarding-agents-model.ts";
 
-export type LampState = "ready" | "attention" | "off";
+export type LampState = "ready" | "update" | "signed-out" | "off";
 
 export const DOCK_AGENTS = ["claude", "codex", "opencode", "pi"] as const;
 
 export type DockAgent = (typeof DOCK_AGENTS)[number];
 
-const RANK: Record<LampState, number> = { off: 0, attention: 1, ready: 2 };
+const RANK: Record<LampState, number> = { off: 0, "signed-out": 1, update: 2, ready: 3 };
 
 /* green only when ready; unknown is not a claim, so it stays dark */
 export function lampOf(view: AgentCliView | undefined): LampState {
@@ -18,17 +18,28 @@ export function lampOf(view: AgentCliView | undefined): LampState {
 
   switch (view.status) {
     case "ready": {
-      return view.enabled ? "ready" : "attention";
+      return view.enabled ? "ready" : "update";
     }
-    case "signed_out":
+    case "signed_out": {
+      return "signed-out";
+    }
     case "too_old": {
-      return "attention";
+      return "update";
     }
     case "not_installed":
     case "unknown": {
       return "off";
     }
   }
+}
+
+/* the colour a lamp shows; both amber states look alike */
+export function lampLook(state: LampState): "ready" | "amber" | "off" {
+  if (state === "off" || state === "ready") {
+    return state;
+  }
+
+  return "amber";
 }
 
 export function seated(state: LampState): boolean {
@@ -57,8 +68,11 @@ export function lampLabel(agent: string, state: LampState): string {
     case "ready": {
       return `${agent} is ready`;
     }
-    case "attention": {
-      return `${agent} needs attention`;
+    case "update": {
+      return `${agent} needs an update`;
+    }
+    case "signed-out": {
+      return `${agent} is signed out`;
     }
     case "off": {
       return `${agent} is not available`;

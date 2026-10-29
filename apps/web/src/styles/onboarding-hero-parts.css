@@ -74,7 +74,7 @@
   stroke: none;
 }
 
-.hero-lamp[data-lamp="attention"] {
+.hero-lamp[data-lamp="amber"] {
   fill: var(--tone-amber);
   stroke: none;
 }
@@ -90,7 +90,7 @@
   opacity: 0.5;
 }
 
-.hero-lamp-glow[data-lamp="attention"] {
+.hero-lamp-glow[data-lamp="amber"] {
   fill: var(--tone-amber);
   opacity: 0.5;
 }
@@ -112,6 +112,7 @@
 
 .hero-dock {
   width: min(360px, 100%);
+  min-width: 280px;
   margin-inline: 0;
   margin-bottom: var(--space-3);
 }
