@@ -23,10 +23,11 @@ import local.zenro.mobile.ask.AskApprovalSheet
 import local.zenro.mobile.ask.AskQuestionSheet
 import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.core.InboxCard
+import local.zenro.mobile.newchat.NewChatSheet
 import local.zenro.mobile.usage.UsageSheet
 
 @Composable
-fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat: (String) -> Unit) {
+fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat: (String) -> Unit, openId: String? = null) {
     val inbox by model.inbox.collectAsState()
     val usage by model.usage.collectAsState()
     val scope = rememberCoroutineScope()
@@ -39,7 +40,7 @@ fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat
     FlashClear(flash) { flash = null }
 
     Column(Modifier.fillMaxSize()) {
-        DeckHeader(usage, inbox.connection, onUsage = { onSheet(Sheet.Usage) }, onSettings = { onSheet(Sheet.Settings) })
+        DeckHeader(usage, inbox.connection, onUsage = { onSheet(Sheet.Usage) }, onNewChat = { onSheet(Sheet.NewChat()) }, onSettings = { onSheet(Sheet.Settings) })
 
         (flash ?: bannerText(inbox))?.let { DeckBanner(it) }
 
@@ -56,12 +57,12 @@ fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat
             if (inbox.cards.isEmpty() && inbox.shelf.isEmpty()) {
                 DeckEmpty()
             } else {
-                DeckList(inbox, nowMs, actions)
+                DeckList(inbox, nowMs, actions, openId)
             }
         }
     }
 
-    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, flash = { flash = it }, onClose = { onSheet(Sheet.None) })
+    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, flash = { flash = it }, onClose = { onSheet(Sheet.None) }, onChat = onChat)
 }
 
 @Composable
@@ -72,6 +73,7 @@ private fun DeckSheets(
     actions: DeckActions,
     flash: (String) -> Unit,
     onClose: () -> Unit,
+    onChat: (String) -> Unit,
 ) {
     val usage by model.usage.collectAsState()
 
@@ -79,6 +81,7 @@ private fun DeckSheets(
         Sheet.None -> Unit
         Sheet.Usage -> UsageSheet(usage, onClose)
         Sheet.Settings -> SettingsSheet(model, onClose)
+        is Sheet.NewChat -> NewChatSheet(model, onClose, onCreated = { onClose(); onChat(it) }, fixture = sheet.fixture)
         is Sheet.Approval -> {
             val card = cards.firstOrNull { it.id == sheet.chatId }
 

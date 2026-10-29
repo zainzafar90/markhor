@@ -77,6 +77,7 @@ impl Session {
             let mut state = self.lock();
 
             state.steer.clone_from(&environment.steer_harnesses);
+            state.harnesses.clone_from(&environment.harnesses);
             state.environment_id = Some(environment.environment_id);
         }
 

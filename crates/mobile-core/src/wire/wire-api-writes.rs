@@ -4,7 +4,8 @@ use zenro_contract::ids::{ApprovalId, CommandId, ConversationId, QuestionId};
 use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::AcceptedReply;
 use zenro_contract::write::{
-    AbandonReply, ApprovalDecisionBody, ApprovalReply, Decision, SendAgainReply,
+    AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply,
+    CreateConversation, Decision, SendAgainReply,
 };
 
 use crate::wire::wire_result::ApiResult;
@@ -61,4 +62,12 @@ pub async fn send_again(transport: &Transport, id: CommandId) -> ApiResult<SendA
     let path = format!("/v1/commands/{id}/send-again");
 
     post_json(transport, path, &serde_json::json!({})).await
+}
+
+/* idempotent by conversation id, so a retry replays the same chat */
+pub async fn create_conversation(
+    transport: &Transport,
+    body: &CreateConversation,
+) -> ApiResult<ConversationCreatedReply> {
+    post_json(transport, "/v1/conversations".into(), body).await
 }

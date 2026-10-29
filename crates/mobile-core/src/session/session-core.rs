@@ -37,6 +37,7 @@ pub struct Session {
     pub(crate) drafts: DraftStore,
     pub(crate) outbox: OutboxStore,
     pub(crate) deliveries: Mutex<Deliveries>,
+    pub(crate) new_chat: Mutex<crate::newchat::newchat_memo::Memo>,
     pub(crate) chat_cache: ChatCache,
     pub(crate) sinks: Mutex<Vec<std::sync::Weak<crate::chat::chat_ctx::ChatCtx>>>,
     pub(crate) options: Options,
@@ -96,6 +97,7 @@ impl Session {
             drafts: DraftStore::new(options.cache_dir.clone()),
             outbox: OutboxStore::new(options.cache_dir.clone()),
             deliveries: Mutex::default(),
+            new_chat: Mutex::default(),
             chat_cache: ChatCache::new(options.cache_dir.clone()),
             sinks: Mutex::default(),
             options,
@@ -160,6 +162,11 @@ impl Session {
         state.steer = vec![
             zenro_contract::harness::Harness::Claude,
             zenro_contract::harness::Harness::Codex,
+        ];
+        state.harnesses = vec![
+            zenro_contract::harness::Harness::Claude,
+            zenro_contract::harness::Harness::Codex,
+            zenro_contract::harness::Harness::Opencode,
         ];
 
         Ok(())

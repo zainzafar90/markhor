@@ -56,7 +56,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var isCoverable: Bool {
         let root = window?.rootViewController as? RootViewController
 
-        return root?.presentedViewController != nil || (root?.viewControllers.count ?? 0) > 1
+        return root?.presentedViewController != nil || root?.openChatId != nil
     }
 
     private func makeRoot() -> UIViewController {

@@ -1,0 +1,109 @@
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+
+use tokio::runtime::Handle;
+
+use crate::ffi::ffi_listener::Notifier;
+use crate::ffi::ffi_records::ConnectionState;
+use crate::pair::pair_record::Pairing;
+use crate::session::session_core::{Options, Session};
+use crate::session::session_dispatch_kit::{NoVault, Quiet};
+use crate::wire::wire_request::{Method, Reply, Request};
+use crate::wire::wire_stub::{Stub, gone, ok};
+use crate::wire::wire_transport::Transport;
+
+pub const ORIGIN: &str = "https://phone.test";
+const CREATED: &str = include_str!("../../../contract/fixtures/conversation-created-reply.json");
+const ACCEPTED: &str = include_str!("../../../contract/fixtures/reply-accepted.json");
+
+pub struct Rig {
+    pub session: Arc<Session>,
+    pub seen: Arc<Mutex<Vec<Request>>>,
+    pub _dir: tempfile::TempDir,
+}
+
+pub fn created() -> Result<Reply, String> {
+    ok(CREATED)
+}
+
+pub fn accepted() -> Result<Reply, String> {
+    ok(ACCEPTED)
+}
+
+pub fn down() -> Result<Reply, String> {
+    Err("network error".to_owned())
+}
+
+/* the script answers chat creation and command posts; other routes are 404 */
+pub fn rig(
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+) -> Rig {
+    let dir = tempfile::tempdir().unwrap();
+    let options = Options {
+        user_agent: "test".into(),
+        cache_dir: dir.path().to_str().unwrap().into(),
+        allow_loopback_http: false,
+    };
+    let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
+    let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
+    let stub = Stub::new(move |request, count| {
+        let creates = request.method == Method::Post && request.path == "/v1/conversations";
+
+        if creates || request.path.ends_with("/commands") {
+            return script(request, count);
+        }
+
+        gone(404)
+    });
+    let seen = Arc::clone(&stub.seen);
+
+    session.install(Some(Arc::new(Transport::Stub(stub))));
+
+    {
+        let mut state = session.lock();
+
+        state.pairing = Some(Pairing::new(ORIGIN.into(), Some("tok".into())));
+        state.connection = ConnectionState::Connected;
+    }
+
+    Rig {
+        session,
+        seen,
+        _dir: dir,
+    }
+}
+
+impl Rig {
+    /* bodies posted to a path, in order */
+    pub fn bodies(&self, ends_with: &str) -> Vec<serde_json::Value> {
+        self.seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .iter()
+            .filter(|request| request.method == Method::Post && request.path.ends_with(ends_with))
+            .filter_map(|request| request.body.as_deref())
+            .map(|body| serde_json::from_str(body).unwrap())
+            .collect()
+    }
+
+    pub fn creates(&self) -> Vec<serde_json::Value> {
+        let all = self.bodies("/v1/conversations");
+
+        all.into_iter()
+            .filter(|body| body.get("conversation_id").is_some() && body.get("kind").is_none())
+            .collect()
+    }
+
+    pub fn commands(&self) -> Vec<serde_json::Value> {
+        self.bodies("/commands")
+    }
+}
+
+pub async fn settle() {
+    tokio::time::sleep(Duration::from_secs(2)).await;
+}
+
+/* the whole backoff, on a paused clock */
+pub async fn exhaust() {
+    tokio::time::sleep(Duration::from_secs(200)).await;
+}

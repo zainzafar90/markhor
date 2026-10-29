@@ -11,8 +11,11 @@ final class ChatViewController: UIViewController {
     private var bench: ChatScrollBenchmark?
     private var wasUpdating = false
 
-    init(model: AppModel, conversationId: String) throws {
+    let showsBack: Bool
+
+    init(model: AppModel, conversationId: String, showsBack: Bool = true) throws {
         self.model = model
+        self.showsBack = showsBack
         viewModel = try ChatViewModel(model: model, conversationId: conversationId)
         super.init(nibName: nil, bundle: nil)
     }
@@ -104,6 +107,7 @@ final class ChatViewController: UIViewController {
 
         tap.cancelsTouchesInView = false
         transcript.view.addGestureRecognizer(tap)
+        header.back.isHidden = !showsBack
         header.back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
         header.stop.addAction(UIAction { [weak self] _ in self?.confirmStop() }, for: .touchUpInside)
         picker.onPick = { [weak self] in self?.viewModel.attach($0) }
@@ -120,14 +124,14 @@ final class ChatViewController: UIViewController {
         transcript.didMove(toParent: self)
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            header.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            header.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             transcript.view.topAnchor.constraint(equalTo: header.bottomAnchor),
-            transcript.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            transcript.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            transcript.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            transcript.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             transcript.view.bottomAnchor.constraint(equalTo: composer.topAnchor),
-            composer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            composer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            composer.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            composer.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             composer.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
         ])
     }

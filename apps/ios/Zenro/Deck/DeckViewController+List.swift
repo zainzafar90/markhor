@@ -31,7 +31,7 @@ extension DeckViewController {
                 return
             }
 
-            cell.configure(value, shelved: self.shelved.contains(id), nowMs: ElapsedText.now())
+            cell.configure(value, shelved: self.shelved.contains(id), nowMs: ElapsedText.now(), open: id == self.openId)
         }
         let header = UICollectionView.CellRegistration<DeckSectionHeaderCell, DeckItem> { [weak self] cell, _, item in
             guard let self else {

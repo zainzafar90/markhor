@@ -7,6 +7,7 @@ final class DeckViewController: UIViewController {
         var review: (InboxCard) -> Void
         var usage: () -> Void
         var settings: () -> Void
+        var newChat: () -> Void
         var chat: (String) -> Void
     }
 
@@ -19,6 +20,9 @@ final class DeckViewController: UIViewController {
     var headers: [String: DeckSection] = [:]
     var shelfCount = 0
     var shelfOpen = false
+    var openId: String? {
+        didSet { reconfigureAll() }
+    }
     private let topBar = DeckTopBar()
     private let banner = DeckBanner()
     private let empty = UILabel()
@@ -40,6 +44,7 @@ final class DeckViewController: UIViewController {
         layoutChrome()
         makeList()
         topBar.pill.addAction(UIAction { [weak self] _ in self?.actions.usage() }, for: .touchUpInside)
+        topBar.newChat.addAction(UIAction { [weak self] _ in self?.actions.newChat() }, for: .touchUpInside)
         topBar.settings.addAction(UIAction { [weak self] _ in self?.actions.settings() }, for: .touchUpInside)
         bind()
         NotificationCenter.default.addObserver(

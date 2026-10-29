@@ -29,6 +29,7 @@ fun DeckHeader(
     island: UsageIsland?,
     connection: ConnectionState,
     onUsage: () -> Unit,
+    onNewChat: () -> Unit,
     onSettings: () -> Unit,
 ) {
     Row(
@@ -43,6 +44,7 @@ fun DeckHeader(
         }
 
         ConnectionDot(connection)
+        IconTap(Icon.Plus, "New chat", onNewChat)
         IconTap(Icon.Settings, "Settings", onSettings)
     }
 }

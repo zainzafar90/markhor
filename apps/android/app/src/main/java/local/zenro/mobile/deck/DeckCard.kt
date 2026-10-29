@@ -34,6 +34,7 @@ fun DeckCard(
     card: InboxCard,
     nowMs: Long,
     shelved: Boolean,
+    open: Boolean,
     onOpen: () -> Unit,
     onPeek: () -> Unit,
     modifier: Modifier = Modifier,
@@ -44,7 +45,7 @@ fun DeckCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .flatPanel()
+            .flatPanel(line = if (open) Design.colors.accent else Design.colors.line)
             .clip(shape)
             .combinedClickable(role = Role.Button, onClick = onOpen, onLongClick = onPeek)
             .padding(horizontal = 12.dp, vertical = 10.dp),

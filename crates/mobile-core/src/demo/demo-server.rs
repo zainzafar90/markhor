@@ -5,6 +5,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use uuid::Uuid;
 use zenro_contract::block::ConversationList;
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::project::ProjectList;
 use zenro_contract::reply::{EnvironmentInfo, ErrorCode, ErrorReply};
@@ -69,7 +70,7 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
             environment_id,
             journal_generation: state.journal_generation,
             seq: state.seq,
-            harnesses: Vec::new(),
+            harnesses: vec![Harness::Claude, Harness::Codex, Harness::Opencode],
             steer_harnesses: Vec::new(),
             acp_agents: Vec::new(),
         })),
@@ -133,6 +134,9 @@ fn write(state: &mut DemoState, request: &Request, parts: &[&str]) -> Result<Rep
         }
         ["v1", "questions", id, "answer"] => {
             act::answer(state, id, &body(request)?).map(|done| reply(&done))
+        }
+        ["v1", "conversations"] => {
+            crate::demo::demo_create::create(state, &body(request)?).map(|done| reply(&done))
         }
         ["v1", "conversations", id, "commands"] => {
             act::interrupt(state, chat_id(id)?, &body(request)?).map(|done| reply(&done))

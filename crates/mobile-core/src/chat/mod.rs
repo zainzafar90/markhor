@@ -24,6 +24,8 @@ mod chat_delivery_tests;
 pub mod chat_demo;
 #[path = "chat-demo-cards.rs"]
 pub mod chat_demo_cards;
+#[path = "chat-demo-created.rs"]
+pub mod chat_demo_created;
 #[path = "chat-demo-lab.rs"]
 pub mod chat_demo_lab;
 #[path = "chat-demo-misc.rs"]
