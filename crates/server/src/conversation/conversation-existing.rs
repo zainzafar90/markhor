@@ -103,13 +103,21 @@ pub fn replay(
     let Some(existing) = find_existing(conn, body.conversation_id)? else {
         return Ok(None);
     };
+    let (created_harness, created_acp): (String, Option<String>) = conn.query_row(
+        "SELECT json_extract(envelope, '$.data.harness'),
+                json_extract(envelope, '$.data.acp_agent') FROM journal
+         WHERE conversation_id = ?1 AND type = 'conversation.created'",
+        [body.conversation_id.to_string()],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+    let created_harness = parse_harness(&created_harness)?;
     let same = existing.request_title == body.title
         && existing.request_cwd == body.cwd
-        && existing.stored.harness == harness
-        && existing.stored.acp_agent == body.acp_agent
+        && created_harness == body.harness.unwrap_or(harness)
+        && stored_acp_agent(created_acp)? == body.acp_agent
         && existing.stored.project_id == body.project_id
         && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder)
-        && existing.created_subagents == requested_subagents(body, harness);
+        && existing.created_subagents == requested_subagents(body, created_harness);
 
     if !same {
         return Err(OpError::rejected(
@@ -139,3 +147,7 @@ pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {
         ),
     ))
 }
+
+#[cfg(test)]
+#[path = "conversation-replay-tests.rs"]
+mod tests;

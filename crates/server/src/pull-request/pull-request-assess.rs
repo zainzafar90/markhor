@@ -2,7 +2,7 @@ use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_facts::{Mergeable, PrGroup, PrReason, ReviewDecision};
 
 /* None means unknown, never false */
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub struct Viewer {
     pub authored: Option<bool>,
     pub requested: Option<bool>,

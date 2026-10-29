@@ -110,7 +110,11 @@ pub async fn get_files(
     let env = app.environment_id();
     let query = query_params(env, query)?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let listing = if query.fresh {
+    let listing = if query.root_id.is_some() {
+        crate::files::list::list_reference(&root)
+            .await
+            .map(Arc::new)
+    } else if query.fresh {
         app.files.refreshed(&root).await
     } else {
         app.files.listing(&root).await

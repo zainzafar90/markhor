@@ -6,6 +6,7 @@ use tokio::process::Child;
 
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, SCAN_LIMIT};
 use crate::files::list::{Listing, git_listing};
+use crate::files::write_fd::Dir;
 use crate::git::command::{Tool, ToolError, kill_group};
 use crate::git::ls_files::LS_FILES;
 
@@ -17,10 +18,12 @@ impl Drop for GitScan {
     }
 }
 
-pub async fn git_files(root: &Path) -> Result<Option<Listing>, ToolError> {
+pub async fn git_files_at(root: &Path, dir: &Dir) -> Result<Option<Listing>, ToolError> {
     let mut command = crate::git::command::command(Tool::Git, root, LS_FILES);
 
     command.stderr(Stdio::null());
+    dir.bind_command(&mut command)
+        .map_err(|error| ToolError::Failed(error.to_string()))?;
 
     let child = command.spawn().map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {

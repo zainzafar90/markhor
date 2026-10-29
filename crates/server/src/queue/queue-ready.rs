@@ -25,26 +25,37 @@ pub const READY: &str = concat!(
 pub struct ReadyChat {
     pub id: ConversationId,
     pub folder: String,
+    pub group: Option<String>,
 }
 
 pub fn ready_conversations(conn: &Connection) -> Result<Vec<ReadyChat>, OpError> {
     let sql = format!(
-        "SELECT DISTINCT q.conversation_id, r.cwd FROM command_states q
+        "SELECT DISTINCT q.conversation_id, r.cwd,
+         (SELECT m.group_id FROM chat_group_members m WHERE m.command_id =
+           (SELECT first.command_id FROM command_states first
+            WHERE first.conversation_id = q.conversation_id AND first.status = 'queued'
+            ORDER BY first.queue_position LIMIT 1))
+         FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id WHERE {READY}"
     );
     let mut statement = conn.prepare_cached(&sql)?;
     let rows = statement.query_map([], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, Option<String>>(2)?,
+        ))
     })?;
     let mut ready = Vec::new();
 
     for row in rows {
-        let (id, folder) = row?;
+        let (id, folder, group) = row?;
 
         ready.push(ReadyChat {
             id: ConversationId(parse_uuid(&id)?),
             folder,
+            group,
         });
     }
 

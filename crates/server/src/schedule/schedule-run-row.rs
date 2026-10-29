@@ -145,24 +145,17 @@ pub fn list_runs(
     rows.map(|raw| into_row(raw?)).collect()
 }
 
-/* a retry can come days later: a click's run outlives the history */
-const RECEIPT_SECONDS: i64 = 30 * 86_400;
-
 /* open runs and live worktree owners are never pruned */
-pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, now: i64) -> Result<(), OpError> {
+pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, _now: i64) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM schedule_runs WHERE task_id = ?1 AND ended_at IS NOT NULL
-         AND (operation_id IS NULL OR created_at < ?3)
+         AND operation_id IS NULL
          AND NOT EXISTS (SELECT 1 FROM worktrees w
                          WHERE w.conversation_id = schedule_runs.conversation_id
                            AND w.state <> 'removed')
          AND due_at < (SELECT due_at FROM schedule_runs WHERE task_id = ?1
                        ORDER BY due_at DESC LIMIT 1 OFFSET ?2)",
-        params![
-            task_id.to_string(),
-            MAX_RUNS_KEPT - 1,
-            now - RECEIPT_SECONDS
-        ],
+        params![task_id.to_string(), MAX_RUNS_KEPT - 1],
     )?;
 
     Ok(())

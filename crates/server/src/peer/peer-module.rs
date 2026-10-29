@@ -1,3 +1,5 @@
+#[path = "peer-body.rs"]
+pub mod body;
 #[path = "peer-cli.rs"]
 pub mod cli;
 #[path = "peer-client.rs"]

@@ -2,10 +2,14 @@
 pub mod assess;
 #[path = "pull-request-cache.rs"]
 pub mod cache;
+#[path = "pull-request-cache-bytes.rs"]
+pub mod cache_bytes;
 #[path = "pull-request-checks.rs"]
 pub mod checks;
 #[path = "pull-request-checks-shape.rs"]
 pub mod checks_shape;
+#[path = "pull-request-deadline.rs"]
+pub mod deadline;
 #[path = "pull-request-diff.rs"]
 pub mod diff;
 #[path = "pull-request-diff-read.rs"]

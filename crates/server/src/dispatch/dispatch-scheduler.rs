@@ -15,6 +15,7 @@ use crate::dispatch::claim::{claim_command, fail_claimed, fail_unidentified};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
+use crate::dispatch::start_stagger::StartStagger;
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
 use crate::queue::ready::ready_conversations;
@@ -41,12 +42,14 @@ pub struct Dispatcher {
 
 /* the claim enforces one run per conversation */
 pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<bool>) {
+    let mut starts = StartStagger::default();
+
     loop {
         if *shutdown.borrow() {
             return;
         }
 
-        let retry = match dispatch_ready(&ctx).await {
+        let retry = match dispatch_ready(&ctx, &mut starts).await {
             Ok(()) => false,
             Err(error) => {
                 tracing::error!(%error, "dispatch pass failed; retrying");
@@ -62,7 +65,7 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
     }
 }
 
-async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
+async fn dispatch_ready(ctx: &Arc<Dispatcher>, starts: &mut StartStagger) -> Result<(), OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
     if ready.is_empty() {
         return Ok(());
@@ -76,6 +79,9 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
         if ctx.recovering.holds(conversation_id) {
             continue;
         }
+
+        tokio::time::sleep_until(starts.due(chat.group.as_deref(), tokio::time::Instant::now()))
+            .await;
 
         ctx.barriers.reach(Point::BeforeClaimAdmission).await;
 
@@ -104,6 +110,8 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
         match claimed {
             Ok(Some(claim)) => {
+                starts.started(chat.group.as_deref(), tokio::time::Instant::now());
+
                 tracing::info!(
                     %conversation_id,
                     command_id = %claim.command_id,

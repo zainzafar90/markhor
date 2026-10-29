@@ -30,7 +30,7 @@ impl PeerCall<'_> {
         path: &str,
         payload: Payload,
         deadline: Duration,
-    ) -> Result<axum::http::Response<hyper::body::Incoming>, StepError> {
+    ) -> Result<axum::http::Response<Body>, StepError> {
         let mut builder = Request::builder()
             .method(method)
             .uri(format!("{}/v1/{path}", self.peer.url))
@@ -66,7 +66,7 @@ impl PeerCall<'_> {
     async fn refusal(
         &self,
         status: StatusCode,
-        reply: axum::http::Response<hyper::body::Incoming>,
+        reply: axum::http::Response<Body>,
         deadline: Duration,
     ) -> StepError {
         let read = axum::body::to_bytes(Body::new(reply.into_body()), ERROR_BODY_LIMIT);
@@ -98,7 +98,7 @@ impl PeerCall<'_> {
 
     async fn body(
         &self,
-        reply: axum::http::Response<hyper::body::Incoming>,
+        reply: axum::http::Response<Body>,
         limit: usize,
         deadline: Duration,
     ) -> Result<Vec<u8>, StepError> {

@@ -1,0 +1,72 @@
+use super::*;
+
+#[tokio::test]
+async fn a_cancelled_switch_off_still_revokes_before_the_next_writer() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("db")).await.unwrap();
+    let sessions = McpSessions::default();
+    let project = ProjectId::new_v7();
+
+    store
+        .write(move |tx| {
+            tx.execute(
+                "INSERT INTO projects (project_id, name, path, default_harness,
+                     created_at, last_active_at) VALUES (?1, 'p', '/tmp', 'fake', 'now', 'now')",
+                [project.to_string()],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+    set_enabled(&store, &sessions, project, true).await.unwrap();
+
+    let (started, waiting) = tokio::sync::oneshot::channel();
+    let (release, blocked) = std::sync::mpsc::channel();
+    let writer = store.clone();
+    let holding = tokio::spawn(async move {
+        writer
+            .write(move |_| {
+                started.send(()).unwrap();
+                blocked.recv().unwrap();
+
+                Ok(())
+            })
+            .await
+            .unwrap();
+    });
+
+    waiting.await.unwrap();
+
+    let off = set_enabled(&store, &sessions, project, false);
+
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(100), off)
+            .await
+            .is_err()
+    );
+    release.send(()).unwrap();
+    holding.await.unwrap();
+
+    for _ in 0..100 {
+        if !store
+            .read(move |conn| is_enabled(conn, project))
+            .await
+            .unwrap()
+        {
+            let current = sessions.clone();
+            let generation = store
+                .write(move |_| Ok(current.generation(project)))
+                .await
+                .unwrap();
+
+            assert_eq!(generation, 1);
+
+            return;
+        }
+
+        tokio::task::yield_now().await;
+    }
+
+    panic!("the queued switch never committed");
+}

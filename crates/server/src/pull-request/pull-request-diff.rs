@@ -5,7 +5,7 @@ use crate::git::diff_parse::PatchBudget;
 use crate::git::diff_section::Accumulator;
 
 /* empty head means unverified */
-#[derive(Debug, Default)]
+#[derive(Debug, Default, serde::Serialize)]
 pub struct DiffRead {
     pub head: String,
     pub files: Vec<PrFile>,

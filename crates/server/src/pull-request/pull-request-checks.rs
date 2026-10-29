@@ -13,6 +13,7 @@ pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!){reposi
 
 const NAME_CAP: usize = 200;
 
+#[derive(serde::Serialize)]
 pub struct ChecksRead {
     pub checks: PrChecks,
     pub viewer: Viewer,

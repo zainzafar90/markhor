@@ -10,6 +10,8 @@ pub mod commit_chat;
 pub mod commit_extras;
 #[path = "transfer-copy.rs"]
 pub mod copy;
+#[path = "transfer-copy-cancel.rs"]
+pub mod copy_cancel;
 #[path = "transfer-drive.rs"]
 pub mod drive;
 #[path = "transfer-endpoint.rs"]

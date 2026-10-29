@@ -24,6 +24,7 @@ const DETAILS_KEPT: usize = 24;
 const DIFFS_KEPT: usize = 4;
 
 /* the largest open-PR list fetched for one repo */
+#[derive(serde::Serialize)]
 pub struct HeldRows {
     pub rows: Vec<Value>,
     pub complete: bool,

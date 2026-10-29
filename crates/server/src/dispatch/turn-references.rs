@@ -44,7 +44,6 @@ pub async fn turn_input(
     Ok((text, references, files.images))
 }
 
-/* agent-only prefix; stored user text unchanged */
 pub fn with_reference_lines(references: &[ReferenceDir], text: String) -> String {
     if references.is_empty() {
         return text;
@@ -58,6 +57,11 @@ pub fn with_reference_lines(references: &[ReferenceDir], text: String) -> String
         })
         .collect();
 
+    if text.trim_start().starts_with('/') {
+        return format!("{text}\n\n{}", lines.join("\n"));
+    }
+
+    /* agent-only prefix; stored user text unchanged */
     lines.push(String::new());
     lines.push(text);
 
@@ -69,6 +73,18 @@ mod tests {
     use zenro_contract::project::ReferenceDir;
 
     use super::with_reference_lines;
+
+    #[test]
+    fn a_native_skill_stays_at_the_start_of_the_first_turn() {
+        let references = vec![ReferenceDir {
+            path: "/reference".into(),
+            hint: None,
+        }];
+        let text = with_reference_lines(&references, "/skill review this".into());
+
+        assert!(text.starts_with("/skill review this\n"));
+        assert!(text.contains("Reference (read-only): /reference"));
+    }
 
     #[test]
     fn reference_lines_lead_the_first_turn() {

@@ -17,7 +17,7 @@ use crate::http::pull_request_route_input::{
 };
 use crate::pull_request::write::{Writer, write_pr};
 use crate::pull_request::write_drafts::{discard_draft, list_drafts, put_draft};
-use crate::pull_request::write_stop::{WriteStop, write_message};
+use crate::pull_request::write_stop::{WriteStop, partial_message, write_message};
 use crate::server_app::App;
 
 #[derive(Debug, Deserialize)]
@@ -31,6 +31,14 @@ fn stop_error(env: EnvironmentId, stop: WriteStop) -> ApiError {
     match stop {
         WriteStop::Refused(error) => ApiError::from_op(env, error),
         WriteStop::Gh(failure) => gh_error(env, failure),
+        WriteStop::Partial { started, failure } => {
+            let message = partial_message(started, failure.class);
+            let mut error = gh_error(env, failure);
+
+            error.message = message;
+
+            error
+        }
     }
 }
 
@@ -152,7 +160,7 @@ pub async fn post_pr_write(
         Err(WriteStop::Refused(error)) => {
             tracing::info!(number, code = ?error.code(), "pr write refused");
         }
-        Err(WriteStop::Gh(failure)) => {
+        Err(WriteStop::Gh(failure) | WriteStop::Partial { failure, .. }) => {
             tracing::warn!(number, class = ?failure.class, "pr write stopped");
         }
     }

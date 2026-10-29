@@ -1,4 +1,5 @@
-use std::path::{Component, Path};
+use std::os::unix::ffi::OsStringExt;
+use std::path::{Component, Path, PathBuf};
 use std::process::Stdio;
 
 use tokio::io::AsyncWriteExt;
@@ -81,7 +82,7 @@ fn rejected(done: &Done, what: &str) -> OpError {
 }
 
 /* git's own list of the files it would touch */
-async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<String>, OpError> {
+async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<PathBuf>, OpError> {
     let args = ["apply", "--numstat", "-z", "-"];
     let done = run_on(isolated(worktree, git_dir, &args), patch).await?;
 
@@ -92,15 +93,16 @@ async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<St
         ));
     }
 
-    Ok(String::from_utf8_lossy(&done.stdout)
-        .split('\0')
-        .filter_map(|entry| entry.splitn(3, '\t').nth(2))
-        .map(str::to_owned)
+    Ok(done
+        .stdout
+        .split(|byte| *byte == 0)
+        .filter_map(|entry| entry.splitn(3, |byte| *byte == b'\t').nth(2))
+        .map(|bytes| PathBuf::from(std::ffi::OsString::from_vec(bytes.to_vec())))
         .collect())
 }
 
 /* existing files grow and links are followed by git, so both are checked */
-fn check_targets(worktree: &Path, paths: &[String], fixed: u64) -> Result<(), OpError> {
+fn check_targets(worktree: &Path, paths: &[PathBuf], fixed: u64) -> Result<(), OpError> {
     let mut total = fixed;
 
     for path in paths {
@@ -111,11 +113,13 @@ fn check_targets(worktree: &Path, paths: &[String], fixed: u64) -> Result<(), Op
                 .components()
                 .any(|part| part == Component::ParentDir)
         {
-            continue;
+            return Err(refused("The patch path is outside the worktree"));
         }
 
-        let Ok(found) = std::fs::symlink_metadata(worktree.join(relative)) else {
-            continue;
+        let found = match std::fs::symlink_metadata(worktree.join(relative)) {
+            Ok(found) => found,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(refused(&format!("Cannot check a patch target: {error}"))),
         };
 
         if found.file_type().is_symlink() {

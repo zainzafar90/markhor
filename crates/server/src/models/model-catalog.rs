@@ -25,7 +25,13 @@ struct Cached {
     fetched_at: Option<String>,
 }
 
-type Slot = Arc<Mutex<Option<Cached>>>;
+#[derive(Default)]
+struct Held {
+    good: Option<Cached>,
+    failure: Option<(Instant, AgentModels)>,
+}
+
+type Slot = Arc<Mutex<Held>>;
 
 pub type AgentEntry = (Harness, Arc<dyn Adapter>);
 
@@ -65,7 +71,14 @@ impl ModelCatalog {
         let mut cached = slot.lock().await;
         let now = Instant::now();
 
+        if let Some((_, reply)) = cached.failure.as_ref().filter(|(at, _)| {
+            now.saturating_duration_since(*at) < self.ttl.min(Duration::from_secs(30))
+        }) {
+            return reply.clone();
+        }
+
         if let Some(fresh) = cached
+            .good
             .as_ref()
             .filter(|c| now.saturating_duration_since(c.fetched) < self.ttl)
         {
@@ -77,10 +90,17 @@ impl ModelCatalog {
                 let entry = entry(probed, now);
                 let reply = served(harness, &entry, entry.source, None);
 
-                *cached = Some(entry);
+                cached.good = Some(entry);
+                cached.failure = None;
                 reply
             }
-            Err(error) => fallback(harness, cached.as_ref(), &error),
+            Err(error) => {
+                let reply = fallback(harness, cached.good.as_ref(), &error);
+
+                cached.failure = Some((Instant::now(), reply.clone()));
+
+                reply
+            }
         }
     }
 

@@ -4,7 +4,11 @@ use std::hash::Hash;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use zenro_contract::pull_request_facts::PrFailure;
+use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
+
+use crate::pull_request::cache_bytes::fits;
+
+const RATE_COOLDOWN: Duration = Duration::from_secs(60);
 
 type Slots<K, V> = HashMap<K, (Instant, Arc<Slot<V>>)>;
 
@@ -34,7 +38,7 @@ pub struct TtlCache<K, V> {
     slots: Mutex<Slots<K, V>>,
 }
 
-impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
+impl<K: Hash + Eq + Clone, V: serde::Serialize> TtlCache<K, V> {
     pub fn new(capacity: usize) -> Self {
         Self {
             capacity,
@@ -58,6 +62,12 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
         let slot = self.slot(key);
         let mut held = slot.gate.lock().await;
 
+        if let Some((_, failure)) = held.failure.as_ref().filter(|(at, failure)| {
+            failure.class == PrFailureClass::GhRateLimited && at.elapsed() < RATE_COOLDOWN
+        }) {
+            return Err(failure.clone());
+        }
+
         if let Some((at, value)) = held.value.as_ref() {
             let joined = *at >= asked;
             let fresh = !force && at.elapsed() < ttl(value);
@@ -75,9 +85,11 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
 
         match load().await {
             Ok(value) => {
+                let keep = fits(&value, self.capacity);
                 let value = Arc::new(value);
 
-                held.value = Some((Instant::now(), value.clone()));
+                held.value = keep.then(|| (Instant::now(), value.clone()));
+                held.failure = None;
 
                 Ok(value)
             }
@@ -150,3 +162,11 @@ fn evict_oldest<K: Hash + Eq + Clone, V>(slots: &mut Slots<K, V>) {
 #[cfg(test)]
 #[path = "pull-request-cache-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "pull-request-rate-cache-tests.rs"]
+mod rate_tests;
+
+#[cfg(test)]
+#[path = "pull-request-byte-cache-tests.rs"]
+mod byte_tests;
