@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { askFromSummary, resolveAsk, type ChatAsk } from "./chat-ask.ts";
+import { askFromSummary, canDecide, resolveAsk, type ChatAsk } from "./chat-ask.ts";
 
 const FETCHED: ChatAsk = { kind: "approval", approvalId: "from-blocks", summary: "old" };
 
@@ -17,19 +17,16 @@ test("a summary ask maps to the card shape", () => {
   });
 });
 
-test("the summary's ask wins over a fetched one", () => {
-  const fromRow: ChatAsk = { kind: "approval", approvalId: "a1", summary: "run ls" };
-
-  assert.equal(resolveAsk(fromRow, FETCHED), fromRow);
-});
-
-test("fetched detail replaces the label only for the same approval", () => {
+test("a label alone cannot be decided; matching detail enables it", () => {
   const label: ChatAsk = { kind: "approval", approvalId: "a1", summary: "Run a command" };
   const detail: ChatAsk = { kind: "approval", approvalId: "a1", summary: "touch x" };
-  const other: ChatAsk = { kind: "approval", approvalId: "a2", summary: "stale" };
+  const other: ChatAsk = { kind: "approval", approvalId: "a2", summary: "newer" };
 
+  assert.equal(resolveAsk(label, null), label);
+  assert.equal(canDecide(null), false);
   assert.equal(resolveAsk(label, detail), detail);
-  assert.equal(resolveAsk(label, other), label);
+  assert.equal(canDecide(detail), true);
+  assert.equal(resolveAsk(label, other), other);
 });
 
 test("an older server's missing ask falls back to the fetched one", () => {

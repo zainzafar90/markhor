@@ -13,11 +13,12 @@ export function askFromSummary(pending: PendingAsk): ChatAsk {
   return { kind: "question", summary: pending.summary };
 }
 
-/* fetched detail wins for the same approval */
+/* fetched detail wins; the label shows while loading */
 export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): ChatAsk | null {
-  if (fromRow?.kind === "approval" && fetched?.kind === "approval") {
-    return fromRow.approvalId === fetched.approvalId ? fetched : fromRow;
-  }
+  return fetched ?? fromRow ?? null;
+}
 
-  return fromRow ?? fetched;
+/* never a blind yes: needs the fetched approval */
+export function canDecide(fetched: ChatAsk | null): boolean {
+  return fetched?.kind === "approval";
 }
