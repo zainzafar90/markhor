@@ -43,7 +43,7 @@ async fn an_untracked_file_keeps_the_worktree_and_force_leaves_a_recovery_ref() 
     let wrong = client
         .post(
             &format!("/v1/worktrees/{id}/force-remove"),
-            &json!({ "uncommitted": 0, "unpushed": 1 }),
+            &json!({ "uncommitted": 0, "unpushed": 1, "confirmation": git(folder, &["branch", "--show-current"]) }),
         )
         .await;
 
@@ -53,7 +53,7 @@ async fn an_untracked_file_keeps_the_worktree_and_force_leaves_a_recovery_ref() 
     let forced = client
         .post(
             &format!("/v1/worktrees/{id}/force-remove"),
-            &json!({ "uncommitted": 1, "unpushed": 1 }),
+            &json!({ "uncommitted": 1, "unpushed": 1, "confirmation": git(folder, &["branch", "--show-current"]) }),
         )
         .await;
 

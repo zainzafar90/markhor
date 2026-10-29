@@ -136,7 +136,7 @@ async fn post_terminal(
     let conversation = ConversationId(parse_id(env, &conversation)?);
     let body = json_body(env, body)?;
 
-    let opened = open_terminal(&app.terminals, &app.store, conversation, owner.label(), body)
+    let opened = open_terminal(&app.terminals, &app.store, &app.folder_locks, conversation, owner.label(), body)
         .await
         .inspect_err(|error| {
             tracing::warn!(device = owner.label(), %conversation, code = ?error.code(), "terminal open refused");

@@ -13,6 +13,7 @@ pub fn cors_layer(origins: &[HeaderValue]) -> CorsLayer {
             header::AUTHORIZATION,
             header::CONTENT_TYPE,
             HeaderName::from_static("last-event-id"),
+            HeaderName::from_static("x-zenro-worktrees"),
         ])
         .expose_headers([header::RETRY_AFTER])
         .max_age(Duration::from_secs(600))

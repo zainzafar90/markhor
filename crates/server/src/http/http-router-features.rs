@@ -22,7 +22,7 @@ use crate::http::share_routes::share_router;
 use crate::http::terminal_routes::terminal_router;
 use crate::http::transfer_routes::transfer_router;
 use crate::http::turn_diff_routes::turn_diff_router;
-use crate::http::worktree_edit_routes::worktree_router;
+use crate::http::worktree_router::worktree_router;
 use crate::server_app::App;
 
 /* a new feature lane adds one merge line here */

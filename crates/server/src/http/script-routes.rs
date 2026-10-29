@@ -122,7 +122,14 @@ pub async fn post_script_run(
     let env = app.environment_id();
     let conversation = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let result = start_run(&app.store, &app.scripts, conversation, body).await;
+    let result = start_run(
+        &app.store,
+        &app.scripts,
+        &app.folder_locks,
+        conversation,
+        body,
+    )
+    .await;
 
     run_reply(&app, "start", result)
 }

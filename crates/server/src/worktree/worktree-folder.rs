@@ -1,9 +1,10 @@
 use rusqlite::{Connection, params};
 use zenro_contract::event::Event;
-use zenro_contract::ids::{ConversationId, WorktreeId};
+use zenro_contract::ids::{BlockId, ConversationId, Seq, WorktreeId};
 use zenro_contract::worktree_edit::FolderChanged;
 
 use crate::conversation::create::chat_event;
+use crate::history::block_write::{BlockRow, block_exists, insert_block};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
@@ -31,12 +32,39 @@ pub fn change_folder(
     change: FolderChanged,
 ) -> Result<(), OpError> {
     store_folder(tx, chat, &change.cwd, change.worktree_id)?;
-    append(
+    let envelope = append(
         tx,
         meta,
         &now(tx)?,
-        chat_event(chat, Event::ConversationFolderChanged(change)),
+        chat_event(chat, Event::ConversationFolderChanged(change.clone())),
     )?;
 
-    Ok(())
+    store_divider(tx, chat, envelope.seq, &change)
+}
+
+pub fn store_divider(
+    conn: &Connection,
+    chat: ConversationId,
+    seq: Seq,
+    change: &FolderChanged,
+) -> Result<(), OpError> {
+    let block_id = BlockId(format!("folder:{seq}"));
+
+    if block_exists(conn, &block_id)? {
+        return Ok(());
+    }
+
+    insert_block(
+        conn,
+        chat,
+        BlockRow {
+            block_id: block_id.0,
+            kind: "notice",
+            text: Some(format!(
+                "Moved from {} to {}",
+                change.previous_cwd, change.cwd
+            )),
+            ..BlockRow::default()
+        },
+    )
 }

@@ -146,4 +146,22 @@ async fn a_remote_base_is_fetched_first_and_a_failed_fetch_is_reported() {
             .unwrap()
             .contains("local copy")
     );
+    assert!(
+        !Path::new(offline["cwd"].as_str().unwrap())
+            .join("later.txt")
+            .exists(),
+        "a failed fetch uses feature's local branch, never its stale tracking ref"
+    );
+
+    git(&repo, &["branch", "-D", "feature"]);
+
+    let unavailable = chat_on(&client, project, "origin/feature").await;
+
+    assert_eq!(error_code(&unavailable), "invalid", "{}", unavailable.body);
+    assert!(
+        unavailable.value()["message"]
+            .as_str()
+            .unwrap()
+            .contains("local branch")
+    );
 }

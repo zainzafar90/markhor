@@ -45,20 +45,22 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
-    let accepted = write_in_scope_then(
-        &app.store,
-        &app.mcp,
-        scope,
-        move |tx| {
-            require_own_child(tx, parent, chat)?;
-            require_within_ceiling(tx, parent, chat)?;
-            require_room_to_wake(tx, parent, chat, command)?;
+    let accepted = app
+        .folder_locks
+        .admit_unless_busy(write_in_scope_then(
+            &app.store,
+            &app.mcp,
+            scope,
+            move |tx| {
+                require_own_child(tx, parent, chat)?;
+                require_within_ceiling(tx, parent, chat)?;
+                require_room_to_wake(tx, parent, chat, command)?;
 
-            accept(tx, meta, &adapters, chat, &body)
-        },
-        move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-    )
-    .await?;
+                accept(tx, meta, &adapters, chat, &body)
+            },
+            move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
+        ))
+        .await??;
 
     Ok(ToolOutput::on(
         json!({
@@ -79,29 +81,30 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
 
-    write_in_scope_then(
-        &app.store,
-        &app.mcp,
-        scope,
-        move |tx| {
-            require_own_child(tx, parent, chat)?;
+    app.folder_locks
+        .admit_unless_busy(write_in_scope_then(
+            &app.store,
+            &app.mcp,
+            scope,
+            move |tx| {
+                require_own_child(tx, parent, chat)?;
 
-            let run = active_run(tx, chat)?
-                .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
-            let body = SubmitCommand {
-                expected_run_id: Some(run),
-                ..text_command(
-                    CommandId(uuid::Uuid::now_v7()),
-                    CommandKind::Interrupt,
-                    String::new(),
-                )
-            };
+                let run = active_run(tx, chat)?
+                    .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
+                let body = SubmitCommand {
+                    expected_run_id: Some(run),
+                    ..text_command(
+                        CommandId(uuid::Uuid::now_v7()),
+                        CommandKind::Interrupt,
+                        String::new(),
+                    )
+                };
 
-            accept(tx, meta, &adapters, chat, &body)
-        },
-        move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-    )
-    .await?;
+                accept(tx, meta, &adapters, chat, &body)
+            },
+            move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
+        ))
+        .await??;
 
     Ok(ToolOutput::on(
         json!({ "chat_id": chat, "stopping": true }),

@@ -1,0 +1,122 @@
+use zenro_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupMemberState};
+
+use crate::fan_out::check::{Checked, conflict};
+use crate::fan_out::create::Prepared;
+use crate::fan_out::plan::Plan;
+use crate::fan_out::rows::{find_group, insert_group, member_state, save_member};
+use crate::fan_out::start::{StartContext, start_target};
+use crate::fan_out::view::group_view;
+use crate::journal::append::now;
+use crate::op_error::OpError;
+use crate::scripts::process::ScriptJob;
+use crate::server_app::App;
+
+struct Committed {
+    reply: ChatGroupReply,
+    setups: Vec<ScriptJob>,
+    queued: bool,
+}
+
+pub(super) async fn commit(
+    app: &App,
+    body: CreateChatGroup,
+    plan: Plan,
+    checked: Checked,
+    prepared: Vec<(usize, Prepared)>,
+) -> Result<ChatGroupReply, OpError> {
+    let meta = app.store.meta();
+    let adapters = app.submit.adapters.clone();
+    let data_dir = app.data_dir.clone();
+    let (scripts, scheduler) = (app.scripts.clone(), app.scheduler.clone());
+    let replayed = checked.replayed;
+    let project = checked.project;
+
+    let committed = app
+        .folder_locks
+        .admit_unless_busy(app.store.write_then(
+            move |tx| {
+                let cx = StartContext {
+                    meta,
+                    adapters: &adapters,
+                    body: &body,
+                    project: project.as_ref(),
+                    data_dir: &data_dir,
+                };
+
+                write_group(tx, &cx, &plan, prepared, replayed)
+            },
+            move |committed: &Committed| {
+                for job in &committed.setups {
+                    scripts.launch(job.clone());
+                }
+
+                if committed.queued {
+                    scheduler.notify_one();
+                }
+            },
+        ))
+        .await??;
+
+    Ok(committed.reply)
+}
+
+fn write_group(
+    tx: &rusqlite::Transaction<'_>,
+    cx: &StartContext<'_>,
+    plan: &Plan,
+    prepared: Vec<(usize, Prepared)>,
+    replayed: bool,
+) -> Result<Committed, OpError> {
+    let group = cx.body.group_id;
+
+    match find_group(tx, group)? {
+        Some(stored) if stored.fingerprint != plan.fingerprint => return Err(conflict()),
+        Some(_) => {}
+        None => insert_group(
+            tx,
+            group,
+            plan,
+            cx.body.placement,
+            cx.body.project_id,
+            &now(tx)?,
+        )?,
+    }
+
+    let mut setups = Vec::new();
+    let mut queued = false;
+
+    for (position, outcome) in prepared {
+        if member_state(tx, group, position)? == Some(GroupMemberState::Started) {
+            continue;
+        }
+
+        let planned = &plan.targets[position];
+
+        match outcome {
+            Prepared::Failed(reason) => save_member(tx, group, position, planned, Some(&reason))?,
+            Prepared::Ready(added) => {
+                let started = start_target(tx, cx, planned, added)?;
+
+                setups.extend(started.setup);
+                queued |= started.queued;
+                save_member(tx, group, position, planned, None)?;
+            }
+        }
+    }
+
+    let Some(view) = group_view(tx, group)? else {
+        return Err(OpError::Persistence(
+            "group row missing after write".to_owned(),
+        ));
+    };
+
+    Ok(Committed {
+        reply: ChatGroupReply {
+            environment_id: cx.meta.environment_id,
+            replayed,
+            group: view,
+        },
+        setups,
+        queued,
+    })
+}

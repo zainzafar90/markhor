@@ -29,3 +29,46 @@ pub fn serve_http(
             .await
     })
 }
+
+pub struct Listeners {
+    pub addr: SocketAddr,
+    pub http: JoinHandle<std::io::Result<()>>,
+    pub agent_tools: crate::mcp::listener::McpListener,
+}
+
+pub struct ListenSettings {
+    bind: SocketAddr,
+    web_dir: Option<std::path::PathBuf>,
+    origins: Vec<axum::http::HeaderValue>,
+}
+
+impl From<&crate::server_start_types::ServerConfig> for ListenSettings {
+    fn from(config: &crate::server_start_types::ServerConfig) -> Self {
+        Self {
+            bind: config.bind,
+            web_dir: config.web_dir.clone(),
+            origins: config.dev_origins.clone(),
+        }
+    }
+}
+
+pub async fn listen(
+    app: std::sync::Arc<crate::server_app::App>,
+    config: ListenSettings,
+    shutdown: watch::Receiver<bool>,
+) -> Result<Listeners, StartError> {
+    let router =
+        crate::http::router::build_router(app.clone(), config.web_dir.as_deref(), &config.origins);
+    let (listener, addr) = bind_listener(config.bind).await?;
+
+    app.previews.set_server_port(addr.port());
+
+    let agent_tools = crate::mcp::listener::start_listener(app, shutdown.clone()).await?;
+    let http = serve_http(listener, router, shutdown);
+
+    Ok(Listeners {
+        addr,
+        http,
+        agent_tools,
+    })
+}

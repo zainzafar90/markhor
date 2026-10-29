@@ -14,6 +14,8 @@ pub mod status;
 pub mod steer;
 #[path = "command-submit.rs"]
 pub mod submit;
+#[path = "command-submit-run.rs"]
+pub mod submit_run;
 #[path = "command-target.rs"]
 pub mod target;
 #[path = "command-text.rs"]

@@ -16,7 +16,7 @@ use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
 use crate::git::publish_record::{branch_record, record_published};
 use crate::git::publish_steps::{ahead_of, check_out, commit_all, push};
-use crate::git::remote::{default_branch, is_github_remote, push_remote};
+use crate::git::remote::{is_github_remote, push_remote};
 use crate::git::repo::{commit_of, current_branch, has_remote, require_repo};
 use crate::op_error::OpError;
 use crate::worktree::add::branch_for;
@@ -47,6 +47,7 @@ pub async fn publish_chat(
     let dir = PathBuf::from(&worktree.path);
 
     require_repo(&dir).await?;
+    pr_base(&dir, &worktree.base_branch).await?;
 
     let moved = check_out(&dir, &worktree.branch);
 
@@ -162,12 +163,7 @@ async fn pr_step(
     }
 
     let (branch, title) = (&worktree.branch, &chat.title);
-    let base = match pr_base(dir, &worktree.base_branch).await? {
-        Some(name) => name,
-        None => default_branch(dir, Some(remote))
-            .await?
-            .ok_or_else(|| OpError::invalid("cannot tell which branch the pull request targets"))?,
-    };
+    let base = pr_base(dir, &worktree.base_branch).await?;
     let text = pr_body(dir, &base, branch, title).await?;
     let opening = open_pr(dir, branch, &base, title, &text);
 

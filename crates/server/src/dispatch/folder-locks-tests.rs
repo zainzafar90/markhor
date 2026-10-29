@@ -146,3 +146,23 @@ async fn sibling_subdirectories_share_the_worktree_admission() {
             .is_none()
     );
 }
+
+#[tokio::test]
+async fn terminal_and_script_admission_refuses_a_held_folder() {
+    let locks = locks();
+    let guard = locks
+        .acquire_or_busy("/activity", Duration::ZERO)
+        .await
+        .unwrap();
+    let reached = std::sync::atomic::AtomicBool::new(false);
+    let admitted = locks
+        .admit_unless_busy(async {
+            reached.store(true, std::sync::atomic::Ordering::SeqCst);
+        })
+        .await;
+
+    assert!(admitted.is_err());
+    assert!(!reached.load(std::sync::atomic::Ordering::SeqCst));
+    drop(guard);
+    assert!(locks.admit_unless_busy(async { true }).await.unwrap());
+}

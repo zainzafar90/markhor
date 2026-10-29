@@ -94,8 +94,8 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let (run_id, lifts_pause) = (claim.run.run_id, task.moved_on_seq.is_some());
     let task = task.clone();
 
-    app.store
-        .write_then(
+    app.folder_locks
+        .admit_unless_busy(app.store.write_then(
             move |tx| {
                 if moved_on(tx, &task, &conversation.to_string())? {
                     return Err(OpError::invalid(MOVED_ON));
@@ -112,8 +112,8 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
                 Ok(accepted)
             },
             move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-        )
-        .await
+        ))
+        .await?
         .map(|_| ())
 }
 
@@ -139,6 +139,7 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
         adapters: &app.submit.adapters,
         barriers: &app.barriers,
         scripts: &app.scripts,
+        worktrees: &app.worktrees,
     };
     let body = CreateConversation {
         conversation_id: id,

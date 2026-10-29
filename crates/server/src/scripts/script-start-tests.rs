@@ -16,6 +16,9 @@ async fn cancelling_the_caller_cannot_strand_a_committed_script_without_launchin
     let (store, chat) = prepared(dir.path()).await;
     let (_shutdown, closing) = watch::channel(false);
     let runner = ScriptRunner::new(store.clone(), closing);
+    let folders = crate::dispatch::folder_locks::FolderLocks::new(std::sync::Arc::new(
+        tokio::sync::Notify::new(),
+    ));
     let (locked, locking) = oneshot::channel();
     let (release, released) = std::sync::mpsc::channel();
     let blocker_store = store.clone();
@@ -38,7 +41,7 @@ async fn cancelling_the_caller_cannot_strand_a_committed_script_without_launchin
         run_id,
         name: "test".to_owned(),
     };
-    let mut request = Box::pin(start_run(&store, &runner, chat, body));
+    let mut request = Box::pin(start_run(&store, &runner, &folders, chat, body));
 
     std::future::poll_fn(|cx| {
         assert!(request.as_mut().poll(cx).is_pending());
@@ -56,6 +59,7 @@ async fn cancelling_the_caller_cannot_strand_a_committed_script_without_launchin
     let again = start_run(
         &store,
         &runner,
+        &folders,
         chat,
         StartScriptRun {
             run_id,

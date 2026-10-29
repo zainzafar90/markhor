@@ -14,7 +14,7 @@ use crate::server_app::App;
 use crate::transfer::recover::keep_resolving;
 use crate::warm::reaper::reap_warm_chats;
 use crate::worktree::ctx::WorktreeCtx;
-use crate::worktree::reconcile::reconcile_at_boot;
+use crate::worktree::maintenance::maintain_worktrees;
 
 /* the schedule loop is awaited at shutdown */
 pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> JoinHandle<()> {
@@ -47,7 +47,7 @@ pub fn spawn_workers(
         scheduler: dispatcher.scheduler.clone(),
         timeout: reconcile_timeout,
     };
-    let worktrees = reconcile_at_boot(worktree_ctx);
+    let worktrees = maintain_worktrees(worktree_ctx, shutdown.clone());
     let reaper = reap_warm_chats(dispatcher.warm.clone(), shutdown.clone());
 
     Workers {

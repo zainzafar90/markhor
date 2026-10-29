@@ -1,16 +1,18 @@
 use std::collections::BTreeSet;
+use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 use zenro_contract::reply::ErrorCode;
 
-use crate::git::command::{PUBLISH_STEP, Tool, run, run_ok};
+use crate::git::command::{PUBLISH_STEP, Tool, command, run, run_command, run_ok};
 use crate::op_error::OpError;
 
 const MAX_UNTRACKED: usize = 500;
 
 /* tracked edits as a patch; new files travel by copy */
 pub struct Changes {
-    pub patch: String,
+    pub patch: Vec<u8>,
     pub tracked: Vec<String>,
     pub untracked: Vec<String>,
 }
@@ -43,10 +45,14 @@ pub async fn dirty_paths(dir: &Path) -> Result<Vec<String>, OpError> {
 
 /* everything that differs from `base` in this folder */
 pub async fn changes_since(dir: &Path, base: &str) -> Result<Changes, OpError> {
-    let patch = run(
+    let patch = run_command(
         Tool::Git,
-        dir,
-        &["diff", "--binary", "--no-ext-diff", base],
+        command(
+            Tool::Git,
+            dir,
+            &["diff", "--binary", "--no-ext-diff", "--no-textconv", base],
+        ),
+        "git diff",
         PUBLISH_STEP,
     )
     .await?;
@@ -65,7 +71,7 @@ pub async fn changes_since(dir: &Path, base: &str) -> Result<Changes, OpError> {
     )
     .await?;
 
-    if !patch.success || !tracked.success || !untracked.success {
+    if !patch.status.success() || !tracked.success || !untracked.success {
         return Err(OpError::rejected(
             ErrorCode::GitFailed,
             "git could not list the changes",
@@ -86,14 +92,19 @@ pub async fn changes_since(dir: &Path, base: &str) -> Result<Changes, OpError> {
 }
 
 /* checked first, so a refusal changes nothing */
-pub async fn apply_patch(dir: &Path, patch: &str, reverse: bool) -> Result<(), OpError> {
+pub async fn apply_patch(dir: &Path, patch: &[u8], reverse: bool) -> Result<(), OpError> {
     if patch.is_empty() {
         return Ok(());
     }
 
     let file = std::env::temp_dir().join(format!("zenro-move-{}.patch", uuid::Uuid::now_v7()));
 
-    std::fs::write(&file, patch)
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&file)
+        .and_then(|mut output| output.write_all(patch))
         .map_err(|error| OpError::Persistence(format!("patch file: {error}")))?;
 
     let path = file.to_string_lossy().into_owned();
@@ -133,7 +144,7 @@ pub fn check_untracked(from: &Path, to: &Path, files: &[String]) -> Result<(), O
             ));
         }
 
-        if to.join(name).exists() {
+        if std::fs::symlink_metadata(to.join(name)).is_ok() {
             return Err(OpError::rejected(
                 ErrorCode::FileConflict,
                 format!("{name:.60} already exists on the other side"),
@@ -147,19 +158,7 @@ pub fn check_untracked(from: &Path, to: &Path, files: &[String]) -> Result<(), O
 pub fn copy_untracked(from: &Path, to: &Path, files: &[String]) -> Result<(), OpError> {
     check_untracked(from, to, files)?;
 
-    for name in files {
-        let target = to.join(name);
-
-        if let Some(parent) = target.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|error| OpError::Persistence(format!("{name:.60}: {error}")))?;
-        }
-
-        std::fs::copy(from.join(name), &target)
-            .map_err(|error| OpError::Persistence(format!("{name:.60}: {error}")))?;
-    }
-
-    Ok(())
+    crate::worktree::untracked_copy::copy_files(from, to, files)
 }
 
 pub fn remove_untracked(dir: &Path, files: &[String]) {

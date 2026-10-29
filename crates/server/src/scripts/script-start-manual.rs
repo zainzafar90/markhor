@@ -1,0 +1,77 @@
+use zenro_contract::ids::ConversationId;
+use zenro_contract::project_script::{ScriptTrigger, StartScriptRun};
+use zenro_contract::reply::ErrorCode;
+
+use crate::dispatch::folder_locks::FolderLocks;
+use crate::op_error::OpError;
+use crate::scripts::runner::ScriptRunner;
+use crate::scripts::start::{Started, begin};
+use crate::scripts::store::find_run;
+use crate::store::handle::Store;
+
+pub async fn start_run(
+    store: &Store,
+    runner: &ScriptRunner,
+    folders: &FolderLocks,
+    conversation: ConversationId,
+    body: StartScriptRun,
+) -> Result<Started, OpError> {
+    folders
+        .admit_unless_busy(start_admitted(store, runner, conversation, body))
+        .await?
+}
+
+/* same run_id and name replays */
+async fn start_admitted(
+    store: &Store,
+    runner: &ScriptRunner,
+    conversation: ConversationId,
+    body: StartScriptRun,
+) -> Result<Started, OpError> {
+    let runner = runner.clone();
+    let (started, _) = store
+        .write_then(
+            move |tx| {
+                if let Some(run) = find_run(tx, body.run_id)? {
+                    if run.conversation_id != conversation || run.name != body.name {
+                        return Err(OpError::rejected(
+                            ErrorCode::CommandIdConflict,
+                            "run_id was already used for another run",
+                        ));
+                    }
+
+                    return Ok((
+                        Started {
+                            replayed: true,
+                            run,
+                        },
+                        None,
+                    ));
+                }
+
+                let (run, job) = begin(
+                    tx,
+                    body.run_id,
+                    conversation,
+                    &body.name,
+                    ScriptTrigger::Manual,
+                )?;
+
+                Ok((
+                    Started {
+                        replayed: false,
+                        run,
+                    },
+                    Some(job),
+                ))
+            },
+            move |(_, job)| {
+                if let Some(job) = job {
+                    runner.launch(job.clone());
+                }
+            },
+        )
+        .await?;
+
+    Ok(started)
+}

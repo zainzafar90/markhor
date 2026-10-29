@@ -60,7 +60,7 @@ pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpEr
         request.project_id,
         request.conversation_id,
         request.config,
-    );
+    )?;
 
     exclude_worktrees(project).await?;
 

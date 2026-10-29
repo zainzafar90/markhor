@@ -32,6 +32,7 @@ pub struct CreateContext<'a> {
     pub adapters: &'a Adapters,
     pub barriers: &'a Arc<Barriers>,
     pub scripts: &'a ScriptRunner,
+    pub worktrees: &'a crate::worktree::ctx::WorktreeCtx,
 }
 
 pub struct Stored {
@@ -68,8 +69,9 @@ pub async fn create_conversation(
     let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();
 
-    ctx.store
-        .write(move |tx| {
+    ctx.worktrees
+        .folders
+        .admit_unless_busy(ctx.store.write(move |tx| {
             if let Some(reply) = replay(tx, meta, &body, harness)? {
                 return Ok(reply);
             }
@@ -85,8 +87,8 @@ pub async fn create_conversation(
             insert(tx, meta, &body, &stored, &now(tx)?)?;
 
             Ok(reply(meta, body.conversation_id, false, stored))
-        })
-        .await
+        }))
+        .await?
 }
 
 pub fn scratch_stored(

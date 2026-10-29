@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
-use axum::routing::{get, post};
-use axum::{Json, Router};
+use axum::http::HeaderMap;
+use axum::{Extension, Json};
 use zenro_contract::ids::{ConversationId, WorktreeId};
 use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
 use zenro_contract::worktree_edit::{
@@ -11,12 +11,11 @@ use zenro_contract::worktree_edit::{
 };
 use zenro_contract::worktree_setup::WorktreeSetup;
 
+use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
-use crate::http::worktree_config_routes::{
-    get_bases, get_env_copy, get_reusable, get_worktree_settings, post_env_copy,
-    post_worktree_settings,
-};
+use crate::http::worktree_owner::require_owner;
 use crate::http::worktree_reply::reply;
+use crate::http::worktree_wire::{modern, reasons_for_client};
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
 use crate::worktree::cleanup_run::run_cleanup;
@@ -36,9 +35,12 @@ fn chat_id(app: &App, text: &str) -> Result<ConversationId, ApiError> {
 
 pub async fn post_rename_branch(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<RenameBranch>, JsonRejection>,
 ) -> Reply<BranchRenamedReply> {
+    require_owner(&app, &asker)?;
+
     let env = app.environment_id();
     let id = worktree_id(&app, &id)?;
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
@@ -52,9 +54,12 @@ pub async fn post_rename_branch(
 
 pub async fn post_force_remove(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<ForceRemove>, JsonRejection>,
 ) -> Reply<ForceRemoveReply> {
+    require_owner(&app, &asker)?;
+
     let env = app.environment_id();
     let id = worktree_id(&app, &id)?;
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
@@ -68,12 +73,24 @@ pub async fn post_force_remove(
 
 pub async fn post_cleanup(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
+    headers: HeaderMap,
     body: Result<Json<CleanupRequest>, JsonRejection>,
 ) -> Reply<CleanupReport> {
+    require_owner(&app, &asker)?;
+
     let env = app.environment_id();
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    reply(&app, "cleanup", run_cleanup(&app.worktrees, body).await)
+    let result = run_cleanup(&app.worktrees, body).await.map(|mut report| {
+        for kept in &mut report.kept {
+            reasons_for_client(modern(&headers), &mut kept.reasons);
+        }
+
+        report
+    });
+
+    reply(&app, "cleanup", result)
 }
 
 pub async fn get_setup(
@@ -107,14 +124,17 @@ pub async fn post_setup_rerun(
     reply(
         &app,
         "setup rerun",
-        rerun_setup(&app.store, &app.scripts, id).await,
+        rerun_setup(&app.store, &app.scripts, &app.folder_locks, id).await,
     )
 }
 
 pub async fn post_move_to_local(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(id): Path<String>,
 ) -> Reply<MovedFolderReply> {
+    require_owner(&app, &asker)?;
+
     let id = chat_id(&app, &id)?;
 
     /* a parked agent still holds the old folder */
@@ -129,8 +149,11 @@ pub async fn post_move_to_local(
 
 pub async fn post_move_to_worktree(
     State(app): State<Arc<App>>,
+    Extension(asker): Extension<DeviceOwner>,
     Path(id): Path<String>,
 ) -> Reply<MovedFolderReply> {
+    require_owner(&app, &asker)?;
+
     let id = chat_id(&app, &id)?;
 
     /* a parked agent still holds the old folder */
@@ -141,47 +164,4 @@ pub async fn post_move_to_worktree(
         "move to worktree",
         move_to_worktree(&app.worktrees, id).await,
     )
-}
-
-pub fn worktree_router() -> Router<Arc<App>> {
-    Router::new()
-        .route(
-            "/settings/worktrees",
-            get(get_worktree_settings).post(post_worktree_settings),
-        )
-        .route(
-            "/projects/{project_id}/worktree-env-copy",
-            get(get_env_copy).post(post_env_copy),
-        )
-        .route("/projects/{project_id}/bases", get(get_bases))
-        .route(
-            "/projects/{project_id}/reusable-worktrees",
-            get(get_reusable),
-        )
-        .route("/worktrees/cleanup", post(post_cleanup))
-        .route(
-            "/worktrees/{worktree_id}/rename-branch",
-            post(post_rename_branch),
-        )
-        .route(
-            "/worktrees/{worktree_id}/force-remove",
-            post(post_force_remove),
-        )
-        .route("/conversations/{id}/worktree-setup", get(get_setup))
-        .route(
-            "/conversations/{id}/worktree-setup/cancel",
-            post(post_setup_cancel),
-        )
-        .route(
-            "/conversations/{id}/worktree-setup/rerun",
-            post(post_setup_rerun),
-        )
-        .route(
-            "/conversations/{id}/move-to-local",
-            post(post_move_to_local),
-        )
-        .route(
-            "/conversations/{id}/move-to-worktree",
-            post(post_move_to_worktree),
-        )
 }

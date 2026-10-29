@@ -89,8 +89,8 @@ pub async fn commit_inbox(
     let folder = inbox.folder;
 
     let status = app
-        .store
-        .write(move |tx| {
+        .folder_locks
+        .admit_unless_busy(app.store.write(move |tx| {
             if staged_count(tx, tid)? != commit.expected_blocks {
                 return Err(OpError::invalid(
                     "the staged blocks are not the expected count",
@@ -126,8 +126,8 @@ pub async fn commit_inbox(
             clear_rows(tx, tid)?;
 
             status_of(tx, meta.environment_id, tid)
-        })
-        .await?;
+        }))
+        .await??;
 
     remove_transfer_dir(&app.data_dir, tid).await?;
     tracing::info!(transfer = %tid, "moved chat committed");

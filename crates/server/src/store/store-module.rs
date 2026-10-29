@@ -92,3 +92,6 @@ pub mod schema_warm;
 pub mod schema_workspace;
 #[path = "store-schema-worktree-settings.rs"]
 pub mod schema_worktree_settings;
+
+#[path = "store-schema-worktree-moves.rs"]
+pub mod schema_worktree_moves;

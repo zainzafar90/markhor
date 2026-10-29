@@ -5,6 +5,7 @@ use zenro_contract::worktree::WorktreeKind;
 use crate::op_error::OpError;
 use crate::worktree::cleanup::apply_rules;
 use crate::worktree::ctx::WorktreeCtx;
+use crate::worktree::reconcile::reconcile_at_boot;
 use crate::worktree::row::select_worktrees;
 
 /* every live folder worktree, or one project's; sizes warm for the next look */
@@ -12,6 +13,10 @@ pub async fn run_cleanup(
     ctx: &WorktreeCtx,
     request: CleanupRequest,
 ) -> Result<CleanupReport, OpError> {
+    if !request.dry_run {
+        reconcile_at_boot(ctx.clone()).await;
+    }
+
     let project = request.project_id;
     let records = ctx
         .store

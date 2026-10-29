@@ -10,6 +10,7 @@ use crate::git::repo::{branch_exists, commit_of};
 use crate::op_error::OpError;
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::guards::live_reasons;
+use crate::worktree::move_ignored::require_no_ignored_files;
 use crate::worktree::remove::{Found, find_for_removal, mark_removed, prune};
 use crate::worktree::root::require_managed;
 use crate::worktree::status::{uncommitted_of, unpushed_of};
@@ -44,11 +45,23 @@ pub async fn force_remove(
     worktree_id: WorktreeId,
     confirmed: ForceRemove,
 ) -> Result<ForceRemoveReply, OpError> {
+    let initial = find_for_removal(ctx, worktree_id).await?;
+    let _folder = ctx
+        .folders
+        .acquire_or_busy(&initial.worktree.path, std::time::Duration::from_secs(30))
+        .await?;
     let Found {
         worktree,
         project,
         roots,
     } = find_for_removal(ctx, worktree_id).await?;
+
+    if worktree.path != initial.worktree.path {
+        return Err(OpError::rejected(
+            ErrorCode::RunActive,
+            "the worktree folder changed; reload before removing it",
+        ));
+    }
 
     if worktree.kind != WorktreeKind::Folder || worktree.state == WorktreeState::Removed {
         return Err(OpError::invalid(
@@ -56,14 +69,12 @@ pub async fn force_remove(
         ));
     }
 
+    require_confirmation(&worktree.branch, confirmed.confirmation.as_deref())?;
+
     let dir = Path::new(&worktree.path);
 
     require_managed(dir, &roots)?;
 
-    let _folder = ctx
-        .folders
-        .acquire_or_busy(&worktree.path, std::time::Duration::from_secs(30))
-        .await?;
     let blockers = live_reasons(ctx, &worktree).await?;
 
     if !blockers.is_empty() {
@@ -72,6 +83,8 @@ pub async fn force_remove(
             format!("the worktree is in use: {blockers:?}"),
         ));
     }
+
+    require_no_ignored_files(dir).await?;
 
     let (files, commits) = (
         uncommitted_of(&worktree).await?,
@@ -114,3 +127,18 @@ pub async fn force_remove(
         recovery_ref: recovery,
     })
 }
+
+pub fn require_confirmation(branch: &str, confirmation: Option<&str>) -> Result<(), OpError> {
+    if confirmation != Some(branch) {
+        return Err(OpError::rejected(
+            ErrorCode::ConfirmRequired,
+            "type the exact branch name to confirm permanent removal",
+        ));
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "worktree-force-tests.rs"]
+mod tests;

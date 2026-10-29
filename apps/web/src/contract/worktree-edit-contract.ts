@@ -16,7 +16,7 @@ export type RenameBranch = { branch: string };
 export type BranchRenamedReply = { environment_id: string; worktree_id: string; branch: string };
 
 /* the counts the person confirmed; a change since refuses */
-export type ForceRemove = { uncommitted: number; unpushed: number };
+export type ForceRemove = { uncommitted: number; unpushed: number; confirmation?: string };
 
 export type ForceRemoveReply = {
   environment_id: string;
@@ -99,9 +99,13 @@ export function readBranchRenamedReply(value: unknown): BranchRenamedReply {
 }
 
 export function readForceRemove(value: unknown): ForceRemove {
-  const body = readExact(value, "force_remove", ["uncommitted", "unpushed"]);
+  const body = readExact(value, "force_remove", ["uncommitted", "unpushed"], ["confirmation"]);
 
-  return { uncommitted: body.uint("uncommitted"), unpushed: body.uint("unpushed") };
+  return {
+    uncommitted: body.uint("uncommitted"),
+    unpushed: body.uint("unpushed"),
+    ...(body.raw("confirmation") !== undefined && { confirmation: body.str("confirmation") }),
+  };
 }
 
 export function readForceRemoveReply(value: unknown): ForceRemoveReply {

@@ -14,3 +14,6 @@ pub mod rows;
 pub mod start;
 #[path = "fan-out-view.rs"]
 pub mod view;
+
+#[path = "fan-out-commit.rs"]
+pub mod commit;

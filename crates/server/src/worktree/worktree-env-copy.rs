@@ -1,9 +1,9 @@
 use std::path::{Component, Path, PathBuf};
 
 use crate::op_error::OpError;
+use crate::worktree::env_write::{MAX_TOTAL_BYTES, copy_one, pin_folder};
 
 const MAX_ENTRIES: usize = 50;
-const MAX_FILE_BYTES: u64 = 1024 * 1024;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CopyReport {
@@ -61,6 +61,7 @@ fn expand(project: &Path, text: &str) -> Vec<PathBuf> {
         .flatten()
         .filter(|entry| entry.file_name().to_string_lossy().starts_with(prefix))
         .map(|entry| parent.join(entry.file_name()))
+        .take(MAX_ENTRIES + 1)
         .collect();
 
     found.sort();
@@ -68,52 +69,49 @@ fn expand(project: &Path, text: &str) -> Vec<PathBuf> {
     found
 }
 
-/* never follows a symlink: not the file, not a parent */
-fn copy_one(project: &Path, folder: &Path, relative: &Path) -> Result<(), String> {
-    let source = project.join(relative);
-    let meta = std::fs::symlink_metadata(&source).map_err(|_| "missing".to_owned())?;
-
-    if !meta.is_file() {
-        return Err("not a plain file".to_owned());
-    }
-
-    if meta.len() > MAX_FILE_BYTES {
-        return Err("too large".to_owned());
-    }
-
-    let real = std::fs::canonicalize(&source).map_err(|_| "unreadable".to_owned())?;
-    let root = std::fs::canonicalize(project).map_err(|_| "unreadable".to_owned())?;
-
-    if !real.starts_with(&root) {
-        return Err("outside the project".to_owned());
-    }
-
-    let target = folder.join(relative);
-
-    if target.exists() {
-        return Err("already there".to_owned());
-    }
-
-    if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
-    }
-
-    std::fs::copy(&real, &target)
-        .map(|_| ())
-        .map_err(|error| error.to_string())
-}
-
 pub fn copy_env_files(project: &Path, folder: &Path, paths: &[String]) -> CopyReport {
     let mut report = CopyReport::default();
 
+    if paths.is_empty() {
+        return report;
+    }
+
+    let roots =
+        pin_folder(project).and_then(|project| pin_folder(folder).map(|folder| (project, folder)));
+    let (source, target) = match roots {
+        Ok(roots) => roots,
+        Err(error) => {
+            report.skipped.push(format!("copy refused ({error})"));
+
+            return report;
+        }
+    };
+    let mut candidates = std::collections::BTreeSet::new();
+
     for text in paths {
         for relative in expand(project, text) {
-            let label = relative.to_string_lossy().into_owned();
+            candidates.insert(relative);
 
-            match copy_one(project, folder, &relative) {
-                Ok(()) => report.copied.push(label),
-                Err(reason) => report.skipped.push(format!("{label} ({reason})")),
+            if candidates.len() > MAX_ENTRIES {
+                report.skipped.push("file count limit reached".to_owned());
+
+                break;
             }
+        }
+
+        if candidates.len() > MAX_ENTRIES {
+            break;
+        }
+    }
+
+    let mut remaining = MAX_TOTAL_BYTES;
+
+    for relative in candidates.into_iter().take(MAX_ENTRIES) {
+        let label = relative.to_string_lossy().into_owned();
+
+        match copy_one(&source, &target, &relative, &mut remaining) {
+            Ok(()) => report.copied.push(label),
+            Err(reason) => report.skipped.push(format!("{label} ({reason})")),
         }
     }
 
@@ -132,6 +130,10 @@ mod tests {
 
         std::fs::create_dir_all(&project).unwrap();
         std::fs::create_dir_all(&folder).unwrap();
+
+        let project = std::fs::canonicalize(project).unwrap();
+        let folder = std::fs::canonicalize(folder).unwrap();
+
         std::fs::write(project.join(".env"), "A=1\n").unwrap();
         std::fs::write(project.join(".env.local"), "B=2\n").unwrap();
         std::fs::write(project.join("big.env"), vec![0u8; 2 * 1024 * 1024]).unwrap();
@@ -154,3 +156,7 @@ mod tests {
         assert!(require_copy_paths(&["/etc/passwd".to_owned()]).is_err());
     }
 }
+
+#[cfg(test)]
+#[path = "worktree-filesystem-safety-tests.rs"]
+mod filesystem_safety;

@@ -13,13 +13,6 @@ use crate::worktree::row::change_state;
 use crate::worktree::stale::{idle_enough, idle_for};
 use crate::worktree::status::GIT_PARALLEL;
 
-/* open chats keep their folder; only marked merged */
-pub async fn clean_merged(ctx: &WorktreeCtx, records: Vec<Worktree>) {
-    if let Err(error) = apply_rules(ctx, records, false).await {
-        tracing::warn!(%error, "worktree cleanup could not run");
-    }
-}
-
 /* dry_run reads only; otherwise removes what the rules allow */
 pub async fn apply_rules(
     ctx: &WorktreeCtx,

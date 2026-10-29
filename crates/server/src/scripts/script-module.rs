@@ -14,6 +14,8 @@ pub mod run_row;
 pub mod runner;
 #[path = "script-start.rs"]
 pub mod start;
+#[path = "script-start-manual.rs"]
+pub mod start_manual;
 #[path = "script-store.rs"]
 pub mod store;
 #[path = "script-watch.rs"]

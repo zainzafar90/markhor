@@ -6,6 +6,7 @@ use zenro_contract::worktree_base::BaseFetch;
 use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
 use crate::git::repo::{branch_exists, commit_of, current_branch, require_repo};
 use crate::op_error::OpError;
+use crate::worktree::base_fallback::local_fallback;
 
 /* name is what gets recorded as base_branch */
 pub struct ResolvedBase {
@@ -90,6 +91,11 @@ async fn remote_base(
     branch: &str,
 ) -> Result<ResolvedBase, OpError> {
     let fetch = fetch_branch(project, remote, branch).await;
+
+    if !matches!(fetch, BaseFetch::Fetched) {
+        return local_fallback(project, branch, fetch).await;
+    }
+
     let commit = commit_of(project, &format!("refs/remotes/{name}")).await?;
 
     Ok(ResolvedBase {

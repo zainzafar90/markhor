@@ -3,27 +3,21 @@ use std::sync::Arc;
 use tokio::sync::{Notify, watch};
 
 use crate::access::device_seen::SeenBook;
-use crate::access::rate_limit::RateLimiter;
-use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::load_or_create_token;
+use crate::access::{rate_limit::RateLimiter, rate_limit_keyed::KeyedLimiter};
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
-use crate::attachment::files::AttachmentDir;
-use crate::attachment::upload::Uploads;
+use crate::attachment::{files::AttachmentDir, upload::Uploads};
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
-use crate::dispatch::active_runs::ActiveRuns;
-use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::Dispatcher;
+use crate::dispatch::{active_runs::ActiveRuns, folder_locks::FolderLocks};
 use crate::files::cache::FileCache;
-use crate::http::router::build_router;
-use crate::mcp::listener::start_listener;
 use crate::mcp::sessions::McpSessions;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
-use crate::preview::registry::Previews;
-use crate::preview::slot::Limits;
+use crate::preview::{registry::Previews, slot::Limits};
 use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
@@ -32,7 +26,7 @@ use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::server_running::{ServerTasks, shutdown_drains};
 use crate::server_start_background::{spawn_background, spawn_workers};
-use crate::server_start_bind::{bind_listener, serve_http};
+use crate::server_start_bind::{ListenSettings, listen};
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
@@ -44,6 +38,7 @@ use crate::worktree::ctx::WorktreeCtx;
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
     config.data_dir = prepare_data_dir(&config.data_dir)?;
+    let listen_settings = ListenSettings::from(&config);
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
@@ -98,6 +93,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             adapters: adapters.clone(),
             scheduler: scheduler.clone(),
             active_runs: active_runs.clone(),
+            folders: folder_locks.clone(),
         },
         scheduler: scheduler.clone(),
         schedule_wake: Arc::new(Notify::new()),
@@ -134,6 +130,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             folders: folder_locks.clone(),
             terminals: terminals.clone(),
             sizes: Default::default(),
+            statuses: Default::default(),
         },
         commands: CommandCatalog::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
@@ -149,13 +146,10 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             barriers: config.barriers.clone(),
         },
     });
-    let schedule_loop = spawn_background(&app, shutdown_rx.clone());
-    let router = build_router(app.clone(), config.web_dir.as_deref(), &config.dev_origins);
-    let (listener, addr) = bind_listener(config.bind).await?;
+    crate::worktree::move_recover::recover_pending(&app.worktrees).await?;
 
-    previews.set_server_port(addr.port());
-    let agent_tools = start_listener(app.clone(), shutdown_rx.clone()).await?;
-    let serve = serve_http(listener, router, shutdown_rx.clone());
+    let schedule_loop = spawn_background(&app, shutdown_rx.clone());
+    let listeners = listen(app.clone(), listen_settings, shutdown_rx.clone()).await?;
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -180,17 +174,17 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     );
 
     scheduler.notify_one();
-    tracing::info!(%addr, recovered = boot.recovered, restores = recovered, "zenro serving");
+    tracing::info!(addr = %listeners.addr, recovered = boot.recovered, restores = recovered, "zenro serving");
 
     Ok(RunningServer {
-        addr,
+        addr: listeners.addr,
         token: revealed,
         shutdown,
         active_runs,
         warm: warm.clone(),
         drains: shutdown_drains(ServerTasks {
-            serve,
-            agent_tools: agent_tools.serve,
+            serve: listeners.http,
+            agent_tools: listeners.agent_tools.serve,
             schedule_loop,
             scheduler: workers.scheduler,
             reconcile: workers.reconcile,

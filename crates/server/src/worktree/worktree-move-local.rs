@@ -4,21 +4,24 @@ use std::time::Duration;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::worktree::{WorktreeKind, WorktreeState};
-use zenro_contract::worktree_edit::{FolderChanged, MovedFolderReply};
+use zenro_contract::worktree_edit::MovedFolderReply;
 
-use crate::command::active::active_run;
 use crate::conversation::folder::chat_folder;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;
 use crate::worktree::ctx::WorktreeCtx;
-use crate::worktree::folder::change_folder;
 use crate::worktree::force::write_recovery_ref;
-use crate::worktree::guards::live_reasons;
+use crate::worktree::guards::require_idle;
+use crate::worktree::move_admission::require_project_idle;
+use crate::worktree::move_flush::flush_transferred;
+use crate::worktree::move_ignored::require_no_ignored_files;
+use crate::worktree::move_state::{finish, prepare, require_settled, transferred};
 use crate::worktree::patch::{
     apply_patch, changes_since, check_untracked, conflicts, copy_untracked, dirty_paths,
 };
-use crate::worktree::remove::prune;
-use crate::worktree::row::{change_state, live_worktree_of};
+use crate::worktree::remove::{find_for_removal, prune};
+use crate::worktree::root::require_managed;
+use crate::worktree::row::live_worktree_of;
 
 /* the worktree's edits land in the project checkout, then the folder goes */
 pub async fn move_to_local(
@@ -27,39 +30,17 @@ pub async fn move_to_local(
 ) -> Result<MovedFolderReply, OpError> {
     let found = ctx
         .store
-        .read(move |conn| {
-            Ok((
-                live_worktree_of(conn, chat)?,
-                chat_folder(conn, chat)?,
-                active_run(conn, chat)?,
-            ))
-        })
+        .read(move |conn| Ok((live_worktree_of(conn, chat)?, chat_folder(conn, chat)?)))
         .await?;
-    let (Some(worktree), folder, running) = found else {
+    let (Some(worktree), folder) = found else {
         return Err(OpError::invalid("this chat is not in a worktree"));
     };
-    let Some((_, project_text)) = folder.project else {
+    let Some((project_id, project_text)) = folder.project else {
         return Err(OpError::invalid("this chat has no project"));
     };
 
     if worktree.kind != WorktreeKind::Folder || worktree.state == WorktreeState::Removed {
         return Err(OpError::invalid("this chat is not in a worktree folder"));
-    }
-
-    if running.is_some() {
-        return Err(OpError::rejected(
-            ErrorCode::RunActive,
-            "a run is active in this chat",
-        ));
-    }
-
-    let blockers = live_reasons(ctx, &worktree).await?;
-
-    if !blockers.is_empty() {
-        return Err(OpError::rejected(
-            ErrorCode::RunActive,
-            format!("the worktree is in use: {blockers:?}"),
-        ));
     }
 
     let project = Path::new(&project_text);
@@ -70,7 +51,33 @@ pub async fn move_to_local(
         true => None,
         false => Some(ctx.folders.acquire_or_busy(&worktree.path, wait).await?),
     };
+    let locked_path = worktree.path.clone();
+    let found = find_for_removal(ctx, worktree.worktree_id).await?;
+    let worktree = found.worktree;
+    let attached = ctx
+        .store
+        .read(move |conn| {
+            require_settled(conn, chat)?;
+
+            live_worktree_of(conn, chat)
+        })
+        .await?;
+
+    if worktree.state == WorktreeState::Removed
+        || worktree.path != locked_path
+        || attached.as_ref().map(|row| row.worktree_id) != Some(worktree.worktree_id)
+    {
+        return Err(OpError::invalid("the chat worktree changed while waiting"));
+    }
+
+    require_managed(Path::new(&worktree.path), &found.roots)?;
+    require_idle(ctx, &worktree).await?;
+    require_project_idle(ctx, project_id, &project_text).await?;
+
     let wt = Path::new(&worktree.path);
+
+    require_no_ignored_files(wt).await?;
+
     let changes = changes_since(wt, &worktree.base_commit).await?;
     let clash = conflicts(&changes.paths(), &dirty_paths(project).await?);
 
@@ -85,10 +92,18 @@ pub async fn move_to_local(
     }
 
     check_untracked(wt, project, &changes.untracked)?;
+
+    let (recorded, target) = (worktree.clone(), project_text.clone());
+
+    ctx.store
+        .write(move |tx| prepare(tx, chat, &recorded, &target))
+        .await?;
     apply_patch(project, &changes.patch, false).await?;
     copy_untracked(wt, project, &changes.untracked)?;
+    flush_transferred(project, &changes.paths())?;
 
     write_recovery_ref(project, wt, worktree.worktree_id).await?;
+    ctx.store.write(move |tx| transferred(tx, chat)).await?;
     run_ok(
         Tool::Git,
         project,
@@ -99,19 +114,7 @@ pub async fn move_to_local(
     prune(project).await;
 
     let meta = ctx.store.meta();
-    let change = FolderChanged {
-        previous_cwd: worktree.path.clone(),
-        cwd: project_text.clone(),
-        worktree_id: None,
-    };
-
-    ctx.store
-        .write(move |tx| {
-            change_state(tx, meta, &worktree, WorktreeState::Removed)?;
-
-            change_folder(tx, meta, chat, change)
-        })
-        .await?;
+    ctx.store.write(move |tx| finish(tx, meta, chat)).await?;
 
     Ok(MovedFolderReply {
         environment_id: meta.environment_id,

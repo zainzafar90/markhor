@@ -16,7 +16,7 @@ use support::rewind::{rewind, shown};
 use support::workspace::{git, worktree_chat, worktrees};
 
 #[tokio::test]
-async fn listing_worktrees_skips_a_merged_one_whose_folder_is_held_at_once() {
+async fn listing_worktrees_never_waits_for_cleanup_and_explicit_cleanup_retries() {
     let dir = tempfile::tempdir().unwrap();
     let rig = rig(dir.path()).await;
 
@@ -71,7 +71,12 @@ async fn listing_worktrees_skips_a_merged_one_whose_folder_is_held_at_once() {
     assert!(listed.is_ok(), "cleanup must not wait on a held folder");
     assert!(folder.is_dir(), "a held folder is never removed");
     assert_eq!(restoring.await.status, 200);
-    worktrees(&rig.client, rig.project).await;
-    assert!(!folder.exists(), "the next list cleans it up");
+    rig.client
+        .post("/v1/worktrees/cleanup", &json!({ "dry_run": false }))
+        .await;
+    assert!(
+        !folder.exists(),
+        "explicit cleanup removes the released folder"
+    );
     rig.server.stop();
 }

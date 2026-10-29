@@ -117,6 +117,19 @@ impl FolderLocks {
         Ok(Some(claim.await))
     }
 
+    pub async fn admit_unless_busy<T>(&self, work: impl Future<Output = T>) -> Result<T, OpError> {
+        let _turn = self.gate.lock().await;
+
+        if !self.lock().is_empty() {
+            return Err(OpError::rejected(
+                ErrorCode::GitBusy,
+                "a folder operation is in progress; retry after it finishes",
+            ));
+        }
+
+        Ok(work.await)
+    }
+
     /* takes its turn with claims; held folders ignored */
     pub async fn in_turn<T>(&self, work: impl Future<Output = T>) -> T {
         let _turn = self.gate.lock().await;

@@ -9,7 +9,6 @@ use crate::command::receipt::parse_uuid;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
-use crate::worktree::cleanup::clean_merged;
 use crate::worktree::config::{WorktreeConfig, load_config};
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::remove::{mark_removed, prune};
@@ -51,8 +50,6 @@ pub async fn reconcile_project(
     let config = ctx.store.read(|conn| load_config(conn)).await?;
     let untracked = untracked_folders(project_id, project, &config, &present).await;
 
-    clean_merged(ctx, present).await;
-
     Ok(untracked)
 }
 
@@ -75,13 +72,12 @@ fn young(path: &Path) -> bool {
         .is_none_or(|age| age < ORPHAN_GRACE)
 }
 
-async fn untracked_folders(
+pub(super) async fn untracked_folders(
     project_id: ProjectId,
     project: &Path,
     config: &WorktreeConfig,
     known: &[Worktree],
 ) -> Vec<UntrackedWorktree> {
-    let branches = registered_branches(project).await;
     let mut untracked = Vec::new();
 
     for dir in scan_dirs(project, project_id, config) {
@@ -103,13 +99,21 @@ async fn untracked_folders(
 
             untracked.push(UntrackedWorktree {
                 project_id,
-                branch: branches.get(&path).cloned(),
+                branch: None,
                 path: text,
             });
         }
     }
 
     untracked.sort_by(|left, right| left.path.cmp(&right.path));
+
+    if !untracked.is_empty() {
+        let branches = registered_branches(project).await;
+
+        for record in &mut untracked {
+            record.branch = branches.get(Path::new(&record.path)).cloned();
+        }
+    }
 
     untracked
 }
@@ -139,6 +143,12 @@ async fn registered_branches(project: &Path) -> HashMap<PathBuf, String> {
 
 /* only projects that have live records */
 pub async fn reconcile_at_boot(ctx: WorktreeCtx) {
+    if let Err(error) = crate::worktree::move_recover::recover_pending(&ctx).await {
+        tracing::error!(%error, "boot folder move recovery failed");
+
+        return;
+    }
+
     let projects = ctx
         .store
         .read(|conn| {

@@ -32,9 +32,12 @@ pub async fn unpushed_of(worktree: &Worktree) -> Result<u32, ToolError> {
 }
 
 /* a cached size, else a background measure for the next list */
-pub async fn status_of(sizes: SizeCache, worktree: Worktree) -> WorktreeStatus {
-    let uncommitted = uncommitted_of(&worktree).await.ok();
-    let unpushed = unpushed_of(&worktree).await.ok();
+pub fn status_of(
+    sizes: SizeCache,
+    worktree: Worktree,
+    uncommitted: Option<u32>,
+    unpushed: Option<u32>,
+) -> WorktreeStatus {
     let size = sizes.lookup(&worktree.path);
 
     if size.is_none() && worktree.kind == WorktreeKind::Folder {

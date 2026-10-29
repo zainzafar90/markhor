@@ -10,6 +10,7 @@ use crate::git::repo::branch_exists;
 use crate::op_error::OpError;
 use crate::worktree::branch_name::require_ref;
 use crate::worktree::ctx::WorktreeCtx;
+use crate::worktree::guards::require_idle;
 use crate::worktree::remove::{Found, find_for_removal};
 use crate::worktree::replace::replace_worktree;
 
@@ -38,6 +39,13 @@ pub async fn rename_branch(
 
     require_ref(&new_name)?;
 
+    let Found { worktree, .. } = find_for_removal(ctx, worktree_id).await?;
+
+    let _folder = ctx
+        .folders
+        .acquire_or_busy(&worktree.path, Duration::from_secs(30))
+        .await?;
+
     let Found {
         worktree, project, ..
     } = find_for_removal(ctx, worktree_id).await?;
@@ -53,10 +61,7 @@ pub async fn rename_branch(
         ));
     }
 
-    let _folder = ctx
-        .folders
-        .acquire_or_busy(&worktree.path, Duration::from_secs(30))
-        .await?;
+    require_idle(ctx, &worktree).await?;
 
     if is_pushed(&project, &worktree.branch).await? {
         return Err(OpError::rejected(

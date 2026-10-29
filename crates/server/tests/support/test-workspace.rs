@@ -86,6 +86,30 @@ pub async fn worktrees(client: &Client, project: ProjectId) -> Value {
     reply.value()
 }
 
+pub async fn wait_worktree_counts(
+    client: &Client,
+    project: ProjectId,
+    dirty: u32,
+    ahead: u32,
+) -> Value {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+
+    loop {
+        let list = worktrees(client, project).await;
+        let row = only(&list);
+
+        if row["uncommitted"] == json!(dirty) && row["unpushed"] == json!(ahead) {
+            return list;
+        }
+
+        assert!(
+            std::time::Instant::now() < deadline,
+            "counts never settled: {list}"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+}
+
 pub fn only(list: &Value) -> &Value {
     let rows = list["worktrees"].as_array().unwrap();
 

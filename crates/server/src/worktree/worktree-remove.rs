@@ -5,7 +5,7 @@ use rusqlite::params;
 use zenro_adapter_fake::Point;
 use zenro_contract::ids::WorktreeId;
 use zenro_contract::worktree::{
-    RemoveOutcome, Worktree, WorktreeKind, WorktreeRemoval, WorktreeState,
+    KeepReason, RemoveOutcome, Worktree, WorktreeKind, WorktreeRemoval, WorktreeState,
 };
 
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
@@ -54,11 +54,7 @@ pub async fn remove_worktree(
     worktree_id: WorktreeId,
     rules: Rules,
 ) -> Result<WorktreeRemoval, OpError> {
-    let Found {
-        worktree,
-        project,
-        roots,
-    } = find_for_removal(ctx, worktree_id).await?;
+    let Found { worktree, .. } = find_for_removal(ctx, worktree_id).await?;
     let removed = WorktreeRemoval {
         worktree_id,
         outcome: RemoveOutcome::Removed,
@@ -72,6 +68,32 @@ pub async fn remove_worktree(
         .folders
         .acquire_or_busy(&worktree.path, folder_wait(rules))
         .await?;
+    let Found {
+        worktree,
+        project,
+        roots,
+    } = find_for_removal(ctx, worktree_id).await?;
+
+    if worktree.state == WorktreeState::Removed {
+        return Ok(removed);
+    }
+
+    let owner = worktree.conversation_id;
+    let archived = ctx
+        .store
+        .read(move |conn| {
+            crate::conversation::archive::archived_at(conn, owner).map(|at| at.is_some())
+        })
+        .await?;
+
+    if rules != Rules::Manual && !archived {
+        return Ok(WorktreeRemoval {
+            worktree_id,
+            outcome: RemoveOutcome::Kept {
+                reasons: vec![KeepReason::Shared],
+            },
+        });
+    }
 
     if worktree.kind == WorktreeKind::Folder && !Path::new(&worktree.path).exists() {
         mark_removed(&ctx.store, worktree).await?;

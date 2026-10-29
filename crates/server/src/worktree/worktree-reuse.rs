@@ -7,8 +7,8 @@ use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind, WorktreeSt
 use zenro_contract::worktree_reuse::{ReusableList, ReusableWorktree};
 
 use crate::op_error::OpError;
-use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
+use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::dependents::open_dependent;
 use crate::worktree::replace::replace_worktree;
 use crate::worktree::row::{find_worktree, select_worktrees};
@@ -31,9 +31,10 @@ fn reusable(conn: &Connection, project: ProjectId) -> Result<Vec<Worktree>, OpEr
     Ok(free)
 }
 
-pub async fn list_reusable(store: &Store, project: ProjectId) -> Result<ReusableList, OpError> {
-    let meta = store.meta();
-    let worktrees = store
+pub async fn list_reusable(ctx: &WorktreeCtx, project: ProjectId) -> Result<ReusableList, OpError> {
+    let meta = ctx.store.meta();
+    let candidates = ctx
+        .store
         .read(move |conn| {
             reusable(conn, project)?
                 .into_iter()
@@ -52,9 +53,29 @@ pub async fn list_reusable(store: &Store, project: ProjectId) -> Result<Reusable
                         title,
                     })
                 })
-                .collect()
+                .collect::<Result<Vec<_>, OpError>>()
         })
         .await?;
+
+    let mut worktrees = Vec::new();
+
+    for worktree in candidates {
+        match admit_candidate(
+            ctx,
+            worktree.worktree_id,
+            project,
+            std::time::Duration::ZERO,
+        )
+        .await
+        {
+            Ok(_guard) => worktrees.push(worktree),
+            Err(OpError::Rejected {
+                code: ErrorCode::GitBusy | ErrorCode::NotFound,
+                ..
+            }) => {}
+            Err(error) => return Err(error),
+        }
+    }
 
     Ok(ReusableList {
         environment_id: meta.environment_id,
@@ -97,4 +118,48 @@ pub fn claim_worktree(
     chat: ConversationId,
 ) -> Result<WorktreeFacts, OpError> {
     replace_worktree(tx, meta, old, chat, &old.branch)
+}
+
+pub async fn admit_reuse(
+    ctx: &crate::worktree::ctx::WorktreeCtx,
+    id: Option<WorktreeId>,
+    project: ProjectId,
+) -> Result<Option<crate::dispatch::folder_locks::FolderGuard>, OpError> {
+    let Some(id) = id else {
+        return Ok(None);
+    };
+    admit_candidate(ctx, id, project, std::time::Duration::from_secs(30))
+        .await
+        .map(Some)
+}
+
+async fn admit_candidate(
+    ctx: &WorktreeCtx,
+    id: WorktreeId,
+    project: ProjectId,
+    wait: std::time::Duration,
+) -> Result<crate::dispatch::folder_locks::FolderGuard, OpError> {
+    let old = ctx
+        .store
+        .read(move |conn| require_free(conn, id, project))
+        .await?;
+    let guard = ctx.folders.acquire_or_busy(&old.path, wait).await?;
+    let old = ctx
+        .store
+        .read(move |conn| require_free(conn, id, project))
+        .await?;
+
+    if crate::worktree::status::uncommitted_of(&old).await? > 0
+        || crate::worktree::merged::is_merged(&old).await
+        || !crate::worktree::guards::live_reasons(ctx, &old)
+            .await?
+            .is_empty()
+    {
+        return Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            "the worktree is dirty, merged, or in use",
+        ));
+    }
+
+    Ok(guard)
 }

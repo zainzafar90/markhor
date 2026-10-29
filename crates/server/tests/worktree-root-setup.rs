@@ -153,5 +153,8 @@ async fn env_files_are_copied_and_setup_stages_are_listed() {
     assert_eq!(error_code(&cancel), "not_found");
     assert_eq!(rerun.status, 200, "{}", rerun.body);
     assert_eq!(rerun.value()["steps"][0]["stage"], "copy_files");
-    assert_eq!(only(&worktrees(&client, project).await)["uncommitted"], 1);
+    assert_eq!(
+        only(&support::workspace::wait_worktree_counts(&client, project, 1, 0).await)["uncommitted"],
+        1
+    );
 }

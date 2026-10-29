@@ -55,6 +55,17 @@ pub async fn cancel_setup(
 pub async fn rerun_setup(
     store: &Store,
     runner: &ScriptRunner,
+    folders: &crate::dispatch::folder_locks::FolderLocks,
+    conversation: ConversationId,
+) -> Result<WorktreeSetup, OpError> {
+    folders
+        .admit_unless_busy(rerun_admitted(store, runner, conversation))
+        .await?
+}
+
+async fn rerun_admitted(
+    store: &Store,
+    runner: &ScriptRunner,
     conversation: ConversationId,
 ) -> Result<WorktreeSetup, OpError> {
     let meta = store.meta();

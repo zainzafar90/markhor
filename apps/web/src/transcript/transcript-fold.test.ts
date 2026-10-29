@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -11,12 +11,7 @@ import {
 import { readEvent, type ZenroEvent } from "../contract/event-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
-
-const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
-
-function fixture(name: string): unknown {
-  return JSON.parse(readFileSync(new URL(name, FIXTURES), "utf8"));
-}
+import { fixture, FIXTURES, withoutOrdinal } from "./transcript-fold-fixture.ts";
 
 const eventFiles = readdirSync(FIXTURES).filter((name) => name.startsWith("event-"));
 const events = eventFiles
@@ -44,15 +39,6 @@ async function readyStore(page: BlockPage): Promise<TranscriptStore> {
   return store;
 }
 
-function withoutOrdinal(block: Block | undefined): Omit<Block, "ordinal"> | undefined {
-  if (!block) {
-    return undefined;
-  }
-
-  const { ordinal: _ordinal, ...rest } = block;
-  return rest;
-}
-
 function snapshot(store: TranscriptStore): Array<Omit<Block, "ordinal"> | undefined> {
   return store.blocks
     .order()
@@ -73,7 +59,7 @@ const SKIPPED = new Set<string>([
 const ended = events.filter((event) => !SKIPPED.has(event.type) && event.conversation_id !== null);
 const lastSeq = Math.max(...ended.map((event) => event.seq));
 
-test("folding every event fixture yields the server's blocks", async () => {
+test("folding every event fixture yields server blocks and the folder divider", async () => {
   assert.equal(events.length, eventFiles.length);
   assert.ok(events.length >= 13);
 
@@ -85,10 +71,21 @@ test("folding every event fixture yields the server's blocks", async () => {
   const answered = byType("run.question_answered");
   assert.ok(answered.type === "run.question_answered");
 
+  const moved = byType("conversation.folder_changed");
+  assert.ok(moved.type === "conversation.folder_changed");
+
   const expected = [
     ...finalPage.blocks,
     { ...approvalBlock, status: "allowed" as const },
     { ...questionBlock, status: "answered" as const, answers: answered.data.answers },
+    {
+      block_id: `folder:${moved.seq}`,
+      ordinal: 0,
+      command_id: null,
+      run_id: null,
+      kind: "notice" as const,
+      text: `Moved from ${moved.data.previous_cwd} to ${moved.data.cwd}`,
+    },
   ]
     .map(withoutOrdinal)
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));

@@ -128,3 +128,10 @@ pub mod worktree_reply;
 pub mod worktree_routes;
 #[path = "write-routes.rs"]
 pub mod write_routes;
+
+#[path = "worktree-owner.rs"]
+pub mod worktree_owner;
+#[path = "worktree-router.rs"]
+pub mod worktree_router;
+#[path = "worktree-wire.rs"]
+pub mod worktree_wire;

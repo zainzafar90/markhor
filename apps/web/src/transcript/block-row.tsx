@@ -15,6 +15,7 @@ import { ForkSeam } from "../rewind/fork-seam.tsx";
 import { ScheduleResumeButton } from "../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../ui/use-reduced-motion.ts";
 import { runEndLabel } from "./run-end-label.ts";
+import { NoticeRow } from "./notice-row.ts";
 import { ToolBlock } from "./tool-block.tsx";
 import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
 import { formatElapsed } from "./transcript-run-clock.ts";
@@ -173,11 +174,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <CompactionDivider counts={block} />;
     }
     case "notice": {
-      return (
-        <p className="run-notice" role="status">
-          {block.text}
-        </p>
-      );
+      return <NoticeRow block={block} />;
     }
     case "fork_seam": {
       return <ForkSeam block={block} />;

@@ -12,7 +12,8 @@ use zenro_contract::ids::{CommandId, ConversationId};
 use support::flow::{send_new, wait_status};
 use support::server::TestServer;
 use support::workspace::{
-    error_code, git, home, make_repo, new_chat, only, open_project, worktree_chat, worktrees,
+    error_code, git, home, make_repo, new_chat, only, open_project, wait_worktree_counts,
+    worktree_chat, worktrees,
 };
 
 async fn remove(client: &support::client::Client, list: &Value) -> Value {
@@ -127,7 +128,7 @@ async fn remove_keeps_work_and_reports_every_reason() {
 
     std::fs::write(folder.join("new.txt"), "work\n").unwrap();
 
-    let list = worktrees(&client, project).await;
+    let list = wait_worktree_counts(&client, project, 1, 0).await;
 
     assert_eq!(
         (
@@ -144,7 +145,7 @@ async fn remove_keeps_work_and_reports_every_reason() {
     git(&folder, &["add", "-A"]);
     git(&folder, &["commit", "-q", "-m", "work"]);
 
-    let list = worktrees(&client, project).await;
+    let list = wait_worktree_counts(&client, project, 0, 1).await;
 
     assert_eq!(only(&list)["unpushed"], json!(1));
     assert_eq!(

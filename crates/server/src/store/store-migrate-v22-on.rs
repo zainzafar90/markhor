@@ -25,6 +25,7 @@ use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::TURNS_COVERING_DDL;
+use crate::store::schema_worktree_moves::WORKTREE_MOVES_DDL;
 use crate::store::schema_worktree_settings::WORKTREE_SETTINGS_DDL;
 
 /* runs inside the caller's open transaction */
@@ -123,6 +124,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 44 {
         conn.execute_batch(WORKTREE_SETTINGS_DDL)?;
+    }
+
+    if from <= 45 {
+        conn.execute_batch(WORKTREE_MOVES_DDL)?;
     }
 
     Ok(())

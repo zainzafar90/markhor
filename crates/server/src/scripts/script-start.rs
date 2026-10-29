@@ -3,9 +3,7 @@ use std::time::Duration;
 
 use rusqlite::Connection;
 use zenro_contract::ids::{ConversationId, ProjectId, ScriptRunId};
-use zenro_contract::project_script::{
-    ProjectScript, SETUP_SCRIPT, ScriptRun, ScriptTrigger, StartScriptRun,
-};
+use zenro_contract::project_script::{ProjectScript, SETUP_SCRIPT, ScriptRun, ScriptTrigger};
 use zenro_contract::reply::ErrorCode;
 
 use crate::conversation::folder::chat_folder;
@@ -38,13 +36,15 @@ fn job_for(
 }
 
 /* stores the run as running; never commits */
-fn begin(
+pub(super) fn begin(
     conn: &Connection,
     run_id: ScriptRunId,
     conversation: ConversationId,
     name: &str,
     trigger: ScriptTrigger,
 ) -> Result<(ScriptRun, ScriptJob), OpError> {
+    crate::worktree::move_state::require_settled(conn, conversation)?;
+
     let folder = chat_folder(conn, conversation)?;
     let Some((project, root)) = folder.project else {
         return Err(OpError::not_found(
@@ -88,60 +88,7 @@ fn find_script(
         .find(|script| script.name == name))
 }
 
-/* same run_id and name replays */
-pub async fn start_run(
-    store: &Store,
-    runner: &ScriptRunner,
-    conversation: ConversationId,
-    body: StartScriptRun,
-) -> Result<Started, OpError> {
-    let runner = runner.clone();
-    let (started, _) = store
-        .write_then(
-            move |tx| {
-                if let Some(run) = find_run(tx, body.run_id)? {
-                    if run.conversation_id != conversation || run.name != body.name {
-                        return Err(OpError::rejected(
-                            ErrorCode::CommandIdConflict,
-                            "run_id was already used for another run",
-                        ));
-                    }
-
-                    return Ok((
-                        Started {
-                            replayed: true,
-                            run,
-                        },
-                        None,
-                    ));
-                }
-
-                let (run, job) = begin(
-                    tx,
-                    body.run_id,
-                    conversation,
-                    &body.name,
-                    ScriptTrigger::Manual,
-                )?;
-
-                Ok((
-                    Started {
-                        replayed: false,
-                        run,
-                    },
-                    Some(job),
-                ))
-            },
-            move |(_, job)| {
-                if let Some(job) = job {
-                    runner.launch(job.clone());
-                }
-            },
-        )
-        .await?;
-
-    Ok(started)
-}
+pub use crate::scripts::start_manual::start_run;
 
 /* inside chat create: a project setup script, if any */
 pub fn begin_setup(

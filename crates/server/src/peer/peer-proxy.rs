@@ -15,7 +15,13 @@ use crate::peer::store::{Peer, find_peer};
 use crate::server_app::App;
 
 /* the browser's own credentials never leave the hub */
-const REQUEST_HEADERS: &[&str] = &["content-type", "content-length", "accept", "last-event-id"];
+const REQUEST_HEADERS: &[&str] = &[
+    "content-type",
+    "content-length",
+    "accept",
+    "last-event-id",
+    "x-zenro-worktrees",
+];
 const REPLY_HEADERS: &[&str] = &[
     "content-type",
     "content-length",
@@ -156,3 +162,7 @@ fn failure_error(env: EnvironmentId, peer: &Peer, failure: PeerFailure) -> ApiEr
         }
     }
 }
+
+#[cfg(test)]
+#[path = "peer-proxy-wire-tests.rs"]
+mod tests;

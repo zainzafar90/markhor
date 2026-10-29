@@ -94,42 +94,7 @@ pub async fn finish_archive(
     Ok(reply)
 }
 
-pub async fn unarchive_conversation(
-    store: &Store,
-    conversation_id: ConversationId,
-) -> Result<ArchiveReply, OpError> {
-    let meta = store.meta();
-
-    store
-        .write(move |tx| {
-            refuse_if_leaving(tx, conversation_id)?;
-
-            if archived_at(tx, conversation_id)?.is_none() {
-                return Ok(archive_reply(
-                    meta.environment_id,
-                    conversation_id,
-                    true,
-                    false,
-                ));
-            }
-
-            set_archived(tx, meta, conversation_id, false)?;
-
-            if let Some(worktree) = live_worktree_of(tx, conversation_id)?
-                && worktree.state == WorktreeState::Abandoned
-            {
-                change_state(tx, meta, &worktree, WorktreeState::Active)?;
-            }
-
-            Ok(archive_reply(
-                meta.environment_id,
-                conversation_id,
-                false,
-                false,
-            ))
-        })
-        .await
-}
+pub use crate::conversation::unarchive::unarchive_conversation;
 
 async fn move_state(
     store: &Store,
@@ -139,7 +104,13 @@ async fn move_state(
     let meta = store.meta();
 
     store
-        .write(move |tx| change_state(tx, meta, &worktree, state).map(|_| ()))
+        .write(move |tx| {
+            if archived_at(tx, worktree.conversation_id)?.is_none() {
+                return Ok(());
+            }
+
+            change_state(tx, meta, &worktree, state).map(|_| ())
+        })
         .await
 }
 
@@ -177,7 +148,7 @@ pub fn set_archived(
     Ok(())
 }
 
-fn archive_reply(
+pub(super) fn archive_reply(
     environment_id: EnvironmentId,
     conversation_id: ConversationId,
     replayed: bool,

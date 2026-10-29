@@ -8,7 +8,6 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 use zenro_contract::worktree_edit::{FolderChanged, MovedFolderReply};
 
-use crate::command::active::active_run;
 use crate::conversation::create::chat_event;
 use crate::conversation::folder::chat_folder;
 use crate::journal::append::{append, now};
@@ -20,22 +19,6 @@ use crate::worktree::discard::discard_worktree;
 use crate::worktree::folder::change_folder;
 use crate::worktree::patch::{apply_patch, changes_since, copy_untracked, remove_untracked};
 use crate::worktree::row::{insert_worktree, live_worktree_of};
-
-/* other open chats using this very checkout */
-fn shares_checkout(
-    conn: &rusqlite::Connection,
-    chat: ConversationId,
-    project: &str,
-) -> Result<bool, OpError> {
-    let others: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM conversations
-         WHERE cwd = ?2 AND conversation_id <> ?1 AND archived_at IS NULL",
-        params![chat.to_string(), project],
-        |row| row.get(0),
-    )?;
-
-    Ok(others > 0)
-}
 
 /* a new worktree from HEAD takes the checkout's edits; the checkout is cleaned after */
 pub async fn move_to_worktree(
@@ -51,7 +34,7 @@ pub async fn move_to_worktree(
                 params![chat.to_string()],
                 |row| row.get(0),
             )?;
-            let shared = shares_checkout(conn, chat, &folder.cwd)?;
+            let shared = crate::worktree::move_admission::shares_checkout(conn, chat, &folder.cwd)?;
             let paths = match &folder.project {
                 Some((project, _)) => env_copy_of(conn, *project)?,
                 None => Vec::new(),
@@ -61,12 +44,11 @@ pub async fn move_to_worktree(
                 live_worktree_of(conn, chat)?,
                 folder,
                 (title, shared, paths),
-                active_run(conn, chat)?,
                 load_config(conn)?,
             ))
         })
         .await?;
-    let (live, folder, (title, shared, copy_paths), running, config) = found;
+    let (live, folder, (title, _, copy_paths), config) = found;
     let Some((project_id, project_text)) = folder.project else {
         return Err(OpError::invalid("this chat has no project"));
     };
@@ -79,18 +61,18 @@ pub async fn move_to_worktree(
         return Err(OpError::invalid("this chat is not in the project checkout"));
     }
 
-    if running.is_some() {
-        return Err(OpError::rejected(
-            ErrorCode::RunActive,
-            "a run is active in this chat",
-        ));
-    }
-
     let project = Path::new(&project_text);
     let _project_lock = ctx
         .folders
         .acquire_or_busy(&project_text, Duration::from_secs(30))
         .await?;
+    let shared = crate::worktree::move_admission::require_checkout_idle(
+        ctx,
+        chat,
+        project_id,
+        &project_text,
+    )
+    .await?;
     let changes = changes_since(project, "HEAD").await?;
 
     if shared && !changes.paths().is_empty() {
@@ -164,7 +146,7 @@ pub async fn move_to_worktree(
 }
 
 /* the edits now live in the worktree; a failed revert leaves a copy, not a loss */
-async fn revert_checkout(project: &Path, patch: &str, untracked: &[String]) {
+async fn revert_checkout(project: &Path, patch: &[u8], untracked: &[String]) {
     if let Err(error) = apply_patch(project, patch, true).await {
         tracing::warn!(%error, "checkout edits not reverted after the move");
 

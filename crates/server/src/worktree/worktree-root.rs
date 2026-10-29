@@ -12,11 +12,31 @@ pub fn folder_for(
     project_id: ProjectId,
     chat: ConversationId,
     config: &WorktreeConfig,
-) -> PathBuf {
-    match &config.root {
-        Some(root) => root.join(project_id.to_string()).join(chat.to_string()),
-        None => project.join(WORKTREES_DIR).join(chat.to_string()),
+) -> Result<PathBuf, OpError> {
+    let configured = config
+        .root
+        .clone()
+        .unwrap_or_else(|| project.join(WORKTREES_DIR));
+    let root = validate_root(&path_text(&configured)?, project)?;
+    let pinned = crate::files::write_fd::Dir::open_pinned(&root)
+        .map_err(|error| OpError::invalid(format!("cannot pin worktrees root: {error}")))?;
+    let parent = match config.root {
+        Some(_) => pinned
+            .descend(std::ffi::OsStr::new(&project_id.to_string()), true)
+            .map_err(|error| {
+                OpError::invalid(format!("cannot use project worktrees folder: {error}"))
+            })?,
+        None => pinned,
+    };
+    let folder = parent.path().join(chat.to_string());
+
+    if std::fs::symlink_metadata(&folder).is_ok() {
+        crate::worktree::env_write::pin_folder(&folder)
+            .map_err(|error| OpError::invalid(format!("cannot pin worktree folder: {error}")))?;
+        require_managed(&folder, &[root])?;
     }
+
+    Ok(folder)
 }
 
 /* `~/` expands; the result is canonical, never a filesystem root or inside .git */
@@ -36,19 +56,33 @@ pub fn validate_root(text: &str, home: &Path) -> Result<PathBuf, OpError> {
     let canonical = std::fs::canonicalize(&expanded)
         .map_err(|error| OpError::invalid(format!("cannot resolve that folder: {error}")))?;
 
-    if canonical.parent().is_none() {
+    require_safe_root(&canonical)?;
+
+    Ok(canonical)
+}
+
+fn require_safe_root(root: &Path) -> Result<(), OpError> {
+    if root.parent().is_none() {
         return Err(OpError::invalid("the worktrees folder cannot be a root"));
     }
 
-    if inside_git_dir(&canonical) {
+    if inside_git_dir(root) {
         return Err(OpError::invalid(
             "the worktrees folder cannot be inside a .git folder",
         ));
     }
 
-    path_text(&canonical)?;
+    path_text(root)?;
 
-    Ok(canonical)
+    Ok(())
+}
+
+fn resolved_root(root: &Path) -> Option<PathBuf> {
+    let canonical = std::fs::canonicalize(root).ok()?;
+
+    require_safe_root(&canonical).ok()?;
+
+    Some(canonical)
 }
 
 fn inside_git_dir(path: &Path) -> bool {
@@ -65,7 +99,7 @@ pub fn managed_roots(project: &Path, config: &WorktreeConfig) -> Vec<PathBuf> {
 
     roots
         .into_iter()
-        .filter_map(|root| std::fs::canonicalize(root).ok())
+        .filter_map(|root| resolved_root(&root))
         .collect()
 }
 
@@ -77,7 +111,8 @@ pub fn is_managed(path: &Path, roots: &[PathBuf]) -> bool {
 
     roots
         .iter()
-        .any(|root| canonical.starts_with(root) && canonical != *root)
+        .filter_map(|root| resolved_root(root))
+        .any(|root| canonical.starts_with(&root) && canonical != root)
 }
 
 pub fn require_managed(path: &Path, roots: &[PathBuf]) -> Result<(), OpError> {

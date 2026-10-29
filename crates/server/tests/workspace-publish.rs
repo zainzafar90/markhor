@@ -76,7 +76,7 @@ async fn publish_commits_pushes_and_converges_on_retry() {
         1
     );
 
-    let list = support::workspace::worktrees(&client, project).await;
+    let list = support::workspace::wait_worktree_counts(&client, project, 0, 0).await;
 
     assert_eq!(list["worktrees"][0]["unpushed"], json!(0));
     assert_eq!(
