@@ -2,7 +2,6 @@ use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tokio::runtime::Handle;
-use tokio::task::JoinHandle;
 
 use crate::cache::cache_store::CacheStore;
 use crate::demo::demo_server::DemoServer;
@@ -37,12 +36,10 @@ pub struct Session {
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) demo: bool,
     pub(crate) client: Option<reqwest::Client>,
-    pub(crate) cursor: Mutex<Option<Cursor>>,
-    pub(crate) stream: Mutex<Option<JoinHandle<()>>>,
     pub(crate) claiming: tokio::sync::Mutex<()>,
 }
 
-fn stale() -> CoreError {
+pub fn stale_pairing() -> CoreError {
     CoreError::Offline {
         reason: "the pairing changed during the request".to_owned(),
     }
@@ -67,8 +64,6 @@ impl Session {
             refresh_armed: AtomicBool::new(false),
             demo: client.is_none(),
             client,
-            cursor: Mutex::new(None),
-            stream: Mutex::new(None),
             claiming: tokio::sync::Mutex::new(()),
         })
     }
@@ -124,13 +119,7 @@ impl Session {
     }
 
     pub fn install(&self, transport: Option<Arc<Transport>>) -> u64 {
-        let mut state = self.lock();
-
-        state.epoch += 1;
-        state.transport = transport;
-        state.invalidate_link();
-
-        state.epoch
+        self.lock().begin_generation(transport)
     }
 
     pub fn transport(&self) -> Result<Pinned, CoreError> {
@@ -184,15 +173,17 @@ impl Session {
         result: ApiResult<T>,
     ) -> Result<T, CoreError> {
         if !self.is_current(pinned) {
-            return Err(stale());
+            return Err(stale_pairing());
         }
 
         match result {
             Ok(value) => Ok(value),
             Err(failure) if failure.is_unauthorized() => {
-                self.unpaired();
+                if self.unpaired_if(pinned.epoch) {
+                    return Err(CoreError::Unpaired);
+                }
 
-                Err(CoreError::Unpaired)
+                Err(stale_pairing())
             }
             Err(failure) => Err(self.scrubbed(into_core(failure))),
         }

@@ -1,6 +1,5 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
-use std::sync::mpsc::{Sender, channel};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use tokio::runtime::Handle;
@@ -17,21 +16,73 @@ struct Pending {
     armed: bool,
 }
 
+#[derive(Default)]
+struct Queue {
+    scopes: Vec<ChangeScope>,
+    closed: bool,
+}
+
+#[derive(Default)]
+struct Shared {
+    queue: Mutex<Queue>,
+    wake: Condvar,
+}
+
+impl Shared {
+    fn queue(&self) -> MutexGuard<'_, Queue> {
+        self.queue.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn push(&self, scope: ChangeScope) {
+        let mut queue = self.queue();
+
+        if !queue.scopes.contains(&scope) {
+            queue.scopes.push(scope);
+        }
+
+        self.wake.notify_one();
+    }
+
+    fn next(&self) -> Option<ChangeScope> {
+        let mut queue = self.queue();
+
+        while queue.scopes.is_empty() && !queue.closed {
+            queue = self
+                .wake
+                .wait(queue)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
+
+        (!queue.scopes.is_empty()).then(|| queue.scopes.remove(0))
+    }
+}
+
+struct Closer(Arc<Shared>);
+
+impl Drop for Closer {
+    fn drop(&mut self) {
+        self.0.queue().closed = true;
+        self.0.wake.notify_all();
+    }
+}
+
 #[derive(Clone)]
 pub struct Notifier {
     handle: Handle,
     pending: Arc<Mutex<Pending>>,
-    deliver: Sender<ChangeScope>,
+    shared: Arc<Shared>,
+    _closer: Arc<Closer>,
 }
 
 impl Notifier {
     pub fn new(listener: Arc<dyn ClientListener>, handle: Handle) -> Result<Self, CoreError> {
-        let (deliver, inbox) = channel::<ChangeScope>();
+        let shared = Arc::new(Shared::default());
+        let worker = Arc::clone(&shared);
 
         std::thread::Builder::new()
             .name("zenro-listener".to_owned())
             .spawn(move || {
-                for scope in inbox {
+                while let Some(scope) = worker.next() {
                     listener.on_change(scope);
                 }
             })
@@ -40,7 +91,8 @@ impl Notifier {
         Ok(Self {
             handle,
             pending: Arc::default(),
-            deliver,
+            _closer: Arc::new(Closer(Arc::clone(&shared))),
+            shared,
         })
     }
 
@@ -70,8 +122,13 @@ impl Notifier {
         };
 
         for scope in scopes {
-            let _ = self.deliver.send(scope);
+            self.shared.push(scope);
         }
+    }
+
+    #[cfg(test)]
+    fn waiting(&self) -> usize {
+        self.shared.queue().scopes.len()
     }
 }
 

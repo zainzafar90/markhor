@@ -12,7 +12,7 @@ use crate::inbox::inbox_marks::is_unread;
 use crate::inbox::inbox_steps::{Steps, latest_turn_totals, steps_of};
 use crate::inbox::inbox_waits::observe_waits;
 use crate::session::session_clock::now_ms;
-use crate::session::session_core::{Pinned, Session};
+use crate::session::session_core::{Pinned, Session, stale_pairing};
 use crate::wire::wire_api_reads as api;
 use crate::wire::wire_result::{ApiResult, Failure};
 
@@ -44,7 +44,16 @@ impl Session {
         let transport = self.transport()?;
         let limits = self.guard(&transport, api::usage_limits(&transport).await)?;
 
-        self.lock().agents = limits.agents;
+        {
+            let mut state = self.lock();
+
+            if state.epoch != transport.epoch {
+                return Err(stale_pairing());
+            }
+
+            state.agents = limits.agents;
+        }
+
         self.notifier.notify(ChangeScope::Usage);
 
         Ok(())
@@ -63,9 +72,7 @@ impl Session {
             let mut state = self.lock();
 
             if state.epoch != transport.epoch {
-                return Err(CoreError::Offline {
-                    reason: "the pairing changed during the request".to_owned(),
-                });
+                return Err(stale_pairing());
             }
 
             observe_waits(&chats, &mut state.facts.waits, now);
@@ -180,9 +187,7 @@ impl Session {
         result: ApiResult<T>,
     ) -> Result<Option<T>, CoreError> {
         side(result).map_err(|_| {
-            if self.is_current(pinned) {
-                self.unpaired();
-            }
+            self.unpaired_if(pinned.epoch);
 
             CoreError::Unpaired
         })

@@ -7,6 +7,7 @@ impl State {
     pub fn invalidate_link(&mut self) {
         self.link += 1;
         self.confirmed.clear();
+        self.link_tx.send_replace(self.link);
     }
 
     pub fn confirm(

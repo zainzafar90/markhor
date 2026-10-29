@@ -1,5 +1,8 @@
+use std::future::Future;
 use std::ops::Deref;
 use std::sync::Arc;
+
+use tokio::sync::watch;
 
 use crate::stream::stream_record::Journal;
 use crate::wire::wire_transport::Transport;
@@ -20,5 +23,23 @@ impl Deref for Pinned {
 
     fn deref(&self) -> &Transport {
         &self.transport
+    }
+}
+
+pub struct AllowTicket {
+    pub pinned: Pinned,
+    pub issued_on: u64,
+    pub cancelled: watch::Receiver<u64>,
+}
+
+pub async fn unless_cancelled<T>(
+    issued_on: u64,
+    cancelled: &mut watch::Receiver<u64>,
+    send: impl Future<Output = T>,
+) -> Option<T> {
+    tokio::select! {
+        biased;
+        _ = cancelled.wait_for(|link| *link != issued_on) => None,
+        sent = send => Some(sent),
     }
 }

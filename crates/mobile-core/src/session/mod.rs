@@ -42,5 +42,11 @@ mod session_demo_kit;
 #[path = "session-demo-run-tests.rs"]
 mod session_demo_run_tests;
 #[cfg(test)]
+#[path = "session-dispatch-tests.rs"]
+mod session_dispatch_tests;
+#[cfg(test)]
+#[path = "session-fence-401-tests.rs"]
+mod session_fence_401_tests;
+#[cfg(test)]
 #[path = "session-fence-tests.rs"]
 mod session_fence_tests;

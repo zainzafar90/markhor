@@ -56,13 +56,11 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner);
 
         vault.save(encode(Some(pairing))?).map_err(storage)?;
-        self.stop_stream();
-        *self.cursor.lock().unwrap_or_else(PoisonError::into_inner) = None;
-
         let epoch = self.install(Some(Arc::new(Transport::Http(http))));
         {
             let mut state = self.lock();
 
+            state.cursor = None;
             state.forget_server_data();
             state.pairing = Some(pairing.clone());
         }

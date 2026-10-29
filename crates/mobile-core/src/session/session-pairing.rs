@@ -21,23 +21,29 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    fn forget_state(&self) -> u64 {
-        self.stop_stream();
-        *self.cursor.lock().unwrap_or_else(PoisonError::into_inner) = None;
-
-        let epoch = self.install(None);
-        {
+    fn forget_state_if(&self, only_epoch: Option<u64>) -> Option<u64> {
+        let epoch = {
             let mut state = self.lock();
 
+            if only_epoch.is_some_and(|epoch| state.epoch != epoch) {
+                return None;
+            }
+
+            let epoch = state.begin_generation(None);
+
+            state.cursor = None;
             state.forget_server_data();
             state.pairing = None;
             state.connection = ConnectionState::Unpaired;
             state.revision += 1;
-        }
+
+            epoch
+        };
+
         self.notifier.notify(ChangeScope::Connection);
         self.notifier.notify(ChangeScope::Inbox);
 
-        epoch
+        Some(epoch)
     }
 
     fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
@@ -59,20 +65,25 @@ impl Session {
     }
 
     pub fn forget(&self) -> Result<(), CoreError> {
-        let epoch = self.forget_state();
-
-        self.wipe_storage(epoch)
+        match self.forget_state_if(None) {
+            Some(epoch) => self.wipe_storage(epoch),
+            None => Ok(()),
+        }
     }
 
-    pub fn unpaired(self: &Arc<Self>) {
-        let epoch = self.forget_state();
+    pub fn unpaired_if(self: &Arc<Self>, epoch: u64) -> bool {
+        let Some(new_epoch) = self.forget_state_if(Some(epoch)) else {
+            return false;
+        };
         let session = Arc::clone(self);
 
         self.handle.spawn_blocking(move || {
-            if let Err(error) = session.wipe_storage(epoch) {
+            if let Err(error) = session.wipe_storage(new_epoch) {
                 tracing::warn!(class = error.class(), "could not clear storage after a 401");
             }
         });
+
+        true
     }
 
     pub fn load_pairing(&self) -> Result<Option<Pairing>, CoreError> {

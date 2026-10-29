@@ -1,4 +1,4 @@
-use std::sync::{Arc, PoisonError};
+use std::sync::Arc;
 
 use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
@@ -52,12 +52,7 @@ fn fold_limits(agents: &mut Vec<AgentLimits>, limits: &UsageLimits) {
 
 impl Session {
     pub fn apply_event(self: &Arc<Self>, envelope: EventEnvelope) {
-        if let Some(cursor) = self
-            .cursor
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .as_mut()
-        {
+        if let Some(cursor) = self.lock().cursor.as_mut() {
             cursor.seq = cursor.seq.max(envelope.seq);
         }
 
@@ -87,7 +82,7 @@ impl Session {
     }
 }
 
-pub struct LiveEvents(pub Arc<Session>);
+pub struct LiveEvents(pub Arc<Session>, pub u64);
 
 impl StreamEvents for LiveEvents {
     fn on_connection(&self, state: ConnectionState) {
@@ -109,6 +104,6 @@ impl StreamEvents for LiveEvents {
     }
 
     fn on_unauthorized(&self) {
-        self.0.unpaired();
+        self.0.unpaired_if(self.1);
     }
 }

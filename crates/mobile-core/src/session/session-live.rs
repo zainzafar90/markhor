@@ -1,4 +1,4 @@
-use std::sync::{Arc, PoisonError};
+use std::sync::Arc;
 use std::time::Duration;
 
 use crate::cache::cache_snapshot::Snapshot;
@@ -57,28 +57,17 @@ impl Session {
     }
 
     pub fn stop_stream(&self) {
-        let task = self
-            .stream
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
-
-        if let Some(task) = task {
-            task.abort();
-        }
+        self.lock().stop_stream();
     }
 
     pub fn start_stream(self: &Arc<Self>, warm: bool) {
-        self.stop_stream();
+        let mut state = self.lock();
 
-        let session = Arc::clone(self);
-        let task = self.handle.spawn(session.cycle(warm));
+        state.stop_stream();
 
-        *self.stream.lock().unwrap_or_else(PoisonError::into_inner) = Some(task);
-    }
+        let task = self.handle.spawn(Arc::clone(self).cycle(warm, state.epoch));
 
-    fn cursor(&self) -> Option<Cursor> {
-        *self.cursor.lock().unwrap_or_else(PoisonError::into_inner)
+        state.stream = Some(task);
     }
 
     async fn cold_begin(self: &Arc<Self>) -> Result<Cursor, CoreError> {
@@ -98,11 +87,12 @@ impl Session {
         })
     }
 
-    async fn cycle(self: Arc<Self>, warm: bool) {
+    async fn cycle(self: Arc<Self>, warm: bool, epoch: u64) {
         let (mut warm, mut attempt) = (warm, 0u32);
 
         loop {
-            let begun = match self.cursor().filter(|_| warm) {
+            let saved = self.lock().cursor.filter(|_| warm);
+            let begun = match saved {
                 Some(cursor) => {
                     self.request_refresh(0);
                     Ok(cursor)
@@ -127,15 +117,24 @@ impl Session {
             };
 
             attempt = 0;
-            *self.cursor.lock().unwrap_or_else(PoisonError::into_inner) = Some(cursor);
-
             let Ok(transport) = self.transport() else {
                 return;
             };
+
+            {
+                let mut state = self.lock();
+
+                if state.epoch != epoch {
+                    return;
+                }
+
+                state.cursor = Some(cursor);
+            }
+
             let mut source = HttpSource::new(transport.transport);
             let end = run_stream(
                 &mut source,
-                &LiveEvents(self.clone()),
+                &LiveEvents(self.clone(), epoch),
                 cursor.journal,
                 cursor.seq,
             )

@@ -41,7 +41,7 @@ impl Session {
             return;
         }
 
-        let warm = self.cursor.lock().is_ok_and(|cursor| cursor.is_some());
+        let warm = self.lock().cursor.is_some();
         let http = HttpTransport::new(client, pairing.origin.clone(), token);
 
         let epoch = self.install(Some(Arc::new(Transport::Http(http))));

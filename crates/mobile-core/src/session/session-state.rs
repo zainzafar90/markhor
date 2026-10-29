@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
+
 use zenro_contract::block::ConversationSummary;
 use zenro_contract::usage_limits::AgentLimits;
 
@@ -9,6 +12,7 @@ use crate::ffi::ffi_records_inbox::InboxSnapshot;
 use crate::inbox::inbox_card::CardFacts;
 use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
+use crate::session::session_pinned::Cursor;
 use crate::wire::wire_transport::Transport;
 
 pub struct State {
@@ -22,6 +26,9 @@ pub struct State {
     pub link: u64,
     pub epoch: u64,
     pub transport: Option<Arc<Transport>>,
+    pub cursor: Option<Cursor>,
+    pub stream: Option<JoinHandle<()>>,
+    pub link_tx: watch::Sender<u64>,
     pub revision: u64,
     pub updating: bool,
     pub server_newer: bool,
@@ -40,6 +47,9 @@ impl State {
             link: 0,
             epoch: 0,
             transport: None,
+            cursor: None,
+            stream: None,
+            link_tx: watch::channel(0).0,
             revision: 0,
             updating: false,
             server_newer: false,
@@ -79,5 +89,20 @@ impl State {
         self.confirmed.clear();
         self.updating = false;
         self.server_newer = false;
+    }
+
+    pub fn stop_stream(&mut self) {
+        if let Some(task) = self.stream.take() {
+            task.abort();
+        }
+    }
+
+    pub fn begin_generation(&mut self, transport: Option<Arc<Transport>>) -> u64 {
+        self.stop_stream();
+        self.epoch += 1;
+        self.transport = transport;
+        self.invalidate_link();
+
+        self.epoch
     }
 }

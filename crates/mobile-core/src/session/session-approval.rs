@@ -9,10 +9,14 @@ use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_ask::ApprovalDetail;
 use crate::inbox::inbox_agent::agent_kind;
 use crate::inbox::inbox_ask::pending_approval;
-use crate::session::session_core::{Pinned, Session};
+use crate::session::session_core::Session;
 use crate::session::session_ids::{approval_id, conversation_id};
+use crate::session::session_pinned::{AllowTicket, Pinned, unless_cancelled};
 use crate::wire::wire_api_reads::{self as reads, PAGE_LIMIT};
 use crate::wire::wire_api_writes as writes;
+use crate::wire::wire_result::ApiResult;
+use zenro_contract::ids::ApprovalId;
+use zenro_contract::write::ApprovalReply;
 
 const NO_TITLE: &str = "Chat";
 
@@ -65,7 +69,7 @@ impl Session {
         })
     }
 
-    fn allow_ticket(&self, approval: &str) -> Result<Pinned, CoreError> {
+    pub(crate) fn allow_ticket(&self, approval: &str) -> Result<AllowTicket, CoreError> {
         let mut state = self.lock();
 
         if !state.take_confirmation(approval) {
@@ -76,10 +80,30 @@ impl Session {
 
         let transport = state.transport.clone().ok_or(CoreError::Unpaired)?;
 
-        Ok(Pinned {
-            transport,
-            epoch: state.epoch,
+        Ok(AllowTicket {
+            pinned: Pinned {
+                transport,
+                epoch: state.epoch,
+            },
+            issued_on: state.link,
+            cancelled: state.link_tx.subscribe(),
         })
+    }
+
+    pub(crate) async fn send_allow(
+        &self,
+        ticket: AllowTicket,
+        id: ApprovalId,
+    ) -> Option<(Pinned, ApiResult<ApprovalReply>)> {
+        let AllowTicket {
+            pinned,
+            issued_on,
+            mut cancelled,
+        } = ticket;
+        let send = writes::decide_approval(&pinned, id, Decision::Allow);
+        let result = unless_cancelled(issued_on, &mut cancelled, send).await?;
+
+        Some((pinned, result))
     }
 
     pub async fn decide_approval(
@@ -88,14 +112,27 @@ impl Session {
         allow: bool,
     ) -> Result<(), CoreError> {
         let id = approval_id(approval)?;
-        let (decision, transport) = if allow {
-            (Decision::Allow, self.allow_ticket(approval)?)
+        let (transport, result) = if allow {
+            let ticket = self.allow_ticket(approval)?;
+
+            match self.send_allow(ticket, id).await {
+                Some(sent) => sent,
+                None => {
+                    self.request_refresh(0);
+
+                    return Err(CoreError::invalid(
+                        "The connection changed; open the approval again.",
+                    ));
+                }
+            }
         } else {
             self.lock().confirmed.remove(approval);
 
-            (Decision::Deny, self.transport()?)
+            let transport = self.transport()?;
+            let result = writes::decide_approval(&transport, id, Decision::Deny).await;
+
+            (transport, result)
         };
-        let result = writes::decide_approval(&transport, id, decision).await;
 
         self.request_refresh(0);
 

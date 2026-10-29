@@ -1,2 +1,5 @@
 [bindings.kotlin]
 package_name = "local.zenro.mobile.core"
+
+[bindings.kotlin.rename]
+"CoreError.Rejected.message" = "detail"
