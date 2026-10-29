@@ -66,8 +66,8 @@ test("it animates only when seen, in focus and motion is welcome", () => {
   assert.equal(fieldAnimates({ ...play, reducedMotion: true }), false);
 });
 
-test("frames come at about twelve a second", () => {
+test("frames come at about twenty-four a second", () => {
   assert.equal(frameDue(0, null), true);
-  assert.equal(frameDue(50, 0), false);
-  assert.equal(frameDue(84, 0), true);
+  assert.equal(frameDue(30, 0), false);
+  assert.equal(frameDue(42, 0), true);
 });

@@ -1,3 +1,5 @@
+import { glareGain, NO_LIGHTS, pointerGain, type Lights } from "./field-light.ts";
+
 export type FieldPool = { x: number; y: number; r: number; hue: number; a: number };
 
 export type FieldClear = { x: number; y: number; rx: number; ry: number; k: number; p?: number };
@@ -96,24 +98,27 @@ export function cellLevel(
   col: number,
   row: number,
   t: number,
+  lights: Lights = NO_LIGHTS,
 ): { level: number; hue: number } {
   const x = (col + 0.5) * spec.cell;
   const y = (row + 0.5) * spec.cell;
   const { v, hue } = strongest(spec, x, y, t);
+  const lit = pointerGain(lights.pointer, x, y);
   const grain = 0.7 + 0.6 * noise(x / 70 + t * 0.15, y / 70, 7);
-  const level = Math.min(1, cleared(spec, x, y, (v + spec.base) * grain));
+  const sheen = glareGain(lights.glare, x, y) * (0.5 + v * 4);
+  const level = Math.min(1, cleared(spec, x, y, (v + spec.base + lit) * grain + sheen));
 
-  return { level, hue };
+  return { level, hue: lit > v ? 0 : hue };
 }
 
-export function buildFrame(spec: FieldSpec, t: number): FieldFrame {
+export function buildFrame(spec: FieldSpec, t: number, lights: Lights = NO_LIGHTS): FieldFrame {
   const size = spec.cols * spec.rows;
   const step = new Uint8Array(size);
   const hue = new Uint8Array(size);
 
   for (let row = 0; row < spec.rows; row++) {
     for (let col = 0; col < spec.cols; col++) {
-      const cell = cellLevel(spec, col, row, t);
+      const cell = cellLevel(spec, col, row, t, lights);
       const at = row * spec.cols + col;
 
       hue[at] = cell.hue;

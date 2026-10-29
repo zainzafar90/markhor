@@ -1,6 +1,6 @@
 import type { FieldClear, FieldPool, FieldSpec } from "./field-frame.ts";
 
-export type FieldVariant = "welcome" | "done" | "dock";
+export type FieldVariant = "welcome" | "done";
 
 export const HUE_ROLES = ["--accent-tint", "--tone-blue", "--tone-orange", "--text-muted"] as const;
 
@@ -17,12 +17,12 @@ type Layout = {
 const LAYOUTS: Record<FieldVariant, Layout> = {
   welcome: {
     board: { w: 1440, h: 900 },
-    base: 0.07,
-    alpha: 1,
+    base: 0.035,
+    alpha: 0.55,
     pools: [
-      { x: 720, y: 290, r: 260, hue: 0, a: 0.32 },
-      { x: 540, y: 220, r: 520, hue: 1, a: 0.2 },
-      { x: 960, y: 520, r: 560, hue: 0, a: 0.14 },
+      { x: 720, y: 290, r: 260, hue: 0, a: 0.16 },
+      { x: 540, y: 220, r: 520, hue: 1, a: 0.1 },
+      { x: 960, y: 520, r: 560, hue: 0, a: 0.07 },
     ],
     clears: [
       { x: 720, y: 600, rx: 430, ry: 150, k: 0.95, p: 2 },
@@ -31,27 +31,17 @@ const LAYOUTS: Record<FieldVariant, Layout> = {
   },
   done: {
     board: { w: 1094, h: 884 },
-    base: 0.07,
-    alpha: 1,
+    base: 0.035,
+    alpha: 0.55,
     pools: [
-      { x: 120, y: 820, r: 460, hue: 2, a: 0.42 },
-      { x: 1060, y: 760, r: 420, hue: 3, a: 0.32 },
-      { x: 547, y: 200, r: 300, hue: 0, a: 0.18 },
+      { x: 120, y: 820, r: 460, hue: 2, a: 0.2 },
+      { x: 1060, y: 760, r: 420, hue: 3, a: 0.16 },
+      { x: 547, y: 200, r: 300, hue: 0, a: 0.09 },
     ],
     clears: [
       { x: 547, y: 600, rx: 420, ry: 220, k: 0.95 },
       { x: 547, y: 200, rx: 300, ry: 110, k: 0.7, p: 2 },
     ],
-  },
-  dock: {
-    board: { w: 820, h: 218 },
-    base: 0.03,
-    alpha: 0.7,
-    pools: [
-      { x: 150, y: 70, r: 230, hue: 2, a: 0.34 },
-      { x: 330, y: 40, r: 200, hue: 3, a: 0.24 },
-    ],
-    clears: [{ x: 410, y: 130, rx: 320, ry: 60, k: 0.8 }],
   },
 };
 

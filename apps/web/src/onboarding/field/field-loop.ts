@@ -1,4 +1,4 @@
-export const FIELD_FPS = 12;
+export const FIELD_FPS = 24;
 
 export type FieldPlay = {
   hidden: boolean;
