@@ -12,6 +12,8 @@ pub mod receipt;
 pub mod resolve;
 #[path = "command-send-again.rs"]
 pub mod send_again;
+#[path = "command-send-again-load.rs"]
+pub mod send_again_load;
 #[path = "command-status.rs"]
 pub mod status;
 #[path = "command-steer.rs"]

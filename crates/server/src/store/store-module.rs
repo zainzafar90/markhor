@@ -6,6 +6,9 @@ pub mod handle;
 pub mod lock;
 #[path = "store-migrate.rs"]
 pub mod migrate;
+#[cfg(test)]
+#[path = "store-migrate-rollback-tests.rs"]
+mod migrate_rollback_tests;
 #[path = "store-migrate-v22-on.rs"]
 pub mod migrate_v22_on;
 #[path = "store-open.rs"]

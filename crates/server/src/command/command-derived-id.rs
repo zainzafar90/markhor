@@ -1,5 +1,14 @@
 use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
+use zenro_contract::ids::CommandId;
+
+pub const AFTER_UNKNOWN: &[u8] = b"zenro-send-again";
+pub const AFTER_FAILED: &[u8] = b"zenro-retry-failed";
+
+/* web retry derives the same id */
+pub fn derive_command_id(domain: &[u8], original: CommandId) -> CommandId {
+    CommandId(uuid_from_digest(domain, &[original.0.as_bytes()]))
+}
 
 /* callers frame their parts */
 pub fn uuid_from_digest(domain: &[u8], parts: &[&[u8]]) -> Uuid {
@@ -39,5 +48,19 @@ mod tests {
 
         assert_ne!(base, uuid_from_digest(b"d", &[b"b", b"a"]));
         assert_ne!(base, uuid_from_digest(b"e", &[b"a", b"b"]));
+    }
+
+    #[test]
+    fn known_answers_match_the_web_derivation() {
+        let original = CommandId(Uuid::parse_str("01890a5d-ac96-774b-bcce-b302099a8057").unwrap());
+
+        assert_eq!(
+            derive_command_id(AFTER_FAILED, original).to_string(),
+            "cf02380f-ea2b-8147-b397-3d4bd385a4f8"
+        );
+        assert_eq!(
+            derive_command_id(AFTER_UNKNOWN, original).to_string(),
+            "8149fedc-aa76-85d8-8e6c-38e681333b44"
+        );
     }
 }
