@@ -18,6 +18,13 @@ class ChatResolveTest {
     }
 
     @Test
+    fun anInterruptedRunOffersRetryAndAReplacedOriginOffersNoSendAgain() {
+        assertEquals(listOf(SendResolution.RETRY), rowResolutions(SendState.INTERRUPTED))
+        assertEquals(listOf(SendResolution.MARK_DONE, SendResolution.CANCEL), rowResolutions(SendState.UNKNOWN_REPLACED))
+        assertEquals("Run interrupted", sendStateWord(SendState.INTERRUPTED)?.first)
+    }
+
+    @Test
     fun dispatchUnknownOffersMarkDoneSendAgainAndCancel() {
         val expected = listOf(SendResolution.MARK_DONE, SendResolution.SEND_AS_NEW, SendResolution.CANCEL)
 
