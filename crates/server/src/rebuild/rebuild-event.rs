@@ -78,8 +78,9 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::WorktreeCreated(_)
         | Event::WorktreeStateChanged(_)
         | Event::WorktreePublished(_)
+        | Event::ConversationFolderChanged(_)
         | Event::UsageLimitsObserved(_)) => {
-            replay_chat_workspace(conn, conversation, &envelope.at, event)
+            replay_chat_workspace(conn, conversation, &envelope.at, envelope.seq, event)
         }
         event @ (Event::ConversationAgentSwitched(_) | Event::RunHandoff(_)) => {
             replay_handoff_event(conn, &row, event)

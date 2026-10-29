@@ -1,3 +1,4 @@
+import { estimateFor } from "./transcript-row-estimate.ts";
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
@@ -10,15 +11,6 @@ import { useSettledOverscan } from "./use-settled-overscan.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
 const LOAD_OLDER_DISTANCE_PX = 800;
-
-const ESTIMATES: Record<string, number> = {
-  cmd: 72,
-  txt: 140,
-  rsn: 44,
-  tool: 48,
-  run: 12,
-  apr: 150,
-};
 
 type Anchor = { blockId: string; offset: number; firstKey: string | undefined };
 
@@ -33,16 +25,6 @@ export type TranscriptScroll = {
   onScroll(): void;
   unstick(): void;
 };
-
-const GROUP_HEAD_ESTIMATE = 30;
-
-function estimateFor(row: TranscriptRow | undefined): number {
-  if (row?.kind === "group" || row?.kind === "rewound") {
-    return GROUP_HEAD_ESTIMATE;
-  }
-
-  return ESTIMATES[row === undefined ? "" : (firstBlockId(row).split(":")[0] ?? "")] ?? 80;
-}
 
 const anchorId = firstBlockId;
 

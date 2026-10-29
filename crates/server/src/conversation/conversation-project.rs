@@ -1,29 +1,16 @@
 use std::path::Path;
 
-use rusqlite::Connection;
 use zenro_adapter_fake::Point;
-use zenro_contract::acp_agent::AcpAgentId;
-use zenro_contract::event::Event;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::WorktreeId;
-use zenro_contract::project::Project;
-use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::conversation::acp::acp_choice;
-use crate::conversation::create::{
-    CreateContext, DEFAULT_MODEL, Stored, chat_event, insert, reply,
-};
+use crate::conversation::create::CreateContext;
 use crate::conversation::existing::{replay, require_enabled};
-use crate::conversation::settings::requested_subagents;
-use crate::journal::append::{append, now};
+pub use crate::conversation::project_insert::insert_project_chat;
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
-use crate::scripts::process::ScriptJob;
-use crate::scripts::start::begin_setup;
-use crate::store::open::EnvironmentMeta;
-use crate::worktree::add::{AddedWorktree, add_worktree};
-use crate::worktree::row::insert_worktree;
+use crate::worktree::add::{AddRequest, add_worktree};
+use crate::worktree::config::{env_copy_of, load_config};
 
 /* worktree: git first, then one transaction */
 pub async fn create_project_chat(
@@ -43,7 +30,7 @@ pub async fn create_project_chat(
 
     let meta = ctx.store.meta();
     let lookup = body.clone();
-    let (project, harness, earlier) = ctx
+    let (project, harness, earlier, config, copy_paths) = ctx
         .store
         .read(move |conn| {
             let Some(stored) = find_project(conn, project_id)? else {
@@ -56,7 +43,13 @@ pub async fn create_project_chat(
                 return Err(OpError::not_found("project not found"));
             }
 
-            Ok((stored.project, harness, earlier))
+            Ok((
+                stored.project,
+                harness,
+                earlier,
+                load_config(conn)?,
+                env_copy_of(conn, project_id)?,
+            ))
         })
         .await?;
 
@@ -68,10 +61,49 @@ pub async fn create_project_chat(
 
     let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
 
-    let added = match body.mode.unwrap_or(ConversationMode::InFolder) {
+    let mode = body.mode.unwrap_or(ConversationMode::InFolder);
+
+    if mode != ConversationMode::Worktree && (body.base.is_some() || body.reuse_worktree.is_some())
+    {
+        return Err(OpError::invalid(
+            "base and reuse_worktree need mode worktree",
+        ));
+    }
+
+    let _reuse_lock =
+        match crate::worktree::reuse::admit_reuse(ctx.worktrees, body.reuse_worktree, project_id)
+            .await
+        {
+            Ok(guard) => guard,
+            Err(error) => {
+                let retry = body.clone();
+
+                if let Some(reply) = ctx
+                    .store
+                    .read(move |conn| replay(conn, meta, &retry, harness))
+                    .await?
+                {
+                    return Ok(reply);
+                }
+
+                return Err(error);
+            }
+        };
+
+    let added = match mode {
         ConversationMode::InFolder => None,
+        ConversationMode::Worktree if body.reuse_worktree.is_some() => None,
         ConversationMode::Worktree => {
-            let added = add_worktree(Path::new(&project.path), body.conversation_id).await?;
+            let request = AddRequest {
+                project: Path::new(&project.path),
+                project_id,
+                conversation_id: body.conversation_id,
+                title: body.title.as_deref(),
+                base: body.base.as_deref(),
+                config: &config,
+                copy_paths: &copy_paths,
+            };
+            let added = add_worktree(request).await?;
 
             ctx.barriers.reach(Point::AfterWorktreeAdd).await;
 
@@ -79,78 +111,56 @@ pub async fn create_project_chat(
         }
     };
 
+    let admission = added
+        .as_ref()
+        .map(|added| added.folder.clone())
+        .unwrap_or_else(|| project.path.clone());
+    let rollback = added.clone().filter(|added| added.created);
+    let project_path = project.path.clone();
     let scripts = ctx.scripts.clone();
-    let (reply, _) = ctx
-        .store
-        .write_then(
-            move |tx| {
-                if let Some(reply) = replay(tx, meta, &body, harness)? {
-                    return Ok((reply, None));
-                }
+    let reusing = body.reuse_worktree.is_some();
+    let writing = ctx.store.write_then(
+        move |tx| {
+            if let Some(reply) = replay(tx, meta, &body, harness)? {
+                return Ok((reply, None));
+            }
 
-                live_project(tx, project_id)?;
+            live_project(tx, project_id)?;
 
-                insert_project_chat(tx, meta, (&body, harness, acp_agent), title, project, added)
-            },
-            /* after commit; failure never blocks the chat */
-            move |(_, setup)| {
-                if let Some(job) = setup {
-                    scripts.launch(job.clone());
-                }
-            },
-        )
-        .await?;
-
-    Ok(reply)
-}
-
-/* rows and events for one project chat; never commits */
-pub fn insert_project_chat(
-    tx: &Connection,
-    meta: EnvironmentMeta,
-    (body, harness, acp_agent): (&CreateConversation, Harness, Option<AcpAgentId>),
-    title: String,
-    project: Project,
-    added: Option<AddedWorktree>,
-) -> Result<(ConversationCreatedReply, Option<ScriptJob>), OpError> {
-    let at = now(tx)?;
-    let facts = added.map(|added| WorktreeFacts {
-        worktree_id: WorktreeId::new_v7(),
-        project_id: project.project_id,
-        kind: WorktreeKind::Folder,
-        path: added.folder,
-        branch: added.branch,
-        base_branch: added.base_branch,
-        base_commit: added.base_commit,
-    });
-    let stored = Stored {
-        title,
-        cwd: facts
-            .as_ref()
-            .map_or(project.path, |facts| facts.path.clone()),
-        default_model: DEFAULT_MODEL.to_owned(),
-        harness,
-        project_id: Some(project.project_id),
-        worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
-        subagents: requested_subagents(body, harness),
-        acp_agent: acp_agent.clone(),
-        account_id: None,
+            insert_project_chat(tx, meta, (&body, harness, acp_agent), title, project, added)
+        },
+        /* after commit; failure never blocks the chat */
+        move |(_, setup)| {
+            if let Some(job) = setup {
+                scripts.launch(job.clone());
+            }
+        },
+    );
+    let result = if reusing {
+        writing.await
+    } else {
+        ctx.worktrees
+            .folders
+            .admit_folders(async { Ok(vec![admission]) }, writing)
+            .await
+            .and_then(|result| result)
     };
 
-    insert(tx, meta, body, &stored, &at)?;
+    let (reply, _) = match result {
+        Ok(reply) => reply,
+        Err(error) => {
+            if let Some(added) = rollback {
+                crate::worktree::add_rollback::rollback_created(
+                    ctx.worktrees,
+                    Path::new(&project_path),
+                    &added,
+                )
+                .await?;
+            }
 
-    let mut setup = None;
+            return Err(error);
+        }
+    };
 
-    if let Some(facts) = facts {
-        insert_worktree(tx, body.conversation_id, &facts, &at)?;
-        append(
-            tx,
-            meta,
-            &at,
-            chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
-        )?;
-        setup = begin_setup(tx, body.conversation_id)?;
-    }
-
-    Ok((reply(meta, body.conversation_id, false, stored), setup))
+    Ok(reply)
 }

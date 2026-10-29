@@ -6,6 +6,8 @@ pub mod archive;
 pub mod controls;
 #[path = "conversation-create.rs"]
 pub mod create;
+#[path = "conversation-event.rs"]
+pub mod event;
 #[path = "conversation-existing.rs"]
 pub mod existing;
 #[path = "chat-folder.rs"]
@@ -22,6 +24,8 @@ pub mod marks_row;
 pub mod marks_rule;
 #[path = "conversation-project.rs"]
 pub mod project;
+#[path = "conversation-project-insert.rs"]
+pub mod project_insert;
 #[path = "conversation-rename.rs"]
 pub mod rename;
 #[path = "conversation-settings.rs"]
@@ -38,3 +42,6 @@ pub mod settings_values;
 pub mod status;
 #[path = "conversation-title.rs"]
 pub mod title;
+
+#[path = "conversation-unarchive.rs"]
+pub mod unarchive;

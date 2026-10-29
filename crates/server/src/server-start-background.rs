@@ -13,7 +13,8 @@ use crate::schedule::timer::run_schedule_loop;
 use crate::server_app::App;
 use crate::transfer::recover::keep_resolving;
 use crate::warm::reaper::reap_warm_chats;
-use crate::worktree::reconcile::reconcile_at_boot;
+use crate::worktree::ctx::WorktreeCtx;
+use crate::worktree::maintenance::maintain_worktrees;
 
 /* the schedule loop is awaited at shutdown */
 pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> JoinHandle<()> {
@@ -35,6 +36,7 @@ pub struct Workers {
 
 pub fn spawn_workers(
     dispatcher: Arc<Dispatcher>,
+    worktree_ctx: WorktreeCtx,
     asked: Vec<Asked>,
     reconcile_timeout: Duration,
     shutdown: watch::Receiver<bool>,
@@ -45,11 +47,7 @@ pub fn spawn_workers(
         scheduler: dispatcher.scheduler.clone(),
         timeout: reconcile_timeout,
     };
-    let worktrees = reconcile_at_boot(
-        dispatcher.store.clone(),
-        dispatcher.barriers.clone(),
-        dispatcher.folder_locks.clone(),
-    );
+    let worktrees = maintain_worktrees(worktree_ctx, shutdown.clone());
     let reaper = reap_warm_chats(dispatcher.warm.clone(), shutdown.clone());
 
     Workers {
@@ -58,4 +56,18 @@ pub fn spawn_workers(
         scheduler: tokio::spawn(run_scheduler(dispatcher, shutdown)),
         reaper: tokio::spawn(reaper),
     }
+}
+
+pub fn start_previews(
+    local_only: bool,
+    bind: std::net::SocketAddr,
+    data_dir: &std::path::Path,
+    shutdown: watch::Receiver<bool>,
+) -> crate::preview::registry::Previews {
+    crate::preview::registry::Previews::new(
+        local_only.then_some(bind.ip()),
+        data_dir.to_path_buf(),
+        crate::preview::slot::Limits::default(),
+        shutdown,
+    )
 }

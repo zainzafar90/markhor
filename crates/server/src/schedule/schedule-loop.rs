@@ -8,8 +8,8 @@ use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 use crate::schedule::claim::{Claim, claim_timer};
 use crate::schedule::notice::send_notice;
+use crate::schedule::pending::recover;
 use crate::schedule::send::send_claimed;
-use crate::schedule::settle::{fail_pending, sync_open_runs};
 use crate::server_app::App;
 
 /* wall-clock checks catch a sleeping Mac */
@@ -128,20 +128,6 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
             Wait::Until(until_boundary(seconds.unsigned_abs())?)
         }
     })
-}
-
-/* at boot every pending run is stale */
-async fn recover(app: &Arc<App>) -> Result<(), OpError> {
-    let (failed, settled) = app
-        .store
-        .write(|tx| Ok((fail_pending(tx, "server restarted")?, sync_open_runs(tx)?)))
-        .await?;
-
-    if failed + settled > 0 {
-        tracing::info!(failed, settled, "settled scheduled runs at boot");
-    }
-
-    Ok(())
 }
 
 pub async fn run_schedule_loop(app: Arc<App>) {

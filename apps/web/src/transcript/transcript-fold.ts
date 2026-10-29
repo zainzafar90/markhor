@@ -6,6 +6,7 @@ import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-a
 import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
+import { foldFolderChanged } from "./transcript-fold-folder.ts";
 import { foldHandoff } from "./transcript-fold-handoff.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
 import { foldRewindUndone, foldRewound } from "./transcript-fold-rewind.ts";
@@ -141,6 +142,9 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     }
     case "run.handoff": {
       return foldHandoff(event, lookup);
+    }
+    case "conversation.folder_changed": {
+      return foldFolderChanged(event, lookup);
     }
     case "conversation.message_imported": {
       return foldImported(event, lookup);

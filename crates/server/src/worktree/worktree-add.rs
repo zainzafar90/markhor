@@ -1,13 +1,18 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{ConversationId, ProjectId};
 use zenro_contract::reply::ErrorCode;
+use zenro_contract::worktree_base::BaseFetch;
 
-use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
-use crate::git::repo::{commit_of, common_dir, current_branch, git, require_repo};
+use crate::git::repo::{common_dir, current_branch, git};
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
+use crate::worktree::base::{ResolvedBase, resolve_base};
+use crate::worktree::branch_name::short_id;
+use crate::worktree::config::WorktreeConfig;
+use crate::worktree::env_copy::CopyReport;
+use crate::worktree::root::folder_for as root_folder;
 
 const EXCLUDE_LINE: &str = ".zenro-worktrees/";
 
@@ -19,12 +24,23 @@ pub struct AddedWorktree {
     pub base_commit: String,
     /* false: an earlier attempt made the folder and this call only reused it */
     pub created: bool,
+    pub fetch: Option<BaseFetch>,
+    pub copy: Option<CopyReport>,
 }
 
-pub fn branch_for(conversation_id: ConversationId) -> String {
-    let hex = conversation_id.0.simple().to_string();
+pub struct AddRequest<'a> {
+    pub project: &'a Path,
+    pub project_id: ProjectId,
+    pub conversation_id: ConversationId,
+    pub title: Option<&'a str>,
+    pub base: Option<&'a str>,
+    pub config: &'a WorktreeConfig,
+    pub copy_paths: &'a [String],
+}
 
-    format!("zenro/{}", &hex[hex.len() - 12..])
+/* an in-folder chat's pr branch */
+pub fn branch_for(conversation_id: ConversationId) -> String {
+    format!("zenro/{}", short_id(conversation_id))
 }
 
 pub fn folder_for(project: &Path, conversation_id: ConversationId) -> PathBuf {
@@ -33,69 +49,66 @@ pub fn folder_for(project: &Path, conversation_id: ConversationId) -> PathBuf {
         .join(conversation_id.to_string())
 }
 
-pub async fn base_of(project: &Path) -> Result<(String, String), OpError> {
-    require_repo(project).await?;
-
-    let Some(base_branch) = current_branch(project).await? else {
-        return Err(OpError::invalid(
-            "the project has a detached HEAD; check out a branch first",
-        ));
-    };
-    let base_commit = commit_of(project, "HEAD").await?;
-
-    Ok((base_branch, base_commit))
-}
-
 /* git first; a crash leaves an untracked folder */
-pub async fn add_worktree(
-    project: &Path,
-    conversation_id: ConversationId,
-) -> Result<AddedWorktree, OpError> {
-    let (base_branch, mut base_commit) = base_of(project).await?;
-    let branch = branch_for(conversation_id);
-    let folder = folder_for(project, conversation_id);
+pub async fn add_worktree(request: AddRequest<'_>) -> Result<AddedWorktree, OpError> {
+    let project = request.project;
+    let base = resolve_base(project, request.base).await?;
+    let folder = root_folder(
+        project,
+        request.project_id,
+        request.conversation_id,
+        request.config,
+    )?;
 
     exclude_worktrees(project).await?;
 
-    let created = !folder.exists();
-
-    if !created {
-        if !adoptable(&folder, &branch).await {
-            return Err(OpError::rejected(
-                ErrorCode::GitFailed,
-                "the worktree folder exists and is not this chat's branch",
-            ));
-        }
-
-        base_commit = git(project, &["merge-base", &base_branch, &branch]).await?;
-    } else {
-        let target = path_text(&folder)?;
-
-        run_ok(
-            Tool::Git,
-            project,
-            &["worktree", "add", "-b", &branch, &target, "HEAD"],
-            PUBLISH_STEP,
-        )
-        .await?;
-    }
-
-    let folder = std::fs::canonicalize(&folder)
+    let created = !folder.path()?.exists();
+    let (branch, base_commit) = match created {
+        true => (
+            crate::worktree::create::create(&request, &base, &folder).await?,
+            base.commit.clone(),
+        ),
+        false => adopt(project, &folder.path()?, &base).await?,
+    };
+    let target = folder.folder()?;
+    let folder = target
+        .current_path()
         .map_err(|error| OpError::Persistence(format!("worktree folder: {error}")))?;
+    let copy = created.then(|| {
+        crate::worktree::env_copy::copy_env_to_pinned(project, &target, request.copy_paths)
+    });
 
     Ok(AddedWorktree {
         folder: path_text(&folder)?,
         branch,
-        base_branch,
+        base_branch: base.name,
         base_commit,
         created,
+        fetch: base.fetch,
+        copy,
     })
 }
 
 /* a retry after a crash reuses its folder */
-async fn adoptable(folder: &Path, branch: &str) -> bool {
-    folder.join(".git").is_file()
-        && matches!(current_branch(folder).await, Ok(Some(found)) if found == branch)
+async fn adopt(
+    project: &Path,
+    folder: &Path,
+    base: &ResolvedBase,
+) -> Result<(String, String), OpError> {
+    let found = match folder.join(".git").is_file() {
+        true => current_branch(folder).await.ok().flatten(),
+        false => None,
+    };
+    let Some(branch) = found else {
+        return Err(OpError::rejected(
+            ErrorCode::GitFailed,
+            "the worktree folder exists and is not a worktree",
+        ));
+    };
+
+    let commit = git(project, &["merge-base", &base.name, &branch]).await?;
+
+    Ok((branch, commit))
 }
 
 /* info/exclude, never the project's .gitignore */

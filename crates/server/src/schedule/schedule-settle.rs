@@ -78,10 +78,10 @@ pub fn sync_open_runs(conn: &Connection) -> Result<usize, OpError> {
 pub fn fail_pending(conn: &Connection, reason: &str) -> Result<usize, OpError> {
     let sql = format!(
         "UPDATE schedule_runs SET state = 'failed', reason = ?1, ended_at = {NOW_SECONDS}
-         WHERE state = 'pending'"
+         WHERE state = 'pending' AND reason IS NOT ?2"
     );
 
-    Ok(conn.execute(&sql, [reason])?)
+    Ok(conn.execute(&sql, [reason, crate::schedule::pending::FOLDER_BUSY])?)
 }
 
 /* only a pending run can fail to send */
@@ -101,7 +101,7 @@ pub fn mark_queued(
     conversation_id: zenro_contract::ids::ConversationId,
 ) -> Result<(), OpError> {
     let changed = conn.execute(
-        "UPDATE schedule_runs SET state = 'queued', command_id = ?2, conversation_id = ?3
+        "UPDATE schedule_runs SET state = 'queued', command_id = ?2, conversation_id = ?3, reason = NULL
          WHERE run_id = ?1 AND state = 'pending'",
         params![
             run_id.to_string(),

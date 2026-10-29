@@ -88,46 +88,51 @@ pub async fn commit_inbox(
     let data_dir = app.data_dir.clone();
     let folder = inbox.folder;
 
+    let admission: Vec<String> = folder.iter().map(|folder| folder.path.clone()).collect();
+
     let status = app
-        .store
-        .write(move |tx| {
-            if staged_count(tx, tid)? != commit.expected_blocks {
-                return Err(OpError::invalid(
-                    "the staged blocks are not the expected count",
-                ));
-            }
+        .folder_locks
+        .admit_folders(
+            async { Ok(admission) },
+            app.store.write(move |tx| {
+                if staged_count(tx, tid)? != commit.expected_blocks {
+                    return Err(OpError::invalid(
+                        "the staged blocks are not the expected count",
+                    ));
+                }
 
-            if !set_state(tx, tid, &[InboxState::Applied], InboxState::Committed)? {
-                return Err(OpError::rejected(
-                    ErrorCode::TransferIdConflict,
-                    "this move was settled by another request",
-                ));
-            }
+                if !set_state(tx, tid, &[InboxState::Applied], InboxState::Committed)? {
+                    return Err(OpError::rejected(
+                        ErrorCode::TransferIdConflict,
+                        "this move was settled by another request",
+                    ));
+                }
 
-            let ctx = Ctx {
-                meta,
-                tid,
-                chat: begin.conversation_id,
-                begin: &begin,
-                folder: folder.as_ref(),
-                data_dir: &data_dir,
-                at: now(tx)?,
-            };
+                let ctx = Ctx {
+                    meta,
+                    tid,
+                    chat: begin.conversation_id,
+                    begin: &begin,
+                    folder: folder.as_ref(),
+                    data_dir: &data_dir,
+                    at: now(tx)?,
+                };
 
-            create_chat(tx, &ctx)?;
-            insert_attachment_rows(tx, &ctx)?;
+                create_chat(tx, &ctx)?;
+                insert_attachment_rows(tx, &ctx)?;
 
-            let moved = move_blocks(tx, &ctx)?;
+                let moved = move_blocks(tx, &ctx)?;
 
-            move_queue(tx, &ctx, &adapters)?;
-            mark_moved_in(tx, &ctx, moved.total)?;
-            move_bookmarks(tx, &ctx, &moved)?;
-            move_marks(tx, &ctx)?;
-            clear_rows(tx, tid)?;
+                move_queue(tx, &ctx, &adapters)?;
+                mark_moved_in(tx, &ctx, moved.total)?;
+                move_bookmarks(tx, &ctx, &moved)?;
+                move_marks(tx, &ctx)?;
+                clear_rows(tx, tid)?;
 
-            status_of(tx, meta.environment_id, tid)
-        })
-        .await?;
+                status_of(tx, meta.environment_id, tid)
+            }),
+        )
+        .await??;
 
     remove_transfer_dir(&app.data_dir, tid).await?;
     tracing::info!(transfer = %tid, "moved chat committed");

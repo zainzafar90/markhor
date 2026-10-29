@@ -15,7 +15,7 @@ use crate::command::decline::decline_pending;
 use crate::command::receipt::{find_receipt, insert_receipt};
 use crate::command::status::{command_status, status_text};
 use crate::command::target::{load_conversation, validate_harness, validate_shape};
-use crate::command::wake::{Placement, Wake, place_command, wake};
+use crate::command::wake::{Placement, Wake, place_command};
 use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::handoff::admit::admit_first_send;
@@ -31,6 +31,7 @@ pub struct SubmitContext {
     pub adapters: Arc<Adapters>,
     pub scheduler: Arc<Notify>,
     pub active_runs: Arc<ActiveRuns>,
+    pub folders: Arc<crate::dispatch::folder_locks::FolderLocks>,
 }
 
 pub struct Accepted {
@@ -38,26 +39,7 @@ pub struct Accepted {
     pub wake: Wake,
 }
 
-pub async fn submit_command(
-    ctx: &SubmitContext,
-    conversation_id: ConversationId,
-    body: SubmitCommand,
-) -> Result<AcceptedReply, OpError> {
-    let meta = ctx.store.meta();
-    let adapters = ctx.adapters.clone();
-    let scheduler = ctx.scheduler.clone();
-    let active_runs = ctx.active_runs.clone();
-
-    let accepted = ctx
-        .store
-        .write_then(
-            move |tx| accept(tx, meta, &adapters, conversation_id, &body),
-            move |accepted: &Accepted| wake(&accepted.wake, &scheduler, &active_runs),
-        )
-        .await?;
-
-    Ok(accepted.reply)
-}
+pub use crate::command::submit_run::submit_command;
 
 /* identity resolves before kind and shape checks */
 pub fn accept(
@@ -92,6 +74,8 @@ pub fn accept(
             wake: Wake::Nothing,
         });
     }
+
+    crate::worktree::move_state::require_settled(tx, conversation_id)?;
 
     validate_shape(body)?;
 

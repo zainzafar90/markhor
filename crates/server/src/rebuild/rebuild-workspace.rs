@@ -1,11 +1,12 @@
 use rusqlite::{Connection, params};
 use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::ids::{ConversationId, ProjectId};
+use zenro_contract::ids::{ConversationId, ProjectId, Seq};
 
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::project::row::{insert_project, update_project};
 use crate::usage::limits_record::store_limits;
+use crate::worktree::folder::{store_divider, store_folder};
 use crate::worktree::row::{insert_worktree, store_pr, store_state};
 
 /* projects, references, worktrees and archive state */
@@ -44,6 +45,7 @@ pub fn replay_chat_workspace(
     conn: &Connection,
     conversation: ConversationId,
     at: &str,
+    seq: Seq,
     event: Event,
 ) -> Result<(), OpError> {
     match event {
@@ -57,6 +59,11 @@ pub fn replay_chat_workspace(
             published.pr_url.as_deref(),
             published.pr_number,
         ),
+        Event::ConversationFolderChanged(change) => {
+            store_folder(conn, conversation, &change.cwd, change.worktree_id)?;
+
+            store_divider(conn, conversation, seq, &change)
+        }
         _ => Err(OpError::Persistence(
             "not a chat workspace event".to_owned(),
         )),

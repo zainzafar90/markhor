@@ -33,6 +33,7 @@ use crate::terminal::registry::Terminals;
 use crate::transfer::running::Running;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
+use crate::worktree::ctx::WorktreeCtx;
 
 pub struct App {
     pub store: Store,
@@ -71,6 +72,7 @@ pub struct App {
     pub local_only: bool,
     pub mcp: McpSessions,
     pub transfers: Running,
+    pub worktrees: WorktreeCtx,
 }
 
 impl App {

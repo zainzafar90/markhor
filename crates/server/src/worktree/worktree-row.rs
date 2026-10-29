@@ -160,7 +160,7 @@ pub fn change_state(
 ) -> Result<bool, OpError> {
     let current = find_worktree(conn, worktree.worktree_id)?.map(|row| row.state);
 
-    if current == Some(state) || current.is_none() {
+    if current == Some(state) || current.is_none() || current == Some(WorktreeState::Removed) {
         return Ok(false);
     }
 

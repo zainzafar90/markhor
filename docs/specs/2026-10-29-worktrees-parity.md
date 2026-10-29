@@ -32,7 +32,7 @@ Source: T3 `server/src/project/WorktreeSetupTracker.ts`, `ProjectSetupScriptRunn
 **B7 (Must). Branch chip in three places.** Deck card, chat header and Details panel show one chip: branch, base, ahead/behind, dirty dot, PR number, state (active/merged/kept). Click copies the branch; the header chip also opens rename (B3) and "open folder". Local-checkout chats show the current branch with no worktree icon.
 Source: T3 `web/src/components/BranchToolbar.tsx`, `sidebar/SidebarThreadRow.tsx`, `ThreadStatusIndicators.tsx`, `Sidebar.logic.ts`. Zeron `crates/ui/src/shell.rs`, `pull_requests.rs`. Zenro: sidebar mark only (`chat-row-line.tsx:101`); `pane-header-ship.tsx:31` has base only; `deck/deck-model.ts` has `branch` but the card does not render it.
 
-**B8 (Must). Never lose work.** Removal (manual or automatic) is refused with reasons if: uncommitted or untracked files, unpushed commits, a run active, another open chat on it, a terminal open inside it, or ahead of base with no PR/merge (automatic only). Reasons are shown together. "Force remove" exists only for manual, behind a typed confirm that names the file count and commits that would be lost, and first writes a recovery ref `refs/zenro/recovered/<branch>` so commits survive.
+**B8 (Must). Never lose work.** Removal (manual or automatic) is refused with reasons if: uncommitted, untracked or ignored files, unpushed commits, a run active, another open chat on it, a terminal open inside it, or ahead of base with no PR/merge (automatic only). Reasons are shown together. "Force remove" exists only for manual, behind a typed confirm that names the file count and commits that would be lost, and first writes a recovery ref `refs/zenro/recovered/<branch>` so commits survive. Ignored files block both normal and force removal until preserved elsewhere; Git counts and recovery refs cannot recover them.
 Source: Zenro already has the first four (`worktree-remove.rs:105-120`, `worktree-cleanup.rs:15`). T3 terminal guard `server/src/storageCleanup.ts:243-253` and settle grace `:70-71`; T3 integrated check `:185-193,887-893`. Zenro lacks the terminal check and recovery ref.
 
 **B9 (Must). Merged / stale detection.** Merged = branch is an ancestor of base, or `gh pr view` is MERGED, or PR head SHA equals the worktree head and base matches (squash merges). Stale = no commits and no file change for N days (default 14) and not merged. A worktree created less than 1 hour ago with no chat row yet is never treated as orphaned.
@@ -98,3 +98,36 @@ Real-git tests in `crates/server/src/worktree/`: base from remote branch; detach
 10. **Project actions with settle trigger** (script runs when a chat settles): `web/src/components/settings/ProjectActionsSettings.tsx`, `ProjectSetupScriptRunner.ts:59`.
 
 Zeron note: its UI crates list worktree and change-request views (`comet/crates/ui/src/change_requests.rs`, `pull_requests.rs`, `pickers.rs`) but no server-side cleanup or base picker was found in a brief check; T3 is the bar.
+
+## Worktree wire compatibility and owner policy
+
+Clients opt into the worktree extensions with `X-Zenro-Worktrees: 1` on HTTP and
+SSE requests. Without that exact capability, lists omit `size_approx` and report
+partial sizes as unknown; removal, archive and cleanup map `terminal_open` and
+`shared` to the existing `run_active` reason. Legacy SSE skips
+`conversation.folder_changed` while advancing its internal journal cursor;
+subsequent supported events retain their original sequence numbers. History
+continues using the existing notice block kind. Capability clients receive the
+folder-change event and render the timeline divider.
+
+Worktree settings and env-copy GET/POST routes require an owner, as do removal,
+force removal, cleanup (including dry runs), branch rename and both move routes.
+Archive requires an owner when `remove_worktree` is requested. Force removal
+requires `confirmation` matching the exact branch name, in addition to matching
+uncommitted-file and unpushed-commit counts; missing or different confirmation
+returns `confirm_required` before filesystem changes.
+
+## Worktree list snapshots
+
+List requests read stored worktree records and cached Git counts. A cold or expired
+status reports null counts while a background refresh runs; it never invents clean
+counts. Completed counts remain fresh for two seconds. Filesystem changes become
+visible after that window and the next successful refresh. Git failures remain
+unknown. Eight shared admission slots bound status Git reads, and two slots bound
+background size walks. The cache retains at most 256 worktree snapshots. Destructive guards always read fresh Git and activity state
+under the folder lock; they never use display snapshots.
+
+Listing does not prune, mark merged or remove folders. Startup and a thirty-second
+maintenance loop perform reconciliation and cleanup; explicit cleanup runs the same
+operation. The ignored medium-repo benchmark measures the first pending response as
+cold, waits for actual counts, then measures the warm cached response.

@@ -1,33 +1,33 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::time::Duration;
 
-use zenro_adapter_fake::Barriers;
 use zenro_contract::ids::ProjectId;
 use zenro_contract::worktree::{UntrackedWorktree, Worktree, WorktreeKind};
 
 use crate::command::receipt::parse_uuid;
-use crate::dispatch::folder_locks::FolderLocks;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
-use crate::store::handle::Store;
-use crate::worktree::cleanup::clean_merged;
+use crate::worktree::config::{WorktreeConfig, load_config};
+use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::remove::{mark_removed, prune};
 use crate::worktree::row::select_worktrees;
 
 pub const LIVE_IN_PROJECT: &str = "project_id = ?1 AND state <> 'removed'";
 
+/* young folders may belong to unfinished creation */
+const ORPHAN_GRACE: Duration = Duration::from_secs(3600);
+
 /* gone folders become removed; strays only reported */
 pub async fn reconcile_project(
-    store: &Store,
-    barriers: &Arc<Barriers>,
-    folders: &Arc<FolderLocks>,
+    ctx: &WorktreeCtx,
     project_id: ProjectId,
     project: &Path,
 ) -> Result<Vec<UntrackedWorktree>, OpError> {
     let id = project_id.to_string();
-    let records = store
+    let records = ctx
+        .store
         .read(move |conn| select_worktrees(conn, LIVE_IN_PROJECT, &id))
         .await?;
     let mut present = Vec::new();
@@ -36,7 +36,7 @@ pub async fn reconcile_project(
     for record in records {
         if record.kind == WorktreeKind::Folder && !Path::new(&record.path).exists() {
             tracing::info!(worktree_id = %record.worktree_id, "worktree folder is gone; marking removed");
-            mark_removed(store, record).await?;
+            mark_removed(&ctx.store, record).await?;
             gone = true;
         } else {
             present.push(record);
@@ -47,44 +47,73 @@ pub async fn reconcile_project(
         prune(project).await;
     }
 
-    let untracked = untracked_folders(project_id, project, &present).await;
-
-    clean_merged(store, barriers, folders, present).await;
+    let config = ctx.store.read(|conn| load_config(conn)).await?;
+    let untracked = untracked_folders(project_id, project, &config, &present).await;
 
     Ok(untracked)
 }
 
-async fn untracked_folders(
+/* include every managed root, including the default */
+fn scan_dirs(project: &Path, project_id: ProjectId, config: &WorktreeConfig) -> Vec<PathBuf> {
+    let mut dirs = vec![project.join(WORKTREES_DIR)];
+
+    for root in config.root.iter().chain(&config.previous_roots) {
+        dirs.push(root.join(project_id.to_string()));
+    }
+
+    dirs
+}
+
+fn young(path: &Path) -> bool {
+    std::fs::metadata(path)
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|time| time.elapsed().ok())
+        .is_none_or(|age| age < ORPHAN_GRACE)
+}
+
+pub(super) async fn untracked_folders(
     project_id: ProjectId,
     project: &Path,
+    config: &WorktreeConfig,
     known: &[Worktree],
 ) -> Vec<UntrackedWorktree> {
-    let Ok(entries) = std::fs::read_dir(project.join(WORKTREES_DIR)) else {
-        return Vec::new();
-    };
-    let branches = registered_branches(project).await;
     let mut untracked = Vec::new();
 
-    for entry in entries.flatten() {
-        let Ok(path) = std::fs::canonicalize(entry.path()) else {
-            continue;
-        };
-        let Ok(text) = path_text(&path) else {
+    for dir in scan_dirs(project, project_id, config) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
             continue;
         };
 
-        if !path.is_dir() || known.iter().any(|record| record.path == text) {
-            continue;
+        for entry in entries.flatten() {
+            let Ok(path) = std::fs::canonicalize(entry.path()) else {
+                continue;
+            };
+            let Ok(text) = path_text(&path) else {
+                continue;
+            };
+
+            if !path.is_dir() || young(&path) || known.iter().any(|record| record.path == text) {
+                continue;
+            }
+
+            untracked.push(UntrackedWorktree {
+                project_id,
+                branch: None,
+                path: text,
+            });
         }
-
-        untracked.push(UntrackedWorktree {
-            project_id,
-            branch: branches.get(&path).cloned(),
-            path: text,
-        });
     }
 
     untracked.sort_by(|left, right| left.path.cmp(&right.path));
+
+    if !untracked.is_empty() {
+        let branches = registered_branches(project).await;
+
+        for record in &mut untracked {
+            record.branch = branches.get(Path::new(&record.path)).cloned();
+        }
+    }
 
     untracked
 }
@@ -113,8 +142,15 @@ async fn registered_branches(project: &Path) -> HashMap<PathBuf, String> {
 }
 
 /* only projects that have live records */
-pub async fn reconcile_at_boot(store: Store, barriers: Arc<Barriers>, folders: Arc<FolderLocks>) {
-    let projects = store
+pub async fn reconcile_at_boot(ctx: WorktreeCtx) {
+    if let Err(error) = crate::worktree::move_recover::recover_pending(&ctx).await {
+        tracing::error!(%error, "boot folder move recovery failed");
+
+        return;
+    }
+
+    let projects = ctx
+        .store
         .read(|conn| {
             let mut statement = conn.prepare(
                 "SELECT DISTINCT p.project_id, p.path FROM projects p
@@ -141,9 +177,7 @@ pub async fn reconcile_at_boot(store: Store, barriers: Arc<Barriers>, folders: A
             continue;
         };
 
-        if let Err(error) =
-            reconcile_project(&store, &barriers, &folders, project_id, Path::new(&path)).await
-        {
+        if let Err(error) = reconcile_project(&ctx, project_id, Path::new(&path)).await {
             tracing::warn!(%project_id, %error, "boot worktree reconcile failed");
         }
     }

@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use zenro_contract::event::Event;
+use zenro_contract::git_status::PrSummary;
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind, WorktreePublished};
 
@@ -84,4 +85,29 @@ pub async fn record_published(
             Ok(())
         })
         .await
+}
+
+pub async fn record_open_pr(
+    store: &Store,
+    worktree: Option<&Worktree>,
+    dir: &Path,
+    pr: &PrSummary,
+) -> Result<(), OpError> {
+    let Some(worktree) = worktree else {
+        return Ok(());
+    };
+
+    if worktree.pr_url.as_deref() == Some(pr.url.as_str()) && worktree.pr_number == Some(pr.number)
+    {
+        return Ok(());
+    }
+
+    record_published(
+        store,
+        worktree,
+        commit_of(dir, "HEAD").await?,
+        Some(pr.url.clone()),
+        Some(pr.number),
+    )
+    .await
 }

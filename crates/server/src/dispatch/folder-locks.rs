@@ -48,36 +48,10 @@ impl FolderLocks {
         folder: &str,
         wait: Duration,
     ) -> Result<Option<FolderGuard>, OpError> {
-        let folder = folder_identity(Path::new(folder))?
-            .to_string_lossy()
-            .into_owned();
-        let deadline = tokio::time::Instant::now() + wait;
-
-        loop {
-            let notified = self.freed.notified();
-
-            tokio::pin!(notified);
-            notified.as_mut().enable();
-
-            {
-                let _turn = self.gate.lock().await;
-
-                let mut held = self.lock();
-
-                if !is_held(&held, Path::new(&folder)) {
-                    held.insert(folder.to_owned());
-
-                    return Ok(Some(FolderGuard {
-                        locks: self.clone(),
-                        folder: folder.to_owned(),
-                    }));
-                }
-            }
-
-            if tokio::time::timeout_at(deadline, notified).await.is_err() {
-                return Ok(None);
-            }
-        }
+        Ok(self
+            .acquire_many(&[folder], wait)
+            .await?
+            .and_then(|mut guards| guards.pop()))
     }
 
     /* the caller names the error when the holder outlasts `wait` */
@@ -117,6 +91,32 @@ impl FolderLocks {
         Ok(Some(claim.await))
     }
 
+    pub fn require_available(&self, folders: &[String]) -> Result<(), OpError> {
+        for folder in folders {
+            let identity = folder_identity(Path::new(folder))?;
+
+            if is_held(&self.lock(), &identity) {
+                return Err(OpError::rejected(
+                    ErrorCode::GitBusy,
+                    "this folder is busy; retry after it finishes",
+                ));
+            }
+        }
+
+        Ok(())
+    }
+
+    pub(crate) fn require_no_holders(&self) -> Result<(), OpError> {
+        if self.lock().is_empty() {
+            return Ok(());
+        }
+
+        Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            "a folder operation is active; retry after it finishes",
+        ))
+    }
+
     /* takes its turn with claims; held folders ignored */
     pub async fn in_turn<T>(&self, work: impl Future<Output = T>) -> T {
         let _turn = self.gate.lock().await;
@@ -146,3 +146,6 @@ impl Drop for FolderGuard {
 #[cfg(test)]
 #[path = "folder-locks-tests.rs"]
 mod tests;
+
+#[path = "folder-locks-acquire.rs"]
+mod acquire;

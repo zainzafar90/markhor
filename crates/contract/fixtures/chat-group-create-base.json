@@ -1,0 +1,29 @@
+{
+  "group_id": "01920000-0000-7000-8000-00000000f001",
+  "text": "Fix the flaky login test.",
+  "project_id": "01920000-0000-7000-8000-0000000b0001",
+  "placement": "worktree",
+  "targets": [
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "command_id": "01920000-0000-7000-8000-00000000a001",
+      "harness": "claude",
+      "model": "opus",
+      "effort": null,
+      "permission_mode": null
+    },
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c002",
+      "command_id": "01920000-0000-7000-8000-00000000a002",
+      "harness": "codex",
+      "model": null,
+      "effort": "high",
+      "permission_mode": "ask"
+    }
+  ],
+  "attachments": [
+    "01920000-0000-7000-8000-0000000a7001"
+  ],
+  "images_as_files": true,
+  "base": "main"
+}

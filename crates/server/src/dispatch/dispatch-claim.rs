@@ -15,6 +15,7 @@ pub async fn claim_command(
     ctx: &Dispatcher,
     conversation_id: ConversationId,
     run_id: RunId,
+    expected_folder: Option<String>,
 ) -> Result<Option<Claim>, OpError> {
     if ctx.recovering.holds(conversation_id) {
         return Ok(None);
@@ -27,8 +28,14 @@ pub async fn claim_command(
 
     ctx.store
         .write(move |tx| {
-            restart_if_retired(tx, meta, conversation_id)?;
-            claim_next(tx, conversation_id, run_id, &held)
+            claim_in_folder(
+                tx,
+                meta,
+                conversation_id,
+                run_id,
+                &held,
+                expected_folder.as_deref(),
+            )
         })
         .await
 }
@@ -42,7 +49,7 @@ pub async fn fail_unidentified(
 ) -> Result<(), OpError> {
     tracing::error!(%conversation_id, %error, "cannot identify work folder; failing command");
 
-    let claimed = claim_command(ctx, conversation_id, run_id).await;
+    let claimed = claim_command(ctx, conversation_id, run_id, None).await;
 
     match claimed {
         Ok(Some(claim)) => {
@@ -73,4 +80,43 @@ pub async fn fail_claimed(ctx: Arc<Dispatcher>, claim: Claim, reason: String) {
 
     ctx.active_runs.remove(scope.run_id);
     ctx.scheduler.notify_one();
+}
+
+pub fn next_folder_matches(
+    conn: &rusqlite::Connection,
+    chat: ConversationId,
+    folder: &str,
+) -> Result<bool, OpError> {
+    use rusqlite::OptionalExtension;
+
+    let sql = format!(
+        "SELECT r.cwd FROM command_states q
+         JOIN conversations c ON c.conversation_id = q.conversation_id
+         JOIN receipts r ON r.command_id = q.command_id
+         WHERE q.conversation_id = ?1 AND {} ORDER BY q.queue_position LIMIT 1",
+        crate::queue::ready::READY,
+    );
+    let cwd: Option<String> = conn
+        .query_row(&sql, [chat.to_string()], |row| row.get(0))
+        .optional()?;
+
+    Ok(cwd.as_deref() == Some(folder))
+}
+
+pub fn claim_in_folder(
+    conn: &rusqlite::Connection,
+    meta: crate::store::open::EnvironmentMeta,
+    chat: ConversationId,
+    run: RunId,
+    held: &[zenro_contract::harness::Harness],
+    expected: Option<&str>,
+) -> Result<Option<Claim>, OpError> {
+    if let Some(folder) = expected
+        && !next_folder_matches(conn, chat, folder)?
+    {
+        return Ok(None);
+    }
+
+    restart_if_retired(conn, meta, chat)?;
+    claim_next(conn, chat, run, held)
 }

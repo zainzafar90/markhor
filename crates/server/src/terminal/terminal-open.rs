@@ -32,6 +32,23 @@ struct ChatPlace {
 pub async fn open_terminal(
     terminals: &Terminals,
     store: &Store,
+    folders: &crate::dispatch::folder_locks::FolderLocks,
+    conversation: ConversationId,
+    owner: &str,
+    body: OpenTerminal,
+) -> Result<Opened, OpError> {
+    folders
+        .in_turn(async {
+            folders.require_no_holders()?;
+
+            open_admitted(terminals, store, conversation, owner, body).await
+        })
+        .await
+}
+
+async fn open_admitted(
+    terminals: &Terminals,
+    store: &Store,
     conversation: ConversationId,
     owner: &str,
     body: OpenTerminal,
@@ -77,6 +94,8 @@ pub async fn open_terminal(
 }
 
 fn chat_place(conn: &Connection, conversation: ConversationId) -> Result<ChatPlace, OpError> {
+    crate::worktree::move_state::require_settled(conn, conversation)?;
+
     let folder = chat_folder(conn, conversation)?;
     let archived: Option<bool> = conn
         .query_row(

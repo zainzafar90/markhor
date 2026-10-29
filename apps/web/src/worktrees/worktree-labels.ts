@@ -12,6 +12,8 @@ const KEEP_REASON: Record<KeepReason, string> = {
   unpushed_commits: "it has commits that aren't pushed",
   not_merged: "its branch isn't merged yet",
   run_active: "a run is going in its chat",
+  terminal_open: "a terminal is open in it",
+  shared: "another open chat uses it",
 };
 
 /* "kept because it has … and …" */

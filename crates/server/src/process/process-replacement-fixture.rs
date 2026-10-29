@@ -112,6 +112,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         adapters: adapters.clone(),
         active_runs: active_runs.clone(),
         scheduler: scheduler.clone(),
+        folders: FolderLocks::new(scheduler.clone()),
     };
     let command = serde_json::from_value(json!({
         "command_id": CommandId::new_v7(), "kind": "queue_next", "text": "Say hello",

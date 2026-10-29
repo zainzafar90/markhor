@@ -24,12 +24,29 @@ async fn reconcile_reports_strays_and_retires_missing_folders() {
 
     std::fs::create_dir_all(&stray).unwrap();
 
+    let young = worktrees(&client, project).await;
+
+    assert_eq!(
+        young["untracked"],
+        json!([]),
+        "a young folder gets the grace hour"
+    );
+
+    std::process::Command::new("touch")
+        .args(["-t", "202001010000", stray.to_str().unwrap()])
+        .status()
+        .unwrap();
+
     let list = worktrees(&client, project).await;
 
     assert_eq!(list["untracked"][0]["path"], stray.to_str().unwrap());
     assert_eq!(list["untracked"][0]["branch"], Value::Null);
 
     std::fs::remove_dir_all(created["cwd"].as_str().unwrap()).unwrap();
+
+    client
+        .post("/v1/worktrees/cleanup", &json!({ "dry_run": false }))
+        .await;
 
     let list = worktrees(&client, project).await;
 
@@ -60,6 +77,10 @@ async fn merged_worktrees_are_marked_while_open_and_removed_once_archived() {
 
     git(&repo, &["merge", "-q", "--ff-only", &branch]);
 
+    client
+        .post("/v1/worktrees/cleanup", &json!({ "dry_run": false }))
+        .await;
+
     let list = worktrees(&client, project).await;
     let states: Vec<Value> = list["worktrees"]
         .as_array()
@@ -74,6 +95,10 @@ async fn merged_worktrees_are_marked_while_open_and_removed_once_archived() {
 
     client
         .post(&format!("/v1/conversations/{chat}/archive"), &json!({}))
+        .await;
+
+    client
+        .post("/v1/worktrees/cleanup", &json!({ "dry_run": false }))
         .await;
 
     let list = worktrees(&client, project).await;

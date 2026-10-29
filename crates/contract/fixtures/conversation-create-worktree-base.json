@@ -1,0 +1,11 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "title": null,
+  "cwd": null,
+  "harness": null,
+  "project_id": "01920000-0000-7000-8000-000000001001",
+  "mode": "worktree",
+  "subagents": null,
+  "base": "origin/develop",
+  "reuse_worktree": "01920000-0000-7000-8000-000000002001"
+}

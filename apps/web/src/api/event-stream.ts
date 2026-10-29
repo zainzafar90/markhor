@@ -18,7 +18,7 @@ export type EventStreamOptions = {
 type Cursor = { lastEventId: string | null };
 
 function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
-  const headers = new Headers({ Accept: "text/event-stream" });
+  const headers = new Headers({ Accept: "text/event-stream; zenro-worktrees=1" });
   const token = options.token();
 
   if (token) {

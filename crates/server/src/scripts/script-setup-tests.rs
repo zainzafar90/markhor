@@ -64,13 +64,28 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
     let fake: Arc<dyn Adapter> = FakeAdapter::new(barriers.clone());
     let adapters = Adapters::new(vec![(Harness::Fake, fake)]).unwrap();
     let (_shutdown, closing) = watch::channel(false);
-    let runner = ScriptRunner::new(store.clone(), closing);
+    let runner = ScriptRunner::new(store.clone(), closing.clone());
+    let worktrees = crate::worktree::ctx::WorktreeCtx {
+        store: store.clone(),
+        barriers: barriers.clone(),
+        folders: crate::dispatch::folder_locks::FolderLocks::new(Arc::new(
+            tokio::sync::Notify::new(),
+        )),
+        terminals: crate::terminal::registry::Terminals::new(
+            store.clone(),
+            closing,
+            crate::terminal::config::TerminalConfig::from_process(false),
+        ),
+        sizes: crate::worktree::size::SizeCache::default(),
+        statuses: Default::default(),
+    };
     let context = CreateContext {
         store: &store,
         data_dir: dir.path(),
         adapters: &adapters,
         barriers: &barriers,
         scripts: &runner,
+        worktrees: &worktrees,
     };
     let chat = ConversationId::new_v7();
     let body = serde_json::from_value(serde_json::json!({

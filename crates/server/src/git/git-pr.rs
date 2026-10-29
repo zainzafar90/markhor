@@ -7,11 +7,13 @@ use crate::git::gh::{open_pr, require_gh};
 use crate::git::pr_body::pr_body;
 use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
+use crate::git::publish_record::record_open_pr;
 use crate::git::remote::{default_branch, is_github_remote, push_remote};
 use crate::git::reply::{action_reply, with_pr};
 use crate::git::repo::require_repo;
 use crate::git::status::read_status;
 use crate::op_error::OpError;
+use crate::worktree::pr_base::pr_base;
 
 pub async fn pr_action(
     ctx: GitCtx<'_>,
@@ -43,8 +45,12 @@ pub async fn pr_action(
     require_gh(&dir).await?;
 
     if let Some(pr) = open_one(&dir, &branch).await? {
+        record_open_pr(ctx.store, chat.worktree.as_ref(), &dir, &pr).await?;
+
         return Ok(reply(ctx.env(), &chat, &branch, false, pr));
     }
+
+    let base = base_branch(&chat, &dir, remote.as_deref()).await?;
 
     if facts.upstream.is_none() || facts.ahead.unwrap_or(0) > 0 {
         return Err(OpError::invalid(
@@ -52,7 +58,6 @@ pub async fn pr_action(
         ));
     }
 
-    let base = base_branch(&chat, &dir, remote.as_deref()).await?;
     let title = body.title.unwrap_or_else(|| chat.title.clone());
     let text = match body.body.filter(|text| !text.trim().is_empty()) {
         Some(text) => text,
@@ -66,6 +71,8 @@ pub async fn pr_action(
         open_pr(&dir, &branch, &base, &title, &text),
     )
     .await?;
+
+    record_open_pr(ctx.store, chat.worktree.as_ref(), &dir, &created).await?;
 
     Ok(reply(ctx.env(), &chat, &branch, true, created))
 }
@@ -83,7 +90,7 @@ pub async fn base_branch(
     remote: Option<&str>,
 ) -> Result<String, OpError> {
     if let Some(worktree) = &chat.worktree {
-        return Ok(worktree.base_branch.clone());
+        return pr_base(dir, &worktree.base_branch).await;
     }
 
     default_branch(dir, remote)

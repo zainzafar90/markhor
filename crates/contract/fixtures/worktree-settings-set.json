@@ -1,0 +1,6 @@
+{
+  "worktree_branch_prefix": "team/",
+  "worktrees_root": "",
+  "cleanup_after_merge": true,
+  "idle_days": 14
+}

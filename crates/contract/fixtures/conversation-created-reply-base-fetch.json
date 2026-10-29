@@ -1,0 +1,16 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "title": "New chat",
+  "cwd": "/srv/zenro/scratch/01920000-0000-7000-8000-00000000c001",
+  "default_model": "default",
+  "harness": "claude",
+  "project_id": null,
+  "worktree_id": null,
+  "subagents": "on",
+  "base_fetch": {
+    "outcome": "fell_back",
+    "reason": "could not reach origin; used the local copy"
+  }
+}

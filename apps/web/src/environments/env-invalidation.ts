@@ -23,6 +23,7 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
   "worktree.created",
   "worktree.state_changed",
   "worktree.published",
+  "conversation.folder_changed",
   "git.progress",
 ]);
 

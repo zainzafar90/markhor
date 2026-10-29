@@ -152,4 +152,16 @@ pub mod warm;
 #[path = "wire-repair.rs"]
 pub mod wire_repair;
 pub mod worktree;
+#[path = "worktree-base.rs"]
+pub mod worktree_base;
+#[path = "worktree-cleanup.rs"]
+pub mod worktree_cleanup;
+#[path = "worktree-edit.rs"]
+pub mod worktree_edit;
+#[path = "worktree-reuse.rs"]
+pub mod worktree_reuse;
+#[path = "worktree-settings.rs"]
+pub mod worktree_settings;
+#[path = "worktree-setup.rs"]
+pub mod worktree_setup;
 pub mod write;

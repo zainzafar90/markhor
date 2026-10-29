@@ -17,6 +17,7 @@ pub enum Point {
     AfterEnded,
     AfterWorktreeAdd,
     AfterWorktreeRemove,
+    BeforeWorktreeMove,
     AfterSessionRead,
     MidRestore,
     AfterRestore,

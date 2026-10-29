@@ -63,6 +63,9 @@ pub struct CreateChatGroup {
     pub attachments: Vec<AttachmentId>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub images_as_files: bool,
+    /* worktree placement: the base every target branches from */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
 }
 
 fn is_false(value: &bool) -> bool {

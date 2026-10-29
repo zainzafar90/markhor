@@ -15,6 +15,7 @@ use zenro_contract::ids::Seq;
 
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
+use crate::http::worktree_wire::{modern, visible_event};
 use crate::journal::read::{StoredEvent, events_after};
 use crate::server_app::App;
 use crate::store::handle::Store;
@@ -41,6 +42,7 @@ struct Cursor {
     pending: VecDeque<StoredEvent>,
     resync: Option<&'static str>,
     done: bool,
+    modern: bool,
 }
 
 /* a stale or foreign cursor must reload */
@@ -85,6 +87,7 @@ pub async fn get_events(
         pending: VecDeque::new(),
         resync,
         done: false,
+        modern: modern(&headers),
     };
     let stream = futures::stream::unfold(cursor, next_event);
 
@@ -128,6 +131,16 @@ async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>,
     loop {
         if let Some(event) = cursor.pending.pop_front() {
             cursor.last = event.seq;
+
+            match visible_event(cursor.modern, &event.envelope) {
+                Ok(false) => continue,
+                Ok(true) => {}
+                Err(error) => {
+                    tracing::error!(%error, "cannot encode journal event");
+
+                    return None;
+                }
+            }
 
             let sse = SseEvent::default()
                 .id(event.seq.to_string())

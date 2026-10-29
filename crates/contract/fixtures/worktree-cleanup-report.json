@@ -1,0 +1,23 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "dry_run": true,
+  "removed": [
+    {
+      "worktree_id": "01920000-0000-7000-8000-000000002001",
+      "branch": "zenro/fix-login",
+      "path": "/home/zain/trees/x",
+      "reason": "merged",
+      "size_bytes": 1048576
+    }
+  ],
+  "kept": [
+    {
+      "worktree_id": "01920000-0000-7000-8000-000000002002",
+      "branch": "zenro/other",
+      "reasons": [
+        "uncommitted_changes",
+        "run_active"
+      ]
+    }
+  ]
+}

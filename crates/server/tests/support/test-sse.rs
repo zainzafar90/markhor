@@ -21,11 +21,16 @@ pub struct SseStream {
 
 impl SseStream {
     pub async fn open(client: &Client, path: &str, last_event_id: Option<&str>) -> Self {
-        let mut stream = TcpStream::connect(client.addr).await.expect("connect");
         let headers: Vec<(&str, &str)> = last_event_id
             .map(|id| vec![("Last-Event-ID", id)])
             .unwrap_or_default();
-        let raw = client.raw_request("GET", path, &headers, None);
+
+        Self::open_headers(client, path, &headers).await
+    }
+
+    pub async fn open_headers(client: &Client, path: &str, headers: &[(&str, &str)]) -> Self {
+        let mut stream = TcpStream::connect(client.addr).await.expect("connect");
+        let raw = client.raw_request("GET", path, headers, None);
 
         stream.write_all(raw.as_bytes()).await.expect("write");
 

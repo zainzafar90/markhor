@@ -83,7 +83,7 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
-        let claim = claim_command(ctx, conversation_id, run_id);
+        let claim = claim_command(ctx, conversation_id, run_id, Some(folder.clone()));
         let claimed = match ctx.folder_locks.claim_unless_held(&folder, claim).await {
             Ok(Some(claimed)) => claimed,
             Ok(None) => {

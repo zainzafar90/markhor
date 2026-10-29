@@ -1,5 +1,7 @@
 #[path = "import-list.rs"]
 pub mod list;
+#[path = "import-replay.rs"]
+pub mod replay;
 #[path = "import-session.rs"]
 pub mod session;
 #[path = "import-source.rs"]

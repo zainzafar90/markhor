@@ -20,6 +20,7 @@ use crate::git::remote::{is_github_remote, push_remote};
 use crate::git::repo::{commit_of, current_branch, has_remote, require_repo};
 use crate::op_error::OpError;
 use crate::worktree::add::branch_for;
+use crate::worktree::pr_base::pr_base;
 
 const ACTION: GitActionKind = GitActionKind::Publish;
 
@@ -46,6 +47,7 @@ pub async fn publish_chat(
     let dir = PathBuf::from(&worktree.path);
 
     require_repo(&dir).await?;
+    pr_base(&dir, &worktree.base_branch).await?;
 
     let moved = check_out(&dir, &worktree.branch);
 
@@ -160,9 +162,10 @@ async fn pr_step(
         return Ok(found);
     }
 
-    let (base, branch, title) = (&worktree.base_branch, &worktree.branch, &chat.title);
-    let text = pr_body(dir, base, branch, title).await?;
-    let opening = open_pr(dir, branch, base, title, &text);
+    let (branch, title) = (&worktree.branch, &chat.title);
+    let base = pr_base(dir, &worktree.base_branch).await?;
+    let text = pr_body(dir, &base, branch, title).await?;
+    let opening = open_pr(dir, branch, &base, title, &text);
 
     phase(ctx.store, chat.id, ACTION, GitPhase::Pr, opening)
         .await

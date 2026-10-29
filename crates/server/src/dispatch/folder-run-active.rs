@@ -33,8 +33,8 @@ pub fn shares_folder(left: &Path, right: &Path) -> bool {
 }
 
 const RUNNING_CWDS: &str = concat!(
-    "SELECT DISTINCT c.cwd FROM command_states s
-     JOIN conversations c ON c.conversation_id = s.conversation_id
+    "SELECT DISTINCT r.cwd FROM command_states s
+     JOIN receipts r ON r.command_id = s.command_id
      WHERE s.status IN ",
     active_statuses!()
 );

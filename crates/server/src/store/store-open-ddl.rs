@@ -36,6 +36,8 @@ use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
 use crate::store::schema_warm::WARM_DDL;
 use crate::store::schema_workspace::WORKSPACE_DDL;
+use crate::store::schema_worktree_moves::WORKTREE_MOVES_DDL;
+use crate::store::schema_worktree_settings::WORKTREE_SETTINGS_DDL;
 
 /* every table a fresh database starts with */
 pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
@@ -85,6 +87,8 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         SHARED_OWNER_DDL,
         FENCE_DDL,
         TURNS_COVERING_DDL,
+        WORKTREE_SETTINGS_DDL,
+        WORKTREE_MOVES_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }
