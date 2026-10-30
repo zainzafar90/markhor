@@ -93,7 +93,7 @@ private fun OlderLoader(chat: ChatModel, actions: ChatActions, total: Int, state
     val size by rememberUpdatedState(total)
     var loading by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state) {
+    LaunchedEffect(state, chat) {
         snapshotFlow { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }.collect { last ->
             if (shouldLoadOlder(last, size, chat.hasOlder, loading)) {
                 loading = true

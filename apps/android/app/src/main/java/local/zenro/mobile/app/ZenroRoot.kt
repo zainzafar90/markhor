@@ -20,6 +20,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import local.zenro.mobile.core.ConnectionState
 import local.zenro.mobile.core.InboxSnapshot
 import local.zenro.mobile.chat.ChatScreen
+import local.zenro.mobile.composer.ComposerModel
+import local.zenro.mobile.composer.LiveComposers
 import local.zenro.mobile.deck.CatchUpBar
 import local.zenro.mobile.deck.DeckScreen
 import local.zenro.mobile.design.Design
@@ -87,13 +89,14 @@ private fun DeckOrChat(model: ZenroModel, launch: Launch, sheet: Sheet, inbox: I
 
     val open = chatId
     val wide = LocalConfiguration.current.screenWidthDp >= SPLIT_DP
+    val live = remember { LiveComposers<ComposerModel>() }
 
     if (wide) {
-        SplitPanes(model, launch, sheet, onSheet, open, staged, holder) { chatId = it }
+        SplitPanes(model, launch, sheet, onSheet, open, staged, holder, { chatId = it }, live)
     } else if (open == null) {
         holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { chatId = it }) }
     } else {
-        ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { chatId = null }, onOpenChat = { chatId = it })
+        ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { chatId = null }, onOpenChat = { chatId = it }, live = live)
     }
 }
 

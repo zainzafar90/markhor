@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import local.zenro.mobile.app.ZenroModel
 import local.zenro.mobile.app.userText
 import local.zenro.mobile.core.CoreException
@@ -28,9 +28,11 @@ import local.zenro.mobile.design.ZText
 
 @Composable
 fun NewChatSheet(model: ZenroModel, onClose: () -> Unit, onCreated: (String) -> Unit, fixture: String? = null) {
-    val state = remember { NewChatState() }
-    val scope = rememberCoroutineScope()
+    val starter = model.newChatStarter
+    val state = remember { NewChatState().also { it.starting = starter.phase.value is StartPhase.Running } }
+    val phase by starter.phase.collectAsState()
     val haptics = LocalHaptics.current
+    val resumed = remember { starter.phase.value.input }
 
     LaunchedEffect(Unit) {
         val projects = model.projects()
@@ -40,6 +42,7 @@ fun NewChatSheet(model: ZenroModel, onClose: () -> Unit, onCreated: (String) -> 
             state.failed((projects.exceptionOrNull() ?: agents.exceptionOrNull())!!)
         } else {
             state.loaded(projects.getOrThrow(), agents.getOrThrow())
+            resumed?.let(state::restore)
             state.picking = fixture == "new-chat-picker"
 
             if (fixture == "new-chat-filled") {
@@ -48,21 +51,27 @@ fun NewChatSheet(model: ZenroModel, onClose: () -> Unit, onCreated: (String) -> 
         }
     }
 
-    fun start() {
-        val agent = state.agent ?: return
+    LaunchedEffect(phase) {
+        state.starting = phase is StartPhase.Running
 
-        state.starting = true
-        state.error = null
-        scope.launch {
-            model.createChat(state.projectId, agent, state.text)
-                .onSuccess { haptics.play(Haptic.Tick); onCreated(it) }
-                .onFailure { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong." }
-            state.starting = false
+        when (val now = phase) {
+            is StartPhase.Created -> { haptics.play(Haptic.Tick); starter.consume(); onCreated(now.chatId) }
+            is StartPhase.Failed -> { state.error = (now.error as? CoreException)?.let(::userText) ?: "Something went wrong."; state.restore(now.input); starter.consume() }
+            else -> Unit
         }
     }
 
-    ZSheet(onDismiss = onClose) {
-        SheetHeader("New chat", null, onClose)
+    fun start() {
+        val input = state.input() ?: return
+
+        state.error = null
+        starter.begin(input) { model.createChat(it.projectId, it.agent, it.text) }
+    }
+
+    val close = { starter.orphan(); onClose() }
+
+    ZSheet(onDismiss = close) {
+        SheetHeader("New chat", null, close)
 
         if (state.picking) {
             NewChatProjectPicker(state)
