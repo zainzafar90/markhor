@@ -14,7 +14,8 @@ use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_chat::{RowBody, SendState};
 use crate::pair::pair_record::Pairing;
 use crate::session::session_core::{Options, Session};
-use crate::session::session_dispatch_kit::{NoVault, Quiet};
+use crate::session::session_dispatch_kit::Quiet;
+use crate::session::session_pairing_kit::Gate;
 use crate::wire::wire_request::{Reply, Request};
 pub use crate::wire::wire_stub::ok;
 use crate::wire::wire_stub::{Stub, gone};
@@ -64,7 +65,9 @@ fn build(
         allow_loopback_http: false,
     };
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
-    let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
+    let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
+    let vault = Gate::holding(&pairing);
+    let session = Session::new(Handle::current(), notifier, vault, options).unwrap();
     let posts = AtomicUsize::new(0);
     let stub = Stub::new(move |request, _| {
         if request.path.ends_with("/commands")
@@ -82,8 +85,6 @@ fn build(
     let seen = Arc::clone(&stub.seen);
 
     session.install(Some(Arc::new(Transport::Stub(stub))));
-
-    let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
 
     session.outbox.open_for(&pairing.pairing_id);
 

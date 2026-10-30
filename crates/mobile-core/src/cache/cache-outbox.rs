@@ -38,7 +38,14 @@ impl OutboxStore {
         state: &'a mut State,
     ) -> Result<&'a mut Vec<StoredSend>, CoreError> {
         if state.items.is_none() && !self.dir.is_empty() {
-            state.items = Some(read_json(&self.dir, FILE)?.unwrap_or_default());
+            let saved: Vec<StoredSend> = read_json(&self.dir, FILE)?.unwrap_or_default();
+
+            /* tokens restart above every saved record's */
+            state.attempts = saved
+                .iter()
+                .map(|each| each.attempt)
+                .fold(state.attempts, u64::max);
+            state.items = Some(saved);
         }
 
         Ok(state.items.get_or_insert_with(Vec::new))
@@ -122,6 +129,7 @@ impl OutboxStore {
 
         state.attempts += 1;
         item.attempt = state.attempts;
+        item.admitted = state.generation;
         next.push(item);
         self.publish(&mut state, next)?;
 

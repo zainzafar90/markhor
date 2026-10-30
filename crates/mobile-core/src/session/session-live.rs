@@ -13,7 +13,8 @@ use crate::wire::wire_api_reads as reads;
 use crate::wire::wire_backoff::backoff_delay_ms;
 
 impl Session {
-    pub fn paint_cache(&self) {
+    /* a stale epoch paints nothing */
+    pub fn paint_cache_if(&self, epoch: u64) {
         let Some(pairing) = self.lock().pairing.clone() else {
             return;
         };
@@ -21,6 +22,12 @@ impl Session {
         match self.cache.load(&pairing.origin) {
             Ok(Some(snapshot)) => {
                 let mut state = self.lock();
+
+                if state.epoch != epoch {
+                    tracing::info!(class = "stale_generation", "a stale paint was ignored");
+
+                    return;
+                }
 
                 state.chats = snapshot.chats;
                 state.facts.projects = snapshot.projects;
@@ -61,7 +68,19 @@ impl Session {
     }
 
     pub fn start_stream(self: &Arc<Self>, warm: bool) {
+        let epoch = self.lock().epoch;
+
+        self.start_stream_if(warm, epoch);
+    }
+
+    pub fn start_stream_if(self: &Arc<Self>, warm: bool, epoch: u64) {
         let mut state = self.lock();
+
+        if state.epoch != epoch {
+            tracing::info!(class = "stale_generation", "a stale stream was ignored");
+
+            return;
+        }
 
         state.stop_stream();
 

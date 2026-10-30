@@ -36,19 +36,13 @@ impl Session {
 
     /* a changed pairing is not this resume's */
     fn connect(self: &Arc<Self>, warm: bool, epoch: u64) {
-        if !self.generation_is(epoch) {
-            tracing::info!(class = "stale_generation", "a stale resume was ignored");
-
-            return;
-        }
-
         if !warm {
-            self.paint_cache();
-            self.set_connection(ConnectionState::Connecting);
+            self.paint_cache_if(epoch);
+            self.set_connection_if(Some(epoch), ConnectionState::Connecting);
         }
 
-        self.note_return();
-        self.start_stream(warm);
+        self.note_return_if(epoch);
+        self.start_stream_if(warm, epoch);
     }
 
     pub fn suspend(&self) {

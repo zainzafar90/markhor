@@ -70,10 +70,15 @@ pub fn accept(
 
         let status = command_status(tx, receipt.command_id)?;
         let reply = accepted_reply(meta, receipt, status, true);
+        let resumed = resume_for_retry(tx, meta, conversation_id, body)?;
 
         return Ok(Accepted {
             reply,
-            wake: Wake::Nothing,
+            wake: if resumed {
+                Wake::Schedule
+            } else {
+                Wake::Nothing
+            },
         });
     }
 

@@ -180,3 +180,17 @@ test("reading does not scan storage again until something changes", () => {
 
   assert.equal(scans, after);
 });
+
+test("the failed command a send retries survives a reload and a settle", () => {
+  const storage = memoryStorage();
+  const retryOf = "01890a5d-ac96-774b-bcce-b302099a8057";
+  const held = createUnsentStore(storage).begin("c1", null, REQUEST, undefined, retryOf).record;
+  const reloaded = createUnsentStore(storage);
+
+  assert.equal(reloaded.list("c1")[0]?.retryOf, retryOf);
+
+  reloaded.settle("c1", held.id, "again");
+
+  assert.equal(createUnsentStore(storage).list("c1")[0]?.retryOf, retryOf);
+  assert.equal(createUnsentStore(memoryStorage()).begin("c1", "x", null).record.retryOf, null);
+});

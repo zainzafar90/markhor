@@ -1,5 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { readExact, readUuid } from "../contract/contract-reader.ts";
+import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
 import { createKeyedRecords } from "../send/keyed-record-store.ts";
 import { readRewindRequest, type RewindRequest } from "../contract/rewind-contract.ts";
 
@@ -13,13 +13,21 @@ export type UnsentRecord = {
   sendId: string;
   /* set while the rewind may not have happened */
   rewind: RewindRequest | null;
+  /* failed command this send retries */
+  retryOf: string | null;
 };
 
 export function newRecord(
-  next: Pick<UnsentRecord, "text" | "rewind">,
+  next: Pick<UnsentRecord, "text" | "rewind"> & { retryOf?: string | null },
   sendId: string = uuidV7(),
 ): UnsentRecord {
-  return { ...next, sendId, id: next.rewind?.command_id ?? sendId };
+  return {
+    text: next.text,
+    rewind: next.rewind,
+    retryOf: next.retryOf ?? null,
+    sendId,
+    id: next.rewind?.command_id ?? sendId,
+  };
 }
 
 export function encodeRecord(record: UnsentRecord): string {
@@ -28,11 +36,12 @@ export function encodeRecord(record: UnsentRecord): string {
     text: record.text,
     send_id: record.sendId,
     rewind: record.rewind,
+    retry_of: record.retryOf,
   });
 }
 
 function readRecord(value: unknown): UnsentRecord {
-  const record = readExact(value, "unsent_resend", ["id", "text", "send_id", "rewind"]);
+  const record = readExact(value, "unsent_resend", ["id", "text", "send_id", "rewind"], ["retry_of"]);
   const rewind = record.raw("rewind");
 
   return {
@@ -40,6 +49,7 @@ function readRecord(value: unknown): UnsentRecord {
     text: record.nullableStr("text"),
     sendId: readUuid(record, "send_id"),
     rewind: rewind === null ? null : readRewindRequest(rewind),
+    retryOf: readOptionalUuid(record, "retry_of"),
   };
 }
 

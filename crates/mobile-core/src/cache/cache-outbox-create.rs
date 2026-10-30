@@ -18,12 +18,14 @@ impl OutboxStore {
         mut fits: impl FnMut(&StoredSend) -> bool,
     ) -> Option<StoredSend> {
         let mut state = self.lock();
+        let admitted = state.generation;
         let found =
             self.items(&mut state).ok()?.iter_mut().find(|each| {
                 createable(each) && id.is_none_or(|id| each.id() == id) && fits(each)
             })?;
 
         found.in_flight = true;
+        found.admitted = admitted;
 
         Some(found.clone())
     }
@@ -42,10 +44,9 @@ impl OutboxStore {
 
         let mut next = self.items(&mut state)?.clone();
         let fresh = state.attempts + 1;
-        let Some(found) = next
-            .iter_mut()
-            .find(|each| each.id() == id && each.create.is_some() && !each.in_flight)
-        else {
+        let Some(found) = next.iter_mut().find(|each| {
+            each.id() == id && each.create.is_some() && !each.in_flight && !each.discarding
+        }) else {
             return Ok(None);
         };
 
@@ -56,6 +57,7 @@ impl OutboxStore {
         }
 
         found.in_flight = true;
+        found.admitted = generation;
 
         let claimed = found.clone();
 
@@ -65,14 +67,17 @@ impl OutboxStore {
         Ok(Some(claimed))
     }
 
-    /* the server holds the chat: the send may go. false: the record is gone or changed */
-    pub fn confirm_create(&self, id: &str, attempt: u64) -> Result<bool, CoreError> {
+    /* false: record or admission changed */
+    pub fn confirm_create(&self, seen: &StoredSend) -> Result<bool, CoreError> {
         let mut state = self.lock();
+        let generation = state.generation;
         let mut next = self.items(&mut state)?.clone();
-        let Some(found) = next
-            .iter_mut()
-            .find(|each| each.id() == id && each.attempt == attempt && each.create.is_some())
-        else {
+        let Some(found) = next.iter_mut().find(|each| {
+            each.id() == seen.id()
+                && each.attempt == seen.attempt
+                && each.create.is_some()
+                && generation == seen.admitted
+        }) else {
             return Ok(false);
         };
 
@@ -107,10 +112,12 @@ impl OutboxStore {
         let mut next = self.items(&mut state)?.clone();
         let mut fresh = state.attempts;
 
-        for each in next
-            .iter_mut()
-            .filter(|each| each.stalled && each.phase == Phase::Held && each.belongs_to(pairing_id))
-        {
+        for each in next.iter_mut().filter(|each| {
+            each.stalled
+                && each.phase == Phase::Held
+                && !each.discarding
+                && each.belongs_to(pairing_id)
+        }) {
             fresh += 1;
             each.phase = Phase::Deliver;
             each.stalled = false;
@@ -123,6 +130,29 @@ impl OutboxStore {
 
         self.publish(&mut state, next)?;
         state.attempts = fresh;
+
+        Ok(true)
+    }
+
+    /* delete only on same attempt and admission */
+    pub fn remove_intent(&self, seen: &StoredSend) -> Result<bool, CoreError> {
+        let mut state = self.lock();
+        let generation = state.generation;
+        let mut next = self.items(&mut state)?.clone();
+        let before = next.len();
+
+        next.retain(|each| {
+            !(each.id() == seen.id()
+                && each.phase == Phase::Deliver
+                && each.attempt == seen.attempt
+                && generation == seen.admitted)
+        });
+
+        if next.len() == before {
+            return Ok(false);
+        }
+
+        self.publish(&mut state, next)?;
 
         Ok(true)
     }

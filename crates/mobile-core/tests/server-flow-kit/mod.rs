@@ -191,4 +191,4 @@ pub async fn start_with(
 
 pub mod chat;
 #[allow(unused_imports)]
-pub use chat::{assistant_texts, open, pair, rows_of};
+pub use chat::{assistant_texts, open, pair, rows_of, wait_for_approval};

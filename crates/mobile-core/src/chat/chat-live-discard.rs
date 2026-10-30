@@ -17,6 +17,14 @@ impl ChatCtx {
     /* the server fences the id first; the record goes only after its answer */
     pub async fn discard_held(self: &Arc<Self>, id: &str) -> Result<(), CoreError> {
         let attempt = self.session.outbox.begin_discard(id)?;
+        let ended = self.discard_begun(id, attempt).await;
+
+        self.session.outbox.end_discard(id);
+
+        ended
+    }
+
+    async fn discard_begun(self: &Arc<Self>, id: &str, attempt: u64) -> Result<(), CoreError> {
         let command = parse(id)?;
 
         /* the server never heard of this chat, so nobody is asked */

@@ -85,3 +85,28 @@ test("a send that retries nothing never touches a pause", async () => {
 
   assert.equal(conversation.pausedReason, "run failed");
 });
+
+test("a replay of an accepted retry resumes the pause its first accept left", async () => {
+  const { api, app, chat, conversation, environment } = await paused("run failed", ORIGINAL);
+  const id = retryFailedId(ORIGINAL);
+
+  app.outbox.send(chat, "again", environment, null, NO_EXTRAS, id);
+  await settled();
+  assert.equal(conversation.pausedReason, "run failed");
+
+  const body = {
+    command_id: id,
+    kind: "queue_next" as const,
+    text: "again",
+    settings: { model: null },
+    expected_run_id: null,
+    expected_environment_id: environment,
+    attachments: [],
+    images_as_files: false,
+    retry_of: ORIGINAL,
+  };
+  const replay = await api.submitCommand(chat, body);
+
+  assert.equal(replay.kind === "ok" && replay.value.replayed, true);
+  assert.equal(conversation.pausedReason, null);
+});

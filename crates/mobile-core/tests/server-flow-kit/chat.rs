@@ -1,9 +1,10 @@
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use markhor_mobile::{ChatHandle, MarkhorClient};
 use serde_json::json;
 
-use super::{Calls, MemoryVault, Owner, until};
+use super::{Calls, MemoryVault, Owner, WAIT, until};
 
 pub async fn pair(
     owner: &Owner,
@@ -61,4 +62,28 @@ pub async fn open(client: &MarkhorClient, id: &str) -> Arc<ChatHandle> {
     .await;
 
     client.open_chat(id.to_owned()).unwrap()
+}
+
+/* scripts go to runs in start order */
+pub async fn wait_for_approval(owner: &Owner, id: &str) {
+    let deadline = Instant::now() + WAIT;
+
+    loop {
+        let list = owner.get("/v1/conversations").await;
+        let waiting = list["conversations"].as_array().is_some_and(|chats| {
+            chats
+                .iter()
+                .any(|chat| chat["conversation_id"] == id && chat["status"] == "needs_attention")
+        });
+
+        if waiting {
+            return;
+        }
+
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for the approval"
+        );
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
 }

@@ -103,30 +103,43 @@ async fn a_discard_that_cannot_reach_the_server_keeps_the_record_and_says_so() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_record_that_changed_during_the_discard_keeps_its_row_and_delivers_on() {
+async fn a_retry_during_an_outstanding_discard_is_refused_and_the_discard_completes() {
     let session: Arc<OnceLock<Arc<Session>>> = Arc::default();
     let hook = Arc::clone(&session);
+    let refused = Arc::new(AtomicBool::new(false));
+    let seen = Arc::clone(&refused);
     let rig = rig_with_pages(move |request, _| {
         if !request.path.ends_with("/abandon") {
             return down();
         }
 
-        /* the user taps Retry while the abandon is in flight */
         let session = hook.get().unwrap();
         let id = request.path.split('/').nth_back(1).unwrap().to_owned();
 
-        assert!(session.outbox.retry(&id).unwrap());
+        seen.store(session.outbox.retry(&id).is_err(), Ordering::SeqCst);
         ok(ABANDONED)
     });
 
     session.set(Arc::clone(&rig.session)).ok();
 
     let id = held_send(&rig, "raced").await;
-    let result = discard(&rig, &id).await;
 
-    assert!(result.is_err(), "the discard did not happen");
-    assert!(held(&rig, &id), "the record is still there");
-    assert_eq!(rig.state_of(&id), Some(SendState::Sending));
+    discard(&rig, &id).await.unwrap();
+
+    assert!(refused.load(Ordering::SeqCst), "retry was refused");
+    assert!(!held(&rig, &id), "the discard removed the record");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_failed_discard_lets_retry_act_again() {
+    let rig = rig_with_pages(|request, _| match request.path.ends_with("/abandon") {
+        true => gone(500),
+        false => down(),
+    });
+    let id = held_send(&rig, "keep me").await;
+
+    assert!(discard(&rig, &id).await.is_err());
+    assert!(rig.session.outbox.retry(&id.to_string()).unwrap());
 }
 
 #[tokio::test(start_paused = true)]

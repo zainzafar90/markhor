@@ -1,13 +1,16 @@
-use markhor_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
+use markhor_contract::command::{
+    CommandKind, CommandSettings, CommandStatus, Receipt, SubmitCommand,
+};
 use markhor_contract::event::ResolveAction;
 use markhor_contract::ids::CommandId;
+use markhor_contract::reply::ErrorCode;
 use markhor_contract::write::SendAgainReply;
-use rusqlite::Transaction;
+use rusqlite::{Connection, Transaction, params};
 
 use crate::command::derived_id::{AFTER_FAILED, AFTER_UNKNOWN, derive_command_id};
 use crate::command::receipt::find_receipt;
 use crate::command::resolve::apply_resolve;
-use crate::command::send_again_load::{load_original, release_attachments};
+use crate::command::send_again_load::{Original, load_original, release_attachments};
 use crate::command::submit::{SubmitContext, accept};
 use crate::command::wake::{Wake, wake};
 use crate::op_error::OpError;
@@ -46,6 +49,23 @@ fn plan(
     }
 }
 
+/* same chat, queued send, same text */
+fn is_replacement_of(
+    conn: &Connection,
+    existing: &Receipt,
+    original: &Original,
+) -> Result<bool, OpError> {
+    let text: String = conn.query_row(
+        "SELECT text FROM receipts WHERE command_id = ?1",
+        params![existing.command_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    Ok(existing.conversation_id == original.conversation_id
+        && existing.kind == CommandKind::QueueNext
+        && text == original.text)
+}
+
 struct Outcome {
     derived: CommandId,
     wake: Wake,
@@ -70,7 +90,14 @@ fn send_again_in(
         cancel_original,
     } = plan(command_id, original.status, original.resolution.as_deref())?;
 
-    if find_receipt(tx, derived)?.is_some() {
+    if let Some(existing) = find_receipt(tx, derived)? {
+        if !is_replacement_of(tx, &existing, &original)? {
+            return Err(OpError::rejected(
+                ErrorCode::CommandIdConflict,
+                "the replacement id was used for a different command",
+            ));
+        }
+
         /* a retry submitted elsewhere may still wait behind the pause */
         if original.status != CommandStatus::DispatchUnknown {
             resume_run_end_of(tx, meta, original.conversation_id, command_id)?;

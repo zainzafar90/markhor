@@ -140,6 +140,8 @@ export async function submitMockCommand(
   }
 
   if (existing) {
+    resumeRetried(journal, conversation, body);
+
     return ok(200, {
       environment_id: journal.environmentId,
       replayed: true,

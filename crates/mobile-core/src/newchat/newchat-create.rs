@@ -125,9 +125,13 @@ impl Session {
             return Err(self.create_error(fail));
         }
 
-        match self.outbox.confirm_create(&record.id(), record.attempt) {
+        match self.outbox.confirm_create(&record) {
             Ok(true) => {}
-            Ok(false) => return Err(stale_pairing()),
+            Ok(false) => {
+                self.release_attempt(&record);
+
+                return Err(stale_pairing());
+            }
             Err(error) => {
                 /* the intent stays retryable under the same ids */
                 self.outbox.end_attempt(&record.id());

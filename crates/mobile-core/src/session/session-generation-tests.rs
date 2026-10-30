@@ -1,3 +1,6 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use crate::chat::chat_delivery_kit::{ORIGIN, down, rig};
 use crate::ffi::ffi_records::ConnectionState;
 use crate::session::session_claim_vault::prepare_storage;
@@ -25,21 +28,52 @@ async fn a_late_401_from_before_a_same_origin_repair_wipes_nothing() {
 }
 
 #[tokio::test]
-async fn a_resume_that_read_the_old_pairing_cannot_overwrite_a_claim_that_landed() {
+async fn a_claim_that_began_before_a_resume_attached_is_stale_and_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let vault = Gate::holding(&old_pairing());
     let session = session_with(&vault, &dir, None);
     let claim = Overlap::new();
     let (pairing, http) = fresh_pairing();
     let claimer = session.clone();
+    let refused = Arc::new(AtomicBool::new(false));
+    let verdict = Arc::clone(&refused);
 
     *vault.on_load.lock().unwrap() = Some(claim.hook(move || {
-        claimer.adopt(&pairing, http).unwrap();
+        verdict.store(claimer.adopt(&pairing, http).is_err(), Ordering::SeqCst);
     }));
 
     session.resume();
 
     assert!(claim.join());
+    assert!(refused.load(Ordering::SeqCst), "its epoch was read earlier");
+    assert_eq!(vault.token().as_deref(), Some("old"));
+    assert_eq!(
+        session
+            .lock()
+            .pairing
+            .as_ref()
+            .and_then(|each| each.token.clone())
+            .as_deref(),
+        Some("old"),
+        "memory follows the vault"
+    );
+    assert_eq!(
+        session.outbox.admission().ok().map(|(_, id)| id),
+        vault.pairing_id(),
+        "admission is open for the pairing the vault holds"
+    );
+}
+
+#[tokio::test]
+async fn a_resume_after_a_landed_claim_attaches_the_claimed_pairing() {
+    let dir = tempfile::tempdir().unwrap();
+    let vault = Gate::holding(&old_pairing());
+    let session = session_with(&vault, &dir, None);
+    let (pairing, http) = fresh_pairing();
+
+    session.adopt(&pairing, http).unwrap();
+    session.resume();
+
     assert_eq!(vault.token().as_deref(), Some("new"));
     assert_eq!(
         session
@@ -48,13 +82,7 @@ async fn a_resume_that_read_the_old_pairing_cannot_overwrite_a_claim_that_landed
             .as_ref()
             .and_then(|each| each.token.clone())
             .as_deref(),
-        Some("new"),
-        "memory follows the vault"
-    );
-    assert_eq!(
-        session.outbox.admission().ok().map(|(_, id)| id),
-        vault.pairing_id(),
-        "admission is open for the pairing the vault holds"
+        Some("new")
     );
 }
 

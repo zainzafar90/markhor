@@ -5,7 +5,7 @@ use std::time::Duration;
 use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
 use markhor_contract::ids::{CommandId, ConversationId, EnvironmentId};
 
-use crate::cache::cache_outbox::{Phase, StoredFile, StoredSend};
+use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 use crate::newchat::newchat_create::NewChat;
 use crate::session::session_core::{Pinned, Session};
@@ -63,6 +63,7 @@ impl Session {
 
         /* owned from the first write, so the worker cannot also create it */
         item.in_flight = true;
+        item.admitted = facts.generation;
 
         if self.outbox.add(item.clone(), facts.generation)? {
             item.attempt = self.outbox.attempt_of(&id).ok_or(CoreError::Unpaired)?;
@@ -141,15 +142,6 @@ impl Session {
             .for_each(|ctx| ctx.show_saved(record));
     }
 
-    pub(crate) fn drop_intent(&self, record: &StoredSend) {
-        if let Err(error) = self
-            .outbox
-            .remove_if(&record.id(), Phase::Deliver, record.attempt)
-        {
-            tracing::warn!(class = error.class(), "could not drop a new chat intent");
-        }
-    }
-
     /* the worker's turn on a create left by a kill; false: the outbox could not be written */
     pub(crate) async fn drive_create(
         self: &Arc<Self>,
@@ -177,7 +169,7 @@ impl Session {
     }
 
     fn confirmed_create(self: &Arc<Self>, record: &StoredSend) -> bool {
-        match self.outbox.confirm_create(&record.id(), record.attempt) {
+        match self.outbox.confirm_create(record) {
             Ok(confirmed) => {
                 if confirmed {
                     let mut sent = record.clone();

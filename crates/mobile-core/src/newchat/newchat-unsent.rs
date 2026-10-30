@@ -125,7 +125,26 @@ impl Session {
                 self.give_up_unless_woken(record);
                 self.wake_delivery();
             }
-            CreateFail::Stale | CreateFail::Unpaired => self.outbox.end_attempt(&record.id()),
+            CreateFail::Stale | CreateFail::Unpaired => self.release_attempt(record),
+        }
+    }
+
+    /* a stale refusal deletes nothing */
+    pub(crate) fn drop_intent(self: &Arc<Self>, record: &StoredSend) {
+        match self.outbox.remove_intent(record) {
+            Ok(true) => {}
+            Ok(false) => self.release_attempt(record),
+            Err(error) => {
+                tracing::warn!(class = error.class(), "could not drop a new chat intent");
+                self.release_attempt(record);
+            }
+        }
+    }
+
+    /* a Deliver record gets its worker back */
+    pub(crate) fn release_attempt(self: &Arc<Self>, record: &StoredSend) {
+        if self.outbox.end_attempt(&record.id()) {
+            self.wake_delivery();
         }
     }
 

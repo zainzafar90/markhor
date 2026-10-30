@@ -1,10 +1,10 @@
 use crate::ffi::ffi_traits::VaultError;
-use crate::pair::pair_record::decode;
+use crate::pair::pair_record::{Pairing, decode};
 use crate::session::session_core::Session;
 
 /* what the shared vault holds right now */
 pub(crate) enum Held {
-    Id(String),
+    Saved(Pairing),
     Nothing,
     Unreadable,
     Busy,
@@ -18,7 +18,7 @@ impl Session {
         Some(match vault.load() {
             Ok(None) => Held::Nothing,
             Ok(Some(saved)) => match decode(&saved) {
-                Ok(Some(pairing)) => Held::Id(pairing.pairing_id),
+                Ok(Some(pairing)) => Held::Saved(pairing),
                 Ok(None) => Held::Nothing,
                 Err(_) => Held::Unreadable,
             },
@@ -29,7 +29,7 @@ impl Session {
 
     pub fn saved_pairing_id(&self) -> Option<String> {
         match self.held() {
-            Some(Held::Id(id)) => Some(id),
+            Some(Held::Saved(saved)) => Some(saved.pairing_id),
             Some(_) => None,
             None => self
                 .lock()
@@ -44,18 +44,18 @@ impl Session {
         self.saved_pairing_id().is_some_and(|saved| saved == id)
     }
 
-    /* inside the pairing lock; wiping where the vault holds no pairing hits nobody */
+    /* pairing lock; wipe only on credential match */
     pub(crate) fn may_wipe_after_401(&self) -> bool {
         let ours = self
             .lock()
             .pairing
             .as_ref()
-            .map(|each| each.pairing_id.clone());
+            .map(|each| each.credential_id.clone());
 
         match self.held() {
-            None | Some(Held::Nothing | Held::Unreadable) => true,
-            Some(Held::Id(id)) => ours.is_some_and(|each| each == id),
-            Some(Held::Busy) => false,
+            None => true,
+            Some(Held::Saved(saved)) => ours.is_some_and(|each| each == saved.credential_id),
+            Some(Held::Nothing | Held::Unreadable | Held::Busy) => false,
         }
     }
 }

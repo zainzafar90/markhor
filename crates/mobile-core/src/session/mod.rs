@@ -92,6 +92,9 @@ mod session_check_fence_tests;
 #[path = "session-check-kit.rs"]
 pub(crate) mod session_check_kit;
 #[cfg(test)]
+#[path = "session-credential-tests.rs"]
+mod session_credential_tests;
+#[cfg(test)]
 #[path = "session-demo-ask-tests.rs"]
 mod session_demo_ask_tests;
 #[cfg(test)]

@@ -18,11 +18,12 @@ struct Flaky {
     cleared: Mutex<u32>,
     saved: Mutex<u32>,
     marker_seen_by_clear: AtomicBool,
+    held: Option<String>,
 }
 
 impl CredentialVault for Flaky {
     fn load(&self) -> Result<Option<String>, VaultError> {
-        Ok(None)
+        Ok(self.held.clone())
     }
 
     fn save(&self, _record: String) -> Result<(), VaultError> {
@@ -55,7 +56,9 @@ impl CredentialVault for Flaky {
 }
 
 fn setup(dir: &std::path::Path, failing: bool) -> (Arc<Session>, Arc<Flaky>) {
+    let pairing = Pairing::new("https://phone.test".into(), Some("t".into()));
     let vault = Arc::new(Flaky {
+        held: crate::pair::pair_record::encode(Some(&pairing)).ok(),
         fails: Arc::new(AtomicBool::new(failing)),
         dir: dir.to_path_buf(),
         cleared: Mutex::new(0),
@@ -70,7 +73,7 @@ fn setup(dir: &std::path::Path, failing: bool) -> (Arc<Session>, Arc<Flaky>) {
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
     let session = Session::new(Handle::current(), notifier, vault.clone(), options).unwrap();
 
-    session.lock().pairing = Some(Pairing::new("https://phone.test".into(), Some("t".into())));
+    session.lock().pairing = Some(pairing);
 
     (session, vault)
 }

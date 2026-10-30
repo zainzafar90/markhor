@@ -3,7 +3,7 @@
 #[path = "server-flow-kit/mod.rs"]
 mod kit;
 
-use kit::{assistant_texts, open, pair, rows_of, start, until};
+use kit::{assistant_texts, open, pair, rows_of, start, until, wait_for_approval};
 use markhor_mobile::{ConnectionState, CoreError, RichBlock, RowBody, SendMode};
 use serde_json::json;
 
@@ -17,6 +17,9 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     let dir = tempfile::tempdir().unwrap();
     let (_server, owner) = start(dir.path()).await;
     let waiting = owner.chat("needs a tool").await;
+
+    wait_for_approval(&owner, &waiting).await;
+
     let done = owner.chat("say hello").await;
     let cache = tempfile::tempdir().unwrap();
     let (client, _vault) = pair(&owner, cache.path()).await;

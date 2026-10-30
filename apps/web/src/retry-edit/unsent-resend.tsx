@@ -34,9 +34,10 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
   const chat = store.conversationId;
   const { rewind } = unsent;
   const shown = { sendId: unsent.sendId, text: unsent.text };
+  const retryOf = unsent.retryOf ?? undefined;
 
   function sendAgain(text: string): void {
-    finishResend(resendSendDeps(session, store), chat, unsent.id, text, shown);
+    finishResend(resendSendDeps(session, store, retryOf), chat, unsent.id, text, shown);
   }
 
   /* the same request again: the server replays it if it already ran */
@@ -61,7 +62,7 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
       return;
     }
 
-    finishResend(resendSendDeps(session, store), chat, unsent.id, text ?? result.value.text, shown);
+    finishResend(resendSendDeps(session, store, retryOf), chat, unsent.id, text ?? result.value.text, shown);
   }
 
   /* never discard: text would be lost */

@@ -43,22 +43,44 @@ fn unpairs(session: &Arc<Session>, rounds: usize) {
     }
 }
 
-fn sends(session: &Arc<Session>, rounds: usize, saved: &Saved) {
-    for _ in 0..rounds {
-        let Ok(ctx) = open(session.clone(), CHAT) else {
-            continue;
-        };
-        let Ok((record, generation)) = ctx.stored(command("kept")) else {
-            continue;
-        };
+fn save_one(session: &Arc<Session>, saved: &Saved) -> bool {
+    let Ok(ctx) = open(session.clone(), CHAT) else {
+        return false;
+    };
+    let Ok((record, generation)) = ctx.stored(command("kept")) else {
+        return false;
+    };
 
-        if matches!(session.outbox.add(record.clone(), generation), Ok(true)) {
-            saved
-                .lock()
-                .unwrap()
-                .push((record.command.command_id, record.pairing_id));
-            session.wake_delivery();
+    if !matches!(session.outbox.add(record.clone(), generation), Ok(true)) {
+        return false;
+    }
+
+    saved
+        .lock()
+        .unwrap()
+        .push((record.command.command_id, record.pairing_id));
+    session.wake_delivery();
+
+    true
+}
+
+fn sends(session: &Arc<Session>, rounds: usize, saved: &Saved) {
+    let mut tries = 0;
+
+    while tries < rounds || (saved.lock().unwrap().is_empty() && tries < rounds * 100) {
+        tries += 1;
+
+        if !save_one(session, saved) {
+            std::thread::sleep(std::time::Duration::from_micros(200));
         }
+    }
+}
+
+fn stale_client_401s(other: &Arc<Session>, rounds: usize) {
+    for _ in 0..rounds {
+        let epoch = other.lock().epoch;
+
+        assert!(!other.unpaired_if(epoch), "an old credential's 401 wiped");
     }
 }
 
@@ -112,12 +134,18 @@ fn rounds() {
     for _ in 0..4 {
         let dir = tempfile::tempdir().unwrap();
         let paired = old_pairing();
-        let session = session_with(&Gate::holding(&paired), &dir, Some(paired));
+        let vault = Gate::holding(&paired);
+        let session = session_with(&vault, &dir, Some(paired.clone()));
+        let mut gone = paired;
+
+        gone.credential_id = "credential-the-vault-no-longer-holds".into();
+
+        let other = session_with(&vault, &dir, Some(gone));
         let saved: Saved = Arc::default();
-        let (run, kept) = (session.clone(), saved.clone());
+        let (run, kept, second) = (session.clone(), saved.clone(), other);
 
         finishes("mixed pairing changes", move || {
-            let jobs: [Box<dyn Fn() + Send + Sync>; 6] = [
+            let jobs: [Box<dyn Fn() + Send + Sync>; 7] = [
                 Box::new({
                     let s = run.clone();
                     move || claims(&s, 12)
@@ -143,6 +171,10 @@ fn rounds() {
                     let s = run.clone();
                     let k = kept.clone();
                     move || fresh_chats(&s, &k, 20)
+                }),
+                Box::new({
+                    let s = second.clone();
+                    move || stale_client_401s(&s, 50)
                 }),
             ];
 

@@ -38,14 +38,20 @@ impl OutboxStore {
         Some(found.clone())
     }
 
-    pub fn end_attempt(&self, id: &str) {
+    /* true: still Deliver, wake the worker */
+    pub fn end_attempt(&self, id: &str) -> bool {
         let mut state = self.lock();
 
-        if let Ok(items) = self.items(&mut state)
-            && let Some(found) = items.iter_mut().find(|each| each.id() == id)
-        {
-            found.in_flight = false;
-        }
+        let Ok(items) = self.items(&mut state) else {
+            return false;
+        };
+        let Some(found) = items.iter_mut().find(|each| each.id() == id) else {
+            return false;
+        };
+
+        found.in_flight = false;
+
+        found.phase == Phase::Deliver
     }
 
     /* the guarded delete: only the phase and attempt that were seen */
@@ -87,6 +93,10 @@ impl OutboxStore {
 
     /* Held to Deliver under a new token; a record already delivering stays so */
     pub fn retry(&self, id: &str) -> Result<bool, CoreError> {
+        if self.is_discarding(id) {
+            return Err(CoreError::invalid("It is being discarded. Try again soon."));
+        }
+
         if self.move_phase(id, Phase::Held, None, Phase::Deliver)? {
             return Ok(true);
         }
@@ -104,7 +114,7 @@ impl OutboxStore {
         let mut state = self.lock();
         let found = self
             .items(&mut state)?
-            .iter()
+            .iter_mut()
             .find(|each| each.id() == id && each.phase == Phase::Held)
             .ok_or(CoreError::NotPending)?;
 
@@ -112,7 +122,31 @@ impl OutboxStore {
             return Err(CoreError::invalid("It is still sending. Try again soon."));
         }
 
+        if found.discarding {
+            return Err(CoreError::invalid("It is already being discarded."));
+        }
+
+        found.discarding = true;
+
         Ok(found.attempt)
+    }
+
+    /* every discard exit calls this */
+    pub fn end_discard(&self, id: &str) {
+        let mut state = self.lock();
+
+        if let Ok(items) = self.items(&mut state)
+            && let Some(found) = items.iter_mut().find(|each| each.id() == id)
+        {
+            found.discarding = false;
+        }
+    }
+
+    pub(crate) fn is_discarding(&self, id: &str) -> bool {
+        let mut state = self.lock();
+
+        self.items(&mut state)
+            .is_ok_and(|items| items.iter().any(|each| each.id() == id && each.discarding))
     }
 
     fn move_phase(

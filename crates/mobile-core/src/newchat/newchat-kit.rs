@@ -7,7 +7,8 @@ use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::pair::pair_record::Pairing;
 use crate::session::session_core::{Options, Session};
-use crate::session::session_dispatch_kit::{NoVault, Quiet};
+use crate::session::session_dispatch_kit::Quiet;
+use crate::session::session_pairing_kit::Gate;
 use crate::wire::wire_request::{Method, Reply, Request};
 use crate::wire::wire_stub::{Stub, gone, ok};
 use crate::wire::wire_transport::Transport;
@@ -51,7 +52,14 @@ pub fn rig_in(
         allow_loopback_http: false,
     };
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
-    let session = Session::new(Handle::current(), notifier, Arc::new(NoVault), options).unwrap();
+    let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
+    let session = Session::new(
+        Handle::current(),
+        notifier,
+        Gate::holding(&pairing),
+        options,
+    )
+    .unwrap();
     let stub = Stub::new(move |request, count| {
         let creates = request.method == Method::Post && request.path == "/v1/conversations";
 
@@ -67,8 +75,6 @@ pub fn rig_in(
     let seen = Arc::clone(&stub.seen);
 
     session.install(Some(Arc::new(Transport::Stub(stub))));
-
-    let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
 
     session.outbox.open_for(&pairing.pairing_id);
 

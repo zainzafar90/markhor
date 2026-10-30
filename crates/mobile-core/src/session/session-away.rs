@@ -30,6 +30,12 @@ impl Session {
     }
 
     pub fn note_return(&self) {
+        let epoch = self.lock().epoch;
+
+        self.note_return_if(epoch);
+    }
+
+    pub fn note_return_if(&self, epoch: u64) {
         let dir = &self.options.cache_dir;
         let id = self
             .lock()
@@ -46,7 +52,17 @@ impl Session {
         };
         let restored = saved.map(|(at, chats)| Left { at, chats });
 
-        let opened = self.lock().away.come_back(now_ms(), restored);
+        let opened = {
+            let mut state = self.lock();
+
+            if state.epoch != epoch {
+                tracing::info!(class = "stale_generation", "a stale return was ignored");
+
+                return;
+            }
+
+            state.away.come_back(now_ms(), restored)
+        };
 
         self.keep_window(opened);
 

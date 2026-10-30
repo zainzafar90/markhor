@@ -8,6 +8,8 @@ pub struct Pairing {
     pub token: Option<String>,
     /* random per claim; a same-origin re-pair keeps the earlier one */
     pub pairing_id: String,
+    /* random per vault save */
+    pub credential_id: String,
 }
 
 impl Pairing {
@@ -16,6 +18,7 @@ impl Pairing {
             origin,
             token,
             pairing_id: uuid::Uuid::now_v7().to_string(),
+            credential_id: uuid::Uuid::now_v7().to_string(),
         }
     }
 }
@@ -57,14 +60,16 @@ mod tests {
 
     #[test]
     fn a_saved_pairing_and_its_token_round_trip() {
-        let saved = r#"{"origin":"https://old.test","token":"old-token","pairing_id":"p1"}"#;
+        let saved = r#"{"origin":"https://old.test","token":"old-token","pairing_id":"p1","credential_id":"c1"}"#;
         let pairing = decode(saved).unwrap().unwrap();
         let restored = decode(&encode(Some(&pairing)).unwrap()).unwrap().unwrap();
 
         assert_eq!(restored.origin, "https://old.test");
         assert_eq!(restored.token.as_deref(), Some("old-token"));
         assert_eq!(restored.pairing_id, "p1");
+        assert_eq!(restored.credential_id, "c1");
         assert!(decode(r#"{"origin":"https://a.test","token":"t"}"#).is_err());
+        assert!(decode(r#"{"origin":"https://a.test","token":"t","pairing_id":"p"}"#).is_err());
 
         let error = decode("malformed-secret").unwrap_err().to_string();
 

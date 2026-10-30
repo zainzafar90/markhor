@@ -133,8 +133,9 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       text: string | null,
       rewind: RewindRequest | null,
       sendId?: string,
+      retryOf?: string,
     ): UnsentHold {
-      const record = newRecord({ text, rewind }, sendId);
+      const record = newRecord({ text, rewind, retryOf }, sendId);
 
       /* an intent that dies with the page is no intent */
       if (!durable && rewind !== null) {
@@ -148,7 +149,9 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       const earlier = list(chat).find((each) => each.id === id) ?? null;
       const sendId = keptSendId(earlier, shown, text);
 
-      return write(chat, { ...newRecord({ text, rewind: null }, sendId), id: earlier?.id ?? id });
+      const kept = { text, rewind: null, retryOf: earlier?.retryOf };
+
+      return write(chat, { ...newRecord(kept, sendId), id: earlier?.id ?? id });
     },
     fail(chat: string, id: string, reason: string): void {
       reasons.set(keyOf(chat, id), reason);

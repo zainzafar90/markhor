@@ -39,17 +39,29 @@ fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
 }
 
 impl Session {
+    #[cfg(test)]
     pub(crate) fn adopt(
         self: &Arc<Self>,
         pairing: &Pairing,
         http: HttpTransport,
+    ) -> Result<(), CoreError> {
+        let seen = self.lock().epoch;
+
+        self.adopt_from(pairing, http, seen)
+    }
+
+    /* seen: epoch read before the request */
+    pub(crate) fn adopt_from(
+        self: &Arc<Self>,
+        pairing: &Pairing,
+        http: HttpTransport,
+        seen: u64,
     ) -> Result<(), CoreError> {
         let vault = self
             .vault
             .as_ref()
             .ok_or_else(|| CoreError::internal("no vault"))?;
         let _pairing = self.pairing_lock();
-        let seen = self.lock().epoch;
 
         /* every claim starts clean, even over a live pairing; the fence closes first */
         let keep = self.keeps_sends_for(pairing);
@@ -129,6 +141,7 @@ impl Session {
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
+        let seen = self.lock().epoch;
         let token = claim(&target, &client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
@@ -136,7 +149,7 @@ impl Session {
         let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
         let session = Arc::clone(self);
         let adopted = self
-            .blocking(move || session.adopt(&pairing, http))
+            .blocking(move || session.adopt_from(&pairing, http, seen))
             .await
             .map_err(|error| scrub_all(error, &secrets, &[&token]));
 

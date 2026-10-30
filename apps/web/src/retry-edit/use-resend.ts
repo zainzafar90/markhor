@@ -90,7 +90,7 @@ export function useResend(
     const started = await startResend(
       {
         api: session.api,
-        rewind: (request, own) => keeping(request, own, retryId.current),
+        rewind: (request, own) => keeping(request, own, retryId.current, retryOf.current),
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -135,7 +135,14 @@ export function useResend(
     rewind: (request, text) => {
       rewound.current = request.command_id;
 
-      return keeping(request, text, text === null ? retryId.current : undefined);
+      const retrying = text === null;
+
+      return keeping(
+        request,
+        text,
+        retrying ? retryId.current : undefined,
+        retrying ? retryOf.current : undefined,
+      );
     },
   };
 }

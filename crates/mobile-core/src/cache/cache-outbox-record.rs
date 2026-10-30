@@ -55,6 +55,12 @@ pub struct StoredSend {
     pub stalled: bool,
     #[serde(skip)]
     pub in_flight: bool,
+    /* Retry waits while a discard is out */
+    #[serde(skip)]
+    pub discarding: bool,
+    /* admission generation of this copy */
+    #[serde(skip)]
+    pub admitted: u64,
 }
 
 impl StoredSend {
@@ -76,6 +82,8 @@ impl StoredSend {
             create: None,
             stalled: false,
             in_flight: false,
+            discarding: false,
+            admitted: 0,
         }
     }
 
