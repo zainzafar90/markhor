@@ -24,10 +24,9 @@ function rangeOf(handle: HTMLElement, kind: ResizeKind): Range | null {
   const minimum = pixels(style, `--shell-${kind}-min`);
   const maximum = pixels(style, `--shell-${kind}-max`);
   const rail = pixels(style, "--rail-width");
-  const gap = app.querySelector(".deck") ? 2 * pixels(style, "--space-2") : 0;
   const reserve =
     kind === "sidebar" ? pixels(style, "--shell-pane-reserve") : (sidebar?.offsetWidth ?? 0);
-  const other = reserve + gap + (kind === "sidebar" ? rail : 0);
+  const other = reserve + (kind === "sidebar" ? rail : 0);
   const available =
     app.clientWidth - pixels(style, "padding-left") - pixels(style, "padding-right");
   const limit = shellResizeWidth(
