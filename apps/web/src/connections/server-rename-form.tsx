@@ -41,7 +41,7 @@ export function ServerRenameForm(props: {
           }
         }}
       />
-      <p className="sidebar-hint">Only this device sees this name. The server keeps its own.</p>
+      <p className="settings-note">Only this device sees this name. The server keeps its own.</p>
       {problem && (
         <p className="form-error" role="alert">
           {problem}

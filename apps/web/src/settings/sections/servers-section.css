@@ -1,0 +1,147 @@
+.settings-after {
+  padding: var(--space-3) 0;
+}
+
+.server-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-gray);
+}
+
+.server-dot-online {
+  background: var(--tone-green);
+}
+
+.server-dot-checking {
+  background: var(--tone-amber);
+}
+
+.server-dot-offline {
+  background: var(--tone-red);
+}
+
+.server-dot-unauthorized {
+  background: var(--tone-orange);
+}
+
+.server-dot-off {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tone-gray);
+}
+
+.modal-text-muted {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.server-address {
+  font-family: var(--font-mono);
+}
+
+.server-rename,
+.device-edit,
+.add-server-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--settings-note-size);
+}
+
+.server-rename input,
+.device-edit input,
+.pair-new input,
+.pair-link input {
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: var(--text-input-min);
+}
+
+.server-rename-actions,
+.add-server-actions,
+.device-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.device-edit,
+.device-confirm {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.device-confirm {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--settings-note-size);
+}
+
+.device-confirm p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.server-settings {
+  border-top: var(--hairline) solid var(--border);
+  font-size: var(--settings-row-size);
+}
+
+.server-settings summary {
+  padding: var(--space-2) 0;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pair-new,
+.pair-link-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--settings-note-size);
+}
+
+.pair-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.pair-link-body {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.pair-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pair-link-timer {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.qr-code {
+  flex: none;
+  width: 11rem;
+  height: 11rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 480px) {
+  .qr-code {
+    width: 100%;
+    max-width: 16rem;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
