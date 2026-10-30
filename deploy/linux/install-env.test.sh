@@ -114,6 +114,19 @@ check "an existing pin is kept" "grep -qx 'MARKHOR_DATA_DIR=$HOME/pinned' $(env_
 check "one pin line only" "[ \"\$(grep -c '^MARKHOR_DATA_DIR=' $(env_file))\" = 1 ]"
 PATH="$original_path"
 
+new_sandbox; seed_env
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/missing" >> "$(env_file)"
+install_run && status=0 || status=$?
+check "a pin naming a missing folder fails" "[ $status -ne 0 ] && grep -q 'MARKHOR_DATA_DIR=$HOME/missing does not exist' $tmp/out"
+check "a missing pin is not created" "[ ! -e $HOME/missing ]"
+PATH="$original_path"
+
+new_sandbox
+rmdir "$HOME/.markhor" 2>/dev/null || rm -rf "$HOME/.markhor"
+install_run
+check "the default folder is created when absent" "[ -d $HOME/.markhor ]"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

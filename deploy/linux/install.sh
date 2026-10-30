@@ -60,7 +60,7 @@ unit_dir="$HOME/.config/systemd/user"
 
 env_file="$config_dir/markhor.env"
 pinned="$(setting "$(cat "$env_file" 2>/dev/null || true)" MARKHOR_DATA_DIR)"
-data_dir="${pinned:-$HOME/.markhor}"
+choose_data_dir "$pinned"
 
 install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"

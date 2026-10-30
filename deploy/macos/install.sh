@@ -56,9 +56,14 @@ if [[ "$uninstall" == true ]]; then
   exit 0
 fi
 
-# MARKHOR_DATA_DIR in the environment or the env file overrides the default
-data_dir="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
-data_dir="${data_dir:-$HOME/.markhor}"
+# the pin is MARKHOR_DATA_DIR in the environment, else in the env file
+pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
+data_dir="$HOME/.markhor"
+
+if [[ -n "$pinned" ]]; then
+  [[ -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin"
+  data_dir="$pinned"
+fi
 
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"

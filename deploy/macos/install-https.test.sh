@@ -62,6 +62,22 @@ check "a pinned data folder is used" "grep -q '<string>$HOME/pinned</string>' $t
 PATH="$original_path"
 
 new_sandbox
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/missing" > "$HOME/.config/markhor/markhor.env"
+dry_run && status=0 || status=$?
+check "a file pin naming a missing folder fails" "[ $status -ne 0 ] && grep -q 'MARKHOR_DATA_DIR=$HOME/missing does not exist' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+MARKHOR_DATA_DIR="$HOME/gone" dry_run && status=0 || status=$?
+check "an environment pin naming a missing folder fails" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+dry_run
+check "the default folder need not exist" "grep -q '<string>$HOME/.markhor</string>' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
 printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\nMARKHOR_CLAUDE_BIN=/opt/claude\nMARKHOR_CODEX_BIN=/opt/codex\nMARKHOR_PI_BIN=/opt/pi\nMARKHOR_OPENCODE_BIN=/opt/oc\nPATH=/x\n' > "$HOME/.config/markhor/markhor.env"
 dry_run
 for pair in MARKHOR_CLAUDE_BIN:/opt/claude MARKHOR_CODEX_BIN:/opt/codex MARKHOR_PI_BIN:/opt/pi MARKHOR_OPENCODE_BIN:/opt/oc; do
