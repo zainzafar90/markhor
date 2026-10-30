@@ -1,8 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
-import { glareAt } from "../field/field-light.ts";
-import { fieldAnimates } from "../field/field-loop.ts";
-import { trackPointer } from "../field/field-pointer.ts";
+import { glareAt } from "./hero-pointer.ts";
+import { trackPointer } from "./hero-track.ts";
 import { REST_SPEC, specOf, tiltOf, type Box } from "./hero-tilt.ts";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -67,13 +66,7 @@ export function useHeroLight(targets: LightTargets, view: Box): void {
       cancelAnimationFrame(frame);
       last = null;
 
-      if (
-        fieldAnimates({
-          hidden: document.hidden,
-          focused: document.hasFocus(),
-          reducedMotion: media.matches,
-        })
-      ) {
+      if (!document.hidden && document.hasFocus() && !media.matches) {
         frame = requestAnimationFrame(tick);
         return;
       }

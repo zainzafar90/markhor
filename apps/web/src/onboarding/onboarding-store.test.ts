@@ -25,13 +25,13 @@ function memory(): RecordStorage & { raw(): string | null } {
   };
 }
 
-test("saving a step is kept in storage, so a reload resumes there", () => {
+test("saving a run is kept in storage, so a reload resumes it", () => {
   const storage = memory();
   const store = createOnboardingStore(storage);
 
-  store.save({ kind: "running", step: "agents" });
+  store.save({ kind: "running" });
 
-  assert.deepEqual(createOnboardingStore(storage).get(), { kind: "running", step: "agents" });
+  assert.deepEqual(createOnboardingStore(storage).get(), { kind: "running" });
 });
 
 test("listeners hear every save, so the shell shows and hides setup at once", () => {
@@ -39,21 +39,21 @@ test("listeners hear every save, so the shell shows and hides setup at once", ()
   let heard = 0;
   const stop = store.subscribe(() => (heard += 1));
 
-  store.save({ kind: "running", step: "welcome" });
+  store.save({ kind: "running" });
   store.save({ kind: "done" });
   stop();
-  store.save({ kind: "running", step: "welcome" });
+  store.save({ kind: "running" });
 
   assert.equal(heard, 2);
 });
 
-test("run setup again starts a done device from welcome", () => {
+test("run setup again shows setup again on a done device", () => {
   const store = createOnboardingStore(memory());
 
   store.save({ kind: "done" });
   store.restart();
 
-  assert.deepEqual(store.get(), { kind: "running", step: "welcome", rerun: true });
+  assert.deepEqual(store.get(), { kind: "running", rerun: true });
 });
 
 test("a run started by the user is still one after a reload", () => {
@@ -63,7 +63,6 @@ test("a run started by the user is still one after a reload", () => {
 
   assert.deepEqual(createOnboardingStore(storage).get(), {
     kind: "running",
-    step: "welcome",
     rerun: true,
   });
 });
@@ -78,9 +77,9 @@ test("storage that refuses writes still moves the flow within this page", () => 
   };
   const store = createOnboardingStore(refusing);
 
-  store.save({ kind: "running", step: "project" });
+  store.save({ kind: "running" });
 
-  assert.deepEqual(store.get(), { kind: "running", step: "project" });
+  assert.deepEqual(store.get(), { kind: "running" });
 });
 
 test("a tab that stayed open hears another tab finish setup", () => {
@@ -89,7 +88,7 @@ test("a tab that stayed open hears another tab finish setup", () => {
   const other = createOnboardingStore(storage);
 
   open.subscribe(() => undefined);
-  open.save({ kind: "running", step: "agents" });
+  open.save({ kind: "running" });
   other.save({ kind: "done" });
   heardOnWindow.forEach((listener) => listener());
 
@@ -129,7 +128,6 @@ test("run setup again keeps the keys card seen, so it stays shown once", () => {
 
   assert.deepEqual(store.get(), {
     kind: "running",
-    step: "welcome",
     rerun: true,
     seen: true,
   });

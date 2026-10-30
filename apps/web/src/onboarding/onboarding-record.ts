@@ -1,6 +1,5 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
-import { isStepId, type StepId } from "./onboarding-steps.ts";
 
 export const ONBOARDING_KEY = "markhor.onboarding";
 
@@ -11,7 +10,7 @@ export type RecordStorage = SettingStorage;
 /* running with neither mark: written before runs were marked, so unknown */
 export type OnboardingRecord =
   | { kind: "none" }
-  | { kind: "running"; step: StepId; rerun?: true; auto?: true; seen?: true }
+  | { kind: "running"; rerun?: true; auto?: true; seen?: true }
   | { kind: "done"; seen?: true }
   | { kind: "unreadable" };
 
@@ -25,7 +24,6 @@ function parseRecord(raw: string): OnboardingRecord {
   }
 
   const state = Reflect.get(value, "state");
-  const step = Reflect.get(value, "step");
 
   /* seen: keys card shows once */
   const seen = Reflect.get(value, "seen") === true && { seen: true as const };
@@ -34,7 +32,8 @@ function parseRecord(raw: string): OnboardingRecord {
     return { kind: "done", ...seen };
   }
 
-  if (state !== "running" || !isStepId(step)) {
+  /* an old step value is read and dropped */
+  if (state !== "running") {
     return { kind: "unreadable" };
   }
 
@@ -43,7 +42,7 @@ function parseRecord(raw: string): OnboardingRecord {
       ? { rerun: true as const }
       : Reflect.get(value, "auto") === true && { auto: true as const };
 
-  return { kind: "running", step, ...mark, ...seen };
+  return { kind: "running", ...mark, ...seen };
 }
 
 /* only these may be finished without asking the user */
@@ -71,7 +70,7 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
   const body =
     record.kind === "done"
       ? { v: VERSION, state: "done" }
-      : { v: VERSION, state: "running", step: record.step, rerun: record.rerun, auto: record.auto };
+      : { v: VERSION, state: "running", rerun: record.rerun, auto: record.auto };
 
   return writeKey(storage, ONBOARDING_KEY, JSON.stringify({ ...body, seen: record.seen }));
 }

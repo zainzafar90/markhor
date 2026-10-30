@@ -12,7 +12,7 @@ import type { ConversationCreator } from "../conversations/use-conversation-crea
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { gateDecision } from "./onboarding-gate.ts";
 import { isAutomatic } from "./onboarding-record.ts";
-import { projectsOf, firstChatIds, projectsKnown } from "./onboarding-index.ts";
+import { projectsOf, firstChatIds } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 import { useOnboardingChats } from "./use-onboarding-chats.ts";
 import "../styles/onboarding-resume.css";
@@ -62,7 +62,7 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
       <button
         type="button"
         className="button primary onboarding-resume"
-        onClick={() => onboardingStore.save({ kind: "running", step: decision.step, rerun: true })}
+        onClick={() => onboardingStore.save({ kind: "running", rerun: true })}
       >
         Resume setup
       </button>
@@ -90,9 +90,7 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   return (
     <Suspense fallback={null}>
       <OnboardingFlow
-        step={decision.step}
         projects={projects}
-        projectsKnown={projectsKnown(index.envs)}
         chatIds={chatIds}
         onShowTerminal={(chatId) => {
           setAway(true);

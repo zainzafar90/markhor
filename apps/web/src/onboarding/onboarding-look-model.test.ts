@@ -2,48 +2,37 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { DARK_THEME } from "../theme/theme-builtins.ts";
-import {
-  choiceKey,
-  chosenIndex,
-  ROUNDNESS_OPTIONS,
-  themeOptions,
-} from "./onboarding-look-model.ts";
+import { DEFAULT_THEME_NAME } from "../theme/theme-choice.ts";
+import { choiceKey, lookOptions } from "./onboarding-look-model.ts";
 
-const MARKHOR = { ...DARK_THEME, name: "markhor", label: "Markhor" };
+const MARKHOR = { ...DARK_THEME, name: DEFAULT_THEME_NAME, label: "Markhor" };
+const OTHER = { ...DARK_THEME, name: "other", label: "Other" };
 
 test("setup offers three looks: Markhor, System and Paper", () => {
-  const labels = themeOptions([MARKHOR]).map((option) => option.label);
+  const labels = lookOptions([OTHER, MARKHOR]).map((option) => option.label);
 
   assert.deepEqual(labels, ["Markhor", "System", "Paper"]);
 });
 
 test("each option applies the choice the theme store knows", () => {
-  const choices = themeOptions([MARKHOR]).map((option) => option.choice);
+  const choices = lookOptions([MARKHOR]).map((option) => option.choice);
 
   assert.deepEqual(choices, [
-    { kind: "named", name: "markhor" },
+    { kind: "named", name: DEFAULT_THEME_NAME },
     { kind: "system" },
     { kind: "light" },
   ]);
 });
 
-test("the system option shows the Deck split between dark and light", () => {
-  const [system] = themeOptions([]);
-
-  assert.equal(system?.shows.kind, "split");
+test("a choice keys the same whichever way it is read", () => {
+  assert.equal(choiceKey({ kind: "named", name: "x" }), "named:x");
+  assert.equal(choiceKey({ kind: "system" }), "system");
+  assert.equal(choiceKey({ kind: "light" }), "light");
 });
 
-test("a saved choice finds its option, and an unlisted theme finds none", () => {
-  const options = themeOptions([MARKHOR]);
-
-  assert.equal(chosenIndex(options, choiceKey({ kind: "light" })), 2);
-  assert.equal(chosenIndex(options, choiceKey({ kind: "named", name: "markhor" })), 0);
-  assert.equal(chosenIndex(options, choiceKey({ kind: "dark" })), -1);
-});
-
-test("three roundness options in the order the setting lists them", () => {
+test("without the Markhor theme only the other two looks are offered", () => {
   assert.deepEqual(
-    ROUNDNESS_OPTIONS.map((option) => option.value),
-    ["sharp", "soft", "round"],
+    lookOptions([]).map((option) => option.key),
+    ["system", "light"],
   );
 });

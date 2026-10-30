@@ -12,7 +12,7 @@ export type OnboardingStore = {
   unsaved(): boolean;
   subscribe(listener: () => void): () => void;
   save(record: SavedRecord): void;
-  /* run setup again, from welcome */
+  /* run setup again */
   restart(): void;
 };
 
@@ -35,6 +35,6 @@ export function createOnboardingStore(storage: RecordStorage | null): Onboarding
     unsaved: () => held !== null,
     subscribe: store.subscribe,
     save,
-    restart: () => save({ kind: "running", step: "welcome", rerun: true }),
+    restart: () => save({ kind: "running", rerun: true }),
   };
 }
