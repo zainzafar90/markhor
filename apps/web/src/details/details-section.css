@@ -105,7 +105,7 @@
 
 .details-panel .session-panel-head {
   height: 52px;
-  padding: 0 12px 0 16px;
+  padding: 0 8px 0 10px;
 }
 
 .details-kbd {
@@ -134,4 +134,15 @@
 
 .details-panel .details-row[data-status="pending"] .status-ring {
   color: var(--border-strong);
+}
+
+.details-menu-trigger {
+  width: 24px;
+  height: 24px;
+  margin: -4px -6px -4px 0;
+}
+
+.details-aside .menu {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
 }

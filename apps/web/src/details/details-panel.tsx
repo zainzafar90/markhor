@@ -11,11 +11,13 @@ import type { GitBar } from "../git/use-git-status.ts";
 import { ScriptsCard } from "../scripts/scripts-card.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import type { PanelTab } from "../shell/panel-memory.ts";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { DetailsAgents } from "./details-agents.tsx";
 import { DetailsChanges } from "./details-changes.tsx";
 import { DetailsContext } from "./details-context.tsx";
 import { DetailsDevServer } from "./details-dev-server.tsx";
 import { DetailsFold } from "./details-fold.tsx";
+import { DetailsSection } from "./details-section.tsx";
 import { DetailsTodos } from "./details-todos.tsx";
 import { DetailsWorktree } from "./details-worktree.tsx";
 
@@ -32,31 +34,19 @@ export type DetailsPanelProps = {
   bar: GitBar;
   onOpenDiff(): void;
   onOpenPr(): void;
-  onOpenFiles(): void;
   onOpenTab(tab: PanelTab): void;
   onOpenPreview(url: string): void;
   onClose(): void;
 };
 
-/* every action the old panel had lives in the last section */
-function MoreSection(props: DetailsPanelProps): ReactElement {
-  const { workspace, projectId, conversationId } = props;
+/* commit and push sit in reach, on a phone too */
+function ShipSection(props: DetailsPanelProps): ReactElement {
+  const { workspace } = props;
 
   return (
-    <DetailsFold title="Session">
-      <div className="details-actions">
-        <button type="button" className="button small" onClick={props.onOpenFiles}>
-          Files
-        </button>
-        <button type="button" className="button small" onClick={() => props.onOpenTab("terminal")}>
-          Terminal
-        </button>
-        <button type="button" className="button small" onClick={() => props.onOpenTab("preview")}>
-          Preview
-        </button>
-      </div>
+    <DetailsSection title="Commit and push">
       <ShipBar
-        conversationId={conversationId}
+        conversationId={props.conversationId}
         title={workspace.summary?.title ?? "Changes"}
         envLabel={workspace.envLabel}
         online={props.status === "online"}
@@ -64,6 +54,15 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
         canSwitch={props.worktree?.kind !== "folder"}
         onOpenPr={props.onOpenPr}
       />
+    </DetailsSection>
+  );
+}
+
+function MoreSection(props: DetailsPanelProps): ReactElement {
+  const { workspace, projectId, conversationId } = props;
+
+  return (
+    <DetailsFold title="Session">
       {projectId && (
         <ScriptsCard
           conversationId={conversationId}
@@ -90,8 +89,7 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
   return (
     <aside className="session-panel details-panel" aria-label="Details">
       <header className="session-panel-head">
-        <h2 className="details-title">Details</h2>
-        <kbd className="details-kbd">⌘I</kbd>
+        <PanelTabStrip />
         <button
           type="button"
           className="icon-button"
@@ -115,6 +113,7 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
           envLabel={workspace.envLabel}
           onOpenDiff={props.onOpenDiff}
         />
+        <ShipSection {...props} />
         <DetailsDevServer conversationId={conversationId} onOpenTab={props.onOpenTab} />
         <DetailsWorktree
           conversationId={conversationId}
