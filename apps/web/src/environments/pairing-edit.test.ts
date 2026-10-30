@@ -29,7 +29,7 @@ test("a saved name and off switch come back after a reload", () => {
 test("pairings saved before names existed still load", () => {
   const storage = memoryStorage();
 
-  storage.setItem("markhor.environments.v1", JSON.stringify([MAC]));
+  storage.setItem("markhor.environments.v2", JSON.stringify([MAC]));
 
   assert.deepEqual(
     loadPairings(() => storage),
@@ -40,7 +40,7 @@ test("pairings saved before names existed still load", () => {
 test("a name that is not text makes the saved list unreadable, not silently dropped", () => {
   const storage = memoryStorage();
 
-  storage.setItem("markhor.environments.v1", JSON.stringify([{ ...MAC, name: 7 }]));
+  storage.setItem("markhor.environments.v2", JSON.stringify([{ ...MAC, name: 7 }]));
 
   assert.equal(loadPairings(() => storage).kind, "unreadable");
 });

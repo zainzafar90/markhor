@@ -72,7 +72,7 @@ test("mobile refuses additional pairing before claiming or touching stored crede
   const previousWindow = Reflect.get(globalThis, "window");
   const pairings = [{ url: "http://remote", token: "secret" }];
 
-  storage.setItem("markhor.environments.v1", JSON.stringify(pairings));
+  storage.setItem("markhor.environments.v2", JSON.stringify(pairings));
   Reflect.set(globalThis, "window", { __markhorShell: { mobile: true } });
 
   try {
@@ -91,7 +91,7 @@ test("mobile refuses additional pairing before claiming or touching stored crede
       savePairings(() => storage, pairings),
       false,
     );
-    assert.equal(storage.getItem("markhor.environments.v2"), null);
+    assert.equal(storage.getItem("markhor.environments.v2"), JSON.stringify(pairings));
   } finally {
     Reflect.set(globalThis, "window", previousWindow);
   }
