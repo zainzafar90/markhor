@@ -106,7 +106,7 @@ fn open_pair(cols: u16, rows: u16) -> Result<(OwnedFd, OwnedFd, String), String>
             &mut slave,
             name.as_mut_ptr(),
             std::ptr::null_mut(),
-            &mut size,
+            &raw mut size,
         )
     };
 

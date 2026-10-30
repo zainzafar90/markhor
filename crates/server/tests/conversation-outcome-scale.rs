@@ -35,7 +35,7 @@ fn seed(chats: u32, blocks: u32) -> String {
     )
 }
 
-async fn listed_in(chats: u32, blocks: u32) -> (Duration, usize, usize) {
+async fn listed_in(chats: u32, blocks: u32) -> (Duration, Duration, usize, usize) {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
 
@@ -45,6 +45,22 @@ async fn listed_in(chats: u32, blocks: u32) -> (Duration, usize, usize) {
         .unwrap();
 
     let server = TestServer::start(dir.path(), adapter);
+    let baseline_started = Instant::now();
+    let baseline = server
+        .client()
+        .send("GET", "/v1/conversations", &[], None)
+        .await;
+    let baseline_elapsed = baseline_started.elapsed();
+    let baseline: ConversationList = baseline.json();
+
+    assert_eq!(baseline.conversations.len(), chats as usize);
+    assert!(
+        baseline
+            .conversations
+            .iter()
+            .all(|chat| chat.last_run_outcome.is_none())
+    );
+
     let started = Instant::now();
     let reply = server
         .client()
@@ -68,22 +84,29 @@ async fn listed_in(chats: u32, blocks: u32) -> (Duration, usize, usize) {
         })
         .count();
 
-    println!("listed {} chats in {elapsed:?}", list.conversations.len());
-    (elapsed, list.conversations.len(), failed)
+    println!(
+        "listed {} chats in {elapsed:?}, base {baseline_elapsed:?}",
+        list.conversations.len()
+    );
+    (elapsed, baseline_elapsed, list.conversations.len(), failed)
 }
 
 #[tokio::test]
 async fn ten_thousand_small_chats_list_with_their_outcomes() {
-    let (elapsed, listed, failed) = listed_in(10_000, 20).await;
+    let (elapsed, baseline, listed, failed) = listed_in(10_000, 20).await;
 
     assert_eq!(listed, 10_000);
     assert_eq!(failed, 5_000);
-    assert!(elapsed < BUDGET, "{elapsed:?}");
+    /* outcome lookup must not add history scans */
+    assert!(
+        elapsed.saturating_sub(baseline) < BUDGET,
+        "{elapsed:?}, base {baseline:?}"
+    );
 }
 
 #[tokio::test]
 async fn two_chats_of_fifty_thousand_blocks_list_with_their_outcomes() {
-    let (elapsed, listed, failed) = listed_in(2, 50_000).await;
+    let (elapsed, _, listed, failed) = listed_in(2, 50_000).await;
 
     assert_eq!(listed, 2);
     assert_eq!(failed, 1);

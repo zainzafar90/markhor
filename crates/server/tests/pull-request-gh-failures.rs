@@ -71,10 +71,11 @@ async fn a_pr_gh_cannot_find_is_pr_not_found() {
 
 #[tokio::test]
 async fn a_machine_without_gh_is_gh_missing() {
-    let world = PrWorld::start().await;
-    let root = world.gh().state.parent().unwrap().to_path_buf();
+    let bin = tempfile::tempdir().unwrap();
 
-    std::fs::remove_file(root.join("fakebin/gh")).unwrap();
+    std::os::unix::fs::symlink("/usr/bin/git", bin.path().join("git")).unwrap();
+
+    let world = PrWorld::start_with_env(&[("PATH", bin.path())]).await;
 
     let reply = world.get("/12").await;
 

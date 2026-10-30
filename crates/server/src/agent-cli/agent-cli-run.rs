@@ -2,16 +2,14 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::AsyncReadExt;
 use tokio::process::Command;
-use tokio::time::{Instant, sleep_until, timeout};
+use tokio::time::{Instant, sleep_until};
 
-use crate::agent_cli::watch::watched as watched_command;
+use crate::agent_cli::watch::{finish, spawn};
 use crate::process::group_run::group_command;
-use crate::process::stop::end_group;
 
 const DRAIN_AFTER_EXIT: Duration = Duration::from_millis(500);
-const REAP_LIMIT: Duration = Duration::from_secs(2);
 const CHUNK: usize = 4096;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,21 +25,15 @@ pub enum Ended {
 }
 
 /* own group, fixed argv, no shell */
-fn command(program: &Path, args: &[&str], env: &[(&str, &Path)], watched: bool) -> Command {
-    let mut command = match watched {
-        true => watched_command(program, args),
-        false => group_command(program),
-    };
+fn command(program: &Path, args: &[&str], env: &[(&str, &Path)]) -> Command {
+    let mut command = group_command(program);
 
     for (key, value) in env {
         command.env(key, value);
     }
 
-    if !watched {
-        command.args(args);
-    }
-
     command
+        .args(args)
         .env("NO_COLOR", "1")
         .env("TERM", "dumb")
         .stdout(Stdio::piped())
@@ -60,27 +52,20 @@ pub async fn run_streaming(
     on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
     mut on_chunk: impl FnMut(Stream, &[u8]),
 ) -> Result<Ended, String> {
-    let mut child = command(program, args, env, watched)
-        .spawn()
+    let deadline = Instant::now() + limit;
+    let mut command = command(program, args, env);
+    let (mut child, watchdog) = spawn(&mut command, watched, deadline.into_std(), on_start)
+        .await
         .map_err(|error| format!("cannot start {}: {error}", program.display()))?;
-    let group = child.id();
-    /* held to the end: closing it is how a dead parent is noticed */
-    let mut parent_life = child.stdin.take();
-
-    /* owned before it runs; an unowned group is ended, never left running */
-    if let Some(id) = group
-        && let Err(why) = start_watched(id, &mut parent_life, on_start).await
-    {
-        end_group(group).await?;
-
-        return Err(why);
-    }
+    let group = watchdog
+        .as_ref()
+        .and_then(tokio::process::Child::id)
+        .or_else(|| child.id());
 
     let (mut out, mut err) = match (child.stdout.take(), child.stderr.take()) {
         (Some(out), Some(err)) => (out, err),
         _ => return Err("the command's pipes are missing".to_owned()),
     };
-    let deadline = Instant::now() + limit;
     let mut drain_until: Option<Instant> = None;
     let (mut out_open, mut err_open) = (true, true);
     let mut exit: Option<Option<i32>> = None;
@@ -121,37 +106,9 @@ pub async fn run_streaming(
         }
     };
 
-    /* a finished command needs no watching: its watchdog stands down first */
-    if let Some(stdin) = parent_life.as_mut() {
-        let _ = stdin.write_all(b"done\n").await;
-    }
-
-    drop(parent_life);
-    end_group(group).await?;
-
-    if timeout(REAP_LIMIT, child.wait()).await.is_err() {
-        return Err(format!("{} could not be reaped", program.display()));
-    }
+    finish(&mut child, watchdog, group).await?;
 
     Ok(ended)
-}
-
-/* the watchdog holds the command back until the group is recorded */
-async fn start_watched(
-    group: u32,
-    stdin: &mut Option<tokio::process::ChildStdin>,
-    on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
-) -> Result<(), String> {
-    on_start(group).await?;
-
-    if let Some(stdin) = stdin.as_mut() {
-        stdin
-            .write_all(b"go\n")
-            .await
-            .map_err(|error| format!("cannot release the command: {error}"))?;
-    }
-
-    Ok(())
 }
 
 pub struct Captured {

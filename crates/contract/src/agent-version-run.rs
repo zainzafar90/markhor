@@ -2,19 +2,23 @@ use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, RecvTimeoutError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /* a version line is short; the rest is noise */
 const OUTPUT_CAP: u64 = 4096;
 
 /* one deadline covers the run and the read; a held pipe cannot outlast it */
 pub fn run_version(binary: &Path, deadline: Duration) -> Result<String, String> {
-    let mut child = Command::new(binary)
+    let deadline = Instant::now() + deadline;
+    let mut command = Command::new(binary);
+
+    command
         .arg("--version")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
+        .stderr(Stdio::null());
+
+    let mut child = crate::executable_spawn::spawn(|| command.spawn(), deadline)
         .map_err(|error| format!("could not run {} --version: {error}", binary.display()))?;
     let Some(stdout) = child.stdout.take() else {
         reap(&mut child);
@@ -35,7 +39,7 @@ pub fn run_version(binary: &Path, deadline: Duration) -> Result<String, String> 
         }
     });
 
-    let outcome = receiver.recv_timeout(deadline);
+    let outcome = receiver.recv_timeout(deadline.saturating_duration_since(Instant::now()));
 
     reap(&mut child);
 
@@ -86,6 +90,25 @@ mod tests {
             run_version(&binary, Duration::from_secs(5)).as_deref(),
             Ok("agent 1.2.3")
         );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_version_probe_waits_for_an_executable_writer_to_close() {
+        let dir = tempfile::tempdir().unwrap();
+        let binary = script(dir.path(), "echo 'agent 1.2.3'");
+        let writer = std::fs::OpenOptions::new()
+            .write(true)
+            .open(&binary)
+            .unwrap();
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            drop(writer);
+        });
+        let found = run_version(&binary, Duration::from_secs(2));
+
+        release.join().unwrap();
+        assert_eq!(found.as_deref(), Ok("agent 1.2.3"));
     }
 
     #[test]

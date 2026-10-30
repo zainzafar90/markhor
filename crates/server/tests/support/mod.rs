@@ -72,6 +72,8 @@ pub mod outcome;
 pub mod pr_writes;
 #[path = "test-preview-world.rs"]
 pub mod preview_world;
+#[path = "test-process.rs"]
+pub mod process;
 #[path = "test-project-search.rs"]
 pub mod project_search;
 #[path = "test-pull-requests.rs"]

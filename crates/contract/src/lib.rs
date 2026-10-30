@@ -42,6 +42,8 @@ pub mod context_window;
 pub mod conversation_marks;
 #[path = "conversation-outcome.rs"]
 pub mod conversation_outcome;
+#[path = "credential-prefix.rs"]
+pub mod credential_prefix;
 pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
@@ -56,6 +58,8 @@ mod event_envelope;
 mod event_status;
 #[path = "event-tool.rs"]
 pub mod event_tool;
+#[path = "executable-spawn.rs"]
+pub mod executable_spawn;
 #[path = "file-image.rs"]
 pub mod file_image;
 #[path = "file-write.rs"]

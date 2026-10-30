@@ -68,13 +68,17 @@ pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
 }
 
 fn opens_slot(word: &str, slot: Slot) -> bool {
-    let marked = word.ends_with([':', '=']) || word.eq_ignore_ascii_case("bearer");
+    let marked = word
+        .as_bytes()
+        .last()
+        .is_some_and(|byte| matches!(byte, b':' | b'='))
+        || word.eq_ignore_ascii_case("bearer");
 
-    names_a_secret(word) && !carries_value(word) && (marked || matches!(slot, Slot::AnyName))
+    (marked || matches!(slot, Slot::AnyName)) && names_a_secret(word) && !carries_value(word)
 }
 
 fn redact_word(word: &str) -> Option<String> {
-    if let Some((name, value)) = word.split_once(['=', ':'])
+    if let Some((name, value)) = split_value(word)
         && names_a_secret(name)
         && !value.is_empty()
     {
@@ -87,27 +91,34 @@ fn redact_word(word: &str) -> Option<String> {
 }
 
 fn carries_value(word: &str) -> bool {
-    word.split_once(['=', ':'])
-        .is_some_and(|(_, value)| !value.is_empty())
+    split_value(word).is_some_and(|(_, value)| !value.is_empty())
+}
+
+fn split_value(word: &str) -> Option<(&str, &str)> {
+    let at = match (word.find('='), word.find(':')) {
+        (Some(left), Some(right)) => left.min(right),
+        (Some(at), None) | (None, Some(at)) => at,
+        (None, None) => return None,
+    };
+
+    Some((&word[..at], &word[at + 1..]))
 }
 
 fn names_a_secret(word: &str) -> bool {
-    SECRET_NAMES.iter().any(|name| {
-        word.as_bytes()
-            .windows(name.len())
-            .any(|window| window.eq_ignore_ascii_case(name.as_bytes()))
-    })
+    let lower = word.to_ascii_lowercase();
+
+    SECRET_NAMES.iter().any(|name| lower.contains(name))
 }
 
 fn looks_secret(word: &str) -> bool {
     let core = word.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '(' | ')'));
 
-    if CREDENTIAL_PREFIXES
-        .iter()
-        .any(|prefix| core.starts_with(prefix))
-        && core.len() > 12
-    {
+    if core.len() > 12 && crate::credential_prefix::credential_prefix(core).is_some() {
         return true;
+    }
+
+    if core.len() < 32 || core.contains('/') {
+        return false;
     }
 
     let tokenish = core
@@ -116,7 +127,7 @@ fn looks_secret(word: &str) -> bool {
     let has_digit = core.chars().any(|c| c.is_ascii_digit());
     let has_alpha = core.chars().any(|c| c.is_ascii_alphabetic());
 
-    tokenish && has_digit && has_alpha && core.len() >= 32 && !core.contains('/')
+    tokenish && has_digit && has_alpha
 }
 
 #[cfg(test)]

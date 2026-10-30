@@ -35,7 +35,7 @@ async fn job_pid(pty: &Pty, command: &str) -> libc::pid_t {
 
         let found = seen
             .lines()
-            .filter_map(|line| line.trim().strip_prefix("job="))
+            .filter_map(|line| line.split_once("job=").map(|(_, digits)| digits.trim()))
             .find_map(|digits| digits.parse::<libc::pid_t>().ok());
 
         if let Some(pid) = found {
@@ -63,8 +63,9 @@ async fn end_while_draining(pty: &Pty) {
 }
 
 fn alive(pid: libc::pid_t) -> bool {
-    /* SAFETY: signal 0 only checks existence */
-    unsafe { libc::kill(pid, 0) == 0 }
+    crate::process::marker::read_start_marker(pid as u32)
+        .unwrap()
+        .is_some()
 }
 
 async fn gone_within(pid: libc::pid_t, wait: Duration) -> bool {

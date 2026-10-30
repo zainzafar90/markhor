@@ -71,16 +71,23 @@ pub fn switch(server: &TestServer, device: &Device, state: &str) {
 pub async fn start_job(client: &Client, shell: &mut Shell, watch: &mut Watch) -> libc::pid_t {
     shell.type_text(client, "sleep 999 & echo job=$!\n").await;
 
+    let deadline = Instant::now() + Duration::from_secs(20);
+
     loop {
         let seen = watch.until("job=").await;
         let pid = seen
             .lines()
-            .filter_map(|line| line.trim().strip_prefix("job="))
+            .filter_map(|line| line.split_once("job=").map(|(_, digits)| digits.trim()))
             .find_map(|digits| digits.parse().ok());
 
         if let Some(pid) = pid {
             return pid;
         }
+
+        assert!(
+            Instant::now() < deadline,
+            "the shell never printed its job: {seen}"
+        );
 
         /* the typed echo matched first; wait for the real line */
         watch.frame(Duration::from_secs(2)).await;
@@ -89,8 +96,7 @@ pub async fn start_job(client: &Client, shell: &mut Shell, watch: &mut Watch) ->
 
 pub async fn gone(pid: libc::pid_t) -> bool {
     for _ in 0..60 {
-        /* SAFETY: signal 0 only checks existence */
-        if unsafe { libc::kill(pid, 0) } != 0 {
+        if !crate::support::process::alive(pid) {
             return true;
         }
 
