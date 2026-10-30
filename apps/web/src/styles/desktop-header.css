@@ -37,9 +37,16 @@
 }
 
 .pane-header[data-desk] .header-ship {
-  height: 28px;
+  height: var(--chip-height);
   padding: 0 var(--space-3);
   font-size: 12.5px;
+}
+
+@media (pointer: fine) {
+  .pane-header[data-desk] .icon-button {
+    width: var(--chip-height);
+    height: var(--chip-height);
+  }
 }
 
 .header-desk {
@@ -54,9 +61,9 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 9px;
-  border: var(--hairline) solid var(--border-strong);
+  height: var(--chip-height);
+  padding: 0 var(--space-2);
+  border: 0;
   border-radius: var(--radius-chip);
   background: transparent;
   color: var(--text-muted);
@@ -124,7 +131,7 @@
   background: var(--bg-raised);
 }
 
-@container (width < 760px) {
+@container (width < 640px) {
   .header-chip-name {
     display: none;
   }
