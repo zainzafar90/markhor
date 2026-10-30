@@ -1,9 +1,10 @@
 import { estimateFor } from "./transcript-row-estimate.ts";
-import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { elementScroll, useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
+import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { pinAfterShift } from "./transcript-scroll-shift.ts";
 import { observeTranscriptHeights } from "./transcript-resize.ts";
 import { useFollowState } from "./use-follow-state.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
@@ -51,6 +52,10 @@ export function useTranscriptScroll(
     },
     [follow],
   );
+  const scrollTo = useMemo(
+    () => pinAfterShift(elementScroll, () => follow.current.stuck, pin),
+    [follow, pin],
+  );
   const overscan = useSettledOverscan();
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -58,6 +63,7 @@ export function useTranscriptScroll(
     estimateSize: (index) => estimateFor(rows[index]),
     getItemKey: (index) => rows[index]?.key ?? index,
     overscan,
+    scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 8,
     /* a view opens at its end, so the first render mounts only that */

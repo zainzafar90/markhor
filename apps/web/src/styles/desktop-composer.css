@@ -1,16 +1,19 @@
 @media (width >= 1024px) {
   .composer-quick {
+    --quick-chip-height: 24px;
+
     display: flex;
     flex: none;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     width: min(100% - 2 * var(--space-4), 740px);
+    min-height: var(--quick-chip-height);
     margin: var(--space-2) auto 0;
   }
 
   .quick-chip {
-    height: 24px;
+    height: var(--quick-chip-height);
     padding: 0 9px;
     border: var(--hairline) solid var(--border-strong);
     border-radius: var(--radius-chip);
