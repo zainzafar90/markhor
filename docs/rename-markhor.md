@@ -40,6 +40,11 @@ run `markhor` commands with `--data-dir <data>`.
 
 Every step below can be repeated after an interruption. If a step fails, stop and re-enable the old units (shown per step).
 
+Back up the database first (on the VPS: `systemctl --user start zenro-backup.service`, then copy the newest
+`<data>/backups/zenro-*.db` outside `backups/`, since pruning removes old ones). Markhor's first start upgrades the
+schema (44 to 48), and the old Zenro binary cannot open it after that: going back past that point means stopping
+Markhor and restoring that copy as `<data>/zenro.sqlite3`.
+
 ## Steps (Mac)
 
 1. Stop and disable the old server: `launchctl bootout gui/$(id -u)/local.zenro`; check
