@@ -25,7 +25,7 @@ async fn closing_ends_the_shell_and_its_background_job() {
         &rig.session,
         "c",
         0,
-        "sleep 999 & printf '\\152ob=%s\\n' \"$!\"\n",
+        "sleep 999 & printf 'j%sb=%s\\n' o $!\n",
     )
     .await;
 
