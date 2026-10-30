@@ -8,6 +8,7 @@ extension AgentKind {
         case .codex: "mark-codex"
         case .opencode: "mark-opencode"
         case .pi: "mark-pi"
+        case .cursor: "mark-cursor"
         case .acp: "mark-acp"
         case .fake: "mark-fake"
         }
@@ -19,6 +20,7 @@ extension AgentKind {
         case .codex: "Codex"
         case .opencode: "OpenCode"
         case .pi: "Pi"
+        case .cursor: "Cursor"
         case .acp: "ACP agent"
         case .fake: "Fake agent"
         }
