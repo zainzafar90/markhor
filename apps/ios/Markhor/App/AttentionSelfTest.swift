@@ -39,7 +39,7 @@ enum AttentionSelfTest {
         let link = AttentionNotice.link(chatId: "c1", pairingId: "p1")
 
         guard let url = URL(string: link), let other = URL(string: "markhor://chat/c1"),
-              let old = URL(string: "zenro://chat/c1?p=p1")
+              let old = URL(string: "zenro://chat/c1?p=p1"), let oldPlain = URL(string: "zenro://chat/c1")
         else {
             return false
         }
@@ -48,7 +48,9 @@ enum AttentionSelfTest {
             && AttentionNotice.chatId(in: old, current: "p1") == "c1"
             && AttentionNotice.chatId(in: url, current: "p2") == nil
             && AttentionNotice.chatId(in: url, current: nil) == nil
-            && AttentionNotice.chatId(in: other, current: "p1") == nil
+            && AttentionNotice.chatId(in: other, current: "p1") == "c1"
+            && AttentionNotice.chatId(in: other, current: nil) == nil
+            && AttentionNotice.chatId(in: oldPlain, current: "p2") == "c1"
     }
 
     private static func card(_ status: CardStatus) -> InboxCard {
@@ -75,5 +77,8 @@ enum AttentionSelfTest {
     private static func reschedule() -> Bool {
         BackgroundRefresh.shouldReschedule(after: .done) && BackgroundRefresh.shouldReschedule(after: .failed)
             && !BackgroundRefresh.shouldReschedule(after: .unpaired)
+            && !BackgroundRefresh.shouldReschedule(after: .done, foreground: true)
+            && ActivityWindow.counts(.presses) && ActivityWindow.counts(.touches)
+            && !ActivityWindow.counts(.motion)
     }
 }

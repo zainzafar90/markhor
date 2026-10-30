@@ -7,8 +7,10 @@ extension ChatViewModel {
                 do {
                     let id = try await BackgroundWork.run("upload") { [core] in try await upload(item, core: core) }
 
-                    staged.append(StagedAttachment(id: id, name: item.name, isImage: item.mime.hasPrefix("image/"), thumbnail: item.thumbnail))
-                    refreshComposer()
+                    let target = current
+
+                    target.staged.append(StagedAttachment(id: id, name: item.name, isImage: item.mime.hasPrefix("image/"), thumbnail: item.thumbnail))
+                    target.refreshComposer()
                 } catch {
                     CoreLog.failed("upload", error)
                     onProblem(userMessage(for: error))
