@@ -1,4 +1,4 @@
-use zenro_contract::stderr_redact::CREDENTIAL_PREFIXES;
+use markhor_contract::stderr_redact::CREDENTIAL_PREFIXES;
 
 /* these start ordinary words, so they need a word start and a long run */
 const WORD_LIKE: [&str; 4] = ["sk-", "eyJ", "xox", "AKIA"];

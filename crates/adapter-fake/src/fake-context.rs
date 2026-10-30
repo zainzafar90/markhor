@@ -1,5 +1,5 @@
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::context_window::{Compaction, ContextFill};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::context_window::{Compaction, ContextFill};
 
 use crate::fake_script::{Script, Step};
 

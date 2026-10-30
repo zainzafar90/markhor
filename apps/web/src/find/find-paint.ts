@@ -8,8 +8,8 @@ import { rowRanges, type RowCache } from "./find-ranges.ts";
 export { BLOCKS } from "./find-place.ts";
 export type { RowCache } from "./find-ranges.ts";
 
-const ALL = "zenro-find";
-const CURRENT = "zenro-find-current";
+const ALL = "markhor-find";
+const CURRENT = "markhor-find-current";
 /* centred when the match is this close */
 const CENTRED_PX = 4;
 

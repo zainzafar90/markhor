@@ -1,8 +1,8 @@
 use std::ffi::OsString;
 use std::path::Path;
 
+use markhor_contract::ids::{ConversationId, TerminalId};
 use tokio::sync::watch;
-use zenro_contract::ids::{ConversationId, TerminalId};
 
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -118,6 +118,6 @@ async fn archiving_waits_until_the_shell_no_longer_blocks_worktree_cleanup() {
     assert!(world.terminals.live_conversations().is_empty());
     assert_eq!(
         session.info().ended.unwrap().reason,
-        zenro_contract::terminal::EndReason::ChatArchived
+        markhor_contract::terminal::EndReason::ChatArchived
     );
 }

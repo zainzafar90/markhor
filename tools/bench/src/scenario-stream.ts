@@ -5,7 +5,7 @@ import { openClient, type BenchClient } from "./bench-browser.ts";
 import type { Sizes } from "./bench-options.ts";
 import { openReferenceStream } from "./bench-reference-stream.ts";
 import { sampleRssEvery } from "./bench-server-rss.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { growthPercent, sleep } from "./bench-stats.ts";
 import { runCatchup, type CatchupResult } from "./scenario-catchup.ts";
 import { runSwitchCycles, type SwitchResult } from "./scenario-switch.ts";
@@ -29,7 +29,7 @@ export type StreamResult = {
 };
 
 async function clientStream(client: BenchClient, heapAfterWarmup: number): Promise<ClientStream> {
-  const paintMs = await client.page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []);
+  const paintMs = await client.page.evaluate(() => window.markhorBench?.paintMs.slice() ?? []);
   const heapAtEnd = await client.memoryBytes();
 
   return {
@@ -43,7 +43,7 @@ async function clientStream(client: BenchClient, heapAfterWarmup: number): Promi
 async function warmedUp(client: BenchClient): Promise<number> {
   const heap = await client.memoryBytes();
 
-  await client.page.evaluate(() => window.zenroBench?.reset());
+  await client.page.evaluate(() => window.markhorBench?.reset());
 
   return heap;
 }
@@ -51,7 +51,7 @@ async function warmedUp(client: BenchClient): Promise<number> {
 /* S3 with S4 on client A and S5 on client B */
 export async function runStreaming(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   sizes: Sizes,
 ): Promise<StreamResult> {
   const ids: string[] = [];

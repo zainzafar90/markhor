@@ -5,14 +5,14 @@ mod support;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::context_window::COMPACT_COMMAND;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
 use tempfile::TempDir;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::context_window::COMPACT_COMMAND;
-use zenro_contract::ids::ConversationId;
 
 use support::agent_crash::{adapter_fixture, wait_group_gone};
-use support::binary::{Binary, spawn_zenro_with};
+use support::binary::{Binary, spawn_markhor_with};
 use support::flow::{WAIT, send_new, wait_status};
 use support::recovery::{database, recorded_group, wait_reconciled};
 
@@ -43,11 +43,11 @@ impl Rig {
         let fake = adapter_fixture("adapter-pi", "fake-pi.sh");
         let sessions = self.path("sessions");
         let envs = [
-            ("ZENRO_PI_BIN", fake.as_path()),
+            ("MARKHOR_PI_BIN", fake.as_path()),
             ("PI_CODING_AGENT_SESSION_DIR", sessions.as_path()),
         ];
 
-        spawn_zenro_with(self.data.path(), &["--harness", "pi"], &envs).await
+        spawn_markhor_with(self.data.path(), &["--harness", "pi"], &envs).await
     }
 
     /* the saved file plus a compaction after dispatch */

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import {
   checkDrafts,

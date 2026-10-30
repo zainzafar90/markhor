@@ -1,5 +1,5 @@
+use markhor_contract::block::BlockKind;
 use serde_json::json;
-use zenro_contract::block::BlockKind;
 
 use super::tests::{CMD, CMD2, RUN, accepted, apply, envelope};
 use super::*;

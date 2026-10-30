@@ -1,7 +1,7 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use zenro_contract::block::ConversationSummary;
+use markhor_contract::block::ConversationSummary;
 
 use crate::chat::chat_composer::{Facts, compose};
 use crate::chat::chat_ctx::ChatCtx;

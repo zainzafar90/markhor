@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::adapter::{AdapterEvent, SteerInput};
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, SteerInput};
 
 use crate::fake_adapter::FakeAdapter;
 use crate::fake_lock::lock;

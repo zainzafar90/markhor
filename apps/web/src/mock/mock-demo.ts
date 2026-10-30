@@ -66,9 +66,13 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   }
 
   const projects = seedVpsProjects(api, options.projects);
-  const zenro = { projectId: projects.zenro, mode: "in_folder" as const };
+  const markhor = { projectId: projects.markhor, mode: "in_folder" as const };
 
-  backdateChat(api, seedConversation(api, "Cold open query plan", fillerTurns(2), null, zenro), 12);
+  backdateChat(
+    api,
+    seedConversation(api, "Cold open query plan", fillerTurns(2), null, markhor),
+    12,
+  );
   backdateChat(api, seedConversation(api, "Tailscale HTTPS flag", fillerTurns(3), "codex"), 5);
   seedConversation(api, "Paging long transcripts", fillerTurns(60));
   const flaky = seedConversation(
@@ -82,9 +86,9 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
       },
     ],
     "codex",
-    zenro,
+    markhor,
   );
-  seedAgentChildDemo(api, flaky, zenro);
+  seedAgentChildDemo(api, flaky, markhor);
   seedConversation(api, "Queue drain rules", [
     {
       prompt: "When does the queue pause?",
@@ -115,7 +119,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   seedVpsWorkspaceChats(api, projects);
   seedAttachmentDemo(api);
   seedDemoMarks(api);
-  seedConversation(api, "Rich replies", [...RICH_TURNS], null, zenro);
+  seedConversation(api, "Rich replies", [...RICH_TURNS], null, markhor);
   seedScheduleDemo(api, projects);
   seedDeckDemoVps(api, projects);
   seedWorktreeDemo(api, projects);

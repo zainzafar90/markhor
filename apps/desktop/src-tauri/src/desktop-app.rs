@@ -53,7 +53,7 @@ pub fn open_link(app: &AppHandle, link: &str) {
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()
-                .message(format!("Zenro ignored a link: {reason}."))
+                .message(format!("Markhor ignored a link: {reason}."))
                 .kind(MessageDialogKind::Info)
                 .show(|_| {});
         }
@@ -61,7 +61,7 @@ pub fn open_link(app: &AppHandle, link: &str) {
 }
 
 fn setup(app: &AppHandle) -> Result<(), String> {
-    if std::env::var_os(PROBE_ENV).is_some() {
+    if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         println!("setup_epoch_ms={}", epoch_ms());
     }
 

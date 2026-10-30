@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
 import type { ProjectReply } from "../contract/project-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";

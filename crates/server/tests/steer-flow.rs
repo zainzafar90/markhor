@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::Point;
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::Point;
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
 use support::flow::{for_command, journal, page, send_new, wait_status};
 use support::steer::{live_turn, steer};

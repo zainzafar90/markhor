@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { QueryClient } from "@tanstack/react-query";
 
 import type { TurnSummary } from "../contract/turn-diff-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { deckChangesQuery, latestTurnTotals } from "./deck-changes-query.ts";
 
@@ -49,7 +49,7 @@ test("Done counts use the latest saved turn totals and never request patches", a
     await client.fetchQuery(options);
     assert.equal(reads, 1);
 
-    const body: ZenroEvent = {
+    const body: MarkhorEvent = {
       environment_id: "e",
       journal_generation: 1,
       seq: 1,

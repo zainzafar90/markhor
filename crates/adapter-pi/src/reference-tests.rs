@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::project::ReferenceDir;
 
 use crate::reference::ReferenceGuard;
 

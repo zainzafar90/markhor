@@ -1,4 +1,4 @@
-use zenro_contract::share::{ShareExport, ShareRequest};
+use markhor_contract::share::{ShareExport, ShareRequest};
 
 use super::{FixtureCheck, assert_round_trip};
 

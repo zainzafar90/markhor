@@ -17,7 +17,7 @@ test("mobile tokens initialize through IPC and never enter WebView storage", asy
 
   Reflect.set(globalThis, "localStorage", storage);
   Reflect.set(globalThis, "window", {
-    __zenroShell: {
+    __markhorShell: {
       mobile: true,
       readToken: async () => "saved",
       storeToken: async (token: string | null) => {
@@ -32,7 +32,7 @@ test("mobile tokens initialize through IPC and never enter WebView storage", asy
     assert.equal(auth.readStoredToken(), "saved");
     await auth.storeToken(" replacement ");
     assert.equal(auth.readStoredToken(), "replacement");
-    assert.equal(storage.getItem("zenro.token"), null);
+    assert.equal(storage.getItem("markhor.token"), null);
     await auth.clearToken();
     assert.equal(auth.readStoredToken(), null);
     assert.deepEqual(writes, ["replacement", null]);
@@ -48,7 +48,7 @@ test("failed mobile Keychain writes reject without replacing the active token", 
 
   Reflect.set(globalThis, "localStorage", memoryStorage());
   Reflect.set(globalThis, "window", {
-    __zenroShell: {
+    __markhorShell: {
       mobile: true,
       readToken: async () => "working",
       storeToken: async () => {
@@ -73,7 +73,7 @@ test("mobile refuses additional pairing before claiming or touching stored crede
   const pairings = [{ url: "http://remote", token: "secret" }];
 
   storage.setItem("zenro.environments.v1", JSON.stringify(pairings));
-  Reflect.set(globalThis, "window", { __zenroShell: { mobile: true } });
+  Reflect.set(globalThis, "window", { __markhorShell: { mobile: true } });
 
   try {
     const parsed = parsePairingLink("http://remote/#pair=code", "https://current");

@@ -5,9 +5,9 @@ mod support;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::{ConversationId, ScriptRunId};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::{ConversationId, ScriptRunId};
 
 use support::script_flow::{ended, script, set_scripts, start};
 use support::server::TestServer;

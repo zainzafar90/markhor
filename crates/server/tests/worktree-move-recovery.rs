@@ -5,9 +5,9 @@ mod support;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 use rusqlite::{Connection, params};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::server::TestServer;
 use support::workspace::{home, make_repo, open_project, worktree_chat};

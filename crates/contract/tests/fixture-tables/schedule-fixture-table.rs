@@ -1,5 +1,5 @@
-use zenro_contract::schedule_run::{ScheduleRunList, ScheduleRunReply};
-use zenro_contract::schedule_task::{
+use markhor_contract::schedule_run::{ScheduleRunList, ScheduleRunReply};
+use markhor_contract::schedule_task::{
     CreateScheduleTask, ResumeAtReset, ResumeOfferReply, ScheduleTaskList, ScheduleTaskReply,
     SetScheduleEnabled, UpdateScheduleTask,
 };

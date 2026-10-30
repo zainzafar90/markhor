@@ -3,7 +3,7 @@ use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::command::{PUBLISH_STEP, Tool, command, run, run_command, run_ok};
 use crate::op_error::OpError;
@@ -97,7 +97,7 @@ pub async fn apply_patch(dir: &Path, patch: &[u8], reverse: bool) -> Result<(), 
         return Ok(());
     }
 
-    let file = std::env::temp_dir().join(format!("zenro-move-{}.patch", uuid::Uuid::now_v7()));
+    let file = std::env::temp_dir().join(format!("markhor-move-{}.patch", uuid::Uuid::now_v7()));
 
     std::fs::OpenOptions::new()
         .write(true)

@@ -2,7 +2,7 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 
 use support::flow::{create_conversation, send_new};
 use support::schedule::{

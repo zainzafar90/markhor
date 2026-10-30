@@ -2,9 +2,9 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
 use support::approval::{ask, wait_approval};
 use support::bookmark::{block_id, chat_with_turns};
@@ -96,5 +96,5 @@ async fn approval_requests_never_appear() {
     let text = markdown(&export);
 
     assert!(text.contains("before the ask"), "{text}");
-    assert!(!text.contains("zenro-approval-test"), "{text}");
+    assert!(!text.contains("markhor-approval-test"), "{text}");
 }

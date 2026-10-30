@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
 import type { ForceRemove } from "../../contract/worktree-edit-contract.ts";
@@ -9,9 +9,9 @@ import { forceRemoveBody } from "./worktree-typed-confirm.ts";
 import { useWorktreeAction } from "./use-worktree-action.ts";
 import { keptBecause, lossSummary } from "../worktree-labels.ts";
 
-const remove = (api: ZenroApi, worktreeId: string) => api.removeWorktree(worktreeId);
+const remove = (api: MarkhorApi, worktreeId: string) => api.removeWorktree(worktreeId);
 
-const force = (api: ZenroApi, worktreeId: string, body: ForceRemove) =>
+const force = (api: MarkhorApi, worktreeId: string, body: ForceRemove) =>
   api.forceRemoveWorktree(worktreeId, body);
 
 function ForceForm(props: {

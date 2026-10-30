@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_locks::FolderGuard;

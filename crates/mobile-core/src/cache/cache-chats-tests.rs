@@ -1,5 +1,5 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::ids::BlockId;
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::ids::BlockId;
 
 use super::*;
 

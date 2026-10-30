@@ -1,10 +1,10 @@
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::device::{DeviceList, PairedDevice, PairingLink};
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::device::{DeviceList, PairedDevice, PairingLink};
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use super::client::{Client, HttpReply};
-use super::hub::{dir, zenro};
+use super::hub::{dir, markhor};
 use super::server::TestServer;
 
 pub fn start() -> (tempfile::TempDir, TestServer) {
@@ -33,9 +33,9 @@ pub async fn claim(server: &TestServer, code: &str, agent: &str) -> PairedDevice
     reply.json()
 }
 
-/* paired from the machine with zenro pair: an owner */
+/* paired from the machine with markhor pair: an owner */
 pub async fn owner_device(server: &TestServer, name: &str) -> PairedDevice {
-    let link = zenro(&["pair", "--name", name, "--data-dir", dir(&server.data_dir)]).unwrap();
+    let link = markhor(&["pair", "--name", name, "--data-dir", dir(&server.data_dir)]).unwrap();
 
     claim(server, link.split_once("#pair=").unwrap().1, "").await
 }

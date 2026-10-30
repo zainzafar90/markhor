@@ -1,10 +1,10 @@
 use std::time::{Duration, Instant};
 
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
-use zenro_contract::warm::{WarmCap, WarmChatsSettings};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
+use markhor_contract::warm::{WarmCap, WarmChatsSettings};
 
 use super::*;
 

@@ -37,7 +37,7 @@ function spawn(): Worker {
   next.addEventListener("message", (event: MessageEvent<ImageResult>) => settle(event.data));
   next.addEventListener("error", (event) => {
     event.preventDefault();
-    console.error("zenro: image worker crashed", event.message);
+    console.error("markhor: image worker crashed", event.message);
     failAll("The image worker stopped. Try adding the file again.");
   });
   return next;

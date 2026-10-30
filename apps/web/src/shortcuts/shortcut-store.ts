@@ -30,7 +30,7 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
     const action = actionById(id);
 
     if (!action) {
-      problems.push({ id, reason: "Not a Zenro shortcut" });
+      problems.push({ id, reason: "Not a Markhor shortcut" });
       continue;
     }
 

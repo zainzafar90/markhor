@@ -1,6 +1,6 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::RunNotice;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::RunNotice;
 
 #[tokio::test]
 async fn a_lost_session_cannot_send_a_fresh_prompt_without_a_durable_owner() {
@@ -51,7 +51,7 @@ async fn lost_session_turn(how: &str) {
 
             receiver
         }));
-    let mut handle = zenro_contract::adapter::Adapter::start_turn(&adapter, request).unwrap();
+    let mut handle = markhor_contract::adapter::Adapter::start_turn(&adapter, request).unwrap();
     let events = collect(&mut handle).await;
     let notice = events
         .iter()

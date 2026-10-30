@@ -6,8 +6,8 @@ mod kit;
 use std::sync::Arc;
 
 use kit::{Calls, open, pair, rows_of, start, until};
+use markhor_mobile::{ClientConfig, CoreError, MarkhorClient, RowBody};
 use serde_json::json;
-use zenro_mobile::{ClientConfig, CoreError, RowBody, ZenroClient};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn drafts_outbox_and_unpair_across_a_relaunch() {
@@ -23,7 +23,7 @@ async fn drafts_outbox_and_unpair_across_a_relaunch() {
     client.suspend();
 
     /* a send saved before a kill goes again with the same command id */
-    let command_id = zenro_contract::ids::CommandId::new_v7().to_string();
+    let command_id = markhor_contract::ids::CommandId::new_v7().to_string();
     let saved =
         serde_json::from_str::<serde_json::Value>(vault.0.lock().unwrap().as_deref().unwrap())
             .unwrap();
@@ -37,11 +37,11 @@ async fn drafts_outbox_and_unpair_across_a_relaunch() {
     drop(client);
 
     let config = ClientConfig {
-        user_agent: "Zenro/test".into(),
+        user_agent: "Markhor/test".into(),
         cache_dir: cache.path().to_str().unwrap().into(),
         allow_loopback_http: true,
     };
-    let relaunched = ZenroClient::new(config, vault.clone(), Arc::new(Calls::default())).unwrap();
+    let relaunched = MarkhorClient::new(config, vault.clone(), Arc::new(Calls::default())).unwrap();
 
     relaunched.resume();
 

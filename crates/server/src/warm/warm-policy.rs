@@ -2,14 +2,14 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use zenro_contract::acp_agent::AcpAgentId;
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{ConversationId, NativeSessionId};
-use zenro_contract::project::ReferenceDir;
-use zenro_contract::warm::WarmChatsSettings;
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{ConversationId, NativeSessionId};
+use markhor_contract::project::ReferenceDir;
+use markhor_contract::warm::WarmChatsSettings;
 
 use crate::warm::store::WarmProcess;
 

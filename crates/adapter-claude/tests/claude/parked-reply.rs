@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{Adapter, AdapterNote};
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{Adapter, AdapterNote};
 
 use crate::fake_claude::{fake, fast_timeouts, fixtures};
 use crate::warm::{run, warm_request};

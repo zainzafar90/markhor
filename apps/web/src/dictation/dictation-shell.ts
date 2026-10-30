@@ -24,7 +24,7 @@ async function cancelShell(shell: ShellDictation): Promise<boolean> {
     await shell.cancel();
     return true;
   } catch (error) {
-    console.warn("zenro: dictation cancel", error);
+    console.warn("markhor: dictation cancel", error);
     return false;
   }
 }
@@ -41,10 +41,10 @@ export function shellDictation(): ShellDictation | null {
 }
 
 function unreadable(raw: unknown): RecognizerEvent {
-  console.warn("zenro: unreadable dictation message", raw);
+  console.warn("markhor: unreadable dictation message", raw);
   return {
     kind: "failed",
-    failure: { reason: "unavailable", message: "Dictation sent a message Zenro could not read" },
+    failure: { reason: "unavailable", message: "Dictation sent a message Markhor could not read" },
   };
 }
 

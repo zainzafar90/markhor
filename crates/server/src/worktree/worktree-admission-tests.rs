@@ -1,10 +1,10 @@
 use std::time::Duration;
 
-use zenro_contract::ids::{ScriptRunId, TerminalId};
-use zenro_contract::project_script::StartScriptRun;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::OpenTerminal;
-use zenro_contract::worktree_edit::RenameBranch;
+use markhor_contract::ids::{ScriptRunId, TerminalId};
+use markhor_contract::project_script::StartScriptRun;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::OpenTerminal;
+use markhor_contract::worktree_edit::RenameBranch;
 
 use crate::scripts::start::start_run;
 use crate::terminal::open::open_terminal;

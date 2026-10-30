@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffReply};
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffReply};
-use zenro_contract::ids::ConversationId;
 
 use support::flow::create_conversation;
 use support::server::TestServer;

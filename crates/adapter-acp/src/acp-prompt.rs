@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::run_end::RunNotice;
 use serde_json::json;
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::run_end::RunNotice;
 
 use crate::acp_end::TurnEnd;
 use crate::acp_io::Conn;

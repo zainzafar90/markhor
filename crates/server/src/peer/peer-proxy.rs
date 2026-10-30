@@ -4,8 +4,8 @@ use axum::body::Body;
 use axum::extract::{Path, Request, State};
 use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use zenro_contract::ids::EnvironmentId;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::ids::EnvironmentId;
+use markhor_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::peer::client::PeerFailure;
@@ -19,6 +19,7 @@ const REQUEST_HEADERS: &[&str] = &[
     "content-length",
     "accept",
     "last-event-id",
+    "x-markhor-worktrees",
     "x-zenro-worktrees",
 ];
 const REPLY_HEADERS: &[&str] = &[

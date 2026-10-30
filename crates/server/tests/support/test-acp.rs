@@ -1,12 +1,12 @@
 use std::path::{Path, PathBuf};
 
+use markhor_contract::block::BlockKind;
+use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::write::ConversationCreatedReply;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use zenro_contract::block::BlockKind;
-use zenro_contract::ids::{CommandId, ConversationId};
-use zenro_contract::write::ConversationCreatedReply;
 
-use crate::support::binary::{Binary, spawn_zenro_with, zenro_cli};
+use crate::support::binary::{Binary, markhor_cli, spawn_markhor_with};
 use crate::support::client::Client;
 use crate::support::flow::{journal, of_type, page};
 
@@ -44,7 +44,7 @@ impl AcpWorld {
         std::fs::write(&path, scenario.to_string()).unwrap();
         add_agent(data.path(), &fake_agent(), &path).await;
 
-        let server = spawn_zenro_with(data.path(), &["--harness", "fake"], &[]).await;
+        let server = spawn_markhor_with(data.path(), &["--harness", "fake"], &[]).await;
 
         Self {
             data,
@@ -97,7 +97,7 @@ impl AcpWorld {
 }
 
 async fn add_agent(data: &Path, script: &Path, scenario: &Path) {
-    let output = zenro_cli(&[
+    let output = markhor_cli(&[
         "acp".as_ref(),
         "add".as_ref(),
         "hermes".as_ref(),

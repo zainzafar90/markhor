@@ -31,7 +31,7 @@ export type VoiceCounts = {
 
 export const counts = (page: Page): Promise<VoiceCounts> =>
   page.evaluate(() => {
-    const fake = window.zenroVoiceMode;
+    const fake = window.markhorVoiceMode;
 
     if (!fake) {
       throw new Error("no fake voice mode installed");
@@ -61,4 +61,4 @@ export const phaseIs = (page: Page, phase: string) => async (): Promise<boolean>
   (await page.locator(`${BAR}[data-phase="${phase}"]`).count()) > 0;
 
 export const emitWords = (page: Page, text: string): Promise<void> =>
-  page.evaluate((words) => window.zenroVoiceMode?.emit({ kind: "partial", text: words }), text);
+  page.evaluate((words) => window.markhorVoiceMode?.emit({ kind: "partial", text: words }), text);

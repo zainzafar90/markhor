@@ -1,7 +1,7 @@
+use markhor_contract::checkpoint::{CheckpointFacts, CheckpointKind, FileChange};
+use markhor_contract::event::Event;
+use markhor_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::checkpoint::{CheckpointFacts, CheckpointKind, FileChange};
-use zenro_contract::event::Event;
-use zenro_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
 
 use crate::checkpoint::enum_text::enum_text;
 use crate::checkpoint::prune_rows::{KEEP_TURNS, drop_old_turns};

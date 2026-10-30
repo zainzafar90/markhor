@@ -9,7 +9,7 @@ import { saveEvents, writeAtomic } from "./run-store.ts";
 import { git } from "./shell-run.ts";
 import { runSetup } from "./task-grade.ts";
 import { diffAgainst, patchFileCount } from "./task-repo.ts";
-import { zenroCall, type ZenroServer } from "./zenro-client.ts";
+import { markhorCall, type MarkhorServer } from "./markhor-client.ts";
 
 function turnFor(handle: RunHandle, role: string, index: number, text: string): TurnState {
   return {
@@ -75,7 +75,7 @@ export async function runTurn(
 
   if (index > 0 && chat.turns[index - 1]?.end !== "completed") {
     /* a failed or interrupted run pauses the queue */
-    await zenroCall(
+    await markhorCall(
       handle.context.server,
       "POST",
       `/v1/conversations/${chat.conversationId}/queue/resume`,
@@ -111,7 +111,7 @@ export async function savePatch(handle: RunHandle, role: string): Promise<string
 }
 
 /* resets to base so removal sees nothing unsaved */
-export async function cleanupChat(server: ZenroServer, chat: ChatState): Promise<boolean> {
+export async function cleanupChat(server: MarkhorServer, chat: ChatState): Promise<boolean> {
   if (!chat.owned || chat.worktreeId === null) {
     return true;
   }
@@ -121,7 +121,7 @@ export async function cleanupChat(server: ZenroServer, chat: ChatState): Promise
     await git(chat.cwd, ["clean", "-ffdxq"]);
   }
 
-  const reply = await zenroCall(
+  const reply = await markhorCall(
     server,
     "POST",
     `/v1/conversations/${chat.conversationId}/archive`,

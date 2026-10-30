@@ -69,7 +69,7 @@ fn start_page(app: &AppHandle) -> Result<WebviewUrl, String> {
 /* debug builds only: pair without typing, for simulator checks */
 #[cfg(debug_assertions)]
 fn pair_from_env(app: &AppHandle) {
-    let Ok(link) = std::env::var("ZENRO_PAIR_LINK") else {
+    let Ok(link) = markhor_contract::env_names::var("MARKHOR_PAIR_LINK") else {
         return;
     };
 
@@ -82,7 +82,7 @@ fn pair_from_env(app: &AppHandle) {
         };
 
         match result {
-            Ok(()) => log::info!("paired from ZENRO_PAIR_LINK"),
+            Ok(()) => log::info!("paired from MARKHOR_PAIR_LINK"),
             Err(error) => app.dialog().message(error).show(|_| {}),
         }
     });
@@ -136,7 +136,7 @@ fn builder() -> tauri::Builder<tauri::Wry> {
     let builder = tauri::Builder::default();
 
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(tauri_plugin_zenro_android::init());
+    let builder = builder.plugin(tauri_plugin_markhor_android::init());
 
     builder
 }

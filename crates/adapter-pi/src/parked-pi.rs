@@ -2,9 +2,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
+use markhor_contract::warm::{WarmActivity, WarmRelease};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
-use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
 use crate::dialog::{Dialog, classify};

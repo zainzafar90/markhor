@@ -143,7 +143,8 @@ mod tests {
     use crate::shell::settings;
 
     fn temp_settings(label: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("zenro-switch-{label}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("markhor-switch-{label}-{}", std::process::id()));
         let path = dir.join(settings::SETTINGS_FILE);
 
         (dir, path)

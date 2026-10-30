@@ -1,5 +1,5 @@
-use zenro_contract::device::{PairClaim, PairedDevice};
-use zenro_contract::peer::PeerList;
+use markhor_contract::device::{PairClaim, PairedDevice};
+use markhor_contract::peer::PeerList;
 
 use super::{FixtureCheck, assert_round_trip};
 

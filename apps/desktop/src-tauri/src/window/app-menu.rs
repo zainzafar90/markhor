@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 
+use markhor_contract::ids::ConversationId;
 use tauri::{AppHandle, Manager, Runtime};
-use zenro_contract::ids::ConversationId;
 
 use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
@@ -39,15 +39,15 @@ fn build_menu_with<R: Runtime>(
 ) -> tauri::Result<Menu<R>> {
     let separator = || PredefinedMenuItem::separator(app);
     let about = AboutMetadata {
-        name: Some("Zenro".to_owned()),
+        name: Some("Markhor".to_owned()),
         ..AboutMetadata::default()
     };
     let app_menu = Submenu::with_items(
         app,
-        "Zenro",
+        "Markhor",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("About Zenro"), Some(about))?,
+            &PredefinedMenuItem::about(app, Some("About Markhor"), Some(about))?,
             &separator()?,
             &item(app, SETTINGS, "Settings…", "CmdOrCtrl+,")?,
             &switch_submenu(app, servers)?,
@@ -56,7 +56,7 @@ fn build_menu_with<R: Runtime>(
             &PredefinedMenuItem::hide_others(app, None)?,
             &PredefinedMenuItem::show_all(app, None)?,
             &separator()?,
-            &item(app, QUIT, "Quit Zenro", "CmdOrCtrl+Q")?,
+            &item(app, QUIT, "Quit Markhor", "CmdOrCtrl+Q")?,
         ],
     )?;
     let edit = Submenu::with_items(

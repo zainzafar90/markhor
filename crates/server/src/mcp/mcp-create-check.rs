@@ -1,10 +1,10 @@
+use markhor_contract::chat_group::GroupPlacement;
+use markhor_contract::chat_settings::ChatSettings;
+use markhor_contract::command::{CommandKind, SubmitCommand};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::project::Project;
 use rusqlite::Connection;
-use zenro_contract::chat_group::GroupPlacement;
-use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::command::{CommandKind, SubmitCommand};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId};
-use zenro_contract::project::Project;
 
 use crate::adapter_select::Adapters;
 use crate::command::receipt::find_receipt;

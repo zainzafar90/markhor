@@ -8,7 +8,7 @@ import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 
 type RemoveState = "idle" | "confirm" | "busy";
 
-/* removes Zenro's record; the folder stays */
+/* removes Markhor's record; the folder stays */
 export function RemoveProject(props: {
   session: AppSession;
   project: Project;

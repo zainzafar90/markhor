@@ -1,5 +1,5 @@
 import type { SearchHit } from "../contract/search-contract.ts";
-import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
+import { describeFailure, type MarkhorApi } from "../api/markhor-api.ts";
 
 export type SearchState =
   | { kind: "idle" }
@@ -14,7 +14,7 @@ export type SearchTimers = {
 };
 
 export type SearchClientOptions = {
-  search: ZenroApi["search"];
+  search: MarkhorApi["search"];
   timers: SearchTimers;
   onUnauthorized(): void;
   delayMs?: number;

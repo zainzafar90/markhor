@@ -1,5 +1,5 @@
 import { chatPath, json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import {
   readImportStatusReply,

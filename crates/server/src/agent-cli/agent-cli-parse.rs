@@ -1,6 +1,6 @@
+use markhor_contract::agent_cli::{ProviderSignIn, SignInState};
+use markhor_contract::stderr_redact::redact_line;
 use serde_json::Value;
-use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
-use zenro_contract::stderr_redact::redact_line;
 
 use crate::agent_cli::escapes::strip_escapes;
 

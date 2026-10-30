@@ -31,7 +31,7 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
   the 2.1.310 binary (`fable`, `opus`, `sonnet`, `haiku`, `fable[1m]`, `opus[1m]`, `sonnet[1m]`, `opusplan`) and the
   `--effort` levels from `claude --help`. `ANTHROPIC_MODEL` and `ANTHROPIC_DEFAULT_{FABLE,OPUS,SONNET,HAIKU}_MODEL`
   / `_MODEL_NAME` (read from the server's environment, which the agent inherits) only relabel entries.
-  `availableModels` is a settings-file allowlist, not an env var; Zenro does not read settings files, so it is not
+  `availableModels` is a settings-file allowlist, not an env var; Markhor does not read settings files, so it is not
   applied.
 - **Codex:** a short-lived `codex app-server` (in the server's home folder): `initialize`, `initialized`, then
   `model/list` paged by `nextCursor` (at most 20 pages), then the process group is killed. `id` is the model slug
@@ -39,7 +39,7 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
   `supportedReasoningEfforts[].reasoningEffort`; hidden models are skipped.
 - **OpenCode:** only if the adapter's shared server is already running: `GET /api/model` (enabled models) and
   `GET /api/model/default`. `id` is `providerID/id`, as turns take it; `efforts` are the variants'
-  `settings.reasoningEffort` (Zenro cannot select a variant yet). No server: unknown, nothing is started.
+  `settings.reasoningEffort` (Markhor cannot select a variant yet). No server: unknown, nothing is started.
 
 ## Chat default model
 
@@ -69,7 +69,7 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
 - **On demand:** each `GET /usage/limits` first asks every agent whose last probe attempt is 5 minutes old or more
   (answered or not; held in memory). Codex only: `account/read` then `account/rateLimits/read`
   (`excludeResetCreditDetails: true`) on a short-lived app-server, 5 s deadline. The reply is what is stored after
-  that. Claude has no read-only limits call that Zenro uses (no OAuth usage endpoint, no credential files).
+  that. Claude has no read-only limits call that Markhor uses (no OAuth usage endpoint, no credential files).
 - Window ids: Claude `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet`, `seven_day_overage_included`,
   `overage` (unknown names keep their id as label). Codex `<limitId>:primary` / `<limitId>:secondary` (limitId
   defaults to `codex`), labelled from `windowDurationMins` (300 is "5-hour", 10080 "Weekly"), prefixed with
@@ -106,7 +106,7 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
 | `usage.limits_observed` | null | `UsageLimits` (`harness`, merged `windows`, `plan`, `observed_at`) |
 | `conversation.settings_changed` | the chat | `{ subagents, default_model }` (whole new state) |
 
-- `zenro rebuild` replays both: limits rebuild `usage_limits`; created and settings events rebuild `subagents` and
+- `markhor rebuild` replays both: limits rebuild `usage_limits`; created and settings events rebuild `subagents` and
   `default_model`. Checked by `crates/server/tests/rebuild-parity.rs`.
 
 ## Storage (schema v11)
@@ -131,4 +131,4 @@ the chat's row (it could not change before v11). DDL: `crates/server/src/store/s
   (`chatgpt`, `planType`) and `account/rateLimits/read` (`resetsAt` is Unix seconds: about 5.7 days ahead for a
   10080-minute window); OpenCode 2.0.32 `opencode serve` `GET /api/model` and `/api/model/default`. No prompt was
   sent. Not seen live: a Claude `rate_limit_event` with utilization (needs a prompt), a Codex
-  `account/rateLimits/updated` notification (only during turns), and any probe through the Zenro server itself.
+  `account/rateLimits/updated` notification (only during turns), and any probe through the Markhor server itself.

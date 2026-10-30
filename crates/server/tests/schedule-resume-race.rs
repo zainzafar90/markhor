@@ -2,7 +2,7 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, Point};
+use markhor_adapter_fake::{Barriers, Point};
 
 use support::flow::send_new;
 use support::schedule::{move_clock, runs, wait_state};

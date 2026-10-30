@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
+use markhor_contract::adapter::{Adapter, AdapterError};
+use markhor_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use serde_json::{Value, json};
-use zenro_contract::adapter::{Adapter, AdapterError};
-use zenro_contract::ids::{NativeSessionId, RunId};
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_pi::{FakePi, fake, fast_timeouts};
 
@@ -159,7 +159,7 @@ fn write_compaction(fake: &FakePi, at: &str) {
 #[tokio::test]
 async fn a_compact_is_completed_by_a_compaction_saved_after_dispatch() {
     let fake = fake("turn", "text-turn.jsonl");
-    let compact = zenro_contract::context_window::COMPACT_COMMAND;
+    let compact = markhor_contract::context_window::COMPACT_COMMAND;
 
     write_compaction(&fake, "2026-10-25T10:00:00.500Z");
 

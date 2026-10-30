@@ -1,6 +1,6 @@
+use markhor_contract::ids::ConversationId;
+use markhor_contract::warm::{WarmCap, WarmChatsSettings};
 use rusqlite::{Connection, params};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::{WarmCap, WarmChatsSettings};
 
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;

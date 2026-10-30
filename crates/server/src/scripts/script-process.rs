@@ -2,14 +2,14 @@ use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::Duration;
 
+use markhor_contract::ids::ScriptRunId;
+use markhor_contract::project_script::ScriptRunStatus;
 use tokio::io::AsyncReadExt;
 use tokio::process::{Child, ChildStdout, Command};
-use zenro_contract::ids::ScriptRunId;
-use zenro_contract::project_script::ScriptRunStatus;
 
 use crate::process::stop::end_group;
 use crate::scripts::output::OutputTail;
-use zenro_contract::agent_mcp::ORIGIN_VAR;
+use markhor_contract::agent_mcp::ORIGIN_VAR;
 
 const TERM_GRACE: Duration = Duration::from_secs(3);
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);
@@ -59,10 +59,11 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
     command
         .arg("-c")
         .arg(include_str!("script-supervisor.sh"))
-        .arg("zenro-script")
+        .arg("markhor-script")
         .arg(&job.command)
         .arg(TERM_GRACE.as_secs().to_string())
         .current_dir(&job.cwd)
+        .env("MARKHOR_PROJECT_ROOT", &job.project_root)
         .env("ZENRO_PROJECT_ROOT", &job.project_root)
         .env(ORIGIN_VAR, &job.origin)
         .env("NO_COLOR", "1")
@@ -73,6 +74,7 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .kill_on_drop(true);
 
     if worktree != job.project_root {
+        command.env("MARKHOR_WORKTREE_PATH", worktree.as_ref());
         command.env("ZENRO_WORKTREE_PATH", worktree.as_ref());
     }
 

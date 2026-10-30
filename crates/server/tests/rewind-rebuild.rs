@@ -5,12 +5,12 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use rusqlite::Connection;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{send_new, wait_status};
 use support::recovery::database;
@@ -61,7 +61,7 @@ fn state_of(conn: &Connection) -> Vec<Vec<String>> {
 
 async fn rebuild(data_dir: &Path) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), data_dir.as_ref()];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     assert!(output.status.success(), "{}", text(&output.stderr));
 }

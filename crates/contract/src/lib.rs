@@ -45,6 +45,8 @@ pub mod conversation_outcome;
 pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
+#[path = "env-names.rs"]
+pub mod env_names;
 pub mod event;
 #[path = "event-created.rs"]
 pub mod event_created;

@@ -1,5 +1,5 @@
-use zenro_contract::git_action::GitMergeBody;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_action::GitMergeBody;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::pr_target::PrTarget;
 use crate::op_error::OpError;
@@ -28,7 +28,7 @@ pub fn require_seen_number(target: &PrTarget, body: &GitMergeBody) -> Result<(),
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::git_status::PrSummary;
+    use markhor_contract::git_status::PrSummary;
 
     use super::*;
     use crate::pull_request::write_stop::require_head;

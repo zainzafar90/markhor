@@ -5,8 +5,8 @@ mod support;
 use std::path::Path;
 
 use base64ct::{Base64UrlUnpadded, Encoding};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::client::Client;
 use support::recovery::database;

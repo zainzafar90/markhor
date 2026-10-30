@@ -1,7 +1,7 @@
 use std::path::{Component, Path, PathBuf};
 
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::project::ReferenceDir;
 
 /* roots are canonical; compare canonical targets only */
 #[derive(Debug, Default, Clone)]
@@ -43,7 +43,7 @@ impl ReferenceGuard {
 
 pub fn denial(path: &str, root: &Path) -> String {
     format!(
-        "Denied in Zenro: {path} is inside the read-only reference folder {}",
+        "Denied in Markhor: {path} is inside the read-only reference folder {}",
         root.display()
     )
 }

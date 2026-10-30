@@ -51,7 +51,7 @@ pub struct AccountList {
     pub found: Vec<FoundFolder>,
 }
 
-/* no folder: Zenro makes an empty one under its data dir */
+/* no folder: Markhor makes an empty one under its data dir */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AddAccountRequest {

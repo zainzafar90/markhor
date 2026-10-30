@@ -1,7 +1,7 @@
 import { randomFillSync } from "node:crypto";
 
 import { call, uuidV7 } from "./bench-api.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 /* the server's MAX_CHUNK_BYTES */
 const CHUNK_BYTES = 4 * 1024 * 1024;
@@ -42,7 +42,7 @@ function readState(reply: unknown): string {
 }
 
 async function putChunk(
-  server: ZenroServer,
+  server: MarkhorServer,
   id: string,
   offset: number,
   chunk: Uint8Array<ArrayBuffer>,
@@ -54,7 +54,7 @@ async function putChunk(
 
 /* create, then 4 MiB chunks; returns the id once ready */
 export async function uploadFile(
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string,
   file: UploadFile,
   afterChunk: () => Promise<void> = async () => {},

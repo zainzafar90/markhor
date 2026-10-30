@@ -42,7 +42,7 @@ pub fn load_settings(app: &AppHandle) -> Result<DesktopSettings, String> {
 }
 
 /* automation hook; read once, never logged */
-const PAIR_ENV: &str = "ZENRO_DESKTOP_PAIR";
+const PAIR_ENV: &str = "MARKHOR_DESKTOP_PAIR";
 static PAIR_TAKEN: AtomicBool = AtomicBool::new(false);
 
 async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {
@@ -50,7 +50,7 @@ async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {
         return None;
     }
 
-    let link = std::env::var(PAIR_ENV)
+    let link = markhor_contract::env_names::var(PAIR_ENV)
         .ok()
         .filter(|link| has_pair_token(link))?;
     let client = app.state::<Shell>().client.clone();

@@ -1,11 +1,11 @@
 import { connect, createServer, type Socket } from "node:net";
 
 import { createByteLog, requestPath, type ByteMeter } from "./bench-byte-meter.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 /* Chromium offline mode keeps open streams; this cuts them */
 export type CutProxy = {
-  server: ZenroServer;
+  server: MarkhorServer;
   /* wire bytes server to browser, any engine */
   meter: ByteMeter;
   cut(): void;
@@ -31,7 +31,7 @@ function forward(from: Socket, to: Socket, delayMs: number): void {
 }
 
 /* delayMs: a slow network for every request */
-export async function startCutProxy(upstream: ZenroServer, delayMs = 0): Promise<CutProxy> {
+export async function startCutProxy(upstream: MarkhorServer, delayMs = 0): Promise<CutProxy> {
   const target = new URL(upstream.origin);
   const sockets = new Set<Socket>();
   const log = createByteLog();

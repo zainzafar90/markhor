@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
@@ -49,10 +49,10 @@ const SCRATCH_FILES = ["notes.md", "src/app.ts", "src/queue.ts", "src/transcript
 const SAMPLES: Record<string, string> = {
   ts: "export function formatPrice(cents: number): string {\n  return `$${(cents / 100).toFixed(2)}`;\n}\n",
   tsx: 'import type { ReactElement } from "react";\n\nexport function Hero(): ReactElement {\n  return <h1 className="hero-title">Ship faster</h1>;\n}\n',
-  rs: 'fn main() {\n    println!("hello, zenro");\n}\n',
+  rs: 'fn main() {\n    println!("hello, markhor");\n}\n',
   css: ".hero-title {\n  font-size: 2rem;\n  letter-spacing: -0.02em;\n}\n",
-  md: "# zenro-site\n\nRun `pnpm dev` to start.\n\n![hero](public/hero.png)\n\n## Deploy\n\n![flow](docs/img/flow.png)\n\n- one\n- two\n",
-  json: '{\n  "name": "zenro-site",\n  "private": true\n}\n',
+  md: "# markhor-site\n\nRun `pnpm dev` to start.\n\n![hero](public/hero.png)\n\n## Deploy\n\n![flow](docs/img/flow.png)\n\n- one\n- two\n",
+  json: '{\n  "name": "markhor-site",\n  "private": true\n}\n',
 };
 
 export function mockFolderFiles(hasProject: boolean): readonly string[] {

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { AttachmentApi } from "../attachments/attachment-api.ts";
 import { IMAGE_MIMES } from "../attachments/attachment-kind.ts";
 import { checkLimits } from "../attachments/attachment-limits.ts";

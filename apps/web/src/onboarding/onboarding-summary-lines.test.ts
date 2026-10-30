@@ -9,7 +9,7 @@ test("the summary has one row per area, in the order of the flow", () => {
     themes: [],
     infos: [{ key: "vps", label: "VPS", current: true, status: "online" }],
     machines: [{ key: "vps", label: "VPS", scan: { kind: "asleep" } }],
-    projects: [{ envKey: "vps", envLabel: "VPS", projectId: "p1", name: "zenro" }],
+    projects: [{ envKey: "vps", envLabel: "VPS", projectId: "p1", name: "markhor" }],
     projectsKnown: true,
   });
 
@@ -17,7 +17,7 @@ test("the summary has one row per area, in the order of the flow", () => {
     { label: "Look", value: "Dark" },
     { label: "Machines", value: "VPS" },
     { label: "Agents", value: "None ready yet" },
-    { label: "Project", value: "zenro" },
+    { label: "Project", value: "markhor" },
   ]);
 });
 

@@ -7,7 +7,7 @@ import type { MarkChange } from "../contract/conversation-marks-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { QuestionAnswerBody } from "../contract/question-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
-import { PAGE_LIMIT, type ApiResult } from "../api/zenro-api.ts";
+import { PAGE_LIMIT, type ApiResult } from "../api/markhor-api.ts";
 import { decideMockApproval } from "./mock-approval.ts";
 import { answerMockQuestion } from "./mock-question.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_claude::{collect, ended, fast_timeouts, group_gone};
 use crate::warm::{next_turn, run, warm_request};

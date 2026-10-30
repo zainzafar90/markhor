@@ -5,8 +5,8 @@ mod support;
 use std::os::unix::fs::PermissionsExt;
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Point, Script};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Point, Script};
+use markhor_contract::command::CommandStatus;
 
 use support::checkpoint::{latest_start, rig, row_of, write};
 use support::control::reached;

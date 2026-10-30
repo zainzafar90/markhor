@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
 
 use support::checkpoint::{latest_start, rig, write};
 use support::control::reached;

@@ -1,8 +1,8 @@
 use super::tests::{chat_on, entry, input, key, pick, switched};
 use super::*;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::AccountId;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::AccountId;
 
 fn work() -> AccountId {
     AccountId(uuid::Uuid::parse_str("01920000-0000-7000-8000-00000000a001").unwrap())

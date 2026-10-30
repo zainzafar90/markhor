@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::share::ShareBody;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::share::ShareBody;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;

@@ -30,7 +30,7 @@ function Stage(props: { pane: PreviewPaneState; width: PreviewWidth }): ReactEle
     case "confirm":
       return (
         <div className="preview-confirm" role="alertdialog" aria-label="Open this server">
-          <span>{`Zenro did not start the server on ${view.port}. Open it anyway?`}</span>
+          <span>{`Markhor did not start the server on ${view.port}. Open it anyway?`}</span>
           <button type="button" className="button small" onClick={props.pane.confirmPending}>
             Open
           </button>

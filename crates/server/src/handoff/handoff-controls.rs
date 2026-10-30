@@ -1,5 +1,5 @@
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::handoff::ControlSet;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::handoff::ControlSet;
 
 use crate::conversation::controls::{DEFAULT_EFFORT, agent_controls};
 use crate::handoff::key::AgentKey;

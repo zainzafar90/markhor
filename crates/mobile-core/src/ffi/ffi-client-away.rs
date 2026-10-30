@@ -1,9 +1,9 @@
-use crate::ffi::ffi_client::ZenroClient;
+use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_inbox::AttentionAlert;
 
 #[uniffi::export]
-impl ZenroClient {
+impl MarkhorClient {
     /* Done on Catch up: the Away row goes */
     pub fn dismiss_away(&self) {
         self.session.dismiss_away();

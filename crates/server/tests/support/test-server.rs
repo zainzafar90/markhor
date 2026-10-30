@@ -6,10 +6,10 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use axum::http::HeaderValue;
-use zenro_adapter_fake::FakeAdapter;
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
+use markhor_adapter_fake::FakeAdapter;
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
 
 use crate::support::client::Client;
 use crate::support::server_launch::Launch;
@@ -95,7 +95,7 @@ impl TestServer {
     pub(in crate::support) fn start_config(
         data_dir: &Path,
         adapters: Adapters,
-        barriers: Arc<zenro_adapter_fake::Barriers>,
+        barriers: Arc<markhor_adapter_fake::Barriers>,
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
         reconcile_timeout: Duration,

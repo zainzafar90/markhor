@@ -69,12 +69,12 @@
 }
 
 /* paints over text; never moves or changes it */
-::highlight(zenro-find) {
+::highlight(markhor-find) {
   background-color: var(--tone-amber-bg);
   color: var(--text);
 }
 
-::highlight(zenro-find-current) {
+::highlight(markhor-find-current) {
   background-color: var(--tone-amber);
   color: var(--bg-raised);
 }

@@ -1,4 +1,4 @@
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { createBlockIndex, type BlockIndex } from "../transcript/transcript-blocks.ts";
 import type { TranscriptSource } from "../transcript/transcript-store-types.ts";
 import { replyBlocks, type AssistantBlock } from "./voice-reply-source.ts";

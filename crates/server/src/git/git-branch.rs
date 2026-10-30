@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use zenro_contract::git_action::{GitActionKind, GitActionReply, GitBranchBody, GitPhase};
-use zenro_contract::git_status::{BRANCH_LIST_CAP, GitBranchList};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::WorktreeKind;
+use markhor_contract::git_action::{GitActionKind, GitActionReply, GitBranchBody, GitPhase};
+use markhor_contract::git_status::{BRANCH_LIST_CAP, GitBranchList};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::WorktreeKind;
 
 use crate::git::action_run::git_step;
 use crate::git::chat::{Chat, GitCtx, load_chat};

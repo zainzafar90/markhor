@@ -10,7 +10,7 @@
   "data": {
     "title": "New chat",
     "default_model": "default",
-    "cwd": "/srv/zenro/scratch/01920000-0000-7000-8000-00000000c001",
+    "cwd": "/srv/markhor/scratch/01920000-0000-7000-8000-00000000c001",
     "harness": "claude",
     "project_id": null,
     "subagents": "on"

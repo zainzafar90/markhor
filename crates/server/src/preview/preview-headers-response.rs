@@ -1,6 +1,6 @@
 use axum::http::{HeaderMap, HeaderName, HeaderValue};
 
-use crate::preview::cookie::is_zenro_set_cookie;
+use crate::preview::cookie::is_markhor_set_cookie;
 use crate::preview::headers::{is_hop, nominated, value};
 use crate::preview::permissions_policy::with_no_capture;
 
@@ -23,7 +23,7 @@ pub fn rewrite_location(location: &str, upstream_port: u16, public_origin: &str)
     })
 }
 
-/* only zenro's ui may frame the page */
+/* only markhor's ui may frame the page */
 fn without_frame_ancestors(policy: &str) -> Option<String> {
     let kept: Vec<&str> = policy
         .split(',')
@@ -56,7 +56,7 @@ pub fn response_headers(upstream: &HeaderMap, ctx: &Returning) -> HeaderMap {
             continue;
         }
 
-        if key == "set-cookie" && is_zenro_cookie(original) {
+        if key == "set-cookie" && is_markhor_cookie(original) {
             continue;
         }
 
@@ -99,8 +99,8 @@ fn append_permissions_policy(out: &mut HeaderMap, upstream: &HeaderMap) {
     }
 }
 
-fn is_zenro_cookie(original: &HeaderValue) -> bool {
-    original.to_str().is_ok_and(is_zenro_set_cookie)
+fn is_markhor_cookie(original: &HeaderValue) -> bool {
+    original.to_str().is_ok_and(is_markhor_set_cookie)
 }
 
 fn relaxed(original: &HeaderValue) -> Option<HeaderValue> {

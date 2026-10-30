@@ -24,7 +24,7 @@ Setup is in [vps.md](vps.md).
 | `sudo: preserving the entire environment is not supported, '-E' is ignored` | Ubuntu 26.04's sudo ignores `-E` | Harmless; the NodeSource script doesn't need it |
 | A lot of `cargo:rerun-if-env-changed=…` lines after installing Rust | Noise from the shell picking up the new env | Harmless; `cargo --version` should work |
 | Corepack asks "Do you want to continue? [Y/n]" | First use downloads pnpm | Answer `Y` once |
-| `cargo build` dies with `ld terminated with signal 9 [Killed]` | Out of memory while linking many binaries at once (seen in an 8 GB Docker VM, not on the CAX41) | `CARGO_BUILD_JOBS=4 cargo build --release -p zenro-server` |
+| `cargo build` dies with `ld terminated with signal 9 [Killed]` | Out of memory while linking many binaries at once (seen in an 8 GB Docker VM, not on the CAX41) | `CARGO_BUILD_JOBS=4 cargo build --release -p markhor-server` |
 
 ## Agents
 
@@ -33,39 +33,39 @@ Setup is in [vps.md](vps.md).
 | `opencode auth login opencode` → `Failed to load auth provider metadata … fetch() URL is invalid` | npm's `opencode-ai` is **v1**, and the command is for v2 | `sudo npm rm -g opencode-ai`, then install 2.0.32 from the official tarball (setup step 6) |
 | `npm i -g opencode-ai@2.0.32` → `ETARGET` | That npm package never published v2 | Same: use the official tarball |
 | `opencode --version` still shows 1.x | The old npm binary comes first on `PATH` | `sudo npm rm -g opencode-ai && hash -r`; `which opencode` must be `~/.local/bin/opencode` |
-| An agent works in your shell but Zenro says the binary isn't found | The service's `PATH` was captured without `~/.local/bin` | Fix `PATH=` in `~/.config/zenro/zenro.env`, then `systemctl --user restart zenro` |
+| An agent works in your shell but Markhor says the binary isn't found | The service's `PATH` was captured without `~/.local/bin` | Fix `PATH=` in `~/.config/markhor/markhor.env`, then `systemctl --user restart markhor` |
 | A login link opens nothing on the box | The box has no browser | Open the printed link or code on the Mac; Codex needs `--device-auth` |
 | `git clone` asks for a password, then "Password authentication is not supported" | The repo is private, and GitHub dropped password auth for git | Add a read-only deploy key (setup step 7) and clone with `git@github.com:…` |
 | `cargo build` says it can't find `Cargo.toml` | The clone checked out the old default branch (before 2026-10-24 the default held only the old plan) | `git fetch --prune && git checkout -B main origin/main` |
 | You end up in `/tmp` after installing OpenCode | An older version of the guide's download command did `cd /tmp` | `cd ~`; the guide now runs that step in a subshell |
 
-## Zenro service
+## Markhor service
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `journalctl --user -u zenro` is empty | You can't read the journal, or it isn't stored on disk | See "Logs" in [vps-operations.md](vps-operations.md) |
-| The installer ends with "Zenro did not start" | The service failed at startup | `journalctl --user -u zenro -n 50` |
-| Zenro won't start: "…the access token would travel unencrypted" | `--bind` was a public address | Use the Tailscale IP (the installer picks it via `tailscale ip -4`); edit `ZENRO_BIND` in `zenro.env` |
-| "another zenro server already owns the data folder" | A second server, or `zenro restore` while it runs | `systemctl --user stop zenro` first |
+| `journalctl --user -u markhor` is empty | You can't read the journal, or it isn't stored on disk | See "Logs" in [vps-operations.md](vps-operations.md) |
+| The installer ends with "Markhor did not start" | The service failed at startup | `journalctl --user -u markhor -n 50` |
+| Markhor won't start: "…the access token would travel unencrypted" | `--bind` was a public address | Use the Tailscale IP (the installer picks it via `tailscale ip -4`); edit `MARKHOR_BIND` in `markhor.env` |
+| "another markhor server already owns the data folder" | A second server, or `markhor restore` while it runs | `systemctl --user stop markhor` first |
 | `--tailscale-https` says "tailscale serve is not allowed" | Your user may not control Tailscale | `sudo tailscale set --operator=$USER`, then rerun the installer; nothing was changed |
 | `--tailscale-https` says "no MagicDNS name" | MagicDNS or HTTPS certificates are off for the tailnet | Turn both on in the Tailscale admin console (DNS page), then rerun |
 | The first `https://…ts.net` visit takes a few seconds | Tailscale is fetching the certificate | Wait once; later visits are instant |
-| Zenro stops when you log out | User lingering is off | `sudo loginctl enable-linger zain` |
+| Markhor stops when you log out | User lingering is off | `sudo loginctl enable-linger zain` |
 | The phone can't open the link | The phone isn't on the tailnet | Turn Tailscale on in the phone app, with the same account |
 | A browser tab shows contract errors after an upgrade | The tab is running the old build | Reload the page |
-| After a crash a message says "outcome unknown" | Zenro couldn't prove from the agent's history whether it ran | Check the result yourself, then **Mark done**, **Send again** or **Cancel**. Nothing is re-sent automatically |
-| Off-site backup "must be mode 600" | `offsite.env` is readable by others | `chmod 600 ~/.config/zenro/offsite.env` |
+| After a crash a message says "outcome unknown" | Markhor couldn't prove from the agent's history whether it ran | Check the result yourself, then **Mark done**, **Send again** or **Cancel**. Nothing is re-sent automatically |
+| Off-site backup "must be mode 600" | `offsite.env` is readable by others | `chmod 600 ~/.config/markhor/offsite.env` |
 
 ## Useful checks
 
 ```bash
-systemctl --user status zenro zenro-backup.timer
+systemctl --user status markhor markhor-backup.timer
 ```
 
 ```bash
-curl -s -H "Authorization: Bearer $(cat ~/.zenro/token)" http://$(tailscale ip -4):7420/v1/environment | jq
+curl -s -H "Authorization: Bearer $(cat ~/.markhor/token)" http://$(tailscale ip -4):7420/v1/environment | jq
 ```
 
 ```bash
-zenro pair --data-dir ~/.zenro --host "$(tailscale ip -4):7420"
+markhor pair --data-dir ~/.markhor --host "$(tailscale ip -4):7420"
 ```

@@ -2,13 +2,13 @@ use std::path::Path;
 use std::process::{ExitStatus, Stdio};
 use std::time::Duration;
 
+use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 use tokio::io::{AsyncReadExt, BufReader};
 use tokio::process::{Child, ChildStdout, Command};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
-use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::group::ProcessGroup;
 use crate::launch::{model_ref, resolve_binary};
@@ -86,7 +86,7 @@ async fn run_models(binary: &Path, cwd: &Path, limit: Duration) -> Result<String
     command
         .args(["models", "--standalone"])
         .current_dir(cwd)
-        .env("OPENCODE_CLIENT", "zenro")
+        .env("OPENCODE_CLIENT", "markhor")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

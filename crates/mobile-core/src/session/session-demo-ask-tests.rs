@@ -21,7 +21,7 @@ async fn a_short_approval_can_be_allowed_only_after_it_was_shown_whole() {
 
     let detail = session.approval_detail(&card.id).await.unwrap();
 
-    assert_eq!(detail.summary, "touch zenro-approval-test");
+    assert_eq!(detail.summary, "touch markhor-approval-test");
     assert!(detail.can_allow);
     assert_eq!(detail.allow_blocked, None);
 

@@ -1,5 +1,5 @@
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::harness::Harness;
 
 use crate::op_error::OpError;
 use PermissionMode::{Ask, AutoAcceptEdits, FullAccess};

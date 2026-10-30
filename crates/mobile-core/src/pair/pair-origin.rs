@@ -55,8 +55,8 @@ mod tests {
             "http://127.0.0.1:7420"
         );
         assert_eq!(
-            origin_of(" https://zenro.tail.ts.net/x?y#token=abc ").unwrap(),
-            "https://zenro.tail.ts.net"
+            origin_of(" https://markhor.tail.ts.net/x?y#token=abc ").unwrap(),
+            "https://markhor.tail.ts.net"
         );
         assert_eq!(origin_of("http://[::1]:80").unwrap(), "http://[::1]");
     }

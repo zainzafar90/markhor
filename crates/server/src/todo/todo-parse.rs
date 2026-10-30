@@ -1,5 +1,5 @@
+use markhor_contract::todo_list::{TodoItem, TodoStatus};
 use serde_json::Value;
-use zenro_contract::todo_list::{TodoItem, TodoStatus};
 
 /* a 1 MB item is clipped, not shown whole */
 pub const ITEM_CHARS: usize = 500;

@@ -1,6 +1,6 @@
 use crate::command::active::active_statuses;
+use markhor_contract::block::{AttentionKind, ConversationStatus};
 use rusqlite::Row;
-use zenro_contract::block::{AttentionKind, ConversationStatus};
 
 pub struct StatusFacts {
     pub awaiting_answer: bool,

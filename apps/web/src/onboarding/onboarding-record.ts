@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 import { isStepId, type StepId } from "./onboarding-steps.ts";
 
-export const ONBOARDING_KEY = "zenro.onboarding";
+export const ONBOARDING_KEY = "markhor.onboarding";
 
 const VERSION = 1;
 
@@ -61,7 +61,7 @@ export function readRecord(storage: RecordStorage | null): OnboardingRecord {
 
     return raw === null ? { kind: "none" } : parseRecord(raw);
   } catch (error) {
-    console.warn("zenro: onboarding record unreadable", error);
+    console.warn("markhor: onboarding record unreadable", error);
     return { kind: "unreadable" };
   }
 }

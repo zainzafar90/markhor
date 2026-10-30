@@ -1,7 +1,7 @@
+use markhor_contract::context_window::{Compacted, Compaction, ContextFill};
+use markhor_contract::event::Event;
+use markhor_contract::ids::BlockId;
 use rusqlite::Connection;
-use zenro_contract::context_window::{Compacted, Compaction, ContextFill};
-use zenro_contract::event::Event;
-use zenro_contract::ids::BlockId;
 
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;

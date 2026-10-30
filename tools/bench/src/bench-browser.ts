@@ -11,7 +11,7 @@ import {
 } from "./bench-engine-memory.ts";
 import { startCutProxy } from "./bench-proxy.ts";
 import { installProbe, type LongTask } from "./page-probe.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 const CONNECT_TIMEOUT_MS = 30_000;
 
@@ -24,7 +24,7 @@ export type ClientOptions = { beforeGoto?: (page: Page) => void; wide?: WideLayo
 
 /* init script; the panel would narrow the chat */
 function closeSessionPanel(): void {
-  window.localStorage.setItem("zenro.session-panel", "closed");
+  window.localStorage.setItem("markhor.session-panel", "closed");
 }
 
 export type BenchClient = {
@@ -61,7 +61,7 @@ async function openPage(context: BrowserContext, engine: Engine): Promise<Probes
 
 export async function openClient(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string | null,
   { beforeGoto, wide }: ClientOptions = {},
 ): Promise<BenchClient> {
@@ -120,7 +120,7 @@ export async function openClient(
 /* a client for use, closed afterwards */
 export async function withClient<T>(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string | null,
   use: (client: BenchClient) => Promise<T>,
   options: ClientOptions = {},
@@ -137,7 +137,7 @@ export async function withClient<T>(
 /* the probe's long tasks that started at or after from */
 export function longTasksSince(page: Page, from: number): Promise<LongTask[]> {
   return page.evaluate(
-    (start) => (window.zenroBench?.longTasks ?? []).filter((task) => task.start >= start),
+    (start) => (window.markhorBench?.longTasks ?? []).filter((task) => task.start >= start),
     from,
   );
 }

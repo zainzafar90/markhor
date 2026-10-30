@@ -1,4 +1,4 @@
-use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
+use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 /* --effort values in Claude Code 2.1.310 --help */
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];

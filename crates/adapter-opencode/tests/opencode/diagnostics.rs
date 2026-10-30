@@ -1,5 +1,5 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts};
 
@@ -22,7 +22,7 @@ async fn an_opencode_older_than_2_is_refused_with_an_upgrade_message() {
     let error = failure_of("text-turn", json!({ "version": "1.14.19" })).await;
 
     assert!(
-        error.contains("OpenCode 1.14.19 is too old for Zenro. Update to 2.0.0 or newer"),
+        error.contains("OpenCode 1.14.19 is too old for Markhor. Update to 2.0.0 or newer"),
         "{error}"
     );
 }

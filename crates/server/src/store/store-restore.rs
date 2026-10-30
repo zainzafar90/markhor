@@ -70,7 +70,7 @@ fn refuse_split_files(from: &Path, current: &Path) -> Result<(), String> {
 
     if from_wal.exists() {
         return Err(format!(
-            "{} exists; restore only single-file backups from zenro backup",
+            "{} exists; restore only single-file backups from markhor backup",
             from_wal.display()
         ));
     }

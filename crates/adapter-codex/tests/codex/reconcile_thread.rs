@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::Adapter;
+use markhor_contract::reconcile::Reconciled;
 use serde_json::json;
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::Adapter;
-use zenro_contract::reconcile::Reconciled;
 
 use crate::fake_codex::{FAKE_THREAD, fake, fake_history, fast_timeouts, group_gone};
 use crate::reconcile::{history, reconcile, reconcile_with, request};
@@ -33,7 +33,7 @@ async fn a_never_assigned_thread_is_not_started_without_spawning() {
     let adapter = fake.adapter(fast_timeouts());
 
     let answer = adapter
-        .reconcile(request(&fake, "zenro-picked", false))
+        .reconcile(request(&fake, "markhor-picked", false))
         .unwrap();
 
     assert!(matches!(

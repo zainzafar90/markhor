@@ -5,14 +5,14 @@ mod support;
 use std::net::{SocketAddr, TcpListener};
 use std::sync::Arc;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_server::{Adapters, ServerConfig, WorkspaceRoots, start_server};
 use support::checkpoint::{restore, rig, turn, write};
 use support::control::reached;
 use support::recovery::database;
 use uuid::Uuid;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, ServerConfig, WorkspaceRoots, start_server};
 
 #[tokio::test]
 async fn startup_keeps_http_closed_until_interrupted_restore_repair_finishes() {
@@ -102,9 +102,9 @@ fn config(dir: &std::path::Path, bind: SocketAddr, barriers: Arc<Barriers>) -> S
         dev_origins: Vec::new(),
         adapters: Adapters::new(vec![(Harness::Fake, adapter)]).unwrap(),
         barriers,
-        reconcile_timeout: zenro_server::RECONCILE_TIMEOUT,
+        reconcile_timeout: markhor_server::RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(&dir.join("home"), None).unwrap(),
-        terminal: zenro_server::TerminalConfig::from_process(false),
-        agent_cli: zenro_server::AgentCliConfig::from_process(),
+        terminal: markhor_server::TerminalConfig::from_process(false),
+        agent_cli: markhor_server::AgentCliConfig::from_process(),
     }
 }

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{CutError, SessionCut, TailQuery};
 use serde_json::Value;
-use zenro_contract::adapter::{CutError, SessionCut, TailQuery};
 
 use crate::api::{SessionApi, SessionInfo};
 use crate::prompt_id::prompt_message_id;

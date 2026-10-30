@@ -6,8 +6,8 @@ use std::os::unix::process::CommandExt;
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::{AdapterNote, Recorded};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::{AdapterNote, Recorded};
 
 use support::recovery::database;
 use support::server::TestServer;

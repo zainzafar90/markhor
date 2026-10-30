@@ -1,6 +1,6 @@
+use markhor_contract::event::{ApprovalStatus, Event};
+use markhor_contract::ids::{ApprovalId, CommandId, ConversationId, RunId};
 use rusqlite::{Connection, Row};
-use zenro_contract::event::{ApprovalStatus, Event};
-use zenro_contract::ids::{ApprovalId, CommandId, ConversationId, RunId};
 
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::{NewEvent, append};

@@ -4,10 +4,10 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, CHILD_DIRECTIVE, FakeAdapter};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::warm::WarmChatsReply;
+use markhor_adapter_fake::{Barriers, CHILD_DIRECTIVE, FakeAdapter};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::warm::WarmChatsReply;
 
 use support::flow::{WAIT, create_conversation, send_new, wait_status};
 use support::recovery::{alive, database};

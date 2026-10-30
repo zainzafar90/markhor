@@ -4,13 +4,13 @@ mod support;
 
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::device::PairedDevice;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::device::PairedDevice;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::client::Client;
-use support::hub::{dir, zenro};
+use support::hub::{dir, markhor};
 use support::server::TestServer;
 use support::sse::SseStream;
 
@@ -22,7 +22,7 @@ fn as_device(server: &TestServer, token: &str) -> Client {
 }
 
 async fn pair(server: &TestServer) -> (String, PairedDevice) {
-    let link = zenro(&[
+    let link = markhor(&[
         "pair",
         "--name",
         "phone",
@@ -70,7 +70,7 @@ async fn revoked_device_is_refused_while_master_and_other_devices_still_work() {
     let (_, laptop) = pair(&server).await;
     let data_dir = dir(&server.data_dir);
 
-    zenro(&["device", "revoke", &phone.device_id, "--data-dir", data_dir]).unwrap();
+    markhor(&["device", "revoke", &phone.device_id, "--data-dir", data_dir]).unwrap();
 
     let refused = as_device(&server, &phone.token)
         .get("/v1/conversations")
@@ -86,7 +86,7 @@ async fn revoked_device_is_refused_while_master_and_other_devices_still_work() {
         200
     );
     assert_eq!(server.client().get("/v1/conversations").await.status, 200);
-    assert!(zenro(&["device", "revoke", &phone.device_id, "--data-dir", data_dir]).is_err());
+    assert!(markhor(&["device", "revoke", &phone.device_id, "--data-dir", data_dir]).is_err());
 }
 
 #[tokio::test]
@@ -99,7 +99,7 @@ async fn revoking_a_device_ends_its_open_event_stream() {
 
     assert_eq!(stream.status, 200);
 
-    zenro(&[
+    markhor(&[
         "device",
         "revoke",
         &phone.device_id,

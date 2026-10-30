@@ -6,8 +6,8 @@ mod kit;
 use std::sync::Arc;
 
 use kit::{Calls, MemoryVault, start, status_of, until};
+use markhor_mobile::{CardStatus, ClientConfig, ConnectionState, CoreError, MarkhorClient};
 use serde_json::json;
-use zenro_mobile::{CardStatus, ClientConfig, ConnectionState, CoreError, ZenroClient};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn pair_list_stream_resume_approve_and_get_unpaired() {
@@ -22,11 +22,11 @@ async fn pair_list_stream_resume_approve_and_get_unpaired() {
     let calls = Arc::new(Calls::default());
     let cache = tempfile::tempdir().unwrap();
     let config = ClientConfig {
-        user_agent: "Zenro/test (Android; Mobile)".into(),
+        user_agent: "Markhor/test (Android; Mobile)".into(),
         cache_dir: cache.path().to_str().unwrap().into(),
         allow_loopback_http: true,
     };
-    let client = ZenroClient::new(config, vault.clone(), calls.clone()).unwrap();
+    let client = MarkhorClient::new(config, vault.clone(), calls.clone()).unwrap();
 
     let preview = client.pair_preview(pair_link.clone()).unwrap();
 
@@ -68,7 +68,7 @@ async fn pair_list_stream_resume_approve_and_get_unpaired() {
 
     let detail = client.approval_detail(waiting.clone()).await.unwrap();
 
-    assert_eq!(detail.summary, "touch zenro-approval-test");
+    assert_eq!(detail.summary, "touch markhor-approval-test");
     assert!(detail.can_allow);
     client
         .decide_approval(detail.approval_id.clone(), true)

@@ -14,7 +14,7 @@ import "../styles/dictation.css";
 function openSystemSettings(): void {
   shellDictation()
     ?.openSettings()
-    .catch((error: unknown) => console.warn("zenro: cannot open System Settings", error));
+    .catch((error: unknown) => console.warn("markhor: cannot open System Settings", error));
 }
 
 function title(open: boolean, combo: Combo | null): string {

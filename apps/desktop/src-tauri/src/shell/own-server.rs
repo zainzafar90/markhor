@@ -71,7 +71,7 @@ pub async fn start_own(app: AppHandle, port: Option<u16>) {
 
 fn adopt(app: &AppHandle, spawned: Spawned) {
     let candidate = Candidate {
-        name: "Started by Zenro app".to_owned(),
+        name: "Started by Markhor app".to_owned(),
         origin: spawned.origin.clone(),
     };
 
@@ -93,7 +93,7 @@ fn watch(app: &AppHandle, mut child: Child, origin: String) {
 
 /* B6: restart only what this app started */
 fn on_exit(app: AppHandle, origin: String, uptime: Duration, status: std::io::Result<ExitStatus>) {
-    log::warn!("own Zenro server at {origin} exited: {status:?}");
+    log::warn!("own Markhor server at {origin} exited: {status:?}");
 
     let failures = {
         let shell = app.state::<Shell>();
@@ -136,7 +136,7 @@ async fn restart(app: AppHandle, origin: String, mut failures: u32) {
 
             return fail(
                 &app,
-                format!("Zenro stopped {failures} times in a row; {see}"),
+                format!("Markhor stopped {failures} times in a row; {see}"),
             );
         }
 

@@ -1,5 +1,5 @@
+use markhor_contract::agent_controls::PermissionMode;
 use serde_json::json;
-use zenro_contract::agent_controls::PermissionMode;
 
 use crate::acp_call::await_response;
 use crate::acp_init::AgentCaps;
@@ -53,7 +53,7 @@ pub fn mode_plan(
     }
 
     let Some(wanted) = native_mode(is_hermes(spec, who.1), ceiling) else {
-        return refusal(spec, ceiling, "has no mode Zenro can verify");
+        return refusal(spec, ceiling, "has no mode Markhor can verify");
     };
     let Some(modes) = modes.filter(|modes| modes.available.iter().any(|id| id == wanted)) else {
         return refusal(spec, ceiling, "did not offer its verified mode");

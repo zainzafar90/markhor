@@ -5,13 +5,13 @@ mod support;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::event::Event;
+use markhor_contract::file_write::FileWriteReply;
+use markhor_contract::folder_files::{FileEdit, FileText, LineEnding, ReadOnlyReason};
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::event::Event;
-use zenro_contract::file_write::FileWriteReply;
-use zenro_contract::folder_files::{FileEdit, FileText, LineEnding, ReadOnlyReason};
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::server::TestServer;
@@ -94,7 +94,7 @@ async fn a_save_writes_the_file_returns_the_new_hash_and_announces_file_saved() 
         let frame = events.next(Duration::from_secs(5)).await.unwrap();
 
         if let Ok(envelope) =
-            serde_json::from_str::<zenro_contract::event::EventEnvelope>(&frame.data)
+            serde_json::from_str::<markhor_contract::event::EventEnvelope>(&frame.data)
             && let Event::FileSaved(event) = envelope.event
         {
             break event;

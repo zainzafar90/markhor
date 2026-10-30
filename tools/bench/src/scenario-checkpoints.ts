@@ -8,7 +8,7 @@ import { openRepoChat } from "./bench-project-api.ts";
 import { makeRepo } from "./bench-repo.ts";
 import { gitIn } from "./bench-world.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
 import {
   footprint,
@@ -49,7 +49,7 @@ export async function withHomeRepo<T>(
   files: number,
   use: (repo: string, paths: string[]) => Promise<T>,
 ): Promise<T> {
-  const repo = await mkdtemp(join(homedir(), ".zenro-bench-"));
+  const repo = await mkdtemp(join(homedir(), ".markhor-bench-"));
 
   try {
     console.log(`bench: S19 writing a ${files.toLocaleString("en")}-file repo`);
@@ -67,7 +67,7 @@ export type Edit = (path: string, turn: number) => Promise<void>;
 
 /* turns one after another; edits land between turns, as a person's would */
 export async function playTurns(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   log: string[],
   paths: readonly string[],

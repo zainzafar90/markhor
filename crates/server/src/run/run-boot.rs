@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use zenro_contract::harness::Harness;
+use markhor_contract::harness::Harness;
 
 use crate::adapter_select::Adapters;
 use crate::agent_cli::update_stop::interrupted_updates;

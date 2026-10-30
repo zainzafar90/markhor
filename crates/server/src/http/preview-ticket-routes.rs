@@ -4,10 +4,10 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, header};
 use axum::{Extension, Json};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
-use zenro_contract::preview::{PreviewTicket, PreviewTicketRequest, TICKET_SECS};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::write::OkReply;
+use markhor_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::preview::{PreviewTicket, PreviewTicketRequest, TICKET_SECS};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::write::OkReply;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::cors::parse_origin;
@@ -87,7 +87,7 @@ pub async fn post_ticket(
     Ok(Json(PreviewTicket {
         environment_id: env,
         gateway_port: issued.gateway_port,
-        enter_path: format!("/__zenro/enter?ticket={}", issued.ticket),
+        enter_path: format!("/__markhor/enter?ticket={}", issued.ticket),
         expires_in_secs: TICKET_SECS,
     }))
 }

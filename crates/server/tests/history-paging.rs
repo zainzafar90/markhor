@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::block::{BlockKind, BlockPage};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::block::{BlockKind, BlockPage};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
 
 use support::flow::{create_conversation, journal, page, send_new, wait_status};
 use support::server::TestServer;

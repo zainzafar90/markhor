@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_contract::reply::ErrorCode;
 use serde_json::json;
-use zenro_contract::reply::ErrorCode;
 
 use support::devices::{as_device, devices, error_of, guest_device, owner_device, start};
-use support::hub::{dir, zenro};
+use support::hub::{dir, markhor};
 
 #[tokio::test]
 async fn a_non_owner_reads_the_list_but_every_change_is_refused() {
@@ -113,7 +113,7 @@ async fn the_last_owner_cannot_be_revoked_or_demoted_even_with_confirm_self() {
     assert_eq!(error_of(&revoke), ErrorCode::LastOwner);
     assert_eq!(client.get("/v1/devices").await.status, 200);
 
-    let demote = zenro(&[
+    let demote = markhor(&[
         "device",
         "owner",
         &only.device_id,
@@ -133,7 +133,7 @@ async fn an_owner_made_by_the_machine_can_promote_a_guest_and_then_step_down() {
     let guest = guest_device(&server, &client, "").await;
     let data = dir(&server.data_dir);
 
-    zenro(&[
+    markhor(&[
         "device",
         "owner",
         &guest.device_id,
@@ -142,7 +142,7 @@ async fn an_owner_made_by_the_machine_can_promote_a_guest_and_then_step_down() {
         data,
     ])
     .unwrap();
-    zenro(&[
+    markhor(&[
         "device",
         "owner",
         &only.device_id,

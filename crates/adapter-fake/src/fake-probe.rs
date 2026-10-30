@@ -2,11 +2,11 @@ use std::collections::VecDeque;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::model_list::ProbedModels;
+use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
 use tokio::sync::oneshot;
-use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use zenro_contract::agent_commands::AgentCommand;
-use zenro_contract::model_list::ProbedModels;
-use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 
 use crate::fake_lock::lock;
 

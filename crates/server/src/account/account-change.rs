@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use zenro_contract::account::{AccountView, RenameAccountRequest};
-use zenro_contract::ids::AccountId;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::account::{AccountView, RenameAccountRequest};
+use markhor_contract::ids::AccountId;
+use markhor_contract::reply::ErrorCode;
 
 use crate::account::chat_counts::chats_using;
 use crate::account::label::clean_label;

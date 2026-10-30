@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { ShareExport, ShareItem, ShareRequest } from "../contract/share-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";

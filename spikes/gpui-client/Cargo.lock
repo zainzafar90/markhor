@@ -6787,7 +6787,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
 
 [[package]]
-name = "zenro-gpui-spike"
+name = "markhor-gpui-spike"
 version = "0.0.0"
 dependencies = [
  "futures",

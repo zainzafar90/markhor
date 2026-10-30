@@ -17,13 +17,14 @@ check() {
 new_sandbox() {
   tmp="$(mktemp -d)"
   export HOME="$tmp/home"
-  mkdir -p "$HOME/.zenro" "$HOME/.config/zenro" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
-  touch "$HOME/.zenro/token" "$tmp/repo/apps/web/dist/index.html"
+  mkdir -p "$HOME/.markhor" "$HOME/.config/markhor" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
+  touch "$HOME/.markhor/token" "$tmp/repo/apps/web/dist/index.html"
   cp -R "$root/deploy/linux" "$tmp/repo/deploy/linux"
-  printf '#!/bin/sh\necho "pair $*"\n' > "$tmp/repo/target/release/zenro"
-  chmod +x "$tmp/repo/target/release/zenro"
+  printf '#!/bin/sh\necho "pair $*"\n' > "$tmp/repo/target/release/markhor"
+  chmod +x "$tmp/repo/target/release/markhor"
   stub uname 'echo Linux'
-  stub systemctl 'echo "systemctl $*" >> "$LOG"'
+  stub systemctl 'case "$*" in *is-active*) exit "${OLD_UNIT_ACTIVE:-1}" ;; esac
+echo "systemctl $*" >> "$LOG"'
   stub loginctl 'echo Linger=yes'
   stub tailscale 'echo "tailscale $*" >> "$LOG"
 case "$1 $2" in
@@ -40,10 +41,10 @@ stub() { printf '#!/bin/sh\n%s\n' "$2" > "$tmp/bin/$1"; chmod +x "$tmp/bin/$1"; 
 
 install_run() { (cd "$tmp/repo" && bash deploy/linux/install.sh "$@") > "$tmp/out" 2>&1; }
 
-env_file() { echo "$HOME/.config/zenro/zenro.env"; }
+env_file() { echo "$HOME/.config/markhor/markhor.env"; }
 
 seed_env() {
-  printf 'ZENRO_BIND=100.64.0.1:7420\nZENRO_HARNESS_ARGS=--harness claude\nZENRO_PEER_ARGS=\nPATH=/x\n' > "$(env_file)"
+  printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\nPATH=/x\n' > "$(env_file)"
 }
 
 command -v jq >/dev/null || { echo "skip: jq is needed"; exit 0; }
@@ -51,36 +52,52 @@ original_path="$PATH"
 
 new_sandbox; seed_env
 install_run --bind 100.64.0.2:7421 --harness codex --harness opencode --peer-origin https://a.ts.net
-check "bind replaces ZENRO_BIND" "grep -qx 'ZENRO_BIND=100.64.0.2:7421' $(env_file)"
-check "harness replaces its line" "grep -qx 'ZENRO_HARNESS_ARGS=--harness codex --harness opencode' $(env_file)"
-check "peer replaces its line" "grep -qx 'ZENRO_PEER_ARGS=--peer-origin https://a.ts.net' $(env_file)"
+check "bind replaces MARKHOR_BIND" "grep -qx 'MARKHOR_BIND=100.64.0.2:7421' $(env_file)"
+check "harness replaces its line" "grep -qx 'MARKHOR_HARNESS_ARGS=--harness codex --harness opencode' $(env_file)"
+check "peer replaces its line" "grep -qx 'MARKHOR_PEER_ARGS=--peer-origin https://a.ts.net' $(env_file)"
 check "other lines kept" "grep -qx 'PATH=/x' $(env_file)"
-check "one bind line only" "[ \"\$(grep -c '^ZENRO_BIND=' $(env_file))\" = 1 ]"
+check "one bind line only" "[ \"\$(grep -c '^MARKHOR_BIND=' $(env_file))\" = 1 ]"
 PATH="$original_path"
 
 new_sandbox; seed_env
 install_run
-check "no flags leave the env untouched" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+check "no flags leave the env untouched" "grep -qx 'MARKHOR_BIND=100.64.0.1:7420' $(env_file)"
 PATH="$original_path"
 
 new_sandbox; seed_env
 install_run --tailscale-https
-check "https keeps the existing bind" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+check "https keeps the existing bind" "grep -qx 'MARKHOR_BIND=100.64.0.1:7420' $(env_file)"
 check "serve points at the existing bind" "grep -q 'tailscale serve --bg --https=443 http://100.64.0.1:7420' $LOG"
 PATH="$original_path"
 
 new_sandbox
 install_run --tailscale-https
-check "fresh https defaults to loopback" "grep -qx 'ZENRO_BIND=127.0.0.1:7420' $(env_file)"
+check "fresh https defaults to loopback" "grep -qx 'MARKHOR_BIND=127.0.0.1:7420' $(env_file)"
 PATH="$original_path"
 
 new_sandbox; seed_env
 TS_STATUS_EXIT=1 install_run --tailscale-https --bind 127.0.0.1:7420 && status=0 || status=$?
 check "blocked serve fails the install" "[ $status -ne 0 ]"
 check "blocked serve names the operator fix" "grep -q 'sudo tailscale set --operator=' $tmp/out"
-check "blocked serve keeps the env" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
-check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/zenro ]"
+check "blocked serve keeps the env" "grep -qx 'MARKHOR_BIND=100.64.0.1:7420' $(env_file)"
+check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/markhor ]"
 check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+new_sandbox
+OLD_UNIT_ACTIVE=0 install_run && status=0 || status=$?
+check "a running zenro.service stops the install" "[ $status -ne 0 ] && grep -q 'zenro.service is still running' $tmp/out"
+check "that refusal touches no unit" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+new_sandbox
+rm -rf "$HOME/.markhor"; mkdir -p "$HOME/.zenro" "$HOME/.config/zenro"
+touch "$HOME/.zenro/token"
+printf 'ZENRO_BIND=100.64.0.7:7420\nZENRO_HARNESS_ARGS=--harness codex\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+install_run
+check "an old zenro.env seeds the new env file" "grep -qx 'MARKHOR_BIND=100.64.0.7:7420' $(env_file)"
+check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.7:7420' $HOME/.config/zenro/zenro.env"
+check "an existing ~/.zenro stays the data folder" "[ ! -e $HOME/.markhor ] && grep -q -- '--data-dir $HOME/.zenro' $tmp/out"
 PATH="$original_path"
 
 if [[ "$failures" -gt 0 ]]; then

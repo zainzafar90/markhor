@@ -4,10 +4,10 @@ mod support;
 
 use std::path::{Path, PathBuf};
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
 
 use support::agent_crash::{
     AgentCrash, AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, recovered_text,
@@ -53,7 +53,10 @@ impl Rig {
         AgentRun {
             data: self.data.path(),
             harness: "pi",
-            env: ("ZENRO_PI_BIN", adapter_fixture("adapter-pi", "fake-pi.sh")),
+            env: (
+                "MARKHOR_PI_BIN",
+                adapter_fixture("adapter-pi", "fake-pi.sh"),
+            ),
             extra_env: Some(("PI_CODING_AGENT_SESSION_DIR", self.path("sessions"))),
             cwd: self.path("work"),
             prompt: PROMPT,

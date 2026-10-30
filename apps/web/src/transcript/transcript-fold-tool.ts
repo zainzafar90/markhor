@@ -1,11 +1,11 @@
 import type { Block, BlockBody } from "../contract/block-contract.ts";
 import { toolBlockId } from "../contract/block-ids.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
-function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
+function created(event: MarkhorEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
   return {
     block_id: blockId,
     ordinal: lookup.nextOrdinal(),
@@ -16,7 +16,7 @@ function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: B
 }
 
 export function foldToolResult(
-  event: Extract<ZenroEvent, { type: "run.tool_result" }>,
+  event: Extract<MarkhorEvent, { type: "run.tool_result" }>,
   lookup: FoldLookup,
 ): Block[] {
   const blockId = toolBlockId(event.run_id ?? "", event.data.tool_id);
@@ -44,7 +44,7 @@ export function foldToolResult(
 }
 
 export function foldToolCall(
-  event: Extract<ZenroEvent, { type: "run.tool_call" }>,
+  event: Extract<MarkhorEvent, { type: "run.tool_call" }>,
   lookup: FoldLookup,
 ): Block[] {
   const blockId = toolBlockId(event.run_id ?? "", event.data.tool_id);

@@ -1,6 +1,6 @@
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::ids::{ApprovalId, RunId};
 use rusqlite::Connection;
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::ids::{ApprovalId, RunId};
 
 use crate::approval::row::{RawScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope};
 use crate::approval::status::status_text;

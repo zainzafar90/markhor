@@ -1,7 +1,7 @@
 use super::*;
 use crate::rich::rich_model::{InlineSpan, RichBlock};
 
-const DOC: &str = "# Title\n\nSome **bold** and `code` with [a link](https://zenro.test/x).\n\n- one\n  - nested *two*\n- three\n\n```rust\nfn main() {}\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n> quoted text\n\nlast paragraph here";
+const DOC: &str = "# Title\n\nSome **bold** and `code` with [a link](https://markhor.test/x).\n\n- one\n  - nested *two*\n- three\n\n```rust\nfn main() {}\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n> quoted text\n\nlast paragraph here";
 
 fn texts(spans: &[InlineSpan]) -> String {
     spans.iter().map(|span| span.text.as_str()).collect()

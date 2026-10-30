@@ -4,13 +4,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::agent_cli::{AgentCliList, AgentCliView, AgentUpdateView, UpdateOutcome};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
+use markhor_server::{Adapters, AgentCliConfig, RECONCILE_TIMEOUT};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::agent_cli::{AgentCliList, AgentCliView, AgentUpdateView, UpdateOutcome};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
-use zenro_server::{Adapters, AgentCliConfig, RECONCILE_TIMEOUT};
 
 use crate::support::client::Client;
 use crate::support::server::TestServer;

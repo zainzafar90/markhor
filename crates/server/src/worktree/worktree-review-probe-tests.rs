@@ -20,7 +20,7 @@ fn old_git_and_existing_pr_probes_use_isolated_tools() {
     install(
         dir.path(),
         "git",
-        "#!/bin/sh\nif [ \"$1\" = --version ]; then\n echo version >> \"$ZENRO_REVIEW_PROBE/versions\"\n echo 'git version 2.40.4'\n exit 0\nfi\ncase \"$*\" in *ahead-behind*) echo unsupported >&2; exit 99;; esac\nexec /usr/bin/git \"$@\"\n",
+        "#!/bin/sh\nif [ \"$1\" = --version ]; then\n echo version >> \"$MARKHOR_REVIEW_PROBE/versions\"\n echo 'git version 2.40.4'\n exit 0\nfi\ncase \"$*\" in *ahead-behind*) echo unsupported >&2; exit 99;; esac\nexec /usr/bin/git \"$@\"\n",
     );
     install(
         dir.path(),
@@ -43,7 +43,7 @@ fn old_git_and_existing_pr_probes_use_isolated_tools() {
                 )
                 .unwrap(),
             )
-            .env("ZENRO_REVIEW_PROBE", dir.path())
+            .env("MARKHOR_REVIEW_PROBE", dir.path())
             .output()
             .unwrap();
 
@@ -66,7 +66,7 @@ fn old_git_and_existing_pr_probes_use_isolated_tools() {
 
 #[tokio::test]
 async fn older_git_probe() {
-    if std::env::var_os("ZENRO_REVIEW_PROBE").is_none() {
+    if std::env::var_os("MARKHOR_REVIEW_PROBE").is_none() {
         return;
     }
 
@@ -97,13 +97,13 @@ async fn older_git_probe() {
 
 #[tokio::test]
 async fn existing_pr_probe() {
-    if std::env::var_os("ZENRO_REVIEW_PROBE").is_none() {
+    if std::env::var_os("MARKHOR_REVIEW_PROBE").is_none() {
         return;
     }
 
     use crate::adapter_select::Adapters;
-    use zenro_adapter_fake::{Barriers, FakeAdapter};
-    use zenro_contract::harness::Harness;
+    use markhor_adapter_fake::{Barriers, FakeAdapter};
+    use markhor_contract::harness::Harness;
 
     let world = world().await;
     let id = world.id;
@@ -145,7 +145,7 @@ async fn existing_pr_probe() {
     let result = crate::git::pr::pr_action(
         ctx,
         world.chat,
-        zenro_contract::git_action::GitPrBody {
+        markhor_contract::git_action::GitPrBody {
             title: None,
             body: None,
         },

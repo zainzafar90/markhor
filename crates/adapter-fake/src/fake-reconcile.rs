@@ -1,13 +1,13 @@
 use std::sync::Mutex;
 
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use tokio::sync::oneshot;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
 use crate::fake_adapter::FakeAdapter;
 use crate::fake_lock::lock;
 
 pub const RECONCILE_DIRECTIVE: &str = "[fake:reconcile=";
-pub const RECONCILE_ENV: &str = "ZENRO_FAKE_RECONCILE";
+pub const RECONCILE_ENV: &str = "MARKHOR_FAKE_RECONCILE";
 
 /* what the fake's history implies for a prompt */
 #[derive(Debug, Clone, PartialEq, Eq)]

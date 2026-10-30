@@ -4,7 +4,7 @@ use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use zenro_contract::session_store::SessionQuery;
+use markhor_contract::session_store::SessionQuery;
 
 use crate::session_dirs::encode_folder;
 use crate::session_store::ClaudeSessions;

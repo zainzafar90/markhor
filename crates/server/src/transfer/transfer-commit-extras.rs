@@ -1,9 +1,9 @@
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::conversation_marks::{ConversationMarks, Snooze};
+use markhor_contract::event::Event;
+use markhor_contract::ids::BlockId;
+use markhor_contract::todo_list::{TodoItem, TodoSnapshot};
 use rusqlite::Connection;
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::conversation_marks::{ConversationMarks, Snooze};
-use zenro_contract::event::Event;
-use zenro_contract::ids::BlockId;
-use zenro_contract::todo_list::{TodoItem, TodoSnapshot};
 
 use crate::adapter_select::Adapters;
 use crate::command::submit::accept;

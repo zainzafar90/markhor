@@ -1,4 +1,4 @@
-import type { StreamHandlers } from "../api/zenro-api.ts";
+import type { StreamHandlers } from "../api/markhor-api.ts";
 import type { MockNetwork } from "./mock-api.ts";
 import type { MockServer } from "./mock-server.ts";
 

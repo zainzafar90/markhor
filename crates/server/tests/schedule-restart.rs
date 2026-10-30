@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
 
 use support::flow::create_conversation;
 use support::schedule::{

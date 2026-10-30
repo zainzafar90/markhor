@@ -1,5 +1,5 @@
 import type { BrowseEntry } from "../../contract/browse-contract.ts";
-import type { EventBody, ZenroEvent } from "../../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../../contract/event-contract.ts";
 import type { DiffFile } from "../../contract/git-contract.ts";
 import type { Project } from "../../contract/project-contract.ts";
 import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
@@ -145,7 +145,7 @@ export function emitWorkspace(
 ): void {
   journal.seq += 1;
 
-  const event: ZenroEvent = {
+  const event: MarkhorEvent = {
     environment_id: journal.environmentId,
     journal_generation: journal.generation,
     seq: journal.seq,

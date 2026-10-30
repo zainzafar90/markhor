@@ -1,13 +1,13 @@
 use crate::ending::TurnEnd;
 use crate::session::*;
 use crate::wire::{THREAD_ID, TURN_ID};
+use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::ids::RunId;
 use serde_json::Value;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnRequest};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::ids::RunId;
 
 fn session(resume: bool) -> Session {
     Session::new(request(resume))
@@ -16,7 +16,7 @@ fn session(resume: bool) -> Session {
 fn request(resume: bool) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
-        conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+        conversation_id: markhor_contract::ids::ConversationId::new_v7(),
         keep_warm: false,
         cut: None,
         spawn: Default::default(),

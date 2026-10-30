@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::git_status::FetchState;
 use serde_json::json;
-use zenro_contract::git_status::FetchState;
 
 use support::git_actions::{git_post, git_status, refusing_remote};
 use support::git_world::{committed_chat, folder_of, world};

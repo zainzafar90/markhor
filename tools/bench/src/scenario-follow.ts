@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
@@ -58,7 +58,7 @@ function waitScrollSettled(timeoutMs: number): Promise<boolean> {
 /* S8: the bottom stays pinned while a reply streams */
 export async function runFollow(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   sampleMs: number = SAMPLE_MS,
 ): Promise<FollowResult> {
   const id = await createConversation(server, "Follow chat");

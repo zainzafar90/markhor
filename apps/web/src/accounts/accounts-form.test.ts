@@ -14,7 +14,7 @@ test("a label over the server's limit is refused with the limit named", () => {
   assert.equal(labelProblem("x".repeat(40)), null);
 });
 
-test("an existing folder must be a full path, and none means Zenro makes one", () => {
+test("an existing folder must be a full path, and none means Markhor makes one", () => {
   assert.equal(folderProblem(""), null);
   assert.equal(folderProblem("  "), null);
   assert.equal(folderProblem("/home/zain/claude-work"), null);

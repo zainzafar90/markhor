@@ -14,7 +14,7 @@ pub enum Native {
     Succeeded,
     Failed(Failure),
     Interrupted,
-    /* Zenro stopped a provider retry storm */
+    /* Markhor stopped a provider retry storm */
     GaveUp(Failure),
 }
 

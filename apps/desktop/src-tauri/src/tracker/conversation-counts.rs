@@ -1,5 +1,5 @@
-use zenro_contract::block::{ConversationList, ConversationStatus};
-use zenro_contract::ids::ConversationId;
+use markhor_contract::block::{ConversationList, ConversationStatus};
+use markhor_contract::ids::ConversationId;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Waiting {

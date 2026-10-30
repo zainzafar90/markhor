@@ -1,12 +1,12 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use markhor_adapter_claude::{ClaudeAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::{NativeSessionId, RunId};
 use tempfile::TempDir;
-use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{NativeSessionId, RunId};
 
 pub struct FakeClaude {
     _root: TempDir,
@@ -64,7 +64,7 @@ impl FakeClaude {
     pub fn request(&self, resume: bool, model: Option<&str>) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
-            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            conversation_id: markhor_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
             cut: None,
             spawn: Default::default(),

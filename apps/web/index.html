@@ -11,12 +11,12 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Zenro" />
-    <title>Zenro</title>
+    <meta name="apple-mobile-web-app-title" content="Markhor" />
+    <title>Markhor</title>
     <script id="roundness-boot">
       /* before first paint; roundness-store.ts owns the key */
       try {
-        var shape = localStorage.getItem("zenro.roundness");
+        var shape = localStorage.getItem("markhor.roundness");
 
         document.documentElement.setAttribute(
           "data-roundness",
@@ -29,7 +29,7 @@
     <script id="theme-boot">
       /* before first paint; theme-choice.ts writes this record */
       try {
-        var raw = localStorage.getItem("zenro.theme") || "";
+        var raw = localStorage.getItem("markhor.theme") || localStorage.getItem("zenro.theme") || "";
         /* a bare string predates the record */
         var saved =
           raw.charAt(0) === "{"
@@ -38,7 +38,7 @@
                 choice: raw,
                 vars:
                   raw.indexOf("named:") === 0
-                    ? JSON.parse(localStorage.getItem("zenro.theme-vars") || "null")
+                    ? JSON.parse(localStorage.getItem("markhor.theme-vars") || localStorage.getItem("zenro.theme-vars") || "null")
                     : null,
               };
         var choice = saved && typeof saved.choice === "string" ? saved.choice : "";

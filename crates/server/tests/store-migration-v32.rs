@@ -2,18 +2,18 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use support::bookmark::chat_with_turns;
 use support::recovery::database;
 use support::server::TestServer;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 #[tokio::test]
 async fn an_existing_file_rewind_undo_remains_atomic_after_upgrading_v31() {
+    use markhor_contract::ids::CommandId;
     use support::checkpoint::{rig, two_turns};
     use support::flow::page;
     use support::rewind::{rewind, shown, undo, user_rows};
-    use zenro_contract::ids::CommandId;
 
     let dir = tempfile::tempdir().unwrap();
     let rig = rig(dir.path()).await;

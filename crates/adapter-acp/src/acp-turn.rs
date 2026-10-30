@@ -1,10 +1,10 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::stderr_drain::StderrDrain;
+use markhor_contract::stderr_tail::StderrTail;
 use serde_json::json;
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::stderr_drain::StderrDrain;
-use zenro_contract::stderr_tail::StderrTail;
 
 use crate::acp_content::prompt_blocks;
 use crate::acp_end::TurnEnd;
@@ -127,7 +127,7 @@ async fn drive(
         PromptResult::AgentGone => Some(match flushed.try_recv() {
             Ok(false) => TurnEnd::failed("The turn never reached the agent."),
             _ => TurnEnd::unknown(
-                "The agent exited mid-turn; Zenro can't tell whether the work finished.",
+                "The agent exited mid-turn; Markhor can't tell whether the work finished.",
             ),
         }),
         PromptResult::AdapterShutdown => Some(TurnEnd::new(

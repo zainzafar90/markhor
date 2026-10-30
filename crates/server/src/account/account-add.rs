@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use zenro_contract::account::{AccountView, AddAccountRequest, config_env_var};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::AccountId;
+use markhor_contract::account::{AccountView, AddAccountRequest, config_env_var};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::AccountId;
 
 use crate::account::folder::{check_existing_live, create_owned, owned_folder};
 use crate::account::label::clean_label;

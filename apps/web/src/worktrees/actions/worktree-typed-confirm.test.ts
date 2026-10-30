@@ -8,7 +8,7 @@ const work = { branch: "zenro/spike", uncommitted: 3, unpushed: 1 };
 test("only the exact branch name confirms", () => {
   assert.equal(confirmationMatches("zenro/spike", "zenro/spike"), true);
   assert.equal(confirmationMatches("zenro/spike ", "zenro/spike"), false);
-  assert.equal(confirmationMatches("ZENRO/spike", "zenro/spike"), false);
+  assert.equal(confirmationMatches("MARKHOR/spike", "zenro/spike"), false);
 });
 
 test("the body carries the shown counts and the typed name", () => {

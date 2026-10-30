@@ -1,10 +1,10 @@
 use serde_json::json;
 
 use crate::fake_codex::{FAKE_THREAD, collect, ended, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::context_window::ContextFill;
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::ContextFill;
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 #[tokio::test]
 async fn text_turn_streams_deltas_usage_and_one_completed_end() {
@@ -98,7 +98,7 @@ async fn resume_sends_thread_resume_with_the_given_id() {
 }
 
 #[tokio::test]
-async fn a_cold_resume_skips_the_thread_history_zenro_never_reads() {
+async fn a_cold_resume_skips_the_thread_history_markhor_never_reads() {
     let fake = fake("turn", "text-turn.jsonl");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(true, Some("gpt-5.5")));

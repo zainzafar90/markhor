@@ -1,5 +1,5 @@
 import { call } from "./bench-api.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { createTask, minuteOf, newChat, newestState } from "./scenario-schedule-api.ts";
 
@@ -8,7 +8,7 @@ const POLL_MS = 25;
 const DUE_TIMEOUT_MS = 15_000;
 
 /* once tasks share the next minute */
-export async function dueToQueued(server: ZenroServer): Promise<number[]> {
+export async function dueToQueued(server: MarkhorServer): Promise<number[]> {
   while (new Date().getUTCSeconds() >= 50) {
     await sleep(500);
   }

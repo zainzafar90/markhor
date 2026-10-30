@@ -1,15 +1,15 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, QuestionAnswer, TurnHandle};
+use markhor_contract::question::AnswerItem;
 use serde_json::{Value, json};
 use tokio::sync::mpsc::error::TryRecvError;
-use zenro_contract::adapter::{AdapterEvent, QuestionAnswer, TurnHandle};
-use zenro_contract::question::AnswerItem;
 
 use crate::approval::{assert_completed, calls_eventually};
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fast_timeouts, next_event};
 
 pub const REPLY: &str = "/api/session/ses_fake1/form/frm_1/reply";
-pub const SKIP: &str = "/api/session/ses_fake1/form/frm_1?message=Skipped%20in%20Zenro";
+pub const SKIP: &str = "/api/session/ses_fake1/form/frm_1?message=Skipped%20in%20Markhor";
 
 pub async fn wait_for_question(handle: &mut TurnHandle) -> AdapterEvent {
     loop {
@@ -43,7 +43,7 @@ pub async fn answer(handle: &TurnHandle, skipped: bool) {
         vec![
             item("db", &["Postgres"], None),
             item("langs", &["Rust", "TS"], None),
-            item("name", &[], Some("zenro")),
+            item("name", &[], Some("markhor")),
         ]
     };
 
@@ -104,7 +104,7 @@ async fn form_fields_become_questions_and_answers_are_submitted() {
 
     assert_eq!(
         reply_bodies(&fake),
-        [json!({"answer": {"db": "pg", "langs": ["rs", "ts"], "name": "zenro"}})]
+        [json!({"answer": {"db": "pg", "langs": ["rs", "ts"], "name": "markhor"}})]
     );
     assert!(fake.calls("DELETE", SKIP).is_empty());
 }
@@ -130,7 +130,7 @@ async fn the_watchdog_waits_while_a_form_is_pending() {
     let silence = Duration::from_secs(1);
 
     let (_adapter, mut handle) = fake.start(
-        zenro_adapter_opencode::Timeouts {
+        markhor_adapter_opencode::Timeouts {
             silence,
             ..fast_timeouts()
         },

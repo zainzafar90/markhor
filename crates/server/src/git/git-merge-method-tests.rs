@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use MergeMethod::{Merge, Rebase, Squash};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use super::*;
 

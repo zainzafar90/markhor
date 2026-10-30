@@ -3,9 +3,9 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+use markhor_contract::ids::ConversationId;
+use markhor_contract::preview::{PreviewServers, PreviewSlotReply, PreviewTicket};
 use serde_json::json;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::preview::{PreviewServers, PreviewSlotReply, PreviewTicket};
 
 use crate::support::client::{Client, HttpReply};
 
@@ -44,11 +44,11 @@ impl Dev {
 
         command
             .arg(&file)
-            .env_remove("ZENRO_ORIGIN")
+            .env_remove("MARKHOR_ORIGIN")
             .stdout(Stdio::piped());
 
         if let Some(origin) = origin {
-            command.env("ZENRO_ORIGIN", origin);
+            command.env("MARKHOR_ORIGIN", origin);
         }
 
         let mut child = command.spawn().unwrap();

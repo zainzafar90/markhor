@@ -6,13 +6,13 @@ use crate::acp_agent::AcpAgentId;
 use crate::ids::{ConversationId, EnvironmentId, ProjectId};
 
 /* children inherit it, so previews find their own servers */
-pub const ORIGIN_VAR: &str = "ZENRO_ORIGIN";
+pub const ORIGIN_VAR: &str = "MARKHOR_ORIGIN";
 
 /* the env var an agent reads its bearer token from */
-pub const MCP_TOKEN_ENV: &str = "ZENRO_MCP_TOKEN";
+pub const MCP_TOKEN_ENV: &str = "MARKHOR_MCP_TOKEN";
 
-/* agents see tools as mcp__zenro__<name> */
-pub const MCP_SERVER_NAME: &str = "zenro";
+/* agents see tools as mcp__markhor__<name> */
+pub const MCP_SERVER_NAME: &str = "markhor";
 
 /* never printed; Debug hides it */
 #[derive(Clone, PartialEq, Eq)]
@@ -34,7 +34,7 @@ impl fmt::Debug for McpToken {
     }
 }
 
-/* one agent process's way back into Zenro */
+/* one agent process's way back into Markhor */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct McpAttach {
     pub url: String,

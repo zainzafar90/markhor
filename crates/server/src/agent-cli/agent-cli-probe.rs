@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
-use zenro_contract::agent_version::{AgentVersion, upgrade_message};
+use markhor_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
+use markhor_contract::agent_version::{AgentVersion, upgrade_message};
 
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::find::{Located, locate_blocking};

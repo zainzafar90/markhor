@@ -8,7 +8,7 @@ export const KIND_LABEL: Record<DeviceKind, string> = {
 };
 
 export const READ_ONLY_REASON =
-  "Read-only: only owner devices can change devices. Owners are paired on the server's machine with zenro pair.";
+  "Read-only: only owner devices can change devices. Owners are paired on the server's machine with markhor pair.";
 
 const MINUTE = 60;
 const HOUR = 3_600;

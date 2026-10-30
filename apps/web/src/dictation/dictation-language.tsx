@@ -42,7 +42,7 @@ export function DictationLanguage(props: {
         setLanguages(found);
       })
       .catch((error: unknown) => {
-        console.warn("zenro: cannot list dictation languages", error);
+        console.warn("markhor: cannot list dictation languages", error);
         setFailed(true);
       });
   };

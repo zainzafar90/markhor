@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::harness::Harness;
 use serde_json::Value;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::harness::Harness;
 
 use support::server::TestServer;
 

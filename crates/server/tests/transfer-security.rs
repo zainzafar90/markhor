@@ -2,16 +2,16 @@
 
 mod support;
 
+use markhor_contract::ids::{ConversationId, TransferId};
 use serde_json::{Value, json};
-use zenro_contract::ids::{ConversationId, TransferId};
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use support::attachment::upload;
 use support::flow::{create_conversation, queue_next, wait_status};
 use support::hub::hub_client;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::{move_world, pushed_chat};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
 
 #[tokio::test]
 async fn the_transfer_routes_need_a_token_even_on_loopback() {

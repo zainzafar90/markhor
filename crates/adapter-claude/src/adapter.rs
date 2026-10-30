@@ -1,18 +1,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
     TailQuery, TurnHandle, TurnRequest, probe_answer,
 };
-use zenro_contract::agent_commands::AgentCommand;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::model_list::ProbedModels;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::session_store::SessionStore;
-use zenro_contract::usage_limits::LimitsSource;
-use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
+use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::model_list::ProbedModels;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::session_store::SessionStore;
+use markhor_contract::usage_limits::LimitsSource;
+use markhor_contract::warm::{Parking, WarmActivity, WarmRelease, released};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::agent_process::Agent;
 use crate::command_list::probe_commands;

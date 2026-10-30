@@ -2,15 +2,15 @@
 
 mod support;
 
-use zenro_adapter_fake::{
+use markhor_adapter_fake::{
     Barriers, FAKE_AFTER_COMPACT, FAKE_WINDOW, FakeAdapter, Script, echo_fill,
 };
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::context_window::{COMPACT_COMMAND, ContextFill};
-use zenro_contract::event::Event;
-use zenro_contract::ids::{CommandId, ConversationId};
-use zenro_contract::usage_summary::ChatUsageReply;
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::context_window::{COMPACT_COMMAND, ContextFill};
+use markhor_contract::event::Event;
+use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::usage_summary::ChatUsageReply;
 
 use support::client::Client;
 use support::flow::{create_conversation, journal, page, send_new, wait_status};

@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_contract::ids::ConversationId;
 
 use support::flow::create_conversation;
 use support::transfer_moves::{local, peer, start_move, wait_move};

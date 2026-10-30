@@ -1,5 +1,5 @@
-use zenro_contract::attachment::{AttachmentKind, AttachmentRef, UploadState};
-use zenro_contract::ids::AttachmentId;
+use markhor_contract::attachment::{AttachmentKind, AttachmentRef, UploadState};
+use markhor_contract::ids::AttachmentId;
 
 use rusqlite::{Connection, OptionalExtension, params};
 

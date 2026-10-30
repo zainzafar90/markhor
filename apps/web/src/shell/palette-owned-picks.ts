@@ -29,7 +29,7 @@ export function openOwnedHit<S extends Jumpable>(
   const owner = owners.sessionFor(envKey);
 
   if (owner === null) {
-    console.warn("zenro: search hit from a server that is gone", envKey);
+    console.warn("markhor: search hit from a server that is gone", envKey);
     return;
   }
 
@@ -49,7 +49,7 @@ export function runOwnedScript<S extends Jumpable>(
   const owner = owners.sessionFor(pick.envKey);
 
   if (owner === null) {
-    console.warn("zenro: script from a server that is gone", pick.envKey);
+    console.warn("markhor: script from a server that is gone", pick.envKey);
     return;
   }
 

@@ -3,11 +3,11 @@
 use std::fs;
 use std::path::PathBuf;
 
+use markhor_contract::command::SubmitCommand;
+use markhor_contract::conversation_marks::MarkChange;
+use markhor_contract::event::{CreatedFacts, Event, EventEnvelope};
+use markhor_contract::write::{CreateConversation, RenameConversation};
 use serde_json::Value;
-use zenro_contract::command::SubmitCommand;
-use zenro_contract::conversation_marks::MarkChange;
-use zenro_contract::event::{CreatedFacts, Event, EventEnvelope};
-use zenro_contract::write::{CreateConversation, RenameConversation};
 
 fn read_fixture(name: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -155,7 +155,7 @@ fn attachment_ids_join_the_fingerprint_and_text_only_keeps_v1() {
 
     body.attachments.clear();
 
-    let v1 = zenro_contract::command::fingerprint(conversation, body.kind, "", None, None);
+    let v1 = markhor_contract::command::fingerprint(conversation, body.kind, "", None, None);
 
     assert_eq!(body.fingerprint(conversation), v1);
 }

@@ -24,8 +24,8 @@ export function ImportConfirm(props: {
   return (
     <div className="import-confirm">
       <p className="modal-text">
-        Import <strong>{picked.title}</strong> from {HARNESS_LABEL[picked.harness]}? Zenro shows its
-        last 200 messages and keeps going in the same session.
+        Import <strong>{picked.title}</strong> from {HARNESS_LABEL[picked.harness]}? Markhor shows
+        its last 200 messages and keeps going in the same session.
       </p>
       <p className="modal-text muted mono-id">{picked.nativeSessionId}</p>
       {picked.maybeOpen && (

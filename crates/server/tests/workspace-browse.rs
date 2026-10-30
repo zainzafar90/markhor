@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::browse::BrowsePage;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::browse::BrowsePage;
 
 use support::server::TestServer;
 use support::workspace::{error_code, home, make_repo};
@@ -20,9 +20,9 @@ async fn browse_pages_children_and_never_leaves_home() {
     std::fs::create_dir_all(projects.join("Scratchpad")).unwrap();
     std::fs::create_dir_all(projects.join(".secret")).unwrap();
     std::fs::write(projects.join("notes.md"), "n").unwrap();
-    make_repo(&projects.join("zenro-site"));
+    make_repo(&projects.join("markhor-site"));
     std::os::unix::fs::symlink(outside.path(), projects.join("away")).unwrap();
-    std::os::unix::fs::symlink(projects.join("zenro-site"), projects.join("linked")).unwrap();
+    std::os::unix::fs::symlink(projects.join("markhor-site"), projects.join("linked")).unwrap();
     std::os::unix::fs::symlink(projects.join("nowhere"), projects.join("dangling")).unwrap();
     std::os::unix::fs::symlink(outside.path(), home.join("escape")).unwrap();
 
@@ -35,13 +35,13 @@ async fn browse_pages_children_and_never_leaves_home() {
 
     assert_eq!(page.home, home.to_str().unwrap());
     assert_eq!(page.path, "projects");
-    assert_eq!(names, ["linked", "notes.md", "Scratchpad", "zenro-site"]);
+    assert_eq!(names, ["linked", "markhor-site", "notes.md", "Scratchpad"]);
     assert!(
         page.entries[0].is_dir && page.entries[0].is_git_repo,
         "links followed"
     );
-    assert!(!page.entries[1].is_dir);
-    assert!(page.entries[3].is_git_repo);
+    assert!(!page.entries[2].is_dir);
+    assert!(page.entries[1].is_git_repo);
     assert_eq!(page.next_cursor, None);
 
     let first: BrowsePage = client.get("/v1/browse?path=projects&limit=2").await.json();

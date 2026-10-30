@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use zenro_contract::adapter::{Adapter, AdapterEvent};
+use markhor_contract::adapter::{Adapter, AdapterEvent};
 
 use crate::fake_pi::{FakePi, ended, fake, fast_timeouts};
 use crate::warm::{COMPLETED, chat_request, follow_up, parked_then_completed, serve, spawns, turn};

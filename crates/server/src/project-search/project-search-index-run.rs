@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use zenro_contract::project_search::SearchIndexState;
+use markhor_contract::project_search::SearchIndexState;
 
 use crate::git::capped::Flow;
 use crate::op_error::OpError;

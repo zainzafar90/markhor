@@ -1,6 +1,6 @@
 use crate::fake_claude::{collect, fake, fast_timeouts};
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::usage_limits::{LimitWindow, ObservedLimits};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::usage_limits::{LimitWindow, ObservedLimits};
 
 fn window(id: &str, label: &str, fraction: f64, resets_at: &str) -> LimitWindow {
     LimitWindow {

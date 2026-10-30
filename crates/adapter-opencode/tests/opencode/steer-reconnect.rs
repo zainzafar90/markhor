@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, SteerInput, TurnEndStatus};
+use markhor_contract::ids::CommandId;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, SteerInput, TurnEndStatus};
-use zenro_contract::ids::CommandId;
 
 use crate::fake_opencode::{collect, ended, fake_with, fast_timeouts, text_of, wait_for_text};
 

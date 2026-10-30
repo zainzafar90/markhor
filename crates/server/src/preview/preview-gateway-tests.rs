@@ -2,7 +2,9 @@ use super::test_raw::*;
 use super::test_rig::*;
 use crate::preview::cookie::slot_cookie_name;
 
-async fn signed_in_rig(upstream: &Upstream) -> (Rig, zenro_contract::preview::PreviewSlot, String) {
+async fn signed_in_rig(
+    upstream: &Upstream,
+) -> (Rig, markhor_contract::preview::PreviewSlot, String) {
     let rig = Rig::new();
     let slot = rig.open(upstream).await;
     let cookie = rig.sign_in(&slot, Some("phone"), "/app?x=1").await;
@@ -26,6 +28,31 @@ async fn a_request_without_the_slot_cookie_gets_401_and_nothing_reaches_the_dev_
 }
 
 #[tokio::test]
+async fn the_old_zenro_enter_path_still_takes_a_ticket() {
+    let up = Upstream::start(|_| ok("", "page")).await;
+    let rig = Rig::new();
+    let slot = rig.open(&up).await;
+    let grant = crate::preview::access::Grant {
+        owner: None,
+        path: "/".to_owned(),
+        ui_origin: None,
+    };
+    let issued = rig
+        .previews
+        .ticket(rig.chat, slot.slot, grant)
+        .await
+        .unwrap();
+    let entered = raw(
+        slot.gateway_port,
+        &get(&format!("/__zenro/enter?ticket={}", issued.ticket), None),
+    )
+    .await;
+
+    assert_eq!(entered.status, 302);
+    assert!(entered.header("set-cookie").is_some());
+}
+
+#[tokio::test]
 async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_the_ticket() {
     let up = Upstream::start(|_| ok("", "page")).await;
     let rig = Rig::new();
@@ -42,7 +69,7 @@ async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_
         .unwrap();
     let entered = raw(
         slot.gateway_port,
-        &get(&format!("/__zenro/enter?ticket={}", issued.ticket), None),
+        &get(&format!("/__markhor/enter?ticket={}", issued.ticket), None),
     )
     .await;
     let cookie = entered.header("set-cookie").unwrap();
@@ -70,7 +97,7 @@ async fn a_ticket_works_once_and_a_second_use_signs_nobody_in() {
         .ticket(rig.chat, slot.slot, grant())
         .await
         .unwrap();
-    let path = format!("/__zenro/enter?ticket={}", issued.ticket);
+    let path = format!("/__markhor/enter?ticket={}", issued.ticket);
     let first = raw(slot.gateway_port, &get(&path, None)).await;
     let second = raw(slot.gateway_port, &get(&path, None)).await;
 
@@ -80,7 +107,7 @@ async fn a_ticket_works_once_and_a_second_use_signs_nobody_in() {
 }
 
 #[tokio::test]
-async fn a_signed_in_request_reaches_only_its_upstream_as_localhost_without_zenro_cookies() {
+async fn a_signed_in_request_reaches_only_its_upstream_as_localhost_without_markhor_cookies() {
     let up = Upstream::start(|_| ok("", "hello")).await;
     let (_rig, slot, cookie) = signed_in_rig(&up).await;
     let sent = format!("{cookie}; theme=dark");
@@ -94,7 +121,7 @@ async fn a_signed_in_request_reaches_only_its_upstream_as_localhost_without_zenr
     assert!(head.contains("x-forwarded-host: 100.64.0.9:9"));
     assert!(head.contains("x-forwarded-proto: http"));
     assert!(head.contains("cookie: theme=dark"));
-    assert!(!head.contains("__zenro"));
+    assert!(!head.contains("__markhor"));
 }
 
 #[tokio::test]
@@ -131,10 +158,10 @@ async fn a_request_naming_another_host_still_goes_only_to_the_slots_upstream() {
 }
 
 #[tokio::test]
-async fn upstream_cookies_named_for_zenro_are_dropped_and_others_pass() {
+async fn upstream_cookies_named_for_markhor_are_dropped_and_others_pass() {
     let up = Upstream::start(|_| {
         ok(
-            "set-cookie: __zenro_pv_1=forged; Path=/\r\nset-cookie: app=1; Path=/\r\n",
+            "set-cookie: __markhor_pv_1=forged; Path=/\r\nset-cookie: app=1; Path=/\r\n",
             "x",
         )
     })

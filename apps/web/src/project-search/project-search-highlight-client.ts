@@ -66,7 +66,7 @@ export function createHighlightClient(options: {
     try {
       worker.submit(entry, (id) => ({ id, text: entry.text, query: entry.query }));
     } catch (error) {
-      console.warn("zenro: search highlighting could not start", error);
+      console.warn("markhor: search highlighting could not start", error);
       entry.settle(null);
     }
   }

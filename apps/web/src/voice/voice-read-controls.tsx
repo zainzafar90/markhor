@@ -11,7 +11,7 @@ function SpeedButton(): ReactElement {
 
   function change(): void {
     if (!changeSpeed(next)) {
-      console.warn("zenro: read aloud speed kept for this session only");
+      console.warn("markhor: read aloud speed kept for this session only");
     }
 
     reader.restartAtNewSpeed();

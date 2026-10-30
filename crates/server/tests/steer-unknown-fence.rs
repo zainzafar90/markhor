@@ -4,11 +4,11 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script, Step};
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script, Step};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId};
 
 use support::control::{resolve, resume};
 use support::flow::{command_status, journal, of_type, send_new, wait_status};
@@ -103,7 +103,7 @@ async fn an_unknown_steer_fences_the_session_until_the_user_resolves_it() {
     assert_eq!(divider.len(), 1);
     assert!(matches!(
         &divider[0].event,
-        zenro_contract::event::Event::RunHandoff(handoff)
-            if handoff.facts.switch_kind == zenro_contract::handoff::SwitchKind::Fresh
+        markhor_contract::event::Event::RunHandoff(handoff)
+            if handoff.facts.switch_kind == markhor_contract::handoff::SwitchKind::Fresh
     ));
 }

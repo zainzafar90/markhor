@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::write::CreateConversation;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::write::CreateConversation;
 
 use crate::adapter_select::Adapters;
 use crate::conversation::create::CreateContext;
@@ -64,7 +64,7 @@ async fn failed_folder_admission_removes_the_just_created_worktree() {
 
     assert_eq!(
         created.err().unwrap().code(),
-        zenro_contract::reply::ErrorCode::GitBusy
+        markhor_contract::reply::ErrorCode::GitBusy
     );
     assert!(!folder.exists());
     assert!(world.folder.exists());

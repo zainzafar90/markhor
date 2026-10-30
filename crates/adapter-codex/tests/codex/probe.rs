@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
+use markhor_adapter_codex::{CodexAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, ProbeError};
+use markhor_contract::model_list::{ModelInfo, ModelSource};
 use serde_json::json;
-use zenro_adapter_codex::{CodexAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, ProbeError};
-use zenro_contract::model_list::{ModelInfo, ModelSource};
 
 use crate::fake_codex::{fake, fast_timeouts, group_gone};
 

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use zenro_contract::adapter::{AdapterError, TurnRequest};
-use zenro_contract::turn_input::TurnImage;
+use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::turn_input::TurnImage;
 
 use crate::fake_claude::{FakeClaude, collect, fake, fast_timeouts};
 use crate::steer::stdin_lines;
@@ -78,13 +78,13 @@ async fn an_image_over_the_api_cap_rides_as_a_path_note_instead() {
 async fn an_unreadable_image_fails_the_turn_start_naming_the_file() {
     let fake = fake("replay", "text-turn.jsonl");
     let missing = TurnImage {
-        path: PathBuf::from("/nonexistent/zenro/missing.png"),
+        path: PathBuf::from("/nonexistent/markhor/missing.png"),
         mime: "image/png".to_owned(),
         name: "missing.png".to_owned(),
     };
     let adapter = fake.adapter(fast_timeouts());
     let started =
-        zenro_contract::adapter::Adapter::start_turn(&adapter, with_images(&fake, vec![missing]));
+        markhor_contract::adapter::Adapter::start_turn(&adapter, with_images(&fake, vec![missing]));
 
     match started {
         Err(AdapterError::InvalidRequest(reason)) => assert!(reason.contains("missing.png")),

@@ -1,8 +1,8 @@
 use std::path::Path;
 
+use markhor_adapter_fake::{FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
 
 use crate::support::client::Client;
 use crate::support::flow::{send_new, wait_status};

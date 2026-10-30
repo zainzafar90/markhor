@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use zenro_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::Adapter;
+use markhor_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::Adapter;
 
 use super::*;
 

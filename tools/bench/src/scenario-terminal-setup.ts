@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 
 import { call, uuidV7 } from "./bench-api.ts";
 import { openChat, openProject } from "./bench-project-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 
 const run = promisify(execFile);
@@ -11,7 +11,7 @@ const run = promisify(execFile);
 export type Typer = { send(text: string): Promise<void> };
 
 export type TerminalWorld = {
-  server: ZenroServer;
+  server: MarkhorServer;
   open(): Promise<{ id: string; typer: Typer }>;
 };
 
@@ -20,7 +20,7 @@ function appliedOf(reply: unknown): boolean {
 }
 
 /* numbered writes from one client */
-function typerFor(server: ZenroServer, terminal: string): Typer {
+function typerFor(server: MarkhorServer, terminal: string): Typer {
   const clientId = uuidV7();
   let seq = 0;
 
@@ -45,12 +45,12 @@ function typerFor(server: ZenroServer, terminal: string): Typer {
 async function terminalDevice(
   artifacts: Artifacts,
   dataDir: string,
-  server: ZenroServer,
-): Promise<ZenroServer> {
-  const zenro = (args: readonly string[]) =>
-    run(artifacts.zenro, [...args, "--data-dir", dataDir]).then((done) => done.stdout.trim());
-  const token = await zenro(["device", "add", "bench-terminal"]);
-  const listed = await zenro(["device", "list"]);
+  server: MarkhorServer,
+): Promise<MarkhorServer> {
+  const markhor = (args: readonly string[]) =>
+    run(artifacts.markhor, [...args, "--data-dir", dataDir]).then((done) => done.stdout.trim());
+  const token = await markhor(["device", "add", "bench-terminal"]);
+  const listed = await markhor(["device", "list"]);
   const id = listed
     .split("\n")
     .find((line) => line.includes("\tbench-terminal\t"))
@@ -60,7 +60,7 @@ async function terminalDevice(
     throw new Error(`device list has no bench-terminal: ${listed}`);
   }
 
-  await zenro(["device", "terminal", id, "on"]);
+  await markhor(["device", "terminal", id, "on"]);
 
   return { ...server, token };
 }

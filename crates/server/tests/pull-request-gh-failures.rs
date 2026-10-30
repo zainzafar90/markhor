@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::pull_request_detail::PrDetail;
 use serde_json::json;
-use zenro_contract::pull_request_detail::PrDetail;
 
 use support::pull_requests::{HEAD, PrWorld, view_json};
 

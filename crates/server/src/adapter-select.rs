@@ -1,14 +1,14 @@
 use std::sync::{Arc, OnceLock};
 
-use zenro_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
-use zenro_adapter_claude::ClaudeAdapter;
-use zenro_adapter_codex::CodexAdapter;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_adapter_opencode::OpenCodeAdapter;
-use zenro_adapter_pi::PiAdapter;
-use zenro_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
+use markhor_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
+use markhor_adapter_claude::ClaudeAdapter;
+use markhor_adapter_codex::CodexAdapter;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_adapter_opencode::OpenCodeAdapter;
+use markhor_adapter_pi::PiAdapter;
+use markhor_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
 
 use crate::op_error::OpError;
 use crate::process::replacement::replacement_owner;
@@ -145,7 +145,7 @@ fn acp_directory(
     let directory = AcpDirectory::new(specs, Timeouts::default())?;
 
     if directory.is_empty() {
-        return Err("harness acp needs an agent; add one with zenro acp add".to_owned());
+        return Err("harness acp needs an agent; add one with markhor acp add".to_owned());
     }
 
     Ok(Some(Arc::new(directory)))

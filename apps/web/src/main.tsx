@@ -1,3 +1,4 @@
+import "./settings/legacy-key-migration-run.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -83,7 +84,7 @@ void initializeMobileToken().then(
     );
   },
   (error) => {
-    root.textContent = `Zenro could not read secure credentials: ${String(error)}. Reopen the app to retry.`;
+    root.textContent = `Markhor could not read secure credentials: ${String(error)}. Reopen the app to retry.`;
     root.setAttribute("role", "alert");
   },
 );

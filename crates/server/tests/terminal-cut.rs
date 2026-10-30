@@ -4,12 +4,12 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::TerminalId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::terminal::{TerminalAccess, TerminalPermission};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::TerminalId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::terminal::{TerminalAccess, TerminalPermission};
 
-use support::hub::{Hub, dir, zenro};
+use support::hub::{Hub, dir, markhor};
 use support::server::TestServer;
 use support::terminal::{Shell, Watch, chat, list, open};
 use support::terminal_world::{device, server, stream_ends_within, switch, terminal_client};
@@ -32,11 +32,11 @@ async fn the_hub_does_not_forward_terminal_routes_to_the_mac() {
     let root = tempfile::tempdir().unwrap();
     let hub = Hub::start(root.path(), FakeAdapter::new(Barriers::new()));
     let (chat, _) = chat(&hub.mac.client(), &hub.mac, "site").await;
-    let listed = zenro(&["device", "list", "--data-dir", dir(&hub.mac.data_dir)]).unwrap();
+    let listed = markhor(&["device", "list", "--data-dir", dir(&hub.mac.data_dir)]).unwrap();
     let hub_device = listed.split('\t').next().unwrap();
 
     /* even a Mac that trusts the hub device is not reached */
-    zenro(&[
+    markhor(&[
         "device",
         "terminal",
         hub_device,
@@ -75,7 +75,7 @@ async fn a_revoked_device_loses_its_terminal_stream_within_five_seconds_and_its_
     let mut shell = Shell::start(&phone.client, chat).await;
     let mut watch = Watch::open(&phone.client, shell.id, None).await;
 
-    zenro(&[
+    markhor(&[
         "device",
         "revoke",
         &phone.id,

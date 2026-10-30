@@ -1,4 +1,4 @@
-use zenro_contract::device::DeviceKind;
+use markhor_contract::device::DeviceKind;
 
 /* a guess; iPadOS in desktop mode reads as a computer */
 pub fn kind_from_user_agent(agent: &str) -> Option<DeviceKind> {

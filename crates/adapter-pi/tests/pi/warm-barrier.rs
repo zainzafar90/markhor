@@ -1,4 +1,4 @@
-use zenro_contract::adapter::AdapterEvent;
+use markhor_contract::adapter::AdapterEvent;
 
 use crate::fake_pi::{fake, fast_timeouts};
 use crate::warm::{chat_request, follow_up, parked_then_completed, serve, turn};

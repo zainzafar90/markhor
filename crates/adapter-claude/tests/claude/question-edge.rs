@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_adapter_claude::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use serde_json::json;
-use zenro_adapter_claude::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::approval::{completed, controls, deny};
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
@@ -24,7 +24,7 @@ async fn unparseable_questions_are_denied_at_once_without_a_card() {
     assert_eq!(*ended(&events), completed());
     assert_eq!(
         controls(&fake),
-        [deny("req-q", "Zenro can't answer questions yet")]
+        [deny("req-q", "Markhor can't answer questions yet")]
     );
 }
 
@@ -51,7 +51,7 @@ async fn the_silence_watchdog_waits_while_a_question_is_pending() {
 async fn interrupt_while_a_question_is_pending_denies_then_interrupts() {
     let fake = fake("approve-wait", "question-ask.jsonl");
     let request = fake.request(false, None);
-    let interrupt_id = format!("zenro-interrupt-{}", request.run_id);
+    let interrupt_id = format!("markhor-interrupt-{}", request.run_id);
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
 
@@ -70,7 +70,7 @@ async fn interrupt_while_a_question_is_pending_denies_then_interrupts() {
     assert_eq!(
         controls(&fake),
         [
-            deny("req-q", "Denied in Zenro"),
+            deny("req-q", "Denied in Markhor"),
             json!({
                 "type": "control_request",
                 "request_id": interrupt_id,

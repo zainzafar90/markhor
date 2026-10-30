@@ -75,7 +75,7 @@ fn full_access_answers_with_an_allow_kind() {
 }
 
 #[test]
-fn the_card_lists_the_offered_kinds_in_zenros_words_and_drops_control_characters() {
+fn the_card_lists_the_offered_kinds_in_markhors_words_and_drops_control_characters() {
     let mut forged = ask("execute", &BOTH);
     forged.summary = summary_of(&json!({ "title": "go\x1b[2J now" }), "", &forged.options);
 

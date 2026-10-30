@@ -1,10 +1,11 @@
 /* mobile shell bridge; the token lives in the Keychain, not the web view */
 (() => {
-  if (window.top !== window || window.__zenroShell || location.protocol === "tauri:") {
+  if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;
   }
 
   const credentialKeys = new Set([
+    "markhor.token",
     "zenro.token",
     "zenro.environments.v1",
     "zenro.environments.v2",
@@ -51,12 +52,14 @@
     return plainRemove.call(this, key);
   };
 
-  Object.defineProperty(window, "__zenroShell", {
-    value: {
-      mobile: true,
-      readToken: () => invoke("mobile_page_token"),
-      storeToken: (token) => invoke("mobile_store_token", { token }),
-      haptic: (kind) => invoke("haptic", { kind }),
-    },
-  });
+  const shell = {
+    mobile: true,
+    readToken: () => invoke("mobile_page_token"),
+    storeToken: (token) => invoke("mobile_store_token", { token }),
+    haptic: (kind) => invoke("haptic", { kind }),
+  };
+
+  Object.defineProperty(window, "__markhorShell", { value: shell });
+  /* a page from an older server reads this name */
+  Object.defineProperty(window, "__zenroShell", { value: shell });
 })();

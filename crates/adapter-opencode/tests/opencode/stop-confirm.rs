@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_adapter_opencode::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use serde_json::json;
-use zenro_adapter_opencode::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::approval::wait_for_approval;
 use crate::fake_opencode::{collect, ended, fake_with, fast_timeouts, wait_for_text};

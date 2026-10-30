@@ -1,4 +1,4 @@
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 const CLOSE: &str = "</child-output";
 const CUT_NOTE: &str = "\n[cut: output over 64 KiB]";

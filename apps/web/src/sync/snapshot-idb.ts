@@ -64,7 +64,7 @@ function portFor(db: IDBDatabase): SnapshotPort {
 }
 
 function unavailable(reason: unknown): null {
-  console.info("zenro: no snapshot cache, opening chats from the server", reason);
+  console.info("markhor: no snapshot cache, opening chats from the server", reason);
   return null;
 }
 

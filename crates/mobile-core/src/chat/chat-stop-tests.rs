@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::ids::CommandId;
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_delivery_kit::{ORIGIN, Rig, accepted, command, exhaust, rig};
 use crate::ffi::ffi_records_chat::SendState;

@@ -2,7 +2,7 @@ export type RowWatch = { renders: number; labelChanges: number };
 
 declare global {
   interface Window {
-    zenroRowWatch?: RowWatch;
+    markhorRowWatch?: RowWatch;
   }
 }
 
@@ -15,7 +15,7 @@ export function watchRowsInPage(): void {
     throw new Error("no transcript");
   }
 
-  window.zenroRowWatch = watch;
+  window.markhorRowWatch = watch;
   new MutationObserver((records) => {
     for (const record of records) {
       if (record.attributeName === "data-renders") {
@@ -39,7 +39,7 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     ".message-row [aria-label='Bookmark'], .message-row [aria-label='Remove bookmark']",
   );
   const button = buttons[buttons.length - 1];
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!button || !bench) {
     throw new Error("no bookmark button or bench probe");

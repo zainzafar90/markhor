@@ -2,7 +2,7 @@
 
 import { readChatId } from "./push-notice-read.ts";
 
-export const OPEN_CHAT_MESSAGE = "zenro.open-chat";
+export const OPEN_CHAT_MESSAGE = "markhor.open-chat";
 
 export type WindowLike = { focused: boolean; visibilityState: string };
 

@@ -2,11 +2,11 @@
 
 mod support;
 
-use zenro_adapter_fake::HANG_DIRECTIVE;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::search::{SearchHitKind, SearchResults};
+use markhor_adapter_fake::HANG_DIRECTIVE;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::search::{SearchHitKind, SearchResults};
 
-use support::binary::{spawn_zenro, text, zenro_backup, zenro_restore};
+use support::binary::{markhor_backup, markhor_restore, spawn_markhor, text};
 use support::flow::{command_status, create_conversation, send_new, wait_status};
 
 #[tokio::test]
@@ -14,7 +14,7 @@ async fn a_restored_backup_boots_through_recovery_with_working_search() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
     let file = out.path().join("zenro.backup");
-    let mut server = spawn_zenro(dir.path()).await;
+    let mut server = spawn_markhor(dir.path()).await;
     let client = server.client.clone();
     let searched = create_conversation(&client).await;
     let hanging = create_conversation(&client).await;
@@ -25,14 +25,14 @@ async fn a_restored_backup_boots_through_recovery_with_working_search() {
     let running = send_new(&client, hanging, &format!("{HANG_DIRECTIVE} mid-run")).await;
 
     wait_status(&client, hanging, running, CommandStatus::Running).await;
-    assert!(zenro_backup(dir.path(), &file).await.status.success());
+    assert!(markhor_backup(dir.path(), &file).await.status.success());
     server.child.kill().await.unwrap();
 
-    let restored = zenro_restore(dir.path(), &file).await;
+    let restored = markhor_restore(dir.path(), &file).await;
 
     assert!(restored.status.success(), "{}", text(&restored.stderr));
 
-    let server = spawn_zenro(dir.path()).await;
+    let server = spawn_markhor(dir.path()).await;
     let client = server.client.clone();
 
     assert_eq!(

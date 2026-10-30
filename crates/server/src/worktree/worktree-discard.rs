@@ -26,7 +26,7 @@ pub async fn discard_worktree(project: &Path, added: &AddedWorktree) {
 mod tests {
     use std::process::Command;
 
-    use zenro_contract::ids::{ConversationId, ProjectId};
+    use markhor_contract::ids::{ConversationId, ProjectId};
 
     use super::*;
     use crate::worktree::add::{AddRequest, AddedWorktree, add_worktree};

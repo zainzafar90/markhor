@@ -2,9 +2,9 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::timeline::{TimelineTurns, TurnPreview};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::timeline::{TimelineTurns, TurnPreview};
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;

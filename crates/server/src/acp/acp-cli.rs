@@ -2,8 +2,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use clap::{Args, Subcommand};
-use zenro_adapter_acp::AcpAgentSpec;
-use zenro_contract::acp_agent::AcpAgentId;
+use markhor_adapter_acp::AcpAgentSpec;
+use markhor_contract::acp_agent::AcpAgentId;
 
 use crate::acp::config::{add_agent, load_agents, remove_agent};
 use crate::acp::presets::{PRESET_IDS, preset};

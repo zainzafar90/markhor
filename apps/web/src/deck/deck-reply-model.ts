@@ -29,7 +29,7 @@ export function queuePeekReply(
 
     return { kind: "sent" };
   } catch (failure) {
-    console.error("zenro: could not save the peek reply before posting", failure);
+    console.error("markhor: could not save the peek reply before posting", failure);
     return {
       kind: "failed",
       message: "Not sent: could not save this reply.",

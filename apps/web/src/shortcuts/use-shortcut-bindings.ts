@@ -14,12 +14,13 @@ import {
   type SaveResult,
 } from "./shortcut-store.ts";
 import { swapBinding } from "./shortcut-swap.ts";
+import { shellGlobal } from "../shell/shell-global.ts";
 
-/* the app injects __zenroShell; a tab never has it */
+/* the app injects __markhorShell; a tab never has it */
 export function currentShortcutEnv(): CollisionEnv {
   return {
     platform: IS_MAC ? "mac" : "other",
-    desktopApp: Reflect.get(window, "__zenroShell") !== undefined,
+    desktopApp: shellGlobal() !== undefined,
   };
 }
 

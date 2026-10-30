@@ -1,4 +1,4 @@
-import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 import { createMockStreams } from "./mock-api-stream.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";
@@ -37,7 +37,7 @@ export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "dro
 
 export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
 
-export type MockApi = ZenroApi & {
+export type MockApi = MarkhorApi & {
   server: MockServer;
   /* peers this server reaches as a hub, and its moves */
   hub: MockHub;

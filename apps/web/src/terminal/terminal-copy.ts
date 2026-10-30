@@ -32,4 +32,4 @@ export const OFF_COPY = {
 } as const;
 
 export const TURN_ON_HELP =
-  "Turn it on from the host with `zenro device terminal <id> on`, or from a device that already has it.";
+  "Turn it on from the host with `markhor device terminal <id> on`, or from a device that already has it.";

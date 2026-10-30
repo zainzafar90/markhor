@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use zenro_contract::block::ConversationSummary;
+use markhor_contract::block::ConversationSummary;
 
 use crate::cache::cache_alerts;
 use crate::ffi::ffi_error::CoreError;

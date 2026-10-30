@@ -3,8 +3,8 @@ use std::time::Duration;
 
 use uuid::Uuid;
 
-use zenro_adapter_fake::{Barriers, Point};
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::{Barriers, Point};
+use markhor_contract::ids::ConversationId;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;

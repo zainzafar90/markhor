@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use zenro_contract::ids::WorktreeId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{WorktreeKind, WorktreeState};
-use zenro_contract::worktree_edit::{BranchRenamedReply, RenameBranch};
+use markhor_contract::ids::WorktreeId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{WorktreeKind, WorktreeState};
+use markhor_contract::worktree_edit::{BranchRenamedReply, RenameBranch};
 
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, run, run_ok};
 use crate::git::repo::branch_exists;

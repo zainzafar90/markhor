@@ -1,8 +1,8 @@
 use std::path::{Component, Path, PathBuf};
 
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::project::ReferenceDir;
 use serde_json::{Value, json};
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::project::ReferenceDir;
 
 /* OpenCode matches resources lexically; send both spellings */
 pub fn reference_rules(cwd: &str, references: &[ReferenceDir]) -> Result<Vec<Value>, AdapterError> {
@@ -158,7 +158,7 @@ mod tests {
     fn missing_or_relative_references_are_rejected() {
         for bad in [
             "relative/dir".to_owned(),
-            "/nonexistent/zenro-ref".to_owned(),
+            "/nonexistent/markhor-ref".to_owned(),
         ] {
             let result = reference_rules("/", &[reference(bad)]);
 

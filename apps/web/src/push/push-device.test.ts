@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { PushDeviceFake, SUBSCRIPTION_ID, deferred } from "./push-device-fake.ts";
 import { forgetPushDevice, turnPushOff, turnPushOn } from "./push-device.ts";
 import { readPushRecord, readPushState, savePushRecord } from "./push-record.ts";

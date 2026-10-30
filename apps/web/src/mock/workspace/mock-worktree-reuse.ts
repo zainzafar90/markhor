@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import type { CreateConversation } from "../../contract/conversation-contract.ts";
 import type { BaseFetch } from "../../contract/worktree-base-contract.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";

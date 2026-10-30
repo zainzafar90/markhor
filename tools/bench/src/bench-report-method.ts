@@ -7,7 +7,7 @@ export const METHOD = [
     "`MutationObserver` on `.assistant-text` then waits one `requestAnimationFrame` plus a `MessageChannel` " +
     "turn for the paint. Clients reach the server through a loopback TCP proxy.",
   "- **Client memory:** CDP `HeapProfiler.collectGarbage`, then `Performance.getMetrics` `JSHeapUsedSize`.",
-  "- **Server RSS:** `ps -o rss=` on the `zenro` process every second.",
+  "- **Server RSS:** `ps -o rss=` on the `markhor` process every second.",
   "- **Reconnect bytes:** CDP `Network.dataReceived` body bytes from going online until the client has seen the " +
     "journal head; missed bytes come from an always-online reference SSE reader over the offline window. " +
     "Offline = Chromium offline mode plus the proxy cutting open sockets (offline mode alone keeps streams open).",
@@ -59,7 +59,7 @@ export const ENGINE_METHOD = [
 
 /* --group checkpoints: S19 */
 export const CHECKPOINTS_METHOD = [
-  "- **Checkpoints group (S19):** no browser. A fresh `zenro serve --harness fake` per repo, with the repo " +
+  "- **Checkpoints group (S19):** no browser. A fresh `markhor serve --harness fake` per repo, with the repo " +
     "under `$HOME` (the server opens only folders there) and one committed project chat. Each turn first " +
     "changes five files, then sends a message; the times are the server's own `checkpoint captured` log " +
     "lines (`elapsed_ms`: from the hook to the row being written). The first start snapshot is the cold " +
@@ -73,7 +73,7 @@ export const CHECKPOINTS_METHOD = [
 
 /* --group project-search: S26 */
 export const PROJECT_SEARCH_METHOD = [
-  "- **Project search group (S26):** no browser. A fresh `zenro serve --harness fake`, one committed repo " +
+  "- **Project search group (S26):** no browser. A fresh `markhor serve --harness fake`, one committed repo " +
     "under `$HOME` (12 lines per file, the common word on every line, the rare word in five files) and " +
     "one project chat. Times are node's wall clock from the GET to the whole body read, so paint time " +
     "is not included. The first search follows the repo write and server start; the page cache is not " +
@@ -90,7 +90,7 @@ export const PROJECT_SEARCH_METHOD = [
 
 /* --group input: S9 steer, S10 attachments */
 export const INPUT_METHOD = [
-  "- **Input group (S9, S10):** Chromium only, a fresh `zenro serve --harness fake` per scenario (the " +
+  "- **Input group (S9, S10):** Chromium only, a fresh `markhor serve --harness fake` per scenario (the " +
     "server allows 120 POSTs a minute). Live turns are fake turns sent with `[fake:hang]`; the fake " +
     "agent takes steers at once.",
   "- **Steer accept (S9):** `performance.now()` in node around one steer POST (fresh `command_id`, " +
@@ -103,7 +103,7 @@ export const INPUT_METHOD = [
   "- **Second page (S9):** a second client on the same chat arms the same row watcher; node sends the steer " +
     "POST; time = row painted (`performance.timeOrigin + now()` in the page) − POST acknowledged (the same " +
     "clock in node). It includes the SSE hop, so it is stricter than the spec's “after server event”.",
-  "- **Server RSS:** `ps -o rss=` on the `zenro` process: once after the 20th steer; during two 25 MiB uploads " +
+  "- **Server RSS:** `ps -o rss=` on the `markhor` process: once after the 20th steer; during two 25 MiB uploads " +
     "sent at once from node, every 10 ms and after each 4 MiB chunk (the other upload is mid-chunk then).",
   "- **Tile (S10a), proxy thumbnail (S10b), web upload (S10c):** the file is built in the page (random " +
     "pixels drawn up to size, or random bytes), set on `[data-testid=attachment-input]` with a " +

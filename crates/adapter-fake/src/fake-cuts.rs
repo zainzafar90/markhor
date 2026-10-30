@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     AdapterEvent, CutError, CutPoint, CutQuery, TailQuery, TurnEndStatus,
 };
 

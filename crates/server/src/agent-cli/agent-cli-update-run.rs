@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use zenro_contract::agent_cli::UpdateOutcome;
+use markhor_contract::agent_cli::UpdateOutcome;
 
 use crate::agent_cli::probe::read_version;
 use crate::agent_cli::run::run_streaming;

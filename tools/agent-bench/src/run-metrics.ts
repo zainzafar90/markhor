@@ -1,6 +1,6 @@
 import { costOf, priceFor, type PriceTable } from "./prices.ts";
 import { addUsage, NO_USAGE, parseUsage, UNKNOWN_USAGE, type TokenUsage } from "./usage-shape.ts";
-import { dataString, eventMs, type ZenroEvent } from "./zenro-event.ts";
+import { dataString, eventMs, type MarkhorEvent } from "./markhor-event.ts";
 
 export type RunMetrics = {
   turns: number;
@@ -19,7 +19,7 @@ export type RunMetrics = {
 
 type AgentRun = { model: string; harness: string; usage: TokenUsage | null; legacy: boolean };
 
-function harnessOf(accepted: ZenroEvent | undefined): string {
+function harnessOf(accepted: MarkhorEvent | undefined): string {
   const snapshot = accepted?.data["settings_snapshot"];
 
   if (typeof snapshot === "object" && snapshot !== null && "harness" in snapshot) {
@@ -29,7 +29,7 @@ function harnessOf(accepted: ZenroEvent | undefined): string {
   return "unknown";
 }
 
-function agentRuns(events: ZenroEvent[]): Map<string, AgentRun> {
+function agentRuns(events: MarkhorEvent[]): Map<string, AgentRun> {
   const accepted = new Map(
     events
       .filter((event) => event.type === "command.accepted")
@@ -63,7 +63,7 @@ function agentRuns(events: ZenroEvent[]): Map<string, AgentRun> {
 }
 
 /* each turn: command accepted to its run's end */
-function activeMs(events: ZenroEvent[]): number | null {
+function activeMs(events: MarkhorEvent[]): number | null {
   const acceptedAt = new Map<string, number>();
   let total = 0;
   let ended = 0;
@@ -84,13 +84,13 @@ function activeMs(events: ZenroEvent[]): number | null {
   return ended === 0 ? null : total;
 }
 
-function firstAt(events: ZenroEvent[], type: string): number | null {
+function firstAt(events: MarkhorEvent[], type: string): number | null {
   const times = events.filter((event) => event.type === type).map(eventMs);
 
   return times.length === 0 ? null : Math.min(...times);
 }
 
-function lastAt(events: ZenroEvent[], type: string): number | null {
+function lastAt(events: MarkhorEvent[], type: string): number | null {
   const times = events.filter((event) => event.type === type).map(eventMs);
 
   return times.length === 0 ? null : Math.max(...times);
@@ -101,7 +101,7 @@ function since(start: number | null, end: number | null): number | null {
 }
 
 /* events of every chat in the run tree */
-export function runMetrics(chats: ZenroEvent[][], prices: PriceTable): RunMetrics {
+export function runMetrics(chats: MarkhorEvent[][], prices: PriceTable): RunMetrics {
   const events = chats.flat().toSorted((left, right) => left.seq - right.seq);
   const runs = [...agentRuns(events).values()];
   const firstAccepted = firstAt(events, "command.accepted");

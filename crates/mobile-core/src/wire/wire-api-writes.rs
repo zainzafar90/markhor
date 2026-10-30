@@ -1,9 +1,9 @@
-use zenro_contract::command::SubmitCommand;
-use zenro_contract::conversation_marks::{MarkChange, MarksReply};
-use zenro_contract::ids::{ApprovalId, CommandId, ConversationId, QuestionId};
-use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
-use zenro_contract::reply::AcceptedReply;
-use zenro_contract::write::{
+use markhor_contract::command::SubmitCommand;
+use markhor_contract::conversation_marks::{MarkChange, MarksReply};
+use markhor_contract::ids::{ApprovalId, CommandId, ConversationId, QuestionId};
+use markhor_contract::question::{QuestionAnswerBody, QuestionReply};
+use markhor_contract::reply::AcceptedReply;
+use markhor_contract::write::{
     AbandonReply, ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply,
     CreateConversation, Decision, SendAgainReply,
 };

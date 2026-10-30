@@ -17,7 +17,7 @@ export function browserWakeLock(): WakeLockApi | null {
 }
 
 function giveBack(sentinel: Sentinel): void {
-  sentinel.release().catch((error: unknown) => console.warn("zenro: wake lock release", error));
+  sentinel.release().catch((error: unknown) => console.warn("markhor: wake lock release", error));
 }
 
 export function holdScreen(api: WakeLockApi | null): () => void {
@@ -32,7 +32,7 @@ export function holdScreen(api: WakeLockApi | null): () => void {
         sentinel = granted;
       }
     },
-    (error: unknown) => console.warn("zenro: the screen may sleep in voice mode", error),
+    (error: unknown) => console.warn("markhor: the screen may sleep in voice mode", error),
   );
 
   return () => {

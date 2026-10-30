@@ -4,9 +4,9 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::block::ConversationList;
-use zenro_contract::event::RunEndStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::block::ConversationList;
+use markhor_contract::event::RunEndStatus;
 
 use support::recovery::database;
 use support::server::TestServer;
@@ -53,7 +53,7 @@ async fn listed_in(chats: u32, blocks: u32) -> (Duration, usize, usize) {
             "/v1/conversations",
             &[(
                 "Accept",
-                "application/json; zenro-worktrees=1; zenro-summary=1",
+                "application/json; markhor-worktrees=1; markhor-summary=1",
             )],
             None,
         )

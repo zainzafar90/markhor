@@ -1,5 +1,5 @@
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::ids::NativeSessionId;
 
 use crate::normalize::Normalizer;
 use crate::wire::parse_frame;

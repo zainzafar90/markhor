@@ -1,6 +1,6 @@
 import type { Harness } from "../../contract/harness-contract.ts";
 import type { Project, ProjectList, ProjectReply } from "../../contract/project-contract.ts";
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import { baseName, displayNameProblem, folderNameProblem } from "../../projects/project-rules.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

@@ -3,7 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 use crate::checkpoint::scratch_dirs::{aged, discard, entries, generations, remove};
 pub use crate::checkpoint::scratch_expiry::keep_if_within_budget;

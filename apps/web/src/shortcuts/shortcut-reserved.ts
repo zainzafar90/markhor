@@ -6,9 +6,9 @@ export type Reserved = { kind: ReservedKind; reason: string };
 
 type Row = readonly [text: string, reason: string];
 
-const FIXED_REASON = "Fixed in Zenro and cannot be changed";
+const FIXED_REASON = "Fixed in Markhor and cannot be changed";
 
-/* keys zenro never lets go of */
+/* keys markhor never lets go of */
 const FIXED: readonly string[] = [
   "Enter",
   "Shift+Enter",

@@ -25,7 +25,7 @@ async function drawImage(width: number, height: number): Promise<Blob | null> {
   context.fillRect(0, 0, width, height);
   context.fillStyle = "#ffffff";
   context.font = `${Math.round(height / 8)}px sans-serif`;
-  context.fillText("zenro", width / 10, height / 2);
+  context.fillText("markhor", width / 10, height / 2);
   return canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 });
 }
 

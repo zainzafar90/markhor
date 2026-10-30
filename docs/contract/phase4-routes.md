@@ -2,7 +2,7 @@
 
 The contract for the phase 4 server and web work. Types live in `crates/contract/src/{project,worktree,browse,git,write}.rs`
 and `apps/web/src/contract/*-contract.ts`; every shape here has a golden fixture in `crates/contract/fixtures/`.
-Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
+Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
 
 ## Rules for every route
 
@@ -19,7 +19,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   no event); same id, different body is `project_id_conflict`.
 - **Git and gh** run with explicit timeouts (diff steps 10 s, publish and clone steps 120 s / 10 min). A timeout is
   `git_timeout` (504, outcome unknown); any other failure is `git_failed` (502). Messages never carry credentials.
-- Zenro stores no diff, PR body or file content. The PR's URL and number are the only PR facts kept.
+- Markhor stores no diff, PR body or file content. The PR's URL and number are the only PR facts kept.
 
 ## Projects
 
@@ -97,7 +97,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 | `POST /worktrees/{worktree_id}/remove` | none | `RemoveWorktreeReply` (200) | `not_found`, `git_failed`, `git_timeout` |
 
 - **States:** `active` → `merged` (branch merged into `base_branch`, or its PR merged) or `abandoned` (chat archived,
-  worktree kept); `abandoned` → `active` on unarchive; any → `removed` (removed by Zenro, or folder found gone).
+  worktree kept); `abandoned` → `active` on unarchive; any → `removed` (removed by Markhor, or folder found gone).
   Each change journals `worktree.state_changed`. Kind `branch` is an in-folder chat's PR branch with no folder of
   its own (`path` is the project folder); removing it deletes only the branch.
 - **List:** records not `removed`, newest first; with `project_id`, that project only, reconciled first. Reconcile
@@ -124,7 +124,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   against `base_commit` = merge-base of `HEAD` and `base_branch`. `base_branch` is the chat's worktree record's, else
   the project's current branch (so an in-folder chat on `main` shows its uncommitted changes). Renames detected.
   `branch` is null on a detached `HEAD`. `has_remote` drives the button label ("Publish to GitHub" when false).
-- **Diff caps** (`zenro_contract::git`): a file's patch over 256 KiB, or past the 2 MiB total, is `too_large` with its
+- **Diff caps** (`markhor_contract::git`): a file's patch over 256 KiB, or past the 2 MiB total, is `too_large` with its
   byte size; binary files are `binary` with null counts; after 500 files the rest are dropped and `truncated` is true.
 - **Publish** converges, so a retry after any failure or timeout is safe; each step is skipped when already done:
   1. `run_active` while a run is dispatching or running in the chat.
@@ -135,7 +135,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   5. `git push -u origin <branch>`; a rejected push is `push_rejected`.
   6. A GitHub remote gets a PR (reused if one exists for the branch); other remotes leave `pr_url` null.
   7. Stores `pr_url` / `pr_number` on the worktree row and journals `worktree.published`.
-- `gh_missing` / `gh_logged_out` (422) are checked only when a step needs `gh`. Zenro never stores tokens.
+- `gh_missing` / `gh_logged_out` (422) are checked only when a step needs `gh`. Markhor never stores tokens.
 
 ## Events
 
@@ -152,7 +152,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 - `EventEnvelope.conversation_id` is now nullable: null exactly for `project.*` (and, since v11,
   `usage.limits_observed`; see [usage-routes.md](usage-routes.md)). Those are journaled with a NULL
   `journal.conversation_id` and must not touch `conversations.revision`; `journal::append` needs a project variant.
-- `zenro rebuild` must replay all of them. Placeholders today: `rebuild-event.rs` returns `Ok(())` for each;
+- `markhor rebuild` must replay all of them. Placeholders today: `rebuild-event.rs` returns `Ok(())` for each;
   `NOT_EMITTED_YET` in `crates/server/tests/support/test-fixture.rs` exempts them from the emitted-shape test.
   The server work removes both.
 

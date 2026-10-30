@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
 
 use support::bookmark::block_id;
 use support::flow::{send_new, wait_status};

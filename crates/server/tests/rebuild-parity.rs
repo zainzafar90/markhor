@@ -6,15 +6,15 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::{Value, json};
-use zenro_adapter_fake::{
+use markhor_adapter_fake::{
     APPROVAL_DIRECTIVE, Barriers, FakeAdapter, HANG_DIRECTIVE, QUESTION_DIRECTIVE, Script,
 };
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
+use serde_json::{Value, json};
 
 use support::approval::{decide, wait_approval};
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::client::Client;
 use support::control::resolve;
 use support::flow::{create_conversation, send_new, wait_status};
@@ -123,7 +123,7 @@ fn assert_titles(snapshot: &Value) {
 
 async fn rebuild(dir: &Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     (output.status.success(), text(&output.stderr))
 }
@@ -138,7 +138,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
             .session()
             .text("Reading the readme")
             .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
-            .tool_result("t1", false, &"zenro readme line\n".repeat(400))
+            .tool_result("t1", false, &"markhor readme line\n".repeat(400))
             .usage(10, 2)
             .completed(),
     );

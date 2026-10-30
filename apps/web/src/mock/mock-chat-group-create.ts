@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ChatGroupReply, GroupMemberView } from "../contract/chat-group-contract.ts";
 import type { CreateChatGroup, GroupTarget } from "../contract/chat-group-request-contract.ts";
 import { shareMockUploads } from "./mock-chat-group-share.ts";

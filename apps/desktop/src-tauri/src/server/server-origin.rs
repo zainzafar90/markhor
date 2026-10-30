@@ -56,8 +56,8 @@ mod tests {
             Ok("http://127.0.0.1:7420".to_owned())
         );
         assert_eq!(
-            origin_of(" https://zenro.tail.ts.net/x?y#token=abc "),
-            Ok("https://zenro.tail.ts.net".to_owned())
+            origin_of(" https://markhor.tail.ts.net/x?y#token=abc "),
+            Ok("https://markhor.tail.ts.net".to_owned())
         );
         assert_eq!(origin_of("http://[::1]:80"), Ok("http://[::1]".to_owned()));
     }
@@ -100,7 +100,7 @@ mod tests {
     }
 
     #[test]
-    fn spots_one_use_code_links_because_zenro_pair_prints_them() {
+    fn spots_one_use_code_links_because_markhor_pair_prints_them() {
         assert!(has_pair_token("https://box.ts.net/#pair=c0de"));
         assert!(!has_pair_token("https://box.ts.net/#paired=c0de"));
     }

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { readBlock, readBlockPage, type BlockPage } from "../contract/block-contract.ts";
-import { readEvent, type ZenroEvent } from "../contract/event-contract.ts";
+import { readEvent, type MarkhorEvent } from "../contract/event-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
@@ -18,7 +18,7 @@ const events = readdirSync(FIXTURES)
 const page = readBlockPage(fixture("block-page.json"));
 const questionBlock = readBlock(fixture("block-question.json"), "block");
 
-function byType(type: ZenroEvent["type"]): ZenroEvent {
+function byType(type: MarkhorEvent["type"]): MarkhorEvent {
   return events.find((event) => event.type === type) ?? assert.fail(`no ${type} fixture`);
 }
 

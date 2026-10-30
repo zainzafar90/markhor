@@ -1,5 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ScheduleRunReply, ScheduleRunView } from "../contract/schedule-run-contract.ts";
 import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::Reader;

@@ -1,5 +1,5 @@
-use zenro_contract::device::{DeviceInfo, DeviceKind, DeviceList};
-use zenro_contract::ids::EnvironmentId;
+use markhor_contract::device::{DeviceInfo, DeviceKind, DeviceList};
+use markhor_contract::ids::EnvironmentId;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;

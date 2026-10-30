@@ -1,6 +1,6 @@
 {
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "gateway_port": 41233,
-  "enter_path": "/__zenro/enter?ticket=0123456789abcdef0123456789abcdef",
+  "enter_path": "/__markhor/enter?ticket=0123456789abcdef0123456789abcdef",
   "expires_in_secs": 60
 }

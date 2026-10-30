@@ -48,16 +48,16 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             &runs,
             &server,
             &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(app, OPEN, "Open Zenro", true, None::<&str>)?,
+            &MenuItem::with_id(app, OPEN, "Open Markhor", true, None::<&str>)?,
             &MenuItem::with_id(app, NEW_WINDOW, "New Window", true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
-            &MenuItem::with_id(app, QUIT, "Quit Zenro", true, None::<&str>)?,
+            &MenuItem::with_id(app, QUIT, "Quit Markhor", true, None::<&str>)?,
         ],
     )?;
-    let tray = TrayIconBuilder::with_id("zenro")
+    let tray = TrayIconBuilder::with_id("markhor")
         .icon(icon(initial.icon)?)
         .icon_as_template(true)
-        .tooltip("Zenro")
+        .tooltip("Markhor")
         .menu(&menu)
         .build(app)?;
 
@@ -94,7 +94,7 @@ fn refresh_now(app: &AppHandle) {
             next.server
         );
 
-        if std::env::var_os(PROBE_ENV).is_some() {
+        if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
             println!("menu_bar={:?} epoch_ms={}", next.icon, epoch_ms());
         }
     }
@@ -108,7 +108,7 @@ fn refresh_now(app: &AppHandle) {
         handles.tray.set_title(next.title.as_deref())?;
         handles
             .tray
-            .set_tooltip(Some(format!("Zenro: {}", next.status)))?;
+            .set_tooltip(Some(format!("Markhor: {}", next.status)))?;
         handles.status.set_text(&next.status)?;
         handles.status.set_enabled(next.title.is_some())?;
         handles.runs.set_text(&next.runs)?;

@@ -4,9 +4,9 @@ mod support;
 
 use std::os::unix::fs::PermissionsExt;
 
+use markhor_contract::agent_cli::SignInState;
 use serde_json::json;
 use support::accounts::{accounts, add, added, chat_on, remove, rename, start};
-use zenro_contract::agent_cli::SignInState;
 
 #[tokio::test]
 async fn adding_an_account_makes_an_empty_owner_only_folder_under_the_data_dir() {

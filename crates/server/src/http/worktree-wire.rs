@@ -1,6 +1,6 @@
 use axum::http::HeaderMap;
+use markhor_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, WorktreeRemoval};
 use serde::Deserialize;
-use zenro_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, WorktreeRemoval};
 
 use crate::op_error::OpError;
 
@@ -16,10 +16,15 @@ pub fn accepts(headers: &HeaderMap, param: &str) -> bool {
 }
 
 pub fn modern(headers: &HeaderMap) -> bool {
-    accepts(headers, "zenro-worktrees=1")
-        || headers
-            .get("x-zenro-worktrees")
-            .is_some_and(|value| value == "1")
+    accepts_either(headers, "markhor-worktrees=1", "zenro-worktrees=1")
+        || ["x-markhor-worktrees", "x-zenro-worktrees"]
+            .iter()
+            .any(|name| headers.get(*name).is_some_and(|value| value == "1"))
+}
+
+/* the old zenro spelling stays accepted */
+pub fn accepts_either(headers: &HeaderMap, current: &str, legacy: &str) -> bool {
+    accepts(headers, current) || accepts(headers, legacy)
 }
 
 pub fn list_for_client(modern: bool, list: &mut WorktreeList) {

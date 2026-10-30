@@ -19,7 +19,7 @@
     "settings_snapshot": {
       "harness": "claude",
       "model": "default",
-      "cwd": "/srv/zenro/scratch/01920000-0000-7000-8000-00000000c001"
+      "cwd": "/srv/markhor/scratch/01920000-0000-7000-8000-00000000c001"
     },
     "text": "Say hi in one word."
   }

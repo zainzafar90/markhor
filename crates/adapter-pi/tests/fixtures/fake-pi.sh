@@ -38,7 +38,7 @@ done
 
 emit() { printf '%s\n' "$1"; }
 state_reply() {
-  emit "{\"id\":\"zenro-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"isCompacting\":false,\"pendingMessageCount\":0,\"messageCount\":0${state_extra:-}}}"
+  emit "{\"id\":\"markhor-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"isCompacting\":false,\"pendingMessageCount\":0,\"messageCount\":0${state_extra:-}}}"
 }
 # dialog replies between turns are logged and skipped
 read_state() {
@@ -97,7 +97,7 @@ fi
 
 if [ "$mode" = commands ]; then
   take
-  emit '{"id":"zenro-commands","type":"response","command":"get_commands","success":true,"data":{"commands":[{"name":"fix-tests","description":"Fix failing tests","source":"prompt"},{"name":"skill:pdf","source":"skill"}]}}'
+  emit '{"id":"markhor-commands","type":"response","command":"get_commands","success":true,"data":{"commands":[{"name":"fix-tests","description":"Fix failing tests","source":"prompt"},{"name":"skill:pdf","source":"skill"}]}}'
   drain
   exit 0
 fi
@@ -120,9 +120,9 @@ fi
 take
 case "$line" in *'"type":"get_state"'*) state_reply; take ;; esac
 case "$line" in *'"type":"get_commands"'*)
-  guard='{"name":"zenro-reference-guard","source":"extension"}'
+  guard='{"name":"markhor-reference-guard","source":"extension"}'
   [ "$mode" = noguard ] && guard='{"name":"other","source":"extension"}'
-  emit "{\"id\":\"zenro-commands\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[$guard]}}"
+  emit "{\"id\":\"markhor-commands\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[$guard]}}"
   [ "$mode" = noguard ] && { drain; exit 0; }
   take
   ;;
@@ -132,7 +132,7 @@ case "$line" in *'"type":"prompt"'*|*'"type":"compact"'*) ;; *) exit 5 ;; esac
 [ "$mode" = stall ] && { trap '' TERM; replay; while :; do sleep 1; done; }
 
 prompt_reply() {
-  emit "{\"id\":\"zenro-prompt\",\"type\":\"response\",\"command\":\"prompt\",$1}"
+  emit "{\"id\":\"markhor-prompt\",\"type\":\"response\",\"command\":\"prompt\",$1}"
 }
 
 case "$mode" in
@@ -159,7 +159,7 @@ case "$mode" in
     case "$line" in *'"type":"abort"'*) ;; *) exit 7 ;; esac
     emit '{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"aborted"}}'
     emit '{"type":"agent_settled","aborted":true}'
-    emit '{"id":"zenro-abort","type":"response","command":"abort","success":true}'
+    emit '{"id":"markhor-abort","type":"response","command":"abort","success":true}'
     drain
     exit 0
     ;;

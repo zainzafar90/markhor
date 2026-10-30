@@ -6,7 +6,7 @@ import { sleep } from "./bench-stats.ts";
 const CALL_TIMEOUT_MS = 60_000;
 const TOKEN_WAIT_MS = 15_000;
 
-/* the way back into Zenro that a fake agent left in a file */
+/* the way back into Markhor that a fake agent left in a file */
 export type McpHandle = { url: string; token: string };
 
 export type ToolReply = { isError: boolean; text: string };

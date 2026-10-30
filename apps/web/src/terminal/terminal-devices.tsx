@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TerminalAccess } from "../contract/terminal-contract.ts";
 import { devicesQuery } from "../devices/devices-queries.ts";

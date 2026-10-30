@@ -38,14 +38,15 @@ fn an_argument_with_a_nul_or_nothing_in_it_is_refused() {
 }
 
 #[test]
-fn env_names_that_are_not_shell_safe_or_would_spoof_zenro_are_refused() {
+fn env_names_that_are_not_shell_safe_or_would_spoof_markhor_are_refused() {
     for bad in [
         "",
         "lower",
         "1ABC",
         "A-B",
+        "MARKHOR_ORIGIN",
+        "MARKHOR_MCP_TOKEN",
         "ZENRO_ORIGIN",
-        "ZENRO_MCP_TOKEN",
     ] {
         let broken = AcpAgentSpec {
             env_allow: vec![bad.to_owned()],

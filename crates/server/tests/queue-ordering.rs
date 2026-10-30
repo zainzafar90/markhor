@@ -2,11 +2,11 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
-use zenro_contract::ids::CommandId;
-use zenro_contract::reply::AcceptedReply;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
+use markhor_contract::ids::CommandId;
+use markhor_contract::reply::AcceptedReply;
 
 use support::flow::{create_conversation, journal, send, wait_status};
 use support::server::TestServer;

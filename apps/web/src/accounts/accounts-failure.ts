@@ -1,4 +1,4 @@
-import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
+import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 
 /* a refusal already reads as a sentence */
 export function accountFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {

@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::Barriers;
 use serde_json::{Value, json};
-use zenro_adapter_fake::Barriers;
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::WAIT;

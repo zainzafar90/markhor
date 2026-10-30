@@ -2,9 +2,9 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::conversation_marks::MarkChange;
-use zenro_contract::ids::CommandId;
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::conversation_marks::MarkChange;
+use markhor_contract::ids::CommandId;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Session;

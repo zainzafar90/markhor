@@ -4,13 +4,13 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::Point;
+use markhor_contract::command::CommandStatus;
 use support::checkpoint::{restore, rig, turn, write};
 use support::control::reached;
 use support::flow::{command_status, send_new, wait_status};
 use support::workspace::new_chat;
 use uuid::Uuid;
-use zenro_adapter_fake::Point;
-use zenro_contract::command::CommandStatus;
 
 #[tokio::test]
 async fn a_restore_holds_the_folder_against_new_runs_until_settlement() {

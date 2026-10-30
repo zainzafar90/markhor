@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { MessageEditBox } from "../transcript/message-edit-box.tsx";

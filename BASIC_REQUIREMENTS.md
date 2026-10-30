@@ -1,4 +1,4 @@
-# Zenro basics
+# Markhor basics
 
 - [ ] Native Claude Code, Codex and OpenCode with their permitted native login,
   sessions and permissions. Pi is deferred in current scope; no API billing switch.

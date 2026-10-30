@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_opencode::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::{NoticeKind, RunNotice};
+use markhor_adapter_opencode::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::{NoticeKind, RunNotice};
 
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts, text_of};
 

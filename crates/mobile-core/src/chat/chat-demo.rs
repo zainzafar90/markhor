@@ -1,6 +1,6 @@
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::conversation_outcome::PendingAsk;
-use zenro_contract::event::RunEndStatus;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::conversation_outcome::PendingAsk;
+use markhor_contract::event::RunEndStatus;
 
 use crate::chat::chat_demo_cards::{approval, question};
 use crate::chat::chat_demo_lab::lab;
@@ -147,12 +147,12 @@ pub fn seed(chat: &ConversationSummary, lab_chat: bool) -> Seed {
 }
 
 pub fn streaming_words() -> Vec<&'static str> {
-    "I found the flaky `assertion`. The sync test **reads the clock twice**, so it races. I pinned the clock in the fixture and reran the suite ten times, see [the log](https://zenro.test/log) for details.".split(' ').collect()
+    "I found the flaky `assertion`. The sync test **reads the clock twice**, so it races. I pinned the clock in the fixture and reran the suite ten times, see [the log](https://markhor.test/log) for details.".split(' ').collect()
 }
 
 #[cfg(test)]
 pub fn sample_summary() -> ConversationSummary {
-    serde_json::from_str::<zenro_contract::block::ConversationList>(include_str!(
+    serde_json::from_str::<markhor_contract::block::ConversationList>(include_str!(
         "../../../contract/fixtures/conversation-list-outcome.json"
     ))
     .ok()

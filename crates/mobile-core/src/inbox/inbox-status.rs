@@ -1,5 +1,5 @@
-use zenro_contract::block::{AttentionKind, ConversationStatus};
-use zenro_contract::event::RunEndStatus;
+use markhor_contract::block::{AttentionKind, ConversationStatus};
+use markhor_contract::event::RunEndStatus;
 
 use crate::ffi::ffi_records_inbox::CardStatus;
 

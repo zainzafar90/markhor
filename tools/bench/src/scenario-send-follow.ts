@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { samplePaintedFrames } from "./page-paint-sampler.ts";
 
 const SAMPLE_MS = 1_500;
@@ -17,7 +17,7 @@ export type SendFollowResult = {
 /* S8: sending from the composer keeps the bottom pinned */
 export async function runSendFollow(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
 ): Promise<SendFollowResult> {
   const id = await createConversation(server, "Send follow chat");
 

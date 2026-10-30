@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::KeepReason;
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::KeepReason;
 
 use crate::terminal::pty::Launch;
 use crate::terminal::registry::OpenSpec;

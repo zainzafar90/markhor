@@ -1,5 +1,5 @@
-use zenro_contract::pull_request_conversation::PrConversation;
-use zenro_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_conversation::PrConversation;
+use markhor_contract::pull_request_facts::PrFailure;
 
 use crate::pull_request::checks::{self, ChecksRead, parse_checks};
 use crate::pull_request::gh::{JSON_CAP, read_text};

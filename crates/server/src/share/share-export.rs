@@ -1,5 +1,5 @@
-use zenro_contract::ids::{ConversationId, EnvironmentId};
-use zenro_contract::share::{
+use markhor_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::share::{
     PREVIEW_TURNS, ShareBody, ShareExport, ShareFormat, ShareItem, ShareRequest,
 };
 

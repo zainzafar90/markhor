@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import type { ChatActionState } from "./chat-action-state.ts";

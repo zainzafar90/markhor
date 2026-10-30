@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::pull_request_facts::PrPart;
+use markhor_contract::pull_request_write::PrWriteReply;
 use serde_json::{Value, json};
-use zenro_contract::pull_request_facts::PrPart;
-use zenro_contract::pull_request_write::PrWriteReply;
 
 use support::pr_writes::write_body;
 use support::pull_requests::{HEAD, PrWorld};
@@ -123,7 +123,7 @@ async fn rerun_announces_only_the_checks_part() {
     let parts: Vec<_> = events
         .iter()
         .filter_map(|event| match &event.event {
-            zenro_contract::event::Event::PrUpdated(each) => Some(each.parts.clone()),
+            markhor_contract::event::Event::PrUpdated(each) => Some(each.parts.clone()),
             _ => None,
         })
         .collect();

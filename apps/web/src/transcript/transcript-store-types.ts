@@ -1,6 +1,6 @@
 import type { BlockPage } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import type { JumpTarget, LoadAroundResult, TranscriptPhase } from "./transcript-phase.ts";
 import type { RunClock } from "./transcript-run-clock.ts";
@@ -27,7 +27,7 @@ export type TranscriptStore = {
   activeRunId(): string | null;
   runClock: RunClock;
   appliedSeq(): number;
-  applyEvent(event: ZenroEvent): void;
+  applyEvent(event: MarkhorEvent): void;
   load(): Promise<void>;
   loadOlder(): Promise<void>;
   jumpTo(target: JumpTarget): Promise<void>;

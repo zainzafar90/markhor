@@ -10,14 +10,14 @@ test("a pasted pairing link gives its one-use code", () => {
 });
 
 test("a pasted token link gives its token", () => {
-  assert.deepEqual(readPairInput(`${HERE}/#token=zenro_x`, HERE), {
+  assert.deepEqual(readPairInput(`${HERE}/#token=markhor_x`, HERE), {
     kind: "token",
-    token: "zenro_x",
+    token: "markhor_x",
   });
 });
 
 test("plain text is a token", () => {
-  assert.deepEqual(readPairInput("  zenro_x ", HERE), { kind: "token", token: "zenro_x" });
+  assert.deepEqual(readPairInput("  markhor_x ", HERE), { kind: "token", token: "markhor_x" });
 });
 
 test("a link for another server is refused", () => {
@@ -32,9 +32,9 @@ test("a link with no code or token is refused", () => {
 
 test("pairing params are found in any order", () => {
   assert.deepEqual(readPairInput(`${HERE}/#x=1&pair=c0de`, HERE), { kind: "code", code: "c0de" });
-  assert.deepEqual(readPairInput(`${HERE}/#x=1&token=zenro_x&y=2`, HERE), {
+  assert.deepEqual(readPairInput(`${HERE}/#x=1&token=markhor_x&y=2`, HERE), {
     kind: "token",
-    token: "zenro_x",
+    token: "markhor_x",
   });
 });
 

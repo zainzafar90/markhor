@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::unix_time::unix_millis;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::unix_time::unix_millis;
 
 use crate::ffi::ffi_records_inbox::{AwayReason, AwayStop, AwaySummary, CardStatus};
 use crate::inbox::inbox_card::status_of;

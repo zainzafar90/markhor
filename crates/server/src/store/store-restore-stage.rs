@@ -20,11 +20,11 @@ pub fn stage_restore(from: &Path, staged: &Path, current: Option<u64>) -> Result
     let mut conn = Connection::open(staged)
         .and_then(|conn| conn.busy_timeout(BUSY_TIMEOUT).map(|()| conn))
         .map_err(|error| format!("cannot open the restore copy: {error}"))?;
-    let not_zenro = || format!("{} is not a zenro backup", from.display());
+    let not_markhor = || format!("{} is not a markhor backup", from.display());
     let (meta, version) = match inspect(&conn) {
         Ok(Some(found)) => found,
-        Ok(None) => return Err(not_zenro()),
-        Err(error) => return Err(format!("{}: {error}", not_zenro())),
+        Ok(None) => return Err(not_markhor()),
+        Err(error) => return Err(format!("{}: {error}", not_markhor())),
     };
 
     quick_check(&conn)?;

@@ -3,8 +3,8 @@
   "projects": [
     {
       "project_id": "01920000-0000-7000-8000-000000001001",
-      "name": "zenro-site",
-      "path": "/home/zain/projects/zenro-site",
+      "name": "markhor-site",
+      "path": "/home/zain/projects/markhor-site",
       "default_harness": "claude",
       "references": [
         {

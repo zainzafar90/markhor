@@ -59,7 +59,7 @@ test("fewer than two arrivals have no gap to report", () => {
 });
 
 test("linux cpu time adds user and system ticks, even with spaces in the name", () => {
-  const stat = "4242 (zenro serve) S 1 4242 4242 0 -1 4194560 100 0 0 0 150 50 0 0 20 0 1 0 98";
+  const stat = "4242 (markhor serve) S 1 4242 4242 0 -1 4194560 100 0 0 0 150 50 0 0 20 0 1 0 98";
 
   assert.equal(procCpuMs(stat, 100), 2_000);
 });

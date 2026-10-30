@@ -3,8 +3,8 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use tokio::sync::Mutex;
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use crate::pull_request::time::parse_iso;
 

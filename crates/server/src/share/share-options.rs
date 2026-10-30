@@ -1,4 +1,4 @@
-use zenro_contract::share::ShareRequest;
+use markhor_contract::share::ShareRequest;
 
 use crate::op_error::OpError;
 
@@ -26,7 +26,7 @@ pub fn check_request(request: &ShareRequest) -> Result<(), OpError> {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::share::{ShareFormat, ShareInclude};
+    use markhor_contract::share::{ShareFormat, ShareInclude};
 
     use super::*;
 

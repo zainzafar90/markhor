@@ -34,11 +34,11 @@ const CONNECTION_STEPS = [
 
 const QUIET_MS = 3 * 60 * MINUTE_MS;
 
-function seedConnections(api: MockApi, zenro: string): void {
+function seedConnections(api: MockApi, markhor: string): void {
   const chat = seedLive(api, {
     title: "Connections, part 2",
     harness: "claude",
-    place: { projectId: zenro, mode: "worktree" },
+    place: { projectId: markhor, mode: "worktree" },
     reply: "Wiring the relay handshake next.",
   });
   const worktree = worktreeOf(api, chat.id);
@@ -52,7 +52,7 @@ function seedConnections(api: MockApi, zenro: string): void {
     const child = seedLive(api, {
       title: index === 1 ? "Audit reconnect timers" : "Map the relay events",
       harness: "claude",
-      place: { projectId: zenro, mode: "in_folder" },
+      place: { projectId: markhor, mode: "in_folder" },
       reply: "Reading the sources.",
     });
 
@@ -66,11 +66,11 @@ function seedConnections(api: MockApi, zenro: string): void {
   stamp(chat, 1);
 }
 
-function seedUsage(api: MockApi, zenro: string): void {
+function seedUsage(api: MockApi, markhor: string): void {
   const chat = seedLive(api, {
     title: "Usage limits view",
     harness: "opencode",
-    place: { projectId: zenro, mode: "in_folder" },
+    place: { projectId: markhor, mode: "in_folder" },
     reply: "Drafting the limits card.",
   });
 
@@ -109,8 +109,8 @@ function seedPicker(api: MockApi): void {
 
 /* the current environment's live chats, newest first on the Deck */
 export function seedDeckDemoVps(api: MockApi, projects: VpsProjects): void {
-  seedConnections(api, projects.zenro);
-  seedUsage(api, projects.zenro);
+  seedConnections(api, projects.markhor);
+  seedUsage(api, projects.markhor);
   seedPicker(api);
 }
 
@@ -129,7 +129,7 @@ export function pinConnections(api: MockApi): void {
 /* the second environment's live chats */
 export function seedDeckDemoMac(api: MockApi): void {
   const ops = seedProject(api, {
-    folder: "code/zenro-ops",
+    folder: "code/markhor-ops",
     isGitRepo: true,
     remote: true,
     daysAgo: 0,

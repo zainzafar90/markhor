@@ -1,6 +1,6 @@
 import type { Query, UseQueryOptions } from "@tanstack/react-query";
 
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { LimitsReply } from "../contract/usage-limits-contract.ts";
 import type {

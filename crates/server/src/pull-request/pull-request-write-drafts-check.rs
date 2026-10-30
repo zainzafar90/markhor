@@ -1,4 +1,4 @@
-use zenro_contract::pull_request_draft::{PrDraftBody, PrDraftKind};
+use markhor_contract::pull_request_draft::{PrDraftBody, PrDraftKind};
 
 use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;

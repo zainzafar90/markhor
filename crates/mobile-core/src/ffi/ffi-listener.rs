@@ -88,7 +88,7 @@ impl Notifier {
         let worker = Arc::clone(&shared);
 
         std::thread::Builder::new()
-            .name("zenro-listener".to_owned())
+            .name("markhor-listener".to_owned())
             .spawn(move || {
                 while let Some(scope) = worker.next() {
                     listener.on_change(scope);

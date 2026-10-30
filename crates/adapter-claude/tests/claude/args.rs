@@ -1,7 +1,7 @@
 use crate::fake_claude::{FakeClaude, collect, fake, fast_timeouts};
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::project::ReferenceDir;
 
 const BASE_ARGS: [&str; 11] = [
     "-p",

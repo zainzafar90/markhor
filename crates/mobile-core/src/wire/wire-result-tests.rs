@@ -19,7 +19,7 @@ fn a_2xx_body_decodes() {
 
 #[test]
 fn a_2xx_with_a_bad_body_is_unknown_and_names_no_content() {
-    let bad: ApiResult<zenro_contract::write::OkReply> = decode_reply(&reply(200, "secret-text"));
+    let bad: ApiResult<markhor_contract::write::OkReply> = decode_reply(&reply(200, "secret-text"));
     let Err(Failure::Unknown { reason }) = bad else {
         panic!("expected unknown");
     };

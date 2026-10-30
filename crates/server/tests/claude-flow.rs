@@ -4,14 +4,14 @@ mod support;
 
 use std::path::{Path, PathBuf};
 
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
+use markhor_contract::ids::{CommandId, ConversationId, NativeSessionId};
+use markhor_contract::write::ConversationCreatedReply;
 use serde_json::json;
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
-use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId};
-use zenro_contract::write::ConversationCreatedReply;
 
-use support::binary::spawn_zenro_with;
+use support::binary::spawn_markhor_with;
 use support::client::Client;
 use support::flow::{journal, of_type, page, send_new, wait_status};
 
@@ -66,8 +66,8 @@ async fn claude_turns_flow_through_http_and_sse_and_resume() {
     script_turn(&work, &log, "text-turn.jsonl");
 
     let binary = fake_claude_dir().join("fake-claude.sh");
-    let envs = [("ZENRO_CLAUDE_BIN", binary.as_path())];
-    let server = spawn_zenro_with(data.path(), &["--harness", "claude"], &envs).await;
+    let envs = [("MARKHOR_CLAUDE_BIN", binary.as_path())];
+    let server = spawn_markhor_with(data.path(), &["--harness", "claude"], &envs).await;
     let client = server.client.clone();
     let conversation = ConversationId::new_v7();
     let body = json!({ "conversation_id": conversation, "cwd": work.to_str().unwrap() });

@@ -1,8 +1,8 @@
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{ConversationId, TransferId};
+use markhor_contract::transfer_steps::ChatSettings;
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::acp_agent::AcpAgentId;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{ConversationId, TransferId};
-use zenro_contract::transfer_steps::ChatSettings;
 
 use crate::command::receipt::parse_harness;
 use crate::conversation::acp::stored_acp_agent;

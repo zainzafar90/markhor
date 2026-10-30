@@ -23,7 +23,7 @@ import type { OkReply } from "../contract/reply-contract.ts";
 import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/turn-diff-contract.ts";
 import type { TurnPatchReply } from "../contract/turn-patch-contract.ts";
 import type { RemoveWorktreeReply, WorktreeList } from "../contract/worktree-contract.ts";
-import type { ApiResult } from "./zenro-api.ts";
+import type { ApiResult } from "./markhor-api.ts";
 
 export type ProjectQuery = { q: string; cursor: string | null };
 

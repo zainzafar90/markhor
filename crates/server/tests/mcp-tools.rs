@@ -16,7 +16,7 @@ async fn the_server_lists_exactly_ten_tools_each_marked_read_only_or_not() {
     let listed = lead.mcp.rpc("tools/list", json!({})).await;
     let tools = listed["result"]["tools"].as_array().unwrap();
 
-    assert_eq!(init["result"]["serverInfo"]["name"], "zenro");
+    assert_eq!(init["result"]["serverInfo"]["name"], "markhor");
     assert_eq!(tools.len(), 10);
     assert!(
         tools

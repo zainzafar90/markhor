@@ -4,8 +4,8 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::Point;
-use zenro_contract::ids::TransferId;
+use markhor_adapter_fake::Point;
+use markhor_contract::ids::TransferId;
 
 use support::client::Client;
 use support::control::reached;

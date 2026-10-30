@@ -1,22 +1,31 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 
 use crate::server::timed::stdout_within;
 use crate::shell::settings::home;
 
-const PLIST: &str = "Library/LaunchAgents/local.zenro.plist";
+const PLISTS: [&str; 2] = [
+    "Library/LaunchAgents/local.markhor.plist",
+    "Library/LaunchAgents/local.zenro.plist",
+];
 const PLUTIL_LIMIT: Duration = Duration::from_secs(2);
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
 
 pub fn launchd_plist() -> Option<PathBuf> {
-    let path = home()
+    let home = home()
         .map_err(|error| log::warn!("no launchd agent: {error}"))
-        .ok()?
-        .join(PLIST);
+        .ok()?;
 
-    path.is_file().then_some(path)
+    first_plist(&home)
+}
+
+fn first_plist(home: &Path) -> Option<PathBuf> {
+    PLISTS
+        .iter()
+        .map(|plist| home.join(plist))
+        .find(|path| path.is_file())
 }
 
 /* ProgramArguments only; env may hold secrets */
@@ -65,6 +74,35 @@ pub fn bind_origin(args: &[String]) -> Option<String> {
 mod tests {
     use super::*;
 
+    fn agents_home(case: &str, plists: &[&str]) -> PathBuf {
+        let home =
+            std::env::temp_dir().join(format!("markhor-launchd-{}-{case}", std::process::id()));
+        let agents = home.join("Library/LaunchAgents");
+
+        std::fs::create_dir_all(&agents).unwrap();
+
+        for plist in plists {
+            std::fs::write(agents.join(plist), "").unwrap();
+        }
+
+        home
+    }
+
+    #[test]
+    fn the_markhor_agent_is_preferred_and_the_zenro_one_still_found() {
+        let both = agents_home("both", &["local.zenro.plist", "local.markhor.plist"]);
+        let old = agents_home("old", &["local.zenro.plist"]);
+        let none = agents_home("none", &[]);
+
+        assert!(first_plist(&both).unwrap().ends_with("local.markhor.plist"));
+        assert!(first_plist(&old).unwrap().ends_with("local.zenro.plist"));
+        assert!(first_plist(&none).is_none());
+
+        for home in [both, old, none] {
+            std::fs::remove_dir_all(home).unwrap();
+        }
+    }
+
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| (*arg).to_owned()).collect()
     }
@@ -72,7 +110,7 @@ mod tests {
     #[test]
     fn finds_the_tailscale_bind() {
         let list = args(&[
-            "zenro",
+            "markhor",
             "serve",
             "--bind",
             "100.88.1.2:7420",
@@ -89,13 +127,13 @@ mod tests {
     #[test]
     fn defaults_and_unspecified_map_to_loopback() {
         assert_eq!(
-            bind_origin(&args(&["zenro", "serve"])),
+            bind_origin(&args(&["markhor", "serve"])),
             Some("http://127.0.0.1:7420".to_owned())
         );
         assert_eq!(
-            bind_origin(&args(&["zenro", "--bind=0.0.0.0:9000"])),
+            bind_origin(&args(&["markhor", "--bind=0.0.0.0:9000"])),
             Some("http://127.0.0.1:9000".to_owned())
         );
-        assert_eq!(bind_origin(&args(&["zenro", "--bind", "nonsense"])), None);
+        assert_eq!(bind_origin(&args(&["markhor", "--bind", "nonsense"])), None);
     }
 }

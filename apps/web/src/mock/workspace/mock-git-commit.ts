@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import type { GitActionReply } from "../../contract/git-action-contract.ts";
 import { rejection } from "../mock-reply.ts";
 import { progress, reply, type Scene } from "./mock-git-scene.ts";

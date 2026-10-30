@@ -1,12 +1,12 @@
 import type { Harness } from "../contract/harness-contract.ts";
 import type { SessionRow } from "../contract/session-import-contract.ts";
 
-/* the agents whose session files Zenro reads */
+/* the agents whose session files Markhor reads */
 const IMPORTABLE: readonly Harness[] = ["claude", "codex"];
 
 export type RowState =
   | { kind: "ready" }
-  | { kind: "in_zenro"; conversationId: string }
+  | { kind: "in_markhor"; conversationId: string }
   | { kind: "greyed"; reason: string };
 
 export function importableHarnesses(enabled: readonly Harness[]): Harness[] {
@@ -15,7 +15,7 @@ export function importableHarnesses(enabled: readonly Harness[]): Harness[] {
 
 export function rowState(row: SessionRow): RowState {
   if (row.conversation_id !== null) {
-    return { kind: "in_zenro", conversationId: row.conversation_id };
+    return { kind: "in_markhor", conversationId: row.conversation_id };
   }
 
   if (row.readiness.state === "unreadable") {

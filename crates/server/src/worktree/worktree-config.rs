@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
+use markhor_contract::ids::ProjectId;
+use markhor_contract::worktree_settings::WorktreeSettings;
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::ProjectId;
-use zenro_contract::worktree_settings::WorktreeSettings;
 
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;

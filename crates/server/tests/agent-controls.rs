@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::block::{ConversationList, ConversationSummary};
+use markhor_contract::chat_settings::ChatSettingsReply;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::block::{ConversationList, ConversationSummary};
-use zenro_contract::chat_settings::ChatSettingsReply;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::controls_flow::{controls_flow, move_before, set_controls};

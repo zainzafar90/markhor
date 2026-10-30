@@ -1,9 +1,9 @@
-use zenro_contract::adapter::{AdapterEvent, SessionCut, TurnEndStatus};
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::adapter::{AdapterEvent, SessionCut, TurnEndStatus};
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 use crate::fake_codex::{FakeCodex, collect, ended, fake, fast_timeouts};
 
-fn forking(fake: &FakeCodex, keep_until: Option<&str>) -> zenro_contract::adapter::TurnRequest {
+fn forking(fake: &FakeCodex, keep_until: Option<&str>) -> markhor_contract::adapter::TurnRequest {
     let mut request = fake.request(true, Some("gpt-5.5"));
 
     request.cut = Some(SessionCut {

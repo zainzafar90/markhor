@@ -4,11 +4,11 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
 
 use support::control::{resolve, resume};
 use support::flow::{create_conversation, for_command, journal, send_new, wait_status};

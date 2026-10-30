@@ -1,7 +1,7 @@
 import type { Browser, Page } from "playwright";
 
 import { withClient, type WideLayout } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat } from "./bench-stats.ts";
 import { toggleBookmarkInPage } from "./page-row.ts";
 import {
@@ -29,11 +29,11 @@ export type StripResult = {
 };
 
 async function stripPaint(page: Page): Promise<number> {
-  await page.waitForFunction(() => window.zenroStrip?.stripAt !== undefined, null, {
+  await page.waitForFunction(() => window.markhorStrip?.stripAt !== undefined, null, {
     timeout: PAINT_TIMEOUT_MS,
   });
 
-  const seen = await page.evaluate(() => window.zenroStrip);
+  const seen = await page.evaluate(() => window.markhorStrip);
 
   return (seen?.stripAt ?? Number.NaN) - (seen?.readyAt ?? Number.NaN);
 }
@@ -49,7 +49,7 @@ async function click(page: Page, index: number): Promise<{ ms: number; loaded: b
 /* S14: first paint, shape, heap, click to turn */
 export async function runStrip(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversationId: string,
   runs: number,
 ): Promise<StripResult> {
@@ -94,7 +94,7 @@ export async function runStrip(
         await page.evaluate(toggleBookmarkInPage, false);
       }
 
-      await page.evaluate(() => window.localStorage.setItem("zenro.timeline.hidden", "1"));
+      await page.evaluate(() => window.localStorage.setItem("markhor.timeline.hidden", "1"));
       await page.reload();
       await page.locator('.transcript[data-phase="ready"] .transcript-row').first().waitFor();
 

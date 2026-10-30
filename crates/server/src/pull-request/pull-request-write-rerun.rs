@@ -1,5 +1,5 @@
-use zenro_contract::pull_request_detail::{PrCheckState, PrChecks, PrHeader};
-use zenro_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_detail::{PrCheckState, PrChecks, PrHeader};
+use markhor_contract::pull_request_facts::PrFailure;
 
 use crate::op_error::OpError;
 use crate::pull_request::gh::GH_DEADLINE;

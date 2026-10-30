@@ -1,0 +1,89 @@
+import Foundation
+
+/* the only file that touches ChatHandle, so FFI changes stay local */
+final class ChatCore: @unchecked Sendable {
+    private let handle: ChatHandle
+    private let events = ChatEvents()
+    private var subscription: ChatSubscription?
+
+    init(client: MarkhorClient, conversationId: String) throws {
+        handle = try client.openChat(conversationId: conversationId)
+    }
+
+    func listen(_ onChange: @escaping @Sendable (ChatPulls) -> Void) throws {
+        events.onChange = onChange
+        subscription = try handle.subscribe(listener: events)
+    }
+
+    func close() {
+        events.onChange = nil
+        subscription?.cancel()
+        subscription = nil
+    }
+
+    func header() throws -> ChatHeader { try handle.header() }
+    func settings() -> ChatSettingsView { handle.settings() }
+    func hasOlder() -> Bool { handle.hasOlder() }
+    func loadOlder() async throws { try await handle.loadOlder() }
+    func toolDetail(key: String) async throws -> ToolDetail { try await handle.toolDetail(key: key) }
+    func composerState(text: String, staged: Int) throws -> ComposerState {
+        try handle.composerState(text: text, staged: UInt32(staged))
+    }
+    func draft() -> String { handle.draft() }
+    func draftProblem() -> String? { handle.draftProblem() }
+    func setDraft(_ text: String) throws { try handle.setDraft(text: text) }
+
+    func rowsSince(_ revision: UInt64) -> RowDelta { handle.rowsSince(revision: revision) }
+    func rows(_ keys: [String]) -> [ChatRow] { handle.rows(keys: keys) }
+
+    func send(text: String, ids: [String], mode: SendMode, runId: String?) async throws -> SendReceipt {
+        try await handle.send(text: text, attachmentIds: ids, mode: mode, expectedRunId: runId)
+    }
+    func retry(_ commandId: String) async throws { _ = try await handle.retrySend(commandId: commandId) }
+    func resolve(_ commandId: String, _ action: SendResolution) async throws {
+        try await handle.resolveSend(commandId: commandId, action: action)
+    }
+    func sendQueuedNow(_ commandId: String, runId: String?) async throws {
+        try await handle.sendQueuedNow(commandId: commandId, expectedRunId: runId)
+    }
+    func stop(runId: String?) async throws {
+        guard let runId else {
+            throw CoreError.Invalid(reason: "There is no run to stop.")
+        }
+
+        try await handle.stop(expectedRunId: runId)
+    }
+
+    func upload(bytes: Data, name: String, mime: String) async throws -> String {
+        try await handle.uploadAttachmentBytes(bytes: bytes, name: name, mime: mime)
+    }
+    func upload(path: String, name: String, mime: String) async throws -> String {
+        try await handle.uploadAttachmentFile(filePath: path, name: name, mime: mime)
+    }
+    func removeAttachment(_ id: String) async throws { try await handle.removeAttachment(attachmentId: id) }
+    func models(_ agent: AgentKind) async throws -> ModelsView { try await handle.models(agent: agent) }
+    func apply(_ change: SettingsChange) async throws -> ChatSettingsView {
+        try await handle.applySettings(change: change)
+    }
+}
+
+private final class ChatEvents: ChatListener, @unchecked Sendable {
+    private let lock = NSLock()
+    private var handler: (@Sendable (ChatPulls) -> Void)?
+
+    var onChange: (@Sendable (ChatPulls) -> Void)? {
+        get { lock.withLock { handler } }
+        set { lock.withLock { handler = newValue } }
+    }
+
+    func onChatChange(changes: ChatChangeSet) {
+        var pulls: ChatPulls = []
+
+        if changes.rows { pulls.insert(.rows) }
+        if changes.header { pulls.insert(.header) }
+        if changes.composer { pulls.insert(.composer) }
+        if changes.settings { pulls.insert(.settings) }
+
+        onChange?(pulls)
+    }
+}

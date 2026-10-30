@@ -6,7 +6,7 @@ use crate::worktree::config::WorktreeConfig;
 use crate::worktree::create::create;
 use crate::worktree::move_test_world::world;
 use crate::worktree::root::folder_for;
-use zenro_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::ids::{ConversationId, ProjectId};
 
 #[tokio::test]
 async fn git_creation_and_env_copy_stay_on_the_pinned_root_after_a_swap() {

@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
-use zenro_contract::write::ArchiveConversation;
+use markhor_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
+use markhor_contract::write::ArchiveConversation;
 
 use crate::conversation::archive::archive_conversation;
 use crate::worktree::cleanup_run::run_cleanup;
@@ -32,7 +32,7 @@ async fn preview(world: &World) -> CleanupReport {
     .unwrap()
 }
 
-async fn confirm(world: &World, ids: &[zenro_contract::ids::WorktreeId]) -> CleanupReport {
+async fn confirm(world: &World, ids: &[markhor_contract::ids::WorktreeId]) -> CleanupReport {
     let request: CleanupRequest = serde_json::from_value(serde_json::json!({
         "dry_run": false,
         "ids": ids,
@@ -128,8 +128,8 @@ async fn confirmed_eligible_worktree_is_removed() {
 #[tokio::test]
 async fn confirmed_missing_and_out_of_scope_ids_are_reported() {
     let world = world().await;
-    let missing = zenro_contract::ids::WorktreeId::new_v7();
-    let project = zenro_contract::ids::ProjectId::new_v7();
+    let missing = markhor_contract::ids::WorktreeId::new_v7();
+    let project = markhor_contract::ids::ProjectId::new_v7();
     let report = run_cleanup(
         &world.ctx,
         serde_json::from_value(serde_json::json!({

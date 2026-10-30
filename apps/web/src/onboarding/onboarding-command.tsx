@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import { copyText } from "../ui/browser-copy.ts";
 
-/* a command to copy; Zenro never runs it for the user */
+/* a command to copy; Markhor never runs it for the user */
 export function OnboardingCommand(props: { command: string; label?: string }): ReactElement {
   const [note, setNote] = useState<string | null>(null);
 

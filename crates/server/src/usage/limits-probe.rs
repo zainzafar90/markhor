@@ -3,10 +3,10 @@ use std::path::Path;
 use std::time::Duration;
 
 use futures::future::join_all;
+use markhor_contract::adapter::ProbeError;
+use markhor_contract::harness::Harness;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
-use zenro_contract::adapter::ProbeError;
-use zenro_contract::harness::Harness;
 
 use crate::adapter_select::Adapters;
 use crate::probe_deadline::answer_within;
@@ -64,7 +64,7 @@ impl LimitsProbe {
 async fn record(
     store: &Store,
     harness: Harness,
-    observed: zenro_contract::usage_limits::ObservedLimits,
+    observed: markhor_contract::usage_limits::ObservedLimits,
 ) {
     let meta = store.meta();
     let written = store

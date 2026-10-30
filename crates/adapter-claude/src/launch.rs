@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
+use markhor_contract::adapter::{AdapterError, TurnRequest};
 use tokio::process::Command;
-use zenro_contract::adapter::{AdapterError, TurnRequest};
 
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;

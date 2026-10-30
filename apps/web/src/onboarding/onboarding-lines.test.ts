@@ -44,7 +44,7 @@ test("the other steps use their fixed copy", () => {
 });
 
 test("the welcome note counts the steps of the flow in use, in words", () => {
-  assert.equal(welcomeNote(5), "Five short steps. Zenro does most of the looking.");
-  assert.equal(welcomeNote(2), "Two short steps. Zenro does most of the looking.");
-  assert.equal(welcomeNote(1), "One short step. Zenro does most of the looking.");
+  assert.equal(welcomeNote(5), "Five short steps. Markhor does most of the looking.");
+  assert.equal(welcomeNote(2), "Two short steps. Markhor does most of the looking.");
+  assert.equal(welcomeNote(1), "One short step. Markhor does most of the looking.");
 });

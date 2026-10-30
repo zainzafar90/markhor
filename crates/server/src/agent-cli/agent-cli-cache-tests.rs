@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use zenro_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
+use markhor_contract::harness::Harness;
 
 use super::{ProbeCache, TTL};
 use crate::agent_cli::spec::CliSpec;

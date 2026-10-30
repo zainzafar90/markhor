@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_markdown::markdown_section;
 use crate::fake_rng::SeededRng;

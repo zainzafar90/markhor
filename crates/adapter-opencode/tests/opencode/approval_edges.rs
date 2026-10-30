@@ -1,14 +1,14 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus};
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus};
 
 use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fake_with, fast_timeouts};
 use crate::form::questions;
 use crate::steer::{hold, steer};
 
-const CANCEL: &str = "?message=Zenro%20can%27t%20answer%20questions%20yet";
+const CANCEL: &str = "?message=Markhor%20can%27t%20answer%20questions%20yet";
 
 fn approvals(events: &[AdapterEvent]) -> usize {
     events
@@ -75,7 +75,7 @@ async fn interrupt_denies_pending_approvals_then_interrupts() {
     assert!(rejected < interrupted, "reject must precede the interrupt");
     assert_eq!(
         fake.calls("POST", REPLY)[0]["body"],
-        json!({"decision": "reject", "message": "Denied in Zenro"})
+        json!({"decision": "reject", "message": "Denied in Markhor"})
     );
 }
 

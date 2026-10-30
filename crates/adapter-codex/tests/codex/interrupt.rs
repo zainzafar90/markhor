@@ -5,7 +5,7 @@ use serde_json::json;
 use crate::fake_codex::{
     FAKE_THREAD, collect, ended, fake, fast_timeouts, group_gone, process_gone, wait_for_text,
 };
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 const INTERRUPTED: AdapterEvent = AdapterEvent::Ended {
     status: TurnEndStatus::Interrupted,

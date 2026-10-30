@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { withDataDir } from "./bench-data-dir.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 
 const run = promisify(execFile);
 const GIT_TIMEOUT_MS = 900_000;
-const IDENTITY = ["-c", "user.name=Bench", "-c", "user.email=bench@zenro.invalid"];
+const IDENTITY = ["-c", "user.name=Bench", "-c", "user.email=bench@markhor.invalid"];
 
 export async function gitIn(repo: string, args: readonly string[]): Promise<void> {
   await run("git", ["-C", repo, ...IDENTITY, ...args], { timeout: GIT_TIMEOUT_MS });
@@ -31,7 +31,7 @@ export async function seedReadmeRepo(repo: string): Promise<void> {
 /* the server only opens folders under HOME */
 export type HomeDirs = { root: string; home: string; repo: string; dataDir: string };
 
-export type HomeWorld<Seeded> = HomeDirs & { server: ZenroServer; seeded: Seeded };
+export type HomeWorld<Seeded> = HomeDirs & { server: MarkhorServer; seeded: Seeded };
 
 export type HomeSetup<Seeded> = {
   seed(dirs: HomeDirs): Promise<Seeded>;

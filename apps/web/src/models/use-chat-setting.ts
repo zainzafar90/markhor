@@ -52,7 +52,7 @@ export function useChatSetting(
         session.reportUnauthorized();
       }
 
-      console.error("zenro: chat setting change failed", {
+      console.error("markhor: chat setting change failed", {
         conversationId,
         field,
         kind: result.kind,

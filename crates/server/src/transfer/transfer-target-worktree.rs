@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::ids::ConversationId;
-use zenro_contract::transfer_steps::FolderFacts;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::transfer_steps::FolderFacts;
 
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::git::repo::{branch_exists, current_branch};
@@ -15,7 +15,7 @@ pub struct Made {
     pub branch: String,
 }
 
-/* the chat's own branch name when it is free here, else a zenro one */
+/* the chat's own branch name when it is free here, else a markhor one */
 async fn local_branch(
     project: &Path,
     chat: ConversationId,

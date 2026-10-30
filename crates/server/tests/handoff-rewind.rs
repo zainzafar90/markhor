@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_contract::block::{BlockKind, ConversationList};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::json;
-use zenro_contract::block::{BlockKind, ConversationList};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::bookmark::block_id;
 use support::flow::{create_conversation, page};

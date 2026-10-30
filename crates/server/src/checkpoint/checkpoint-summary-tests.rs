@@ -1,4 +1,4 @@
-use zenro_contract::checkpoint::ChangeKind;
+use markhor_contract::checkpoint::ChangeKind;
 
 use super::{MAX_SUMMARY_FILES, Named, binary_paths, join_counts, parse_numstat, parse_status};
 

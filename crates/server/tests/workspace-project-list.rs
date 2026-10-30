@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project::ProjectList;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project::ProjectList;
 
 use support::flow::{journal, of_type};
 use support::server::TestServer;

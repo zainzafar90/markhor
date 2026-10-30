@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::RunNotice;
 
 use crate::context_window::compact_line;
 use crate::drive_state::{Driver, Outcome, Phase};
@@ -57,7 +57,7 @@ impl Driver {
 
         if !loaded {
             return stopped(TurnEnd::failed(
-                "pi did not load Zenro's reference guard, so reference folders would be writable",
+                "pi did not load Markhor's reference guard, so reference folders would be writable",
             ));
         }
 

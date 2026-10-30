@@ -8,7 +8,7 @@ import { git, gitBuffer } from "./shell-run.ts";
 import type { TaskSpec } from "./task-spec.ts";
 import { readTextIfExists, writeAtomic } from "./run-store.ts";
 
-export type RepoRoots = { work: string; zenroRoot: string };
+export type RepoRoots = { work: string; markhorRoot: string };
 
 const BENCH_IDENTITY = {
   GIT_AUTHOR_NAME: "agent-bench",
@@ -31,7 +31,7 @@ export async function sourceRepo(roots: RepoRoots, task: TaskSpec): Promise<stri
   if (task.source.kind === "local") {
     const path = task.source.path;
 
-    return isAbsolute(path) ? path : resolve(roots.zenroRoot, path);
+    return isAbsolute(path) ? path : resolve(roots.markhorRoot, path);
   }
 
   const name = createHash("sha256").update(task.source.url).digest("hex").slice(0, 16);

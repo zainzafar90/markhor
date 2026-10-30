@@ -1,9 +1,9 @@
 use std::time::Duration;
 
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
-use zenro_adapter_claude::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::EndReason;
+use markhor_adapter_claude::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::EndReason;
 
 /* long silence: only the frames end the turn */
 fn patient() -> Timeouts {

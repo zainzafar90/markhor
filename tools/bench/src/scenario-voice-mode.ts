@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { installFakeVoiceMode } from "./page-voice-mode.ts";
 import {
@@ -34,7 +34,7 @@ export type VoiceModeResult = {
 
 async function readThrough(page: Page, startsBefore: number): Promise<void> {
   await until(page, "the reply to be read and the mic to reopen", async () => {
-    await page.evaluate(() => window.zenroVoiceMode?.endSpeech());
+    await page.evaluate(() => window.markhorVoiceMode?.endSpeech());
 
     return (await counts(page)).starts > startsBefore;
   });
@@ -52,7 +52,7 @@ async function oneLoop(page: Page, posts: Posts, first: boolean): Promise<[numbe
   await emitWords(page, WORDS);
   await until(page, "the take to end", async () => (await counts(page)).stops > before.stops);
 
-  const stoppedAt = await page.evaluate(() => window.zenroVoiceMode?.stoppedAt.at(-1) ?? 0);
+  const stoppedAt = await page.evaluate(() => window.markhorVoiceMode?.stoppedAt.at(-1) ?? 0);
 
   await until(page, "the message to post", async () => posts.length > postsBefore);
 
@@ -63,7 +63,7 @@ async function oneLoop(page: Page, posts: Posts, first: boolean): Promise<[numbe
 
   const firstWord = await page.evaluate(
     ({ turn, speak }) => {
-      const fake = window.zenroVoiceMode;
+      const fake = window.markhorVoiceMode;
       const ended = fake?.turnEnds[turn];
       const spoke = fake?.speaks[speak]?.at;
 
@@ -109,7 +109,7 @@ async function micClosed(page: Page, cancelsBefore: number): Promise<boolean> {
     return (await bar.count()) === 0 || (await bar.getAttribute("data-phase")) === "off";
   });
 
-  const listeners = await page.evaluate(() => window.zenroVoiceMode?.listeners());
+  const listeners = await page.evaluate(() => window.markhorVoiceMode?.listeners());
 
   return listeners?.recognizer === 0;
 }
@@ -121,7 +121,7 @@ async function measure(page: Page, loops: number): Promise<VoiceModeResult> {
   await sleep(SETTLE_MS);
 
   const idleCounts = await counts(page);
-  const idleListeners = await page.evaluate(() => window.zenroVoiceMode?.listeners());
+  const idleListeners = await page.evaluate(() => window.markhorVoiceMode?.listeners());
   const idle = {
     starts: idleCounts.starts,
     speaks: idleCounts.speaks,
@@ -150,7 +150,7 @@ async function measure(page: Page, loops: number): Promise<VoiceModeResult> {
 
   const cancelsBeforeHide = (await counts(page)).cancels;
 
-  await page.evaluate(() => window.zenroVoiceMode?.hide());
+  await page.evaluate(() => window.markhorVoiceMode?.hide());
 
   return {
     sendAfterWindowMs,
@@ -165,7 +165,7 @@ async function measure(page: Page, loops: number): Promise<VoiceModeResult> {
 
 export async function runVoiceMode(
   browser: Browser,
-  live: ZenroServer,
+  live: MarkhorServer,
   loops: number,
 ): Promise<VoiceModeResult> {
   const chat = await createConversation(live, "Voice mode");

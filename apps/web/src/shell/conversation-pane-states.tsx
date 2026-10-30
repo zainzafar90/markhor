@@ -10,7 +10,7 @@ export function EmptyPane(props: {
 }): ReactElement {
   return (
     <>
-      <PaneHeader title="Zenro" onOpenDrawer={props.onOpenDrawer} />
+      <PaneHeader title="Markhor" onOpenDrawer={props.onOpenDrawer} />
       <StateArt art={EMPTY_FRAME} title="No chat open" className="pane-empty">
         <p>Start one with a local coding agent, or pick a project on the left.</p>
         <button type="button" className="button primary" onClick={props.onCreate}>

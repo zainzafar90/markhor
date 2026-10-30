@@ -1,8 +1,8 @@
 use std::slice::from_ref;
 
-use zenro_contract::block::ConversationStatus;
-use zenro_contract::conversation_outcome::LastRunOutcome;
-use zenro_contract::event::RunEndStatus;
+use markhor_contract::block::ConversationStatus;
+use markhor_contract::conversation_outcome::LastRunOutcome;
+use markhor_contract::event::RunEndStatus;
 
 use super::*;
 use crate::inbox::inbox_kit::{MINUTE, NOW, chat, snoozed_until, unread, waiting};

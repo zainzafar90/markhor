@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, QuestionAnswer, TurnEndStatus, TurnHandle};
+use markhor_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, QuestionAnswer, TurnEndStatus, TurnHandle};
-use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, next_event};
 
@@ -39,7 +39,7 @@ pub(crate) fn picked() -> Vec<AnswerItem> {
         AnswerItem {
             question_id: "q2".into(),
             labels: vec![],
-            other: Some("zenro".into()),
+            other: Some("markhor".into()),
         },
     ]
 }
@@ -92,7 +92,7 @@ async fn schema_questions_become_a_card_and_answers_reply_in_its_shape() {
             "id": 102,
             "result": { "answers": {
                 "q1": { "answers": ["Rust"] },
-                "q2": { "answers": ["zenro"] },
+                "q2": { "answers": ["markhor"] },
             } }
         })
     );
@@ -111,7 +111,7 @@ async fn a_skip_replies_with_the_skip_error() {
     assert_eq!(*ended(&collect(&mut handle).await), COMPLETED);
     assert_eq!(
         fake.sent()[4],
-        json!({ "id": 102, "error": { "code": -32000, "message": "Skipped in Zenro" } })
+        json!({ "id": 102, "error": { "code": -32000, "message": "Skipped in Markhor" } })
     );
 }
 
@@ -124,7 +124,7 @@ async fn off_schema_questions_are_declined_as_a_failed_tool_result() {
 
     assert_eq!(
         fake.sent()[4],
-        json!({ "id": 102, "error": { "code": -32000, "message": "Zenro can't answer questions yet" } })
+        json!({ "id": 102, "error": { "code": -32000, "message": "Markhor can't answer questions yet" } })
     );
     assert!(matches!(
         &events[2],
@@ -135,7 +135,7 @@ async fn off_schema_questions_are_declined_as_a_failed_tool_result() {
         AdapterEvent::ToolResult {
             tool_id: "ask-1".into(),
             is_error: true,
-            output: "Zenro can't answer questions yet".into(),
+            output: "Markhor can't answer questions yet".into(),
         }
     );
     assert_eq!(*ended(&events), COMPLETED);

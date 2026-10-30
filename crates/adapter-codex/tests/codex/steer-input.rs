@@ -1,8 +1,8 @@
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::{Adapter, AdapterError, TurnImage, TurnRequest};
+use markhor_contract::context_window::COMPACT_COMMAND;
+use markhor_contract::ids::NativeSessionId;
 use serde_json::json;
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::{Adapter, AdapterError, TurnImage, TurnRequest};
-use zenro_contract::context_window::COMPACT_COMMAND;
-use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_codex::{FAKE_THREAD, FakeCodex, collect, fake, fast_timeouts};
 use crate::steer::{delivered, steer, steer_lines, steered};

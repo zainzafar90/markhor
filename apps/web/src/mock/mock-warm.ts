@@ -1,5 +1,5 @@
-import type { ApiResult } from "../api/zenro-api.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { WarmChatsReply, WarmChatsSettings } from "../contract/warm-chats-contract.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
@@ -8,7 +8,10 @@ import { ok, type Run } from "./mock-reply.ts";
 const CAP_LIMIT = { two: 2, five: 5, unlimited: Number.POSITIVE_INFINITY } as const;
 
 /* newest completed run first, one per chat */
-export function mockWarmIds(events: readonly ZenroEvent[], settings: WarmChatsSettings): string[] {
+export function mockWarmIds(
+  events: readonly MarkhorEvent[],
+  settings: WarmChatsSettings,
+): string[] {
   if (!settings.enabled) {
     return [];
   }

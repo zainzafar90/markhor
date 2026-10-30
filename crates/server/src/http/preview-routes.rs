@@ -4,11 +4,11 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
-use zenro_contract::preview::{
+use markhor_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::preview::{
     GatewayState, OpenPreview, PreviewServers, PreviewSlotReply, PreviewSlots,
 };
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::local_only::local_only_gate;
@@ -151,7 +151,7 @@ async fn post_slot(
             return Err(ApiError::new(
                 Some(env),
                 ErrorCode::ConfirmRequired,
-                "Zenro did not start that server; confirm to open it",
+                "Markhor did not start that server; confirm to open it",
             ));
         }
     };

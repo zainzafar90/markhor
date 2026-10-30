@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrDetail, PrPatchReply } from "../contract/pull-request-detail-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";

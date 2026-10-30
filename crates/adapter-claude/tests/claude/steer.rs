@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnHandle};
+use markhor_contract::ids::CommandId;
+use markhor_contract::turn_input::SteerInput;
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnHandle};
-use zenro_contract::ids::CommandId;
-use zenro_contract::turn_input::SteerInput;
 
 use crate::fake_claude::{FakeClaude, collect, ended, fake, fast_timeouts, next_event};
 
@@ -176,5 +176,5 @@ async fn a_steer_the_agent_never_started_is_not_reported_delivered() {
 async fn capabilities_report_native_steer() {
     let fake = fake("replay", "text-turn.jsonl");
 
-    assert!(zenro_contract::adapter::Adapter::capabilities(&fake.adapter(fast_timeouts())).steer);
+    assert!(markhor_contract::adapter::Adapter::capabilities(&fake.adapter(fast_timeouts())).steer);
 }

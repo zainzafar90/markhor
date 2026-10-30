@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
+use markhor_contract::ids::ProjectId;
 use serde_json::{Value, json};
-use zenro_contract::ids::ProjectId;
 
 use crate::support::client::Client;
 use crate::support::workspace::{git, make_repo, new_chat, open_project, worktree_chat};

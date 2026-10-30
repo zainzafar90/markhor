@@ -4,14 +4,14 @@ export type StripShape = { nodes: number; marks: number; minPitchPx: number; ren
 
 declare global {
   interface Window {
-    zenroStrip?: Partial<StripPaint>;
+    markhorStrip?: Partial<StripPaint>;
   }
 }
 
 /* init script: chat ready, then the first painted mark */
 export function installStripProbe(): void {
   const seen: Partial<StripPaint> = {};
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!bench) {
     throw new Error("installProbe must run first");
@@ -39,7 +39,7 @@ export function installStripProbe(): void {
     });
   });
 
-  window.zenroStrip = seen;
+  window.markhorStrip = seen;
   observer.observe(document, { subtree: true, childList: true, attributes: true });
 }
 
@@ -68,7 +68,7 @@ export type StripWatch = { renders: number; markChanges: number };
 
 declare global {
   interface Window {
-    zenroStripWatch?: StripWatch;
+    markhorStripWatch?: StripWatch;
   }
 }
 
@@ -81,7 +81,7 @@ export function watchStripInPage(): void {
     throw new Error("no timeline strip");
   }
 
-  window.zenroStripWatch = watch;
+  window.markhorStripWatch = watch;
   new MutationObserver((records) => {
     const names = records.map((record) => record.attributeName);
 
@@ -102,7 +102,7 @@ export async function clickMarkInPage(index: number): Promise<MarkClick> {
   const marks = document.querySelectorAll<HTMLButtonElement>(".timeline-mark");
   const mark = marks[index < 0 ? marks.length + index : index];
   const transcript = document.querySelector(".transcript");
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!mark || !transcript || !bench) {
     throw new Error(`no timeline mark ${index} or bench probe`);

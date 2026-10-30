@@ -1,2 +1,2 @@
 {"type":"control_response","response":{"subtype":"success","request_id":"other","response":{}}}
-{"type":"control_response","response":{"subtype":"success","request_id":"zenro-commands","response":{"commands":[{"name":"compact","description":"Clear conversation history but keep a summary","argumentHint":"<optional instructions>"},{"name":"review-pr","description":"Review a pull request (project)","argumentHint":""}],"models":[]}}}
+{"type":"control_response","response":{"subtype":"success","request_id":"markhor-commands","response":{"commands":[{"name":"compact","description":"Clear conversation history but keep a summary","argumentHint":"<optional instructions>"},{"name":"review-pr","description":"Review a pull request (project)","argumentHint":""}],"models":[]}}}

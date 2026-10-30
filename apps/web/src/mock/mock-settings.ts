@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import { AGENT_SUPPORT, nativeControls } from "../controls/agent-controls.ts";
 import { modelIdProblem } from "../models/model-choices.ts";

@@ -1,4 +1,4 @@
-use zenro_contract::usage::Usage;
+use markhor_contract::usage::Usage;
 
 use crate::ending::TurnEnd;
 use crate::usage_segments::joined;

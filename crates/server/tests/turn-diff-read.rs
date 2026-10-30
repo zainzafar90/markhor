@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES};
 use serde_json::json;
-use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES};
 
 use support::checkpoint::{digest, rig, turn, two_turns, write};
 use support::turn_diff::{diff_ok, file, patch_of, paths, turn_diff, turns};
@@ -131,7 +131,7 @@ async fn unknown_turns_and_bad_ends_are_refused() {
     let dir = tempfile::tempdir().unwrap();
     let rig = rig(dir.path()).await;
     let (first, _) = two_turns(&rig).await;
-    let missing = turn_diff(&rig, zenro_contract::ids::RunId::new_v7(), "end").await;
+    let missing = turn_diff(&rig, markhor_contract::ids::RunId::new_v7(), "end").await;
     let garbage = turn_diff(&rig, first, "tomorrow").await;
 
     assert_eq!(error_code(&missing), "not_found");

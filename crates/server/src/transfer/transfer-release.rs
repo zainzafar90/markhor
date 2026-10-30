@@ -1,6 +1,6 @@
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer::TransferState;
-use zenro_contract::transfer_inbox::InboxState;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::transfer::TransferState;
+use markhor_contract::transfer_inbox::InboxState;
 
 use crate::op_error::OpError;
 use crate::server_app::App;

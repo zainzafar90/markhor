@@ -20,7 +20,7 @@ pub struct Spawned {
 }
 
 pub fn server_log() -> Result<PathBuf, String> {
-    Ok(home()?.join("Library/Logs/zenro/desktop-server.log"))
+    Ok(home()?.join("Library/Logs/markhor/desktop-server.log"))
 }
 
 /* Finder apps get launchd's PATH; agents need the user's */
@@ -67,7 +67,7 @@ fn login_path() -> Option<String> {
 
 fn command(local: &LocalServer, log: &Path) -> Result<Command, String> {
     if !local.binary.is_file() {
-        return Err(format!("no Zenro binary at {}", local.binary.display()));
+        return Err(format!("no Markhor binary at {}", local.binary.display()));
     }
 
     if !local.web_dir.join("index.html").is_file() {
@@ -158,7 +158,7 @@ pub fn start(local: &LocalServer) -> Result<Spawned, String> {
         Ok(Some(line)) if has_pair_token(&line) => {
             let origin = origin_of(&line)?;
 
-            log::info!("started own Zenro server {origin} (pid {})", child.id());
+            log::info!("started own Markhor server {origin} (pid {})", child.id());
             Ok(Spawned {
                 origin,
                 pair_url: line,
@@ -167,16 +167,19 @@ pub fn start(local: &LocalServer) -> Result<Spawned, String> {
         }
         Ok(Some(_)) => {
             terminate(child.id());
-            Err("Zenro printed no pairing link; stopped it".to_owned())
+            Err("Markhor printed no pairing link; stopped it".to_owned())
         }
         Ok(None) => {
             let _ = child.wait();
-            Err(format!("Zenro stopped before serving:\n{}", log_tail(&log)))
+            Err(format!(
+                "Markhor stopped before serving:\n{}",
+                log_tail(&log)
+            ))
         }
         Err(_) => {
             terminate(child.id());
             Err(format!(
-                "Zenro did not start in {} s; see {}",
+                "Markhor did not start in {} s; see {}",
                 START_TIMEOUT.as_secs(),
                 log.display()
             ))

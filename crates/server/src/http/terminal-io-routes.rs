@@ -6,13 +6,13 @@ use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
 use base64ct::{Base64, Encoding};
-use serde::Deserialize;
-use zenro_contract::ids::{EnvironmentId, TerminalId};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::{
+use markhor_contract::ids::{EnvironmentId, TerminalId};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::{
     MAX_INPUT_BYTES, ResizeTerminal, TerminalInput, TerminalInputReply,
 };
-use zenro_contract::write::OkReply;
+use markhor_contract::write::OkReply;
+use serde::Deserialize;
 
 use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;

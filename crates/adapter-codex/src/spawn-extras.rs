@@ -2,10 +2,10 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Stdio;
 
+use markhor_contract::account::config_env_var;
+use markhor_contract::agent_mcp::{MCP_SERVER_NAME, MCP_TOKEN_ENV, ORIGIN_VAR, TurnSpawn};
+use markhor_contract::harness::Harness;
 use tokio::process::Command;
-use zenro_contract::account::config_env_var;
-use zenro_contract::agent_mcp::{MCP_SERVER_NAME, MCP_TOKEN_ENV, ORIGIN_VAR, TurnSpawn};
-use zenro_contract::harness::Harness;
 
 const TOOL_TIMEOUT_SECS: u64 = 1_900;
 

@@ -1,6 +1,6 @@
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::project::ReferenceDir;
 
 use crate::fake_claude::{FakeClaude, collect, fake, fast_timeouts};
 

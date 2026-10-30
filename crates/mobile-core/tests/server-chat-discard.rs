@@ -6,8 +6,8 @@ mod kit;
 use std::sync::Arc;
 
 use kit::{Calls, pair, rows_of, start, until};
+use markhor_mobile::{ClientConfig, MarkhorClient, RowBody, SendResolution, SendState};
 use serde_json::json;
-use zenro_mobile::{ClientConfig, RowBody, SendResolution, SendState, ZenroClient};
 
 /* a phone that was killed with one unacknowledged send saved */
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -20,7 +20,7 @@ async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
 
     client.suspend();
 
-    let held = zenro_contract::ids::CommandId::new_v7().to_string();
+    let held = markhor_contract::ids::CommandId::new_v7().to_string();
     let saved =
         serde_json::from_str::<serde_json::Value>(vault.0.lock().unwrap().as_deref().unwrap())
             .unwrap();
@@ -33,11 +33,11 @@ async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
     drop(client);
 
     let config = ClientConfig {
-        user_agent: "Zenro/test".into(),
+        user_agent: "Markhor/test".into(),
         cache_dir: cache.path().to_str().unwrap().into(),
         allow_loopback_http: true,
     };
-    let relaunched = ZenroClient::new(config, vault, Arc::new(Calls::default())).unwrap();
+    let relaunched = MarkhorClient::new(config, vault, Arc::new(Calls::default())).unwrap();
 
     relaunched.resume();
     until("the chat in the list", || {
@@ -46,7 +46,7 @@ async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
     .await;
 
     let chat = relaunched.open_chat(target.clone()).unwrap();
-    let state_of = |chat: &zenro_mobile::ChatHandle| {
+    let state_of = |chat: &markhor_mobile::ChatHandle| {
         rows_of(chat).iter().find_map(|row| match &row.body {
             RowBody::User {
                 state, command_id, ..

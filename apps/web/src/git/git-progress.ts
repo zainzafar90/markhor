@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { GitProgress } from "../contract/git-action-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { gitProgressKey } from "../environments/env-query-keys.ts";
 
 export type ProgressNote = { progress: GitProgress; seq: number; atMs: number };
@@ -30,7 +30,7 @@ export function progressLabel(note: ProgressNote | null, nowMs: number): string 
 export function applyGitProgress(
   client: QueryClient,
   envKey: string,
-  event: Extract<ZenroEvent, { type: "git.progress" }>,
+  event: Extract<MarkhorEvent, { type: "git.progress" }>,
 ): void {
   const conversationId = event.conversation_id;
 

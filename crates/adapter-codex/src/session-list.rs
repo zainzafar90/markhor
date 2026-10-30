@@ -1,10 +1,10 @@
 use std::io;
 use std::path::Path;
 
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
-use zenro_contract::session_lines::{HEAD_BYTES, first_line, head_bytes};
-use zenro_contract::session_store::{
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
+use markhor_contract::session_lines::{HEAD_BYTES, first_line, head_bytes};
+use markhor_contract::session_store::{
     FolderMatch, OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery,
 };
 

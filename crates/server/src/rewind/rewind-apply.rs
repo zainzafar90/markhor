@@ -1,7 +1,7 @@
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::rewind::{RewindReply, RewindRequest, Rewound};
 use rusqlite::Connection;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::rewind::{RewindReply, RewindRequest, Rewound};
 
 use crate::checkpoint::restore_purpose::RestorePurpose;
 use crate::handoff::rewind::divider_floor;
@@ -66,7 +66,7 @@ pub async fn rewind(
 
     rewinds
         .barriers
-        .reach(zenro_adapter_fake::Point::AfterSessionRead)
+        .reach(markhor_adapter_fake::Point::AfterSessionRead)
         .await;
 
     let cut = match plan_cut(rewinds, &facts).await {

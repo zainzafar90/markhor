@@ -7,7 +7,7 @@ use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 
-use support::binary::{spawn_zenro_with, zenro_exit};
+use support::binary::{markhor_exit, spawn_markhor_with};
 use support::client::{Client, HttpReply};
 
 const PEER: &str = "https://mac.tail1234.ts.net";
@@ -65,7 +65,7 @@ async fn a_peer_origin_reaches_the_api_and_event_stream_with_its_token() {
         "--dev-origin",
         DEV,
     ];
-    let server = spawn_zenro_with(dir.path(), &args, &[]).await;
+    let server = spawn_markhor_with(dir.path(), &args, &[]).await;
     let client = &server.client;
 
     for path in ["/v1/environment", "/v1/events?after=0"] {
@@ -94,7 +94,7 @@ async fn a_peer_origin_reaches_the_api_and_event_stream_with_its_token() {
 async fn origins_not_listed_get_no_cors_grant() {
     let dir = tempfile::tempdir().unwrap();
     let args = ["--harness", "fake", "--peer-origin", PEER];
-    let server = spawn_zenro_with(dir.path(), &args, &[]).await;
+    let server = spawn_markhor_with(dir.path(), &args, &[]).await;
     let client = &server.client;
 
     for other in [
@@ -141,7 +141,7 @@ async fn malformed_peer_origins_refuse_to_start() {
         "https://mac.ts.net:443",
     ] {
         let args = ["--harness", "fake", "--peer-origin", bad];
-        let (status, stderr) = zenro_exit(dir.path(), &args).await;
+        let (status, stderr) = markhor_exit(dir.path(), &args).await;
 
         assert!(!status.success(), "{bad}");
         assert!(stderr.contains("--peer-origin"), "{bad}: {stderr}");

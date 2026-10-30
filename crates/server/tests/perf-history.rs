@@ -4,11 +4,11 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::block::BlockPage;
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::block::BlockPage;
+use markhor_contract::command::CommandStatus;
 
-use support::binary::{rss_kib, spawn_zenro};
+use support::binary::{rss_kib, spawn_markhor};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::seed::{MESSAGES, p95, seed_history};
 use support::server::TestServer;
@@ -16,7 +16,7 @@ use support::server::TestServer;
 const SAMPLES: usize = 300;
 
 #[tokio::test]
-#[ignore = "perf gate: cargo test -p zenro-server --release --test perf-history -- --ignored --nocapture"]
+#[ignore = "perf gate: cargo test -p markhor-server --release --test perf-history -- --ignored --nocapture"]
 async fn recent_page_p95_on_50k_messages() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -58,10 +58,10 @@ async fn recent_page_p95_on_50k_messages() {
 }
 
 #[tokio::test]
-#[ignore = "perf gate: cargo test -p zenro-server --release --test perf-history -- --ignored --nocapture"]
+#[ignore = "perf gate: cargo test -p markhor-server --release --test perf-history -- --ignored --nocapture"]
 async fn rss_with_five_idle_conversations() {
     let dir = tempfile::tempdir().unwrap();
-    let binary = spawn_zenro(dir.path()).await;
+    let binary = spawn_markhor(dir.path()).await;
     let client = binary.client.clone();
 
     for index in 0..5 {

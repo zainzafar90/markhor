@@ -13,6 +13,7 @@ pub fn cors_layer(origins: &[HeaderValue]) -> CorsLayer {
             header::AUTHORIZATION,
             header::CONTENT_TYPE,
             HeaderName::from_static("last-event-id"),
+            HeaderName::from_static("x-markhor-worktrees"),
             HeaderName::from_static("x-zenro-worktrees"),
         ])
         .expose_headers([header::RETRY_AFTER])
@@ -110,7 +111,7 @@ mod tests {
     fn origins_must_be_exact_scheme_host_port() {
         for good in [
             "http://localhost:5173",
-            "https://zenro-vps.tail1234.ts.net",
+            "https://markhor-vps.tail1234.ts.net",
             "http://100.101.102.103:7420",
             "http://[fd7a:115c:a1e0::1]:7420",
         ] {

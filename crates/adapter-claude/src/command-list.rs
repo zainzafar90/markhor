@@ -1,15 +1,15 @@
 use std::path::Path;
 
+use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
-use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use zenro_contract::agent_commands::{AgentCommand, AgentCommandKind};
 
 use crate::claude_binary::resolve_binary;
 use crate::refresh_lock::RefreshLock;
 
-const REQUEST_ID: &str = "zenro-commands";
+const REQUEST_ID: &str = "markhor-commands";
 #[path = "command-probe.rs"]
 mod probe;
 
@@ -100,7 +100,7 @@ mod tests {
     fn only_our_handshake_answer_counts_and_names_lose_their_slash() {
         let other =
             r#"{"type":"control_response","response":{"request_id":"x","subtype":"success"}}"#;
-        let ours = r#"{"type":"control_response","response":{"subtype":"success","request_id":"zenro-commands","response":{"commands":[{"name":"/review","description":"Review"},{"name":"compact","description":""},{"name":""}]}}}"#;
+        let ours = r#"{"type":"control_response","response":{"subtype":"success","request_id":"markhor-commands","response":{"commands":[{"name":"/review","description":"Review"},{"name":"compact","description":""},{"name":""}]}}}"#;
         let commands = parse_answer(ours).unwrap().unwrap();
 
         assert!(parse_answer(other).is_none());
@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn a_refused_handshake_is_a_failure_not_an_empty_list() {
-        let refused = r#"{"type":"control_response","response":{"subtype":"error","request_id":"zenro-commands","error":"bad"}}"#;
+        let refused = r#"{"type":"control_response","response":{"subtype":"error","request_id":"markhor-commands","error":"bad"}}"#;
 
         assert!(parse_answer(refused).unwrap().is_err());
     }

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
 import type { ReusableList } from "../../contract/worktree-edit-contract.ts";
 import type {

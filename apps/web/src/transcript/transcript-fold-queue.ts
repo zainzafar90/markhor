@@ -1,11 +1,11 @@
 import type { Block } from "../contract/block-contract.ts";
 import { userBlockId } from "../contract/block-ids.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get">;
 
-type QueueEvent = Extract<ZenroEvent, { type: "command.edited" | "queue.reordered" }>;
+type QueueEvent = Extract<MarkhorEvent, { type: "command.edited" | "queue.reordered" }>;
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 

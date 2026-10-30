@@ -1,5 +1,5 @@
 [bindings.kotlin]
-package_name = "local.zenro.mobile.core"
+package_name = "local.markhor.mobile.core"
 
 [bindings.kotlin.rename]
 "CoreError.Rejected.message" = "detail"

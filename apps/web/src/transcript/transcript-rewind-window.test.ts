@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { fillerTurns, seedConversation } from "../mock/mock-seed.ts";
 import { createTranscriptStore } from "./transcript-store.ts";
@@ -18,7 +18,7 @@ test("an older history window folds and unhides when another device rewinds", as
   await store.loadAround(20);
 
   const before = store.blocks.order();
-  const event: ZenroEvent = {
+  const event: MarkhorEvent = {
     environment_id: "e",
     journal_generation: 1,
     seq: store.appliedSeq() + 1,

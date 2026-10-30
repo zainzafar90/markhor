@@ -53,10 +53,10 @@ mod tests {
     #[test]
     fn https_ssh_and_scp_forms_of_one_repo_share_a_key() {
         let keys: Vec<_> = [
-            "https://github.com/z/zenro.git",
-            "ssh://git@github.com/z/zenro",
-            "git@GitHub.com:z/zenro.git",
-            "https://user:token@github.com:443/z/zenro/",
+            "https://github.com/z/markhor.git",
+            "ssh://git@github.com/z/markhor",
+            "git@GitHub.com:z/markhor.git",
+            "https://user:token@github.com:443/z/markhor/",
         ]
         .into_iter()
         .map(remote_key)
@@ -64,19 +64,19 @@ mod tests {
 
         assert!(
             keys.iter()
-                .all(|key| key.as_deref() == Some("github.com/z/zenro"))
+                .all(|key| key.as_deref() == Some("github.com/z/markhor"))
         );
     }
 
     #[test]
     fn different_repos_and_hosts_never_share_a_key() {
         assert_ne!(
-            remote_key("https://github.com/z/zenro"),
+            remote_key("https://github.com/z/markhor"),
             remote_key("https://github.com/z/other")
         );
         assert_ne!(
-            remote_key("https://github.com/z/zenro"),
-            remote_key("https://gitlab.com/z/zenro")
+            remote_key("https://github.com/z/markhor"),
+            remote_key("https://gitlab.com/z/markhor")
         );
     }
 

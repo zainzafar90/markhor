@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 use std::time::Duration;
 
-use zenro_contract::ids::{ProjectId, WorktreeId};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{KeepReason, RemoveOutcome, Worktree, WorktreeState};
-use zenro_contract::worktree_cleanup::{
+use markhor_contract::ids::{ProjectId, WorktreeId};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{KeepReason, RemoveOutcome, Worktree, WorktreeState};
+use markhor_contract::worktree_cleanup::{
     CleanupKept, CleanupReason, CleanupRemoved, CleanupReport, CleanupSkipped,
 };
 

@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::block::BlockKind;
+use markhor_contract::handoff::SwitchKind;
 use serde_json::json;
-use zenro_contract::block::BlockKind;
-use zenro_contract::handoff::SwitchKind;
 
 use support::flow::create_conversation;
 use support::handoff::{dividers, pick, pick_fresh, say, start};

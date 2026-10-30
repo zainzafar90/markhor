@@ -1,6 +1,6 @@
-{"id":100,"method":"item/commandExecution/requestApproval","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"call-1","command":"touch zenro-approval-test","cwd":"/w","startedAtMs":1}}
+{"id":100,"method":"item/commandExecution/requestApproval","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"call-1","command":"touch markhor-approval-test","cwd":"/w","startedAtMs":1}}
 WAIT
 {"method":"serverRequest/resolved","params":{"threadId":"{{thread}}","requestId":100}}
-{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call-1","command":"touch zenro-approval-test","cwd":"/w","status":"inProgress"}}}
-{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call-1","command":"touch zenro-approval-test","cwd":"/w","status":"completed","exitCode":0,"aggregatedOutput":""}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call-1","command":"touch markhor-approval-test","cwd":"/w","status":"inProgress"}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call-1","command":"touch markhor-approval-test","cwd":"/w","status":"completed","exitCode":0,"aggregatedOutput":""}}}
 {"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}

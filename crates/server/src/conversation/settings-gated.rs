@@ -1,6 +1,6 @@
+use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
+use markhor_contract::ids::ConversationId;
 use rusqlite::Connection;
-use zenro_contract::chat_settings::{ChatSettings, ChatSettingsReply};
-use zenro_contract::ids::ConversationId;
 
 use crate::conversation::settings::{apply_settings, change_settings};
 use crate::conversation::settings_stored::stored_settings;

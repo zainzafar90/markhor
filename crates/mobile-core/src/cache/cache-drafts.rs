@@ -24,7 +24,7 @@ impl DraftStore {
             let worker = Arc::clone(&inner);
 
             if std::thread::Builder::new()
-                .name("zenro-drafts".to_owned())
+                .name("markhor-drafts".to_owned())
                 .spawn(move || worker.run())
                 .is_err()
             {

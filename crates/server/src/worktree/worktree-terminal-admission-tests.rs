@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use zenro_contract::ids::TerminalId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::OpenTerminal;
+use markhor_contract::ids::TerminalId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::OpenTerminal;
 
 use crate::terminal::open::open_terminal;
 use crate::worktree::move_test_world::world;

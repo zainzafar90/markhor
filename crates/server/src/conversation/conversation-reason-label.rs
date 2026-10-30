@@ -1,4 +1,4 @@
-use zenro_contract::event::RunEndStatus;
+use markhor_contract::event::RunEndStatus;
 
 /* the stored text only picks a class and is never shown */
 fn error_class(error: &str) -> &'static str {

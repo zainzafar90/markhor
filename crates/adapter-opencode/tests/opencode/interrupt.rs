@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 use serde_json::json;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_opencode::{
     collect, ended, fake, fake_with, fast_timeouts, group_gone, process_gone, wait_for_text,

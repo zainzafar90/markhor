@@ -1,9 +1,9 @@
-use rusqlite::params;
-use zenro_contract::chat_group::{
+use markhor_contract::chat_group::{
     DiscardedGroupChat, GroupMemberState, KeepGroupChat, KeepGroupReply,
 };
-use zenro_contract::ids::GroupId;
-use zenro_contract::write::ArchiveConversation;
+use markhor_contract::ids::GroupId;
+use markhor_contract::write::ArchiveConversation;
+use rusqlite::params;
 
 use crate::conversation::archive::archive_conversation;
 use crate::fan_out::rows::find_group;
@@ -28,7 +28,7 @@ pub async fn keep_group_chat(
             let Some(view) = group_view(tx, group)? else {
                 return Err(OpError::not_found("group not found"));
             };
-            let started = |member: &&zenro_contract::chat_group::GroupMemberView| {
+            let started = |member: &&markhor_contract::chat_group::GroupMemberView| {
                 member.state == GroupMemberState::Started
             };
 

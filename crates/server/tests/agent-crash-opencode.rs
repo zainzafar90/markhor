@@ -4,11 +4,11 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_adapter_opencode::prompt_message_id;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use zenro_adapter_opencode::prompt_message_id;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
 
 use support::agent_crash::{
     AgentRun, adapter_fixture, assert_settled, crash_agent, dispatched_run_id, read_lines,
@@ -96,7 +96,7 @@ impl Rig {
             data: self.data.path(),
             harness: "opencode",
             env: (
-                "ZENRO_OPENCODE_BIN",
+                "MARKHOR_OPENCODE_BIN",
                 adapter_fixture("adapter-opencode", "fake-opencode.py"),
             ),
             extra_env: None,

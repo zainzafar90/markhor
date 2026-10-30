@@ -1,5 +1,5 @@
 {
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "error": "hub_only",
-  "message": "only the hub may do this; on this machine run: zenro device hub d1 on"
+  "message": "only the hub may do this; on this machine run: markhor device hub d1 on"
 }

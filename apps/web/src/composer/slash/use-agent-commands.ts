@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { failureMessage } from "../../api/zenro-api.ts";
+import { failureMessage } from "../../api/markhor-api.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { AgentCommandsReply } from "../../contract/agent-commands-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
@@ -11,7 +11,7 @@ export type { AgentCommandList } from "./agent-command-list.ts";
 /* the server caches as long; a folder change refetches */
 const FRESH_MS = 5 * 60_000;
 
-/* read when the chat opens; zenro rows never wait */
+/* read when the chat opens; markhor rows never wait */
 export function useAgentCommands(conversationId: string, folder: string): AgentCommandList {
   const session = useAppSession();
   const query = useQuery({

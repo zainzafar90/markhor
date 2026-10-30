@@ -2,9 +2,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::{WarmRelease, released};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::warm::{WarmRelease, released};
 
 use crate::store::handle::Store;
 use crate::sync::poison_lock::lock;

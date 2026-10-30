@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::terminal::EndReason;
+use markhor_contract::terminal::EndReason;
 
 use crate::terminal::ring::Read;
 use crate::terminal::session_input::InputError;

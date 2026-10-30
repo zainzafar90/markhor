@@ -56,7 +56,7 @@ export function useAgentSwitch(store: TranscriptStore): AgentSwitch {
       session.reportUnauthorized();
     }
 
-    console.error("zenro: agent switch failed", { chat, kind: result.kind });
+    console.error("markhor: agent switch failed", { chat, kind: result.kind });
 
     const failure = switchFailure(result);
 

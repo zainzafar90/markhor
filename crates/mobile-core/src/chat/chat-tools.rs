@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use zenro_contract::block::{Block, BlockKind};
+use markhor_contract::block::{Block, BlockKind};
 
 /* ported from apps/web tool-summary.ts */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

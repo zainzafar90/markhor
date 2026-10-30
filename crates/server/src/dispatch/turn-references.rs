@@ -1,5 +1,5 @@
-use zenro_contract::adapter::TurnImage;
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::TurnImage;
+use markhor_contract::project::ReferenceDir;
 
 use crate::attachment::claim::{turn_files, with_files};
 use crate::attachment::files::AttachmentDir;
@@ -70,7 +70,7 @@ pub fn with_reference_lines(references: &[ReferenceDir], text: String) -> String
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::project::ReferenceDir;
+    use markhor_contract::project::ReferenceDir;
 
     use super::with_reference_lines;
 

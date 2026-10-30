@@ -1,9 +1,9 @@
 use std::process::ExitStatus;
 use std::time::Duration;
 
+use markhor_contract::stderr_tail::{StderrTail, drain_stderr, exit_text};
 use tokio::process::ChildStderr;
 use tokio::task::JoinHandle;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr, exit_text};
 
 use crate::ending::TurnEnd;
 

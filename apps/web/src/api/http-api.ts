@@ -40,12 +40,12 @@ import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
-import { PAGE_LIMIT, type ZenroApi } from "./zenro-api.ts";
+import { PAGE_LIMIT, type MarkhorApi } from "./markhor-api.ts";
 
 /* blobs are opaque text, not contract JSON */
 const plainText: Decode<string> = (text) => ({ ok: true, value: text });
 
-export function createHttpApi(options: HttpApiOptions): ZenroApi {
+export function createHttpApi(options: HttpApiOptions): MarkhorApi {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
   const call = createHttpCall(options, fetcher);
   const id = encodeURIComponent;

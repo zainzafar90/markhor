@@ -23,7 +23,7 @@ export function WindowCaptureButton(props: {
       props.onFiles([await captureWindow(Date.now())]);
     } catch (error) {
       if (!isCaptureCancel(error)) {
-        console.warn("zenro: window capture failed", error);
+        console.warn("markhor: window capture failed", error);
         props.onNotice(
           `Screenshot not taken: ${error instanceof Error ? error.message : String(error)}`,
         );

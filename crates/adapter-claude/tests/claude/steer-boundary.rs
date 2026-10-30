@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_claude::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::usage::TokenCounts;
+use markhor_adapter_claude::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::usage::TokenCounts;
 
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
 use crate::steer::{delivered, steer, steer_fake, wait_for};
@@ -103,7 +103,7 @@ async fn a_quiet_agent_releases_the_held_end_and_leaves_the_steer_undelivered() 
     fake.env("FAKE_CLAUDE_STEER", "quiet");
 
     let request = fake.request(false, None);
-    let request = zenro_contract::adapter::TurnRequest {
+    let request = markhor_contract::adapter::TurnRequest {
         keep_warm: true,
         cut: None,
         spawn: Default::default(),

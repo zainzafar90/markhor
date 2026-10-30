@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use support::recovery::database;
 use support::server::TestServer;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 fn has_table(conn: &rusqlite::Connection) -> bool {
     conn.query_row(
@@ -61,7 +61,7 @@ async fn upgrading_a_populated_v47_keeps_every_row() {
         &client,
         chat,
         command,
-        zenro_contract::command::CommandStatus::Completed,
+        markhor_contract::command::CommandStatus::Completed,
     )
     .await;
     server.stop();

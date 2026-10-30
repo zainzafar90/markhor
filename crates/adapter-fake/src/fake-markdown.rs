@@ -103,7 +103,7 @@ fn code(rng: &mut SeededRng, index: usize) -> String {
             "```rust\npub fn {name}_limit({other}: &[u64]) -> Result<u64, String> {{\n    let total: u64 = {other}.iter().sum();\n\n    if total > {limit} {{\n        return Err(format!(\"{name} over {limit}: {{total}}\"));\n    }}\n\n    Ok(total)\n}}\n```"
         ),
         _ => format!(
-            "```bash\nset -euo pipefail\ncargo test -p zenro-{name} -- --nocapture\nfor run in $(seq 1 {limit}); do\n  curl -sf \"http://127.0.0.1:7420/v1/{other}?run=$run\" > /dev/null\ndone\n```"
+            "```bash\nset -euo pipefail\ncargo test -p markhor-{name} -- --nocapture\nfor run in $(seq 1 {limit}); do\n  curl -sf \"http://127.0.0.1:7420/v1/{other}?run=$run\" > /dev/null\ndone\n```"
         ),
     }
 }

@@ -1,8 +1,8 @@
+use markhor_contract::command::{CommandKind, SubmitCommand};
+use markhor_contract::context_window::is_compact_command;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
 use rusqlite::Connection;
-use zenro_contract::command::{CommandKind, SubmitCommand};
-use zenro_contract::context_window::is_compact_command;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
 
 use crate::handoff::brief::Built;
 use crate::handoff::build::prepare;

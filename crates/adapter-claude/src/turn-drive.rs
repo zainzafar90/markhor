@@ -1,7 +1,7 @@
+use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
 use serde_json::Value;
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
 
 use super::Channels;
 use crate::adapter::Timeouts;
@@ -38,7 +38,7 @@ pub(super) async fn drive_prompt(
         events.clone(),
         channels,
         timeouts,
-        format!("zenro-interrupt-{}", request.run_id),
+        format!("markhor-interrupt-{}", request.run_id),
         Approvals::new(process.guard.clone()),
     );
 

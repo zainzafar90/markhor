@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { PreviewSlot } from "../contract/preview-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
@@ -149,6 +149,6 @@ async function closeSlot(call: Promise<ApiResult<OkReply>>): Promise<void> {
   const result = await call;
 
   if (result.kind !== "ok") {
-    console.warn("zenro: preview slot not closed; the server will close it when idle");
+    console.warn("markhor: preview slot not closed; the server will close it when idle");
   }
 }

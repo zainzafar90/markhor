@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::chat_find::ChatFindResults;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::chat_find::ChatFindResults;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::flow::{create_conversation, page, send_new, wait_status};

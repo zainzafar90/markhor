@@ -1,9 +1,9 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::Adapter;
-use zenro_contract::context_window::COMPACT_COMMAND;
-use zenro_contract::ids::{NativeSessionId, RunId};
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::context_window::COMPACT_COMMAND;
+use markhor_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fast_timeouts};
 

@@ -1,5 +1,5 @@
+use markhor_contract::turn_input::SteerInput;
 use tokio::sync::mpsc;
-use zenro_contract::turn_input::SteerInput;
 
 /* steers from the server for one turn */
 #[derive(Debug, Default)]

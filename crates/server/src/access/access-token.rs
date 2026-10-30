@@ -68,7 +68,7 @@ pub fn load_existing_token(data_dir: &Path) -> Result<AccessToken, String> {
 
     if !path.exists() {
         return Err(format!(
-            "{} has no token yet; start zenro serve once to create it",
+            "{} has no token yet; start markhor serve once to create it",
             data_dir.display()
         ));
     }

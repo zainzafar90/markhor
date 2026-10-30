@@ -1,5 +1,5 @@
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::chat_settings::ChatSettings;
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::chat_settings::ChatSettings;
 
 /* None: nothing differs from the agent's own start */
 pub fn settings_from_picks(

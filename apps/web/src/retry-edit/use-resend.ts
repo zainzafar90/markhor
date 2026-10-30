@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { Block } from "../contract/block-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";

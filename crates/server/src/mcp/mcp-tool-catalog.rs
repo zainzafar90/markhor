@@ -16,7 +16,7 @@ pub struct ToolSpec {
 pub const TOOLS: [ToolSpec; 10] = [
     ToolSpec {
         name: "whoami",
-        description: "Your own chat, project, agent and model in Zenro.",
+        description: "Your own chat, project, agent and model in Markhor.",
         read_only: true,
         schema: none,
     },

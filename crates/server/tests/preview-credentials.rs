@@ -4,17 +4,17 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 
 use support::client::Client;
-use support::hub::{dir, zenro};
+use support::hub::{dir, markhor};
 use support::preview_world::{Dev, gateway, get_with_cookie, sign_in, wait_listed};
 use support::server::TestServer;
 use support::terminal::chat;
 use support::terminal_world::{device, server};
 
 #[tokio::test]
-async fn a_preview_cookie_is_not_a_zenro_credential_and_the_api_ignores_it() {
+async fn a_preview_cookie_is_not_a_markhor_credential_and_the_api_ignores_it() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
     let client = server.client();
@@ -117,7 +117,7 @@ async fn revoking_a_device_ends_its_preview_cookie_within_five_seconds() {
     let port = slot.slot.gateway_port;
     let before = get_with_cookie(port, "/", &cookie).await;
 
-    zenro(&[
+    markhor(&[
         "device",
         "revoke",
         &phone.id,

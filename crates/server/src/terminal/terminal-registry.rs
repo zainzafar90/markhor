@@ -2,11 +2,11 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::{EndReason, TerminalInfo};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::{EndReason, TerminalInfo};
 
 use crate::op_error::OpError;
 use crate::store::handle::Store;

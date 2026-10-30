@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
+use markhor_contract::ids::RunId;
+use markhor_contract::reconcile::Reconciled;
 use uuid::Uuid;
-use zenro_contract::ids::RunId;
-use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
 use crate::steer_uuid::steer_uuid;
@@ -37,7 +37,7 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
                 if ours {
                     steer_unanswered = true;
                 } else {
-                    return unknown("an input Zenro did not send follows the turn");
+                    return unknown("an input Markhor did not send follows the turn");
                 }
             }
             EntryKind::User { answered, .. } => {

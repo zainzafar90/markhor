@@ -1,4 +1,4 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::approval::{calls_eventually, wait_for_approval};
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts};

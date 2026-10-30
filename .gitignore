@@ -8,7 +8,7 @@ tools/agent-bench/results/
 apps/desktop/src-tauri/gen/
 
 # mobile apps
-apps/ios/Zenro/Generated/
+apps/ios/Markhor/Generated/
 apps/ios/build/
 apps/android/.gradle/
 apps/android/build/

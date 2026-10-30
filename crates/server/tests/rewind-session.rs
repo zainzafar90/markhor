@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use serde_json::Value;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{send_new, wait_status};

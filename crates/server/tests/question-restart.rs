@@ -2,12 +2,12 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE, Script, sample_questions};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, QuestionId};
-use zenro_contract::question::QuestionStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE, Script, sample_questions};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId, QuestionId};
+use markhor_contract::question::QuestionStatus;
 
-use support::binary::spawn_zenro;
+use support::binary::spawn_markhor;
 use support::client::Client;
 use support::control::starts_of;
 use support::flow::{
@@ -77,7 +77,7 @@ async fn an_in_process_crash_expires_the_pending_question_at_boot() {
 #[tokio::test]
 async fn kill_9_with_a_pending_question_expires_it_after_boot() {
     let dir = tempfile::tempdir().unwrap();
-    let mut first = spawn_zenro(dir.path()).await;
+    let mut first = spawn_markhor(dir.path()).await;
     let client = first.client.clone();
     let conversation = create_conversation(&client).await;
     let command = send_new(&client, conversation, &format!("{QUESTION_DIRECTIVE} go")).await;
@@ -86,7 +86,7 @@ async fn kill_9_with_a_pending_question_expires_it_after_boot() {
     wait_status(&client, conversation, command, CommandStatus::Running).await;
     first.child.kill().await.unwrap();
 
-    let second = spawn_zenro(dir.path()).await;
+    let second = spawn_markhor(dir.path()).await;
 
     assert_recovered(&second.client, conversation, command, question_id).await;
 }

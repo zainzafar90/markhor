@@ -1,5 +1,5 @@
 import type { HttpCall } from "../api/http-call.ts";
-import type { ApiResult, StopStream } from "../api/zenro-api.ts";
+import type { ApiResult, StopStream } from "../api/markhor-api.ts";
 import type { TerminalApi, TerminalConnection } from "./terminal-api.ts";
 
 const NO_STOP: StopStream = () => undefined;
@@ -13,7 +13,7 @@ export function createLazyTerminalApi(call: HttpCall, connection: TerminalConnec
       .then((module) => module.createHttpTerminalApi(call, connection))
       .catch((error: unknown) => {
         loading = null;
-        console.error("zenro: terminal client failed to load", error);
+        console.error("markhor: terminal client failed to load", error);
         throw error;
       });
 

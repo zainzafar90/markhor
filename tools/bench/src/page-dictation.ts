@@ -8,9 +8,9 @@ export type FakeSpeech = {
 
 declare global {
   interface Window {
-    zenroSpeech?: FakeSpeech;
-    zenroPressAt?: number;
-    zenroReleaseAt?: number;
+    markhorSpeech?: FakeSpeech;
+    markhorPressAt?: number;
+    markhorReleaseAt?: number;
   }
 }
 
@@ -59,9 +59,9 @@ export function installFakeSpeech(): void {
       nativeClear(id);
     },
   });
-  window.addEventListener("pointerdown", (event) => (window.zenroPressAt = event.timeStamp), true);
-  window.addEventListener("pointerup", (event) => (window.zenroReleaseAt = event.timeStamp), true);
-  Object.defineProperty(window, "__zenroShell", {
+  window.addEventListener("pointerdown", (event) => (window.markhorPressAt = event.timeStamp), true);
+  window.addEventListener("pointerup", (event) => (window.markhorReleaseAt = event.timeStamp), true);
+  Object.defineProperty(window, "__markhorShell", {
     value: {
       dictation: {
         start() {
@@ -93,7 +93,7 @@ export function installFakeSpeech(): void {
       },
     },
   });
-  window.zenroSpeech = {
+  window.markhorSpeech = {
     calls,
     emit,
     alive: () => ({ listeners: listeners.size, ticks: ticks.size }),
@@ -102,8 +102,8 @@ export function installFakeSpeech(): void {
 
 /* ms from the pointer going down to the Listening strip painted */
 export async function listeningPainted(): Promise<number> {
-  const bench = window.zenroBench;
-  const pressedAt = window.zenroPressAt;
+  const bench = window.markhorBench;
+  const pressedAt = window.markhorPressAt;
 
   if (!bench || pressedAt === undefined) {
     throw new Error("no bench probe or no pointerdown seen");
@@ -122,8 +122,8 @@ export async function listeningPainted(): Promise<number> {
 
 /* ms from the pointer coming up to the words painted in the box */
 export async function wordsPainted(expected: string): Promise<number> {
-  const bench = window.zenroBench;
-  const releasedAt = window.zenroReleaseAt;
+  const bench = window.markhorBench;
+  const releasedAt = window.markhorReleaseAt;
   const box = document.querySelector<HTMLTextAreaElement>(".composer-input");
 
   if (!bench || releasedAt === undefined || !box) {
@@ -146,7 +146,7 @@ export async function streamPartials(options: {
   perSecond: number;
   seconds: number;
 }): Promise<{ changes: number; sent: number; windowMs: number }> {
-  const speech = window.zenroSpeech;
+  const speech = window.markhorSpeech;
   const strip = document.querySelector('[data-testid="dictation-strip"]');
 
   if (!speech || !strip) {

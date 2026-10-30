@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zenro_adapter_pi::{PiAdapter, PiDirs, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_adapter_pi::{PiAdapter, PiDirs, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, process_gone};
 
@@ -108,7 +108,7 @@ async fn missing_binary_and_bad_requests_are_rejected_before_spawn() {
     let fake = fake("turn", "text-turn.jsonl");
     let request = fake.request(false, None);
 
-    for binary in ["/nonexistent/zenro/pi", "zenro-no-such-pi-binary"] {
+    for binary in ["/nonexistent/markhor/pi", "markhor-no-such-pi-binary"] {
         let adapter = PiAdapter::new(
             Some(PathBuf::from(binary)),
             fast_timeouts(),

@@ -1,6 +1,6 @@
+use markhor_contract::bookmark::{BookmarkEntry, BookmarkList};
+use markhor_contract::ids::{BlockId, ConversationId};
 use rusqlite::params;
-use zenro_contract::bookmark::{BookmarkEntry, BookmarkList};
-use zenro_contract::ids::{BlockId, ConversationId};
 
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;

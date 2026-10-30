@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import type { AgentsSizes } from "./bench-sizes-agents.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import { writeFakeClis } from "./scenario-agents-fakes.ts";
@@ -30,7 +30,7 @@ function field(value: unknown, key: string): unknown {
   return Object.getOwnPropertyDescriptor(value, key)?.value;
 }
 
-async function openPage(server: ZenroServer, refresh: boolean): Promise<void> {
+async function openPage(server: MarkhorServer, refresh: boolean): Promise<void> {
   const reply = await call(server, "GET", `/v1/agents?refresh=${refresh}`);
   const agents = field(reply, "agents");
   const statuses = Array.isArray(agents) ? agents.map((agent) => field(agent, "status")) : [];
@@ -46,7 +46,7 @@ export async function logged(log: string): Promise<number> {
   return text === "" ? 0 : text.trimEnd().split("\n").length;
 }
 
-async function updateLags(server: ZenroServer, ticks: number): Promise<[number[], string]> {
+async function updateLags(server: MarkhorServer, ticks: number): Promise<[number[], string]> {
   const started = await call(server, "POST", "/v1/agents/claude/update", {});
 
   if (field(field(started, "update"), "outcome") !== "running") {

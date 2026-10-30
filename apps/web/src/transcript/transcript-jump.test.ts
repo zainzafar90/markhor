@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { fillerTurns, seedConversation } from "../mock/mock-seed.ts";
 import { createTranscriptStore } from "./transcript-store.ts";
@@ -79,7 +79,7 @@ test("live events wait while an older window shows, and load() returns to latest
   const { api, conversationId, store } = await setup();
   const hit = await hitFor(api, "Question 12:");
 
-  const text = (seq: number, blockId: string): ZenroEvent => ({
+  const text = (seq: number, blockId: string): MarkhorEvent => ({
     environment_id: api.server.journal.environmentId,
     journal_generation: api.server.journal.generation,
     seq,

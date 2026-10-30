@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::harness::Harness;
-use zenro_contract::model_list::ModelsReply;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::chat_settings::ChatSettings;
+use markhor_contract::harness::Harness;
+use markhor_contract::model_list::ModelsReply;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_notifier::ChatChange;
@@ -34,11 +34,11 @@ fn mode(kind: PermissionKind) -> PermissionMode {
     }
 }
 
-fn is_alias(model: &zenro_contract::model_list::ModelInfo) -> bool {
+fn is_alias(model: &markhor_contract::model_list::ModelInfo) -> bool {
     model.id == "default" || model.label.eq_ignore_ascii_case("default")
 }
 
-fn option(model: &zenro_contract::model_list::ModelInfo) -> ModelOption {
+fn option(model: &markhor_contract::model_list::ModelInfo) -> ModelOption {
     ModelOption {
         id: model.id.clone(),
         label: model.label.clone(),

@@ -69,7 +69,7 @@ impl ChatNotifier {
         let worker = Arc::clone(&sub);
 
         std::thread::Builder::new()
-            .name("zenro-chat-listener".to_owned())
+            .name("markhor-chat-listener".to_owned())
             .spawn(move || {
                 while let Some(changes) = worker.next() {
                     listener.on_chat_change(changes);

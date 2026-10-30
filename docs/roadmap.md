@@ -1,4 +1,4 @@
-# Zenro roadmap
+# Markhor roadmap
 
 Adopted 2026-10-24 after the external review. Mobile (the web UI) keeps evolving in every phase; it never waits
 for the end. Steer and branching stay deferred: neither is needed for a dependable daily driver.
@@ -60,4 +60,4 @@ auth changes and need Zain's sign-off.
 
 - Fast database reads don't prove smooth scrolling: phase 2 measures end to end, during streaming, across five sessions.
 - Reusing a native session gives the provider a chance to hit its prompt cache; actual hits are the provider's.
-  Zenro records the cache tokens each agent reports and shows them, but promises no savings.
+  Markhor records the cache tokens each agent reports and shows them, but promises no savings.

@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 
-use zenro_contract::agent_cli::MAX_UPDATE_OUTPUT_BYTES;
-use zenro_contract::stderr_redact::redact_line;
+use markhor_contract::agent_cli::MAX_UPDATE_OUTPUT_BYTES;
+use markhor_contract::stderr_redact::redact_line;
 
 use crate::agent_cli::escapes::strip_escapes;
 use crate::agent_cli::run::Stream;

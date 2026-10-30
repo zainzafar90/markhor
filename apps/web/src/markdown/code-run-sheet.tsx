@@ -38,7 +38,7 @@ export function CodeRunSheet(props: {
     }
 
     if (dontAsk && !saveAsksBeforeRun(deviceStorage(), false)) {
-      console.warn("zenro: could not save the run confirm setting");
+      console.warn("markhor: could not save the run confirm setting");
     }
 
     props.onSent();

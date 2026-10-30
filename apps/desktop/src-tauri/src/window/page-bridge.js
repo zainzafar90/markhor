@@ -1,6 +1,6 @@
 /* shell bridge; the web app stays unchanged */
 (() => {
-  if (window.top !== window || window.__zenroShell || location.protocol === "tauri:") {
+  if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;
   }
 
@@ -8,7 +8,7 @@
     const ipc = window.__TAURI_INTERNALS__;
 
     return ipc
-      ? ipc.invoke(cmd, args).catch((error) => console.warn(`zenro shell: ${cmd} failed`, error))
+      ? ipc.invoke(cmd, args).catch((error) => console.warn(`markhor shell: ${cmd} failed`, error))
       : Promise.resolve();
   };
 
@@ -111,16 +111,18 @@
   /* a preview opens in its own window; only a sign-in address is accepted there */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
+  Object.defineProperty(window, "__markhorShell", { value: shell });
+  /* a page from an older server reads this name */
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
-  const TOKEN_KEY = "zenro.token";
+  const TOKEN_KEYS = ["markhor.token", "zenro.token"];
   let sent;
   const report = () => {
     let token = null;
 
     try {
-      token = localStorage.getItem(TOKEN_KEY);
+      token = TOKEN_KEYS.map((key) => localStorage.getItem(key)).find(Boolean) ?? null;
     } catch {
       token = null;
     }
@@ -136,14 +138,14 @@
   Storage.prototype.setItem = function (key, value) {
     plainSet.call(this, key, value);
 
-    if (key === TOKEN_KEY) {
+    if (TOKEN_KEYS.includes(key)) {
       queueMicrotask(report);
     }
   };
   Storage.prototype.removeItem = function (key) {
     plainRemove.call(this, key);
 
-    if (key === TOKEN_KEY) {
+    if (TOKEN_KEYS.includes(key)) {
       queueMicrotask(report);
     }
   };

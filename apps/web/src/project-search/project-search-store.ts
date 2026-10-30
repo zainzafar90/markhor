@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
 import type { ProjectSearchApi } from "./project-search-api.ts";
 import {

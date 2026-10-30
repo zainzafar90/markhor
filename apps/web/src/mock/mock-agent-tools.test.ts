@@ -7,7 +7,7 @@ import { seedProject } from "./workspace/mock-workspace-seed.ts";
 function setup() {
   const api = createMockApi({ stepDelayMs: 1 });
   const projectId = seedProject(api, {
-    folder: "projects/zenro",
+    folder: "projects/markhor",
     isGitRepo: true,
     remote: false,
     daysAgo: 1,

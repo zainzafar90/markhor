@@ -1,5 +1,5 @@
-use zenro_contract::context_window::is_compact_command;
-use zenro_contract::event::RunEndStatus;
+use markhor_contract::context_window::is_compact_command;
+use markhor_contract::event::RunEndStatus;
 
 use crate::dispatch::outcome::ended;
 use crate::dispatch::references::{TurnInput, turn_input};

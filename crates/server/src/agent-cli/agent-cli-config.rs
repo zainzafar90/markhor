@@ -3,7 +3,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zenro_contract::harness::Harness;
+use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::MANAGED;
 

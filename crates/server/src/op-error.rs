@@ -1,4 +1,4 @@
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 /* Rejected stores nothing; Persistence means outcome unknown */
 #[derive(Debug, thiserror::Error)]

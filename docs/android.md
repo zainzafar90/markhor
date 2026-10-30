@@ -22,13 +22,13 @@ adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-d
 adb shell am start -n local.zenro.mobile/.MainActivity
 ```
 
-Debug builds allow `http` to loopback only. For a local server: `adb reverse tcp:<port> tcp:<port>`, then pair with `zenro://pair?...` using `127.0.0.1:<port>`. Release builds need `https`.
+Debug builds allow `http` to loopback only. For a local server: `adb reverse tcp:<port> tcp:<port>`, then pair with `markhor://pair?...` using `127.0.0.1:<port>`. Release builds need `https`.
 
 ## What is native
 
-- `plugins/zenro-android`: Kotlin plugin, Rust-callable only (no page command). Pairing is AES-GCM sealed with an Android Keystore key; preferences hold ciphertext only. Haptics use the system vibrator.
-- Deep link `zenro://` comes from the deep-link plugin's manifest intent filter. External links go to the system browser through the opener plugin.
+- `plugins/markhor-android`: Kotlin plugin, Rust-callable only (no page command). Pairing is AES-GCM sealed with an Android Keystore key; preferences hold ciphertext only. Haptics use the system vibrator.
+- Deep link `markhor://` comes from the deep-link plugin's manifest intent filter. External links go to the system browser through the opener plugin.
 - Backup: vault prefs are excluded from cloud backup and device transfer. Release refuses cleartext; debug allows `127.0.0.1` and `localhost` only (network security config in the plugin's debug and release source sets).
-- Only permanent failures (bad tag, invalidated key, malformed record) wipe the vault; anything else says try again and keeps it. Wipe and token saves share one lock. Classifier test: `./gradlew :tauri-plugin-zenro-android:testDebugUnitTest` in `gen/android`. After a wipe pairing continues; storage is checked before a one-use code is claimed.
+- Only permanent failures (bad tag, invalidated key, malformed record) wipe the vault; anything else says try again and keeps it. Wipe and token saves share one lock. Classifier test: `./gradlew :tauri-plugin-markhor-android:testDebugUnitTest` in `gen/android`. After a wipe pairing continues; storage is checked before a one-use code is claimed.
 - System bars: the plugin pads the WebView for status bar, cutout and keyboard.
 - Page IPC is the same origin-pinned runtime capability as iOS.

@@ -1,7 +1,7 @@
 import { writeKey } from "../settings/device-setting-store.ts";
 import { ACTIONS } from "./shortcut-actions.ts";
 
-export const SHORTCUTS_KEY = "zenro.shortcuts";
+export const SHORTCUTS_KEY = "markhor.shortcuts";
 
 export const UNREADABLE = "Saved shortcuts could not be read";
 
@@ -67,7 +67,7 @@ export function readSaved(storage: ShortcutStorage | null): Read {
 
     return { kind: "saved", ...splitSaved(parsed) };
   } catch (error) {
-    console.warn("zenro: shortcuts unreadable", error);
+    console.warn("markhor: shortcuts unreadable", error);
     return { kind: "bad", reason: UNREADABLE };
   }
 }

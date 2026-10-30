@@ -1,5 +1,5 @@
-import type { ApiResult } from "../api/zenro-api.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ImportInfo, SessionImportedReply } from "../contract/session-import-contract.ts";
 import type { ImportApi } from "../import/import-api.ts";
@@ -20,7 +20,7 @@ function sessionsOf(journal: MockJournal, harness: Harness): DemoSession[] {
 
 function importedEvents(journal: MockJournal) {
   return journal.events.filter(
-    (event): event is Extract<ZenroEvent, { type: "conversation.imported" }> =>
+    (event): event is Extract<MarkhorEvent, { type: "conversation.imported" }> =>
       event.type === "conversation.imported",
   );
 }
@@ -147,7 +147,7 @@ export function mockImportApi(journal: MockJournal, read: Run, write: Run): Impo
     getTodos: (conversationId) =>
       read(() => {
         const latest = journal.events.findLast(
-          (event): event is Extract<ZenroEvent, { type: "run.todos" }> =>
+          (event): event is Extract<MarkhorEvent, { type: "run.todos" }> =>
             event.type === "run.todos" && event.conversation_id === conversationId,
         );
 

@@ -17,14 +17,14 @@ pub enum DeviceCommand {
     List(DeviceListArgs),
     #[command(about = "Revoke a device; its requests and streams stop (not the last owner)")]
     Revoke(DeviceRevokeArgs),
-    #[command(about = "Rename a device shown by zenro device list")]
+    #[command(about = "Rename a device shown by markhor device list")]
     Rename(DeviceRenameArgs),
     #[command(about = "Turn a shell in the browser on or off for one device (off by default)")]
     Terminal(DeviceSwitchArgs),
     #[command(about = "Mark a device as the hub that drives chat moves (off by default)")]
     Hub(DeviceSwitchArgs),
     #[command(
-        about = "Let a device change devices and make pairing links (zenro pair devices are)"
+        about = "Let a device change devices and make pairing links (markhor pair devices are)"
     )]
     Owner(DeviceSwitchArgs),
 }

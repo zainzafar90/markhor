@@ -173,7 +173,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     );
 
     scheduler.notify_one();
-    tracing::info!(addr = %listeners.addr, recovered = boot.recovered, restores = recovered, "zenro serving");
+    tracing::info!(addr = %listeners.addr, recovered = boot.recovered, restores = recovered, "markhor serving");
 
     Ok(RunningServer {
         addr: listeners.addr,

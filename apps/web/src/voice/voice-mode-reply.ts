@@ -34,7 +34,7 @@ function read(ctx: Ctx, s: Session, runId: string): void {
   ctx.deps.reply(runId).then(
     (segments) => (s.epoch === mine ? speak(ctx, s, segments) : undefined),
     (error: unknown) => {
-      console.warn("zenro: voice mode could not prepare the reply", error);
+      console.warn("markhor: voice mode could not prepare the reply", error);
 
       if (s.epoch === mine) {
         listen(ctx, s, NOT_READ);

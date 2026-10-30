@@ -1,7 +1,7 @@
+use markhor_contract::event::Event;
+use markhor_contract::project::{Project, ProjectFacts, ProjectReply};
+use markhor_contract::reply::ErrorCode;
 use rusqlite::Connection;
-use zenro_contract::event::Event;
-use zenro_contract::project::{Project, ProjectFacts, ProjectReply};
-use zenro_contract::reply::ErrorCode;
 
 use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;

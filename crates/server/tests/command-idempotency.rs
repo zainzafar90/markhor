@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId, RunId};
+use markhor_contract::reply::{AcceptedReply, ErrorReply};
 use serde_json::json;
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, RunId};
-use zenro_contract::reply::{AcceptedReply, ErrorReply};
 
 use support::flow::{
     WAIT, create_conversation, for_command, head, journal, queue_next, send, wait_status,
@@ -42,7 +42,7 @@ async fn same_id_same_body_replays_and_different_text_conflicts() {
     assert_eq!(conflict.status, 409);
     assert_eq!(
         conflict.json::<ErrorReply>().error,
-        zenro_contract::reply::ErrorCode::CommandIdConflict
+        markhor_contract::reply::ErrorCode::CommandIdConflict
     );
 
     wait_status(&client, conversation, command, CommandStatus::Completed).await;

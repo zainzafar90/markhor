@@ -23,7 +23,7 @@ pub fn watched(program: &Path, args: &[&str]) -> Command {
     command
         .arg("-c")
         .arg(include_str!("agent-cli-watch.sh"))
-        .arg("zenro-watch")
+        .arg("markhor-watch")
         .arg(format!("exec {}", words.join(" ")))
         .arg(TERM_GRACE.as_secs().to_string())
         .stdin(std::process::Stdio::piped());

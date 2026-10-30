@@ -1,12 +1,12 @@
 import { useState, type ReactElement } from "react";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 
 type ResumeState = { kind: "idle" } | { kind: "resuming" } | { kind: "failed"; message: string };
 
-const REASON_TEXT: Record<string, string> = { "recovered after restart": "Zenro restarted" };
+const REASON_TEXT: Record<string, string> = { "recovered after restart": "Markhor restarted" };
 
 export function QueueBanner(props: { summary: ConversationSummary }): ReactElement | null {
   const { api } = useAppSession();

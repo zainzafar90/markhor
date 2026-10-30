@@ -1,10 +1,10 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::ids::{ConversationId, Seq};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::watch;
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::ids::{ConversationId, Seq};
 
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;

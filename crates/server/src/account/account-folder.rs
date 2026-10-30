@@ -2,12 +2,12 @@ use std::ffi::OsString;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
-use zenro_adapter_claude::default_config_root;
-use zenro_adapter_codex::default_home;
-use zenro_adapter_pi::PiDirs;
-use zenro_contract::account::{FoundFolder, config_env_var};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::AccountId;
+use markhor_adapter_claude::default_config_root;
+use markhor_adapter_codex::default_home;
+use markhor_adapter_pi::PiDirs;
+use markhor_contract::account::{FoundFolder, config_env_var};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::AccountId;
 
 use crate::op_error::OpError;
 

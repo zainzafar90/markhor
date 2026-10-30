@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::git::{PublishBody, PublishReply};
-use zenro_contract::git_action::{GitActionKind, GitPhase};
-use zenro_contract::git_status::PrSummary;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{Worktree, WorktreeKind};
+use markhor_contract::git::{PublishBody, PublishReply};
+use markhor_contract::git_action::{GitActionKind, GitPhase};
+use markhor_contract::git_status::PrSummary;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{Worktree, WorktreeKind};
 
 use crate::git::branch_guard::require_confirmed;
 use crate::git::chat::{Chat, GitCtx};
@@ -156,7 +156,7 @@ async fn pr_step(
 
     let found = find_pr(dir, &worktree.branch)
         .await?
-        .filter(|pr| pr.state != Some(zenro_contract::git_status::PrState::Closed));
+        .filter(|pr| pr.state != Some(markhor_contract::git_status::PrState::Closed));
 
     if found.is_some() {
         return Ok(found);

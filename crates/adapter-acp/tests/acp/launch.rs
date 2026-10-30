@@ -1,7 +1,7 @@
+use markhor_adapter_acp::AcpAdapter;
+use markhor_contract::adapter::{Adapter, AdapterError};
+use markhor_contract::project::ReferenceDir;
 use serde_json::json;
-use zenro_adapter_acp::AcpAdapter;
-use zenro_contract::adapter::{Adapter, AdapterError};
-use zenro_contract::project::ReferenceDir;
 
 use crate::fake_acp::{FakeAcp, fast, run_to_end, start};
 
@@ -22,7 +22,7 @@ async fn the_agent_runs_in_the_chat_folder_with_its_fixed_argv_and_the_origin_ma
 
     assert_eq!(ran, cwd);
     assert_eq!(info["argv"].as_array().unwrap().len(), 2);
-    assert_eq!(info["env"]["ZENRO_ORIGIN"], "chat-77");
+    assert_eq!(info["env"]["MARKHOR_ORIGIN"], "chat-77");
 }
 
 #[tokio::test]

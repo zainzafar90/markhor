@@ -16,7 +16,7 @@ export type HarnessPicker =
   | { kind: "single"; harness: Harness; acpAgent?: string }
   | { kind: "choose"; options: readonly string[]; selected: string };
 
-const STORAGE_KEY = "zenro.harness";
+const STORAGE_KEY = "markhor.harness";
 const ACP_PREFIX = "acp:";
 
 export function acpKey(id: string): string {

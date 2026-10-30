@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { PreviewSlotReply } from "../contract/preview-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import { chipText, openOutcome, stoppedText } from "./preview-outcome.ts";
@@ -34,7 +34,7 @@ test("an opened slot is handed to the pane as it is", () => {
   });
 });
 
-test("a server Zenro did not start asks for a confirmation instead of failing", () => {
+test("a server Markhor did not start asks for a confirmation instead of failing", () => {
   assert.deepEqual(openOutcome(rejected("confirm_required", "confirm")), { kind: "confirm" });
 });
 

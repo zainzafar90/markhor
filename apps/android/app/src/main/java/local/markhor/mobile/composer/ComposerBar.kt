@@ -1,0 +1,99 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.markhor.mobile.composer
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import local.markhor.mobile.chat.ChatActions
+import local.markhor.mobile.chat.ChatModel
+import local.markhor.mobile.chat.ChatSheet
+import local.markhor.mobile.core.RowBody
+import local.markhor.mobile.core.SendMode
+import local.markhor.mobile.core.SteerAvailability
+import local.markhor.mobile.design.Design
+import local.markhor.mobile.design.Haptic
+import local.markhor.mobile.design.LocalHaptics
+import local.markhor.mobile.design.TextKind
+import local.markhor.mobile.design.ZText
+
+@Composable
+fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onSheet: (ChatSheet) -> Unit) {
+    val colors = Design.colors
+    val haptics = LocalHaptics.current
+    var focused by remember { mutableStateOf(false) }
+    val ready = model.staged.count { it.id != null }
+    val state = remember(chat.composerTick, model.text, ready) { model.state() }
+    val draftProblem = remember(chat.composerTick) { model.draftProblem() }
+    val settings = chat.settings
+    val running = state?.running == true
+    val picked = chosenMode(model, state)
+    val hasContent = model.text.isNotBlank() || model.readyIds.isNotEmpty()
+    val expanded = composerExpanded(focused, model.text, model.staged.size)
+    val afterRun = chat.keys.lastOrNull()?.let { chat.row(it)?.body is RowBody.RunEnd } == true
+    val stopId = state?.stopRunId
+    val onSent = { haptics.play(Haptic.Allow) }
+
+    LaunchedEffect(model.text) {
+        delay(400)
+        actions.saveDraft(model.text)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }) }
+
+        state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+
+        draftProblem?.let { ZText("Drafts are not being saved on this phone.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+
+        model.error?.let { ZText(it, TextKind.Meta, colors.failed, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+
+        ComposerSurface(
+            expanded = expanded,
+            top = {
+                if (quickChipsVisible(focused, model.text, model.staged.size, running, afterRun)) {
+                    ComposerQuickChips(model, state, onSent)
+                }
+
+                if (model.staged.isNotEmpty()) {
+                    ComposerStagedRow(model, actions)
+                }
+            },
+            leading = { ComposerAttachButton(model, actions) },
+            field = { modifier ->
+                ComposerField(model.text, hintFor(running, picked, state?.steer), { model.text = it; model.error = null }, { focused = it }, modifier)
+            },
+            controls = {
+                ComposerModelChip(settings.agent, chipLabel(settings.modelLabel, settings.agent), settings.canChange, { onSheet(ChatSheet.Settings) })
+
+                if (running) {
+                    ComposerModeChip(picked, state?.let(::steerReady) == true) {
+                        model.mode = if (picked == SendMode.STEER) SendMode.QUEUE else SendMode.STEER
+                    }
+                }
+            },
+            action = {
+                if (showsStop(running, hasContent, stopId)) {
+                    ComposerActionButton(ActionKind.Stop, true) { stopId?.let { onSheet(ChatSheet.Stop(it)) } }
+                } else {
+                    ComposerActionButton(ActionKind.Send, state?.canSend == true && hasContent && !model.busy && !model.uploading) { model.send(picked, onSent) }
+                }
+            },
+        )
+    }
+}
+
+private fun hintFor(running: Boolean, picked: SendMode, steer: SteerAvailability?): String = when {
+    running && picked == SendMode.QUEUE && steer is SteerAvailability.Off -> steer.reason
+    running -> "Queue a message"
+    else -> "Message"
+}

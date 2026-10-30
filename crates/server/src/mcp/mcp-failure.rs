@@ -1,6 +1,6 @@
 use crate::op_error::OpError;
 
-/* Refused: a rule said no, the agent may adjust. Failed: Zenro broke */
+/* Refused: a rule said no, the agent may adjust. Failed: Markhor broke */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum McpFailure {
     Refused(String),
@@ -28,7 +28,7 @@ impl From<OpError> for McpFailure {
             OpError::Persistence(detail) => {
                 tracing::error!(%detail, "mcp tool storage failed");
 
-                Self::Failed("Zenro could not confirm that; retry with the same key".to_owned())
+                Self::Failed("Markhor could not confirm that; retry with the same key".to_owned())
             }
         }
     }

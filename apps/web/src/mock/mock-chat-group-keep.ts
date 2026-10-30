@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { DiscardedGroupChat, KeepGroupReply } from "../contract/chat-group-contract.ts";
 import type { KeepGroupChat } from "../contract/chat-group-request-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";

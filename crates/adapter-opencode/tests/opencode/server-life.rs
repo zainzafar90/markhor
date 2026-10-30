@@ -2,8 +2,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_adapter_opencode::{OpenCodeAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts, process_gone, text_of};
 use crate::server_idle::checked_after_turn;

@@ -1,7 +1,7 @@
 use super::*;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::handoff::ControlSet;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::handoff::ControlSet;
+use markhor_contract::harness::Harness;
 
 use crate::handoff::pending::StoredPending;
 

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::AdapterEvent;
+use markhor_contract::adapter::AdapterEvent;
 
 use crate::fake_script::Script;
 use crate::fake_stream::{StreamPlan, markdown_tokens, parse_plan, prompt_seed};

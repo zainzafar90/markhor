@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use zenro_contract::git_status::PrSummary;
-use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeState};
+use markhor_contract::git_status::PrSummary;
+use markhor_contract::ids::{ConversationId, ProjectId, WorktreeId};
+use markhor_contract::worktree::{Worktree, WorktreeKind, WorktreeState};
 
 use crate::git::chat::Chat;
 use crate::git::pr::base_branch;
@@ -34,8 +34,8 @@ fn repository(root: &Path) -> PathBuf {
 
     std::fs::create_dir(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
-    git(&repo, &["config", "user.name", "Zenro Test"]);
-    git(&repo, &["config", "user.email", "test@zenro.invalid"]);
+    git(&repo, &["config", "user.name", "Markhor Test"]);
+    git(&repo, &["config", "user.email", "test@markhor.invalid"]);
     git(&repo, &["commit", "-q", "--allow-empty", "-m", "initial"]);
     git(&repo, &["branch", "feature"]);
     git(&repo, &["checkout", "-q", "-b", "stale-tip"]);

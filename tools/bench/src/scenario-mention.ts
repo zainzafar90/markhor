@@ -5,7 +5,7 @@ import { withClient, type BenchClient } from "./bench-browser.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { makeRepo, mentionQueries } from "./bench-repo.ts";
 import { sampleRssKib } from "./bench-server-rss.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import { repeat } from "./bench-stats.ts";
 import type { KeyPaint } from "./page-probe.ts";
 import { timeKey } from "./scenario-composer.ts";
@@ -66,7 +66,7 @@ export async function withMentionRepo<T>(
 
 async function warmRun(
   client: BenchClient,
-  server: ZenroServer,
+  server: MarkhorServer,
   paths: readonly string[],
   queries: number,
 ) {

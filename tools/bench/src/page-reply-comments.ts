@@ -2,13 +2,13 @@ import type { KeyPaint } from "./page-probe.ts";
 
 declare global {
   interface Window {
-    zenroPopoverMutations?: { count: number; stop(): void };
+    markhorPopoverMutations?: { count: number; stop(): void };
   }
 }
 
 /* runs in the page: select in the newest reply, then time the popover painted */
 export async function selectAndMeasure(): Promise<KeyPaint> {
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
   const replies = document.querySelectorAll(".assistant-text");
   const reply = replies[replies.length - 1] ?? null;
   const walker = reply ? document.createTreeWalker(reply, NodeFilter.SHOW_TEXT) : null;
@@ -85,11 +85,11 @@ export function watchPopoverMutations(): void {
   });
 
   observer.observe(document.body, { childList: true, subtree: true });
-  window.zenroPopoverMutations = seen;
+  window.markhorPopoverMutations = seen;
 }
 
 export function readPopoverMutations(): number {
-  const seen = window.zenroPopoverMutations;
+  const seen = window.markhorPopoverMutations;
 
   if (!seen) {
     throw new Error("watchPopoverMutations was not called");

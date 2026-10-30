@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use markhor_contract::todo_list::{TodoItem, TodoStatus};
 use serde_json::json;
-use zenro_contract::todo_list::{TodoItem, TodoStatus};
 
 use crate::todo::parse::{ITEM_CHARS, TodoTool, snapshot, todo_tool};
 use crate::todo::tasks::{task_created, task_listed, task_updated};

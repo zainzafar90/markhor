@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::project_search::ProjectSearchResults;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::project_search::ProjectSearchResults;
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::server::TestServer;

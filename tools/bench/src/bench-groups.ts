@@ -35,7 +35,7 @@ export const GROUPS = [
 
 export type Group = (typeof GROUPS)[number];
 
-/* a browser and the web build, no Zenro server */
+/* a browser and the web build, no Markhor server */
 export const WEB_GROUPS = ["shortcuts", "onboarding"] as const;
 
 export type WebGroup = (typeof WEB_GROUPS)[number];

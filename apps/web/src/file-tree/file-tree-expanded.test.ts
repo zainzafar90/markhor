@@ -46,8 +46,8 @@ test("a folder that no longer exists is dropped when read", () => {
 });
 
 test("damaged storage reads as nothing open instead of throwing", () => {
-  assert.equal(readExpanded(memory({ "zenro.file-tree.k": "{not json" }), "k", TREE).size, 0);
-  assert.equal(readExpanded(memory({ "zenro.file-tree.k": '{"a":1}' }), "k", TREE).size, 0);
+  assert.equal(readExpanded(memory({ "markhor.file-tree.k": "{not json" }), "k", TREE).size, 0);
+  assert.equal(readExpanded(memory({ "markhor.file-tree.k": '{"a":1}' }), "k", TREE).size, 0);
 });
 
 test("no storage reads as nothing open and saving says it did not stick", () => {
@@ -61,7 +61,7 @@ test("a huge open set is capped so storage stays small", () => {
 
   saveExpanded(storage, "k", open);
 
-  const stored: unknown = JSON.parse(storage.getItem("zenro.file-tree.k") ?? "[]");
+  const stored: unknown = JSON.parse(storage.getItem("markhor.file-tree.k") ?? "[]");
 
   assert.ok(Array.isArray(stored) && stored.length === MAX_STORED);
 });

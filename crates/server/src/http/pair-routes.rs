@@ -4,8 +4,8 @@ use axum::Json;
 use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
 use axum::http::{HeaderMap, header};
-use zenro_contract::device::{PairClaim, PairedDevice};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::device::{PairClaim, PairedDevice};
+use markhor_contract::reply::ErrorCode;
 
 use crate::access::device_kind::kind_from_user_agent;
 use crate::access::device_pairing::claim_pairing;
@@ -53,7 +53,7 @@ pub async fn post_pair(
             Err(ApiError::new(
                 Some(env),
                 ErrorCode::Unauthorized,
-                "this pairing link was used or has expired; run zenro pair again",
+                "this pairing link was used or has expired; run markhor pair again",
             ))
         }
         Err(error) => {

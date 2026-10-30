@@ -10,12 +10,12 @@ test("a pairing code becomes this device's own token", async () => {
   const result = await claimPairing("http://mac:7420", "c0de", async (url, init) => {
     sent.push(`${String(url)} ${String(init?.body)}`);
 
-    const body = { environment_id: ENV, device_id: "a1b2c3d4e5f6", token: "zenro_x" };
+    const body = { environment_id: ENV, device_id: "a1b2c3d4e5f6", token: "markhor_x" };
 
     return new Response(JSON.stringify(body), { status: 200 });
   });
 
-  assert.deepEqual(result, { kind: "paired", token: "zenro_x" });
+  assert.deepEqual(result, { kind: "paired", token: "markhor_x" });
   assert.deepEqual(sent, ['http://mac:7420/v1/pair {"code":"c0de"}']);
 });
 

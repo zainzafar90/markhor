@@ -1,9 +1,9 @@
 {
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "header": {
-    "repo": "zain/zenro-site",
+    "repo": "zain/markhor-site",
     "number": 12,
-    "url": "https://github.com/zain/zenro-site/pull/12",
+    "url": "https://github.com/zain/markhor-site/pull/12",
     "title": "Add the share sheet",
     "body": "Adds a share sheet to the chat header.\n\n- opens from the menu\n- closes on Esc\n",
     "body_cut": false,
@@ -31,7 +31,7 @@
           "state": "failing",
           "required": true,
           "duration_ms": 91000,
-          "details_url": "https://github.com/zain/zenro-site/actions/runs/9001",
+          "details_url": "https://github.com/zain/markhor-site/actions/runs/9001",
           "rerunnable": true
         },
         {
@@ -47,7 +47,7 @@
           "state": "passing",
           "required": false,
           "duration_ms": 12000,
-          "details_url": "https://github.com/zain/zenro-site/actions/runs/9002",
+          "details_url": "https://github.com/zain/markhor-site/actions/runs/9002",
           "rerunnable": true
         }
       ],
@@ -67,7 +67,7 @@
           "bot": false,
           "body": "Looks close.",
           "created_at": "2026-10-26T08:30:00Z",
-          "url": "https://github.com/zain/zenro-site/pull/12#issuecomment-4001",
+          "url": "https://github.com/zain/markhor-site/pull/12#issuecomment-4001",
           "body_cut": false
         },
         {
@@ -76,7 +76,7 @@
           "bot": true,
           "body": "Preview ready.",
           "created_at": "2026-10-26T08:30:00Z",
-          "url": "https://github.com/zain/zenro-site/pull/12#issuecomment-4002",
+          "url": "https://github.com/zain/markhor-site/pull/12#issuecomment-4002",
           "body_cut": false
         }
       ],
@@ -112,7 +112,7 @@
               "bot": false,
               "body": "Why not close on blur?",
               "created_at": "2026-10-26T08:30:00Z",
-              "url": "https://github.com/zain/zenro-site/pull/12#issuecomment-5001",
+              "url": "https://github.com/zain/markhor-site/pull/12#issuecomment-5001",
               "body_cut": false
             },
             {
@@ -121,7 +121,7 @@
               "bot": false,
               "body": "Esc is enough.",
               "created_at": "2026-10-26T08:30:00Z",
-              "url": "https://github.com/zain/zenro-site/pull/12#issuecomment-5002",
+              "url": "https://github.com/zain/markhor-site/pull/12#issuecomment-5002",
               "body_cut": false
             }
           ],

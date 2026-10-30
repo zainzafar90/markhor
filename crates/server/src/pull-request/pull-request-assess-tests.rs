@@ -1,5 +1,5 @@
-use zenro_contract::git_status::ChecksSummary;
-use zenro_contract::pull_request_facts::{Mergeable, PrGroup, PrReason, ReviewDecision};
+use markhor_contract::git_status::ChecksSummary;
+use markhor_contract::pull_request_facts::{Mergeable, PrGroup, PrReason, ReviewDecision};
 
 use super::{Facts, Viewer, group, reason};
 

@@ -1,6 +1,6 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 
-const ENABLED_KEY = "zenro.notify.runs";
+const ENABLED_KEY = "markhor.notify.runs";
 
 export type NotifyState = "unsupported" | "needs-https" | "blocked" | "off" | "on";
 

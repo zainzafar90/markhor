@@ -2,8 +2,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
+use markhor_contract::adapter::AdapterNotes;
 use tokio::sync::{oneshot, watch};
-use zenro_contract::adapter::AdapterNotes;
 
 use crate::http::Endpoint;
 use crate::server_diagnostics::ServerDiagnostics;

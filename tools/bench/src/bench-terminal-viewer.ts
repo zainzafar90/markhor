@@ -1,6 +1,6 @@
 import { createSseParser } from "../../../apps/web/src/api/sse-parser.ts";
 import { decodeTerminalEvent, type TerminalEvent } from "./bench-terminal-events.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 const WAIT_MS = 30_000;
 const WINDOW_CHARS = 256;
@@ -54,7 +54,7 @@ function pump(
 
 /* resolves once the stream answered 200; the first event may follow */
 export async function attachViewer(
-  server: ZenroServer,
+  server: MarkhorServer,
   terminal: string,
   after: number | null = null,
 ): Promise<Viewer> {

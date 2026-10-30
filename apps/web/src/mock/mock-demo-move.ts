@@ -20,9 +20,9 @@ const SCREENSHOT: AttachmentRef = {
   thumbnail: false,
 };
 
-function zenroProjectId(api: MockApi): string | null {
+function markhorProjectId(api: MockApi): string | null {
   const found = [...api.server.journal.workspace.projects.values()].find(
-    (project) => project.name === "zenro",
+    (project) => project.name === "markhor",
   );
 
   return found?.project_id ?? null;
@@ -84,9 +84,9 @@ function attachScreenshot(api: MockApi, chatId: string): void {
 
 /* a chat ready to move (3 files, 2 queued, 1 attachment) and one that needs a push first */
 export function seedMoveDemo(vps: MockApi, mac: MockApi): void {
-  seedProject(mac, { folder: "code/zenro", isGitRepo: true, remote: true, daysAgo: 2 });
+  seedProject(mac, { folder: "code/markhor", isGitRepo: true, remote: true, daysAgo: 2 });
 
-  const projectId = zenroProjectId(vps);
+  const projectId = markhorProjectId(vps);
 
   if (projectId === null) {
     return;

@@ -1,6 +1,6 @@
-use zenro_contract::checkpoint::{ChangeKind, FileChange};
-use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus};
-use zenro_contract::turn_diff::TurnFile;
+use markhor_contract::checkpoint::{ChangeKind, FileChange};
+use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus};
+use markhor_contract::turn_diff::TurnFile;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::summary::Summary;

@@ -15,7 +15,7 @@ const policies = [
 
 for (const [name, path] of policies) {
   test(`server pure policy: ${name}`, async () => {
-    const temporary = await mkdtemp(join(tmpdir(), "zenro-server-policy-"));
+    const temporary = await mkdtemp(join(tmpdir(), "markhor-server-policy-"));
 
     try {
       const source = fileURLToPath(

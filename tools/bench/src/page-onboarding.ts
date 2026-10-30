@@ -16,8 +16,8 @@ export type FirstRunMarks = { shell: number; welcome: number };
 
 declare global {
   interface Window {
-    zenroFirstRun?: FirstRunMarks;
-    zenroScanStart?: number;
+    markhorFirstRun?: FirstRunMarks;
+    markhorScanStart?: number;
   }
 }
 
@@ -25,7 +25,7 @@ declare global {
 export function installFirstRunMarks(): void {
   const marks: FirstRunMarks = { shell: -1, welcome: -1 };
 
-  window.zenroFirstRun = marks;
+  window.markhorFirstRun = marks;
 
   const watch = new MutationObserver(() => {
     if (marks.shell < 0 && document.querySelector(".app") !== null) {
@@ -43,8 +43,8 @@ export function installFirstRunMarks(): void {
 
 /* self-contained: the frame after Welcome shows, from the shell mounting */
 export async function welcomePaintMs(): Promise<number> {
-  const marks = window.zenroFirstRun;
-  const probe = window.zenroBench;
+  const marks = window.markhorFirstRun;
+  const probe = window.markhorBench;
 
   if (marks === undefined || probe === undefined || marks.shell < 0 || marks.welcome < 0) {
     throw new Error("the first-run marks or the probe are missing");
@@ -60,15 +60,15 @@ export function armScanClock(): void {
   document.addEventListener(
     "click",
     () => {
-      window.zenroScanStart = performance.now();
+      window.markhorScanStart = performance.now();
     },
     { once: true, capture: true },
   );
 }
 
 export async function scanPaintMs(): Promise<number> {
-  const start = window.zenroScanStart;
-  const probe = window.zenroBench;
+  const start = window.markhorScanStart;
+  const probe = window.markhorBench;
 
   if (start === undefined || probe === undefined) {
     throw new Error("the scan clock or the probe is missing");

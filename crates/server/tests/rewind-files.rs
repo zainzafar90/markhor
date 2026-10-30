@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_contract::block::BlockKind;
-use zenro_contract::ids::CommandId;
+use markhor_contract::block::BlockKind;
+use markhor_contract::ids::CommandId;
 
 use support::checkpoint::{Rig, read, rig, two_turns, write};
 use support::flow::page;

@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::schedule::{chat_target, create_task, every_body, move_clock, wait_state};

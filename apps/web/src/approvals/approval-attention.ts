@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 
-const BASE_TITLE = "Zenro";
+const BASE_TITLE = "Markhor";
 
 export function attentionTitle(pending: number): string {
   return pending > 0 ? `(${pending}) ${BASE_TITLE}` : BASE_TITLE;

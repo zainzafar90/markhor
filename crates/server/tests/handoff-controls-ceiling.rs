@@ -4,15 +4,15 @@ mod support;
 
 use std::ffi::OsStr;
 
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
 use support::accounts::say;
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::client::Client;
 use support::flow::create_conversation;
 use support::handoff::{pick, start};
 use support::server::TestServer;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 async fn set_mode(client: &Client, chat: ConversationId, mode: &str) {
     let reply = client
@@ -118,7 +118,7 @@ async fn the_ceiling_survives_a_rebuild_from_the_journal() {
         "--data-dir".as_ref(),
         dir.path().as_ref(),
     ];
-    let rebuilt = zenro_cli(&args).await;
+    let rebuilt = markhor_cli(&args).await;
 
     assert!(rebuilt.status.success(), "{}", text(&rebuilt.stderr));
 

@@ -1,7 +1,7 @@
 import { call, sendText } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import type { HandoffSizes } from "./bench-sizes-handoff.ts";
-import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import { percentile, timed, waitUntil } from "./bench-stats.ts";
 import { field, lastOrdinal } from "./scenario-rewind-read.ts";
 
@@ -23,7 +23,7 @@ export type HandoffResult = {
 
 type Chip = { text: string; tokens: number; budget: number };
 
-async function pickFresh(server: ZenroServer, chat: string): Promise<void> {
+async function pickFresh(server: MarkhorServer, chat: string): Promise<void> {
   const last = await lastOrdinal(server, chat);
 
   await call(server, "POST", `/v1/conversations/${chat}/agent`, {
@@ -33,7 +33,7 @@ async function pickFresh(server: ZenroServer, chat: string): Promise<void> {
   });
 }
 
-async function readChip(server: ZenroServer, chat: string): Promise<Chip> {
+async function readChip(server: MarkhorServer, chat: string): Promise<Chip> {
   const preview = await call(server, "GET", `/v1/conversations/${chat}/handoff`);
   const brief = field(preview, "brief");
   const text = field(brief, "text");
@@ -49,7 +49,7 @@ async function readChip(server: ZenroServer, chat: string): Promise<Chip> {
 
 type Shown = { kind: unknown; ordinal: number };
 
-async function newestBlocks(server: ZenroServer, chat: string): Promise<Shown[]> {
+async function newestBlocks(server: MarkhorServer, chat: string): Promise<Shown[]> {
   const page = await call(server, "GET", `/v1/conversations/${chat}/blocks`);
   const blocks = field(page, "blocks");
 
@@ -60,7 +60,7 @@ async function newestBlocks(server: ZenroServer, chat: string): Promise<Shown[]>
 }
 
 /* the turn is done once its run status block lands; polled tightly */
-async function sendAndWait(server: ZenroServer, chat: string, text: string): Promise<number> {
+async function sendAndWait(server: MarkhorServer, chat: string, text: string): Promise<number> {
   const before = Math.max(...(await newestBlocks(server, chat)).map((block) => block.ordinal));
   const started = performance.now();
 
@@ -79,7 +79,7 @@ async function sendAndWait(server: ZenroServer, chat: string, text: string): Pro
   return performance.now() - started;
 }
 
-async function lastReply(server: ZenroServer, chat: string): Promise<string> {
+async function lastReply(server: MarkhorServer, chat: string): Promise<string> {
   const page = await call(server, "GET", `/v1/conversations/${chat}/blocks`);
   const blocks = field(page, "blocks");
   const replies = (Array.isArray(blocks) ? blocks : [])
@@ -94,7 +94,7 @@ async function lastReply(server: ZenroServer, chat: string): Promise<string> {
   return text;
 }
 
-async function pickSamples(server: ZenroServer, chat: string, sizes: HandoffSizes) {
+async function pickSamples(server: MarkhorServer, chat: string, sizes: HandoffSizes) {
   const buildMs: number[] = [];
   const chipMs: number[] = [];
   const chips: Chip[] = [];
@@ -117,7 +117,7 @@ async function pickSamples(server: ZenroServer, chat: string, sizes: HandoffSize
   return { buildMs, chipMs, chip };
 }
 
-async function sendRounds(server: ZenroServer, chat: string, sizes: HandoffSizes) {
+async function sendRounds(server: MarkhorServer, chat: string, sizes: HandoffSizes) {
   const first: number[] = [];
   const plain: number[] = [];
   let matches = true;

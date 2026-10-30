@@ -3,9 +3,9 @@ use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::agent_mcp::{MCP_SERVER_NAME, McpAttach};
 use serde_json::json;
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::agent_mcp::{MCP_SERVER_NAME, McpAttach};
 
 const CONFIG_FILE: &str = "mcp.json";
 
@@ -16,7 +16,7 @@ pub struct McpConfigFile {
 
 impl McpConfigFile {
     pub fn write(attach: &McpAttach) -> Result<Self, AdapterError> {
-        let dir = std::env::temp_dir().join(format!("zenro-claude-mcp-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("markhor-claude-mcp-{}", uuid::Uuid::now_v7()));
         let failed = |error: std::io::Error| {
             AdapterError::Spawn(format!("could not write the agent tool config: {error}"))
         };

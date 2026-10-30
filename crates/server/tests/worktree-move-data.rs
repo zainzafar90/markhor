@@ -4,8 +4,8 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::server::TestServer;
 use support::workspace::{error_code, git, home, make_repo, open_project, worktree_chat};

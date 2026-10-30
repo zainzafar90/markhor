@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PAGE_LIMIT } from "../api/zenro-api.ts";
+import { PAGE_LIMIT } from "../api/markhor-api.ts";
 import { createMockApi } from "./mock-api.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";
 

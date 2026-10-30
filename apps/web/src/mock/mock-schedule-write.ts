@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
 import type {
   CreateScheduleTask,

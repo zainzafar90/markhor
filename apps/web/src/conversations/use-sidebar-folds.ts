@@ -28,7 +28,7 @@ function readFolds(): SidebarFolds {
       }
     }
   } catch (error) {
-    console.warn("zenro: sidebar folds unreadable", error);
+    console.warn("markhor: sidebar folds unreadable", error);
   }
 
   return { collapsed: new Set(), settledOpen: new Set() };
@@ -43,7 +43,7 @@ function writeFolds(folds: SidebarFolds): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch (error) {
-    console.warn("zenro: sidebar folds not saved", error);
+    console.warn("markhor: sidebar folds not saved", error);
   }
 }
 

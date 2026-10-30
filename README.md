@@ -1,13 +1,13 @@
-# Zenro
+# Markhor
 
 A fast, reliable chat UI for native coding agents (Claude Code, Codex and OpenCode).
 It runs on your Mac or headless on a VPS, and you reach it from desktop and phone browsers.
 Sends are never lost, duplicated or silently re-sent, even over a bad network.
 
 - Code rules: [ENGINEERING.md](ENGINEERING.md)
-- Contract: [wave 1](docs/superpowers/specs/2026-10-24-zenro-contract-design.md),
-  [runtime](docs/superpowers/specs/2026-10-24-zenro-runtime-design.md),
-  [v2](docs/superpowers/specs/2026-10-24-zenro-contract-v2-design.md)
+- Contract: [wave 1](docs/superpowers/specs/2026-10-24-markhor-contract-design.md),
+  [runtime](docs/superpowers/specs/2026-10-24-markhor-runtime-design.md),
+  [v2](docs/superpowers/specs/2026-10-24-markhor-contract-v2-design.md)
 - Old plan (background only): [agent-workspace-plan/](agent-workspace-plan/START_HERE.md)
 - Run it on a VPS: [setup](docs/vps.md), [operations](docs/vps-operations.md), [troubleshooting](docs/vps-troubleshooting.md)
 - Run it on your Mac, next to the VPS: [setup, pairing and troubleshooting](docs/mac.md)
@@ -18,7 +18,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | Path | What |
 |---|---|
 | `crates/contract` | Shared types and golden JSON fixtures |
-| `crates/server` | `zenro` binary: SQLite journal, queue, dispatcher, HTTP + SSE |
+| `crates/server` | `markhor` binary: SQLite journal, queue, dispatcher, HTTP + SSE |
 | `crates/adapter-claude` | Claude Code via `claude -p` stream-json |
 | `crates/adapter-codex` | Codex via `codex app-server` JSON-RPC |
 | `crates/adapter-opencode` | OpenCode via one headless `opencode serve` (v2 HTTP + SSE) |
@@ -35,14 +35,14 @@ cd apps/web && pnpm install && pnpm build && cd ../..
 ```
 
 ```bash
-cargo run -p zenro-server -- serve --harness claude --harness codex --web-dir apps/web/dist
+cargo run -p markhor-server -- serve --harness claude --harness codex --web-dir apps/web/dist
 ```
 
 Open the `http://127.0.0.1:7420/#token=…` link it prints. `--harness` is repeatable; the first is
 the default, and each chat picks one. Use `--harness fake` to try it without an agent; a message
 containing `[fake:hang]` never finishes. Only one server can use a data folder at a time.
 
-ACP agents (Hermes, Gemini CLI and others) are configured with `zenro acp add <id>`: a known id such as `hermes`
+ACP agents (Hermes, Gemini CLI and others) are configured with `markhor acp add <id>`: a known id such as `hermes`
 prints a suggested command and needs `--yes`, any other agent takes `--command <binary> --arg <x>`. Restart the
 server to use it; the agent then appears in the new-chat picker. See [wave 6 ACP spec](docs/specs/2026-10-26-wave-6-acp-agents.md).
 
@@ -51,27 +51,27 @@ server to use it; the agent then appears in the new-chat picker. See [wave 6 ACP
 The installer copies an existing build; it does not build. Build first, then install:
 
 ```bash
-cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
+cargo build --release -p markhor-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 deploy/macos/install.sh
 ```
 
-The install restarts Zenro, so running turns end. Check it took: `~/.local/bin/zenro device --help` lists `rename`.
+The install restarts Markhor, so running turns end. Check it took: `~/.local/bin/markhor device --help` lists `rename`.
 
 ## Devices
 
-Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to each command (on the Mac, the binary is
-`~/.local/bin/zenro`).
+Every paired phone, browser or hub is a device. Add `--data-dir ~/.markhor` to each command (on the Mac, the binary is
+`~/.local/bin/markhor`).
 
 | Task | Command |
 |---|---|
-| Pair a new device (link works once, 10 min) | `zenro pair --host <host:port> --name <name>` |
-| List devices (tokens never shown) | `zenro device list` |
-| Rename one | `zenro device rename <id> <name>` |
-| Remove one; its requests stop (refuses the last owner; `--force` removes it anyway, to recover a lockout) | `zenro device revoke <id>` · `--force` |
-| Shell in the browser (off by default) | `zenro device terminal <id> on` · `off` |
-| Mark the hub that drives chat moves | `zenro device hub <id> on` · `off` |
-| Let a device change devices and make pairing links (devices paired by `zenro pair` already are owners; the last owner cannot be turned off) | `zenro device owner <id> on` · `off` |
-| Mint a hub token for the VPS | `zenro device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-ip>:7420 --data-dir ~/.zenro'` |
+| Pair a new device (link works once, 10 min) | `markhor pair --host <host:port> --name <name>` |
+| List devices (tokens never shown) | `markhor device list` |
+| Rename one | `markhor device rename <id> <name>` |
+| Remove one; its requests stop (refuses the last owner; `--force` removes it anyway, to recover a lockout) | `markhor device revoke <id>` · `--force` |
+| Shell in the browser (off by default) | `markhor device terminal <id> on` · `off` |
+| Mark the hub that drives chat moves | `markhor device hub <id> on` · `off` |
+| Let a device change devices and make pairing links (devices paired by `markhor pair` already are owners; the last owner cannot be turned off) | `markhor device owner <id> on` · `off` |
+| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-ip>:7420 --data-dir ~/.markhor'` |
 
 The same list, rename, revoke, shell and hub switches, and one-use pairing links (with a QR code) are in Settings, under Devices paired to this server. Only owner devices can change anything there; other devices see the list read-only. `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
@@ -82,10 +82,10 @@ Trust boundary: a paired device that can start agents or scripts can run code on
 
 Each server has its own chats and its own device list. A device sees a server's chats only after it pairs with
 that server, so pair each phone or browser with both (the Mac at `http://100.88.140.26:7420`, the VPS at
-`https://markhor.tailde7922.ts.net`). From the Mac:
+`https://zenro.tailde7922.ts.net`). From the Mac:
 
 ```bash
-ssh zain@markhor '~/.local/bin/zenro pair --data-dir ~/.zenro --host markhor.tailde7922.ts.net:443 --name iphone-zain'
+ssh zain@zenro '~/.local/bin/markhor pair --data-dir ~/.markhor --host zenro.tailde7922.ts.net:443 --name iphone-zain'
 ```
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
@@ -98,12 +98,12 @@ Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS kee
 
 The desktop app opens the last server it used, then the Mac. Switch from its menu, no quit and no file editing:
 
-1. **Zenro > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) or a VPS
+1. **Markhor > Switch Server > Add Server…**, paste the VPS address (`https://zenro.tailde7922.ts.net`) or a VPS
    pairing link (`--name macos-app`) and an optional name (`VPS`), then Connect. A server the app does not know yet
    asks you to confirm, showing its full address with `http://` or `https://`, and is then saved to the menu.
 2. With an address only, the app shows the pairing box for that server; paste a pairing link there.
 
-Later, **Zenro > Switch Server** lists every saved server (name and full address) with a check on the current one;
+Later, **Markhor > Switch Server** lists every saved server (name and full address) with a check on the current one;
 pick one and the windows reload onto it. If the switch fails, the old server stays selected.
 
 Only this local "Add a server" page (served by the app, not by any server) can pair another server. A server's own
@@ -127,4 +127,4 @@ The web `pnpm test` command also runs the desktop JavaScript security tests in
 cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p zenro-server --bin zenro --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`. It runs every scenario on Chromium and on Playwright's WebKit against the same server and gates both (`--engine chromium` for one engine; needs `pnpm exec playwright install webkit` once). `--group <phase|import|composer|input|layout>` runs one group; `input` (S9, S10) and `layout` (S17 alone) are not in the default run, and `input` is Chromium only. `pnpm bench:wkwebview` is the manual, non-blocking run in a real WKWebView window.
+Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p markhor-server --bin markhor --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`. It runs every scenario on Chromium and on Playwright's WebKit against the same server and gates both (`--engine chromium` for one engine; needs `pnpm exec playwright install webkit` once). `--group <phase|import|composer|input|layout>` runs one group; `input` (S9, S10) and `layout` (S17 alone) are not in the default run, and `input` is Chromium only. `pnpm bench:wkwebview` is the manual, non-blocking run in a real WKWebView window.

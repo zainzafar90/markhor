@@ -1,6 +1,6 @@
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::chat_group::GroupPlacement;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::chat_group::GroupPlacement;
+use markhor_contract::harness::Harness;
 
 use super::plan_group;
 use super::rig::{group, pair, target};

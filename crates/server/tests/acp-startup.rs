@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::Output;
 
 use support::acp::fake_agent;
-use support::binary::{text, zenro_cli, zenro_exit};
+use support::binary::{markhor_cli, markhor_exit, text};
 
 #[tokio::test]
 async fn a_hand_edited_agents_file_with_a_relative_command_stops_serve_with_the_reason() {
@@ -22,7 +22,7 @@ async fn a_hand_edited_agents_file_with_a_relative_command_stops_serve_with_the_
     .unwrap();
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
 
-    let (status, stderr) = zenro_exit(dir.path(), &["--harness", "fake"]).await;
+    let (status, stderr) = markhor_exit(dir.path(), &["--harness", "fake"]).await;
 
     assert!(!status.success());
     assert!(stderr.contains("absolute path"), "{stderr}");
@@ -31,10 +31,10 @@ async fn a_hand_edited_agents_file_with_a_relative_command_stops_serve_with_the_
 #[tokio::test]
 async fn the_acp_harness_without_any_configured_agent_is_refused_at_startup() {
     let dir = tempfile::tempdir().unwrap();
-    let (status, stderr) = zenro_exit(dir.path(), &["--harness", "acp"]).await;
+    let (status, stderr) = markhor_exit(dir.path(), &["--harness", "acp"]).await;
 
     assert!(!status.success());
-    assert!(stderr.contains("zenro acp add"), "{stderr}");
+    assert!(stderr.contains("markhor acp add"), "{stderr}");
 }
 
 async fn acp(data: &Path, args: &[&str]) -> Output {
@@ -43,7 +43,7 @@ async fn acp(data: &Path, args: &[&str]) -> Output {
     all.extend(args.iter().map(|arg| OsStr::new(*arg)));
     all.extend(["--data-dir".as_ref(), data.as_os_str()]);
 
-    zenro_cli(&all).await
+    markhor_cli(&all).await
 }
 
 #[tokio::test]

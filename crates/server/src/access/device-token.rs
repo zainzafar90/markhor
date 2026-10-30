@@ -2,7 +2,9 @@ use sha2::{Digest, Sha256};
 
 use crate::access::token::{random_hex, same_secret};
 
-const PREFIX: &str = "zenro_";
+const PREFIX: &str = "markhor_";
+/* tokens minted before the rename keep working */
+const LEGACY_PREFIX: &str = "zenro_";
 const ID_BYTES: usize = 6;
 const SECRET_BYTES: usize = 32;
 const CODE_BYTES: usize = 16;
@@ -32,7 +34,10 @@ pub fn new_pairing_code() -> Result<String, String> {
 
 /* None: not shaped like a device token */
 pub fn device_id_of(token: &str) -> Option<&str> {
-    let (id, secret) = token.strip_prefix(PREFIX)?.split_once('_')?;
+    let rest = token
+        .strip_prefix(PREFIX)
+        .or_else(|| token.strip_prefix(LEGACY_PREFIX))?;
+    let (id, secret) = rest.split_once('_')?;
 
     (is_hex(id, ID_BYTES) && is_hex(secret, SECRET_BYTES)).then_some(id)
 }
@@ -83,8 +88,16 @@ mod tests {
     }
 
     #[test]
+    fn a_token_minted_before_the_rename_still_names_its_device() {
+        let old = format!("zenro_{}_{}", "a1".repeat(6), "b2".repeat(32));
+
+        assert_eq!(device_id_of(&old), Some("a1a1a1a1a1a1"));
+        assert!(new_device_token().unwrap().token.starts_with("markhor_"));
+    }
+
+    #[test]
     fn master_tokens_and_junk_are_not_device_tokens() {
-        for text in ["a".repeat(64), "zenro_abc_def".to_owned(), String::new()] {
+        for text in ["a".repeat(64), "markhor_abc_def".to_owned(), String::new()] {
             assert_eq!(device_id_of(&text), None, "{text}");
         }
     }

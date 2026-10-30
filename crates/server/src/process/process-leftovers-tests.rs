@@ -1,7 +1,7 @@
 use std::sync::atomic::AtomicUsize;
 use std::time::{Duration, Instant};
 
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 use super::*;
 

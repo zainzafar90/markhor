@@ -6,9 +6,9 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
-use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
-use zenro_contract::git_action::GitMergeOptions;
-use zenro_contract::ids::ConversationId;
+use markhor_contract::git::{DiffReply, PublishBody, PublishReply};
+use markhor_contract::git_action::GitMergeOptions;
+use markhor_contract::ids::ConversationId;
 
 use crate::git::chat::GitCtx;
 use crate::git::diff::chat_diff;

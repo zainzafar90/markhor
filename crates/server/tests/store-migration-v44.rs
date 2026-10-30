@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use rusqlite::Connection;
 use support::bookmark::{chat_with_turns, turns};
 use support::recovery::database;
 use support::server::TestServer;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 const TURNS_PLAN: &str = "EXPLAIN QUERY PLAN SELECT ordinal, block_id FROM blocks
     WHERE conversation_id = 'x' AND kind = 'user_text' AND rewind_id IS NULL ORDER BY ordinal";

@@ -4,12 +4,12 @@ mod support;
 
 use std::path::Path;
 
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 
-use support::binary::{Binary, spawn_zenro};
+use support::binary::{Binary, spawn_markhor};
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::recovery::{
     RECOVERED_PAUSE, alive, hanging_prompt, paused_reason, recorded_group, starts_in_journal,
@@ -24,7 +24,7 @@ struct Crashed {
 
 /* kill -9 mid-turn, prove the gap, restart */
 async fn crash_mid_turn(dir: &Path, outcome: &str) -> Crashed {
-    let mut first = spawn_zenro(dir).await;
+    let mut first = spawn_markhor(dir).await;
     let client = first.client.clone();
     let conversation = create_conversation(&client).await;
     let command = send_new(&client, conversation, &hanging_prompt(outcome, true)).await;
@@ -36,7 +36,7 @@ async fn crash_mid_turn(dir: &Path, outcome: &str) -> Crashed {
     first.child.kill().await.unwrap();
     assert!(alive(group), "kill -9 leaves the agent group running");
 
-    let server = spawn_zenro(dir).await;
+    let server = spawn_markhor(dir).await;
 
     wait_gone(group).await;
     assert_eq!(recorded_group(dir), None, "record cleared with the run");

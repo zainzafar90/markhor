@@ -1,7 +1,7 @@
 use std::fs::File;
 
+use markhor_contract::adapter::{AdapterError, TurnImage};
 use serde_json::{Value, json};
-use zenro_contract::adapter::{AdapterError, TurnImage};
 
 use crate::http::encode_directory;
 
@@ -58,7 +58,7 @@ mod tests {
             name: "shot.png".to_owned(),
         };
 
-        for path in ["/nonexistent/zenro/shot.png", "shot.png", "/"] {
+        for path in ["/nonexistent/markhor/shot.png", "shot.png", "/"] {
             match image_files(&[image(path)]) {
                 Err(AdapterError::InvalidRequest(reason)) => {
                     assert!(reason.contains("\"shot.png\""), "{reason}");

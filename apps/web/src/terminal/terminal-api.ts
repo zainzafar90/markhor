@@ -1,5 +1,5 @@
 import { chatPath, json, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult, StopStream } from "../api/zenro-api.ts";
+import type { ApiResult, StopStream } from "../api/markhor-api.ts";
 import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
 import {
   readTerminalAccess,

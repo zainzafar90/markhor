@@ -60,7 +60,7 @@ export async function unsubscribeLocally(): Promise<boolean> {
       subscription === null || subscription === undefined || (await subscription.unsubscribe())
     );
   } catch (error) {
-    console.warn("zenro: push unsubscribe failed", error);
+    console.warn("markhor: push unsubscribe failed", error);
     return false;
   }
 }

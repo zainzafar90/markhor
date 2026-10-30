@@ -4,12 +4,12 @@ mod support;
 
 use std::sync::Arc;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
-use zenro_contract::adapter::QuestionAnswer;
-use zenro_contract::block::{AttentionKind, BlockKind, ConversationList, ConversationStatus};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, QuestionId};
-use zenro_contract::question::{AnswerItem, QuestionReply, QuestionStatus};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
+use markhor_contract::adapter::QuestionAnswer;
+use markhor_contract::block::{AttentionKind, BlockKind, ConversationList, ConversationStatus};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId, QuestionId};
+use markhor_contract::question::{AnswerItem, QuestionReply, QuestionStatus};
 
 use support::client::Client;
 use support::control::queue_state;

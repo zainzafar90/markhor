@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
+use markhor_contract::ids::{EnvironmentId, ProjectId};
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use serde::Deserialize;
-use zenro_contract::ids::{EnvironmentId, ProjectId};
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use crate::git::gh::signed_out_message;
 use crate::http::error::ApiError;

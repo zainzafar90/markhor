@@ -10,4 +10,4 @@
 {"type":"agent_end","willRetry":false}
 {"type":"agent_settled","aborted":false}
 WAIT
-{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":40,"output":9,"cacheRead":300,"cacheWrite":50,"total":399},"cost":0.03}}
+{"id":"markhor-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":40,"output":9,"cacheRead":300,"cacheWrite":50,"total":399},"cost":0.03}}

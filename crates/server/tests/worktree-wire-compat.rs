@@ -4,8 +4,8 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::server::TestServer;
 use support::sse::SseStream;
@@ -24,7 +24,7 @@ async fn legacy_stream_skips_folder_events_and_modern_stream_receives_them() {
         .unwrap();
     let path = format!("/v1/events?after={head}");
     let mut legacy = SseStream::open(&client, &path, None).await;
-    let mut modern = SseStream::open_headers(&client, &path, &[("X-Zenro-Worktrees", "1")]).await;
+    let mut modern = SseStream::open_headers(&client, &path, &[("X-Markhor-Worktrees", "1")]).await;
     let moved = client
         .post(
             &format!("/v1/conversations/{chat}/move-to-local"),
@@ -51,11 +51,11 @@ async fn legacy_stream_skips_folder_events_and_modern_stream_receives_them() {
 
     assert!(!old.iter().any(|event| matches!(
         event.event,
-        zenro_contract::event::Event::ConversationFolderChanged(_)
+        markhor_contract::event::Event::ConversationFolderChanged(_)
     )));
     assert!(new.iter().any(|event| matches!(
         event.event,
-        zenro_contract::event::Event::ConversationFolderChanged(_)
+        markhor_contract::event::Event::ConversationFolderChanged(_)
     )));
     assert_eq!(old.last().unwrap().seq, seq);
 }

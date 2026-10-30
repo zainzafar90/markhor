@@ -8,7 +8,7 @@ fn tell(app: &AppHandle, message: String) {
     log::warn!("{message}");
     app.dialog()
         .message(message)
-        .title("Zenro shortcut")
+        .title("Markhor shortcut")
         .kind(MessageDialogKind::Warning)
         .show(|_| {});
 }

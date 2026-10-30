@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { SessionList, SessionRow } from "../contract/session-import-contract.ts";

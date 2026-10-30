@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use zenro_contract::event::EventEnvelope;
+use markhor_contract::event::EventEnvelope;
 
 use super::session_core::Session;
 use super::session_demo_kit::demo;

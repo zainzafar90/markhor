@@ -1,6 +1,6 @@
-use zenro_contract::agent_mcp::{McpOutcome, McpToolCall};
-use zenro_contract::event::Event;
-use zenro_contract::ids::ConversationId;
+use markhor_contract::agent_mcp::{McpOutcome, McpToolCall};
+use markhor_contract::event::Event;
+use markhor_contract::ids::ConversationId;
 
 use crate::journal::append::{append_run_quiet, now};
 use crate::mcp::sessions::McpScope;

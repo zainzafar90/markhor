@@ -3,7 +3,7 @@ use std::time::Instant;
 use crate::fake_claude::{
     collect, ended, fake, fast_timeouts, group_gone, process_gone, wait_for_session,
 };
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 #[tokio::test]
 async fn interrupt_sends_the_control_request_and_ends_interrupted() {
@@ -31,7 +31,7 @@ async fn interrupt_sends_the_control_request_and_ends_interrupted() {
 
     assert_eq!(control["type"], "control_request");
     assert_eq!(control["request"]["subtype"], "interrupt");
-    assert_eq!(control["request_id"], format!("zenro-interrupt-{run_id}"));
+    assert_eq!(control["request_id"], format!("markhor-interrupt-{run_id}"));
 }
 
 #[tokio::test]

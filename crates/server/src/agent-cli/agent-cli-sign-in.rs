@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use futures::future::join_all;
-use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
+use markhor_contract::agent_cli::{ProviderSignIn, SignInState};
 
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::parse::{

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::ids::ConversationId;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::ids::ConversationId;
 
 use crate::ffi::ffi_records_inbox::AwaySummary;
 use crate::inbox::inbox_away::{

@@ -1,15 +1,15 @@
 use std::time::{Duration, Instant};
 
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::event::{ApprovalStatus, Event, EventEnvelope};
+use markhor_contract::ids::{ApprovalId, ConversationId};
 use serde_json::json;
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::event::{ApprovalStatus, Event, EventEnvelope};
-use zenro_contract::ids::{ApprovalId, ConversationId};
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::{WAIT, page};
 
 pub fn ask(native_id: &str) -> [&str; 3] {
-    [native_id, "Bash", "touch zenro-approval-test"]
+    [native_id, "Bash", "touch markhor-approval-test"]
 }
 
 pub async fn decide(client: &Client, approval_id: ApprovalId, decision: &str) -> HttpReply {

@@ -4,11 +4,11 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::block::{ConversationList, ConversationStatus};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::reconcile::Reconciled;
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::block::{ConversationList, ConversationStatus};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::reconcile::Reconciled;
 
 use support::accounts::say;
 use support::flow::{create_conversation, send_new, wait_status};

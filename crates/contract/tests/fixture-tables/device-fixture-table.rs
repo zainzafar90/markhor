@@ -1,4 +1,4 @@
-use zenro_contract::device::{
+use markhor_contract::device::{
     DeviceList, NewPairingLink, PairingLink, RenameDevice, RevokeDevice, SetDeviceSwitch,
 };
 

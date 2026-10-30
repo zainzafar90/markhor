@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_contract::ids::{ConversationId, ProjectId};
 use serde_json::json;
-use zenro_contract::ids::{ConversationId, ProjectId};
 
-use support::binary::{Binary, spawn_zenro_with};
+use support::binary::{Binary, spawn_markhor_with};
 use support::workspace::{error_code, make_repo};
 
 const PLAIN_PATH: &str = "/usr/bin:/bin";
@@ -20,14 +20,14 @@ fn gh_on(path: &str) -> bool {
 async fn serve(dir: &Path, home: &Path, extra: &[(&str, &Path)]) -> Binary {
     std::fs::write(
         home.join(".gitconfig"),
-        "[user]\n\tname = Zenro Test\n\temail = test@zenro.invalid\n",
+        "[user]\n\tname = Markhor Test\n\temail = test@markhor.invalid\n",
     )
     .unwrap();
 
     let mut envs = vec![("HOME", home)];
 
     envs.extend_from_slice(extra);
-    spawn_zenro_with(dir, &["--harness", "fake"], &envs).await
+    spawn_markhor_with(dir, &["--harness", "fake"], &envs).await
 }
 
 /* a no-remote worktree chat with one change */

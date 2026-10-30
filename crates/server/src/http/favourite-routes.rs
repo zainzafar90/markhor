@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
-use zenro_contract::model_favourites::{ModelFavourite, ModelFavourites, SetModelFavourite};
+use markhor_contract::model_favourites::{ModelFavourite, ModelFavourites, SetModelFavourite};
 
 use crate::http::error::ApiError;
 use crate::models::favourites::{list_favourites, set_favourite};

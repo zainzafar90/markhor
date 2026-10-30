@@ -65,13 +65,13 @@ test("ordered and unordered lists, nested, with task state", () => {
 });
 
 test("links, autolinks and images become typed nodes", () => {
-  assert.deepEqual(inlinesOf("[docs](https://example.com/a) https://zenro.dev"), [
+  assert.deepEqual(inlinesOf("[docs](https://example.com/a) https://markhor.dev"), [
     { kind: "link", href: "https://example.com/a", children: [{ kind: "text", text: "docs" }] },
     { kind: "text", text: " " },
     {
       kind: "link",
-      href: "https://zenro.dev/",
-      children: [{ kind: "text", text: "https://zenro.dev" }],
+      href: "https://markhor.dev/",
+      children: [{ kind: "text", text: "https://markhor.dev" }],
     },
   ]);
   assert.deepEqual(inlinesOf("![a cat](https://example.com/cat.png)"), [

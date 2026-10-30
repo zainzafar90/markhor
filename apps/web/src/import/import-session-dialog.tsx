@@ -41,7 +41,7 @@ export function ImportSessionDialog(props: {
         <p className="modal-text muted">
           {session === null || props.project === null
             ? "That project is not available right now."
-            : "This server runs no agent whose sessions Zenro can import."}
+            : "This server runs no agent whose sessions Markhor can import."}
         </p>
       </ModalDialog>
     );

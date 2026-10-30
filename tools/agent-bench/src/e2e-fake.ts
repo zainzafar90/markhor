@@ -5,19 +5,19 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { makeFixture, type Fixture } from "./e2e-fixture.ts";
-import { startFakeZenro } from "./e2e-server.ts";
+import { startFakeMarkhor } from "./e2e-server.ts";
 import { loadPlan } from "./plan-spec.ts";
 import { loadPrices } from "./prices.ts";
 import { buildReport } from "./report-build.ts";
 import { loadAllRuns } from "./run-store.ts";
 import { checkGold } from "./task-grade.ts";
 import { loadTask } from "./task-spec.ts";
-import { zenroCall, type ZenroServer } from "./zenro-client.ts";
+import { markhorCall, type MarkhorServer } from "./markhor-client.ts";
 
-const ZENRO_ROOT = resolve(import.meta.dirname, "../../..");
+const MARKHOR_ROOT = resolve(import.meta.dirname, "../../..");
 const MAIN = resolve(import.meta.dirname, "agent-bench-main.ts");
 
-function harness(home: string, fixture: Fixture, server: ZenroServer) {
+function harness(home: string, fixture: Fixture, server: MarkhorServer) {
   const args = [
     MAIN,
     "run",
@@ -60,9 +60,9 @@ function listLength(reply: Record<string, unknown>): number {
   return Array.isArray(reply["conversations"]) ? reply["conversations"].length : 0;
 }
 
-async function conversationCount(server: ZenroServer): Promise<number> {
-  const open = await zenroCall(server, "GET", "/v1/conversations?archived=false");
-  const archived = await zenroCall(server, "GET", "/v1/conversations?archived=true");
+async function conversationCount(server: MarkhorServer): Promise<number> {
+  const open = await markhorCall(server, "GET", "/v1/conversations?archived=false");
+  const archived = await markhorCall(server, "GET", "/v1/conversations?archived=true");
   return listLength(open) + listLength(archived);
 }
 
@@ -76,13 +76,13 @@ async function latestReport(home: string): Promise<unknown> {
 async function main(): Promise<void> {
   const home = await mkdtemp(join(tmpdir(), "agent-bench-e2e-"));
   const fixture = await makeFixture(home);
-  const zenro = await startFakeZenro(ZENRO_ROOT, home);
-  const { server } = zenro;
+  const markhor = await startFakeMarkhor(MARKHOR_ROOT, home);
+  const { server } = markhor;
 
   try {
     await writeFile(join(home, "token"), server.token, { mode: 0o600 });
 
-    const roots = { work: join(home, "work"), zenroRoot: ZENRO_ROOT };
+    const roots = { work: join(home, "work"), markhorRoot: MARKHOR_ROOT };
     const gold = await checkGold(
       roots,
       "gold",
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
       JSON.parse(JSON.stringify(report)),
       "report is pure",
     );
-    const worktrees = await zenroCall(server, "GET", "/v1/worktrees");
+    const worktrees = await markhorCall(server, "GET", "/v1/worktrees");
 
     assert.equal(runs.length, 12, "3 tasks x 4 arms");
     assert.ok(
@@ -150,7 +150,7 @@ async function main(): Promise<void> {
       await rm(home, { recursive: true, force: true });
     }
   } finally {
-    await zenro.stop();
+    await markhor.stop();
   }
 }
 

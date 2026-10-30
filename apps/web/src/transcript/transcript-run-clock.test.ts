@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import { createRunClock, formatElapsed } from "./transcript-run-clock.ts";
 
-function event(runId: string | null, at: string, body: EventBody): ZenroEvent {
+function event(runId: string | null, at: string, body: EventBody): MarkhorEvent {
   return {
     environment_id: "env",
     journal_generation: 1,

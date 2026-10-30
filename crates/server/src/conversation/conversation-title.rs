@@ -1,7 +1,7 @@
+use markhor_contract::command::{CommandKind, SubmitCommand};
+use markhor_contract::event::{Event, TitleSource};
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
-use zenro_contract::command::{CommandKind, SubmitCommand};
-use zenro_contract::event::{Event, TitleSource};
-use zenro_contract::ids::ConversationId;
 
 use crate::conversation::input::DEFAULT_TITLE;
 use crate::journal::append::{NewEvent, append};

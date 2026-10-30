@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::EnvironmentId;
 
-/* the code from a zenro pair link, used once */
+/* the code from a markhor pair link, used once */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PairClaim {

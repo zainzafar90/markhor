@@ -2,7 +2,7 @@ export type FirstRows = { ms: number; phase: string };
 
 declare global {
   interface Window {
-    zenroFirstRows?: FirstRows;
+    markhorFirstRows?: FirstRows;
   }
 }
 
@@ -24,7 +24,7 @@ export function installFirstRowsProbe(): void {
       channel.port1.addEventListener(
         "message",
         () => {
-          window.zenroFirstRows = { ms: performance.now(), phase };
+          window.markhorFirstRows = { ms: performance.now(), phase };
         },
         { once: true },
       );

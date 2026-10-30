@@ -3,7 +3,7 @@ import type { Browser, Page } from "playwright";
 import { createConversation } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
 import { MIB } from "./bench-gate-builders.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep } from "./bench-stats.ts";
 import { addFileInPage, type AddTimes, type FileSpec } from "./page-attachments.ts";
 import type { LongTask } from "./page-probe.ts";
@@ -40,7 +40,7 @@ export type AttachmentsResult = { png: AddRun[]; jpeg: AddRun[]; upload: AddRun[
 async function longTasksBetween(page: Page, from: number, to: number): Promise<LongTask[]> {
   await sleep(LONG_TASK_SETTLE_MS);
 
-  const tasks = await page.evaluate(() => window.zenroBench?.longTasks ?? []);
+  const tasks = await page.evaluate(() => window.markhorBench?.longTasks ?? []);
 
   return tasks.filter((task) => task.start + task.duration >= from && task.start <= to);
 }
@@ -59,7 +59,7 @@ async function addOnce(page: Page, spec: FileSpec): Promise<AddRun> {
 /* S10a–c in the web app, files built in the page */
 export async function runAttachments(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
 ): Promise<AttachmentsResult> {
   const conversation = await createConversation(server, "Attachments chat");
 

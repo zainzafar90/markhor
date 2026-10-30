@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::AccountId;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::AccountId;
 
 use super::config_dir;
 use crate::account::store::{AccountRow, insert};

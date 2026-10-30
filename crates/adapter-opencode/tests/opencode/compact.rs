@@ -1,7 +1,7 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::context_window::{COMPACT_COMMAND, Compaction};
+use markhor_contract::ids::NativeSessionId;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::context_window::{COMPACT_COMMAND, Compaction};
-use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
 

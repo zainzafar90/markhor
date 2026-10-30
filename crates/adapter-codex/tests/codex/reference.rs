@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::project::ReferenceDir;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::project::ReferenceDir;
 
 use crate::fake_codex::{FakeCodex, collect, ended, fake, fast_timeouts};
 
@@ -70,7 +70,7 @@ async fn a_file_change_into_a_reference_is_declined_without_asking() {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
     let events = collect(&mut handle).await;
     let message = format!(
-        "Denied in Zenro: ../refs/b.rs is inside the read-only reference folder {}",
+        "Denied in Markhor: ../refs/b.rs is inside the read-only reference folder {}",
         root.display()
     );
 

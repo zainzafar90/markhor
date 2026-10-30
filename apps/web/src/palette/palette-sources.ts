@@ -62,8 +62,8 @@ type ThemeRow = { choice: ThemeChoice; label: string; detail: string };
 
 const BASE_CHOICES: readonly ThemeRow[] = [
   { choice: { kind: "system" }, label: "System", detail: "Follows the OS" },
-  { choice: { kind: "light" }, label: "Light", detail: "Zenro" },
-  { choice: { kind: "dark" }, label: "Dark", detail: "Zenro" },
+  { choice: { kind: "light" }, label: "Light", detail: "Markhor" },
+  { choice: { kind: "dark" }, label: "Dark", detail: "Markhor" },
 ];
 
 export function themeItems(named: readonly Theme[]): PaletteItem[] {

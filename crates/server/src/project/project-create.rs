@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project::{
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project::{
     CloneProject, CreateProject, OpenProject, ProjectFacts, ProjectReply,
 };
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
 use crate::git::command::{CLONE_STEP, PUBLISH_STEP, Tool, run_ok};

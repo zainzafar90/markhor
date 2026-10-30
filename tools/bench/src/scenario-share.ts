@@ -9,7 +9,7 @@ import { call } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { firstLoadFiles } from "./bench-rich-bundle.ts";
 import { REPO_ROOT } from "./bench-entry.ts";
-import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import type { ShareSizes } from "./bench-sizes-share.ts";
 import { timed } from "./bench-stats.ts";
 
@@ -63,7 +63,7 @@ function markdownBytes(reply: unknown): number {
   throw new Error(`share reply has no Markdown text: ${JSON.stringify(reply).slice(0, 200)}`);
 }
 
-function shareOnce(server: ZenroServer, chat: string, preview: boolean): Promise<unknown> {
+function shareOnce(server: MarkhorServer, chat: string, preview: boolean): Promise<unknown> {
   return call(server, "GET", `/v1/conversations/${chat}/share?${shareQuery(preview)}`);
 }
 
@@ -142,7 +142,7 @@ async function redactMs(): Promise<number> {
       "test",
       "--release",
       "-p",
-      "zenro-server",
+      "markhor-server",
       "--lib",
       "share::redact::tests::redacting_one_mebibyte_prints_its_time",
       "--",

@@ -4,7 +4,7 @@ fake_wait() {
   done
 }
 
-python3 "$(dirname "$0")/../../../server/tests/support/fake-agent-watchdog.py" "$$" "${ZENRO_TEST_OWNER_PID:-$PPID}" "$log/watchdog-$$" </dev/null >/dev/null &
+python3 "$(dirname "$0")/../../../server/tests/support/fake-agent-watchdog.py" "$$" "${MARKHOR_TEST_OWNER_PID:-$PPID}" "$log/watchdog-$$" </dev/null >/dev/null &
 watchdog=$!
 
 while [ ! -f "$log/watchdog-$$" ]; do

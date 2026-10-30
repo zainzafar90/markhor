@@ -84,7 +84,7 @@ export function recoverMockRun(
   command.status = result.status;
   emit(journal, conversation, ids, {
     type: "run.dispatch_unknown",
-    data: { reason: "Zenro restarted before the run finished" },
+    data: { reason: "Markhor restarted before the run finished" },
   });
   emit(journal, conversation, ids, {
     type: "run.reconciled",

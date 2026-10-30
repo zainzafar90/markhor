@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::question::QuestionStatus;
-use zenro_server::SCHEMA_VERSION;
+use markhor_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::question::QuestionStatus;
+use markhor_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::question::{answer, pick, question_status, wait_question};

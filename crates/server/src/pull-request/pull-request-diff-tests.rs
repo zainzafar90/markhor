@@ -1,4 +1,4 @@
-use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch};
+use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch};
 
 use super::{Collector, DiffRead};
 

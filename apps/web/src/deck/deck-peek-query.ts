@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
-import { failureMessage, type ZenroApi } from "../api/zenro-api.ts";
+import { failureMessage, type MarkhorApi } from "../api/markhor-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
@@ -11,7 +11,7 @@ export type PeekActivity = Pick<ChatRow, "id" | "envKey" | "lastActivityAt" | "s
 
 const peekKey = chatKey("deck-peek");
 
-type PeekSource = { api: Pick<ZenroApi, "getBlocks">; reportUnauthorized(): void };
+type PeekSource = { api: Pick<MarkhorApi, "getBlocks">; reportUnauthorized(): void };
 
 export type PeekData = { exchange: Exchange; ask: DeckAsk | null };
 

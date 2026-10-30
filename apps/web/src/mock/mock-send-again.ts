@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { AcceptedReply, OkReply, SendAgainReply } from "../contract/reply-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";

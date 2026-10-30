@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
 use serde_json::{Value, json};
-use zenro_contract::command::CommandStatus;
 
 use support::flow::{journal, queue_next, send_new, wait_status};
 use support::transfer_dead::{branches, killed_mid_copy, restart_mac};
@@ -17,7 +17,7 @@ async fn a_mac_killed_mid_copy_leaves_the_source_locked_and_untouched_until_it_r
     let refused = client
         .post(
             &format!("/v1/conversations/{}/commands", dead.chat),
-            &queue_next(zenro_contract::ids::CommandId::new_v7(), "while moving"),
+            &queue_next(markhor_contract::ids::CommandId::new_v7(), "while moving"),
         )
         .await;
 

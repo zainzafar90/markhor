@@ -1,4 +1,4 @@
-use zenro_contract::project_search::{ProjectSearchFile, ProjectSearchHit};
+use markhor_contract::project_search::{ProjectSearchFile, ProjectSearchHit};
 
 use crate::git::capped::Flow;
 

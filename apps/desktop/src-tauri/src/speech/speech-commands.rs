@@ -70,7 +70,7 @@ pub fn dictation_start(
     language: Option<String>,
 ) -> Result<u64, Failure> {
     if !from_server_page(&webview, &shell) {
-        return Err(unavailable("Dictation is only for Zenro's own page"));
+        return Err(unavailable("Dictation is only for Markhor's own page"));
     }
 
     if language.as_deref().is_some_and(|tag| !valid_tag(tag)) {

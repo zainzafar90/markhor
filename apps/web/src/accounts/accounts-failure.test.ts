@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { accountFailure } from "./accounts-failure.ts";
 
 type Failed = Exclude<ApiResult<unknown>, { kind: "ok" }>;

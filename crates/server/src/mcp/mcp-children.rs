@@ -1,6 +1,6 @@
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::parse_uuid;
 use crate::conversation::controls::parse_mode;

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../conversations/sidebar-chat-rows.ts";

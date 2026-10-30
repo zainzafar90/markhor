@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{AttachmentId, CommandId, ConversationId, TransferId};
 use serde_json::{Value, json};
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{AttachmentId, CommandId, ConversationId, TransferId};
 
 use support::attachment::new_body;
 use support::bookmark::block_id;
@@ -19,7 +19,7 @@ use support::rewind::{rewind, shown};
 /* a chat with a failed turn, so its queue is paused with two messages waiting */
 async fn paused_chat(
     client: &Client,
-    claude: &zenro_adapter_fake::FakeAdapter,
+    claude: &markhor_adapter_fake::FakeAdapter,
 ) -> (ConversationId, CommandId, [CommandId; 2]) {
     let chat = create_conversation(client).await;
 

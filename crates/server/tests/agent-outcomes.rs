@@ -2,14 +2,14 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::run_end::{CONTEXT_LOST_TEXT, EndReason, RunNotice};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::run_end::{CONTEXT_LOST_TEXT, EndReason, RunNotice};
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::control::resume;
 use support::flow::{create_conversation, journal, of_type, page, send_new, wait_status};
 use support::recovery::{database, hanging_prompt, wait_reconciled};
@@ -180,7 +180,7 @@ async fn rebuild_restores_notices_end_reasons_and_the_cleared_resume_id() {
         .unwrap();
 
     let dir_arg = dir.path().as_os_str();
-    let output = zenro_cli(&["rebuild".as_ref(), "--data-dir".as_ref(), dir_arg]).await;
+    let output = markhor_cli(&["rebuild".as_ref(), "--data-dir".as_ref(), dir_arg]).await;
 
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert_eq!(resume_id(dir.path()), None);

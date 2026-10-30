@@ -6,9 +6,9 @@ mod kit;
 use std::sync::Arc;
 
 use kit::{Calls, MemoryVault, Owner, assistant_texts, open, pair, rows_of, start_with, until};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_mobile::{ClientConfig, MarkhorClient, RowBody};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_mobile::{ClientConfig, RowBody, ZenroClient};
 
 /* the intent a killed process left on disk: ids chosen, create owed */
 fn write_intent(cache: &std::path::Path, vault: &MemoryVault, chat: &str, command: &str) {
@@ -49,11 +49,11 @@ async fn killed_and_relaunched(owner: &Owner, cache: &std::path::Path, created_b
     drop(client);
 
     let config = ClientConfig {
-        user_agent: "Zenro/test".into(),
+        user_agent: "Markhor/test".into(),
         cache_dir: cache.to_str().unwrap().into(),
         allow_loopback_http: true,
     };
-    let relaunched = ZenroClient::new(config, vault, Arc::new(Calls::default())).unwrap();
+    let relaunched = MarkhorClient::new(config, vault, Arc::new(Calls::default())).unwrap();
 
     relaunched.resume();
 

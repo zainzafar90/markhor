@@ -6,11 +6,11 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::ids::CommandId;
+use markhor_contract::reply::EnvironmentInfo;
 use serde_json::Value;
-use zenro_contract::ids::CommandId;
-use zenro_contract::reply::EnvironmentInfo;
 
-use support::binary::{spawn_zenro, text, zenro_backup as backup, zenro_restore as restore};
+use support::binary::{markhor_backup as backup, markhor_restore as restore, spawn_markhor, text};
 use support::flow::{WAIT, create_conversation, journal, of_type, send_new};
 use support::sse::SseStream;
 
@@ -30,7 +30,7 @@ async fn a_backup_taken_mid_traffic_restores_a_consistent_prefix_and_forces_resy
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
     let file = out.path().join("zenro.backup");
-    let mut server = spawn_zenro(dir.path()).await;
+    let mut server = spawn_markhor(dir.path()).await;
     let client = server.client.clone();
     let conversation = create_conversation(&client).await;
     let accepted: Arc<Mutex<Vec<CommandId>>> = Arc::default();
@@ -73,7 +73,7 @@ async fn a_backup_taken_mid_traffic_restores_a_consistent_prefix_and_forces_resy
     assert!(restored.status.success(), "{}", text(&restored.stderr));
     assert_eq!(before_restore_copies(dir.path()).len(), 1, "old db kept");
 
-    let server = spawn_zenro(dir.path()).await;
+    let server = spawn_markhor(dir.path()).await;
     let info: EnvironmentInfo = server.client.get("/v1/environment").await.json();
 
     assert_eq!(info.environment_id, old.environment_id);
@@ -105,7 +105,7 @@ async fn restore_is_refused_while_a_server_owns_the_folder() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
     let file = out.path().join("zenro.backup");
-    let server = spawn_zenro(dir.path()).await;
+    let server = spawn_markhor(dir.path()).await;
 
     create_conversation(&server.client).await;
     assert!(backup(dir.path(), &file).await.status.success());
@@ -136,7 +136,7 @@ async fn restore_refuses_a_foreign_sqlite_file_and_leaves_it_byte_identical() {
     let stderr = text(&refused.stderr);
 
     assert!(!refused.status.success());
-    assert!(stderr.contains("is not a zenro backup"), "{stderr}");
+    assert!(stderr.contains("is not a markhor backup"), "{stderr}");
     assert_eq!(std::fs::read(&foreign).unwrap(), before, "byte-identical");
     assert!(!dir.path().join("zenro.sqlite3").exists());
     assert!(!dir.path().join("zenro.sqlite3.restoring").exists());
@@ -147,7 +147,7 @@ async fn backup_refuses_an_existing_target_and_an_empty_folder() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
     let taken = out.path().join("taken.backup");
-    let _server = spawn_zenro(dir.path()).await;
+    let _server = spawn_markhor(dir.path()).await;
 
     std::fs::write(&taken, "keep me").unwrap();
 
@@ -161,6 +161,6 @@ async fn backup_refuses_an_existing_target_and_an_empty_folder() {
     let refused = backup(empty.path(), &out.path().join("new.backup")).await;
 
     assert!(!refused.status.success());
-    assert!(text(&refused.stderr).contains("holds no zenro database"));
+    assert!(text(&refused.stderr).contains("holds no markhor database"));
     assert!(!out.path().join("new.backup").exists());
 }

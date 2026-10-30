@@ -1,6 +1,6 @@
 import { useEffect, type ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import type { CleanupRequest } from "../../contract/worktree-settings-contract.ts";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
@@ -10,7 +10,7 @@ import { keptBecause } from "../worktree-labels.ts";
 import { formatBytes } from "../worktree-size.ts";
 import "./worktree-cleanup.css";
 
-const cleanup = (api: ZenroApi, body: CleanupRequest) => api.cleanupWorktrees(body);
+const cleanup = (api: MarkhorApi, body: CleanupRequest) => api.cleanupWorktrees(body);
 
 function PlanList(props: { plan: CleanupPlan; done: boolean }): ReactElement {
   const { plan } = props;

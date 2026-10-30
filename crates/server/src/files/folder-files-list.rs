@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::folder_files::FileSource;
+use markhor_contract::folder_files::FileSource;
 
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, MAX_FILES, SCAN_LIMIT, WalkCancellation};
 use crate::files::git::git_files_at;
@@ -61,7 +61,7 @@ pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
 pub async fn list_reference(root: &Path) -> Result<Listing, OpError> {
     let dir = Dir::open_pinned(root).map_err(|error| {
         OpError::rejected(
-            zenro_contract::reply::ErrorCode::PathOutsideHome,
+            markhor_contract::reply::ErrorCode::PathOutsideHome,
             format!("cannot pin the reference folder: {error}"),
         )
     })?;
@@ -96,7 +96,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn git_output_is_sorted_deduped_and_hides_zenro_worktrees() {
+    fn git_output_is_sorted_deduped_and_hides_markhor_worktrees() {
         let listing = git_listing("src/b.rs\0README.md\0src/b.rs\0.zenro-worktrees/x/a\0");
 
         assert_eq!(listing.files, ["README.md", "src/b.rs"]);

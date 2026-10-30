@@ -4,7 +4,7 @@ import { createDeviceStore, readKey, writeKey } from "../settings/device-setting
 import { deviceStorage } from "../settings/device-storage.ts";
 import { reorderSlots } from "./deck-slot-order.ts";
 
-const KEY = "zenro.deck-slots";
+const KEY = "markhor.deck-slots";
 
 /* anything that is not a list of strings reads as no order */
 export function parseSlots(raw: string | null): string[] {
@@ -28,7 +28,7 @@ const store = createDeviceStore(() => unsaved ?? parseSlots(readKey(deviceStorag
 function writeSlots(slots: readonly string[]): void {
   if (!writeKey(deviceStorage(), KEY, JSON.stringify(slots))) {
     unsaved = slots;
-    console.warn("zenro: deck order not saved");
+    console.warn("markhor: deck order not saved");
   } else {
     unsaved = null;
   }

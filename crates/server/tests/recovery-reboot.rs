@@ -5,13 +5,13 @@ mod support;
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, RECONCILE_ENV};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::reconcile::ReconcileOutcome;
+use markhor_adapter_fake::{Barriers, FakeAdapter, RECONCILE_ENV};
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::reconcile::ReconcileOutcome;
 
-use support::binary::{spawn_zenro, spawn_zenro_with};
+use support::binary::{spawn_markhor, spawn_markhor_with};
 use support::control::resolve;
 use support::flow::{command_status, create_conversation, page, send_new, wait_status};
 use support::recovery::{
@@ -25,14 +25,14 @@ const SETTLE: Duration = Duration::from_millis(300);
 #[tokio::test]
 async fn a_kill_9_mid_reconcile_is_reconciled_once_on_the_next_boot() {
     let dir = tempfile::tempdir().unwrap();
-    let mut first = spawn_zenro(dir.path()).await;
+    let mut first = spawn_markhor(dir.path()).await;
     let conversation = create_conversation(&first.client).await;
     let command = send_new(&first.client, conversation, &hanging_prompt("hang", false)).await;
 
     wait_status(&first.client, conversation, command, CommandStatus::Running).await;
     first.child.kill().await.unwrap();
 
-    let mut second = spawn_zenro(dir.path()).await;
+    let mut second = spawn_markhor(dir.path()).await;
 
     wait_status(
         &second.client,
@@ -45,7 +45,7 @@ async fn a_kill_9_mid_reconcile_is_reconciled_once_on_the_next_boot() {
     second.child.kill().await.unwrap();
 
     let answer: &Path = "completed:Recovered answer".as_ref();
-    let third = spawn_zenro_with(
+    let third = spawn_markhor_with(
         dir.path(),
         &["--harness", "fake"],
         &[(RECONCILE_ENV, answer)],

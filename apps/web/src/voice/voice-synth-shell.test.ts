@@ -104,13 +104,13 @@ test("a rejected start reports the app's reason", async () => {
   const fake = fakeShell();
   const errors: string[] = [];
 
-  fake.rejectNext({ reason: "unavailable", message: "Speech is only for Zenro's own page" });
+  fake.rejectNext({ reason: "unavailable", message: "Speech is only for Markhor's own page" });
   shellSynthesizer(fake.shell).speak("x", 1, {
     onEnd() {},
     onError: (failure) => errors.push(failure.message),
   });
   await flush();
-  assert.deepEqual(errors, ["Speech is only for Zenro's own page"]);
+  assert.deepEqual(errors, ["Speech is only for Markhor's own page"]);
   assert.equal(fake.listeners(), 0);
 });
 

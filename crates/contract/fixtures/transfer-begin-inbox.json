@@ -24,8 +24,8 @@
         "attachment_bytes": 2048
       },
       "folder": {
-        "project_name": "zenro",
-        "remote_url": "ssh://example.test/z/zenro.git",
+        "project_name": "markhor",
+        "remote_url": "ssh://example.test/z/markhor.git",
         "branch": "feat/parser",
         "head_commit": "4f2a9c1e5b7d8a0c3e6f9b2d4a1c7e8f0b3d5a6c",
         "base_branch": "main",

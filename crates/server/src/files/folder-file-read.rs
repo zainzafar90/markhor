@@ -2,8 +2,8 @@ use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 
-use zenro_contract::folder_files::{FileExact, ReadOnlyReason};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::folder_files::{FileExact, ReadOnlyReason};
+use markhor_contract::reply::ErrorCode;
 
 use crate::files::exact::classify;
 use crate::files::open::{Pin, open_regular};

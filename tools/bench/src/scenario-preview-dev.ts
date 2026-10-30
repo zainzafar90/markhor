@@ -56,11 +56,11 @@ export async function startDev(dir: string, origin: string | null): Promise<DevS
 
   const env = { ...process.env };
 
-  delete env["ZENRO_ORIGIN"];
+  delete env["MARKHOR_ORIGIN"];
 
   const child = spawn(process.execPath, [file], {
     stdio: ["ignore", "pipe", "inherit"],
-    env: origin === null ? env : { ...env, ZENRO_ORIGIN: origin },
+    env: origin === null ? env : { ...env, MARKHOR_ORIGIN: origin },
   });
   const port = Number(await firstLine(child));
 

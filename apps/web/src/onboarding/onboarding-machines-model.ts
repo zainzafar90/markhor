@@ -36,7 +36,7 @@ export function machineNote(info: MachineInfo): string {
       return "Wake it and we'll look again.";
     }
     case "unreachable": {
-      return "Zenro can't reach it. Check it is on, then check again.";
+      return "Markhor can't reach it. Check it is on, then check again.";
     }
   }
 }

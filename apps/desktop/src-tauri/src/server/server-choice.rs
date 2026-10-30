@@ -58,7 +58,7 @@ pub fn candidates(
     list
 }
 
-/* probes run together; first Zenro in list order wins */
+/* probes run together; first Markhor in list order wins */
 pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, Vec<Tried>> {
     let probes: Vec<_> = list
         .iter()
@@ -77,7 +77,7 @@ pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, 
             Probe::Unreachable
         });
 
-        if result == Probe::Zenro {
+        if result == Probe::Markhor {
             return Ok(candidate);
         }
 
@@ -99,8 +99,8 @@ pub async fn pair_candidate(
     let origin = origin_of(address)?;
 
     match probe(client, &origin).await {
-        Probe::Zenro => {}
-        Probe::OtherService => return Err(format!("{origin} answers, but it is not Zenro")),
+        Probe::Markhor => {}
+        Probe::OtherService => return Err(format!("{origin} answers, but it is not Markhor")),
         Probe::Unreachable => return Err(format!("{origin} does not answer")),
     }
 

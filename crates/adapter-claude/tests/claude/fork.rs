@@ -1,7 +1,7 @@
 use crate::args::{expected, run};
 use crate::fake_claude::{collect, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, SessionCut};
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::adapter::{AdapterEvent, SessionCut};
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 fn cut(keep_until: Option<&str>, single: bool) -> SessionCut {
     SessionCut {

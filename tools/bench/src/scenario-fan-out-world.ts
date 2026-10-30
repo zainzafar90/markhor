@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { uuidV7 } from "./bench-api.ts";
 import { openProject } from "./bench-project-api.ts";
 import { makeRepo } from "./bench-repo.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { commitAll, withHomeServer } from "./bench-world.ts";
 
 const REPO_FILES = 10_000;
 
 export type FanOutWorld = {
-  server: ZenroServer;
+  server: MarkhorServer;
   project: string;
   dataDir: string;
 };

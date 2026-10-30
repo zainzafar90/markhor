@@ -1,6 +1,6 @@
+use markhor_contract::chat_group::{GroupMemberState, GroupPlacement};
+use markhor_contract::ids::{ConversationId, GroupId, ProjectId};
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::chat_group::{GroupMemberState, GroupPlacement};
-use zenro_contract::ids::{ConversationId, GroupId, ProjectId};
 
 use crate::command::receipt::parse_uuid;
 use crate::fan_out::plan::{Plan, PlannedTarget};

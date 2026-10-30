@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use zenro_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
-use zenro_contract::adapter::{
+use markhor_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
+use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
-use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
+use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::acp_adapter::AcpAdapter;
 use crate::acp_spec::AcpAgentSpec;

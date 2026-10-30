@@ -10,7 +10,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   none. Split on LF only (U+2028 is valid inside a record).
 - One process per turn, like the other adapters: `--mode rpc --session-id <id>`, plus
   `--model <pattern>` when the turn names one. `--session-id` opens the project session with that
-  id or creates it. Zenro picks the id (a UUID), as with Claude.
+  id or creates it. Markhor picks the id (a UUID), as with Claude.
 - Order: `get_state` (session id, file, model), then `prompt`. The prompt response's
   `data.disposition` (pi >= 0.99.0) is `started`, `queued` or `handled`; `handled` means no run.
   The prompt carries `streamingBehavior: "followUp"` so a busy pi queues it instead of
@@ -26,7 +26,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   pi, that turn drops its frames and holds the prompt until its `agent_settled`.
 - `get_session_stats` names the `sessionId`. When it is not the turn's (an extension switched
   sessions), the turn completes without those stats and pi is not parked, so the next turn
-  opens Zenro's session again.
+  opens Markhor's session again.
 - A run is over at `agent_settled` (not `agent_end`; retries and compaction can follow
   `agent_end`). `agent_settled.aborted` exists since 1.1.0. The final assistant `message_end` is
   authoritative: `stopReason` `error` fails the turn, `aborted` interrupts it.
@@ -48,7 +48,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Interrupt is native: `clear_queue`, then `abort` (it answers once idle). No answer within the
   grace period: SIGTERM, then SIGKILL to the process group, as with the other adapters.
 - pi starts shell tools in their own process groups (`detached: true` in `core/tools/bash.js`).
-  Zenro does not track those groups (see Known gaps). pi's exit is watched without reaping
+  Markhor does not track those groups (see Known gaps). pi's exit is watched without reaping
   (`waitid` with `WNOWAIT`, every 20 ms): the zombie leader pins the group id. Every SIGTERM or
   SIGKILL (interrupt, watchdog, crash, turn end, adapter shutdown) goes only to pi's own group,
   and only while its leader is unreaped; nothing goes to that id after the reap, or after the
@@ -92,9 +92,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 ## Permissions, questions, references
 
 - pi has no approval channel and never asks questions itself; tools run under pi's own model
-  (no prompts). Extensions can ask through `extension_ui_request`: `confirm` becomes a Zenro
+  (no prompts). Extensions can ask through `extension_ui_request`: `confirm` becomes a Markhor
   approval, `select`, `input` and `editor` become questions. An interrupt cancels open dialogs.
-- Reference folders: when a turn has references, Zenro loads a tiny extension
+- Reference folders: when a turn has references, Markhor loads a tiny extension
   (`extension/reference-guard.ts`, written to a private temp folder per turn) that sends every
   `write` and `edit` path to the adapter through an `input` dialog. The adapter resolves it the way
   pi does (`@` prefix, `~` via Node's `path.join`, unicode spaces, `file://`), then follows every
@@ -102,7 +102,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   the model as a blocked tool call. Spellings it cannot match exactly (`~` without `HOME`, file
   URLs with a drive-letter segment such as `c:` or an empty segment such as `//`) and paths it
   cannot inspect are denied. No answer blocks the write. The extension also registers a
-  `zenro-reference-guard` command; the adapter checks `get_commands` before the prompt and
+  `markhor-reference-guard` command; the adapter checks `get_commands` before the prompt and
   fails the turn if pi did not load it.
 - Sub-agents: pi has none built in, so the chat setting is a no-op.
 
@@ -110,13 +110,13 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 
 - `bash` can still write into a reference folder (the same gap as the other adapters).
 - Processes a tool detaches into another process group (pi's `bash` does) are not stopped by
-  Zenro, the same as Claude Code's and Codex's background shells. On the VPS, systemd's
+  Markhor, the same as Claude Code's and Codex's background shells. On the VPS, systemd's
   control-group kill covers them when the service stops.
 - Extension tools that write files without going through `write`/`edit` are not guarded.
 - The reference check runs before pi writes. A process that swaps a symlink or a missing
   parent between the check and the write can still steer pi's `write`/`edit` into a
   reference; only filesystem protection (permissions, a read-only mount) closes that window.
-- After a Zenro crash, restart cleanup signals pi's group only while the recorded leader
+- After a Markhor crash, restart cleanup signals pi's group only while the recorded leader
   still has its recorded start time, read again before every signal. Members that outlive
   the leader are left running. On macOS that start time is `ps` `lstart` (whole seconds), and
   a short window remains between each check and its signal.
@@ -124,7 +124,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   back between turns, an earlier identical prompt saved at or after the new dispatch time can
   answer for this turn (`Completed`), and a later prompt saved with an earlier time is not
   seen as a boundary. A durable marker written before dispatch would close this; there is none.
-- A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
+- A dialog pi times out on its own stays shown in Markhor until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
   It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above
   2^31-1 ms fires at 1 ms, and fractions are cut to whole milliseconds. JSON turns pi's

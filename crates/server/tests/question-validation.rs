@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::question::{AgentQuestion, QuestionOption, QuestionStatus};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::question::{AgentQuestion, QuestionOption, QuestionStatus};
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::question::{answer, question_status, wait_question};

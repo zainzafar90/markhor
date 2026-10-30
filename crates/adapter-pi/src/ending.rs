@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::EndReason;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::EndReason;
 
 use crate::failure_class::classify;
 use crate::group::Cleanup;

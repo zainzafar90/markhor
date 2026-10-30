@@ -1,12 +1,12 @@
+use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
-use zenro_contract::wire_repair::parse_lenient;
 
-pub const STATE_ID: &str = "zenro-state";
-pub const COMMANDS_ID: &str = "zenro-commands";
-pub const PROMPT_ID: &str = "zenro-prompt";
-pub const STATS_ID: &str = "zenro-stats";
-pub const CLEAR_ID: &str = "zenro-clear";
-pub const ABORT_ID: &str = "zenro-abort";
+pub const STATE_ID: &str = "markhor-state";
+pub const COMMANDS_ID: &str = "markhor-commands";
+pub const PROMPT_ID: &str = "markhor-prompt";
+pub const STATS_ID: &str = "markhor-stats";
+pub const CLEAR_ID: &str = "markhor-clear";
+pub const ABORT_ID: &str = "markhor-abort";
 
 /* JSONL records, not JSON-RPC */
 #[derive(Debug, PartialEq)]

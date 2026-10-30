@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, process_gone, wait_for};
 

@@ -25,7 +25,7 @@ pub enum AdminCommand {
     Peer(PeerCommand),
     #[command(
         subcommand,
-        about = "ACP agents Zenro can run, like Hermes or Gemini CLI"
+        about = "ACP agents Markhor can run, like Hermes or Gemini CLI"
     )]
     Acp(AcpCommand),
     #[command(about = "Rebuild blocks, states and search from the journal; server stopped")]
@@ -63,7 +63,7 @@ pub struct PairArgs {
     #[arg(
         long,
         default_value = "paired device",
-        help = "Shown by zenro device list"
+        help = "Shown by markhor device list"
     )]
     pub name: String,
 }

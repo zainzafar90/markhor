@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::WorktreeKind;
-use zenro_contract::worktree_setup::{StageStatus, WorktreeSetup};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::WorktreeKind;
+use markhor_contract::worktree_setup::{StageStatus, WorktreeSetup};
 
 use crate::conversation::folder::chat_folder;
 use crate::op_error::OpError;

@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation } from "./bench-api.ts";
 import { longTasksSince, withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep } from "./bench-stats.ts";
 import {
   installFakeSpeech,
@@ -39,7 +39,7 @@ export type DictationResult = {
 
 async function readIdle(page: Page): Promise<Idle> {
   return page.evaluate(() => {
-    const speech = window.zenroSpeech;
+    const speech = window.markhorSpeech;
 
     if (!speech) {
       throw new Error("no fake speech installed");
@@ -50,7 +50,7 @@ async function readIdle(page: Page): Promise<Idle> {
 }
 
 function emit(page: Page, event: object): Promise<void> {
-  return page.evaluate((payload) => window.zenroSpeech?.emit(payload), event);
+  return page.evaluate((payload) => window.markhorSpeech?.emit(payload), event);
 }
 
 async function micCenter(page: Page): Promise<{ x: number; y: number }> {
@@ -138,7 +138,7 @@ function fakeShell(page: Page): void {
 /* S27: the page side of dictation; the native recogniser is the manual half */
 export async function runDictation(
   browser: Browser,
-  live: ZenroServer,
+  live: MarkhorServer,
   sizes: { takes: number; seconds: number; keystrokes: number },
 ): Promise<DictationResult> {
   const chat = await createConversation(live, "Dictation");

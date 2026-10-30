@@ -3,7 +3,7 @@ import { readEvent } from "../contract/event-contract.ts";
 import { readResyncRequired } from "../contract/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseRecord } from "./sse-parser.ts";
-import type { StopStream, StreamHandlers } from "./zenro-api.ts";
+import type { StopStream, StreamHandlers } from "./markhor-api.ts";
 
 export type EventStreamOptions = {
   baseUrl: string;
@@ -18,7 +18,7 @@ export type EventStreamOptions = {
 type Cursor = { lastEventId: string | null };
 
 function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
-  const headers = new Headers({ Accept: "text/event-stream; zenro-worktrees=1" });
+  const headers = new Headers({ Accept: "text/event-stream; markhor-worktrees=1" });
   const token = options.token();
 
   if (token) {
@@ -52,7 +52,7 @@ function handleRecord(
   const event = parseJsonText(readEvent, record.data);
 
   if (!event.ok) {
-    console.error("zenro: event violates the contract", { id: record.id, error: event.error });
+    console.error("markhor: event violates the contract", { id: record.id, error: event.error });
     handlers.onResync(`invalid event ${record.id ?? "without id"}`);
     return "stop";
   }

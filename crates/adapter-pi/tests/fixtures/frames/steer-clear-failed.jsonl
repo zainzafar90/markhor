@@ -5,6 +5,6 @@ WAIT
 {"type":"agent_end","willRetry":false}
 {"type":"agent_settled","aborted":false}
 WAIT
-{"id":"zenro-clear","type":"response","command":"clear_queue","success":false,"error":"queue locked"}
+{"id":"markhor-clear","type":"response","command":"clear_queue","success":false,"error":"queue locked"}
 WAIT
-{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{}}
+{"id":"markhor-stats","type":"response","command":"get_session_stats","success":true,"data":{}}

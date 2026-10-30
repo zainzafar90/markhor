@@ -1,6 +1,6 @@
 use rusqlite::OptionalExtension;
 
-use zenro_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupMemberState};
+use markhor_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupMemberState};
 
 use crate::fan_out::check::{Checked, conflict};
 use crate::fan_out::create::Prepared;

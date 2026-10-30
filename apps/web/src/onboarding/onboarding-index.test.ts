@@ -9,13 +9,13 @@ function env(key: string, patch: Partial<EnvFacts> = {}): EnvFacts {
 
 test("projects from every machine are listed with where they live", () => {
   const envs = [
-    env("vps", { projects: [{ project_id: "p1", name: "zenro" }] }),
+    env("vps", { projects: [{ project_id: "p1", name: "markhor" }] }),
     env("mac", { projects: [{ project_id: "p2", name: "site" }] }),
     env("down"),
   ];
 
   assert.deepEqual(projectsOf(envs), [
-    { envKey: "vps", envLabel: "VPS", projectId: "p1", name: "zenro" },
+    { envKey: "vps", envLabel: "VPS", projectId: "p1", name: "markhor" },
     { envKey: "mac", envLabel: "MAC", projectId: "p2", name: "site" },
   ]);
 });

@@ -11,7 +11,7 @@ pub struct Origins {
 }
 
 impl Origins {
-    /* never walk past zenro itself */
+    /* never walk past markhor itself */
     pub fn resolve(
         &mut self,
         pid: u32,

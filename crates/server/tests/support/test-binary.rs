@@ -15,8 +15,8 @@ pub struct Binary {
     pub fake_groups: FakeGroups,
 }
 
-fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zenro"));
+fn markhor(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_markhor"));
 
     command
         .args(["serve", "--bind", "127.0.0.1:0", "--data-dir"])
@@ -24,7 +24,7 @@ fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
         .args(args)
         .env("NO_COLOR", "1")
         /* fakes outlive a killed server, not the test */
-        .env("ZENRO_TEST_OWNER_PID", std::process::id().to_string())
+        .env("MARKHOR_TEST_OWNER_PID", std::process::id().to_string())
         .kill_on_drop(true);
 
     for (name, value) in envs {
@@ -34,15 +34,15 @@ fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
     command
 }
 
-pub async fn spawn_zenro(data_dir: &Path) -> Binary {
-    spawn_zenro_with(data_dir, &["--harness", "fake"], &[]).await
+pub async fn spawn_markhor(data_dir: &Path) -> Binary {
+    spawn_markhor_with(data_dir, &["--harness", "fake"], &[]).await
 }
 
 /* parses addr and token from the open url */
-pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Binary {
+pub async fn spawn_markhor_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Binary {
     let fake_groups = FakeGroups::new();
-    let mut child = zenro(data_dir, args, envs)
-        .env("ZENRO_TEST_FAKE_GROUPS", fake_groups.path())
+    let mut child = markhor(data_dir, args, envs)
+        .env("MARKHOR_TEST_FAKE_GROUPS", fake_groups.path())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -73,11 +73,11 @@ pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Pa
 }
 
 /* for a server expected to refuse to start */
-pub async fn zenro_exit(data_dir: &Path, args: &[&str]) -> (ExitStatus, String) {
-    let output = zenro(data_dir, args, &[]).output();
+pub async fn markhor_exit(data_dir: &Path, args: &[&str]) -> (ExitStatus, String) {
+    let output = markhor(data_dir, args, &[]).output();
     let output = tokio::time::timeout(Duration::from_secs(20), output)
         .await
-        .expect("zenro exits on its own")
+        .expect("markhor exits on its own")
         .unwrap();
 
     (
@@ -87,8 +87,8 @@ pub async fn zenro_exit(data_dir: &Path, args: &[&str]) -> (ExitStatus, String) 
 }
 
 /* any subcommand, run to completion */
-pub async fn zenro_cli<S: AsRef<OsStr>>(args: &[S]) -> Output {
-    let output = Command::new(env!("CARGO_BIN_EXE_zenro"))
+pub async fn markhor_cli<S: AsRef<OsStr>>(args: &[S]) -> Output {
+    let output = Command::new(env!("CARGO_BIN_EXE_markhor"))
         .args(args)
         .env("NO_COLOR", "1")
         .kill_on_drop(true)
@@ -96,11 +96,11 @@ pub async fn zenro_cli<S: AsRef<OsStr>>(args: &[S]) -> Output {
 
     tokio::time::timeout(Duration::from_secs(20), output)
         .await
-        .expect("zenro exits on its own")
+        .expect("markhor exits on its own")
         .unwrap()
 }
 
-pub async fn zenro_backup(dir: &Path, to: &Path) -> Output {
+pub async fn markhor_backup(dir: &Path, to: &Path) -> Output {
     let args: [&OsStr; 5] = [
         "backup".as_ref(),
         "--data-dir".as_ref(),
@@ -109,10 +109,10 @@ pub async fn zenro_backup(dir: &Path, to: &Path) -> Output {
         to.as_ref(),
     ];
 
-    zenro_cli(&args).await
+    markhor_cli(&args).await
 }
 
-pub async fn zenro_restore(dir: &Path, from: &Path) -> Output {
+pub async fn markhor_restore(dir: &Path, from: &Path) -> Output {
     let args: [&OsStr; 5] = [
         "restore".as_ref(),
         "--data-dir".as_ref(),
@@ -121,7 +121,7 @@ pub async fn zenro_restore(dir: &Path, from: &Path) -> Output {
         from.as_ref(),
     ];
 
-    zenro_cli(&args).await
+    markhor_cli(&args).await
 }
 
 pub fn text(bytes: &[u8]) -> String {

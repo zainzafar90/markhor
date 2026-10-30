@@ -38,7 +38,7 @@ fn the_origin_marker_is_the_only_env_the_command_adds() {
     assert_eq!(
         envs(&marked),
         [(
-            OsString::from("ZENRO_ORIGIN"),
+            OsString::from("MARKHOR_ORIGIN"),
             Some(OsString::from("chat-1"))
         )]
     );

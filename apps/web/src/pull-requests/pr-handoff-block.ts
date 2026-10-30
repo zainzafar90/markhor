@@ -1,7 +1,7 @@
 export type HandoffKind = "fix-checks" | "address-review" | "resolve-conflicts";
 
-const start = (kind: HandoffKind): string => `<!-- zenro-handoff:${kind} -->`;
-const end = (kind: HandoffKind): string => `<!-- /zenro-handoff:${kind} -->`;
+const start = (kind: HandoffKind): string => `<!-- markhor-handoff:${kind} -->`;
+const end = (kind: HandoffKind): string => `<!-- /markhor-handoff:${kind} -->`;
 
 export function wrapBlock(kind: HandoffKind, body: string): string {
   return `${start(kind)}\n${body}\n${end(kind)}`;

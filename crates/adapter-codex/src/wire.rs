@@ -1,6 +1,6 @@
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::wire_repair::parse_lenient;
 
 pub const INITIALIZE_ID: u64 = 1;
 pub const THREAD_ID: u64 = 2;
@@ -94,7 +94,7 @@ pub fn error_reply_line(id: &Value, code: i64, message: &str) -> String {
 
 pub fn initialize_line() -> String {
     let params = json!({
-        "clientInfo": { "name": "zenro", "version": env!("CARGO_PKG_VERSION") },
+        "clientInfo": { "name": "markhor", "version": env!("CARGO_PKG_VERSION") },
         "capabilities": { "experimentalApi": false },
     });
 

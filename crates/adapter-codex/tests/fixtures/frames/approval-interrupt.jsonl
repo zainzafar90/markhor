@@ -1,5 +1,5 @@
 {"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
-{"id":100,"method":"item/commandExecution/requestApproval","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"call-1","command":"rm -rf /tmp/zenro-x","cwd":"/w","startedAtMs":1}}
+{"id":100,"method":"item/commandExecution/requestApproval","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"call-1","command":"rm -rf /tmp/markhor-x","cwd":"/w","startedAtMs":1}}
 WAIT
 WAIT
 {"id":4,"result":{}}

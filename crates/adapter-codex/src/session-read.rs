@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::session_lines::{HEAD_BYTES, TailWindow, each_line, first_line, head_bytes};
-use zenro_contract::session_store::{SessionError, SessionTail, same_folder};
+use markhor_contract::session_lines::{HEAD_BYTES, TailWindow, each_line, first_line, head_bytes};
+use markhor_contract::session_store::{SessionError, SessionTail, same_folder};
 
 use crate::session_list::{UNTITLED, read_meta};
 use crate::session_rollout::{Said, parse_said};

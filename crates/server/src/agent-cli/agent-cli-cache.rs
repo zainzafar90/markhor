@@ -3,8 +3,8 @@ use std::future::Future;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use zenro_contract::agent_cli::AgentCliView;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::AgentCliView;
+use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::{CliSpec, MANAGED};
 use crate::sync::poison_lock::lock;

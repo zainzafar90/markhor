@@ -1,4 +1,4 @@
-use zenro_contract::account::MAX_LABEL_CHARS;
+use markhor_contract::account::MAX_LABEL_CHARS;
 
 use crate::op_error::OpError;
 

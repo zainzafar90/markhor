@@ -61,7 +61,7 @@ test("saved slots read back only as a list of strings", () => {
 test("a project keeps its colour and the monogram is two letters", () => {
   assert.equal(projectColor("p-1"), projectColor("p-1"));
   assert.ok(PROJECT_COLORS.includes(projectColor("anything")));
-  assert.equal(monogram("zenro"), "ZE");
+  assert.equal(monogram("markhor"), "MA");
   assert.equal(monogram("my cool-app"), "MC");
   assert.equal(monogram(null), "··");
 });

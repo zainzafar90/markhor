@@ -2,13 +2,13 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
+use markhor_contract::adapter::{AdapterError, TurnRequest};
 use serde_json::{Value, json};
 use tokio::process::Command;
-use zenro_contract::adapter::{AdapterError, TurnRequest};
 
 use crate::turn_controls::validate_controls;
 
-pub const BINARY_ENV: &str = "ZENRO_OPENCODE_BIN";
+pub const BINARY_ENV: &str = "MARKHOR_OPENCODE_BIN";
 
 const DEFAULT_BINARY: &str = "opencode";
 
@@ -101,7 +101,7 @@ pub fn serve_command(binary: &Path, password: &str, cwd: &str) -> Command {
         .current_dir(cwd)
         .env("OPENCODE_PASSWORD", password)
         .env("OPENCODE_SERVER_PASSWORD", password)
-        .env("OPENCODE_CLIENT", "zenro")
+        .env("OPENCODE_CLIENT", "markhor")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

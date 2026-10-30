@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import { sample } from "./mock-files.ts";
 import { fileStore, mockHash, storeKey } from "./mock-file-store.ts";

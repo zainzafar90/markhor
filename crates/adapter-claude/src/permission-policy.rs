@@ -1,14 +1,14 @@
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
 
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use serde::Deserialize;
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 
 use crate::configured_model::native_settings_files;
 
 const SANDBOX_ENV: &str = "IS_SANDBOX";
-const ROOT_REFUSAL: &str = "Full access isn't available: Claude Code refuses to skip permission prompts when it runs as root. Choose Auto or Ask, or run Zenro as a non-root user.";
+const ROOT_REFUSAL: &str = "Full access isn't available: Claude Code refuses to skip permission prompts when it runs as root. Choose Auto or Ask, or run Markhor as a non-root user.";
 
 /* modes the CLI may refuse to launch */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -3,14 +3,14 @@ import { DatabaseSync } from "node:sqlite";
 
 import { call } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { withServer } from "./bench-server.ts";
 import type { ScheduleSizes } from "./bench-sizes-schedule.ts";
 import { repeat, sleep, timed, waitUntil } from "./bench-stats.ts";
 import { createTask, newChat } from "./scenario-schedule-api.ts";
 import { dueToQueued } from "./scenario-schedule-due.ts";
 
-const LOG = { RUST_LOG: "warn,zenro_server::schedule::timer=debug", NO_COLOR: "1" };
+const LOG = { RUST_LOG: "warn,markhor_server::schedule::timer=debug", NO_COLOR: "1" };
 const WOKE = "schedule loop woke";
 const BOOT = "schedule boot pass done";
 const TASKS = 50;
@@ -43,7 +43,7 @@ async function idleWakes(lines: string[], seconds: number): Promise<number> {
   return wakes(lines) - from;
 }
 
-async function watchWakes(server: ZenroServer, lines: string[], seconds: number): Promise<number> {
+async function watchWakes(server: MarkhorServer, lines: string[], seconds: number): Promise<number> {
   const chat = await newChat(server, "watched");
   const spec = { name: "watched", schedule: EVERY_15, chat, enabled: true };
   const task = await createTask(server, spec);
@@ -59,7 +59,7 @@ async function watchWakes(server: ZenroServer, lines: string[], seconds: number)
 }
 
 /* the edge allows 120 writes a minute, so tasks share one chat */
-async function fiftyTasks(server: ZenroServer): Promise<string[]> {
+async function fiftyTasks(server: MarkhorServer): Promise<string[]> {
   const chat = await newChat(server, "shared");
   const tasks: string[] = [];
 

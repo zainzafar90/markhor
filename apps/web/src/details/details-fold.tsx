@@ -2,7 +2,7 @@ import { useState, type ReactElement, type ReactNode } from "react";
 
 import "./details.css";
 
-const STORAGE_KEY = "zenro.details.session-open";
+const STORAGE_KEY = "markhor.details.session-open";
 
 /* storage can throw in private windows; it's a convenience */
 function readOpen(): boolean {
@@ -17,7 +17,7 @@ function writeOpen(open: boolean): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, open ? "open" : "closed");
   } catch (error) {
-    console.warn("zenro: details fold state not saved", error);
+    console.warn("markhor: details fold state not saved", error);
   }
 }
 

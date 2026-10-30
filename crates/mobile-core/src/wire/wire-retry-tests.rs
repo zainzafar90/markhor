@@ -1,6 +1,6 @@
 use std::cell::{Cell, RefCell};
 
-use zenro_contract::reply::ErrorReply;
+use markhor_contract::reply::ErrorReply;
 
 use super::*;
 

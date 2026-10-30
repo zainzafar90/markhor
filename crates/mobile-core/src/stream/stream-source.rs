@@ -1,6 +1,6 @@
 use std::future::Future;
 
-use zenro_contract::event::EventEnvelope;
+use markhor_contract::event::EventEnvelope;
 
 use crate::ffi::ffi_records::ConnectionState;
 

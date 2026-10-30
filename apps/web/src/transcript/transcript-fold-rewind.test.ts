@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 
-function base(): Omit<ZenroEvent, "type" | "data"> {
+function base(): Omit<MarkhorEvent, "type" | "data"> {
   return {
     environment_id: "e",
     journal_generation: 1,
@@ -46,7 +46,7 @@ function reply(ordinal: number): Block {
   };
 }
 
-function rewound(rewindId: string, fromOrdinal: number): ZenroEvent {
+function rewound(rewindId: string, fromOrdinal: number): MarkhorEvent {
   return {
     ...base(),
     type: "conversation.rewound",
@@ -62,11 +62,11 @@ function rewound(rewindId: string, fromOrdinal: number): ZenroEvent {
   };
 }
 
-function undone(rewindId: string): ZenroEvent {
+function undone(rewindId: string): MarkhorEvent {
   return { ...base(), type: "conversation.rewind_undone", data: { rewind_id: rewindId } };
 }
 
-function apply(index: BlockIndex, event: ZenroEvent): void {
+function apply(index: BlockIndex, event: MarkhorEvent): void {
   index.upsert(foldEvent(event, index));
 }
 

@@ -1,6 +1,6 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, EventEnvelope};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::{Event, EventEnvelope};
 
 use crate::chat::chat_fold::fold_event;
 use crate::chat::chat_state::ChatState;
@@ -44,7 +44,7 @@ pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
 }
 
 pub fn turn_text(state: &ChatState, env: &EventEnvelope) -> Option<String> {
-    let id = zenro_contract::block::user_block_id(env.command_id?);
+    let id = markhor_contract::block::user_block_id(env.command_id?);
 
     match &state.live.blocks.get(&id.0)?.kind {
         BlockKind::UserText { text, .. } => Some(text.clone()),

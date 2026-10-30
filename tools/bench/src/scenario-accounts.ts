@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import type { AccountsSizes } from "./bench-sizes-accounts.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import { logged } from "./scenario-agents.ts";
@@ -22,7 +22,7 @@ export type AccountsResult = {
 /* two Claude, two Codex, two pi: each answers through its fake CLI */
 const AGENTS = ["claude", "codex", "pi"] as const;
 
-async function addAccounts(server: ZenroServer, count: number): Promise<void> {
+async function addAccounts(server: MarkhorServer, count: number): Promise<void> {
   for (let index = 0; index < count; index += 1) {
     const harness = AGENTS[index % AGENTS.length];
 
@@ -30,7 +30,7 @@ async function addAccounts(server: ZenroServer, count: number): Promise<void> {
   }
 }
 
-async function openList(server: ZenroServer, refresh: boolean, expected: number): Promise<void> {
+async function openList(server: MarkhorServer, refresh: boolean, expected: number): Promise<void> {
   const reply = await call(server, "GET", `/v1/accounts?refresh=${refresh}`);
   const accounts = field(reply, "accounts");
 

@@ -3,11 +3,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use markhor_contract::ids::ConversationId;
+use markhor_contract::preview::PreviewSlot;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::watch;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::preview::PreviewSlot;
 
 use crate::preview::access::Grant;
 use crate::preview::listener_check::{Reader, system_reader};
@@ -187,7 +187,7 @@ impl Rig {
             .await
             .unwrap();
         let request = format!(
-            "GET /__zenro/enter?ticket={} HTTP/1.1\r\nhost: 127.0.0.1\r\nconnection: close\r\n\r\n",
+            "GET /__markhor/enter?ticket={} HTTP/1.1\r\nhost: 127.0.0.1\r\nconnection: close\r\n\r\n",
             issued.ticket
         );
         let entered = raw(slot.gateway_port, &request).await;

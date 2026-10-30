@@ -141,8 +141,8 @@ mod tests {
             "error: unknown option '--effort'"
         );
         assert_eq!(
-            redact_line("at /Users/zain/projects/zenro/src/main.rs:12"),
-            "at /Users/zain/projects/zenro/src/main.rs:12"
+            redact_line("at /Users/zain/projects/markhor/src/main.rs:12"),
+            "at /Users/zain/projects/markhor/src/main.rs:12"
         );
     }
 

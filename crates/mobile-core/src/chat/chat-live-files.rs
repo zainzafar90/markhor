@@ -2,10 +2,10 @@ use crate::chat::chat_live_source::{Source, clean_name};
 use std::sync::Arc;
 use std::time::Duration;
 
-use zenro_contract::attachment::{
+use markhor_contract::attachment::{
     AttachmentKind, MAX_FILE_BYTES, MAX_IMAGE_BYTES, NewAttachment, UploadState,
 };
-use zenro_contract::ids::AttachmentId;
+use markhor_contract::ids::AttachmentId;
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_ctx::ChatCtx;

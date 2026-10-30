@@ -6,7 +6,7 @@ pub struct InlineSpan {
     pub italic: bool,
     pub strike: bool,
     pub code: bool,
-    /* https, http or zenro only (X7) */
+    /* https, http or markhor only (X7) */
     pub link: Option<String>,
 }
 

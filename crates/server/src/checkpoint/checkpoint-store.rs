@@ -2,7 +2,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use zenro_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::ids::{ConversationId, ProjectId};
 
 const CONFIG: &str = "[core]
 \trepositoryformatversion = 0

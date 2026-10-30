@@ -6,7 +6,7 @@ pub const PROTOCOL_VERSION: u64 = 1;
 pub fn initialize_params() -> Value {
     json!({
         "protocolVersion": PROTOCOL_VERSION,
-        "clientInfo": { "name": "zenro", "title": "Zenro", "version": env!("CARGO_PKG_VERSION") },
+        "clientInfo": { "name": "markhor", "title": "Markhor", "version": env!("CARGO_PKG_VERSION") },
         "clientCapabilities": {
             "fs": { "readTextFile": false, "writeTextFile": false },
             "terminal": false,
@@ -37,7 +37,7 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
 
     if version != Some(PROTOCOL_VERSION) {
         return Err(format!(
-            "the agent speaks ACP version {}, Zenro speaks {PROTOCOL_VERSION}",
+            "the agent speaks ACP version {}, Markhor speaks {PROTOCOL_VERSION}",
             version.map_or_else(|| "unknown".to_owned(), |v| v.to_string())
         ));
     }

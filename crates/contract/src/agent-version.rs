@@ -53,7 +53,7 @@ pub fn upgrade_message(
     let found = AgentVersion::find(reported)?;
 
     (found < minimum).then(|| {
-        format!("{agent} {found} is too old for Zenro. Update to {minimum} or newer ({how}).")
+        format!("{agent} {found} is too old for Markhor. Update to {minimum} or newer ({how}).")
     })
 }
 
@@ -113,7 +113,7 @@ mod tests {
         assert_eq!(
             upgrade_message("Codex", "codex-cli 0.120.3", minimum, "npm i -g @openai/codex"),
             Some(
-                "Codex 0.120.3 is too old for Zenro. Update to 0.146.0 or newer (npm i -g @openai/codex)."
+                "Codex 0.120.3 is too old for Markhor. Update to 0.146.0 or newer (npm i -g @openai/codex)."
                     .to_owned()
             )
         );

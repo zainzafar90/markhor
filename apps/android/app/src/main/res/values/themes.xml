@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Zenro" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/zenro_window</item>
+    <style name="Theme.Markhor" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/markhor_window</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { engineFlag, launch } from "./bench-engine.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
-import { findArtifacts, withServer, type ZenroServer } from "./bench-server.ts";
+import { findArtifacts, withServer, type MarkhorServer } from "./bench-server.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runProbeCheck } from "./scenario-probe-check.ts";
 import { runReflowFollow } from "./scenario-reflow-follow.ts";
@@ -24,7 +24,7 @@ function parseRuns(argv: readonly string[]): number {
   return runs;
 }
 
-async function shrinkRuns(browser: Browser, server: ZenroServer, runs: number): Promise<void> {
+async function shrinkRuns(browser: Browser, server: MarkhorServer, runs: number): Promise<void> {
   const probe = await runProbeCheck(browser);
 
   console.log(`probe self-check: caught ${probe.caught} of ${probe.frames}`);

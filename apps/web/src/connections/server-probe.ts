@@ -1,4 +1,4 @@
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 
 /* unauthorized needs pairing again; offline does not */
 export type ProbeState =
@@ -7,7 +7,7 @@ export type ProbeState =
   | { kind: "unauthorized" }
   | { kind: "offline"; reason: string };
 
-export type ProbeTarget = { key: string; api: Pick<ZenroApi, "getEnvironment"> };
+export type ProbeTarget = { key: string; api: Pick<MarkhorApi, "getEnvironment"> };
 
 export async function probeServer(
   api: ProbeTarget["api"],

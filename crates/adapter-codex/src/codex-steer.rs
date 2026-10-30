@@ -1,10 +1,10 @@
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use markhor_contract::adapter::{AdapterEvent, SteerInput};
+use markhor_contract::ids::CommandId;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, SteerInput};
-use zenro_contract::ids::CommandId;
 
 use crate::drive::{Driver, Outcome};
 use crate::turn_input::text_input;

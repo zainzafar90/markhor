@@ -39,11 +39,11 @@ function Untracked(props: {
         </p>
       )}
       {projectId !== null && untracked.length === 0 && (
-        <p className="view-note">None. Every folder here is Zenro's.</p>
+        <p className="view-note">None. Every folder here is Markhor's.</p>
       )}
       {untracked.length > 0 && (
         <>
-          <p className="view-note">Zenro didn't make these, so it never removes them.</p>
+          <p className="view-note">Markhor didn't make these, so it never removes them.</p>
           <ul className="untracked-list">
             {untracked.map((folder) => (
               <li key={folder.path}>

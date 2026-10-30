@@ -1,5 +1,5 @@
 import { createHttpApi } from "../api/http-api.ts";
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { EnvironmentRef } from "../app/app-session.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
 import type { StorageLike } from "../send/send-record.ts";
@@ -12,7 +12,7 @@ import { namespacedStorage } from "./namespaced-storage.ts";
 /* everything needed to open one environment's session */
 export type EnvironmentSpec = {
   ref: EnvironmentRef;
-  api: ZenroApi;
+  api: MarkhorApi;
   storage: StorageLike;
   snapshots: SnapshotCache | undefined;
 };

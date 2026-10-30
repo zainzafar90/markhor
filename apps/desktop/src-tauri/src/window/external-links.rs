@@ -1,6 +1,6 @@
 use tauri::Url;
 
-/* editor URLs Zenro builds: scheme and host must both match */
+/* editor URLs Markhor builds: scheme and host must both match */
 const EDITOR_HOSTS: [(&str, [&str; 2]); 3] = [
     ("vscode", ["file", "vscode-remote"]),
     ("cursor", ["file", "vscode-remote"]),
@@ -39,7 +39,7 @@ mod tests {
     }
 
     #[test]
-    fn editor_urls_zenro_builds_open() {
+    fn editor_urls_markhor_builds_open() {
         for text in [
             "vscode://file/Users/me/app/src/a.ts:12:5",
             "cursor://file/Users/me/app/src/a.ts:12",
@@ -64,7 +64,7 @@ mod tests {
             "jetbrains://gateway/x",
             "file:///etc/passwd",
             "javascript:alert(1)",
-            "zenro://chat/x",
+            "markhor://chat/x",
         ] {
             assert!(!allowed(text), "{text}");
         }

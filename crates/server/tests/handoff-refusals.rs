@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_contract::command::CommandStatus;
 
+use markhor_contract::ids::CommandId;
 use support::flow::{create_conversation, send, send_new, wait_status};
 use support::handoff::{pick, preview, say, start, switch_to, transcript};
 use support::rewind::shown;
-use zenro_contract::ids::CommandId;
 
 #[tokio::test]
 async fn a_pick_is_refused_while_a_turn_runs_and_says_why() {

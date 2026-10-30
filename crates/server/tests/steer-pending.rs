@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::ids::CommandId;
+use markhor_contract::question::QuestionStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::ids::CommandId;
-use zenro_contract::question::QuestionStatus;
 
 use support::approval::{approval_status, ask, wait_approval};
 use support::flow::{create_conversation, send_new};

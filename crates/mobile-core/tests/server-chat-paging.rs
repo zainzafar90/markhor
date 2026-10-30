@@ -7,7 +7,7 @@ use kit::{open, pair, start, until};
 use serde_json::json;
 
 fn command(text: &str) -> serde_json::Value {
-    json!({ "command_id": zenro_contract::ids::CommandId::new_v7().to_string(), "kind": "queue_next",
+    json!({ "command_id": markhor_contract::ids::CommandId::new_v7().to_string(), "kind": "queue_next",
             "text": text, "settings": { "model": null } })
 }
 

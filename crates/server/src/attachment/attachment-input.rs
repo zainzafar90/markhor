@@ -1,10 +1,10 @@
 use base64ct::{Base64, Encoding};
-use zenro_contract::attachment::{
+use markhor_contract::attachment::{
     AttachmentKind, MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_NAME_CHARS, MAX_THUMBNAIL_BYTES,
     NewAttachment,
 };
-use zenro_contract::ids::ConversationId;
-use zenro_contract::turn_input::IMAGE_MIMES;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::turn_input::IMAGE_MIMES;
 
 use crate::attachment::row::AttachmentRow;
 use crate::attachment::sniff::sniff_thumbnail;

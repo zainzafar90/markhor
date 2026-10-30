@@ -5,10 +5,10 @@ mod support;
 use std::os::unix::process::CommandExt;
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
 use rusqlite::params;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
 
 use support::control::resume;
 use support::flow::{command_status, create_conversation, send_new, wait_status};

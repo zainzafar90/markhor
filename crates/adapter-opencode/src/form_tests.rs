@@ -1,5 +1,5 @@
+use markhor_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 use serde_json::{Value, json};
-use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
 use super::{form_fields, questions};
 use crate::form_answer::reply_body;
@@ -71,7 +71,7 @@ fn fields_map_to_questions() {
 }
 
 #[test]
-fn fields_zenro_cannot_show_are_unsupported() {
+fn fields_markhor_cannot_show_are_unsupported() {
     let unsupported = [
         json!([]),
         json!([{ "type": "boolean", "key": "ok" }]),
@@ -99,12 +99,12 @@ fn answers_become_option_values() {
     let answers = [
         item("db", &["Postgres"], None),
         item("langs", &["Rust", "TS"], None),
-        item("name", &[], Some("zenro")),
+        item("name", &[], Some("markhor")),
     ];
 
     assert_eq!(
         reply_body(&fields, &answers).unwrap(),
-        json!({ "answer": { "db": "pg", "langs": ["rs", "ts"], "name": "zenro" } })
+        json!({ "answer": { "db": "pg", "langs": ["rs", "ts"], "name": "markhor" } })
     );
 }
 

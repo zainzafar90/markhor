@@ -1,5 +1,5 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::ids::{BlobId, BlockId};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::ids::{BlobId, BlockId};
 
 use std::sync::{Arc, Mutex};
 

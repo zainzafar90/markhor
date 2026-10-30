@@ -15,8 +15,8 @@ import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import type { PanelWidth } from "./use-shell-width.ts";
 
 const STORAGE_KEYS: Record<keyof PanelMemory, string> = {
-  wide: "zenro.session-panel",
-  medium: "zenro.session-panel.medium",
+  wide: "markhor.session-panel",
+  medium: "markhor.session-panel.medium",
 };
 
 /* storage can throw in private windows; it's a convenience */
@@ -34,7 +34,7 @@ function writeOpen(width: keyof PanelMemory, open: boolean): void {
   try {
     window.localStorage.setItem(STORAGE_KEYS[width], open ? "open" : "closed");
   } catch (error) {
-    console.warn("zenro: session panel state not saved", error);
+    console.warn("markhor: session panel state not saved", error);
   }
 }
 

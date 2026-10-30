@@ -1,4 +1,4 @@
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -37,7 +37,7 @@ function jsonOrBytes(body: Body | undefined): BodyInit | undefined {
 
 /* bytes go raw, anything else as JSON */
 export async function call(
-  server: ZenroServer,
+  server: MarkhorServer,
   method: string,
   path: string,
   body?: Body,
@@ -64,7 +64,7 @@ export async function call(
 
 /* cwd: the chat's folder; none makes a scratch one */
 export async function createConversation(
-  server: ZenroServer,
+  server: MarkhorServer,
   title: string,
   cwd: string | null = null,
 ): Promise<string> {
@@ -81,7 +81,7 @@ export async function createConversation(
 }
 
 export async function sendText(
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string,
   text: string,
   attachments: readonly string[] = [],
@@ -96,7 +96,7 @@ export async function sendText(
 }
 
 export async function steerRun(
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string,
   runId: string,
   text: string,
@@ -111,7 +111,7 @@ export async function steerRun(
 }
 
 /* user rows carry no run id; agent rows do */
-export async function liveRunId(server: ZenroServer, conversation: string): Promise<string | null> {
+export async function liveRunId(server: MarkhorServer, conversation: string): Promise<string | null> {
   const reply = await call(server, "GET", `/v1/conversations/${conversation}/blocks`);
   const blocks = typeof reply === "object" && reply !== null && "blocks" in reply;
   const list: unknown[] = blocks && Array.isArray(reply.blocks) ? reply.blocks : [];
@@ -127,7 +127,7 @@ export async function liveRunId(server: ZenroServer, conversation: string): Prom
   return null;
 }
 
-export async function journalHead(server: ZenroServer): Promise<number> {
+export async function journalHead(server: MarkhorServer): Promise<number> {
   const reply = await call(server, "GET", "/v1/environment");
 
   if (typeof reply === "object" && reply !== null && "seq" in reply) {
@@ -139,7 +139,7 @@ export async function journalHead(server: ZenroServer): Promise<number> {
   throw new Error(`/v1/environment has no numeric seq: ${JSON.stringify(reply)}`);
 }
 
-export async function conversationStatuses(server: ZenroServer): Promise<Map<string, string>> {
+export async function conversationStatuses(server: MarkhorServer): Promise<Map<string, string>> {
   const reply = await call(server, "GET", "/v1/conversations");
   const items = typeof reply === "object" && reply !== null && "conversations" in reply;
   const list: unknown[] = items && Array.isArray(reply.conversations) ? reply.conversations : [];
@@ -158,7 +158,7 @@ export async function conversationStatuses(server: ZenroServer): Promise<Map<str
 
 /* every chat in ids idle, else a timeout error */
 export async function waitIdle(
-  server: ZenroServer,
+  server: MarkhorServer,
   ids: readonly string[],
   timeoutMs: number,
   what: string,

@@ -1,4 +1,4 @@
-use zenro_contract::usage::{ModelUsage, UsageCompleteness, UsageScope};
+use markhor_contract::usage::{ModelUsage, UsageCompleteness, UsageScope};
 
 use super::*;
 

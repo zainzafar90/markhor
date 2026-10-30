@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::Point;
 use support::checkpoint::{read, restore, rig, turn, write};
 use support::control::reached;
 use support::recovery::database;
 use uuid::Uuid;
-use zenro_adapter_fake::Point;
 
 #[tokio::test]
 async fn failed_rollback_stays_retryable_and_never_claims_recovery() {

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { useWorktreeAction } from "./use-worktree-action.ts";
@@ -29,7 +29,7 @@ const COPY: Record<MoveDirection, { title: string; verb: string; what: string[] 
   },
 };
 
-const call = (direction: MoveDirection) => (api: ZenroApi, conversationId: string) =>
+const call = (direction: MoveDirection) => (api: MarkhorApi, conversationId: string) =>
   direction === "local" ? api.moveToLocal(conversationId) : api.moveToWorktree(conversationId);
 
 const MOVE_CALLS = { local: call("local"), worktree: call("worktree") };

@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_codex::{
     collect, ended, fake, fast_timeouts, group_gone, next_event, wait_for_text,

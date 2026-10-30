@@ -3,10 +3,10 @@ use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
-use zenro_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::adapter::{AdapterError, TurnRequest};
 
 /* a bench has no agent process to read the token from, so the fake leaves it here */
-pub const MCP_DIR_ENV: &str = "ZENRO_FAKE_MCP_DIR";
+pub const MCP_DIR_ENV: &str = "MARKHOR_FAKE_MCP_DIR";
 
 pub fn leave_attach(request: &TurnRequest) -> Result<(), AdapterError> {
     let (Some(dir), Some(attach)) = (std::env::var_os(MCP_DIR_ENV), &request.spawn.mcp) else {

@@ -2,16 +2,16 @@
 
 mod support;
 
+use markhor_contract::ids::TerminalId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::terminal::TerminalReply;
 use serde_json::json;
-use zenro_contract::ids::TerminalId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::terminal::TerminalReply;
 
 use support::terminal::{Shell, Watch, chat, list, open};
 use support::terminal_world::{server, terminal_client};
 
 #[tokio::test]
-async fn a_terminal_starts_in_the_chats_folder_with_only_the_markers_zenro_sets() {
+async fn a_terminal_starts_in_the_chats_folder_with_only_the_markers_markhor_sets() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
     let client = terminal_client(&server);
@@ -19,7 +19,7 @@ async fn a_terminal_starts_in_the_chats_folder_with_only_the_markers_zenro_sets(
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
     let line =
-        "pwd -P; echo T=$TERM; echo O=$ZENRO_ORIGIN; env | grep -c ZENRO_; echo end-$((1+1))\n";
+        "pwd -P; echo T=$TERM; echo O=$MARKHOR_ORIGIN; env | grep -c MARKHOR_; echo end-$((1+1))\n";
 
     shell.type_text(&client, line).await;
 

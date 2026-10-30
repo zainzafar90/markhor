@@ -17,7 +17,7 @@ fi
 ) &
 
 if [ ! -f no-answer ]; then
-    printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"zenro-commands","response":{"commands":[]}}}'
+    printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"markhor-commands","response":{"commands":[]}}}'
 fi
 
 while read -r input; do

@@ -1,7 +1,7 @@
 use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
-use zenro_contract::attachment::{MAX_CHUNK_BYTES, MAX_NAME_CHARS};
+use markhor_contract::attachment::{MAX_CHUNK_BYTES, MAX_NAME_CHARS};
 
 use crate::ffi::ffi_error::CoreError;
 

@@ -1,7 +1,7 @@
 import type { Receipt, SubmitCommand } from "../contract/command-contract.ts";
 import { commandFingerprint } from "../contract/fingerprint-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { modelIdProblem } from "../models/model-choices.ts";
 import { claimMockAttachments } from "./mock-attachments.ts";
 import { mockBriefFor } from "./mock-handoff-preview.ts";

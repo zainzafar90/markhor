@@ -1,11 +1,11 @@
 use super::*;
 
 #[test]
-fn the_client_declines_the_file_system_and_terminal_and_names_itself_zenro() {
+fn the_client_declines_the_file_system_and_terminal_and_names_itself_markhor() {
     let params = initialize_params();
 
     assert_eq!(params["protocolVersion"], 1);
-    assert_eq!(params["clientInfo"]["name"], "zenro");
+    assert_eq!(params["clientInfo"]["name"], "markhor");
     assert_eq!(params["clientCapabilities"]["fs"]["readTextFile"], false);
     assert_eq!(params["clientCapabilities"]["fs"]["writeTextFile"], false);
     assert_eq!(params["clientCapabilities"]["terminal"], false);

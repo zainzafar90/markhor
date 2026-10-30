@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
+use markhor_contract::event::{Event, EventEnvelope};
+use markhor_contract::usage_limits::{AgentLimits, LimitsSource, UsageLimits};
 
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState};
 use crate::inbox::inbox_steps::steps_of;

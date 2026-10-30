@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{Adapter, AdapterEvent};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::usage::TokenCounts;
+use markhor_contract::adapter::{Adapter, AdapterEvent};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::usage::TokenCounts;
 
 use crate::fake_codex::{FAKE_THREAD, FakeCodex, collect, fake, fast_timeouts, fixtures};
 use crate::warm::{parked_then_completed, spawns, warm_request};
@@ -106,7 +106,7 @@ async fn a_model_or_effort_change_rides_the_next_turn_start_on_the_live_process(
     assert_eq!(
         events[0],
         AdapterEvent::SessionStarted {
-            native_session_id: zenro_contract::ids::NativeSessionId(FAKE_THREAD.into()),
+            native_session_id: markhor_contract::ids::NativeSessionId(FAKE_THREAD.into()),
             model: "gpt-5.5".into(),
         }
     );

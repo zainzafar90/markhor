@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, SessionCut, TurnEndStatus};
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::adapter::{AdapterEvent, SessionCut, TurnEndStatus};
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts};
 

@@ -11,14 +11,14 @@ type SteerProbe = {
 
 declare global {
   interface Window {
-    zenroSteer?: SteerProbe;
+    markhorSteer?: SteerProbe;
   }
 }
 
 /* runs in the page; must stay self-contained */
 export function installSteerProbe(): void {
   const waitMs = 10_000;
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!bench) {
     throw new Error("installProbe did not run");
@@ -89,28 +89,28 @@ export function installSteerProbe(): void {
     },
   };
 
-  window.zenroSteer = probe;
+  window.markhorSteer = probe;
 }
 
 /* in page; each must stay self-contained */
 export function armSteerClick(text: string): void {
-  if (!window.zenroSteer) {
+  if (!window.markhorSteer) {
     throw new Error("installSteerProbe was not called");
   }
 
-  window.zenroSteer.armClick(text);
+  window.markhorSteer.armClick(text);
 }
 
 export function armSteerRow(text: string): void {
-  if (!window.zenroSteer) {
+  if (!window.markhorSteer) {
     throw new Error("installSteerProbe was not called");
   }
 
-  window.zenroSteer.armRow(text);
+  window.markhorSteer.armRow(text);
 }
 
 export async function steerClickResult(): Promise<KeyPaint> {
-  const pending = window.zenroSteer?.click;
+  const pending = window.markhorSteer?.click;
 
   if (!pending) {
     throw new Error("armSteerClick was not called");
@@ -120,7 +120,7 @@ export async function steerClickResult(): Promise<KeyPaint> {
 }
 
 export async function steerRowResult(): Promise<number> {
-  const pending = window.zenroSteer?.row;
+  const pending = window.markhorSteer?.row;
 
   if (!pending) {
     throw new Error("armSteerRow was not called");

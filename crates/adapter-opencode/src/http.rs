@@ -2,11 +2,11 @@ use std::fmt;
 use std::net::SocketAddr;
 use std::time::Duration;
 
+use markhor_contract::wire_repair::parse_lenient;
 use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
-use zenro_contract::wire_repair::parse_lenient;
 
 use crate::reply::{Dechunker, Framing, parse_head};
 

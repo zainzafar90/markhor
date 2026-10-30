@@ -1,6 +1,6 @@
+use markhor_contract::event::{Event, EventEnvelope};
+use markhor_contract::ids::{ConversationId, ProjectId, Seq};
 use rusqlite::{Connection, params};
-use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::ids::{ConversationId, ProjectId, Seq};
 
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;

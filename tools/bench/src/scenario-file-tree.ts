@@ -155,9 +155,9 @@ export async function runFileTree(
   await page.getByRole("button", { name: "← Session" }).click();
   await page.locator("[role=tree]").waitFor({ state: "detached" });
 
-  const timersBefore = await page.evaluate(() => window.zenroTreeTimers ?? 0);
+  const timersBefore = await page.evaluate(() => window.markhorTreeTimers ?? 0);
   const idleCallsAfter = await fileCalls(client, Date.now());
-  const timersAfter = await page.evaluate(() => window.zenroTreeTimers ?? 0);
+  const timersAfter = await page.evaluate(() => window.markhorTreeTimers ?? 0);
 
   return {
     listed: repo.listed,

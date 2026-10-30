@@ -2,9 +2,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
+use markhor_contract::ids::Seq;
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 use tokio::sync::{Semaphore, watch};
-use zenro_contract::ids::Seq;
 
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;

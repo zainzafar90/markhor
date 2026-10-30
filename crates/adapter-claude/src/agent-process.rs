@@ -1,11 +1,11 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{TurnEndStatus, TurnRequest};
+use markhor_contract::agent_stdout_lines::AgentLines;
+use markhor_contract::stderr_drain::StderrDrain;
+use markhor_contract::stderr_tail::StderrTail;
 use tokio::process::{Child, ChildStdout};
 use tokio::time::timeout;
-use zenro_contract::adapter::{TurnEndStatus, TurnRequest};
-use zenro_contract::agent_stdout_lines::AgentLines;
-use zenro_contract::stderr_drain::StderrDrain;
-use zenro_contract::stderr_tail::StderrTail;
 
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
@@ -180,7 +180,7 @@ pub async fn end_parked(process: ClaudeProcess, timeouts: &Timeouts) {
     } = process;
 
     if carry.busy() {
-        stdin.send(interrupt_request_line("zenro-release"));
+        stdin.send(interrupt_request_line("markhor-release"));
     }
 
     group.settle_refresh().await;

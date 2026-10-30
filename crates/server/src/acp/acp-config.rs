@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
+use markhor_adapter_acp::AcpAgentSpec;
+use markhor_contract::acp_agent::AcpAgentId;
 use serde::{Deserialize, Serialize};
-use zenro_adapter_acp::AcpAgentSpec;
-use zenro_contract::acp_agent::AcpAgentId;
 
 use crate::access::private_file::{lock_private, read_private_json, write_private_json};
 

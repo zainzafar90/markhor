@@ -4,11 +4,11 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, TransferId};
-use zenro_contract::reconcile::Reconciled;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId, TransferId};
+use markhor_contract::reconcile::Reconciled;
 
 use support::checkpoint::{read, rig, two_turns};
 use support::control::reached;

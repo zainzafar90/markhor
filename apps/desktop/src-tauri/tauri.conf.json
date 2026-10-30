@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zenro",
+  "productName": "Markhor",
   "version": "0.1.0",
   "identifier": "local.zenro.desktop",
   "build": {
@@ -15,9 +15,9 @@
   },
   "plugins": {
     "deep-link": {
-      "mobile": [{ "scheme": ["zenro"], "appLink": false }],
+      "mobile": [{ "scheme": ["markhor"], "appLink": false }],
       "desktop": {
-        "schemes": ["zenro"]
+        "schemes": ["markhor", "zenro"]
       }
     }
   },

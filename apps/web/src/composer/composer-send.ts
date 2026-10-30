@@ -37,7 +37,7 @@ export function sendChatMessage(
       commandId,
     );
   } catch (failure) {
-    console.error("zenro: could not save the send before posting", failure);
+    console.error("markhor: could not save the send before posting", failure);
     return { kind: "failed", message: "Not sent: this browser could not save the message first." };
   }
 

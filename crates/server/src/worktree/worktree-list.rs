@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::ids::ProjectId;
-use zenro_contract::worktree::{WorktreeKind, WorktreeList};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::worktree::{WorktreeKind, WorktreeList};
 
 use crate::op_error::OpError;
 use crate::project::row::find_project;

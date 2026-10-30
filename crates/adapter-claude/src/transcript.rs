@@ -3,12 +3,12 @@ use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use zenro_contract::context_window::is_compact_command;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::context_window::is_compact_command;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Entry, parse_entry};
 use crate::verdict::{Turn, judge, unknown};
-use zenro_contract::unix_time::unix_millis;
+use markhor_contract::unix_time::unix_millis;
 
 pub const CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR";
 

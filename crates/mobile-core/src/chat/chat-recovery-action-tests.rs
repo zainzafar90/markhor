@@ -1,5 +1,5 @@
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_composer::resolutions_for;
 use crate::chat::chat_delivery_kit::{accepted, ok, rig, row_state, server_has};

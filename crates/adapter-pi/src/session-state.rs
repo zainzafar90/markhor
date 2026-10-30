@@ -1,7 +1,7 @@
 use std::path::Path;
 
+use markhor_contract::adapter::TurnRequest;
 use serde_json::Value;
-use zenro_contract::adapter::TurnRequest;
 
 use crate::extension::GUARD_COMMAND;
 use crate::wire::text_at;
@@ -83,15 +83,15 @@ pub fn native_busy(state: &Value) -> Result<bool, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+    use markhor_contract::chat_settings::Subagents;
+    use markhor_contract::ids::{NativeSessionId, RunId};
     use serde_json::json;
-    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-    use zenro_contract::chat_settings::Subagents;
-    use zenro_contract::ids::{NativeSessionId, RunId};
 
     fn request(resume: bool) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
-            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            conversation_id: markhor_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
             cut: None,
             spawn: Default::default(),

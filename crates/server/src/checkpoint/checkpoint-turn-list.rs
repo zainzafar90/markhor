@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
+use markhor_contract::checkpoint::{CheckpointReason, CheckpointStatus};
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::turn_diff::{HeadMove, TurnSummary};
 use rusqlite::{Connection, Row};
-use zenro_contract::checkpoint::{CheckpointReason, CheckpointStatus};
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::turn_diff::{HeadMove, TurnSummary};
 
 use crate::checkpoint::enum_text::{optional_enum, parse_enum};
 use crate::checkpoint::turn_state::{Side, turn_state};

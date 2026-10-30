@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::device::{DeviceKind, PairingLink};
+use markhor_contract::reply::ErrorCode;
 use serde_json::{Value, json};
-use zenro_contract::device::{DeviceKind, PairingLink};
-use zenro_contract::reply::ErrorCode;
 
 use support::devices::{as_device, claim, devices, error_of, guest_device, owner_device, start};
 

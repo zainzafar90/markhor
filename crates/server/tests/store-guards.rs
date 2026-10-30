@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_server::{Adapters, ServerConfig, StartError, start_server};
 use rusqlite::Connection;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, ServerConfig, StartError, start_server};
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;
@@ -85,10 +85,10 @@ async fn a_foreign_database_is_refused_and_left_untouched() {
         )])
         .unwrap(),
         barriers,
-        reconcile_timeout: zenro_server::RECONCILE_TIMEOUT,
-        roots: zenro_server::WorkspaceRoots::resolve(dir.path(), None).unwrap(),
-        terminal: zenro_server::TerminalConfig::from_process(false),
-        agent_cli: zenro_server::AgentCliConfig::from_process(),
+        reconcile_timeout: markhor_server::RECONCILE_TIMEOUT,
+        roots: markhor_server::WorkspaceRoots::resolve(dir.path(), None).unwrap(),
+        terminal: markhor_server::TerminalConfig::from_process(false),
+        agent_cli: markhor_server::AgentCliConfig::from_process(),
     };
     let result = start_server(config).await;
 

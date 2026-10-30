@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::{Mutex, MutexGuard};
 
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 use crate::sync::poison_lock::lock;
 

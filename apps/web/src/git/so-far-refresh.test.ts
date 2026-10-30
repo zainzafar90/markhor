@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createSoFarRefresher } from "./so-far-refresh.ts";
 
-function toolResult(chat: string | null, type: ZenroEvent["type"] = "run.tool_result"): ZenroEvent {
+function toolResult(
+  chat: string | null,
+  type: MarkhorEvent["type"] = "run.tool_result",
+): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,
@@ -15,7 +18,7 @@ function toolResult(chat: string | null, type: ZenroEvent["type"] = "run.tool_re
     at: "2026-10-26T00:00:00Z",
     type,
     data: { tool_id: "t", is_error: false, output_preview: "", blob_id: null },
-  } as ZenroEvent;
+  } as MarkhorEvent;
 }
 
 test("a burst of tool results refreshes once now and once at the end of the gap", () => {

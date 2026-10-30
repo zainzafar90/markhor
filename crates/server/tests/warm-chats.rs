@@ -4,12 +4,12 @@ mod support;
 
 use std::sync::Arc;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::warm::{WarmCap, WarmChatsReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::{WarmCap, WarmChatsReply};
 
 use support::client::Client;
 use support::controls_flow::set_controls;

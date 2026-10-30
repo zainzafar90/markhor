@@ -4,8 +4,8 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_contract::agent_cli::{AgentUpdateReply, UpdateOutcome};
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::{AgentUpdateReply, UpdateOutcome};
+use markhor_contract::harness::Harness;
 
 use support::agent_cli::{current_update, finished_update, list, view};
 use support::agent_update::{held_success, start, world};

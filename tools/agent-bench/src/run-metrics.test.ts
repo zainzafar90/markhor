@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { costOf, type PriceTable } from "./prices.ts";
 import { runMetrics } from "./run-metrics.ts";
 import { addUsage, parseUsage, UNKNOWN_USAGE } from "./usage-shape.ts";
-import type { ZenroEvent } from "./zenro-event.ts";
+import type { MarkhorEvent } from "./markhor-event.ts";
 
 const PRICES: PriceTable = {
   date: "2026-10-25",
@@ -26,7 +26,7 @@ function event(
   second: number,
   data: Record<string, unknown>,
   ids: { command: string; run: string | null },
-): ZenroEvent {
+): MarkhorEvent {
   seq += 1;
 
   return {

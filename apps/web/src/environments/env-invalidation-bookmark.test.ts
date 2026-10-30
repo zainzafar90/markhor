@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { staleKeys } from "./env-invalidation.ts";
 
-function bookmarked(conversationId: string | null): ZenroEvent {
+function bookmarked(conversationId: string | null): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,

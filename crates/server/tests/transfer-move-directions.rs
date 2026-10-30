@@ -2,14 +2,14 @@
 
 mod support;
 
+use markhor_contract::ids::ConversationId;
 use serde_json::Value;
-use zenro_contract::ids::ConversationId;
 
+use markhor_contract::command::CommandStatus;
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};
 use support::transfer_world::{add_peer_server, dirty, move_world, pushed_chat};
 use support::workspace::git;
-use zenro_contract::command::CommandStatus;
 
 fn target_chat(view: &Value) -> ConversationId {
     serde_json::from_value(view["target_conversation_id"].clone()).unwrap()

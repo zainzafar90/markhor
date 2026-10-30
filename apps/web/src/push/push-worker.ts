@@ -62,7 +62,7 @@ async function openChat(scope: WorkerScope, conversationId: string | null): Prom
   try {
     await openInWindow(target, conversationId);
   } catch (error) {
-    console.error("zenro: notification click could not reach a window", error);
+    console.error("markhor: notification click could not reach a window", error);
     await scope.clients.openWindow(chatPath(conversationId));
   }
 }
@@ -106,5 +106,5 @@ const scope: unknown = globalThis;
 if (isWorkerScope(scope)) {
   listen(scope);
 } else {
-  console.error("zenro: push worker loaded outside a service worker");
+  console.error("markhor: push worker loaded outside a service worker");
 }

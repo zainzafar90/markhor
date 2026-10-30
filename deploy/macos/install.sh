@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs or upgrades Zenro as a launchd user agent on macOS.
+# Installs or upgrades Markhor as a launchd user agent on macOS.
 # Run from the repo root after building (see docs/mac.md):
 #   deploy/macos/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https] [--dry-run] [--uninstall]
@@ -27,8 +27,8 @@ done
 
 fail() { echo "install: $*" >&2; exit 1; }
 
-# shellcheck source=deploy/macos/zenro-plist.sh
-. "$(dirname "$0")/zenro-plist.sh"
+# shellcheck source=deploy/macos/markhor-plist.sh
+. "$(dirname "$0")/markhor-plist.sh"
 
 run() {
   if [[ "$dry_run" == true ]]; then
@@ -38,14 +38,16 @@ run() {
   fi
 }
 
-label="local.zenro"
+label="local.markhor"
 domain="gui/$(id -u)"
 bin_dir="$HOME/.local/bin"
-share_dir="$HOME/.local/share/zenro"
-config_dir="$HOME/.config/zenro"
-env_file="$config_dir/zenro.env"
-data_dir="$HOME/.zenro"
-log_dir="$HOME/Library/Logs/zenro"
+share_dir="$HOME/.local/share/markhor"
+config_dir="$HOME/.config/markhor"
+env_file="$config_dir/markhor.env"
+data_dir="$HOME/.markhor"
+[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+legacy_env="$HOME/.config/zenro/zenro.env"
+log_dir="$HOME/Library/Logs/markhor"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 [[ "$(uname -s)" == "Darwin" ]] || fail "this installer is for macOS"
@@ -53,11 +55,15 @@ plist="$HOME/Library/LaunchAgents/$label.plist"
 if [[ "$uninstall" == true ]]; then
   run launchctl bootout "$domain/$label" 2>/dev/null || true
   run rm -f "$plist"
-  echo "Zenro is stopped and won't start at login. Kept $data_dir and $env_file."
+  echo "Markhor is stopped and won't start at login. Kept $data_dir and $env_file."
   exit 0
 fi
 
-[[ -x target/release/zenro ]] || fail "missing target/release/zenro; build it first"
+if [[ "$dry_run" != true ]] && launchctl print "$domain/local.zenro" >/dev/null 2>&1; then
+  fail "local.zenro is still loaded; stop it first (docs/rename-markhor.md, step 1)"
+fi
+
+[[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
 ts_app="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
@@ -88,12 +94,15 @@ setting() { printf '%s\n' "$settings" | sed -n "s/^$1=//p" | tail -n1; }
 harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
 peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
 
-if [[ -f "$env_file" ]]; then
-  settings="$(cat "$env_file")"
-  echo "kept existing $env_file (flags you pass replace their line)"
-  [[ -z "$bind" ]] || settings="$(set_line "$settings" ZENRO_BIND "$bind")"
-  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" ZENRO_HARNESS_ARGS "$harness_args")"
-  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" ZENRO_PEER_ARGS "$peer_args")"
+env_source="$env_file"
+[[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
+
+if [[ -f "$env_source" ]]; then
+  settings="$(sed 's/^ZENRO_/MARKHOR_/' "$env_source")"
+  echo "kept existing $env_source (flags you pass replace their line)"
+  [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
+  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
+  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"
 else
   if [[ -z "$bind" && "$tailscale_https" == true ]]; then
     bind="127.0.0.1:$port"
@@ -105,18 +114,18 @@ else
   fi
   [[ -n "$bind" ]] || fail "no Tailscale address found; pass --bind <tailscale-ip>:$port"
   # agent CLIs must be on the agent's PATH
-  settings="ZENRO_BIND=$bind
-ZENRO_HARNESS_ARGS=${harness_args:---harness claude}
-ZENRO_PEER_ARGS=$peer_args
+  settings="MARKHOR_BIND=$bind
+MARKHOR_HARNESS_ARGS=${harness_args:---harness claude}
+MARKHOR_PEER_ARGS=$peer_args
 PATH=$PATH"
   echo "new $env_file (edit it to change the bind address, agents or peers)"
 fi
 
-bind="$(setting ZENRO_BIND)"
-read -r -a harness_words <<< "$(setting ZENRO_HARNESS_ARGS)"
-read -r -a peer_words <<< "$(setting ZENRO_PEER_ARGS)"
+bind="$(setting MARKHOR_BIND)"
+read -r -a harness_words <<< "$(setting MARKHOR_HARNESS_ARGS)"
+read -r -a peer_words <<< "$(setting MARKHOR_PEER_ARGS)"
 
-[[ "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "ZENRO_BIND=$bind must be IP:PORT"
+[[ "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "MARKHOR_BIND=$bind must be IP:PORT"
 
 for word in ${harness_words[@]+"${harness_words[@]}"}; do
   [[ "$word" == --harness || "$word" =~ ^[a-z]+$ ]] || fail "bad harness: $word"
@@ -127,7 +136,7 @@ for word in ${peer_words[@]+"${peer_words[@]}"}; do
     fail "peer origin $word must be http(s)://host[:port], lowercase, no path"
 done
 
-args=("$bin_dir/zenro" serve --data-dir "$data_dir" --web-dir "$share_dir/web" --bind "$bind"
+args=("$bin_dir/markhor" serve --data-dir "$data_dir" --web-dir "$share_dir/web" --bind "$bind"
   ${harness_words[@]+"${harness_words[@]}"} ${peer_words[@]+"${peer_words[@]}"})
 
 write_file() {
@@ -143,8 +152,8 @@ write_file() {
 
 run install -d -m 700 "$data_dir" "$config_dir"
 run install -d "$bin_dir" "$share_dir" "$log_dir" "$(dirname "$plist")"
-run install -m 755 target/release/zenro "$bin_dir/zenro.new"
-run mv "$bin_dir/zenro.new" "$bin_dir/zenro"
+run install -m 755 target/release/markhor "$bin_dir/markhor.new"
+run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
 run rm -rf "$share_dir/web.new" "$share_dir/web.old"
 run cp -R apps/web/dist "$share_dir/web.new"
 [[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
@@ -153,7 +162,7 @@ run rm -rf "$share_dir/web.old"
 
 write_file "$env_file" 600 "$settings"
 run launchctl bootout "$domain/$label" 2>/dev/null || true
-write_file "$plist" 644 "$(render_plist "$label" "$log_dir/zenro.log" "$settings" "${args[@]}")"
+write_file "$plist" 644 "$(render_plist "$label" "$log_dir/markhor.log" "$settings" "${args[@]}")"
 
 # bootstrap fails while the old agent exits
 for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -173,7 +182,7 @@ for _ in $(seq 1 50); do
   [[ "$status" != 200 ]] || break
   sleep 0.2
 done
-[[ "$status" == 200 && -f "$data_dir/token" ]] || fail "Zenro did not start; see $log_dir/zenro.log"
+[[ "$status" == 200 && -f "$data_dir/token" ]] || fail "Markhor did not start; see $log_dir/markhor.log"
 
 if [[ "$tailscale_https" == true ]]; then
   "$ts" serve --bg --https=443 "http://$bind" >/dev/null ||
@@ -183,10 +192,10 @@ if [[ "$tailscale_https" == true ]]; then
   [[ -n "$dns_name" && "$dns_name" != "null" ]] ||
     fail "no MagicDNS name; turn on MagicDNS and HTTPS in the Tailscale admin console"
 
-  echo "Zenro is running. Open this on your devices:"
+  echo "Markhor is running. Open this on your devices:"
   echo "https://$dns_name/#token=$(cat "$data_dir/token")"
   exit 0
 fi
 
-echo "Zenro is running. Open this on your devices:"
-"$bin_dir/zenro" pair --data-dir "$data_dir" --host "$bind"
+echo "Markhor is running. Open this on your devices:"
+"$bin_dir/markhor" pair --data-dir "$data_dir" --host "$bind"

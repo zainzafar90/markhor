@@ -3,18 +3,18 @@ use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
-use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, ApprovalDecision, Capabilities, CutError, CutPoint,
     CutQuery, ProbeReply, QuestionAnswer, TailQuery, TurnHandle, TurnRequest,
 };
-use zenro_contract::agent_commands::AgentCommand;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::model_list::ProbedModels;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::session_store::SessionStore;
-use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
-use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
+use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::model_list::ProbedModels;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::session_store::SessionStore;
+use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
+use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::fake_barriers::Barriers;
 use crate::fake_cuts::FakeCuts;

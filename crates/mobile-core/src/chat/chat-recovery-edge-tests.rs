@@ -1,6 +1,6 @@
 use std::sync::{Arc, OnceLock};
 
-use zenro_contract::ids::AttachmentId;
+use markhor_contract::ids::AttachmentId;
 
 use crate::cache::cache_outbox::StoredFile;
 use crate::chat::chat_composer::{Facts, compose};
@@ -103,7 +103,7 @@ async fn a_reconnect_during_the_attempts_earns_one_more_round_before_held() {
     assert_eq!(
         rig.state_of(&id),
         Some(send_state(
-            zenro_contract::command::CommandStatus::Queued,
+            markhor_contract::command::CommandStatus::Queued,
             false
         ))
     );

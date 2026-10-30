@@ -1,5 +1,5 @@
 /* must equal OPEN_CHAT_MESSAGE in push-click-route.ts */
-export const OPEN_CHAT_MESSAGE = "zenro.open-chat";
+export const OPEN_CHAT_MESSAGE = "markhor.open-chat";
 
 /* below the server's 75s presence expiry */
 export const BEAT_MS = 30_000;

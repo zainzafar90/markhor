@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_contract::ids::TerminalId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::terminal::{TerminalAccess, TerminalPermission};
 use serde_json::json;
-use zenro_contract::ids::TerminalId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::terminal::{TerminalAccess, TerminalPermission};
 
 use support::terminal::{Shell, chat, open};
 use support::terminal_world::{device, server, switch};

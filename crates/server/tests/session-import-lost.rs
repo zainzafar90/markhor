@@ -2,12 +2,12 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::run_end::{CONTEXT_LOST_TEXT, IMPORTED_CONTEXT_LOST_TEXT, RunNotice};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::run_end::{CONTEXT_LOST_TEXT, IMPORTED_CONTEXT_LOST_TEXT, RunNotice};
 
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::import::{SESSION, fake_session, import, project_at};
@@ -58,7 +58,7 @@ async fn an_imported_chat_says_its_imported_history_is_forgotten_when_the_sessio
 }
 
 #[tokio::test]
-async fn a_chat_started_in_zenro_keeps_the_plain_lost_session_notice() {
+async fn a_chat_started_in_markhor_keeps_the_plain_lost_session_notice() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
     let server = TestServer::start(dir.path(), adapter.clone());

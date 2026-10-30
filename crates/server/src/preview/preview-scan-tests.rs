@@ -30,7 +30,7 @@ fn scan(rows: Vec<SocketRow>, processes: &[(u32, Process)]) -> Vec<Listener> {
         sockets: rows,
     };
     let mut read = |pid: u32| match pid {
-        100 => Some(b"ZENRO_ORIGIN=chat-1\0".to_vec()),
+        100 => Some(b"MARKHOR_ORIGIN=chat-1\0".to_vec()),
         _ => Some(b"PATH=/bin\0".to_vec()),
     };
 
@@ -55,7 +55,7 @@ fn an_unmarked_server_is_listed_without_an_owner() {
 }
 
 #[test]
-fn zenros_own_listeners_low_ports_logins_and_agent_servers_are_left_out() {
+fn markhors_own_listeners_low_ports_logins_and_agent_servers_are_left_out() {
     let list = scan(
         vec![
             row(OWN, 7420),
@@ -65,7 +65,7 @@ fn zenros_own_listeners_low_ports_logins_and_agent_servers_are_left_out() {
             row(104, 4002),
         ],
         &[
-            (OWN, process(1, "zenro serve")),
+            (OWN, process(1, "markhor serve")),
             (101, process(1, "nginx")),
             (102, process(1, "gh auth login")),
             (103, process(1, "opencode serve --port 0")),

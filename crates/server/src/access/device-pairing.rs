@@ -1,7 +1,7 @@
 use std::path::Path;
 
+use markhor_contract::device::DeviceKind;
 use serde::{Deserialize, Serialize};
-use zenro_contract::device::DeviceKind;
 
 use crate::access::device_store::{DeviceFile, Minted, actor_may_change, add_device, change};
 use crate::access::device_token::{device_name, hash_matches, new_pairing_code, sha256_hex};

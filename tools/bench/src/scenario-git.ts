@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { call } from "./bench-api.ts";
 import { openRepoChat } from "./bench-project-api.ts";
 import { makeRepo } from "./bench-repo.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { repeat, timed } from "./bench-stats.ts";
 import { commitAll, gitIn, withHomeServer } from "./bench-world.ts";
 
@@ -33,7 +33,7 @@ async function seedRepo(home: string, repo: string, files: number): Promise<void
   /* the server's own commits read the identity from HOME */
   await writeFile(
     join(home, ".gitconfig"),
-    "[user]\n\tname = Bench\n\temail = bench@zenro.invalid\n",
+    "[user]\n\tname = Bench\n\temail = bench@markhor.invalid\n",
   );
   await makeRepo(repo, files);
   await commitAll(repo);
@@ -53,7 +53,7 @@ async function dirty(repo: string, count: number, tag: string): Promise<void> {
 }
 
 /* resolves with the ms from `from` to the first git.progress row */
-async function firstProgress(server: ZenroServer, after: number, from: number): Promise<number> {
+async function firstProgress(server: MarkhorServer, after: number, from: number): Promise<number> {
   const stop = new AbortController();
   const response = await fetch(`${server.origin}/v1/events?after=${after}`, {
     headers: { Authorization: `Bearer ${server.token}` },
@@ -87,7 +87,7 @@ async function firstProgress(server: ZenroServer, after: number, from: number): 
   }
 }
 
-async function head(server: ZenroServer): Promise<number> {
+async function head(server: MarkhorServer): Promise<number> {
   const info = await call(server, "GET", "/v1/environment");
 
   return typeof info === "object" && info !== null && "seq" in info && typeof info.seq === "number"
@@ -95,7 +95,7 @@ async function head(server: ZenroServer): Promise<number> {
     : 0;
 }
 
-async function measure(server: ZenroServer, repo: string, sizes: GitSizes): Promise<GitResult> {
+async function measure(server: MarkhorServer, repo: string, sizes: GitSizes): Promise<GitResult> {
   const chat = await openRepoChat(server, repo);
 
   const status = () => call(server, "GET", `/v1/conversations/${chat}/git/status`);

@@ -4,12 +4,12 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-import type { ZenroServer } from "./zenro-client.ts";
+import type { MarkhorServer } from "./markhor-client.ts";
 
 const START_TIMEOUT_MS = 30_000;
 const OPEN_URL = /^http:\/\/(127\.0\.0\.1:\d+)\/#token=([0-9a-f]+)$/;
 
-export type FakeZenro = { server: ZenroServer; stop(): Promise<void> };
+export type FakeMarkhor = { server: MarkhorServer; stop(): Promise<void> };
 
 function exited(child: ChildProcess, ms: number): Promise<boolean> {
   if (child.exitCode !== null || child.signalCode !== null) {
@@ -27,17 +27,17 @@ function exited(child: ChildProcess, ms: number): Promise<boolean> {
 }
 
 /* fake harness only; HOME scopes every project path */
-export async function startFakeZenro(zenroRoot: string, home: string): Promise<FakeZenro> {
-  const binary = join(zenroRoot, "target/release/zenro");
+export async function startFakeMarkhor(markhorRoot: string, home: string): Promise<FakeMarkhor> {
+  const binary = join(markhorRoot, "target/release/markhor");
 
   if (!existsSync(binary)) {
-    throw new Error(`missing ${binary}; run: cargo build --release -p zenro-server`);
+    throw new Error(`missing ${binary}; run: cargo build --release -p markhor-server`);
   }
 
   await mkdir(join(home, "projects"), { recursive: true });
 
   const args = ["serve", "--harness", "fake", "--bind", "127.0.0.1:0"];
-  const child = spawn(binary, [...args, "--data-dir", join(home, "zenro-data")], {
+  const child = spawn(binary, [...args, "--data-dir", join(home, "markhor-data")], {
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, HOME: home, RUST_LOG: "warn" },
   });
@@ -54,9 +54,9 @@ export async function startFakeZenro(zenroRoot: string, home: string): Promise<F
       child.kill("SIGKILL");
     }
   };
-  const ready = new Promise<ZenroServer>((resolve, reject) => {
+  const ready = new Promise<MarkhorServer>((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error(`zenro did not start: ${stderr}`)),
+      () => reject(new Error(`markhor did not start: ${stderr}`)),
       START_TIMEOUT_MS,
     );
 
@@ -70,7 +70,7 @@ export async function startFakeZenro(zenroRoot: string, home: string): Promise<F
     });
     child.once("exit", (code) => {
       clearTimeout(timer);
-      reject(new Error(`zenro exited with ${code}: ${stderr}`));
+      reject(new Error(`markhor exited with ${code}: ${stderr}`));
     });
   });
 

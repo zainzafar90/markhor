@@ -63,6 +63,6 @@ test("the live region reads the position and the title, and only the title at th
   const steps = flowSteps("desktop", false);
 
   assert.equal(stepAnnouncement(steps, "machines"), "Step 2 of 4, Your machines");
-  assert.equal(stepAnnouncement(steps, "welcome"), "Welcome to Zenro");
+  assert.equal(stepAnnouncement(steps, "welcome"), "Welcome to Markhor");
   assert.equal(stepAnnouncement(steps, "done"), "You're all set");
 });

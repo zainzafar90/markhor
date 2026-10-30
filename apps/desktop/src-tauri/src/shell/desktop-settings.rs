@@ -9,7 +9,7 @@ use crate::server::origin::origin_of;
 
 pub const SETTINGS_FILE: &str = "desktop-settings.json";
 static PARTIALS: AtomicU64 = AtomicU64::new(0);
-const SETTINGS_ENV: &str = "ZENRO_DESKTOP_SETTINGS";
+const SETTINGS_ENV: &str = "MARKHOR_DESKTOP_SETTINGS";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -56,8 +56,8 @@ impl Default for LocalServer {
 
         Self {
             allowed: false,
-            binary: home.join(".local/bin/zenro"),
-            web_dir: home.join(".local/share/zenro/web"),
+            binary: home.join(".local/bin/markhor"),
+            web_dir: home.join(".local/share/markhor/web"),
             bind: "127.0.0.1:7420".to_owned(),
             data_dir: None,
             harnesses: vec!["claude".to_owned()],
@@ -82,7 +82,7 @@ impl Default for DesktopSettings {
 }
 
 pub fn settings_path(config_dir: &Path) -> PathBuf {
-    std::env::var_os(SETTINGS_ENV)
+    markhor_contract::env_names::var_os(SETTINGS_ENV)
         .map(PathBuf::from)
         .unwrap_or_else(|| config_dir.join(SETTINGS_FILE))
 }
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn missing_file_writes_defaults_and_round_trips() {
-        let dir = std::env::temp_dir().join(format!("zenro-desktop-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-desktop-{}", std::process::id()));
         let path = dir.join(SETTINGS_FILE);
         let _ = fs::remove_file(&path);
 

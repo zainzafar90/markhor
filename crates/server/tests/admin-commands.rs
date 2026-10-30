@@ -4,7 +4,7 @@ mod support;
 
 use std::path::Path;
 
-use support::binary::{spawn_zenro, text, zenro_cli};
+use support::binary::{markhor_cli, spawn_markhor, text};
 
 async fn pair(dir: &Path, host: Option<&str>) -> std::process::Output {
     let mut args = vec!["pair".to_owned(), "--data-dir".to_owned()];
@@ -15,7 +15,7 @@ async fn pair(dir: &Path, host: Option<&str>) -> std::process::Output {
         args.extend(["--host".to_owned(), host.to_owned()]);
     }
 
-    zenro_cli(&args).await
+    markhor_cli(&args).await
 }
 
 async fn serve_refused(dir: &Path, bind: &str) -> String {
@@ -29,7 +29,7 @@ async fn serve_refused(dir: &Path, bind: &str) -> String {
         "--harness",
         "fake",
     ];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     assert!(!output.status.success(), "{bind} must be refused");
 
@@ -39,7 +39,7 @@ async fn serve_refused(dir: &Path, bind: &str) -> String {
 #[tokio::test]
 async fn pair_prints_a_fresh_one_use_link_without_the_master_token() {
     let dir = tempfile::tempdir().unwrap();
-    let server = spawn_zenro(dir.path()).await;
+    let server = spawn_markhor(dir.path()).await;
     let token = server.client.token.clone().unwrap();
     let default = pair(dir.path(), None).await;
     let tailnet = pair(dir.path(), Some("box.tail1234.ts.net:7420")).await;
@@ -88,11 +88,11 @@ async fn public_binds_are_refused_before_anything_starts() {
 
 #[tokio::test]
 async fn version_prints_the_crate_version() {
-    let output = zenro_cli(&["--version"]).await;
+    let output = markhor_cli(&["--version"]).await;
 
     assert!(output.status.success());
     assert_eq!(
         text(&output.stdout),
-        format!("zenro {}", env!("CARGO_PKG_VERSION"))
+        format!("markhor {}", env!("CARGO_PKG_VERSION"))
     );
 }

@@ -1,4 +1,4 @@
-use zenro_contract::chat_group::{
+use markhor_contract::chat_group::{
     ChatGroupList, ChatGroupReply, CreateChatGroup, KeepGroupChat, KeepGroupReply,
 };
 

@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_contract::block::{BlockKind, ConversationList};
 use serde_json::json;
 use support::accounts::{added, pick_account, say, start};
 use support::flow::create_conversation;
 use support::handoff::{dividers, scripted_reply};
-use zenro_contract::block::{BlockKind, ConversationList};
 
 #[tokio::test]
 async fn a_chat_with_no_account_spawns_with_no_config_folder() {

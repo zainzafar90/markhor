@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
 use axum::{Extension, Json};
-use zenro_contract::device::{NewPairingLink, PairingLink};
+use markhor_contract::device::{NewPairingLink, PairingLink};
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_pairing::{PAIRING_TTL_SECS, start_pairing_as};

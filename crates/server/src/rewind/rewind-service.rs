@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
+use markhor_adapter_fake::Barriers;
+use markhor_contract::ids::ConversationId;
 use tokio::sync::Notify;
-use zenro_adapter_fake::Barriers;
-use zenro_contract::ids::ConversationId;
 
 use crate::adapter_select::Adapters;
 use crate::checkpoint::Checkpoints;
@@ -41,7 +41,7 @@ impl Rewinds {
 
         if !held {
             return Err(OpError::rejected(
-                zenro_contract::reply::ErrorCode::RunActive,
+                markhor_contract::reply::ErrorCode::RunActive,
                 "This chat is busy; try again in a moment",
             ));
         }

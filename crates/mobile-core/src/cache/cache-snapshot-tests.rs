@@ -1,4 +1,4 @@
-use zenro_contract::block::ConversationList;
+use markhor_contract::block::ConversationList;
 
 use super::*;
 use crate::demo::demo_fixtures::{CHATS, load as fixture};
@@ -9,7 +9,7 @@ fn snapshot(origin: &str) -> Snapshot {
     Snapshot {
         origin: origin.to_owned(),
         chats: list.conversations,
-        projects: HashMap::from([("p".to_owned(), "zenro".to_owned())]),
+        projects: HashMap::from([("p".to_owned(), "markhor".to_owned())]),
     }
 }
 

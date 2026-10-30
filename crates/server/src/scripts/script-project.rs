@@ -1,5 +1,5 @@
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project_script::{ProjectScript, SetProjectScripts};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project_script::{ProjectScript, SetProjectScripts};
 
 use crate::op_error::OpError;
 use crate::project::row::live_project;

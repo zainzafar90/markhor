@@ -1,7 +1,7 @@
-use zenro_adapter_fake::Point;
-use zenro_contract::ids::ProjectId;
-use zenro_contract::session_import::{ImportSession, SessionImportedReply};
-use zenro_contract::session_store::is_uuid;
+use markhor_adapter_fake::Point;
+use markhor_contract::ids::ProjectId;
+use markhor_contract::session_import::{ImportSession, SessionImportedReply};
+use markhor_contract::session_store::is_uuid;
 
 use crate::import::source::{project_folders, session_adapter, with_sessions};
 use crate::import::write::{earlier_import, write_import};

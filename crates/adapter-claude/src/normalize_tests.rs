@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::NativeSessionId;
 
 use crate::normalize::{Normalized, Normalizer, Stop};
 use crate::wire::parse_frame;

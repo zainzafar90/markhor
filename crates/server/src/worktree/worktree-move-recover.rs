@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::time::Duration;
 
+use markhor_contract::ids::ConversationId;
 use rusqlite::{OptionalExtension, params};
-use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;

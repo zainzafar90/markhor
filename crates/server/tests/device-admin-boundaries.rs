@@ -4,13 +4,13 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_contract::reply::ErrorCode;
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use zenro_contract::reply::ErrorCode;
 
 use support::devices::{as_device, devices, error_of, guest_device, owner_device, start};
-use support::hub::{dir, hub_client, zenro};
+use support::hub::{dir, hub_client, markhor};
 use support::script_flow::{script, set_scripts};
 use support::workspace::{home, make_repo, open_project};
 
@@ -96,7 +96,7 @@ async fn an_owner_revoked_or_demoted_mid_request_cannot_finish_the_change() {
         let held = held_rename(&server, &first.token, &guest.device_id).await;
 
         match demote {
-            true => zenro(&[
+            true => markhor(&[
                 "device",
                 "owner",
                 &first.device_id,
@@ -104,7 +104,7 @@ async fn an_owner_revoked_or_demoted_mid_request_cannot_finish_the_change() {
                 "--data-dir",
                 data,
             ]),
-            false => zenro(&["device", "revoke", &first.device_id, "--data-dir", data]),
+            false => markhor(&["device", "revoke", &first.device_id, "--data-dir", data]),
         }
         .unwrap();
 
@@ -122,7 +122,7 @@ async fn an_owner_revoked_or_demoted_mid_request_cannot_finish_the_change() {
 
         assert!(!names.contains(&"taken-over".to_owned()), "{names:?}");
 
-        zenro(&[
+        markhor(&[
             "device",
             "owner",
             &first.device_id,

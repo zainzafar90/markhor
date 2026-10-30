@@ -1,5 +1,5 @@
-use zenro_contract::todo_list::{TodoItem, TodoStatus};
-use zenro_contract::turn_diff::{TurnState, TurnSummary};
+use markhor_contract::todo_list::{TodoItem, TodoStatus};
+use markhor_contract::turn_diff::{TurnState, TurnSummary};
 
 use crate::ffi::ffi_records_inbox::CardChanges;
 
@@ -35,7 +35,7 @@ pub fn latest_turn_totals(turns: &[TurnSummary]) -> Option<CardChanges> {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::ids::RunId;
+    use markhor_contract::ids::RunId;
 
     use super::*;
 

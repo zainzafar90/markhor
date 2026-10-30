@@ -1,13 +1,13 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, compact_command};
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
-use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use zenro_contract::agent_commands::{AgentCommand, AgentCommandKind, compact_command};
 
 use crate::adapter::Timeouts;
 use crate::extension::GUARD_COMMAND;
@@ -32,7 +32,7 @@ fn command(item: &Value) -> Option<AgentCommand> {
     })
 }
 
-/* get_commands lacks built-ins; Zenro routes /compact */
+/* get_commands lacks built-ins; Markhor routes /compact */
 pub fn listed(data: &Value) -> Result<Vec<AgentCommand>, String> {
     let items = data
         .pointer("/commands")

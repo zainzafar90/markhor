@@ -1,9 +1,9 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use zenro_contract::adapter::AdapterError;
+use markhor_contract::adapter::AdapterError;
 
-pub const BINARY_ENV: &str = "ZENRO_CLAUDE_BIN";
+pub const BINARY_ENV: &str = "MARKHOR_CLAUDE_BIN";
 
 const DEFAULT_BINARY: &str = "claude";
 

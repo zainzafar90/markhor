@@ -3,11 +3,11 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { gitProgressKey } from "../environments/env-query-keys.ts";
 import { applyGitProgress, progressLabel, type ProgressNote } from "./git-progress.ts";
 
-type ProgressEvent = Extract<ZenroEvent, { type: "git.progress" }>;
+type ProgressEvent = Extract<MarkhorEvent, { type: "git.progress" }>;
 
 function event(seq: number, state: "started" | "done"): ProgressEvent {
   return {

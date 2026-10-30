@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_contract::agent_cli::{AgentCliStatus, SignInState};
-use zenro_contract::harness::Harness;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::agent_cli::{AgentCliStatus, SignInState};
+use markhor_contract::harness::Harness;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 
 use support::agent_cli::{Fakes, SIGNED_IN, claude, fake, list, server, view};
 

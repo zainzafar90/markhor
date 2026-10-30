@@ -1,9 +1,9 @@
 use std::path::Path;
 
+use markhor_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
+use markhor_contract::ids::{ConversationId, GroupId};
+use markhor_contract::project::Project;
 use rusqlite::Connection;
-use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
-use zenro_contract::ids::{ConversationId, GroupId};
-use zenro_contract::project::Project;
 
 use crate::conversation::title::auto_title;
 use crate::fan_out::plan::PlannedTarget;

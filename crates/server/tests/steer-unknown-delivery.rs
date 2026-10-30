@@ -4,12 +4,12 @@ mod support;
 
 use std::ffi::OsStr;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::control::{resolve, resume};
 use support::flow::{
     command_status, create_conversation, for_command, journal, send_new, wait_status,
@@ -119,7 +119,7 @@ async fn recovering_the_original_run_does_not_resolve_a_steers_individual_delive
         "--data-dir".as_ref(),
         dir.path().as_ref(),
     ];
-    let rebuilt = zenro_cli(&args).await;
+    let rebuilt = markhor_cli(&args).await;
 
     assert!(rebuilt.status.success(), "{}", text(&rebuilt.stderr));
 

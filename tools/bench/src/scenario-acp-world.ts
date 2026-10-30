@@ -14,7 +14,7 @@ const AGENTS = ["quick", "hold"] as const;
 async function writeAgents(dataDir: string): Promise<void> {
   if (!existsSync(STUB)) {
     throw new Error(
-      `missing ${STUB}; run: cargo build --release -p zenro-adapter-acp --example acp-stub`,
+      `missing ${STUB}; run: cargo build --release -p markhor-adapter-acp --example acp-stub`,
     );
   }
 

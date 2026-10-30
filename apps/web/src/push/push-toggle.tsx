@@ -11,7 +11,7 @@ type ToggleState = { on: boolean; busy: boolean; problem: string | null };
 
 const SUPPORT_NOTE: Record<Exclude<PushSupport, "ready">, string> = {
   "install-first":
-    "On iPhone and iPad, add Zenro to your Home Screen (Share, then Add to Home Screen) and open it from there first.",
+    "On iPhone and iPad, add Markhor to your Home Screen (Share, then Add to Home Screen) and open it from there first.",
   "needs-https": "Needs the HTTPS address of this server.",
   unsupported: "This browser can't receive push notifications.",
 };

@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::ids::{ConversationId, TransferId};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::ids::{ConversationId, TransferId};
 
 use crate::support::client::Client;
 use crate::support::flow::journal;
@@ -41,7 +41,7 @@ pub struct Dead {
     pub root: PathBuf,
     pub _keep: tempfile::TempDir,
     pub hub: TestServer,
-    pub before: Vec<zenro_contract::event::EventEnvelope>,
+    pub before: Vec<markhor_contract::event::EventEnvelope>,
     pub status: String,
 }
 

@@ -1,4 +1,4 @@
-use zenro_contract::adapter::CutError;
+use markhor_contract::adapter::CutError;
 
 use crate::fake_adapter::FakeAdapter;
 use crate::fake_lock::lock;

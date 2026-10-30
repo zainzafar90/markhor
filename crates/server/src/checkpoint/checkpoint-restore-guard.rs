@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::checkpoint::{RestoreSelection, RestoreState};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::checkpoint::{RestoreSelection, RestoreState};
+use markhor_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::restore_log::RestoreRow;

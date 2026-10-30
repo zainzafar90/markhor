@@ -27,7 +27,7 @@ mod tests {
 
     #[test]
     fn the_chosen_origin_is_saved_and_other_settings_stay() {
-        let dir = std::env::temp_dir().join(format!("zenro-last-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-last-{}", std::process::id()));
         let path = dir.join(settings::SETTINGS_FILE);
 
         assert_eq!(save_last(&path, "https://box.ts.net"), Ok(()));
@@ -47,7 +47,7 @@ mod tests {
 
     #[test]
     fn a_broken_settings_file_is_reported_not_overwritten() {
-        let dir = std::env::temp_dir().join(format!("zenro-last-bad-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-last-bad-{}", std::process::id()));
         let path = dir.join(settings::SETTINGS_FILE);
 
         assert!(std::fs::create_dir_all(&dir).is_ok());

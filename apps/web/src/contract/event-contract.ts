@@ -58,7 +58,7 @@ export type EventBody =
   | WaveFourEventBody
   | WorkspaceEventBody;
 
-export type ZenroEvent = {
+export type MarkhorEvent = {
   environment_id: string;
   journal_generation: number;
   seq: number;
@@ -168,7 +168,7 @@ function readBody(type: string, value: unknown): EventBody {
   }
 }
 
-export function readEvent(value: unknown): ZenroEvent {
+export function readEvent(value: unknown): MarkhorEvent {
   const envelope = readExact(value, "event", ENVELOPE_KEYS);
 
   return {

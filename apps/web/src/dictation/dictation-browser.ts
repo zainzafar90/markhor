@@ -17,7 +17,7 @@ export type RecognitionEvent =
   | { type: "error"; error: string }
   | { type: "end" };
 
-/* the web speech api subset zenro uses */
+/* the web speech api subset markhor uses */
 export type BrowserRecognition = {
   lang: string;
   continuous: boolean;
@@ -150,7 +150,7 @@ export function browserRecognizer(make: Make): Recognizer {
           try {
             recognition.abort();
           } catch (error) {
-            console.warn("zenro: browser dictation cancel", error);
+            console.warn("markhor: browser dictation cancel", error);
             markClosed();
             finishCancel?.(false);
           }

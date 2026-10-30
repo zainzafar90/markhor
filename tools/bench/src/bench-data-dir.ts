@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 /* a fresh temp folder, removed afterwards */
 export async function withDataDir<T>(use: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), "zenro-bench-"));
+  const dir = await mkdtemp(join(tmpdir(), "markhor-bench-"));
 
   try {
     return await use(dir);

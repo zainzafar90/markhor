@@ -3,7 +3,7 @@ import { lazy, Suspense, useState, type ReactElement } from "react";
 import type { Block } from "../contract/block-contract.ts";
 import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
 

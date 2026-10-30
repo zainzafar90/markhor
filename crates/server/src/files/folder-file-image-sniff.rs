@@ -1,4 +1,4 @@
-use zenro_contract::file_image::ImageType;
+use markhor_contract::file_image::ImageType;
 
 /* svg prolog must fit here; deeper is not sniffed */
 const SVG_WINDOW: usize = 4096;

@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use zenro_contract::agent_cli::{AgentUpdateView, UpdateOutcome};
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::{AgentUpdateView, UpdateOutcome};
+use markhor_contract::harness::Harness;
 
 use crate::agent_cli::run::Stream;
 use crate::agent_cli::update_outcome::Finish;
@@ -139,7 +139,9 @@ impl Updates {
                 outcome: UpdateOutcome::Unknown,
                 to_version: None,
                 exit_code: None,
-                last_line: Some("Zenro restarted during the update; Refresh to check.".to_owned()),
+                last_line: Some(
+                    "Markhor restarted during the update; Refresh to check.".to_owned(),
+                ),
             },
             Some(at),
         );
@@ -151,7 +153,7 @@ impl Updates {
         let run = Arc::new(Shared::new(None, at));
 
         lock(&run.state).last_line =
-            Some("An older update may still be running. Restart Zenro to check.".to_owned());
+            Some("An older update may still be running. Restart Markhor to check.".to_owned());
         lock(&self.runs).insert(harness, run);
     }
 

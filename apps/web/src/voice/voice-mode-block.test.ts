@@ -25,7 +25,7 @@ test("a browser that has speech recognition but no opt-in is pointed to Settings
 test("a browser with no speech recognition at all is told what would work", () => {
   const reason = voiceBlockReason({ ...ready, recognizer: false, browserSpeechApi: false });
 
-  assert.match(reason ?? "", /Zenro app/);
+  assert.match(reason ?? "", /Markhor app/);
 });
 
 test("the app without a recognizer is a fault, reported as such", () => {

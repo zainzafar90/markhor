@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::{EndReason, RunNotice};
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::{EndReason, RunNotice};
 
 use super::Normalizer;
 use crate::ending::TurnEnd;
@@ -155,7 +155,7 @@ mod tests {
 
         let params = json!({"turn": {"error": {"codexErrorInfo": "usageLimitExceeded"}}});
         let end = normalizer.classified(TurnEnd::failed("Limit hit."), &params);
-        let weekly = zenro_contract::usage_limits::rfc3339_from_unix(1_700_500_000).unwrap();
+        let weekly = markhor_contract::usage_limits::rfc3339_from_unix(1_700_500_000).unwrap();
 
         assert_eq!(
             end.error,

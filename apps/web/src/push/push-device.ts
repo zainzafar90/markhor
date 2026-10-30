@@ -161,7 +161,7 @@ export function turnPushOn(api: PushApi, prompt: boolean): Promise<PushOutcome> 
 
       return result;
     } catch (error) {
-      console.warn("zenro: push subscription failed", error);
+      console.warn("markhor: push subscription failed", error);
 
       return rollback(api, null, {
         kind: "failed",

@@ -5,14 +5,14 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE, Script};
-use zenro_contract::block::AttentionKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::conversation_outcome::PendingAsk;
-use zenro_contract::event::RunEndStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE, Script};
+use markhor_contract::block::AttentionKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::conversation_outcome::PendingAsk;
+use markhor_contract::event::RunEndStatus;
 
 use support::approval::{decide, wait_approval};
-use support::binary::zenro_cli;
+use support::binary::markhor_cli;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::outcome::{
     NEW_CLIENT, completed_chat, failed_chat, interrupted_chat, list_value, outcome, summary,
@@ -23,7 +23,7 @@ use support::server::TestServer;
 async fn rebuild(dir: &Path) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
 
-    assert!(zenro_cli(&args).await.status.success());
+    assert!(markhor_cli(&args).await.status.success());
 }
 
 #[tokio::test]
@@ -76,7 +76,7 @@ async fn a_client_that_does_not_ask_gets_the_old_summary_shape() {
     let old = list_value(&client, &[]).await;
     let worktrees_only = list_value(
         &client,
-        &[("Accept", "application/json; zenro-worktrees=1")],
+        &[("Accept", "application/json; markhor-worktrees=1")],
     )
     .await;
     let new = list_value(&client, &NEW_CLIENT).await;

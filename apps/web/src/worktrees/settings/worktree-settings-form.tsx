@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import type {
   SetWorktreeSettings,
@@ -17,7 +17,7 @@ import { useWorktreeAction } from "../actions/use-worktree-action.ts";
 import "./worktree-settings.css";
 import "../worktree-fields.css";
 
-const save = (api: ZenroApi, body: SetWorktreeSettings) => api.setWorktreeSettings(body);
+const save = (api: MarkhorApi, body: SetWorktreeSettings) => api.setWorktreeSettings(body);
 
 function TextField(props: {
   label: string;

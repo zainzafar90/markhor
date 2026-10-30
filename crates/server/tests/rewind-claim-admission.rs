@@ -2,9 +2,9 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::checkpoint::{rig, two_turns};

@@ -1,6 +1,6 @@
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::conversation_marks::ConversationMarks;
-use zenro_contract::unix_time::unix_millis;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::conversation_marks::ConversationMarks;
+use markhor_contract::unix_time::unix_millis;
 
 pub const SETTLED_AFTER_MS: i64 = 3 * 24 * 60 * 60 * 1000;
 pub const QUIET_AFTER_MS: i64 = 2 * 60 * 60 * 1000;
@@ -35,7 +35,7 @@ fn return_due(chat: &ConversationSummary, now: i64) -> bool {
 }
 
 fn is_idle_and_read(chat: &ConversationSummary) -> bool {
-    use zenro_contract::block::ConversationStatus::Idle;
+    use markhor_contract::block::ConversationStatus::Idle;
 
     chat.status == Idle && chat.attention.is_none() && !is_unread(chat)
 }

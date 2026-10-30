@@ -59,7 +59,7 @@ function open(journal: MockJournal, chatId: string, port: number, confirmed: boo
     return rejection(
       journal,
       "confirm_required",
-      "Zenro did not start that server; confirm to open it",
+      "Markhor did not start that server; confirm to open it",
     );
   }
 
@@ -116,7 +116,7 @@ export function mockPreviewApi(journal: MockJournal, read: Run, write: Run): Pre
         return ok(200, {
           environment_id: env,
           gateway_port: found.slot.gateway_port,
-          enter_path: `/__zenro/enter?ticket=${TICKET}`,
+          enter_path: `/__markhor/enter?ticket=${TICKET}`,
           expires_in_secs: 60,
         });
       }),

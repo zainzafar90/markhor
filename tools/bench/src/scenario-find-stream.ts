@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { longTasksSince, withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { openChatInPage } from "./page-actions.ts";
 import type { LongTask } from "./page-probe.ts";
@@ -32,7 +32,7 @@ export type FindStreamResult = {
   longTasks: LongTask[];
 };
 
-function idle(server: ZenroServer, id: string): Promise<void> {
+function idle(server: MarkhorServer, id: string): Promise<void> {
   return waitIdle(server, [id], IDLE_TIMEOUT_MS, "the chat to go idle");
 }
 
@@ -43,7 +43,7 @@ function total(text: string | null): number {
 /* S13/S14 under S3: find open, strip shown, a matching stream */
 export async function runFindStream(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   seconds: number,
 ): Promise<FindStreamResult> {
   const id = await createConversation(server, "Find while streaming");
@@ -68,7 +68,7 @@ export async function runFindStream(
 
       await sendText(server, id, `${STREAMED_WORD} [fake:stream=${seconds}@80]`);
       await sleep(MARK_SETTLE_MS);
-      await page.evaluate(() => window.zenroBench?.reset());
+      await page.evaluate(() => window.markhorBench?.reset());
 
       await page.evaluate(watchStripInPage);
       await page.evaluate(watchRowsInPage);
@@ -77,13 +77,13 @@ export async function runFindStream(
 
       await idle(server, id);
 
-      const watch = await page.evaluate(() => window.zenroStripWatch);
+      const watch = await page.evaluate(() => window.markhorStripWatch);
       const renders = watch?.renders ?? Number.NaN;
-      const rows = await page.evaluate(() => window.zenroRowWatch);
+      const rows = await page.evaluate(() => window.markhorRowWatch);
 
       return {
         seconds,
-        paintMs: await page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []),
+        paintMs: await page.evaluate(() => window.markhorBench?.paintMs.slice() ?? []),
         stripRenders: renders,
         stripIdleRenders: Math.max(0, renders - (watch?.markChanges ?? 0)),
         rowRenders: rows?.renders ?? Number.NaN,

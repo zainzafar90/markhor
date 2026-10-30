@@ -2,7 +2,7 @@
 
 mod support;
 
-use zenro_contract::ids::CommandId;
+use markhor_contract::ids::CommandId;
 
 use support::checkpoint::{rig, two_turns};
 use support::flow::page;
@@ -22,7 +22,7 @@ async fn hidden_turns_leave_the_diff_list_and_explicit_endpoints_until_undo() {
             block.command_id.is_some()
                 && matches!(
                     block.kind,
-                    zenro_contract::block::BlockKind::UserText { .. }
+                    markhor_contract::block::BlockKind::UserText { .. }
                 )
         })
         .max_by_key(|block| block.ordinal)

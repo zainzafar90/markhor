@@ -1,9 +1,9 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
-type RewoundEvent = Extract<ZenroEvent, { type: "conversation.rewound" }>;
-type UndoneEvent = Extract<ZenroEvent, { type: "conversation.rewind_undone" }>;
+type RewoundEvent = Extract<MarkhorEvent, { type: "conversation.rewound" }>;
+type UndoneEvent = Extract<MarkhorEvent, { type: "conversation.rewind_undone" }>;
 
 type Lookup = Pick<BlockIndex, "from" | "rewoundBy">;
 

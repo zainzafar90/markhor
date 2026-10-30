@@ -1,12 +1,12 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnRequest,
+};
 use serde_json::Value;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
-use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnRequest,
-};
 
 use crate::adapter::Timeouts;
 use crate::dialog::Pending;

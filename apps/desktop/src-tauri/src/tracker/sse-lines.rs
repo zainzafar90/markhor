@@ -1,4 +1,4 @@
-use zenro_contract::event::{Event, EventEnvelope};
+use markhor_contract::event::{Event, EventEnvelope};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct SseRecord {

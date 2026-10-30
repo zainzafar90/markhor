@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::ids::{CommandId, ConversationId, EnvironmentId};
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::ids::{CommandId, ConversationId, EnvironmentId};
 
 use crate::cache::cache_outbox::StoredSend;
 use crate::chat::chat_open::open;

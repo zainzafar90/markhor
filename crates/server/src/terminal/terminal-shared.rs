@@ -2,9 +2,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use markhor_contract::terminal::{KEPT_OUTPUT_BYTES, TerminalEnd};
 use tokio::sync::watch;
 use tokio::time::Instant;
-use zenro_contract::terminal::{KEPT_OUTPUT_BYTES, TerminalEnd};
 
 use crate::sync::poison_lock::lock;
 use crate::terminal::ring::{OutputRing, Read, Snapshot};

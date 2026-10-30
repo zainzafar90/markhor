@@ -1,7 +1,7 @@
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 
 pub fn request(text: &str) -> TurnRequest {
     TurnRequest {

@@ -4,10 +4,10 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::folder_files::{FileEdit, FileText, FolderFiles, ReadOnlyReason};
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::folder_files::{FileEdit, FileText, FolderFiles, ReadOnlyReason};
-use zenro_contract::ids::ConversationId;
 
 use support::client::{Client, HttpReply};
 use support::server::TestServer;

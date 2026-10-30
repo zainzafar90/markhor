@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 
 const ACCEPTED_AT = "2026-10-25T09:30:00.000Z";
 
-function base(): Omit<ZenroEvent, "type" | "data"> {
+function base(): Omit<MarkhorEvent, "type" | "data"> {
   return {
     environment_id: "e",
     journal_generation: 1,
@@ -20,7 +20,7 @@ function base(): Omit<ZenroEvent, "type" | "data"> {
   };
 }
 
-function bookmarkEvent(blockId: string, bookmarked: boolean): ZenroEvent {
+function bookmarkEvent(blockId: string, bookmarked: boolean): MarkhorEvent {
   return { ...base(), type: "message.bookmarked", data: { block_id: blockId, bookmarked } };
 }
 
@@ -40,7 +40,7 @@ function userBlock(extra: Partial<Extract<Block, { kind: "user_text" }>> = {}): 
 
 test("an accepted message takes its send time from the receipt, not the event clock", () => {
   const blocks = createBlockIndex();
-  const event: ZenroEvent = {
+  const event: MarkhorEvent = {
     ...base(),
     command_id: "a",
     type: "command.accepted",

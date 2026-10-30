@@ -2,9 +2,9 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zenro_contract::checkpoint::{RestoreAction, RestoreFile, RestoreState};
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::checkpoint::{RestoreAction, RestoreFile, RestoreState};
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};

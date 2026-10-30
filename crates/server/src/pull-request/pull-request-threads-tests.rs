@@ -1,5 +1,5 @@
 use super::{BODY_CAP, parse_conversation};
-use zenro_contract::pull_request_conversation::{PrReviewVerdict, PrSide};
+use markhor_contract::pull_request_conversation::{PrReviewVerdict, PrSide};
 
 fn comment(id: u64, login: &str, kind: &str, body: &str) -> String {
     format!(

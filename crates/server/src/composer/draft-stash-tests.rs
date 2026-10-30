@@ -1,6 +1,6 @@
+use markhor_contract::draft_stash::SaveStash;
+use markhor_contract::ids::StashId;
 use rusqlite::Connection;
-use zenro_contract::draft_stash::SaveStash;
-use zenro_contract::ids::StashId;
 
 use super::*;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
@@ -79,7 +79,7 @@ fn take_returns_the_text_once_so_a_second_device_hears_already_restored() {
     assert_eq!(take_stash(&conn, id, Uuid::now_v7()).unwrap(), "park this");
     assert_eq!(
         take_stash(&conn, id, Uuid::now_v7()).unwrap_err().code(),
-        zenro_contract::reply::ErrorCode::NotFound
+        markhor_contract::reply::ErrorCode::NotFound
     );
     assert!(remove_stash(&conn, id).is_err());
 }

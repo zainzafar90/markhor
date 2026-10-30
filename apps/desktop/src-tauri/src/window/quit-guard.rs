@@ -9,7 +9,7 @@ pub fn quit_message(running: usize) -> String {
         _ => format!("{running} runs are"),
     };
 
-    format!("{runs} still going. They keep running on the server after Zenro quits.")
+    format!("{runs} still going. They keep running on the server after Markhor quits.")
 }
 
 fn quit_now(app: &AppHandle) {
@@ -29,7 +29,7 @@ pub fn request_quit(app: &AppHandle) {
 
     app.dialog()
         .message(quit_message(running))
-        .title("Quit Zenro?")
+        .title("Quit Markhor?")
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom(
             "Quit".to_owned(),
@@ -50,7 +50,7 @@ mod tests {
     fn says_runs_keep_going() {
         assert_eq!(
             quit_message(1),
-            "1 run is still going. They keep running on the server after Zenro quits."
+            "1 run is still going. They keep running on the server after Markhor quits."
         );
         assert!(quit_message(3).starts_with("3 runs are"));
     }

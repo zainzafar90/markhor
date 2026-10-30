@@ -1,4 +1,4 @@
-use zenro_contract::block::ConversationSummary;
+use markhor_contract::block::ConversationSummary;
 
 use crate::ffi::ffi_records_inbox::InboxCard;
 use crate::inbox::inbox_card::{CardFacts, build_card};

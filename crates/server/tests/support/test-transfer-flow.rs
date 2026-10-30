@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 
 use crate::support::client::Client;
 use crate::support::flow::{create_conversation, send_new, wait_status};

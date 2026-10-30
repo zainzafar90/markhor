@@ -24,7 +24,7 @@ export type TerminalState = {
 };
 
 const STATES = new WeakMap<MockJournal, TerminalState>();
-const BANNER = `Zenro demo shell. Type help.\r\n${MOCK_PROMPT}`;
+const BANNER = `Markhor demo shell. Type help.\r\n${MOCK_PROMPT}`;
 
 export function state(journal: MockJournal): TerminalState {
   const found = STATES.get(journal) ?? {

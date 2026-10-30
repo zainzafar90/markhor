@@ -4,7 +4,7 @@ export type PageOrigin = { protocol: string; hostname: string; port: string };
 
 export type FrameUrl = { kind: "ok"; url: string } | { kind: "refused"; reason: string };
 
-const ENTER = /^\/__zenro\/enter\?ticket=[0-9a-f]{32}$/;
+const ENTER = /^\/__(?:markhor|zenro)\/enter\?ticket=[0-9a-f]{32}$/;
 
 function refused(reason: string): FrameUrl {
   return { kind: "refused", reason };
@@ -22,7 +22,7 @@ export function previewFrameUrl(
   ticket: { gateway_port: number; enter_path: string },
 ): FrameUrl {
   if (page.protocol !== "http:") {
-    return refused("Previews need Zenro on plain http, which this page is not.");
+    return refused("Previews need Markhor on plain http, which this page is not.");
   }
 
   const port = ticket.gateway_port;

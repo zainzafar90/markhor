@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, HANG_DIRECTIVE};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, HANG_DIRECTIVE};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::flow::{send_new, wait_status};
 use support::server::TestServer;

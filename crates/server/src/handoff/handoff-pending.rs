@@ -1,6 +1,6 @@
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::handoff::{ControlSet, PendingSwitch};
 use serde::{Deserialize, Serialize};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::handoff::{ControlSet, PendingSwitch};
 
 use crate::op_error::OpError;
 
@@ -58,9 +58,9 @@ pub fn decode(stored: Option<&str>) -> Result<Option<StoredPending>, OpError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-    use zenro_contract::handoff::{AgentRef, ControlSet, SwitchKind};
-    use zenro_contract::harness::Harness;
+    use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+    use markhor_contract::handoff::{AgentRef, ControlSet, SwitchKind};
+    use markhor_contract::harness::Harness;
 
     fn pending() -> StoredPending {
         StoredPending::new(PendingSwitch {

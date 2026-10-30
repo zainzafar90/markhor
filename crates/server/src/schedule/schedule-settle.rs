@@ -1,7 +1,7 @@
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ScheduleRunId};
+use markhor_contract::schedule_run::ScheduleRunState;
 use rusqlite::{Connection, params};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ScheduleRunId};
-use zenro_contract::schedule_run::ScheduleRunState;
 
 use crate::command::status::parse_status;
 use crate::op_error::OpError;
@@ -98,7 +98,7 @@ pub fn mark_queued(
     conn: &Connection,
     run_id: ScheduleRunId,
     command_id: CommandId,
-    conversation_id: zenro_contract::ids::ConversationId,
+    conversation_id: markhor_contract::ids::ConversationId,
 ) -> Result<(), OpError> {
     let changed = conn.execute(
         "UPDATE schedule_runs SET state = 'queued', command_id = ?2, conversation_id = ?3, reason = NULL

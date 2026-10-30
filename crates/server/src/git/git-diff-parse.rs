@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use zenro_contract::git::{
+use markhor_contract::git::{
     DIFF_FILE_PATCH_CAP_BYTES, DIFF_TOTAL_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch,
 };
 
@@ -128,7 +128,7 @@ pub fn added_patch(content: &[u8]) -> Option<(String, u32)> {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::git::{DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch};
+    use markhor_contract::git::{DIFF_FILE_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch};
 
     use super::{PatchBudget, added_patch, parse_name_status, parse_numstat};
 

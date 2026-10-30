@@ -1,6 +1,6 @@
 import { inMobileApp, mobileShell } from "../shell/mobile-shell.ts";
 
-const TOKEN_KEY = "zenro.token";
+const TOKEN_KEY = "markhor.token";
 let mobileToken: string | null = null;
 
 export async function initializeMobileToken(): Promise<void> {

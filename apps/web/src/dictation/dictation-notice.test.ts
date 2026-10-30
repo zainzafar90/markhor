@@ -8,7 +8,7 @@ test("a denied app mic points to System Settings and offers to open it", () => {
 
   assert.equal(
     notice.text,
-    "Allow Microphone and Speech Recognition for Zenro in System Settings → Privacy & Security",
+    "Allow Microphone and Speech Recognition for Markhor in System Settings → Privacy & Security",
   );
   assert.equal(notice.action, "open-settings");
   assert.equal(notice.kind, "error");

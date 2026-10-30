@@ -10,7 +10,7 @@ import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
 import { seedOf, type GroupContext } from "./bench-group-context.ts";
 import type { Note } from "./bench-notes.ts";
-import { withServer, type ZenroServer } from "./bench-server.ts";
+import { withServer, type MarkhorServer } from "./bench-server.ts";
 import { runComposer, type ComposerResult } from "./scenario-composer.ts";
 import { runMention, withMentionRepo } from "./scenario-mention.ts";
 
@@ -63,7 +63,7 @@ export function runsFrom<T>(
 /* S11: a seeded chat with every page loaded */
 function typingScenario(context: GroupContext): Promise<PerEngine<ComposerResult>> {
   const { dir, ids } = seedOf(context, "typing");
-  const typing = (server: ZenroServer) =>
+  const typing = (server: MarkhorServer) =>
     eachEngine(context.lanes, (browser) =>
       withClient(browser, server, ids[0] ?? null, (client) => {
         console.log("bench: S11 typing, / menu, ArrowUp recall, stash");

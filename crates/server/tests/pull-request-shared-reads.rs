@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::event::Event;
+use markhor_contract::pull_request_facts::PrPart;
 use serde_json::json;
-use zenro_contract::event::Event;
-use zenro_contract::pull_request_facts::PrPart;
 
 use support::flow::journal;
 use support::pull_requests::PrWorld;

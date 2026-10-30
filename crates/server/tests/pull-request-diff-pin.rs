@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_contract::pull_request_detail::{PrDetail, PrPatchReply};
-use zenro_contract::pull_request_facts::PrSection;
+use markhor_contract::pull_request_detail::{PrDetail, PrPatchReply};
+use markhor_contract::pull_request_facts::PrSection;
 
 use support::pull_requests::{HEAD, NEXT_HEAD, PrWorld, view_json};
 

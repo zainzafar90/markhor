@@ -2,8 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 use tokio::sync::oneshot;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_claude::{collect, ended, fast_timeouts};
 use crate::warm::{next_turn, run, spawns, warm_request};

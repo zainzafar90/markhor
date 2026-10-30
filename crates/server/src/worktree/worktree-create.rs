@@ -5,7 +5,7 @@ use crate::project::paths::path_text;
 use crate::worktree::add::AddRequest;
 use crate::worktree::base::ResolvedBase;
 use crate::worktree::branch_name::{branch_name, with_suffix};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 const MAX_BRANCH_TRIES: u32 = 20;
 

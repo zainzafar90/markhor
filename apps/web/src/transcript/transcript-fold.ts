@@ -1,7 +1,7 @@
 import type { Block, BlockBody } from "../contract/block-contract.ts";
 import { userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
@@ -48,7 +48,7 @@ function startedUserBlock(lookup: FoldLookup, commandId: string | null): Block[]
   }));
 }
 
-function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
+function created(event: MarkhorEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
   return {
     block_id: blockId,
     ordinal: lookup.nextOrdinal(),
@@ -59,7 +59,7 @@ function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: B
 }
 
 function foldDelta(
-  event: Extract<ZenroEvent, { type: "run.text" | "run.reasoning" }>,
+  event: Extract<MarkhorEvent, { type: "run.text" | "run.reasoning" }>,
   lookup: FoldLookup,
 ): Block[] {
   const existing = lookup.get(event.data.block_id);
@@ -73,7 +73,7 @@ function foldDelta(
   return [created(event, lookup, event.data.block_id, { kind, text: event.data.text })];
 }
 
-export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
+export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
   switch (event.type) {
     case "command.accepted": {
       return foldAccepted(event, lookup);

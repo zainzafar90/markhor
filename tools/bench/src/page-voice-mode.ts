@@ -13,7 +13,7 @@ export type FakeVoiceMode = {
 
 declare global {
   interface Window {
-    zenroVoiceMode?: FakeVoiceMode;
+    markhorVoiceMode?: FakeVoiceMode;
   }
 }
 
@@ -49,7 +49,7 @@ export function installFakeVoiceMode(): void {
   document.addEventListener("DOMContentLoaded", () =>
     watch.observe(document.body, { childList: true, subtree: true }),
   );
-  Object.defineProperty(window, "__zenroShell", {
+  Object.defineProperty(window, "__markhorShell", {
     value: {
       dictation: {
         start() {
@@ -97,7 +97,7 @@ export function installFakeVoiceMode(): void {
       },
     },
   });
-  window.zenroVoiceMode = {
+  window.markhorVoiceMode = {
     calls,
     speaks,
     stoppedAt,

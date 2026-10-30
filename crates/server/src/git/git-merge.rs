@@ -1,9 +1,9 @@
-use zenro_contract::git_action::{
+use markhor_contract::git_action::{
     GitActionKind, GitActionReply, GitMergeBody, GitMergeOptions, GitPhase, MergeMethod,
 };
-use zenro_contract::git_status::{ChecksSummary, PrState, PrSummary};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::worktree::{WorktreeKind, WorktreeState};
+use markhor_contract::git_status::{ChecksSummary, PrState, PrSummary};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::worktree::{WorktreeKind, WorktreeState};
 
 use crate::git::action_run::step;
 use crate::git::branch_guard::require_confirmed;

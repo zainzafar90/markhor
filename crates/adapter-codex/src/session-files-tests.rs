@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use zenro_contract::session_import::SessionReadiness;
-use zenro_contract::session_store::SessionStore;
+use markhor_contract::session_import::SessionReadiness;
+use markhor_contract::session_store::SessionStore;
 
 use crate::session_store::default_home;
 use crate::session_test_home::{CURRENT, IDS, home, query, store, write_rollout};

@@ -1,4 +1,4 @@
-use zenro_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
+use markhor_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
 
 use super::{FixtureCheck, assert_round_trip};
 

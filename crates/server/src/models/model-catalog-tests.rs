@@ -1,4 +1,4 @@
-use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
+use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
 
 use super::*;
 

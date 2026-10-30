@@ -1,7 +1,9 @@
 use futures::StreamExt;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{RemoveOutcome, Worktree, WorktreeState};
-use zenro_contract::worktree_cleanup::{CleanupKept, CleanupReason, CleanupRemoved, CleanupReport};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{RemoveOutcome, Worktree, WorktreeState};
+use markhor_contract::worktree_cleanup::{
+    CleanupKept, CleanupReason, CleanupRemoved, CleanupReport,
+};
 
 use crate::op_error::OpError;
 use crate::worktree::config::{Rules as Settings, load_rules};

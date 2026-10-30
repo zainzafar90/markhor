@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 
+use markhor_contract::ids::{ConversationId, NativeSessionId};
+use markhor_contract::session_import::{ImportInfo, ImportStatusReply};
+use markhor_contract::session_lines::modified_ms;
+use markhor_contract::session_store::OPEN_WINDOW_MS;
 use rusqlite::{OptionalExtension, params};
-use zenro_contract::ids::{ConversationId, NativeSessionId};
-use zenro_contract::session_import::{ImportInfo, ImportStatusReply};
-use zenro_contract::session_lines::modified_ms;
-use zenro_contract::session_store::OPEN_WINDOW_MS;
 
 use crate::command::active::active_statuses;
 use crate::command::receipt::parse_harness;
@@ -13,27 +13,27 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* the agent writes a moment after Zenro's last event */
+/* the agent writes a moment after Markhor's last event */
 const OWN_WRITE_SLACK_MS: u64 = 5_000;
 
 pub struct Activity {
     pub file_ms: Option<u64>,
-    pub zenro_ms: Option<u64>,
+    pub markhor_ms: Option<u64>,
     pub run_active: bool,
     pub now_ms: u64,
 }
 
-/* advice only: written lately, and not by Zenro */
+/* advice only: written lately, and not by Markhor */
 pub fn terminal_active(activity: &Activity) -> bool {
     let Some(file_ms) = activity.file_ms else {
         return false;
     };
     let recent = activity.now_ms.saturating_sub(file_ms) < OPEN_WINDOW_MS;
-    let after_zenro = activity
-        .zenro_ms
-        .is_none_or(|zenro| file_ms > zenro + OWN_WRITE_SLACK_MS);
+    let after_markhor = activity
+        .markhor_ms
+        .is_none_or(|markhor| file_ms > markhor + OWN_WRITE_SLACK_MS);
 
-    recent && after_zenro && !activity.run_active
+    recent && after_markhor && !activity.run_active
 }
 
 pub async fn import_status(
@@ -77,7 +77,7 @@ pub async fn import_status(
                 file_ms: std::fs::metadata(PathBuf::from(path))
                     .ok()
                     .map(|m| modified_ms(&m)),
-                zenro_ms: last.and_then(|last| u64::try_from(last).ok()),
+                markhor_ms: last.and_then(|last| u64::try_from(last).ok()),
                 run_active,
                 now_ms: now_ms(),
             };

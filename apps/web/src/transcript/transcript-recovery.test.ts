@@ -9,7 +9,7 @@ import {
   runStatusBlockId,
   textBlockId,
 } from "../contract/block-ids.ts";
-import { readEvent, type EventBody, type ZenroEvent } from "../contract/event-contract.ts";
+import { readEvent, type EventBody, type MarkhorEvent } from "../contract/event-contract.ts";
 import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 
@@ -25,7 +25,7 @@ const runId = envelope.run_id ?? "";
 const userId = `cmd:${envelope.command_id ?? ""}`;
 const page = readBlockPage(load("block-page.json"));
 
-function at(seq: number, body: EventBody): ZenroEvent {
+function at(seq: number, body: EventBody): MarkhorEvent {
   return { ...envelope, seq, ...body };
 }
 

@@ -4,10 +4,10 @@ mod support;
 
 use std::path::{Path, PathBuf};
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
 
 use support::agent_crash::{
     AgentCrash, AgentRun, adapter_fixture, assert_settled, crash_agent, dispatched_at, read_lines,
@@ -54,7 +54,7 @@ impl Rig {
             data: self.data.path(),
             harness: "claude",
             env: (
-                "ZENRO_CLAUDE_BIN",
+                "MARKHOR_CLAUDE_BIN",
                 adapter_fixture("adapter-claude", "fake-claude.sh"),
             ),
             extra_env: Some(("CLAUDE_CONFIG_DIR", self.path("config"))),

@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_adapter_fake::Barriers;
-use zenro_contract::ids::{ProjectId, RunId};
+use markhor_adapter_fake::Barriers;
+use markhor_contract::ids::{ProjectId, RunId};
 
 use crate::checkpoint::restore_log::{RestoreRow, insert_restore};
 use crate::checkpoint::service::Checkpoints;

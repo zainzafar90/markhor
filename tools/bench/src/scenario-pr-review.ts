@@ -2,7 +2,7 @@ import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import { HEAD, type FakeGh } from "./scenario-prs-data.ts";
 import { callCount } from "./scenario-prs.ts";
@@ -68,7 +68,7 @@ function draftBody(at: number): Record<string, unknown> {
 }
 
 async function measure(
-  server: ZenroServer,
+  server: MarkhorServer,
   gh: FakeGh,
   project: string,
   sizes: PrReviewSizes,

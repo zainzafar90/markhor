@@ -1,6 +1,6 @@
-use zenro_contract::git_action::{GitActionKind, GitActionReply, GitPhase, GitPrBody};
-use zenro_contract::git_status::{PrState, PrSummary};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::git_action::{GitActionKind, GitActionReply, GitPhase, GitPrBody};
+use markhor_contract::git_status::{PrState, PrSummary};
+use markhor_contract::ids::{ConversationId, EnvironmentId};
 
 use crate::git::chat::{Chat, GitCtx};
 use crate::git::gh::{open_pr, require_gh};
@@ -28,7 +28,7 @@ pub async fn pr_action(
     let facts = read_status(&dir).await?;
     let Some(branch) = facts.branch.clone() else {
         return Err(OpError::rejected(
-            zenro_contract::reply::ErrorCode::DetachedHead,
+            markhor_contract::reply::ErrorCode::DetachedHead,
             "HEAD is detached; switch to a branch first",
         ));
     };

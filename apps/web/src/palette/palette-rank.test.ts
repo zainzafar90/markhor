@@ -37,13 +37,13 @@ test("prefix beats word boundary beats substring", () => {
 
 test("every word must match somewhere; the title outweighs project or branch", () => {
   const items = [
-    chat("Deploy notes", ["zenro", "feat/queue"]),
+    chat("Deploy notes", ["markhor", "feat/queue"]),
     chat("Queue bug", ["other"]),
-    chat("Unrelated", ["zenro"]),
+    chat("Unrelated", ["markhor"]),
   ];
 
   assert.deepEqual(labels(rankItems(items, "queue", NONE)), ["Queue bug", "Deploy notes"]);
-  assert.deepEqual(labels(rankItems(items, "zenro queue", NONE)), ["Deploy notes"]);
+  assert.deepEqual(labels(rankItems(items, "markhor queue", NONE)), ["Deploy notes"]);
 });
 
 test("frecency reorders equal matches but never beats a better match", () => {

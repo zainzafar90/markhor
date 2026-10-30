@@ -68,7 +68,7 @@ mod tests {
 
     #[test]
     fn base64_and_data_url_encode_the_stored_bytes_exactly() {
-        let dir = std::env::temp_dir().join(format!("zenro-turn-image-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-turn-image-{}", std::process::id()));
         let image = TurnImage {
             path: dir.clone(),
             mime: "image/png".to_owned(),

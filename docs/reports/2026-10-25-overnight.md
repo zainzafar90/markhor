@@ -8,7 +8,7 @@ Speed bench: 27 of 27 gates pass.
 
 1. **Push `main` to GitHub?** It's 191 commits, including database versions 11 and 12 (both migrate on start).
    - Update the Mac and the VPS together. The web app rejects any reply field it doesn't know (decision 3).
-2. **Codex default sandbox.** Zenro starts Codex read-only, so every Codex write asks for approval.
+2. **Codex default sandbox.** Markhor starts Codex read-only, so every Codex write asks for approval.
    - The alternative is `workspace-write`: writes inside the chat's folder are allowed, the way Codex itself defaults.
 3. **Web readers and new fields.** Two options:
    - Let readers ignore unknown added fields, so an old tab survives a server update.

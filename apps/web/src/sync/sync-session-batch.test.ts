@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { StreamHandlers } from "../api/zenro-api.ts";
+import type { StreamHandlers } from "../api/markhor-api.ts";
 import { readEvent } from "../contract/event-contract.ts";
 import { parseJsonText } from "../contract/contract-reader.ts";
 import { createMockApi } from "../mock/mock-api.ts";

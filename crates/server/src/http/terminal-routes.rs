@@ -6,8 +6,8 @@ use axum::http::StatusCode;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::terminal::{
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::terminal::{
     OpenTerminal, SetDeviceTerminal, TerminalAccess, TerminalDevice, TerminalList,
     TerminalPermission, TerminalReply,
 };

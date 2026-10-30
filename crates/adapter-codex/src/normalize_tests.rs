@@ -1,7 +1,7 @@
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::context_window::ContextFill;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 use serde_json::{Value, json};
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::context_window::ContextFill;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::ending::TurnEnd;
 use crate::items::tool_item;
@@ -122,7 +122,7 @@ fn a_declined_item_reports_one_result() {
     let item = json!({ "type": "commandExecution", "id": "c1", "command": "rm x" });
     let tool = tool_item(&item).unwrap();
 
-    let declined = normalizer.declined(&tool, "Denied in Zenro.");
+    let declined = normalizer.declined(&tool, "Denied in Markhor.");
 
     let mut completed = item.clone();
     completed["status"] = json!("declined");

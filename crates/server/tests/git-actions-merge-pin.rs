@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_contract::ids::ConversationId;
 
 use support::git_actions::{GhWorld, git_post, merge_body, serve_with_gh};
 use support::workspace::{error_code, git, new_chat};

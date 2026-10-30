@@ -1,5 +1,5 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::event::{ApprovalStatus, Event, EventEnvelope};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::event::{ApprovalStatus, Event, EventEnvelope};
 
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_fold_misc::fold_other;
@@ -8,9 +8,9 @@ use crate::chat::chat_fold_run::{once, patched};
 pub fn fold_ask(
     env: &EventEnvelope,
     index: &BlockIndex,
-    _run: Option<zenro_contract::ids::RunId>,
+    _run: Option<markhor_contract::ids::RunId>,
 ) -> Vec<Block> {
-    use zenro_contract::block::{approval_block_id, question_block_id};
+    use markhor_contract::block::{approval_block_id, question_block_id};
 
     match &env.event {
         Event::RunApprovalRequested {
@@ -48,7 +48,7 @@ pub fn fold_ask(
             BlockKind::Question {
                 question_id: *question_id,
                 questions: questions.clone(),
-                status: zenro_contract::question::QuestionStatus::Pending,
+                status: markhor_contract::question::QuestionStatus::Pending,
                 answers: Vec::new(),
             },
         ),

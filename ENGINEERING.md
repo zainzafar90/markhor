@@ -1,6 +1,6 @@
-# Zenro engineering base
+# Markhor engineering base
 
-These rules apply to all Zenro code. Where they conflict with older plan docs, these win. Changing one takes an explicit decision from Zain.
+These rules apply to all Markhor code. Where they conflict with older plan docs, these win. Changing one takes an explicit decision from Zain.
 
 Stack: Rust/Tokio + SQLite (server), React/TypeScript/Vite (shared Mac and mobile UI), pnpm.
 

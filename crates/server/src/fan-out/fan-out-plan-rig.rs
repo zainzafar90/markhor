@@ -1,6 +1,6 @@
-use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId, GroupId, ProjectId};
+use markhor_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId, GroupId, ProjectId};
 
 pub fn target(harness: Harness, model: Option<&str>) -> GroupTarget {
     GroupTarget {

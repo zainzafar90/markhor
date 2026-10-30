@@ -1,5 +1,5 @@
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::chat_settings::Subagents;
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::chat_settings::Subagents;
 
 use crate::fake_codex::{FakeCodex, collect, fake, fast_timeouts};
 

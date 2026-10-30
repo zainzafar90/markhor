@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{ProbeError, ProbeReply};
 use tokio::time::timeout;
-use zenro_contract::adapter::{ProbeError, ProbeReply};
 
 /* route's hard deadline over any adapter probe */
 pub const PROBE_DEADLINE: Duration = Duration::from_secs(5);

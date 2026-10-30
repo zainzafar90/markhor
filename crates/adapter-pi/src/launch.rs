@@ -2,16 +2,16 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
+use markhor_contract::account::config_env_var;
+use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::agent_mcp::ORIGIN_VAR;
+use markhor_contract::harness::Harness;
 use tokio::process::Command;
-use zenro_contract::account::config_env_var;
-use zenro_contract::adapter::{AdapterError, TurnRequest};
-use zenro_contract::agent_mcp::ORIGIN_VAR;
-use zenro_contract::harness::Harness;
 
 use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
 
-pub const BINARY_ENV: &str = "ZENRO_PI_BIN";
+pub const BINARY_ENV: &str = "MARKHOR_PI_BIN";
 
 const DEFAULT_BINARY: &str = "pi";
 

@@ -1,5 +1,5 @@
 import type { ActiveRun } from "../contract/active-run-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 
 export type RunTiming = { startedAt: number; endedAt: number | null };
 
@@ -7,7 +7,7 @@ export type RunTiming = { startedAt: number; endedAt: number | null };
 export type RunClock = {
   timing(runId: string): RunTiming | null;
   model(): string | null;
-  track(event: ZenroEvent): void;
+  track(event: MarkhorEvent): void;
   seed(run: ActiveRun): void;
 };
 

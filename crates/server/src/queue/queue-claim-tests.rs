@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use zenro_contract::adapter::SessionCut;
-use zenro_contract::command::CommandKind;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
-use zenro_contract::session_cut::StoredCut;
+use markhor_contract::adapter::SessionCut;
+use markhor_contract::command::CommandKind;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
+use markhor_contract::session_cut::StoredCut;
 
 use crate::adapter_select::Adapters;
 use crate::command::submit::accept;

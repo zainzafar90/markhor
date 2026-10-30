@@ -6,8 +6,8 @@ import { runRecoveryAction } from "./recovery-action.ts";
 
 export const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
   not_started: "Never reached the agent (checked its history)",
-  completed: "Finished while Zenro was down (recovered from the agent's history)",
-  interrupted: "Stopped when Zenro restarted",
+  completed: "Finished while Markhor was down (recovered from the agent's history)",
+  interrupted: "Stopped when Markhor restarted",
 };
 
 type SendAgainState =

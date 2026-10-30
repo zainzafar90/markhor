@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::control::reached;

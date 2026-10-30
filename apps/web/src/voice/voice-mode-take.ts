@@ -130,7 +130,7 @@ export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
     try {
       handle = deps.recognizer.start({ language: deps.language }, onEvent);
     } catch (error) {
-      console.warn("zenro: voice mode did not start the microphone", error);
+      console.warn("markhor: voice mode did not start the microphone", error);
       close();
       hooks.failed(START_FAILED, partial);
     }

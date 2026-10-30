@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { SettingStorage } from "../settings/device-storage.ts";
 import type { PushApi } from "./push-api.ts";
 

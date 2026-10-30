@@ -3,11 +3,11 @@ use std::net::TcpListener;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
+use markhor_contract::git_status::GitStatusReply;
+use markhor_contract::ids::{ConversationId, ProjectId};
 use serde_json::Value;
-use zenro_contract::git_status::GitStatusReply;
-use zenro_contract::ids::{ConversationId, ProjectId};
 
-use crate::support::binary::{Binary, spawn_zenro_with};
+use crate::support::binary::{Binary, spawn_markhor_with};
 use crate::support::client::{Client, HttpReply};
 pub use crate::support::fake_gh::{FakeGh, install_fake_gh};
 use crate::support::server::TestServer;
@@ -102,7 +102,7 @@ pub struct GhWorld {
     pub project: ProjectId,
 }
 
-const IDENTITY: &str = "[user]\n\tname = Zenro Test\n\temail = test@zenro.invalid\n";
+const IDENTITY: &str = "[user]\n\tname = Markhor Test\n\temail = test@markhor.invalid\n";
 
 pub async fn serve_with_gh(data: &Path, root: &Path) -> GhWorld {
     serve_with_config(data, root, IDENTITY).await
@@ -133,7 +133,7 @@ pub async fn serve_with_env(
 
     envs.extend_from_slice(extra);
 
-    let binary = spawn_zenro_with(data, &["--harness", "fake"], &envs).await;
+    let binary = spawn_markhor_with(data, &["--harness", "fake"], &envs).await;
     let bare = home.join("remote.git");
 
     std::fs::create_dir_all(&bare).unwrap();

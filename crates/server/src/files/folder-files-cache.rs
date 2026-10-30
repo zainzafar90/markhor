@@ -66,7 +66,7 @@ impl FileCache {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::folder_files::FileSource;
+    use markhor_contract::folder_files::FileSource;
 
     use super::*;
 

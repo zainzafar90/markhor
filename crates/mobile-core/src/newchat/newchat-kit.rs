@@ -73,7 +73,7 @@ pub fn rig_in(
 
         state.pairing = Some(Pairing::new(ORIGIN.into(), Some("tok".into())));
         state.connection = ConnectionState::Connected;
-        state.environment_id = Some(zenro_contract::ids::EnvironmentId::new_v7());
+        state.environment_id = Some(markhor_contract::ids::EnvironmentId::new_v7());
     }
 
     Rig {

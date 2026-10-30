@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
 use uuid::Uuid;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
 
 use support::checkpoint::{
     Rig, latest_start, preview, read, restore, rig, selected_paths, turn, write,

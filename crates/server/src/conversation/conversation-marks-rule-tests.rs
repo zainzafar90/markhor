@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use zenro_contract::conversation_marks::{ConversationMarks, MarkChange, Snooze};
+use markhor_contract::conversation_marks::{ConversationMarks, MarkChange, Snooze};
 
 use super::{MarkFacts, next_marks};
 

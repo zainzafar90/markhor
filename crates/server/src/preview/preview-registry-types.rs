@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, OnceLock};
 
+use markhor_contract::ids::ConversationId;
+use markhor_contract::preview::PreviewSlot;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::preview::PreviewSlot;
 
 use crate::preview::listener_check::Reader;
 use crate::preview::scan::Scanner;

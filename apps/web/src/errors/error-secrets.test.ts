@@ -40,9 +40,9 @@ test("URL query strings, fragments and userinfo are hidden; host and path stay",
   );
   hides("open http://127.0.0.1:7420/#token=9f8e7d6c5b4a", "9f8e7d6c5b4a");
   hides(
-    "fatal: unable to access 'https://zain:ghp_secretvalue@github.com/z/zenro.git/'",
+    "fatal: unable to access 'https://zain:ghp_secretvalue@github.com/z/markhor.git/'",
     "ghp_secretvalue",
-    "fatal: unable to access 'https://[hidden]@github.com/z/zenro.git/'",
+    "fatal: unable to access 'https://[hidden]@github.com/z/markhor.git/'",
   );
 });
 
@@ -129,9 +129,11 @@ test("ids, commit hashes, paths and identifiers stay readable", () => {
   keeps("block 3f2a9c1e-8b4d-4e6f-a1b2-c3d4e5f60718/0d9e8f7a-6b5c-4d3e-a2f1-0e9d8c7b6a59 missing");
   keeps("fatal: bad object 9423f88c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f60");
   keeps("sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 mismatch");
-  keeps("error: /Users/zain/projects/fun/zenro/.claude/worktrees/agent-a083e7d0512ce6a11 is busy");
+  keeps(
+    "error: /Users/zain/projects/fun/markhor/.claude/worktrees/agent-a083e7d0512ce6a11 is busy",
+  );
   keeps("TypeError: Cannot read properties of undefined (reading 'useParsedMarkdownForStream')");
   keeps("push rejected: refs/heads/worktree-agent-a083e7d0512ce6a11 is behind origin");
-  keeps("See https://github.com/z/zenro/pull/42 for details.");
+  keeps("See https://github.com/z/markhor/pull/42 for details.");
   keeps("");
 });

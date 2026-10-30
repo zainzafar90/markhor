@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::context_window::{COMPACT_COMMAND, Compaction};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::context_window::{COMPACT_COMMAND, Compaction};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts};
 

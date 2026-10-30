@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
+use markhor_adapter_fake::{FakeAdapter, Point, Script};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::json;
-use zenro_adapter_fake::{FakeAdapter, Point, Script};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::support::client::Client;
 use crate::support::flow::{create_conversation, send_new, wait_status};

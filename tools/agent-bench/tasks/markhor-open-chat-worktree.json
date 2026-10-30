@@ -1,0 +1,23 @@
+{
+  "id": "markhor-open-chat-worktree",
+  "source": {
+    "kind": "local",
+    "path": "."
+  },
+  "base": "da17698010f314a4928d46643a78e6f9ce5f1d0c",
+  "gold": "975c9b03feb627f08fe92f889a587636cba59534",
+  "heldOut": ["crates/server/tests/workspace-worktree-life.rs"],
+  "setup": "cargo build --quiet --locked -p markhor-server --tests",
+  "test": "cargo test --quiet --locked -p markhor-server --test workspace-worktree-life",
+  "gradeEnv": {
+    "CARGO_TARGET_DIR": "${BENCH_CACHE}/target"
+  },
+  "setupTimeoutSeconds": 1800,
+  "testTimeoutSeconds": 1200,
+  "prompt": "Bug in the Markhor server (crates/server): automatic cleanup of merged worktrees removes the worktree folder of a chat that is still open (not archived) once its branch is merged into the base branch, so that chat's next run has no folder. A merged worktree of an unarchived chat must only be marked `merged` and kept on disk; once the chat is archived, the merged worktree is removed (folder and branch) as before. Fix it and cover it with a test.",
+  "group": "markhor-server",
+  "licence": "private (Markhor, Zain Zafar); not redistributed",
+  "language": "rust",
+  "origin": "markhor fix 975c9b0 re-broken on its parent",
+  "cacheKey": "markhor-rust"
+}

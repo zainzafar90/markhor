@@ -1,5 +1,5 @@
-use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
-use zenro_contract::adapter::ProbeError;
+use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
+use markhor_contract::adapter::ProbeError;
 
 use super::*;
 

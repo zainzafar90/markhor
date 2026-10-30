@@ -4,7 +4,7 @@ type FrameGaps = { gaps: number[]; running: boolean };
 
 declare global {
   interface Window {
-    zenroFrameGaps?: FrameGaps;
+    markhorFrameGaps?: FrameGaps;
   }
 }
 
@@ -25,12 +25,12 @@ function startFrameGapsInPage(): void {
     }
   };
 
-  window.zenroFrameGaps = state;
+  window.markhorFrameGaps = state;
   requestAnimationFrame(frame);
 }
 
 function stopFrameGapsInPage(): number[] | null {
-  const state = window.zenroFrameGaps;
+  const state = window.markhorFrameGaps;
 
   if (state === undefined) {
     return null;

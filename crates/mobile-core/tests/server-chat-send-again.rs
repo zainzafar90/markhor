@@ -4,8 +4,8 @@
 mod kit;
 
 use kit::{assistant_texts, open, pair, rows_of, start_with, until};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
-use zenro_mobile::{ChatHandle, RowBody, SendResolution, SendState};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use markhor_mobile::{ChatHandle, RowBody, SendResolution, SendState};
 
 fn user_rows(chat: &ChatHandle) -> Vec<(String, SendState)> {
     rows_of(chat)

@@ -1,5 +1,5 @@
-use zenro_contract::harness::Harness;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::harness::Harness;
+use markhor_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
 use crate::conversation::acp::refuse_bare_acp;
@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn folder_names_follow_the_contract() {
-        assert!(folder_name("zenro-site").is_ok());
+        assert!(folder_name("markhor-site").is_ok());
         assert!(folder_name("a.b_c-1").is_ok());
 
         for bad in ["", ".hidden", "-x", "a/b", "..", &"a".repeat(65), "naïve"] {

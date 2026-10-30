@@ -1,8 +1,8 @@
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::pull_request_detail::{PrDetail, PrPatchReply};
-use zenro_contract::pull_request_draft::PrDraftList;
-use zenro_contract::pull_request_list::PrList;
-use zenro_contract::pull_request_write::{PrWriteReply, PrWriteRequest};
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::pull_request_detail::{PrDetail, PrPatchReply};
+use markhor_contract::pull_request_draft::PrDraftList;
+use markhor_contract::pull_request_list::PrList;
+use markhor_contract::pull_request_write::{PrWriteReply, PrWriteRequest};
 
 use super::{FixtureCheck, assert_round_trip};
 

@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::transfer::{Refusal, RefusalReason};
-use zenro_contract::transfer_steps::FolderFacts;
+use markhor_contract::transfer::{Refusal, RefusalReason};
+use markhor_contract::transfer_steps::FolderFacts;
 
 use crate::git::redact::redact;
 use crate::git::remote::push_remote;

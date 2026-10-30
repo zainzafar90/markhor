@@ -5,12 +5,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <application
-        android:name=".app.ZenroApplication"
+        android:name=".app.MarkhorApplication"
         android:allowBackup="false"
-        android:dataExtractionRules="@xml/zenro_data_extraction_rules"
-        android:fullBackupContent="@xml/zenro_backup_rules"
-        android:label="Zenro"
-        android:theme="@style/Theme.Zenro">
+        android:dataExtractionRules="@xml/markhor_data_extraction_rules"
+        android:fullBackupContent="@xml/markhor_backup_rules"
+        android:label="Markhor"
+        android:theme="@style/Theme.Markhor">
         <activity
             android:name=".app.MainActivity"
             android:exported="true"
@@ -24,12 +24,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="markhor" android:host="pair" />
                 <data android:scheme="zenro" android:host="pair" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="markhor" android:host="chat" />
                 <data android:scheme="zenro" android:host="chat" />
             </intent-filter>
         </activity>

@@ -1,6 +1,7 @@
+use markhor_contract::ids::{CommandId, RunId};
 use uuid::Uuid;
-use zenro_contract::ids::{CommandId, RunId};
 
+/* hash domains keep the old name: ids must not change */
 /* the run's tag keeps two runs' steers apart */
 const RUN_TAG: usize = 6;
 const VERSION_BYTE: usize = 6;
@@ -57,6 +58,17 @@ mod tests {
 
     fn command(text: &str) -> CommandId {
         CommandId(Uuid::parse_str(text).unwrap())
+    }
+
+    #[test]
+    fn a_steer_uuid_keeps_its_value_from_before_the_rename() {
+        let run = RunId(Uuid::parse_str("018a0000-0001-7000-8000-00000000000a").unwrap());
+        let sent = command("018a0000-0002-7000-8000-0000deadbeef");
+
+        assert_eq!(
+            steer_uuid(run, sent).to_string(),
+            "968f169e-2215-8eb2-ad5e-dfcc51028579"
+        );
     }
 
     #[test]

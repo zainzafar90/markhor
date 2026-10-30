@@ -1,9 +1,9 @@
 use std::time::{Duration, Instant};
 
+use markhor_adapter_claude::ClaudeAdapter;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::ids::RunId;
 use serde_json::Value;
-use zenro_adapter_claude::ClaudeAdapter;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::ids::RunId;
 
 use crate::fake_claude::{
     FakeClaude, collect, ended, fake, fast_timeouts, group_gone, wait_for_session,

@@ -1,7 +1,7 @@
+use markhor_adapter_fake::{Script, Step};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::usage::Usage;
 use serde_json::Value;
-use zenro_adapter_fake::{Script, Step};
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::usage::Usage;
 
 use crate::support::fixture::fixture;
 
@@ -15,7 +15,7 @@ pub fn golden_turn() -> Script {
         .reasoning("Greeting.")
         .text("Hi")
         .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
-        .tool_result("t1", false, "# Zenro")
+        .tool_result("t1", false, "# Markhor")
         .step(Step::Emit(AdapterEvent::Usage(golden_usage())))
         .completed()
 }

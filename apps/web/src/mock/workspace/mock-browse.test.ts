@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import { createMockApi } from "../mock-api.ts";
 import { addMockDir } from "./mock-workspace-state.ts";
 

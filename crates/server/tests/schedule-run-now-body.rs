@@ -2,7 +2,7 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 
 use support::flow::create_conversation;
 use support::schedule::{chat_target, create_task, every_body};

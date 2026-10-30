@@ -41,7 +41,7 @@ export function useAccountLoginTerminal(
         loginId,
         () => {
           void refreshAccounts(session, client).catch((error: unknown) => {
-            console.warn("zenro: could not refresh accounts after sign in", error);
+            console.warn("markhor: could not refresh accounts after sign in", error);
           });
         },
         { ...session.api, reportUnauthorized: session.reportUnauthorized },

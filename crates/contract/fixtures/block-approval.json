@@ -6,6 +6,6 @@
   "kind": "approval",
   "approval_id": "01920000-0000-7000-8000-00000000d001",
   "tool_name": "Bash",
-  "summary": "touch zenro-approval-test",
+  "summary": "touch markhor-approval-test",
   "status": "pending"
 }

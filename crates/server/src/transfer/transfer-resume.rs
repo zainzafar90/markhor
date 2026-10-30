@@ -1,4 +1,4 @@
-use zenro_contract::transfer_inbox::InboxState;
+use markhor_contract::transfer_inbox::InboxState;
 
 /* what a new pass does, by what the target already holds */
 #[derive(Debug, PartialEq, Eq)]

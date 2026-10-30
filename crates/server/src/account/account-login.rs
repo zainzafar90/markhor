@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::account::config_env_var;
-use zenro_contract::harness::Harness;
+use markhor_contract::account::config_env_var;
+use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::spec_of;
 

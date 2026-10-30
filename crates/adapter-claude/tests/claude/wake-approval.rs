@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{Adapter, AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{Adapter, AdapterEvent, ApprovalDecision};
 
 use crate::fake_claude::{collect, fast_timeouts};
 use crate::warm::{next_turn, parked_then_completed, run, warm_request};

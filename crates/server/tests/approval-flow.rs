@@ -4,13 +4,13 @@ mod support;
 
 use std::sync::Arc;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::adapter::ApprovalDecision;
-use zenro_contract::block::{BlockKind, ConversationStatus};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::ids::{ApprovalId, ConversationId};
-use zenro_contract::write::ApprovalReply;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::ApprovalDecision;
+use markhor_contract::block::{BlockKind, ConversationStatus};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::ids::{ApprovalId, ConversationId};
+use markhor_contract::write::ApprovalReply;
 
 use support::approval::{approval_status, ask, decide, resolutions, wait_approval};
 use support::client::Client;
@@ -34,7 +34,7 @@ struct Asked {
     adapter: Arc<FakeAdapter>,
     client: Client,
     conversation: ConversationId,
-    command: zenro_contract::ids::CommandId,
+    command: markhor_contract::ids::CommandId,
     approval_id: ApprovalId,
 }
 

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 use crate::checkpoint::git::{Deadline, GitEnv, GitOut};
 use crate::checkpoint::locate::{Located, locate};

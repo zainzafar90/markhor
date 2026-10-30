@@ -1,10 +1,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{WorktreeKind, WorktreeState};
-use zenro_contract::worktree_edit::MovedFolderReply;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{WorktreeKind, WorktreeState};
+use markhor_contract::worktree_edit::MovedFolderReply;
 
 use crate::conversation::folder::chat_folder;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
@@ -93,7 +93,7 @@ pub async fn move_to_local(
     check_untracked(wt, project, &changes.untracked)?;
 
     ctx.barriers
-        .reach(zenro_adapter_fake::Point::BeforeWorktreeMove)
+        .reach(markhor_adapter_fake::Point::BeforeWorktreeMove)
         .await;
 
     let (recorded, target) = (worktree.clone(), project_text.clone());

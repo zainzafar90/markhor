@@ -1,6 +1,6 @@
 use std::path::{Component, Path, PathBuf};
 
-use zenro_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::ids::{ConversationId, ProjectId};
 
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};

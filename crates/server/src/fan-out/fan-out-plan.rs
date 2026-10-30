@@ -1,9 +1,9 @@
-use std::collections::HashSet;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::chat_group::{
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::chat_group::{
     CreateChatGroup, GroupPlacement, GroupTarget, MAX_GROUP_TARGETS, MIN_GROUP_TARGETS,
 };
-use zenro_contract::chat_settings::ChatSettings;
+use markhor_contract::chat_settings::ChatSettings;
+use std::collections::HashSet;
 
 use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::{agent_controls, check_controls, valid_effort};

@@ -1,11 +1,11 @@
-use rusqlite::{Connection, params};
-use zenro_contract::event::Event;
-use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId};
-use zenro_contract::session_import::{
+use markhor_contract::event::Event;
+use markhor_contract::ids::{ConversationId, NativeSessionId, ProjectId};
+use markhor_contract::session_import::{
     ImportSession, ImportedBlock, ImportedRole, SessionImported, imported_block_id,
 };
-use zenro_contract::session_store::SessionTail;
-use zenro_contract::write::CreateConversation;
+use markhor_contract::session_store::SessionTail;
+use markhor_contract::write::CreateConversation;
+use rusqlite::{Connection, params};
 
 use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event, insert};
 use crate::conversation::settings::requested_subagents;

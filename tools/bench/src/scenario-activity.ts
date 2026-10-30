@@ -3,7 +3,7 @@ import type { Browser, Page } from "playwright";
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient, type BenchClient } from "./bench-browser.ts";
 import type { PassResult } from "./bench-gates-activity.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { armLabelProbe, readCounters, resetCounters } from "./page-activity.ts";
 
@@ -27,7 +27,7 @@ function directive(seconds: number): string {
 
 function startRenderCounter(page: Page): void {
   void page.addInitScript(() => {
-    window.zenroRenders = {};
+    window.markhorRenders = {};
   });
 }
 
@@ -52,7 +52,7 @@ function lineElements(): number {
 /* one streamed run, measured after a lead-in so the line is warm */
 async function measuredPass(
   client: BenchClient,
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   seconds: number,
   expanded: boolean,
@@ -92,7 +92,7 @@ function parseElapsed(text: string): number {
 }
 
 /* B2: a reload mid-run still shows the run's real age */
-async function reloadCheck(client: BenchClient, server: ZenroServer, chat: string) {
+async function reloadCheck(client: BenchClient, server: MarkhorServer, chat: string) {
   const sentAt = Date.now();
 
   await sendText(server, chat, `reload ${directive(RELOAD_RUN_SECONDS)}`);
@@ -113,7 +113,7 @@ async function reloadCheck(client: BenchClient, server: ZenroServer, chat: strin
 /* S28: collapsed and expanded passes at 100 thought deltas/s, then a reload */
 export async function runActivity(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   seconds: number,
 ): Promise<ActivityRun> {
   const chat = await createConversation(server, "Activity line");

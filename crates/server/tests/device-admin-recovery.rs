@@ -5,7 +5,7 @@ mod support;
 use serde_json::json;
 
 use support::devices::{as_device, guest_device, owner_device, start};
-use support::hub::{dir, zenro};
+use support::hub::{dir, markhor};
 
 #[tokio::test]
 async fn the_cli_will_not_revoke_the_last_owner_without_force() {
@@ -13,7 +13,7 @@ async fn the_cli_will_not_revoke_the_last_owner_without_force() {
     let data = dir(&server.data_dir);
     let only = owner_device(&server, "mac").await;
 
-    let refused = zenro(&["device", "revoke", &only.device_id, "--data-dir", data]);
+    let refused = markhor(&["device", "revoke", &only.device_id, "--data-dir", data]);
 
     assert!(refused.unwrap_err().contains("last owner"));
     assert_eq!(
@@ -24,7 +24,7 @@ async fn the_cli_will_not_revoke_the_last_owner_without_force() {
         200
     );
 
-    let forced = zenro(&[
+    let forced = markhor(&[
         "device",
         "revoke",
         &only.device_id,
@@ -47,7 +47,7 @@ async fn racing_cli_revokes_of_two_owners_leave_one() {
         .map(|id| {
             let data = data.clone();
 
-            std::thread::spawn(move || zenro(&["device", "revoke", &id, "--data-dir", &data]))
+            std::thread::spawn(move || markhor(&["device", "revoke", &id, "--data-dir", &data]))
         })
         .collect();
     let done = threads

@@ -1,4 +1,4 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts};
 

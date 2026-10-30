@@ -105,6 +105,6 @@ test("a named theme that is no longer installed shows its saved name instead of 
 });
 
 test("the project line is the first project's name, or None yet", () => {
-  assert.equal(projectSummary(["zenro", "other"], true), "zenro");
+  assert.equal(projectSummary(["markhor", "other"], true), "markhor");
   assert.equal(projectSummary([], true), "None yet");
 });

@@ -3,10 +3,10 @@ import type { RunState } from "./run-state.ts";
 import { saveState, type BenchPaths } from "./run-store.ts";
 import type { RepoRoots } from "./task-repo.ts";
 import type { TaskSpec } from "./task-spec.ts";
-import type { ZenroServer } from "./zenro-client.ts";
+import type { MarkhorServer } from "./markhor-client.ts";
 
 export type BenchContext = {
-  server: ZenroServer;
+  server: MarkhorServer;
   roots: RepoRoots;
   plan: PlanSpec;
   paths: BenchPaths;

@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::git_status::PrSummary;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_status::PrSummary;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::action_run::{refuse, step};
 use crate::git::command::{READ_STEP, Tool, run};

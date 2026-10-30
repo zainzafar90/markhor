@@ -145,7 +145,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
       const handle = recognizer.start({ language: deps.language() }, (event) => onEvent(r, event));
       retainHandle(r, handle, run === r);
     } catch (error) {
-      console.warn("zenro: dictation did not start", error);
+      console.warn("markhor: dictation did not start", error);
       end(r, { kind: "error", text: "Dictation could not start", action: null });
     }
   }

@@ -17,7 +17,7 @@
   },
   "folder": {
     "state": "missing",
-    "remote_url": "ssh://example.test/z/zenro.git"
+    "remote_url": "ssh://example.test/z/markhor.git"
   },
   "target_agent": {
     "enabled": true,

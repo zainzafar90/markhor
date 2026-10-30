@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::block::{ConversationList, ConversationSummary};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::conversation_marks::{MarksReply, Snooze};
+use markhor_contract::event::Event;
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::block::{ConversationList, ConversationSummary};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::conversation_marks::{MarksReply, Snooze};
-use zenro_contract::event::Event;
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::flow::{create_conversation, head, journal, of_type, send_new, wait_status};

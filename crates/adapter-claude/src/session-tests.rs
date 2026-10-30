@@ -2,9 +2,9 @@
 
 use std::fs;
 
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::session_import::SessionReadiness;
-use zenro_contract::session_store::{SessionError, SessionStore};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_import::SessionReadiness;
+use markhor_contract::session_store::{SessionError, SessionStore};
 
 use crate::session_test_home::{FIXTURE, IDS, home, query, store, write_session};
 

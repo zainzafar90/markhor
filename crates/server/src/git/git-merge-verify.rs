@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::git_status::PrState;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_status::PrState;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::pr_target::find_target;
 use crate::op_error::OpError;

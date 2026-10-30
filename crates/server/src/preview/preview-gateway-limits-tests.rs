@@ -40,7 +40,7 @@ async fn read_head(socket: &mut TcpStream) -> Vec<u8> {
 }
 
 #[tokio::test]
-async fn only_the_zenro_ui_may_frame_a_page_and_the_dev_servers_own_rules_are_replaced() {
+async fn only_the_markhor_ui_may_frame_a_page_and_the_dev_servers_own_rules_are_replaced() {
     let up = Upstream::start(|_| {
         ok(
             "x-frame-options: DENY\r\ncontent-security-policy: default-src 'self'; frame-ancestors 'none'\r\n",
@@ -114,7 +114,7 @@ async fn a_websocket_upgrade_is_tunnelled_both_ways_with_a_local_origin_for_the_
     assert_eq!(&echoed, b"hmr-update");
     assert!(seen.contains(&format!("origin: http://localhost:{}", up.addr.port())));
     assert!(seen.contains("sec-websocket-protocol: vite-hmr"));
-    assert!(!seen.contains("__zenro"));
+    assert!(!seen.contains("__markhor"));
 }
 
 #[tokio::test]

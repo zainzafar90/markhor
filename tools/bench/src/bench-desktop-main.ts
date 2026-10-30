@@ -12,11 +12,11 @@ import {
   type SleepProxy,
 } from "./bench-desktop-network.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
-import { findArtifacts, seedHistory, startZenro, type ZenroServer } from "./bench-server.ts";
+import { findArtifacts, seedHistory, startMarkhor, type MarkhorServer } from "./bench-server.ts";
 import { percentile, sleep } from "./bench-stats.ts";
 
-const APP = join(REPO_ROOT, "apps/desktop/src-tauri/target/release/bundle/macos/Zenro.app");
-const BINARY = join(APP, "Contents/MacOS/zenro-desktop");
+const APP = join(REPO_ROOT, "apps/desktop/src-tauri/target/release/bundle/macos/Markhor.app");
+const BINARY = join(APP, "Contents/MacOS/markhor-desktop");
 const ARGS = process.argv.slice(2);
 const QUICK = ARGS.includes("--quick");
 const IDLE_MS = QUICK ? 5_000 : 60_000;
@@ -59,7 +59,7 @@ async function launches(env: Record<string, string>): Promise<number[]> {
   return times;
 }
 
-async function menuBar(app: DesktopApp, server: ZenroServer) {
+async function menuBar(app: DesktopApp, server: MarkhorServer) {
   const chat = await createConversation(server, "S18 approval");
   const seen = waitForEvent(server, "run.approval_requested");
   const from = app.out.lines.length;
@@ -81,7 +81,7 @@ async function menuBar(app: DesktopApp, server: ZenroServer) {
 /* frozen sockets mimic sleep; wake must reconnect */
 async function wake(
   app: DesktopApp,
-  server: ZenroServer,
+  server: MarkhorServer,
   { log, proxy, chat }: { log: string[]; proxy: SleepProxy; chat: string },
 ) {
   await at(app, 95_000);
@@ -142,13 +142,13 @@ async function measure(dir: string): Promise<number> {
   const data = join(dir, "data");
   const [chat = ""] = await seedHistory(artifacts, data, 400, 1);
   const log: string[] = [];
-  const server = await startZenro(artifacts, data, log);
+  const server = await startMarkhor(artifacts, data, log);
   const proxy = await startSleepProxy(server);
   const settings = join(dir, "desktop-settings.json");
   const env = (origin: string): Record<string, string> => ({
-    ZENRO_DESKTOP_SETTINGS: settings,
-    ZENRO_DESKTOP_PROBE: "1",
-    ZENRO_DESKTOP_PAIR: `${origin}/?c=${chat}#token=${server.token}`,
+    MARKHOR_DESKTOP_SETTINGS: settings,
+    MARKHOR_DESKTOP_PROBE: "1",
+    MARKHOR_DESKTOP_PAIR: `${origin}/?c=${chat}#token=${server.token}`,
   });
 
   try {
@@ -167,7 +167,7 @@ async function measure(dir: string): Promise<number> {
     const before = await webkitPids();
     const app = startApp(BINARY, {
       ...env(proxy.origin),
-      ZENRO_DESKTOP_PROBE_ACTIONS: "close@3000,open@90000,wake@100000",
+      MARKHOR_DESKTOP_PROBE_ACTIONS: "close@3000,open@90000,wake@100000",
     });
     const idle = await hiddenIdle(app, before);
     const menuBarMs = await menuBar(app, server);

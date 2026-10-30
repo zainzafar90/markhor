@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::conversation_outcome::PendingAsk;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::conversation_outcome::PendingAsk;
 
 use crate::ffi::ffi_records_inbox::{AttentionAlert, CardStatus};
 use crate::inbox::inbox_card::status_of;
