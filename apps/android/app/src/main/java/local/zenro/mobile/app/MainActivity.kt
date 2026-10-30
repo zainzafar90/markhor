@@ -9,9 +9,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import local.zenro.mobile.core.CardStatus
 
 class MainActivity : ComponentActivity() {
     private val model: ZenroModel get() = (application as ZenroApplication).model
+    private val notices = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,10 +60,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         model.resume()
+        askNoticesIfOwed(this) { notices.launch(it) }
     }
 
     override fun onStop() {
         model.suspend()
+
+        if (!model.launch.demo) {
+            noteLeft(this, model.inbox.value.cards.any { it.status == CardStatus.WORKING })
+            scheduleAttentionChecks(this)
+        }
+
         super.onStop()
     }
 }

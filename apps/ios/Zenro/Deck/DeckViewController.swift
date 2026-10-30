@@ -9,6 +9,7 @@ final class DeckViewController: UIViewController {
         var settings: () -> Void
         var newChat: () -> Void
         var chat: (String) -> Void
+        var catchUp: () -> Void
     }
 
     let model: AppModel
@@ -19,6 +20,7 @@ final class DeckViewController: UIViewController {
     var shelved: Set<String> = []
     var headers: [String: DeckSection] = [:]
     var shelfCount = 0
+    var away: AwaySummary?
     var shelfOpen = false
     var openId: String? {
         didSet { reconfigureAll() }
@@ -106,12 +108,13 @@ final class DeckViewController: UIViewController {
 
     func apply(_ snapshot: InboxSnapshot, connection: ConnectionState, usage: UsageIsland?) {
         let previous = cards
-        let sections = DeckSections.build(cards: snapshot.cards, shelf: snapshot.shelf, shelfOpen: shelfOpen)
+        let sections = DeckSections.build(cards: snapshot.cards, shelf: snapshot.shelf, shelfOpen: shelfOpen, away: snapshot.away != nil)
         var next = NSDiffableDataSourceSnapshot<String, DeckItem>()
 
         cards = Dictionary((snapshot.cards + snapshot.shelf).map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         shelved = Set(snapshot.shelf.map(\.id))
         shelfCount = snapshot.shelf.count
+        away = snapshot.away
         headers = Dictionary(uniqueKeysWithValues: sections.map { ($0.id, $0) })
 
         for section in sections {
@@ -128,7 +131,7 @@ final class DeckViewController: UIViewController {
     private func needsRefresh(_ item: DeckItem, previous: [String: InboxCard]) -> Bool {
         switch item {
         case .card(let id): previous[id] != cards[id]
-        case .header, .shelfToggle: true
+        case .header, .shelfToggle, .away: true
         }
     }
 

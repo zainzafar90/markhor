@@ -44,6 +44,39 @@ pub struct InboxCard {
     pub pinned: bool,
 }
 
+/* most urgent first; the order Catch up walks */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, uniffi::Enum)]
+pub enum AwayReason {
+    Asked,
+    Failed,
+    Finished,
+    Reported,
+    Back,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AwayStop {
+    pub id: String,
+    pub reason: AwayReason,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AwaySummary {
+    pub label: String,
+    pub since_ms: i64,
+    pub needs_you: u32,
+    pub failed: u32,
+    pub stops: Vec<AwayStop>,
+}
+
+/* title only; never message text */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AttentionAlert {
+    pub id: String,
+    pub title: String,
+    pub failed: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct InboxSnapshot {
     pub revision: u64,
@@ -52,4 +85,5 @@ pub struct InboxSnapshot {
     pub server_newer: bool,
     pub cards: Vec<InboxCard>,
     pub shelf: Vec<InboxCard>,
+    pub away: Option<AwaySummary>,
 }

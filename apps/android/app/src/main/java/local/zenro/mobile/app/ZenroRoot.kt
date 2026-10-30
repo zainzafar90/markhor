@@ -2,6 +2,8 @@ package local.zenro.mobile.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
@@ -18,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import local.zenro.mobile.core.ConnectionState
 import local.zenro.mobile.core.InboxSnapshot
 import local.zenro.mobile.chat.ChatScreen
+import local.zenro.mobile.deck.CatchUpBar
 import local.zenro.mobile.deck.DeckScreen
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.ZenroTheme
@@ -28,8 +31,9 @@ fun ZenroRoot(model: ZenroModel, launch: Launch) {
     val appearance by model.settings.appearance.collectAsState()
 
     ZenroTheme(appearance) {
-        Box(Modifier.fillMaxSize().background(Design.colors.ground).safeDrawingPadding()) {
-            RootContent(model, launch)
+        Column(Modifier.fillMaxSize().background(Design.colors.ground).safeDrawingPadding()) {
+            CatchUpBar(model.catchUp)
+            Box(Modifier.weight(1f).fillMaxWidth()) { RootContent(model, launch) }
         }
     }
 }
@@ -51,6 +55,8 @@ private fun RootContent(model: ZenroModel, launch: Launch) {
             routed = true
         }
     }
+
+    DemoEffects(model, launch, inbox)
 
     when {
         startError != null -> StartFailure(startError.orEmpty())

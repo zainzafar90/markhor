@@ -2,6 +2,8 @@
 pub mod ffi_client;
 #[path = "ffi-client-actions.rs"]
 pub mod ffi_client_actions;
+#[path = "ffi-client-away.rs"]
+pub mod ffi_client_away;
 #[path = "ffi-client-chat.rs"]
 pub mod ffi_client_chat;
 #[path = "ffi-client-newchat.rs"]

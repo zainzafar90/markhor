@@ -11,6 +11,7 @@ impl Session {
     pub fn resume(self: &Arc<Self>) {
         if self.demo {
             self.set_connection(ConnectionState::Connected);
+            self.note_return();
             self.request_refresh(0);
 
             return;
@@ -37,9 +38,25 @@ impl Session {
     }
 
     fn connect(self: &Arc<Self>, pairing: crate::pair::pair_record::Pairing) {
-        let (Some(client), Some(token)) = (self.client.clone(), pairing.token.clone()) else {
+        let Some(warm) = self.attach(pairing) else {
             return;
         };
+
+        if !warm {
+            self.paint_cache();
+            self.set_connection(ConnectionState::Connecting);
+        }
+
+        self.note_return();
+        self.start_stream(warm);
+    }
+
+    /* transport and caches for a pairing; whether a stream already ran */
+    pub(crate) fn attach(
+        self: &Arc<Self>,
+        pairing: crate::pair::pair_record::Pairing,
+    ) -> Option<bool> {
+        let (client, token) = (self.client.clone()?, pairing.token.clone()?);
 
         if !self.restorable(&pairing.origin) {
             tracing::warn!("saved server is not https; unpairing");
@@ -48,12 +65,11 @@ impl Session {
                 tracing::warn!(class = error.class(), "could not clear the saved pairing");
             }
 
-            return;
+            return None;
         }
 
         let warm = self.lock().cursor.is_some();
         let http = HttpTransport::new(client, pairing.origin.clone(), token);
-
         let epoch = self
             .lock()
             .begin_pairing(Arc::new(Transport::Http(http)), pairing, false);
@@ -61,12 +77,7 @@ impl Session {
         self.cache.begin(epoch);
         self.chat_cache.begin(epoch);
 
-        if !warm {
-            self.paint_cache();
-            self.set_connection(ConnectionState::Connecting);
-        }
-
-        self.start_stream(warm);
+        Some(warm)
     }
 
     fn restorable(&self, origin: &str) -> bool {
@@ -79,6 +90,8 @@ impl Session {
             return;
         }
 
+        self.note_leave();
+        self.remember_attention();
         self.stop_stream();
 
         if let Err(error) = self.drafts.flush() {

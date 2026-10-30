@@ -46,9 +46,18 @@ extension DeckViewController {
             }
         }
 
+        let away = UICollectionView.CellRegistration<DeckAwayCell, DeckItem> { [weak self] cell, _, _ in
+            guard let summary = self?.away else {
+                return
+            }
+
+            cell.configure(summary) { self?.actions.catchUp() }
+        }
+
         return UICollectionViewDiffableDataSource(collectionView: collectionView) { view, path, item in
             switch item {
             case .card(let id): view.dequeueConfiguredReusableCell(using: card, for: path, item: id)
+            case .away: view.dequeueConfiguredReusableCell(using: away, for: path, item: item)
             default: view.dequeueConfiguredReusableCell(using: header, for: path, item: item)
             }
         }

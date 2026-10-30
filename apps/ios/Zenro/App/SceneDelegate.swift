@@ -35,6 +35,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         cover?.removeFromSuperview()
         cover = nil
         model?.resume()
+        Task { await AttentionNotices.askIfOwed() }
     }
 
     func sceneWillResignActive(_ scene: UIScene) {
@@ -50,7 +51,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
+        let running = model?.snapshot.cards.contains { $0.status == .working } ?? false
+
         model?.suspend()
+        AttentionNotices.noteLeft(chatRunning: running)
+        BackgroundRefresh.schedule()
     }
 
     private var isCoverable: Bool {

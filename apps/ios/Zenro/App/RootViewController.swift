@@ -20,6 +20,8 @@ final class RootViewController: UISplitViewController {
     let chatColumn = UINavigationController()
     var phoneDeck: DeckViewController?
     var tabletDeck: DeckViewController?
+    var catchUp: CatchUpWalk?
+    let catchUpBar = CatchUpBar()
     private var widthClass: UIUserInterfaceSizeClass = .unspecified
 
     init(model: AppModel) {
@@ -110,7 +112,8 @@ final class RootViewController: UISplitViewController {
             usage: { [weak self] in self?.showUsage() },
             settings: { [weak self] in self?.showSettings() },
             newChat: { [weak self] in self?.showNewChat() },
-            chat: { [weak self] in self?.openChat(id: $0) }
+            chat: { [weak self] in self?.openChat(id: $0) },
+            catchUp: { [weak self] in self?.startCatchUp() }
         )
     }
 }
