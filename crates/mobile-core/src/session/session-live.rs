@@ -76,6 +76,10 @@ impl Session {
         {
             let mut state = self.lock();
 
+            if state.epoch != transport.epoch {
+                return Err(crate::session::session_core::stale_pairing());
+            }
+
             state.steer.clone_from(&environment.steer_harnesses);
             state.harnesses.clone_from(&environment.harnesses);
             state.environment_id = Some(environment.environment_id);

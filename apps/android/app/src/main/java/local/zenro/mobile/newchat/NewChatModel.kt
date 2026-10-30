@@ -35,9 +35,17 @@ class NewChatState {
     var starting by mutableStateOf(false)
     var picking by mutableStateOf(false)
 
+    fun restore(input: StartInput) {
+        projectId = input.projectId
+        agent = input.agent
+        text = input.text
+    }
+
     val project: ProjectOption? get() = projects.firstOrNull { it.id == projectId }
 
     val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank()
+
+    fun input(): StartInput? = agent?.let { StartInput(projectId, it, text) }
 
     fun loaded(found: List<ProjectOption>, offered: List<AgentOption>) {
         projects = found

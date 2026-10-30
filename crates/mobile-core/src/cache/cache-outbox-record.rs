@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::ids::CommandId;
+use zenro_contract::write::CreateConversation;
 
 /* a record without this number was written by an older build */
 pub const FORMAT: u32 = 3;
@@ -56,6 +57,9 @@ pub struct StoredSend {
     /* round 2 only: the server row of this id is the replacement's */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replaced_by: Option<CommandId>,
+    /* a new chat whose create is not confirmed; the send waits for it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub create: Option<CreateConversation>,
     #[serde(skip)]
     pub in_flight: bool,
 }
@@ -78,8 +82,14 @@ impl StoredSend {
             attempt: 0,
             files,
             replaced_by: None,
+            create: None,
             in_flight: false,
         }
+    }
+
+    pub fn with_create(mut self, body: CreateConversation) -> Self {
+        self.create = Some(body);
+        self
     }
 
     pub fn id(&self) -> String {

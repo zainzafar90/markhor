@@ -34,6 +34,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     val settings = ZenroSettings(app)
     val chatTarget = MutableStateFlow<String?>(null)
+    val newChatStarter = local.zenro.mobile.newchat.NewChatStarter(scope) { chatTarget.value = it }
     val catchUp = CatchUp(chatTarget) { client?.dismissAway() }
     var launch: Launch = Launch.Live
         private set

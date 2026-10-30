@@ -8,8 +8,6 @@ use crate::inbox::inbox_agent::agent_kind;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_reads as api;
 
-const MAX_PAGES: usize = 4;
-
 /* the last two folders say enough on a phone */
 pub fn path_label(path: &str) -> String {
     let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
@@ -69,17 +67,19 @@ impl Session {
     ) -> Result<Vec<ProjectOption>, CoreError> {
         let transport = self.transport()?;
         let mut found = Vec::new();
-        let mut cursor = None;
+        let mut cursor: Option<String> = None;
 
-        for _ in 0..MAX_PAGES {
-            let page = self.guard(&transport, api::projects(&transport, cursor.take()).await)?;
+        loop {
+            let page = self.guard(&transport, api::projects(&transport, cursor.clone()).await)?;
 
             found.extend(page.projects);
-            cursor = page.next_cursor;
 
-            if cursor.is_none() {
+            /* a repeated cursor would page forever */
+            if page.next_cursor.is_none() || page.next_cursor == cursor {
                 break;
             }
+
+            cursor = page.next_cursor;
         }
 
         Ok(project_options(&found))

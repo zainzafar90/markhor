@@ -22,6 +22,7 @@ final class DeckViewController: UIViewController {
     var shelfCount = 0
     var away: AwaySummary?
     var shelfOpen = false
+    var isActive = true
     var openId: String? {
         didSet { reconfigureAll() }
     }
@@ -101,6 +102,10 @@ final class DeckViewController: UIViewController {
         Publishers.CombineLatest3(model.$snapshot, model.$connection, model.$usage)
             .receive(on: RunLoop.main)
             .sink { [weak self] snapshot, connection, usage in
+                guard self?.isActive == true else {
+                    return
+                }
+
                 self?.apply(snapshot, connection: connection, usage: usage)
             }
             .store(in: &bag)

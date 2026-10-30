@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.zenro.mobile.chat.ChatScreen
+import local.zenro.mobile.composer.ComposerModel
+import local.zenro.mobile.composer.LiveComposers
 import local.zenro.mobile.deck.DeckScreen
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
@@ -30,6 +32,7 @@ fun SplitPanes(
     staged: Pair<String, String>?,
     holder: SaveableStateHolder,
     onChat: (String?) -> Unit,
+    live: LiveComposers<ComposerModel>,
 ) {
     val colors = Design.colors
 
@@ -48,7 +51,7 @@ fun SplitPanes(
             } else {
                 ChatScreen(
                     model, open, launch.probe, staged?.takeIf { it.second == open }?.first,
-                    onBack = { onChat(null) }, onOpenChat = { onChat(it) }, showBack = false,
+                    onBack = { onChat(null) }, onOpenChat = { onChat(it) }, showBack = false, live = live,
                 )
             }
         }

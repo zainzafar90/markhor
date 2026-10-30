@@ -37,6 +37,20 @@ impl ChatHandle {
             .map_err(|error| CoreError::internal(format!("task: {error}")))?
     }
 
+    /* a chat the list lacks yet: nothing to steer or answer */
+    fn unlisted_facts(&self) -> Facts {
+        let connection = self.ctx.session.lock().connection;
+
+        Facts {
+            can_steer: false,
+            offline: matches!(
+                connection,
+                ConnectionState::Offline | ConnectionState::Unpaired
+            ),
+            awaiting_user: false,
+        }
+    }
+
     pub(crate) fn facts(&self, summary: &ConversationSummary) -> Facts {
         let connection = self.ctx.session.lock().connection;
 
@@ -131,11 +145,11 @@ impl ChatHandle {
     }
 
     pub fn composer_state(&self, text: String, staged: u32) -> Result<ComposerState, CoreError> {
-        let summary = self
-            .ctx
-            .summary()
-            .ok_or_else(|| CoreError::invalid("this chat is not in the list"))?;
-        let facts = self.facts(&summary);
+        let facts = match self.ctx.summary() {
+            Some(summary) => self.facts(&summary),
+            None if self.ctx.live() => self.unlisted_facts(),
+            None => return Err(CoreError::invalid("this chat is not in the list")),
+        };
 
         Ok(compose(&self.ctx.lock(), &facts, &text, staged))
     }

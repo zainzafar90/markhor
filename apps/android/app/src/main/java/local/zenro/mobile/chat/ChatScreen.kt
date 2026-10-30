@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +32,7 @@ import local.zenro.mobile.app.ZenroModel
 import local.zenro.mobile.app.userText
 import local.zenro.mobile.composer.ComposerBar
 import local.zenro.mobile.composer.ComposerModel
+import local.zenro.mobile.composer.LiveComposers
 import local.zenro.mobile.core.CoreException
 import local.zenro.mobile.design.Design
 import local.zenro.mobile.design.TextKind
@@ -40,22 +42,47 @@ import local.zenro.mobile.design.ZText
 private val appScope = MainScope()
 
 @Composable
-fun ChatScreen(model: ZenroModel, chatId: String, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit, showBack: Boolean = true) {
-    BackHandler(enabled = showBack, onBack = onBack)
+fun ChatScreen(
+    model: ZenroModel,
+    chatId: String,
+    probe: Boolean,
+    fixture: String?,
+    onBack: () -> Unit,
+    onOpenChat: (String) -> Unit,
+    showBack: Boolean = true,
+    live: LiveComposers<ComposerModel>? = null,
+) {
+    BackHandler(onBack = onBack)
 
-    val opened = remember(chatId) { model.openChat(chatId) }
+    /* a new chat id starts every remembered thing over */
+    key(chatId) {
+        val opened = remember { model.openChat(chatId) }
 
-    opened.fold(
-        onSuccess = { handle -> ChatContent(model, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack) },
-        onFailure = { ChatOpenFailed(it, onBack) },
-    )
+        opened.fold(
+            onSuccess = { handle -> ChatContent(model, chatId, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack, live) },
+            onFailure = { ChatOpenFailed(it, onBack) },
+        )
+    }
 }
 
 @Composable
-private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixture: String?, onBack: () -> Unit, onOpenChat: (String) -> Unit, showBack: Boolean) {
+private fun ChatContent(
+    model: ZenroModel,
+    chatId: String,
+    chat: ChatModel,
+    probe: Boolean,
+    fixture: String?,
+    onBack: () -> Unit,
+    onOpenChat: (String) -> Unit,
+    showBack: Boolean,
+    live: LiveComposers<ComposerModel>?,
+) {
     val context = LocalContext.current
     val actions = remember(chat) { ChatActions(chat.handle) }
-    val composer = remember(chat) { ComposerModel(chat, actions, appScope, context.applicationContext) }
+    val composer = remember(chat) {
+        live?.acquire(chatId, { it.rebind(chat, actions) }) { ComposerModel(chat, actions, appScope, context.applicationContext) }
+            ?: ComposerModel(chat, actions, appScope, context.applicationContext)
+    }
     val listState = rememberLazyListState()
     val tail = remember { TailState() }
     val scope = rememberCoroutineScope()
@@ -66,7 +93,11 @@ private fun ChatContent(model: ZenroModel, chat: ChatModel, probe: Boolean, fixt
     DisposableEffect(chat) {
         chat.start()
 
-        onDispose { chat.close() }
+        onDispose {
+            composer.flushDraft()
+            live?.release(chatId)
+            chat.close()
+        }
     }
 
     ChatRecentsCover()

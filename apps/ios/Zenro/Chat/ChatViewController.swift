@@ -54,8 +54,13 @@ final class ChatViewController: UIViewController {
         viewModel.flushDraft()
 
         if isMovingFromParent {
-            viewModel.stopListening()
+            shutDown()
         }
+    }
+
+    /* one live chat at a time: a layout switch closes the old one itself */
+    func shutDown() {
+        viewModel.stopListening()
     }
 
     func refreshAll() {

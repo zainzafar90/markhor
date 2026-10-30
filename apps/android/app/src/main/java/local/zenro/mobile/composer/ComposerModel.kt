@@ -19,12 +19,22 @@ data class Staged(val localId: Long, val name: String, val id: String?, val fail
 
 /* per chat: the field, staged files and the in-flight send */
 class ComposerModel(
-    private val chat: ChatModel,
-    private val actions: ChatActions,
+    private var chat: ChatModel,
+    private var actions: ChatActions,
     private val appScope: CoroutineScope,
     private val context: Context,
 ) {
     var text by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
+    /* a layout switch hands the same composer to the new chat view */
+    fun rebind(next: ChatModel, nextActions: ChatActions) {
+        chat = next
+        actions = nextActions
+    }
+
+    fun flushDraft() {
+        actions.saveDraft(text)
+    }
+
     fun draftProblem(): String? = runCatching { chat.handle.draftProblem() }.getOrNull()
     var mode by mutableStateOf<SendMode?>(null)
     var error by mutableStateOf<String?>(null)

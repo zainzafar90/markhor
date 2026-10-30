@@ -9,13 +9,9 @@ use zenro_contract::ids::{AttachmentId, CommandId, RunId};
 use crate::cache::cache_outbox::{StoredFile, StoredSend};
 use crate::chat::chat_composer::Facts;
 use crate::chat::chat_ctx::ChatCtx;
-use crate::chat::chat_live::reproject;
-use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_run_check::{check_run, require_run};
-use crate::chat::chat_state::Pending;
 use crate::chat::chat_steer::{SendChoice, SteerInput, choose_send, steer_gate};
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::{SendMode, SendReceipt};
 
 fn ids(texts: &[String]) -> Result<Vec<AttachmentId>, CoreError> {
@@ -112,16 +108,7 @@ impl ChatCtx {
 
     /* the saved send gets its row and its delivery */
     pub fn start_pending(self: &Arc<Self>, item: &StoredSend) {
-        let mut state = self.lock();
-
-        state.live.pending.push(Pending {
-            command: item.command.clone(),
-            state: SendState::Sending,
-            files: item.files.clone(),
-        });
-        reproject_pending(&self.id, &mut state);
-        drop(state);
-        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
+        self.show_saved(item);
         self.session.wake_delivery();
     }
 
@@ -189,10 +176,4 @@ impl ChatCtx {
 
         Ok(receipt)
     }
-}
-
-fn reproject_pending(chat: &str, state: &mut crate::chat::chat_state::ChatState) {
-    let last = state.live.blocks.last().map(|block| block.ordinal);
-
-    reproject(chat, state, last);
 }
