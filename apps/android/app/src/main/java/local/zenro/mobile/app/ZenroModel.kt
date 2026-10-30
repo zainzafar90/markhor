@@ -24,13 +24,11 @@ import local.zenro.mobile.core.ZenroClient
 import local.zenro.mobile.pair.PairVault
 
 /* owns the Rust client; republishes its snapshots as flows on main */
-class ZenroModel(private val app: Application) : ClientListener {
+class ZenroModel(internal val app: Application) : ClientListener {
     private val main = Handler(Looper.getMainLooper())
     private val scope = MainScope()
     private var client: ZenroClient? = null
-    private var unpairedByUser = false
-    private var lastConnection = ConnectionState.CONNECTING
-    private var hadPairing = false
+    private val connectionNotice = ConnectionNotice()
     private var lastPairing: String? = null
 
     val settings = ZenroSettings(app)
@@ -73,7 +71,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     fun resume() {
         client?.resume()
-        hadPairing = hadPairing || client?.pairedHost() != null
+        connectionNotice.sawPairing(client?.pairedHost() != null)
         pullAll()
         scope.launch { refresh() }
     }
@@ -82,24 +80,9 @@ class ZenroModel(private val app: Application) : ClientListener {
         client?.suspend()
     }
 
-    /* any touch in the foreground; 30 quiet minutes open an away */
-    fun noteInput() {
-        client?.noteInput()
-    }
-
     fun pairingId(): String? = client?.pairingId()
 
-    /* demo only: the check the background worker would run */
-    suspend fun attentionCheck() = call("check") { it.backgroundCheck() }
-
-    suspend fun tell(alerts: List<local.zenro.mobile.core.AttentionAlert>) {
-        client?.let { tellAttention(app, it, alerts) }
-    }
-
-    /* demo only: pretend a long break */
-    fun demoAway(minutes: UInt) {
-        client?.demoAway(minutes)
-    }
+    internal val core: ZenroClient? get() = client
 
     /* listener thread is the core's, so hop to main before reading */
     override fun onChange(scope: ChangeScope) {
@@ -152,7 +135,7 @@ class ZenroModel(private val app: Application) : ClientListener {
     fun unpair(): Result<Unit> {
         val held = client ?: return Result.failure(IllegalStateException("not started"))
 
-        unpairedByUser = true
+        connectionNotice.leftByChoice()
 
         return try {
             held.unpair()
@@ -207,22 +190,11 @@ class ZenroModel(private val app: Application) : ClientListener {
         cancelAttentionChecks(app)
     }
 
-    /* a 401 returns to pair; leaving by choice shows no notice */
     private fun noteConnection(next: ConnectionState) {
-        val previous = lastConnection
-
-        lastConnection = next
-
-        if (showUnpairedNotice(next, hadPairing || previous.isPaired(), unpairedByUser)) {
-            noticeState.value = userText(CoreException.Unpaired())
-        }
-
-        if (next == ConnectionState.UNPAIRED) {
-            hadPairing = false
-        } else {
-            noticeState.value = null
-            unpairedByUser = false
-            hadPairing = hadPairing || previous.isPaired() || client?.pairedHost() != null
+        when (connectionNotice.note(next, client?.pairedHost() != null)) {
+            NoticeChange.SHOW -> noticeState.value = userText(CoreException.Unpaired())
+            NoticeChange.CLEAR -> noticeState.value = null
+            NoticeChange.KEEP -> Unit
         }
     }
 }
