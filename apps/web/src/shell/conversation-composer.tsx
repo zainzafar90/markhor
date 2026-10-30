@@ -30,17 +30,17 @@ export function ConversationComposer(props: {
         defaultModel={summary?.default_model ?? null}
         controls={summary}
         workspace={props.workspace}
-        rail={
-          props.desktop && !fresh ? (
-            <ChatChipsRow
-              conversationId={props.conversationId}
-              projectId={summary?.project_id ?? null}
-              onOpenDiff={() => props.panel.openTab("diff")}
-              onOpenPreview={() => props.panel.openTab("preview")}
-            />
-          ) : null
-        }
       />
+      {props.desktop && !fresh && (
+        <div className="chat-status-row">
+          <ChatChipsRow
+            conversationId={props.conversationId}
+            projectId={summary?.project_id ?? null}
+            onOpenDiff={() => props.panel.openTab("diff")}
+            onOpenPreview={() => props.panel.openTab("preview")}
+          />
+        </div>
+      )}
       {fresh && (
         <FreshRow
           conversationId={props.conversationId}

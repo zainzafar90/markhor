@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
@@ -46,7 +46,6 @@ export function Composer(props: {
   defaultModel: string | null;
   controls: AgentControls | null;
   workspace: ChatWorkspace;
-  rail?: ReactNode;
 }): ReactElement {
   const { connection } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
@@ -114,9 +113,7 @@ export function Composer(props: {
         model={chat.send}
         replied={hasReplied(props.workspace.summary)}
         blocked={handoff.refusal !== null || fanOut.sender.armed || fanOut.sender.blocked !== null}
-      >
-        {props.rail}
-      </ComposerQuick>
+      />
       <form
         ref={form}
         className={intake.dragging ? "composer composer-dropping" : "composer"}
