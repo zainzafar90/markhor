@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 
-export const TODO_DISMISSED_PREFIX = "markhor.todo.dismissed.";
+export const TODO_DISMISSED_PREFIX = "zenro.todo.dismissed.";
 
 /* short and stable; the list itself can be 50 KB */
 export function signatureHash(signature: string): string {

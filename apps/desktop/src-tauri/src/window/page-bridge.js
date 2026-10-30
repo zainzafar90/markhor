@@ -116,13 +116,13 @@
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
-  const TOKEN_KEYS = ["markhor.token", "zenro.token"];
+  const TOKEN_KEY = "zenro.token";
   let sent;
   const report = () => {
     let token = null;
 
     try {
-      token = TOKEN_KEYS.map((key) => localStorage.getItem(key)).find(Boolean) ?? null;
+      token = localStorage.getItem(TOKEN_KEY);
     } catch {
       token = null;
     }
@@ -138,14 +138,14 @@
   Storage.prototype.setItem = function (key, value) {
     plainSet.call(this, key, value);
 
-    if (TOKEN_KEYS.includes(key)) {
+    if (key === TOKEN_KEY) {
       queueMicrotask(report);
     }
   };
   Storage.prototype.removeItem = function (key) {
     plainRemove.call(this, key);
 
-    if (TOKEN_KEYS.includes(key)) {
+    if (key === TOKEN_KEY) {
       queueMicrotask(report);
     }
   };

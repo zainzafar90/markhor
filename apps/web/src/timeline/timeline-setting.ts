@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 
-const HIDDEN_KEY = "markhor.timeline.hidden";
+const HIDDEN_KEY = "zenro.timeline.hidden";
 
 /* unreadable storage means shown */
 export function readTimelineShown(storage: SettingStorage | null): boolean {

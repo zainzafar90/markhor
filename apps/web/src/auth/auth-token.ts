@@ -1,8 +1,6 @@
 import { inMobileApp, mobileShell } from "../shell/mobile-shell.ts";
 
-const TOKEN_KEY = "markhor.token";
-/* old desktop shells watch this key */
-const LEGACY_TOKEN_KEY = "zenro.token";
+const TOKEN_KEY = "zenro.token";
 let mobileToken: string | null = null;
 
 export async function initializeMobileToken(): Promise<void> {
@@ -19,15 +17,10 @@ export function readStoredToken(): string | null {
   }
 
   try {
-    return localStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(LEGACY_TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
   }
-}
-
-function writeTokenKeys(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(LEGACY_TOKEN_KEY, token);
 }
 
 export async function storeToken(token: string): Promise<void> {
@@ -40,7 +33,7 @@ export async function storeToken(token: string): Promise<void> {
     return;
   }
 
-  writeTokenKeys(next);
+  localStorage.setItem(TOKEN_KEY, next);
 }
 
 export async function clearToken(): Promise<void> {
@@ -53,7 +46,6 @@ export async function clearToken(): Promise<void> {
   }
 
   localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(LEGACY_TOKEN_KEY);
 }
 
 /* moves #token= into storage, then clears the fragment */
@@ -63,7 +55,7 @@ export function adoptFragmentToken(location: Location, history: History): string
 
   if (token) {
     if (!inMobileApp()) {
-      writeTokenKeys(token);
+      localStorage.setItem(TOKEN_KEY, token);
     }
 
     history.replaceState(history.state, "", `${location.pathname}${location.search}`);

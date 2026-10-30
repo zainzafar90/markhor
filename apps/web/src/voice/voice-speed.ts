@@ -1,7 +1,7 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 
-const KEY = "markhor.read-aloud-speed";
+const KEY = "zenro.read-aloud-speed";
 
 export const MIN_SPEED = 0.8;
 

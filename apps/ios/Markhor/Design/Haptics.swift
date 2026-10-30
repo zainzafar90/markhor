@@ -1,7 +1,7 @@
 import UIKit
 
 enum Haptics {
-    private static let key = "markhor.haptics"
+    private static let key = "zenro.haptics"
 
     static var enabled: Bool {
         get { UserDefaults.standard.object(forKey: key) as? Bool ?? true }

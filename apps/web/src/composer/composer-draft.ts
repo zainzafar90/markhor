@@ -1,4 +1,4 @@
-export const DRAFT_PREFIX = "markhor.draft:";
+export const DRAFT_PREFIX = "zenro.draft:";
 
 /* per device: survives a tab close and restart */
 export function readDraft(conversationId: string): string {

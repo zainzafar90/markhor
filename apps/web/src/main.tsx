@@ -1,4 +1,4 @@
-import "./settings/legacy-key-migration-run.ts";
+import "./settings/markhor-key-repair-run.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

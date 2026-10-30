@@ -6,7 +6,7 @@ import { remapExpanded } from "./file-tree-expansion.ts";
 /* open folders kept per chat; the rest are forgotten */
 export const MAX_STORED = 2_000;
 
-const KEY_PREFIX = "markhor.file-tree.";
+const KEY_PREFIX = "zenro.file-tree.";
 
 export function fileTreeServerPrefix(envKey: string): string {
   return `${KEY_PREFIX}${envKey}:`;

@@ -3,7 +3,7 @@ import type { ThemeStorage } from "./theme-choice.ts";
 import { normalizeHex } from "./theme-mix.ts";
 import { THEME_ROLES, type Theme, type ThemeColors, type ThemeRole } from "./theme-roles.ts";
 
-export const CUSTOM_THEMES_KEY = "markhor.custom-themes";
+export const CUSTOM_THEMES_KEY = "zenro.custom-themes";
 
 export const MAX_CUSTOM_THEMES = 24;
 

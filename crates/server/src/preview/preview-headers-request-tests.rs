@@ -47,7 +47,10 @@ fn the_dev_server_sees_localhost_and_the_public_host_in_forwarded_headers() {
 fn markhor_cookies_and_spoofed_forwarding_headers_never_reach_the_dev_server() {
     let incoming = map(&[
         ("host", "x:1"),
-        ("cookie", "theme=dark; __markhor_pv_41233=tok"),
+        (
+            "cookie",
+            "theme=dark; __zenro_pv_41233=tok; __markhor_pv_41233=t",
+        ),
         ("x-forwarded-for", "6.6.6.6"),
         ("x-forwarded-host", "evil.example"),
         ("forwarded", "for=6.6.6.6"),
@@ -67,7 +70,7 @@ fn markhor_cookies_and_spoofed_forwarding_headers_never_reach_the_dev_server() {
 
 #[test]
 fn a_request_with_only_markhor_cookies_sends_no_cookie_header() {
-    let incoming = map(&[("cookie", "__markhor_pv_41233=tok")]);
+    let incoming = map(&[("cookie", "__zenro_pv_41233=tok")]);
     let sent = request_headers(&incoming, &outgoing(false)).unwrap();
 
     assert!(sent.get(header::COOKIE).is_none());

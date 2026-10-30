@@ -1,8 +1,8 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 
-const RECORD_KEY = "markhor.push.subscription";
-const CONSENT_KEY = "markhor.push.consent";
-const UNCERTAIN_KEY = "markhor.push.uncertain";
+const RECORD_KEY = "zenro.push.subscription";
+const CONSENT_KEY = "zenro.push.consent";
+const UNCERTAIN_KEY = "zenro.push.uncertain";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /* absent IDs do not prove delivery stopped */

@@ -32,7 +32,7 @@ test("mobile tokens initialize through IPC and never enter WebView storage", asy
     assert.equal(auth.readStoredToken(), "saved");
     await auth.storeToken(" replacement ");
     assert.equal(auth.readStoredToken(), "replacement");
-    assert.equal(storage.getItem("markhor.token"), null);
+    assert.equal(storage.getItem("zenro.token"), null);
     await auth.clearToken();
     assert.equal(auth.readStoredToken(), null);
     assert.deepEqual(writes, ["replacement", null]);

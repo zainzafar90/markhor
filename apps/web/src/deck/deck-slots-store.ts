@@ -4,7 +4,7 @@ import { createDeviceStore, readKey, writeKey } from "../settings/device-setting
 import { deviceStorage } from "../settings/device-storage.ts";
 import { reorderSlots } from "./deck-slot-order.ts";
 
-const KEY = "markhor.deck-slots";
+const KEY = "zenro.deck-slots";
 
 /* anything that is not a list of strings reads as no order */
 export function parseSlots(raw: string | null): string[] {

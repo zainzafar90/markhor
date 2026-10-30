@@ -10,8 +10,8 @@ export type EditorSiteChoice = EditorSite | { kind: "needs-host" };
 
 export const DEFAULT_EDITOR: EditorChoice = "vscode";
 
-const EDITOR_KEY = "markhor.editor";
-const SSH_HOST_KEY = "markhor.editor.ssh-host";
+const EDITOR_KEY = "zenro.editor";
+const SSH_HOST_KEY = "zenro.editor.ssh-host";
 
 function isChoice(value: string | null): value is EditorChoice {
   return value === "none" || EDITORS.some((editor) => editor === value);
