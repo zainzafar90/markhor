@@ -95,7 +95,7 @@ async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &
             Ok(true) => {
                 let text = String::from_utf8_lossy(&line);
 
-                tracing::debug!(agent, line = %text.trim_end(), "agent stderr");
+                tracing::debug!(agent, bytes = text.len(), "agent stderr line");
                 tail.push(&text);
             }
             Err(error) => {
@@ -123,6 +123,10 @@ pub fn exit_text(status: Option<ExitStatus>) -> String {
         None => "exit status unknown".to_owned(),
     }
 }
+
+#[cfg(test)]
+#[path = "stderr-tail-log-tests.rs"]
+mod log_tests;
 
 #[cfg(test)]
 mod tests {

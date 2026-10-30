@@ -40,7 +40,7 @@ impl ServerDiagnostics {
                 Ok(_) => {
                     let text = String::from_utf8_lossy(&line).replace(&password, "[redacted]");
 
-                    tracing::debug!(line = %text.trim_end(), "opencode stderr");
+                    tracing::debug!(bytes = text.len(), "opencode stderr line");
                     self.tail.push(&text);
                 }
                 Err(error) => {

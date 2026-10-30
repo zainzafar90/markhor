@@ -6,7 +6,7 @@ use markhor_contract::event::RunEndStatus;
 use tokio::sync::watch;
 
 use crate::dispatch::input::{Input, prepare_input};
-use crate::dispatch::outcome::ended;
+use crate::dispatch::outcome::{ended, log_run_end};
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::dispatch::signed_out::note_signed_out;
@@ -182,7 +182,7 @@ pub async fn finish(
 
     let scope = *scope;
 
-    tracing::info!(run_id = %scope.run_id, ?outcome, "run ended");
+    log_run_end(scope.run_id, &outcome);
 
     ctx.store
         .write(move |tx| record_end(tx, &scope, outcome))

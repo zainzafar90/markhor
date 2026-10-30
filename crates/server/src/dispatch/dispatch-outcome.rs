@@ -1,5 +1,6 @@
 use markhor_contract::adapter::TurnEndStatus;
 use markhor_contract::event::RunEndStatus;
+use markhor_contract::ids::RunId;
 use markhor_contract::run_end::EndReason;
 
 use crate::run::record::RunOutcome;
@@ -46,6 +47,24 @@ pub fn closed_outcome(saw_anything: bool) -> RunOutcome {
 
     RunOutcome::Unknown { reason }
 }
+
+/* fixed class only: error text can hold anything the agent said */
+pub fn log_run_end(run_id: RunId, outcome: &RunOutcome) {
+    match outcome {
+        RunOutcome::Ended {
+            status,
+            error,
+            reason,
+        } => {
+            tracing::info!(%run_id, ?status, ?reason, has_error = error.is_some(), "run ended");
+        }
+        RunOutcome::Unknown { .. } => tracing::info!(%run_id, "run ended with unknown outcome"),
+    }
+}
+
+#[cfg(test)]
+#[path = "dispatch-outcome-log-tests.rs"]
+mod log_tests;
 
 #[cfg(test)]
 mod tests {
