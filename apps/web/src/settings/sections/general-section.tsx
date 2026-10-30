@@ -1,0 +1,98 @@
+import type { ReactElement } from "react";
+
+import { acpKey, optionLabel } from "../../harness/harness-choice.ts";
+import { useHarnessPicker } from "../../harness/use-harness-picker.ts";
+import { singleDollarFlag, useFlag } from "../../markdown/rich-flag-store.ts";
+import { deviceStorage } from "../device-storage.ts";
+import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
+import { SettingsSelect } from "../page/settings-select.tsx";
+import { SettingsSwitch } from "../page/settings-switch.tsx";
+import { saveTimelineShown, useTimelineShown } from "../../timeline/timeline-setting.ts";
+import { EditorRows } from "./editor-rows.tsx";
+
+function AgentRow(): ReactElement {
+  const { picker, acpAgents, choose } = useHarnessPicker();
+  const note = "Project chats use the project's agent.";
+
+  if (picker.kind === "choose") {
+    return (
+      <SettingsRow title="Agent for new chats" note={note}>
+        <SettingsSelect
+          label="Agent for new chats"
+          value={picker.selected}
+          choices={picker.options.map((key) => ({ value: key, label: optionLabel(key, acpAgents) }))}
+          onChange={choose}
+        />
+      </SettingsRow>
+    );
+  }
+
+  if (picker.kind === "unknown") {
+    return <SettingsRow title="Agent for new chats" note="Checking which agents are on…" />;
+  }
+
+  const key = picker.acpAgent === undefined ? picker.harness : acpKey(picker.acpAgent);
+
+  return (
+    <SettingsRow title="Agent for new chats" note={note}>
+      <span className="settings-unit">{optionLabel(key, acpAgents)}</span>
+    </SettingsRow>
+  );
+}
+
+function TimelineRow(): ReactElement {
+  const shown = useTimelineShown();
+
+  return (
+    <SettingsRow
+      title="Chat timeline strip"
+      note="Marks each prompt beside wide chats; click one to jump there."
+    >
+      <SettingsSwitch
+        label="Chat timeline strip"
+        checked={shown}
+        onChange={(next) => {
+          if (!saveTimelineShown(deviceStorage(), next)) {
+            console.warn("markhor: timeline setting not saved");
+          }
+        }}
+      />
+    </SettingsRow>
+  );
+}
+
+function MathRow(): ReactElement {
+  const on = useFlag(singleDollarFlag);
+
+  return (
+    <SettingsRow
+      title="Math between single dollar signs"
+      note={'Off by default, so "$5 to $10" stays text. Double dollars always work.'}
+    >
+      <SettingsSwitch
+        label="Math between single dollar signs"
+        checked={on}
+        onChange={(next) => {
+          if (!singleDollarFlag.set(next)) {
+            console.warn("markhor: math setting not saved");
+          }
+        }}
+      />
+    </SettingsRow>
+  );
+}
+
+export function GeneralSection(): ReactElement {
+  return (
+    <>
+      <SettingsGroup title="New chats">
+        <AgentRow />
+      </SettingsGroup>
+      <EditorRows />
+      <SettingsGroup title="Chat view">
+        <TimelineRow />
+        <MathRow />
+      </SettingsGroup>
+    </>
+  );
+}

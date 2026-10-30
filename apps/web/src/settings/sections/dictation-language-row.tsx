@@ -1,6 +1,8 @@
-import { useId, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
-import { shellDictation, type ShellDictation } from "./dictation-shell.ts";
+import { shellDictation, type ShellDictation } from "../../dictation/dictation-shell.ts";
+import { SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+import { SettingsSelect } from "../page/settings-select.tsx";
 
 const SYSTEM = "";
 
@@ -17,11 +19,10 @@ function listLanguages(shell: ShellDictation): Promise<string[]> {
 }
 
 /* only languages this Mac can recognise on the device */
-export function DictationLanguage(props: {
+export function LanguageRow(props: {
   value: string | null;
   onChange(language: string | null): void;
 }): ReactElement | null {
-  const id = useId();
   const [languages, setLanguages] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
   const shell = shellDictation();
@@ -30,7 +31,7 @@ export function DictationLanguage(props: {
     return null;
   }
 
-  /* listing makes recognizers, so wait for the first focus */
+  /* listing makes recognizers, so wait for the first look */
   const load = (): void => {
     if (languages !== null) {
       return;
@@ -48,31 +49,25 @@ export function DictationLanguage(props: {
   };
 
   const shown = new Set([...(languages ?? []), ...(props.value ? [props.value] : [])]);
+  const choices = [
+    { value: SYSTEM, label: "System language" },
+    ...[...shown].toSorted().map((tag) => ({ value: tag, label: tag })),
+  ];
 
   return (
-    <div className="dictation-language">
-      <label htmlFor={id}>Dictation language</label>
-      <select
-        id={id}
-        value={props.value ?? SYSTEM}
-        onFocus={load}
-        onMouseDown={load}
-        onChange={(event) =>
-          props.onChange(event.target.value === SYSTEM ? null : event.target.value)
-        }
-      >
-        <option value={SYSTEM}>System language</option>
-        {[...shown].toSorted().map((tag) => (
-          <option key={tag} value={tag}>
-            {tag}
-          </option>
-        ))}
-      </select>
+    <>
+      <SettingsRow title="Dictation language" note="Only languages this Mac can recognise on the device.">
+        <SettingsSelect
+          label="Dictation language"
+          choices={choices}
+          value={props.value ?? SYSTEM}
+          onWanted={load}
+          onChange={(next) => props.onChange(next === SYSTEM ? null : next)}
+        />
+      </SettingsRow>
       {failed && (
-        <p className="form-error" role="alert">
-          Could not list the languages this Mac can recognise.
-        </p>
+        <SettingsProblem>Could not list the languages this Mac can recognise.</SettingsProblem>
       )}
-    </div>
+    </>
   );
 }

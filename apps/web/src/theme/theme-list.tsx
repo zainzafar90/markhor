@@ -46,17 +46,34 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
   );
 }
 
-export function ThemeList(props: { state: ThemeState }): ReactElement {
+export function matchesTheme(theme: Theme, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+
+  return (
+    needle === "" ||
+    theme.label.toLowerCase().includes(needle) ||
+    theme.scheme.includes(needle)
+  );
+}
+
+/* the query narrows both lists; empty shows every theme */
+export function ThemeList(props: { state: ThemeState; query: string }): ReactElement {
   const { choice, custom } = props.state;
   const named = useNamedThemes();
   const chosen = choice.kind === "named" ? choice.name : null;
+  const shownNamed = named.filter((theme) => matchesTheme(theme, props.query));
+  const shownCustom = custom.filter((theme) => matchesTheme(theme, props.query));
+
+  if (shownNamed.length + shownCustom.length === 0) {
+    return <p className="modal-text">No theme matches "{props.query}".</p>;
+  }
 
   return (
     <ul className="theme-list" aria-label="Named themes">
-      {named.map((theme) => (
+      {shownNamed.map((theme) => (
         <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom={false} />
       ))}
-      {custom.map((theme) => (
+      {shownCustom.map((theme) => (
         <ThemeRow key={theme.name} theme={theme} chosen={theme.name === chosen} custom />
       ))}
     </ul>
