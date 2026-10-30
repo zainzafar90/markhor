@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { MarkhorMark } from "../art/markhor-mark.tsx";
 import { StatusRing } from "../status/status-ring.tsx";
 import type { RailItem, RailMark } from "./onboarding-rail.ts";
 import type { Position } from "./onboarding-steps.ts";
@@ -28,8 +29,8 @@ export function OnboardingRail(props: {
   return (
     <aside className="onboarding-rail" aria-label="Setup steps">
       <div className="onboarding-brand">
-        <img className="onboarding-mark" src="/favicon.svg" width="16" height="16" alt="" />
-        <span className="onboarding-brand-name">Markhor</span>
+        <MarkhorMark className="onboarding-mark" size={18} />
+        <span className="onboarding-brand-name">markhor</span>
         <span className="onboarding-brand-note">setup</span>
       </div>
       <ol className="onboarding-rail-list">

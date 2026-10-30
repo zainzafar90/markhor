@@ -44,10 +44,11 @@ test("choices survive a round trip; junk means system", () => {
   }
 
   assert.deepEqual(parseThemeChoice("named:"), { kind: "system" });
+  assert.deepEqual(parseThemeChoice(null), { kind: "named", name: "markhor" });
   assert.deepEqual(parseThemeChoice("purple"), { kind: "system" });
 });
 
-test("a throwing storage reads as system and reports a failed write", () => {
+test("a throwing storage reads as the default and reports a failed write", () => {
   const broken = {
     getItem: (): string | null => {
       throw new Error("denied");
@@ -61,7 +62,7 @@ test("a throwing storage reads as system and reports a failed write", () => {
   console.warn = () => {};
 
   try {
-    assert.deepEqual(readThemeChoice(broken), { kind: "system" });
+    assert.deepEqual(readThemeChoice(broken), { kind: "named", name: "markhor" });
     assert.equal(writeThemeChoice(broken, { kind: "dark" }), false);
   } finally {
     console.warn = warn;

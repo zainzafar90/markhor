@@ -17,6 +17,7 @@
 
 .onboarding-mark {
   flex: none;
+  color: var(--accent-tint);
   display: block;
 }
 

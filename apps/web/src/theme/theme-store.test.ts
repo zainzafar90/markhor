@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { DARK_THEME } from "./theme-builtins.ts";
 import { readThemeChoice, type ThemeTarget } from "./theme-choice.ts";
 import { CUSTOM_THEMES_KEY, MAX_CUSTOM_THEMES, parseCustomThemes } from "./theme-custom.ts";
+import { namedThemes } from "./theme-named.ts";
 import { createThemeStore } from "./theme-store.ts";
 
 /* quota: the longest value it will store */
@@ -166,11 +167,25 @@ test("choices saved before the single record still boot and read", () => {
   assert.equal(boot(storage).attrs.get("data-theme"), "light");
 
   storage.items.set("markhor.theme", "{broken");
-  assert.equal(quiet(() => boot(storage)).attrs.size, 0);
+  assert.equal(quiet(() => boot(storage)).props.get("--accent"), "#5ce0c0");
   assert.deepEqual(
     quiet(() => readThemeChoice(storage)),
-    { kind: "system" },
+    { kind: "named", name: "markhor" },
   );
+});
+
+test("a fresh device boots Markhor, and a saved system choice stays system", () => {
+  const storage = memory();
+  const fresh = boot(storage);
+  const colors = Object.entries(namedThemes()[0]?.colors ?? {});
+
+  assert.equal(fresh.attrs.get("data-theme"), "dark");
+  assert.deepEqual([...fresh.props], colors.map(([role, hex]) => [`--${role}`, hex]));
+  assert.deepEqual(readThemeChoice(storage), { kind: "named", name: "markhor" });
+
+  createThemeStore({ storage, root: fakeRoot() }).choose({ kind: "system" });
+  assert.equal(boot(storage).attrs.size, 0);
+  assert.deepEqual(readThemeChoice(storage), { kind: "system" });
 });
 
 test("an old light or dark choice boots even when the stale colour cache is broken", () => {

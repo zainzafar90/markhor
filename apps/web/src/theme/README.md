@@ -10,7 +10,7 @@ comes from one of the role variables below (a test, `theme-tokens.test.ts`, fail
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `theme-roles.ts`                                                | `THEME_ROLES`, the role list, and the `Theme` type (`name`, `label`, `scheme`, `colors`).                      |
 | `theme-builtins.ts`                                             | `LIGHT_THEME` and `DARK_THEME`. Mirrored in `styles/tokens.css` as `light-dark(light, dark)`.                  |
-| `theme-named.ts`                                                | Thirteen named palettes (Zeron, Dusk, Catppuccin, Tokyo Night, Dracula, GitHub, Ayu), derived on first use.    |
+| `theme-named.ts`                                                | Fourteen named palettes (Markhor, Zeron, Dusk, Catppuccin, Tokyo Night, Dracula, GitHub, Ayu), derived on first use.    |
 | `theme-derive.ts`                                               | Seed (ground, ink, accent, tones, syntax) to all 42 roles; raises any failing foreground.                      |
 | `theme-mix.ts`                                                  | Hex normalising, mixing, alpha flattening and `raiseContrast`.                                                 |
 | `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["markhor.theme"]`, and `applyThemeChoice`. |
