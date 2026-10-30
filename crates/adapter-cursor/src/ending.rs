@@ -80,19 +80,21 @@ pub fn result_end(is_error: bool, text: &str, interrupted: bool) -> TurnEnd {
     }
 }
 
-/* same exit rules as the other adapters */
+/* no result: it may have acted, so never a plain failure */
 pub fn end_without_result(facts: TurnFacts, timeout: Option<String>) -> TurnEnd {
     if facts.interrupted {
         return TurnEnd::new(TurnEndStatus::Interrupted, None);
     }
 
-    if facts.saw_turn_output {
-        return TurnEnd::failed(timeout.unwrap_or_else(|| "agent exited mid-turn".into()));
-    }
+    let exit = match facts.saw_turn_output {
+        true => "agent exited mid-turn",
+        false => "agent exited without output",
+    };
 
-    let error = timeout.unwrap_or_else(|| "agent exited without output".to_owned());
-
-    TurnEnd::new(TurnEndStatus::Unknown, Some(error))
+    TurnEnd::new(
+        TurnEndStatus::Unknown,
+        Some(timeout.unwrap_or_else(|| exit.to_owned())),
+    )
 }
 
 #[cfg(test)]
@@ -107,12 +109,17 @@ mod tests {
     }
 
     #[test]
-    fn exits_without_a_result_follow_the_shared_rules() {
+    fn an_exit_without_a_result_is_unknown_even_after_output() {
         let silent = end_without_result(facts(false, false), None);
         let started = end_without_result(facts(true, false), Some("slow".into()));
+        let crashed = end_without_result(facts(true, false), None);
 
         assert_eq!(silent.status, TurnEndStatus::Unknown);
-        assert_eq!(started, TurnEnd::failed("slow"));
+        assert_eq!(
+            started,
+            TurnEnd::new(TurnEndStatus::Unknown, Some("slow".into()))
+        );
+        assert_eq!(crashed.status, TurnEndStatus::Unknown);
         assert_eq!(
             end_without_result(facts(true, true), None).status,
             TurnEndStatus::Interrupted

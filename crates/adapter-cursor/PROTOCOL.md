@@ -26,16 +26,21 @@ see Permissions.
 ## Command
 
 ```
-cursor-agent -p --output-format stream-json --force [--model <id>] [--resume=<chat id>] -- <prompt>
+cursor-agent -p --output-format stream-json --force [--model <id>] [--resume=<chat id>]   (prompt on stdin)
 ```
 
 - Binary: `MARKHOR_CURSOR_BIN`, else `cursor-agent` on `PATH`, else `agent` on `PATH` [t3].
 - `-p`, `--output-format text|json|stream-json` (default `stream-json`), `--resume [chatId]`, `--model`,
   `-f/--force` are in `--help` [src]. `--resume=<id>` is used so the optional value cannot swallow the prompt;
   the CLI prints the same form itself [src].
-- The prompt follows `--`. A prompt over 100 000 bytes goes on stdin instead: with a non-TTY stdin the CLI
-  reads it to EOF and a non-empty read replaces the prompt argument [src]. With the prompt in argv, stdin is
-  `/dev/null` (empty, so the argument stands). **Newer releases may read stdin differently [unverified].**
+- The prompt is never in argv, which any local user can read with `ps`. It goes on stdin, then stdin is closed:
+  with a non-TTY stdin the CLI reads it to EOF (after its sign-in check), trims it, and a non-empty read becomes
+  the prompt whatever argv held; the prompt argument is optional [src: `chat-*.js`, `let M=!process.stdin.isTTY`].
+  Turn text is checked non-empty before a spawn. Not run against a live CLI. **A newer release that stops reading
+  stdin would leave the CLI with no prompt; that fails loudly (no handshake), it does not run a wrong prompt
+  [unverified].** The 2025.09.12 `--help` does not mention stdin, so this rests on the source.
+- The CLI runs under a small `/bin/sh` launcher (`cursor-launcher.sh`) that `exec`s it, so the leader pid and the
+  group id are the CLI's own. See Interrupt, stop, cleanup.
 - cwd is the chat's folder. `CURSOR_CONFIG_DIR` is set when the chat has an account folder [src: the CLI reads
   it for its config root]. `MARKHOR_ORIGIN` marks the chat for previews.
 - `cursor-agent --version` runs before each spawn (cached per path and mtime, 5 s). Older than 2025.9.12 is
@@ -103,8 +108,12 @@ like a working "ask" mode but silently deny edits and commands. The server there
 apply under `--force`: the CLI merges the `permissions` of its config with `.claude/settings.json` from the
 project and the home folder [src]. Newer releases add `--mode plan|ask`, `--sandbox`, `--trust` **[unverified]**.
 
-Reference folders (read-only) are not enforced: there is no hook to refuse a write path. This is the same gap
-`bash` has in the other adapters, but wider, because every write is unguarded. Sub-agents: the chat setting is a
+Reference folders (read-only) cannot be enforced: there is no hook to refuse a write path, and `--force` leaves
+every write unguarded. A turn that carries references is therefore **refused before a spawn** with a plain
+sentence, which the run shows as its failure (web and both phone apps print a failed run's error). Pi enforces
+its references with a write guard, so it keeps them. There is no per-harness "references" capability in the
+contract, so the project settings still offer them for a Cursor chat; the refusal happens at send (see debt).
+Sub-agents: the chat setting is a
 no-op (default off). Images: print mode takes none; a turn with images is refused and the composer's
 "send as files" option is the way.
 
@@ -117,9 +126,23 @@ no-op (default off). Images: print mode takes none; a turn with images is refuse
   after the reap (the same ownership rule as Pi). A failed watch is not an exit.
 - The child gets its own process group. The server records the leader for crash recovery: after `kill -9` the
   restart signals the group only while the recorded leader and start time still match, then settles the run.
+  If the leader is gone but a child lives, the restart keeps the ownership record (the run is still marked
+  unknown) and tries again on the next boot, until the whole group is confirmed gone.
+- **Spawn-to-record window.** The server writes the group's identity after `start_turn` returns, so a `kill -9`
+  in between would leave a group no restart can find. The prompt cannot wait for that write (the adapter has no
+  signal back from the server), so the launcher closes the window by supervising instead: it keeps a pipe from
+  the server on fd 3, a watcher in the group reads it, and when the server dies the pipe closes and the watcher
+  sends TERM, then KILL 2 s later, to the group (the same idea as the script runner's supervisor). The CLI also
+  needs about a second to start and only then reads the prompt from stdin, so a server that dies in the
+  milliseconds before the record is written takes the group down before the prompt is read. What remains: the
+  run is then marked unknown at the next boot although nothing ran; a tool that moved to another group or
+  session is not reached (below); the watcher is a shell, so a SIGSTOP of the whole group stops it too.
 - Dropping the handle or shutting the adapter down kills the group.
 - Silence: 60 s to the first line, then 10 min between lines, six times that while a tool is open. Silence ends
   the turn `Unknown` (the queue pauses), because the agent may have acted.
+- After the leader exits the group is killed and stdout is drained for at most 2 s. A tool in another group
+  that inherited the pipe cannot hold the run open or grow the outbox past 256 events: reading pauses while
+  the consumer is behind, and what was not read in 2 s is dropped (the turn is then `Unknown`).
 - Warm parking is not used: each turn is a new process (`--resume` carries the context).
 
 ## Failures
@@ -132,9 +155,12 @@ no-op (default off). Images: print mode takes none; a turn with images is refuse
   was not confirmed. Both are read: stderr's last 12 lines (secrets redacted, 300 chars each) are appended to
   the error, and when the turn produced nothing and stderr names a class, the turn is `Failed` with that class
   (a signed-out CLI never reached the model).
-- Exit with no output and no class: `Unknown`. Exit after output: `Failed`. Stdout is bounded to 16 MiB a line
-  and 256 undelivered events (reading pauses, the interrupt still works).
-- Logs carry fixed text only: no prompt, output, or credential.
+- An exit or silence with no `result` is always `Unknown`, with or without output: the agent may have acted, so
+  clients show "May have run" and the choice to mark it done, not a plain retry. Only a refusal proven before
+  anything was delivered is `Failed`: no output at all, and stderr names a class. Stdout is bounded to 16 MiB
+  a line and 256 undelivered events (reading pauses, the interrupt still works).
+- Logs carry fixed text only: no prompt, output, stderr line or credential. Stderr is logged as a byte count; the
+  server logs a run's end as its status, class and whether an error exists, never the text.
 
 ## Sign-in check and update (server)
 
@@ -157,5 +183,8 @@ unknown. `Logged in as <name>` shows the name when a newer build prints it **[un
 
 - Everything tagged [unverified] needs one signed-in turn: stdin handling on newer builds, the real tool
   `args`/`result` fields, the error record, `--resume` of a missing chat, and the class wording.
-- A tool that detaches into another process group is not stopped by Markhor, as with the other adapters.
+- A tool that detaches into another process group or session survives Stop and a server crash. Stop signals
+  the CLI's own group; the Claude, Codex, Pi and OpenCode adapters and the script supervisor do the same, so
+  this is the accepted limit everywhere and no containment (cgroups, a subreaper) was added. In docs/debt.md.
+- No flag in the contract says a harness cannot keep references read-only, so the UI offers them.
 - `agent` is a generic name: it is tried only when `cursor-agent` is not found.

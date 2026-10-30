@@ -28,7 +28,12 @@ impl StderrDrain {
     }
 
     /* after the reap: what it said, then why */
-    pub async fn explain(&mut self, end: TurnEnd, exit: Option<ExitStatus>) -> TurnEnd {
+    pub async fn explain(
+        &mut self,
+        end: TurnEnd,
+        exit: Option<ExitStatus>,
+        saw_output: bool,
+    ) -> TurnEnd {
         if let Some(task) = self.task.as_mut()
             && tokio::time::timeout(DRAIN_BOUND, task).await.is_err()
         {
@@ -38,7 +43,8 @@ impl StderrDrain {
         let Some(error) = end.error.as_deref() else {
             return end;
         };
-        let refused = end.status == TurnEndStatus::Unknown && end.reason.is_none();
+        /* a refusal is proven only if nothing was delivered */
+        let refused = end.status == TurnEndStatus::Unknown && end.reason.is_none() && !saw_output;
         let reason = refused
             .then(|| self.tail.text().as_deref().and_then(classify))
             .flatten();

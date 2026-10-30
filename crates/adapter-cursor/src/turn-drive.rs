@@ -18,7 +18,8 @@ impl Driver {
         loop {
             let watchdog = self.watchdog_deadline();
             let escalation = self.escalation_deadline();
-            let reading = self.exited || !self.outbox_full();
+            let drain = self.drain_deadline();
+            let reading = !self.outbox_full();
             let watching = self.watchdog_armed() && reading;
 
             tokio::select! {
@@ -52,13 +53,14 @@ impl Driver {
                     self.on_interrupt_signal(changed.is_ok(), group);
                 }
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
+                _ = sleep_until(drain), if self.exited() => return Outcome::NoResult(None),
                 _ = sleep_until(watchdog), if watching => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
-                exit = group.leader_exit(), if !self.exited && group.owned() => match exit {
+                exit = group.leader_exit(), if !self.exited() && group.owned() => match exit {
                     Ok(()) => {
                         tracing::debug!("cursor-agent leader exited");
-                        self.exited = true;
+                        self.exited_at = Some(Instant::now());
                         group.kill();
                     }
                     Err(error) => {

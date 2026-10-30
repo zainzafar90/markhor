@@ -1,4 +1,5 @@
 use std::collections::VecDeque;
+use std::time::Duration;
 
 use markhor_contract::adapter::AdapterEvent;
 use tokio::sync::{mpsc, watch};
@@ -13,6 +14,9 @@ const TOOL_SILENCE_FACTOR: u32 = 6;
 
 /* events the consumer has not taken before reading pauses */
 const OUTBOX_LIMIT: usize = 256;
+
+/* a pipe a detached tool kept open ends the run after this */
+const EXIT_DRAIN: Duration = Duration::from_secs(2);
 
 pub enum Outcome {
     Result(TurnEnd),
@@ -44,7 +48,7 @@ pub struct Driver {
     pub last_output: Instant,
     pub saw_frame: bool,
     pub escalation: Option<Escalation>,
-    pub exited: bool,
+    pub exited_at: Option<Instant>,
 }
 
 impl Driver {
@@ -63,8 +67,16 @@ impl Driver {
             last_output: now,
             saw_frame: false,
             escalation: None,
-            exited: false,
+            exited_at: None,
         }
+    }
+
+    pub fn exited(&self) -> bool {
+        self.exited_at.is_some()
+    }
+
+    pub fn drain_deadline(&self) -> Instant {
+        self.exited_at.map_or(self.started, |at| at + EXIT_DRAIN)
     }
 
     pub fn outbox_full(&self) -> bool {

@@ -4,10 +4,8 @@ use markhor_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle,
 use tokio::sync::{mpsc, watch};
 
 use crate::cursor_version::refuse_old_cursor;
-use crate::launch::{
-    ARG_PROMPT_MAX, BINARY_ENV, configured_binary, resolve_binary, spawn_cursor, turn_args,
-    validate_request,
-};
+use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, turn_args, validate_request};
+use crate::launcher::spawn_cursor;
 pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
 use crate::turn_state::Channels;
@@ -58,7 +56,6 @@ impl Adapter for CursorAdapter {
 
         let group = spawn_cursor(&binary, &request, &turn_args(&request))?;
         let leader = group.leader();
-        let stdin_prompt = (request.text.len() > ARG_PROMPT_MAX).then(|| request.text.clone());
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, _) = mpsc::channel(1);
@@ -67,7 +64,7 @@ impl Adapter for CursorAdapter {
 
         runtime.spawn(run_turn(TurnSetup {
             group,
-            stdin_prompt,
+            prompt: request.text,
             events: events_tx,
             channels: Channels {
                 interrupt: interrupt_rx,

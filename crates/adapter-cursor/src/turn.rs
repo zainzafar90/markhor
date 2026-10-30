@@ -12,8 +12,8 @@ use crate::turn_state::{Channels, Driver, Outcome};
 
 pub struct TurnSetup {
     pub group: ProcessGroup,
-    /* Some: a large prompt, written to stdin */
-    pub stdin_prompt: Option<String>,
+    /* written to stdin: argv would show it */
+    pub prompt: String,
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
     pub timeouts: Timeouts,
@@ -22,14 +22,14 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         mut group,
-        stdin_prompt,
+        prompt,
         events,
         channels,
         timeouts,
     } = setup;
     let (stdin, stdout, stderr) = group.pipes();
 
-    let Some(stdout) = stdout else {
+    let (Some(stdin), Some(stdout)) = (stdin, stdout) else {
         group.kill();
 
         let cleanup = group.stop(&timeouts).await;
@@ -38,9 +38,7 @@ pub async fn run_turn(setup: TurnSetup) {
         return send_end(&events, Some(end)).await;
     };
 
-    if let (Some(stdin), Some(prompt)) = (stdin, stdin_prompt) {
-        tokio::spawn(write_prompt(stdin, prompt));
-    }
+    tokio::spawn(write_prompt(stdin, prompt));
 
     let mut stderr = StderrDrain::start(stderr);
     let mut lines = AgentLines::new(stdout);
@@ -67,7 +65,11 @@ pub async fn run_turn(setup: TurnSetup) {
             let end = end_without_result(driver.facts, reason);
 
             match exited {
-                true => Some(stderr.explain(end, exit).await),
+                true => Some(
+                    stderr
+                        .explain(end, exit, driver.facts.saw_turn_output)
+                        .await,
+                ),
                 false => Some(end),
             }
         }

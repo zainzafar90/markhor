@@ -1,4 +1,4 @@
-use std::io;
+use std::io::{self, PipeWriter};
 use std::process::ExitStatus;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -22,10 +22,12 @@ pub struct ProcessGroup {
     /* false once reaped or its exit unwatchable */
     owned: AtomicBool,
     exit: Option<ExitStatus>,
+    /* closed on our death: the launcher then ends the group */
+    pub(crate) owner: Option<PipeWriter>,
 }
 
 impl ProcessGroup {
-    pub fn new(mut child: Child) -> io::Result<Self> {
+    pub fn new(mut child: Child, owner: PipeWriter) -> io::Result<Self> {
         let Some(id) = child.id().and_then(|pid| libc::pid_t::try_from(pid).ok()) else {
             if let Err(error) = child.start_kill() {
                 tracing::warn!(%error, "could not kill unowned cursor-agent child");
@@ -39,6 +41,7 @@ impl ProcessGroup {
             id,
             owned: AtomicBool::new(true),
             exit: None,
+            owner: Some(owner),
         })
     }
 
@@ -174,5 +177,6 @@ fn signal_warning(error: &io::Error, exited: bool) -> bool {
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
         self.kill();
+        drop(self.owner.take());
     }
 }

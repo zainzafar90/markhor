@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use markhor_contract::adapter::{TurnHandle, TurnRequest};
+use markhor_contract::adapter::{AdapterError, TurnHandle, TurnRequest};
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::harness::Harness;
 
@@ -38,12 +38,40 @@ pub(super) async fn start_turn(
 
     match started {
         Ok(Ok(Ok(started))) => Ok(started),
-        Ok(Ok(Err(error))) => Err(ended(RunEndStatus::Failed, error.to_string())),
+        Ok(Ok(Err(error))) => Err(ended(RunEndStatus::Failed, start_error_text(&error))),
         Ok(Err(join)) => Err(RunOutcome::Unknown {
             reason: format!("start_turn panicked: {join}"),
         }),
         Err(_) => Err(RunOutcome::Unknown {
             reason: "start_turn timed out".to_owned(),
         }),
+    }
+}
+
+/* a refusal is the adapter's own plain sentence */
+fn start_error_text(error: &AdapterError) -> String {
+    match error {
+        AdapterError::InvalidRequest(reason) => reason.clone(),
+        other => other.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refused_request_shows_its_reason_without_a_prefix() {
+        let refused = AdapterError::InvalidRequest("Cursor cannot keep it read-only".into());
+        let missing = AdapterError::BinaryNotFound("cursor-agent".into());
+
+        assert_eq!(
+            start_error_text(&refused),
+            "Cursor cannot keep it read-only"
+        );
+        assert_eq!(
+            start_error_text(&missing),
+            "agent binary not found: cursor-agent"
+        );
     }
 }

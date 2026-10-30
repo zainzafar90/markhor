@@ -1,23 +1,17 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 
-use markhor_contract::account::config_env_var;
 use markhor_contract::adapter::{AdapterError, TurnRequest};
-use markhor_contract::agent_mcp::ORIGIN_VAR;
-use markhor_contract::harness::Harness;
-use tokio::process::Command;
 
 use crate::control_args::validate_controls;
-use crate::group::ProcessGroup;
 
 pub const BINARY_ENV: &str = "MARKHOR_CURSOR_BIN";
 
 /* the install names, in order of preference */
 const BINARIES: [&str; 2] = ["cursor-agent", "agent"];
 
-/* larger prompts go on stdin: one argv string has a size limit */
-pub const ARG_PROMPT_MAX: usize = 100_000;
+/* shown to the user as the run's error */
+pub const REFERENCES_REFUSED: &str = "Cursor cannot keep reference folders read-only, so this chat did not run. Remove the project's reference folders or use another agent.";
 
 pub fn configured_binary(
     explicit: Option<PathBuf>,
@@ -82,6 +76,10 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("turn text is empty");
     }
 
+    if !request.references.is_empty() {
+        return invalid(REFERENCES_REFUSED);
+    }
+
     if !request.images.is_empty() {
         return invalid("cursor-agent print mode takes no images; send them as files");
     }
@@ -101,7 +99,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     validate_controls(&request.controls)
 }
 
-/* the prompt rides last, after --, unless it is large */
+/* the prompt rides stdin: argv shows in process listings */
 pub fn turn_args(request: &TurnRequest) -> Vec<String> {
     let mut args = ["-p", "--output-format", "stream-json", "--force"]
         .map(str::to_owned)
@@ -115,52 +113,7 @@ pub fn turn_args(request: &TurnRequest) -> Vec<String> {
         args.push(format!("--resume={}", request.native_session_id.0));
     }
 
-    if request.text.len() <= ARG_PROMPT_MAX {
-        args.extend(["--".to_owned(), request.text.clone()]);
-    }
-
     args
-}
-
-/* origin: the chat marker for previews */
-pub fn cursor_command(binary: &Path, request: &TurnRequest, args: &[String]) -> Command {
-    let mut command = Command::new(binary);
-    let stdin = match request.text.len() <= ARG_PROMPT_MAX {
-        true => Stdio::null(),
-        false => Stdio::piped(),
-    };
-
-    command
-        .args(args)
-        .current_dir(&request.cwd)
-        .stdin(stdin)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0);
-
-    if let Some(origin) = &request.spawn.origin {
-        command.env(ORIGIN_VAR, origin);
-    }
-
-    if let (Some(dir), Some(var)) = (&request.spawn.config_dir, config_env_var(Harness::Cursor)) {
-        command.env(var, dir);
-    }
-
-    command
-}
-
-/* own group, so the whole tree dies */
-pub fn spawn_cursor(
-    binary: &Path,
-    request: &TurnRequest,
-    args: &[String],
-) -> Result<ProcessGroup, AdapterError> {
-    let child = cursor_command(binary, request, args)
-        .spawn()
-        .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
-
-    ProcessGroup::new(child)
-        .map_err(|error| AdapterError::Spawn(format!("agent process group unavailable: {error}")))
 }
 
 #[cfg(test)]

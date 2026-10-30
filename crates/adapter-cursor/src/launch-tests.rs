@@ -1,48 +1,13 @@
-use markhor_contract::adapter::TurnRequest;
-use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use markhor_contract::chat_settings::Subagents;
-use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
+use markhor_contract::ids::NativeSessionId;
 
 use super::*;
-
-fn request(resume: bool, model: Option<&str>, text: &str) -> TurnRequest {
-    TurnRequest {
-        run_id: RunId::new_v7(),
-        conversation_id: ConversationId::new_v7(),
-        cwd: std::env::temp_dir().display().to_string(),
-        text: text.to_owned(),
-        images: Vec::new(),
-        model: model.map(str::to_owned),
-        native_session_id: NativeSessionId("11111111-2222-3333-4444-555555555555".into()),
-        resume,
-        references: Vec::new(),
-        subagents: Subagents::On,
-        controls: TurnControls {
-            permission_mode: PermissionMode::FullAccess,
-            plan: PlanMode::Off,
-            effort: None,
-        },
-        keep_warm: false,
-        cut: None,
-        spawn: Default::default(),
-    }
-}
+use crate::test_request::request;
 
 #[test]
-fn a_new_turn_prints_forced_with_the_prompt_after_the_dashes() {
+fn a_new_turn_prints_forced_and_the_prompt_stays_out_of_argv() {
     let args = turn_args(&request(false, None, "-rf hello"));
 
-    assert_eq!(
-        args,
-        [
-            "-p",
-            "--output-format",
-            "stream-json",
-            "--force",
-            "--",
-            "-rf hello"
-        ]
-    );
+    assert_eq!(args, ["-p", "--output-format", "stream-json", "--force"]);
 }
 
 #[test]
@@ -54,18 +19,25 @@ fn a_resumed_turn_names_its_chat_and_model() {
         [
             "--model",
             "sonnet-4-thinking",
-            "--resume=11111111-2222-3333-4444-555555555555",
-            "--",
-            "go"
+            "--resume=11111111-2222-3333-4444-555555555555"
         ]
     );
 }
 
 #[test]
-fn a_large_prompt_stays_out_of_argv() {
-    let args = turn_args(&request(false, None, &"x".repeat(ARG_PROMPT_MAX + 1)));
+fn a_reference_folder_is_refused_because_cursor_cannot_keep_it_read_only() {
+    let mut referenced = request(false, None, "go");
 
-    assert!(!args.iter().any(|arg| arg == "--"));
+    referenced.references = vec![markhor_contract::project::ReferenceDir {
+        path: "/reference".into(),
+        hint: None,
+    }];
+
+    let Err(AdapterError::InvalidRequest(reason)) = validate_request(&referenced) else {
+        panic!("references must be refused");
+    };
+
+    assert_eq!(reason, REFERENCES_REFUSED);
 }
 
 #[test]

@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::run_end::EndReason;
 
@@ -33,13 +35,13 @@ async fn an_error_result_is_classified_from_its_text() {
 }
 
 #[tokio::test]
-async fn an_exit_after_output_with_no_result_fails_with_the_exit_status() {
+async fn an_exit_after_output_with_no_result_is_unknown_with_the_exit_status() {
     let fake = fake("crash", "mid-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
     let events = collect(&mut handle).await;
     let (status, error) = end_error(&events);
 
-    assert_eq!(status, TurnEndStatus::Failed);
+    assert_eq!(status, TurnEndStatus::Unknown);
     assert!(error.contains("agent exited mid-turn"), "{error}");
     assert!(error.contains("exited with status 1"), "{error}");
 }
@@ -77,4 +79,20 @@ async fn a_silent_agent_is_cut_off_by_the_watchdog_and_its_group_dies() {
     assert_eq!(status, TurnEndStatus::Unknown);
     assert!(error.contains("no handshake within"), "{error}");
     assert!(group_gone(fake.logged_pid("pid")).await);
+}
+
+#[tokio::test]
+async fn a_pipe_a_detached_tool_keeps_open_cannot_hold_the_run() {
+    let fake = fake("leak", "mid-turn.jsonl");
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+    let collected = tokio::time::timeout(Duration::from_secs(10), collect(&mut handle)).await;
+
+    if let Ok(pid) = fake.logged("flooder").trim().parse::<i32>() {
+        /* SAFETY: the fake's own tool */
+        unsafe { libc::kill(pid, libc::SIGKILL) };
+    }
+
+    let events = collected.expect("a leaked pipe held the run open");
+
+    assert_eq!(end_error(&events).0, TurnEndStatus::Unknown);
 }

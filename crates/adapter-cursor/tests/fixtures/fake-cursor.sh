@@ -5,7 +5,8 @@
 # FAKE_CURSOR_LOG_DIR: where args, cwd, pid, prompt, env and stdin go.
 # FAKE_CURSOR_FRAMES: jsonl replayed once started; a SLEEP <seconds> line pauses.
 # FAKE_CURSOR_MODE: turn | crash | silent | auth | hang | interrupt | stubborn | flood
-#   | refuse (stderr line, exit 2) | broken (bad bytes on stderr, exit 2).
+#   | refuse (stderr line, exit 2) | broken (bad bytes on stderr, exit 2)
+#   | leak (exit 0 while a tool in its own group keeps writing to stdout).
 # Tests set them in ./fake-cursor.env (the turn cwd).
 
 [ -f ./fake-cursor.env ] && . ./fake-cursor.env
@@ -46,6 +47,14 @@ case "$mode" in
   refuse) echo "Error: model not available" >&2; exit 2 ;;
   broken) printf 'Error: \377 bad model\n' >&2; exit 2 ;;
   silent) exit 0 ;;
+  leak)
+    replay
+    set -m
+    while :; do
+      emit '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"x"}]},"session_id":"fake-session"}'
+    done &
+    echo $! > "$log/flooder"
+    exit 0 ;;
   hang) sleep 60 & echo $! > "$log/grandchild"; wait ;;
   crash) replay; exit 1 ;;
   interrupt)

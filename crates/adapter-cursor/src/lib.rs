@@ -8,6 +8,8 @@ mod ending;
 mod failure_class;
 mod group;
 mod launch;
+#[path = "cursor-launcher.rs"]
+mod launcher;
 #[path = "leader-exit.rs"]
 mod leader_exit;
 mod normalize;
@@ -27,3 +29,6 @@ mod wire;
 pub use adapter::{CursorAdapter, Timeouts};
 pub use cursor_version::{MIN_CURSOR as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use launch::BINARY_ENV;
+#[cfg(test)]
+#[path = "test-request.rs"]
+mod test_request;

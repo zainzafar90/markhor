@@ -81,7 +81,14 @@ async fn requests_cursor_cannot_honour_are_refused_before_a_spawn() {
 
     effort.controls.effort = Some("high".into());
 
-    for request in [ask, effort] {
+    let mut referenced = fake.request(false, None);
+
+    referenced.references = vec![markhor_contract::project::ReferenceDir {
+        path: "/reference".into(),
+        hint: None,
+    }];
+
+    for request in [ask, effort, referenced] {
         assert!(matches!(
             adapter.start_turn(request),
             Err(AdapterError::InvalidRequest(_))

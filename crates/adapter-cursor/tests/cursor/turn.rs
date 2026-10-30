@@ -50,7 +50,7 @@ async fn a_turn_streams_text_and_tools_then_completes() {
 }
 
 #[tokio::test]
-async fn the_first_turn_prints_forced_and_hands_over_the_prompt_after_the_dashes() {
+async fn the_first_turn_prints_forced_and_hands_over_the_prompt_on_stdin() {
     let fake = fake("turn", "text-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, Some("gpt-5")));
 
@@ -64,9 +64,7 @@ async fn the_first_turn_prints_forced_and_hands_over_the_prompt_after_the_dashes
             "stream-json",
             "--force",
             "--model",
-            "gpt-5",
-            "--",
-            "Say hello"
+            "gpt-5"
         ]
     );
     assert_eq!(fake.logged("prompt"), "Say hello");
@@ -89,6 +87,17 @@ async fn a_resumed_turn_names_the_chat_it_resumes() {
 }
 
 #[tokio::test]
+async fn a_short_prompt_is_not_in_argv_either() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    collect(&mut handle).await;
+
+    assert!(!fake.args().iter().any(|arg| arg.contains("Say hello")));
+    assert_eq!(fake.logged("stdin"), "Say hello");
+}
+
+#[tokio::test]
 async fn a_large_prompt_goes_on_stdin_not_argv() {
     let fake = fake("turn", "text-turn.jsonl");
     let mut request = fake.request(false, None);
@@ -99,7 +108,7 @@ async fn a_large_prompt_goes_on_stdin_not_argv() {
     let events = collect(&mut handle).await;
 
     assert_eq!(*ended(&events), COMPLETED);
-    assert!(!fake.args().iter().any(|arg| arg == "--"));
+    assert!(!fake.args().iter().any(|arg| arg.contains("yyy")));
     assert_eq!(fake.logged("prompt").len(), 150_000);
 }
 
