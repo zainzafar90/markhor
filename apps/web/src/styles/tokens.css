@@ -141,9 +141,10 @@
   --sidebar-width: 268px;
   --panel-width: 320px;
   --chat-floor: 480px;
+  --panel-cap: 520px;
   --diff-width: min(
-    52vw,
-    780px,
+    36vw,
+    var(--panel-cap),
     100vw - var(--rail-width) - var(--sidebar-width) - var(--chat-floor)
   );
   --nest-indent: 22px;
@@ -151,6 +152,10 @@
   --chat-row-height: 46px;
   --column-width: 760px;
   --header-height: 48px;
+  --strip-height: 28px;
+  --deck-card-pad: 8px;
+  --deck-card-gap: 4px;
+  --chip-height: 28px;
   --control-height: 30px;
   --control-height-sm: 24px;
   --badge-line: 18px;

@@ -170,6 +170,19 @@ export function prChip(status: GitStatusReply): { text: string; tone: "plain" | 
   return { text: parts.join(" · "), tone: pr.checks === "failing" ? "warn" : "plain" };
 }
 
+export type HeaderShip = { commit: boolean; push: boolean };
+
+/* the header offers only what there is to do */
+export function headerShip(status: GitStatusReply): HeaderShip {
+  const unpushed = (status.unpushed ?? 0) > 0;
+  const unpublished = status.upstream === null && (status.ahead ?? 0) > 0;
+
+  return {
+    commit: status.uncommitted > 0,
+    push: status.remote !== null && (unpushed || unpublished),
+  };
+}
+
 /* "3 min ago" for a bar drawn from old data */
 export function ageLabel(updatedAt: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - updatedAt) / 1000));

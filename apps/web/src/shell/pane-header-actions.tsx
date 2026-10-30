@@ -10,17 +10,20 @@ import { Tooltip } from "../ui/tooltip.tsx";
 import { HeaderOverflow } from "./pane-header-overflow.tsx";
 
 export function HeaderActions(props: {
-  desktop: boolean;
   onFind?: () => void;
   onSearchProject?: () => void;
   onShare?: () => void;
   children?: ReactNode;
-}): ReactElement {
+}): ReactElement | null {
   const findHint = useShortcutHint("find.chat");
   const searchHint = useShortcutHint("search.project");
 
+  if (!props.children && !props.onFind && !props.onSearchProject && !props.onShare) {
+    return null;
+  }
+
   return (
-    <HeaderOverflow desktop={props.desktop}>
+    <HeaderOverflow>
       {props.children}
       {props.onFind && (
         <Tooltip label={withHint("Find in chat", findHint)}>

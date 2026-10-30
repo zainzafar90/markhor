@@ -106,7 +106,7 @@
 /* floats, so losing the stream shifts nothing */
 .connection-notice-slot {
   position: absolute;
-  top: calc(var(--header-height) + var(--space-3));
+  top: calc(var(--header-height) + var(--space-1));
   left: 50%;
   z-index: 10;
   width: max-content;
@@ -118,16 +118,19 @@
 .connection-notice {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
+  min-height: var(--strip-height);
   padding: var(--space-1) var(--space-3);
-  border: var(--hairline) solid color-mix(in srgb, var(--tone-amber) 45%, var(--border));
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--bg-raised);
-  box-shadow: var(--shadow-raised);
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: 12px;
   animation: notice-in var(--motion-in) var(--ease-float);
+}
+
+.connection-notice .connection-dot {
+  background: var(--tone-amber);
 }
 
 @keyframes notice-in {
@@ -135,13 +138,6 @@
     opacity: 0;
     transform: translateY(-2px);
   }
-}
-
-.connection-notice-art {
-  flex: none;
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  white-space: pre;
 }
 
 .drawer-backdrop {

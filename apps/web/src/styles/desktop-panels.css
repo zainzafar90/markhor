@@ -1,33 +1,25 @@
-/* desktop: panels float inset from the window on the sidebar ground */
+/* desktop: chat and panels run edge to edge; one hairline divides columns */
 @media (width >= 1024px) {
   .app:has(.deck) {
     --rail-width: 0px;
     --sidebar-width: var(--deck-width);
 
-    background: var(--bg-sidebar);
+    background: var(--bg);
   }
 
   .app:has(.deck) .sidebar-wrap {
-    border-right: 0;
-  }
-
-  .app:has(.deck) .main,
-  .app:has(.deck) .right-pane {
-    margin: var(--space-2) var(--space-2) var(--space-2) 0;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
+    border-right: var(--hairline) solid var(--border);
   }
 
   .app:has(.deck) .main {
-    border: var(--hairline) solid var(--border);
     background: var(--bg);
   }
 }
 
-/* a column pane is a second panel; a sheet stays an overlay */
+/* a column pane shares the hairline; a sheet stays an overlay */
 @media (width >= 1120px) {
   .app:has(.deck)[data-pane="panel"] .right-pane {
-    border: var(--hairline) solid var(--border);
+    border-left: var(--hairline) solid var(--border);
     background: var(--bg);
   }
 
@@ -39,7 +31,7 @@
 
 @media (width >= 1280px) {
   .app:has(.deck):is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) .right-pane {
-    border: var(--hairline) solid var(--border);
+    border-left: var(--hairline) solid var(--border);
     background: var(--bg);
   }
 

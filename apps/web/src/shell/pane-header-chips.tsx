@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { ContextRing } from "../context/context-ring.tsx";
-import { formatTokens, meterText } from "../context/context-meter-model.ts";
+import { meterText } from "../context/context-meter-model.ts";
 import { useChatContext } from "../context/use-chat-context.ts";
 import { StatusRing } from "../status/status-ring.tsx";
 import "../styles/desktop-header.css";
@@ -13,11 +13,12 @@ export function ContextChip(props: {
 }): ReactElement | null {
   const { meter } = useChatContext(props.conversationId, props.listed);
 
-  if (meter.kind === "unknown") {
+  /* quiet until the window is nearly full; the session panel keeps the meter */
+  if (meter.kind !== "filled" || meter.level === "ok") {
     return null;
   }
 
-  const short = meter.kind === "filled" ? `${meter.percent}%` : formatTokens(meter.used);
+  const short = `${meter.percent}%`;
   const label = `Context ${meterText(meter)}`;
 
   return (
@@ -47,6 +48,7 @@ export function AgentsChip(props: { count: number; onOpen(): void }): ReactEleme
     <button
       type="button"
       className="header-chip"
+      title={label}
       aria-label={`${label} running. Open session panel`}
       onClick={props.onOpen}
     >

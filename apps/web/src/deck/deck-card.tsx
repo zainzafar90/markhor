@@ -11,7 +11,8 @@ import { useTodoList } from "../todo/use-todo-list.ts";
 import { AwayTag } from "./deck-away-tag.tsx";
 import type { AwayReason } from "./away-reason.ts";
 import { asksYou, DeckCardAsk } from "./deck-card-ask.tsx";
-import { DeckStatusLine } from "./deck-card-status.tsx";
+import { HarnessMark } from "../harness/harness-mark.tsx";
+import { DeckStatusExtras } from "./deck-card-status.tsx";
 import { DeckCardTime } from "./deck-card-time.tsx";
 import { DeckCardMenu } from "./deck-card-menu.tsx";
 import { useDeckBranch } from "./use-deck-branch.ts";
@@ -65,7 +66,7 @@ function CardBody(props: DeckCardProps): ReactElement {
   const summary = todoSummary(items);
   const status = chatStatus(row);
   const progress = summary.total === 0 ? null : summary.done / summary.total;
-  const line = <DeckStatusLine row={row} status={status} progress={progress} items={items} />;
+  const asking = asksYou(row);
 
   return (
     <>
@@ -101,7 +102,12 @@ function CardBody(props: DeckCardProps): ReactElement {
           }
         }}
       >
-        <span className="deck-line">
+        <span className="deck-line deck-title-line">
+          <span className="deck-title">{row.title}</span>
+          {!asking && <StatusLabel status={status} progress={progress} />}
+          <HarnessMark harness={row.harness} />
+        </span>
+        <span className="deck-line deck-meta">
           <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
           <span className="deck-project">
             {row.projectName ?? "No project"}
@@ -118,6 +124,7 @@ function CardBody(props: DeckCardProps): ReactElement {
             )}
           </span>
           {props.away !== null && <AwayTag reason={props.away} />}
+          {!asking && <DeckStatusExtras row={row} status={status} items={items} />}
           <DeckCardTime row={row} now={now} />
           {props.slot !== null && (
             <kbd className="deck-card-key" aria-hidden="true">
@@ -125,8 +132,6 @@ function CardBody(props: DeckCardProps): ReactElement {
             </kbd>
           )}
         </span>
-        <span className="deck-title">{row.title}</span>
-        {!asksYou(row) && line}
       </button>
       <DeckCardMenu title={row.title} branch={branch?.branch ?? null} onShelve={props.onShelve} />
       <DeckCardAsk

@@ -126,7 +126,6 @@ export function PaneHeader(props: {
         />
       )}
       <HeaderActions
-        desktop={props.desk !== undefined}
         onFind={props.onFind}
         onSearchProject={props.onSearchProject}
         onShare={props.onShare}

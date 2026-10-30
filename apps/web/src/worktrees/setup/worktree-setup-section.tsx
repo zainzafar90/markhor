@@ -1,14 +1,11 @@
 import type { ReactElement } from "react";
 
-import { SetupRunBlock } from "../../scripts/setup-run-block.tsx";
+import { useFailedSetupRun } from "../../scripts/setup-run.ts";
 import { WorktreeSetupCard } from "./worktree-setup-card.tsx";
 
-/* stages first, then the setup script's own output */
+/* one setup line; a failed script's output folds inside it */
 export function WorktreeSetupSection(props: { conversationId: string }): ReactElement {
-  return (
-    <>
-      <WorktreeSetupCard conversationId={props.conversationId} />
-      <SetupRunBlock conversationId={props.conversationId} />
-    </>
-  );
+  const failedRun = useFailedSetupRun(props.conversationId);
+
+  return <WorktreeSetupCard conversationId={props.conversationId} failedRun={failedRun} />;
 }

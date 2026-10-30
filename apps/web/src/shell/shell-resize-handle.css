@@ -47,13 +47,12 @@
       var(--shell-resize-budget) - var(--sidebar-width)
     );
     --diff-width: min(
-      var(--shell-diff-preferred, min(52vw, 780px)),
+      var(--shell-diff-preferred, min(36vw, var(--panel-cap))),
       var(--shell-resize-budget) - var(--sidebar-width)
     );
   }
 
   .app.app:has(.deck) {
-    --shell-resize-gap: calc(2 * var(--space-2));
     --deck-width: min(
       var(--shell-sidebar-preferred, 330px),
       var(--shell-sidebar-max),

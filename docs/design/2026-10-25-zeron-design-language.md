@@ -6,7 +6,7 @@ Read from Zeron's source (`~/explore/comet`, MIT, rev `4443e6b`). Nothing was ru
 Component anatomy, the full motion list and the web gaps are in
 [the appendix](2026-10-25-zeron-design-language-appendix.md).
 
-**The feel in one line:** one neutral grey ink at a few alpha steps, Geist at 11–14 px, rounded floating
+**The feel in one line:** one neutral grey ink at a few alpha steps, Geist at 11–14 px, edge-to-edge panels split by one hairline, rounded
 surfaces with a 16 px blur, and every hover fading over 150 ms, with almost nothing else moving.
 
 **Conflict to decide first:** Zain's earlier picks (`design/inputs/README.md`) say sharp edges, mono uppercase
