@@ -21,7 +21,6 @@ export type PlanPhaseProps = {
   onReload(): void;
   onAddProject(): void;
   onMove(): void;
-  onClose(): void;
 };
 
 function PreviewBody(props: PlanPhaseProps): ReactElement | null {
@@ -48,7 +47,11 @@ function PreviewBody(props: PlanPhaseProps): ReactElement | null {
 
   return (
     <>
-      <TransferPlanView preview={preview.preview} />
+      <TransferPlanView
+        preview={preview.preview}
+        sourceLabel={props.sourceSession.environment.label}
+        targetLabel={props.target.label}
+      />
       <TransferRefusals
         preview={preview.preview}
         sourceSession={props.sourceSession}
@@ -85,9 +88,6 @@ export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
             {button.reason}
           </p>
         )}
-        <button type="button" className="button" onClick={props.onClose}>
-          Close
-        </button>
         <button
           type="button"
           className="button primary"
