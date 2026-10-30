@@ -25,6 +25,7 @@ struct NewChatAgentChips: View {
                 Image(agent.markAsset)
                     .renderingMode(agent.keepsOwnColor ? .original : .template)
                     .resizable()
+                    .scaledToFit()
                     .frame(width: 16, height: 16)
                 Text(agent.displayName).font(.r4(14, .medium))
             }

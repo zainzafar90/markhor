@@ -67,10 +67,15 @@ function pins(x: number, P: Projection): HeroNode[] {
 function markNode(agent: DockAgent, x: number, lift: number, P: Projection): HeroNode {
   const mark = markOf(agent);
   const place = `${topMatrix([x, 0], TOKEN_TOP + lift, P)} translate(-10.4 -10.4) scale(1.3)`;
+  const parts = mark.parts.map((part) =>
+    pathNode(part.d, "hero-mark", {
+      fill: mark.fill,
+      fillOpacity: part.opacity ?? 1,
+      fillRule: part.evenOdd === true ? "evenodd" : "nonzero",
+    }),
+  );
 
-  return group({ transform: place }, [
-    pathNode(mark.d, "hero-mark", { stroke: mark.stroke, "data-agent": agent }),
-  ]);
+  return group({ transform: place, "data-agent": agent }, [group({ transform: mark.transform }, parts)]);
 }
 
 function token(

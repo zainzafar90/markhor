@@ -129,8 +129,7 @@
     pointer-events: none;
   }
 
-  .model-trigger .harness-mark,
-  .model-trigger .harness-mark-pi {
+  .model-trigger .harness-mark {
     display: inline-block;
     flex: none;
   }

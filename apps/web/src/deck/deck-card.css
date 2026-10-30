@@ -120,16 +120,9 @@
   gap: 8px;
 }
 
-.deck-status-line > .harness-mark,
-.deck-status-line > .harness-mark-pi {
+.deck-status-line > .harness-mark {
   flex: none;
   margin-left: auto;
-}
-
-.harness-mark-pi {
-  font-family: var(--font-mono);
-  line-height: 1;
-  color: var(--text);
 }
 
 .deck-steps {

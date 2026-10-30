@@ -51,10 +51,7 @@
 }
 
 .hero-mark {
-  fill: none;
-  stroke-width: 1.5px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke: none;
 }
 
 .hero-lamp-bezel {

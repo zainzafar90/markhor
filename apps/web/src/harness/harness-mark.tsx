@@ -2,7 +2,37 @@ import type { ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "./harness-choice.ts";
-import { MARK_PATHS } from "./harness-mark-paths.ts";
+import { MARK_ART, type MarkArt } from "./harness-mark-paths.ts";
+
+function MarkBody(props: { art: MarkArt }): ReactElement {
+  const art = props.art;
+
+  if (art.kind === "glyph") {
+    return <path d={art.d} />;
+  }
+
+  return (
+    <>
+      {art.shape.parts.map((part) => (
+        <path
+          key={part.d}
+          d={part.d}
+          fill={art.color}
+          fillOpacity={part.opacity}
+          fillRule={part.evenOdd === true ? "evenodd" : undefined}
+        />
+      ))}
+    </>
+  );
+}
+
+function markFrame(art: MarkArt): { viewBox: string; stroke?: string } {
+  if (art.kind === "glyph") {
+    return { viewBox: "0 0 16 16", stroke: art.stroke };
+  }
+
+  return { viewBox: art.shape.viewBox.join(" ") };
+}
 
 export function HarnessMark(props: {
   harness: Harness | null;
@@ -14,25 +44,17 @@ export function HarnessMark(props: {
 
   const size = props.size ?? 13;
   const label = HARNESS_LABEL[props.harness];
-
-  if (props.harness === "pi") {
-    return (
-      <span className="harness-mark-pi" role="img" aria-label={label} style={{ fontSize: size }}>
-        π
-      </span>
-    );
-  }
-
-  const path = MARK_PATHS[props.harness];
+  const art = MARK_ART[props.harness];
+  const frame = markFrame(art);
 
   return (
     <svg
       className="harness-mark"
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox={frame.viewBox}
       fill="none"
-      stroke={path.stroke}
+      stroke={frame.stroke}
       strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -40,7 +62,7 @@ export function HarnessMark(props: {
       aria-label={label}
     >
       <title>{label}</title>
-      <path d={path.d} />
+      <MarkBody art={art} />
     </svg>
   );
 }

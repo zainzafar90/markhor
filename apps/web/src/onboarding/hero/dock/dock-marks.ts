@@ -1,14 +1,30 @@
-import { MARK_PATHS } from "../../../harness/harness-mark-paths.ts";
+import { INK, MARK_ART } from "../../../harness/harness-mark-paths.ts";
+import type { MarkPart, MarkShape } from "../../../harness/harness-mark-shape.ts";
 import type { DockAgent } from "./dock-lamp.ts";
 
-export type Mark = { d: string; stroke: string };
+export type Mark = { parts: readonly MarkPart[]; fill: string; transform: string };
 
-const PI: Mark = {
-  d: "M3 4.5h10M6 4.5v8.5M10.5 4.5v6.8q0 1.7 1.8 1.7",
-  stroke: "var(--text-muted)",
-};
+const GRID = 16;
+const INK_SIZE = 12;
 
-/* the glyphs the rest of the app draws, on a 16 unit grid */
+function fitTransform(shape: MarkShape): string {
+  const [x, y, w, h] = shape.viewBox;
+  const scale = INK_SIZE / Math.max(w, h);
+  const dx = (GRID - w * scale) / 2 - x * scale;
+  const dy = (GRID - h * scale) / 2 - y * scale;
+
+  return `translate(${dx.toFixed(3)} ${dy.toFixed(3)}) scale(${scale.toFixed(5)})`;
+}
+
+/* the app's real marks, fitted to a 16 unit grid */
 export function markOf(agent: DockAgent): Mark {
-  return agent === "pi" ? PI : MARK_PATHS[agent];
+  const art = MARK_ART[agent];
+
+  if (art.kind !== "brand") {
+    throw new Error(`dock agent ${agent} has no brand mark`);
+  }
+
+  const fill = art.color === INK ? "var(--text)" : art.color;
+
+  return { parts: art.shape.parts, fill, transform: fitTransform(art.shape) };
 }

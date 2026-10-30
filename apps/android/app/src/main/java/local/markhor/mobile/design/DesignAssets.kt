@@ -58,9 +58,8 @@ private fun markRes(agent: AgentKind): Int = when (agent) {
 
 private fun markTint(agent: AgentKind, colors: DesignColors): Color = when (agent) {
     AgentKind.CLAUDE -> Color(0xFFD97757)
-    AgentKind.CODEX -> colors.text
-    AgentKind.PI -> colors.text
-    AgentKind.OPENCODE, AgentKind.ACP -> colors.muted
+    AgentKind.CODEX, AgentKind.PI, AgentKind.OPENCODE -> colors.text
+    AgentKind.ACP -> colors.muted
     AgentKind.FAKE -> colors.faint
 }
 
