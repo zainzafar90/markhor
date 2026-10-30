@@ -3,11 +3,12 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 import { isRovingKey, rovingIndex } from "../ui/roving-keys.ts";
 import "./pane-header-overflow.css";
 
-export function HeaderOverflow(props: { desktop: boolean; children: ReactNode }): ReactElement {
+export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
   const root = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const narrow = props.desktop;
   const [open, setOpen] = useState(false);
+  /* a chosen action hides the menu without unmounting its dialog */
+  const [picked, setPicked] = useState(false);
 
   useEffect(() => {
     if (!open) {
@@ -29,11 +30,24 @@ export function HeaderOverflow(props: { desktop: boolean; children: ReactNode })
     <details
       ref={root}
       className="header-overflow"
-      data-narrow={narrow || undefined}
-      open={!narrow || open}
-      onToggle={(event) => setOpen(narrow && event.currentTarget.open)}
+      data-picked={picked || undefined}
+      open={open}
+      onToggle={(event) => {
+        /* a nested dialog's toggle must not reset the menu */
+        if (event.target !== event.currentTarget) {
+          return;
+        }
+
+        setOpen(event.currentTarget.open);
+        setPicked(false);
+      }}
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest(".header-action-list button")) {
+          setPicked(true);
+        }
+      }}
       onKeyDown={(event) => {
-        if (!narrow || (event.target instanceof Element && event.target.closest("dialog"))) {
+        if (event.target instanceof Element && event.target.closest("dialog")) {
           return;
         }
 
@@ -78,11 +92,7 @@ export function HeaderOverflow(props: { desktop: boolean; children: ReactNode })
           <circle cx="13" cy="8" r="1.5" fill="currentColor" />
         </svg>
       </summary>
-      <div
-        className="header-action-list"
-        role={narrow ? "group" : undefined}
-        aria-label="Chat actions"
-      >
+      <div className="header-action-list" role="group" aria-label="Chat actions">
         {props.children}
       </div>
     </details>
