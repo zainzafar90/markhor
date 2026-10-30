@@ -174,14 +174,23 @@ time {
 }
 
 .kbd {
-  padding: 0 var(--space-1);
-  border: var(--hairline) solid var(--border-strong);
+  padding: 0 5px;
   border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-2xs);
-  line-height: 16px;
+  font-weight: 500;
+  line-height: 18px;
   white-space: nowrap;
+}
+
+/* inside a button the hint needs no chip */
+.button .kbd {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
 }
 
 .boot-status {
