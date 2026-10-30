@@ -54,6 +54,11 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
     stepDelayMs: 50,
     latencyMs: 40,
     harnesses: ["claude", "codex", "opencode"],
+    acpAgents: [
+      { id: "hermes", label: "Hermes" },
+      { id: "grok", label: "Grok" },
+      { id: "devin", label: "Devin" },
+    ],
   });
 
   if (options.empty) {

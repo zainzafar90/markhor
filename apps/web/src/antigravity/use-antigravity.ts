@@ -15,7 +15,7 @@ function antigravityKey(session: AppSession): readonly unknown[] {
   return familyKey(session.environment.key, "antigravity");
 }
 
-function antigravityQuery(session: AppSession): UseQueryOptions<AntigravityView> {
+export function antigravityQuery(session: AppSession): UseQueryOptions<AntigravityView> {
   return {
     queryKey: antigravityKey(session),
     queryFn: () => apiValue(session, session.api.getAntigravity()),

@@ -22,7 +22,6 @@ export type StepData = {
   adding: boolean;
   summary: readonly SummaryLine[];
   model: FooterModel;
-  showKeys: boolean;
 };
 
 export type StepActions = {
@@ -30,7 +29,6 @@ export type StepActions = {
   onShowTerminal(chatId: string): void;
   onPrimary(action: PrimaryAction): void;
   onLater(): void;
-  onKeysSeen(): void;
 };
 
 export function StepBody(props: {
@@ -84,8 +82,6 @@ export function StepBody(props: {
         <OnboardingDone
           lines={data.summary}
           model={data.model}
-          showKeys={data.showKeys}
-          onSeen={actions.onKeysSeen}
           onPrimary={actions.onPrimary}
           onLater={actions.onLater}
         />

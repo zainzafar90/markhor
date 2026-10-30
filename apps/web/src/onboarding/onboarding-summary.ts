@@ -1,14 +1,11 @@
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
 import type { ThemeScheme } from "../theme/theme-roles.ts";
-import { readyAgents, type Machine } from "./onboarding-agents-model.ts";
+import { foundNames, type Machine } from "./onboarding-agents-model.ts";
 import { planOf, type MachineInfo } from "./onboarding-machines-model.ts";
 
 export type ThemeFacts = { name: string; label: string; scheme: ThemeScheme };
 
 const MODE_LABEL = { system: "System", light: "Light", dark: "Dark" } as const;
-
-const SCHEME_LABEL: Record<ThemeScheme, string> = { light: "Light", dark: "Dark" };
 
 export function lookSummary(choice: ThemeChoice, themes: readonly ThemeFacts[]): string {
   if (choice.kind !== "named") {
@@ -17,7 +14,7 @@ export function lookSummary(choice: ThemeChoice, themes: readonly ThemeFacts[]):
 
   const theme = themes.find((each) => each.name === choice.name);
 
-  return theme ? `${SCHEME_LABEL[theme.scheme]} · ${theme.label}` : choice.name;
+  return theme ? theme.label : choice.name;
 }
 
 function machineNote(info: MachineInfo): string {
@@ -34,18 +31,17 @@ export function machinesSummary(infos: readonly MachineInfo[]): string {
   return infos.map(machineNote).join(", ");
 }
 
+/* a count, never a list; ACP agents count too */
 export function agentsSummary(machines: readonly Machine[]): string {
-  const parts = machines.flatMap((machine) => {
-    const names = readyAgents(machine).map((view) => HARNESS_LABEL[view.harness]);
+  const count = new Set(machines.flatMap(foundNames)).size;
 
-    if (machine.scan.kind === "checking") {
-      return [`Still checking ${machine.label}`];
-    }
+  if (count === 0) {
+    return machines.some((machine) => machine.scan.kind === "checking")
+      ? "Still checking"
+      : "None yet";
+  }
 
-    return names.length === 0 ? [] : [`${names.join(", ")} on ${machine.label}`];
-  });
-
-  return parts.length === 0 ? "None ready yet" : parts.join("; ");
+  return `${count} ${count === 1 ? "agent" : "agents"}`;
 }
 
 export function projectSummary(names: readonly string[], known: boolean): string {

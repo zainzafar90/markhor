@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { dockArt } from "./dock/dock-art.ts";
+import type { DockEntry, LampState } from "./dock/dock-lamp.ts";
 import type { HeroArt } from "./hero-figure.tsx";
 import type { HeroNode } from "./hero-node.ts";
 import { depthOf, fitProjection, iso } from "./iso/iso-projection.ts";
@@ -14,6 +15,16 @@ function text(nodes: readonly HeroNode[]): string {
   return nodes.map((node) => JSON.stringify(node)).join("");
 }
 
+function entries(...lamps: LampState[]): DockEntry[] {
+  const keys = ["claude", "codex", "opencode", "pi"];
+
+  return lamps.map((lamp, index) => ({
+    key: keys[index] ?? "acp:grok",
+    label: `Agent ${index}`,
+    lamp,
+  }));
+}
+
 function assertDrawn(art: HeroArt, parts: number): void {
   const everything = text(art.body) + text(art.over ?? []) + art.silhouette.join("");
 
@@ -22,20 +33,39 @@ function assertDrawn(art: HeroArt, parts: number): void {
 }
 
 test("the dock draws in every lamp state, and the lamp shows the state", () => {
-  const art = dockArt(["ready", "update", "signed-out", "off"]);
+  const art = dockArt(entries("ready", "update", "signed-out", "off"));
 
   assertDrawn(art, 150);
   assert.match(text(art.over ?? []), /"data-lamp":"ready"/);
   assert.match(text(art.over ?? []), /"data-lamp":"amber"/);
-  assert.notEqual(text(art.body), text(dockArt(["ready", "update", "update", "off"]).body));
+  assert.notEqual(text(art.body), text(dockArt(entries("ready", "update", "update", "off")).body));
 });
 
 test("an empty socket has no token and a seated one does", () => {
-  const seated = text(dockArt(["ready", "ready", "ready", "ready"]).body);
-  const empty = text(dockArt(["off", "off", "off", "off"]).body);
+  const seated = text(dockArt(entries("ready", "ready", "ready", "ready")).body);
+  const empty = text(dockArt(entries("off", "off", "off", "off")).body);
 
   assert.match(seated, /data-agent/);
   assert.doesNotMatch(empty, /data-agent/);
+});
+
+test("a configured ACP agent is seated with a dark lamp", () => {
+  const art = dockArt(entries("idle"));
+
+  assert.match(text(art.body), /data-agent/);
+  assert.match(text(art.over ?? []), /"data-lamp":"off"/);
+});
+
+test("the dock draws 1, 4 and 9 keys, wider as keys are added", () => {
+  const widths = [1, 4, 9].map((n) => {
+    const art = dockArt(entries(...Array.from({ length: n }, () => "ready" as const)));
+
+    assertDrawn(art, 20);
+
+    return art.view.w;
+  });
+
+  assert.ok((widths[0] ?? 0) < (widths[1] ?? 0) && (widths[1] ?? 0) < (widths[2] ?? 0));
 });
 
 test("the camera maps the origin to the centre and nearer points sort later", () => {

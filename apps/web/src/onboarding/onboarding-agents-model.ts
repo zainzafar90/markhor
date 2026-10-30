@@ -1,6 +1,7 @@
 import { statusFacts } from "../agents/agent-card-model.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import type { AcpEntry } from "./onboarding-acp-model.ts";
 import { NO_AGENT_REASON } from "./onboarding-copy.ts";
 
 export type MachineScan =
@@ -10,7 +11,13 @@ export type MachineScan =
   /* rescanning keeps the old rows on screen */
   | { kind: "found"; agents: readonly AgentCliView[]; rescanning: boolean };
 
-export type Machine = { key: string; label: string; scan: MachineScan };
+export type Machine = {
+  key: string;
+  label: string;
+  scan: MachineScan;
+  /* ACP agents the machine reports */
+  acp: readonly AcpEntry[];
+};
 
 export type RowAction =
   | { kind: "none" }
@@ -115,6 +122,19 @@ export function installedNames(agents: readonly AgentCliView[]): string[] {
     .map((view) => HARNESS_LABEL[view.harness]);
 }
 
+const NAMED_MAX = 3;
+
+export function foundNames(machine: Machine): string[] {
+  const agents = machine.scan.kind === "found" ? machine.scan.agents : [];
+  const acp = machine.acp.filter((entry) => entry.lamp !== "off").map((entry) => entry.label);
+
+  return [...installedNames(agents), ...acp];
+}
+
+export function foundCount(machine: Machine): number {
+  return foundNames(machine).length;
+}
+
 export function agentsLine(machine: Machine): string {
   const { scan, label } = machine;
 
@@ -129,11 +149,15 @@ export function agentsLine(machine: Machine): string {
       return scan.slow ? `Still checking ${label}…` : `Looking for agents on ${label}…`;
     }
     case "found": {
-      const names = installedNames(scan.agents);
+      const count = foundCount(machine);
 
-      return names.length === 0
-        ? `No agents found on ${label}.`
-        : `Found ${joinNames(names)} on ${label}. Sign in to any you want to use.`;
+      if (count === 0) {
+        return `No agents found on ${label}.`;
+      }
+
+      return count > NAMED_MAX
+        ? `Found ${count} agents on ${label}.`
+        : `Found ${joinNames(foundNames(machine))} on ${label}. Sign in to any you want to use.`;
     }
   }
 }

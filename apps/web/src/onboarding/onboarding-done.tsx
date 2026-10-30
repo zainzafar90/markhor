@@ -1,15 +1,12 @@
 import type { ReactElement } from "react";
 
 import type { FooterModel, PrimaryAction } from "./onboarding-footer.ts";
-import { OnboardingKeysCard } from "./onboarding-keys-card.tsx";
 
 export type SummaryLine = { label: string; value: string };
 
 export function OnboardingDone(props: {
   lines: readonly SummaryLine[];
   model: FooterModel;
-  showKeys: boolean;
-  onSeen(): void;
   onPrimary(action: PrimaryAction): void;
   onLater(): void;
 }): ReactElement {
@@ -25,21 +22,19 @@ export function OnboardingDone(props: {
           </div>
         ))}
       </dl>
-      {props.showKeys && <OnboardingKeysCard onSeen={props.onSeen} />}
       <div className="onboarding-finish">
+        {props.model.later && (
+          <button type="button" className="button onboarding-pill" onClick={props.onLater}>
+            I'll do this later
+          </button>
+        )}
         {primary && (
           <button
             type="button"
-            className="button primary onboarding-wide"
+            className="button primary onboarding-pill"
             onClick={() => props.onPrimary(primary.action)}
           >
             {primary.label}
-            <span className="kbd">↵</span>
-          </button>
-        )}
-        {props.model.later && (
-          <button type="button" className="button quiet" onClick={props.onLater}>
-            I'll do this later
           </button>
         )}
       </div>

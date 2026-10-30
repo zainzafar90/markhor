@@ -1,8 +1,14 @@
-import { INK, MARK_ART } from "../../../harness/harness-mark-paths.ts";
+import { acpAgentOfKey, harnessOfKey } from "../../../harness/harness-choice.ts";
+import { INK, markArt } from "../../../harness/harness-mark-paths.ts";
 import type { MarkPart, MarkShape } from "../../../harness/harness-mark-shape.ts";
-import type { DockAgent } from "./dock-lamp.ts";
 
-export type Mark = { parts: readonly MarkPart[]; fill: string; transform: string };
+export type Mark = {
+  parts: readonly MarkPart[];
+  fill: string;
+  transform: string;
+  /* set for a line glyph, which has no fill */
+  stroke?: string;
+};
 
 const GRID = 16;
 const INK_SIZE = 12;
@@ -16,12 +22,20 @@ function fitTransform(shape: MarkShape): string {
   return `translate(${dx.toFixed(3)} ${dy.toFixed(3)}) scale(${scale.toFixed(5)})`;
 }
 
-/* the app's real marks, fitted to a 16 unit grid */
-export function markOf(agent: DockAgent): Mark {
-  const art = MARK_ART[agent];
+const GLYPH_BOX: MarkShape = { viewBox: [0, 0, GRID, GRID], parts: [] };
 
-  if (art.kind !== "brand") {
-    throw new Error(`dock agent ${agent} has no brand mark`);
+/* the app's real marks on a 16 unit grid; no mark gets the neutral glyph */
+export function markOf(key: string): Mark {
+  const harness = harnessOfKey(key) ?? "acp";
+  const art = markArt(harness, acpAgentOfKey(key));
+
+  if (art.kind === "glyph") {
+    return {
+      parts: [{ d: art.d }],
+      fill: "none",
+      stroke: "var(--text)",
+      transform: fitTransform(GLYPH_BOX),
+    };
   }
 
   const fill = art.color === INK ? "var(--text)" : art.color;

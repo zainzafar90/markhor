@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import type { PrimaryAction } from "./onboarding-footer.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
-import { markKeysSeen } from "./onboarding-keys-seen.ts";
 import { runMode } from "./onboarding-run-mode.ts";
 import { stepAfter, stepBefore, type StepId } from "./onboarding-steps.ts";
 import { onboardingStore } from "./use-onboarding-record.ts";
@@ -23,21 +22,11 @@ export type OnboardingRun = {
   skip(): void;
   primary(action: PrimaryAction): void;
   later(): void;
-  keysSeen(): void;
 };
 
-/* finish implies the keys card was seen */
 function finish(then: () => void): void {
-  onboardingStore.save({ kind: "done", seen: true });
+  onboardingStore.save({ kind: "done" });
   then();
-}
-
-function saveKeysSeen(): void {
-  const record = markKeysSeen(onboardingStore.get());
-
-  if (record !== null) {
-    onboardingStore.save(record);
-  }
 }
 
 export function useOnboardingRun(input: RunInput): OnboardingRun {
@@ -97,6 +86,5 @@ export function useOnboardingRun(input: RunInput): OnboardingRun {
     skip,
     primary,
     later: () => finish(() => undefined),
-    keysSeen: saveKeysSeen,
   };
 }

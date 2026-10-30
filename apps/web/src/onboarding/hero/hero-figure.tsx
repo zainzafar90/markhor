@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, type ReactElement } from "react";
+import { useId, useMemo, useRef, type CSSProperties, type ReactElement } from "react";
 
 import type { HeroNode } from "./hero-node.ts";
 import { HeroNodes } from "./hero-render.tsx";
@@ -17,7 +17,7 @@ export type HeroArt = {
 
 const GLINT_W = 70;
 
-export function HeroFigure(props: { art: HeroArt; className?: string }): ReactElement {
+export function HeroFigure(props: { art: HeroArt; className?: string; style?: CSSProperties }): ReactElement {
   const { art } = props;
   const { view } = art;
   const clip = `hero-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -29,7 +29,7 @@ export function HeroFigure(props: { art: HeroArt; className?: string }): ReactEl
   useHeroLight(targets, view);
 
   return (
-    <div ref={box} className={`hero-figure ${props.className ?? ""}`.trim()}>
+    <div ref={box} className={`hero-figure ${props.className ?? ""}`.trim()} style={props.style}>
       <svg
         className="hero-svg"
         viewBox={`0 0 ${view.w} ${view.h}`}

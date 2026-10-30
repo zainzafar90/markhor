@@ -34,7 +34,8 @@ async function permissionFor(current: Permission): Promise<Permission> {
   }
 }
 
-export function NotifyToggle(): ReactElement {
+/* quiet: skip the native note when a lead already says it */
+export function NotifyToggle(props: { quiet?: boolean }): ReactElement | null {
   const id = useId();
   const [enabled, setEnabled] = useState(() => readNotifyEnabled(deviceStorage()));
   const [permission, setPermission] = useState(browserPermission);
@@ -54,7 +55,7 @@ export function NotifyToggle(): ReactElement {
   }
 
   if (state === "native") {
-    return (
+    return props.quiet === true ? null : (
       <div className="notify-setting">
         <p className="sidebar-note">{NOTE.native}</p>
       </div>

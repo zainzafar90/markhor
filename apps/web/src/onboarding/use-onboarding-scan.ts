@@ -6,6 +6,7 @@ import type { AgentCliList } from "../contract/agent-cli-contract.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import type { Machine } from "./onboarding-agents-model.ts";
 import { planOf, type MachineInfo } from "./onboarding-machines-model.ts";
+import { useOnboardingAcp } from "./use-onboarding-acp.ts";
 import { SLOW_SCAN_MS, scanOf, type QueryFacts } from "./onboarding-scan-model.ts";
 
 type Facts = Pick<QueryFacts, "status" | "agents" | "error">;
@@ -57,6 +58,10 @@ export function useOnboardingScan(infos: readonly MachineInfo[], enabled: boolea
     })),
     combine: factsOf,
   });
+  const acp = useOnboardingAcp(
+    sessions,
+    plans.map((plan) => enabled && plan === "scan"),
+  );
   const slow = useSlow(enabled);
 
   const machines = useMemo(
@@ -71,9 +76,9 @@ export function useOnboardingScan(infos: readonly MachineInfo[], enabled: boolea
           slow,
         });
 
-        return { key: info.key, label: info.label, scan };
+        return { key: info.key, label: info.label, scan, acp: acp[index] ?? [] };
       }),
-    [infos, plans, results, rescanning, slow],
+    [infos, plans, results, acp, rescanning, slow],
   );
 
   function rescan(key: string): void {
