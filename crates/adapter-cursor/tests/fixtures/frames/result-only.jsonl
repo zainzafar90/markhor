@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/work","session_id":"fake-session","model":"Auto","permissionMode":"default"}
+{"type":"result","subtype":"success","duration_ms":10,"duration_api_ms":10,"is_error":false,"result":"Final words","session_id":"fake-session"}

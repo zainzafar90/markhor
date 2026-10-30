@@ -32,6 +32,7 @@ const LISTS: Record<Harness, AgentCommand[]> = {
     command("fix-tests", "Fix failing tests"),
     { name: "skill:pdf", description: null, kind: "skill" },
   ],
+  cursor: [],
   acp: [],
   fake: [],
 };

@@ -81,6 +81,24 @@
       "install_command": "npm install -g @earendil-works/pi-coding-agent",
       "checked_at": "2026-10-26T09:00:00.000Z",
       "update": null
+    },
+    {
+      "harness": "cursor",
+      "status": "ready",
+      "enabled": true,
+      "binary_path": "/Users/zain/.local/bin/cursor-agent",
+      "off_path_at": null,
+      "version": "2025.9.12",
+      "minimum_version": "2025.9.12",
+      "sign_in": "signed_in",
+      "account": null,
+      "providers": [],
+      "fix": null,
+      "update_command": "cursor-agent update",
+      "login_command": "cursor-agent login",
+      "install_command": null,
+      "checked_at": "2026-10-26T09:00:00.000Z",
+      "update": null
     }
   ]
 }

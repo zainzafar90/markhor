@@ -18,6 +18,7 @@ markhor-adapter-claude = { path = "../adapter-claude" }
 markhor-adapter-codex = { path = "../adapter-codex" }
 markhor-adapter-opencode = { path = "../adapter-opencode" }
 markhor-adapter-pi = { path = "../adapter-pi" }
+markhor-adapter-cursor = { path = "../adapter-cursor" }
 axum = { workspace = true }
 base64ct = { workspace = true }
 clap = { workspace = true }

@@ -25,7 +25,7 @@ pub fn default_folder(
         Harness::Claude => default_config_root(env, home),
         Harness::Codex => default_home(env, home),
         Harness::Pi => PiDirs::new(env, None, home).agent,
-        Harness::Opencode | Harness::Acp | Harness::Fake => None,
+        Harness::Opencode | Harness::Cursor | Harness::Acp | Harness::Fake => None,
     }
 }
 

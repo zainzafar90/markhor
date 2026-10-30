@@ -9,6 +9,13 @@ import {
   readRememberedHarness,
   rememberHarness,
 } from "./harness-choice.ts";
+import { MARK_ART } from "./harness-mark-paths.ts";
+
+test("cursor is a named agent with its own mark, and a lone cursor host is chosen", () => {
+  assert.equal(optionLabel("cursor", []), "Cursor");
+  assert.equal(MARK_ART.cursor.kind, "brand");
+  assert.equal(chosenHarness(pickerFor(["cursor"], null)), "cursor");
+});
 
 const blocked = (): Storage => {
   throw new Error("SecurityError");

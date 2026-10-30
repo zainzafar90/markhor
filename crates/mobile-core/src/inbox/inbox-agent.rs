@@ -8,6 +8,7 @@ pub fn agent_kind(harness: Harness) -> AgentKind {
         Harness::Codex => AgentKind::Codex,
         Harness::Opencode => AgentKind::Opencode,
         Harness::Pi => AgentKind::Pi,
+        Harness::Cursor => AgentKind::Cursor,
         Harness::Acp => AgentKind::Acp,
         Harness::Fake => AgentKind::Fake,
     }

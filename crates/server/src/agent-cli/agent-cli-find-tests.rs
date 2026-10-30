@@ -94,3 +94,41 @@ fn an_override_wins_over_path_and_is_never_replaced_by_a_usual_folder() {
 
     assert_eq!(locate(spec, &wrong), Located::OnPath(right_path));
 }
+
+#[test]
+fn cursor_is_found_as_cursor_agent_first_and_as_agent_when_that_is_all_there_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let spec = spec_of(Harness::Cursor).unwrap();
+
+    assert_eq!(locate(spec, &config(&[dir.path()], &[])), Located::Missing);
+
+    let short = install(dir.path(), "agent", 0o755);
+
+    assert_eq!(
+        locate(spec, &config(&[dir.path()], &[])),
+        Located::OnPath(short)
+    );
+
+    let long = install(dir.path(), "cursor-agent", 0o755);
+
+    assert_eq!(
+        locate(spec, &config(&[dir.path()], &[])),
+        Located::OnPath(long)
+    );
+}
+
+#[test]
+fn only_cursor_has_a_second_install_name() {
+    let others = [
+        Harness::Claude,
+        Harness::Codex,
+        Harness::Opencode,
+        Harness::Pi,
+    ];
+
+    assert!(
+        others
+            .iter()
+            .all(|h| spec_of(*h).unwrap().alt_binary.is_none())
+    );
+}

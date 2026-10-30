@@ -80,3 +80,38 @@ pub fn allow_acp_harness(conn: &Connection) -> Result<(), OpError> {
 
     Ok(())
 }
+
+const PATCH_CURSOR_CHECKS: &str = "
+UPDATE sqlite_schema
+SET sql = replace(sql, '''acp'', ''fake''', '''acp'', ''cursor'', ''fake''')
+WHERE type = 'table' AND name IN ('conversations', 'projects');
+";
+
+const PATCHED_CURSOR: &str = "
+SELECT COUNT(*) FROM sqlite_schema
+WHERE type = 'table' AND name IN ('conversations', 'projects') AND sql LIKE '%''cursor''%'
+";
+
+/* v49; widening a CHECK needs no rebuild */
+pub fn allow_cursor_harness(conn: &Connection) -> Result<(), OpError> {
+    let version: i64 = conn.query_row("PRAGMA schema_version", [], |row| row.get(0))?;
+
+    conn.execute_batch("PRAGMA writable_schema = ON")?;
+
+    let patched = conn
+        .execute_batch(PATCH_CURSOR_CHECKS)
+        .and_then(|()| conn.execute_batch(&format!("PRAGMA schema_version = {}", version + 1)));
+
+    conn.execute_batch("PRAGMA writable_schema = OFF")?;
+    patched?;
+
+    let tables: i64 = conn.query_row(PATCHED_CURSOR, [], |row| row.get(0))?;
+
+    if tables != 2 {
+        return Err(OpError::Persistence(
+            "harness checks still refuse cursor after the v49 patch".to_owned(),
+        ));
+    }
+
+    Ok(())
+}

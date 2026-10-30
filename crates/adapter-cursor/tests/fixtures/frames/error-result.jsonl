@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/work","session_id":"fake-session","model":"Claude 4 Sonnet","permissionMode":"default"}
+{"type":"result","subtype":"error","duration_ms":10,"duration_api_ms":10,"is_error":true,"result":"429 rate limit exceeded","session_id":"fake-session"}

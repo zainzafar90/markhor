@@ -52,13 +52,14 @@ private fun markRes(agent: AgentKind): Int = when (agent) {
     AgentKind.CODEX -> R.drawable.mark_codex
     AgentKind.OPENCODE -> R.drawable.mark_opencode
     AgentKind.PI -> R.drawable.mark_pi
+    AgentKind.CURSOR -> R.drawable.mark_cursor
     AgentKind.ACP -> R.drawable.mark_acp
     AgentKind.FAKE -> R.drawable.mark_fake
 }
 
 private fun markTint(agent: AgentKind, colors: DesignColors): Color = when (agent) {
     AgentKind.CLAUDE -> Color(0xFFD97757)
-    AgentKind.CODEX, AgentKind.PI, AgentKind.OPENCODE -> colors.text
+    AgentKind.CODEX, AgentKind.PI, AgentKind.CURSOR, AgentKind.OPENCODE -> colors.text
     AgentKind.ACP -> colors.muted
     AgentKind.FAKE -> colors.faint
 }
@@ -68,6 +69,7 @@ fun agentLabel(agent: AgentKind): String = when (agent) {
     AgentKind.CODEX -> "Codex"
     AgentKind.OPENCODE -> "OpenCode"
     AgentKind.PI -> "Pi"
+    AgentKind.CURSOR -> "Cursor"
     AgentKind.ACP -> "ACP agent"
     AgentKind.FAKE -> "Test agent"
 }

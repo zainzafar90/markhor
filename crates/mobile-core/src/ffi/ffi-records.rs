@@ -21,6 +21,7 @@ pub enum AgentKind {
     Codex,
     Opencode,
     Pi,
+    Cursor,
     Acp,
     Fake,
 }

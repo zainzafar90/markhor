@@ -8,7 +8,7 @@ function mock() {
   return createMockApi({ stepDelayMs: 1 });
 }
 
-test("the mock list reads through the real contract and shows all four statuses", async () => {
+test("the mock list reads through the real contract and shows all four statuses across five agents", async () => {
   const result = await mock().listAgents(false);
 
   assert.equal(result.kind, "ok");
@@ -18,7 +18,7 @@ test("the mock list reads through the real contract and shows all four statuses"
 
     assert.deepEqual(
       again.agents.map((agent) => agent.status),
-      ["ready", "too_old", "signed_out", "not_installed"],
+      ["ready", "too_old", "signed_out", "not_installed", "not_installed"],
     );
   }
 });

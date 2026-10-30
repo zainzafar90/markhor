@@ -82,6 +82,9 @@ pub fn parse_codex(text: &str) -> SignIn {
     SignIn::of(SignInState::SignedIn, how)
 }
 
+#[path = "agent-cli-parse-cursor.rs"]
+mod cursor;
+pub use cursor::parse_cursor;
 #[path = "agent-cli-parse-opencode.rs"]
 mod opencode;
 pub use opencode::parse_opencode;

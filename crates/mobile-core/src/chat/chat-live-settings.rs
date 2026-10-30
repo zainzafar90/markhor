@@ -20,6 +20,7 @@ fn harness(agent: AgentKind) -> Harness {
         AgentKind::Codex => Harness::Codex,
         AgentKind::Opencode => Harness::Opencode,
         AgentKind::Pi => Harness::Pi,
+        AgentKind::Cursor => Harness::Cursor,
         AgentKind::Acp => Harness::Acp,
         AgentKind::Fake => Harness::Fake,
     }

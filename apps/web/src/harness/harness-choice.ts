@@ -6,6 +6,7 @@ export const HARNESS_LABEL: Record<Harness, string> = {
   codex: "Codex",
   opencode: "OpenCode",
   pi: "Pi",
+  cursor: "Cursor",
   acp: "ACP agent",
   fake: "Fake",
 };

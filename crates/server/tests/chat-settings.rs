@@ -30,6 +30,7 @@ async fn codex_starts_off_others_on_and_a_choice_wins() {
         Harness::Codex,
         Harness::Opencode,
         Harness::Pi,
+        Harness::Cursor,
     ]
     .map(|harness| (harness, FakeAdapter::new(Barriers::new())));
     let server = TestServer::start_harnesses(dir.path(), fakes.to_vec());
@@ -40,6 +41,7 @@ async fn codex_starts_off_others_on_and_a_choice_wins() {
         ("codex", Subagents::Off),
         ("opencode", Subagents::On),
         ("pi", Subagents::Off),
+        ("cursor", Subagents::Off),
     ] {
         let id = ConversationId::new_v7();
         let body = json!({ "conversation_id": id, "harness": harness });

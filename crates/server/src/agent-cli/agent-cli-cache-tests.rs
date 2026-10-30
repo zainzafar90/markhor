@@ -5,7 +5,9 @@ use markhor_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
 use markhor_contract::harness::Harness;
 
 use super::{ProbeCache, TTL};
-use crate::agent_cli::spec::CliSpec;
+use crate::agent_cli::spec::{CliSpec, MANAGED};
+
+const AGENTS: usize = MANAGED.len();
 
 fn view(spec: &CliSpec) -> AgentCliView {
     AgentCliView {
@@ -46,12 +48,12 @@ async fn opening_the_page_twice_within_ten_minutes_probes_each_agent_once() {
     let count = AtomicUsize::new(0);
     let start = Instant::now();
 
-    assert_eq!(counted(&cache, start, false, &count).await, 4);
+    assert_eq!(counted(&cache, start, false, &count).await, AGENTS);
     assert_eq!(
         counted(&cache, start + Duration::from_secs(599), false, &count).await,
-        4
+        AGENTS
     );
-    assert_eq!(count.load(Ordering::SeqCst), 4);
+    assert_eq!(count.load(Ordering::SeqCst), AGENTS);
 }
 
 #[tokio::test]
@@ -65,8 +67,8 @@ async fn two_opens_at_the_same_moment_share_one_round_of_probes() {
         counted(&cache, start, false, &count)
     );
 
-    assert_eq!((first, second), (4, 4));
-    assert_eq!(count.load(Ordering::SeqCst), 4);
+    assert_eq!((first, second), (AGENTS, AGENTS));
+    assert_eq!(count.load(Ordering::SeqCst), AGENTS);
 }
 
 #[tokio::test]
@@ -79,7 +81,7 @@ async fn refresh_probes_again_and_so_does_the_eleventh_minute() {
     counted(&cache, start, true, &count).await;
     counted(&cache, start + TTL, false, &count).await;
 
-    assert_eq!(count.load(Ordering::SeqCst), 12);
+    assert_eq!(count.load(Ordering::SeqCst), AGENTS * 3);
 }
 
 #[tokio::test]
@@ -92,5 +94,5 @@ async fn an_invalidated_agent_alone_is_probed_on_the_next_read() {
     cache.invalidate(Harness::Codex);
     counted(&cache, start, false, &count).await;
 
-    assert_eq!(count.load(Ordering::SeqCst), 5);
+    assert_eq!(count.load(Ordering::SeqCst), AGENTS + 1);
 }

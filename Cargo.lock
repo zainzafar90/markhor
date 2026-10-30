@@ -1310,6 +1310,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "markhor-adapter-cursor"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "markhor-adapter-fake"
 version = "0.1.0"
 dependencies = [
@@ -1396,6 +1409,7 @@ dependencies = [
  "markhor-adapter-acp",
  "markhor-adapter-claude",
  "markhor-adapter-codex",
+ "markhor-adapter-cursor",
  "markhor-adapter-fake",
  "markhor-adapter-opencode",
  "markhor-adapter-pi",

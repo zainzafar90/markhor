@@ -38,6 +38,12 @@ pub fn agent_controls(harness: Harness) -> AgentControls {
             native_mode: FullAccess,
             plan: false,
         },
+        /* print mode declines approvals; it cannot ask */
+        Harness::Cursor => AgentControls {
+            modes: &[FullAccess],
+            native_mode: FullAccess,
+            plan: false,
+        },
         Harness::Acp => AgentControls {
             modes: &[Ask, AutoAcceptEdits, FullAccess],
             native_mode: Ask,
@@ -114,6 +120,7 @@ mod tests {
             Harness::Codex,
             Harness::Opencode,
             Harness::Pi,
+            Harness::Cursor,
             Harness::Acp,
             Harness::Fake,
         ];

@@ -122,7 +122,7 @@ pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn parse_harness(text: &str) -> Result<Harness, String> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| format!("{text} is not one of claude, codex, opencode, pi, acp, fake"))
+        .map_err(|_| format!("{text} is not one of claude, codex, opencode, pi, cursor, acp, fake"))
 }
 
 #[cfg(test)]
@@ -148,5 +148,11 @@ mod tests {
     #[test]
     fn no_acp_agents_leaves_the_harness_list_alone() {
         assert_eq!(enabled_harnesses(Vec::new(), false), vec![Harness::Claude]);
+    }
+
+    #[test]
+    fn harness_cursor_is_a_choice_and_an_unknown_name_lists_it() {
+        assert_eq!(parse_harness("cursor"), Ok(Harness::Cursor));
+        assert!(parse_harness("gpt").unwrap_err().contains("cursor"));
     }
 }

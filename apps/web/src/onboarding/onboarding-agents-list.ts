@@ -1,1 +1,1 @@
-export const WELCOME_AGENTS = ["claude", "codex", "opencode", "pi"] as const;
+export const WELCOME_AGENTS = ["claude", "codex", "opencode", "pi", "cursor"] as const;

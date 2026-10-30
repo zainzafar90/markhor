@@ -3,7 +3,14 @@ import { test } from "node:test";
 
 import type { ModelInfo } from "../contract/model-list-contract.ts";
 import type { ModelList } from "../models/model-choices.ts";
+import { AGENT_SUPPORT } from "./agent-controls.ts";
 import { effortChoices, effortOptions } from "./effort-choices.ts";
+
+test("cursor runs full access only, with no plan mode and no effort levels", () => {
+  assert.deepEqual(AGENT_SUPPORT.cursor.modes, ["full_access"]);
+  assert.equal(AGENT_SUPPORT.cursor.plan, false);
+  assert.deepEqual(effortChoices({ kind: "loading" }, "cursor", "default"), { kind: "loading" });
+});
 
 function listed(models: ModelInfo[]): ModelList {
   return {
