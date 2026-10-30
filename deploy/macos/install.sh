@@ -74,6 +74,9 @@ if [[ "$dry_run" != true ]] && launchctl print "$domain/local.zenro" >/dev/null 
   fail "local.zenro is still loaded; stop it first (docs/rename-markhor.md, step 1)"
 fi
 
+[[ ! -e "$HOME/Library/LaunchAgents/local.zenro.plist" ]] ||
+  fail "local.zenro.plist is still enabled; move it aside first (docs/rename-markhor.md, step 1)"
+
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 

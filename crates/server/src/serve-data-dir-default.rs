@@ -5,11 +5,11 @@ pub struct DefaultDataDir {
     pub legacy: bool,
 }
 
+/* existing installs keep ~/.zenro: the database stores paths under it */
 pub fn default_data_dir(home: &Path) -> DefaultDataDir {
-    let current = home.join(".markhor");
     let legacy = home.join(".zenro");
 
-    if !current.exists() && legacy.exists() {
+    if legacy.exists() {
         return DefaultDataDir {
             path: legacy,
             legacy: true,
@@ -17,7 +17,7 @@ pub fn default_data_dir(home: &Path) -> DefaultDataDir {
     }
 
     DefaultDataDir {
-        path: current,
+        path: home.join(".markhor"),
         legacy: false,
     }
 }
@@ -48,7 +48,7 @@ mod tests {
     }
 
     #[test]
-    fn the_markhor_folder_wins_when_both_exist() {
+    fn the_zenro_folder_wins_when_both_exist() {
         let home = tempfile::tempdir().unwrap();
 
         std::fs::create_dir(home.path().join(".zenro")).unwrap();
@@ -56,7 +56,7 @@ mod tests {
 
         let dir = default_data_dir(home.path());
 
-        assert_eq!(dir.path, home.path().join(".markhor"));
-        assert!(!dir.legacy);
+        assert_eq!(dir.path, home.path().join(".zenro"));
+        assert!(dir.legacy);
     }
 }

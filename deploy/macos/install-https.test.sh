@@ -75,6 +75,22 @@ dry_run && status=0 || status=$?
 check "a pin to a missing folder refuses" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out"
 PATH="$original_path"
 
+new_sandbox
+printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\nMARKHOR_CLAUDE_BIN=/opt/claude\nZENRO_CODEX_BIN=/opt/codex\nMARKHOR_PI_BIN=/opt/pi\nMARKHOR_OPENCODE_BIN=/opt/oc\nPATH=/x\n' > "$HOME/.config/markhor/markhor.env"
+dry_run
+for pair in MARKHOR_CLAUDE_BIN:/opt/claude MARKHOR_CODEX_BIN:/opt/codex MARKHOR_PI_BIN:/opt/pi MARKHOR_OPENCODE_BIN:/opt/oc; do
+  check "${pair%%:*} reaches the launchd environment" "grep -q '<key>${pair%%:*}</key><string>${pair#*:}</string>' $tmp/out"
+done
+check "arguments carried settings stay out of the environment" "! grep -q '<key>MARKHOR_\(BIND\|DATA_DIR\|HARNESS_ARGS\|PEER_ARGS\)</key>' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+mkdir -p "$HOME/Library/LaunchAgents"
+touch "$HOME/Library/LaunchAgents/local.zenro.plist"
+dry_run --bind 127.0.0.1:7420 && status=0 || status=$?
+check "an enabled local.zenro.plist refuses" "[ $status -ne 0 ] && grep -q 'local.zenro.plist is still enabled' $tmp/out"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

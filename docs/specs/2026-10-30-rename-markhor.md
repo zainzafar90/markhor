@@ -30,15 +30,15 @@ Paths move with `git mv`; contents change with a case-preserving replace that sk
 - **Hash and id domains**: `zenro-send-again`, `zenro-retry-failed`, `zenro.cmd.v1`, `zenro.submit.v1`, `zenro.steer.v1`, `zenro.send.v1`, `zenro.transfer.v1` and any other string fed to a hash or used to derive an id. Renaming them changes ids, so the same message would get a new id and the run-once guarantee between an old and a new client would break.
 - **Platform identifiers**: the Claude MCP server name `zenro` (saved permission rules match `mcp__zenro__*`); iOS bundle id and Android `applicationId` `local.zenro.mobile`; Keychain service `local.zenro.mobile` / `pairing-v2`; Android vault prefs and key alias; Tauri `identifier` `local.zenro.desktop`. Changing them makes a new app that loses its pairing and stored data. Revisit only with a planned re-pair.
 - **Stored schema tags** read back from disk or the database (`zenro.intake.v1`, `zenro.environments.v1/v2` and the like): readers accept the old spelling forever; writers may switch to the new one only if every reader accepts both.
-- **File names inside the data directory** (database and journal files).
-- **Names no one reads** (never shown to anyone; renaming only risks data): every `localStorage`, `sessionStorage` and IndexedDB key (`zenro.*`, `zenro-*`, `<origin>|zenro.*`), the desktop page bridge `zenro.token` key, iOS `UserDefaults` keys (`zenro.theme`, `zenro.roundness`, `zenro.haptics`), the `__zenro` preview cookie names (both prefixes are still stripped and reserved) and the `zenro.open-chat` push message (pages also accept `markhor.open-chat`). A one-shot web repair copies any `markhor.*` key back to `zenro.*`.
+- **The data folder `~/.zenro`** on existing installs, and the file names inside it: the database stores absolute paths under it (scratch chats, managed accounts), so it never moves.
+- **Names no one reads** (never shown to anyone; renaming only risks data): every `localStorage`, `sessionStorage` and IndexedDB key (`zenro.*`, `zenro-*`, `<origin>|zenro.*`), the desktop page bridge `zenro.token` key, iOS `UserDefaults` keys (`zenro.theme`, `zenro.roundness`, `zenro.haptics`), the `__zenro` preview cookie names (both prefixes are still stripped and reserved) and the `zenro.open-chat` push message (pages also accept `markhor.open-chat`).
 
 ## 3. Compatibility (each with a test)
 
-1. **Data directory**: default `~/.markhor`; if it does not exist and `~/.zenro` does, use `~/.zenro` in place and log it once. `--data-dir` wins.
+1. **Data directory**: default `~/.zenro` if it exists, else `~/.markhor` (logged once when old). `--data-dir` wins; `MARKHOR_DATA_DIR` is an explicit override in the installers.
 2. **Environment variables**: one helper reads `MARKHOR_X`, then `ZENRO_X`. Scripts set the new names.
 3. **Wire**: media parameters (`zenro-worktrees=1`, `zenro-summary=1`) and any header or tag exchanged between server and client: send the new spelling, accept both, so a renamed client works with an old server and the reverse. Contract fields keep serde aliases for the old spelling.
-4. **Browser storage**: keys are frozen (section 2); no migration. A one-shot repair restores keys a renamed build wrote.
+4. **Browser storage**: keys are frozen (section 2); no migration or repair (no browser outside tests ever ran a renamed build).
 5. **Deep links**: register `markhor://` and keep accepting `zenro://` in iOS, Android, desktop and the core's link parser.
 6. **launchd and install scripts**: new installs use label `local.markhor` and binary `markhor`; scripts never stop, unload or overwrite an existing `local.zenro` job.
 
@@ -50,7 +50,7 @@ Paths move with `git mv`; contents change with a case-preserving replace that sk
 
 1. Stop the Mac server: `launchctl bootout gui/$(id -u)/local.zenro`.
 2. Build and install `markhor` to `~/.local/bin/markhor`.
-3. Either keep `~/.zenro` (the new server reads it in place) or move it: `mv ~/.zenro ~/.markhor`.
+3. Keep `~/.zenro` (the new server reads it in place); never move it.
 4. Write `~/Library/LaunchAgents/local.markhor.plist` with the same arguments as `local.zenro.plist` (binary path changed), load it, then remove the old plist.
 5. VPS: stop the service, install the new binary under the new name, update the service unit, keep the data directory, start it.
 6. Phones and desktop keep their pairing (ids unchanged). Reinstall them from the renamed projects when convenient.

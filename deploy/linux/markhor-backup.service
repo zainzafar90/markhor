@@ -4,6 +4,6 @@ Description=Markhor database backup
 [Service]
 Type=oneshot
 EnvironmentFile=-%h/.config/markhor/markhor.env
-ExecStart=/bin/sh -c 'd="${MARKHOR_DATA_DIR:-$HOME/.markhor}"; [ -n "$MARKHOR_DATA_DIR" ] || [ -d "$d" ] || [ ! -d "$HOME/.zenro" ] || d="$HOME/.zenro"; mkdir -p "$d/backups" && "$HOME/.local/bin/markhor" backup --data-dir "$d" --to "$d/backups/markhor-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).db" && find "$d/backups" \( -name "markhor-*.db" -o -name "zenro-*.db" \) -mtime +14 -delete'
+ExecStart=/bin/sh -c 'd="${MARKHOR_DATA_DIR:-$HOME/.markhor}"; [ -n "$MARKHOR_DATA_DIR" ] || [ ! -d "$HOME/.zenro" ] || d="$HOME/.zenro"; mkdir -p "$d/backups" && "$HOME/.local/bin/markhor" backup --data-dir "$d" --to "$d/backups/markhor-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).db" && find "$d/backups" \( -name "markhor-*.db" -o -name "zenro-*.db" \) -mtime +14 -delete'
 # encrypted off-site copy; skips if not configured
 ExecStartPost=%h/.local/bin/markhor-offsite

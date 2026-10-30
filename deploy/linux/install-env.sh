@@ -4,6 +4,8 @@
 #   set_line TEXT KEY VALUE   -> TEXT with the KEY line replaced
 #   setting TEXT KEY          -> value of KEY in TEXT
 #   choose_data_dir PIN       -> sets data_dir; fails on a missing pin or two folders
+#   refuse_old_units          -> fails while any old zenro unit is enabled or active
+#   wait_healthy BIND         -> succeeds once the new service answers 200 on BIND
 
 join_flag() {
   local flag="$1" out=""
@@ -25,9 +27,29 @@ choose_data_dir() {
     data_dir="$1"
   elif [[ -d "$HOME/.markhor" && -d "$HOME/.zenro" ]]; then
     fail "both ~/.markhor and ~/.zenro exist; set MARKHOR_DATA_DIR in $env_file to the one you use"
-  elif [[ -d "$HOME/.zenro" && ! -d "$HOME/.markhor" ]]; then
+  elif [[ -d "$HOME/.zenro" ]]; then
     data_dir="$HOME/.zenro"
   else
     data_dir="$HOME/.markhor"
   fi
+}
+
+refuse_old_units() {
+  local unit
+  for unit in zenro.service zenro-backup.service zenro-backup.timer; do
+    ! systemctl --user is-active --quiet "$unit" ||
+      fail "$unit is still running; stop it first (docs/rename-markhor.md)"
+    ! systemctl --user is-enabled --quiet "$unit" 2>/dev/null ||
+      fail "$unit is still enabled; disable it first (docs/rename-markhor.md)"
+  done
+}
+
+wait_healthy() {
+  local status=""
+  for _ in $(seq 1 50); do
+    status="$(curl -sg -o /dev/null -w '%{http_code}' --max-time 1 "http://$1/" || true)"
+    [[ "$status" == 200 ]] && systemctl --user is-active --quiet markhor.service && return 0
+    sleep 0.2
+  done
+  return 1
 }

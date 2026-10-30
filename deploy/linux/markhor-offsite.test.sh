@@ -57,6 +57,18 @@ MARKHOR_DATA_DIR="$HOME/elsewhere" run
 check "the pinned data folder is used" "grep -q 'uploaded' $tmp/out"
 PATH="$original_path"
 
+new_sandbox; config "$HOME/.config/markhor/offsite.env"
+mkdir -p "$HOME/.zenro/backups"
+touch "$HOME/.zenro/backups/markhor-20260101T000000Z.db"
+run
+check "with only ~/.zenro the default order picks it" "grep -q 'markhor-20260101T000000Z.db' $tmp/out"
+mkdir -p "$HOME/pinned/backups"
+touch "$HOME/pinned/backups/markhor-20260202T000000Z.db"
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/pinned" > "$HOME/.config/markhor/markhor.env"
+run
+check "the service env pin wins over the default order" "grep -q 'markhor-20260202T000000Z.db' $tmp/out"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

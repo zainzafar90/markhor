@@ -27,10 +27,9 @@ fail() { echo "install: $*" >&2; exit 1; }
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer is for Linux"
 command -v systemctl >/dev/null || fail "systemd is required"
-for old_unit in zenro.service zenro-backup.service; do
-  ! systemctl --user is-active --quiet "$old_unit" ||
-    fail "$old_unit is still running; stop it first (docs/rename-markhor.md)"
-done
+# shellcheck source=deploy/linux/install-env.sh
+. "$(dirname "$0")/install-env.sh"
+refuse_old_units
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
@@ -40,9 +39,6 @@ if [[ "$tailscale_https" == true ]]; then
   tailscale serve status >/dev/null 2>&1 ||
     fail "tailscale serve is not allowed for $USER; run once: sudo tailscale set --operator=$USER, then rerun (nothing was changed)"
 fi
-
-# shellcheck source=deploy/linux/install-env.sh
-. "$(dirname "$0")/install-env.sh"
 
 [[ -z "$bind" || "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "--bind $bind must be IP:PORT"
 
@@ -127,12 +123,7 @@ fi
 
 configured_bind="$(setting "$settings" MARKHOR_BIND)"
 
-for _ in $(seq 1 50); do
-  [[ -f "$data_dir/token" ]] && break
-  sleep 0.2
-done
-
-[[ -f "$data_dir/token" ]] ||
+wait_healthy "$configured_bind" ||
   fail "Markhor did not start; see: journalctl --user -u markhor -n 50"
 
 if [[ "$tailscale_https" == true ]]; then

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Renders the launchd agent plist; sourced by install.sh.
 #   render_plist LABEL LOG_FILE SETTINGS PROGRAM [ARG]...
+# SETTINGS lines become environment variables except the four the arguments carry.
 
 xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 
@@ -17,7 +18,7 @@ render_plist() {
   echo '  </array>'
 
   echo '  <key>EnvironmentVariables</key><dict>'
-  printf '%s\n' "$settings" | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | grep -v '^MARKHOR_' |
+  printf '%s\n' "$settings" | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | grep -Ev '^MARKHOR_(DATA_DIR|BIND|HARNESS_ARGS|PEER_ARGS)=' |
     while IFS='=' read -r key value; do
       echo "    <key>$key</key><string>$(xml "$value")</string>"
     done
