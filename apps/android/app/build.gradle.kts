@@ -21,7 +21,7 @@ val copyNotices by tasks.registering(Copy::class) {
 }
 
 android {
-    namespace = "local.zenro.mobile"
+    namespace = "local.markhor.mobile"
     compileSdk = 37
     ndkVersion = ndkRelease
 
