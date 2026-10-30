@@ -7,6 +7,7 @@ import { useEnvironmentStatuses } from "../environments/environments-context.tsx
 import { gitStatusQuery } from "../git/use-git-status.ts";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { useMainView } from "../shell/use-main-view.ts";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { PrDetailView } from "./pr-detail-view.tsx";
 import { setPrTarget, usePrTarget, type PrTarget } from "./pr-target-store.ts";
 
@@ -27,7 +28,6 @@ export function PrPane(props: {
   conversationId: string;
   projectId: string | null;
   envLabel: string;
-  onBack(): void;
   onClose?(): void;
 }): ReactElement {
   const session = useAppSession();
@@ -41,10 +41,7 @@ export function PrPane(props: {
   return (
     <aside className="diff-pane pr-pane" aria-label="Pull request" data-testid="pr-pane">
       <header className="session-panel-head">
-        <button type="button" className="button small quiet" onClick={props.onBack}>
-          ← Session
-        </button>
-        <h2 className="label">Pull request</h2>
+        <PanelTabStrip />
         {projectId && (
           <button
             type="button"

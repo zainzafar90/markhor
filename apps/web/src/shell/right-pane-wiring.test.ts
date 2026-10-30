@@ -9,7 +9,8 @@ function source(path: string): string {
 const MAIN = source("./main-content.tsx");
 const PANE = source("./right-pane.tsx");
 const SESSION = source("../git/session-panel.tsx");
-const CARD = source("../git/changes-card.tsx");
+const TABS = source("./panel-tabs.tsx");
+const DETAILS = source("../details/details-panel.tsx");
 
 test("the main view hands the generic tab opener and closer to the right pane", () => {
   assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
@@ -20,21 +21,21 @@ test("the main view hands the generic tab opener and closer to the right pane", 
 test("the right pane shows the file tree for files and the PR pane for pr", () => {
   assert.match(PANE, /props\.pane === "files"[\s\S]*?<FileTreePane/);
   assert.match(PANE, /props\.pane === "pr"[\s\S]*?<PrPane/);
-  assert.match(PANE, /props\.pane === "panel"[\s\S]*?props\.onOpenTab\("files"\)/);
+  assert.match(TABS, /id: "files"/);
   assert.match(PANE, /props\.pane === "panel"[\s\S]*?props\.onOpenTab\("pr"\)/);
 });
 
 test("the terminal tab uses the generic open and close, not a new callback pair", () => {
   assert.doesNotMatch(MAIN, /openTerminal|closeTerminal/);
   assert.match(PANE, /props\.pane === "terminal"[\s\S]*?<TerminalPane/);
-  assert.match(PANE, /props\.onCloseTab\("terminal"\)/);
-  assert.match(SESSION, /props\.onOpenTab\("terminal"\)/);
+  assert.match(TABS, /id: "terminal"/);
+  assert.match(PANE, /onCloseTab\(pane\)/);
 });
 
-test("the Files button in the session panel calls the opener and the PR chip is passed down", () => {
-  assert.match(SESSION, /onClick=\{props\.onOpenFiles\}[\s\S]*?Files/);
-  assert.match(SESSION, /onOpenPr=\{props\.onOpenPr\}/);
-  assert.match(CARD, /onOpenPr=\{props\.onOpenPr\}/);
+test("one tab strip heads every pane, and the PR chip is passed down", () => {
+  assert.match(PANE, /<PanelTabsContext/);
+  assert.match(SESSION, /<DetailsPanel\s+\{\.\.\.props\}/);
+  assert.match(DETAILS, /onOpenPr=\{props\.onOpenPr\}/);
 });
 
 test("an open drawer makes the right pane inert, not only the main view", () => {

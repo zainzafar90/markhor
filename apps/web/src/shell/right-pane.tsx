@@ -1,7 +1,9 @@
-import { lazy, Suspense, useCallback, useState, type ReactElement } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { SessionPanel } from "../git/session-panel.tsx";
 import { ShellResizeHandle } from "./shell-resize-handle.tsx";
+import { askToLeave } from "../file-editor/file-editor-leave.ts";
+import { PanelTabsContext, type PanelTabId } from "./panel-tabs.tsx";
 import { usePaneFocus } from "./use-pane-focus.ts";
 import type { ReferenceDir } from "../contract/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
@@ -48,8 +50,35 @@ export function RightPane(props: {
     [onOpenTab],
   );
   const addressUsed = useCallback(() => setAddress(null), []);
+  const { pane, onCloseTab } = props;
+  const tabs = useMemo(
+    () => ({
+      pane,
+      select: (id: PanelTabId) => {
+        const go = (): void => {
+          if (id !== "panel") {
+            onOpenTab(id);
+          } else if (pane !== "panel") {
+            onCloseTab(pane);
+          }
+        };
+
+        if (id === pane) {
+          return;
+        }
+
+        if (pane === "files") {
+          void askToLeave().then((leave) => leave && go());
+        } else {
+          go();
+        }
+      },
+    }),
+    [pane, onOpenTab, onCloseTab],
+  );
 
   return (
+    <PanelTabsContext value={tabs}>
     <div ref={root} className="right-pane" data-pane={props.pane} inert={props.inert}>
       <button
         type="button"
@@ -62,7 +91,6 @@ export function RightPane(props: {
           <DiffPane
             conversationId={props.conversationId}
             envLabel={props.workspace.envLabel}
-            onBack={() => props.onCloseTab("diff")}
             onClose={props.onClose}
           />
         )}
@@ -71,7 +99,6 @@ export function RightPane(props: {
             conversationId={props.conversationId}
             projectId={props.workspace.summary?.project_id ?? null}
             envLabel={props.workspace.envLabel}
-            onBack={() => props.onCloseTab("pr")}
             onClose={props.onClose}
           />
         )}
@@ -80,7 +107,6 @@ export function RightPane(props: {
             key={props.conversationId}
             conversationId={props.conversationId}
             references={props.workspace.project?.references ?? NO_REFERENCES}
-            onBack={() => props.onCloseTab("files")}
             onSearchProject={props.onSearchProject}
           />
         )}
@@ -88,7 +114,6 @@ export function RightPane(props: {
           <TerminalPane
             key={props.conversationId}
             conversationId={props.conversationId}
-            onBack={() => props.onCloseTab("terminal")}
             onOpenPreview={openPreview}
           />
         )}
@@ -98,7 +123,6 @@ export function RightPane(props: {
             conversationId={props.conversationId}
             intent={address}
             onIntentUsed={addressUsed}
-            onBack={() => props.onCloseTab("preview")}
           />
         )}
         {props.pane === "panel" && (
@@ -108,7 +132,6 @@ export function RightPane(props: {
             workspace={props.workspace}
             onOpenDiff={() => props.onOpenTab("diff")}
             onOpenPr={() => props.onOpenTab("pr")}
-            onOpenFiles={() => props.onOpenTab("files")}
             onOpenTab={props.onOpenTab}
             onOpenPreview={openPreview}
             onClose={props.onClose}
@@ -117,5 +140,6 @@ export function RightPane(props: {
       </Suspense>
       <ShellResizeHandle kind="panel" />
     </div>
+    </PanelTabsContext>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import "../styles/terminal.css";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { endedLabel, OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
 import { TerminalDevices } from "./terminal-devices.tsx";
 import { TerminalSurface } from "./terminal-surface.tsx";
@@ -79,7 +80,6 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
 /* a login shell per chat, in the chat's folder */
 export function TerminalPane(props: {
   conversationId: string;
-  onBack(): void;
   onOpenPreview(url: string): void;
 }): ReactElement {
   const tabs = useTerminalTabs(props.conversationId);
@@ -95,10 +95,7 @@ export function TerminalPane(props: {
   return (
     <aside className="diff-pane terminal-pane" aria-label="Terminal">
       <header className="session-panel-head">
-        <button type="button" className="button small quiet" onClick={props.onBack}>
-          ← Session
-        </button>
-        <h2 className="label">Terminal</h2>
+        <PanelTabStrip />
       </header>
       <Gate tabs={tabs}>
         <>
