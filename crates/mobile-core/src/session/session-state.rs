@@ -13,7 +13,7 @@ use crate::ffi::ffi_records_inbox::InboxSnapshot;
 use crate::inbox::inbox_card::CardFacts;
 use crate::inbox::inbox_snapshot::split_cards;
 use crate::pair::pair_record::Pairing;
-use crate::session::session_away::AwayState;
+use crate::session::session_away_state::AwayState;
 use crate::session::session_pinned::Cursor;
 use crate::wire::wire_transport::Transport;
 
@@ -47,6 +47,8 @@ pub struct State {
     /* changes only when a pairing starts or ends, not on reconnects */
     pub pairing_gen: u64,
     pub away: AwayState,
+    /* the list came from the server, not the cache */
+    pub list_loaded: bool,
 }
 
 impl State {
@@ -77,10 +79,11 @@ impl State {
             environment_id: None,
             pairing_gen: 0,
             away: AwayState::default(),
+            list_loaded: false,
         }
     }
 
-    pub fn snapshot(&self, now: i64) -> InboxSnapshot {
+    pub fn snapshot(&mut self, now: i64) -> InboxSnapshot {
         let (cards, shelf) = split_cards(&self.chats, &self.facts, now);
 
         InboxSnapshot {
@@ -90,7 +93,7 @@ impl State {
             server_newer: self.server_newer,
             cards,
             shelf,
-            away: self.away.summary(&self.chats),
+            away: self.away.summary(&self.chats, now),
         }
     }
 
@@ -117,6 +120,7 @@ impl State {
         self.updating = false;
         self.server_newer = false;
         self.away = AwayState::default();
+        self.list_loaded = false;
     }
 
     pub fn stop_stream(&mut self) {

@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use zenro_contract::block::ConversationSummary;
 
 use crate::cache::cache_file::{read_json, remove, write_json};
 use crate::ffi::ffi_error::CoreError;
@@ -7,29 +8,39 @@ pub const FILE: &str = "inbox-cache.left.json";
 
 #[derive(Serialize, Deserialize)]
 struct Left {
-    origin: String,
+    pairing_id: String,
     at_ms: i64,
+    chats: Vec<ConversationSummary>,
 }
 
-/* survives the process being killed while away */
-pub fn save(dir: &str, origin: &str, at_ms: i64) -> Result<(), CoreError> {
+/* departure time and the chats as they were; survives the process being killed */
+pub fn save(
+    dir: &str,
+    pairing_id: &str,
+    at_ms: i64,
+    chats: &[ConversationSummary],
+) -> Result<(), CoreError> {
     let left = Left {
-        origin: origin.to_owned(),
+        pairing_id: pairing_id.to_owned(),
         at_ms,
+        chats: chats.to_vec(),
     };
 
     write_json(dir, FILE, &left)
 }
 
 /* read once: the file goes either way */
-pub fn take(dir: &str, origin: &str) -> Result<Option<i64>, CoreError> {
+pub fn take(
+    dir: &str,
+    pairing_id: &str,
+) -> Result<Option<(i64, Vec<ConversationSummary>)>, CoreError> {
     let left = read_json::<Left>(dir, FILE);
 
     remove(dir, FILE)?;
 
     Ok(left?
-        .filter(|each| each.origin == origin)
-        .map(|each| each.at_ms))
+        .filter(|each| each.pairing_id == pairing_id)
+        .map(|each| (each.at_ms, each.chats)))
 }
 
 #[cfg(test)]

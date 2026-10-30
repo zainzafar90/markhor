@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
 use zenro_contract::block::ConversationSummary;
+use zenro_contract::ids::ConversationId;
+use zenro_contract::unix_time::unix_millis;
 
 use crate::ffi::ffi_records_inbox::{AwayReason, AwayStop, AwaySummary, CardStatus};
 use crate::inbox::inbox_card::status_of;
@@ -59,11 +61,35 @@ pub fn summary_of(entries: &[AwayEntry], since: i64, until: i64) -> Option<AwayS
     })
 }
 
+/* when each chat was seen leaving the shelf */
+pub type BackTimes = HashMap<ConversationId, i64>;
+
+fn sort_entries(entries: &mut [AwayEntry]) {
+    entries.sort_by(|a, b| {
+        a.reason
+            .cmp(&b.reason)
+            .then(b.active_at_ms.cmp(&a.active_at_ms))
+    });
+}
+
+/* found entries stay until the walk ends; a newer reading of one replaces it */
+pub fn merge_found(found: &mut Vec<AwayEntry>, fresh: Vec<AwayEntry>) {
+    for entry in fresh {
+        match found.iter_mut().find(|each| each.id == entry.id) {
+            Some(slot) => *slot = entry,
+            None => found.push(entry),
+        }
+    }
+
+    sort_entries(found);
+}
+
 pub fn changed_chats(
     before: &[ConversationSummary],
     after: &[ConversationSummary],
     since: i64,
     until: i64,
+    back_at: &BackTimes,
 ) -> Vec<AwayEntry> {
     let old: HashMap<_, _> = before
         .iter()
@@ -74,7 +100,8 @@ pub fn changed_chats(
         .filter_map(|chat| {
             let previous = old.get(&chat.conversation_id).copied();
             let active = activity_ms(chat).unwrap_or(0);
-            let reason = reason_of(chat, previous, active, since, until)?;
+            let back = back_at.get(&chat.conversation_id).copied();
+            let reason = reason_of(chat, previous, active, (since, until), back)?;
 
             Some(AwayEntry {
                 id: chat.conversation_id.to_string(),
@@ -84,21 +111,26 @@ pub fn changed_chats(
         })
         .collect();
 
-    entries.sort_by(|a, b| {
-        a.reason
-            .cmp(&b.reason)
-            .then(b.active_at_ms.cmp(&a.active_at_ms))
-    });
+    sort_entries(&mut entries);
 
     entries
+}
+
+/* a timed wake is known exactly; a manual one only when it was seen */
+fn returned_at(old: &ConversationSummary, seen: Option<i64>) -> Option<i64> {
+    seen.or_else(|| {
+        let until = old.marks.snooze.as_ref()?.until.as_deref()?;
+
+        unix_millis(until)
+    })
 }
 
 fn reason_of(
     chat: &ConversationSummary,
     previous: Option<&ConversationSummary>,
     active: i64,
-    since: i64,
-    until: i64,
+    (since, until): (i64, i64),
+    seen_back: Option<i64>,
 ) -> Option<AwayReason> {
     if active > since && active <= until {
         let reason = match status_of(chat) {
@@ -120,6 +152,8 @@ fn reason_of(
     previous
         .filter(|old| is_snoozed(&old.marks, old.output_seq, since))
         .filter(|_| !is_snoozed(&chat.marks, chat.output_seq, until))
+        .and_then(|old| returned_at(old, seen_back))
+        .filter(|at| *at > since && *at <= until)
         .map(|_| AwayReason::Back)
 }
 

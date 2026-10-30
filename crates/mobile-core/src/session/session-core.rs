@@ -14,7 +14,9 @@ use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_traits::CredentialVault;
 use crate::pair::pair_record::Pairing;
 use crate::session::session_deliveries::Deliveries;
+use crate::session::session_gate::settle_loop;
 pub use crate::session::session_pinned::{Cursor, Pinned};
+use crate::session::session_shared_lock::shared_lock;
 use crate::session::session_state::State;
 use crate::wire::wire_http::build_client;
 use crate::wire::wire_transport::Transport;
@@ -42,7 +44,7 @@ pub struct Session {
     pub(crate) sinks: Mutex<Vec<std::sync::Weak<crate::chat::chat_ctx::ChatCtx>>>,
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
-    pub(crate) pairing_lock: Mutex<()>,
+    pub(crate) pairing_lock: Arc<Mutex<()>>,
     /* a wipe is owed but its marker could not be written */
     pub(crate) owed_in_memory: AtomicBool,
     pub(crate) demo: bool,
@@ -51,21 +53,6 @@ pub struct Session {
     pub(crate) gate: Arc<tokio::sync::RwLock<()>>,
     #[cfg(test)]
     pub(crate) hold_after_gate: Mutex<Option<Arc<crate::session::session_hook::Hold>>>,
-}
-
-async fn settle_loop(
-    session: std::sync::Weak<Session>,
-    mut bumps: tokio::sync::mpsc::UnboundedReceiver<()>,
-) {
-    while bumps.recv().await.is_some() {
-        let Some(session) = session.upgrade() else {
-            return;
-        };
-        let gate = Arc::clone(&session.gate);
-        let _write = gate.write().await;
-
-        session.lock().apply_bump();
-    }
 }
 
 pub fn stale_pairing() -> CoreError {
@@ -92,7 +79,7 @@ impl Session {
             notifier,
             handle,
             vault,
-            vault_gate: Arc::default(),
+            vault_gate: shared_lock(&options.cache_dir, "vault"),
             cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
             drafts: DraftStore::new(options.cache_dir.clone()),
             outbox: OutboxStore::new(options.cache_dir.clone()),
@@ -100,9 +87,9 @@ impl Session {
             new_chat: Mutex::default(),
             chat_cache: ChatCache::new(options.cache_dir.clone()),
             sinks: Mutex::default(),
+            pairing_lock: shared_lock(&options.cache_dir, "pairing"),
             options,
             refresh_armed: AtomicBool::new(false),
-            pairing_lock: Mutex::new(()),
             owed_in_memory: AtomicBool::new(false),
             demo: client.is_none(),
             client,

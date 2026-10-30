@@ -24,13 +24,12 @@ import local.zenro.mobile.core.ZenroClient
 import local.zenro.mobile.pair.PairVault
 
 /* owns the Rust client; republishes its snapshots as flows on main */
-class ZenroModel(private val app: Application) : ClientListener {
+class ZenroModel(internal val app: Application) : ClientListener {
     private val main = Handler(Looper.getMainLooper())
     private val scope = MainScope()
     private var client: ZenroClient? = null
-    private var unpairedByUser = false
-    private var lastConnection = ConnectionState.CONNECTING
-    private var hadPairing = false
+    private val connectionNotice = ConnectionNotice()
+    private var lastPairing: String? = null
 
     val settings = ZenroSettings(app)
     val chatTarget = MutableStateFlow<String?>(null)
@@ -63,6 +62,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
         try {
             client = if (options.demo) ZenroClient.demo(this) else ZenroClient(clientConfig(app), PairVault(app), this)
+            lastPairing = client?.pairingId()
         } catch (error: CoreException) {
             logFailure("start", error)
             startState.value = userText(error)
@@ -71,7 +71,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     fun resume() {
         client?.resume()
-        hadPairing = hadPairing || client?.pairedHost() != null
+        connectionNotice.sawPairing(client?.pairedHost() != null)
         pullAll()
         scope.launch { refresh() }
     }
@@ -80,10 +80,9 @@ class ZenroModel(private val app: Application) : ClientListener {
         client?.suspend()
     }
 
-    /* demo only: pretend a long break */
-    fun demoAway(minutes: UInt) {
-        client?.demoAway(minutes)
-    }
+    fun pairingId(): String? = client?.pairingId()
+
+    internal val core: ZenroClient? get() = client
 
     /* listener thread is the core's, so hop to main before reading */
     override fun onChange(scope: ChangeScope) {
@@ -136,7 +135,7 @@ class ZenroModel(private val app: Application) : ClientListener {
     fun unpair(): Result<Unit> {
         val held = client ?: return Result.failure(IllegalStateException("not started"))
 
-        unpairedByUser = true
+        connectionNotice.leftByChoice()
 
         return try {
             held.unpair()
@@ -169,6 +168,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
         if (scope == ChangeScope.CONNECTION) {
             noteConnection(held.connectionState())
+            notePairing(held)
         }
 
         /* usage rides along with refreshes that only announce the inbox */
@@ -176,22 +176,25 @@ class ZenroModel(private val app: Application) : ClientListener {
         usageState.value = held.usageIsland()
     }
 
-    /* a 401 returns to pair; leaving by choice shows no notice */
-    private fun noteConnection(next: ConnectionState) {
-        val previous = lastConnection
+    /* a new or ended pairing leaves nothing of the old one on screen */
+    private fun notePairing(held: ZenroClient) {
+        val current = held.pairingId()
 
-        lastConnection = next
-
-        if (showUnpairedNotice(next, hadPairing || previous.isPaired(), unpairedByUser)) {
-            noticeState.value = userText(CoreException.Unpaired())
+        if (current == lastPairing) {
+            return
         }
 
-        if (next == ConnectionState.UNPAIRED) {
-            hadPairing = false
-        } else {
-            noticeState.value = null
-            unpairedByUser = false
-            hadPairing = hadPairing || previous.isPaired() || client?.pairedHost() != null
+        lastPairing = current
+        clearAttention(app)
+        catchUp.reset()
+        cancelAttentionChecks(app)
+    }
+
+    private fun noteConnection(next: ConnectionState) {
+        when (connectionNotice.note(next, client?.pairedHost() != null)) {
+            NoticeChange.SHOW -> noticeState.value = userText(CoreException.Unpaired())
+            NoticeChange.CLEAR -> noticeState.value = null
+            NoticeChange.KEEP -> Unit
         }
     }
 }

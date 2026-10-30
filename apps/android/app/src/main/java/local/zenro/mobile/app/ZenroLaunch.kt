@@ -33,9 +33,9 @@ fun pairLinkOf(intent: Intent?): String? {
     return if (data.scheme == "zenro" && data.host == "pair") data.toString() else null
 }
 
-/* zenro://chat/<id> opens that chat in-app */
-fun chatLinkOf(intent: Intent?): String? {
+/* zenro://chat/<id>?p=<pairing> opens that chat, only for that pairing */
+fun chatLinkOf(intent: Intent?, currentPairing: String?): String? {
     val data = intent?.data ?: return null
 
-    return if (data.scheme == "zenro" && data.host == "chat") data.path.orEmpty().trim('/').takeIf { it.isNotEmpty() && '/' !in it } else null
+    return if (data.scheme == "zenro" && data.host == "chat") chatIdFor(data.toString(), currentPairing) else null
 }

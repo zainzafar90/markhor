@@ -1,6 +1,9 @@
+use std::sync::Arc;
+
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_ask::AllowBlock;
 use crate::inbox::inbox_ask::allow_rule;
+use crate::session::session_core::Session;
 use crate::session::session_state::State;
 
 impl State {
@@ -48,6 +51,21 @@ impl State {
         self.connection == ConnectionState::Connected
             && !self.needs_bump
             && shown_on == Some(self.link)
+    }
+}
+
+pub(crate) async fn settle_loop(
+    session: std::sync::Weak<Session>,
+    mut bumps: tokio::sync::mpsc::UnboundedReceiver<()>,
+) {
+    while bumps.recv().await.is_some() {
+        let Some(session) = session.upgrade() else {
+            return;
+        };
+        let gate = Arc::clone(&session.gate);
+        let _write = gate.write().await;
+
+        session.lock().apply_bump();
     }
 }
 

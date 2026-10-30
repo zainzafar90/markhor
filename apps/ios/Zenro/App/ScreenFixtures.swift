@@ -53,14 +53,17 @@ enum ScreenFixtures {
         }
     }
 
-    /* asks permission, then delivers the real notice in four seconds */
+    /* asks permission, then runs a check and delivers its notice in four seconds */
     private static func notifyFixture(_ root: RootViewController) {
-        let failed = root.model.snapshot.cards.first { $0.status == .failed }
-        let alerts = failed.map { [AttentionAlert(id: $0.id, title: $0.title, failed: true)] } ?? []
+        let client = root.model.client
 
         Task {
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
-            await AttentionNotices.post(alerts, after: 4)
+
+            let alerts = ((try? await client.backgroundCheck()) ?? []).filter(\.failed)
+            let accepted = await AttentionNotices.post(alerts, after: 4)
+
+            _ = accepted.first.map { client.confirmTold(pairingId: $0.pairingId, keys: accepted.map(\.key)) }
         }
     }
 

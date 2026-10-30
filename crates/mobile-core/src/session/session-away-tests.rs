@@ -1,38 +1,8 @@
 use super::*;
-use crate::inbox::inbox_kit::{MINUTE, NOW, unread, waiting};
+use crate::cache::cache_away;
+use crate::inbox::inbox_kit::NOW;
+use crate::session::session_check_kit::{MemVault, client, pairing, save_pairing, stub};
 use crate::session::session_demo_kit::demo;
-
-#[test]
-fn thirty_minutes_away_opens_a_window_and_less_does_not() {
-    let chats = [waiting(4), unread(9)];
-    let mut state = AwayState::default();
-
-    state.leave(NOW - 29 * MINUTE, &[]);
-    assert!(!state.come_back(NOW, None));
-    assert!(state.summary(&chats).is_none());
-
-    state.leave(NOW - 134 * MINUTE, &[]);
-    assert!(state.come_back(NOW, None));
-
-    let summary = state.summary(&chats).unwrap();
-
-    assert_eq!(summary.label, "2h 14m");
-    assert_eq!(summary.stops.len(), 2);
-}
-
-#[test]
-fn the_first_leave_wins_and_a_killed_app_can_restore_it() {
-    let mut state = AwayState::default();
-
-    assert_eq!(state.leave(NOW - 60 * MINUTE, &[]), NOW - 60 * MINUTE);
-    assert_eq!(state.leave(NOW - 10 * MINUTE, &[]), NOW - 60 * MINUTE);
-    assert!(state.come_back(NOW, None));
-
-    let mut cold = AwayState::default();
-
-    assert!(cold.come_back(NOW, Some((NOW - 90 * MINUTE, Vec::new()))));
-    assert!(!AwayState::default().come_back(NOW, None));
-}
 
 #[tokio::test]
 async fn demo_away_shows_a_row_and_done_clears_it() {
@@ -41,10 +11,7 @@ async fn demo_away_shows_a_row_and_done_clears_it() {
     assert!(session.lock().snapshot(NOW).away.is_none());
     session.fake_away(134);
 
-    let away = session
-        .lock()
-        .snapshot(crate::session::session_clock::now_ms())
-        .away;
+    let away = session.lock().snapshot(now_ms()).away;
 
     assert_eq!(
         away.as_ref().map(|each| each.label.as_str()),
@@ -53,4 +20,48 @@ async fn demo_away_shows_a_row_and_done_clears_it() {
     assert!(away.is_some_and(|each| !each.stops.is_empty()));
     session.dismiss_away();
     assert!(session.lock().snapshot(NOW).away.is_none());
+}
+
+fn chat_at(ago_minutes: i64, seq: u64) -> zenro_contract::block::ConversationSummary {
+    let mut each = crate::inbox::inbox_kit::chat(0);
+
+    each.output_seq = seq;
+    each.marks.seen_seq = seq;
+    each.last_activity_at =
+        zenro_contract::usage_limits::rfc3339_from_unix(now_ms() / 1_000 - ago_minutes * 60)
+            .unwrap();
+
+    each
+}
+
+#[tokio::test]
+async fn a_killed_app_compares_against_the_chats_saved_at_departure() {
+    let dir = tempfile::tempdir().unwrap();
+    let vault = std::sync::Arc::new(MemVault::default());
+    let paired = pairing("https://a.test");
+    let (script, _) = stub(None);
+    let session = client(dir.path(), &vault, &paired, script);
+    let path = dir.path().to_str().unwrap();
+    let before = chat_at(100, 10);
+    let mut after = before.clone();
+
+    save_pairing(&vault, &paired);
+    cache_away::save(path, &paired.pairing_id, now_ms() - 90 * 60_000, &[before]).unwrap();
+    after.output_seq = 11;
+    after.marks.seen_seq = 11;
+    after.last_activity_at = chat_at(50, 11).last_activity_at;
+    session.lock().chats = vec![after];
+    session.note_return();
+
+    let away = session.lock().snapshot(now_ms()).away;
+
+    assert_eq!(away.map(|each| each.stops.len()), Some(1));
+}
+
+#[tokio::test]
+async fn input_right_after_start_opens_nothing() {
+    let session = demo().await;
+
+    session.note_input();
+    assert!(session.lock().snapshot(now_ms()).away.is_none());
 }
