@@ -10,11 +10,12 @@ import {
 } from "./onboarding-look-model.ts";
 
 const DUSK = { ...DARK_THEME, name: "dusk", label: "Dusk" };
+const MARKHOR = { ...DARK_THEME, name: "markhor", label: "Markhor" };
 
-test("the theme options are system, Paper, Night, then each featured theme", () => {
-  const labels = themeOptions([DUSK]).map((option) => option.label);
+test("the theme options lead with Markhor, then system, Paper, Night, Dusk", () => {
+  const labels = themeOptions([DUSK, MARKHOR]).map((option) => option.label);
 
-  assert.deepEqual(labels, ["System", "Paper", "Night", "Dusk"]);
+  assert.deepEqual(labels, ["Markhor", "System", "Paper", "Night", "Dusk"]);
 });
 
 test("each option applies the choice the theme store knows", () => {

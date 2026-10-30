@@ -28,19 +28,81 @@
     </script>
     <script id="theme-boot">
       /* before first paint; theme-choice.ts writes this record */
+      /* fresh device: markhor; a test pins it to theme-named.ts */
+      var FRESH = {
+        name: "markhor",
+        scheme: "dark",
+        colors: {
+          "bg": "#0b0a0b",
+          "bg-sidebar": "#0c1211",
+          "bg-rail": "#090e0d",
+          "bg-raised": "#0f1a18",
+          "bg-subtle": "#1b1a1b",
+          "bg-hover": "#1e1d1d",
+          "bg-active": "#292929",
+          "bg-user": "#171616",
+          "border": "#222222",
+          "border-strong": "#353434",
+          "code-bg": "#0c0e0e",
+          "code-inline-bg": "#201f20",
+          "tone-blue": "#7aa8f0",
+          "tone-amber": "#f0c060",
+          "tone-orange": "#f1a671",
+          "tone-red": "#f28b82",
+          "tone-green": "#93d36b",
+          "tone-gray": "#8c928d",
+          "tone-blue-bg": "#1d2330",
+          "tone-amber-bg": "#302719",
+          "tone-red-bg": "#301f1e",
+          "tone-green-bg": "#212a1a",
+          "syntax-addition-bg": "#212a1a",
+          "syntax-deletion-bg": "#301f1e",
+          "accent": "#5ce0c0",
+          "accent-text": "#0b0a0b",
+          "accent-tint": "#5ce0c0",
+          "focus": "#5ce0c0",
+          "selection": "#5ce0c04d",
+          "scrollbar-thumb": "#f5f5f029",
+          "backdrop": "#0000008c",
+          "shadow": "#00000080",
+          "text": "#f5f5f0",
+          "text-muted": "#b3b8b2",
+          "text-faint": "#8c928d",
+          "syntax-keyword": "#5ce0c0",
+          "syntax-string": "#a8d98a",
+          "syntax-number": "#f0b27a",
+          "syntax-comment": "#7f8a86",
+          "syntax-title": "#7aa8f0",
+          "syntax-type": "#c3a6f0",
+          "syntax-attr": "#e8c880",
+        },
+      };
+
+      function paint(root, vars) {
+        root.setAttribute("data-theme", vars.scheme);
+
+        for (var role in vars.colors) {
+          if (/^[a-z-]+$/.test(role) && /^#[0-9a-f]{6,8}$/.test(vars.colors[role])) {
+            root.style.setProperty("--" + role, vars.colors[role]);
+          }
+        }
+      }
+
       try {
         var raw = localStorage.getItem("markhor.theme") || "";
         /* a bare string predates the record */
         var saved =
-          raw.charAt(0) === "{"
-            ? JSON.parse(raw)
-            : {
-                choice: raw,
-                vars:
-                  raw.indexOf("named:") === 0
-                    ? JSON.parse(localStorage.getItem("markhor.theme-vars") || "null")
-                    : null,
-              };
+          raw === ""
+            ? { choice: "named:markhor", vars: FRESH }
+            : raw.charAt(0) === "{"
+              ? JSON.parse(raw)
+              : {
+                  choice: raw,
+                  vars:
+                    raw.indexOf("named:") === 0
+                      ? JSON.parse(localStorage.getItem("markhor.theme-vars") || "null")
+                      : null,
+                };
         var choice = saved && typeof saved.choice === "string" ? saved.choice : "";
         var vars = saved && saved.vars;
         var root = document.documentElement;
@@ -49,17 +111,12 @@
           root.setAttribute("data-theme", choice);
         } else if (choice.indexOf("named:") === 0) {
           if (vars && vars.name === choice.slice(6) && /^(light|dark)$/.test(vars.scheme)) {
-            root.setAttribute("data-theme", vars.scheme);
-
-            for (var role in vars.colors) {
-              if (/^[a-z-]+$/.test(role) && /^#[0-9a-f]{6,8}$/.test(vars.colors[role])) {
-                root.style.setProperty("--" + role, vars.colors[role]);
-              }
-            }
+            paint(root, vars);
           }
         }
       } catch (error) {
         console.warn("theme: boot script could not apply the saved theme", error);
+        paint(document.documentElement, FRESH);
       }
     </script>
   </head>

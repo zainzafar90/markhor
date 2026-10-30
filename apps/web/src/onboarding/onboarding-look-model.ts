@@ -1,5 +1,5 @@
 import { DARK_THEME, LIGHT_THEME } from "../theme/theme-builtins.ts";
-import type { ThemeChoice } from "../theme/theme-choice.ts";
+import { DEFAULT_THEME_NAME, type ThemeChoice } from "../theme/theme-choice.ts";
 import type { Roundness } from "../theme/roundness-store.ts";
 import type { Theme } from "../theme/theme-roles.ts";
 
@@ -40,7 +40,11 @@ export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
     };
   });
 
+  const isDefault = (option: ThemeOption): boolean =>
+    option.choice.kind === "named" && option.choice.name === DEFAULT_THEME_NAME;
+
   return [
+    ...named.filter(isDefault),
     {
       key: "system",
       choice: { kind: "system" },
@@ -62,7 +66,7 @@ export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
       sub: "dark",
       shows: { kind: "one", theme: DARK_THEME },
     },
-    ...named,
+    ...named.filter((option) => !isDefault(option)),
   ];
 }
 

@@ -12,10 +12,18 @@ export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
 /* one record; index.html boot script reads it */
 export const THEME_STORAGE_KEY = "markhor.theme";
 
+export const DEFAULT_THEME_NAME = "markhor";
+
 const SYSTEM: ThemeChoice = { kind: "system" };
+const DEFAULT: ThemeChoice = { kind: "named", name: DEFAULT_THEME_NAME };
 
 export function parseThemeChoice(raw: string | null): ThemeChoice {
-  if (raw === null || raw === "system") {
+  /* nothing saved: a fresh device */
+  if (raw === null || raw === "") {
+    return DEFAULT;
+  }
+
+  if (raw === "system") {
     return SYSTEM;
   }
 
@@ -56,7 +64,7 @@ export function readThemeChoice(storage: ThemeStorage | null): ThemeChoice {
     return parseSavedChoice(storage?.getItem(THEME_STORAGE_KEY) ?? null);
   } catch (error) {
     console.warn("theme: could not read the saved choice", error);
-    return SYSTEM;
+    return DEFAULT;
   }
 }
 
