@@ -6,9 +6,9 @@ import type { ModelList } from "../models/model-choices.ts";
 import { AGENT_SUPPORT } from "./agent-controls.ts";
 import { effortChoices, effortOptions } from "./effort-choices.ts";
 
-test("cursor runs full access only, with no plan mode and no effort levels", () => {
+test("cursor runs full access only, with plan mode and no effort levels", () => {
   assert.deepEqual(AGENT_SUPPORT.cursor.modes, ["full_access"]);
-  assert.equal(AGENT_SUPPORT.cursor.plan, false);
+  assert.equal(AGENT_SUPPORT.cursor.plan, true);
   assert.deepEqual(effortChoices({ kind: "loading" }, "cursor", "default"), { kind: "loading" });
 });
 

@@ -77,3 +77,24 @@ fn a_result_without_a_start_still_pairs_the_call() {
     assert!(matches!(events[1], AdapterEvent::ToolCall { .. }));
     assert!(matches!(events[2], AdapterEvent::ToolResult { .. }));
 }
+
+#[test]
+fn thinking_streams_but_is_not_output_the_agent_may_have_acted_on() {
+    let mut normalizer = Normalizer::default();
+    let think = r#"{"type":"thinking","subtype":"delta","text":"hm","session_id":"s1"}"#;
+    let events = feed(&mut normalizer, &[INIT, think]);
+
+    assert_eq!(events[1], AdapterEvent::ReasoningDelta("hm".into()));
+    assert!(!normalizer.saw_output);
+}
+
+#[test]
+fn a_result_with_usage_sends_it_and_one_without_sends_none() {
+    let counted = r#"{"type":"result","subtype":"success","is_error":false,"result":"Hi","session_id":"s1","usage":{"inputTokens":5,"outputTokens":2,"cacheReadTokens":7,"cacheWriteTokens":0}}"#;
+    let is_usage = |event: &AdapterEvent| matches!(event, AdapterEvent::Usage(_));
+    let with = feed(&mut Normalizer::default(), &[INIT, SAID, counted]);
+    let without = feed(&mut Normalizer::default(), &[INIT, SAID, RESULT]);
+
+    assert!(with.iter().any(is_usage));
+    assert!(!without.iter().any(is_usage));
+}

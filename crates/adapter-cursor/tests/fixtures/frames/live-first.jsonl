@@ -1,0 +1,9 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/work","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","model":"Auto","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Reply with exactly: first."}]},"session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390362784}
+{"type":"thinking","subtype":"delta","text":" user wants me to reply","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390362797}
+{"type":"thinking","subtype":"delta","text":" with exactly \"first","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390362811}
+{"type":"thinking","subtype":"delta","text":".\"","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390362844}
+{"type":"thinking","subtype":"completed","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390362844}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"first."}]},"session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f"}
+{"type":"result","subtype":"success","duration_ms":3719,"duration_api_ms":3719,"is_error":false,"result":"first.","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","request_id":"35f90e67-ca3e-4f70-8ead-70e86187bc09","usage":{"inputTokens":11484,"outputTokens":38,"cacheReadTokens":3968,"cacheWriteTokens":0}}

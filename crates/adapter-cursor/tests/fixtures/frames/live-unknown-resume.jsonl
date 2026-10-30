@@ -1,0 +1,8 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/work","session_id":"00000000-0000-4000-8000-000000000000","model":"Auto","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"hi"}]},"session_id":"00000000-0000-4000-8000-000000000000"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"00000000-0000-4000-8000-000000000000","timestamp_ms":1793390380639}
+{"type":"thinking","subtype":"delta","text":" user sent a greeting","session_id":"00000000-0000-4000-8000-000000000000","timestamp_ms":1793390380651}
+{"type":"thinking","subtype":"delta","text":".","session_id":"00000000-0000-4000-8000-000000000000","timestamp_ms":1793390380669}
+{"type":"thinking","subtype":"completed","session_id":"00000000-0000-4000-8000-000000000000","timestamp_ms":1793390380669}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Hi — what are you working on?"}]},"session_id":"00000000-0000-4000-8000-000000000000"}
+{"type":"result","subtype":"success","duration_ms":3118,"duration_api_ms":3118,"is_error":false,"result":"Hi — what are you working on?","session_id":"00000000-0000-4000-8000-000000000000","request_id":"1712b7f7-607a-4482-b05d-77473de407c7","usage":{"inputTokens":10650,"outputTokens":34,"cacheReadTokens":3968,"cacheWriteTokens":0}}

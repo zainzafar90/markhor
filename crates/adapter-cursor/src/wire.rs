@@ -1,5 +1,8 @@
+use markhor_contract::usage::TokenCounts;
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::Value;
+
+use crate::cursor_usage::counts_of;
 
 /* one stream-json line: Cursor's `type` and `subtype` fields */
 #[derive(Debug, Clone, PartialEq)]
@@ -11,11 +14,29 @@ pub struct Frame {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Kind {
-    Init { model: String },
-    Assistant { text: String },
-    ToolStarted { id: String, tool: Value },
-    ToolDone { id: String, tool: Value },
-    Result { is_error: bool, text: String },
+    Init {
+        model: String,
+    },
+    Assistant {
+        text: String,
+    },
+    /* a reasoning delta; the completed marker is Ignored */
+    Thinking {
+        text: String,
+    },
+    ToolStarted {
+        id: String,
+        tool: Value,
+    },
+    ToolDone {
+        id: String,
+        tool: Value,
+    },
+    Result {
+        is_error: bool,
+        text: String,
+        usage: Option<TokenCounts>,
+    },
     /* user echo and kinds this adapter does not read */
     Ignored,
 }
@@ -35,6 +56,9 @@ pub fn parse_frame(line: &str) -> Option<Frame> {
         ("assistant", _) => Kind::Assistant {
             text: assistant_text(&body),
         },
+        ("thinking", "delta") => Kind::Thinking {
+            text: text_at(&body, "/text").to_owned(),
+        },
         ("tool_call", "started") => Kind::ToolStarted {
             id: text_at(&body, "/call_id").to_owned(),
             tool: body["tool_call"].clone(),
@@ -46,6 +70,7 @@ pub fn parse_frame(line: &str) -> Option<Frame> {
         ("result", subtype) => Kind::Result {
             is_error: body["is_error"].as_bool().unwrap_or(false) || subtype != "success",
             text: result_text(&body),
+            usage: counts_of(&body),
         },
         _ => Kind::Ignored,
     };

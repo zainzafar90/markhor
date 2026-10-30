@@ -1,8 +1,13 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use markhor_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use markhor_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeError, ProbeReply, TurnHandle, TurnRequest,
+    probe_answer,
+};
+use markhor_contract::model_list::ProbedModels;
 use tokio::sync::{mpsc, watch};
 
+use crate::cursor_model_probe::probe_cursor_models;
 use crate::cursor_version::refuse_old_cursor;
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, turn_args, validate_request};
 use crate::launcher::spawn_cursor;
@@ -81,5 +86,13 @@ impl Adapter for CursorAdapter {
             answers: answers_tx,
             process_group: Some(leader),
         })
+    }
+
+    /* the CLI's own list; an older CLI keeps the Default-only picker */
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        match resolve_binary(self.binary.as_deref(), std::env::var_os("PATH")) {
+            Ok(binary) => probe_cursor_models(&binary, cwd),
+            Err(error) => probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
+        }
     }
 }

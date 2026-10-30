@@ -44,3 +44,16 @@ fn long_output_is_cut_on_a_character_boundary() {
     assert!(output.ends_with(CUT_MARK));
     assert!(output.len() <= MAX_TEXT + CUT_MARK.len());
 }
+
+#[test]
+fn sibling_keys_beside_the_call_do_not_hide_the_tool() {
+    let real = json!({
+        "hookAdditionalContexts": [],
+        "createPlanToolCall": { "args": { "plan": "# P" } },
+        "toolCallId": "c1",
+        "startedAtMs": "1"
+    });
+
+    assert_eq!(tool_name(&real), "createPlan");
+    assert_eq!(plan_text(&real).as_deref(), Some("# P"));
+}

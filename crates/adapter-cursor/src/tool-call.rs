@@ -20,11 +20,24 @@ pub fn tool_name(tool: &Value) -> String {
 }
 
 pub fn tool_input(tool: &Value) -> String {
-    let args = tool_key(tool)
+    let key = tool_key(tool);
+    let args = key
         .and_then(|key| tool.get(key))
         .and_then(|call| call.get("args"));
 
+    /* shell args carry parser internals; the command is the input */
+    if let (Some("shellToolCall"), Some(command)) = (key, args.and_then(|a| a.get("command"))) {
+        return cut(serde_json::json!({ "command": command }).to_string());
+    }
+
     cut(args.map_or_else(|| tool.to_string(), Value::to_string))
+}
+
+/* plan mode: the plan is only in createPlan's args */
+pub fn plan_text(tool: &Value) -> Option<String> {
+    let plan = text_at(tool, "/createPlanToolCall/args/plan");
+
+    (!plan.is_empty()).then(|| cut(plan.to_owned()))
 }
 
 /* (is_error, text) from the call's result oneof */
@@ -33,7 +46,9 @@ pub fn tool_outcome(tool: &Value) -> (bool, String) {
         .and_then(|key| tool.get(key))
         .and_then(|call| call.get("result"))
         .and_then(Value::as_object);
-    let Some((kind, body)) = result.and_then(|result| result.iter().next()) else {
+    /* shell adds a bool flag (isBackground) beside the oneof */
+    let outcome = result.and_then(|result| result.iter().find(|(_, body)| !body.is_boolean()));
+    let Some((kind, body)) = outcome else {
         return (false, String::new());
     };
 
@@ -42,9 +57,12 @@ pub fn tool_outcome(tool: &Value) -> (bool, String) {
 
 fn tool_key(tool: &Value) -> Option<&str> {
     let object = tool.as_object()?;
+    let mut calls = object.keys().filter(|key| key.ends_with("ToolCall"));
 
-    match object.len() {
-        1 => object.keys().next().map(String::as_str),
+    /* real frames add siblings: toolCallId, startedAtMs, description */
+    match (calls.next(), calls.next(), object.len()) {
+        (Some(key), None, _) => Some(key.as_str()),
+        (None, _, 1) => object.keys().next().map(String::as_str),
         _ => None,
     }
 }

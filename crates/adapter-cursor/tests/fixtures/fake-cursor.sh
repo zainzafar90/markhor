@@ -2,6 +2,7 @@
 # Fake cursor-agent in print mode. Never the real one.
 # Frames follow the stream-json writer in cursor-agent 2025.09.12 (PROTOCOL.md).
 [ "$1" = --version ] && { echo 2025.09.12-4852336; exit 0; }
+[ "$1" = --list-models ] && { cat "$(dirname "$0")/list-models.txt"; exit 0; }
 # FAKE_CURSOR_LOG_DIR: where args, cwd, pid, prompt, env and stdin go.
 # FAKE_CURSOR_FRAMES: jsonl replayed once started; a SLEEP <seconds> line pauses.
 # FAKE_CURSOR_MODE: turn | crash | silent | auth | hang | interrupt | stubborn | flood

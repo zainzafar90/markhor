@@ -1,6 +1,12 @@
 mod adapter;
 #[path = "control-args.rs"]
 mod control_args;
+#[path = "cursor-model-list.rs"]
+mod cursor_model_list;
+#[path = "cursor-model-probe.rs"]
+mod cursor_model_probe;
+#[path = "cursor-usage.rs"]
+mod cursor_usage;
 #[path = "cursor-version.rs"]
 mod cursor_version;
 mod ending;

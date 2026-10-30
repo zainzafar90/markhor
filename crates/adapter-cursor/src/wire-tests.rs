@@ -25,7 +25,8 @@ fn the_bundled_cli_frames_parse() {
         parse_frame(done).map(|frame| frame.kind),
         Some(Kind::Result {
             is_error: false,
-            text: "Hello".into()
+            text: "Hello".into(),
+            usage: None
         })
     );
 }
@@ -38,7 +39,8 @@ fn a_failed_result_is_an_error_even_without_the_flag() {
         parse_frame(line).map(|frame| frame.kind),
         Some(Kind::Result {
             is_error: true,
-            text: "boom".into()
+            text: "boom".into(),
+            usage: None
         })
     );
 }
@@ -46,7 +48,8 @@ fn a_failed_result_is_an_error_even_without_the_flag() {
 #[test]
 fn echoes_unknown_kinds_and_stray_text_are_not_output() {
     let echo = r#"{"type":"user","message":{"role":"user","content":[]},"session_id":"s1"}"#;
-    let future = r#"{"type":"thinking","subtype":"delta","session_id":"s1"}"#;
+    let future = r#"{"type":"interaction_query","subtype":"request","session_id":"s1"}"#;
+    let done = r#"{"type":"thinking","subtype":"completed","session_id":"s1"}"#;
 
     assert_eq!(
         parse_frame(echo).map(|frame| frame.kind),
@@ -54,6 +57,10 @@ fn echoes_unknown_kinds_and_stray_text_are_not_output() {
     );
     assert_eq!(
         parse_frame(future).map(|frame| frame.kind),
+        Some(Kind::Ignored)
+    );
+    assert_eq!(
+        parse_frame(done).map(|frame| frame.kind),
         Some(Kind::Ignored)
     );
     assert_eq!(parse_frame("Update available"), None);
@@ -68,6 +75,18 @@ fn a_lone_surrogate_does_not_drop_the_line() {
         parse_frame(line).map(|frame| frame.kind),
         Some(Kind::Assistant {
             text: "a\u{fffd}b".into()
+        })
+    );
+}
+
+#[test]
+fn a_thinking_delta_is_reasoning_text() {
+    let line = r#"{"type":"thinking","subtype":"delta","text":" user wants","session_id":"s1","timestamp_ms":1}"#;
+
+    assert_eq!(
+        parse_frame(line).map(|frame| frame.kind),
+        Some(Kind::Thinking {
+            text: " user wants".into()
         })
     );
 }

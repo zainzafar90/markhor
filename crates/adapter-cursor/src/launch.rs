@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use markhor_contract::adapter::{AdapterError, TurnRequest};
 
-use crate::control_args::validate_controls;
+use crate::control_args::{mode_args, validate_controls};
 
 pub const BINARY_ENV: &str = "MARKHOR_CURSOR_BIN";
 
@@ -101,9 +101,15 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
 
 /* the prompt rides stdin: argv shows in process listings */
 pub fn turn_args(request: &TurnRequest) -> Vec<String> {
-    let mut args = ["-p", "--output-format", "stream-json", "--force"]
+    let mut args = ["-p", "--output-format", "stream-json"]
         .map(str::to_owned)
         .to_vec();
+
+    args.extend(
+        mode_args(request.controls.plan)
+            .iter()
+            .map(|arg| (*arg).to_owned()),
+    );
 
     if let Some(model) = &request.model {
         args.extend(["--model".to_owned(), model.clone()]);

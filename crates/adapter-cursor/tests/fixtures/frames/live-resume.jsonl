@@ -1,0 +1,8 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/work","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","model":"Auto","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Reply with exactly: second."}]},"session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390372356}
+{"type":"thinking","subtype":"delta","text":" response will be exactly","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390372370}
+{"type":"thinking","subtype":"delta","text":" \"second.\"","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390372399}
+{"type":"thinking","subtype":"completed","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","timestamp_ms":1793390372399}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"second."}]},"session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f"}
+{"type":"result","subtype":"success","duration_ms":3331,"duration_api_ms":3331,"is_error":false,"result":"second.","session_id":"bf1ba7d4-cf9f-4c06-99a7-8239a3d9fc3f","request_id":"77cb445c-8547-4385-aaee-5000396cfbca","usage":{"inputTokens":182,"outputTokens":13,"cacheReadTokens":15360,"cacheWriteTokens":0}}

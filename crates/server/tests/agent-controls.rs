@@ -79,7 +79,6 @@ async fn a_control_the_agent_has_no_native_mechanism_for_is_refused() {
         ("pi", json!({ "plan": "on" })),
         ("cursor", json!({ "permission_mode": "ask" })),
         ("cursor", json!({ "permission_mode": "auto_accept_edits" })),
-        ("cursor", json!({ "plan": "on" })),
         ("codex", json!({ "plan": "on" })),
         ("opencode", json!({ "permission_mode": "auto" })),
         ("claude", json!({ "effort": "-high" })),
@@ -93,12 +92,15 @@ async fn a_control_the_agent_has_no_native_mechanism_for_is_refused() {
         );
     }
 
-    let opencode = chat_for(&client, "opencode").await;
+    for harness in ["opencode", "cursor"] {
+        let chat = chat_for(&client, harness).await;
 
-    assert_eq!(
-        set_controls(&client, opencode, json!({ "plan": "on" })).await,
-        200
-    );
+        assert_eq!(
+            set_controls(&client, chat, json!({ "plan": "on" })).await,
+            200,
+            "{harness}"
+        );
+    }
 }
 
 #[tokio::test]

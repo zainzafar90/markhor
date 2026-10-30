@@ -25,6 +25,23 @@ fn a_resumed_turn_names_its_chat_and_model() {
 }
 
 #[test]
+fn plan_mode_runs_read_only_without_force_and_no_turn_enables_the_sandbox() {
+    let mut planning = request(false, None, "go");
+
+    planning.controls.plan = markhor_contract::agent_controls::PlanMode::On;
+
+    let args = turn_args(&planning);
+
+    assert_eq!(args[3..], ["--mode", "plan", "--trust"]);
+    assert!(!args.contains(&"--force".to_owned()));
+
+    /* a write-blocking sandbox is unproven, so it is never asked for */
+    for plan in [&planning, &request(true, Some("auto"), "go")] {
+        assert!(!turn_args(plan).iter().any(|arg| arg.contains("sandbox")));
+    }
+}
+
+#[test]
 fn a_reference_folder_is_refused_because_cursor_cannot_keep_it_read_only() {
     let mut referenced = request(false, None, "go");
 

@@ -3,5 +3,7 @@
 mod failures;
 mod fake_cursor;
 mod interrupt;
+mod live;
+mod models;
 mod startup;
 mod turn;
