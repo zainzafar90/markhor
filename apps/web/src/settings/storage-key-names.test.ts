@@ -10,7 +10,8 @@ import { SHORTCUTS_KEY } from "../shortcuts/shortcut-storage.ts";
 const SRC = join(import.meta.dirname, "..");
 const INDEX_HTML = join(SRC, "..", "index.html");
 const SELF = import.meta.filename;
-const REPO_URL = "github.com/zainzafar90/zenro";
+const OLD_NAME = ["zen", "ro"].join("");
+const REPO_URL = `github.com/zainzafar90/${OLD_NAME}`;
 const STORAGE_CALL = /\b(?:getItem|setItem|removeItem)\(\s*["'`]([^"'`$]+)/g;
 const COOKIE_WRITE = /cookie\s*=\s*["'`]([^=;"'`$]+)=/g;
 const NAMED_CHANNEL = /\b(?:BroadcastChannel|CustomEvent|Event)\(\s*["'`]([^"'`$]+)/g;
@@ -51,11 +52,11 @@ function foreignNames(files: string[]): string[] {
   });
 }
 
-function zenroLines(files: string[]): string[] {
+function oldNameLines(files: string[]): string[] {
   return files.flatMap((file) =>
     readFileSync(file, "utf8")
       .split("\n")
-      .filter((line) => line.replaceAll(REPO_URL, "").toLowerCase().includes("zenro"))
+      .filter((line) => line.replaceAll(REPO_URL, "").toLowerCase().includes(OLD_NAME))
       .map((line) => `${file}: ${line.trim()}`),
   );
 }
@@ -71,18 +72,21 @@ test("no web source or boot script names a storage key, cookie or message outsid
 });
 
 test("no web source or boot script spells the old product name", () => {
-  assert.deepEqual(zenroLines(allFiles()), []);
+  assert.deepEqual(oldNameLines(allFiles()), []);
 });
 
 test("the scan sees a foreign storage key, cookie and message name", () => {
   const sample = [
-    'localStorage.getItem("zenro.theme");',
-    'document.cookie = "zenro.sid=1";',
-    'new BroadcastChannel("zenro.ready");',
+    `localStorage.getItem("${OLD_NAME}.theme");`,
+    `document.cookie = "${OLD_NAME}.sid=1";`,
+    `new BroadcastChannel("${OLD_NAME}.ready");`,
   ].join("\n");
   const found = [STORAGE_CALL, COOKIE_WRITE, NAMED_CHANNEL].flatMap((pattern) =>
     namesIn(pattern, sample),
   );
 
-  assert.deepEqual(found, ["zenro.theme", "zenro.sid", "zenro.ready"]);
+  assert.deepEqual(
+    found,
+    ["theme", "sid", "ready"].map((name) => `${OLD_NAME}.${name}`),
+  );
 });
