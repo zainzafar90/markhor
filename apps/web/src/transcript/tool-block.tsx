@@ -6,6 +6,7 @@ import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { LinkedText } from "../file-links/linked-text.tsx";
 import { useFindStepsOnto } from "../find/find-context.ts";
+import { toolRowTitle } from "./tool-row-title.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
 type ToolBlockData = Extract<Block, { kind: "tool" }>;
@@ -68,9 +69,10 @@ export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
     <div className={`tool tool-${state.tone}`}>
       <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
         <span className="tool-chevron" aria-hidden="true" />
-        <span className="tool-name">{block.name || "Tool"}</span>
-        <span className="tool-preview">{block.input_preview}</span>
-        <span className={`tool-state tool-state-${state.tone}`}>{state.label}</span>
+        <span className="tool-title">{toolRowTitle(block)}</span>
+        {state.tone !== "done" && (
+          <span className={`tool-state tool-state-${state.tone}`}>{state.label}</span>
+        )}
       </button>
       {open && (
         <div className="tool-body">

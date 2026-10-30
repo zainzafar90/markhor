@@ -26,6 +26,7 @@ const ACTIVITY: Record<string, Activity> = {
   glob: "search",
   find: "search",
   codesearch: "search",
+  search: "search",
   websearch: "search",
   webfetch: "fetch",
   todowrite: "todo",

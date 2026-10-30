@@ -1,5 +1,6 @@
 import type { Block } from "../contract/block-contract.ts";
 import { clampLabel, previewField, shortPath } from "./activity-text.ts";
+import { innerCommand } from "./shell-command-text.ts";
 import { activityOf, type Activity } from "./tool-summary.ts";
 
 type Tool = Extract<Block, { kind: "tool" }>;
@@ -16,8 +17,8 @@ function hostOf(url: string): string {
   }
 }
 
-function withTarget(verb: string, target: string | null, fallback: string): string {
-  return target === null ? fallback : `${verb} ${target}`;
+function withTarget(lead: string, target: string | null, fallback: string): string {
+  return target === null ? fallback : `${lead} ${target}`;
 }
 
 function quoted(value: string | null): string | null {
@@ -30,29 +31,53 @@ function pathOf(preview: string): string | null {
   return path === null ? null : shortPath(path);
 }
 
-function verbLabel(activity: Activity, preview: string): string | null {
+type Tense = "live" | "done";
+
+/* [while running, once finished] */
+const VERBS: Record<Exclude<Activity, "todo" | "other">, readonly [string, string]> = {
+  command: ["Running", "Ran"],
+  edit: ["Editing", "Edited"],
+  read: ["Reading", "Read"],
+  search: ["Searching for", "Searched for"],
+  fetch: ["Fetching", "Fetched"],
+};
+
+function verb(activity: keyof typeof VERBS, tense: Tense): string {
+  return VERBS[activity][tense === "live" ? 0 : 1];
+}
+
+function commandOf(preview: string): string | null {
+  const command = previewField(preview, ["command"]);
+
+  return command === null ? null : innerCommand(command);
+}
+
+function verbLabel(activity: Activity, preview: string, tense: Tense): string | null {
   switch (activity) {
     case "command": {
-      return withTarget("Running", quoted(previewField(preview, ["command"])), "Running a command");
+      const text = `${verb("command", tense)} a command`;
+
+      return withTarget(verb("command", tense), quoted(commandOf(preview)), text);
     }
     case "edit": {
-      return withTarget("Editing", pathOf(preview), "Editing a file");
+      return withTarget(verb("edit", tense), pathOf(preview), `${verb("edit", tense)} a file`);
     }
     case "read": {
-      return withTarget("Reading", pathOf(preview), "Reading a file");
+      return withTarget(verb("read", tense), pathOf(preview), `${verb("read", tense)} a file`);
     }
     case "search": {
       const pattern = previewField(preview, ["pattern", "query"]);
 
-      return withTarget("Searching for", quoted(pattern), "Searching");
+      return withTarget(verb("search", tense), quoted(pattern), "Searching");
     }
     case "fetch": {
       const url = previewField(preview, ["url"]);
+      const text = `${verb("fetch", tense)} a page`;
 
-      return withTarget("Fetching", url === null ? null : hostOf(url), "Fetching a page");
+      return withTarget(verb("fetch", tense), url === null ? null : hostOf(url), text);
     }
     case "todo": {
-      return "Updating the to-do list";
+      return tense === "live" ? "Updating the to-do list" : "Updated the to-do list";
     }
     case "other": {
       return null;
@@ -60,26 +85,28 @@ function verbLabel(activity: Activity, preview: string): string | null {
   }
 }
 
-function subagentLabel(preview: string): string {
+function subagentLabel(preview: string, tense: Tense): string {
   const description = previewField(preview, ["description"]);
+  const head = tense === "live" ? "Running a sub-agent" : "Ran a sub-agent";
 
-  return description === null ? "Running a sub-agent" : `Running a sub-agent: ${description}`;
+  return description === null ? head : `${head}: ${description}`;
 }
 
 /* Codex wraps MCP calls in one tool name */
 function unknownName(tool: Tool): string {
   return tool.name === "mcpToolCall"
     ? (previewField(tool.input_preview, ["tool"]) ?? tool.name)
-    : tool.name;
+    : tool.name || "a tool";
 }
 
 /* plain text only; never rendered as Markdown */
-export function toolLabel(tool: Tool): string {
+export function toolLabel(tool: Tool, tense: Tense = "live"): string {
   if (SUBAGENTS.has(tool.name.toLowerCase())) {
-    return clampLabel(subagentLabel(tool.input_preview));
+    return clampLabel(subagentLabel(tool.input_preview, tense));
   }
 
-  const known = verbLabel(activityOf(tool), tool.input_preview);
+  const known = verbLabel(activityOf(tool), tool.input_preview, tense);
+  const other = `${tense === "live" ? "Using" : "Used"} ${unknownName(tool)}`;
 
-  return clampLabel(known ?? `Using ${unknownName(tool)}`);
+  return clampLabel(known ?? other);
 }
