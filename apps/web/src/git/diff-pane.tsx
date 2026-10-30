@@ -7,7 +7,7 @@ import { StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
 import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
-import { DiffCounts } from "./changes-card.tsx";
+import { DiffCounts } from "./diff-counts.tsx";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { DiffChatContext } from "./diff-chat-context.ts";
 import { DiffFiles } from "./diff-files.tsx";
@@ -18,6 +18,7 @@ import { diffNotices } from "./diff-summary.ts";
 import { TurnScopeBody } from "./turn-scope-body.tsx";
 import { diffQuery } from "./use-diff.ts";
 import { turnListQuery } from "./use-turn-diffs.ts";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 
@@ -72,7 +73,6 @@ function AllChanges(props: { conversationId: string; envLabel: string }): ReactE
 export function DiffPane(props: {
   conversationId: string;
   envLabel: string;
-  onBack(): void;
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
@@ -124,10 +124,7 @@ export function DiffPane(props: {
   return (
     <aside className="diff-pane" aria-label="Diff">
       <header className="session-panel-head">
-        <button type="button" className="button small quiet" onClick={props.onBack}>
-          ← Session
-        </button>
-        <h2 className="label">Diff</h2>
+        <PanelTabStrip />
         <button
           type="button"
           className="icon-button"

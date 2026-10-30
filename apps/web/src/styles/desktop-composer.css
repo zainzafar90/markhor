@@ -14,18 +14,21 @@
 
   .quick-chip {
     height: var(--quick-chip-height);
-    padding: 0 8px;
-    border: 0;
+    padding: 0 10px;
+    border: var(--hairline) solid var(--border-strong);
     border-radius: var(--radius-chip);
     background: transparent;
     color: var(--text-muted);
     font-size: 12px;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--motion-quick) var(--ease-standard);
+    transition:
+      background-color var(--motion-quick) var(--ease-standard),
+      border-color var(--motion-quick) var(--ease-standard);
   }
 
   .quick-chip:hover:not(:disabled) {
+    border-color: var(--text-faint);
     background: var(--bg-hover);
     color: var(--text);
   }
@@ -63,115 +66,6 @@
   .composer .composer-controls {
     flex: 0 1 auto;
     gap: 0;
-  }
-
-  .composer-bar-desk :is(.control-trigger, .model-trigger, .composer-quiet) {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    max-width: 200px;
-    height: 28px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: var(--radius-chip);
-    background: transparent;
-    color: var(--text-muted);
-    font-family: var(--font-sans);
-    font-size: 12.5px;
-    cursor: pointer;
-  }
-
-  .composer-bar-desk
-    :is(.control-trigger, .model-trigger, .composer-quiet):is(:hover, [aria-expanded="true"]) {
-    background: var(--bg-hover);
-    color: var(--text);
-  }
-
-  .composer-bar-desk :is(.control-trigger, .composer-quiet):focus-visible,
-  .composer-bar-desk .model-trigger:focus-visible {
-    outline: var(--hairline) solid var(--focus);
-    outline-offset: 1px;
-  }
-
-  .composer-bar-desk .composer-attach,
-  .composer-bar-desk .dictation-mic {
-    position: static;
-    width: 28px;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .composer-bar-desk .model-trigger .harness-mark {
-    display: none;
-  }
-
-  .composer-bar-desk .composer-quiet {
-    font-size: 15px;
-    letter-spacing: 1px;
-  }
-
-  .composer-bar-desk .model-trigger > svg {
-    display: none;
-  }
-
-  .composer-bar-model {
-    display: inline-flex;
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-left: auto;
-  }
-
-  .composer-bar-model .composer-controls {
-    min-width: 0;
-  }
-
-  .model-chip {
-    position: relative;
-    display: inline-flex;
-    min-width: 0;
-  }
-
-  .model-chip .control-trigger {
-    position: absolute;
-    inset: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .composer-bar-desk .dictation-strip {
-    flex: 1 0 100%;
-    order: -1;
-    padding: 0 0 var(--space-1);
-  }
-
-  .composer-stop {
-    gap: 6px;
-    border-radius: var(--radius-button);
-  }
-
-  .stop-square {
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--tone-red);
-  }
-
-  .composer-bar-desk > .button {
-    height: 28px;
-    padding: 0 var(--space-3);
-    font-size: 12.5px;
-  }
-
-  .composer-bar-desk > .composer-send-round {
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .composer-send-round svg {
-    flex: none;
   }
 
   .composer .composer-error,

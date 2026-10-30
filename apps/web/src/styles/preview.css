@@ -35,7 +35,26 @@
 .preview-address-input {
   flex: 1;
   min-width: 0;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: transparent;
   font-size: var(--text-input-min);
+  transition: border-color var(--motion-quick) var(--ease-standard);
+}
+
+.preview-address-input::placeholder {
+  color: var(--text-faint);
+}
+
+.preview-address-input:focus-visible {
+  border-color: var(--focus);
+}
+
+.preview-address-input[aria-invalid="true"] {
+  border-color: var(--tone-red);
 }
 
 .preview-actions {
@@ -87,4 +106,28 @@
   min-width: 0;
   border: 0;
   background: white;
+}
+
+/* a column like diff, files and terminal */
+@media (min-width: 1280px) {
+  .app[data-pane="preview"] {
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--diff-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="preview"] {
+    grid-area: pane;
+  }
+
+  .right-pane[data-pane="preview"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="preview"] .preview-pane {
+    flex: 1;
+    width: auto;
+    box-shadow: none;
+  }
 }

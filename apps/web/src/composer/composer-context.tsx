@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { BranchIcon, FolderIcon } from "../art/icon.tsx";
+import { ContextIndicator } from "../context/context-indicator.tsx";
 import { diffQuery } from "../git/use-diff.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import "../styles/composer-context.css";
@@ -49,6 +50,10 @@ export function ComposerContext(props: {
   return (
     <div className="composer-context">
       <WorkspaceChips conversationId={props.conversationId} workspace={props.workspace} />
+      <ContextIndicator
+        conversationId={props.conversationId}
+        listed={props.workspace.summary !== null}
+      />
     </div>
   );
 }

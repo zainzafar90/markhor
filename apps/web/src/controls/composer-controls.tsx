@@ -7,13 +7,12 @@ import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { ModelPicker } from "../models/model-picker.tsx";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatSetting } from "../models/use-chat-setting.ts";
-import { useModelList } from "../models/use-model-list.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import "../styles/composer-controls.css";
 import { AGENT_SUPPORT, MODE_HINT, MODE_LABEL, MODE_SHORT, effortLabel } from "./agent-controls.ts";
 import { ControlMenu } from "./control-menu.tsx";
-import { effortChoices, effortOptions } from "./effort-choices.ts";
 import type { ChatControls } from "./use-chat-controls.ts";
+import { useEffortItems } from "./use-effort-items.ts";
 
 function effortShown(effort: string, desk: boolean): string {
   if (effort !== DEFAULT_EFFORT) {
@@ -32,20 +31,7 @@ function EffortPicker(props: {
   desk: boolean;
 }) {
   const [wanted, setWanted] = useState(false);
-  const { list } = useModelList(props.harness, wanted);
-  const choices = effortChoices(list, props.harness, props.model);
-  const items: MenuItem[] = effortOptions(choices, props.effort.shown).map((effort) => ({
-    id: `effort:${effort}`,
-    label: effort === DEFAULT_EFFORT ? "Default" : effort,
-    checked: effort === props.effort.shown,
-    run: () => props.effort.choose(effort),
-  }));
-
-  if (choices.kind !== "listed") {
-    const note = choices.kind === "loading" ? "Loading levels…" : "No effort levels for this model";
-
-    items.push({ id: "note", label: note, disabled: true, run: () => undefined });
-  }
+  const items = useEffortItems(props.harness, props.model, props.effort, wanted);
 
   return (
     <ControlMenu
@@ -111,6 +97,10 @@ export function PlanToggle(props: { plan: ChatSetting }): ReactElement {
   );
 }
 
+function withEffortLabel(item: MenuItem): MenuItem {
+  return item.checked === undefined ? item : { ...item, label: `Effort: ${item.label}` };
+}
+
 /* agent · model · effort · mode, one line; desktop: model and effort */
 export function ComposerControls(props: {
   harness: Harness;
@@ -120,9 +110,13 @@ export function ComposerControls(props: {
   agent: ReactElement;
   /* desktop: one model chip, plan toggle lives in the "…" menu */
   desk?: boolean;
+  /* phones: effort rows join the model menu, no chip */
+  effortInMenu?: boolean;
 }): ReactElement {
   const { harness, chat, controls } = props;
   const desk = props.desk === true;
+  const inMenu = props.effortInMenu === true;
+  const effortRows = useEffortItems(harness, chat.shown, controls.effort, inMenu);
 
   return (
     <span className="composer-controls">
@@ -134,6 +128,7 @@ export function ComposerControls(props: {
             chat={chat}
             lastRun={props.lastRun}
             onSwitchAgent={openAgentPicker}
+            extraItems={inMenu ? effortRows.map(withEffortLabel) : undefined}
           />
         </span>
       ) : (
@@ -142,7 +137,9 @@ export function ComposerControls(props: {
           <ModelPicker harness={harness} chat={chat} lastRun={props.lastRun} />
         </>
       )}
-      <EffortPicker harness={harness} model={chat.shown} effort={controls.effort} desk={desk} />
+      {!inMenu && (
+        <EffortPicker harness={harness} model={chat.shown} effort={controls.effort} desk={desk} />
+      )}
       {!desk && <ModePicker harness={harness} mode={controls.mode} />}
       {!desk && AGENT_SUPPORT[harness].plan && <PlanToggle plan={controls.plan} />}
     </span>

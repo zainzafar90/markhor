@@ -7,6 +7,7 @@ import type { ReferenceDir } from "../contract/project-contract.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import "../styles/file-tree-view.css";
 import "../styles/file-viewer.css";
 import type { TreeNode } from "./file-tree-build.ts";
@@ -41,7 +42,6 @@ function leaveThen(next: () => void): void {
 export function FileTreePane(props: {
   conversationId: string;
   references: readonly ReferenceDir[];
-  onBack(): void;
   /* null when no project search can open */
   onSearchProject: (() => void) | null;
 }): ReactElement {
@@ -103,14 +103,7 @@ export function FileTreePane(props: {
   return (
     <aside className="diff-pane file-tree-pane" aria-label="Files" data-viewing={openPath !== null}>
       <header className="session-panel-head">
-        <button
-          type="button"
-          className="button small quiet"
-          onClick={() => leaveThen(props.onBack)}
-        >
-          ← Session
-        </button>
-        <h2 className="label">Files</h2>
+        <PanelTabStrip />
         <button
           type="button"
           className="button small"

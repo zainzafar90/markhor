@@ -4,7 +4,11 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
 import { CopyButton } from "./details-copy-button.tsx";
-import { WorktreeDialogs, useWorktreeDialog } from "../worktrees/actions/worktree-dialogs.tsx";
+import {
+  WorktreeDialogs,
+  useWorktreeDialog,
+  type WorktreeDialog,
+} from "../worktrees/actions/worktree-dialogs.tsx";
 import {
   OPEN_FOLDER_UNAVAILABLE,
   canOpenFolder,
@@ -13,6 +17,8 @@ import {
 import { aheadBehind } from "../worktrees/worktree-labels.ts";
 import { sizeLabel } from "../worktrees/worktree-size.ts";
 import "./details-worktree.css";
+import type { MenuItem } from "../ui/menu.tsx";
+import { DetailsMenu } from "./details-menu.tsx";
 import { DetailsSection } from "./details-section.tsx";
 
 function Row(props: { label: string; children: ReactNode }): ReactElement {
@@ -62,6 +68,46 @@ function WorktreeRows(props: {
   );
 }
 
+function menuItems(
+  worktree: WorktreeStatus | null,
+  setDialog: (dialog: WorktreeDialog) => void,
+): MenuItem[] {
+  if (worktree?.kind !== "folder") {
+    return [
+      {
+        id: "move",
+        label: "Move to a new worktree",
+        run: () => setDialog({ kind: "move", direction: "worktree" }),
+      },
+    ];
+  }
+
+  const openable = canOpenFolder();
+
+  return [
+    {
+      id: "open",
+      label: "Open folder",
+      hint: openable ? undefined : OPEN_FOLDER_UNAVAILABLE,
+      disabled: !openable,
+      run: () => openFolder(worktree.path),
+    },
+    {
+      id: "rename",
+      label: "Rename branch",
+      hint: worktree.pr_number === null ? undefined : "A PR exists, so the name is fixed.",
+      disabled: worktree.pr_number !== null,
+      run: () => setDialog({ kind: "rename" }),
+    },
+    {
+      id: "move",
+      label: "Move to local",
+      run: () => setDialog({ kind: "move", direction: "local" }),
+    },
+    { id: "remove", label: "Remove", danger: true, run: () => setDialog({ kind: "remove" }) },
+  ];
+}
+
 /* in a worktree: facts and actions; in the checkout: one way out */
 export function DetailsWorktree(props: {
   conversationId: string;
@@ -78,57 +124,17 @@ export function DetailsWorktree(props: {
     return null;
   }
 
-  const openable = canOpenFolder();
-
   return (
-    <DetailsSection title="Worktree" aside={inFolder ? worktree.state : "local checkout"}>
+    <DetailsSection
+      title="Worktree"
+      aside={
+        <>
+          {inFolder ? worktree.state : "local checkout"}
+          <DetailsMenu label="Worktree actions" items={menuItems(worktree, setDialog)} />
+        </>
+      }
+    >
       {inFolder && <WorktreeRows worktree={worktree} status={props.status} />}
-      <div className="details-actions">
-        {inFolder ? (
-          <>
-            <button
-              type="button"
-              className="button small"
-              disabled={!openable}
-              title={openable ? undefined : OPEN_FOLDER_UNAVAILABLE}
-              onClick={() => openFolder(worktree.path)}
-            >
-              Open folder
-            </button>
-            <button
-              type="button"
-              className="button small"
-              disabled={worktree.pr_number !== null}
-              title={worktree.pr_number === null ? undefined : "A PR exists, so the name is fixed."}
-              onClick={() => setDialog({ kind: "rename" })}
-            >
-              Rename branch
-            </button>
-            <button
-              type="button"
-              className="button small"
-              onClick={() => setDialog({ kind: "move", direction: "local" })}
-            >
-              Move to local
-            </button>
-            <button
-              type="button"
-              className="button small danger"
-              onClick={() => setDialog({ kind: "remove" })}
-            >
-              Remove
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="button small"
-            onClick={() => setDialog({ kind: "move", direction: "worktree" })}
-          >
-            Move to a new worktree
-          </button>
-        )}
-      </div>
       <WorktreeDialogs
         dialog={dialog}
         session={session}

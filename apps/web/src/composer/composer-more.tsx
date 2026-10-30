@@ -5,7 +5,8 @@ import type { ChatSetting } from "../models/use-chat-setting.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { Menu } from "../ui/menu.tsx";
-import { composerMoreItems } from "./composer-more-items.ts";
+import { DotsIcon } from "../art/icon.tsx";
+import { composerMoreItems, type ModeChoice } from "./composer-more-items.ts";
 import { StashMenu } from "./stash/stash-menu.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -16,7 +17,9 @@ export function ComposerMore(props: {
   draft: ComposerText;
   stash: ComposerStash;
   plan: ChatSetting | null;
+  modeChoice: ModeChoice | null;
   steerMode: SteerMode | null;
+  recall: (() => void) | null;
   onFiles(files: File[]): void;
   onNotice(message: string): void;
 }): ReactElement {
@@ -28,6 +31,8 @@ export function ComposerMore(props: {
   const items = composerMoreItems({
     envLabel: props.envLabel,
     plan: props.plan,
+    modeChoice: props.modeChoice,
+    recall: props.recall,
     steerMode: props.steerMode,
     flip,
     capture,
@@ -46,10 +51,10 @@ export function ComposerMore(props: {
         aria-label="More composer options"
         aria-haspopup="menu"
         aria-expanded={open}
-        title="Plan mode, queue or steer, drafts, screenshot"
+        title="Permissions, plan mode, queue or steer, drafts, screenshot"
         onClick={() => setOpen(true)}
       >
-        …
+        <DotsIcon size={16} />
       </button>
       {open && (
         <Menu

@@ -27,6 +27,13 @@ function defaultLabel(listed: AgentModels["models"]): string {
   return agentPick ? `Default (${agentPick.label})` : "Default";
 }
 
+const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/* an alias the label already spells out is not worth a second line */
+export function idAddsInfo(label: string, id: string): boolean {
+  return !squash(label).startsWith(squash(id));
+}
+
 /* default first; the chat's own model never disappears */
 export function modelChoices(list: ModelList, current: string): ModelChoice[] {
   const listed = list.kind === "listed" ? list.agent.models : null;
@@ -37,7 +44,7 @@ export function modelChoices(list: ModelList, current: string): ModelChoice[] {
       choices.push({
         id: model.id,
         label: model.label,
-        hint: model.label.toLowerCase() === model.id.toLowerCase() ? null : model.id,
+        hint: idAddsInfo(model.label, model.id) ? model.id : null,
       });
     }
   }

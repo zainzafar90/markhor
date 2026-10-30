@@ -1,11 +1,8 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
-import { AttachmentPicker } from "../attachments/attachment-picker.tsx";
-import { WindowCaptureButton } from "../attachments/window-capture-button.tsx";
-import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
-import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
+import { AGENT_SUPPORT, inNativeMode } from "../controls/agent-controls.ts";
 import { ComposerControls, ModePicker } from "../controls/composer-controls.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
@@ -14,13 +11,9 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import { SteerModeControl } from "../steer/steer-mode-control.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ComposerBarDesk } from "./composer-bar-desk.tsx";
-import { ComposerActions } from "./composer-actions.tsx";
-import { RecallButton } from "./history/recall-button.tsx";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
-import { StashMenu } from "./stash/stash-menu.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerSubmit } from "./use-composer-submit.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -49,6 +42,9 @@ export function ComposerBar(props: {
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
   const acpAgent = props.workspace.summary?.acp_agent;
   const accountId = props.workspace.summary?.account_id;
+  const { history, draft } = props;
+  const canRecall = history.hasPrompts && (draft.text === "" || history.recalling);
+  const recall = canRecall ? () => history.step("back", draft.restoreText) : null;
   const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
 
   const controls =
@@ -58,7 +54,8 @@ export function ComposerBar(props: {
         chat={props.chat}
         controls={props.controls}
         lastRun={lastRun}
-        desk={desktop}
+        desk
+        effortInMenu={!desktop}
         agent={
           <HandoffAgentMenu
             current={{
@@ -77,49 +74,27 @@ export function ComposerBar(props: {
       <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>
     );
 
-  if (desktop) {
-    return (
-      <ComposerBarDesk
-        conversationId={props.conversationId}
-        workspace={props.workspace}
-        mode={harness === null ? null : <ModePicker harness={harness} mode={props.controls.mode} />}
-        model={controls}
-        plan={harness !== null && AGENT_SUPPORT[harness].plan ? props.controls.plan : null}
-        steerMode={canSteer ? props.submit.setting : null}
-        draft={props.draft}
-        stash={stash}
-        submit={props.submit}
-        running={props.running}
-        onFiles={props.onFiles}
-        onNotice={props.onNotice}
-      />
-    );
-  }
-
   return (
-    <div className="composer-bar">
-      <AttachmentPicker onFiles={props.onFiles} />
-      <WindowCaptureButton onFiles={props.onFiles} onNotice={props.onNotice} />
-      {controls}
-      {canSteer && (
-        <span className="composer-steer-mode">
-          <SteerModeControl mode={props.submit.setting} />
-        </span>
-      )}
-      <StashMenu
-        stash={stash.stash}
-        draft={props.draft.text}
-        open={stash.open}
-        onOpen={stash.setOpen}
-        onSave={stash.save}
-        onRestore={stash.restore}
-      />
-      <RecallButton draft={props.draft} history={props.history} />
-      <ContextIndicator
-        conversationId={props.conversationId}
-        listed={props.workspace.summary !== null}
-      />
-      <ComposerActions submit={props.submit} running={props.running} />
-    </div>
+    <ComposerBarDesk
+      conversationId={props.conversationId}
+      workspace={props.workspace}
+      mode={
+        harness !== null && !inNativeMode(harness, props.controls.mode.shown) ? (
+          <ModePicker harness={harness} mode={props.controls.mode} />
+        ) : null
+      }
+      modeChoice={harness === null ? null : { harness, mode: props.controls.mode }}
+      model={controls}
+      plan={harness !== null && AGENT_SUPPORT[harness].plan ? props.controls.plan : null}
+      steerMode={canSteer ? props.submit.setting : null}
+      draft={props.draft}
+      stash={stash}
+      submit={props.submit}
+      running={props.running}
+      micInBar={desktop}
+      recall={desktop ? null : recall}
+      onFiles={props.onFiles}
+      onNotice={props.onNotice}
+    />
   );
 }

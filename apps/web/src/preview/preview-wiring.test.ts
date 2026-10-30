@@ -9,7 +9,8 @@ function source(path: string): string {
 const FRAME = source("./preview-frame.tsx");
 const PANE = source("../shell/right-pane.tsx");
 const SURFACE = source("../terminal/terminal-surface.tsx");
-const SESSION = source("../git/session-panel.tsx");
+const TABS = source("../shell/panel-tabs.tsx");
+const DETAILS = source("../details/details-panel.tsx");
 const MAIN = source("../shell/main-content.tsx");
 
 test("the frame is sandboxed with no top navigation, no permissions and no referrer", () => {
@@ -36,15 +37,15 @@ test("the preview tab uses the generic open and close, not a new callback pair",
   assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
   assert.doesNotMatch(MAIN, /openPreview|closePreview/);
   assert.match(PANE, /props\.pane === "preview"[\s\S]*?<PreviewPane/);
-  assert.match(PANE, /props\.onCloseTab\("preview"\)/);
-  assert.match(SESSION, /props\.onOpenTab\("preview"\)/);
+  assert.match(TABS, /id: "preview"/);
+  assert.match(PANE, /onOpenTab\(id\)/);
 });
 
 test("terminal links to a dev server and script output both open the preview pane", () => {
   assert.match(SURFACE, /useTerminalLinks\(props\.onOpenPreview\)/);
   assert.doesNotMatch(SURFACE, /window\.open/);
   assert.match(PANE, /onOpenPreview=\{openPreview\}/);
-  assert.match(SESSION, /onOpenPreview=\{props\.onOpenPreview\}/);
+  assert.match(DETAILS, /onOpenPreview=\{props\.onOpenPreview\}/);
 });
 
 test("preview code never reads the access token", () => {

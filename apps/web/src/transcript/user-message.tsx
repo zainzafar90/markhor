@@ -100,6 +100,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
         store={store}
         block={block}
         shown={newest || reveal.open}
+        revealed={reveal.open}
       >
         <ResendButtons
           store={store}

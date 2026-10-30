@@ -141,3 +141,14 @@
     height: var(--tap-height);
   }
 }
+
+/* a star shows on hover, on focus, on touch, or once set */
+@media (hover: hover) {
+  .menu-toggle:not([aria-checked="true"]) {
+    opacity: 0;
+  }
+
+  .menu-row:is(:hover, :focus-within) .menu-toggle {
+    opacity: 1;
+  }
+}

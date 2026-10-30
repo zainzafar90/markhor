@@ -9,13 +9,15 @@
   font-size: var(--text-xs);
 }
 
-/* a bookmark mark stays visible; the rest waits for hover, focus or a tap */
+/* at rest only the time shows; actions wait for hover, focus or a tap */
 .message-row > :not([data-bookmarked]) {
   opacity: 0;
   transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
-.message-row[data-shown] > *,
+.message-row[data-shown] > .message-row-time,
+.message-row[data-revealed] > *,
+.message-row:has([aria-expanded="true"]) > *,
 .user-message:focus-within .message-row > * {
   opacity: 1;
 }

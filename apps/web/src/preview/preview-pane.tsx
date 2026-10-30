@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import "../styles/preview.css";
+import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { PreviewBar, type PreviewWidth } from "./preview-bar.tsx";
 import { PreviewChips } from "./preview-chips.tsx";
@@ -87,7 +88,6 @@ export function PreviewPane(props: {
   conversationId: string;
   intent: string | null;
   onIntentUsed(): void;
-  onBack(): void;
 }): ReactElement {
   const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed);
   const [width, setWidth] = useState<PreviewWidth>("full");
@@ -97,10 +97,7 @@ export function PreviewPane(props: {
   return (
     <aside className="diff-pane preview-pane" aria-label="Preview">
       <header className="session-panel-head">
-        <button type="button" className="button small quiet" onClick={props.onBack}>
-          ← Session
-        </button>
-        <h2 className="label">Preview</h2>
+        <PanelTabStrip />
       </header>
       <Servers pane={pane} />
       <PreviewBar

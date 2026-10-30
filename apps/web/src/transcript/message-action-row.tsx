@@ -2,10 +2,8 @@ import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "reac
 
 import type { Block } from "../contract/block-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
-import { RewindForkButtons } from "../rewind/rewind-buttons.tsx";
-import { ShareFromHereButton } from "../share/share-from-here-button.tsx";
-import { BookmarkButton } from "../timeline/bookmark-button.tsx";
 import { MessageCopyButton } from "./message-copy-button.tsx";
+import { MessageMore } from "./message-more.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useMessageTime } from "./use-message-time.ts";
 import "../styles/message-row.css";
@@ -17,8 +15,10 @@ export function MessageActionRow(props: {
   conversationId: string;
   store: TranscriptStore;
   block: UserBlock;
-  /* the newest prompt, or tapped open on a phone */
+  /* the newest prompt: its time shows at rest */
   shown: boolean;
+  /* tapped open on a phone: every action shows */
+  revealed: boolean;
   /* retry and edit, ahead of copy */
   children?: ReactNode;
 }): ReactElement {
@@ -34,7 +34,12 @@ export function MessageActionRow(props: {
   });
 
   return (
-    <div ref={row} className="message-row" data-shown={props.shown || undefined}>
+    <div
+      ref={row}
+      className="message-row"
+      data-shown={props.shown || undefined}
+      data-revealed={props.revealed || undefined}
+    >
       {block.sent_at !== undefined && label !== null && (
         <time
           className="message-row-time"
@@ -46,13 +51,7 @@ export function MessageActionRow(props: {
       )}
       {props.children}
       <MessageCopyButton text={block.text} />
-      <BookmarkButton
-        conversationId={props.conversationId}
-        blockId={block.block_id}
-        bookmarked={block.bookmarked === true}
-      />
-      <RewindForkButtons store={props.store} block={block} />
-      <ShareFromHereButton ordinal={block.ordinal} />
+      <MessageMore store={props.store} block={block} />
     </div>
   );
 }
