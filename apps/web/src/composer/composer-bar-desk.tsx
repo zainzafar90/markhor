@@ -50,9 +50,7 @@ export function ComposerBarDesk(props: {
         onNotice={props.onNotice}
       />
       <span className="composer-bar-model">{props.model}</span>
-      {props.micInBar && (
-        <DictationMic draft={props.draft} conversationId={props.conversationId} />
-      )}
+      {props.micInBar && <DictationMic draft={props.draft} conversationId={props.conversationId} />}
       <ComposerActions submit={props.submit} running={props.running} />
     </div>
   );

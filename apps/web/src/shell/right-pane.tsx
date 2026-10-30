@@ -79,67 +79,67 @@ export function RightPane(props: {
 
   return (
     <PanelTabsContext value={tabs}>
-    <div ref={root} className="right-pane" data-pane={props.pane} inert={props.inert}>
-      <button
-        type="button"
-        className="sheet-backdrop"
-        aria-label="Close panel"
-        onClick={props.onClose}
-      />
-      <Suspense fallback={<p className="boot-status">Loading…</p>}>
-        {props.pane === "diff" && (
-          <DiffPane
-            conversationId={props.conversationId}
-            envLabel={props.workspace.envLabel}
-            onClose={props.onClose}
-          />
-        )}
-        {props.pane === "pr" && (
-          <PrPane
-            conversationId={props.conversationId}
-            projectId={props.workspace.summary?.project_id ?? null}
-            envLabel={props.workspace.envLabel}
-            onClose={props.onClose}
-          />
-        )}
-        {props.pane === "files" && (
-          <FileTreePane
-            key={props.conversationId}
-            conversationId={props.conversationId}
-            references={props.workspace.project?.references ?? NO_REFERENCES}
-            onSearchProject={props.onSearchProject}
-          />
-        )}
-        {props.pane === "terminal" && (
-          <TerminalPane
-            key={props.conversationId}
-            conversationId={props.conversationId}
-            onOpenPreview={openPreview}
-          />
-        )}
-        {props.pane === "preview" && (
-          <PreviewPane
-            key={props.conversationId}
-            conversationId={props.conversationId}
-            intent={address}
-            onIntentUsed={addressUsed}
-          />
-        )}
-        {props.pane === "panel" && (
-          <SessionPanel
-            key={props.conversationId}
-            conversationId={props.conversationId}
-            workspace={props.workspace}
-            onOpenDiff={() => props.onOpenTab("diff")}
-            onOpenPr={() => props.onOpenTab("pr")}
-            onOpenTab={props.onOpenTab}
-            onOpenPreview={openPreview}
-            onClose={props.onClose}
-          />
-        )}
-      </Suspense>
-      <ShellResizeHandle kind="panel" />
-    </div>
+      <div ref={root} className="right-pane" data-pane={props.pane} inert={props.inert}>
+        <button
+          type="button"
+          className="sheet-backdrop"
+          aria-label="Close panel"
+          onClick={props.onClose}
+        />
+        <Suspense fallback={<p className="boot-status">Loading…</p>}>
+          {props.pane === "diff" && (
+            <DiffPane
+              conversationId={props.conversationId}
+              envLabel={props.workspace.envLabel}
+              onClose={props.onClose}
+            />
+          )}
+          {props.pane === "pr" && (
+            <PrPane
+              conversationId={props.conversationId}
+              projectId={props.workspace.summary?.project_id ?? null}
+              envLabel={props.workspace.envLabel}
+              onClose={props.onClose}
+            />
+          )}
+          {props.pane === "files" && (
+            <FileTreePane
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              references={props.workspace.project?.references ?? NO_REFERENCES}
+              onSearchProject={props.onSearchProject}
+            />
+          )}
+          {props.pane === "terminal" && (
+            <TerminalPane
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              onOpenPreview={openPreview}
+            />
+          )}
+          {props.pane === "preview" && (
+            <PreviewPane
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              intent={address}
+              onIntentUsed={addressUsed}
+            />
+          )}
+          {props.pane === "panel" && (
+            <SessionPanel
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              workspace={props.workspace}
+              onOpenDiff={() => props.onOpenTab("diff")}
+              onOpenPr={() => props.onOpenTab("pr")}
+              onOpenTab={props.onOpenTab}
+              onOpenPreview={openPreview}
+              onClose={props.onClose}
+            />
+          )}
+        </Suspense>
+        <ShellResizeHandle kind="panel" />
+      </div>
     </PanelTabsContext>
   );
 }

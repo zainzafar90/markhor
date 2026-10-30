@@ -92,7 +92,12 @@
 }
 
 @media (width >= 1280px) {
-  .app.app:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"]) {
+  .app.app:is(
+      [data-pane="diff"],
+      [data-pane="files"],
+      [data-pane="terminal"],
+      [data-pane="preview"]
+    ) {
     --shell-pane-reserve: 360px;
     --shell-panel-min: 360px;
 
@@ -102,12 +107,22 @@
     grid-template-areas: "side chat pane";
   }
 
-  .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"]) {
+  .right-pane:is(
+    [data-pane="diff"],
+    [data-pane="files"],
+    [data-pane="terminal"],
+    [data-pane="preview"]
+  ) {
     position: relative;
   }
 
   .app.app.app
-    .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"])
+    .right-pane:is(
+      [data-pane="diff"],
+      [data-pane="files"],
+      [data-pane="terminal"],
+      [data-pane="preview"]
+    )
     > .shell-resize {
     display: block;
     background: transparent;
