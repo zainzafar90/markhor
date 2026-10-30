@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
-import { UNPLUGGED } from "../art/state-art.tsx";
 import type { SyncConnection } from "../sync/sync-session.ts";
 
 const CONNECTION_LABEL: Record<SyncConnection, string> = {
@@ -36,11 +35,9 @@ export function ConnectionNotice(): ReactElement {
     <div className="connection-notice-slot" role="status" aria-live="polite">
       {lost && (
         <p className="connection-notice">
-          <span className="connection-notice-art" aria-hidden="true">
-            {UNPLUGGED}
-          </span>
+          <span className="connection-dot" aria-hidden="true" />
           <span>
-            {connection === "offline" ? "Offline. " : ""}Reconnecting… Your chats catch up when the
+            {connection === "offline" ? "Offline. " : ""}Reconnecting. Chats catch up when the
             server is back.
           </span>
         </p>

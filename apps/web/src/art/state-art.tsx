@@ -26,8 +26,6 @@ export const CRACKED_GARDEN = [
   "└───────┴───────┘",
 ].join("\n");
 
-export const UNPLUGGED = "──═╡   ╞═──";
-
 export type StateArtProps = {
   art: string;
   title?: string;
