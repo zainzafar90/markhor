@@ -166,3 +166,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.onboarding-goat {
+  width: min(400px, 70vw);
+  margin-bottom: var(--space-3);
+}

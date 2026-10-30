@@ -102,11 +102,6 @@
   opacity: 0.18;
 }
 
-.hero-markhor {
-  width: min(240px, 52vw);
-  margin-bottom: var(--space-3);
-}
-
 .hero-dock {
   width: min(360px, 100%);
   min-width: 280px;

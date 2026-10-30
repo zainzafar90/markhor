@@ -5,7 +5,6 @@ import { dockArt } from "./dock/dock-art.ts";
 import type { HeroArt } from "./hero-figure.tsx";
 import type { HeroNode } from "./hero-node.ts";
 import { depthOf, fitProjection, iso } from "./iso/iso-projection.ts";
-import { markhorArt } from "./markhor/markhor-art.ts";
 
 function count(nodes: readonly HeroNode[]): number {
   return nodes.reduce((total, node) => total + 1 + count(node.children ?? []), 0);
@@ -21,10 +20,6 @@ function assertDrawn(art: HeroArt, parts: number): void {
   assert.ok(count(art.body) > parts, "it drew many parts");
   assert.doesNotMatch(everything, /NaN|Infinity|undefined/);
 }
-
-test("the markhor plaque draws many finite parts", () => {
-  assertDrawn(markhorArt(), 600);
-});
 
 test("the dock draws in every lamp state, and the lamp shows the state", () => {
   const art = dockArt(["ready", "update", "signed-out", "off"]);
