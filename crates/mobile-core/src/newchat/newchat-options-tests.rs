@@ -51,3 +51,32 @@ fn an_acp_agent_cannot_start_a_chat() {
     assert!(harness_of(AgentKind::Acp).is_err());
     assert_eq!(harness_of(AgentKind::Pi).unwrap(), Harness::Pi);
 }
+
+#[tokio::test(start_paused = true)]
+async fn the_picker_pages_past_two_hundred_projects() {
+    use crate::newchat::newchat_kit::rig;
+    use crate::wire::wire_stub::ok;
+
+    let rig = rig(|request, _| {
+        let page: usize = request
+            .path
+            .split("cursor=p")
+            .nth(1)
+            .and_then(|rest| rest.split('&').next()?.parse().ok())
+            .unwrap_or(0);
+        let more = page < 5;
+        let projects: Vec<Project> = (0..50)
+            .map(|n| project(&format!("p{page}-{n}"), "/a/b", "2026-10-01T00:00:00Z"))
+            .collect();
+        let list = ProjectList {
+            environment_id: zenro_contract::ids::EnvironmentId::new_v7(),
+            projects,
+            next_cursor: more.then(|| format!("p{}", page + 1)),
+        };
+
+        ok(&serde_json::to_string(&list).unwrap())
+    });
+    let options = rig.session.project_options().await.unwrap();
+
+    assert_eq!(options.len(), 300, "all six pages");
+}

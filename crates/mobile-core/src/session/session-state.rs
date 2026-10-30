@@ -111,6 +111,8 @@ impl State {
         self.facts = CardFacts::default();
         self.changes_at.clear();
         self.agents.clear();
+        self.harnesses.clear();
+        self.environment_id = None;
         self.confirmed.clear();
         self.updating = false;
         self.server_newer = false;

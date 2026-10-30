@@ -2,6 +2,11 @@
 pub mod newchat_create;
 #[path = "newchat-demo.rs"]
 pub mod newchat_demo;
+#[path = "newchat-intent.rs"]
+pub mod newchat_intent;
+#[cfg(test)]
+#[path = "newchat-kill-tests.rs"]
+mod newchat_kill_tests;
 #[cfg(test)]
 #[path = "newchat-kit.rs"]
 mod newchat_kit;

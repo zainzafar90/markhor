@@ -36,7 +36,7 @@ impl Session {
     }
 
     /* origin, pairing generation and transport are read as one value */
-    fn pinned_for(&self, record: &StoredSend, pairing_gen: u64) -> Option<Pinned> {
+    pub(crate) fn pinned_for(&self, record: &StoredSend, pairing_gen: u64) -> Option<Pinned> {
         let state = self.lock();
         let same = state.pairing_gen == pairing_gen
             && state.pairing.as_ref().is_some_and(|pairing| {
@@ -53,6 +53,14 @@ impl Session {
         loop {
             let fits = |record: &StoredSend| self.pinned_for(record, pairing_gen).is_some();
 
+            if let Some(record) = self.outbox.claim_create(None, fits) {
+                if !self.drive_create(record, pairing_gen).await {
+                    tokio::time::sleep(STORE_BACKOFF).await;
+                }
+
+                continue;
+            }
+
             match self.outbox.next_deliver(fits) {
                 Some(record) => {
                     if !self.deliver(record, pairing_gen).await {
@@ -60,7 +68,9 @@ impl Session {
                     }
                 }
                 None => {
-                    let idle = || self.outbox.next_deliver(fits).is_none();
+                    let idle = || {
+                        self.outbox.next_deliver(fits).is_none() && !self.outbox.wants_create(fits)
+                    };
 
                     if self.deliveries().release_if(pairing_gen, idle) {
                         return;

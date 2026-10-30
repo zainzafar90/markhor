@@ -1,10 +1,12 @@
 use std::sync::Arc;
 
+use crate::cache::cache_outbox::StoredSend;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live::reproject;
 use crate::chat::chat_live_apply::state_low;
 use crate::chat::chat_live_resolve::invalid;
 use crate::chat::chat_notifier::ChatChange;
+use crate::chat::chat_state::Pending;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;
@@ -71,6 +73,29 @@ impl ChatCtx {
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
 
+    /* a row for a saved send, once */
+    pub fn show_saved(&self, item: &StoredSend) {
+        let mut state = self.lock();
+
+        if state
+            .live
+            .pending
+            .iter()
+            .any(|each| each.command.command_id == item.command.command_id)
+        {
+            return;
+        }
+
+        state.live.pending.push(Pending {
+            command: item.command.clone(),
+            state: SendState::Sending,
+            files: item.files.clone(),
+        });
+        reproject_pending(&self.id, &mut state);
+        drop(state);
+        self.changed(&[ChatChange::Rows, ChatChange::Composer]);
+    }
+
     pub fn pending_state(&self, command_id: &str, next: SendState) {
         self.move_pending(command_id, None, next);
     }
@@ -95,4 +120,10 @@ impl ChatCtx {
         drop(state);
         self.changed(&[ChatChange::Rows, ChatChange::Composer]);
     }
+}
+
+fn reproject_pending(chat: &str, state: &mut crate::chat::chat_state::ChatState) {
+    let last = state.live.blocks.last().map(|block| block.ordinal);
+
+    reproject(chat, state, last);
 }

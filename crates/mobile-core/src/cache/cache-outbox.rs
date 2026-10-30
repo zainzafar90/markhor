@@ -103,6 +103,17 @@ impl OutboxStore {
         Ok(true)
     }
 
+    /* the attempt token the record was saved under */
+    pub fn attempt_of(&self, id: &str) -> Option<u64> {
+        let mut state = self.lock();
+
+        self.items(&mut state)
+            .ok()?
+            .iter()
+            .find(|each| each.id() == id)
+            .map(|each| each.attempt)
+    }
+
     pub fn pending(&self, origin: &str) -> Result<Vec<StoredSend>, CoreError> {
         let mut state = self.lock();
 

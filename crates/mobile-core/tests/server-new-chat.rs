@@ -94,6 +94,12 @@ async fn a_new_chat_without_a_project_still_runs() {
     let (_server, owner) = start_with(dir.path(), adapter.clone()).await;
     let cache = tempfile::tempdir().unwrap();
     let (client, _vault) = pair(&owner, cache.path()).await;
+
+    until("the server environment", || {
+        Some(()).filter(|()| !client.agents().is_empty())
+    })
+    .await;
+
     let id = client
         .create_chat(None, AgentKind::Fake, "no project".into(), Vec::new())
         .await

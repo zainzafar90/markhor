@@ -34,11 +34,17 @@ pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
 
-/* the script answers chat creation and command posts; other routes are 404 */
+/* the script answers chat creation, command posts and projects; other routes are 404 */
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
-    let dir = tempfile::tempdir().unwrap();
+    rig_in(tempfile::tempdir().unwrap(), script)
+}
+
+pub fn rig_in(
+    dir: tempfile::TempDir,
+    script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
+) -> Rig {
     let options = Options {
         user_agent: "test".into(),
         cache_dir: dir.path().to_str().unwrap().into(),
@@ -49,7 +55,10 @@ pub fn rig(
     let stub = Stub::new(move |request, count| {
         let creates = request.method == Method::Post && request.path == "/v1/conversations";
 
-        if creates || request.path.ends_with("/commands") {
+        if creates
+            || request.path.ends_with("/commands")
+            || request.path.starts_with("/v1/projects")
+        {
             return script(request, count);
         }
 
@@ -64,6 +73,7 @@ pub fn rig(
 
         state.pairing = Some(Pairing::new(ORIGIN.into(), Some("tok".into())));
         state.connection = ConnectionState::Connected;
+        state.environment_id = Some(zenro_contract::ids::EnvironmentId::new_v7());
     }
 
     Rig {
