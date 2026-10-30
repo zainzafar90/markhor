@@ -29,7 +29,7 @@
     <script id="theme-boot">
       /* before first paint; theme-choice.ts writes this record */
       try {
-        var raw = localStorage.getItem("markhor.theme") || "";
+        var raw = localStorage.getItem("markhor.theme") || localStorage.getItem("zenro.theme") || "";
         /* a bare string predates the record */
         var saved =
           raw.charAt(0) === "{"
@@ -38,7 +38,7 @@
                 choice: raw,
                 vars:
                   raw.indexOf("named:") === 0
-                    ? JSON.parse(localStorage.getItem("markhor.theme-vars") || "null")
+                    ? JSON.parse(localStorage.getItem("markhor.theme-vars") || localStorage.getItem("zenro.theme-vars") || "null")
                     : null,
               };
         var choice = saved && typeof saved.choice === "string" ? saved.choice : "";
