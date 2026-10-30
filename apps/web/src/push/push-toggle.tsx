@@ -27,7 +27,8 @@ function problemOf(outcome: PushOutcome): string | null {
   return outcome.kind === "failed" || outcome.kind === "unknown" ? outcome.message : null;
 }
 
-export function PushToggle(): ReactElement {
+/* quiet: the ready note shows only when something is wrong */
+export function PushToggle(props: { quiet?: boolean }): ReactElement {
   const id = useId();
   const [support] = useState(browserPushSupport);
   const [state, setState] = useState<ToggleState>(() => {
@@ -54,6 +55,7 @@ export function PushToggle(): ReactElement {
   }
 
   const note = support === "ready" ? READY_NOTE : SUPPORT_NOTE[support];
+  const hidden = props.quiet === true && support === "ready" && state.problem === null;
 
   return (
     <div className="notify-setting">
@@ -63,14 +65,16 @@ export function PushToggle(): ReactElement {
           type="checkbox"
           checked={state.on}
           disabled={support !== "ready" || state.busy}
-          aria-describedby={`${id}-note`}
+          aria-describedby={hidden ? undefined : `${id}-note`}
           onChange={(event) => void change(event.target.checked)}
         />
         Phone notifications
       </label>
-      <p id={`${id}-note`} className="sidebar-note">
-        {state.problem ?? note}
-      </p>
+      {!hidden && (
+        <p id={`${id}-note`} className="sidebar-note">
+          {state.problem ?? note}
+        </p>
+      )}
     </div>
   );
 }

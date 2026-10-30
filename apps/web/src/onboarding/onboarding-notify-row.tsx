@@ -14,7 +14,7 @@ export function OnboardingNotifyRow(props: { kind: FlowKind }): ReactElement {
   return (
     <SetupRow label="Notifications" note={native ? NOTIFY_LINE_NATIVE : null}>
       <span className="setup-toggle">
-        {props.kind === "phone" ? <PushToggle /> : <NotifyToggle quiet />}
+        {props.kind === "phone" ? <PushToggle quiet /> : <NotifyToggle quiet />}
       </span>
     </SetupRow>
   );

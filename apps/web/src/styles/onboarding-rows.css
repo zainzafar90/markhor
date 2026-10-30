@@ -13,6 +13,11 @@
   padding: var(--space-3) 0;
 }
 
+/* a note under the toggle lets the label sit at the top */
+.setup-row:has(.setup-toggle .sidebar-note) {
+  align-items: flex-start;
+}
+
 .setup-row-button {
   border: 0;
   background: transparent;

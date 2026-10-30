@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { notifyState, readNotifyEnabled, saveNotifyEnabled } from "./notify-setting.ts";
+import { notifyState, readNotifyEnabled, saveNotifyEnabled, showsNote } from "./notify-setting.ts";
 
 function memory(): Pick<Storage, "getItem" | "setItem" | "removeItem"> {
   const values = new Map<string, string>();
@@ -36,4 +36,12 @@ test("an http page reads as needs-https, since browsers deny notifications there
   assert.equal(notifyState("denied", true, false, false), "needs-https");
   assert.equal(notifyState("default", false, false, false), "needs-https");
   assert.equal(notifyState("denied", true, true, false), "blocked");
+});
+
+test("a quiet row hides the generic note and keeps the problem ones", () => {
+  assert.equal(showsNote("on", true), false);
+  assert.equal(showsNote("off", true), false);
+  assert.equal(showsNote("blocked", true), true);
+  assert.equal(showsNote("needs-https", true), true);
+  assert.equal(showsNote("off", false), true);
 });
