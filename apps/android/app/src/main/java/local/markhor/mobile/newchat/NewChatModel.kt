@@ -9,6 +9,7 @@ import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AgentOption
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ProjectOption
+import local.markhor.mobile.core.ResumedNewChat
 
 suspend fun MarkhorModel.projects(): Result<List<ProjectOption>> = call("projects") { it.projects() }
 
@@ -16,6 +17,11 @@ suspend fun MarkhorModel.agents(): Result<List<AgentOption>> = call("agents") { 
 
 suspend fun MarkhorModel.createChat(projectId: String?, agent: AgentKind, text: String): Result<String> =
     call("create chat") { it.createChat(projectId, agent, text, emptyList()) }
+
+suspend fun MarkhorModel.resumedNewChat(): ResumedNewChat? = call("resumed new chat") { it.resumedNewChat() }.getOrNull()
+
+suspend fun MarkhorModel.awaitNewChat(chatId: String): Result<String> =
+    call("await new chat") { it.awaitNewChat(chatId) }
 
 sealed interface NewChatLoad {
     data object Loading : NewChatLoad

@@ -29,12 +29,14 @@ import local.markhor.mobile.design.ZText
 @Composable
 fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (String) -> Unit, fixture: String? = null) {
     val starter = model.newChatStarter
-    val state = remember { NewChatState().also { it.starting = starter.phase.value is StartPhase.Running } }
     val phase by starter.phase.collectAsState()
     val haptics = LocalHaptics.current
-    val resumed = remember { starter.phase.value.input }
+    val state = remember { NewChatState().also { it.starting = starter.phase.value is StartPhase.Running } }
 
     LaunchedEffect(Unit) {
+        resumeStart(starter, model.resumedNewChat()) { model.awaitNewChat(it) }
+
+        val resumed = starter.phase.value.input
         val projects = model.projects()
         val agents = model.agents()
 

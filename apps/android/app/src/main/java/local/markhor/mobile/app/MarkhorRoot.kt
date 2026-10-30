@@ -20,8 +20,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import local.markhor.mobile.core.ConnectionState
 import local.markhor.mobile.core.InboxSnapshot
 import local.markhor.mobile.chat.ChatScreen
-import local.markhor.mobile.composer.ComposerModel
-import local.markhor.mobile.composer.LiveComposers
 import local.markhor.mobile.deck.CatchUpBar
 import local.markhor.mobile.deck.DeckScreen
 import local.markhor.mobile.design.Design
@@ -89,7 +87,7 @@ private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox:
 
     val open = chatId
     val wide = LocalConfiguration.current.screenWidthDp >= SPLIT_DP
-    val live = remember { LiveComposers<ComposerModel>() }
+    val live = model.liveComposers
 
     if (wide) {
         SplitPanes(model, launch, sheet, onSheet, open, staged, holder, { chatId = it }, live)

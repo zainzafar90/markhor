@@ -18,3 +18,5 @@ suspend fun MarkhorModel.tell(alerts: List<AttentionAlert>) {
 fun MarkhorModel.demoAway(minutes: UInt) {
     core?.demoAway(minutes)
 }
+
+fun MarkhorModel.pairingId(): String? = core?.pairingId()

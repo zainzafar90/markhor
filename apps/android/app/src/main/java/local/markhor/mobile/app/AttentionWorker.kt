@@ -69,6 +69,7 @@ class AttentionWorker(context: Context, params: WorkerParameters) : CoroutineWor
             tellAttention(applicationContext, client, client.backgroundCheck())
             Result.success()
         } catch (error: CoreException.Unpaired) {
+            clearAttention(applicationContext)
             cancelAttentionChecks(applicationContext)
             Result.failure()
         } catch (error: CoreException) {

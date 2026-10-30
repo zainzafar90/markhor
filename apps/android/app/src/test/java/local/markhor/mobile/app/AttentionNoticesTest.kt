@@ -3,6 +3,7 @@ package local.markhor.mobile.app
 import local.markhor.mobile.core.AttentionAlert
 import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.deck.card
+import android.app.NotificationManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -37,8 +38,17 @@ class AttentionNoticesTest {
         assertNull(chatIdFor(link, "p2"))
         assertNull(chatIdFor(link, null))
         assertEquals("abc", chatIdFor("zenro://chat/abc?p=p1", "p1"))
-        assertNull(chatIdFor("markhor://chat/abc", "p1"))
+        assertEquals("abc", chatIdFor("markhor://chat/abc", "p1"))
+        assertEquals("abc", chatIdFor("zenro://chat/abc", "p2"))
+        assertNull(chatIdFor("markhor://chat/abc", null))
         assertNull(chatIdFor("markhor://pair/abc?p=p1", "p1"))
+    }
+
+    @Test
+    fun aBlockedChannelIsNotTold() {
+        assertTrue(channelBlocked(NotificationManager.IMPORTANCE_NONE))
+        assertFalse(channelBlocked(NotificationManager.IMPORTANCE_DEFAULT))
+        assertFalse(channelBlocked(null))
     }
 
     @Test
