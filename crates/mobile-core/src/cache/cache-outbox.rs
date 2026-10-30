@@ -153,6 +153,7 @@ impl OutboxStore {
         next.iter_mut().for_each(|each| {
             each.pairing_id = pairing_id.to_owned();
             each.phase = Phase::Held;
+            each.stalled = false;
         });
         state.generation += 1;
 

@@ -19,6 +19,11 @@ impl ChatCtx {
         let attempt = self.session.outbox.begin_discard(id)?;
         let command = parse(id)?;
 
+        /* the server never heard of this chat, so nobody is asked */
+        if self.session.outbox.is_uncreated(id) {
+            return self.drop_uncreated(id, attempt);
+        }
+
         self.move_pending(id, Some(SendState::Unconfirmed), SendState::Checking);
 
         let asked = self.ask_abandon(command).await;
@@ -35,6 +40,18 @@ impl ChatCtx {
             AbandonReply::Abandoned => self.drop_held(id, attempt),
             AbandonReply::Exists { status } => self.adopt_server_row(id, status),
         }
+    }
+
+    fn drop_uncreated(self: &Arc<Self>, id: &str, attempt: u64) -> Result<(), CoreError> {
+        self.drop_held(id, attempt)?;
+        self.session
+            .new_chat
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .forget();
+        self.session.notify_unsent();
+
+        Ok(())
     }
 
     async fn ask_abandon(

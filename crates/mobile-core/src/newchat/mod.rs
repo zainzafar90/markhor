@@ -20,9 +20,19 @@ mod newchat_options_tests;
 #[cfg(test)]
 #[path = "newchat-recovery-tests.rs"]
 mod newchat_recovery_tests;
+#[path = "newchat-resume.rs"]
+pub mod newchat_resume;
 #[cfg(test)]
 #[path = "newchat-tests.rs"]
 mod newchat_tests;
 #[cfg(test)]
 #[path = "newchat-unlisted-tests.rs"]
 mod newchat_unlisted_tests;
+#[path = "newchat-unsent.rs"]
+pub mod newchat_unsent;
+#[cfg(test)]
+#[path = "newchat-unsent-tests.rs"]
+mod newchat_unsent_tests;
+#[cfg(test)]
+#[path = "newchat-write-tests.rs"]
+mod newchat_write_tests;

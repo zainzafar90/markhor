@@ -12,6 +12,8 @@ pub mod cache_drafts_inner;
 pub mod cache_file;
 #[path = "cache-outbox.rs"]
 pub mod cache_outbox;
+#[path = "cache-outbox-create.rs"]
+pub mod cache_outbox_create;
 #[cfg(test)]
 #[path = "cache-outbox-format-tests.rs"]
 mod cache_outbox_format_tests;

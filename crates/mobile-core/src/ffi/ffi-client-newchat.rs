@@ -1,7 +1,7 @@
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
-use crate::ffi::ffi_records_newchat::{AgentOption, ProjectOption};
+use crate::ffi::ffi_records_newchat::{AgentOption, ProjectOption, ResumedNewChat};
 use crate::newchat::newchat_create::NewChat;
 
 #[uniffi::export]
@@ -31,6 +31,19 @@ impl MarkhorClient {
         let input = NewChat::parse(project_id, agent, text, attachment_ids)?;
 
         self.run(async move { session.create_chat(input).await })
+            .await
+    }
+
+    /* set when a saved first message is still being created, e.g. after a restart */
+    pub fn resumed_new_chat(&self) -> Option<ResumedNewChat> {
+        self.session.resumed_new_chat()
+    }
+
+    /* waits for that create; the chat id, or an error if it was held or dropped */
+    pub async fn await_new_chat(&self, chat_id: String) -> Result<String, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.await_new_chat(&chat_id).await })
             .await
     }
 }

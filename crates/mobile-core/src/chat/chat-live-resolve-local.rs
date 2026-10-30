@@ -35,6 +35,7 @@ impl ChatCtx {
         }
 
         self.move_pending(id, Some(SendState::Sending), SendState::Unconfirmed);
+        self.session.notify_unsent();
 
         Ok(())
     }
@@ -53,6 +54,7 @@ impl ChatCtx {
         }
 
         self.move_pending(id, Some(SendState::Unconfirmed), SendState::Sending);
+        self.session.notify_unsent();
         self.session.wake_delivery();
 
         Ok(())

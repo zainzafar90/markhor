@@ -28,6 +28,7 @@ impl Session {
             Ok(None) => self.set_connection(ConnectionState::Unpaired),
             Ok(Some(pairing)) => {
                 self.connect(pairing);
+                self.reopen_stalled();
                 self.wake_delivery();
             }
             Err(error) => {

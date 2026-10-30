@@ -121,17 +121,6 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_failed_create_leaves_no_intent_behind() {
-    let rig = rig(|_, _| down());
-    let result = rig.session.create_chat(input()).await;
-
-    exhaust().await;
-
-    assert!(matches!(result, Err(CoreError::Offline { .. })));
-    assert!(rig.session.outbox.pending(ORIGIN).unwrap().is_empty());
-}
-
-#[tokio::test(start_paused = true)]
 async fn an_unpair_during_create_retries_stops_them_and_sends_nothing() {
     let rig = rig(|_, _| down());
     let session = Arc::clone(&rig.session);

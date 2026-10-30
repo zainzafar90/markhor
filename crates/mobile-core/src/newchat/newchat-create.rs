@@ -97,21 +97,32 @@ impl Session {
 
         let generation = self.outbox.generation();
         let facts = self.pairing_facts()?;
-        let (chat, command) = self
-            .new_chat
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .ids_for(&input.key(&facts.pairing_id));
+        let key = input.key(&facts.pairing_id);
+        let (chat, command) = match self.saved_ids(&facts, &key) {
+            Some(ids) => ids,
+            None => self
+                .new_chat
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .ids_for(&key),
+        };
         let record = self.save_intent(&input, (chat, command), &facts, generation)?;
 
         if let Err(fail) = self.run_create(&record, facts.pairing_gen).await {
-            self.drop_intent(&record);
+            self.settle_failed_create(&record, &fail);
 
             return Err(self.create_error(fail));
         }
 
-        if !self.outbox.confirm_create(&record.id(), record.attempt)? {
-            return Err(stale_pairing());
+        match self.outbox.confirm_create(&record.id(), record.attempt) {
+            Ok(true) => {}
+            Ok(false) => return Err(stale_pairing()),
+            Err(error) => {
+                /* the intent stays retryable under the same ids */
+                self.outbox.end_attempt(&record.id());
+
+                return Err(error);
+            }
         }
 
         self.new_chat

@@ -54,7 +54,7 @@ impl Session {
         #[cfg(test)]
         crate::chat::chat_delivery_probe::in_gap(self);
 
-        let held = self.outbox.hold(&record.id(), Some(record.attempt));
+        let held = self.outbox.hold_unconfirmed(&record.id(), record.attempt);
 
         drop(deliveries);
 
@@ -70,6 +70,10 @@ impl Session {
             Ok(held) => {
                 if held {
                     self.set_pending(record, SendState::Unconfirmed);
+
+                    if record.create.is_some() {
+                        self.notify_unsent();
+                    }
                 }
 
                 true

@@ -132,7 +132,7 @@ impl MarkhorClient {
     }
 
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
-        self.session.lock().snapshot(now_ms())
+        self.session.inbox_snapshot()
     }
 
     pub fn usage_island(&self) -> Option<UsageIsland> {
