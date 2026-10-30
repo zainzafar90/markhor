@@ -19,6 +19,7 @@
 .onboarding-shell[data-step="welcome"] .onboarding-title {
   display: block;
   margin: 0 0 var(--space-6);
+  font-family: var(--onb-head-font);
   font-size: var(--onb-display);
   line-height: 1.02;
 }

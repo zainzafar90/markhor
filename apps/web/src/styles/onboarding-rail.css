@@ -22,6 +22,7 @@
 }
 
 .onboarding-brand-name {
+  font-family: var(--onb-head-font);
   font-weight: 500;
 }
 

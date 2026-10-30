@@ -30,6 +30,7 @@ import { useOnboardingScan } from "./use-onboarding-scan.ts";
 import { useOnboardingRecord } from "./use-onboarding-record.ts";
 import "../styles/onboarding.css";
 import "../styles/onboarding-rail.css";
+import "@fontsource-variable/outfit/wght.css";
 import "../styles/onboarding-footer.css";
 import "../styles/onboarding-ends.css";
 import "../styles/onboarding-steps.css";

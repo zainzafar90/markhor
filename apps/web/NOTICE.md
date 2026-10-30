@@ -25,3 +25,4 @@
   (robb0wen/synthwave-vscode), Cobalt2 (wesbos/cobalt2-vscode) and Andromeda (EliverLara/Andromeda).
 - Shades of Purple is left out: comet lists its licence as MIT with an additional upstream condition, which is not
   clearly permissive.
+- Outfit (headlines in setup) is by The Outfit Project Authors, SIL Open Font License 1.1, via `@fontsource-variable/outfit`.

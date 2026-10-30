@@ -13,6 +13,7 @@
 
 .onboarding-shell[data-numbered="false"] .onboarding-title {
   justify-content: center;
+  font-family: var(--onb-head-font);
   font-size: var(--onb-title);
   line-height: 1.1;
 }
