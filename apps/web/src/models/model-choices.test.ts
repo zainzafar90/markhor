@@ -5,6 +5,7 @@ import type { AgentModels, ModelInfo } from "../contract/model-list-contract.ts"
 import { changeFailure, sendModel, shownModel } from "./model-change.ts";
 import {
   chipLabel,
+  idAddsInfo,
   listNote,
   modelChoices,
   modelIdProblem,
@@ -127,4 +128,10 @@ test("the chip names the model Default runs, else says Default model", () => {
   assert.equal(chipLabel(named, modelChoices(named, "default"), "default"), "Opus 5.5");
   assert.equal(chipLabel(bare, modelChoices(bare, "default"), "default"), "Default model");
   assert.equal(chipLabel(named, modelChoices(named, "opus"), "opus"), "Opus 5.5");
+});
+
+test("an id shows only when the label does not already spell it", () => {
+  assert.equal(idAddsInfo("Opus 5.5", "opus"), false);
+  assert.equal(idAddsInfo("Opus, 1M context", "opus[1m]"), false);
+  assert.equal(idAddsInfo("Opus 4.1", "claude-opus-4-1-20250805"), true);
 });
