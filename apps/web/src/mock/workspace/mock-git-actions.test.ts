@@ -43,7 +43,7 @@ test("the default branch asks first and can branch off", async () => {
     await api.gitAction(id, { action: "commit", body: { ...ask, branch_off: true } }),
   );
 
-  assert.match(off.branch ?? "", /^markhor\//);
+  assert.match(off.branch ?? "", /^zenro\//);
 });
 
 test("a worktree chat cannot switch branches; a project chat can", async () => {
