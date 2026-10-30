@@ -26,6 +26,5 @@ test("a slow peer archive offers nonblocking setup once the current server is kn
 
   assert.deepEqual(gateDecision({ record: { kind: "none" }, chats }), {
     kind: "offer-resume",
-    step: "welcome",
   });
 });

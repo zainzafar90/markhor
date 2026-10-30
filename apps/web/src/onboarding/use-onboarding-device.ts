@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 
 import { hasNativeNotices } from "../notifications/notify-native.ts";
 import { PHONE_MAX_PX } from "../shell/use-shell-width.ts";
-import type { FlowKind } from "./onboarding-steps.ts";
+
+export type FlowKind = "desktop" | "phone";
 
 const PHONE_QUERY = `(max-width: ${PHONE_MAX_PX}px) and (hover: none) and (pointer: coarse)`;
 

@@ -91,19 +91,21 @@ export function readyAgents(machine: Machine): readonly AgentCliView[] {
     : [];
 }
 
-export type ContinueModel = { label: string; reason: string | null };
+export type AgentsSummary = { value: string; reason: string | null };
 
-/* continue never blocks; it explains itself */
-export function continueModel(machines: readonly Machine[]): ContinueModel {
-  if (machines.some((machine) => readyAgents(machine).length > 0)) {
-    return { label: "Continue", reason: null };
+/* start never blocks; the agents row explains itself */
+export function agentsSummary(machines: readonly Machine[]): AgentsSummary {
+  const ready = machines.reduce((total, machine) => total + readyAgents(machine).length, 0);
+
+  if (ready > 0) {
+    return { value: `${ready} ${ready === 1 ? "agent" : "agents"} ready`, reason: null };
   }
 
   if (machines.some((machine) => machine.scan.kind === "checking")) {
-    return { label: "Continue", reason: "Still checking for agents; you can go on" };
+    return { value: "Checking…", reason: null };
   }
 
-  return { label: "Continue without an agent", reason: NO_AGENT_REASON };
+  return { value: "None ready", reason: NO_AGENT_REASON };
 }
 
 export function joinNames(names: readonly string[]): string {

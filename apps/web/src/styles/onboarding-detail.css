@@ -31,12 +31,3 @@
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
-
-.onboarding-toggle {
-  margin-top: var(--space-4);
-}
-
-.onboarding-toggle .notify-setting label,
-.onboarding-toggle .notify-setting .sidebar-note {
-  padding-inline: 0;
-}

@@ -27,11 +27,11 @@ test("a device that never saw onboarding reads as none, not as done", () => {
   assert.deepEqual(readRecord(memory()), { kind: "none" });
 });
 
-test("a saved step comes back as it was written, so a reload resumes there", () => {
+test("a running record comes back as it was written", () => {
   const storage = memory();
 
-  assert.equal(writeRecord(storage, { kind: "running", step: "agents" }), true);
-  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents" });
+  assert.equal(writeRecord(storage, { kind: "running" }), true);
+  assert.deepEqual(readRecord(storage), { kind: "running" });
 });
 
 test("a done device reads as done", () => {
@@ -41,10 +41,10 @@ test("a done device reads as done", () => {
   assert.deepEqual(readRecord(storage), { kind: "done" });
 });
 
-test("a record with an unknown step reads as unreadable, so the gate can refuse to guess", () => {
+test("an old record with any step value loads as one running setup", () => {
   const storage = memory('{"v":1,"state":"running","step":"teleport"}');
 
-  assert.equal(readRecord(storage).kind, "unreadable");
+  assert.deepEqual(readRecord(storage), { kind: "running" });
 });
 
 test("text that is not json reads as unreadable instead of throwing", () => {
@@ -67,7 +67,7 @@ test("storage that throws on read reads as unreadable", () => {
   assert.equal(readRecord(blocked).kind, "unreadable");
 });
 
-test("storage that refuses a write says so, so the caller can keep the step in memory", () => {
+test("storage that refuses a write says so, so the caller can keep it in memory", () => {
   const full: RecordStorage = {
     getItem: () => null,
     setItem: () => {
@@ -83,30 +83,29 @@ test("storage that refuses a write says so, so the caller can keep the step in m
 test("an old running record without a mode reads as legacy, so it is never taken for automatic setup", () => {
   const record = readRecord(memory('{"v":1,"state":"running","step":"agents"}'));
 
-  assert.deepEqual(record, { kind: "running", step: "agents" });
+  assert.deepEqual(record, { kind: "running" });
 });
 
 test("an automatic run keeps its mark across a reload, so it differs from a legacy record", () => {
   const storage = memory();
 
-  writeRecord(storage, { kind: "running", step: "agents", auto: true });
-  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", auto: true });
+  writeRecord(storage, { kind: "running", auto: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", auto: true });
 });
 
 test("a rerun keeps its mark across a reload", () => {
   const storage = memory();
 
-  writeRecord(storage, { kind: "running", step: "agents", rerun: true });
-  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", rerun: true });
+  writeRecord(storage, { kind: "running", rerun: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", rerun: true });
 });
 
 test("the seen flag survives a write and a read, in a run and once done", () => {
   const storage = memory();
 
-  writeRecord(storage, { kind: "running", step: "done", auto: true, seen: true });
+  writeRecord(storage, { kind: "running", auto: true, seen: true });
   assert.deepEqual(readRecord(storage), {
     kind: "running",
-    step: "done",
     auto: true,
     seen: true,
   });

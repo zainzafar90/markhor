@@ -1,5 +1,4 @@
 import type { OnboardingRecord } from "./onboarding-record.ts";
-import type { StepId } from "./onboarding-steps.ts";
 
 export type ChatFacts = {
   /* this page's server: the one that decides */
@@ -14,8 +13,8 @@ export type GateInput = { record: OnboardingRecord; chats: ChatFacts };
 export type GateDecision =
   | { kind: "wait" }
   | { kind: "hidden" }
-  | { kind: "show"; step: StepId }
-  | { kind: "offer-resume"; step: StepId }
+  | { kind: "show" }
+  | { kind: "offer-resume" }
   | { kind: "finish-silently" };
 
 export function chatFacts(
@@ -35,7 +34,7 @@ export function gateDecision(input: GateInput): GateDecision {
   const { record, chats } = input;
 
   if (record.kind === "running" && record.rerun === true) {
-    return { kind: "show", step: record.step };
+    return { kind: "show" };
   }
 
   if (record.kind !== "none" && record.kind !== "running") {
@@ -44,11 +43,9 @@ export function gateDecision(input: GateInput): GateDecision {
 
   if (chats.anyChats) {
     return record.kind === "running" && record.auto !== true
-      ? { kind: "offer-resume", step: record.step }
+      ? { kind: "offer-resume" }
       : { kind: "finish-silently" };
   }
-
-  const step = record.kind === "running" ? record.step : "welcome";
 
   if (chats.current === "pending") {
     return { kind: "wait" };
@@ -57,9 +54,9 @@ export function gateDecision(input: GateInput): GateDecision {
   /* unknown chats must not block the app */
   if (chats.current === "failed" || !chats.settled) {
     return chats.current === "ready" || record.kind === "running"
-      ? { kind: "offer-resume", step }
+      ? { kind: "offer-resume" }
       : { kind: "wait" };
   }
 
-  return { kind: "show", step };
+  return { kind: "show" };
 }

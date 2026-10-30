@@ -9,6 +9,6 @@ test("a slow peer offers setup without blocking a fresh current server", () => {
       record: { kind: "none" },
       chats: { current: "ready", settled: false, anyChats: false },
     }),
-    { kind: "offer-resume", step: "welcome" },
+    { kind: "offer-resume" },
   );
 });

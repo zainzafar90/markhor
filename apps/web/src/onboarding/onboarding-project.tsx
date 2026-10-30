@@ -4,7 +4,6 @@ import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { FolderBrowser } from "../projects/folder-browser.tsx";
 import { useProjectSubmit } from "../projects/use-project-submit.ts";
-import { DeckProjectIcon } from "../deck/deck-project-icon.tsx";
 
 export type OnboardingProjectItem = {
   envKey: string;
@@ -18,7 +17,7 @@ function AddFolder(props: { session: AppSession; onDone(): void; onCancel(): voi
   const { state, submit } = useProjectSubmit(session, props.onDone);
 
   return (
-    <div className="onboarding-drop">
+    <>
       <FolderBrowser
         session={session}
         chooseLabel={state.kind === "busy" ? "Opening…" : "Open this folder"}
@@ -41,7 +40,7 @@ function AddFolder(props: { session: AppSession; onDone(): void; onCancel(): voi
       <button type="button" className="button small" onClick={props.onCancel}>
         Cancel
       </button>
-    </div>
+    </>
   );
 }
 
@@ -69,51 +68,25 @@ function MachinePick(props: { value: string; onChange(key: string): void }): Rea
   );
 }
 
-export function OnboardingProject(props: {
-  projects: readonly OnboardingProjectItem[];
-  adding: boolean;
-  onAdding(adding: boolean): void;
-}): ReactElement {
+/* the folder browser, on the machine the user picks */
+export function OnboardingAddFolder(props: { onDone(): void }): ReactElement | null {
   const { sessions } = useEnvironments();
   const [envKey, setEnvKey] = useState(sessions[0]?.environment.key ?? "");
   const session = sessions.find((each) => each.environment.key === envKey) ?? sessions[0];
 
+  if (session === undefined) {
+    return null;
+  }
+
   return (
-    <div className="onboarding-project-main">
-      {props.projects.length === 0 && !props.adding && (
-        <p className="onboarding-note">Add a folder to get started.</p>
-      )}
-      {props.projects.length > 0 && (
-        <ul className="onboarding-list" aria-label="Projects">
-          {props.projects.map((project) => (
-            <li key={`${project.envKey}:${project.projectId}`} className="onboarding-row">
-              <span className="onboarding-row-name">
-                <DeckProjectIcon projectId={project.projectId} name={project.name} />
-                {project.name}
-              </span>
-              <span className="onboarding-row-status">on {project.envLabel}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {props.adding && session && (
-        <>
-          {sessions.length > 1 && (
-            <MachinePick value={session.environment.key} onChange={setEnvKey} />
-          )}
-          <AddFolder
-            key={session.environment.key}
-            session={session}
-            onDone={() => props.onAdding(false)}
-            onCancel={() => props.onAdding(false)}
-          />
-        </>
-      )}
-      {props.projects.length > 0 && !props.adding && (
-        <button type="button" className="button small" onClick={() => props.onAdding(true)}>
-          Add another folder
-        </button>
-      )}
-    </div>
+    <>
+      {sessions.length > 1 && <MachinePick value={session.environment.key} onChange={setEnvKey} />}
+      <AddFolder
+        key={session.environment.key}
+        session={session}
+        onDone={props.onDone}
+        onCancel={props.onDone}
+      />
+    </>
   );
 }

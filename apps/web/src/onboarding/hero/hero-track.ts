@@ -1,4 +1,4 @@
-import { follow, type Point, type Pointer } from "./field-light.ts";
+import { follow, type Point, type Pointer } from "./hero-pointer.ts";
 
 export type PointerTrack = {
   step(dt: number): Pointer | null;

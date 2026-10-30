@@ -5,7 +5,7 @@ import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import {
   agentRing,
   agentsLine,
-  continueModel,
+  agentsSummary,
   rowOf,
   type Machine,
   type MachineScan,
@@ -86,34 +86,29 @@ test("an agent whose state is unknown says so instead of passing as ready", () =
   });
 });
 
-test("continue is plain when at least one machine has one ready agent", () => {
+test("the summary counts ready agents across machines", () => {
   const machines = [machine(found(view({ status: "signed_out" }))), machine(found(view()), "Mac")];
 
-  assert.deepEqual(continueModel(machines), { label: "Continue", reason: null });
+  assert.deepEqual(agentsSummary(machines), { value: "1 agent ready", reason: null });
+  assert.equal(
+    agentsSummary([machine(found(view(), view({ harness: "codex" })))]).value,
+    "2 agents ready",
+  );
 });
 
-test("with no ready agent continue stays on, renamed, and says why", () => {
+test("with no ready agent the summary says why chats cannot run", () => {
   const machines = [machine(found(view({ status: "signed_out", sign_in: "signed_out" })))];
 
-  assert.deepEqual(continueModel(machines), {
-    label: "Continue without an agent",
+  assert.deepEqual(agentsSummary(machines), {
+    value: "None ready",
     reason: "No agent is signed in yet; chats can't run until one is",
   });
 });
 
-test("while a scan is still running continue says it is still checking instead of claiming no agent", () => {
+test("while a scan is running the summary says checking instead of claiming no agent", () => {
   const machines = [machine({ kind: "checking", slow: false })];
 
-  assert.deepEqual(continueModel(machines), {
-    label: "Continue",
-    reason: "Still checking for agents; you can go on",
-  });
-});
-
-test("an asleep machine does not stop continue from being plain when another has a ready agent", () => {
-  const machines = [machine({ kind: "asleep" }, "Mac"), machine(found(view()))];
-
-  assert.equal(continueModel(machines).reason, null);
+  assert.deepEqual(agentsSummary(machines), { value: "Checking…", reason: null });
 });
 
 test("the agents line lists installed agents and points at sign-in", () => {
@@ -161,9 +156,9 @@ test("an agent the server has not enabled is not called Ready", () => {
 });
 
 test("only a disabled agent that is installed still means no usable agent", () => {
-  const model = continueModel([machine(found(view({ enabled: false })))]);
+  const summary = agentsSummary([machine(found(view({ enabled: false })))]);
 
-  assert.equal(model.label, "Continue without an agent");
+  assert.equal(summary.value, "None ready");
 });
 
 test("the agents line names an unreachable or asleep machine without scanning it", () => {

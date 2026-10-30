@@ -1,4 +1,4 @@
-import type { Pointer } from "../field/field-light.ts";
+import type { Pointer } from "./hero-pointer.ts";
 
 export const MAX_TILT = 3;
 
