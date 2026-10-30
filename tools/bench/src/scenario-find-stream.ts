@@ -1,4 +1,4 @@
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { longTasksSince, withClient } from "./bench-browser.ts";
@@ -16,6 +16,8 @@ const IDLE_TIMEOUT_MS = 60_000;
 const MARK_SETTLE_MS = 2_000;
 /* a word the fake stream repeats */
 const STREAMED_WORD = "queue";
+/* the chat summary lands after the stream starts */
+const LATE_SUMMARY_MS = 3_500;
 
 export type FindStreamResult = {
   seconds: number;
@@ -31,6 +33,13 @@ export type FindStreamResult = {
   leftBottom: boolean;
   longTasks: LongTask[];
 };
+
+function delaySummary(page: Page): void {
+  void page.route("**/v1/conversations", async (route) => {
+    await sleep(LATE_SUMMARY_MS);
+    await route.continue();
+  });
+}
 
 function idle(server: MarkhorServer, id: string): Promise<void> {
   return waitIdle(server, [id], IDLE_TIMEOUT_MS, "the chat to go idle");
@@ -98,6 +107,6 @@ export async function runFindStream(
         longTasks: await longTasksSince(page, startedAt),
       };
     },
-    { wide: WIDE },
+    { wide: WIDE, beforeGoto: delaySummary },
   );
 }
