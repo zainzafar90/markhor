@@ -4,35 +4,9 @@ import type { MenuItem } from "../ui/menu.tsx";
 import { Menu } from "../ui/menu.tsx";
 import { DeckFilterIcon } from "./deck-icons.tsx";
 import type { ProjectPick } from "./deck-project-pick.ts";
-import { DeckProjectIcon } from "./deck-project-icon.tsx";
 
 function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
   return left?.projectId === right.projectId && left.envKey === right.envKey;
-}
-
-/* the open chat's project; pressed once it filters the Deck */
-export function DeckProjectPill(props: {
-  focus: ProjectPick | null;
-  pick: ProjectPick | null;
-  onPick(pick: ProjectPick | null): void;
-}): ReactElement | null {
-  const shown = props.pick ?? props.focus;
-
-  if (shown === null) {
-    return null;
-  }
-
-  return (
-    <button
-      type="button"
-      className="deck-pill"
-      aria-pressed={props.pick !== null}
-      onClick={() => props.onPick(props.pick === null ? shown : null)}
-    >
-      <DeckProjectIcon projectId={shown.projectId} name={shown.name} />
-      {shown.name}
-    </button>
-  );
 }
 
 export function DeckFilterButton(props: {
@@ -67,8 +41,9 @@ export function DeckFilterButton(props: {
       <button
         ref={anchor}
         type="button"
-        className="deck-pill deck-pill-icon"
-        aria-label="Filter by project"
+        className="deck-ghost"
+        data-active={props.pick === null ? undefined : "true"}
+        aria-label={props.pick === null ? "Filter by project" : `Filter by project: ${props.pick.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}

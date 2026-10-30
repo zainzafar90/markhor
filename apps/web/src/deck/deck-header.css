@@ -19,28 +19,26 @@
   height: 100%;
 }
 
+/* native title bar sits above the page; no inset here */
 .deck-header {
   display: flex;
   flex: none;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  height: 44px;
-  padding: 0 var(--space-4);
-}
-
-/* room for the native window buttons */
-.deck-traffic {
-  flex: 1;
-  height: 44px;
+  gap: 2px;
+  height: 52px;
+  padding: var(--space-2) var(--space-3) 0;
 }
 
 .deck-ghost {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 var(--space-2);
+  flex: none;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-button);
   background: transparent;
@@ -49,6 +47,14 @@
   transition:
     background var(--motion-quick) var(--ease-standard),
     color var(--motion-quick) var(--ease-standard);
+}
+
+.deck-ghost-first {
+  margin-left: auto;
+}
+
+.deck-ghost[data-active="true"] {
+  color: var(--accent-tint);
 }
 
 .deck-ghost:hover {

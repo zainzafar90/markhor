@@ -6,9 +6,7 @@ import { contextMeter } from "../context/context-meter-model.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
-import { HarnessMark } from "../harness/harness-mark.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
-import { IslandBar } from "./usage-island-bar.tsx";
 import { islandView, resetShort } from "./usage-island-model.ts";
 import { islandChatSession } from "./usage-island-session.ts";
 import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
@@ -83,7 +81,7 @@ export function UsageIsland(props: { chatId: string | null }): ReactElement | nu
   const { primary } = view;
 
   return (
-    <div ref={root} className="usage-island" data-open={open ? "true" : undefined}>
+    <div ref={root} className="usage-island">
       <button
         type="button"
         className="island-pill"
@@ -91,10 +89,9 @@ export function UsageIsland(props: { chatId: string | null }): ReactElement | nu
         aria-label={`Usage: ${primary.percent}% of the ${primary.label} limit`}
         onClick={() => setOpen(!open)}
       >
-        <HarnessMark harness={primary.harness} />
-        <span className="island-mono">{primary.percent}%</span>
-        <IslandBar percent={primary.percent} level={primary.level} />
-        <span className="island-mono island-faint">{resetShort(primary.reset)}</span>
+        <span className="island-mono">
+          {primary.percent}% · {resetShort(primary.reset)}
+        </span>
       </button>
       {open && (
         <Suspense fallback={null}>

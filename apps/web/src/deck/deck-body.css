@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 var(--space-3) var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-3);
 }
 
 .deck-list {
@@ -17,6 +17,7 @@
 }
 
 .deck-footer {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
@@ -25,18 +26,11 @@
   border-top: var(--hairline) solid var(--border);
 }
 
-.deck-footer-shelf {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-align: left;
-}
-
 .deck-envs {
   display: flex;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   align-items: center;
   gap: var(--space-3);
   padding: 0;
@@ -46,6 +40,7 @@
 
 .deck-env {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   color: var(--text-faint);
   font-size: var(--text-xs);

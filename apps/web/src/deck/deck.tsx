@@ -9,11 +9,10 @@ import { LazySidebarSettings } from "../conversations/sidebar-settings-lazy.tsx"
 import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
-import { DeckHeader } from "./deck-header.tsx";
 import { DeckList } from "./deck-list.tsx";
-import { focusPick, inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
+import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
-import { DeckViewPills, type DeckViewKind } from "./deck-view-pills.tsx";
+import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
 import { useDeckPeek } from "./use-deck-peek.ts";
 import { useMetaHint } from "./use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
@@ -62,7 +61,20 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
 
   return (
     <nav className="deck" aria-label="Deck" data-keys={keys ? "true" : undefined}>
-      <DeckHeader onSearch={sidebar.onSearch} onCreate={sidebar.onCreate} />
+      <DeckToolbar
+        view={sidebar.mode === "settings" ? null : view}
+        deckCount={cards.length}
+        shelfCount={shelf.length}
+        options={options}
+        pick={pick}
+        onView={(next) => {
+          sidebar.onMode("chats");
+          setView(next);
+        }}
+        onPick={setPick}
+        onSearch={sidebar.onSearch}
+        onCreate={sidebar.onCreate}
+      />
       {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
       {deckContent(
         sidebar.mode,
@@ -72,16 +84,6 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
         ),
         () => (
           <>
-            <DeckViewPills
-              view={view}
-              deckCount={cards.length}
-              shelfCount={shelf.length}
-              options={options}
-              focus={focusPick(state.rows, options, actions.selected)}
-              pick={pick}
-              onView={setView}
-              onPick={setPick}
-            />
             <DeckAwayBox selected={actions.selected} onOpen={actions.select} />
             <div className="deck-body">
               {view === "deck" ? (
@@ -102,14 +104,10 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
         ),
       )}
       <DeckFooter
-        shelfCount={shelf.length}
-        onShelf={() => {
-          sidebar.onMode("chats");
-          setView("shelf");
-        }}
         onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
-      />
-      <UsageIsland chatId={actions.selected} />
+      >
+        <UsageIsland chatId={actions.selected} />
+      </DeckFooter>
       {peeked !== undefined && (
         <Suspense fallback={null}>
           <DeckPeek

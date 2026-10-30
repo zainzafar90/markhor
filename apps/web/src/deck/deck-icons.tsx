@@ -35,14 +35,6 @@ export function DeckPlusIcon(): ReactElement {
   );
 }
 
-export function DeckLayersIcon(): ReactElement {
-  return (
-    <Glyph size={14}>
-      <path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5" />
-    </Glyph>
-  );
-}
-
 export function DeckFilterIcon(): ReactElement {
   return (
     <Glyph size={14}>

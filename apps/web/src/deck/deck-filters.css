@@ -1,19 +1,18 @@
 .deck-pills {
   display: flex;
   flex: none;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: var(--space-1) var(--space-3) var(--space-3);
+  gap: 2px;
+  min-width: 0;
 }
 
 .deck-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 30px;
-  padding: 0 13px;
-  border: var(--hairline) solid var(--border-strong);
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
   border-radius: var(--radius-chip);
   background: transparent;
   color: var(--text-muted);
@@ -29,20 +28,8 @@
 }
 
 .deck-pill[aria-pressed="true"] {
-  border-color: var(--bg-subtle);
   background: var(--bg-subtle);
   color: var(--text);
-}
-
-.deck-pill .deck-project-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.deck-pill-icon {
-  justify-content: center;
-  width: 30px;
-  padding: 0;
 }
 
 .deck-pill-count {
