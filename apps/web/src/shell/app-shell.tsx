@@ -19,10 +19,10 @@ import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
-import { chooseSidebarMode } from "./sidebar-mode-navigation.ts";
+import { chooseChats } from "./sidebar-chats-navigation.ts";
 import { useDrawer } from "./use-drawer.ts";
 import { useAutoSelectChat } from "./auto-select-chat.ts";
-import { useMainView } from "./use-main-view.ts";
+import { settingsView, useMainView } from "./use-main-view.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
 import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
@@ -48,7 +48,6 @@ export function AppShell(props: {
   const harnessChoice = useHarnessPicker();
   const deck = useDeckState(sidebar, drawerScope === null);
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
-  const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
 
   useChatAttention(sidebar);
@@ -59,6 +58,17 @@ export function AppShell(props: {
   const openPalette = useCallback(() => setPaletteOpen(true), []);
 
   useActionHotkey("palette.open", openPalette);
+
+  const openSettings = useCallback(() => {
+    closeDrawer();
+    showView(settingsView(null));
+  }, [closeDrawer, showView]);
+  const leaveSettings = useCallback(() => {
+    closeDrawer();
+    showView({ kind: "chat" });
+  }, [closeDrawer, showView]);
+
+  useActionHotkey("settings.open", openSettings);
 
   const open = useCallback(
     (id: string) => {
@@ -112,11 +122,11 @@ export function AppShell(props: {
         sidebar={{
           items: sidebar.items,
           load: sidebar.index.currentChats,
-          harness: harnessChoice,
-          mode: sidebar.mode,
+          settingsOpen: view.kind === "settings",
           archivedOpen: view.kind === "archived",
           filter: sidebar.filter,
-          onMode: (mode) => chooseSidebarMode(mode, sidebar, drawer, drawerScope),
+          onChats: () => chooseChats(view.kind === "settings", drawer, drawerScope, leaveSettings),
+          onSettings: view.kind === "settings" ? leaveSettings : openSettings,
           onSearch: openPalette,
           onArchived: () => {
             closeDrawer();
@@ -158,10 +168,6 @@ export function AppShell(props: {
           createChat,
           showView,
           setDialog,
-          showSettings: () => {
-            setMode("settings");
-            drawer.setOpen(drawerScope !== null);
-          },
           togglePanel: panel.togglePanel,
           closeDrawer,
         }}

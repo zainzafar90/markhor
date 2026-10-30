@@ -11,7 +11,7 @@ import { clickMoveButton } from "../transfer/transfer-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
-import type { MainView } from "./use-main-view.ts";
+import { settingsView, type MainView } from "./use-main-view.ts";
 
 export type PaletteInputs = {
   session: AppSession;
@@ -28,7 +28,6 @@ export type PaletteInputs = {
   createChat(): void;
   showView(view: MainView): void;
   setDialog(dialog: ShellDialog): void;
-  showSettings(): void;
   togglePanel(): void;
   closeDrawer(): void;
 };
@@ -104,17 +103,45 @@ export function paletteCommands(
           return;
         }
         case "usage":
-        case "schedule":
-        case "agents": {
+        case "schedule": {
           inputs.actions.openView({ kind: action, envKey: inputs.currentEnv });
           return;
         }
+        case "agents": {
+          inputs.actions.openView(settingsView("agents", { envKey: inputs.currentEnv }));
+          return;
+        }
         case "connections": {
-          inputs.actions.openView({ kind: "connections" });
+          inputs.actions.openView(settingsView("servers"));
           return;
         }
         case "settings": {
-          inputs.showSettings();
+          inputs.actions.openView(settingsView(null));
+          return;
+        }
+        case "worktrees": {
+          inputs.actions.openView({ kind: "worktrees", envKey: inputs.currentEnv, projectId: null });
+          return;
+        }
+        case "worktree-settings": {
+          inputs.actions.openView(
+            settingsView("worktrees", {
+              envKey: inputs.chatEnvKey ?? inputs.currentEnv,
+              projectId: inputs.chatProjectId,
+            }),
+          );
+          return;
+        }
+        case "project-settings":
+        case "new-worktree-chat": {
+          if (inputs.chatEnvKey !== null && inputs.chatProjectId !== null) {
+            inputs.setDialog({
+              kind: action === "project-settings" ? "project-settings" : "new-worktree",
+              envKey: inputs.chatEnvKey,
+              projectId: inputs.chatProjectId,
+            });
+          }
+
           return;
         }
         case "toggle-panel": {
@@ -177,12 +204,7 @@ export function paletteCommands(
       inputs.open(inputs.creator.create({ envKey, harness: null, projectId, mode: null }));
     },
     openSetting(setting) {
-      if (setting === "worktrees") {
-        inputs.actions.openView({ kind: "worktrees", envKey: inputs.currentEnv, projectId: null });
-        return;
-      }
-
-      inputs.showSettings();
+      inputs.actions.openView(settingsView(setting === "theme" ? "appearance" : "general"));
     },
     openFile(envKey, conversationId, path) {
       inputs.setDialog({ kind: "file", envKey, conversationId, path });

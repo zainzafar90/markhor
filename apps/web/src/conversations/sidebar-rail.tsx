@@ -4,10 +4,8 @@ import { ArchiveIcon, Icon } from "../art/icon.tsx";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
-export type SidebarMode = "chats" | "settings";
-
 export type RailProps = {
-  mode: SidebarMode;
+  settingsOpen: boolean;
   onChats(): void;
   onSearch(): void;
   onSettings(): void;
@@ -79,7 +77,7 @@ export function SidebarRail(props: RailProps & { className: string }): ReactElem
 
   return (
     <div className={props.className} role="toolbar" aria-label="Sidebar modes">
-      <RailButton label="Chats" pressed={props.mode === "chats"} onClick={props.onChats}>
+      <RailButton label="Chats" pressed={!props.settingsOpen} onClick={props.onChats}>
         <ChatIcon />
       </RailButton>
       <RailButton label="Search and commands" keys={palette ?? undefined} onClick={props.onSearch}>
@@ -89,7 +87,7 @@ export function SidebarRail(props: RailProps & { className: string }): ReactElem
       <RailButton label="Archived chats" pressed={props.archivedOpen} onClick={props.onArchived}>
         <ArchiveIcon />
       </RailButton>
-      <RailButton label="Settings" pressed={props.mode === "settings"} onClick={props.onSettings}>
+      <RailButton label="Settings" pressed={props.settingsOpen} onClick={props.onSettings}>
         <SettingsIcon />
       </RailButton>
     </div>

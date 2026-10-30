@@ -19,12 +19,10 @@ test("Deck shows chat loading and failure with retry before empty content", () =
   };
   const failed: ChatsLoad = { kind: "failed", message: "offline", retry() {} };
 
-  assert.deepEqual(deckContent("chats", { kind: "pending" }, state, empty), { kind: "pending" });
-  assert.equal(deckContent("chats", failed, state, empty), failed);
+  assert.deepEqual(deckContent({ kind: "pending" }, state, empty), { kind: "pending" });
+  assert.equal(deckContent(failed, state, empty), failed);
   assert.equal(emptyRenders, 0);
-  assert.equal(deckContent("chats", { kind: "ready" }, state, empty), "Nothing live");
-  assert.equal(emptyRenders, 1);
-  assert.equal(deckContent("settings", { kind: "ready" }, state, empty), null);
+  assert.equal(deckContent({ kind: "ready" }, state, empty), "Nothing live");
   assert.equal(emptyRenders, 1);
 });
 

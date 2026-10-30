@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import { useSyncSnapshot } from "../app/app-context.tsx";
@@ -11,6 +11,21 @@ import {
 
 const browserStorage = (): Storage => window.localStorage;
 
+const listeners = new Set<() => void>();
+
+/* every user of the hook sees one choice */
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+const remembered = (): string | null => readRememberedHarness(browserStorage);
+
 export type HarnessChoice = {
   picker: HarnessPicker;
   acpAgents: readonly AcpAgent[];
@@ -19,15 +34,15 @@ export type HarnessChoice = {
 
 export function useHarnessPicker(): HarnessChoice {
   const { environment } = useSyncSnapshot();
-  const [remembered, setRemembered] = useState(() => readRememberedHarness(browserStorage));
+  const choice = useSyncExternalStore(subscribe, remembered);
   const acpAgents = environment?.acp_agents ?? [];
 
   return {
-    picker: pickerFor(environment?.harnesses ?? null, remembered, acpAgents),
+    picker: pickerFor(environment?.harnesses ?? null, choice, acpAgents),
     acpAgents,
     choose(key) {
       rememberHarness(browserStorage, key);
-      setRemembered(key);
+      listeners.forEach((listener) => listener());
     },
   };
 }

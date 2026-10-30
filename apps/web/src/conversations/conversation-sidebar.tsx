@@ -1,23 +1,21 @@
 import type { ReactElement } from "react";
 
 import { ConnectionDot } from "../connection/connection-status.tsx";
-import type { HarnessChoice } from "../harness/use-harness-picker.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
-import { PlusIcon, SearchIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
+import { PlusIcon, SearchIcon, SidebarRail } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
-import { LazySidebarSettings } from "./sidebar-settings-lazy.tsx";
 
 export type SidebarProps = {
   items: readonly SidebarItem[];
   load: ChatsLoad;
-  harness: HarnessChoice;
-  mode: SidebarMode;
+  settingsOpen: boolean;
   archivedOpen: boolean;
   filter: ProjectFilterState;
-  onMode(mode: SidebarMode): void;
+  onChats(): void;
+  onSettings(): void;
   onSearch(): void;
   onArchived(): void;
   onCreate(): void;
@@ -27,11 +25,11 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
   const newChat = useShortcutHint("chat.new");
   const palette = useShortcutHint("palette.open");
   const rail = {
-    mode: props.mode,
+    settingsOpen: props.settingsOpen,
     archivedOpen: props.archivedOpen,
-    onChats: () => props.onMode("chats"),
+    onChats: props.onChats,
     onSearch: props.onSearch,
-    onSettings: () => props.onMode("settings"),
+    onSettings: props.onSettings,
     onArchived: props.onArchived,
   };
 
@@ -44,7 +42,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           <ConnectionDot />
           <SidebarRail {...rail} className="drawer-modes" />
         </div>
-        <div className="sidebar-chats" hidden={props.mode !== "chats"}>
+        <div className="sidebar-chats">
           <button
             type="button"
             className="sidebar-action"
@@ -77,13 +75,6 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           {props.filter.open && <ProjectFilter filter={props.filter} />}
           <ConversationList items={props.items} load={props.load} />
         </div>
-        {props.mode === "settings" && (
-          <LazySidebarSettings
-            picker={props.harness.picker}
-            acpAgents={props.harness.acpAgents}
-            onChoose={props.harness.choose}
-          />
-        )}
       </nav>
     </>
   );

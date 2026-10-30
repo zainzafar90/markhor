@@ -66,20 +66,3 @@
 .deck-env[data-status="unauthorized"] .deck-env-dot {
   background: var(--tone-red);
 }
-
-.deck-back {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.deck-settings {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}

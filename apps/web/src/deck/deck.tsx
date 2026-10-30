@@ -1,11 +1,9 @@
 import { Suspense, useState, type ReactElement } from "react";
 
-import { BackIcon } from "../art/icon.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
-import { LazySidebarSettings } from "../conversations/sidebar-settings-lazy.tsx";
 import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
@@ -24,24 +22,6 @@ const DeckPeek = lazyPane(
   () => import("./deck-peek.tsx"),
   (module) => module.DeckPeek,
 );
-
-function Settings(props: { sidebar: SidebarProps }): ReactElement {
-  const { sidebar } = props;
-
-  return (
-    <div className="deck-settings">
-      <button type="button" className="deck-back" onClick={() => sidebar.onMode("chats")}>
-        <BackIcon />
-        <span>Deck</span>
-      </button>
-      <LazySidebarSettings
-        picker={sidebar.harness.picker}
-        acpAgents={sidebar.harness.acpAgents}
-        onChoose={sidebar.harness.choose}
-      />
-    </div>
-  );
-}
 
 export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactElement {
   const { state, sidebar } = props;
@@ -62,22 +42,17 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   return (
     <nav className="deck" aria-label="Deck" data-keys={keys ? "true" : undefined}>
       <DeckToolbar
-        view={sidebar.mode === "settings" ? null : view}
+        view={view}
         deckCount={cards.length}
         shelfCount={shelf.length}
         options={options}
         pick={pick}
-        onView={(next) => {
-          sidebar.onMode("chats");
-          setView(next);
-        }}
+        onView={setView}
         onPick={setPick}
         onSearch={sidebar.onSearch}
         onCreate={sidebar.onCreate}
       />
-      {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
       {deckContent(
-        sidebar.mode,
         sidebar.load,
         (load) => (
           <ChatsState load={load} empty={false} />
@@ -103,9 +78,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
           </>
         ),
       )}
-      <DeckFooter
-        onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
-      >
+      <DeckFooter onSettings={sidebar.onSettings}>
         <UsageIsland chatId={actions.selected} />
       </DeckFooter>
       {peeked !== undefined && (

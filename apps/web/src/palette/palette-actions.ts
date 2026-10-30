@@ -106,10 +106,49 @@ export function actionItems(state: ActionState): PaletteItem[] {
     ),
     paletteItem(
       "action:connections",
-      "Connections",
+      "Servers and devices",
       [],
       { kind: "action", action: "connections" },
-      { keywords: "servers pair add remove rename switch off devices environments machines" },
+      {
+        keywords:
+          "connections servers pair add remove rename switch off devices environments machines",
+      },
+    ),
+    paletteItem(
+      "action:worktrees",
+      "Worktrees",
+      [],
+      { kind: "action", action: "worktrees" },
+      { keywords: "worktree branches folders list cleanup remove pr" },
+    ),
+    paletteItem(
+      "action:worktree-settings",
+      "Worktree settings",
+      [],
+      { kind: "action", action: "worktree-settings" },
+      { keywords: "worktree branch prefix folder cleanup idle days setup script files copied" },
+    ),
+    paletteItem(
+      "action:project-settings",
+      "Project settings…",
+      [],
+      { kind: "action", action: "project-settings" },
+      {
+        disabled: state.chat?.projectId == null,
+        keywords: "project name agent reference folders setup script",
+        hint: state.chat?.projectId == null ? "Open a chat in a project first" : "",
+      },
+    ),
+    paletteItem(
+      "action:new-worktree-chat",
+      "New worktree chat",
+      [],
+      { kind: "action", action: "new-worktree-chat" },
+      {
+        disabled: state.chat?.projectId == null,
+        keywords: "branch isolated worktree new chat",
+        hint: state.chat?.projectId == null ? "Open a chat in a project first" : "",
+      },
     ),
     paletteItem(
       "action:settings",
@@ -157,9 +196,5 @@ export const SETTING_ITEMS: readonly PaletteItem[] = [
   paletteItem("setting:agent", "Default agent", ["Settings"], {
     kind: "setting",
     setting: "agent",
-  }),
-  paletteItem("setting:worktrees", "Worktrees", ["Settings"], {
-    kind: "setting",
-    setting: "worktrees",
   }),
 ];

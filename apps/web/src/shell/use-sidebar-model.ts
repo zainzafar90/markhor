@@ -5,7 +5,6 @@ import { PROJECT_PAGE_LIMIT } from "../api/workspace-api.ts";
 import { nestAgentChats } from "../conversations/sidebar-agent-children.ts";
 import { sidebarGroups, type SidebarGroups } from "../conversations/sidebar-groups.ts";
 import { itemChatIds, sidebarItems, type SidebarItem } from "../conversations/sidebar-items.ts";
-import type { SidebarMode } from "../conversations/sidebar-rail.tsx";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { foldGroupItems } from "../fan-out/fan-out-sidebar-items.ts";
 import { useChatGroups } from "../fan-out/fan-out-queries.ts";
@@ -25,8 +24,6 @@ export type SidebarModel = {
   allChats: ConversationSummary[];
   folds: FoldControls;
   filter: ProjectFilterState;
-  mode: SidebarMode;
-  setMode(mode: SidebarMode): void;
   showMoreProjects(): void;
   needsYou: boolean;
 };
@@ -35,7 +32,6 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   const now = useNow();
   const folds = useSidebarFolds();
   const filter = useProjectFilter();
-  const [mode, setMode] = useState<SidebarMode>("chats");
   const [limit, setLimit] = useState(FIRST_PROJECTS);
   const pages = Math.max(1, Math.ceil(limit / PROJECT_PAGE_LIMIT));
   const index = useWorkspaceIndex(filter.query, pages);
@@ -73,8 +69,6 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
     allChats,
     folds,
     filter,
-    mode,
-    setMode,
     showMoreProjects,
     needsYou: allChats.some((item) => item.attention !== null),
   };

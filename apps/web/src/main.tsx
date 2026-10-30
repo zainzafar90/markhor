@@ -60,7 +60,6 @@ import "./styles/theme.css";
 import "./styles/palette.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
-import "./styles/devices.css";
 import "./styles/touch-targets.css";
 import "./styles/dev.css";
 
