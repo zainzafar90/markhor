@@ -43,7 +43,7 @@
       var(--shell-resize-budget) - var(--shell-pane-reserve)
     );
     --panel-width: min(
-      var(--shell-panel-preferred, 320px),
+      var(--shell-panel-preferred, 344px),
       var(--shell-resize-budget) - var(--sidebar-width)
     );
     --diff-width: min(
@@ -92,7 +92,7 @@
 }
 
 @media (width >= 1280px) {
-  .app.app:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) {
+  .app.app:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"]) {
     --shell-pane-reserve: 360px;
     --shell-panel-min: 360px;
 
@@ -102,12 +102,12 @@
     grid-template-areas: "side chat pane";
   }
 
-  .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) {
+  .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"]) {
     position: relative;
   }
 
   .app.app.app
-    .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"])
+    .right-pane:is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"], [data-pane="preview"])
     > .shell-resize {
     display: block;
     background: transparent;
