@@ -1,4 +1,5 @@
 @import "./deck-approval.css";
+@import "./deck-card-parts.css";
 
 .deck-card {
   position: relative;
@@ -47,12 +48,6 @@
 .deck-meta {
   color: var(--text-muted);
   line-height: 20px;
-}
-
-.deck-meta .deck-project-icon {
-  width: 14px;
-  height: 14px;
-  font-size: 6.5px;
 }
 
 .deck-project {
@@ -143,37 +138,6 @@
   font-size: 12px;
 }
 
-.deck-steps {
-  display: flex;
-  flex: 0 0 48px;
-  gap: 2px;
-  min-width: 0;
-}
-
-.deck-step {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border-strong);
-}
-
-.deck-step[data-done="true"] {
-  background: var(--accent-tint);
-}
-
-.deck-changes {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.deck-added {
-  color: var(--tone-green);
-}
-
-.deck-removed {
-  color: var(--tone-red);
-}
-
 .deck-meta .deck-fail-reason {
   flex: 0 1 50%;
 }
@@ -194,18 +158,4 @@
 .deck-card:hover .deck-card-shelve,
 .deck-card:focus-within .deck-card-shelve {
   opacity: 1;
-}
-
-.deck-project-icon {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  color: var(--bg-sidebar);
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
