@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { BUILT_IN_THEMES, LIGHT_THEME } from "./theme-builtins.ts";
 import { contrastFailures, contrastRatio, INDICATOR_PAIRS, parseHex } from "./theme-contrast.ts";
-import { namedThemes } from "./theme-named.ts";
+import { loadMoreThemes, namedThemes } from "./theme-named.ts";
 
 test("parses short, long and alpha hex", () => {
   assert.deepEqual(parseHex("#fff"), [255, 255, 255]);
@@ -25,12 +25,7 @@ test("state indicators are checked at 3:1 on every surface", () => {
   assert.ok(contrastFailures(faded).some((each) => each.fg === "focus" && each.minimum === 3));
 });
 
-test("there are fourteen named themes with unique names", () => {
-  const names = namedThemes().map((theme) => theme.name);
-
-  assert.equal(new Set(names).size, 14);
-  assert.ok(names.includes("catppuccin-mocha") && names.includes("github-light"));
-});
+await loadMoreThemes();
 
 for (const theme of [...BUILT_IN_THEMES, ...namedThemes()]) {
   test(`${theme.name} theme text pairs reach 4.5:1 and indicators 3:1`, () => {

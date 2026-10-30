@@ -147,12 +147,25 @@ const SEEDS: readonly ThemeSeed[] = [
   },
 ];
 
-let derived: readonly Theme[] | null = null;
+let core: readonly Theme[] | null = null;
+let all: readonly Theme[] | null = null;
+let loading: Promise<void> | null = null;
 
 /* derived on first use, off the boot path */
 export function namedThemes(): readonly Theme[] {
-  derived ??= SEEDS.map(deriveTheme);
-  return derived;
+  core ??= SEEDS.map(deriveTheme);
+  return all ?? core;
+}
+
+/* extra palettes are a separate chunk; load before listing */
+export function loadMoreThemes(): Promise<void> {
+  loading ??= import("./theme-seeds-more.ts").then(({ MORE_SEEDS }) => {
+    core ??= SEEDS.map(deriveTheme);
+    all = [...core, ...MORE_SEEDS.map(deriveTheme)];
+  });
+  loading.catch(() => (loading = null));
+
+  return loading;
 }
 
 const FEATURED = ["markhor", "dusk"];

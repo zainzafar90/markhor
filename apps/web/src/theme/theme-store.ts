@@ -15,7 +15,7 @@ import {
   saveCustomTheme,
   type CustomSave,
 } from "./theme-custom.ts";
-import { namedThemes } from "./theme-named.ts";
+import { loadMoreThemes, namedThemes } from "./theme-named.ts";
 import type { Theme } from "./theme-roles.ts";
 
 export type ThemeState = {
@@ -78,6 +78,20 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
     set({ ...current(), choice, unsaved: !saved });
   }
 
+  function applySaved(): void {
+    const { choice } = current();
+
+    if (choice.kind !== "named" || themes().some((theme) => theme.name === choice.name)) {
+      apply(choice);
+      return;
+    }
+
+    /* the saved theme may be in the extra chunk */
+    loadMoreThemes()
+      .catch((error: unknown) => console.warn("theme: extra palettes failed to load", error))
+      .then(() => apply(current().choice));
+  }
+
   return {
     state: current,
     subscribe(listener) {
@@ -85,7 +99,7 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
       return () => listeners.delete(listener);
     },
     themes,
-    applySaved: () => void apply(current().choice),
+    applySaved,
     choose,
     preview: (choice) => void apply(choice),
     previewTheme(theme) {

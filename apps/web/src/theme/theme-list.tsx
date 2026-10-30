@@ -1,9 +1,9 @@
-import { useMemo, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
-import { namedThemes } from "./theme-named.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
+import { useNamedThemes } from "./use-named-themes.ts";
 
 export function ThemeSwatch(props: { theme: Theme }): ReactElement {
   const { colors } = props.theme;
@@ -48,7 +48,7 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
 
 export function ThemeList(props: { state: ThemeState }): ReactElement {
   const { choice, custom } = props.state;
-  const named = useMemo(() => namedThemes(), []);
+  const named = useNamedThemes();
   const chosen = choice.kind === "named" ? choice.name : null;
 
   return (

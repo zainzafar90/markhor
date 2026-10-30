@@ -8,7 +8,7 @@ import { scriptItems } from "../scripts/script-palette-items.ts";
 import type { SearchState } from "../search/search-client.ts";
 import { useSearch } from "../search/use-search.ts";
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
-import { namedThemes } from "../theme/theme-named.ts";
+import { useNamedThemes } from "../theme/use-named-themes.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
 import { actionItems, SETTING_ITEMS, type ActionState } from "./palette-actions.ts";
 import type { PaletteMenu } from "./palette-item.ts";
@@ -48,7 +48,8 @@ export function usePaletteSources(
     [envs, index],
   );
   const projects = useMemo(() => projectItems(envs), [envs]);
-  const themes = useMemo(() => themeItems([...namedThemes(), ...theme.custom]), [theme.custom]);
+  const named = useNamedThemes();
+  const themes = useMemo(() => themeItems([...named, ...theme.custom]), [named, theme.custom]);
   const chatId = actions.chat?.conversationId ?? null;
   const projectId = actions.chat?.projectId ?? null;
   const folder = useFolderFiles(chatId, menu === "files");
