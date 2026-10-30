@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import "./settings-row.css";
+import "./settings-controls.css";
 
 /* the app's own switch; a button, so no OS-blue box */
 export function SettingsSwitch(props: {

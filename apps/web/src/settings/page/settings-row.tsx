@@ -1,6 +1,7 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 
 import "./settings-row.css";
+import "./settings-controls.css";
 
 /* a titled run of rows; one hairline between them */
 export function SettingsGroup(props: {

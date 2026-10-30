@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import "./settings-row.css";
+import "./settings-controls.css";
 
 /* saves on blur or Enter, only when the text changed */
 export function SettingsTextField(props: {

@@ -2,7 +2,7 @@ import { useId, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ThemeList } from "./theme-list.tsx";
-import "../settings/page/settings-row.css";
+import "../settings/page/settings-controls.css";
 import { useThemeState } from "./use-theme-choice.ts";
 
 /* picks apply at once; Close keeps the one you are on */

@@ -22,7 +22,8 @@ import { ShellSidebar } from "./shell-sidebar.tsx";
 import { chooseChats } from "./sidebar-chats-navigation.ts";
 import { useDrawer } from "./use-drawer.ts";
 import { useAutoSelectChat } from "./auto-select-chat.ts";
-import { settingsView, useMainView } from "./use-main-view.ts";
+import { useMainView } from "./use-main-view.ts";
+import { useSettingsEntry } from "./use-settings-entry.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
 import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
@@ -49,6 +50,7 @@ export function AppShell(props: {
   const deck = useDeckState(sidebar, drawerScope === null);
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
   const { close: closeDrawer } = drawer;
+  const settings = useSettingsEntry(view, showView, closeDrawer);
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
@@ -58,17 +60,6 @@ export function AppShell(props: {
   const openPalette = useCallback(() => setPaletteOpen(true), []);
 
   useActionHotkey("palette.open", openPalette);
-
-  const openSettings = useCallback(() => {
-    closeDrawer();
-    showView(settingsView(null));
-  }, [closeDrawer, showView]);
-  const leaveSettings = useCallback(() => {
-    closeDrawer();
-    showView({ kind: "chat" });
-  }, [closeDrawer, showView]);
-
-  useActionHotkey("settings.open", openSettings);
 
   const open = useCallback(
     (id: string) => {
@@ -122,11 +113,11 @@ export function AppShell(props: {
         sidebar={{
           items: sidebar.items,
           load: sidebar.index.currentChats,
-          settingsOpen: view.kind === "settings",
+          settingsOpen: settings.open,
           archivedOpen: view.kind === "archived",
           filter: sidebar.filter,
-          onChats: () => chooseChats(view.kind === "settings", drawer, drawerScope, leaveSettings),
-          onSettings: view.kind === "settings" ? leaveSettings : openSettings,
+          onChats: () => chooseChats(settings.open, drawer, drawerScope, settings.leave),
+          onSettings: settings.toggle,
           onSearch: openPalette,
           onArchived: () => {
             closeDrawer();
