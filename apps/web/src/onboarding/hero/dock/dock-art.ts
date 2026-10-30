@@ -8,7 +8,7 @@ import { HARNESS_LABEL } from "../../../harness/harness-choice.ts";
 
 export const DOCK_VIEW = { w: 400, h: 190 };
 
-const AZIMUTH = 58;
+const AZIMUTH = 90;
 
 export function dockArt(lamps: readonly LampState[]): HeroArt {
   const { P } = rigOf(dockPoints(), DOCK_VIEW, AZIMUTH, 14);
