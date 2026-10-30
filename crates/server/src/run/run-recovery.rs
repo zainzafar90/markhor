@@ -5,9 +5,10 @@ use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::process::record::current_process;
 use crate::question::expire::expire_all_pending_questions;
 use crate::queue::state::pause_queue;
-use crate::run::record::{RunOutcome, RunScope, record_end};
+use crate::run::record::{RunOutcome, RunScope, record_end, record_end_keeping_process};
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
@@ -50,7 +51,15 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
                     reason: RECOVERY_REASON.to_owned(),
                 };
 
-                record_end(tx, scope, outcome)?;
+                /* the boot sweep forgot every group it confirmed gone */
+                match current_process(tx, scope.run_id)? {
+                    Some(_) => {
+                        tracing::warn!(run_id = %scope.run_id, "agent group not confirmed gone; ownership kept");
+
+                        record_end_keeping_process(tx, scope, outcome)?
+                    }
+                    None => record_end(tx, scope, outcome)?,
+                }
             }
 
             expire_all_pending(tx, meta)?;

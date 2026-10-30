@@ -5,6 +5,7 @@ use crate::process::marker::read_start_marker;
 
 const TERM_GRACE: Duration = Duration::from_secs(3);
 const POLL: Duration = Duration::from_millis(50);
+const KILL_CONFIRM: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Leftover {
@@ -12,7 +13,7 @@ pub enum Leftover {
     Reused,
     Terminated,
     Killed,
-    /* leader gone, members live: unverifiable, left */
+    /* members live after the leader is gone or SIGKILL: keep ownership */
     Orphaned,
 }
 
@@ -61,8 +62,12 @@ fn stop_owned(
     let deadline = Instant::now() + grace;
 
     loop {
-        if leader()? != Leader::Ours {
-            return Ok(Leftover::Terminated);
+        match leader()? {
+            Leader::Ours => {}
+            Leader::Other => return Ok(Leftover::Terminated),
+            /* members may outlive the leader: the group id stays theirs */
+            Leader::Gone if !group_alive(pgid)? => return Ok(Leftover::Terminated),
+            Leader::Gone => {}
         }
 
         if Instant::now() >= deadline {
@@ -72,10 +77,29 @@ fn stop_owned(
         std::thread::sleep(POLL);
     }
 
-    match signal_group(pgid, libc::SIGKILL)? {
-        true => Ok(Leftover::Killed),
-        false => Ok(Leftover::Terminated),
+    if !signal_group(pgid, libc::SIGKILL)? {
+        return Ok(Leftover::Terminated);
     }
+
+    match group_ended(pgid, KILL_CONFIRM)? {
+        true => Ok(Leftover::Killed),
+        false => Ok(Leftover::Orphaned),
+    }
+}
+
+/* polled: members die at SIGKILL, or are stuck */
+fn group_ended(pgid: libc::pid_t, within: Duration) -> Result<bool, String> {
+    let deadline = Instant::now() + within;
+
+    while group_alive(pgid)? {
+        if Instant::now() >= deadline {
+            return Ok(false);
+        }
+
+        std::thread::sleep(POLL);
+    }
+
+    Ok(true)
 }
 
 pub fn group_alive(pgid: libc::pid_t) -> Result<bool, String> {

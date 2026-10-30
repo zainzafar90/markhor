@@ -3,7 +3,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::op_error::OpError;
-use crate::process::record::unfinished_processes;
+use crate::process::record::{forget_process, recorded_processes};
 use crate::process::shared::{forget_shared, shared_groups};
 use crate::process::stop::{Leftover, stop_leftover};
 use crate::scripts::leftover::{groups_to_confirm, stop_script_group};
@@ -26,7 +26,7 @@ struct Owned {
 
 /* boot step 1: before any run is marked */
 pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
-    let running = store.read(|conn| unfinished_processes(conn)).await?;
+    let running = store.read(|conn| recorded_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
     let shared = store.read(|conn| shared_groups(conn)).await?;
@@ -86,6 +86,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
                     .iter()
                     .try_for_each(|process| forget_warm(tx, process))?;
                 cleared.iter().try_for_each(|(group, marker)| {
+                    forget_process(tx, *group, marker)?;
                     forget_group(tx, *group, marker)?;
                     forget_terminal(tx, *group, marker)?;
                     forget_shared(tx, *group, marker)

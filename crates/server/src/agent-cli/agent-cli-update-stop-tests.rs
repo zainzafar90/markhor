@@ -96,7 +96,7 @@ async fn a_group_whose_leader_is_gone_but_members_live_stays_recorded_after_the_
 }
 
 #[tokio::test]
-async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confirmed_gone() {
+async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_killed_before_its_row_goes() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let mut child = Command::new("sh")
@@ -121,10 +121,12 @@ async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confir
     stop_leftover_processes(&store).await.unwrap();
 
     let left = interrupted_updates(&store).await.unwrap();
+    let alive = crate::process::stop::group_alive(group as i32).unwrap();
 
     unsafe { libc::killpg(group as i32, libc::SIGKILL) };
     reaper.join().unwrap().unwrap();
-    assert_eq!(left, vec![Harness::Codex], "a live member was called gone");
+    assert!(!alive, "a member outlived the sweep");
+    assert!(left.is_empty(), "the row stayed after the group was gone");
 }
 
 #[tokio::test]

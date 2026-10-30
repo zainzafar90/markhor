@@ -79,14 +79,10 @@ pub fn clear_process(conn: &Connection, run_id: RunId) -> Result<(), OpError> {
     Ok(())
 }
 
-pub fn unfinished_processes(conn: &Connection) -> Result<Vec<OwnedProcess>, OpError> {
-    let mut statement = conn.prepare(concat!(
-        "SELECT p.run_id, p.process_group, p.start_marker FROM run_processes p
-         JOIN command_states s ON s.run_id = p.run_id
-         WHERE s.status IN ",
-        active_statuses!(),
-        " ORDER BY p.run_id"
-    ))?;
+/* settled runs too: a row outlives its run until the group is gone */
+pub fn recorded_processes(conn: &Connection) -> Result<Vec<OwnedProcess>, OpError> {
+    let mut statement = conn
+        .prepare("SELECT run_id, process_group, start_marker FROM run_processes ORDER BY run_id")?;
     let rows = statement.query_map([], |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -107,4 +103,14 @@ pub fn unfinished_processes(conn: &Connection) -> Result<Vec<OwnedProcess>, OpEr
     }
 
     Ok(owned)
+}
+
+/* the group is confirmed gone, whoever owned it */
+pub fn forget_process(conn: &Connection, group: u32, marker: &str) -> Result<(), OpError> {
+    conn.execute(
+        "DELETE FROM run_processes WHERE process_group = ?1 AND start_marker = ?2",
+        params![group, marker],
+    )?;
+
+    Ok(())
 }

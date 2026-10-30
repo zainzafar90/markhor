@@ -101,3 +101,36 @@ fn a_stubborn_group_still_ours_is_killed_after_the_grace() {
 
     assert_eq!(stopped, Ok(Leftover::Killed));
 }
+
+#[test]
+fn a_child_that_outlives_its_leader_after_term_is_still_ended() {
+    /* the leader quits on TERM; its child and the child's tools ignore it */
+    let mut leader_process = std::process::Command::new("sh")
+        .args([
+            "-c",
+            "(trap '' TERM; while :; do sleep 1; done) & trap 'exit 0' TERM; wait",
+        ])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let pid = leader_process.id();
+
+    std::thread::sleep(Duration::from_millis(150));
+
+    let marker = read_start_marker(pid).unwrap().unwrap();
+    let reaper = std::thread::spawn(move || leader_process.wait());
+    let stopped = stop_owned(pid as libc::pid_t, Duration::from_millis(300), || {
+        leader(pid, &marker)
+    });
+    let survivors = group_alive(pid as libc::pid_t);
+
+    reaper.join().unwrap().unwrap();
+
+    if survivors == Ok(true) {
+        /* SAFETY: our own test group */
+        unsafe { libc::killpg(pid as libc::pid_t, libc::SIGKILL) };
+    }
+
+    assert_eq!(survivors, Ok(false), "a child was abandoned");
+    assert_eq!(stopped, Ok(Leftover::Killed));
+}

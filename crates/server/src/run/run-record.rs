@@ -1,23 +1,22 @@
-use markhor_contract::block::{run_status_block_id, user_block_id};
+use markhor_contract::block::user_block_id;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::{Event, RunEndStatus};
 use markhor_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 use markhor_contract::run_end::EndReason;
 use rusqlite::{Connection, params};
 
-use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
-use crate::handoff::start::{on_run_settled, on_run_started, run_delivered};
-use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
+use crate::handoff::start::on_run_started;
+use crate::history::block_write::{BlockRow, append_block_text, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
-use crate::process::record::clear_process;
-use crate::question::expire::expire_run_questions;
-use crate::queue::state::pause_queue;
 use crate::rewind::cut::settle_on_start;
-use crate::run::end_status::end_status_text;
-use crate::run::steer::settle_missed_steers;
 use crate::store::open::EnvironmentMeta;
+
+#[path = "run-record-end.rs"]
+mod end;
+
+pub use end::{record_end, record_end_keeping_process};
 
 #[derive(Debug, Clone, Copy)]
 pub struct RunScope {
@@ -133,65 +132,4 @@ pub fn record_delta(
     )?;
 
     scope.journal(conn, &at, event)
-}
-
-/* dispatch step 4: end, then pause unless completed */
-pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> Result<(), OpError> {
-    let at = now(conn)?;
-
-    expire_run_approvals(conn, scope.meta, scope.run_id)?;
-    expire_run_questions(conn, scope.meta, scope.run_id)?;
-    clear_process(conn, scope.run_id)?;
-    settle_missed_steers(conn, scope, &at, &outcome)?;
-
-    match outcome {
-        RunOutcome::Ended {
-            status,
-            error,
-            reason,
-        } => {
-            let (command_status, pause_reason) = match status {
-                RunEndStatus::Completed => (CommandStatus::Completed, None),
-                RunEndStatus::Failed => (CommandStatus::Failed, Some("run failed")),
-                RunEndStatus::Interrupted => (CommandStatus::Interrupted, Some("run interrupted")),
-            };
-            let row = BlockRow {
-                run_status: Some(end_status_text(status)),
-                error: error.clone(),
-                end_reason: reason.map(EndReason::as_str),
-                ..scope.block(run_status_block_id(scope.run_id).0, "run_status")
-            };
-
-            set_status(conn, scope.command_id, command_status)?;
-            insert_block(conn, scope.conversation_id, row)?;
-            scope.journal(
-                conn,
-                &at,
-                Event::RunEnded {
-                    status,
-                    error,
-                    reason,
-                },
-            )?;
-
-            if let Some(reason) = pause_reason {
-                pause_queue(conn, scope.meta, &at, scope.conversation_id, reason)?;
-            }
-        }
-        RunOutcome::Unknown { reason } => {
-            set_status(conn, scope.command_id, CommandStatus::DispatchUnknown)?;
-            scope.journal(conn, &at, Event::RunDispatchUnknown { reason })?;
-            pause_queue(
-                conn,
-                scope.meta,
-                &at,
-                scope.conversation_id,
-                "dispatch unknown",
-            )?;
-        }
-    }
-
-    let delivered = run_delivered(conn, scope.conversation_id, scope.run_id, scope.command_id)?;
-
-    on_run_settled(conn, scope.conversation_id, scope.run_id, delivered)
 }

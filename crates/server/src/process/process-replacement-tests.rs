@@ -4,7 +4,7 @@ use markhor_contract::harness::Harness;
 use tokio::sync::watch;
 
 use crate::dispatch::run::run_claimed;
-use crate::process::record::{current_process, unfinished_processes};
+use crate::process::record::{current_process, recorded_processes};
 use crate::warm::store::warm_processes;
 
 #[path = "process-replacement-fixture.rs"]
@@ -73,7 +73,7 @@ async fn recovery_reads_the_replacement_that_owned_the_prompt() {
     let recoverable = fixture
         .context
         .store
-        .read(|conn| unfinished_processes(conn))
+        .read(|conn| recorded_processes(conn))
         .await
         .unwrap();
 
