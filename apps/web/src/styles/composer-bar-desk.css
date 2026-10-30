@@ -117,3 +117,18 @@
 .composer-send-round svg {
   flex: none;
 }
+
+@media (max-width: 640px) {
+  .composer-bar-desk {
+    flex-wrap: nowrap;
+  }
+
+  .composer-bar-desk > .button {
+    height: var(--tap-height);
+  }
+
+  .composer-bar-desk > .composer-send-round {
+    width: var(--tap-height);
+    height: var(--tap-height);
+  }
+}
