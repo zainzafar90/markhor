@@ -3,10 +3,10 @@ import { test } from "node:test";
 
 import { featuredThemes, namedThemes } from "./theme-named.ts";
 
-test("featured themes are Markhor and Dusk; Night and Paper are the built-ins", () => {
+test("Markhor is the only featured theme; the rest live in Settings", () => {
   assert.deepEqual(
     featuredThemes().map((theme) => theme.label),
-    ["Markhor", "Dusk"],
+    ["Markhor"],
   );
 });
 

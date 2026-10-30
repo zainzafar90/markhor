@@ -168,7 +168,7 @@ export function loadMoreThemes(): Promise<void> {
   return loading;
 }
 
-const FEATURED = ["markhor", "dusk"];
+const FEATURED = ["markhor"];
 
 export function featuredThemes(): readonly Theme[] {
   return namedThemes().filter((theme) => FEATURED.includes(theme.name));

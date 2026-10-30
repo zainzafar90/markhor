@@ -59,13 +59,6 @@ export function themeOptions(featured: readonly Theme[]): ThemeOption[] {
       sub: "light",
       shows: { kind: "one", theme: LIGHT_THEME },
     },
-    {
-      key: "dark",
-      choice: { kind: "dark" },
-      label: "Night",
-      sub: "dark",
-      shows: { kind: "one", theme: DARK_THEME },
-    },
     ...named.filter((option) => !isDefault(option)),
   ];
 }

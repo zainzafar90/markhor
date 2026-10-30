@@ -9,23 +9,21 @@ import {
   themeOptions,
 } from "./onboarding-look-model.ts";
 
-const DUSK = { ...DARK_THEME, name: "dusk", label: "Dusk" };
 const MARKHOR = { ...DARK_THEME, name: "markhor", label: "Markhor" };
 
-test("the theme options lead with Markhor, then system, Paper, Night, Dusk", () => {
-  const labels = themeOptions([DUSK, MARKHOR]).map((option) => option.label);
+test("setup offers three looks: Markhor, System and Paper", () => {
+  const labels = themeOptions([MARKHOR]).map((option) => option.label);
 
-  assert.deepEqual(labels, ["Markhor", "System", "Paper", "Night", "Dusk"]);
+  assert.deepEqual(labels, ["Markhor", "System", "Paper"]);
 });
 
 test("each option applies the choice the theme store knows", () => {
-  const choices = themeOptions([DUSK]).map((option) => option.choice);
+  const choices = themeOptions([MARKHOR]).map((option) => option.choice);
 
   assert.deepEqual(choices, [
+    { kind: "named", name: "markhor" },
     { kind: "system" },
     { kind: "light" },
-    { kind: "dark" },
-    { kind: "named", name: "dusk" },
   ]);
 });
 
@@ -36,11 +34,11 @@ test("the system option shows the Deck split between dark and light", () => {
 });
 
 test("a saved choice finds its option, and an unlisted theme finds none", () => {
-  const options = themeOptions([DUSK]);
+  const options = themeOptions([MARKHOR]);
 
-  assert.equal(chosenIndex(options, choiceKey({ kind: "dark" })), 2);
-  assert.equal(chosenIndex(options, choiceKey({ kind: "named", name: "dusk" })), 3);
-  assert.equal(chosenIndex(options, choiceKey({ kind: "named", name: "gone" })), -1);
+  assert.equal(chosenIndex(options, choiceKey({ kind: "light" })), 2);
+  assert.equal(chosenIndex(options, choiceKey({ kind: "named", name: "markhor" })), 0);
+  assert.equal(chosenIndex(options, choiceKey({ kind: "dark" })), -1);
 });
 
 test("three roundness options in the order the setting lists them", () => {
