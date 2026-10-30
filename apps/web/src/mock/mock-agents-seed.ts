@@ -67,5 +67,19 @@ export function seedAgents(): AgentCliView[] {
       login_command: "pi",
       install_command: "npm install -g @earendil-works/pi-coding-agent",
     },
+    {
+      ...base,
+      harness: "cursor",
+      status: "not_installed",
+      enabled: false,
+      binary_path: null,
+      version: null,
+      minimum_version: "2025.9.12",
+      sign_in: "unknown",
+      account: null,
+      update_command: "cursor-agent update",
+      login_command: "cursor-agent login",
+      install_command: "curl https://cursor.com/install -fsS | bash",
+    },
   ];
 }

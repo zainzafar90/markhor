@@ -32,6 +32,8 @@ export const AGENT_SUPPORT: Record<Harness, AgentSupport> = {
     plan: false,
     efforts: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
   },
+  /* print mode declines approvals; it cannot ask */
+  cursor: { modes: ["full_access"], native: "full_access", plan: false, efforts: null },
   acp: {
     modes: ["ask", "auto_accept_edits", "full_access"],
     native: "ask",
