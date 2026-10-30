@@ -22,6 +22,7 @@ pub mod agent_stdout_lines;
 pub mod agent_version;
 #[path = "agent-version-run.rs"]
 mod agent_version_run;
+pub mod antigravity;
 pub mod attachment;
 pub mod block;
 #[path = "block-ids.rs"]

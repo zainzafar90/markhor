@@ -10,6 +10,7 @@ mod resume;
 mod session_modes;
 #[path = "setup-debt.rs"]
 mod setup_debt;
+mod sign_in;
 mod stop;
 #[path = "tool-budget.rs"]
 mod tool_budget;

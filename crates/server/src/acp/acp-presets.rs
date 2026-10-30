@@ -8,7 +8,8 @@ pub struct Preset {
     pub note: Option<&'static str>,
 }
 
-pub const PRESET_IDS: [&str; 4] = ["hermes", "gemini", "grok", "devin"];
+/* antigravity is added from its managed install, not a command line */
+pub const PRESET_IDS: [&str; 5] = ["hermes", "gemini", "grok", "devin", "antigravity"];
 
 pub fn preset(id: &str) -> Option<Preset> {
     match id {
@@ -56,10 +57,11 @@ mod tests {
 
     #[test]
     fn every_listed_id_has_a_preset_and_other_ids_have_none() {
-        for id in PRESET_IDS {
+        for id in PRESET_IDS.iter().filter(|id| **id != "antigravity") {
             assert!(preset(id).is_some(), "{id}");
         }
 
+        assert!(preset("antigravity").is_none());
         assert!(preset("cursor").is_none());
     }
 

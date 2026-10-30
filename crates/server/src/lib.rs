@@ -6,6 +6,8 @@ mod account;
 mod acp;
 #[path = "agent-cli/agent-cli-module.rs"]
 mod agent_cli;
+#[path = "antigravity/antigravity-module.rs"]
+mod antigravity;
 #[path = "approval/approval-module.rs"]
 mod approval;
 #[path = "attachment/attachment-module.rs"]

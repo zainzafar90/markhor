@@ -11,6 +11,7 @@ use crate::access::rate_limit_keyed::KeyedLimiter;
 use crate::access::token::AccessToken;
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
+use crate::antigravity::service::Antigravity;
 use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
@@ -67,6 +68,7 @@ pub struct App {
     pub pull_requests: PrCaches,
     pub terminals: Terminals,
     pub agent_cli: Arc<AgentCli>,
+    pub antigravity: Arc<Antigravity>,
     pub accounts: Arc<Accounts>,
     pub previews: Previews,
     pub local_only: bool,

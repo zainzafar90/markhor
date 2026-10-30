@@ -6,6 +6,7 @@ use markhor_adapter_acp::AcpAgentSpec;
 use markhor_contract::acp_agent::AcpAgentId;
 
 use crate::acp::config::{add_agent, load_agents, remove_agent};
+use crate::acp::managed::{Pick, home_from_env, plan_managed};
 use crate::acp::presets::{PRESET_IDS, preset};
 use crate::agent_cli::find::on_path;
 use crate::serve_cli::resolve_data_dir;
@@ -65,7 +66,10 @@ pub fn run_acp(command: AcpCommand) -> Result<String, String> {
     match command {
         AcpCommand::Add(args) => {
             let data_dir = resolve_data_dir(args.data_dir.clone())?;
-            let spec = plan_add(&args, std::env::var_os("PATH"))?;
+            let spec = match plan_managed(pick_of(&args), &data_dir, home_from_env()) {
+                Some(managed) => managed?,
+                None => plan_add(&args, std::env::var_os("PATH"))?,
+            };
             let added = add_agent(&data_dir, spec)?;
 
             Ok(format!(
@@ -148,6 +152,14 @@ pub fn plan_add(args: &AcpAddArgs, path: Option<OsString>) -> Result<AcpAgentSpe
     }
     .checked()
     .map_err(|error| error.to_string())
+}
+
+fn pick_of(args: &AcpAddArgs) -> Pick<'_> {
+    Pick {
+        id: &args.id,
+        command: args.command.as_deref(),
+        label: args.label.as_deref(),
+    }
 }
 
 fn confirm(line: &str, note: Option<&str>, yes: bool) -> Result<(), String> {

@@ -118,6 +118,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         pull_requests: Default::default(),
         terminals: terminals.clone(),
         agent_cli: agent_cli.clone(),
+        antigravity: crate::antigravity::start::antigravity_for(&config.data_dir, &adapters),
         accounts: accounts.clone(),
         previews: previews.clone(),
         local_only,

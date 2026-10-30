@@ -6,6 +6,8 @@ pub mod agent_cli_routes;
 pub mod agent_command_routes;
 #[path = "agent-tools-routes.rs"]
 pub mod agent_tools_routes;
+#[path = "antigravity-routes.rs"]
+pub mod antigravity_routes;
 #[path = "attachment-budget-gate.rs"]
 pub mod attachment_budget_gate;
 #[path = "attachment-routes.rs"]
