@@ -3,7 +3,7 @@ import { useEffect, useMemo, useSyncExternalStore, type ReactElement } from "rea
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
-import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
 import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
@@ -27,7 +27,7 @@ function DiffBody(props: { diff: DiffReply }): ReactElement {
 
   if (diff.files.length === 0) {
     return (
-      <StateArt art={EMPTY_FRAME} title="No changes" className="diff-empty">
+      <StateArt title="No changes" className="diff-empty">
         <p>Nothing differs from {diff.base_branch} yet.</p>
       </StateArt>
     );
