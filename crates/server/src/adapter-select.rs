@@ -3,6 +3,7 @@ use std::sync::{Arc, OnceLock};
 use markhor_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
 use markhor_adapter_claude::ClaudeAdapter;
 use markhor_adapter_codex::CodexAdapter;
+use markhor_adapter_cursor::CursorAdapter;
 use markhor_adapter_fake::{Barriers, FakeAdapter};
 use markhor_adapter_opencode::OpenCodeAdapter;
 use markhor_adapter_pi::PiAdapter;
@@ -166,6 +167,7 @@ fn build_adapter(
         Harness::Fake => FakeAdapter::from_env(barriers)?,
         Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
         Harness::Pi => Arc::new(PiAdapter::from_env()),
+        Harness::Cursor => Arc::new(CursorAdapter::from_env()),
         Harness::Acp => match acp {
             Some(directory) => Arc::clone(directory) as Arc<dyn Adapter>,
             None => return Err("harness acp has no agent directory".to_owned()),

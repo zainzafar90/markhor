@@ -29,6 +29,7 @@ pub fn agent_label(harness: Harness) -> &'static str {
         Harness::Codex => "Codex",
         Harness::Opencode => "OpenCode",
         Harness::Pi => "Pi",
+        Harness::Cursor => "Cursor",
         Harness::Acp => "ACP agent",
         Harness::Fake => "Fake agent",
     }

@@ -36,7 +36,7 @@ pub fn create_chat() -> Value {
         "type": "object",
         "properties": {
             "key": { "type": "string", "description": KEY_NOTE },
-            "agent": { "type": "string", "enum": ["claude", "codex", "opencode", "pi"] },
+            "agent": { "type": "string", "enum": ["claude", "codex", "opencode", "pi", "cursor"] },
             "model": { "type": "string", "description": "From list_agents; omit for the agent's default." },
             "effort": { "type": "string", "description": "Omit for the agent's default." },
             "prompt": { "type": "string", "description": "The first message, up to 64 KiB." },

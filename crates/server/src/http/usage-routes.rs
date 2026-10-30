@@ -21,11 +21,12 @@ use crate::usage::chat_usage::chat_usage;
 use crate::usage::limits_read::read_limits;
 use crate::usage::summary::usage_summary;
 
-const HARNESSES: [Harness; 5] = [
+const HARNESSES: [Harness; 6] = [
     Harness::Claude,
     Harness::Codex,
     Harness::Opencode,
     Harness::Pi,
+    Harness::Cursor,
     Harness::Fake,
 ];
 

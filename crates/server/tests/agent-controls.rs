@@ -40,6 +40,7 @@ fn every_agent() -> TestServer {
         Harness::Codex,
         Harness::Opencode,
         Harness::Pi,
+        Harness::Cursor,
     ]
     .map(|harness| (harness, FakeAdapter::new(Barriers::new())));
 
@@ -56,6 +57,7 @@ async fn each_agent_starts_in_the_mode_it_uses_natively() {
         ("codex", PermissionMode::AutoAcceptEdits),
         ("opencode", PermissionMode::FullAccess),
         ("pi", PermissionMode::FullAccess),
+        ("cursor", PermissionMode::FullAccess),
     ] {
         let chat = summary(&client, chat_for(&client, harness).await).await;
 
@@ -75,6 +77,9 @@ async fn a_control_the_agent_has_no_native_mechanism_for_is_refused() {
     for (harness, body) in [
         ("pi", json!({ "permission_mode": "ask" })),
         ("pi", json!({ "plan": "on" })),
+        ("cursor", json!({ "permission_mode": "ask" })),
+        ("cursor", json!({ "permission_mode": "auto_accept_edits" })),
+        ("cursor", json!({ "plan": "on" })),
         ("codex", json!({ "plan": "on" })),
         ("opencode", json!({ "permission_mode": "auto" })),
         ("claude", json!({ "effort": "-high" })),

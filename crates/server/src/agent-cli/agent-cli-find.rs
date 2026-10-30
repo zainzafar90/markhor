@@ -20,18 +20,28 @@ pub fn locate(spec: &CliSpec, config: &AgentCliConfig) -> Located {
         .cloned()
         .unwrap_or_else(|| PathBuf::from(spec.binary));
 
-    if let Some(found) = on_path(&wanted, config.path.as_deref()) {
-        return Located::OnPath(found);
+    let alt = spec
+        .alt_binary
+        .map(PathBuf::from)
+        .filter(|_| !config.overrides.contains_key(&spec.harness));
+
+    for name in std::iter::once(&wanted).chain(alt.as_ref()) {
+        if let Some(found) = on_path(name, config.path.as_deref()) {
+            return Located::OnPath(found);
+        }
     }
 
     if config.overrides.contains_key(&spec.harness) {
         return Located::Missing;
     }
 
-    config
-        .usual_dirs
+    let names: Vec<&str> = std::iter::once(spec.binary)
+        .chain(spec.alt_binary)
+        .collect();
+
+    names
         .iter()
-        .map(|dir| dir.join(spec.binary))
+        .flat_map(|name| config.usual_dirs.iter().map(move |dir| dir.join(name)))
         .find(|candidate| is_executable(candidate))
         .map_or(Located::Missing, Located::OffPath)
 }

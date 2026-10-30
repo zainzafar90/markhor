@@ -28,7 +28,7 @@ pub const SETTINGS_REVISION: &str = "(SELECT COALESCE(MAX(j.seq), 0) FROM journa
 /* Codex off until measured; pi, ACP have none */
 pub fn default_subagents(harness: Harness) -> Subagents {
     match harness {
-        Harness::Codex | Harness::Pi | Harness::Acp => Subagents::Off,
+        Harness::Codex | Harness::Pi | Harness::Cursor | Harness::Acp => Subagents::Off,
         Harness::Claude | Harness::Opencode | Harness::Fake => Subagents::On,
     }
 }

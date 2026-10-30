@@ -5,7 +5,7 @@ use markhor_contract::agent_cli::{ProviderSignIn, SignInState};
 
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::parse::{
-    SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider,
+    SignIn, merge_pi, parse_claude, parse_codex, parse_cursor, parse_opencode, parse_pi_provider,
 };
 use crate::agent_cli::pi_providers::{LIST_MODELS_ARGS, providers_to_check};
 use crate::agent_cli::run::{Ended, run_capped};
@@ -65,6 +65,7 @@ fn read_text(reader: StatusReader, text: &str) -> SignIn {
     match reader {
         StatusReader::ClaudeJson => parse_claude(text),
         StatusReader::CodexText => parse_codex(text),
+        StatusReader::CursorText => parse_cursor(text),
         StatusReader::OpenCodeList => parse_opencode(text),
         StatusReader::PiProvider => SignIn::unknown(),
     }

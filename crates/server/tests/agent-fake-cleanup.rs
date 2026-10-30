@@ -174,3 +174,13 @@ async fn codex_fake_exits_when_its_parent_dies_with_stdin_open() {
 async fn pi_fake_exits_when_its_parent_dies_with_stdin_open() {
     exits_with_parent("pi").await;
 }
+
+#[tokio::test]
+async fn killed_server_teardown_leaves_no_cursor_fake() {
+    teardown_kills_group("cursor").await;
+}
+
+#[tokio::test]
+async fn cursor_fake_exits_when_its_parent_dies_with_stdin_open() {
+    exits_with_parent("cursor").await;
+}

@@ -5,6 +5,7 @@ use markhor_contract::harness::Harness;
 pub enum StatusReader {
     ClaudeJson,
     CodexText,
+    CursorText,
     OpenCodeList,
     PiProvider,
 }
@@ -14,6 +15,8 @@ pub struct CliSpec {
     pub harness: Harness,
     pub name: &'static str,
     pub binary: &'static str,
+    /* another install name; tried after `binary` */
+    pub alt_binary: Option<&'static str>,
     pub bin_env: &'static str,
     pub minimum: AgentVersion,
     pub upgrade_hint: &'static str,
@@ -33,11 +36,12 @@ pub const PI_PROVIDERS: [&str; 5] = [
     "github-copilot",
 ];
 
-pub const MANAGED: [CliSpec; 4] = [
+pub const MANAGED: [CliSpec; 5] = [
     CliSpec {
         harness: Harness::Claude,
         name: "Claude Code",
         binary: "claude",
+        alt_binary: None,
         bin_env: markhor_adapter_claude::BINARY_ENV,
         minimum: markhor_adapter_claude::MINIMUM_VERSION,
         upgrade_hint: markhor_adapter_claude::UPGRADE_HINT,
@@ -52,6 +56,7 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Codex,
         name: "Codex",
         binary: "codex",
+        alt_binary: None,
         bin_env: markhor_adapter_codex::BINARY_ENV,
         minimum: markhor_adapter_codex::MINIMUM_VERSION,
         upgrade_hint: markhor_adapter_codex::UPGRADE_HINT,
@@ -66,6 +71,7 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Opencode,
         name: "OpenCode",
         binary: "opencode",
+        alt_binary: None,
         bin_env: markhor_adapter_opencode::BINARY_ENV,
         minimum: markhor_adapter_opencode::MINIMUM_VERSION,
         upgrade_hint: markhor_adapter_opencode::UPGRADE_HINT,
@@ -80,6 +86,7 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Pi,
         name: "pi",
         binary: "pi",
+        alt_binary: None,
         bin_env: markhor_adapter_pi::BINARY_ENV,
         minimum: markhor_adapter_pi::MINIMUM_VERSION,
         upgrade_hint: markhor_adapter_pi::UPGRADE_HINT,
@@ -89,6 +96,21 @@ pub const MANAGED: [CliSpec; 4] = [
         login_command: "pi",
         signed_out_fix: "Start pi and run /login.",
         install_command: markhor_adapter_pi::UPGRADE_HINT,
+    },
+    CliSpec {
+        harness: Harness::Cursor,
+        name: "Cursor",
+        binary: "cursor-agent",
+        alt_binary: Some("agent"),
+        bin_env: markhor_adapter_cursor::BINARY_ENV,
+        minimum: markhor_adapter_cursor::MINIMUM_VERSION,
+        upgrade_hint: markhor_adapter_cursor::UPGRADE_HINT,
+        status_args: &["status"],
+        status_reader: StatusReader::CursorText,
+        update_args: &["update"],
+        login_command: "cursor-agent login",
+        signed_out_fix: "Sign in with cursor-agent login.",
+        install_command: "curl https://cursor.com/install -fsS | bash",
     },
 ];
 
@@ -110,7 +132,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_four_agents_have_a_fixed_updater_line_each() {
+    fn the_five_agents_have_a_fixed_updater_line_each() {
         let lines: Vec<String> = MANAGED.iter().map(CliSpec::update_command).collect();
 
         assert_eq!(
@@ -119,7 +141,8 @@ mod tests {
                 "claude update",
                 "codex update",
                 "opencode upgrade",
-                "pi update --self"
+                "pi update --self",
+                "cursor-agent update"
             ]
         );
     }
