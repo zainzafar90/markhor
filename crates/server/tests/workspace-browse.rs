@@ -35,13 +35,13 @@ async fn browse_pages_children_and_never_leaves_home() {
 
     assert_eq!(page.home, home.to_str().unwrap());
     assert_eq!(page.path, "projects");
-    assert_eq!(names, ["linked", "notes.md", "Scratchpad", "markhor-site"]);
+    assert_eq!(names, ["linked", "markhor-site", "notes.md", "Scratchpad"]);
     assert!(
         page.entries[0].is_dir && page.entries[0].is_git_repo,
         "links followed"
     );
-    assert!(!page.entries[1].is_dir);
-    assert!(page.entries[3].is_git_repo);
+    assert!(!page.entries[2].is_dir);
+    assert!(page.entries[1].is_git_repo);
     assert_eq!(page.next_cursor, None);
 
     let first: BrowsePage = client.get("/v1/browse?path=projects&limit=2").await.json();
