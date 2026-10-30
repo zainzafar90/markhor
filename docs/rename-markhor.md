@@ -21,7 +21,7 @@ while it is loaded, so stop it first.
 
 Ids and stored data keep their old spelling so old and new builds agree: hash domains (`zenro-send-again`,
 `zenro-retry-failed`, `zenro-steer-run`, `zenro-steer-command`, `zenro.cmd.v1` and every other `zenro.*.vN`),
-the bundle id and `applicationId` `local.zenro.mobile`, the Keychain service, the Tauri id `local.zenro.desktop`,
+the Claude MCP server name `zenro` (tools are `mcp__zenro__*`), the bundle id and `applicationId` `local.zenro.mobile`, the Keychain service, the Tauri id `local.zenro.desktop`,
 the data-folder files (`zenro.sqlite3`, `zenro.lock`, `zenro.backup`), the `zenro/` branch prefix, `refs/zenro/`,
 `.zenro-worktrees`, `.zenro-save-*`, `.zenro-restore-*`, the offsite backup key prefix and the push notice tags.
 

@@ -28,7 +28,7 @@ Paths move with `git mv`; contents change with a case-preserving replace that sk
 ## 2. Frozen (never renamed)
 
 - **Hash and id domains**: `zenro-send-again`, `zenro-retry-failed`, `zenro.cmd.v1`, `zenro.submit.v1`, `zenro.steer.v1`, `zenro.send.v1`, `zenro.transfer.v1` and any other string fed to a hash or used to derive an id. Renaming them changes ids, so the same message would get a new id and the run-once guarantee between an old and a new client would break.
-- **Platform identifiers**: iOS bundle id and Android `applicationId` `local.zenro.mobile`; Keychain service `local.zenro.mobile` / `pairing-v2`; Android vault prefs and key alias; Tauri `identifier` `local.zenro.desktop`. Changing them makes a new app that loses its pairing and stored data. Revisit only with a planned re-pair.
+- **Platform identifiers**: the Claude MCP server name `zenro` (saved permission rules match `mcp__zenro__*`); iOS bundle id and Android `applicationId` `local.zenro.mobile`; Keychain service `local.zenro.mobile` / `pairing-v2`; Android vault prefs and key alias; Tauri `identifier` `local.zenro.desktop`. Changing them makes a new app that loses its pairing and stored data. Revisit only with a planned re-pair.
 - **Stored schema tags** read back from disk or the database (`zenro.intake.v1`, `zenro.environments.v1/v2` and the like): readers accept the old spelling forever; writers may switch to the new one only if every reader accepts both.
 - **File names inside the data directory** (database and journal files).
 
