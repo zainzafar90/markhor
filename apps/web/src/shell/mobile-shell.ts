@@ -1,3 +1,5 @@
+import { shellGlobal } from "./shell-global.ts";
+
 export type MobileShell = {
   mobile: true;
   readToken(): Promise<string | null>;
@@ -9,7 +11,7 @@ export function inMobileApp(): boolean {
     return false;
   }
 
-  const shell: unknown = Reflect.get(window, "__markhorShell");
+  const shell: unknown = shellGlobal();
 
   return typeof shell === "object" && shell !== null && Reflect.get(shell, "mobile") === true;
 }
@@ -19,7 +21,7 @@ export function mobileShell(): MobileShell | null {
     return null;
   }
 
-  const shell: unknown = Reflect.get(window, "__markhorShell");
+  const shell: unknown = shellGlobal();
 
   if (
     typeof shell !== "object" ||

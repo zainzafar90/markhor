@@ -1,3 +1,5 @@
+import { shellGlobal } from "./shell-global.ts";
+
 function hasMethods<T>(value: unknown, methods: readonly string[]): value is T {
   return (
     typeof value === "object" &&
@@ -7,12 +9,12 @@ function hasMethods<T>(value: unknown, methods: readonly string[]): value is T {
 }
 
 export function inDesktopApp(): boolean {
-  return Reflect.get(window, "__markhorShell") !== undefined;
+  return shellGlobal() !== undefined;
 }
 
 /* null in browsers; only the desktop app injects it */
 export function shellPart<T>(name: string, methods: readonly (keyof T & string)[]): T | null {
-  const shell: unknown = Reflect.get(window, "__markhorShell");
+  const shell: unknown = shellGlobal();
   const part: unknown =
     typeof shell === "object" && shell !== null ? Reflect.get(shell, name) : undefined;
 

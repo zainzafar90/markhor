@@ -6,6 +6,7 @@
 
   const credentialKeys = new Set([
     "markhor.token",
+    "zenro.token",
     "zenro.environments.v1",
     "zenro.environments.v2",
   ]);
@@ -51,12 +52,14 @@
     return plainRemove.call(this, key);
   };
 
-  Object.defineProperty(window, "__markhorShell", {
-    value: {
-      mobile: true,
-      readToken: () => invoke("mobile_page_token"),
-      storeToken: (token) => invoke("mobile_store_token", { token }),
-      haptic: (kind) => invoke("haptic", { kind }),
-    },
-  });
+  const shell = {
+    mobile: true,
+    readToken: () => invoke("mobile_page_token"),
+    storeToken: (token) => invoke("mobile_store_token", { token }),
+    haptic: (kind) => invoke("haptic", { kind }),
+  };
+
+  Object.defineProperty(window, "__markhorShell", { value: shell });
+  /* a page from an older server reads this name */
+  Object.defineProperty(window, "__zenroShell", { value: shell });
 })();

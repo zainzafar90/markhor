@@ -16,8 +16,8 @@ use crate::preview::gateway_pages as pages;
 use crate::preview::gateway_tunnel::ConnectionHold;
 use crate::preview::slot::SlotShared;
 
-const ENTER_PATH: &str = "/__markhor/enter";
-const RESERVED: &str = "/__markhor";
+const ENTER_PATHS: [&str; 2] = ["/__markhor/enter", "/__zenro/enter"];
+const RESERVED: [&str; 2] = ["/__markhor", "/__zenro"];
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(100);
 
 pub async fn serve(listener: TcpListener, shared: Arc<SlotShared>) {
@@ -109,11 +109,11 @@ async fn handle(
 async fn route(shared: &Arc<SlotShared>, request: Request<Incoming>) -> Response<Body> {
     let path = request.uri().path();
 
-    if path == ENTER_PATH {
+    if ENTER_PATHS.contains(&path) {
         return enter(shared, &request);
     }
 
-    if path.starts_with(RESERVED) {
+    if RESERVED.iter().any(|prefix| path.starts_with(prefix)) {
         return pages::not_found();
     }
 

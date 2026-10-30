@@ -4,7 +4,7 @@ export type PageOrigin = { protocol: string; hostname: string; port: string };
 
 export type FrameUrl = { kind: "ok"; url: string } | { kind: "refused"; reason: string };
 
-const ENTER = /^\/__markhor\/enter\?ticket=[0-9a-f]{32}$/;
+const ENTER = /^\/__(?:markhor|zenro)\/enter\?ticket=[0-9a-f]{32}$/;
 
 function refused(reason: string): FrameUrl {
   return { kind: "refused", reason };

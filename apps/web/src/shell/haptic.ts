@@ -1,8 +1,10 @@
+import { shellGlobal } from "./shell-global.ts";
+
 export type HapticKind = "send" | "stop" | "approve";
 
 /* no-op in browsers and on the Mac; the phone app injects haptic */
 export function haptic(kind: HapticKind): void {
-  const shell: unknown = Reflect.get(window, "__markhorShell");
+  const shell: unknown = shellGlobal();
   const tick: unknown =
     typeof shell === "object" && shell !== null ? Reflect.get(shell, "haptic") : undefined;
 

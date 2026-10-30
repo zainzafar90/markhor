@@ -28,6 +28,31 @@ async fn a_request_without_the_slot_cookie_gets_401_and_nothing_reaches_the_dev_
 }
 
 #[tokio::test]
+async fn the_old_zenro_enter_path_still_takes_a_ticket() {
+    let up = Upstream::start(|_| ok("", "page")).await;
+    let rig = Rig::new();
+    let slot = rig.open(&up).await;
+    let grant = crate::preview::access::Grant {
+        owner: None,
+        path: "/".to_owned(),
+        ui_origin: None,
+    };
+    let issued = rig
+        .previews
+        .ticket(rig.chat, slot.slot, grant)
+        .await
+        .unwrap();
+    let entered = raw(
+        slot.gateway_port,
+        &get(&format!("/__zenro/enter?ticket={}", issued.ticket), None),
+    )
+    .await;
+
+    assert_eq!(entered.status, 302);
+    assert!(entered.header("set-cookie").is_some());
+}
+
+#[tokio::test]
 async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_the_ticket() {
     let up = Upstream::start(|_| ok("", "page")).await;
     let rig = Rig::new();

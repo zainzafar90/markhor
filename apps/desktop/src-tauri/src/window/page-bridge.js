@@ -112,15 +112,17 @@
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
   Object.defineProperty(window, "__markhorShell", { value: shell });
+  /* a page from an older server reads this name */
+  Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
-  const TOKEN_KEY = "markhor.token";
+  const TOKEN_KEYS = ["markhor.token", "zenro.token"];
   let sent;
   const report = () => {
     let token = null;
 
     try {
-      token = localStorage.getItem(TOKEN_KEY);
+      token = TOKEN_KEYS.map((key) => localStorage.getItem(key)).find(Boolean) ?? null;
     } catch {
       token = null;
     }
@@ -136,14 +138,14 @@
   Storage.prototype.setItem = function (key, value) {
     plainSet.call(this, key, value);
 
-    if (key === TOKEN_KEY) {
+    if (TOKEN_KEYS.includes(key)) {
       queueMicrotask(report);
     }
   };
   Storage.prototype.removeItem = function (key) {
     plainRemove.call(this, key);
 
-    if (key === TOKEN_KEY) {
+    if (TOKEN_KEYS.includes(key)) {
       queueMicrotask(report);
     }
   };
