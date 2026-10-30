@@ -22,7 +22,8 @@ test("this machine going offline, or needing pairing again, is a failure", () =>
 });
 
 test("the note says only what the status tells, with no invented facts", () => {
-  assert.equal(machineNote(info({ current: true })), "Folders here run here.");
+  assert.equal(machineNote(info({ current: true })), "Connected. Agents run here.");
+  assert.equal(machineNote(info({ current: false })), "Connected. Agents run there.");
   assert.equal(machineNote(info({ status: "connecting" })), "Its lights blink until it answers.");
   assert.equal(machineNote(info({ status: "offline" })), "Wake it and we'll look again.");
   assert.match(machineNote(info({ status: "unauthorized" })), /can't reach/i);

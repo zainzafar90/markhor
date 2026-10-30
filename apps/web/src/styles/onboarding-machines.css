@@ -26,8 +26,12 @@
 
 .onboarding-machine-name .onboarding-row-name {
   flex: 1;
+  display: block;
   min-width: 0;
+  overflow: hidden;
   font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .onboarding-machine-name .onboarding-chip {

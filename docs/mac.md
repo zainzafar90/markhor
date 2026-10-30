@@ -89,6 +89,10 @@ deploy/macos/install.sh --tailscale-https --peer-origin https://markhor.<tailnet
 Markhor moves to `127.0.0.1:7420`, Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
 installer prints that link with the token.
 
+Browser notifications also need an HTTPS address, so on plain HTTP the app says "Notifications need a secure
+HTTPS address." Rerun the installer with `--tailscale-https` to get one. The desktop app does not need this: it
+posts its own system notices.
+
 ## 5. Day to day
 
 | Task | Command |

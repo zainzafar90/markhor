@@ -173,4 +173,7 @@ pub struct EnvironmentInfo {
     /* configured ACP agents; absent: none */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub acp_agents: Vec<AcpAgentInfo>,
+    /* the machine's display name; absent: unknown */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine_name: Option<String>,
 }

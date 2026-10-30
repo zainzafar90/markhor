@@ -11,6 +11,7 @@ import type { EnvironmentSpec } from "../environments/environment-spec.ts";
 import { EnvironmentsContext } from "../environments/environments-context.tsx";
 import { useEnvironmentSessions } from "../environments/use-environment-sessions.ts";
 import { useHubPeers } from "../environments/use-hub-peers.ts";
+import { useMachineLabels } from "../environments/use-machine-labels.ts";
 import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
 import { chatTitle } from "../conversations/use-conversations.ts";
@@ -117,7 +118,8 @@ export function SessionHost(props: {
     [queryClient, setToken],
   );
 
-  const sessions = useEnvironmentSessions(specs, make, token.kind === "present");
+  const connected = useEnvironmentSessions(specs, make, token.kind === "present");
+  const sessions = useMachineLabels(connected, pairing.controls.pairings);
 
   usePushDevice(props.mock === null && token.kind === "present");
   const environments = useMemo(() => {

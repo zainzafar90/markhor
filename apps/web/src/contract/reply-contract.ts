@@ -5,7 +5,14 @@ import {
   type CommandStatus,
   type Receipt,
 } from "./command-contract.ts";
-import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
+import {
+  fail,
+  readExact,
+  readNullableUuid,
+  readOptionalStr,
+  readTag,
+  readUuid,
+} from "./contract-reader.ts";
 import { readHarness, type Harness } from "./harness-contract.ts";
 
 export const ERROR_CODES = [
@@ -101,6 +108,8 @@ export type EnvironmentInfo = {
   steer_harnesses: Harness[];
   /* configured ACP agents; empty when there are none */
   acp_agents: AcpAgent[];
+  /* the machine's display name; absent from older servers */
+  machine_name?: string;
 };
 
 export const RESOLVE_ACTIONS = ["cancel", "mark_done"] as const;
@@ -186,8 +195,9 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     value,
     "environment",
     ["environment_id", "journal_generation", "seq", "harnesses"],
-    ["steer_harnesses", "acp_agents"],
+    ["steer_harnesses", "acp_agents", "machine_name"],
   );
+  const machine = readOptionalStr(info, "machine_name");
   const steer = info.raw("steer_harnesses") === undefined ? [] : info.list("steer_harnesses");
   const acp = info.raw("acp_agents") === undefined ? [] : info.list("acp_agents");
 
@@ -200,6 +210,7 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
       readHarness(item, `environment.steer_harnesses[${index}]`),
     ),
     acp_agents: readAcpAgents(acp, "environment.acp_agents"),
+    ...(machine === null ? {} : { machine_name: machine }),
   };
 }
 

@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 
 const ENABLED_KEY = "markhor.notify.runs";
 
-export type NotifyState = "unsupported" | "needs-https" | "blocked" | "off" | "on";
+export type NotifyState = "native" | "unsupported" | "needs-https" | "blocked" | "off" | "on";
 
 /* null: this browser has no Notification API */
 export type Permission = NotificationPermission | null;
@@ -16,7 +16,12 @@ export function notifyState(
   permission: Permission,
   enabled: boolean,
   secure: boolean,
+  native: boolean,
 ): NotifyState {
+  if (native) {
+    return "native";
+  }
+
   if (permission === null) {
     return "unsupported";
   }

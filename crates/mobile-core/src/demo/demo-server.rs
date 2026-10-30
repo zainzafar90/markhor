@@ -73,6 +73,7 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
             harnesses: vec![Harness::Claude, Harness::Codex, Harness::Opencode],
             steer_harnesses: Vec::new(),
             acp_agents: Vec::new(),
+            machine_name: None,
         })),
         ["v1", "conversations"] => Ok(reply(&ConversationList {
             environment_id,

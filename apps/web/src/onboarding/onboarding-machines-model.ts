@@ -30,7 +30,7 @@ export function machineNote(info: MachineInfo): string {
         return "Its lights blink until it answers.";
       }
 
-      return info.current ? "Folders here run here." : "Folders on it run on it.";
+      return info.current ? "Connected. Agents run here." : "Connected. Agents run there.";
     }
     case "asleep": {
       return "Wake it and we'll look again.";
