@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
@@ -9,7 +9,7 @@ import "../styles/desktop-composer.css";
 
 const YES = "Yes, ";
 
-/* desktop: canned replies above the box, then the keys that open menus */
+/* desktop: up to three canned replies above the box */
 export function ComposerQuick(props: {
   store: TranscriptStore;
   draft: ComposerText;
@@ -17,6 +17,8 @@ export function ComposerQuick(props: {
   /* nothing to say to while a handoff or fan-out holds the send */
   blocked: boolean;
   replied: boolean;
+  /* quiet chips from the caller, first on the row */
+  children?: ReactNode;
 }): ReactElement | null {
   const session = useAppSession();
   const [error, setError] = useState<string | null>(null);
@@ -43,10 +45,11 @@ export function ComposerQuick(props: {
 
   return (
     <div className="composer-quick">
+      {props.children}
       {replied && (
         <>
           <button type="button" className="quick-chip" onClick={startYes}>
-            Yes, …
+            Yes
           </button>
           <button
             type="button"
@@ -66,9 +69,6 @@ export function ComposerQuick(props: {
           </button>
         </>
       )}
-      <span className="quick-hint">
-        <span className="quick-key">@</span> files · <span className="quick-key">/</span> skills
-      </span>
       {error !== null && (
         <span role="alert" className="message-error">
           {error}

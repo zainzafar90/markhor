@@ -1,36 +1,16 @@
-import { useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { CaptureIcon } from "../art/icon.tsx";
-import { captureWindow, windowCaptureSupported } from "./window-capture.ts";
-import { isCaptureCancel } from "./window-capture-rules.ts";
+import { useWindowCapture } from "./use-window-capture.ts";
 
-/* B8/B9: captured here, staged, never sent alone */
 export function WindowCaptureButton(props: {
   onFiles(files: File[]): void;
   onNotice(message: string): void;
 }): ReactElement | null {
-  const [supported] = useState(windowCaptureSupported);
-  const [busy, setBusy] = useState(false);
+  const { supported, busy, capture } = useWindowCapture(props.onFiles, props.onNotice);
 
   if (!supported) {
     return null;
-  }
-
-  async function capture(): Promise<void> {
-    setBusy(true);
-
-    try {
-      props.onFiles([await captureWindow(Date.now())]);
-    } catch (error) {
-      if (!isCaptureCancel(error)) {
-        console.warn("markhor: window capture failed", error);
-        props.onNotice(
-          `Screenshot not taken: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    } finally {
-      setBusy(false);
-    }
   }
 
   return (
@@ -42,7 +22,7 @@ export function WindowCaptureButton(props: {
       title="Capture a window as a screenshot (you review it before sending)"
       aria-busy={busy || undefined}
       disabled={busy}
-      onClick={() => void capture()}
+      onClick={capture}
     >
       <CaptureIcon size={14} />
     </button>

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { Composer } from "../composer/composer.tsx";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
@@ -22,9 +21,10 @@ import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab } from "./panel-memory.ts";
 import { Creating, EmptyPane, NotFound } from "./conversation-pane-states.tsx";
-import { ChatChipsRow } from "./chat-chips-row.tsx";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
+import { ConversationComposer } from "./conversation-composer.tsx";
 import { useDrawerScope } from "./use-shell-width.ts";
+import { useFreshChat } from "./use-fresh-chat.ts";
 import { useMarkSeen } from "./use-mark-seen.ts";
 
 const VoiceMode = lazy(() =>
@@ -68,6 +68,7 @@ function ConversationView(props: {
   const [share, setShare] = useState<{ fromOrdinal: number | null } | null>(null);
   const startShare = useCallback((fromOrdinal: number | null) => setShare({ fromOrdinal }), []);
   const desktop = useDrawerScope() === null;
+  const fresh = useFreshChat(store);
   const { summary, workspace } = props;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
@@ -76,7 +77,7 @@ function ConversationView(props: {
     <>
       <PaneHeader
         crumb={workspace.project?.name ?? null}
-        desk={desktop ? { conversationId: props.conversationId, workspace } : undefined}
+        desk={desktop ? { conversationId: props.conversationId, workspace, fresh } : undefined}
         title={summary?.title ?? "Conversation"}
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
@@ -136,22 +137,15 @@ function ConversationView(props: {
       )}
       <TerminalWarning conversationId={props.conversationId} />
       {!desktop && <TodoPanel conversationId={props.conversationId} store={store} />}
-      {desktop && (
-        <ChatChipsRow
-          conversationId={props.conversationId}
-          projectId={summary?.project_id ?? null}
-          onOpenDiff={() => props.panel.openTab("diff")}
-          onOpenPreview={() => props.panel.openTab("preview")}
-        />
-      )}
       <div ref={setVoiceSlot} />
-      <Composer
+      <ConversationComposer
         store={store}
         conversationId={props.conversationId}
-        harness={summary?.harness ?? null}
-        defaultModel={summary?.default_model ?? null}
-        controls={summary}
+        summary={summary}
         workspace={workspace}
+        panel={props.panel}
+        fresh={fresh}
+        desktop={desktop}
       />
     </>
   );

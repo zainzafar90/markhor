@@ -77,8 +77,8 @@ export type PanelToggle = {
 
 export function PaneHeader(props: {
   crumb?: string | null;
-  /* desktop: project icon, chips and ship buttons; marks the desktop header */
-  desk?: { conversationId: string; workspace: ChatWorkspace };
+  /* desktop: project icon, chips and ship buttons, none before the chat starts */
+  desk?: { conversationId: string; workspace: ChatWorkspace; fresh: boolean };
   title: string;
   harness?: Harness | null;
   panel?: PanelToggle;
@@ -118,7 +118,7 @@ export function PaneHeader(props: {
       {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       {props.desk === undefined && <HarnessBadge harness={props.harness ?? null} />}
-      {props.desk && (
+      {props.desk && !props.desk.fresh && (
         <DeskHeaderTools
           conversationId={props.desk.conversationId}
           workspace={props.desk.workspace}

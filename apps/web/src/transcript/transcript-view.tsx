@@ -67,7 +67,6 @@ function OlderEdge(props: {
 function TranscriptEdge(props: {
   store: TranscriptStore;
   phase: TranscriptPhase;
-  empty: boolean;
   onLoadOlder(): void;
 }): ReactElement {
   const { phase } = props;
@@ -81,7 +80,6 @@ function TranscriptEdge(props: {
           onRetry={() => void props.store.load()}
         />
       )}
-      {phase.kind === "ready" && props.empty && <span>Send a message to start.</span>}
       {phase.kind === "ready" && <OlderEdge phase={phase} onLoadOlder={props.onLoadOlder} />}
     </div>
   );
@@ -130,12 +128,7 @@ export function TranscriptView(props: {
         data-phase={phase.kind}
       >
         <div className="transcript-column" ref={column}>
-          <TranscriptEdge
-            store={store}
-            phase={phase}
-            empty={order.length === 0}
-            onLoadOlder={loadOlder}
-          />
+          <TranscriptEdge store={store} phase={phase} onLoadOlder={loadOlder} />
           {phase.kind === "syncing" && (
             <div className="transcript-syncing" role="status">
               <span>Syncing…</span>

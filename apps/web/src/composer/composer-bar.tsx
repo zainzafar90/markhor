@@ -6,7 +6,7 @@ import { WindowCaptureButton } from "../attachments/window-capture-button.tsx";
 import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
-import { ComposerControls } from "../controls/composer-controls.tsx";
+import { ComposerControls, ModePicker } from "../controls/composer-controls.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
 import type { ComposerHandoff } from "../handoff/use-composer-handoff.ts";
@@ -82,11 +82,11 @@ export function ComposerBar(props: {
       <ComposerBarDesk
         conversationId={props.conversationId}
         workspace={props.workspace}
-        controls={controls}
+        mode={harness === null ? null : <ModePicker harness={harness} mode={props.controls.mode} />}
+        model={controls}
         plan={harness !== null && AGENT_SUPPORT[harness].plan ? props.controls.plan : null}
         steerMode={canSteer ? props.submit.setting : null}
         draft={props.draft}
-        history={props.history}
         stash={stash}
         submit={props.submit}
         running={props.running}

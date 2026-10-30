@@ -1,0 +1,71 @@
+.composer-dock {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.composer-dock[data-fresh] {
+  flex: 1;
+  justify-content: center;
+  padding-bottom: 8vh;
+}
+
+.main:has(.composer-dock[data-fresh]) .transcript-frame {
+  display: none;
+}
+
+.fresh-headline {
+  margin: 0 var(--space-4) var(--space-3);
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fresh-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  width: min(100% - 2 * var(--space-4), 740px);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.fresh-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fresh-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.fresh-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fresh-button:hover {
+  color: var(--text);
+}
+
+.fresh-button:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}

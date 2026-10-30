@@ -1,33 +1,19 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useRef, useState, type ReactElement } from "react";
 
-import { WindowCaptureButton } from "../attachments/window-capture-button.tsx";
-import { ContextIndicator } from "../context/context-indicator.tsx";
-import { PlanToggle } from "../controls/composer-controls.tsx";
+import { useWindowCapture } from "../attachments/use-window-capture.ts";
 import type { ChatSetting } from "../models/use-chat-setting.ts";
-import { SteerModeControl } from "../steer/steer-mode-control.tsx";
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
-import { RecallButton } from "./history/recall-button.tsx";
-import type { PromptHistory } from "./history/use-prompt-history.ts";
+import { Menu } from "../ui/menu.tsx";
+import { composerMoreItems } from "./composer-more-items.ts";
 import { StashMenu } from "./stash/stash-menu.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerText } from "./use-composer-text.ts";
-import "../styles/desktop-composer-more.css";
 
-function Row(props: { label: string; children: ReactNode }): ReactElement {
-  return (
-    <div className="composer-more-row">
-      <span className="composer-more-label">{props.label}</span>
-      {props.children}
-    </div>
-  );
-}
-
-/* desktop footer: what the chips leave out, still one key away */
+/* desktop: one flat menu for what the bar leaves out */
 export function ComposerMore(props: {
-  conversationId: string;
-  listed: boolean;
+  envLabel: string;
   draft: ComposerText;
-  history: PromptHistory;
   stash: ComposerStash;
   plan: ChatSetting | null;
   steerMode: SteerMode | null;
@@ -35,86 +21,60 @@ export function ComposerMore(props: {
   onNotice(message: string): void;
 }): ReactElement {
   const { stash, draft } = props;
-  const [manual, setManual] = useState(false);
-  const root = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  /* the stash shortcut opens it without a click */
-  const shown = manual || stash.open;
-
-  useEffect(() => {
-    if (!manual) {
-      return;
-    }
-
-    const away = (event: PointerEvent): void => {
-      if (event.target instanceof Node && !root.current?.contains(event.target)) {
-        setManual(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", away);
-
-    return () => document.removeEventListener("pointerdown", away);
-  }, [manual]);
+  const flip = useShortcutHint("composer.flip")?.cap ?? null;
+  const capture = useWindowCapture(props.onFiles, props.onNotice);
+  const items = composerMoreItems({
+    envLabel: props.envLabel,
+    plan: props.plan,
+    steerMode: props.steerMode,
+    flip,
+    capture,
+    openStash: () => {
+      stash.stash.refresh();
+      stash.setOpen(true);
+    },
+  });
 
   return (
-    <span
-      ref={root}
-      className="composer-more"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && manual) {
-          event.preventDefault();
-          event.stopPropagation();
-          setManual(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
+    <>
       <button
         ref={trigger}
         type="button"
-        className="composer-more-chip"
+        className="composer-quiet"
         aria-label="More composer options"
-        aria-haspopup="true"
-        aria-expanded={shown}
-        title="Plan mode, stash, recall, screenshot, context"
-        onClick={() => setManual(!manual)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title="Plan mode, queue or steer, drafts, screenshot"
+        onClick={() => setOpen(true)}
       >
         …
       </button>
-      {shown && (
-        <div className="composer-more-pop" role="group" aria-label="More composer options">
-          {props.plan && (
-            <Row label="Plan mode">
-              <PlanToggle plan={props.plan} />
-            </Row>
-          )}
-          {props.steerMode && (
-            <Row label="While the agent runs">
-              <SteerModeControl mode={props.steerMode} />
-            </Row>
-          )}
-          <Row label="Drafts">
-            <StashMenu
-              stash={stash.stash}
-              draft={draft.text}
-              open={stash.open}
-              onOpen={stash.setOpen}
-              onSave={stash.save}
-              onRestore={stash.restore}
-            />
-          </Row>
-          <Row label="Earlier messages">
-            <RecallButton draft={draft} history={props.history} />
-          </Row>
-          <Row label="Screenshot">
-            <WindowCaptureButton onFiles={props.onFiles} onNotice={props.onNotice} />
-          </Row>
-          <Row label="Context">
-            <ContextIndicator conversationId={props.conversationId} listed={props.listed} />
-          </Row>
-        </div>
+      {open && (
+        <Menu
+          label="More composer options"
+          items={items}
+          anchor={trigger}
+          align="start"
+          onClose={(refocus) => {
+            setOpen(false);
+
+            if (refocus) {
+              trigger.current?.focus();
+            }
+          }}
+        />
       )}
-    </span>
+      <StashMenu
+        anchor={trigger}
+        stash={stash.stash}
+        draft={draft.text}
+        open={stash.open}
+        onOpen={stash.setOpen}
+        onSave={stash.save}
+        onRestore={stash.restore}
+      />
+    </>
   );
 }

@@ -1,10 +1,5 @@
 .chat-chips {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  width: min(100% - 2 * var(--space-4), var(--column-width) - 2 * var(--space-5));
-  margin: var(--space-2) auto 0;
+  display: contents;
 }
 
 .chat-chip {
@@ -12,8 +7,8 @@
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 10px;
-  border: var(--hairline) solid var(--border);
+  padding: 0 8px;
+  border: 0;
   border-radius: var(--radius-chip);
   background: transparent;
   color: var(--text-muted);

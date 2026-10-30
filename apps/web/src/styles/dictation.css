@@ -17,8 +17,10 @@
   transform: none;
 }
 
-.composer:has(.dictation-mic) .composer-input {
-  padding-right: calc(var(--space-2) + 34px);
+@media (width < 1024px) {
+  .composer:has(.dictation-mic) .composer-input {
+    padding-right: calc(var(--space-2) + 34px);
+  }
 }
 
 .control-trigger.dictation-mic-on {

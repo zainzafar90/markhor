@@ -1,4 +1,4 @@
-import { useRef, type ReactElement } from "react";
+import { useRef, type ReactElement, type RefObject } from "react";
 
 import type { StashSummary } from "../../contract/draft-stash-contract.ts";
 import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
@@ -65,10 +65,13 @@ export function StashMenu(props: {
   onOpen(open: boolean): void;
   onSave(): void;
   onRestore(entry: StashSummary): void;
+  /* desktop: opens under this trigger, no button of its own */
+  anchor?: RefObject<HTMLElement | null>;
 }): ReactElement {
   const { stash } = props;
   const keys = useShortcutHint("composer.stash")?.cap ?? "";
-  const anchor = useRef<HTMLButtonElement>(null);
+  const own = useRef<HTMLButtonElement>(null);
+  const anchor = props.anchor ?? own;
   const dropping = oldestIfFull(stash.list);
   const count = stash.list?.entries.length;
   const save: MenuItem = {
@@ -97,21 +100,25 @@ export function StashMenu(props: {
 
   return (
     <>
-      <button
-        ref={anchor}
-        type="button"
-        className="control-trigger composer-stash"
-        aria-haspopup="menu"
-        aria-expanded={props.open}
-        title={keys === "" ? "Stashed drafts" : `Stashed drafts (${keys} stashes this one)`}
-        onClick={() => {
-          stash.refresh();
-          props.onOpen(!props.open);
-        }}
-      >
-        Stash
-        {count !== undefined && count > 0 && <span className="composer-stash-count">{count}</span>}
-      </button>
+      {props.anchor === undefined && (
+        <button
+          ref={own}
+          type="button"
+          className="control-trigger composer-stash"
+          aria-haspopup="menu"
+          aria-expanded={props.open}
+          title={keys === "" ? "Stashed drafts" : `Stashed drafts (${keys} stashes this one)`}
+          onClick={() => {
+            stash.refresh();
+            props.onOpen(!props.open);
+          }}
+        >
+          Stash
+          {count !== undefined && count > 0 && (
+            <span className="composer-stash-count">{count}</span>
+          )}
+        </button>
+      )}
       {props.open && (
         <div
           onKeyDownCapture={(event) => {

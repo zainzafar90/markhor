@@ -43,7 +43,9 @@ export function DeckFilterButton(props: {
         type="button"
         className="deck-ghost"
         data-active={props.pick === null ? undefined : "true"}
-        aria-label={props.pick === null ? "Filter by project" : `Filter by project: ${props.pick.name}`}
+        aria-label={
+          props.pick === null ? "Filter by project" : `Filter by project: ${props.pick.name}`
+        }
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}

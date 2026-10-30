@@ -6,7 +6,7 @@
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 2px 8px;
     width: min(100% - 2 * var(--space-4), 740px);
     min-height: var(--quick-chip-height);
     margin: var(--space-2) auto 0;
@@ -14,33 +14,25 @@
 
   .quick-chip {
     height: var(--quick-chip-height);
-    padding: 0 9px;
-    border: var(--hairline) solid var(--border-strong);
+    padding: 0 8px;
+    border: 0;
     border-radius: var(--radius-chip);
     background: transparent;
-    color: var(--text);
+    color: var(--text-muted);
     font-size: 12px;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--motion-quick) var(--ease-standard);
   }
 
   .quick-chip:hover:not(:disabled) {
     background: var(--bg-hover);
+    color: var(--text);
   }
 
   .quick-chip:disabled {
     opacity: 0.45;
     cursor: default;
-  }
-
-  .quick-hint {
-    margin-left: auto;
-    color: var(--text-faint);
-    font-size: 12px;
-  }
-
-  .quick-key {
-    font-family: var(--font-mono);
   }
 
   :root .composer {
@@ -61,65 +53,83 @@
     line-height: 22px;
   }
 
-  .composer:has(.dictation-mic) .composer-input {
-    padding-right: 34px;
-  }
-
-  .composer .dictation-mic {
-    top: 8px;
-    right: 8px;
-  }
-
   .composer .composer-bar {
-    flex-wrap: nowrap;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 2px;
     margin-top: 6px;
     padding: 0;
   }
 
   .composer .composer-controls {
     flex: 0 1 auto;
-    gap: 6px;
+    gap: 0;
   }
 
-  .composer .composer-controls :is(.control-trigger, .model-trigger),
-  .composer-machine,
-  .composer-more-chip {
+  .composer-bar-desk :is(.control-trigger, .model-trigger, .composer-quiet) {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 6px;
-    width: auto;
+    gap: 4px;
     max-width: 200px;
-    height: 24px;
-    padding: 0 9px;
-    border: var(--hairline) solid var(--border-strong);
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
     border-radius: var(--radius-chip);
     background: transparent;
     color: var(--text-muted);
     font-family: var(--font-sans);
-    font-size: 12px;
-    line-height: 22px;
+    font-size: 12.5px;
+    cursor: pointer;
   }
 
-  .composer .composer-controls :is(.control-trigger, .model-trigger):hover,
-  .composer-more-chip:hover {
+  .composer-bar-desk
+    :is(.control-trigger, .model-trigger, .composer-quiet):is(:hover, [aria-expanded="true"]) {
     background: var(--bg-hover);
     color: var(--text);
   }
 
-  .composer .composer-controls :is(.control-trigger, .model-trigger) > svg:last-child {
+  .composer-bar-desk :is(.control-trigger, .composer-quiet):focus-visible,
+  .composer-bar-desk .model-trigger:focus-visible {
+    outline: var(--hairline) solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .composer-bar-desk .composer-attach,
+  .composer-bar-desk .dictation-mic {
+    position: static;
+    width: 28px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .composer-bar-desk .model-trigger .harness-mark {
     display: none;
   }
 
-  .composer .composer-controls .chip-icon,
-  .composer-machine .chip-icon {
-    transform: none;
+  .composer-bar-desk .composer-quiet {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .composer-bar-desk .model-trigger > svg {
+    display: none;
+  }
+
+  .composer-bar-model {
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .composer-bar-model .composer-controls {
+    min-width: 0;
   }
 
   .model-chip {
     position: relative;
     display: inline-flex;
+    min-width: 0;
   }
 
   .model-chip .control-trigger {
@@ -129,34 +139,10 @@
     pointer-events: none;
   }
 
-  .model-trigger .harness-mark {
-    display: inline-block;
-    flex: none;
-  }
-
-  .composer-machine {
-    cursor: default;
-  }
-
-  .composer-more-chip {
-    padding: 0 8px;
-    cursor: pointer;
-  }
-
-  .composer-bar-desk > .composer-attach {
-    margin-left: auto;
-    padding: 0 4px;
-    border: 0;
-  }
-
-  .composer-bar-desk > .control-trigger + .button {
-    margin-left: 0;
-  }
-
-  .composer-bar-desk > .button {
-    height: 28px;
-    padding: 0 var(--space-3);
-    font-size: 12.5px;
+  .composer-bar-desk .dictation-strip {
+    flex: 1 0 100%;
+    order: -1;
+    padding: 0 0 var(--space-1);
   }
 
   .composer-stop {
@@ -169,6 +155,12 @@
     height: 8px;
     border-radius: 2px;
     background: var(--tone-red);
+  }
+
+  .composer-bar-desk > .button {
+    height: 28px;
+    padding: 0 var(--space-3);
+    font-size: 12.5px;
   }
 
   .composer-bar-desk > .composer-send-round {
