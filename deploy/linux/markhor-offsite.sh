@@ -5,10 +5,13 @@
 # rules, so this never deletes anything.
 set -euo pipefail
 
-data_dir="$HOME/.markhor"
-[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
-config="${MARKHOR_OFFSITE_CONFIG:-${ZENRO_OFFSITE_CONFIG:-$HOME/.config/markhor/offsite.env}}"
-[[ -f "$config" || ! -f "$HOME/.config/zenro/offsite.env" ]] || config="$HOME/.config/zenro/offsite.env"
+data_dir="${MARKHOR_DATA_DIR:-$HOME/.markhor}"
+[[ -n "${MARKHOR_DATA_DIR:-}" || -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+config="${MARKHOR_OFFSITE_CONFIG:-${ZENRO_OFFSITE_CONFIG:-}}"
+if [[ -z "$config" ]]; then
+  config="$HOME/.config/markhor/offsite.env"
+  [[ -f "$config" || ! -f "$HOME/.config/zenro/offsite.env" ]] || config="$HOME/.config/zenro/offsite.env"
+fi
 backups="${MARKHOR_BACKUP_DIR:-${ZENRO_BACKUP_DIR:-$data_dir/backups}}"
 
 if [[ ! -f "$config" ]]; then
@@ -33,7 +36,12 @@ command -v age >/dev/null || fail "age is not installed (sudo apt install age)"
 
 endpoint="${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com}"
 region="${R2_REGION:-auto}"
-latest="$(find "$backups" -maxdepth 1 -name 'markhor-*.db' -type f | sort | tail -n1)"
+# newest by the timestamp in the name, whichever prefix it carries
+latest="$(find "$backups" -maxdepth 1 \( -name 'markhor-*.db' -o -name 'zenro-*.db' \) -type f |
+  while IFS= read -r file; do
+    name="$(basename "$file")"
+    printf '%s %s\n' "${name#*-}" "$file"
+  done | sort | tail -n1 | cut -d' ' -f2-)"
 
 [[ -n "$latest" ]] || fail "no backups in $backups"
 

@@ -7,7 +7,7 @@ StartLimitIntervalSec=0
 
 [Service]
 EnvironmentFile=%h/.config/markhor/markhor.env
-ExecStart=%h/.local/bin/markhor serve --web-dir %h/.local/share/markhor/web --bind ${MARKHOR_BIND} $MARKHOR_HARNESS_ARGS $MARKHOR_PEER_ARGS
+ExecStart=%h/.local/bin/markhor serve --web-dir %h/.local/share/markhor/web --data-dir ${MARKHOR_DATA_DIR} --bind ${MARKHOR_BIND} $MARKHOR_HARNESS_ARGS $MARKHOR_PEER_ARGS
 Restart=on-failure
 RestartSec=3
 # stopping Markhor stops the agents it started

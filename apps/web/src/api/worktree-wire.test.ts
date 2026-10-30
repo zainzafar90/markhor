@@ -20,7 +20,7 @@ test("http capability negotiation stays inside the legacy cors allowlist", async
     "/v1/worktrees",
     json((value) => value),
   );
-  assert.equal(capability, "application/json; markhor-worktrees=1; markhor-summary=1");
+  assert.equal(capability, "application/json; markhor-worktrees=1; zenro-worktrees=1; markhor-summary=1; zenro-summary=1");
 });
 
 test("event capability negotiation stays inside the legacy cors allowlist", async () => {
@@ -49,5 +49,5 @@ test("event capability negotiation stays inside the legacy cors allowlist", asyn
 
   stop();
   assert.equal(headers.has("X-Markhor-Worktrees"), false);
-  assert.equal(headers.get("Accept"), "text/event-stream; markhor-worktrees=1");
+  assert.equal(headers.get("Accept"), "text/event-stream; markhor-worktrees=1; zenro-worktrees=1");
 });

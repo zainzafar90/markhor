@@ -76,7 +76,7 @@ async fn a_ticket_names_the_gateway_port_and_a_path_that_stays_on_the_slot() {
         .json();
 
     assert_eq!(good.gateway_port, opened.slot.gateway_port);
-    assert!(good.enter_path.starts_with("/__markhor/enter?ticket="));
+    assert!(good.enter_path.starts_with("/__zenro/enter?ticket="));
     assert_eq!(good.expires_in_secs, 60);
 
     for bad in ["//evil.example", "http://evil.example/", "/a b", "app"] {

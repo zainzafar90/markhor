@@ -9,7 +9,7 @@ use markhor_contract::adapter::{AdapterError, TurnRequest};
 pub const MCP_DIR_ENV: &str = "MARKHOR_FAKE_MCP_DIR";
 
 pub fn leave_attach(request: &TurnRequest) -> Result<(), AdapterError> {
-    let (Some(dir), Some(attach)) = (std::env::var_os(MCP_DIR_ENV), &request.spawn.mcp) else {
+    let (Some(dir), Some(attach)) = (markhor_contract::env_names::var_os(MCP_DIR_ENV), &request.spawn.mcp) else {
         return Ok(());
     };
     let path = Path::new(&dir).join(format!("{}.json", request.conversation_id));
