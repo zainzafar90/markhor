@@ -8,7 +8,6 @@ import type { LongTask } from "./page-probe.ts";
 
 const DIRECTIVE = "[fake:todos]";
 const SNAPSHOTS = 50;
-const LAST_COUNT = "98/100";
 const RUN_TIMEOUT_MS = 30_000;
 
 export type TodoResult = {
@@ -20,7 +19,7 @@ export type TodoResult = {
   rows: number;
 };
 
-type TodoCounter = { changes: number; last: string };
+type TodoCounter = { changes: number; last: string; minRows: number };
 
 declare global {
   interface Window {
@@ -31,7 +30,11 @@ declare global {
 /* in page: counts each painted counter change */
 function armCounter(): void {
   const count = document.querySelector(".todo-count");
-  const state: TodoCounter = { changes: 0, last: count?.textContent ?? "" };
+  const state: TodoCounter = {
+    changes: 0,
+    last: count?.textContent ?? "",
+    minRows: document.querySelectorAll(".todo-item").length,
+  };
 
   window.markhorTodos = state;
   new MutationObserver(() => {
@@ -40,29 +43,34 @@ function armCounter(): void {
     if (now !== state.last) {
       state.changes += 1;
       state.last = now;
+      state.minRows = Math.min(state.minRows, document.querySelectorAll(".todo-item").length);
     }
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
 }
 
-function counterText(): TodoCounter {
+export function counterText(): TodoCounter {
   const state = window.markhorTodos;
 
   if (state === undefined) {
     throw new Error("armCounter did not run");
   }
 
+  if (state.minRows !== 100) {
+    throw new Error(`S16 expected 100 open rows throughout, saw ${state.minRows}`);
+  }
+
   return state;
 }
 
-async function finishedRun(page: Page): Promise<void> {
-  await page.waitForFunction(
-    (last) => document.querySelector(".todo-count")?.textContent === last,
-    LAST_COUNT,
-    { timeout: RUN_TIMEOUT_MS },
-  );
+export function lastTodoSnapshot(): boolean {
+  return document.querySelector(".todo-count")?.textContent === "98 of 100";
 }
 
-/* every row on screen: the worst case for a snapshot */
+async function finishedRun(page: Page): Promise<void> {
+  await page.waitForFunction(lastTodoSnapshot, null, { timeout: RUN_TIMEOUT_MS });
+}
+
+/* every snapshot must render all rows */
 async function openEveryRow(page: Page): Promise<number> {
   const toggle = page.locator(".todo-toggle");
 
@@ -77,7 +85,7 @@ async function openEveryRow(page: Page): Promise<number> {
   return page.locator(".todo-item").count();
 }
 
-/* S16: 50 snapshots of 100 items into an open panel */
+/* 50 snapshots with all 100 rows open */
 export async function runTodos(browser: Browser, server: MarkhorServer): Promise<TodoResult> {
   const chat = await createConversation(server, "Long plan");
 
@@ -86,9 +94,14 @@ export async function runTodos(browser: Browser, server: MarkhorServer): Promise
 
     await sendText(server, chat, `warm up ${DIRECTIVE}`);
     await finishedRun(page);
+    await openEveryRow(page);
+
+    await sendText(server, chat, `unfold ${DIRECTIVE}`);
+    await page.locator(".todo-fold").waitFor({ timeout: RUN_TIMEOUT_MS });
 
     const rows = await openEveryRow(page);
 
+    await finishedRun(page);
     await page.evaluate(armCounter);
     await page.evaluate(() => window.markhorBench?.reset());
 
