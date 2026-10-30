@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::usage::{TokenCounts, UsageCompleteness, UsageScope};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::usage::{TokenCounts, UsageCompleteness, UsageScope};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone};
 

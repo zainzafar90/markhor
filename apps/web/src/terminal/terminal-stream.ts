@@ -1,5 +1,5 @@
 import { openSseLoop, type SseOutcome } from "../api/sse-reconnect.ts";
-import type { StopStream } from "../api/zenro-api.ts";
+import type { StopStream } from "../api/markhor-api.ts";
 import { newTracker, resumeOffset } from "./terminal-stream-tracker.ts";
 import { onRecord, type Session, type TerminalStreamHandlers } from "./terminal-stream-records.ts";
 

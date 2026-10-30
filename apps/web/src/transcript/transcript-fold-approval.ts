@@ -1,12 +1,12 @@
 import { approvalBlockId } from "../contract/approval-contract.ts";
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 export function foldApprovalRequested(
-  event: Extract<ZenroEvent, { type: "run.approval_requested" }>,
+  event: Extract<MarkhorEvent, { type: "run.approval_requested" }>,
   lookup: FoldLookup,
 ): Block[] {
   const blockId = approvalBlockId(event.data.approval_id);
@@ -29,7 +29,7 @@ export function foldApprovalRequested(
 }
 
 export function foldApprovalResolved(
-  event: Extract<ZenroEvent, { type: "run.approval_resolved" }>,
+  event: Extract<MarkhorEvent, { type: "run.approval_resolved" }>,
   lookup: FoldLookup,
 ): Block[] {
   const block = lookup.get(approvalBlockId(event.data.approval_id));

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { TranscriptSource } from "./transcript-store-types.ts";
 

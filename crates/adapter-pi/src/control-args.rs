@@ -1,5 +1,5 @@
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 
 /* pi runs every tool unasked */
 pub fn validate_controls(controls: &TurnControls) -> Result<(), AdapterError> {

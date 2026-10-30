@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::device::PairedDevice;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::device::PairedDevice;
 
 use support::client::Client;
-use support::hub::{dir, zenro};
+use support::hub::{dir, markhor};
 use support::recovery::database;
 use support::server::TestServer;
 
@@ -15,7 +15,7 @@ const P256DH: &str =
     "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4";
 
 async fn paired(server: &TestServer) -> PairedDevice {
-    let link = zenro(&[
+    let link = markhor(&[
         "pair",
         "--name",
         "phone",
@@ -52,7 +52,7 @@ async fn revoking_a_device_removes_only_its_push_subscription() {
         );
     }
 
-    zenro(&[
+    markhor(&[
         "device",
         "revoke",
         &phone.device_id,

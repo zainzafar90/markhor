@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
@@ -33,7 +33,7 @@ function setLetterSpacing(value: string): void {
 /* S8: rows above the fold and at the bottom resize in one pass */
 export async function runReflowFollow(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
 ): Promise<ReflowFollowResult> {
   const id = await createConversation(server, "Reflow follow chat");
 

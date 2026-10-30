@@ -53,7 +53,7 @@ pub fn view(state: &TrayState) -> TrayView {
         Link::Live if waiting > 0 => format!("{} you", plural(waiting, "chat needs", "chats need")),
         Link::Live => "Connected".to_owned(),
         Link::Offline => "Offline, retrying".to_owned(),
-        Link::TokenNeeded => "Open Zenro to pair this server".to_owned(),
+        Link::TokenNeeded => "Open Markhor to pair this server".to_owned(),
         Link::Searching => "Looking for a server…".to_owned(),
         Link::NoServer => "No server answered".to_owned(),
     };
@@ -80,7 +80,7 @@ pub fn view(state: &TrayState) -> TrayView {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::ids::ConversationId;
+    use markhor_contract::ids::ConversationId;
 
     use crate::tracker::counts::Waiting;
 

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::NativeSessionId;
 
 use crate::content::{assistant_block, tool_results};
 use crate::context_window::ContextTrack;

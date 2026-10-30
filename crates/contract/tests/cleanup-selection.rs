@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use markhor_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
 use serde_json::json;
-use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
 
 #[test]
 fn omitted_selection_keeps_legacy_cleanup_and_empty_selection_removes_nothing() {

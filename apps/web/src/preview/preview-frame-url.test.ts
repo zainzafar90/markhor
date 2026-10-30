@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { previewFrameUrl, type PageOrigin } from "./preview-frame-url.ts";
 
 const PAGE: PageOrigin = { protocol: "http:", hostname: "100.64.0.9", port: "7420" };
-const ENTER = "/__zenro/enter?ticket=0123456789abcdef0123456789abcdef";
+const ENTER = "/__markhor/enter?ticket=0123456789abcdef0123456789abcdef";
 
 test("the frame loads from the gateway port on the host the page was reached by", () => {
   assert.deepEqual(previewFrameUrl(PAGE, { gateway_port: 41233, enter_path: ENTER }), {
@@ -33,9 +33,9 @@ test("ports outside the gateway's range are refused", () => {
 
 test("a sign-in path that could leave the gateway or carry markup is refused", () => {
   for (const enter_path of [
-    "//evil.example/__zenro/enter?ticket=0123456789abcdef0123456789abcdef",
+    "//evil.example/__markhor/enter?ticket=0123456789abcdef0123456789abcdef",
     "http://evil.example/",
-    "/__zenro/enter?ticket=short",
+    "/__markhor/enter?ticket=short",
     "/other",
     `${ENTER}&x=1`,
     "",

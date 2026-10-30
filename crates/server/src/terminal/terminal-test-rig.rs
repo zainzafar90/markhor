@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::terminal::TerminalEnd;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::terminal::TerminalEnd;
 
 use crate::terminal::pty::Launch;
 use crate::terminal::session::{Session, StartArgs, supervise};

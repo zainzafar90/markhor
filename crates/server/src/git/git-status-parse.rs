@@ -1,5 +1,5 @@
-use zenro_contract::git::DiffFileStatus;
-use zenro_contract::git_status::{GitChangedFile, STATUS_FILE_CAP};
+use markhor_contract::git::DiffFileStatus;
+use markhor_contract::git_status::{GitChangedFile, STATUS_FILE_CAP};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct StatusFacts {

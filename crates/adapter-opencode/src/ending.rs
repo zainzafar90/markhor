@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::EndReason;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::EndReason;
 
 use crate::bus::Native;
 
@@ -71,7 +71,7 @@ pub fn native_end(native: Native, interrupted: bool) -> TurnEnd {
 
     match native {
         Native::Succeeded => TurnEnd::new(TurnEndStatus::Completed, None),
-        Native::Interrupted => aborted("interrupted outside Zenro".to_owned()),
+        Native::Interrupted => aborted("interrupted outside Markhor".to_owned()),
         Native::Failed(failure) if failure.reason == Some(EndReason::Aborted) => {
             aborted(failure.message())
         }

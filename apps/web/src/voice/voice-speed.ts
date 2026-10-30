@@ -1,7 +1,7 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 
-const KEY = "zenro.read-aloud-speed";
+const KEY = "markhor.read-aloud-speed";
 
 export const MIN_SPEED = 0.8;
 
@@ -30,7 +30,7 @@ export function loadSpeed(storage: SettingStorage | null): LoadedSpeed {
 
     return inRange(speed) ? { speed, problem: false } : { speed: NORMAL_SPEED, problem: true };
   } catch (error) {
-    console.warn("zenro: read aloud speed unreadable", error);
+    console.warn("markhor: read aloud speed unreadable", error);
 
     return { speed: NORMAL_SPEED, problem: true };
   }

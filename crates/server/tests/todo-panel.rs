@@ -4,10 +4,10 @@ mod support;
 
 use std::sync::Arc;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::flow::{create_conversation, journal, of_type, send_new, wait_status};

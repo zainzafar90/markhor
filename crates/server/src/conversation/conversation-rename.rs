@@ -1,7 +1,7 @@
+use markhor_contract::event::{Event, TitleSource};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::write::{ConversationRenamedReply, RenameConversation};
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::event::{Event, TitleSource};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::write::{ConversationRenamedReply, RenameConversation};
 
 use crate::conversation::input::checked_title;
 use crate::conversation::title::{title_source_text, titled_event};

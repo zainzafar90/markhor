@@ -5,8 +5,8 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
-use zenro_contract::block::ConversationSummary;
-use zenro_contract::usage_limits::AgentLimits;
+use markhor_contract::block::ConversationSummary;
+use markhor_contract::usage_limits::AgentLimits;
 
 use crate::ffi::ffi_records::ConnectionState;
 use crate::ffi::ffi_records_inbox::InboxSnapshot;
@@ -38,12 +38,12 @@ pub struct State {
     pub updating: bool,
     pub server_newer: bool,
     /* harnesses whose agent can steer a live turn, from the server */
-    pub steer: Vec<zenro_contract::harness::Harness>,
+    pub steer: Vec<markhor_contract::harness::Harness>,
     /* harnesses the server environment offers, in its order */
-    pub harnesses: Vec<zenro_contract::harness::Harness>,
+    pub harnesses: Vec<markhor_contract::harness::Harness>,
     /* demo only: first message of each chat made here */
     pub demo_firsts: HashMap<String, String>,
-    pub environment_id: Option<zenro_contract::ids::EnvironmentId>,
+    pub environment_id: Option<markhor_contract::ids::EnvironmentId>,
     /* changes only when a pairing starts or ends, not on reconnects */
     pub pairing_gen: u64,
     pub away: AwayState,

@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use zenro_contract::event::Event;
-use zenro_contract::git_status::PrSummary;
-use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind, WorktreePublished};
+use markhor_contract::event::Event;
+use markhor_contract::git_status::PrSummary;
+use markhor_contract::ids::{ConversationId, ProjectId, WorktreeId};
+use markhor_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind, WorktreePublished};
 
 use crate::conversation::create::chat_event;
 use crate::git::repo::{commit_of, current_branch};

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::approval::wait_for_approval;
 use crate::approval_gate_signal::{observe_gate, wait_for_held_steer};

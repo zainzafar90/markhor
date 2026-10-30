@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::preview::{PreviewSlotReply, PreviewTicket};
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_contract::preview::{PreviewSlotReply, PreviewTicket};
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::preview_world::{Dev, open, sign_in, ticket, wait_listed};
 use support::terminal::chat;
@@ -76,7 +76,7 @@ async fn a_ticket_names_the_gateway_port_and_a_path_that_stays_on_the_slot() {
         .json();
 
     assert_eq!(good.gateway_port, opened.slot.gateway_port);
-    assert!(good.enter_path.starts_with("/__zenro/enter?ticket="));
+    assert!(good.enter_path.starts_with("/__markhor/enter?ticket="));
     assert_eq!(good.expires_in_secs, 60);
 
     for bad in ["//evil.example", "http://evil.example/", "/a b", "app"] {

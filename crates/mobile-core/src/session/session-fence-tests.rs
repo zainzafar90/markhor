@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use tokio::runtime::Handle;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use super::session_core::{Options, Session};
 use super::session_demo_kit::{card_titled, demo};

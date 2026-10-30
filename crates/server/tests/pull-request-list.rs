@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::pull_request_facts::{PrGroup, PrReason};
+use markhor_contract::pull_request_list::PrList;
 use serde_json::{Value, json};
-use zenro_contract::pull_request_facts::{PrGroup, PrReason};
-use zenro_contract::pull_request_list::PrList;
 
 use support::pull_requests::{PrWorld, list_json};
 

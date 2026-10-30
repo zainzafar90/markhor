@@ -1,10 +1,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_contract::git::DIFF_FILE_CAP;
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
+use markhor_contract::git::DIFF_FILE_CAP;
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::scratch::{Scratch, keep_if_within_budget};

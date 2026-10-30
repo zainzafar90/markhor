@@ -4,9 +4,9 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::search::SearchResults;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::search::SearchResults;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::seed::{p95, seed_history};
@@ -15,7 +15,7 @@ use support::server::TestServer;
 const SAMPLES: usize = 300;
 
 #[tokio::test]
-#[ignore = "perf gate: cargo test -p zenro-server --release --test perf-search -- --ignored --nocapture"]
+#[ignore = "perf gate: cargo test -p markhor-server --release --test perf-search -- --ignored --nocapture"]
 async fn search_p95_on_50k_messages() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));

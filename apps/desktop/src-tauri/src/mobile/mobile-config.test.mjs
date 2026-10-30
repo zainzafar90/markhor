@@ -4,12 +4,12 @@ import test from "node:test";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("mobile deep links register the zenro custom scheme", () => {
+test("mobile deep links register the markhor custom scheme", () => {
   const config = JSON.parse(read("tauri.conf.json"));
 
   assert.ok(
     config.plugins["deep-link"].mobile?.some(
-      (entry) => entry.scheme.includes("zenro") && entry.appLink === false,
+      (entry) => entry.scheme.includes("markhor") && entry.appLink === false,
     ),
   );
 });
@@ -24,8 +24,8 @@ test("the Android shell shares the iOS bundle id and bundled page", () => {
 });
 
 test("the Android plugin exposes no page-callable command and refuses backups", () => {
-  const build = read("plugins/zenro-android/build.rs");
-  const manifest = read("plugins/zenro-android/android/src/main/AndroidManifest.xml");
+  const build = read("plugins/markhor-android/build.rs");
+  const manifest = read("plugins/markhor-android/android/src/main/AndroidManifest.xml");
 
   assert.ok(build.includes("COMMANDS: &[&str] = &[]"));
   assert.ok(manifest.includes('android:allowBackup="false"'));
@@ -49,9 +49,9 @@ test("Apple credential and Objective-C dependencies are target gated", () => {
 });
 
 test("Android release refuses cleartext and debug allows only loopback", () => {
-  const dir = "plugins/zenro-android/android/src";
-  const release = read(`${dir}/release/res/xml/zenro_network_security.xml`);
-  const debug = read(`${dir}/debug/res/xml/zenro_network_security.xml`);
+  const dir = "plugins/markhor-android/android/src";
+  const release = read(`${dir}/release/res/xml/markhor_network_security.xml`);
+  const debug = read(`${dir}/debug/res/xml/markhor_network_security.xml`);
 
   assert.equal(release.includes('cleartextTrafficPermitted="true"'), false);
   assert.deepEqual([...debug.matchAll(/<domain [^>]*>([^<]+)</g)].map((m) => m[1]).sort(), [

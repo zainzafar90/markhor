@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use markhor_contract::context_window::{Compaction, ContextFill};
 use rusqlite::params;
-use zenro_contract::context_window::{Compaction, ContextFill};
 
 use super::{CONTEXT_READINGS_SQL, Reading, current_context};
 use crate::store::open::open_writer;

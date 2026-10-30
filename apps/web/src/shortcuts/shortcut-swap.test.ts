@@ -15,7 +15,7 @@ function memory(initial?: string): Memory {
   const data = new Map<string, string>();
 
   if (initial !== undefined) {
-    data.set("zenro.shortcuts", initial);
+    data.set("markhor.shortcuts", initial);
   }
 
   const store: Memory = {
@@ -91,12 +91,12 @@ test("a refused save names the action that owns the key so the page can offer a 
 test("reset all clears only the shortcut bindings, not other settings", () => {
   const storage = memory(JSON.stringify({ "find.chat": "Mod+G" }));
 
-  storage.setItem("zenro.theme", "dark");
+  storage.setItem("markhor.theme", "dark");
 
   const result = resetAllBindings(storage);
 
   assert.deepEqual(result, { ok: true });
-  assert.equal(storage.getItem("zenro.theme"), "dark");
+  assert.equal(storage.getItem("markhor.theme"), "dark");
   assert.equal(textOf(storage, "find.chat"), "Mod+F");
 });
 

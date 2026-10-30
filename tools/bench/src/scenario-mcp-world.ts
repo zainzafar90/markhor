@@ -3,12 +3,12 @@ import { join } from "node:path";
 
 import { call, sendText } from "./bench-api.ts";
 import { openChat, openProject } from "./bench-project-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { gitIn, withHomeServer } from "./bench-world.ts";
 import { readHandle, type McpHandle } from "./scenario-mcp-client.ts";
 
 export type McpWorld = {
-  server: ZenroServer;
+  server: MarkhorServer;
   project: string;
   dataDir: string;
   /* live chat and its tool handle */
@@ -31,7 +31,7 @@ export function withMcpWorld<T>(
 
         return tokens;
       },
-      env: (_dirs, tokens) => ({ ZENRO_FAKE_MCP_DIR: tokens }),
+      env: (_dirs, tokens) => ({ MARKHOR_FAKE_MCP_DIR: tokens }),
     },
     async ({ server, repo, dataDir, seeded: tokens }) => {
       const project = await openProject(server, repo);

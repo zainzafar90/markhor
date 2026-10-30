@@ -1,6 +1,6 @@
 use super::*;
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::ids::CommandId;
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::ids::CommandId;
 
 fn send(text: &str) -> StoredSend {
     StoredSend::new(

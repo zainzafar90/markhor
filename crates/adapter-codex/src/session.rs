@@ -1,5 +1,5 @@
+use markhor_contract::adapter::{AdapterEvent, TurnRequest};
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 
 #[path = "session-effort.rs"]
 mod effort;

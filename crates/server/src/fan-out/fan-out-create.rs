@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use futures::future::join_all;
-use zenro_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupPlacement};
+use markhor_contract::chat_group::{ChatGroupReply, CreateChatGroup, GroupPlacement};
 
 use crate::fan_out::check::{Checked, Pending, check_group};
 use crate::fan_out::plan::{Plan, plan_group};

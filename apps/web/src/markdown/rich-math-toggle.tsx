@@ -16,7 +16,7 @@ export function MathToggle(): ReactElement {
           aria-describedby={`${id}-note`}
           onChange={(event) => {
             if (!singleDollarFlag.set(event.target.checked)) {
-              console.warn("zenro: math setting not saved");
+              console.warn("markhor: math setting not saved");
             }
           }}
         />

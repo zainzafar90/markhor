@@ -69,5 +69,5 @@ test("staging 20 threads with 10 comments stays within the calibrated staging bu
     fastestStage <= fastestCalibration * MAX_CALIBRATION_MULTIPLE,
     `staging ${fastestStage}ms exceeds ${MAX_CALIBRATION_MULTIPLE}× calibration ${fastestCalibration}ms`,
   );
-  assert.ok(text.startsWith("my notes\n\n<!-- zenro-handoff:address-review -->"));
+  assert.ok(text.startsWith("my notes\n\n<!-- markhor-handoff:address-review -->"));
 });

@@ -1,4 +1,4 @@
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import {
   archivedKey,
   bookmarksKey,
@@ -16,7 +16,7 @@ import {
 } from "./env-query-keys.ts";
 
 /* git work runs only when something git-related moved */
-const GIT_EVENTS = new Set<ZenroEvent["type"]>([
+const GIT_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.ended",
   "conversation.archived",
   "conversation.unarchived",
@@ -28,7 +28,7 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
 ]);
 
 /* these events leave the chat list as it is */
-const LIST_KEPT_EVENTS = new Set<ZenroEvent["type"]>([
+const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "checkpoint.captured",
   "file.saved",
   "mcp.tool_called",
@@ -39,7 +39,7 @@ const LIST_KEPT_EVENTS = new Set<ZenroEvent["type"]>([
 ]);
 
 /* dispatch_unknown runs never emit run.ended */
-const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
+const CHAT_USAGE_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.started",
   "run.dispatch_unknown",
   "run.context",
@@ -48,22 +48,25 @@ const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
 ]);
 
 /* folded turns leave the minimap and its bookmarks */
-const REWIND_EVENTS = new Set<ZenroEvent["type"]>([
+const REWIND_EVENTS = new Set<MarkhorEvent["type"]>([
   "conversation.rewound",
   "conversation.rewind_undone",
 ]);
 
-const HANDOFF_EVENTS = new Set<ZenroEvent["type"]>(["conversation.agent_switched", "run.handoff"]);
+const HANDOFF_EVENTS = new Set<MarkhorEvent["type"]>([
+  "conversation.agent_switched",
+  "run.handoff",
+]);
 
 /* history arrives or leaves; the archive gains the source */
-const TRANSFER_EVENTS = new Set<ZenroEvent["type"]>([
+const TRANSFER_EVENTS = new Set<MarkhorEvent["type"]>([
   "conversation.moved_in",
   "conversation.blocks_moved",
   "conversation.moved_out",
 ]);
 
 /* a turn parks or takes a warm agent */
-const WARM_EVENTS = new Set<ZenroEvent["type"]>([
+const WARM_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.started",
   "run.ended",
   "conversation.archived",
@@ -85,7 +88,7 @@ export function gitActionStaleKeys(envKey: string): (readonly unknown[])[] {
   return [...gitKeys(envKey), familyKey(envKey, "git-refresh")];
 }
 
-export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly unknown[])[] {
+export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly unknown[])[] {
   if (event === null) {
     return [envRootKey(envKey)];
   }

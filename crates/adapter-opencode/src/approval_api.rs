@@ -4,9 +4,9 @@ use crate::api::{SessionApi, success_json};
 use crate::http::encode_directory;
 use crate::launch::is_native_id;
 
-pub const DENIED: &str = "Denied in Zenro";
-pub const NO_QUESTIONS: &str = "Zenro can't answer questions yet";
-pub const SKIPPED: &str = "Skipped in Zenro";
+pub const DENIED: &str = "Denied in Markhor";
+pub const NO_QUESTIONS: &str = "Markhor can't answer questions yet";
+pub const SKIPPED: &str = "Skipped in Markhor";
 
 impl SessionApi {
     /* never "always": no persistent rules */

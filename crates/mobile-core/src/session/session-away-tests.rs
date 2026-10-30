@@ -22,13 +22,13 @@ async fn demo_away_shows_a_row_and_done_clears_it() {
     assert!(session.lock().snapshot(NOW).away.is_none());
 }
 
-fn chat_at(ago_minutes: i64, seq: u64) -> zenro_contract::block::ConversationSummary {
+fn chat_at(ago_minutes: i64, seq: u64) -> markhor_contract::block::ConversationSummary {
     let mut each = crate::inbox::inbox_kit::chat(0);
 
     each.output_seq = seq;
     each.marks.seen_seq = seq;
     each.last_activity_at =
-        zenro_contract::usage_limits::rfc3339_from_unix(now_ms() / 1_000 - ago_minutes * 60)
+        markhor_contract::usage_limits::rfc3339_from_unix(now_ms() / 1_000 - ago_minutes * 60)
             .unwrap();
 
     each

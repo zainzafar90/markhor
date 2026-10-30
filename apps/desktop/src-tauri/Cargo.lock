@@ -4032,7 +4032,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-plugin-zenro-android"
+name = "tauri-plugin-markhor-android"
 version = "0.1.0"
 dependencies = [
  "log",
@@ -5550,7 +5550,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zenro-contract"
+name = "markhor-contract"
 version = "0.1.0"
 dependencies = [
  "base64ct",
@@ -5564,7 +5564,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zenro-desktop"
+name = "markhor-desktop"
 version = "0.1.0"
 dependencies = [
  "block2",
@@ -5589,10 +5589,10 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tauri-plugin-window-state",
- "tauri-plugin-zenro-android",
+ "tauri-plugin-markhor-android",
  "tokio",
  "url",
- "zenro-contract",
+ "markhor-contract",
 ]
 
 [[package]]

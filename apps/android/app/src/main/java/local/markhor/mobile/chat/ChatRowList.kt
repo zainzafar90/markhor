@@ -1,0 +1,107 @@
+/* Derived from Zeron (MIT, © 2026 Wing) */
+package local.markhor.mobile.chat
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/* reversed list: the tail is item 0, so growth and prepends keep their place */
+@Composable
+fun ChatRowList(
+    chat: ChatModel,
+    actions: ChatActions,
+    rowActions: ChatRowActions,
+    state: LazyListState,
+    tail: TailState,
+    modifier: Modifier = Modifier,
+) {
+    val display = remember(chat.keys) { chat.keys.asReversed() }
+
+    TailFollow(display, state, tail)
+    OlderLoader(chat, actions, display.size, state)
+
+    LazyColumn(
+        modifier = modifier,
+        state = state,
+        reverseLayout = true,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        items(display, key = { it }) { key ->
+            chat.row(key)?.let { ChatRowView(it, rowActions) }
+        }
+    }
+}
+
+class TailState {
+    var following by mutableStateOf(true)
+    var unseen by mutableIntStateOf(0)
+}
+
+@Composable
+private fun TailFollow(display: List<String>, state: LazyListState, tail: TailState) {
+    val newest = display.firstOrNull()
+    var previous by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.isScrollInProgress }.collect { scrolling ->
+            if (!scrolling) {
+                tail.following = atTail(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+                if (tail.following) tail.unseen = 0
+            }
+        }
+    }
+
+    LaunchedEffect(newest) {
+        val old = previous
+
+        previous = newest
+
+        val added = if (old == null || newest == old) 0 else display.indexOf(old)
+
+        if (added <= 0) {
+            return@LaunchedEffect
+        }
+
+        when (tailMove(tail.following && !state.isScrollInProgress, grew = true)) {
+            TailMove.Follow -> state.scrollToItem(0)
+            TailMove.Pill -> tail.unseen += added
+            TailMove.Stay -> Unit
+        }
+    }
+}
+
+@Composable
+private fun OlderLoader(chat: ChatModel, actions: ChatActions, total: Int, state: LazyListState) {
+    val scope = rememberCoroutineScope()
+    val size by rememberUpdatedState(total)
+    var loading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state, chat) {
+        snapshotFlow { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }.collect { last ->
+            if (shouldLoadOlder(last, size, chat.hasOlder, loading)) {
+                loading = true
+                scope.launch {
+                    if (actions.loadOlder().isFailure) delay(2_000)
+                    loading = false
+                }
+            }
+        }
+    }
+}

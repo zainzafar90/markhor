@@ -4,10 +4,10 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_contract::terminal::{EndReason, TerminalEnd, TerminalReply};
 use serde_json::json;
-use zenro_contract::terminal::{EndReason, TerminalEnd, TerminalReply};
 
-use zenro_contract::ids::TerminalId;
+use markhor_contract::ids::TerminalId;
 
 use support::terminal::{Shell, Watch, chat, list, open};
 use support::terminal_world::{gone, server, start_job, terminal_client};

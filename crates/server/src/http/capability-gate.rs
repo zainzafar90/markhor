@@ -3,8 +3,8 @@ use std::sync::Arc;
 use axum::extract::{Request, State};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::TerminalPermission;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::TerminalPermission;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;

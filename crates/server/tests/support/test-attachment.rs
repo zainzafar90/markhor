@@ -1,8 +1,8 @@
+use markhor_contract::attachment::AttachmentStatus;
+use markhor_contract::ids::{AttachmentId, ConversationId};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use zenro_contract::attachment::AttachmentStatus;
-use zenro_contract::ids::{AttachmentId, ConversationId};
 
 use crate::support::client::{Client, HttpReply, parse_reply};
 

@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
-use zenro_contract::block::ConversationList;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project::ProjectList;
-use zenro_contract::reply::EnvironmentInfo;
-use zenro_contract::usage_limits::LimitsReply;
+use markhor_contract::block::ConversationList;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project::ProjectList;
+use markhor_contract::reply::EnvironmentInfo;
+use markhor_contract::usage_limits::LimitsReply;
 
 use crate::demo::demo_chats::demo_chats;
 use crate::demo::demo_fixtures::{self as fx, load};
@@ -34,8 +34,8 @@ fn demo_limits(now_ms: i64) -> Result<LimitsReply, CoreError> {
 
 const PROJECTS: [(&str, &str, Harness, i64); 4] = [
     (
-        "zenro-site",
-        "/Users/sam/projects/zenro-site",
+        "markhor-site",
+        "/Users/sam/projects/markhor-site",
         Harness::Claude,
         6,
     ),
@@ -49,7 +49,7 @@ const PROJECTS: [(&str, &str, Harness, i64); 4] = [
     ("dotfiles", "/Users/sam/dotfiles", Harness::Opencode, 10_080),
 ];
 
-fn demo_projects(now_ms: i64) -> Result<Vec<zenro_contract::project::Project>, CoreError> {
+fn demo_projects(now_ms: i64) -> Result<Vec<markhor_contract::project::Project>, CoreError> {
     let list: ProjectList = load("projects", fx::PROJECTS)?;
     let base = list
         .projects

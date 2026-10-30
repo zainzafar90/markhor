@@ -2,7 +2,7 @@ use std::os::fd::AsRawFd;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zenro_contract::terminal::EndReason;
+use markhor_contract::terminal::EndReason;
 
 use crate::terminal::session_input::InputError;
 use crate::terminal::test_rig::{Rig, output_has, start, type_line};

@@ -17,7 +17,7 @@ export function TimelineToggle(): ReactElement {
           aria-describedby={`${id}-note`}
           onChange={(event) => {
             if (!saveTimelineShown(deviceStorage(), event.target.checked)) {
-              console.warn("zenro: timeline setting not saved");
+              console.warn("markhor: timeline setting not saved");
             }
           }}
         />

@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, ResyncRequired};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::{Event, ResyncRequired};
 
 use support::fixture::fixture;
 use support::flow::{WAIT, create_conversation, head, journal, send_new, wait_status};
@@ -75,7 +75,7 @@ async fn live_events_arrive_in_order_and_are_durable_once_seen() {
 
     while !seen
         .iter()
-        .any(|event: &zenro_contract::event::EventEnvelope| {
+        .any(|event: &markhor_contract::event::EventEnvelope| {
             matches!(event.event, Event::RunText { .. })
         })
     {

@@ -1,6 +1,6 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::run_end::RunNotice;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::run_end::RunNotice;
 
 use crate::fake_pi::{collect, ended, fake, fake_with, fast_timeouts};
 

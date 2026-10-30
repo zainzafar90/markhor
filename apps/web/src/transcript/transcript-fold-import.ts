@@ -1,12 +1,12 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 /* same block the server writes; it was already sent */
 export function foldImported(
-  event: Extract<ZenroEvent, { type: "conversation.message_imported" }>,
+  event: Extract<MarkhorEvent, { type: "conversation.message_imported" }>,
   lookup: FoldLookup,
 ): Block[] {
   const { block_id, role, text } = event.data;

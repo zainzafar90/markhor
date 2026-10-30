@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 use tokio::sync::{mpsc, oneshot};
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_claude::{collect, ended, fake, fast_timeouts, group_gone};
 

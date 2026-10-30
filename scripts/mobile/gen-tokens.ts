@@ -4,8 +4,8 @@ import { emitKotlin, emitSwift } from "./r4-token-emit.ts";
 import { buildModel } from "./r4-token-model.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
-const SWIFT_PATH = `${ROOT}apps/ios/Zenro/Design/R4Tokens.swift`;
-const KOTLIN_PATH = `${ROOT}apps/android/app/src/main/java/local/zenro/mobile/design/R4Tokens.kt`;
+const SWIFT_PATH = `${ROOT}apps/ios/Markhor/Design/R4Tokens.swift`;
+const KOTLIN_PATH = `${ROOT}apps/android/app/src/main/java/local/markhor/mobile/design/R4Tokens.kt`;
 
 function readOrEmpty(path: string): string {
   try {

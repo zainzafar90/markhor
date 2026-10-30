@@ -1,7 +1,7 @@
+use markhor_contract::ids::ConversationId;
+use markhor_contract::worktree::{Worktree, WorktreeState};
+use markhor_contract::worktree_edit::FolderChanged;
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::worktree::{Worktree, WorktreeState};
-use zenro_contract::worktree_edit::FolderChanged;
 
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
@@ -64,7 +64,7 @@ pub fn finish(
             "the folder move has no completed transfer",
         ));
     };
-    let id = zenro_contract::ids::WorktreeId(crate::command::receipt::parse_uuid(&id)?);
+    let id = markhor_contract::ids::WorktreeId(crate::command::receipt::parse_uuid(&id)?);
     let Some(worktree) = find_worktree(conn, id)? else {
         return Err(OpError::not_found("the moving worktree is missing"));
     };
@@ -107,7 +107,7 @@ pub fn require_settled(conn: &rusqlite::Connection, chat: ConversationId) -> Res
 
     if pending {
         return Err(OpError::rejected(
-            zenro_contract::reply::ErrorCode::GitBusy,
+            markhor_contract::reply::ErrorCode::GitBusy,
             "a folder move is pending recovery; retry after it is reconciled",
         ));
     }

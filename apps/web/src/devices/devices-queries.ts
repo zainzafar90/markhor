@@ -1,5 +1,5 @@
-import type { ApiResult } from "../api/zenro-api.ts";
-import { describeFailure } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { DeviceList } from "../contract/device-contract.ts";
 import { devicesKey } from "../environments/env-query-keys.ts";

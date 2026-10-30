@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::ids::BlobId;
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::ids::BlobId;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::ffi::ffi_error::CoreError;

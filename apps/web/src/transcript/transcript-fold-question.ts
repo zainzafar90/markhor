@@ -1,12 +1,12 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { questionBlockId } from "../contract/question-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 export function foldQuestionAsked(
-  event: Extract<ZenroEvent, { type: "run.question_asked" }>,
+  event: Extract<MarkhorEvent, { type: "run.question_asked" }>,
   lookup: FoldLookup,
 ): Block[] {
   const blockId = questionBlockId(event.data.question_id);
@@ -30,7 +30,7 @@ export function foldQuestionAsked(
 }
 
 export function foldQuestionAnswered(
-  event: Extract<ZenroEvent, { type: "run.question_answered" }>,
+  event: Extract<MarkhorEvent, { type: "run.question_answered" }>,
   lookup: FoldLookup,
 ): Block[] {
   const block = lookup.get(questionBlockId(event.data.question_id));

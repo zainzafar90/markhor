@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_adapter_fake::Point;
-use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
+use markhor_adapter_fake::Point;
+use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::conversation::acp::acp_choice;
 use crate::conversation::create::CreateContext;

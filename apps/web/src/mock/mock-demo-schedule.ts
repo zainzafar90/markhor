@@ -12,7 +12,7 @@ import {
   type MockScheduleState,
 } from "./mock-schedule-state.ts";
 
-export type ScheduleDemoTargets = { zenro: string; site: string };
+export type ScheduleDemoTargets = { markhor: string; site: string };
 
 const HOUR_MS = 3_600_000;
 const LIMIT_CHAT = "Hit the usage limit";
@@ -90,7 +90,7 @@ export function seedScheduleDemo(api: MockApi, targets: ScheduleDemoTargets): vo
   const ci = newTask(
     body("Morning CI check", {
       schedule: { kind: "at_time", time: "09:00", weekdays: [1, 2, 3, 4, 5] },
-      target: newChat(targets.zenro, "in_folder"),
+      target: newChat(targets.markhor, "in_folder"),
       enabled: true,
     }),
     "person",
@@ -108,7 +108,7 @@ export function seedScheduleDemo(api: MockApi, targets: ScheduleDemoTargets): vo
   const changelog = newTask(
     body("Draft the weekly changelog", {
       schedule: { kind: "at_time", time: "16:00", weekdays: [5] },
-      target: newChat(targets.zenro, "worktree"),
+      target: newChat(targets.markhor, "worktree"),
       enabled: false,
     }),
     "agent",

@@ -6,7 +6,7 @@ plugins {
 
 val ndkRelease = "27.2.12479018"
 val repoRoot = rootProject.projectDir.resolve("../..").canonicalFile
-val skipCore = providers.gradleProperty("zenroSkipCore").isPresent
+val skipCore = providers.gradleProperty("markhorSkipCore").isPresent
 
 /* each variant gets its own core build; release never sees debug code */
 val coreProfiles = mapOf("debug" to "mobile", "release" to "mobile-dist")
@@ -30,7 +30,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
-        ndk { abiFilters += (System.getenv("ZENRO_ANDROID_ABIS") ?: "arm64-v8a x86_64").split(" ").filter { it.isNotBlank() } }
+        ndk { abiFilters += (System.getenv("MARKHOR_ANDROID_ABIS") ?: "arm64-v8a x86_64").split(" ").filter { it.isNotBlank() } }
     }
 
     compileOptions {
@@ -67,9 +67,9 @@ coreProfiles.forEach { (variant, profile) ->
         workingDir = repoRoot
         commandLine("bash", "scripts/android/build-core.sh", out.path)
         environment("ANDROID_NDK_HOME", ndk)
-        environment("ZENRO_ANDROID_PROFILE", profile)
+        environment("MARKHOR_ANDROID_PROFILE", profile)
         inputs.property("profile", profile)
-        onlyIf { !skip || out.resolve("jniLibs").walkTopDown().none { it.name == "libzenro_mobile.so" } }
+        onlyIf { !skip || out.resolve("jniLibs").walkTopDown().none { it.name == "libmarkhor_mobile.so" } }
     }
 
     tasks.matching { it.name == "pre${name}Build" }.configureEach { dependsOn(buildCore) }

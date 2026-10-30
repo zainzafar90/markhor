@@ -10,7 +10,7 @@ import type { BenchContext } from "./run-handle.ts";
 import { planDir, writeAtomic, type BenchPaths } from "./run-store.ts";
 import type { RepoRoots } from "./task-repo.ts";
 import { loadTask, type TaskSpec } from "./task-spec.ts";
-import { harnesses, type ZenroServer } from "./zenro-client.ts";
+import { harnesses, type MarkhorServer } from "./markhor-client.ts";
 
 const run = promisify(execFile);
 
@@ -29,12 +29,12 @@ async function recordPins(
   plan: PlanSpec,
   paths: BenchPaths,
   roots: RepoRoots,
-  server: ZenroServer,
+  server: MarkhorServer,
 ) {
   const actual: Record<string, string> = {
-    zenro: await version("git", ["rev-parse", "HEAD"], roots.zenroRoot),
-    claude: await version("claude", ["--version"], roots.zenroRoot),
-    codex: await version("codex", ["--version"], roots.zenroRoot),
+    markhor: await version("git", ["rev-parse", "HEAD"], roots.markhorRoot),
+    claude: await version("claude", ["--version"], roots.markhorRoot),
+    codex: await version("codex", ["--version"], roots.markhorRoot),
     node: process.version,
     harnesses: (await harnesses(server)).join(","),
   };
@@ -82,7 +82,7 @@ export async function readToken(path: string): Promise<string> {
   const token = (await readFile(path, "utf8")).trim();
 
   if (!/^[0-9a-f]{16,}$/.test(token)) {
-    throw new Error(`${path} does not hold a Zenro token`);
+    throw new Error(`${path} does not hold a Markhor token`);
   }
 
   return token;
@@ -92,7 +92,7 @@ export async function runCommand(
   plan: PlanSpec,
   roots: RepoRoots,
   tasksDir: string,
-  server: ZenroServer,
+  server: MarkhorServer,
   agentOverride: string | null,
 ): Promise<void> {
   const paths = { work: roots.work, plan: plan.name };

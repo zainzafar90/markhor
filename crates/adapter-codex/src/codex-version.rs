@@ -1,9 +1,9 @@
+use markhor_contract::agent_version::{AgentVersion, upgrade_message};
 use serde_json::Value;
-use zenro_contract::agent_version::{AgentVersion, upgrade_message};
 
 use crate::wire::text_at;
 
-/* the v2 app-server wire Zenro speaks */
+/* the v2 app-server wire Markhor speaks */
 pub const MIN_CODEX: AgentVersion = AgentVersion::new(0, 146, 0);
 pub const UPGRADE: &str = "npm install -g @openai/codex@latest";
 

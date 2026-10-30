@@ -1,9 +1,9 @@
 use std::process::ExitCode;
 
 use clap::Parser;
+use markhor_server::{Cli, CliCommand, run_admin, serve_config, start_server};
 use tokio::signal::unix::{SignalKind, signal};
 use tracing_subscriber::EnvFilter;
-use zenro_server::{Cli, CliCommand, run_admin, serve_config, start_server};
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -22,7 +22,7 @@ async fn main() -> ExitCode {
     match serve(args).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            tracing::error!(%error, "zenro serve failed");
+            tracing::error!(%error, "markhor serve failed");
             ExitCode::FAILURE
         }
     }
@@ -36,14 +36,14 @@ fn report(result: Result<String, String>) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(error) => {
-            eprintln!("zenro: {error}");
+            eprintln!("markhor: {error}");
 
             ExitCode::FAILURE
         }
     }
 }
 
-async fn serve(args: zenro_server::ServeArgs) -> Result<(), String> {
+async fn serve(args: markhor_server::ServeArgs) -> Result<(), String> {
     let config = serve_config(args)?;
     let server = start_server(config)
         .await

@@ -1,9 +1,9 @@
 use std::os::unix::fs::PermissionsExt;
 
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
-use zenro_adapter_claude::ClaudeAdapter;
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus, TurnHandle};
-use zenro_contract::agent_controls::PermissionMode;
+use markhor_adapter_claude::ClaudeAdapter;
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus, TurnHandle};
+use markhor_contract::agent_controls::PermissionMode;
 
 #[tokio::test]
 async fn an_old_claude_is_refused_with_an_update_message_before_spawning() {
@@ -21,7 +21,7 @@ async fn an_old_claude_is_refused_with_an_update_message_before_spawning() {
 
     assert!(
         error.contains(
-            "Claude Code 2.0.14 is too old for Zenro. Update to 2.1.0 or newer (claude update)."
+            "Claude Code 2.0.14 is too old for Markhor. Update to 2.1.0 or newer (claude update)."
         ),
         "{error}"
     );

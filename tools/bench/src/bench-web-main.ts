@@ -19,7 +19,7 @@ import { onboardingRun } from "./bench-onboarding.ts";
 import { shortcutsRun } from "./bench-shortcuts.ts";
 import type { WebGroupContext } from "./bench-web-only.ts";
 
-/* groups that need a browser and the web build, never a Zenro server */
+/* groups that need a browser and the web build, never a Markhor server */
 const WEB_RUNS: Record<WebGroup, (context: WebGroupContext) => Promise<PerEngine<Run>>> = {
   shortcuts: shortcutsRun,
   onboarding: onboardingRun,
@@ -30,7 +30,7 @@ export function isWebOnly(groups: readonly Group[]): boolean {
   const web = groups.filter(isWebGroup);
 
   if (web.length > 0 && web.length < groups.length) {
-    throw new Error(`--group ${web.join(", ")} runs on its own, with no Zenro server`);
+    throw new Error(`--group ${web.join(", ")} runs on its own, with no Markhor server`);
   }
 
   return web.length > 0;

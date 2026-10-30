@@ -1,8 +1,8 @@
 {"type":"agent_start"}
-{"type":"extension_ui_request","id":"g1","method":"input","title":"zenro.reference-write","placeholder":"../refs/a.rs"}
+{"type":"extension_ui_request","id":"g1","method":"input","title":"markhor.reference-write","placeholder":"../refs/a.rs"}
 WAIT
-{"type":"extension_ui_request","id":"g2","method":"input","title":"zenro.reference-write","placeholder":"src/ok.rs"}
+{"type":"extension_ui_request","id":"g2","method":"input","title":"markhor.reference-write","placeholder":"src/ok.rs"}
 WAIT
 {"type":"tool_execution_start","toolCallId":"t1","toolName":"write","args":{"path":"../refs/a.rs","content":"x"}}
-{"type":"tool_execution_end","toolCallId":"t1","toolName":"write","isError":true,"result":{"content":[{"type":"text","text":"Denied in Zenro"}]}}
+{"type":"tool_execution_end","toolCallId":"t1","toolName":"write","isError":true,"result":{"content":[{"type":"text","text":"Denied in Markhor"}]}}
 {"type":"agent_settled","aborted":false}

@@ -25,7 +25,7 @@ export function SessionRowButton(props: {
       >
         <span className="session-row-top">
           <span className="session-title">{row.title}</span>
-          {state.kind === "in_zenro" && <span className="badge badge-green">In Zenro</span>}
+          {state.kind === "in_markhor" && <span className="badge badge-green">In Markhor</span>}
           {row.maybe_open && <span className="badge badge-amber">Open in terminal</span>}
         </span>
         <span className="session-preview">

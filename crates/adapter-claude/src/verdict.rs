@@ -1,5 +1,5 @@
-use zenro_contract::ids::CommandId;
-use zenro_contract::reconcile::Reconciled;
+use markhor_contract::ids::CommandId;
+use markhor_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
 use crate::verdict_turn::judge_turn;
@@ -132,7 +132,7 @@ pub fn unknown(reason: &str) -> Reconciled {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::reconcile::Reconciled;
+    use markhor_contract::reconcile::Reconciled;
 
     use super::{MAX_TEXT_BYTES, Turn, capped};
     use crate::history::{Entry, EntryKind};

@@ -1,5 +1,5 @@
-use zenro_contract::event::Event;
-use zenro_contract::pull_request_facts::{PrPart, PrUpdated};
+use markhor_contract::event::Event;
+use markhor_contract::pull_request_facts::{PrPart, PrUpdated};
 
 use crate::journal::append::{append_project, now};
 use crate::store::handle::Store;

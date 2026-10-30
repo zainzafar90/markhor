@@ -1,11 +1,11 @@
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { openChatId, selectConversation } from "../conversations/use-selected-conversation.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { browserPermission, readNotifyEnabled } from "./notify-setting.ts";
 import { runNotice } from "./run-notice.ts";
 
 /* desktop banner for a run that needs a look */
-export function notifyRun(event: ZenroEvent, titleOf: (id: string) => string | null): void {
+export function notifyRun(event: MarkhorEvent, titleOf: (id: string) => string | null): void {
   const allowed = browserPermission() === "granted" && readNotifyEnabled(deviceStorage());
   const notice = runNotice(event, {
     allowed,
@@ -28,6 +28,6 @@ export function notifyRun(event: ZenroEvent, titleOf: (id: string) => string | n
     });
   } catch (error) {
     /* phone browsers need a service worker */
-    console.warn("zenro: notification not shown", { type: event.type, error });
+    console.warn("markhor: notification not shown", { type: event.type, error });
   }
 }

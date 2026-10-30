@@ -1,7 +1,7 @@
 import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
 import { readErrorReply } from "../contract/reply-contract.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
-import type { ApiResult } from "./zenro-api.ts";
+import type { ApiResult } from "./markhor-api.ts";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -113,7 +113,9 @@ function contentType(body: unknown): boolean | string {
 }
 
 function authHeaders(options: HttpApiOptions, body: boolean | string): Headers {
-  const result = new Headers({ Accept: "application/json; zenro-worktrees=1; zenro-summary=1" });
+  const result = new Headers({
+    Accept: "application/json; markhor-worktrees=1; markhor-summary=1",
+  });
   const token = options.token();
 
   if (token) {

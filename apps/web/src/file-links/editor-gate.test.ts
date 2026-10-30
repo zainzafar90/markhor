@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import { checkInsideFolder } from "./editor-gate.ts";

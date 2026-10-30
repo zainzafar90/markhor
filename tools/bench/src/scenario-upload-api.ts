@@ -2,7 +2,7 @@ import { createConversation, sendText } from "./bench-api.ts";
 import { pngFile, randomFile, uploadFile } from "./bench-attachment-api.ts";
 import { MIB } from "./bench-gate-builders.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, timed } from "./bench-stats.ts";
 
 const RAW_RUNS = 5;
@@ -23,7 +23,7 @@ export type UploadApiResult = {
   bigUploadMs: number;
 };
 
-function timeRaw(server: ZenroServer, conversation: string): Promise<number[]> {
+function timeRaw(server: MarkhorServer, conversation: string): Promise<number[]> {
   return repeat(RAW_RUNS, async (run) => {
     const file = randomFile(`raw-${run}.bin`, 10 * MIB);
 
@@ -31,7 +31,7 @@ function timeRaw(server: ZenroServer, conversation: string): Promise<number[]> {
   });
 }
 
-function timeSends(server: ZenroServer, conversation: string): Promise<number[]> {
+function timeSends(server: MarkhorServer, conversation: string): Promise<number[]> {
   return repeat(SEND_SAMPLES, async (sample) => {
     const ids = await repeat(IMAGES_PER_SEND, (image) =>
       uploadFile(server, conversation, pngFile(`shot-${image}.png`, IMAGE_BYTES)),
@@ -42,7 +42,7 @@ function timeSends(server: ZenroServer, conversation: string): Promise<number[]>
 }
 
 /* two 25 MiB files at once; RSS on a timer and per chunk */
-async function bigUpload(server: ZenroServer, conversation: string) {
+async function bigUpload(server: MarkhorServer, conversation: string) {
   const files = [randomFile("big-a.bin", BIG_FILE_BYTES), randomFile("big-b.bin", BIG_FILE_BYTES)];
   const rssBeforeKib = await sampleRssKib(server.pid);
   const sampler = sampleRssEvery(server.pid, RSS_EVERY_MS);
@@ -66,7 +66,7 @@ async function bigUpload(server: ZenroServer, conversation: string) {
 }
 
 /* S10c raw rate, S10d send ack, upload RSS */
-export async function runUploadApi(server: ZenroServer): Promise<UploadApiResult> {
+export async function runUploadApi(server: MarkhorServer): Promise<UploadApiResult> {
   const conversation = await createConversation(server, "Upload API chat");
   const rawMs = await timeRaw(server, conversation);
   const sendAckMs = await timeSends(server, conversation);

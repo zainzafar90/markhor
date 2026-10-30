@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use zenro_contract::checkpoint::CheckpointKind;
-use zenro_contract::ids::ConversationId;
+use markhor_contract::checkpoint::CheckpointKind;
+use markhor_contract::ids::ConversationId;
 
 use crate::checkpoint::facts::build;
 use crate::checkpoint::git::{Deadline, GitEnv};

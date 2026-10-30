@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::adapter::Adapter;
 use uuid::Uuid;
-use zenro_contract::adapter::Adapter;
 
 use support::checkpoint::{restore, rig, turn, write};
 use support::recovery::database;

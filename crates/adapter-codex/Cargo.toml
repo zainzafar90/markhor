@@ -1,5 +1,5 @@
 [package]
-name = "zenro-adapter-codex"
+name = "markhor-adapter-codex"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -13,7 +13,7 @@ serde_json.workspace = true
 tokio = { workspace = true, features = ["rt", "process", "io-util", "sync", "time", "macros"] }
 tracing.workspace = true
 uuid.workspace = true
-zenro-contract = { path = "../contract" }
+markhor-contract = { path = "../contract" }
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -1,6 +1,6 @@
 import type { Failure } from "../errors/workspace-error-copy.ts";
 import { backoffDelayMs } from "./retry-backoff.ts";
-import type { ApiResult } from "./zenro-api.ts";
+import type { ApiResult } from "./markhor-api.ts";
 
 export type RetryOutcome<T> =
   | { kind: "ok"; value: T }

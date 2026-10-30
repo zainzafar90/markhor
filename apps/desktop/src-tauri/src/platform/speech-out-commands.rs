@@ -18,7 +18,7 @@ pub fn speech_page_call(ended: &Ended) -> String {
         Ended::Failed(message) => json!({ "kind": "failed", "message": message }),
     };
 
-    format!("window.__zenroShell?.speechEvent({event})")
+    format!("window.__markhorShell?.speechEvent({event})")
 }
 
 fn deliver(webview: &Webview, ended: &Ended) {
@@ -39,7 +39,7 @@ pub fn speech_speak(
     if !from_server_page(&webview, &shell) {
         return Err(Failure::new(
             Reason::Unavailable,
-            "Reading aloud is only for Zenro's own page",
+            "Reading aloud is only for Markhor's own page",
         ));
     }
 
@@ -75,7 +75,7 @@ mod tests {
     fn a_finished_reading_reaches_the_page_as_an_ended_message() {
         assert_eq!(
             speech_page_call(&Ended::Finished),
-            r#"window.__zenroShell?.speechEvent({"kind":"ended"})"#
+            r#"window.__markhorShell?.speechEvent({"kind":"ended"})"#
         );
     }
 
@@ -83,7 +83,7 @@ mod tests {
     fn a_failure_message_cannot_close_the_call_and_run_script() {
         let said = speech_page_call(&Ended::Failed("x'); alert(1); ('\"".to_owned()));
 
-        assert!(said.starts_with("window.__zenroShell?.speechEvent({\"kind\":\"failed\""));
+        assert!(said.starts_with("window.__markhorShell?.speechEvent({\"kind\":\"failed\""));
         assert_eq!(said.matches("speechEvent(").count(), 1);
         assert!(said.ends_with("\"})"));
     }

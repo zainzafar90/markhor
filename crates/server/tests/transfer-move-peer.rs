@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
 
 use support::flow::{page, send_new, wait_status};
 use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};
@@ -111,7 +111,7 @@ async fn the_source_is_archived_read_only_with_a_link_forward_and_is_never_delet
     let refused = hub
         .post(
             &format!("/v1/conversations/{chat}/commands"),
-            &support::flow::queue_next(zenro_contract::ids::CommandId::new_v7(), "late"),
+            &support::flow::queue_next(markhor_contract::ids::CommandId::new_v7(), "late"),
         )
         .await;
 
@@ -150,14 +150,14 @@ async fn the_first_turn_on_the_target_starts_a_fresh_session_seeded_with_a_brief
         .blocks
         .into_iter()
         .find_map(|block| match block.kind {
-            zenro_contract::block::BlockKind::AgentSwitch { facts } => Some(facts),
+            markhor_contract::block::BlockKind::AgentSwitch { facts } => Some(facts),
             _ => None,
         })
         .unwrap();
 
     assert_eq!(
         divider.switch_kind,
-        zenro_contract::handoff::SwitchKind::Moved
+        markhor_contract::handoff::SwitchKind::Moved
     );
     assert!(divider.moved_from.is_some());
     assert!(divider.brief_tokens.is_some());

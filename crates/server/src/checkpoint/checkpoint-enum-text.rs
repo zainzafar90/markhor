@@ -21,7 +21,7 @@ pub fn optional_enum<T: DeserializeOwned>(text: Option<String>) -> Result<Option
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::checkpoint::CheckpointStatus;
+    use markhor_contract::checkpoint::CheckpointStatus;
 
     use super::*;
 

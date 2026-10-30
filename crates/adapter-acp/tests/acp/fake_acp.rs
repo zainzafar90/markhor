@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use markhor_adapter_acp::{AcpAdapter, AcpAgentSpec, Timeouts};
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::time::timeout;
-use zenro_adapter_acp::{AcpAdapter, AcpAgentSpec, Timeouts};
-use zenro_contract::acp_agent::AcpAgentId;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
 
 pub struct FakeAcp {
     pub root: TempDir,
@@ -101,7 +101,7 @@ impl FakeAcp {
             text: text.to_owned(),
             images: Vec::new(),
             model: None,
-            native_session_id: NativeSessionId("zenro-generated".to_owned()),
+            native_session_id: NativeSessionId("markhor-generated".to_owned()),
             resume: false,
             references: Vec::new(),
             subagents: Subagents::Off,
@@ -180,7 +180,9 @@ pub async fn collect(handle: &mut TurnHandle) -> Vec<AdapterEvent> {
     events
 }
 
-pub fn ended(events: &[AdapterEvent]) -> (zenro_contract::adapter::TurnEndStatus, Option<String>) {
+pub fn ended(
+    events: &[AdapterEvent],
+) -> (markhor_contract::adapter::TurnEndStatus, Option<String>) {
     match events.last() {
         Some(AdapterEvent::Ended { status, error }) => (*status, error.clone()),
         other => panic!("turn did not end: {other:?}"),

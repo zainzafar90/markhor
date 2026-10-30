@@ -22,7 +22,7 @@ const ENTRIES: readonly Entry[] = [
   { label: "Send in comment and edit boxes", keys: "Mod+Enter" },
   { label: "Close the window", keys: "Mod+W", only: "app" },
   { label: "Quit", keys: "Mod+Q", only: "mac" },
-  { label: "Hide Zenro", keys: "Mod+H", only: "mac" },
+  { label: "Hide Markhor", keys: "Mod+H", only: "mac" },
   { label: "Minimise", keys: "Mod+M", only: "mac" },
   { label: "Open settings", keys: "Mod+Comma", only: "mac" },
 ];

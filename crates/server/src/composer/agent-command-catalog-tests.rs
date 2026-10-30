@@ -1,6 +1,6 @@
-use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
-use zenro_contract::adapter::ProbeError;
-use zenro_contract::agent_commands::AgentCommandKind;
+use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
+use markhor_contract::adapter::ProbeError;
+use markhor_contract::agent_commands::AgentCommandKind;
 
 use super::*;
 
@@ -61,7 +61,7 @@ async fn a_failed_read_keeps_the_last_list_and_says_why() {
 }
 
 #[tokio::test]
-async fn an_agent_without_a_list_reads_as_empty_so_only_zenro_commands_show() {
+async fn an_agent_without_a_list_reads_as_empty_so_only_markhor_commands_show() {
     let catalog = CommandCatalog::default();
     let fake = FakeAdapter::new(Barriers::new());
     let listed = ask(&catalog, &fake, "/one").await;

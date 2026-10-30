@@ -52,5 +52,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test -p zenro-contract
-      - run: cargo test -p zenro-server --lib
+      - run: cargo test -p markhor-contract
+      - run: cargo test -p markhor-server --lib

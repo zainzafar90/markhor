@@ -4,13 +4,13 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use support::accounts::{added, pick_account, say as say_on, start as start_accounts};
 use support::bookmark::block_id;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::handoff::{pick, say, start};
 use support::rewind::{fork, rewind, shown};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 #[tokio::test]
 async fn a_fork_of_a_turn_with_hidden_later_turns_names_every_later_run_as_its_end() {

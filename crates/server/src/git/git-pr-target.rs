@@ -1,8 +1,8 @@
 use std::path::Path;
 
+use markhor_contract::git_status::PrSummary;
+use markhor_contract::reply::ErrorCode;
 use serde_json::Value;
-use zenro_contract::git_status::PrSummary;
-use zenro_contract::reply::ErrorCode;
 
 use crate::git::pr_query::read_pr_text;
 use crate::git::pr_read::{head_of, parse_pr};

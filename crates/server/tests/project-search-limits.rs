@@ -2,7 +2,7 @@
 
 mod support;
 
-use zenro_contract::project_search::ProjectSearchResults;
+use markhor_contract::project_search::ProjectSearchResults;
 
 use support::project_search::{found, repo_chat, start};
 

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use zenro_contract::adapter::AdapterEvent;
+use markhor_contract::adapter::AdapterEvent;
 
 use crate::approval::Ask;
 use crate::bus::{BusEvent, Frame, Kind, Native, SteerNote};

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::terminal::TerminalPermission;
+use markhor_contract::terminal::TerminalPermission;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;

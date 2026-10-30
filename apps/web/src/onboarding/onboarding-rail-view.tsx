@@ -44,7 +44,7 @@ export function OnboardingRail(props: {
     <aside className="onboarding-rail" aria-label="Setup steps">
       <div className="onboarding-brand">
         <ZMark />
-        <span className="onboarding-brand-name">Zenro</span>
+        <span className="onboarding-brand-name">Markhor</span>
         <span className="onboarding-brand-note">setup</span>
       </div>
       <ol className="onboarding-rail-list">

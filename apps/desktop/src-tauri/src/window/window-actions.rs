@@ -1,5 +1,5 @@
+use markhor_contract::ids::ConversationId;
 use tauri::{AppHandle, Manager, WebviewUrl};
-use zenro_contract::ids::ConversationId;
 
 use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
@@ -27,7 +27,7 @@ pub fn open_chat(app: &AppHandle, id: ConversationId) {
     match on_server {
         Some(window) => {
             focus(&window);
-            let opened = window.eval(format!("window.__zenroShell?.openChat({id:?})"));
+            let opened = window.eval(format!("window.__markhorShell?.openChat({id:?})"));
 
             report(&window, "open chat", opened);
         }
@@ -44,11 +44,11 @@ pub fn open_chat(app: &AppHandle, id: ConversationId) {
 pub fn focus_composer(app: &AppHandle) {
     match focus_or_open(app) {
         Ok(window) => {
-            let focused = window.eval("window.__zenroShell?.focusComposer()");
+            let focused = window.eval("window.__markhorShell?.focusComposer()");
 
             report(&window, "focus the composer", focused);
         }
-        Err(error) => log::warn!("cannot show Zenro: {error}"),
+        Err(error) => log::warn!("cannot show Markhor: {error}"),
     }
 }
 
@@ -90,6 +90,10 @@ pub fn zoom(app: &AppHandle, change: Zoom) {
 
 pub fn wake_pages(app: &AppHandle) {
     for window in windows(app) {
-        report(&window, "wake", window.eval("window.__zenroShell?.wake()"));
+        report(
+            &window,
+            "wake",
+            window.eval("window.__markhorShell?.wake()"),
+        );
     }
 }

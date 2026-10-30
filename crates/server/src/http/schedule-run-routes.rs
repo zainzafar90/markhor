@@ -4,13 +4,13 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use serde::Deserialize;
-use uuid::Uuid;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::schedule_run::{ScheduleRunList, ScheduleRunReply};
-use zenro_contract::schedule_task::{
+use markhor_contract::ids::ConversationId;
+use markhor_contract::schedule_run::{ScheduleRunList, ScheduleRunReply};
+use markhor_contract::schedule_task::{
     MAX_RUNS_KEPT, ResumeAtReset, ResumeOfferReply, ScheduleTaskReply,
 };
+use serde::Deserialize;
+use uuid::Uuid;
 
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
@@ -34,7 +34,7 @@ struct RunNowBody {
 }
 
 fn outdated_tab() -> OpError {
-    OpError::invalid("Zenro was updated. Reload this page, then run the task again.")
+    OpError::invalid("Markhor was updated. Reload this page, then run the task again.")
 }
 
 async fn post_run_now(

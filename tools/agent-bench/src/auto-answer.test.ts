@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { answerQuestions, decideApproval, FIXED_OTHER_ANSWER } from "./auto-answer.ts";
-import { parseFrames } from "./zenro-stream.ts";
+import { parseFrames } from "./markhor-stream.ts";
 
 const TREE = "/home/zain/agent-bench/pilot/repos/t/.zenro-worktrees/c1";
 
 test("commands inside the worktree are allowed", () => {
-  assert.equal(decideApproval("cargo test -p zenro-server", TREE), "allow");
+  assert.equal(decideApproval("cargo test -p markhor-server", TREE), "allow");
   assert.equal(decideApproval(`touch ${TREE}/src/a.rs`, TREE), "allow");
   assert.equal(decideApproval(`ls ${TREE}`, TREE), "allow");
   assert.equal(decideApproval("cat file > /dev/null", TREE), "allow");

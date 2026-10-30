@@ -1,5 +1,5 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
-uniffi::setup_scaffolding!("zenro_core");
+uniffi::setup_scaffolding!("markhor_core");
 
 mod cache;
 mod chat;
@@ -16,7 +16,7 @@ mod wire;
 
 pub use chat::chat_handle::ChatHandle;
 pub use chat::chat_notifier::ChatSubscription;
-pub use ffi::ffi_client::ZenroClient;
+pub use ffi::ffi_client::MarkhorClient;
 pub use ffi::ffi_error::CoreError;
 pub use ffi::ffi_records::{AgentKind, ChangeScope, ClientConfig, ConnectionState};
 pub use ffi::ffi_records_chat::*;

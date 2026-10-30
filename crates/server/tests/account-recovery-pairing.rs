@@ -4,10 +4,10 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 
 use support::accounts::{added, chat_on, pick_account, start, start_with};
 use support::control::resume;

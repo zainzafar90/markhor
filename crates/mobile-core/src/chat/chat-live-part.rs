@@ -23,8 +23,8 @@ impl PartFile {
 
         /* short and independent: dest + suffix can pass the name limit */
         let name = format!(
-            ".zenro-{}.part",
-            zenro_contract::ids::AttachmentId::new_v7()
+            ".markhor-{}.part",
+            markhor_contract::ids::AttachmentId::new_v7()
         );
         let path = Path::new(dest).with_file_name(name);
         let file = File::create_new(&path).map_err(|_| cannot_write())?;

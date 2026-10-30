@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use zenro_contract::acp_agent::AcpAgentId;
+use markhor_contract::acp_agent::AcpAgentId;
 
 const LABEL_MAX: usize = 40;
 const ARGS_MAX: usize = 32;
@@ -65,7 +65,7 @@ impl AcpAgentSpec {
         }
 
         if self.env_allow.len() > ENV_MAX || self.env_allow.iter().any(|name| !valid_env(name)) {
-            return refuse("an env name is not A-Z, 0-9 or _, or uses the ZENRO_ prefix");
+            return refuse("an env name is not A-Z, 0-9 or _, or uses the MARKHOR_ prefix");
         }
 
         Ok(self)
@@ -84,7 +84,7 @@ fn valid_env(name: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'_');
 
-    shaped && !name.starts_with("ZENRO_")
+    shaped && !name.starts_with("MARKHOR_")
 }
 
 #[cfg(test)]

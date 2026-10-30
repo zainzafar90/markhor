@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use markhor_contract::device::DeviceKind;
 use serde::{Deserialize, Serialize};
-use zenro_contract::device::DeviceKind;
 
 use crate::access::device_admin::{Outcome, switch_as};
 use crate::access::device_capability::{Capabilities, Capability};
@@ -141,7 +141,7 @@ pub(in crate::access) fn change_if<T>(
 ) -> Result<T, String> {
     if !data_dir.is_dir() {
         return Err(format!(
-            "{} does not exist; start zenro serve once",
+            "{} does not exist; start markhor serve once",
             data_dir.display()
         ));
     }

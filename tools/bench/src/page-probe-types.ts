@@ -25,6 +25,6 @@ export type BenchProbe = {
 
 declare global {
   interface Window {
-    zenroBench?: BenchProbe;
+    markhorBench?: BenchProbe;
   }
 }

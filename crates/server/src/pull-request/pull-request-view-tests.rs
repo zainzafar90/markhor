@@ -1,5 +1,5 @@
-use zenro_contract::git_status::PrState;
-use zenro_contract::pull_request_facts::{Mergeable, ReviewDecision};
+use markhor_contract::git_status::PrState;
+use markhor_contract::pull_request_facts::{Mergeable, ReviewDecision};
 
 use super::{parse_header, repo_of_url};
 

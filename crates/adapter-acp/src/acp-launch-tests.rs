@@ -1,7 +1,7 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-use zenro_contract::acp_agent::AcpAgentId;
+use markhor_contract::acp_agent::AcpAgentId;
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn spec() -> AcpAgentSpec {
 
 fn world(name: &str) -> Option<OsString> {
     match name {
-        "PATH" | "HOME" | "HERMES_HOME" | "OPENAI_API_KEY" | "ZENRO_MCP_TOKEN" => {
+        "PATH" | "HOME" | "HERMES_HOME" | "OPENAI_API_KEY" | "MARKHOR_MCP_TOKEN" => {
             Some(OsString::from(format!("v-{name}")))
         }
         _ => None,
@@ -41,7 +41,7 @@ fn the_agent_gets_only_base_env_the_allowlist_and_the_origin_marker() {
 
     assert_eq!(
         envs(&command),
-        ["HERMES_HOME", "HOME", "PATH", "ZENRO_ORIGIN"]
+        ["HERMES_HOME", "HOME", "PATH", "MARKHOR_ORIGIN"]
     );
 }
 
@@ -51,8 +51,8 @@ fn a_secret_in_the_servers_env_never_reaches_an_agent_that_was_not_given_it() {
     let names = envs(&command);
 
     assert!(!names.contains(&"OPENAI_API_KEY".to_owned()));
-    assert!(!names.contains(&"ZENRO_MCP_TOKEN".to_owned()));
-    assert!(!names.contains(&"ZENRO_ORIGIN".to_owned()));
+    assert!(!names.contains(&"MARKHOR_MCP_TOKEN".to_owned()));
+    assert!(!names.contains(&"MARKHOR_ORIGIN".to_owned()));
 }
 
 #[test]

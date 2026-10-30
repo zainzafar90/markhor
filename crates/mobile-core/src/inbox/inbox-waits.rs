@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use zenro_contract::block::ConversationSummary;
+use markhor_contract::block::ConversationSummary;
 
 use crate::ffi::ffi_records_inbox::CardStatus;
 use crate::inbox::inbox_card::status_of;

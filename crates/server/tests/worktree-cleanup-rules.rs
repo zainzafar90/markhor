@@ -4,8 +4,8 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::client::Client;
 use support::server::TestServer;
@@ -25,7 +25,7 @@ async fn cleanup(client: &Client, dry_run: bool) -> Value {
 async fn merged_and_archived(
     client: &Client,
     repo: &Path,
-    project: zenro_contract::ids::ProjectId,
+    project: markhor_contract::ids::ProjectId,
 ) -> String {
     let (chat, created) = worktree_chat(client, project).await;
     let folder = Path::new(created["cwd"].as_str().unwrap());

@@ -4,12 +4,12 @@ mod support;
 
 use std::ffi::OsStr;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::bookmark::BookmarkList;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::bookmark::BookmarkList;
-use zenro_contract::command::CommandStatus;
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
 use support::server::TestServer;
@@ -44,7 +44,7 @@ async fn a_rebuild_derives_bookmarks_from_the_journal_not_from_the_table() {
         "--data-dir".as_ref(),
         dir.path().as_ref(),
     ];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     assert!(output.status.success(), "{}", text(&output.stderr));
 

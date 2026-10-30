@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{Adapter, AdapterEvent};
+use markhor_contract::ids::NativeSessionId;
 use serde_json::json;
-use zenro_contract::adapter::{Adapter, AdapterEvent};
-use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_opencode::{collect, fake, fast_timeouts};
 

@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::account::AccountList;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::account::AccountList;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 use crate::support::agent_cli::{Fakes, server};
 use crate::support::client::{Client, HttpReply};
@@ -136,7 +136,7 @@ pub async fn fork_first_turn(client: &Client, chat: ConversationId) -> Conversat
         .find(|block| {
             matches!(
                 block.kind,
-                zenro_contract::block::BlockKind::UserText { .. }
+                markhor_contract::block::BlockKind::UserText { .. }
             )
         })
         .unwrap();
@@ -154,7 +154,7 @@ pub async fn say(client: &Client, chat: ConversationId, text: &str) {
         client,
         chat,
         command,
-        zenro_contract::command::CommandStatus::Completed,
+        markhor_contract::command::CommandStatus::Completed,
     )
     .await;
 }

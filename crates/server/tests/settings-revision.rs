@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::block::ConversationList;
+use markhor_contract::chat_settings::ChatSettingsReply;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::block::ConversationList;
-use zenro_contract::chat_settings::ChatSettingsReply;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::client::{Client, HttpReply};
 use support::flow::create_conversation;

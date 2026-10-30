@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffReply};
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES, DiffReply};
-use zenro_contract::ids::ConversationId;
 
 use support::flow::create_conversation;
 use support::server::TestServer;
@@ -59,7 +59,7 @@ async fn diff_shows_text_binary_renames_and_big_files() {
 
     assert_eq!(value["base_branch"], "main");
     assert_eq!(value["base_commit"], git(&repo, &["rev-parse", "main"]));
-    assert!(value["branch"].as_str().unwrap().starts_with("zenro/"));
+    assert!(value["branch"].as_str().unwrap().starts_with("markhor/"));
     assert_eq!(value["has_remote"], json!(false));
     assert_eq!(value["truncated"], json!(false));
 

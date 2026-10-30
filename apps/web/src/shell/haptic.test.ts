@@ -16,7 +16,7 @@ test("asks the app for the kind", () => {
   const kinds: unknown[] = [];
 
   Reflect.set(globalThis, "window", {
-    __zenroShell: {
+    __markhorShell: {
       haptic: (kind: unknown) => {
         kinds.push(kind);
         return Promise.resolve();
@@ -29,7 +29,7 @@ test("asks the app for the kind", () => {
 
 test("an app failure does not throw", async () => {
   Reflect.set(globalThis, "window", {
-    __zenroShell: { haptic: () => Promise.reject(new Error("no")) },
+    __markhorShell: { haptic: () => Promise.reject(new Error("no")) },
   });
   haptic("stop");
   await new Promise((resolve) => setTimeout(resolve, 0));

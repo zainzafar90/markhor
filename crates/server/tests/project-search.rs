@@ -4,8 +4,8 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_contract::ids::ConversationId;
 
 use support::project_search::{found, paths, repo_chat, search, start};
 use support::workspace::{error_code, git, home, make_repo, new_chat, open_project, worktree_chat};
@@ -42,7 +42,7 @@ async fn a_repo_search_finds_tracked_and_untracked_text_but_not_ignored_binary_o
 }
 
 #[tokio::test]
-async fn zenro_worktrees_are_not_searched_from_the_project_folder_but_a_worktree_chat_searches_itself()
+async fn markhor_worktrees_are_not_searched_from_the_project_folder_but_a_worktree_chat_searches_itself()
  {
     let dir = tempfile::tempdir().unwrap();
     let server = start(dir.path());

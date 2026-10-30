@@ -1,10 +1,10 @@
+use markhor_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
-use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
 use crate::wire::{error_reply_line, reply_line};
 
-pub const SKIPPED_OUTPUT: &str = "Skipped in Zenro";
+pub const SKIPPED_OUTPUT: &str = "Skipped in Markhor";
 
 #[derive(Deserialize)]
 struct Params {

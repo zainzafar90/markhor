@@ -1,4 +1,4 @@
-# Zenro repository entry point
+# Markhor repository entry point
 
 Read these before working:
 1. [ENGINEERING.md](ENGINEERING.md): code rules. They override everything else.

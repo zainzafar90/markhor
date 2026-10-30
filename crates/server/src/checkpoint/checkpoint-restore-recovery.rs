@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use zenro_adapter_fake::Barriers;
-use zenro_contract::ids::ProjectId;
+use markhor_adapter_fake::Barriers;
+use markhor_contract::ids::ProjectId;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;

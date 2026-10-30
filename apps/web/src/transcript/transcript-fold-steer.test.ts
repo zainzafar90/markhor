@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../contract/block-contract.ts";
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { createRunTracker } from "./transcript-active-run.ts";
 
 const RUN = "01920000-0000-7000-8000-00000000f001";
 
-function event(commandId: string, body: EventBody, runId: string | null = RUN): ZenroEvent {
+function event(commandId: string, body: EventBody, runId: string | null = RUN): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,
@@ -22,7 +22,7 @@ function event(commandId: string, body: EventBody, runId: string | null = RUN): 
   };
 }
 
-function accepted(commandId: string, kind: "steer" | "queue_next", text: string): ZenroEvent {
+function accepted(commandId: string, kind: "steer" | "queue_next", text: string): MarkhorEvent {
   return event(
     commandId,
     {
@@ -67,7 +67,7 @@ function running(blocks: BlockIndex): void {
   blocks.upsert([prompt, reply]);
 }
 
-function apply(blocks: BlockIndex, next: ZenroEvent): void {
+function apply(blocks: BlockIndex, next: MarkhorEvent): void {
   blocks.upsert(foldEvent(next, blocks));
 }
 

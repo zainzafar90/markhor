@@ -1,5 +1,5 @@
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::approval::{completed, controls, response, tool_result};
 use crate::fake_claude::{collect, ended, fake, fast_timeouts, next_event};
@@ -62,7 +62,7 @@ async fn question_defaults_accept_nulls_without_changing_the_input_echoed_with_a
 
     crate::question::reply(
         &handle,
-        vec![zenro_contract::question::AnswerItem {
+        vec![markhor_contract::question::AnswerItem {
             question_id: "q1".into(),
             labels: vec!["A".into()],
             other: None,

@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
 use support::checkpoint::{Rig, read, restore, rig, turn, undo, write};
 use support::control::reached;
 use support::recovery::database;
 use support::server::TestServer;
 use uuid::Uuid;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
 
 #[tokio::test]
 async fn undo_is_durable_before_mutation_and_boot_completes_it_after_a_crash() {

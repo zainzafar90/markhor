@@ -50,7 +50,7 @@ const JUMPS: readonly Action[] = DIGITS.map((digit): Action =>
   press(`chat.jump.${digit}`, `Chat ${digit}`, "Chats", "global", `Mod+${digit}`),
 );
 
-/* one row per key a Zenro handler owns */
+/* one row per key a Markhor handler owns */
 export const ACTIONS: readonly Action[] = [
   press("chat.new", "New chat", "Chats", "global", "Mod+N"),
   press("chat.recent.next", "Next recent chat", "Chats", "global", "Ctrl+Tab"),

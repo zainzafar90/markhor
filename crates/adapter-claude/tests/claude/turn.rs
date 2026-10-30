@@ -1,9 +1,9 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::context_window::ContextFill;
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::run_end::EndReason;
-use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::ContextFill;
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::run_end::EndReason;
+use markhor_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 #[tokio::test]
 async fn text_turn_streams_deltas_usage_and_one_completed_end() {

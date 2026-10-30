@@ -1,7 +1,7 @@
 import { createConnection, createServer, type Socket } from "node:net";
 
 import { call, journalHead } from "./bench-api.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 const EVENT_TIMEOUT_MS = 30_000;
 
@@ -10,7 +10,7 @@ type Pair = { client: Socket; upstream: Socket; frozen: boolean };
 /* sleep: old sockets go silent, reset when used */
 export type SleepProxy = { origin: string; sleep(): void; close(): void };
 
-export async function startSleepProxy(target: ZenroServer): Promise<SleepProxy> {
+export async function startSleepProxy(target: MarkhorServer): Promise<SleepProxy> {
   const port = Number(new URL(target.origin).port);
   const pairs = new Set<Pair>();
   const server = createServer((client) => {
@@ -86,7 +86,7 @@ function eventOf(line: string, type: string): SeenEvent | null {
 }
 
 /* the first event of type after now */
-export async function waitForEvent(server: ZenroServer, type: string): Promise<SeenEvent> {
+export async function waitForEvent(server: MarkhorServer, type: string): Promise<SeenEvent> {
   const response = await fetch(`${server.origin}/v1/events?after=${await journalHead(server)}`, {
     headers: { Authorization: `Bearer ${server.token}`, Accept: "text/event-stream" },
     signal: AbortSignal.timeout(EVENT_TIMEOUT_MS),
@@ -118,6 +118,6 @@ export async function waitForEvent(server: ZenroServer, type: string): Promise<S
   throw new Error(`event stream ended before ${type}`);
 }
 
-export async function allowApproval(server: ZenroServer, approvalId: string): Promise<void> {
+export async function allowApproval(server: MarkhorServer, approvalId: string): Promise<void> {
   await call(server, "POST", `/v1/approvals/${approvalId}/decision`, { decision: "allow" });
 }

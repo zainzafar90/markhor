@@ -2,9 +2,9 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::CommandId;
-use zenro_contract::rewind::{RewindPreview, RewindReply, RewindStateReply, RewindUndone};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::CommandId;
+use markhor_contract::rewind::{RewindPreview, RewindReply, RewindStateReply, RewindUndone};
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::rewind::{preview, rewind, rewind_state, shown, undo};

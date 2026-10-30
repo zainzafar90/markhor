@@ -47,7 +47,7 @@ pub fn showcase() -> Vec<RichBlock> {
             plain(" and wired it to "),
             italic("the stored theme"),
             plain(". Notes are in "),
-            link("the docs", "https://zenro.test/docs/theme"),
+            link("the docs", "https://markhor.test/docs/theme"),
             plain("."),
         ]),
         nested(),
@@ -82,7 +82,7 @@ pub fn tools() -> Vec<ToolLine> {
         line(
             "demo-tool-4",
             "Bash",
-            "cargo test -p zenro-ui",
+            "cargo test -p markhor-ui",
             ToolStatus::Failed,
         ),
     ]

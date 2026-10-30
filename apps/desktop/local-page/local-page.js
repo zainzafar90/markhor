@@ -4,8 +4,8 @@ const byId = (id) => document.getElementById(id);
 
 const PROBE_TEXT = {
   unreachable: "does not answer",
-  other_service: "answers, but it is not Zenro (another app holds this port)",
-  zenro: "answers",
+  other_service: "answers, but it is not Markhor (another app holds this port)",
+  markhor: "answers",
 };
 
 function portOf(bind) {
@@ -30,14 +30,14 @@ function renderTried(tried) {
 
 function noServerDetail(state) {
   if (state.launchd_installed) {
-    return "The Zenro launchd agent (local.zenro) is installed but not answering. launchd restarts it on its own; see ~/Library/Logs/zenro/zenro.log.";
+    return "The Markhor launchd agent (local.markhor) is installed but not answering. launchd restarts it on its own; see ~/Library/Logs/markhor/markhor.log.";
   }
 
   if (state.can_start) {
-    return "Start Zenro on this Mac, or connect to a server you already run.";
+    return "Start Markhor on this Mac, or connect to a server you already run.";
   }
 
-  return "Connect to a server, install the launchd agent (docs/mac.md), or allow this app to start Zenro (local_server.allowed in Settings, ⌘,).";
+  return "Connect to a server, install the launchd agent (docs/mac.md), or allow this app to start Markhor (local_server.allowed in Settings, ⌘,).";
 }
 
 function render(state) {
@@ -57,17 +57,17 @@ function render(state) {
       );
       const portInput = byId("port");
 
-      title.textContent = "No Zenro server answered";
+      title.textContent = "No Markhor server answered";
       detail.textContent = noServerDetail(state);
       renderTried(state.tried);
       startRow.hidden = !state.can_start;
       portInput.hidden = !taken;
       portInput.value = taken ? String(port + 1) : "";
-      byId("start").textContent = taken ? `Port ${port} is taken. Start on port` : "Start Zenro here";
+      byId("start").textContent = taken ? `Port ${port} is taken. Start on port` : "Start Markhor here";
       break;
     }
     case "starting":
-      title.textContent = "Starting Zenro…";
+      title.textContent = "Starting Markhor…";
       detail.textContent = "";
       break;
     case "add_server":
@@ -76,11 +76,11 @@ function render(state) {
         "Paste its address or a pairing link. Back returns to the server you were using.";
       break;
     case "failed":
-      title.textContent = "Zenro could not connect";
+      title.textContent = "Markhor could not connect";
       detail.textContent = state.message;
       break;
     default:
-      title.textContent = "Looking for your Zenro server…";
+      title.textContent = "Looking for your Markhor server…";
       detail.textContent = "";
   }
 }
@@ -143,5 +143,5 @@ byId("connect").addEventListener("submit", async (event) => {
   }
 });
 
-window.zenroLocal = { refresh };
+window.markhorLocal = { refresh };
 void refresh();

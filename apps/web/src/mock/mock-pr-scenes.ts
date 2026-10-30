@@ -6,7 +6,7 @@ import type { PrFailure, PrSection } from "../contract/pull-request-facts-contra
 import { BIG_PR, BIG_TOTAL, filesOf } from "./mock-pr-files.ts";
 import { busyConversation, quietConversation } from "./mock-pr-talk.ts";
 
-export const REPO = "zain/zenro-site";
+export const REPO = "zain/markhor-site";
 const AT = "2026-10-26T08:45:00Z";
 
 /* matches the head the mock git status reports */

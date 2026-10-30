@@ -1,5 +1,5 @@
 import type { DiffReply } from "../contract/git-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { diffKey } from "../environments/env-query-keys.ts";
 

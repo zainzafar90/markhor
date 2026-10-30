@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use zenro_contract::adapter::{AdapterError, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
 
 use crate::agent_process::{Agent, ClaudeProcess, settled_stderr};
 use crate::drive::{Driver, Outcome};

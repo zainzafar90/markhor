@@ -1,4 +1,4 @@
-use zenro_contract::terminal::{
+use markhor_contract::terminal::{
     OpenTerminal, OutputChunk, OutputSnapshot, ResizeTerminal, SetDeviceTerminal, TerminalAccess,
     TerminalEnd, TerminalInput, TerminalInputReply, TerminalList, TerminalReply,
 };

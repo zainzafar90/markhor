@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
+use markhor_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::worktree::{KeepReason, Worktree, WorktreeKind};
 use rusqlite::{OptionalExtension, params};
-use zenro_contract::ids::{ConversationId, ProjectId};
-use zenro_contract::worktree::{KeepReason, Worktree, WorktreeKind};
 
 use crate::dispatch::folder_run_active::run_active_within;
 use crate::op_error::OpError;
@@ -11,7 +11,7 @@ use crate::worktree::dependents::open_dependent;
 use crate::worktree::merged::is_merged;
 use crate::worktree::move_ignored::has_ignored_files;
 use crate::worktree::status::{uncommitted_of, unpushed_of};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 /* automatic requires merging; idle only requires clean/pushed */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

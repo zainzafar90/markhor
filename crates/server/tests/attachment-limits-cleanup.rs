@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::{AttachmentId, CommandId};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::{AttachmentId, CommandId};
 
 use support::attachment::PNG;
 use support::attachment::{create, new_body, upload};
@@ -57,7 +57,7 @@ async fn a_modified_client_cannot_exceed_the_file_or_message_limits() {
 
 async fn three_big_files(
     client: &support::client::Client,
-    chat: zenro_contract::ids::ConversationId,
+    chat: markhor_contract::ids::ConversationId,
     bytes: &[u8],
 ) -> Vec<AttachmentId> {
     let mut ids = Vec::new();

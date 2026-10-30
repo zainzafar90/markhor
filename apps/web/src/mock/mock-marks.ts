@@ -3,14 +3,14 @@ import type {
   MarkChange,
   MarksReply,
 } from "../contract/conversation-marks-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { applyMark } from "../conversations/chat-marks.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
 /* same set as the server's output index */
-const OUTPUT_TYPES = new Set<ZenroEvent["type"]>([
+const OUTPUT_TYPES = new Set<MarkhorEvent["type"]>([
   "run.ended",
   "run.approval_requested",
   "run.question_asked",
@@ -50,7 +50,7 @@ export function mockOutputSeqs(journal: MockJournal): Map<string, number> {
 function emitMarked(journal: MockJournal, id: string, marks: ConversationMarks): void {
   journal.seq += 1;
 
-  const event: ZenroEvent = {
+  const event: MarkhorEvent = {
     environment_id: journal.environmentId,
     journal_generation: journal.generation,
     seq: journal.seq,

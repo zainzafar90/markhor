@@ -39,7 +39,7 @@ async fn shelving_and_seeing_move_chats_between_the_list_and_the_shelf() {
     session
         .mark(
             &done.id,
-            zenro_contract::conversation_marks::MarkChange::Snooze { until: None },
+            markhor_contract::conversation_marks::MarkChange::Snooze { until: None },
         )
         .await
         .unwrap();

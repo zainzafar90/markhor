@@ -24,7 +24,7 @@ test("invalid names say why", () => {
 });
 
 test("the bare prefix means the server names the branch", () => {
-  assert.equal(typedBranch("zenro/", "zenro/"), null);
-  assert.equal(typedBranch("", "zenro/"), null);
-  assert.equal(typedBranch("zenro/login fix", "zenro/"), "zenro/login-fix");
+  assert.equal(typedBranch("markhor/", "markhor/"), null);
+  assert.equal(typedBranch("", "markhor/"), null);
+  assert.equal(typedBranch("zenro/login fix", "markhor/"), "zenro/login-fix");
 });

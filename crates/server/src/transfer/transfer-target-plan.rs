@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zenro_contract::ids::ProjectId;
-use zenro_contract::transfer::{Refusal, RefusalReason};
-use zenro_contract::transfer_steps::{FolderFacts, TargetFacts, TargetProject, TargetQuery};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::transfer::{Refusal, RefusalReason};
+use markhor_contract::transfer_steps::{FolderFacts, TargetFacts, TargetProject, TargetQuery};
 
 use crate::command::receipt::parse_uuid;
 use crate::git::command::{Tool, run};

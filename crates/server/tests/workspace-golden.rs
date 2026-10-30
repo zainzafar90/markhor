@@ -4,15 +4,15 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::browse::BrowsePage;
+use markhor_contract::git::{DiffReply, PublishReply};
+use markhor_contract::project::{ProjectList, ProjectReply};
+use markhor_contract::reply::ErrorReply;
+use markhor_contract::worktree::{RemoveWorktreeReply, WorktreeList};
+use markhor_contract::write::{ArchiveReply, ConversationCreatedReply, OkReply};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::browse::BrowsePage;
-use zenro_contract::git::{DiffReply, PublishReply};
-use zenro_contract::project::{ProjectList, ProjectReply};
-use zenro_contract::reply::ErrorReply;
-use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
-use zenro_contract::write::{ArchiveReply, ConversationCreatedReply, OkReply};
 
 use support::client::HttpReply;
 use support::fixture::fixture;
@@ -123,14 +123,14 @@ async fn every_workspace_reply_matches_its_golden_shape() {
             .await,
         "conversation-created-reply",
     );
-    check::<zenro_contract::block::ConversationList>(
+    check::<markhor_contract::block::ConversationList>(
         &client.get("/v1/conversations").await,
         "conversation-list",
     );
 
     let outside = tempfile::tempdir().unwrap();
     let refused = client
-        .post("/v1/projects/open", &json!({ "project_id": zenro_contract::ids::ProjectId::new_v7(), "path": outside.path() }))
+        .post("/v1/projects/open", &json!({ "project_id": markhor_contract::ids::ProjectId::new_v7(), "path": outside.path() }))
         .await;
     let mut refused_value = refused.value();
 

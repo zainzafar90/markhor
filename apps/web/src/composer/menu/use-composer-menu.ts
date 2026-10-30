@@ -7,7 +7,7 @@ import {
   slashInsert,
   slashItems,
   type SlashItem,
-  type ZenroCommandId,
+  type MarkhorCommandId,
 } from "../slash/slash-items.ts";
 import { useAgentCommands } from "../slash/use-agent-commands.ts";
 import type { ComposerTrigger } from "../trigger/composer-trigger.ts";
@@ -46,21 +46,21 @@ export type MenuInputs = {
   /* changes when the chat moves folder */
   folder: string;
   offline: boolean;
-  runZenro(id: ZenroCommandId): void;
+  runMarkhor(id: MarkhorCommandId): void;
 };
 
 function slashOption(item: SlashItem, trigger: ComposerTrigger, inputs: MenuInputs): MenuOption {
   const { draft } = inputs;
 
-  if (item.kind === "zenro") {
+  if (item.kind === "markhor") {
     return {
-      key: `zenro:${item.id}`,
+      key: `markhor:${item.id}`,
       label: `/${item.name}`,
       detail: item.description,
-      tag: "Zenro",
+      tag: "Markhor",
       pick() {
         draft.replace(trigger.start, trigger.end, "", false);
-        inputs.runZenro(item.id);
+        inputs.runMarkhor(item.id);
       },
     };
   }

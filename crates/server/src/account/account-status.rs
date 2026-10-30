@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use zenro_contract::agent_cli::SignInState;
-use zenro_contract::ids::AccountId;
+use markhor_contract::agent_cli::SignInState;
+use markhor_contract::ids::AccountId;
 
 use crate::sync::poison_lock::lock;
 

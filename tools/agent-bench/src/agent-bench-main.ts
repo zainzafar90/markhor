@@ -8,7 +8,7 @@ import { readToken, runCommand } from "./cmd-run.ts";
 import { loadPlan } from "./plan-spec.ts";
 import { loadPrices } from "./prices.ts";
 
-const ZENRO_ROOT = resolve(import.meta.dirname, "../../..");
+const MARKHOR_ROOT = resolve(import.meta.dirname, "../../..");
 const BENCH_ROOT = resolve(import.meta.dirname, "..");
 
 const USAGE = `usage:
@@ -25,12 +25,12 @@ async function main(): Promise<void> {
       server: { type: "string" },
       "token-file": { type: "string" },
       "agent-override": { type: "string" },
-      out: { type: "string", default: ZENRO_ROOT },
+      out: { type: "string", default: MARKHOR_ROOT },
       tasks: { type: "string", default: join(BENCH_ROOT, "tasks") },
     },
   });
   const [command, ...rest] = positionals;
-  const roots = { work: resolve(values.work), zenroRoot: ZENRO_ROOT };
+  const roots = { work: resolve(values.work), markhorRoot: MARKHOR_ROOT };
   const tasksDir = resolve(values.tasks);
 
   if (command === "gold" && rest.length > 0) {

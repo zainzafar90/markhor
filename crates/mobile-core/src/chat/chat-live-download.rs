@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use zenro_contract::attachment::MAX_FILE_BYTES;
+use markhor_contract::attachment::MAX_FILE_BYTES;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_part::PartFile;

@@ -1,5 +1,5 @@
-use zenro_contract::agent_version::AgentVersion;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_version::AgentVersion;
+use markhor_contract::harness::Harness;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusReader {
@@ -38,9 +38,9 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Claude,
         name: "Claude Code",
         binary: "claude",
-        bin_env: zenro_adapter_claude::BINARY_ENV,
-        minimum: zenro_adapter_claude::MINIMUM_VERSION,
-        upgrade_hint: zenro_adapter_claude::UPGRADE_HINT,
+        bin_env: markhor_adapter_claude::BINARY_ENV,
+        minimum: markhor_adapter_claude::MINIMUM_VERSION,
+        upgrade_hint: markhor_adapter_claude::UPGRADE_HINT,
         status_args: &["auth", "status", "--json"],
         status_reader: StatusReader::ClaudeJson,
         update_args: &["update"],
@@ -52,9 +52,9 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Codex,
         name: "Codex",
         binary: "codex",
-        bin_env: zenro_adapter_codex::BINARY_ENV,
-        minimum: zenro_adapter_codex::MINIMUM_VERSION,
-        upgrade_hint: zenro_adapter_codex::UPGRADE_HINT,
+        bin_env: markhor_adapter_codex::BINARY_ENV,
+        minimum: markhor_adapter_codex::MINIMUM_VERSION,
+        upgrade_hint: markhor_adapter_codex::UPGRADE_HINT,
         status_args: &["login", "status"],
         status_reader: StatusReader::CodexText,
         update_args: &["update"],
@@ -66,9 +66,9 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Opencode,
         name: "OpenCode",
         binary: "opencode",
-        bin_env: zenro_adapter_opencode::BINARY_ENV,
-        minimum: zenro_adapter_opencode::MINIMUM_VERSION,
-        upgrade_hint: zenro_adapter_opencode::UPGRADE_HINT,
+        bin_env: markhor_adapter_opencode::BINARY_ENV,
+        minimum: markhor_adapter_opencode::MINIMUM_VERSION,
+        upgrade_hint: markhor_adapter_opencode::UPGRADE_HINT,
         status_args: &["auth", "list"],
         status_reader: StatusReader::OpenCodeList,
         update_args: &["upgrade"],
@@ -80,15 +80,15 @@ pub const MANAGED: [CliSpec; 4] = [
         harness: Harness::Pi,
         name: "pi",
         binary: "pi",
-        bin_env: zenro_adapter_pi::BINARY_ENV,
-        minimum: zenro_adapter_pi::MINIMUM_VERSION,
-        upgrade_hint: zenro_adapter_pi::UPGRADE_HINT,
+        bin_env: markhor_adapter_pi::BINARY_ENV,
+        minimum: markhor_adapter_pi::MINIMUM_VERSION,
+        upgrade_hint: markhor_adapter_pi::UPGRADE_HINT,
         status_args: &["auth", "check", "--json", "--no-refresh", "--provider"],
         status_reader: StatusReader::PiProvider,
         update_args: &["update", "--self"],
         login_command: "pi",
         signed_out_fix: "Start pi and run /login.",
-        install_command: zenro_adapter_pi::UPGRADE_HINT,
+        install_command: markhor_adapter_pi::UPGRADE_HINT,
     },
 ];
 

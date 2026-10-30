@@ -3,9 +3,9 @@
 mod support;
 
 use base64ct::{Base64, Encoding};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::file_image::{FileImage, IMAGE_READ_CAP_BYTES, ImageType};
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::file_image::{FileImage, IMAGE_READ_CAP_BYTES, ImageType};
+use markhor_contract::ids::ConversationId;
 
 use support::client::{Client, HttpReply};
 use support::server::TestServer;

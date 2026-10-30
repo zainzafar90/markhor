@@ -45,7 +45,7 @@ export function installProbe(): void {
   };
   let received: number[] = [];
 
-  window.zenroBench = probe;
+  window.markhorBench = probe;
 
   let lastFrame = 0;
 

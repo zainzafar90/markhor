@@ -5,11 +5,11 @@ mod support;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::ids::ConversationId;
 
 use support::control::reached;
 use support::flow::{WAIT, journal, of_type};
@@ -93,7 +93,7 @@ async fn crash_between_worktree_add_and_record_leaves_only_an_untracked_folder()
         list["untracked"][0]["branch"]
             .as_str()
             .unwrap()
-            .starts_with("zenro/")
+            .starts_with("markhor/")
     );
 
     let chats = client.get("/v1/conversations").await.value();

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { EngineBrowser } from "./bench-engine.ts";
 import type { Group } from "./bench-groups.ts";
 import type { Sizes } from "./bench-options.ts";
-import { seedHistory, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 
 /* history: S1–S6, S13, S14; preload: S7; typing: S11 */
 export type SeedName = "history" | "preload" | "typing";
@@ -18,7 +18,7 @@ export type GroupContext = {
   quick: boolean;
   seeds: ReadonlyMap<SeedName, Seeded>;
   /* unseeded; streams, S16 and S17 share it */
-  live: ZenroServer;
+  live: MarkhorServer;
 };
 
 const SEEDS_FOR: Partial<Record<Group, readonly SeedName[]>> = {

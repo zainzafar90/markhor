@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::{MAX_COLS, MAX_ROWS, OpenTerminal};
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::{MAX_COLS, MAX_ROWS, OpenTerminal};
 
 use crate::conversation::folder::chat_folder;
 use crate::journal::append::now;

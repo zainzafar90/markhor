@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project::ProjectReply;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project::ProjectReply;
 
 use support::flow::{journal, of_type};
 use support::server::TestServer;
@@ -174,9 +174,9 @@ async fn update_replaces_references_and_checks_each_one() {
 
     assert_eq!(error_code(&client.post(&path, &multiline).await), "invalid");
 
-    let renamed = client.post(&path, &json!({ "name": "Zenro site" })).await;
+    let renamed = client.post(&path, &json!({ "name": "Markhor site" })).await;
 
-    assert_eq!(renamed.json::<ProjectReply>().project.name, "Zenro site");
+    assert_eq!(renamed.json::<ProjectReply>().project.name, "Markhor site");
     assert_eq!(of_type(&journal(&client).await, "project.updated").len(), 2);
 
     let missing = format!("/v1/projects/{}/update", ProjectId::new_v7());

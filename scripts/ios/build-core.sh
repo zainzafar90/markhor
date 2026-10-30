@@ -5,8 +5,8 @@
 #
 #   scripts/ios/build-core.sh [iphonesimulator|iphoneos]
 #
-# Outputs: target/ios-core/<platform>/libzenro_mobile.a and include/module.modulemap,
-# and apps/ios/Zenro/Generated/zenro_core.swift (git-ignored).
+# Outputs: target/ios-core/<platform>/libmarkhor_mobile.a and include/module.modulemap,
+# and apps/ios/Markhor/Generated/markhor_core.swift (git-ignored).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -20,11 +20,11 @@ PROFILE=mobile
 if [[ "${CONFIGURATION:-Debug}" == "Release" ]]; then PROFILE=mobile-dist; fi
 
 OUT="$ROOT/target/ios-core/$PLATFORM"
-SWIFT_OUT="$ROOT/apps/ios/Zenro/Generated/zenro_core.swift"
+SWIFT_OUT="$ROOT/apps/ios/Markhor/Generated/markhor_core.swift"
 mkdir -p "$OUT/include" "$(dirname "$SWIFT_OUT")"
 
-if [[ "${ZENRO_SKIP_CORE:-}" == "1" && -f "$OUT/libzenro_mobile.a" && -f "$SWIFT_OUT" ]]; then
-  echo "note: ZENRO_SKIP_CORE=1, reusing $OUT/libzenro_mobile.a"
+if [[ "${MARKHOR_SKIP_CORE:-}" == "1" && -f "$OUT/libmarkhor_mobile.a" && -f "$SWIFT_OUT" ]]; then
+  echo "note: MARKHOR_SKIP_CORE=1, reusing $OUT/libmarkhor_mobile.a"
   exit 0
 fi
 
@@ -45,14 +45,14 @@ run_cargo() {
 }
 
 cd "$ROOT"
-run_cargo build --locked -p zenro-mobile --lib --profile "$PROFILE" --target "$TARGET"
-run_cargo build --locked -p zenro-mobile --bin uniffi-bindgen --features bindgen --profile mobile
+run_cargo build --locked -p markhor-mobile --lib --profile "$PROFILE" --target "$TARGET"
+run_cargo build --locked -p markhor-mobile --bin uniffi-bindgen --features bindgen --profile mobile
 
-LIB="$ROOT/target/$TARGET/$PROFILE/libzenro_mobile.a"
-cp -p "$LIB" "$OUT/libzenro_mobile.a"
+LIB="$ROOT/target/$TARGET/$PROFILE/libmarkhor_mobile.a"
+cp -p "$LIB" "$OUT/libmarkhor_mobile.a"
 
 GEN="$OUT/gen"
 "$ROOT/target/mobile/uniffi-bindgen" generate --library "$LIB" --language swift --out-dir "$GEN" >/dev/null
-cp "$GEN/zenro_coreFFI.h" "$OUT/include/zenro_coreFFI.h"
-cp "$GEN/zenro_coreFFI.modulemap" "$OUT/include/module.modulemap"
-cmp -s "$GEN/zenro_core.swift" "$SWIFT_OUT" || cp "$GEN/zenro_core.swift" "$SWIFT_OUT"
+cp "$GEN/markhor_coreFFI.h" "$OUT/include/markhor_coreFFI.h"
+cp "$GEN/markhor_coreFFI.modulemap" "$OUT/include/module.modulemap"
+cmp -s "$GEN/markhor_core.swift" "$SWIFT_OUT" || cp "$GEN/markhor_core.swift" "$SWIFT_OUT"

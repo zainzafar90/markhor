@@ -79,11 +79,11 @@ fn the_environment_is_read_after_the_arguments_and_stops_at_the_gap() {
         2,
         "/usr/bin/node",
         &["node", "server.js"],
-        &["PATH=/bin", "ZENRO_ORIGIN=chat-1"],
+        &["PATH=/bin", "MARKHOR_ORIGIN=chat-1"],
     );
     let environment = procargs_environment(&buffer).unwrap();
 
-    assert_eq!(environment, b"PATH=/bin\0ZENRO_ORIGIN=chat-1\0");
+    assert_eq!(environment, b"PATH=/bin\0MARKHOR_ORIGIN=chat-1\0");
     assert_eq!(origin_in(&environment).as_deref(), Some("chat-1"));
 }
 
@@ -111,8 +111,8 @@ fn a_truncated_procargs_buffer_gives_no_environment() {
 
 #[test]
 fn the_origin_marker_must_match_the_name_exactly() {
-    assert_eq!(origin_in(b"A=1\0ZENRO_ORIGIN=\0"), None);
-    assert_eq!(origin_in(b"XZENRO_ORIGIN=a\0"), None);
-    assert_eq!(origin_in(b"ZENRO_ORIGIN_X=a\0"), None);
+    assert_eq!(origin_in(b"A=1\0MARKHOR_ORIGIN=\0"), None);
+    assert_eq!(origin_in(b"XMARKHOR_ORIGIN=a\0"), None);
+    assert_eq!(origin_in(b"MARKHOR_ORIGIN_X=a\0"), None);
     assert_eq!(origin_in(b"A=1\0"), None);
 }

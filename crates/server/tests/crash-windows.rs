@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::command::CommandStatus;
 
 use support::control::{reached, starts_of};
 use support::flow::{

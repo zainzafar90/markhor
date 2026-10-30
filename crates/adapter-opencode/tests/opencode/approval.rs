@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 use serde_json::{Value, json};
 use tokio::sync::mpsc::error::TryRecvError;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts, next_event};
 
@@ -89,7 +89,7 @@ async fn allow_replies_once() {
 async fn deny_replies_reject_with_a_message() {
     assert_eq!(
         answered(false).await,
-        [json!({"decision": "reject", "message": "Denied in Zenro"})]
+        [json!({"decision": "reject", "message": "Denied in Markhor"})]
     );
 }
 
@@ -100,7 +100,7 @@ async fn the_watchdog_waits_while_an_approval_is_pending() {
     let silence = Duration::from_secs(1);
 
     let (_adapter, mut handle) = fake.start(
-        zenro_adapter_opencode::Timeouts {
+        markhor_adapter_opencode::Timeouts {
             silence,
             ..timeouts
         },

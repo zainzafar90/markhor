@@ -5,9 +5,9 @@ mod support;
 #[path = "../examples/seed-history/seed-rows.rs"]
 mod seed_rows;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::CommandId;
 use rusqlite::Connection;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::CommandId;
 
 use support::flow::create_conversation;
 use support::rewind::{rewind, shown};

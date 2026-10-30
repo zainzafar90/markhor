@@ -12,18 +12,18 @@ const START_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 15_000;
 const OPEN_URL = /^http:\/\/(127\.0\.0\.1:\d+)\/#token=([0-9a-f]+)$/;
 
-export type ZenroServer = {
+export type MarkhorServer = {
   origin: string;
   token: string;
   pid: number;
   stop(): Promise<void>;
 };
 
-export type Artifacts = { zenro: string; seed: string; sessions: string; webDir: string };
+export type Artifacts = { markhor: string; seed: string; sessions: string; webDir: string };
 
 export function findArtifacts(root: string): Artifacts {
   const artifacts = {
-    zenro: join(root, "target/release/zenro"),
+    markhor: join(root, "target/release/markhor"),
     seed: join(root, "target/release/examples/seed-history"),
     sessions: join(root, "target/release/examples/bench-sessions"),
     webDir: join(root, "apps/web/dist"),
@@ -32,7 +32,7 @@ export function findArtifacts(root: string): Artifacts {
 
   if (missing.length > 0) {
     throw new Error(
-      `missing ${missing.join(", ")}; run: cargo build --release -p zenro-server --bin zenro ` +
+      `missing ${missing.join(", ")}; run: cargo build --release -p markhor-server --bin markhor ` +
         "--example seed-history --example bench-sessions && (cd apps/web && pnpm install && pnpm build)",
     );
   }
@@ -87,7 +87,7 @@ function readOpenUrl(
 ): Promise<[string, string]> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(new Error(`zenro did not print its URL in ${START_TIMEOUT_MS} ms: ${stderrTail()}`));
+      reject(new Error(`markhor did not print its URL in ${START_TIMEOUT_MS} ms: ${stderrTail()}`));
     }, START_TIMEOUT_MS);
     const lines = createInterface({ input: stdout });
 
@@ -101,22 +101,22 @@ function readOpenUrl(
     });
     child.once("exit", (code) => {
       clearTimeout(timer);
-      reject(new Error(`zenro exited with ${code} before serving: ${stderrTail()}`));
+      reject(new Error(`markhor exited with ${code} before serving: ${stderrTail()}`));
     });
   });
 }
 
 /* logLines: info-level stderr lines, kept as they come */
-export async function startZenro(
+export async function startMarkhor(
   artifacts: Artifacts,
   dataDir: string,
   logLines: string[] | null = null,
   env: Readonly<Record<string, string>> = {},
-): Promise<ZenroServer> {
+): Promise<MarkhorServer> {
   const args = ["serve", "--harness", "fake", "--bind", "127.0.0.1:0"];
   const level = logLines === null ? "warn" : "info";
   const child = spawn(
-    artifacts.zenro,
+    artifacts.markhor,
     [...args, "--data-dir", dataDir, "--web-dir", artifacts.webDir],
     { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: level, ...env } },
   );
@@ -143,7 +143,7 @@ export async function startZenro(
     const [origin, token] = await readOpenUrl(child, child.stdout, () => stderr);
 
     if (child.pid === undefined) {
-      throw new Error("zenro is serving but has no pid");
+      throw new Error("markhor is serving but has no pid");
     }
 
     return { origin, token, pid: child.pid, stop };
@@ -153,10 +153,10 @@ export async function startZenro(
   }
 }
 
-/* on dir, else a fresh one; stopped after use; logLines as in startZenro */
+/* on dir, else a fresh one; stopped after use; logLines as in startMarkhor */
 export async function withServer<T>(
   artifacts: Artifacts,
-  use: (server: ZenroServer, dir: string) => Promise<T>,
+  use: (server: MarkhorServer, dir: string) => Promise<T>,
   dir: string | null = null,
   env: Readonly<Record<string, string>> = {},
   logLines: string[] | null = null,
@@ -165,7 +165,7 @@ export async function withServer<T>(
     return withDataDir((fresh) => withServer(artifacts, use, fresh, env, logLines));
   }
 
-  const server = await startZenro(artifacts, dir, logLines, env);
+  const server = await startMarkhor(artifacts, dir, logLines, env);
 
   try {
     return await use(server, dir);

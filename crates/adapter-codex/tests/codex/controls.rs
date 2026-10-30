@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{Adapter, AdapterError};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
 use serde_json::json;
-use zenro_contract::adapter::{Adapter, AdapterError};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 
 use crate::fake_codex::{collect, fake, fast_timeouts};
 

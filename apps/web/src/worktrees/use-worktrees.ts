@@ -1,5 +1,5 @@
 import type { WorktreeList } from "../contract/worktree-contract.ts";
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { worktreesKey } from "../environments/env-query-keys.ts";
 

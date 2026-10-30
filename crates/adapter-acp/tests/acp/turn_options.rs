@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use markhor_adapter_acp::AcpAdapter;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnImage};
+use markhor_contract::run_end::NoticeKind;
 use serde_json::json;
-use zenro_adapter_acp::AcpAdapter;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnImage};
-use zenro_contract::run_end::NoticeKind;
 
 use crate::fake_acp::{FakeAcp, ended, fast, run_to_end, start, text_of};
 

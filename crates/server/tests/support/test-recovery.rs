@@ -2,11 +2,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{CHILD_DIRECTIVE, FakeAdapter, HANG_DIRECTIVE, RECONCILE_DIRECTIVE};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::Value;
-use zenro_adapter_fake::{CHILD_DIRECTIVE, FakeAdapter, HANG_DIRECTIVE, RECONCILE_DIRECTIVE};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
 
 use crate::support::client::Client;
 use crate::support::flow::{WAIT, journal, of_type, send_new, wait_status};

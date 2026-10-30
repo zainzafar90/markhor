@@ -10,7 +10,7 @@ import { pickRecognizer } from "./dictation-source.ts";
 import { changeDictationSettings, useDictationSettings } from "./use-dictation-settings.ts";
 
 export const BROWSER_NOTE =
-  "Off by default. Your browser sends the audio to its own speech service (Chrome sends it to Google). Zenro never receives it.";
+  "Off by default. Your browser sends the audio to its own speech service (Chrome sends it to Google). Markhor never receives it.";
 
 /* per device; a phone uses its keyboard mic instead */
 export function DictationSettingsPanel(): ReactElement | null {

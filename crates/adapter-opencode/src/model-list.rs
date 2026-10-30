@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::time::Duration;
 
+use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
-use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
-use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::api::success_json;
 use crate::http::Endpoint;

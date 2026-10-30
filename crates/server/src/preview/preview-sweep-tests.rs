@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::preview::SlotState;
+use markhor_contract::preview::SlotState;
 
 use super::test_raw::*;
 use super::test_rig::*;

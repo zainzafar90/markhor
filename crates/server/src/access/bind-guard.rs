@@ -31,7 +31,7 @@ pub fn check_bind(addr: SocketAddr, allow_public: bool) -> Result<(), String> {
 
     Err(format!(
         "refusing to bind {addr}: it is not a loopback, private or Tailscale address, \
-         and Zenro speaks plain HTTP, so the access token would travel unencrypted. \
+         and Markhor speaks plain HTTP, so the access token would travel unencrypted. \
          Bind a private or Tailscale address, or put a TLS proxy in front and pass \
          --allow-public-bind"
     ))

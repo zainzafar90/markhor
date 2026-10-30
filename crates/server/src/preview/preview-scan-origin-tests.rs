@@ -29,7 +29,7 @@ fn env_of(pid: u32, marked: &[(u32, &str)]) -> Option<Vec<u8>> {
     let mut environment = b"PATH=/bin\0".to_vec();
 
     if let Some((_, chat)) = marked.iter().find(|(each, _)| *each == pid) {
-        environment.extend_from_slice(format!("ZENRO_ORIGIN={chat}\0").as_bytes());
+        environment.extend_from_slice(format!("MARKHOR_ORIGIN={chat}\0").as_bytes());
     }
 
     Some(environment)
@@ -69,7 +69,7 @@ fn a_launcher_that_scrubbed_the_environment_lends_its_marker() {
 }
 
 #[test]
-fn the_walk_stops_at_zenro_so_an_outer_chat_is_not_lent_to_everything() {
+fn the_walk_stops_at_markhor_so_an_outer_chat_is_not_lent_to_everything() {
     let table = table(&[(100, OWN, "a"), (OWN, 80, "z"), (80, 1, "c")]);
     let mut origins = Origins::default();
     let mut read = |pid| env_of(pid, &[(80, "outer")]);

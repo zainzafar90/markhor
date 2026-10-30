@@ -5,7 +5,7 @@ import type {
 } from "../contract/question-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 
 export type AnswerOutcome =
   | { kind: "answered"; status: ResolvedQuestionStatus }
@@ -15,7 +15,7 @@ export type AnswerOutcome =
 type AnswerStep = AnswerOutcome | { kind: "retry"; reason: string; delayMs: number };
 
 export type AnswerOptions = {
-  api: Pick<ZenroApi, "answerQuestion">;
+  api: Pick<MarkhorApi, "answerQuestion">;
   sleep(ms: number): Promise<void>;
   maxAttempts?: number;
 };
@@ -70,7 +70,7 @@ export async function sendQuestionAnswer(
     }
 
     reason = step.reason;
-    console.warn("zenro: question answer retry", { questionId, attempt, reason });
+    console.warn("markhor: question answer retry", { questionId, attempt, reason });
 
     if (attempt + 1 < maxAttempts) {
       await options.sleep(step.delayMs);

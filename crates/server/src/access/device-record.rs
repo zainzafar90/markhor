@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use zenro_contract::device::DeviceKind;
+use markhor_contract::device::DeviceKind;
 
 use crate::access::device_capability::{Capabilities, Capability};
 

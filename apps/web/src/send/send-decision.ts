@@ -1,7 +1,7 @@
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 
 export type RefreshTarget = "none" | "conversation" | "conversations";
 

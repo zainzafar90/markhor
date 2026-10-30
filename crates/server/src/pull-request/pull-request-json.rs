@@ -1,5 +1,5 @@
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use serde::{Deserialize, Deserializer};
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use crate::pull_request::failure::failure;
 

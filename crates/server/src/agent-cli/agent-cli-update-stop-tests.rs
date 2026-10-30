@@ -1,8 +1,8 @@
 use std::os::unix::process::CommandExt;
 use std::process::Command;
 
-use zenro_contract::agent_cli::UpdateOutcome;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::UpdateOutcome;
+use markhor_contract::harness::Harness;
 
 use super::interrupted_updates;
 use crate::agent_cli::update_state::Updates;

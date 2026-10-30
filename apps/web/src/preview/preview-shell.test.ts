@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 function withShell(shell: unknown): void {
-  Reflect.set(globalThis, "window", { __zenroShell: shell });
+  Reflect.set(globalThis, "window", { __markhorShell: shell });
 }
 
 test("a browser tab has no preview window to pop out to", () => {

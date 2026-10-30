@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ModelFavourite } from "../contract/model-favourites-contract.ts";

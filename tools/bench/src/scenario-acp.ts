@@ -1,5 +1,5 @@
 import { call, conversationStatuses, sendText, uuidV7 } from "./bench-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { sampleRssKib } from "./bench-server-rss.ts";
 import { repeat, sleep, waitUntil } from "./bench-stats.ts";
 import { withAcpWorld } from "./scenario-acp-world.ts";
@@ -46,12 +46,12 @@ const FAKE_AGENT: ChatAgent = { harness: "fake" };
 const QUICK_AGENT: ChatAgent = { harness: "acp", acp_agent: "quick" };
 const HOLD_AGENT: ChatAgent = { harness: "acp", acp_agent: "hold" };
 
-async function chatOf(server: ZenroServer, cwd: string, agent: ChatAgent): Promise<string> {
+async function chatOf(server: MarkhorServer, cwd: string, agent: ChatAgent): Promise<string> {
   const id = uuidV7();
 
   await call(server, "POST", "/v1/conversations", { conversation_id: id, cwd, ...agent });
 
-  /* the stub reports no mode Zenro can verify, so only full access runs it */
+  /* the stub reports no mode Markhor can verify, so only full access runs it */
   if (agent.harness === "acp") {
     await call(server, "POST", `/v1/conversations/${id}/settings`, {
       permission_mode: "full_access",
@@ -62,7 +62,7 @@ async function chatOf(server: ZenroServer, cwd: string, agent: ChatAgent): Promi
 }
 
 /* from the send to the first reply text a reader could see */
-async function firstDeltaMs(server: ZenroServer, chat: string): Promise<number> {
+async function firstDeltaMs(server: MarkhorServer, chat: string): Promise<number> {
   const started = performance.now();
 
   await sendText(server, chat, "say hello");
@@ -81,7 +81,7 @@ async function firstDeltaMs(server: ZenroServer, chat: string): Promise<number> 
 }
 
 /* every sample is a fresh chat, so each is a first turn */
-async function samples(server: ZenroServer, cwd: string, acp: boolean): Promise<number[]> {
+async function samples(server: MarkhorServer, cwd: string, acp: boolean): Promise<number[]> {
   const agent = acp ? QUICK_AGENT : FAKE_AGENT;
 
   await repeat(WARMUP_RUNS, async () => firstDeltaMs(server, await chatOf(server, cwd, agent)));
@@ -93,7 +93,7 @@ async function samples(server: ZenroServer, cwd: string, acp: boolean): Promise<
   });
 }
 
-async function liveRss(server: ZenroServer, cwd: string): Promise<number> {
+async function liveRss(server: MarkhorServer, cwd: string): Promise<number> {
   const chats: string[] = [];
 
   for (let index = 0; index < LIVE_CHATS; index += 1) {

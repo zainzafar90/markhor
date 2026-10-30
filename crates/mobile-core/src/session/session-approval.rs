@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use zenro_contract::block::BlockKind;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::write::Decision;
+use markhor_contract::block::BlockKind;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::write::Decision;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{AgentKind, ConnectionState};
@@ -15,8 +15,8 @@ use crate::session::session_pinned::{AllowTicket, Pinned, unless_cancelled};
 use crate::wire::wire_api_reads::{self as reads, PAGE_LIMIT};
 use crate::wire::wire_api_writes as writes;
 use crate::wire::wire_result::ApiResult;
-use zenro_contract::ids::ApprovalId;
-use zenro_contract::write::ApprovalReply;
+use markhor_contract::ids::ApprovalId;
+use markhor_contract::write::ApprovalReply;
 
 const NO_TITLE: &str = "Chat";
 

@@ -21,7 +21,7 @@ use crate::session::session_state::State;
 use crate::wire::wire_http::build_client;
 use crate::wire::wire_transport::Transport;
 
-pub const DEMO_ORIGIN: &str = "https://demo.zenro.test";
+pub const DEMO_ORIGIN: &str = "https://demo.markhor.test";
 
 pub struct Options {
     pub user_agent: String,
@@ -126,7 +126,7 @@ impl Session {
 
     pub fn demo(handle: Handle, notifier: Notifier) -> Result<Arc<Self>, CoreError> {
         let options = Options {
-            user_agent: "Zenro demo".to_owned(),
+            user_agent: "Markhor demo".to_owned(),
             cache_dir: String::new(),
             allow_loopback_http: false,
         };
@@ -147,13 +147,13 @@ impl Session {
         state.pairing = Some(Pairing::new(DEMO_ORIGIN.to_owned(), None));
         state.connection = ConnectionState::Connected;
         state.steer = vec![
-            zenro_contract::harness::Harness::Claude,
-            zenro_contract::harness::Harness::Codex,
+            markhor_contract::harness::Harness::Claude,
+            markhor_contract::harness::Harness::Codex,
         ];
         state.harnesses = vec![
-            zenro_contract::harness::Harness::Claude,
-            zenro_contract::harness::Harness::Codex,
-            zenro_contract::harness::Harness::Opencode,
+            markhor_contract::harness::Harness::Claude,
+            markhor_contract::harness::Harness::Codex,
+            markhor_contract::harness::Harness::Opencode,
         ];
 
         Ok(())

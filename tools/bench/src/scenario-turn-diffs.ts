@@ -2,7 +2,7 @@ import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { openRepoChat } from "./bench-project-api.ts";
-import { withServer, type ZenroServer } from "./bench-server.ts";
+import { withServer, type MarkhorServer } from "./bench-server.ts";
 import { playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
 import type { Artifacts } from "./bench-server.ts";
 
@@ -24,7 +24,7 @@ export type TurnDiffsResult = {
   soFar: Timed[];
 };
 
-async function timed(server: ZenroServer, path: string): Promise<Timed> {
+async function timed(server: MarkhorServer, path: string): Promise<Timed> {
   const started = performance.now();
   const response = await fetch(`${server.origin}${path}`, {
     headers: { Authorization: `Bearer ${server.token}` },
@@ -40,7 +40,7 @@ async function timed(server: ZenroServer, path: string): Promise<Timed> {
   return { ms, bytes: Buffer.byteLength(text), body: JSON.parse(text) };
 }
 
-async function many(server: ZenroServer, path: string, reads: number): Promise<Timed[]> {
+async function many(server: MarkhorServer, path: string, reads: number): Promise<Timed[]> {
   const out: Timed[] = [];
 
   for (let read = 0; read < reads; read += 1) {
@@ -79,7 +79,7 @@ function editBlock(path: string): string {
 
 /* every patch once; proves the list's files all have a multi-line patch behind them */
 async function allPatches(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   run: string,
   list: Listed,

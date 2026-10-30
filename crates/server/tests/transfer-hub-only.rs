@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_contract::ids::{ConversationId, TransferId};
 use serde_json::{Value, json};
-use zenro_contract::ids::{ConversationId, TransferId};
 
 use support::client::Client;
 use support::flow::create_conversation;
-use support::hub::{add_peer, device_id, dir, mint, zenro};
+use support::hub::{add_peer, device_id, dir, markhor, mint};
 use support::server::TestServer;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::move_world;
@@ -53,7 +53,7 @@ async fn a_user_device_is_refused_every_move_step_and_told_what_makes_it_the_hub
     let chat = create_conversation(&mac.client()).await;
     let phone = device_client(mac, &mint(mac, "phone", &[]));
     let id = device_id(mac, "phone");
-    let command = format!("zenro device hub {id} on");
+    let command = format!("markhor device hub {id} on");
 
     for (path, status, body) in step_replies(&phone, chat).await {
         assert_eq!(status, 403, "{path}");
@@ -136,10 +136,10 @@ async fn an_existing_device_becomes_the_hub_with_one_command_and_stops_with_anot
 
     assert_eq!(old.post(&probe, &json!({})).await.status, 403);
 
-    zenro(&["device", "hub", &id, "on", "--data-dir", data]).unwrap();
+    markhor(&["device", "hub", &id, "on", "--data-dir", data]).unwrap();
     assert_eq!(old.post(&probe, &json!({})).await.status, 200);
 
-    zenro(&["device", "hub", &id, "off", "--data-dir", data]).unwrap();
+    markhor(&["device", "hub", &id, "off", "--data-dir", data]).unwrap();
     assert_eq!(old.post(&probe, &json!({})).await.status, 403);
 }
 
@@ -160,7 +160,7 @@ async fn a_move_to_a_machine_that_did_not_mark_the_hub_stops_and_says_what_to_ru
         failed["reason"]
             .as_str()
             .unwrap()
-            .contains("zenro device hub"),
+            .contains("markhor device hub"),
         "{failed}"
     );
 }

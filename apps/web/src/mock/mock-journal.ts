@@ -5,7 +5,7 @@ import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts"
 import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { ConversationMode, TitleSource } from "../contract/conversation-contract.ts";
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import type { PendingSwitch } from "../contract/handoff-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ChatMove } from "../contract/transfer-link-contract.ts";
@@ -100,14 +100,14 @@ export type MockJournal = {
   harnesses: readonly Harness[];
   generation: number;
   seq: number;
-  events: ZenroEvent[];
+  events: MarkhorEvent[];
   conversations: Map<string, MockConversation>;
   commands: Map<string, MockCommand>;
   blobs: Map<string, string>;
   uploads: Map<string, MockUpload>;
   approvals: Map<string, MockApproval>;
   questions: Map<string, MockQuestion>;
-  listeners: Set<(event: ZenroEvent) => void>;
+  listeners: Set<(event: MarkhorEvent) => void>;
   workspace: MockWorkspace;
 };
 
@@ -143,11 +143,11 @@ export function emit(
   conversation: MockConversation,
   ids: { runId: string | null; commandId: string | null },
   body: EventBody,
-): ZenroEvent {
+): MarkhorEvent {
   journal.seq += 1;
   conversation.lastActivityAt = nowIso();
 
-  const event: ZenroEvent = {
+  const event: MarkhorEvent = {
     environment_id: journal.environmentId,
     journal_generation: journal.generation,
     seq: journal.seq,

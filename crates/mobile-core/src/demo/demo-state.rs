@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
-use zenro_contract::block::{BlockPage, ConversationSummary};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
-use zenro_contract::project::Project;
-use zenro_contract::todo_list::TodoItem;
-use zenro_contract::turn_diff::TurnSummary;
-use zenro_contract::usage_limits::LimitsReply;
+use markhor_contract::block::{BlockPage, ConversationSummary};
+use markhor_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::project::Project;
+use markhor_contract::todo_list::TodoItem;
+use markhor_contract::turn_diff::TurnSummary;
+use markhor_contract::usage_limits::LimitsReply;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AskKind;
@@ -31,7 +31,7 @@ impl DemoState {
     }
 
     pub fn chat_asking(&self, ask: AskKind, id: &str) -> Option<ConversationId> {
-        use zenro_contract::conversation_outcome::PendingAsk;
+        use markhor_contract::conversation_outcome::PendingAsk;
 
         self.chats
             .iter()

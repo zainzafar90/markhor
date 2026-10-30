@@ -1,5 +1,5 @@
+use markhor_contract::device::{PairClaim, PairedDevice};
 use reqwest::{Client, Response};
-use zenro_contract::device::{PairClaim, PairedDevice};
 
 use crate::ffi::ffi_error::CoreError;
 use crate::pair::pair_link::PairTarget;

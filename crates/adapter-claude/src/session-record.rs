@@ -1,9 +1,9 @@
 use std::fmt;
 
+use markhor_contract::session_import::ImportedRole;
 use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use zenro_contract::session_import::ImportedRole;
 
 /* user records that are not typed prompts */
 const NOT_PROMPTS: &[&str] = &[

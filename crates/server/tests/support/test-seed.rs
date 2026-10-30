@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::time::Duration;
 
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
-use zenro_contract::ids::ConversationId;
 
 pub const MESSAGES: usize = 50_000;
 

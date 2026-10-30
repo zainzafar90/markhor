@@ -4,10 +4,10 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
 use serde_json::{Value, json};
 use tempfile::TempDir;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
 
 use support::agent_crash::{
     AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, run_end, unix_millis,
@@ -87,7 +87,7 @@ impl Rig {
             data: self.data.path(),
             harness: "codex",
             env: (
-                "ZENRO_CODEX_BIN",
+                "MARKHOR_CODEX_BIN",
                 adapter_fixture("adapter-codex", "fake-codex.sh"),
             ),
             extra_env: None,

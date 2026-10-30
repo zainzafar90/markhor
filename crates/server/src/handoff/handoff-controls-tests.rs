@@ -1,5 +1,5 @@
 use super::*;
-use zenro_contract::harness::Harness;
+use markhor_contract::harness::Harness;
 
 fn set(mode: PermissionMode, plan: PlanMode, effort: &str) -> ControlSet {
     ControlSet {

@@ -1,10 +1,10 @@
 use std::time::Duration;
 
+use markhor_adapter_opencode::prompt_message_id;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use serde_json::json;
-use zenro_adapter_opencode::prompt_message_id;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::{NativeSessionId, RunId};
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts, text_of};
 

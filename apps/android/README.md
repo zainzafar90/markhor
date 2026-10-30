@@ -1,4 +1,4 @@
-# Zenro Android
+# Markhor Android
 
 Compose app (minSdk 26, targetSdk 36) on the Rust core (`crates/mobile-core`).
 
@@ -14,5 +14,5 @@ adb shell am start -n local.zenro.mobile/.app.MainActivity
 ```
 
 The `buildCoreDebug` and `buildCoreRelease` tasks run `scripts/android/build-core.sh`; each variant builds the core into `app/build/rustJniLibs/<debug|release>/` (release uses the `mobile-dist` profile).
-`-PzenroSkipCore` reuses the last core build. `ZENRO_ANDROID_ABIS=x86_64` builds one ABI.
+`-PmarkhorSkipCore` reuses the last core build. `MARKHOR_ANDROID_ABIS=x86_64` builds one ABI.
 Colours in `design/R4Tokens.kt` are generated: `node --experimental-strip-types scripts/mobile/gen-tokens.ts`.

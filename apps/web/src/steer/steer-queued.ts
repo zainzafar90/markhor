@@ -1,4 +1,4 @@
-import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 import type { SteerQueued } from "../contract/queue-edit-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
 import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
@@ -30,7 +30,7 @@ function decideSteerReply(result: ApiResult<OkReply>, attempt: number): SendDeci
 
 /* one atomic call: the server moves the row */
 export async function steerQueued(
-  deps: RetryDeps & { api: Pick<ZenroApi, "steerQueued"> },
+  deps: RetryDeps & { api: Pick<MarkhorApi, "steerQueued"> },
   row: QueuedSteer,
   environmentId: string,
 ): Promise<QueuedSteerOutcome> {

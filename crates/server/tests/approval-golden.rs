@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::approval::{ask, decide, wait_approval};
 use support::fixture::{copy_from, fixture};

@@ -1,4 +1,4 @@
-import { failureMessage, type ApiResult } from "./zenro-api.ts";
+import { failureMessage, type ApiResult } from "./markhor-api.ts";
 
 type Unauthorized = { reportUnauthorized: () => void };
 

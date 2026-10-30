@@ -3,8 +3,8 @@ import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import { runFolder, type RunKey } from "./bench-ids.ts";
-import type { ZenroEvent } from "./zenro-event.ts";
-import { parseZenroEvent } from "./zenro-event.ts";
+import type { MarkhorEvent } from "./markhor-event.ts";
+import { parseMarkhorEvent } from "./markhor-event.ts";
 import { parseRunState } from "./run-state-read.ts";
 import type { RunState } from "./run-state.ts";
 
@@ -53,13 +53,13 @@ export async function loadState(dir: string): Promise<RunState | null> {
   return text === null ? null : parseRunState(JSON.parse(text), path);
 }
 
-export async function saveEvents(dir: string, role: string, events: ZenroEvent[]): Promise<void> {
+export async function saveEvents(dir: string, role: string, events: MarkhorEvent[]): Promise<void> {
   const lines = events.map((event) => JSON.stringify(event)).join("\n");
 
   await writeAtomic(join(dir, `events-${role}.jsonl`), lines === "" ? "" : `${lines}\n`);
 }
 
-export async function loadEvents(dir: string, role: string): Promise<ZenroEvent[]> {
+export async function loadEvents(dir: string, role: string): Promise<MarkhorEvent[]> {
   const path = join(dir, `events-${role}.jsonl`);
   const text = await readTextIfExists(path);
 
@@ -70,10 +70,10 @@ export async function loadEvents(dir: string, role: string): Promise<ZenroEvent[
   return text
     .split("\n")
     .filter((line) => line !== "")
-    .map((line, index) => parseZenroEvent(JSON.parse(line), `${path}:${index + 1}`));
+    .map((line, index) => parseMarkhorEvent(JSON.parse(line), `${path}:${index + 1}`));
 }
 
-export type StoredRun = { state: RunState; events: Record<string, ZenroEvent[]> };
+export type StoredRun = { state: RunState; events: Record<string, MarkhorEvent[]> };
 
 export async function loadAllRuns(paths: BenchPaths): Promise<StoredRun[]> {
   const root = join(planDir(paths), "runs");
@@ -98,7 +98,7 @@ export async function loadAllRuns(paths: BenchPaths): Promise<StoredRun[]> {
       continue;
     }
 
-    const events: Record<string, ZenroEvent[]> = {};
+    const events: Record<string, MarkhorEvent[]> = {};
 
     for (const chat of state.chats) {
       events[chat.role] = await loadEvents(join(root, folder), chat.role);

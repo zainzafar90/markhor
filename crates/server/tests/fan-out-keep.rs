@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{ConversationId, GroupId};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{ConversationId, GroupId};
 
 use support::flow::wait_status;
 use support::groups::{Target, body, groups, post_group};
@@ -15,7 +15,7 @@ use support::workspace::{error_code, home, make_repo, open_project, worktrees};
 struct Made {
     server: TestServer,
     repo: std::path::PathBuf,
-    project: zenro_contract::ids::ProjectId,
+    project: markhor_contract::ids::ProjectId,
     group: GroupId,
     chats: Vec<ConversationId>,
 }

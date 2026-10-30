@@ -1,5 +1,5 @@
+use markhor_contract::ids::ConversationId;
 use url::form_urlencoded::Serializer;
-use zenro_contract::ids::ConversationId;
 
 pub fn chat_path(id: ConversationId, tail: &str) -> String {
     format!("/v1/conversations/{id}/{tail}")

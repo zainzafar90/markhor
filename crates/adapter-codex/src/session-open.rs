@@ -1,7 +1,7 @@
+use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::run_end::RunNotice;
 
 use super::{Advance, EffortReset, Session, reject};
 use crate::wire::{initialize_line, text_at};

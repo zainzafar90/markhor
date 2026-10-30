@@ -2,9 +2,9 @@
 
 use std::time::Duration;
 
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::worktree::KeepReason;
-use zenro_contract::worktree_edit::ForceRemove;
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::worktree::KeepReason;
+use markhor_contract::worktree_edit::ForceRemove;
 
 use crate::terminal::pty::Launch;
 use crate::terminal::registry::OpenSpec;
@@ -103,7 +103,7 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
         crate::worktree::rename::rename_branch(
             &world.ctx,
             id,
-            zenro_contract::worktree_edit::RenameBranch {
+            markhor_contract::worktree_edit::RenameBranch {
                 branch: "unsafe".into()
             }
         )

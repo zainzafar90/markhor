@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::ConversationId;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::ConversationId;
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, process_gone, wait_for_text};
 use crate::warm::{parked_then_completed, spawns, warm_fake, warm_request};

@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::session_lines::{
+use markhor_contract::session_lines::{
     HEAD_BYTES, TITLE_TAIL_BYTES, TailWindow, each_line, first_line, head_lines, tail_lines,
 };
-use zenro_contract::session_store::{SessionError, SessionTail};
+use markhor_contract::session_store::{SessionError, SessionTail};
 
 use crate::session_folder::verify_folder;
 use crate::session_list::UNTITLED;

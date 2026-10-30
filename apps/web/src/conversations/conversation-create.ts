@@ -2,7 +2,7 @@ import type { ConversationMode } from "../contract/conversation-contract.ts";
 import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
-import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
+import { describeFailure, type MarkhorApi } from "../api/markhor-api.ts";
 
 export type CreateOutcome =
   | { kind: "created"; reply: ConversationCreatedReply }
@@ -26,7 +26,7 @@ export const PROJECTLESS: ChatPlacement = { projectId: null, mode: null };
 
 /* idempotent by id; retries keep the id */
 export async function createConversation(
-  api: Pick<ZenroApi, "createConversation">,
+  api: Pick<MarkhorApi, "createConversation">,
   conversationId: string,
   harness: Harness | null,
   placement: ChatPlacement = PROJECTLESS,

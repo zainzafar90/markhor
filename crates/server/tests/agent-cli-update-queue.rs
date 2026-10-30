@@ -4,10 +4,10 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{HANG_DIRECTIVE, Point};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::warm::WarmChatsReply;
+use markhor_adapter_fake::{HANG_DIRECTIVE, Point};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::warm::WarmChatsReply;
 
 use support::agent_cli::{finished_update, new_chat};
 use support::agent_update::{slow_success, start, world};

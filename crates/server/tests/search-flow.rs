@@ -2,11 +2,11 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::search::{SearchHitKind, SearchResults};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::search::{SearchHitKind, SearchResults};
 
 use support::client::{Client, HttpReply};
 use support::flow::{create_conversation, send_new, wait_status};

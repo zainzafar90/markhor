@@ -1,17 +1,17 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use markhor_contract::adapter::{AdapterError, TurnRequest};
+use markhor_contract::agent_mcp::TurnSpawn;
+use markhor_contract::chat_settings::Subagents;
 use tokio::process::Child;
-use zenro_contract::adapter::{AdapterError, TurnRequest};
-use zenro_contract::agent_mcp::TurnSpawn;
-use zenro_contract::chat_settings::Subagents;
 
 use crate::group::ProcessGroup;
 use crate::spawn_extras::app_server_command;
 use crate::turn_input::check_images;
 use crate::turn_policy::validate_controls;
 
-pub const BINARY_ENV: &str = "ZENRO_CODEX_BIN";
+pub const BINARY_ENV: &str = "MARKHOR_CODEX_BIN";
 
 const DEFAULT_BINARY: &str = "codex";
 
@@ -131,14 +131,14 @@ pub fn spawn_app_server<S: AsRef<std::ffi::OsStr>>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-    use zenro_contract::chat_settings::Subagents;
-    use zenro_contract::ids::{NativeSessionId, RunId};
+    use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+    use markhor_contract::chat_settings::Subagents;
+    use markhor_contract::ids::{NativeSessionId, RunId};
 
     fn request(resume: bool, session: &str) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
-            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            conversation_id: markhor_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
             cut: None,
             spawn: Default::default(),
@@ -180,8 +180,8 @@ mod tests {
 
     #[test]
     fn only_a_resumed_thread_id_must_be_a_uuid() {
-        let fresh = validate_request(&request(false, "zenro-picked"));
-        let resumed = validate_request(&request(true, "zenro-picked"));
+        let fresh = validate_request(&request(false, "markhor-picked"));
+        let resumed = validate_request(&request(true, "markhor-picked"));
 
         assert!(fresh.is_ok());
         assert!(matches!(resumed, Err(AdapterError::InvalidRequest(_))));

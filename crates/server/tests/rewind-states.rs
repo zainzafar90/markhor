@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::{CutError, TurnEndStatus};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::adapter::{CutError, TurnEndStatus};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{send_new, wait_status};
@@ -81,7 +81,7 @@ async fn a_parked_agent_is_released_before_the_cut_is_stored() {
     let expected = shown(&client, chat).await;
 
     assert_eq!(
-        zenro_contract::adapter::Adapter::warm_chats(&*adapter),
+        markhor_contract::adapter::Adapter::warm_chats(&*adapter),
         vec![chat]
     );
 
@@ -95,7 +95,7 @@ async fn a_parked_agent_is_released_before_the_cut_is_stored() {
     )
     .await;
 
-    assert!(zenro_contract::adapter::Adapter::warm_chats(&*adapter).is_empty());
+    assert!(markhor_contract::adapter::Adapter::warm_chats(&*adapter).is_empty());
     server.stop();
 }
 

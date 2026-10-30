@@ -1,11 +1,11 @@
-use zenro_contract::agent_cli::{AgentCliStatus, SignInState};
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_cli::{AgentCliStatus, SignInState};
+use markhor_contract::harness::Harness;
 
 use super::probe_agent;
 use crate::agent_cli::spec::spec_of;
 use crate::agent_cli::test_rig::{Fakes, claude_body, codex_body};
 
-async fn probe(fakes: &Fakes, harness: Harness) -> zenro_contract::agent_cli::AgentCliView {
+async fn probe(fakes: &Fakes, harness: Harness) -> markhor_contract::agent_cli::AgentCliView {
     let spec = spec_of(harness).unwrap();
 
     probe_agent(

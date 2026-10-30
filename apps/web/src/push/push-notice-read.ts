@@ -8,9 +8,9 @@ const MAX_TEXT = 200;
 /* Safari revokes permission after silent pushes */
 export const FALLBACK_NOTICE: PushNotice = {
   conversationId: "",
-  title: "Zenro",
+  title: "Markhor",
   body: "A chat needs a look",
-  tag: "zenro",
+  tag: "markhor",
 };
 
 function text(value: unknown): string | null {

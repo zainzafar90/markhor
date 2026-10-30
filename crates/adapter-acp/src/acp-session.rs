@@ -1,7 +1,7 @@
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::run_end::RunNotice;
+use markhor_contract::stderr_redact::redact_line;
 use serde_json::{Value, json};
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::run_end::RunNotice;
-use zenro_contract::stderr_redact::redact_line;
 
 use crate::acp_call::{CallError, await_response};
 use crate::acp_init::AgentCaps;
@@ -126,7 +126,7 @@ pub async fn open_session(
     let resume = request.resume.then(|| restore_method(caps));
     let Some(Some(method)) = resume else {
         let lost = resume.map(|_| RunNotice {
-            kind: zenro_contract::run_end::NoticeKind::ContextLost,
+            kind: markhor_contract::run_end::NoticeKind::ContextLost,
             text: NO_RESTORE_TEXT.to_owned(),
         });
 

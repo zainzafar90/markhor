@@ -2,7 +2,7 @@ use sha2::{Digest, Sha256};
 
 use crate::access::token::{random_hex, same_secret};
 
-const PREFIX: &str = "zenro_";
+const PREFIX: &str = "markhor_";
 const ID_BYTES: usize = 6;
 const SECRET_BYTES: usize = 32;
 const CODE_BYTES: usize = 16;
@@ -84,7 +84,7 @@ mod tests {
 
     #[test]
     fn master_tokens_and_junk_are_not_device_tokens() {
-        for text in ["a".repeat(64), "zenro_abc_def".to_owned(), String::new()] {
+        for text in ["a".repeat(64), "markhor_abc_def".to_owned(), String::new()] {
             assert_eq!(device_id_of(&text), None, "{text}");
         }
     }

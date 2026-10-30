@@ -2,11 +2,11 @@
 
 use std::io::Write;
 
-use zenro_contract::session_import::{IMPORT_TAIL, IMPORT_TEXT_CAP, ImportedRole};
-use zenro_contract::session_lines::{
+use markhor_contract::session_import::{IMPORT_TAIL, IMPORT_TEXT_CAP, ImportedRole};
+use markhor_contract::session_lines::{
     LINE_CAP, TailWindow, cap_text, each_line, first_line, head_lines, tail_lines,
 };
-use zenro_contract::session_store::{SessionCursor, is_uuid};
+use markhor_contract::session_store::{SessionCursor, is_uuid};
 
 fn file_with(text: &str) -> tempfile::NamedTempFile {
     let mut file = tempfile::NamedTempFile::new().unwrap();

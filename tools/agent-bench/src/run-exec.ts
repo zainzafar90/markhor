@@ -10,7 +10,7 @@ import { advance, failInfra, newRunState, resumeAction, type RunState } from "./
 import { loadState, readTextIfExists, runDir, saveState } from "./run-store.ts";
 import { gradePatch } from "./task-grade.ts";
 import { prepareBaseRepo } from "./task-repo.ts";
-import { zenroCall } from "./zenro-client.ts";
+import { markhorCall } from "./markhor-client.ts";
 
 function keyOf(context: BenchContext, run: PlannedRun, attempt: number): RunKey {
   return { plan: context.plan.name, task: run.task, arm: run.arm, repeat: run.repeat, attempt };
@@ -140,7 +140,7 @@ async function cleanupCell(context: BenchContext, cell: PlannedRun[]): Promise<v
         }
 
         if (state.arm === "review" && state.chats.some((chat) => chat.role === "reviewer")) {
-          await zenroCall(
+          await markhorCall(
             context.server,
             "POST",
             `/v1/projects/${reviewProjectId(state.runId)}/remove`,

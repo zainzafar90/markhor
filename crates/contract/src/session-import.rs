@@ -39,7 +39,7 @@ pub struct SessionRow {
     /* written recently; advice, not a lock */
     pub maybe_open: bool,
     pub readiness: SessionReadiness,
-    /* set by the server: already a Zenro chat */
+    /* set by the server: already a Markhor chat */
     pub conversation_id: Option<ConversationId>,
 }
 
@@ -97,7 +97,7 @@ pub struct ImportInfo {
     pub shown: u64,
     pub skipped: u64,
     pub imported_at: String,
-    /* the agent's file changed outside Zenro just now */
+    /* the agent's file changed outside Markhor just now */
     pub terminal_active: bool,
 }
 
@@ -105,7 +105,7 @@ pub struct ImportInfo {
 pub struct ImportStatusReply {
     pub environment_id: EnvironmentId,
     pub conversation_id: ConversationId,
-    /* null: born in Zenro */
+    /* null: born in Markhor */
     pub import: Option<ImportInfo>,
 }
 

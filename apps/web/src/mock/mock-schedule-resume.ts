@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { ResumeAtReset } from "../contract/schedule-request-contract.ts";
 import type { ResumeOfferReply, ScheduleTaskReply } from "../contract/schedule-task-contract.ts";

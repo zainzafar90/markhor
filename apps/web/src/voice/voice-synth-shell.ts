@@ -30,9 +30,9 @@ export function parseSpeechEvent(raw: unknown): SpeechEvent {
     }
   }
 
-  console.warn("zenro: unreadable speech message", raw);
+  console.warn("markhor: unreadable speech message", raw);
 
-  return { kind: "failed", message: "Speech sent a message Zenro could not read" };
+  return { kind: "failed", message: "Speech sent a message Markhor could not read" };
 }
 
 function messageOf(error: unknown): string {
@@ -89,7 +89,7 @@ export function shellSynthesizer(shell: ShellSpeech): Synthesizer {
         resume: () => void shell.resume().catch(report),
         cancel() {
           if (finish()) {
-            shell.stop().catch((error: unknown) => console.warn("zenro: speech stop", error));
+            shell.stop().catch((error: unknown) => console.warn("markhor: speech stop", error));
           }
         },
       };

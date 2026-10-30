@@ -1,4 +1,4 @@
-use zenro_contract::adapter::TurnRequest;
+use markhor_contract::adapter::TurnRequest;
 
 use crate::fake_context::{FAKE_WINDOW, compact_script, echo_fill};
 use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
@@ -32,7 +32,11 @@ impl Script {
             let allow = Self::new().text("allowed").completed();
             let deny = Self::new().text("denied").completed();
 
-            return started.approval(["ask-1", "Bash", "touch zenro-approval-test"], allow, deny);
+            return started.approval(
+                ["ask-1", "Bash", "touch markhor-approval-test"],
+                allow,
+                deny,
+            );
         }
 
         if request.text.contains(QUESTION_DIRECTIVE) {

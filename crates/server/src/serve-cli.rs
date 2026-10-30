@@ -2,8 +2,8 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
-use zenro_adapter_fake::Barriers;
-use zenro_contract::harness::Harness;
+use markhor_adapter_fake::Barriers;
+use markhor_contract::harness::Harness;
 
 use crate::access::bind_guard::check_bind;
 use crate::access::cors::allowed_origins;
@@ -17,7 +17,7 @@ use crate::server_start::ServerConfig;
 use crate::terminal::config::TerminalConfig;
 
 #[derive(Debug, Parser)]
-#[command(name = "zenro", version, about = "Zenro server")]
+#[command(name = "markhor", version, about = "Markhor server")]
 pub struct Cli {
     #[command(subcommand)]
     pub command: CliCommand,
@@ -42,7 +42,7 @@ pub struct ServeArgs {
     pub dev_origins: Vec<String>,
     #[arg(
         long = "peer-origin",
-        help = "Repeatable; another Zenro web app allowed to call this server"
+        help = "Repeatable; another Markhor web app allowed to call this server"
     )]
     pub peer_origins: Vec<String>,
     #[arg(
@@ -112,7 +112,7 @@ pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
     match data_dir {
         Some(dir) => Ok(dir),
         None => std::env::var_os("HOME")
-            .map(|home| PathBuf::from(home).join(".zenro"))
+            .map(|home| PathBuf::from(home).join(".markhor"))
             .ok_or_else(|| "HOME is not set; pass --data-dir".to_owned()),
     }
 }

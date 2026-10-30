@@ -1,4 +1,4 @@
-use zenro_server::AgentCliConfig;
+use markhor_server::AgentCliConfig;
 
 pub struct Launch {
     pub allow_public_bind: bool,

@@ -1,4 +1,4 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_codex::{FakeCodex, collect, ended, fake, fast_timeouts, fixtures};
 use crate::steer::{delivered, steer, steered};

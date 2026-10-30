@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Zenro"
+rootProject.name = "Markhor"
 include(":app")

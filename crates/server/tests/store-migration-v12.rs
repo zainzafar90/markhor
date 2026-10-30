@@ -4,12 +4,12 @@ mod support;
 
 use std::ffi::OsStr;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::block::{ConversationList, ConversationSummary};
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::block::{ConversationList, ConversationSummary};
-use zenro_contract::command::CommandStatus;
 
-use support::binary::zenro_cli;
+use support::binary::markhor_cli;
 use support::client::Client;
 use support::flow::{create_conversation, head, send_new, wait_status};
 use support::recovery::database;
@@ -77,7 +77,7 @@ async fn rebuild_restores_journaled_marks() {
         dir.path().as_ref(),
     ];
 
-    assert!(zenro_cli(&args).await.status.success());
+    assert!(markhor_cli(&args).await.status.success());
 
     let server = TestServer::start(dir.path(), adapter);
 

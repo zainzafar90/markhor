@@ -7,12 +7,12 @@ function hasMethods<T>(value: unknown, methods: readonly string[]): value is T {
 }
 
 export function inDesktopApp(): boolean {
-  return Reflect.get(window, "__zenroShell") !== undefined;
+  return Reflect.get(window, "__markhorShell") !== undefined;
 }
 
 /* null in browsers; only the desktop app injects it */
 export function shellPart<T>(name: string, methods: readonly (keyof T & string)[]): T | null {
-  const shell: unknown = Reflect.get(window, "__zenroShell");
+  const shell: unknown = Reflect.get(window, "__markhorShell");
   const part: unknown =
     typeof shell === "object" && shell !== null ? Reflect.get(shell, name) : undefined;
 

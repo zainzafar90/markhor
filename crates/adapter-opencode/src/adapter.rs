@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use tokio::runtime::Handle;
-use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
     TailQuery, TurnHandle, TurnRequest, probe_answer,
 };
-use zenro_contract::agent_commands::{AgentCommand, compact_command};
-use zenro_contract::model_list::ProbedModels;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::agent_commands::{AgentCommand, compact_command};
+use markhor_contract::model_list::ProbedModels;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use tokio::runtime::Handle;
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::fork_boundary::session_tail;
 use crate::history::{Plan, answered, plan, reconcile};

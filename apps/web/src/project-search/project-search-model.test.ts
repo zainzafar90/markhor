@@ -16,7 +16,7 @@ import type { SearchView } from "./project-search-store.ts";
 function results(over: Partial<ProjectSearchResults> = {}): ProjectSearchResults {
   return {
     environment_id: "01920000-0000-7000-8000-00000000e001",
-    root: "/home/zain/projects/zenro",
+    root: "/home/zain/projects/markhor",
     query: "go",
     files: [
       {
@@ -101,15 +101,15 @@ test("a capped answer says refine the search and a partial one says it stopped e
 });
 
 test("the folder label names the folder and the machine", () => {
-  assert.equal(folderLabel("/home/zain/projects/zenro", "vps"), "zenro on vps");
-  assert.equal(folderLabel("/home/zain/projects/zenro/", "Mac"), "zenro on Mac");
+  assert.equal(folderLabel("/home/zain/projects/markhor", "vps"), "markhor on vps");
+  assert.equal(folderLabel("/home/zain/projects/markhor/", "Mac"), "markhor on Mac");
   assert.equal(folderLabel("/", "vps"), "/ on vps");
 });
 
 test("the where label quietly adds indexing only while the folder is being indexed", () => {
   assert.equal(whereLabel(null, "vps"), "vps");
-  assert.equal(whereLabel(results(), "vps"), "zenro on vps");
-  assert.equal(whereLabel(results({ indexing: true }), "vps"), "zenro on vps · indexing");
+  assert.equal(whereLabel(results(), "vps"), "markhor on vps");
+  assert.equal(whereLabel(results({ indexing: true }), "vps"), "markhor on vps · indexing");
 });
 
 test("the insert snippet is path:line in code ticks", () => {

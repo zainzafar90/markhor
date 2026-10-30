@@ -89,7 +89,7 @@ fn roots_replaced_with_filesystem_root_never_manage_descendants() {
 #[tokio::test]
 async fn default_root_resolving_inside_git_is_refused_before_creation() {
     use crate::worktree::add::{AddRequest, add_worktree};
-    use zenro_contract::ids::{ConversationId, ProjectId};
+    use markhor_contract::ids::{ConversationId, ProjectId};
 
     let (_dir, project, _folder) = folders();
 
@@ -99,7 +99,7 @@ async fn default_root_resolving_inside_git_is_refused_before_creation() {
             "-c",
             "user.name=Test",
             "-c",
-            "user.email=test@zenro.invalid",
+            "user.email=test@markhor.invalid",
             "commit",
             "--allow-empty",
             "-qm",
@@ -129,7 +129,7 @@ async fn default_root_resolving_inside_git_is_refused_before_creation() {
     .await;
 
     assert!(
-        matches!(result, Err(error) if error.code() == zenro_contract::reply::ErrorCode::Invalid)
+        matches!(result, Err(error) if error.code() == markhor_contract::reply::ErrorCode::Invalid)
     );
 }
 

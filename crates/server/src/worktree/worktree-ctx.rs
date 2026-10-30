@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use zenro_adapter_fake::Barriers;
+use markhor_adapter_fake::Barriers;
 
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::store::handle::Store;

@@ -5,7 +5,7 @@ import type {
 } from "../contract/approval-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 
 export type DecisionOutcome =
   | { kind: "decided"; status: ResolvedApprovalStatus }
@@ -15,7 +15,7 @@ export type DecisionOutcome =
 type DecisionStep = DecisionOutcome | { kind: "retry"; reason: string; delayMs: number };
 
 export type DecisionOptions = {
-  api: Pick<ZenroApi, "decideApproval">;
+  api: Pick<MarkhorApi, "decideApproval">;
   sleep(ms: number): Promise<void>;
   maxAttempts?: number;
 };
@@ -73,7 +73,7 @@ export async function sendApprovalDecision(
     }
 
     reason = step.reason;
-    console.warn("zenro: approval decision retry", { approvalId, attempt, reason });
+    console.warn("markhor: approval decision retry", { approvalId, attempt, reason });
 
     if (attempt + 1 < maxAttempts) {
       await options.sleep(step.delayMs);

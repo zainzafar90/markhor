@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::block::{BlockKind, ConversationList};
+use markhor_contract::harness::Harness;
 use serde_json::json;
-use zenro_contract::block::{BlockKind, ConversationList};
-use zenro_contract::harness::Harness;
 
 use support::flow::create_conversation;
 use support::handoff::{brief_of, dividers, pick, preview, say, scripted_reply, start, transcript};
@@ -94,7 +94,7 @@ async fn the_brief_leaves_out_tool_output_and_hides_secrets() {
     let chat = create_conversation(&client).await;
 
     agents.claude.push_script(
-        zenro_adapter_fake::Script::new()
+        markhor_adapter_fake::Script::new()
             .session()
             .tool_call("t1", "Bash", r#"{"command":"pnpm test"}"#)
             .tool_result("t1", true, "FAIL huge-private-output\nExit code 1")

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::ids::CommandId;
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_send::run_id;

@@ -23,7 +23,7 @@ export function stageTwentyThreads(): void {
     stop();
   }
 
-  if (!text.includes("zenro-handoff:address-review")) {
+  if (!text.includes("markhor-handoff:address-review")) {
     throw new Error("the hand-off was not staged");
   }
 }

@@ -83,7 +83,7 @@ void initializeMobileToken().then(
     );
   },
   (error) => {
-    root.textContent = `Zenro could not read secure credentials: ${String(error)}. Reopen the app to retry.`;
+    root.textContent = `Markhor could not read secure credentials: ${String(error)}. Reopen the app to retry.`;
     root.setAttribute("role", "alert");
   },
 );

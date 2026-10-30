@@ -1,16 +1,16 @@
+use markhor_adapter_fake::{FakeAdapter, HANG_DIRECTIVE, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::block::{ConversationList, ConversationSummary};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::conversation_outcome::LastRunOutcome;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::{Value, json};
-use zenro_adapter_fake::{FakeAdapter, HANG_DIRECTIVE, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::block::{ConversationList, ConversationSummary};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::conversation_outcome::LastRunOutcome;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::support::client::Client;
 use crate::support::flow::{create_conversation, send_new, wait_status};
 
 /* a client that reads the outcome fields */
-pub const NEW_CLIENT: [(&str, &str); 1] = [("Accept", "application/json; zenro-summary=1")];
+pub const NEW_CLIENT: [(&str, &str); 1] = [("Accept", "application/json; markhor-summary=1")];
 
 pub async fn list_value(client: &Client, headers: &[(&str, &str)]) -> Value {
     client

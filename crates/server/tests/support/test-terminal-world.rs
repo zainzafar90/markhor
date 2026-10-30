@@ -3,13 +3,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, TerminalConfig};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_server::{Adapters, RECONCILE_TIMEOUT, TerminalConfig};
 
 use crate::support::client::Client;
-use crate::support::hub::{dir, zenro};
+use crate::support::hub::{dir, markhor};
 use crate::support::server::TestServer;
 use crate::support::server_launch::Launch;
 use crate::support::terminal::{Shell, Watch};
@@ -26,8 +26,8 @@ pub struct Device {
 
 pub fn device(server: &TestServer, name: &str) -> Device {
     let data_dir = dir(&server.data_dir);
-    let token = zenro(&["device", "add", name, "--data-dir", data_dir]).unwrap();
-    let listed = zenro(&["device", "list", "--data-dir", data_dir]).unwrap();
+    let token = markhor(&["device", "add", name, "--data-dir", data_dir]).unwrap();
+    let listed = markhor(&["device", "list", "--data-dir", data_dir]).unwrap();
     let id = listed
         .lines()
         .find(|line| line.contains(&format!("\t{name}\t")))
@@ -56,7 +56,7 @@ pub fn terminal_client(server: &TestServer) -> Client {
 pub fn switch(server: &TestServer, device: &Device, state: &str) {
     let data_dir = dir(&server.data_dir);
 
-    zenro(&[
+    markhor(&[
         "device",
         "terminal",
         &device.id,

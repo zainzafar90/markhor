@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Point, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Point, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 use support::control::resume;
 use support::flow::{send_new, wait_status};

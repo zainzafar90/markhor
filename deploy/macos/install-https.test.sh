@@ -17,9 +17,9 @@ check() {
 new_sandbox() {
   tmp="$(mktemp -d)"
   export HOME="$tmp/home"
-  mkdir -p "$HOME/.config/zenro" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
-  touch "$tmp/repo/apps/web/dist/index.html" "$tmp/repo/target/release/zenro"
-  chmod +x "$tmp/repo/target/release/zenro"
+  mkdir -p "$HOME/.config/markhor" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
+  touch "$tmp/repo/apps/web/dist/index.html" "$tmp/repo/target/release/markhor"
+  chmod +x "$tmp/repo/target/release/markhor"
   cp -R "$root/deploy/macos" "$tmp/repo/deploy/macos"
   stub uname 'echo Darwin'
   stub tailscale 'case "$1 $2" in
@@ -37,15 +37,15 @@ command -v jq >/dev/null || { echo "skip: jq is needed"; exit 0; }
 original_path="$PATH"
 
 new_sandbox
-printf 'ZENRO_BIND=100.64.0.1:7420\nZENRO_HARNESS_ARGS=--harness claude\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\n' > "$HOME/.config/markhor/markhor.env"
 dry_run --tailscale-https
-check "https keeps the existing bind" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $tmp/out"
+check "https keeps the existing bind" "grep -qx 'MARKHOR_BIND=100.64.0.1:7420' $tmp/out"
 check "https does not force loopback" "! grep -q '127.0.0.1' $tmp/out"
 PATH="$original_path"
 
 new_sandbox
 dry_run --tailscale-https
-check "fresh https defaults to loopback" "grep -qx 'ZENRO_BIND=127.0.0.1:7420' $tmp/out"
+check "fresh https defaults to loopback" "grep -qx 'MARKHOR_BIND=127.0.0.1:7420' $tmp/out"
 PATH="$original_path"
 
 new_sandbox

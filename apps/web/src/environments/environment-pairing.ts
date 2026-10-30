@@ -98,12 +98,12 @@ export function savePairings(storage: StorageGetter, pairings: readonly Pairing[
     target.setItem(MIRROR_KEY, mirror(pairings));
     return true;
   } catch (error) {
-    console.warn("zenro: paired environments not saved", error);
+    console.warn("markhor: paired environments not saved", error);
     return false;
   }
 }
 
-/* accepts the link zenro serve prints */
+/* accepts the link markhor serve prints */
 export function parsePairingLink(text: string, currentOrigin: string): PairingParse {
   if (inMobileApp()) {
     return { kind: "invalid", reason: MOBILE_PAIRING_DISABLED };

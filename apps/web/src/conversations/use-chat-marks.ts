@@ -1,7 +1,7 @@
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { MarkChange } from "../contract/conversation-marks-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
@@ -41,7 +41,7 @@ export function useChatMarks(): ChatMarker {
       const queryKey = conversationsKey(envKey);
 
       if (!session) {
-        console.warn("zenro: chat mark skipped; server no longer paired", { envKey });
+        console.warn("markhor: chat mark skipped; server no longer paired", { envKey });
         return Promise.resolve(false);
       }
 
@@ -52,7 +52,7 @@ export function useChatMarks(): ChatMarker {
           return true;
         }
 
-        console.warn("zenro: chat mark not saved", {
+        console.warn("markhor: chat mark not saved", {
           mark: change.mark,
           reason: failureMessage(result, session.reportUnauthorized),
         });

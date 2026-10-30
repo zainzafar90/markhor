@@ -1,4 +1,4 @@
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 
 /* allowed: switched on and permitted by the browser */
 export type NoticeContext = {
@@ -11,7 +11,7 @@ export type NoticeContext = {
 export type RunNotice = { conversationId: string; tag: string; title: string; body: string };
 
 /* no error text: banners show on lock screens */
-function noticeBody(event: ZenroEvent): string | null {
+function noticeBody(event: MarkhorEvent): string | null {
   switch (event.type) {
     case "run.ended": {
       if (event.data.status === "interrupted") {
@@ -36,7 +36,7 @@ function noticeBody(event: ZenroEvent): string | null {
 }
 
 /* one banner per chat; a newer one replaces it */
-export function runNotice(event: ZenroEvent, context: NoticeContext): RunNotice | null {
+export function runNotice(event: MarkhorEvent, context: NoticeContext): RunNotice | null {
   const conversationId = event.conversation_id;
 
   if (!context.allowed || conversationId === null) {

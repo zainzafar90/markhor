@@ -14,7 +14,7 @@ const NOTE: Record<NotifyState, string> = {
   on: "When a run finishes, fails or needs you while its chat is out of view.",
   off: "When a run finishes, fails or needs you while its chat is out of view.",
   "needs-https":
-    "Needs a secure address. Open Zenro over Tailscale HTTPS (rerun the installer with --tailscale-https).",
+    "Needs a secure address. Open Markhor over Tailscale HTTPS (rerun the installer with --tailscale-https).",
   blocked: "Blocked in this browser's site settings.",
   unsupported: "This browser can't show notifications.",
 };
@@ -28,7 +28,7 @@ async function permissionFor(current: Permission): Promise<Permission> {
   try {
     return await Notification.requestPermission();
   } catch (error) {
-    console.warn("zenro: notification permission request failed", error);
+    console.warn("markhor: notification permission request failed", error);
     return current;
   }
 }
@@ -46,7 +46,7 @@ export function NotifyToggle(): ReactElement {
     setPermission(granted);
 
     if (!saveNotifyEnabled(deviceStorage(), next)) {
-      console.warn("zenro: notification setting not saved");
+      console.warn("markhor: notification setting not saved");
     }
 
     setEnabled(next);

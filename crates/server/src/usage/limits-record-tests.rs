@@ -1,4 +1,4 @@
-use zenro_contract::usage_limits::LimitWindow;
+use markhor_contract::usage_limits::LimitWindow;
 
 use super::*;
 

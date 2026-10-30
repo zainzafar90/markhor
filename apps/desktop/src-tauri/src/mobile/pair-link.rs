@@ -11,18 +11,18 @@ pub struct PairTarget {
     pub carries_credential: bool,
 }
 
-/* zenro://pair?link=<encoded server link> unwraps to the link */
+/* markhor://pair?link=<encoded server link> unwraps to the link */
 fn inner_link(text: &str) -> Result<String, String> {
     let trimmed = text.trim();
 
-    if !trimmed.to_ascii_lowercase().starts_with("zenro://") {
+    if !trimmed.to_ascii_lowercase().starts_with("markhor://") {
         return Ok(trimmed.to_owned());
     }
 
     let url = Url::parse(trimmed).map_err(|_| "not a link".to_owned())?;
 
     if url.host_str() != Some("pair") {
-        return Err("only zenro://pair links open here".to_owned());
+        return Err("only markhor://pair links open here".to_owned());
     }
 
     url.query_pairs()
@@ -77,7 +77,7 @@ mod tests {
 
     #[test]
     fn the_deep_link_wraps_a_server_link() {
-        let wrapped = "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23token%3Dabc";
+        let wrapped = "markhor://pair?link=https%3A%2F%2Fmac.ts.net%2F%23token%3Dabc";
         let target = parse_pair_target(wrapped);
 
         assert!(target.is_ok_and(|t| t.origin == "https://mac.ts.net" && t.carries_credential));
@@ -97,8 +97,8 @@ mod tests {
     #[test]
     fn other_schemes_and_hosts_are_refused() {
         for text in [
-            "zenro://chat/x",
-            "zenro://pair",
+            "markhor://chat/x",
+            "markhor://pair",
             "file:///etc/passwd",
             "javascript:alert(1)",
             "https://user:pw@host.example/",
@@ -111,9 +111,9 @@ mod tests {
     #[test]
     fn malformed_deep_links_never_echo_credentials() {
         for link in [
-            "zenro://pair?link=BARE_SECRET",
-            "zenro://pair?link=scheme%3ABARE_SECRET",
-            "zenro://pair?link=https%3A%2F%2F%5BBARE_SECRET",
+            "markhor://pair?link=BARE_SECRET",
+            "markhor://pair?link=scheme%3ABARE_SECRET",
+            "markhor://pair?link=https%3A%2F%2F%5BBARE_SECRET",
         ] {
             let error = parse_pair_target(link).unwrap_err();
 

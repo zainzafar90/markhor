@@ -1,6 +1,6 @@
 use std::sync::{Arc, PoisonError, Weak};
 
-use zenro_contract::event::EventEnvelope;
+use markhor_contract::event::EventEnvelope;
 
 use crate::cache::cache_outbox::StoredSend;
 use crate::chat::chat_ctx::ChatCtx;
@@ -9,7 +9,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::session::session_core::Session;
 use crate::wire::wire_result::Failure;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 impl Session {
     pub fn register_chat(&self, ctx: &Arc<ChatCtx>) {

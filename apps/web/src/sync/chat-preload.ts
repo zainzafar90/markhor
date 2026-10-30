@@ -39,7 +39,7 @@ export function createChatPreloader(options: PreloaderOptions): ChatPreloader {
       running.add(next);
       options
         .load(next)
-        .catch((error: unknown) => console.warn("zenro: preload failed", error))
+        .catch((error: unknown) => console.warn("markhor: preload failed", error))
         .finally(() => {
           running.delete(next);
           pump();

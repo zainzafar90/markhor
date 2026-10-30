@@ -1,6 +1,6 @@
 /* shell bridge; the web app stays unchanged */
 (() => {
-  if (window.top !== window || window.__zenroShell || location.protocol === "tauri:") {
+  if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;
   }
 
@@ -8,7 +8,7 @@
     const ipc = window.__TAURI_INTERNALS__;
 
     return ipc
-      ? ipc.invoke(cmd, args).catch((error) => console.warn(`zenro shell: ${cmd} failed`, error))
+      ? ipc.invoke(cmd, args).catch((error) => console.warn(`markhor shell: ${cmd} failed`, error))
       : Promise.resolve();
   };
 
@@ -111,10 +111,10 @@
   /* a preview opens in its own window; only a sign-in address is accepted there */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
-  Object.defineProperty(window, "__zenroShell", { value: shell });
+  Object.defineProperty(window, "__markhorShell", { value: shell });
 
   /* the menu bar item follows this token */
-  const TOKEN_KEY = "zenro.token";
+  const TOKEN_KEY = "markhor.token";
   let sent;
   const report = () => {
     let token = null;

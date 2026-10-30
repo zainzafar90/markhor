@@ -1,4 +1,4 @@
-use zenro_contract::event::{Event, RunEndStatus};
+use markhor_contract::event::{Event, RunEndStatus};
 
 use super::*;
 
@@ -32,7 +32,7 @@ fn lock_screen_titles_never_reveal_stored_user_messages_or_chat_titles() {
         let facts = chat_facts(&conn, id).unwrap().unwrap();
         let notice = push_notice(id, &event, &facts).unwrap();
 
-        assert_eq!(notice.title, "Zenro");
+        assert_eq!(notice.title, "Markhor");
         assert_eq!(notice.body, "Finished");
     }
 }

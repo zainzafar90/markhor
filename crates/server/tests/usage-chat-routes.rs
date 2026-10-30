@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::usage_summary::{ChatUsageReply, UsageSummaryReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::usage_summary::{ChatUsageReply, UsageSummaryReply};
 
 use support::client::Client;
 use support::flow::{send_new, wait_status};

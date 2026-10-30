@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::project_script::{ProjectScripts, ScriptRunStatus, ScriptTrigger};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::project_script::{ProjectScripts, ScriptRunStatus, ScriptTrigger};
 
 use support::script_flow::{ended, runs, script, set_scripts};
 use support::server::TestServer;
@@ -19,7 +19,7 @@ async fn a_worktree_chat_runs_setup_in_its_own_folder_and_shows_the_output() {
     let project = open_project(&client, &repo).await;
     let setup = script(
         "setup",
-        "pwd > ran.txt; echo \"root=$ZENRO_PROJECT_ROOT\"",
+        "pwd > ran.txt; echo \"root=$MARKHOR_PROJECT_ROOT\"",
         30,
     );
 

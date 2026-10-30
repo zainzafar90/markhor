@@ -1,12 +1,12 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
-use zenro_contract::conversation_marks::MarkChange;
+use markhor_contract::conversation_marks::MarkChange;
 
-use crate::ffi::ffi_client::ZenroClient;
+use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_ask::{AnswerInput, ApprovalDetail, QuestionDetail};
 
 #[uniffi::export]
-impl ZenroClient {
+impl MarkhorClient {
     pub async fn approval_detail(
         &self,
         conversation_id: String,

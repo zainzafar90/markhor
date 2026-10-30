@@ -4,10 +4,10 @@ mod support;
 
 use std::ffi::OsStr;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
 use support::schema_undo::undo_v8;
@@ -44,7 +44,7 @@ async fn a_migrated_database_takes_workspaces_and_rebuilds_them() {
         "--data-dir".as_ref(),
         dir.path().as_ref(),
     ];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     assert!(output.status.success(), "{}", text(&output.stderr));
 

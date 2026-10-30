@@ -21,12 +21,12 @@ const ROW: SessionRow = {
   conversation_id: null,
 };
 
-test("a row already in Zenro opens its chat, a bad file is greyed with its reason", () => {
+test("a row already in Markhor opens its chat, a bad file is greyed with its reason", () => {
   const chat = "01920000-0000-7000-8000-00000000c001";
 
   assert.deepEqual(rowState(ROW), { kind: "ready" });
   assert.deepEqual(rowState({ ...ROW, conversation_id: chat }), {
-    kind: "in_zenro",
+    kind: "in_markhor",
     conversationId: chat,
   });
   assert.deepEqual(rowState({ ...ROW, readiness: { state: "unreadable", reason: "bad" } }), {

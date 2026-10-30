@@ -148,7 +148,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       ref={dialog}
       className="onboarding"
       data-step={step}
-      aria-label="Set up Zenro"
+      aria-label="Set up Markhor"
       onKeyDown={onKeyDown}
       onCancel={(event) => event.preventDefault()}
     >

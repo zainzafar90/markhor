@@ -1,10 +1,10 @@
-use zenro_contract::account::{
+use markhor_contract::account::{
     AccountList, AccountReply, AddAccountRequest, RemovedAccount, RenameAccountRequest,
 };
-use zenro_contract::block::{Block, ConversationList};
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
-use zenro_contract::usage_limits::LimitsReply;
+use markhor_contract::block::{Block, ConversationList};
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
+use markhor_contract::usage_limits::LimitsReply;
 
 use super::{FixtureCheck, assert_round_trip};
 

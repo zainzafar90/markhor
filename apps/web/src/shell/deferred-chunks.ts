@@ -9,7 +9,7 @@ function fetchDeferredChunks(): void {
     import("../deck/deck-peek.tsx"),
     import("../find/find-bar.tsx"),
     import("../deck/deck-wall.tsx"),
-  ]).catch((error: unknown) => console.warn("zenro: a deferred chunk failed to load", error));
+  ]).catch((error: unknown) => console.warn("markhor: a deferred chunk failed to load", error));
 }
 
 /* off the first paint; fetched once the page idles */

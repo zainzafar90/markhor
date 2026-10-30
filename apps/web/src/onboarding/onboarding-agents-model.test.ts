@@ -59,7 +59,7 @@ test("a too-old agent names both versions and offers Update", () => {
   assert.deepEqual(row.action, { kind: "update" });
 });
 
-test("a missing agent offers its install command to copy, and Zenro never runs it", () => {
+test("a missing agent offers its install command to copy, and Markhor never runs it", () => {
   const row = rowOf(
     view({
       status: "not_installed",

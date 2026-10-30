@@ -2,13 +2,13 @@
 
 mod support;
 
-use zenro_adapter_fake::{APPROVAL_DIRECTIVE, Barriers, FakeAdapter, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::ids::{ApprovalId, CommandId, ConversationId};
+use markhor_adapter_fake::{APPROVAL_DIRECTIVE, Barriers, FakeAdapter, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::ids::{ApprovalId, CommandId, ConversationId};
 
 use support::approval::{approval_status, ask, decide, resolutions, wait_approval};
-use support::binary::spawn_zenro;
+use support::binary::spawn_markhor;
 use support::client::Client;
 use support::control::starts_of;
 use support::flow::{
@@ -76,7 +76,7 @@ async fn an_in_process_crash_expires_the_pending_approval_at_boot() {
 #[tokio::test]
 async fn kill_9_with_a_pending_approval_expires_it_after_boot() {
     let dir = tempfile::tempdir().unwrap();
-    let mut first = spawn_zenro(dir.path()).await;
+    let mut first = spawn_markhor(dir.path()).await;
     let client = first.client.clone();
     let conversation = create_conversation(&client).await;
     let command = send_new(&client, conversation, &format!("{APPROVAL_DIRECTIVE} go")).await;
@@ -85,7 +85,7 @@ async fn kill_9_with_a_pending_approval_expires_it_after_boot() {
     wait_status(&client, conversation, command, CommandStatus::Running).await;
     first.child.kill().await.unwrap();
 
-    let second = spawn_zenro(dir.path()).await;
+    let second = spawn_markhor(dir.path()).await;
 
     assert_recovered(&second.client, conversation, command, approval_id).await;
 }

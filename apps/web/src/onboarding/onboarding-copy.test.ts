@@ -26,7 +26,7 @@ function pipeline(): { mint: string[]; ssh: string[]; add: string[] } {
 test("the new machine mints its own token and sends it over the ssh it already has to the hub", () => {
   const { mint, ssh } = pipeline();
 
-  assert.deepEqual(mint.slice(0, 3), ["~/.local/bin/zenro", "device", "add"]);
+  assert.deepEqual(mint.slice(0, 3), ["~/.local/bin/markhor", "device", "add"]);
   assert.equal(ssh[0], "ssh");
   assert.equal(ssh.length, 3);
 });
@@ -34,14 +34,14 @@ test("the new machine mints its own token and sends it over the ssh it already h
 test("the remote command is quoted, so the hub expands its own home and installed path", () => {
   const { ssh } = pipeline();
 
-  assert.match(ssh[2] ?? "", /^'~\/\.local\/bin\/zenro peer add .*--data-dir ~\/\.zenro'$/);
+  assert.match(ssh[2] ?? "", /^'~\/\.local\/bin\/markhor peer add .*--data-dir ~\/\.markhor'$/);
 });
 
 test("the hub reads the token from stdin, so no token file is ever created, copied or left behind", () => {
   const { add } = pipeline();
   const command = ADD_MACHINE_STEPS.map((each) => each.command).join("\n");
 
-  assert.deepEqual(add.slice(0, 3), ["~/.local/bin/zenro", "peer", "add"]);
+  assert.deepEqual(add.slice(0, 3), ["~/.local/bin/markhor", "peer", "add"]);
   assert.ok(!add.includes("--token-file"));
   assert.doesNotMatch(command, / > |scp|rm |\.token|umask/);
 });

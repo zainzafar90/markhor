@@ -1,4 +1,4 @@
-use zenro_contract::stderr_redact::{Slot, redact_counted};
+use markhor_contract::stderr_redact::{Slot, redact_counted};
 
 use crate::git::redact::{may_hold_credentials, redact as redact_url};
 use crate::share::redact_embedded::hide_embedded;

@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 
 use support::flow::{create_conversation, wait_status};
 use support::schedule::{

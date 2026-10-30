@@ -1269,6 +1269,157 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
+name = "markhor-adapter-acp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "markhor-adapter-claude"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-adapter-codex"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-adapter-fake"
+version = "0.1.0"
+dependencies = [
+ "markhor-contract",
+ "tokio",
+]
+
+[[package]]
+name = "markhor-adapter-opencode"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-adapter-pi"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "markhor-contract",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-contract"
+version = "0.1.0"
+dependencies = [
+ "base64ct",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-mobile"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "markhor-adapter-fake",
+ "markhor-contract",
+ "markhor-server",
+ "pulldown-cmark",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uniffi",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "markhor-server"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64ct",
+ "clap",
+ "futures",
+ "hyper",
+ "hyper-util",
+ "jiff",
+ "libc",
+ "markhor-adapter-acp",
+ "markhor-adapter-claude",
+ "markhor-adapter-codex",
+ "markhor-adapter-fake",
+ "markhor-adapter-opencode",
+ "markhor-adapter-pi",
+ "markhor-contract",
+ "p256",
+ "rand_core 0.6.4",
+ "regex-automata",
+ "regex-syntax",
+ "reqwest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "web-push-native",
+]
+
+[[package]]
 name = "matchers"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2770,157 +2921,6 @@ dependencies = [
  "quote",
  "syn 3.0.9",
  "synstructure",
-]
-
-[[package]]
-name = "zenro-adapter-acp"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "tempfile",
- "thiserror",
- "tokio",
- "tracing",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-adapter-claude"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-adapter-codex"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-adapter-fake"
-version = "0.1.0"
-dependencies = [
- "tokio",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-adapter-opencode"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-adapter-pi"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
- "zenro-contract",
-]
-
-[[package]]
-name = "zenro-contract"
-version = "0.1.0"
-dependencies = [
- "base64ct",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "zenro-mobile"
-version = "0.1.0"
-dependencies = [
- "futures",
- "pulldown-cmark",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror",
- "tokio",
- "tracing",
- "uniffi",
- "url",
- "uuid",
- "zenro-adapter-fake",
- "zenro-contract",
- "zenro-server",
-]
-
-[[package]]
-name = "zenro-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "base64ct",
- "clap",
- "futures",
- "hyper",
- "hyper-util",
- "jiff",
- "libc",
- "p256",
- "rand_core 0.6.4",
- "regex-automata",
- "regex-syntax",
- "reqwest",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror",
- "tokio",
- "tower-http",
- "tracing",
- "tracing-subscriber",
- "uuid",
- "web-push-native",
- "zenro-adapter-acp",
- "zenro-adapter-claude",
- "zenro-adapter-codex",
- "zenro-adapter-fake",
- "zenro-adapter-opencode",
- "zenro-adapter-pi",
- "zenro-contract",
 ]
 
 [[package]]

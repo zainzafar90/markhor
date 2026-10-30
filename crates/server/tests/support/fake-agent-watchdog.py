@@ -15,7 +15,7 @@ poller = select.poll()
 
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
 
-if registry := os.environ.get("ZENRO_TEST_FAKE_GROUPS"):
+if registry := os.environ.get("MARKHOR_TEST_FAKE_GROUPS"):
     control = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
 
     try:

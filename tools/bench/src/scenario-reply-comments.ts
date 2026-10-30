@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient, type BenchClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep } from "./bench-stats.ts";
 import {
   clearSelection,
@@ -53,7 +53,7 @@ function seedTray(conversation: string): (page: Page) => void {
   return (page) => {
     void page.addInitScript(
       ([key, value]) => window.localStorage.setItem(key ?? "", value ?? ""),
-      [`zenro.reply-comments:${conversation}`, JSON.stringify(rows)],
+      [`markhor.reply-comments:${conversation}`, JSON.stringify(rows)],
     );
   };
 }
@@ -63,7 +63,7 @@ const TEXT = "refactor the queue so retries keep their command id ";
 /* S11's keystroke path with a 20-comment tray above the box */
 export async function trayKeys(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversation: string,
   keystrokes: number,
 ): Promise<KeyPaint[]> {
@@ -92,7 +92,7 @@ export async function trayKeys(
 }
 
 /* a selection stays up while 80 tokens a second stream below it */
-export async function streamMutations(browser: Browser, live: ZenroServer): Promise<number> {
+export async function streamMutations(browser: Browser, live: MarkhorServer): Promise<number> {
   const chat = await createConversation(live, "Reply comments stream");
 
   /* long enough to overflow, so the stream below does not scroll it */

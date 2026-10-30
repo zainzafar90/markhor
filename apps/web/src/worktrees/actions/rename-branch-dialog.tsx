@@ -1,12 +1,12 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { branchProblem, sanitizeBranchName } from "../new-chat/branch-name.ts";
 import { useWorktreeAction } from "./use-worktree-action.ts";
 
-const rename = (api: ZenroApi, worktreeId: string, branch: string) =>
+const rename = (api: MarkhorApi, worktreeId: string, branch: string) =>
   api.renameBranch(worktreeId, branch);
 
 export function RenameBranchDialog(props: {

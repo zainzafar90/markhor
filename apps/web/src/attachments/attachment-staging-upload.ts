@@ -33,7 +33,7 @@ export async function uploadStagedTile(
   if (end.kind === "failed") {
     const id = prepared.body.attachment_id;
 
-    console.warn("zenro: attachment upload failed", { id, reason: end.reason });
+    console.warn("markhor: attachment upload failed", { id, reason: end.reason });
     return tile.finish(false, { kind: "failed", reason: end.reason });
   }
 

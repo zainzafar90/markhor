@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";

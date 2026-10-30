@@ -6,7 +6,7 @@ use support::checkpoint::{rig, row_of, summary_of, turn, write};
 use support::recovery::database;
 use support::workspace::git;
 
-fn skips(dir: &std::path::Path, run: zenro_contract::ids::RunId) -> Vec<(String, String)> {
+fn skips(dir: &std::path::Path, run: markhor_contract::ids::RunId) -> Vec<(String, String)> {
     let conn = database(dir);
     let mut statement = conn
         .prepare(

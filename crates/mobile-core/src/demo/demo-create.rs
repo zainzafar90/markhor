@@ -1,7 +1,7 @@
-use zenro_contract::block::ConversationStatus;
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::write::{ConversationCreatedReply, CreateConversation};
+use markhor_contract::block::ConversationStatus;
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::write::{ConversationCreatedReply, CreateConversation};
 
 use crate::demo::demo_actions::Rejection;
 use crate::demo::demo_ids::at;
@@ -15,7 +15,7 @@ pub fn create(
 ) -> Result<ConversationCreatedReply, Rejection> {
     let harness = body
         .harness
-        .unwrap_or(zenro_contract::harness::Harness::Claude);
+        .unwrap_or(markhor_contract::harness::Harness::Claude);
     let base = state
         .chats
         .first()

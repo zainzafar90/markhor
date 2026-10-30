@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use zenro_contract::ids::WorktreeId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::{WorktreeKind, WorktreeState};
-use zenro_contract::worktree_edit::{ForceRemove, ForceRemoveReply};
+use markhor_contract::ids::WorktreeId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::worktree::{WorktreeKind, WorktreeState};
+use markhor_contract::worktree_edit::{ForceRemove, ForceRemoveReply};
 
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::git::repo::{branch_exists, commit_of};

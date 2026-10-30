@@ -11,14 +11,14 @@ export type TreeArm = { event: "click" | "input"; selector: string; ready: TreeR
 
 declare global {
   interface Window {
-    zenroTreePaint?: Promise<KeyPaint>;
-    zenroTreeTimers?: number;
+    markhorTreePaint?: Promise<KeyPaint>;
+    markhorTreeTimers?: number;
   }
 }
 
 /* runs in the page; must stay self-contained */
 export function armTreePaint({ event, selector, ready }: TreeArm): void {
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!bench) {
     throw new Error("no bench probe");
@@ -45,7 +45,7 @@ export function armTreePaint({ event, selector, ready }: TreeArm): void {
     }
   };
 
-  window.zenroTreePaint = new Promise((resolve, reject) => {
+  window.markhorTreePaint = new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`tree wait timed out: ${ready.kind}`)), 15_000);
     const onEvent = (raised: Event): void => {
       const target = raised.target;
@@ -89,7 +89,7 @@ export function armTreePaint({ event, selector, ready }: TreeArm): void {
 }
 
 export function treePaintResult(): Promise<KeyPaint> {
-  const pending = window.zenroTreePaint;
+  const pending = window.markhorTreePaint;
 
   if (!pending) {
     return Promise.reject(new Error("no tree paint armed"));
@@ -100,7 +100,7 @@ export function treePaintResult(): Promise<KeyPaint> {
 
 /* init script: counts timers whose stack names tree code */
 export function watchTreeTimers(): void {
-  window.zenroTreeTimers = 0;
+  window.markhorTreeTimers = 0;
 
   for (const name of ["setTimeout", "setInterval"]) {
     const native: unknown = Reflect.get(window, name);
@@ -108,7 +108,7 @@ export function watchTreeTimers(): void {
     if (typeof native === "function") {
       Reflect.set(window, name, (...args: unknown[]): unknown => {
         if (new Error().stack?.includes("file-tree")) {
-          window.zenroTreeTimers = (window.zenroTreeTimers ?? 0) + 1;
+          window.markhorTreeTimers = (window.markhorTreeTimers ?? 0) + 1;
         }
 
         return Reflect.apply(native, window, args);
@@ -118,7 +118,7 @@ export function watchTreeTimers(): void {
 }
 
 export function treeBuildMs(): number | null {
-  const entries = performance.getEntriesByName("zenro:file-tree-build");
+  const entries = performance.getEntriesByName("markhor:file-tree-build");
 
   return entries.at(-1)?.duration ?? null;
 }

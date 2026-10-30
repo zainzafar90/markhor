@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Point, Script};
+use markhor_contract::command::CommandStatus;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Point, Script};
-use zenro_contract::command::CommandStatus;
 
 use support::flow::{create_conversation, journal, send_new, wait_status};
 use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};

@@ -1,6 +1,6 @@
-use zenro_contract::git_action::{GitActionKind, GitActionReply, GitPhase, GitPushBody};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_action::{GitActionKind, GitActionReply, GitPhase, GitPushBody};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::branch_guard::settle_branch;
 use crate::git::chat::GitCtx;

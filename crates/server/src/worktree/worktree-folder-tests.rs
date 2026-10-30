@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::worktree_edit::FolderChanged;
 use rusqlite::params;
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::worktree_edit::FolderChanged;
 
 use crate::rebuild::event::replay_event;
 use crate::worktree::folder::change_folder;

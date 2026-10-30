@@ -1,4 +1,4 @@
-use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness};
+use markhor_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness};
 
 /* runs add up; session totals are cumulative */
 pub fn joined(earlier: Usage, later: Usage) -> Usage {
@@ -47,7 +47,7 @@ fn added(earlier: Option<TokenCounts>, later: Option<TokenCounts>) -> Option<Tok
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::usage::UsageScope;
+    use markhor_contract::usage::UsageScope;
 
     fn counts(input: u64, output: u64) -> TokenCounts {
         TokenCounts {

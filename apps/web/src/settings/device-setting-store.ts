@@ -69,7 +69,7 @@ export function writeKey(
 
     return true;
   } catch (error) {
-    console.warn("zenro: setting not saved", key, error);
+    console.warn("markhor: setting not saved", key, error);
 
     return false;
   }

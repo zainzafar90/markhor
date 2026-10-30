@@ -1,6 +1,6 @@
 import type { SseRecord } from "../api/sse-parser.ts";
 import type { SseOutcome } from "../api/sse-reconnect.ts";
-import type { ConnectionState } from "../api/zenro-api.ts";
+import type { ConnectionState } from "../api/markhor-api.ts";
 import { parseJsonText } from "../contract/contract-reader.ts";
 import {
   readOutputChunk,

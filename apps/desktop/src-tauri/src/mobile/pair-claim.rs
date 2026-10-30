@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::device::{PairClaim, PairedDevice};
 use reqwest::{Client, Response, redirect::Policy};
-use zenro_contract::device::{PairClaim, PairedDevice};
 
 use crate::mobile::link::PairTarget;
 use crate::mobile::state::Pairing;

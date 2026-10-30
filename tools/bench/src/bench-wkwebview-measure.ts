@@ -1,6 +1,6 @@
 import { footprintBytes } from "./bench-engine-memory.ts";
 import { atMost, MIB, timing, type Gate } from "./bench-gate-builders.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { percentile, sleep, waitUntil } from "./bench-stats.ts";
 import { launchHost, type WebviewHost } from "./bench-wkwebview-host.ts";
 import { openChatInPage } from "./page-actions.ts";
@@ -34,7 +34,7 @@ async function firstRows(host: WebviewHost): Promise<FirstRows> {
 
   await waitUntil(
     async () => {
-      const rows = await host.evaluate(() => window.zenroFirstRows ?? null, null);
+      const rows = await host.evaluate(() => window.markhorFirstRows ?? null, null);
 
       found = isFirstRows(rows) ? { ms: finite(rows.ms, "first rows"), phase: rows.phase } : null;
 
@@ -53,7 +53,7 @@ async function firstRows(host: WebviewHost): Promise<FirstRows> {
 
 async function coldOpen(
   host: WebviewHost,
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
 ): Promise<FirstRows[]> {
   await host.load(`${server.origin}/?c=${chat}#token=${server.token}`);
@@ -77,7 +77,7 @@ async function coldOpen(
 export async function measureWebview(
   binary: string,
   dir: string,
-  server: ZenroServer,
+  server: MarkhorServer,
   ids: [string, string],
   runs: number,
   switches: number,

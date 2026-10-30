@@ -18,7 +18,7 @@ class PaneBoundary extends Component<BoundaryProps, { failed: boolean }> {
   }
 
   override componentDidCatch(error: Error): void {
-    console.warn("zenro: a pane failed to load", error);
+    console.warn("markhor: a pane failed to load", error);
   }
 
   override render(): ReactNode {

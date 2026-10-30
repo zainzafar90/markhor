@@ -3,9 +3,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use futures::StreamExt;
+use markhor_contract::ids::WorktreeId;
+use markhor_contract::worktree::{Worktree, WorktreeStatus};
 use tokio::sync::Semaphore;
-use zenro_contract::ids::WorktreeId;
-use zenro_contract::worktree::{Worktree, WorktreeStatus};
 
 use crate::worktree::size::SizeCache;
 use crate::worktree::status::{GIT_PARALLEL, status_of, uncommitted_of};

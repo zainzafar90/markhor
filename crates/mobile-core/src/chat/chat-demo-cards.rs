@@ -1,4 +1,4 @@
-use zenro_contract::block::ConversationSummary;
+use markhor_contract::block::ConversationSummary;
 
 use crate::demo::demo_ids::id;
 use crate::ffi::ffi_records_ask::{QuestionChoice, QuestionItem};
@@ -13,7 +13,7 @@ pub fn approval(chat: &ConversationSummary, pending: Option<String>) -> (String,
             conversation_id: chat.conversation_id.to_string(),
             approval_id,
             tool_name: "Bash".to_owned(),
-            summary: "touch zenro-approval-test".to_owned(),
+            summary: "touch markhor-approval-test".to_owned(),
             state: if pending.is_some() {
                 AskState::Pending
             } else {

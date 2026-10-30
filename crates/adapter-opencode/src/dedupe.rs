@@ -1,5 +1,5 @@
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::bus::Kind;
 use crate::normalize::Normalizer;

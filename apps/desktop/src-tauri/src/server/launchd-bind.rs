@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::server::timed::stdout_within;
 use crate::shell::settings::home;
 
-const PLIST: &str = "Library/LaunchAgents/local.zenro.plist";
+const PLIST: &str = "Library/LaunchAgents/local.markhor.plist";
 const PLUTIL_LIMIT: Duration = Duration::from_secs(2);
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
 
@@ -72,7 +72,7 @@ mod tests {
     #[test]
     fn finds_the_tailscale_bind() {
         let list = args(&[
-            "zenro",
+            "markhor",
             "serve",
             "--bind",
             "100.88.1.2:7420",
@@ -89,13 +89,13 @@ mod tests {
     #[test]
     fn defaults_and_unspecified_map_to_loopback() {
         assert_eq!(
-            bind_origin(&args(&["zenro", "serve"])),
+            bind_origin(&args(&["markhor", "serve"])),
             Some("http://127.0.0.1:7420".to_owned())
         );
         assert_eq!(
-            bind_origin(&args(&["zenro", "--bind=0.0.0.0:9000"])),
+            bind_origin(&args(&["markhor", "--bind=0.0.0.0:9000"])),
             Some("http://127.0.0.1:9000".to_owned())
         );
-        assert_eq!(bind_origin(&args(&["zenro", "--bind", "nonsense"])), None);
+        assert_eq!(bind_origin(&args(&["markhor", "--bind", "nonsense"])), None);
     }
 }

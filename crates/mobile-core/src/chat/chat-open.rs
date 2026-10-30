@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::block::{ConversationStatus, ConversationSummary};
+use markhor_contract::event::RunEndStatus;
 use tokio::runtime::Handle;
-use zenro_contract::block::{ConversationStatus, ConversationSummary};
-use zenro_contract::event::RunEndStatus;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo::{self, LAB_ID, streaming_words};

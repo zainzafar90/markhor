@@ -10,7 +10,7 @@ use crate::window::main::{focus_or_open, windows};
 use crate::window::quit::request_quit;
 
 /* S18 and checks: "close@3000,start:7497@5000" */
-const ACTIONS_ENV: &str = "ZENRO_DESKTOP_PROBE_ACTIONS";
+const ACTIONS_ENV: &str = "MARKHOR_DESKTOP_PROBE_ACTIONS";
 
 pub fn epoch_ms() -> u128 {
     SystemTime::now()

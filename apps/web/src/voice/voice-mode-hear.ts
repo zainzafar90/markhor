@@ -119,7 +119,7 @@ export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void
         }
       },
       (error: unknown) => {
-        console.warn("zenro: microphone could not close", error);
+        console.warn("markhor: microphone could not close", error);
 
         if (s.epoch === mine) {
           s.closingMic = null;

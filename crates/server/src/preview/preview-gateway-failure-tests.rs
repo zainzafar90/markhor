@@ -88,7 +88,10 @@ async fn a_dev_server_that_goes_away_reads_stopped_and_a_new_process_on_its_port
 
     assert_eq!(gone.status, 502);
     assert!(gone.body.contains("stopped"));
-    assert_eq!(slots[0].state, zenro_contract::preview::SlotState::Stopped);
+    assert_eq!(
+        slots[0].state,
+        markhor_contract::preview::SlotState::Stopped
+    );
 
     let imposter = tokio::net::TcpListener::bind(addr).await.unwrap();
     let accepted = tokio::spawn(async move { imposter.accept().await.is_ok() });

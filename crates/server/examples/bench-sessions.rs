@@ -11,12 +11,12 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use clap::Parser;
-use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
-use zenro_adapter_codex::CodexAdapter;
-use zenro_adapter_fake::Barriers;
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_server::{
+use markhor_adapter_claude::{ClaudeAdapter, Timeouts};
+use markhor_adapter_codex::CodexAdapter;
+use markhor_adapter_fake::Barriers;
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_server::{
     Adapters, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots, start_server,
 };
 
@@ -101,7 +101,7 @@ async fn run(args: Args) -> Result<serde_json::Value, String> {
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(&dir.join("home"), None)?,
         terminal: TerminalConfig::from_process(false),
-        agent_cli: zenro_server::AgentCliConfig::from_process(),
+        agent_cli: markhor_server::AgentCliConfig::from_process(),
     };
     let server = start_server(config)
         .await

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import { clearToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
 import { useTokenState } from "../auth/use-token-state.ts";
@@ -43,7 +43,7 @@ export function SessionHost(props: {
 }): ReactElement {
   const queryClient = useQueryClient();
   const [token, setToken] = useTokenState(props.mock !== null);
-  const [refused, setRefused] = useState<ReadonlySet<ZenroApi>>(new Set());
+  const [refused, setRefused] = useState<ReadonlySet<MarkhorApi>>(new Set());
   const pairing = usePairings(props.mock === null);
   const peers = useHubPeers(props.mock === null && token.kind === "present");
   const { current, extras } = props;

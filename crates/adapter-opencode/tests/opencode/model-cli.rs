@@ -1,10 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use markhor_adapter_opencode::{OpenCodeAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, ProbeError};
+use markhor_contract::model_list::ModelSource;
 use tempfile::TempDir;
-use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, ProbeError};
-use zenro_contract::model_list::ModelSource;
 
 use crate::fake_opencode::{fast_timeouts, fixtures, process_gone};
 

@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::CommandId;
 use serde_json::{Value, json};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::CommandId;
 
 use support::acp::{AcpWorld, running_run_id};
 use support::approval::{approval_status, decide, wait_approval};
@@ -18,7 +18,7 @@ fn permission(options: &[(&str, &str)]) -> Value {
 
     json!({ "permission": {
         "toolCall": { "toolCallId": "t1", "kind": "execute", "title": "Run it",
-                      "rawInput": { "command": "touch zenro-acp-test" } },
+                      "rawInput": { "command": "touch markhor-acp-test" } },
         "options": options,
     } })
 }
@@ -104,7 +104,7 @@ async fn full_access_still_asks_when_the_agent_offers_no_allow_option() {
 
     assert_eq!(
         approval_status(&client, chat).await,
-        zenro_contract::event::ApprovalStatus::Pending
+        markhor_contract::event::ApprovalStatus::Pending
     );
     assert_eq!(decide(&client, approval, "deny").await.status, 200);
     wait_status(&client, chat, command, CommandStatus::Completed).await;

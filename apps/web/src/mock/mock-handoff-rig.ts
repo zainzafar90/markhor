@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";

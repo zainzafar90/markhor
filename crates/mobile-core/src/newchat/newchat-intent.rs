@@ -2,8 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::ids::{CommandId, ConversationId, EnvironmentId};
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::ids::{CommandId, ConversationId, EnvironmentId};
 
 use crate::cache::cache_outbox::{Phase, StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;

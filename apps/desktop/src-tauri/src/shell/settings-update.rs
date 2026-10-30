@@ -27,7 +27,7 @@ mod tests {
 
     #[test]
     fn parallel_updates_all_land() {
-        let dir = std::env::temp_dir().join(format!("zenro-update-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-update-{}", std::process::id()));
         let path = dir.join(settings::SETTINGS_FILE);
         let workers: Vec<_> = (0..12)
             .map(|index| {
@@ -55,7 +55,7 @@ mod tests {
 
     #[test]
     fn a_refused_change_writes_nothing() {
-        let dir = std::env::temp_dir().join(format!("zenro-update-no-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markhor-update-no-{}", std::process::id()));
         let path = dir.join(settings::SETTINGS_FILE);
         let result: Result<(), String> = update(&path, |_| Err("no".to_owned()));
 

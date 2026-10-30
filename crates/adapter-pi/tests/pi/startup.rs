@@ -1,8 +1,8 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use zenro_adapter_pi::{PiAdapter, PiDirs};
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use markhor_adapter_pi::{PiAdapter, PiDirs};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
 
 use crate::fake_pi::{FakePi, collect, ended, fake, fast_timeouts, fixtures};
 

@@ -3,7 +3,7 @@ import type { Browser } from "playwright";
 import type { BenchClient } from "./bench-browser.ts";
 import type { Results } from "./bench-gates.ts";
 import type { Sizes } from "./bench-options.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { HIGHLIGHT_QUERY, runFind, typeQuery } from "./scenario-find.ts";
 import { runFindStream } from "./scenario-find-stream.ts";
 import { runScroll } from "./scenario-scroll.ts";
@@ -12,7 +12,7 @@ import { runStrip } from "./scenario-strip.ts";
 /* S13 and S14; the stream runs in a fresh chat */
 export async function findScenarios(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   client: BenchClient,
   conversationId: string,
   sizes: Sizes,

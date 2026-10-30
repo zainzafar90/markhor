@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use futures::future::join_all;
-use zenro_contract::block::{ConversationStatus, ConversationSummary};
-use zenro_contract::ids::ConversationId;
+use markhor_contract::block::{ConversationStatus, ConversationSummary};
+use markhor_contract::ids::ConversationId;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ChangeScope;

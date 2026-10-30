@@ -1,6 +1,6 @@
 use crate::fake_codex::{FAKE_THREAD, collect, ended, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::context_window::{COMPACT_COMMAND, Compaction};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::context_window::{COMPACT_COMMAND, Compaction};
 
 #[tokio::test]
 async fn compact_resumes_the_thread_and_starts_codex_compaction_instead_of_a_turn() {
@@ -8,7 +8,7 @@ async fn compact_resumes_the_thread_and_starts_codex_compaction_instead_of_a_tur
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
         images: Vec::new(),
-        native_session_id: zenro_contract::ids::NativeSessionId(FAKE_THREAD.into()),
+        native_session_id: markhor_contract::ids::NativeSessionId(FAKE_THREAD.into()),
         ..fake.request(true, Some("gpt-5.5"))
     };
 

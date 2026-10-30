@@ -1,7 +1,7 @@
 use std::time::Duration;
 
+use markhor_contract::harness::Harness;
 use tokio::sync::watch;
-use zenro_contract::harness::Harness;
 
 use crate::dispatch::run::run_claimed;
 use crate::process::record::{current_process, unfinished_processes};

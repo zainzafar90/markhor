@@ -12,7 +12,7 @@ import {
   worktreeOf,
 } from "./workspace/mock-workspace-seed.ts";
 
-export type VpsProjects = { zenro: string; site: string; notes: string };
+export type VpsProjects = { markhor: string; site: string; notes: string };
 
 const HERO_TURNS: SeedTurn[] = [
   {
@@ -58,14 +58,14 @@ export function seedVpsProjects(api: MockApi, extra: number): VpsProjects {
     });
   }
 
-  const zenro = seedProject(api, {
-    folder: "projects/zenro",
+  const markhor = seedProject(api, {
+    folder: "projects/markhor",
     isGitRepo: true,
     remote: true,
     daysAgo: 1,
   });
   const site = seedProject(api, {
-    folder: "projects/zenro-site",
+    folder: "projects/markhor-site",
     isGitRepo: true,
     remote: false,
     harness: "claude",
@@ -88,7 +88,7 @@ export function seedVpsProjects(api: MockApi, extra: number): VpsProjects {
     ];
   }
 
-  return { zenro, site, notes };
+  return { markhor, site, notes };
 }
 
 const HEAD_MOVE = {
@@ -144,10 +144,10 @@ function heroDiff(api: MockApi, conversationId: string): void {
 }
 
 export function seedVpsWorkspaceChats(api: MockApi, projects: VpsProjects): void {
-  const zenroTree = { projectId: projects.zenro, mode: "worktree" as const };
-  const backups = seedConversation(api, "Encrypted backups to R2", [], null, zenroTree);
-  const spike = seedConversation(api, "Spike: SSE over HTTP/3", [], null, zenroTree);
-  const merged = seedConversation(api, "Rename queue events", [], null, zenroTree);
+  const markhorTree = { projectId: projects.markhor, mode: "worktree" as const };
+  const backups = seedConversation(api, "Encrypted backups to R2", [], null, markhorTree);
+  const spike = seedConversation(api, "Spike: SSE over HTTP/3", [], null, markhorTree);
+  const merged = seedConversation(api, "Rename queue events", [], null, markhorTree);
   const hero = seedConversation(api, "Landing page hero", HERO_TURNS, null, {
     projectId: projects.site,
     mode: "worktree",
@@ -156,7 +156,7 @@ export function seedVpsWorkspaceChats(api: MockApi, projects: VpsProjects): void
   backdateChat(api, backups, 1.2);
   backdateChat(api, merged, 2);
   Object.assign(worktreeOf(api, backups), {
-    pr_url: "https://github.com/zain/zenro/pull/12",
+    pr_url: "https://github.com/zain/markhor/pull/12",
     pr_number: 12,
   });
   Object.assign(worktreeOf(api, merged), { state: "merged", merged: true });
@@ -166,7 +166,7 @@ export function seedVpsWorkspaceChats(api: MockApi, projects: VpsProjects): void
   heroDiff(api, hero);
   api.server.journal.workspace.untracked.push({
     project_id: projects.site,
-    path: "/home/zain/projects/zenro-site/.zenro-worktrees/old-experiment",
+    path: "/home/zain/projects/markhor-site/.zenro-worktrees/old-experiment",
     branch: null,
   });
 }

@@ -83,7 +83,7 @@ async fn hook_path(dir: &Path, name: &str) -> Result<PathBuf, OpError> {
 
     if !output.success || output.stdout.trim().is_empty() {
         return Err(OpError::rejected(
-            zenro_contract::reply::ErrorCode::GitFailed,
+            markhor_contract::reply::ErrorCode::GitFailed,
             "git rev-parse could not resolve the hook path",
         )
         .with_detail(tail(&output.stdout, &output.stderr)));
@@ -97,7 +97,7 @@ fn is_executable(path: &Path) -> Result<bool, OpError> {
         Ok(meta) => Ok(meta.is_file() && meta.permissions().mode() & 0o111 != 0),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
         Err(error) => Err(OpError::rejected(
-            zenro_contract::reply::ErrorCode::GitFailed,
+            markhor_contract::reply::ErrorCode::GitFailed,
             format!("cannot inspect git hook: {error}"),
         )),
     }

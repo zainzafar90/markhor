@@ -1,7 +1,7 @@
+use markhor_contract::adapter::{Adapter, AdapterError, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::project::ReferenceDir;
 use serde_json::{Value, json};
-use zenro_contract::adapter::{Adapter, AdapterError, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::project::ReferenceDir;
 
 use crate::controls::ask_rules;
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fake_with, fast_timeouts};

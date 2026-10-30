@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::client::Client;
 use support::flow::head;
@@ -147,7 +147,7 @@ async fn web_dir_is_served_with_spa_fallback() {
 
     std::fs::write(
         web.path().join("index.html"),
-        "<!doctype html><title>zenro</title>",
+        "<!doctype html><title>markhor</title>",
     )
     .unwrap();
     std::fs::write(web.path().join("app.js"), "console.log(1)").unwrap();
@@ -160,13 +160,19 @@ async fn web_dir_is_served_with_spa_fallback() {
     );
     let client = server.anonymous();
 
-    assert!(client.get("/").await.body.contains("<title>zenro</title>"));
+    assert!(
+        client
+            .get("/")
+            .await
+            .body
+            .contains("<title>markhor</title>")
+    );
     assert!(
         client
             .get("/c/some-conversation")
             .await
             .body
-            .contains("<title>zenro</title>")
+            .contains("<title>markhor</title>")
     );
     assert_eq!(client.get("/app.js").await.body, "console.log(1)");
 

@@ -1,4 +1,4 @@
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { UploadWait } from "../attachments/attachment-staging-restore.ts";
 import { decideSendReply, type RefreshTarget } from "./send-decision.ts";
 import { stateAfter, type OutboxEntry, type PendingSend } from "./send-entry.ts";
@@ -11,7 +11,7 @@ export type OutboxClock = {
 };
 
 export type OutboxOptions = {
-  api: Pick<ZenroApi, "submitCommand">;
+  api: Pick<MarkhorApi, "submitCommand">;
   storage: StorageLike;
   clock: OutboxClock;
   onUnauthorized(): void;

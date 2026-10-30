@@ -166,7 +166,7 @@ pub fn run() {
     let result = mobile::app::run(tauri::generate_context!());
 
     if let Err(error) = result {
-        eprintln!("zenro: {error}");
+        eprintln!("markhor: {error}");
         std::process::exit(1);
     }
 }

@@ -31,7 +31,7 @@ pub fn pi_spelling(raw: &str, home: Option<&Path>) -> Option<String> {
 /* ALLOW, or the denial pi shows the model */
 pub fn verdict(guard: &ReferenceGuard, raw: &str, home: Option<&Path>) -> String {
     let Some(target) = pi_spelling(raw, home) else {
-        return format!("Denied in Zenro: {raw} is a path spelling Zenro cannot check");
+        return format!("Denied in Markhor: {raw} is a path spelling Markhor cannot check");
     };
 
     match guard.guarded_root(&target) {
@@ -40,7 +40,7 @@ pub fn verdict(guard: &ReferenceGuard, raw: &str, home: Option<&Path>) -> String
         Err(error) => {
             tracing::warn!(%error, "cannot inspect a pi write path; denied");
 
-            format!("Denied in Zenro: {raw} could not be checked ({error})")
+            format!("Denied in Markhor: {raw} could not be checked ({error})")
         }
     }
 }
@@ -65,7 +65,7 @@ fn unicode_space(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::project::ReferenceDir;
+    use markhor_contract::project::ReferenceDir;
 
     #[test]
     fn spellings_expand_like_pi() {
@@ -99,7 +99,7 @@ mod tests {
         let guard = ReferenceGuard::new(&work.display().to_string(), &[reference]).unwrap();
 
         assert_eq!(verdict(&guard, "src/a.rs", None), ALLOW);
-        assert!(verdict(&guard, "@../refs/a.rs", None).starts_with("Denied in Zenro"));
+        assert!(verdict(&guard, "@../refs/a.rs", None).starts_with("Denied in Markhor"));
         assert!(verdict(&guard, "~/refs/b.rs", Some(root.path())).starts_with("Denied"));
         assert!(verdict(&guard, "~//refs/b.rs", Some(root.path())).starts_with("Denied"));
         assert!(verdict(&guard, "~/x", None).starts_with("Denied"));

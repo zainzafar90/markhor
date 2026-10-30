@@ -1,4 +1,4 @@
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { EnvironmentSpec } from "./environment-spec.ts";
 
@@ -7,7 +7,7 @@ export type Resolved = { base: AppSession; view: AppSession };
 type Entry = Resolved;
 
 export function createSessionCache() {
-  const entries = new Map<ZenroApi, Entry>();
+  const entries = new Map<MarkhorApi, Entry>();
 
   function viewOf(entry: Entry | undefined, spec: EnvironmentSpec): Entry | null {
     if (!entry) {

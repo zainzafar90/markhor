@@ -106,7 +106,7 @@ export function CloneProjectForm(props: FormProps): ReactElement {
           onChange={(event) => setUrl(event.target.value)}
         />
         <p className="form-hint">
-          Clones with this machine's own git login; Zenro stores no credentials.
+          Clones with this machine's own git login; Markhor stores no credentials.
         </p>
       </div>
       <div className="form-field">

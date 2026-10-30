@@ -10,7 +10,7 @@ import {
 } from "./project-rules.ts";
 
 test("folder names follow the route table pattern", () => {
-  assert.equal(folderNameProblem("zenro-site"), null);
+  assert.equal(folderNameProblem("markhor-site"), null);
   assert.equal(folderNameProblem("a.b_c-1"), null);
   assert.notEqual(folderNameProblem(""), null);
   assert.notEqual(folderNameProblem(".hidden"), null);

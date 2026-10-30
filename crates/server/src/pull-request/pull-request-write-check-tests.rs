@@ -1,4 +1,4 @@
-use zenro_contract::pull_request_conversation::PrSide;
+use markhor_contract::pull_request_conversation::PrSide;
 
 use super::*;
 

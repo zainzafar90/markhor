@@ -3,10 +3,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandKind;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::CommandId;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandKind;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::CommandId;
 
 use crate::adapter_select::Adapters;
 use crate::command::submit::{SubmitContext, submit_command};
@@ -68,7 +68,7 @@ async fn admission_to_a_linked_worktree_refuses_a_main_checkout_operation() {
 
     assert_eq!(
         admitted.unwrap_err().code(),
-        zenro_contract::reply::ErrorCode::GitBusy
+        markhor_contract::reply::ErrorCode::GitBusy
     );
     drop(held);
 }
@@ -77,7 +77,7 @@ async fn admission_to_a_linked_worktree_refuses_a_main_checkout_operation() {
 async fn refused_creation_rolls_back_only_the_unrecorded_folder() {
     use crate::worktree::add::{AddRequest, add_worktree};
     use crate::worktree::config::WorktreeConfig;
-    use zenro_contract::ids::{ConversationId, ProjectId};
+    use markhor_contract::ids::{ConversationId, ProjectId};
 
     let world = world().await;
     let added = add_worktree(AddRequest {

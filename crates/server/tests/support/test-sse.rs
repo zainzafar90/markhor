@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_contract::event::EventEnvelope;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
-use zenro_contract::event::EventEnvelope;
 
 use crate::support::client::Client;
 

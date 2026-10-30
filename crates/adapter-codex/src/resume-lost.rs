@@ -1,4 +1,4 @@
-use zenro_contract::adapter::TurnRequest;
+use markhor_contract::adapter::TurnRequest;
 
 use super::{Advance, Session, reject};
 use crate::wire::{request_line, thread_line};

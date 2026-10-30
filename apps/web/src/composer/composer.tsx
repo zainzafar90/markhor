@@ -84,7 +84,7 @@ export function Composer(props: {
     conversationId: props.conversationId,
     folder: `${props.workspace.summary?.project_id}:${props.workspace.summary?.worktree_id}`,
     offline: connection === "offline",
-    runZenro: (id) => (id === "model" ? openModelPicker() : stash.show()),
+    runMarkhor: (id) => (id === "model" ? openModelPicker() : stash.show()),
   });
   const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);

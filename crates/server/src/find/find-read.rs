@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
+use markhor_contract::chat_find::{ChatFindResults, ordinal_steps};
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
-use zenro_contract::chat_find::{ChatFindResults, ordinal_steps};
-use zenro_contract::ids::ConversationId;
 
 use crate::find::query::FindQuery;
 use crate::find::text::text_counts;

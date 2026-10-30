@@ -1,4 +1,4 @@
-/* a suggestion the person confirms; Zenro never runs it unasked */
+/* a suggestion the person confirms; Markhor never runs it unasked */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Preset {
     pub label: &'static str,

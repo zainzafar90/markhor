@@ -1,5 +1,5 @@
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
-use zenro_contract::ids::CommandId;
+use markhor_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use markhor_contract::ids::CommandId;
 
 /* no attachments, no run or environment guard */
 pub fn text_command(command_id: CommandId, kind: CommandKind, text: String) -> SubmitCommand {

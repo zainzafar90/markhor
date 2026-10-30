@@ -1,7 +1,7 @@
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { EnvironmentInfo } from "../contract/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ConnectionState, StopStream, ZenroApi } from "../api/zenro-api.ts";
+import type { ConnectionState, StopStream, MarkhorApi } from "../api/markhor-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { touchWarm } from "./warm-chats.ts";
@@ -11,17 +11,17 @@ export type SyncConnection = ConnectionState | "connecting";
 export type SyncSnapshot = { connection: SyncConnection; environment: EnvironmentInfo | null };
 
 export type SyncOptions = {
-  api: ZenroApi;
+  api: MarkhorApi;
   onCommandAccepted(commandId: string): void;
   /* null after a reconnect, when anything may have changed */
-  onConversationsChanged(event: ZenroEvent | null): void;
+  onConversationsChanged(event: MarkhorEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
 };
 
 export type SyncSession = ReturnType<typeof createSyncSession>;
 
-const DELTA_TYPES = new Set<ZenroEvent["type"]>([
+const DELTA_TYPES = new Set<MarkhorEvent["type"]>([
   "run.text",
   "run.reasoning",
   "run.usage",
@@ -47,7 +47,7 @@ export function createSyncSession(options: SyncOptions) {
     listeners.forEach((listener) => listener());
   }
 
-  function belongsToJournal(event: ZenroEvent): boolean {
+  function belongsToJournal(event: MarkhorEvent): boolean {
     const environment = snapshot.environment;
 
     return (
@@ -57,7 +57,7 @@ export function createSyncSession(options: SyncOptions) {
     );
   }
 
-  function onEvent(event: ZenroEvent): void {
+  function onEvent(event: MarkhorEvent): void {
     if (!belongsToJournal(event)) {
       void connect();
       return;
@@ -135,7 +135,7 @@ export function createSyncSession(options: SyncOptions) {
       onEvent,
       batch,
       onResync: (reason) => {
-        console.info("zenro: resync required", { reason });
+        console.info("markhor: resync required", { reason });
         void connect();
       },
       onConnection: (connection) => setSnapshot({ connection }),

@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use zenro_contract::event::Event;
-use zenro_contract::ids::ProjectId;
-use zenro_contract::project::{ProjectReply, ReferenceDir, UpdateProject};
+use markhor_contract::event::Event;
+use markhor_contract::ids::ProjectId;
+use markhor_contract::project::{ProjectReply, ReferenceDir, UpdateProject};
 
 use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;

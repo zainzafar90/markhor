@@ -1,8 +1,8 @@
 use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
 
-use zenro_contract::ids::{AttachmentId, TransferId};
-use zenro_contract::transfer_steps::FILE_CHUNK_BYTES;
+use markhor_contract::ids::{AttachmentId, TransferId};
+use markhor_contract::transfer_steps::FILE_CHUNK_BYTES;
 
 use crate::op_error::OpError;
 use crate::transfer::source_lock::transfer_dir;

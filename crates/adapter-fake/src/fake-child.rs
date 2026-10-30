@@ -1,7 +1,7 @@
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 
-use zenro_contract::adapter::AdapterError;
+use markhor_contract::adapter::AdapterError;
 
 pub const CHILD_DIRECTIVE: &str = "[fake:child]";
 

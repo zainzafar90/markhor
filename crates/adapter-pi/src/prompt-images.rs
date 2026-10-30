@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterError, TurnImage};
+use markhor_contract::turn_input::IMAGE_MIMES;
 use serde_json::{Value, json};
-use zenro_contract::adapter::{AdapterError, TurnImage};
-use zenro_contract::turn_input::IMAGE_MIMES;
 
 /* read before spawn: a bad file fails start */
 pub fn prompt_images(images: &[TurnImage]) -> Result<Vec<Value>, AdapterError> {

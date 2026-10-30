@@ -1,4 +1,4 @@
-use zenro_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_facts::PrFailure;
 
 use crate::git::capped::{Flow, Limits};
 use crate::pull_request::diff::{Collector, DiffRead};

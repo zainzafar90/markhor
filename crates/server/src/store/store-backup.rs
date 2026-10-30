@@ -21,7 +21,7 @@ pub fn backup_database(data_dir: &Path, to: &Path) -> Result<BackupReport, Strin
         ));
     }
 
-    let source = open_zenro_source(data_dir)?;
+    let source = open_markhor_source(data_dir)?;
     let temp = temp_path(to)?;
     let written = snapshot_into(&source, &temp).and_then(|()| {
         fs::rename(&temp, to)
@@ -44,9 +44,9 @@ pub fn backup_database(data_dir: &Path, to: &Path) -> Result<BackupReport, Strin
     })
 }
 
-fn open_zenro_source(data_dir: &Path) -> Result<Connection, String> {
+fn open_markhor_source(data_dir: &Path) -> Result<Connection, String> {
     let path = data_dir.join(DATABASE_FILE);
-    let missing = format!("{} holds no zenro database", data_dir.display());
+    let missing = format!("{} holds no markhor database", data_dir.display());
 
     if !path.is_file() {
         return Err(missing);

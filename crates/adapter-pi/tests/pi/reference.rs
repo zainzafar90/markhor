@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::project::ReferenceDir;
 
 use crate::fake_pi::{FakePi, collect, ended, fake, fast_timeouts};
 
@@ -40,7 +40,7 @@ async fn writes_into_a_reference_folder_are_denied_through_the_guard() {
 
     assert_eq!(replies[0]["id"], "g1");
     assert!(
-        denied.starts_with("Denied in Zenro: ../refs/a.rs"),
+        denied.starts_with("Denied in Markhor: ../refs/a.rs"),
         "{denied}"
     );
     assert_eq!(replies[1]["id"], "g2");
@@ -52,13 +52,13 @@ async fn writes_into_a_reference_folder_are_denied_through_the_guard() {
 
     assert!(
         fake.logged("extension.ts")
-            .contains("zenro.reference-write")
+            .contains("markhor.reference-write")
     );
     assert!(!guard.exists(), "guard folder removed after the turn");
     assert!(
         events.iter().any(|event| matches!(
             event,
-            AdapterEvent::ToolResult { is_error: true, output, .. } if output == "Denied in Zenro"
+            AdapterEvent::ToolResult { is_error: true, output, .. } if output == "Denied in Markhor"
         )),
         "pi's blocked write is reported"
     );
@@ -76,7 +76,7 @@ async fn a_guard_pi_did_not_load_stops_the_turn_before_the_prompt() {
         [AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some(
-                "pi did not load Zenro's reference guard, so reference folders would be writable"
+                "pi did not load Markhor's reference guard, so reference folders would be writable"
                     .into()
             ),
         }]

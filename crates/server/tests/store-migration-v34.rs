@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use rusqlite::Connection;
 use support::recovery::database;
 use support::server::TestServer;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 fn table_count(conn: &Connection) -> i64 {
     conn.query_row(

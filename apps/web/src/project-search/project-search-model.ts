@@ -24,7 +24,7 @@ export function insertSnippet(hit: FlatHit): string {
   return `\`${refLabel({ path: hit.path, line: hit.line, endLine: null, column: null })}\``;
 }
 
-/* "zenro on vps": the folder and the machine that answered */
+/* "markhor on vps": the folder and the machine that answered */
 export function folderLabel(root: string, machine: string): string {
   const name = root.split("/").filter(Boolean).at(-1) ?? "/";
 

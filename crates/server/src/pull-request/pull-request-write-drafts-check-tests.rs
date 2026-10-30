@@ -1,5 +1,5 @@
-use zenro_contract::pull_request_conversation::PrSide;
-use zenro_contract::pull_request_write::{PrLineComment, PrVerdict};
+use markhor_contract::pull_request_conversation::PrSide;
+use markhor_contract::pull_request_write::{PrLineComment, PrVerdict};
 
 use super::*;
 

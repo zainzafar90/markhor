@@ -1,4 +1,4 @@
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import type { FileWriteReply, FileWriteRequest } from "../contract/file-write-contract.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 

@@ -1,4 +1,4 @@
-use zenro_contract::unix_time::unix_millis;
+use markhor_contract::unix_time::unix_millis;
 
 /* UTC "Z" stamps only, whole seconds */
 pub fn parse_iso(text: &str) -> Option<i64> {
@@ -17,7 +17,7 @@ pub fn duration_ms(start: &str, end: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::usage_limits::rfc3339_from_unix;
+    use markhor_contract::usage_limits::rfc3339_from_unix;
 
     use super::*;
 

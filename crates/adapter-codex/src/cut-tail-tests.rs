@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::adapter::{CutError, TailQuery};
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_contract::adapter::{CutError, TailQuery};
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 use super::{resolve_tail, turn_sent_by_run};
 

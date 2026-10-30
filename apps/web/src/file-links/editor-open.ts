@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 import type { CopyResult } from "../markdown/markdown-copy.ts";
 import type { SettingStorage } from "../settings/device-storage.ts";

@@ -45,7 +45,7 @@ fn parse_chats(text: &str) -> Result<[String; 2], String> {
 
     match ids.as_slice() {
         [a, b] if is_chat_id(a) && is_chat_id(b) => Ok([(*a).to_owned(), (*b).to_owned()]),
-        _ => Err("ZENRO_CHATS must be two conversation ids, comma separated".to_owned()),
+        _ => Err("MARKHOR_CHATS must be two conversation ids, comma separated".to_owned()),
     }
 }
 
@@ -53,17 +53,17 @@ fn parse_base_url(text: &str) -> Result<String, String> {
     let trimmed = text.trim_end_matches('/');
 
     if !trimmed.starts_with("http://") {
-        return Err("ZENRO_URL must be an http:// origin (the spike has no TLS)".to_owned());
+        return Err("MARKHOR_URL must be an http:// origin (the spike has no TLS)".to_owned());
     }
 
     Ok(trimmed.to_owned())
 }
 
 pub fn load() -> Result<Config, String> {
-    let token = required("ZENRO_TOKEN")?;
+    let token = required("MARKHOR_TOKEN")?;
 
     if token.is_empty() || !token.chars().all(|c| c.is_ascii_alphanumeric()) {
-        return Err("ZENRO_TOKEN must be non-empty and alphanumeric".to_owned());
+        return Err("MARKHOR_TOKEN must be non-empty and alphanumeric".to_owned());
     }
 
     let run_seconds = match env::var("SPIKE_SECONDS") {
@@ -74,9 +74,9 @@ pub fn load() -> Result<Config, String> {
     };
 
     Ok(Config {
-        base_url: parse_base_url(&required("ZENRO_URL")?)?,
+        base_url: parse_base_url(&required("MARKHOR_URL")?)?,
         token,
-        chats: parse_chats(&required("ZENRO_CHATS")?)?,
+        chats: parse_chats(&required("MARKHOR_CHATS")?)?,
         script: parse_script(&env::var("SPIKE_SCRIPT").unwrap_or_default())?,
         run_seconds,
     })

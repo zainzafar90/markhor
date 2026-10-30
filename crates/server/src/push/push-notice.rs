@@ -1,6 +1,6 @@
+use markhor_contract::event::{Event, RunEndStatus};
+use markhor_contract::ids::ConversationId;
 use serde::Serialize;
-use zenro_contract::event::{Event, RunEndStatus};
-use zenro_contract::ids::ConversationId;
 
 const TOOL_CHARS: usize = 40;
 
@@ -58,7 +58,7 @@ pub fn push_notice(
 
     Some(PushNotice {
         conversation_id,
-        title: "Zenro".to_owned(),
+        title: "Markhor".to_owned(),
         body,
         tag: format!("zenro:{conversation_id}"),
     })

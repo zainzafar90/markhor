@@ -43,9 +43,9 @@ export function TokenScreen(props: {
   return (
     <main className="token-screen">
       <form className="token-card" onSubmit={submit}>
-        <h1>Connect to Zenro</h1>
+        <h1>Connect to Markhor</h1>
         <p>
-          Open the link <code>zenro serve</code> printed, or paste that link or its token here.
+          Open the link <code>markhor serve</code> printed, or paste that link or its token here.
         </p>
         {reason && (
           <p className="token-error" role="alert">

@@ -4,10 +4,10 @@ mod support;
 
 use std::path::{Path, PathBuf};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::git::PublishReply;
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::git::PublishReply;
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::flow::{journal, of_type};

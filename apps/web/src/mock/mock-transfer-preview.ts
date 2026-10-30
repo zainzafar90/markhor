@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { PreviewTransferRequest } from "../contract/transfer-contract.ts";
 import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
 import { sameMachine } from "../contract/transfer-machine-contract.ts";

@@ -99,7 +99,7 @@ export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCach
       try {
         await write(port);
       } catch (error) {
-        console.warn(`zenro: snapshot ${what} failed`, error);
+        console.warn(`markhor: snapshot ${what} failed`, error);
       }
     });
 
@@ -129,10 +129,10 @@ export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCach
         return parsed.value;
       }
 
-      console.warn("zenro: dropping an unreadable snapshot", parsed.error);
+      console.warn("markhor: dropping an unreadable snapshot", parsed.error);
       void enqueue("drop", (live) => live.remove([key]));
     } catch (error) {
-      console.warn("zenro: snapshot read failed", error);
+      console.warn("markhor: snapshot read failed", error);
     }
 
     return null;

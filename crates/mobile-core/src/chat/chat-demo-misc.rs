@@ -1,5 +1,5 @@
-use zenro_contract::attachment::{MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_NAME_CHARS};
-use zenro_contract::ids::AttachmentId;
+use markhor_contract::attachment::{MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_NAME_CHARS};
+use markhor_contract::ids::AttachmentId;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::ToolDetail;
@@ -13,7 +13,7 @@ pub fn demo_tool_detail(key: &str) -> Result<ToolDetail, CoreError> {
 
     Ok(ToolDetail {
         name: "Bash".to_owned(),
-        input: "cargo test -p zenro-ui".to_owned(),
+        input: "cargo test -p markhor-ui".to_owned(),
         output: Some(
             if failed {
                 "test theme::toggle ... FAILED"

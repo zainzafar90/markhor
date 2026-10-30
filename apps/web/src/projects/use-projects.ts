@@ -1,7 +1,7 @@
 import { keepPreviousData } from "@tanstack/react-query";
 
 import type { Project } from "../contract/project-contract.ts";
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { projectsKey } from "../environments/env-query-keys.ts";
 

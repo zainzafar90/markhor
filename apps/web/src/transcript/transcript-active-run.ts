@@ -1,5 +1,5 @@
 import type { Block, BlockPage } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
 
@@ -8,7 +8,7 @@ export type RunTracker = {
   clock: RunClock;
   trackBlocks(changed: readonly Block[]): void;
   trackPage(page: BlockPage): void;
-  trackEvent(event: ZenroEvent, changed: readonly Block[]): void;
+  trackEvent(event: MarkhorEvent, changed: readonly Block[]): void;
   activeRunId(blocks: BlockIndex): string | null;
   clear(): void;
 };

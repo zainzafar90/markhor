@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import { sendApprovalDecision } from "../approvals/approval-decision.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { Decision } from "../contract/approval-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey, conversationsKey } from "../environments/env-query-keys.ts";

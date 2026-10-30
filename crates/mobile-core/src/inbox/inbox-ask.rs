@@ -1,6 +1,6 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::question::QuestionStatus;
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::question::QuestionStatus;
 
 use crate::ffi::ffi_records_ask::AllowBlock;
 

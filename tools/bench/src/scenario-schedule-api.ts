@@ -1,5 +1,5 @@
 import { call, createConversation, uuidV7 } from "./bench-api.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 export type TaskSpec = {
   name: string;
@@ -8,7 +8,7 @@ export type TaskSpec = {
   enabled: boolean;
 };
 
-export async function createTask(server: ZenroServer, spec: TaskSpec): Promise<string> {
+export async function createTask(server: MarkhorServer, spec: TaskSpec): Promise<string> {
   const id = uuidV7();
 
   await call(server, "POST", "/v1/schedule/tasks", {
@@ -24,11 +24,11 @@ export async function createTask(server: ZenroServer, spec: TaskSpec): Promise<s
   return id;
 }
 
-export async function newChat(server: ZenroServer, title: string): Promise<string> {
+export async function newChat(server: MarkhorServer, title: string): Promise<string> {
   return createConversation(server, title);
 }
 
-export async function newestState(server: ZenroServer, task: string): Promise<string | null> {
+export async function newestState(server: MarkhorServer, task: string): Promise<string | null> {
   const reply = await call(server, "GET", `/v1/schedule/tasks/${task}/runs?limit=1`);
   const runs = typeof reply === "object" && reply !== null && "runs" in reply ? reply.runs : null;
 

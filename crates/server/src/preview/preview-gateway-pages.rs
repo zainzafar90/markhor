@@ -4,8 +4,9 @@ use axum::response::Response;
 
 /* fixed text; never echo the request */
 fn page(status: StatusCode, message: &'static str) -> Response<Body> {
-    let html =
-        format!("<!doctype html><meta charset=utf-8><title>Zenro preview</title><p>{message}</p>");
+    let html = format!(
+        "<!doctype html><meta charset=utf-8><title>Markhor preview</title><p>{message}</p>"
+    );
     let mut response = Response::new(Body::from(html));
 
     *response.status_mut() = status;
@@ -39,14 +40,14 @@ fn harden(response: &mut Response<Body>) {
 pub fn signed_out() -> Response<Body> {
     page(
         StatusCode::UNAUTHORIZED,
-        "This preview needs a fresh sign-in. Reload it from Zenro.",
+        "This preview needs a fresh sign-in. Reload it from Markhor.",
     )
 }
 
 pub fn stopped() -> Response<Body> {
     page(
         StatusCode::BAD_GATEWAY,
-        "The dev server stopped. Press Retry in Zenro.",
+        "The dev server stopped. Press Retry in Markhor.",
     )
 }
 

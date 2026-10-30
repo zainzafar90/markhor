@@ -29,7 +29,12 @@ function keysFor(server: string, chat: string): string[] {
 }
 
 test("every record a server's chats leave on the device is named, and no other server's", () => {
-  const all = [...keysFor(MAC, MAC_CHAT), ...keysFor(VPS, VPS_CHAT), "zenro.token", "zenro.theme"];
+  const all = [
+    ...keysFor(MAC, MAC_CHAT),
+    ...keysFor(VPS, VPS_CHAT),
+    "markhor.token",
+    "markhor.theme",
+  ];
 
   assert.deepEqual(serverKeys(all, MAC, [MAC_CHAT]).toSorted(), keysFor(MAC, MAC_CHAT).toSorted());
   assert.deepEqual(serverKeys(all, VPS, [VPS_CHAT]).toSorted(), keysFor(VPS, VPS_CHAT).toSorted());

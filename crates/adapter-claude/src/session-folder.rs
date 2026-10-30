@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use zenro_contract::session_store::{SessionError, same_folder};
+use markhor_contract::session_store::{SessionError, same_folder};
 
 pub fn verify_folder(recorded: Option<&str>, folders: &[PathBuf]) -> Result<(), SessionError> {
     let cwd = recorded

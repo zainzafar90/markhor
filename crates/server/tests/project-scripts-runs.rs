@@ -4,10 +4,10 @@ mod support;
 
 use std::time::{Duration, Instant};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::{ConversationId, ScriptRunId};
+use markhor_contract::project_script::{ScriptRunReply, ScriptRunStatus, ScriptTrigger};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::{ConversationId, ScriptRunId};
-use zenro_contract::project_script::{ScriptRunReply, ScriptRunStatus, ScriptTrigger};
 
 use support::client::Client;
 use support::script_flow::{ended, printed, script, set_scripts, start};

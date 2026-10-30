@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use zenro_contract::worktree::{KeepReason, RemoveOutcome};
-use zenro_contract::worktree_edit::ForceRemove;
+use markhor_contract::worktree::{KeepReason, RemoveOutcome};
+use markhor_contract::worktree_edit::ForceRemove;
 
 use crate::worktree::force::force_remove;
 use crate::worktree::guards::Rules;

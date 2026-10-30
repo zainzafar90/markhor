@@ -40,7 +40,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
       <SidebarRail {...rail} className="sidebar-rail" />
       <nav className="sidebar" aria-label="Chats">
         <div className="sidebar-head">
-          <span className="brand">Zenro</span>
+          <span className="brand">Markhor</span>
           <ConnectionDot />
           <SidebarRail {...rail} className="drawer-modes" />
         </div>

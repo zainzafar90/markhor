@@ -4,10 +4,10 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::{AttachmentId, ConversationId};
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpStream;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::{AttachmentId, ConversationId};
 
 use support::attachment::{CHUNK, PNG, create, new_body, put_chunk};
 use support::client::Client;

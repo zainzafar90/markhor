@@ -1,11 +1,11 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::terminal::{EndReason, TerminalInfo};
 use tokio::process::Child;
 use tokio::sync::watch;
 use tokio::time::Instant;
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::terminal::{EndReason, TerminalInfo};
 
 use crate::sync::poison_lock::lock;
 use crate::terminal::end::attached_groups;

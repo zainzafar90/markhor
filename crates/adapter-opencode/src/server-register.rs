@@ -1,14 +1,14 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
-use zenro_contract::adapter::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 
 const RECORD_LIMIT: Duration = Duration::from_secs(10);
 
 pub type Receipt = oneshot::Receiver<RecordedResult>;
 
-/* boot stops it if Zenro crashes, once the note is recorded */
+/* boot stops it if Markhor crashes, once the note is recorded */
 pub fn announce(notes: &AdapterNotes, process_group: u32) -> Result<Receipt, String> {
     let (recorded, receipt) = Recorded::pair();
     let note = AdapterNote::SharedProcess {

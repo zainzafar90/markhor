@@ -1,5 +1,5 @@
+use markhor_contract::ids::ProjectId;
 use serde_json::{Value, json};
-use zenro_contract::ids::ProjectId;
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::journal;
@@ -23,7 +23,7 @@ impl PrWorld {
 
     pub async fn start_with_env(extra: &[(&str, &std::path::Path)]) -> Self {
         let dirs = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
-        let config = "[user]\n\tname = Zenro Test\n\temail = test@zenro.invalid\n";
+        let config = "[user]\n\tname = Markhor Test\n\temail = test@markhor.invalid\n";
         let world = serve_with_env(dirs.0.path(), dirs.1.path(), config, extra).await;
 
         Self { world, dirs }
@@ -169,7 +169,7 @@ pub async fn journal_with_pr_events(client: &Client) -> Vec<Value> {
     let mut stream = crate::support::sse::SseStream::open_headers(
         client,
         "/v1/events?after=0",
-        &[("X-Zenro-Worktrees", "1")],
+        &[("X-Markhor-Worktrees", "1")],
     )
     .await;
     let mut events: Vec<Value> = stream

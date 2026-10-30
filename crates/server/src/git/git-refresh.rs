@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use zenro_contract::git_status::{FetchState, GitStatusReply, PrSummary, PrUnavailable};
-use zenro_contract::ids::EnvironmentId;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_status::{FetchState, GitStatusReply, PrSummary, PrUnavailable};
+use markhor_contract::ids::EnvironmentId;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::chat::Chat;
 use crate::git::command::{FETCH_STEP, Tool, run};

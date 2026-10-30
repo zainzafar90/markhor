@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
+use markhor_contract::adapter::ProbeError;
+use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind, AgentCommandsReply};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
-use zenro_contract::adapter::ProbeError;
-use zenro_contract::agent_commands::{AgentCommand, AgentCommandKind, AgentCommandsReply};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 use support::client::Client;
 use support::server::TestServer;

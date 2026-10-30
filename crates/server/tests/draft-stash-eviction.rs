@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::draft_stash::{StashList, StashSaved};
+use markhor_contract::ids::StashId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::draft_stash::{StashList, StashSaved};
-use zenro_contract::ids::StashId;
 
 use support::client::Client;
 use support::server::TestServer;

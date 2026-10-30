@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::schedule::{move_clock, task, wait_state};

@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::Adapter;
+use markhor_contract::context_window::COMPACT_COMMAND;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use serde_json::{Value, json};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::context_window::COMPACT_COMMAND;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_codex::{FAKE_THREAD, FakeCodex, fake_history, fast_timeouts};
 use crate::reconcile::{history, request};

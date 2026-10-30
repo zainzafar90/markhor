@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
-use zenro_contract::agent_commands::AgentCommand;
+use markhor_contract::agent_commands::AgentCommand;
+use tokio::sync::{mpsc, watch};
 
 use crate::acp_commands::probe_commands;
 use crate::acp_launch::spawn_agent;

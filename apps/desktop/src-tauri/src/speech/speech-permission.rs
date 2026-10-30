@@ -19,7 +19,7 @@ const AUDIO: &str = "soun";
 fn denied() -> Failure {
     Failure::new(
         Reason::Denied,
-        "Allow Microphone and Speech Recognition for Zenro in System Settings",
+        "Allow Microphone and Speech Recognition for Markhor in System Settings",
     )
 }
 
@@ -103,7 +103,7 @@ pub fn ensure(done: impl FnOnce(Result<(), Failure>) + Send + 'static) {
             &slot,
             Err(Failure::new(
                 Reason::Unavailable,
-                "Dictation needs the bundled Zenro app with its permission text",
+                "Dictation needs the bundled Markhor app with its permission text",
             )),
         );
     }

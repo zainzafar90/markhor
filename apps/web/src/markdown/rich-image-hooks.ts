@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from "react";
 
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { FileLinksContext } from "../file-links/file-links-context.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import { useImageSource } from "../files/use-image-source.ts";

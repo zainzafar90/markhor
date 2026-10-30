@@ -17,7 +17,7 @@ function sharedPort(): Promise<DraftPort | null> {
 }
 
 function report(action: string, error: unknown): void {
-  console.warn(`zenro: unsaved-text copy not ${action}`, error);
+  console.warn(`markhor: unsaved-text copy not ${action}`, error);
 }
 
 function writeCopy(

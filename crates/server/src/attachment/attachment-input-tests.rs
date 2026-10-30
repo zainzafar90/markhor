@@ -1,5 +1,5 @@
-use zenro_contract::attachment::{AttachmentKind, NewAttachment};
-use zenro_contract::ids::AttachmentId;
+use markhor_contract::attachment::{AttachmentKind, NewAttachment};
+use markhor_contract::ids::AttachmentId;
 
 use super::validate_new;
 

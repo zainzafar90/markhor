@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 import { SILENCE_MS } from "./voice-mode-rules.ts";
 
-const KEY = "zenro.voice-mode";
+const KEY = "markhor.voice-mode";
 
 export const SILENCE_CHOICES: readonly number[] = [800, SILENCE_MS, 2_000];
 
@@ -49,7 +49,7 @@ export function loadVoiceModeSettings(storage: SettingStorage | null): LoadedVoi
 
     return raw === null ? { settings: VOICE_MODE_DEFAULTS, problems: [] } : parse(raw);
   } catch (error) {
-    console.warn("zenro: voice mode settings unreadable", error);
+    console.warn("markhor: voice mode settings unreadable", error);
 
     return { settings: VOICE_MODE_DEFAULTS, problems: ["*"] };
   }

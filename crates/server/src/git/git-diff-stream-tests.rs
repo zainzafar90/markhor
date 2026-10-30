@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use zenro_contract::git::DIFF_FILE_PATCH_CAP_BYTES;
+use markhor_contract::git::DIFF_FILE_PATCH_CAP_BYTES;
 
 use super::{read_sections, stream_patches};
 

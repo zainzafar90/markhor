@@ -1,5 +1,5 @@
 import { chatPath, json, type BlobCall, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import {
   readAttachmentStatus,
   type AttachmentStatus,
@@ -67,6 +67,6 @@ export async function removeUnsent(
   const gone = result.kind === "rejected" && result.status === 404;
 
   if (result.kind !== "ok" && !gone) {
-    console.warn("zenro: staged upload not removed", { attachmentId, result: result.kind });
+    console.warn("markhor: staged upload not removed", { attachmentId, result: result.kind });
   }
 }

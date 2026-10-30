@@ -40,7 +40,7 @@ mod tests {
             "mailto:person@example.test#token=bearer",
             "https://other.test/?token=bearer",
             "https://user:password@other.test/",
-            "zenro://pair?link=bare-secret",
+            "markhor://pair?link=bare-secret",
         ] {
             assert!(external_url(Url::parse(address).unwrap()).is_err());
         }

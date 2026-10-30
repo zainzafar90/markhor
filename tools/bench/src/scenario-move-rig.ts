@@ -8,7 +8,7 @@ import { sendText, waitIdle } from "./bench-api.ts";
 import { randomFile, uploadFile } from "./bench-attachment-api.ts";
 import { call } from "./bench-api.ts";
 import type { MoveSizes } from "./bench-sizes-move.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { field } from "./scenario-rewind-read.ts";
 
 const run = promisify(execFile);
@@ -21,16 +21,16 @@ export async function pairPeer(
   hubDir: string,
   name: string,
   peerDir: string,
-  peer: ZenroServer,
+  peer: MarkhorServer,
 ): Promise<void> {
-  const minted = await run(artifacts.zenro, ["device", "add", "hub", "--data-dir", peerDir]);
-  const folder = await mkdtemp(join(tmpdir(), "zenro-bench-token-"));
+  const minted = await run(artifacts.markhor, ["device", "add", "hub", "--data-dir", peerDir]);
+  const folder = await mkdtemp(join(tmpdir(), "markhor-bench-token-"));
 
   try {
     const file = join(folder, `${name}.token`);
 
     await writeFile(file, minted.stdout.trim(), { mode: 0o600 });
-    await run(artifacts.zenro, [
+    await run(artifacts.markhor, [
       "peer",
       "add",
       name,
@@ -47,7 +47,7 @@ export async function pairPeer(
 
 /* the files ride in messages, one each, so the chat holds them as sent */
 export async function sendFiles(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   sizes: MoveSizes,
 ): Promise<void> {
@@ -62,7 +62,7 @@ export async function sendFiles(
 
 export type MoveView = { state: string; reason: string | null; target: string };
 
-export async function readView(hub: ZenroServer, transfer: string): Promise<MoveView> {
+export async function readView(hub: MarkhorServer, transfer: string): Promise<MoveView> {
   const view = await call(hub, "GET", `/v1/transfers/${transfer}`);
   const state = field(view, "state");
   const reason = field(view, "reason");

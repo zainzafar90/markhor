@@ -2,14 +2,14 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
+use markhor_server::SCHEMA_VERSION;
 use rusqlite::Connection;
 use support::bookmark::chat_with_turns;
 use support::flow::{send_new, wait_status};
 use support::recovery::database;
 use support::server::TestServer;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_server::SCHEMA_VERSION;
 
 fn table_count(conn: &Connection) -> i64 {
     conn.query_row(

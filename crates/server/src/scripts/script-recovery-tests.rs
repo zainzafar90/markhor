@@ -1,5 +1,5 @@
-use zenro_contract::ids::ScriptRunId;
-use zenro_contract::project_script::{ProjectScript, ScriptTrigger};
+use markhor_contract::ids::ScriptRunId;
+use markhor_contract::project_script::{ProjectScript, ScriptTrigger};
 
 use crate::scripts::run_row::{Finish, finish_run, leftover_groups, mark_unknown, record_group};
 use crate::scripts::store::insert_run;
@@ -63,7 +63,7 @@ async fn uncertain_cleanup_keeps_process_ownership_even_when_the_run_is_terminal
                 tx,
                 id,
                 &Finish {
-                    status: zenro_contract::project_script::ScriptRunStatus::Unknown,
+                    status: markhor_contract::project_script::ScriptRunStatus::Unknown,
                     exit_code: None,
                     output: "cleanup unconfirmed",
                     truncated: false,

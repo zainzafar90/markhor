@@ -1,4 +1,4 @@
-use zenro_contract::ids::{ApprovalId, BlockId};
+use markhor_contract::ids::{ApprovalId, BlockId};
 
 use super::*;
 

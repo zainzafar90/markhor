@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 use support::checkpoint::{digest, rig, row_of, rows, summary_of, turn, turn_ending, write};
 use support::flow::{create_conversation, journal, of_type, send_new, wait_status};

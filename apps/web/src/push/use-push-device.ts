@@ -17,7 +17,7 @@ async function resync(api: PushApi): Promise<void> {
   const outcome = await turnPushOn(api, false);
 
   if (outcome.kind === "failed" || outcome.kind === "unknown") {
-    console.warn("zenro: phone notifications not refreshed", outcome.message);
+    console.warn("markhor: phone notifications not refreshed", outcome.message);
   }
 }
 

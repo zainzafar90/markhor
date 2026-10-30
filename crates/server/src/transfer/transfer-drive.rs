@@ -1,6 +1,6 @@
-use zenro_contract::ids::TransferId;
-use zenro_contract::transfer::TransferState;
-use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove};
+use markhor_contract::ids::TransferId;
+use markhor_contract::transfer::TransferState;
+use markhor_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove};
 
 use crate::op_error::OpError;
 use crate::server_app::App;

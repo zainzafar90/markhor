@@ -2,10 +2,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::session_store::{SessionError, SessionStore};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::session_store::{SessionError, SessionStore};
 
 use crate::adapter_select::Adapters;
 use crate::op_error::OpError;

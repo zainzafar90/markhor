@@ -1,7 +1,7 @@
+use markhor_contract::conversation_marks::{ConversationMarks, MarkChange, MarksReply};
+use markhor_contract::event::Event;
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::conversation_marks::{ConversationMarks, MarkChange, MarksReply};
-use zenro_contract::event::Event;
-use zenro_contract::ids::ConversationId;
 
 use crate::conversation::marks_row::{
     MARK_COLUMNS, marks_from_columns, read_mark_columns, save_marks,

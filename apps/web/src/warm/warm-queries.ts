@@ -1,4 +1,4 @@
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { WarmChatsReply } from "../contract/warm-chats-contract.ts";
 import { warmChatsKey } from "../environments/env-query-keys.ts";

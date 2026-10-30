@@ -17,7 +17,7 @@ export type TrayAdd =
   | { kind: "full"; message: string }
   | { kind: "unsaved"; message: string };
 
-export const REPLY_COMMENTS_PREFIX = "zenro.reply-comments:";
+export const REPLY_COMMENTS_PREFIX = "markhor.reply-comments:";
 const NONE: readonly ReplyComment[] = [];
 
 function readSource(value: unknown): CommentSource | null {
@@ -121,7 +121,7 @@ export function createTrayStore(storage: TrayStorage) {
       try {
         write(conversationId, result.list);
       } catch (failure) {
-        console.error("zenro: could not save a reply comment", failure);
+        console.error("markhor: could not save a reply comment", failure);
         return { kind: "unsaved", message: "This browser could not save the comment." };
       }
 

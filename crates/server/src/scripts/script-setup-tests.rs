@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::task::Poll;
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use tokio::sync::{oneshot, watch};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 use crate::adapter_select::Adapters;
 use crate::conversation::create::CreateContext;
@@ -22,7 +22,7 @@ fn git(root: &Path, args: &[&str]) -> String {
             "-c",
             "user.name=Test",
             "-c",
-            "user.email=test@zenro.invalid",
+            "user.email=test@markhor.invalid",
         ])
         .args(args)
         .current_dir(root)

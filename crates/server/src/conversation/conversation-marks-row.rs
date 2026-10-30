@@ -1,6 +1,6 @@
+use markhor_contract::conversation_marks::{ConversationMarks, Snooze};
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, Row, params};
-use zenro_contract::conversation_marks::{ConversationMarks, Snooze};
-use zenro_contract::ids::ConversationId;
 
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;

@@ -1,6 +1,6 @@
-# Run Zenro on your Mac
+# Run Markhor on your Mac
 
-The Mac runs its own Zenro next to the VPS. It is installed as a launchd user agent, bound to the Mac's
+The Mac runs its own Markhor next to the VPS. It is installed as a launchd user agent, bound to the Mac's
 Tailscale address, the same way the VPS installer works. Each browser pairs with each environment once and
 shows both sets of projects in one sidebar. When the Mac sleeps, its projects show as offline; their history
 stays on the Mac and comes back when it wakes. VPS setup is in [vps.md](vps.md).
@@ -11,14 +11,14 @@ stays on the Mac and comes back when it wakes. VPS setup is in [vps.md](vps.md).
   `PATH` or inside `/Applications/Tailscale.app`.
 - Rust, Node 22 and pnpm (`corepack enable pnpm`), plus the agent CLIs you want (`claude`, `codex`,
   `opencode` v2), each logged in.
-- Zenro runs only while you are logged in to the Mac. After a restart it starts again when you log in.
+- Markhor runs only while you are logged in to the Mac. After a restart it starts again when you log in.
 
 ## 2. Build and install
 
 From the repo root:
 
 ```bash
-cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
+cargo build --release -p markhor-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 ```
 
 Preview what the installer will do. Nothing is written:
@@ -39,12 +39,12 @@ It binds to `<mac-tailscale-ip>:7420` (`tailscale ip -4`). If no Tailscale addre
 
 | What | Where |
 |---|---|
-| Binary | `~/.local/bin/zenro` |
-| Web files | `~/.local/share/zenro/web` |
-| Settings | `~/.config/zenro/zenro.env` (mode 600) |
-| Data and token | `~/.zenro` |
-| launchd agent | `~/Library/LaunchAgents/local.zenro.plist` |
-| Log | `~/Library/Logs/zenro/zenro.log` (the token is never written there) |
+| Binary | `~/.local/bin/markhor` |
+| Web files | `~/.local/share/markhor/web` |
+| Settings | `~/.config/markhor/markhor.env` (mode 600) |
+| Data and token | `~/.markhor` |
+| launchd agent | `~/Library/LaunchAgents/local.markhor.plist` |
+| Log | `~/Library/Logs/markhor/markhor.log` (the token is never written there) |
 
 **Upgrade later:** `git pull`, rebuild, rerun the installer. Your settings file is kept. A flag you pass
 again (`--bind`, `--harness`, `--peer-origin`, `--tailscale-https`) replaces its line; the rest stays.
@@ -62,10 +62,10 @@ address. That address is the link without the `/#token=…` part: `http://100.x.
 `https://<host>.<tailnet>.ts.net`. On the Mac, allow the VPS:
 
 ```bash
-deploy/macos/install.sh --peer-origin https://zenro.<tailnet>.ts.net
+deploy/macos/install.sh --peer-origin https://markhor.<tailnet>.ts.net
 ```
 
-On the VPS (`ssh zain@zenro`, `cd ~/zenro`), allow the Mac:
+On the VPS (`ssh zain@markhor`, `cd ~/markhor`), allow the Mac:
 
 ```bash
 deploy/linux/install.sh --peer-origin https://<mac-host>.<tailnet>.ts.net
@@ -83,26 +83,26 @@ may not call an `http://` server; browsers block it as mixed content.
 For HTTPS: turn on **MagicDNS** and **HTTPS Certificates** in the Tailscale admin console (DNS page), then:
 
 ```bash
-deploy/macos/install.sh --tailscale-https --peer-origin https://zenro.<tailnet>.ts.net
+deploy/macos/install.sh --tailscale-https --peer-origin https://markhor.<tailnet>.ts.net
 ```
 
-Zenro moves to `127.0.0.1:7420`, Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
+Markhor moves to `127.0.0.1:7420`, Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
 installer prints that link with the token.
 
 ## 5. Day to day
 
 | Task | Command |
 |---|---|
-| Status | `launchctl print gui/$(id -u)/local.zenro` |
-| Log | `tail -f ~/Library/Logs/zenro/zenro.log` |
-| Restart | `launchctl kickstart -k gui/$(id -u)/local.zenro` (running turns end as "outcome unknown") |
-| Pair a new device | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` (link works once, 10 min) |
-| Devices | `~/.local/bin/zenro device list --data-dir ~/.zenro` · `... device rename <id> <name>` · `... device revoke <id>` |
-| Terminal for a device (off by default) | `~/.local/bin/zenro device terminal <id> on --data-dir ~/.zenro` · `... off`; the host token always may; refused under `--allow-public-bind` |
-| Hub for a device (off by default) | `~/.local/bin/zenro device hub <id> on --data-dir ~/.zenro` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
-| Backup now | `~/.local/bin/zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
+| Status | `launchctl print gui/$(id -u)/local.markhor` |
+| Log | `tail -f ~/Library/Logs/markhor/markhor.log` |
+| Restart | `launchctl kickstart -k gui/$(id -u)/local.markhor` (running turns end as "outcome unknown") |
+| Pair a new device | `~/.local/bin/markhor pair --data-dir ~/.markhor --host <bind from markhor.env>` (link works once, 10 min) |
+| Devices | `~/.local/bin/markhor device list --data-dir ~/.markhor` · `... device rename <id> <name>` · `... device revoke <id>` |
+| Terminal for a device (off by default) | `~/.local/bin/markhor device terminal <id> on --data-dir ~/.markhor` · `... off`; the host token always may; refused under `--allow-public-bind` |
+| Hub for a device (off by default) | `~/.local/bin/markhor device hub <id> on --data-dir ~/.markhor` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
+| Backup now | `~/.local/bin/markhor backup --data-dir ~/.markhor --to ~/markhor-now.db` |
 
-There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.zenro`.
+There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.markhor`.
 
 ## 6. Uninstall
 
@@ -110,32 +110,32 @@ There is no daily backup job on the Mac yet. Take one by hand, or rely on Time M
 deploy/macos/install.sh --uninstall
 ```
 
-This stops the agent and removes its plist. It never deletes `~/.zenro` or your settings. If you used
-`--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/zenro`,
-`~/.local/share/zenro`, `~/.config/zenro` and, only if you want your history gone, `~/.zenro`.
+This stops the agent and removes its plist. It never deletes `~/.markhor` or your settings. If you used
+`--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/markhor`,
+`~/.local/share/markhor`, `~/.config/markhor` and, only if you want your history gone, `~/.markhor`.
 
 ## Desktop app
 
 `apps/desktop` is a small menu bar app around the same web UI (no second UI). It does not run agents or a second
-copy of the transcript; it opens a window on a Zenro server.
+copy of the transcript; it opens a window on a Markhor server.
 
 ```bash
-cd apps/desktop && pnpm install && pnpm build   # src-tauri/target/release/bundle/macos/Zenro.app
+cd apps/desktop && pnpm install && pnpm build   # src-tauri/target/release/bundle/macos/Markhor.app
 ```
 
 It is unsigned: macOS asks before the first open (right-click, Open). Signing and notarising need Zain's Apple
 Developer ID.
 
-- **Which server:** the last one used, then the launchd agent's `--bind` (read from `local.zenro.plist`), then the
-  saved list. The first that answers as Zenro wins. If none does, a local page lists what was tried, retries with
+- **Which server:** the last one used, then the launchd agent's `--bind` (read from `local.markhor.plist`), then the
+  saved list. The first that answers as Markhor wins. If none does, a local page lists what was tried, retries with
   backoff while it is open, and lets you paste a server address or pairing link.
 - **Never stops what it didn't start.** Quit, crash or ⌘W never touch the launchd agent, the VPS or a running turn.
-  "Start Zenro here" (off unless `local_server.allowed`) starts a detached server that keeps running after quit;
+  "Start Markhor here" (off unless `local_server.allowed`) starts a detached server that keeps running after quit;
   only that one is restarted if it crashes. It is not offered while the launchd agent is installed.
 - **Menu bar item:** ring = connected, ring with dot and a count = chats need you, crossed = offline. ⌘W closes the
   window and frees its memory; the menu bar item stays. ⌘Q asks first while runs are active (they keep running).
 - **Shortcuts:** the web app's own ⌘K, ⌘N, ⌘1–9 work unchanged. New window is ⇧⌘N. Zoom ⌘= ⌘- ⌘0.
-- **Links:** `zenro://chat/<id>` opens that chat. Other links open in your browser.
+- **Links:** `markhor://chat/<id>` opens that chat. Other links open in your browser.
 - **Settings** (⌘, opens the file): `~/Library/Application Support/local.zenro.desktop/desktop-settings.json`.
   Keys: `servers` (`name`, `url`), `use_launchd_agent`, `local_server` (`allowed`, `binary`, `web_dir`, `bind`,
   `data_dir`, `harnesses`), `global_shortcut` (for example `"Alt+Shift+Z"`; off when null) and `keychain_tokens`
@@ -144,25 +144,25 @@ Developer ID.
   copy in memory only to follow the server for the menu bar. `keychain_tokens: true` also stores it in the macOS
   Keychain (service `local.zenro.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
 - **Logs:** `~/Library/Logs/local.zenro.desktop/desktop.log`; a server the app started logs to
-  `~/Library/Logs/zenro/desktop-server.log`. Tokens are never logged.
+  `~/Library/Logs/markhor/desktop-server.log`. Tokens are never logged.
 - **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `cd tools/bench && pnpm bench:desktop` re-measures it
-  (needs the release app, `target/release/zenro`, `seed-history` and `apps/web/dist`).
+  (needs the release app, `target/release/markhor`, `seed-history` and `apps/web/dist`).
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | "no Tailscale address found" | Tailscale is off, signed out, or its CLI isn't found | Turn Tailscale on, or pass `--bind <tailscale-ip>:7420` (from the Tailscale menu bar icon) |
-| "missing target/release/zenro" or "missing apps/web/dist" | Not built, or not run from the repo root | Run the build in step 2 from the repo root |
-| "Zenro did not start" | The server refused to start | Read `~/Library/Logs/zenro/zenro.log`; the last lines name the cause |
-| The log says "…the access token would travel unencrypted" | `ZENRO_BIND` is not a private or Tailscale address | Fix `ZENRO_BIND` in `zenro.env`, then rerun the installer |
-| The log says "another zenro server already owns the data folder" | A `zenro serve` from a terminal uses `~/.zenro` | Stop it, or give it its own `--data-dir` |
-| The log says "--peer-origin … must be http(s)://host[:port]" | The origin has a path, a wildcard, capitals or a default port | Fix `ZENRO_PEER_ARGS` in `zenro.env` (or pass it again), then rerun |
-| Zenro doesn't come back after waking or logging in | Tailscale wasn't up yet | Nothing to do: launchd retries every few seconds until the address exists |
+| "missing target/release/markhor" or "missing apps/web/dist" | Not built, or not run from the repo root | Run the build in step 2 from the repo root |
+| "Markhor did not start" | The server refused to start | Read `~/Library/Logs/markhor/markhor.log`; the last lines name the cause |
+| The log says "…the access token would travel unencrypted" | `MARKHOR_BIND` is not a private or Tailscale address | Fix `MARKHOR_BIND` in `markhor.env`, then rerun the installer |
+| The log says "another markhor server already owns the data folder" | A `markhor serve` from a terminal uses `~/.markhor` | Stop it, or give it its own `--data-dir` |
+| The log says "--peer-origin … must be http(s)://host[:port]" | The origin has a path, a wildcard, capitals or a default port | Fix `MARKHOR_PEER_ARGS` in `markhor.env` (or pass it again), then rerun |
+| Markhor doesn't come back after waking or logging in | Tailscale wasn't up yet | Nothing to do: launchd retries every few seconds until the address exists |
 | "launchctl bootstrap failed" | The old agent was still shutting down | Rerun the installer, or run the printed `launchctl bootstrap` command |
-| An agent works in your shell but Zenro says the binary isn't found | The agent's `PATH` doesn't include it | Fix `PATH=` in `zenro.env`, then rerun the installer |
+| An agent works in your shell but Markhor says the binary isn't found | The agent's `PATH` doesn't include it | Fix `PATH=` in `markhor.env`, then rerun the installer |
 | The other environment's projects show offline, or requests fail with a CORS error | That server doesn't allow this page's address | Add `--peer-origin <this page's address>` on that server (step 3) |
 | Requests from an `https://` page to the Mac fail with "mixed content" | One environment uses HTTPS and the other doesn't | Use the same scheme on both (step 4) |
 | `--tailscale-https` says "tailscale serve failed" | Tailscale is signed out, or HTTPS is off for the tailnet | Sign in, turn on HTTPS Certificates, then rerun |
 | `--tailscale-https` says "no MagicDNS name" | MagicDNS is off | Turn on MagicDNS in the Tailscale admin console (DNS page), then rerun |
-| The Mac's projects show offline | The Mac is asleep, logged out, or Zenro stopped | Wake it or log in; history comes back as it was. Check status with the command in step 5 |
+| The Mac's projects show offline | The Mac is asleep, logged out, or Markhor stopped | Wake it or log in; history comes back as it was. Check status with the command in step 5 |

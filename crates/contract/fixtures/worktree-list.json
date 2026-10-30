@@ -6,7 +6,7 @@
       "project_id": "01920000-0000-7000-8000-000000001001",
       "conversation_id": "01920000-0000-7000-8000-00000000c001",
       "kind": "folder",
-      "path": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+      "path": "/home/zain/projects/markhor-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
       "branch": "zenro/00000000c001",
       "base_branch": "main",
       "base_commit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
@@ -22,7 +22,7 @@
   "untracked": [
     {
       "project_id": "01920000-0000-7000-8000-000000001001",
-      "path": "/home/zain/projects/zenro-site/.zenro-worktrees/old-experiment",
+      "path": "/home/zain/projects/markhor-site/.zenro-worktrees/old-experiment",
       "branch": null
     }
   ]

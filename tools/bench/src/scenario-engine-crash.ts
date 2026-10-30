@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { sendText } from "./bench-api.ts";
 import { newPid, webContentPids } from "./bench-engine-memory.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { failureOf, sleep } from "./bench-stats.ts";
 import { installFirstRowsProbe } from "./page-first-rows.ts";
 import { firstRows, SNAPSHOT_SETTLE_MS } from "./scenario-cold-open.ts";
@@ -16,7 +16,7 @@ export type CrashReopen = { ms: number; phase: string; reconnectError: string | 
 /* B8: kill WebKit's content process mid-stream, then reopen */
 export async function runCrashReopen(
   webkit: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
 ): Promise<CrashReopen> {
   const url = `${server.origin}/?c=${chat}#token=${server.token}`;

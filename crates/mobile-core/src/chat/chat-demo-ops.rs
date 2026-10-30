@@ -2,8 +2,8 @@ use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_run_check::{check_run, require_run};
 use std::sync::Arc;
 
-use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::CommandId;
+use markhor_contract::event::RunEndStatus;
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_composer::{Facts, steer_item_gate};
 use crate::chat::chat_ctx::ChatCtx;

@@ -1,6 +1,6 @@
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
-use zenro_contract::terminal::{MAX_PER_CHAT, MAX_PER_SERVER, TerminalInfo};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reply::ErrorCode;
+use markhor_contract::terminal::{MAX_PER_CHAT, MAX_PER_SERVER, TerminalInfo};
 
 use crate::op_error::OpError;
 use crate::terminal::registry::{OpenSpec, Opened, State};

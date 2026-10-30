@@ -1,5 +1,5 @@
-use zenro_contract::git::{DIFF_FILE_CAP, DiffFileStatus, DiffPatch};
-use zenro_contract::pull_request_detail::PrFile;
+use markhor_contract::git::{DIFF_FILE_CAP, DiffFileStatus, DiffPatch};
+use markhor_contract::pull_request_detail::PrFile;
 
 use crate::git::diff_parse::PatchBudget;
 use crate::git::diff_section::Accumulator;

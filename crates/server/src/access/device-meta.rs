@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use markhor_contract::device::DeviceKind;
 use serde::{Deserialize, Serialize};
-use zenro_contract::device::DeviceKind;
 
 use crate::access::device_store::DeviceFile;
 use crate::access::private_file::read_private_json;

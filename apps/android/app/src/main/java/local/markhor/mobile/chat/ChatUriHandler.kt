@@ -1,0 +1,30 @@
+package local.markhor.mobile.chat
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import androidx.compose.ui.platform.UriHandler
+
+/* links open in the browser or in-app; nothing else opens (X7) */
+class ChatUriHandler(private val context: Context, private val openChat: (String) -> Unit) : UriHandler {
+    override fun openUri(uri: String) {
+        val decision = decideLink(uri)
+
+        when (decision.target) {
+            LinkTarget.Browser -> browse(uri)
+            LinkTarget.Chat -> decision.chatId?.let(openChat)
+            LinkTarget.Blocked -> Log.w("MarkhorChat", "blocked link scheme")
+        }
+    }
+
+    private fun browse(uri: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        try {
+            context.startActivity(intent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            Log.w("MarkhorChat", "no browser for link")
+        }
+    }
+}

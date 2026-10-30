@@ -22,7 +22,7 @@ export function notSavedNotice(text: string): Notice {
 export const CAPPED = info("Stopped at the 2 minute limit");
 
 const DENIED_APP =
-  "Allow Microphone and Speech Recognition for Zenro in System Settings → Privacy & Security";
+  "Allow Microphone and Speech Recognition for Markhor in System Settings → Privacy & Security";
 
 export function noticeForFailure(failure: Failure, kind: RecognizerKind): Notice {
   if (failure.reason === "no-speech") {

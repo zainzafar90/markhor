@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::EndReason;
 use serde_json::json;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::EndReason;
 
 use crate::fake_acp::{FakeAcp, ended, run_to_end, start};
 
@@ -15,7 +15,7 @@ async fn initialize_declines_the_client_file_system_and_terminal() {
 
     assert_eq!(init["method"], "initialize");
     assert_eq!(init["params"]["protocolVersion"], 1);
-    assert_eq!(init["params"]["clientInfo"]["name"], "zenro");
+    assert_eq!(init["params"]["clientInfo"]["name"], "markhor");
     assert_eq!(
         init["params"]["clientCapabilities"]["fs"]["readTextFile"],
         false
@@ -89,7 +89,7 @@ async fn an_agent_that_exits_before_it_answers_initialize_fails_the_turn_with_it
     spec.command = "/usr/bin/false".into();
     spec.args.clear();
 
-    let adapter = zenro_adapter_acp::AcpAdapter::new(spec, crate::fake_acp::fast()).unwrap();
+    let adapter = markhor_adapter_acp::AcpAdapter::new(spec, crate::fake_acp::fast()).unwrap();
     let mut handle = adapter.start_turn(fake.request("hi")).unwrap();
     let (status, error) = ended(&run_to_end(&mut handle).await);
 

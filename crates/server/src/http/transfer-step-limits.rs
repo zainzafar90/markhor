@@ -1,5 +1,5 @@
 use axum::http::Method;
-use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, TRANSFER_JSON_BYTES};
+use markhor_contract::transfer_steps::{FILE_CHUNK_BYTES, TRANSFER_JSON_BYTES};
 
 /* axum's default for a JSON body; the step routes without their own cap */
 const DEFAULT_BODY_BYTES: usize = 2 * 1024 * 1024;

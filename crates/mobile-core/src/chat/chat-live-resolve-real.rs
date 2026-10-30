@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::ResolveAction;
-use zenro_contract::ids::CommandId;
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::ResolveAction;
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_live_resolve::{invalid, parse};

@@ -4,9 +4,9 @@ mod support;
 
 use std::ffi::OsStr;
 
-use zenro_contract::ids::CommandId;
+use markhor_contract::ids::CommandId;
 
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::bookmark::block_id;
 use support::flow::create_conversation;
 use support::handoff::{pick, pick_fresh, say, start};
@@ -29,7 +29,7 @@ UPDATE conversations SET revision = 0, next_queue_position = 1, next_ordinal = 1
 
 async fn rebuild(dir: &std::path::Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     (output.status.success(), text(&output.stderr))
 }
@@ -58,7 +58,7 @@ async fn rebuild_recreates_agents_session_entries_dividers_and_a_rewind_across_a
         blocks
             .iter()
             .find_map(|block| match &block.kind {
-                zenro_contract::block::BlockKind::UserText { text, .. } if text == "three" => {
+                markhor_contract::block::BlockKind::UserText { text, .. } if text == "three" => {
                     block.command_id
                 }
                 _ => None,

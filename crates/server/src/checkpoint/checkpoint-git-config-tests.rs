@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
-use zenro_contract::ids::{ConversationId, ProjectId};
+use markhor_contract::ids::{ConversationId, ProjectId};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::snapshot::capture;
@@ -47,7 +47,7 @@ async fn saved_names(root: &Path) -> String {
 
 #[tokio::test]
 async fn a_file_the_users_global_excludes_ignore_is_never_captured() {
-    let marker = "ZENRO_CHECKPOINT_GLOBAL_EXCLUDE_TEST";
+    let marker = "MARKHOR_CHECKPOINT_GLOBAL_EXCLUDE_TEST";
 
     if let Some(root) = std::env::var_os(marker) {
         let names = saved_names(Path::new(&root)).await;

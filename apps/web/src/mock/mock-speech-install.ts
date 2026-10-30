@@ -6,7 +6,7 @@ export function installMockSpeech(): SpokenLog {
   const log: SpokenLog = [];
 
   injectSynthesizer(mockSynthesizer({ log }));
-  Object.defineProperty(window, "__zenroMockSpeech", { value: log, configurable: true });
+  Object.defineProperty(window, "__markhorMockSpeech", { value: log, configurable: true });
 
   return log;
 }

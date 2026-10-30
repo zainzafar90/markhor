@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
-use zenro_contract::block::ConversationStatus;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::question::{QuestionReply, QuestionStatus};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
+use markhor_contract::block::ConversationStatus;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::question::{QuestionReply, QuestionStatus};
 
 use support::control::queue_state;
 use support::flow::{create_conversation, journal, send_new, wait_status};

@@ -49,7 +49,7 @@ function portFor(db: IDBDatabase): DraftPort {
 }
 
 function unavailable(reason: unknown): null {
-  console.info("zenro: no unsaved-text copy on this device", reason);
+  console.info("markhor: no unsaved-text copy on this device", reason);
 
   return null;
 }

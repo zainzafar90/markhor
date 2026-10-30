@@ -1,9 +1,9 @@
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
-use zenro_contract::question::AnswerItem;
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
+use markhor_contract::question::AnswerItem;
 
 use std::time::Duration;
 
-use zenro_adapter_pi::Timeouts;
+use markhor_adapter_pi::Timeouts;
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, wait_for};
 
@@ -30,7 +30,7 @@ async fn a_dialog_pi_timed_out_lets_the_watchdog_run_again() {
 }
 
 #[tokio::test]
-async fn extension_confirms_and_selects_reach_zenro_and_get_answers() {
+async fn extension_confirms_and_selects_reach_markhor_and_get_answers() {
     let fake = fake("turn", "dialog-turn.jsonl");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));

@@ -39,7 +39,7 @@ test("VS Code is the editor until another is chosen", () => {
 test("an unknown stored editor falls back to the default, not to a guess", () => {
   const storage = memory();
 
-  storage.setItem("zenro.editor", "emacs");
+  storage.setItem("markhor.editor", "emacs");
 
   assert.equal(readEditor(storage), "vscode");
 });
@@ -71,7 +71,7 @@ test("this device is local only when the server is on a loopback origin", () => 
   }
 
   for (const key of [
-    "https://zenro.example.com",
+    "https://markhor.example.com",
     "http://100.64.0.2:7420",
     "http://127.0.0.1.evil.com",
     "http://127.0.0.1:7420/v1/peers/mac",

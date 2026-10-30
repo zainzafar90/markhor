@@ -1,7 +1,7 @@
 import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
 import { archivedKey, conversationsKey } from "../environments/env-query-keys.ts";

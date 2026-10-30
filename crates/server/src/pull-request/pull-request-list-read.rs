@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use markhor_contract::pull_request_facts::PrFailure;
 use tokio::join;
-use zenro_contract::pull_request_facts::PrFailure;
 
 use crate::pull_request::json::unreadable;
 use crate::pull_request::list::{fetch_limit, page_of, read_login, read_rows, repo_of_rows};

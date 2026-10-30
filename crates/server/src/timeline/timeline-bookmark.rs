@@ -1,7 +1,7 @@
+use markhor_contract::bookmark::{BookmarkChange, BookmarkReply};
+use markhor_contract::event::Event;
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
-use zenro_contract::bookmark::{BookmarkChange, BookmarkReply};
-use zenro_contract::event::Event;
-use zenro_contract::ids::ConversationId;
 
 use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;

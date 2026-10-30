@@ -22,7 +22,7 @@ function row(id: string, over: Partial<ChatRow> = {}): ChatRow {
     unread: false,
     envKey: "mac",
     projectId: "p1",
-    projectName: "zenro",
+    projectName: "markhor",
     worktree: null,
     branch: null,
     pr: null,

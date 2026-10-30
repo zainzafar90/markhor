@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { turnDiffsKey } from "../environments/env-query-keys.ts";
 import { createThrottle, type Throttle } from "../transcript/activity-throttle.ts";
 
@@ -11,7 +11,7 @@ export const SO_FAR_GAP_MS = 2_000;
 export function createSoFarRefresher(
   refresh: (conversationId: string) => void,
   gapMs: number = SO_FAR_GAP_MS,
-): (event: ZenroEvent | null) => void {
+): (event: MarkhorEvent | null) => void {
   const throttles = new Map<string, Throttle>();
 
   return (event) => {
@@ -31,7 +31,7 @@ export function createSoFarRefresher(
 export function soFarRefresher(
   client: QueryClient,
   envKey: string,
-): (event: ZenroEvent | null) => void {
+): (event: MarkhorEvent | null) => void {
   return createSoFarRefresher((chat) => {
     void client.invalidateQueries({
       queryKey: turnDiffsKey(envKey, chat),

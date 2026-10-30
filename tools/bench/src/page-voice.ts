@@ -10,8 +10,8 @@ export type FakeVoice = {
 
 declare global {
   interface Window {
-    zenroVoice?: FakeVoice;
-    zenroTapAt?: number;
+    markhorVoice?: FakeVoice;
+    markhorTapAt?: number;
   }
 }
 
@@ -21,8 +21,8 @@ export function installFakeVoice(): void {
   const speaks: FakeVoice["speaks"] = [];
   let stops = 0;
 
-  window.addEventListener("pointerdown", (event) => (window.zenroTapAt = event.timeStamp), true);
-  window.zenroVoice = {
+  window.addEventListener("pointerdown", (event) => (window.markhorTapAt = event.timeStamp), true);
+  window.markhorVoice = {
     speaks,
     stops: () => stops,
     listeners: () => listeners.size,
@@ -32,7 +32,7 @@ export function installFakeVoice(): void {
       }
     },
   };
-  Object.defineProperty(window, "__zenroShell", {
+  Object.defineProperty(window, "__markhorShell", {
     value: {
       speech: {
         speak(text: string, rate: number) {

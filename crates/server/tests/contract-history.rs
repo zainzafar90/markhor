@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
+use markhor_contract::block::BlockPage;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
-use zenro_contract::block::BlockPage;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::bookmark::bookmark;
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
@@ -107,7 +107,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     adapter.push_script(
         Script::new()
             .session()
-            .approval_unanswered(["a1", "Bash", "touch zenro-approval-test"])
+            .approval_unanswered(["a1", "Bash", "touch markhor-approval-test"])
             .question_unanswered("n1", sample_questions())
             .completed(),
     );

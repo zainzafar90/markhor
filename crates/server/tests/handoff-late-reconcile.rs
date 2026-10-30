@@ -2,10 +2,10 @@
 
 mod support;
 
-use zenro_contract::block::ConversationList;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::reconcile::Reconciled;
+use markhor_contract::block::ConversationList;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::reconcile::Reconciled;
 
 use support::control::resume;
 use support::flow::{create_conversation, send_new, wait_status};

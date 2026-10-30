@@ -2,10 +2,10 @@ use std::fs::DirBuilder;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::PathBuf;
 
-use zenro_contract::adapter::AdapterError;
+use markhor_contract::adapter::AdapterError;
 
-pub const GUARD_TITLE: &str = "zenro.reference-write";
-pub const GUARD_COMMAND: &str = "zenro-reference-guard";
+pub const GUARD_TITLE: &str = "markhor.reference-write";
+pub const GUARD_COMMAND: &str = "markhor-reference-guard";
 
 const GUARD_SOURCE: &str = include_str!("../extension/reference-guard.ts");
 const GUARD_FILE: &str = "reference-guard.ts";
@@ -17,7 +17,7 @@ pub struct GuardExtension {
 
 impl GuardExtension {
     pub fn write() -> Result<Self, AdapterError> {
-        let dir = std::env::temp_dir().join(format!("zenro-pi-{}", uuid::Uuid::now_v7()));
+        let dir = std::env::temp_dir().join(format!("markhor-pi-{}", uuid::Uuid::now_v7()));
         let failed = |error: std::io::Error| {
             AdapterError::Spawn(format!("could not write the pi reference guard: {error}"))
         };

@@ -2,12 +2,12 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, CHILD_DIRECTIVE, FakeAdapter, Point, Script};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::warm::WarmChatsReply;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, CHILD_DIRECTIVE, FakeAdapter, Point, Script};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::WarmChatsReply;
 
 use support::client::Client;
 use support::flow::{create_conversation, send_new, wait_status};

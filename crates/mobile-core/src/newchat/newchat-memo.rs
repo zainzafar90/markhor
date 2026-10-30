@@ -1,4 +1,4 @@
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_contract::ids::{CommandId, ConversationId};
 
 /* a retry of the same request keeps both ids, so nothing is made twice */
 #[derive(Default)]

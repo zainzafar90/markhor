@@ -100,7 +100,7 @@ export function closePanel(): boolean {
 /* runs in the page: header toggle to the first frame showing it */
 export function openPanelTimed(timeoutMs: number): Promise<number> {
   const toggle = document.querySelector('.pane-header [aria-label="Session panel"]');
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!(toggle instanceof HTMLButtonElement) || !bench) {
     throw new Error("session panel toggle or bench probe missing");

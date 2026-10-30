@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { AcceptedReply } from "../contract/reply-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { createOutbox } from "./send-outbox.ts";
 import {
   CONVERSATION,

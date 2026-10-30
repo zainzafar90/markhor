@@ -11,7 +11,7 @@ export function watchedPort<Req, Res>(
   });
   worker.addEventListener("error", (event) => {
     event.preventDefault();
-    console.warn(`zenro: ${label} crashed`, event.message);
+    console.warn(`markhor: ${label} crashed`, event.message);
     handlers.onCrash(event.message || `${label} error`);
   });
   worker.addEventListener("messageerror", () => {

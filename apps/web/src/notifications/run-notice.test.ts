@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import { runNotice, type NoticeContext } from "./run-notice.ts";
 
 const CHAT = "01920000-0000-7000-8000-00000000c001";
 
-function event(body: EventBody): ZenroEvent {
+function event(body: EventBody): MarkhorEvent {
   return {
     environment_id: "env",
     journal_generation: 1,

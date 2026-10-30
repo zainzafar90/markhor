@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_contract::adapter::AdapterError;
-use zenro_contract::agent_version::{AgentVersion, binary_version, upgrade_message};
+use markhor_contract::adapter::AdapterError;
+use markhor_contract::agent_version::{AgentVersion, binary_version, upgrade_message};
 
 /* assumed oldest line taking our flags */
 pub const MINIMUM_CLI: AgentVersion = AgentVersion::new(2, 1, 0);

@@ -1,4 +1,4 @@
-use zenro_contract::stderr_redact::CREDENTIAL_PREFIXES;
+use markhor_contract::stderr_redact::CREDENTIAL_PREFIXES;
 
 const REDACTED: &str = "[redacted]";
 const PARAM_NAMES: [&str; 7] = [

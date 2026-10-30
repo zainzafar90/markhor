@@ -1,4 +1,4 @@
-use zenro_contract::pull_request_write::{PrLineComment, PrVerdict, PrWrite};
+use markhor_contract::pull_request_write::{PrLineComment, PrVerdict, PrWrite};
 
 use crate::op_error::OpError;
 

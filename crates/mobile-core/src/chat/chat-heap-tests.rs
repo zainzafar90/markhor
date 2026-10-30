@@ -1,8 +1,8 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::ids::BlockId;
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::ids::BlockId;
 
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_demo::{LAB_ID, Rows};
@@ -59,7 +59,7 @@ fn turn_blocks(n: usize) -> Vec<Block> {
             BlockKind::Tool {
                 tool_id: n.to_string(),
                 name: "Bash".into(),
-                input_preview: "{\"command\":\"cargo test -p zenro-ui\"}".into(),
+                input_preview: "{\"command\":\"cargo test -p markhor-ui\"}".into(),
                 input_blob_id: None,
                 is_error: Some(false),
                 output_preview: Some("ok".repeat(100)),

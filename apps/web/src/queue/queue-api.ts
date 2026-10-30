@@ -1,5 +1,5 @@
 import { json, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { EditCommand, MoveCommand, SteerQueued } from "../contract/queue-edit-contract.ts";
 import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
 

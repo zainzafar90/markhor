@@ -1,17 +1,17 @@
 import { openChat, openProject } from "./bench-project-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 import { startDev, type DevServer } from "./scenario-preview-dev.ts";
 
 export type PreviewWorld = {
-  server: ZenroServer;
+  server: MarkhorServer;
   chat: string;
   dir: string;
   dev: DevServer;
   moreChats(count: number): Promise<string[]>;
 };
 
-async function chatsIn(server: ZenroServer, project: string, count: number): Promise<string[]> {
+async function chatsIn(server: MarkhorServer, project: string, count: number): Promise<string[]> {
   const chats: string[] = [];
 
   for (let each = 0; each < count; each += 1) {

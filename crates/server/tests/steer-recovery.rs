@@ -5,12 +5,12 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, RunId};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, RunId};
 
 use support::attachment::{PNG, upload};
-use support::binary::{text, zenro_cli};
+use support::binary::{markhor_cli, text};
 use support::flow::{
     command_status, create_conversation, for_command, journal, send_new, wait_status,
 };
@@ -91,7 +91,7 @@ async fn a_steer_stored_before_a_crash_stays_unknown_and_is_never_requeued() {
 
 async fn rebuild(dir: &Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     (output.status.success(), text(&output.stderr))
 }

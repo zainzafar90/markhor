@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::turn_diff::{TurnPatchReply, TurnUntil};
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::turn_diff::{TurnPatchReply, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::scratch::{Pin, kept_objects};

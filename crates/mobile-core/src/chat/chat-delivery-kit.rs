@@ -2,10 +2,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use markhor_contract::block::{Block, BlockKind, BlockPage};
+use markhor_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
+use markhor_contract::ids::{BlockId, CommandId};
 use tokio::runtime::Handle;
-use zenro_contract::block::{Block, BlockKind, BlockPage};
-use zenro_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
-use zenro_contract::ids::{BlockId, CommandId};
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_open::open;

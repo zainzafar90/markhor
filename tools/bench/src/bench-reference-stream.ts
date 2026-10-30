@@ -1,4 +1,4 @@
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 type Chunk = { at: number; bytes: number };
 
@@ -8,7 +8,7 @@ export type ReferenceStream = {
   stop(): void;
 };
 
-export function openReferenceStream(server: ZenroServer, after: number): ReferenceStream {
+export function openReferenceStream(server: MarkhorServer, after: number): ReferenceStream {
   const controller = new AbortController();
   const chunks: Chunk[] = [];
 

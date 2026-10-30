@@ -98,12 +98,12 @@ pub fn peer_url(text: &str) -> Result<String, String> {
     parse_pair_host(host).map(|host| format!("http://{host}"))
 }
 
-/* the shape `zenro device add` prints; anything else is stray output */
+/* the shape `markhor device add` prints; anything else is stray output */
 fn peer_token(text: &str) -> Result<String, String> {
     let token = text.trim();
 
     if device_id_of(token).is_none() {
-        return Err("the peer token is not a token from `zenro device add`".to_owned());
+        return Err("the peer token is not a token from `markhor device add`".to_owned());
     }
 
     Ok(token.to_owned())

@@ -1,8 +1,8 @@
-use rusqlite::{Connection, OptionalExtension, Row, params};
-use zenro_contract::chat_group::{
+use markhor_contract::chat_group::{
     ChatGroupView, GroupMemberState, GroupMemberView, GroupPlacement,
 };
-use zenro_contract::ids::{ConversationId, GroupId, ProjectId, WorktreeId};
+use markhor_contract::ids::{ConversationId, GroupId, ProjectId, WorktreeId};
+use rusqlite::{Connection, OptionalExtension, Row, params};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
@@ -93,7 +93,7 @@ pub fn member_of(row: MemberRow) -> Result<GroupMemberView, OpError> {
     Ok(GroupMemberView {
         position,
         conversation_id: ConversationId(parse_uuid(&chat)?),
-        command_id: zenro_contract::ids::CommandId(parse_uuid(&command)?),
+        command_id: markhor_contract::ids::CommandId(parse_uuid(&command)?),
         label,
         harness: parse_harness(&harness)?,
         model,

@@ -58,7 +58,7 @@ export function renderMarkdown(report: Report): string {
   const projectSearch = options.groups.includes("project-search") ? PROJECT_SEARCH_METHOD : [];
 
   return [
-    `# Zenro benchmark: ${options.label}`,
+    `# Markhor benchmark: ${options.label}`,
     "",
     `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with ` +
       `\`${commandLine(options)}\`. ${verdictCounts(report.rows)}.`,

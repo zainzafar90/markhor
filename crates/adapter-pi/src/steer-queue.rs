@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 
-use zenro_contract::adapter::SteerInput;
-use zenro_contract::ids::CommandId;
+use markhor_contract::adapter::SteerInput;
+use markhor_contract::ids::CommandId;
 
 /* pi answers one prompt submission at a time */
 #[derive(Debug, Default)]

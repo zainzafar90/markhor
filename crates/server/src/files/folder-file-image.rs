@@ -1,8 +1,8 @@
 use std::io::Read;
 use std::path::Path;
 
-use zenro_contract::file_image::{IMAGE_READ_CAP_BYTES, ImageType};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::file_image::{IMAGE_READ_CAP_BYTES, ImageType};
+use markhor_contract::reply::ErrorCode;
 
 use crate::files::image_sniff::sniff_image;
 use crate::files::open::{Pin, open_regular};

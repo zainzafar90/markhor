@@ -9,7 +9,7 @@ export function inMobileApp(): boolean {
     return false;
   }
 
-  const shell: unknown = Reflect.get(window, "__zenroShell");
+  const shell: unknown = Reflect.get(window, "__markhorShell");
 
   return typeof shell === "object" && shell !== null && Reflect.get(shell, "mobile") === true;
 }
@@ -19,7 +19,7 @@ export function mobileShell(): MobileShell | null {
     return null;
   }
 
-  const shell: unknown = Reflect.get(window, "__zenroShell");
+  const shell: unknown = Reflect.get(window, "__markhorShell");
 
   if (
     typeof shell !== "object" ||

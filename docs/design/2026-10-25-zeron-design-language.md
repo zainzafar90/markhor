@@ -1,8 +1,8 @@
-# Zeron design language, for Zenro
+# Zeron design language, for Markhor
 
 Read from Zeron's source (`~/explore/comet`, MIT, rev `4443e6b`). Nothing was run. Every Zeron value cites
 `file:line`. Short paths: `ui/` = `crates/ui/src/`, `theme/` = `crates/theme/src/`, `veil/` =
-`crates/veil/src/lib.rs`, `proto/` = `crates/proto/src/`. Zenro paths are under `apps/web/src/`.
+`crates/veil/src/lib.rs`, `proto/` = `crates/proto/src/`. Markhor paths are under `apps/web/src/`.
 Component anatomy, the full motion list and the web gaps are in
 [the appendix](2026-10-25-zeron-design-language-appendix.md).
 
@@ -163,9 +163,9 @@ colour (snaps, `ui/transcript.rs:8403`); everything under reduced motion (`ui/mo
 - Double-click a sidebar title to rename in place; right-click opens the menu at the pointer
   (`ui/shell.rs:9088-9107`). Hover a row 550 ms for a detail card (`ui/shell/session_hover_card.rs:16-18`).
 
-## 7. Mapping: Zeron → Zenro now → change (by visible impact)
+## 7. Mapping: Zeron → Markhor now → change (by visible impact)
 
-| # | Zeron | Zenro now | Proposed change |
+| # | Zeron | Markhor now | Proposed change |
 |---|---|---|---|
 | 1 | Geist / Geist Mono | system sans / SF Mono (`styles/tokens.css:58-62`) | Self-host Geist woff2 (OFL); set `--font-sans`, `--font-mono` in `tokens.css` |
 | 2 ⚑ | Neutral `#060606/#0d0d0d`, white/`#f3f3f5`; alpha hover/border | Warm opaque greys (`tokens.css:5-14`) | Make Zeron palette the built-in light/dark in `theme-builtins.ts` + `tokens.css`; `bg-hover`, `bg-active`, `border*`, `bg-user` become `#rrggbbaa` |

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{Adapter, ProbeError};
+use markhor_contract::adapter::{Adapter, ProbeError};
 
 use crate::fake_claude::{fake, fast_timeouts};
 

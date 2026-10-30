@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, SteerInput};
-use zenro_contract::ids::CommandId;
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, SteerInput};
+use markhor_contract::ids::CommandId;
 
 use crate::fake_pi::{collect, fake, fast_timeouts, wait_for};
 

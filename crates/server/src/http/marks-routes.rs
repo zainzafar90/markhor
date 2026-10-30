@@ -4,8 +4,8 @@ use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use zenro_contract::conversation_marks::{MarkChange, MarksReply};
-use zenro_contract::ids::ConversationId;
+use markhor_contract::conversation_marks::{MarkChange, MarksReply};
+use markhor_contract::ids::ConversationId;
 
 use crate::conversation::marks::mark_conversation;
 use crate::http::error::ApiError;

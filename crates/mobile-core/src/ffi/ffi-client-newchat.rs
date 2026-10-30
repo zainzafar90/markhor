@@ -1,11 +1,11 @@
-use crate::ffi::ffi_client::ZenroClient;
+use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_newchat::{AgentOption, ProjectOption};
 use crate::newchat::newchat_create::NewChat;
 
 #[uniffi::export]
-impl ZenroClient {
+impl MarkhorClient {
     /* newest activity first */
     pub async fn projects(&self) -> Result<Vec<ProjectOption>, CoreError> {
         let session = self.session.clone();

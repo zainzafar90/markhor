@@ -14,14 +14,14 @@ export type KeyArm = { wait: KeyWait; endsOn: "input" | "keydown" };
 
 declare global {
   interface Window {
-    zenroKeyPaint?: Promise<KeyPaint>;
+    markhorKeyPaint?: Promise<KeyPaint>;
   }
 }
 
 /* runs in the page; must stay self-contained */
 export function armKeyPaint({ wait, endsOn }: KeyArm): void {
   const box = document.querySelector<HTMLTextAreaElement>(".composer-input");
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!box || !bench) {
     throw new Error("no .composer-input or bench probe");
@@ -51,7 +51,7 @@ export function armKeyPaint({ wait, endsOn }: KeyArm): void {
     }
   };
 
-  window.zenroKeyPaint = new Promise((resolve, reject) => {
+  window.markhorKeyPaint = new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`key wait timed out: ${wait.kind}`)), 10_000);
     const onKey = (event: KeyboardEvent): void => {
       const start = event.timeStamp;
@@ -81,7 +81,7 @@ export function armKeyPaint({ wait, endsOn }: KeyArm): void {
 }
 
 export async function keyPaintResult(): Promise<KeyPaint> {
-  const pending = window.zenroKeyPaint;
+  const pending = window.markhorKeyPaint;
 
   if (!pending) {
     throw new Error("armKeyPaint was not called");

@@ -4,9 +4,9 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script, Step};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script, Step};
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
 
 use support::control::{reached, starts_of};
 use support::flow::{

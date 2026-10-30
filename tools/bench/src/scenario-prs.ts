@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
 import { sampleRssKib } from "./bench-server-rss.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import { BIG_FILES, CACHED_PRS, HEAD, type FakeGh } from "./scenario-prs-data.ts";
 import { countLines, withFakeGhServer } from "./scenario-prs-server.ts";
@@ -36,7 +36,7 @@ export function callCount(gh: FakeGh): Promise<number> {
 }
 
 async function measure(
-  server: ZenroServer,
+  server: MarkhorServer,
   gh: FakeGh,
   project: string,
   sizes: PrsSizes,

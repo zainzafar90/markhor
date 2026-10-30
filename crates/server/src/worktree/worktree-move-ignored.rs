@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::op_error::OpError;

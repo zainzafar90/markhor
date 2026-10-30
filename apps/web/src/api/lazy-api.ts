@@ -1,4 +1,4 @@
-import type { ApiResult } from "./zenro-api.ts";
+import type { ApiResult } from "./markhor-api.ts";
 
 const NOT_LOADED: ApiResult<never> = {
   kind: "unknown",
@@ -9,7 +9,7 @@ function callMethod(client: object, name: string, args: unknown[]): unknown {
   const method: unknown = Reflect.get(client, name);
 
   if (typeof method !== "function") {
-    throw new Error(`zenro: the api client has no method ${name}`);
+    throw new Error(`markhor: the api client has no method ${name}`);
   }
 
   return Reflect.apply(method, client, args);
@@ -25,7 +25,7 @@ export function createLazyApi<A extends object>(
   function loaded(): Promise<A> {
     loading ??= load().catch((error: unknown) => {
       loading = null;
-      console.error("zenro: an api client failed to load", error);
+      console.error("markhor: an api client failed to load", error);
       throw error;
     });
 

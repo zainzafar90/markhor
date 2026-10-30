@@ -14,7 +14,7 @@ export function stageHandoff(
 
     return { kind: "staged" };
   } catch (failure) {
-    console.error("zenro: could not stage a hand-off", failure);
+    console.error("markhor: could not stage a hand-off", failure);
 
     return {
       kind: "failed",

@@ -1,11 +1,11 @@
 import type { Block } from "../contract/block-contract.ts";
 import { runStatusBlockId } from "../contract/block-ids.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
-function placed(event: ZenroEvent, lookup: FoldLookup, blockId: string): Omit<Block, "kind"> {
+function placed(event: MarkhorEvent, lookup: FoldLookup, blockId: string): Omit<Block, "kind"> {
   return {
     block_id: blockId,
     ordinal: lookup.nextOrdinal(),
@@ -16,7 +16,7 @@ function placed(event: ZenroEvent, lookup: FoldLookup, blockId: string): Omit<Bl
 
 /* same run_status block the server writes */
 export function foldEnded(
-  event: Extract<ZenroEvent, { type: "run.ended" }>,
+  event: Extract<MarkhorEvent, { type: "run.ended" }>,
   lookup: FoldLookup,
 ): Block[] {
   const blockId = runStatusBlockId(event.run_id ?? "");
@@ -29,7 +29,7 @@ export function foldEnded(
 }
 
 export function foldNotice(
-  event: Extract<ZenroEvent, { type: "run.notice" }>,
+  event: Extract<MarkhorEvent, { type: "run.notice" }>,
   lookup: FoldLookup,
 ): Block[] {
   const { block_id, text } = event.data;

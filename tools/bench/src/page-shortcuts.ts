@@ -8,7 +8,7 @@ export const COLD_OPEN_LIMIT_MS = 30_000;
 
 /* self-contained: runs inside the page; click to the frame that shows the list */
 export function timeShortcutsOpen(limitMs: number): Promise<number> {
-  const probe = window.zenroBench;
+  const probe = window.markhorBench;
   const button = [...document.querySelectorAll("button")].find((each) =>
     each.textContent?.includes("Edit keyboard shortcuts"),
   );

@@ -2,9 +2,9 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use base64ct::{Base64, Encoding};
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::terminal::{TerminalInputReply, TerminalList};
 use serde_json::json;
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::terminal::{TerminalInputReply, TerminalList};
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::server::TestServer;

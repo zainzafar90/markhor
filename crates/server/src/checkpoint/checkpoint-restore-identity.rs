@@ -3,8 +3,8 @@ use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
+use markhor_contract::checkpoint::RestoreState;
 use sha2::{Digest, Sha256};
-use zenro_contract::checkpoint::RestoreState;
 
 use crate::checkpoint::restore_files::existing;
 use crate::checkpoint::restore_plan::PlanItem;

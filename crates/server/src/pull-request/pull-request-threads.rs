@@ -1,7 +1,7 @@
-use zenro_contract::pull_request_conversation::{
+use markhor_contract::pull_request_conversation::{
     PrComment, PrConversation, PrReview, PrReviewVerdict, PrSide, PrThread,
 };
-use zenro_contract::pull_request_facts::{PrCut, PrFailure};
+use markhor_contract::pull_request_facts::{PrCut, PrFailure};
 
 use crate::pull_request::json::{author_name, unreadable};
 use crate::pull_request::text::clean;

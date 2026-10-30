@@ -4,11 +4,11 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ScriptRunId;
+use markhor_contract::preview::{GatewayState, PreviewSlots};
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ScriptRunId;
-use zenro_contract::preview::{GatewayState, PreviewSlots};
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::preview_world::{
     DEV_SERVER, Dev, get_with_cookie, open, servers, sign_in, wait_listed,
@@ -125,7 +125,7 @@ async fn a_marked_server_opens_signs_in_with_a_ticket_and_loads_through_its_own_
 }
 
 #[tokio::test]
-async fn a_server_zenro_did_not_start_opens_only_after_a_person_confirms() {
+async fn a_server_markhor_did_not_start_opens_only_after_a_person_confirms() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
     let client = server.client();

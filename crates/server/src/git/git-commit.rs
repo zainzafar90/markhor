@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use zenro_contract::git::DiffFileStatus;
-use zenro_contract::git_action::{GitActionKind, GitActionReply, GitCommitBody, GitPhase};
-use zenro_contract::git_status::GitChangedFile;
-use zenro_contract::ids::ConversationId;
+use markhor_contract::git::DiffFileStatus;
+use markhor_contract::git_action::{GitActionKind, GitActionReply, GitCommitBody, GitPhase};
+use markhor_contract::git_status::GitChangedFile;
+use markhor_contract::ids::ConversationId;
 
 use crate::git::action_run::git_step;
 use crate::git::branch_guard::settle_branch;

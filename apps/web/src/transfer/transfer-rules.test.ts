@@ -94,7 +94,7 @@ test("the stays column names the session, checkpoints, folder and terminals", ()
 
 test("the folder line names the new worktree and the patch, or what is missing", () => {
   assert.deepEqual(folderLine(readyPreview()), {
-    text: "New worktree on branch feat/parser in zenro; 3 uncommitted files carried as a patch (1.2 KB)",
+    text: "New worktree on branch feat/parser in markhor; 3 uncommitted files carried as a patch (1.2 KB)",
     addProject: false,
   });
   assert.deepEqual(folderLine(refusedPreview()), {

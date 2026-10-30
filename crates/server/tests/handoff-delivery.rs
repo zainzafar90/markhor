@@ -2,11 +2,11 @@
 
 mod support;
 
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::block::ConversationList;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::ConversationId;
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::block::ConversationList;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::ConversationId;
 
 use support::accounts::say;
 use support::client::Client;

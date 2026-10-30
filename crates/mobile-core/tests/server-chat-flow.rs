@@ -4,11 +4,11 @@
 mod kit;
 
 use kit::{assistant_texts, open, pair, rows_of, start, until};
+use markhor_mobile::{ConnectionState, CoreError, RichBlock, RowBody, SendMode};
 use serde_json::json;
-use zenro_mobile::{ConnectionState, CoreError, RichBlock, RowBody, SendMode};
 
 fn command(text: &str) -> serde_json::Value {
-    json!({ "command_id": zenro_contract::ids::CommandId::new_v7().to_string(), "kind": "queue_next",
+    json!({ "command_id": markhor_contract::ids::CommandId::new_v7().to_string(), "kind": "queue_next",
             "text": text, "settings": { "model": null } })
 }
 
@@ -126,7 +126,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     })
     .await;
     until("the header to leave Working", || {
-        (busy.header().unwrap().status != zenro_mobile::CardStatus::Working).then_some(())
+        (busy.header().unwrap().status != markhor_mobile::CardStatus::Working).then_some(())
     })
     .await;
 

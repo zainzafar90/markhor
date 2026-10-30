@@ -5,13 +5,13 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
-use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use markhor_contract::adapter::AdapterEvent;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
-use support::binary::zenro_cli;
+use support::binary::markhor_cli;
 use support::flow::{create_conversation, journal, send_new, wait_status};
 use support::recovery::database;
 use support::server::TestServer;
@@ -77,7 +77,7 @@ async fn running_totals_become_per_run_usage_across_resumes() {
         dir.path().as_ref(),
     ];
 
-    assert!(zenro_cli(&args).await.status.success());
+    assert!(markhor_cli(&args).await.status.success());
     assert_eq!(checkpoints(dir.path()), before);
     assert!(
         before[0].contains("\"uncached_input_tokens\":90"),

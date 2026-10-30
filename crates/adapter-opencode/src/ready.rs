@@ -1,15 +1,15 @@
 use std::time::Duration;
 
+use markhor_contract::agent_version::{AgentVersion, upgrade_message};
 use serde_json::Value;
 use tokio::time::{Instant, sleep};
-use zenro_contract::agent_version::{AgentVersion, upgrade_message};
 
 use crate::server::Live;
 
 const INFO_PATH: &str = "/api/info";
 const HEALTH_POLL: Duration = Duration::from_millis(150);
 const HEALTH_PROBE: Duration = Duration::from_secs(2);
-/* the /api wire Zenro speaks */
+/* the /api wire Markhor speaks */
 pub const MINIMUM: AgentVersion = AgentVersion::new(2, 0, 0);
 pub const UPGRADE: &str = "run `opencode upgrade`";
 
@@ -60,7 +60,7 @@ fn supported(version: &str) -> Result<(), String> {
 fn not_ready(limit: Duration, no_info: bool) -> String {
     if no_info {
         return format!(
-            "opencode serve has no {INFO_PATH}; Zenro needs OpenCode {MINIMUM} or newer ({UPGRADE})"
+            "opencode serve has no {INFO_PATH}; Markhor needs OpenCode {MINIMUM} or newer ({UPGRADE})"
         );
     }
 

@@ -6,7 +6,7 @@ import { openRepoChat } from "./bench-project-api.ts";
 import { abortedSearches, cpuMs, search, untilIndexed, type Answer } from "./bench-search-calls.ts";
 import { COMMON, RARE, writeRepo } from "./bench-search-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 
 export type { Answer } from "./bench-search-calls.ts";
@@ -36,7 +36,7 @@ export type ProjectSearchResult = {
   aborts: number;
 };
 
-async function measure(server: ZenroServer, chat: string, sizes: SearchSizes) {
+async function measure(server: MarkhorServer, chat: string, sizes: SearchSizes) {
   const common: Answer[] = [];
   const rare: Answer[] = [];
 
@@ -54,7 +54,7 @@ export async function runProjectSearch(
   artifacts: Artifacts,
   sizes: SearchSizes,
 ): Promise<ProjectSearchResult> {
-  const repo = await mkdtemp(join(homedir(), ".zenro-bench-"));
+  const repo = await mkdtemp(join(homedir(), ".markhor-bench-"));
 
   try {
     console.log(`bench: S26 writing a ${sizes.files.toLocaleString("en")}-file repo`);

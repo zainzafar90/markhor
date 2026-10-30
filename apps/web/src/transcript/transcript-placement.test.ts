@@ -5,7 +5,7 @@ import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 
 function user(id: string, ordinal: number, status: CommandStatus): Block {
   return {
@@ -31,7 +31,7 @@ function reply(id: string, ordinal: number): Block {
   };
 }
 
-function started(commandId: string): ZenroEvent {
+function started(commandId: string): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,

@@ -1,11 +1,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use zenro_adapter_fake::Point;
-use zenro_contract::command::CommandKind;
-use zenro_contract::ids::{ConversationId, ScheduleRunId};
-use zenro_contract::schedule_plan::ScheduleTarget;
-use zenro_contract::write::CreateConversation;
+use markhor_adapter_fake::Point;
+use markhor_contract::command::CommandKind;
+use markhor_contract::ids::{ConversationId, ScheduleRunId};
+use markhor_contract::schedule_plan::ScheduleTarget;
+use markhor_contract::write::CreateConversation;
 
 use crate::command::submit::accept;
 use crate::command::text::text_command;
@@ -180,7 +180,7 @@ async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError>
 
     if result
         .as_ref()
-        .is_err_and(|error| error.code() == zenro_contract::reply::ErrorCode::GitBusy)
+        .is_err_and(|error| error.code() == markhor_contract::reply::ErrorCode::GitBusy)
     {
         let run = claim.run.run_id;
 

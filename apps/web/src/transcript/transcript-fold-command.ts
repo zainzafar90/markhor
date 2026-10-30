@@ -1,18 +1,18 @@
 import type { Block } from "../contract/block-contract.ts";
 import { userBlockId } from "../contract/block-ids.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 type SteerEvent = Extract<
-  ZenroEvent,
+  MarkhorEvent,
   { type: "command.requeued" | "command.promoted" | "run.steer_delivered" }
 >;
 
 /* a steer is placed at the end, as the server does */
 export function foldAccepted(
-  event: Extract<ZenroEvent, { type: "command.accepted" }>,
+  event: Extract<MarkhorEvent, { type: "command.accepted" }>,
   lookup: FoldLookup,
 ): Block[] {
   const receipt = event.data;

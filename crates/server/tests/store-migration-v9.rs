@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use rusqlite::Connection;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 use support::flow::create_conversation;
 use support::recovery::database;

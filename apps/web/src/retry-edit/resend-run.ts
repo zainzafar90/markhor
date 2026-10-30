@@ -1,5 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import type { ResendOutcome } from "./resend-finish.ts";

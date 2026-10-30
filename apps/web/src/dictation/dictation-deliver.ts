@@ -30,7 +30,7 @@ function saveToDraft(text: string, context: TakeContext): Notice | null {
     });
     return null;
   } catch (error) {
-    console.error("zenro: dictated text not saved", error);
+    console.error("markhor: dictated text not saved", error);
     return notSavedNotice(text.trim());
   }
 }

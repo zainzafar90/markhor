@@ -83,7 +83,7 @@ export function AccountsSection(props: {
         </button>
       </div>
       <p className="form-hint">
-        Each extra account is its own config folder. Zenro never reads or copies a login; sign in
+        Each extra account is its own config folder. Markhor never reads or copies a login; sign in
         through the agent&apos;s own command.
       </p>
       {problem !== null && (

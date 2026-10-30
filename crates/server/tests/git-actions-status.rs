@@ -2,8 +2,8 @@
 
 mod support;
 
+use markhor_contract::git_status::FetchState;
 use serde_json::json;
-use zenro_contract::git_status::FetchState;
 
 use support::git_actions::{git_post, git_status, refusing_remote};
 use support::git_world::{committed_chat, folder_of, world};
@@ -25,7 +25,7 @@ async fn status_reads_changes_then_upstream_counts_after_a_push() {
         dirty
             .branch
             .as_deref()
-            .is_some_and(|b| b.starts_with("zenro/"))
+            .is_some_and(|b| b.starts_with("markhor/"))
     );
     assert_eq!((dirty.base_branch.as_str(), dirty.uncommitted), ("main", 2));
     assert_eq!(dirty.files.len(), 2);

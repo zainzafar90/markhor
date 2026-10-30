@@ -1,14 +1,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
-use zenro_contract::agent_commands::AgentCommand;
-use zenro_contract::ids::ConversationId;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
+use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::ids::ConversationId;
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::command_list::probe_commands;
 use crate::drive_state::Channels;

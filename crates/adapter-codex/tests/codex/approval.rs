@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 use serde_json::json;
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, next_event};
 
@@ -57,7 +57,7 @@ async fn allow_accepts_and_the_command_runs() {
         AdapterEvent::ApprovalRequested {
             native_id: "100".into(),
             tool_name: "commandExecution".into(),
-            summary: "touch zenro-approval-test\nin /w".into(),
+            summary: "touch markhor-approval-test\nin /w".into(),
         }
     );
 
@@ -73,7 +73,7 @@ async fn allow_accepts_and_the_command_runs() {
     assert_eq!(
         events,
         [
-            call(r#"{"command":"touch zenro-approval-test","cwd":"/w"}"#),
+            call(r#"{"command":"touch markhor-approval-test","cwd":"/w"}"#),
             result(false, ""),
             COMPLETED,
         ]
@@ -98,8 +98,8 @@ async fn deny_declines_and_reports_one_failed_result() {
     assert_eq!(
         events,
         [
-            call(r#"{"command":"rm -rf /tmp/zenro-x","cwd":"/w"}"#),
-            result(true, "Denied in Zenro."),
+            call(r#"{"command":"rm -rf /tmp/markhor-x","cwd":"/w"}"#),
+            result(true, "Denied in Markhor."),
             COMPLETED,
         ]
     );

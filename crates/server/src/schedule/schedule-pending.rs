@@ -3,8 +3,8 @@ use std::sync::Arc;
 use crate::schedule::send::send_claimed;
 use crate::schedule::settle::{fail_pending, sync_open_runs};
 use crate::server_app::App;
+use markhor_contract::ids::ScheduleRunId;
 use rusqlite::{Connection, params};
-use zenro_contract::ids::ScheduleRunId;
 
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
@@ -87,7 +87,7 @@ mod tests {
             &store,
             adapters,
             request,
-            zenro_contract::schedule_task::ScheduleCreator::Person,
+            markhor_contract::schedule_task::ScheduleCreator::Person,
             NOW,
         )
         .await
@@ -116,7 +116,7 @@ mod tests {
         assert_eq!(retries[0].run.run_id, run);
         assert_eq!(
             retries[0].run.state,
-            zenro_contract::schedule_run::ScheduleRunState::Pending
+            markhor_contract::schedule_run::ScheduleRunState::Pending
         );
         assert_eq!(retries[0].run.ended_at, None);
     }

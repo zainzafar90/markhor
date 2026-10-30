@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { traceMainThread, type MainThreadTasks } from "./bench-trace.ts";
 import type { LongTask } from "./page-probe.ts";
 
@@ -24,7 +24,7 @@ type TodoCounter = { changes: number; last: string };
 
 declare global {
   interface Window {
-    zenroTodos?: TodoCounter;
+    markhorTodos?: TodoCounter;
   }
 }
 
@@ -33,7 +33,7 @@ function armCounter(): void {
   const count = document.querySelector(".todo-count");
   const state: TodoCounter = { changes: 0, last: count?.textContent ?? "" };
 
-  window.zenroTodos = state;
+  window.markhorTodos = state;
   new MutationObserver(() => {
     const now = document.querySelector(".todo-count")?.textContent ?? "";
 
@@ -45,7 +45,7 @@ function armCounter(): void {
 }
 
 function counterText(): TodoCounter {
-  const state = window.zenroTodos;
+  const state = window.markhorTodos;
 
   if (state === undefined) {
     throw new Error("armCounter did not run");
@@ -78,7 +78,7 @@ async function openEveryRow(page: Page): Promise<number> {
 }
 
 /* S16: 50 snapshots of 100 items into an open panel */
-export async function runTodos(browser: Browser, server: ZenroServer): Promise<TodoResult> {
+export async function runTodos(browser: Browser, server: MarkhorServer): Promise<TodoResult> {
   const chat = await createConversation(server, "Long plan");
 
   return withClient(browser, server, chat, async (client) => {
@@ -90,17 +90,17 @@ export async function runTodos(browser: Browser, server: ZenroServer): Promise<T
     const rows = await openEveryRow(page);
 
     await page.evaluate(armCounter);
-    await page.evaluate(() => window.zenroBench?.reset());
+    await page.evaluate(() => window.markhorBench?.reset());
 
     const traced = await traceMainThread(browser, page, async () => {
       await sendText(server, chat, `measure ${DIRECTIVE}`);
-      await page.waitForFunction(() => (window.zenroTodos?.changes ?? 0) > 1, null, {
+      await page.waitForFunction(() => (window.markhorTodos?.changes ?? 0) > 1, null, {
         timeout: RUN_TIMEOUT_MS,
       });
       await finishedRun(page);
     });
     const painted = await page.evaluate(counterText);
-    const longTasks = await page.evaluate(() => window.zenroBench?.longTasks ?? []);
+    const longTasks = await page.evaluate(() => window.markhorBench?.longTasks ?? []);
 
     return { snapshots: SNAPSHOTS, painted: painted.changes, tasks: traced.tasks, longTasks, rows };
   });

@@ -1,5 +1,5 @@
+use markhor_contract::chat_settings::Subagents;
 use serde_json::{Value, json};
-use zenro_contract::chat_settings::Subagents;
 
 /* OpenCode's own sub-agents use this rule */
 fn denial() -> Value {

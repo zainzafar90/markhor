@@ -79,7 +79,7 @@ async function scanSample(
   return inFreshPage(browser, async (page) => {
     await page.goto(`${origin}/?mock=1&projects=2&onboarding=1`);
     await page.locator(SETUP_DIALOG).waitFor({ timeout: WAIT_MS });
-    await page.evaluate(() => window.zenroBench?.reset());
+    await page.evaluate(() => window.markhorBench?.reset());
     await page.evaluate(armScanClock);
     await page.getByRole("button", { name: "Get started" }).click();
     await page.keyboard.press("Enter");
@@ -87,7 +87,7 @@ async function scanSample(
     await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).nth(1).waitFor({ timeout: WAIT_MS });
 
     const ms = await page.evaluate(scanPaintMs);
-    const tasks = await page.evaluate(() => window.zenroBench?.longTasks.slice() ?? []);
+    const tasks = await page.evaluate(() => window.markhorBench?.longTasks.slice() ?? []);
 
     return { ms, tasks };
   });

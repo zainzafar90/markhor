@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::ids::ProjectId;
-use zenro_contract::worktree_settings::{
+use markhor_contract::ids::ProjectId;
+use markhor_contract::worktree_settings::{
     ProjectEnvCopy, SetProjectEnvCopy, SetWorktreeSettings, WorktreeSettings,
 };
 

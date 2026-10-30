@@ -1,4 +1,4 @@
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
 import type { OutboxClock } from "../send/send-outbox.ts";
@@ -10,7 +10,7 @@ export type SteerOutcome =
   | { kind: "unconfirmed"; message: string };
 
 export type SteerDeps = {
-  api: Pick<ZenroApi, "submitCommand">;
+  api: Pick<MarkhorApi, "submitCommand">;
   clock: Pick<OutboxClock, "setTimeout">;
   onUnauthorized(): void;
 };

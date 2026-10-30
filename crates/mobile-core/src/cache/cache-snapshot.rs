@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use markhor_contract::block::ConversationSummary;
 use serde::{Deserialize, Serialize};
-use zenro_contract::block::ConversationSummary;
 
 use crate::ffi::ffi_error::CoreError;
 

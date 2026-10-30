@@ -14,7 +14,7 @@ const skill = (name: string): AgentCommand => ({ name, description: null, kind: 
 const names = (agent: AgentCommand[], query: string, atStart = true): string[] =>
   slashItems(agent, query, atStart).map((item) => item.name);
 
-test("an agent with no list shows only zenro commands", () => {
+test("an agent with no list shows only markhor commands", () => {
   assert.deepEqual(names([], ""), ["model", "stash"]);
 });
 
@@ -28,14 +28,14 @@ test("plugin commands match on the part after the colon", () => {
   assert.deepEqual(names([command("acme:deploy")], "deploy"), ["acme:deploy"]);
 });
 
-test("mid-message only skills show, never commands or zenro rows", () => {
+test("mid-message only skills show, never commands or markhor rows", () => {
   const agent = [command("review"), skill("pdf")];
 
   assert.deepEqual(names(agent, "", false), ["pdf"]);
 });
 
 test("a name clash keeps the agent's name and prefixes ours", () => {
-  assert.deepEqual(names([command("model")], "model"), ["model", "zenro:model"]);
+  assert.deepEqual(names([command("model")], "model"), ["model", "markhor:model"]);
 });
 
 test("no match closes the list", () => {

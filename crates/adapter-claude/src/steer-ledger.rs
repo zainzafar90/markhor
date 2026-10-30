@@ -1,9 +1,9 @@
 use std::collections::VecDeque;
 use std::time::Duration;
 
-use zenro_contract::ids::{CommandId, RunId};
-use zenro_contract::turn_input::SteerInput;
-use zenro_contract::usage::Usage;
+use markhor_contract::ids::{CommandId, RunId};
+use markhor_contract::turn_input::SteerInput;
+use markhor_contract::usage::Usage;
 
 use crate::ending::TurnEnd;
 use crate::steer_held::{Ending, HeldEnd};

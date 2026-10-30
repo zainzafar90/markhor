@@ -1,6 +1,6 @@
+use markhor_contract::ids::ConversationId;
+use markhor_contract::schedule_task::ScheduleCreator;
 use rusqlite::{Connection, params};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::schedule_task::ScheduleCreator;
 
 use crate::schedule::guards::{Skip, check_guards};
 use crate::schedule::ops::create_task;
@@ -35,7 +35,7 @@ fn add_account(conn: &Connection, chat: ConversationId) -> rusqlite::Result<()> 
     Ok(())
 }
 
-async fn verdict(store: &Store, task: zenro_contract::ids::ScheduleTaskId) -> Option<Skip> {
+async fn verdict(store: &Store, task: markhor_contract::ids::ScheduleTaskId) -> Option<Skip> {
     store
         .read(move |c| check_guards(c, &find_task(c, task)?.unwrap(), NOW))
         .await
@@ -45,7 +45,7 @@ async fn verdict(store: &Store, task: zenro_contract::ids::ScheduleTaskId) -> Op
 async fn account_chat() -> (
     tempfile::TempDir,
     Store,
-    zenro_contract::ids::ScheduleTaskId,
+    markhor_contract::ids::ScheduleTaskId,
 ) {
     let (dir, store, adapters, chat) = rig().await;
     let (view, _) = create_task(

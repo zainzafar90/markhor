@@ -2,14 +2,14 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
-use zenro_contract::ids::ProjectId;
+use markhor_contract::ids::ProjectId;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::store::ProjectStore;
 
 #[tokio::test]
 async fn inherited_git_overrides_cannot_redirect_private_objects() {
-    let marker = "ZENRO_CHECKPOINT_ENV_TEST";
+    let marker = "MARKHOR_CHECKPOINT_ENV_TEST";
 
     if let Some(root) = std::env::var_os(marker) {
         let root = Path::new(&root);

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView, AgentUpdateView } from "../contract/agent-cli-contract.ts";
 import { agentUpdateKey, agentUpdateQuery, invalidateAgents } from "./agents-queries.ts";

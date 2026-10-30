@@ -4,14 +4,14 @@ mod support;
 
 use std::ffi::OsStr;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::block::ConversationList;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::block::ConversationList;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::RunEndStatus;
+use markhor_contract::ids::{CommandId, ConversationId};
 
-use support::binary::zenro_cli;
+use support::binary::markhor_cli;
 use support::bookmark::block_id;
 use support::client::Client;
 use support::control::resume;
@@ -25,7 +25,7 @@ async fn last_status(client: &Client, id: ConversationId) -> Option<RunEndStatus
         .send(
             "GET",
             "/v1/conversations",
-            &[("Accept", "application/json; zenro-summary=1")],
+            &[("Accept", "application/json; markhor-summary=1")],
             None,
         )
         .await;
@@ -111,7 +111,7 @@ async fn a_rewound_end_is_not_the_outcome_until_the_rewind_is_undone() {
         dir.path().as_ref(),
     ];
 
-    assert!(zenro_cli(&args).await.status.success());
+    assert!(markhor_cli(&args).await.status.success());
 
     let server = TestServer::start(dir.path(), adapter);
 

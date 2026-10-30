@@ -5,8 +5,8 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use zenro_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
-use zenro_contract::ids::ProjectId;
+use markhor_contract::agent_mcp::{ProjectAgentTools, ProjectAgentToolsReply};
+use markhor_contract::ids::ProjectId;
 
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};

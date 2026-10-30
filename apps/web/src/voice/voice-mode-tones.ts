@@ -56,7 +56,7 @@ export function browserToneContext(): ToneContext | null {
   try {
     return new Ctor();
   } catch (error) {
-    console.warn("zenro: voice mode tones unavailable", error);
+    console.warn("markhor: voice mode tones unavailable", error);
 
     return null;
   }
@@ -88,7 +88,7 @@ export function openTones(enabled: () => boolean, make: () => ToneContext | null
         return;
       }
 
-      context.resume().catch((error: unknown) => console.warn("zenro: tones blocked", error));
+      context.resume().catch((error: unknown) => console.warn("markhor: tones blocked", error));
       NOTES[kind].forEach((note) => beep(context, note));
     },
     close() {
@@ -97,7 +97,9 @@ export function openTones(enabled: () => boolean, make: () => ToneContext | null
       }
 
       open = false;
-      context.close().catch((error: unknown) => console.warn("zenro: tones did not close", error));
+      context
+        .close()
+        .catch((error: unknown) => console.warn("markhor: tones did not close", error));
     },
   };
 }

@@ -1,21 +1,21 @@
 import { answerQuestions, decideApproval } from "./auto-answer.ts";
 import { commandId } from "./bench-ids.ts";
 import type { ChatState, TurnState } from "./run-state.ts";
-import { zenroCall, ZenroApiError, type ZenroServer } from "./zenro-client.ts";
-import { dataString, type ZenroEvent } from "./zenro-event.ts";
-import { streamEvents } from "./zenro-stream.ts";
+import { markhorCall, MarkhorApiError, type MarkhorServer } from "./markhor-client.ts";
+import { dataString, type MarkhorEvent } from "./markhor-event.ts";
+import { streamEvents } from "./markhor-stream.ts";
 
 const INTERRUPT_GRACE_MS = 5 * 60_000;
 const ENDS = ["completed", "failed", "interrupted"] as const;
 
 export type TurnContext = {
-  server: ZenroServer;
+  server: MarkhorServer;
   runId: string;
   capMs: number;
   save: (turn: TurnState) => Promise<void>;
 };
 
-export type TurnResult = { turn: TurnState; events: ZenroEvent[]; text: string };
+export type TurnResult = { turn: TurnState; events: MarkhorEvent[]; text: string };
 
 export class TurnInfraError extends Error {}
 
@@ -23,7 +23,7 @@ async function ignoreResolved(request: Promise<unknown>): Promise<void> {
   try {
     await request;
   } catch (error) {
-    if (error instanceof ZenroApiError && (error.status === 409 || error.status === 404)) {
+    if (error instanceof MarkhorApiError && (error.status === 409 || error.status === 404)) {
       return;
     }
 
@@ -31,24 +31,24 @@ async function ignoreResolved(request: Promise<unknown>): Promise<void> {
   }
 }
 
-async function answer(server: ZenroServer, event: ZenroEvent, cwd: string): Promise<void> {
+async function answer(server: MarkhorServer, event: MarkhorEvent, cwd: string): Promise<void> {
   if (event.type === "run.approval_requested") {
     const id = dataString(event, "approval_id") ?? "";
     const decision = decideApproval(dataString(event, "summary") ?? "", cwd);
 
-    await ignoreResolved(zenroCall(server, "POST", `/v1/approvals/${id}/decision`, { decision }));
+    await ignoreResolved(markhorCall(server, "POST", `/v1/approvals/${id}/decision`, { decision }));
   }
 
   if (event.type === "run.question_asked") {
     const id = dataString(event, "question_id") ?? "";
     const reply = answerQuestions(event.data["questions"]);
 
-    await ignoreResolved(zenroCall(server, "POST", `/v1/questions/${id}/answer`, reply));
+    await ignoreResolved(markhorCall(server, "POST", `/v1/questions/${id}/answer`, reply));
   }
 }
 
-function sendCommand(server: ZenroServer, chat: ChatState, turn: TurnState) {
-  return zenroCall(server, "POST", `/v1/conversations/${chat.conversationId}/commands`, {
+function sendCommand(server: MarkhorServer, chat: ChatState, turn: TurnState) {
+  return markhorCall(server, "POST", `/v1/conversations/${chat.conversationId}/commands`, {
     command_id: turn.commandId,
     kind: "queue_next",
     text: turn.text,
@@ -58,8 +58,8 @@ function sendCommand(server: ZenroServer, chat: ChatState, turn: TurnState) {
   });
 }
 
-function sendInterrupt(server: ZenroServer, chat: ChatState, turn: TurnState, id: string) {
-  return zenroCall(server, "POST", `/v1/conversations/${chat.conversationId}/commands`, {
+function sendInterrupt(server: MarkhorServer, chat: ChatState, turn: TurnState, id: string) {
+  return markhorCall(server, "POST", `/v1/conversations/${chat.conversationId}/commands`, {
     command_id: id,
     kind: "interrupt",
     text: "",
@@ -69,7 +69,7 @@ function sendInterrupt(server: ZenroServer, chat: ChatState, turn: TurnState, id
   });
 }
 
-function endStatus(event: ZenroEvent): TurnState["end"] {
+function endStatus(event: MarkhorEvent): TurnState["end"] {
   const status = dataString(event, "status");
 
   return ENDS.find((end) => end === status) ?? "failed";
@@ -91,7 +91,7 @@ export async function driveTurn(
   await sendCommand(server, chat, turn);
 
   const controller = new AbortController();
-  const events: ZenroEvent[] = [];
+  const events: MarkhorEvent[] = [];
   const texts: string[] = [];
   let failure: string | null = null;
   let timer: NodeJS.Timeout | undefined;

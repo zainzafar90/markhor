@@ -1,4 +1,4 @@
-use zenro_contract::usage_limits::{AgentLimits, LimitWindow, LimitsSource, UsageLimits};
+use markhor_contract::usage_limits::{AgentLimits, LimitWindow, LimitsSource, UsageLimits};
 
 use super::*;
 use crate::ffi::ffi_records::AgentKind;

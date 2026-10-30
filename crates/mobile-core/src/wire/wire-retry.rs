@@ -2,7 +2,7 @@ use std::future::Future;
 
 use crate::wire::wire_backoff::backoff_delay_ms;
 use crate::wire::wire_result::{ApiResult, Failure};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 const MAX_ATTEMPTS: u32 = 8;
 

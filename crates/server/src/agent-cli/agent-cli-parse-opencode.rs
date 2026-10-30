@@ -1,4 +1,4 @@
-use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
+use markhor_contract::agent_cli::{ProviderSignIn, SignInState};
 
 use super::{SignIn, label};
 use crate::agent_cli::escapes::strip_escapes;

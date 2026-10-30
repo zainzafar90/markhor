@@ -1,9 +1,9 @@
+use markhor_adapter_opencode::prompt_message_id;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::ContextFill;
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 use serde_json::json;
-use zenro_adapter_opencode::prompt_message_id;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::context_window::ContextFill;
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::controls::ask_rules;
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts, session_of, text_of};
@@ -64,7 +64,7 @@ async fn turn_starts_a_protected_server_and_queues_the_prompt() {
 
     assert_eq!(args[0], "serve");
     assert_eq!(args[1..], ["--port", "0", "--hostname", "127.0.0.1"]);
-    assert_eq!(env, json!({"set": true, "same": true, "client": "zenro"}));
+    assert_eq!(env, json!({"set": true, "same": true, "client": "markhor"}));
     assert_eq!(
         created[0]["body"],
         json!({"location": {"directory": cwd}, "permissions": ask_rules()})

@@ -1,7 +1,7 @@
+use markhor_contract::adapter::{Adapter, AdapterError, TurnRequest};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode};
+use markhor_contract::ids::NativeSessionId;
 use serde_json::{Value, json};
-use zenro_contract::adapter::{Adapter, AdapterError, TurnRequest};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fake_with, fast_timeouts};
 
@@ -47,7 +47,7 @@ async fn full_access_allows_everything_before_our_denials() {
     let mut request = fake.request();
 
     request.controls.permission_mode = PermissionMode::FullAccess;
-    request.subagents = zenro_contract::chat_settings::Subagents::Off;
+    request.subagents = markhor_contract::chat_settings::Subagents::Off;
 
     run(&fake, request).await;
 

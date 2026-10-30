@@ -1,9 +1,9 @@
 use std::time::Duration;
 
+use markhor_contract::terminal::{EndReason, TerminalEnd};
 use tokio::process::Child;
 use tokio::sync::watch;
 use tokio::time::Instant;
-use zenro_contract::terminal::{EndReason, TerminalEnd};
 
 use crate::terminal::end::end_terminal;
 use crate::terminal::session::{Running, Session};

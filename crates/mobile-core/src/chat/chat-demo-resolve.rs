@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use zenro_contract::ids::CommandId;
+use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_notifier::ChatChange;

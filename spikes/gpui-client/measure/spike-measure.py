@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the GPUI spike's scripted measurements against a fresh `zenro serve --harness fake`."""
+"""Runs the GPUI spike's scripted measurements against a fresh `markhor serve --harness fake`."""
 
 import argparse
 import json
@@ -25,8 +25,8 @@ def uuid_v7() -> str:
     return f"{text[:8]}-{text[8:12]}-{text[12:16]}-{text[16:20]}-{text[20:]}"
 
 
-def start_server(zenro: str, data_dir: str, web_dir: str):
-    args = [zenro, "serve", "--harness", "fake", "--bind", "127.0.0.1:0", "--data-dir", data_dir, "--web-dir", web_dir]
+def start_server(markhor: str, data_dir: str, web_dir: str):
+    args = [markhor, "serve", "--harness", "fake", "--bind", "127.0.0.1:0", "--data-dir", data_dir, "--web-dir", web_dir]
     env = {**os.environ, "RUST_LOG": "warn"}
     server = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
     for line in server.stdout:
@@ -34,7 +34,7 @@ def start_server(zenro: str, data_dir: str, web_dir: str):
         if match:
             return server, f"http://{match[1]}", match[2]
     server.kill()
-    raise RuntimeError("zenro exited before printing its URL")
+    raise RuntimeError("markhor exited before printing its URL")
 
 
 def call(origin: str, token: str, method: str, path: str, body=None):
@@ -130,9 +130,9 @@ def stop_server(server) -> None:
 def cold_on_fresh_servers(args, runs: int) -> list:
     results = []
     for _ in range(runs):
-        server, origin, token = start_server(args.zenro, args.data_dir, args.web_dir)
+        server, origin, token = start_server(args.markhor, args.data_dir, args.web_dir)
         try:
-            env = {"ZENRO_URL": origin, "ZENRO_TOKEN": token, "ZENRO_CHATS": args.chats, "SPIKE_SCRIPT": "cold"}
+            env = {"MARKHOR_URL": origin, "MARKHOR_TOKEN": token, "MARKHOR_CHATS": args.chats, "SPIKE_SCRIPT": "cold"}
             results.append(run_spike(args.spike, env))
         finally:
             stop_server(server)
@@ -141,7 +141,7 @@ def cold_on_fresh_servers(args, runs: int) -> list:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--zenro", required=True)
+    parser.add_argument("--markhor", required=True)
     parser.add_argument("--spike", required=True)
     parser.add_argument("--data-dir", required=True)
     parser.add_argument("--chats", required=True)
@@ -158,9 +158,9 @@ def main() -> int:
     runs: dict = {}
     if "cold-fresh" in wanted:
         runs["cold_fresh"] = cold_on_fresh_servers(args, args.runs)
-    server, origin, token = start_server(args.zenro, args.data_dir, args.web_dir)
+    server, origin, token = start_server(args.markhor, args.data_dir, args.web_dir)
     chats = args.chats.split(",")
-    base = {"ZENRO_URL": origin, "ZENRO_TOKEN": token, "ZENRO_CHATS": args.chats}
+    base = {"MARKHOR_URL": origin, "MARKHOR_TOKEN": token, "MARKHOR_CHATS": args.chats}
     try:
         prewarm(origin, token, chats)
         if "cold" in wanted:

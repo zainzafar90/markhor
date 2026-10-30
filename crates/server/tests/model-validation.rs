@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::{CommandId, ConversationId};
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::client::{Client, HttpReply};
 use support::flow::{create_conversation, journal, of_type};

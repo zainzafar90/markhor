@@ -36,7 +36,7 @@ fn main() -> ExitCode {
     let config = match spike_config::load() {
         Ok(config) => config,
         Err(message) => {
-            eprintln!("zenro-gpui-spike: {message}");
+            eprintln!("markhor-gpui-spike: {message}");
             return ExitCode::FAILURE;
         }
     };

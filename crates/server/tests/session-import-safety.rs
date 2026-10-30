@@ -5,9 +5,9 @@ mod support;
 use std::fs::File;
 use std::time::{Duration, SystemTime};
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point};
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point};
-use zenro_contract::ids::ConversationId;
 
 use support::control::reached;
 use support::flow::page;

@@ -1,4 +1,4 @@
-# Set up Zenro on a VPS
+# Set up Markhor on a VPS
 
 These are the exact steps used for the first box (2026-10-24): a Hetzner **CAX41** (Ampere ARM64, 16 vCPU,
 32 GB RAM, 320 GB), Falkenstein, **Ubuntu 26.04**. You reach it only over Tailscale. Running it day to day is in
@@ -30,10 +30,10 @@ Controls first), Ephemeral off, exit node off, Reusable off. Generate the script
 server**, and:
 
 ```bash
-tailscale set --ssh --hostname=zenro
+tailscale set --ssh --hostname=markhor
 ```
 
-Back in the admin page: **zenro → … → Disable key expiry** (otherwise it drops off the tailnet in months).
+Back in the admin page: **markhor → … → Disable key expiry** (otherwise it drops off the tailnet in months).
 
 ## 4. Your user, then close the public port
 
@@ -44,11 +44,11 @@ adduser zain && usermod -aG sudo zain && rsync -a ~/.ssh /home/zain/ && chown -R
 From the Mac, check that this works:
 
 ```bash
-ssh zain@zenro
+ssh zain@markhor
 ```
 
 Then **delete the temporary TCP 22 rule** in the Hetzner firewall. From now on the box is reachable only from
-your tailnet. Do everything below as `zain` over `ssh zain@zenro`.
+your tailnet. Do everything below as `zain` over `ssh zain@markhor`.
 
 ## 5. Updates and toolchain
 
@@ -77,7 +77,7 @@ Claude Code and Codex come from npm:
 sudo npm i -g @anthropic-ai/claude-code @openai/codex
 ```
 
-**OpenCode must be v2.** npm's `opencode-ai` package is the old v1 line, which Zenro doesn't speak. Install
+**OpenCode must be v2.** npm's `opencode-ai` package is the old v1 line, which Markhor doesn't speak. Install
 the official 2.0.32 build, checksum-verified (values from the `anomalyco/tap/opencode-v2` Homebrew formula):
 
 ```bash
@@ -104,23 +104,23 @@ opencode auth login opencode
 
 Check: `claude --version && codex --version && opencode --version` (OpenCode must say 2.0.32).
 
-## 7. Zenro
+## 7. Markhor
 
 The repo is private, so give the box a **read-only deploy key** (it can read only this repo):
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/zenro_deploy -N "" -C zenro-vps && printf 'Host github.com\n  IdentityFile ~/.ssh/zenro_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config && cat ~/.ssh/zenro_deploy.pub
+ssh-keygen -t ed25519 -f ~/.ssh/markhor_deploy -N "" -C markhor-vps && printf 'Host github.com\n  IdentityFile ~/.ssh/markhor_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config && cat ~/.ssh/markhor_deploy.pub
 ```
 
-GitHub → zenro → **Settings → Deploy keys → Add deploy key**: paste the printed line, name it `zenro-vps`,
+GitHub → markhor → **Settings → Deploy keys → Add deploy key**: paste the printed line, name it `markhor-vps`,
 leave **Allow write access** unchecked. Then clone into your home folder:
 
 ```bash
-cd ~ && git clone git@github.com:zainzafar90/zenro.git && cd zenro
+cd ~ && git clone git@github.com:zainzafar90/markhor.git && cd markhor
 ```
 
 ```bash
-cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
+cargo build --release -p markhor-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 ```
 
 Run the installer from a shell where `~/.local/bin` is on `PATH`. It records your `PATH` for the service, and
@@ -130,20 +130,20 @@ OpenCode lives there:
 deploy/linux/install.sh --harness claude --harness codex --harness opencode
 ```
 
-It binds to the box's Tailscale IP, enables the `zenro` service and the daily backup, and prints
+It binds to the box's Tailscale IP, enables the `markhor` service and the daily backup, and prints
 `http://<tailscale-ip>:7420/#token=…`. Open that link on the Mac and on the phone (Tailscale on); each browser
 keeps the token. An iPhone home-screen app pairs separately: paste the link into its "Pairing link or token"
 box. A link tapped in another app's in-app browser pairs that browser, not Safari. If it says so, run
-`sudo loginctl enable-linger zain` once. Logs: `journalctl --user -u zenro -f`.
-Passing `--bind`, `--harness` or `--peer-origin` again replaces that line in `~/.config/zenro/zenro.env`.
+`sudo loginctl enable-linger zain` once. Logs: `journalctl --user -u markhor -f`.
+Passing `--bind`, `--harness` or `--peer-origin` again replaces that line in `~/.config/markhor/markhor.env`.
 
 **Optional: HTTPS.** In the Tailscale admin console, turn on **MagicDNS** and **HTTPS Certificates** (DNS page), run
-`sudo tailscale set --operator=$USER` once on the box, then rerun the installer with `--tailscale-https`. Zenro
+`sudo tailscale set --operator=$USER` once on the box, then rerun the installer with `--tailscale-https`. Markhor
 moves to `127.0.0.1` and Tailscale serves it at `https://<host>.<tailnet>.ts.net/`. This removes the browser's
 "Not Secure" label and enables the phone features that need HTTPS.
 
 **First check:** send one harmless message per agent ("Reply with exactly: pong"), and try one approval
-("run `touch zenro-test`" → Allow).
+("run `touch markhor-test`" → Allow).
 
-**Upgrade later:** `cd ~/zenro && git pull`, rebuild (step 7), rerun the installer. Your settings in
-`~/.config/zenro/zenro.env` are kept.
+**Upgrade later:** `cd ~/markhor && git pull`, rebuild (step 7), rerun the installer. Your settings in
+`~/.config/markhor/markhor.env` are kept.

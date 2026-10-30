@@ -1,7 +1,7 @@
-use zenro_contract::model_favourites::{ModelFavourites, SetModelFavourite};
-use zenro_contract::model_list::ModelsReply;
-use zenro_contract::usage_limits::LimitsReply;
-use zenro_contract::usage_summary::{ChatUsageReply, UsageSummaryReply};
+use markhor_contract::model_favourites::{ModelFavourites, SetModelFavourite};
+use markhor_contract::model_list::ModelsReply;
+use markhor_contract::usage_limits::LimitsReply;
+use markhor_contract::usage_summary::{ChatUsageReply, UsageSummaryReply};
 
 use super::{FixtureCheck, assert_round_trip};
 

@@ -2,7 +2,7 @@ import { call, journalHead, uuidV7 } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import type { MoveSizes } from "./bench-sizes-move.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import { seedHistory, startZenro, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, startMarkhor, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 import { sleep, timed, waitUntil } from "./bench-stats.ts";
 import { field } from "./scenario-rewind-read.ts";
 import { pairPeer, readView, sendFiles } from "./scenario-move-rig.ts";
@@ -25,11 +25,11 @@ export type MoveResult = {
   sourceUnlocked: boolean;
 };
 
-type Machines = { hub: ZenroServer; source: ZenroServer; target: ZenroServer };
+type Machines = { hub: MarkhorServer; source: MarkhorServer; target: MarkhorServer };
 
 const machine = (name: string) => ({ kind: "peer", peer_id: name });
 
-async function startMove(hub: ZenroServer, chat: string): Promise<string> {
+async function startMove(hub: MarkhorServer, chat: string): Promise<string> {
   const transfer = uuidV7();
 
   await call(hub, "POST", "/v1/transfers", {
@@ -42,7 +42,7 @@ async function startMove(hub: ZenroServer, chat: string): Promise<string> {
   return transfer;
 }
 
-async function previews(hub: ZenroServer, chat: string, sizes: MoveSizes): Promise<number[]> {
+async function previews(hub: MarkhorServer, chat: string, sizes: MoveSizes): Promise<number[]> {
   const body = { conversation_id: chat, source: machine("source"), target: machine("target") };
   const samples: number[] = [];
 
@@ -55,7 +55,7 @@ async function previews(hub: ZenroServer, chat: string, sizes: MoveSizes): Promi
 
 /* nudge: ask the machines again while the move waits on one */
 async function settled(
-  hub: ZenroServer,
+  hub: MarkhorServer,
   transfer: string,
   states: readonly string[],
   nudge = false,
@@ -95,7 +95,7 @@ async function relayed(machines: Machines, chat: string) {
 }
 
 /* polled tightly: the copy of the files is the window to kill the target in */
-async function stagedOn(target: ZenroServer, transfer: string): Promise<void> {
+async function stagedOn(target: MarkhorServer, transfer: string): Promise<void> {
   await waitUntil(
     async () => {
       const status = await call(target, "GET", `/v1/transfers/${transfer}/target/status`);
@@ -122,7 +122,7 @@ async function killedMidCopy(
   process.kill(machines.target.pid, "SIGKILL");
   await sleep(POLL_MS);
 
-  const back = await startZenro(artifacts, dirs.target);
+  const back = await startMarkhor(artifacts, dirs.target);
 
   try {
     await pairPeer(artifacts, dirs.hub, "target", dirs.target, back);
@@ -144,9 +144,9 @@ export async function runMove(artifacts: Artifacts, sizes: MoveSizes): Promise<M
       withDataDir(async (targetDir) => {
         const [chat = "", spare = ""] = await seedHistory(artifacts, sourceDir, sizes.turns * 2, 2);
         const machines = {
-          hub: await startZenro(artifacts, hubDir),
-          source: await startZenro(artifacts, sourceDir),
-          target: await startZenro(artifacts, targetDir),
+          hub: await startMarkhor(artifacts, hubDir),
+          source: await startMarkhor(artifacts, sourceDir),
+          target: await startMarkhor(artifacts, targetDir),
         };
 
         try {

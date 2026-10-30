@@ -1,5 +1,5 @@
-import type { ZenroEvent } from "../contract/event-contract.ts";
-import { failureMessage } from "../api/zenro-api.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { applyTranscriptEvent, canFold } from "./transcript-event-apply.ts";
 import { createRunTracker } from "./transcript-active-run.ts";
@@ -22,7 +22,7 @@ export function createTranscriptStore(
   let focus: string | null = null;
   let view: TranscriptWindow = "latest";
   let wanted: TranscriptWindow = "latest";
-  let buffer: ZenroEvent[] = [];
+  let buffer: MarkhorEvent[] = [];
   let seq = 0;
   let generation: number | null = null;
   let nextBefore: number | null = null;
@@ -37,7 +37,7 @@ export function createTranscriptStore(
     return { kind: "ready", hasOlder: nextBefore !== null, older, window: view };
   }
 
-  function fold(event: ZenroEvent): void {
+  function fold(event: MarkhorEvent): void {
     if (event.seq <= seq) {
       return;
     }

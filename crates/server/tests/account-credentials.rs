@@ -49,7 +49,7 @@ fn sources(dir: &Path, found: &mut Vec<PathBuf>) {
 }
 
 #[test]
-fn no_shipped_zenro_code_names_a_credential_file_or_the_keychain() {
+fn no_shipped_markhor_code_names_a_credential_file_or_the_keychain() {
     let mut files = Vec::new();
 
     sources(&crates_dir(), &mut files);

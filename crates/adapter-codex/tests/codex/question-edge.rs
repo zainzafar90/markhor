@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use serde_json::json;
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts};
 use crate::question::{COMPLETED, picked, reply, wait_for_question};
@@ -59,7 +59,7 @@ async fn interrupt_skips_a_pending_question_then_interrupts() {
 
     assert_eq!(
         sent[4],
-        json!({ "id": 102, "error": { "code": -32000, "message": "Skipped in Zenro" } })
+        json!({ "id": 102, "error": { "code": -32000, "message": "Skipped in Markhor" } })
     );
     assert_eq!(sent[5]["method"], "turn/interrupt");
     assert_eq!(

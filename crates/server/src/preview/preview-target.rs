@@ -14,7 +14,7 @@ impl Refusal {
         match self {
             Self::NotLoopback => "previews reach 127.0.0.1 and ::1 only",
             Self::Privileged => "previews reach ports 1024 and above only",
-            Self::Reserved => "that port belongs to Zenro or an agent",
+            Self::Reserved => "that port belongs to Markhor or an agent",
         }
     }
 }
@@ -72,7 +72,7 @@ mod tests {
     }
 
     #[test]
-    fn zenros_own_and_agent_ports_are_refused() {
+    fn markhors_own_and_agent_ports_are_refused() {
         assert_eq!(check("127.0.0.1:7420"), Err(Refusal::Reserved));
         assert_eq!(check("[::1]:7420"), Err(Refusal::Reserved));
     }

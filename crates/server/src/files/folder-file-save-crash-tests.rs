@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use super::*;
 
-const DIR_VAR: &str = "ZENRO_SAVE_CRASH_DIR";
-const TRIES_VAR: &str = "ZENRO_SAVE_CRASH_TRIES";
+const DIR_VAR: &str = "MARKHOR_SAVE_CRASH_DIR";
+const TRIES_VAR: &str = "MARKHOR_SAVE_CRASH_TRIES";
 const DEFAULT_TRIES: u32 = 100;
 const SIZE: usize = 100 * 1024;
 

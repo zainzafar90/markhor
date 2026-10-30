@@ -1,6 +1,6 @@
+use markhor_contract::chat_group::{ChatGroupList, ChatGroupView, MIN_GROUP_TARGETS};
+use markhor_contract::ids::GroupId;
 use rusqlite::Connection;
-use zenro_contract::chat_group::{ChatGroupList, ChatGroupView, MIN_GROUP_TARGETS};
-use zenro_contract::ids::GroupId;
 
 use crate::command::receipt::parse_uuid;
 use crate::fan_out::view::{HeadRow, MEMBER_COLUMNS, member_of, read_member, view_of};

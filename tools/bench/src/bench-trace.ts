@@ -12,7 +12,7 @@ const CATEGORIES = [
 ];
 const TASK = "ThreadControllerImpl::RunTask";
 /* tracing's own first frames are not the app's */
-const START_MARK = "zenro-trace-start";
+const START_MARK = "markhor-trace-start";
 const WARMUP_MS = 300;
 const FRAME_MS = 16;
 const VSYNC_MS = 1000 / 60;

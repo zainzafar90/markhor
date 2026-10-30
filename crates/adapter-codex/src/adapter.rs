@@ -1,18 +1,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{
+use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, CutError, CutPoint, CutQuery, ProbeReply, TailQuery,
     TurnHandle, TurnRequest, probe_answer,
 };
-use zenro_contract::agent_commands::{AgentCommand, compact_command};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::model_list::{ModelSource, ProbedModels};
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::session_store::SessionStore;
-use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
-use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
+use markhor_contract::agent_commands::{AgentCommand, compact_command};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::model_list::{ModelSource, ProbedModels};
+use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
+use markhor_contract::session_store::SessionStore;
+use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
+use markhor_contract::warm::{Parking, WarmActivity, WarmRelease, released};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::claim_agent;
@@ -142,7 +142,7 @@ impl Adapter for CodexAdapter {
         })
     }
 
-    /* app-server lists none; Zenro routes /compact */
+    /* app-server lists none; Markhor routes /compact */
     fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
         probe_answer(Ok(vec![compact_command()]))
     }

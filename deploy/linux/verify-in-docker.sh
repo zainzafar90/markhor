@@ -7,8 +7,8 @@ image="rust:1.99-bookworm"
 
 docker run --rm --platform linux/arm64 \
   -v "$PWD":/src:ro \
-  -v zenro-linux-target:/target \
-  -v zenro-linux-cargo:/usr/local/cargo/registry \
+  -v markhor-linux-target:/target \
+  -v markhor-linux-cargo:/usr/local/cargo/registry \
   -w /src -e CARGO_TARGET_DIR=/target -e CARGO_BUILD_JOBS=4 \
   "$image" bash -euo pipefail -c '
     apt-get update -qq >/dev/null && apt-get install -y -qq python3 curl >/dev/null
@@ -17,16 +17,16 @@ docker run --rm --platform linux/arm64 \
     cargo test --workspace --locked --no-fail-fast 2>&1 | grep -E "test result|FAILED" |
       awk "/FAILED/ {print} /test result/ {s+=\$4; f+=\$6} END {print \"tests passed\", s, \"failed\", f; exit f>0}"
 
-    cargo build --release --locked -p zenro-server 2>&1 | tail -1
-    zenro=/target/release/zenro
+    cargo build --release --locked -p markhor-server 2>&1 | tail -1
+    markhor=/target/release/markhor
     data=$(mktemp -d)
 
-    if "$zenro" serve --data-dir "$data" --harness fake --bind 0.0.0.0:7420 2>/dev/null; then
+    if "$markhor" serve --data-dir "$data" --harness fake --bind 0.0.0.0:7420 2>/dev/null; then
       echo "bind guard FAILED: public bind was allowed"; exit 1
     fi
     echo "bind guard refused 0.0.0.0"
 
-    "$zenro" serve --data-dir "$data" --harness fake --bind 127.0.0.1:7420 >/tmp/serve.log 2>&1 &
+    "$markhor" serve --data-dir "$data" --harness fake --bind 127.0.0.1:7420 >/tmp/serve.log 2>&1 &
     for _ in $(seq 1 50); do [ -f "$data/token" ] && break; sleep 0.2; done
     token=$(cat "$data/token")
     api() { curl -sf -H "Authorization: Bearer $token" -H "Content-Type: application/json" "$@"; }
@@ -40,14 +40,14 @@ docker run --rm --platform linux/arm64 \
     api "localhost:7420/v1/conversations/$conv/blocks" | grep -q "Echo: hello from linux"
     echo "send and stream ok"
 
-    "$zenro" backup --data-dir "$data" --to /tmp/backup.db
-    if "$zenro" restore --data-dir "$data" --from /tmp/backup.db 2>/dev/null; then
+    "$markhor" backup --data-dir "$data" --to /tmp/backup.db
+    if "$markhor" restore --data-dir "$data" --from /tmp/backup.db 2>/dev/null; then
       echo "restore FAILED: allowed while serving"; exit 1
     fi
     echo "restore refused while serving"
 
     kill %1; wait %1 || true
-    "$zenro" restore --data-dir "$data" --from /tmp/backup.db
-    "$zenro" pair --data-dir "$data" --host 127.0.0.1:7420 | sed -E "s/token=.*/token=<redacted>/"
+    "$markhor" restore --data-dir "$data" --from /tmp/backup.db
+    "$markhor" pair --data-dir "$data" --host 127.0.0.1:7420 | sed -E "s/token=.*/token=<redacted>/"
     echo "== linux headless checks passed"
   '

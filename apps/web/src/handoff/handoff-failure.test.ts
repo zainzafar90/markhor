@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { switchFailure } from "./handoff-failure.ts";
 import { WAIT_FOR_TURN } from "./handoff-pick-reason.ts";
 

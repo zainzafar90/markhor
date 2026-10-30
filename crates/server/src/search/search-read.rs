@@ -1,6 +1,6 @@
+use markhor_contract::ids::{BlockId, ConversationId};
+use markhor_contract::search::{SearchHit, SearchHitKind, SearchResults};
 use rusqlite::{Connection, params};
-use zenro_contract::ids::{BlockId, ConversationId};
-use zenro_contract::search::{SearchHit, SearchHitKind, SearchResults};
 
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::to_u64;

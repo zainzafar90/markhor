@@ -1,12 +1,12 @@
 use std::time::Duration;
 
+use markhor_adapter_claude::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 use serde_json::{Value, json};
-use zenro_adapter_claude::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
 
 use crate::fake_claude::{FakeClaude, collect, ended, fake, fast_timeouts, next_event};
 
-const INPUT: &str = r#"{"command":"touch zenro-approval-test","description":"Create a file"}"#;
+const INPUT: &str = r#"{"command":"touch markhor-approval-test","description":"Create a file"}"#;
 
 async fn wait_for_approval(handle: &mut TurnHandle) -> AdapterEvent {
     loop {
@@ -74,7 +74,7 @@ async fn a_tool_request_becomes_an_approval_with_a_summary() {
         AdapterEvent::ApprovalRequested {
             native_id: "req-1".into(),
             tool_name: "Bash".into(),
-            summary: "touch zenro-approval-test".into(),
+            summary: "touch markhor-approval-test".into(),
         }
     );
 }
@@ -102,7 +102,7 @@ async fn allow_echoes_the_original_input_and_the_tool_runs() {
 }
 
 #[tokio::test]
-async fn deny_tells_claude_it_was_denied_in_zenro() {
+async fn deny_tells_claude_it_was_denied_in_markhor() {
     let fake = fake("approve", "approval-bash.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
 
@@ -113,7 +113,7 @@ async fn deny_tells_claude_it_was_denied_in_zenro() {
 
     assert!(events.contains(&tool_result(true, "denied")), "{events:?}");
     assert_eq!(*ended(&events), completed());
-    assert_eq!(controls(&fake), [deny("req-1", "Denied in Zenro")]);
+    assert_eq!(controls(&fake), [deny("req-1", "Denied in Markhor")]);
 }
 
 #[tokio::test]
@@ -139,7 +139,7 @@ async fn the_silence_watchdog_waits_while_an_approval_is_pending() {
 async fn interrupt_while_pending_denies_then_interrupts() {
     let fake = fake("approve-wait", "approval-bash.jsonl");
     let request = fake.request(false, None);
-    let interrupt_id = format!("zenro-interrupt-{}", request.run_id);
+    let interrupt_id = format!("markhor-interrupt-{}", request.run_id);
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
 
@@ -158,7 +158,7 @@ async fn interrupt_while_pending_denies_then_interrupts() {
     assert_eq!(
         controls(&fake),
         [
-            deny("req-1", "Denied in Zenro"),
+            deny("req-1", "Denied in Markhor"),
             json!({
                 "type": "control_request",
                 "request_id": interrupt_id,

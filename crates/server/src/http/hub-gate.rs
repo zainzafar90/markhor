@@ -13,7 +13,7 @@ use crate::access::device_store::list_devices;
 use crate::http::error::ApiError;
 use crate::http::transfer_step_limits::step_body_limit;
 use crate::server_app::App;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::reply::ErrorCode;
 
 /* only a paired device marked as the hub; read live, never from the sign-in */
 pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
@@ -23,7 +23,7 @@ pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
             Some(env),
             ErrorCode::HubOnly,
             "the host token cannot drive a move; use the hub's device token \
-             (zenro device add <name> --hub)",
+             (markhor device add <name> --hub)",
         ));
     };
     let devices = list_devices(&app.data_dir).map_err(|error| {
@@ -40,7 +40,7 @@ pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
         false => Err(ApiError::new(
             Some(env),
             ErrorCode::HubOnly,
-            format!("only the hub may do this; on this machine run: zenro device hub {id} on"),
+            format!("only the hub may do this; on this machine run: markhor device hub {id} on"),
         )),
     }
 }

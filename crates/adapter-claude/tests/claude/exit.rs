@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use crate::fake_claude::{collect, ended, fake, fast_timeouts, group_gone};
-use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use markhor_adapter_claude::{ClaudeAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
 
 #[tokio::test]
 async fn silent_exit_after_the_prompt_is_unknown() {
@@ -106,7 +106,10 @@ async fn missing_binary_is_reported() {
     let fake = fake("replay", "text-turn.jsonl");
     let request = fake.request(false, None);
 
-    for binary in ["/nonexistent/zenro/claude", "zenro-no-such-claude-binary"] {
+    for binary in [
+        "/nonexistent/markhor/claude",
+        "markhor-no-such-claude-binary",
+    ] {
         let adapter = ClaudeAdapter::new(Some(PathBuf::from(binary)), fast_timeouts());
 
         let result = adapter.start_turn(request.clone());
@@ -127,7 +130,7 @@ async fn invalid_requests_are_rejected_before_spawn() {
     bad_session.native_session_id.0 = "--dangerously-skip-permissions".into();
 
     let mut bad_cwd = fake.request(false, None);
-    bad_cwd.cwd = "/nonexistent/zenro/cwd".into();
+    bad_cwd.cwd = "/nonexistent/markhor/cwd".into();
 
     for request in [bad_session, bad_cwd] {
         assert!(matches!(

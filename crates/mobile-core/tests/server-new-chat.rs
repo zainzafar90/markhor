@@ -4,9 +4,9 @@
 mod kit;
 
 use kit::{assistant_texts, open, pair, rows_of, start_with, until};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_mobile::{AgentKind, RowBody};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_mobile::{AgentKind, RowBody};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_new_chat_is_made_with_a_project_and_its_first_message_runs_once() {

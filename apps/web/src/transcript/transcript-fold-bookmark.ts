@@ -1,8 +1,8 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
-type BookmarkEvent = Extract<ZenroEvent, { type: "message.bookmarked" }>;
+type BookmarkEvent = Extract<MarkhorEvent, { type: "message.bookmarked" }>;
 
 /* absent, not false: the server omits it the same way */
 export function foldBookmarked(event: BookmarkEvent, lookup: Pick<BlockIndex, "get">): Block[] {

@@ -5,17 +5,17 @@ mod support;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use zenro_adapter_fake::Script;
+use markhor_adapter_fake::Script;
 
-use support::binary::{text, zenro_cli};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
+use support::binary::{markhor_cli, text};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
 use support::snapshot::snapshot;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::move_world;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 /* proves the rebuild derives the moved blocks, links and pending seed, not keeps them */
 const TAMPER: &str = "
@@ -31,7 +31,7 @@ UPDATE conversations SET revision = 0, next_queue_position = 1, next_ordinal = 1
 
 async fn rebuild(dir: &Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
-    let output = zenro_cli(&args).await;
+    let output = markhor_cli(&args).await;
 
     (output.status.success(), text(&output.stderr))
 }

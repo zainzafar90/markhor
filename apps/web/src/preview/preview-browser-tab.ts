@@ -9,7 +9,7 @@ export async function openFreshTab(
   const tab = window.open("about:blank", "_blank");
 
   if (tab === null) {
-    say("The browser blocked the new tab. Allow pop-ups for Zenro and try again.");
+    say("The browser blocked the new tab. Allow pop-ups for Markhor and try again.");
     return;
   }
 
@@ -35,7 +35,7 @@ export async function popOutWindow(
   const shell = shellPreview();
 
   if (shell === null) {
-    say("Pop out is only in the Zenro app.");
+    say("Pop out is only in the Markhor app.");
     return;
   }
 
@@ -50,7 +50,7 @@ export async function popOutWindow(
     await shell.popOut(url);
     say(null);
   } catch (error) {
-    console.warn("zenro: pop out refused", error);
+    console.warn("markhor: pop out refused", error);
     say("The app could not open the preview window.");
   }
 }

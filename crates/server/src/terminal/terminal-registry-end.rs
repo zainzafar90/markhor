@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use zenro_contract::ids::{ConversationId, TerminalId};
-use zenro_contract::terminal::{EndReason, TerminalEnd, TerminalInfo};
+use markhor_contract::ids::{ConversationId, TerminalId};
+use markhor_contract::terminal::{EndReason, TerminalEnd, TerminalInfo};
 
 use crate::op_error::OpError;
 use crate::process::marker::read_start_marker_async;

@@ -53,7 +53,7 @@ export function reopening(inner: Recognizer, now: () => number): Recognizer {
         try {
           open();
         } catch (error) {
-          console.warn("zenro: voice mode could not reopen the microphone", error);
+          console.warn("markhor: voice mode could not reopen the microphone", error);
           emit({
             kind: "failed",
             failure: {

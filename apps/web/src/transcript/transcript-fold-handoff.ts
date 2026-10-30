@@ -1,11 +1,11 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 export function foldHandoff(
-  event: Extract<ZenroEvent, { type: "run.handoff" }>,
+  event: Extract<MarkhorEvent, { type: "run.handoff" }>,
   lookup: FoldLookup,
 ): Block[] {
   const { block_id, ...facts } = event.data;

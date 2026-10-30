@@ -55,11 +55,11 @@ export async function typeQuery(client: BenchClient, query: string): Promise<[nu
   await openFind(page);
   await page.evaluate(armCountInPage, query);
   await page.locator("#chat-find-input").pressSequentially(query, { delay: TYPE_DELAY_MS });
-  await page.waitForFunction(() => window.zenroFind?.countMs != null, null, {
+  await page.waitForFunction(() => window.markhorFind?.countMs != null, null, {
     timeout: STEP_TIMEOUT_MS,
   });
 
-  const ms = await page.evaluate(() => window.zenroFind?.countMs ?? Number.NaN);
+  const ms = await page.evaluate(() => window.markhorFind?.countMs ?? Number.NaN);
 
   return [
     ms,
@@ -77,14 +77,14 @@ async function step(
 ): Promise<{ ms: number; loaded: boolean; touched: number }> {
   await page.evaluate(armStepInPage);
   await page.keyboard.press(key);
-  await page.waitForFunction(() => window.zenroFind?.stepMs != null, null, {
+  await page.waitForFunction(() => window.markhorFind?.stepMs != null, null, {
     timeout: STEP_TIMEOUT_MS,
   });
 
   return page.evaluate(() => ({
-    ms: window.zenroFind?.stepMs ?? Number.NaN,
-    loaded: window.zenroFind?.stepLoaded ?? false,
-    touched: window.zenroFind?.touched ?? Number.NaN,
+    ms: window.markhorFind?.stepMs ?? Number.NaN,
+    loaded: window.markhorFind?.stepLoaded ?? false,
+    touched: window.markhorFind?.touched ?? Number.NaN,
   }));
 }
 
@@ -121,7 +121,7 @@ export async function runFind(
     const [ms, bytes] = await typeQuery(client, COUNT_QUERY);
 
     result.countMs.push(ms);
-    result.partialMs.push(await page.evaluate(() => window.zenroFind?.partialMs ?? Number.NaN));
+    result.partialMs.push(await page.evaluate(() => window.markhorFind?.partialMs ?? Number.NaN));
     result.firstReplyBytes = Math.max(result.firstReplyBytes, bytes);
   }
 

@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent};
-use zenro_contract::project::ReferenceDir;
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent};
+use markhor_contract::project::ReferenceDir;
 
 use crate::approval::{completed, controls, deny, tool_result};
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
@@ -25,7 +25,7 @@ async fn a_write_into_a_reference_is_denied_without_asking() {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
     let events = collect(&mut handle).await;
     let message = format!(
-        "Denied in Zenro: ../refs/notes.md is inside the read-only reference folder {}",
+        "Denied in Markhor: ../refs/notes.md is inside the read-only reference folder {}",
         refs.canonicalize().unwrap().display()
     );
 

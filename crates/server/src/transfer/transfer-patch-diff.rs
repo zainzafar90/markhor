@@ -1,7 +1,7 @@
 use std::io::{BufWriter, Write};
 use std::path::Path;
 
-use zenro_contract::transfer_steps::MAX_PATCH_BYTES;
+use markhor_contract::transfer_steps::MAX_PATCH_BYTES;
 
 use crate::git::capped::{Ended, Flow, Limits, run_child};
 use crate::git::command::{Tool, ToolError, spawn_command};

@@ -1,6 +1,6 @@
-use zenro_adapter_pi::PiAdapter;
-use zenro_contract::adapter::{Adapter, CutError, CutQuery, TailQuery};
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_adapter_pi::PiAdapter;
+use markhor_contract::adapter::{Adapter, CutError, CutQuery, TailQuery};
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 #[test]
 fn pi_cannot_fork_so_rewind_and_fork_stay_off_for_it() {

@@ -6,7 +6,7 @@ export const WORK_ID = "01920000-0000-7000-8000-00000000a001";
 export const PERSONAL_ID = "01920000-0000-7000-8000-00000000a002";
 export const CODEX_ID = "01920000-0000-7000-8000-00000000a003";
 
-const ROOT = "/Users/demo/.zenro/accounts";
+const ROOT = "/Users/demo/.markhor/accounts";
 const CHECKED = "2026-10-26T09:00:00.000Z";
 
 const VARIABLE: Partial<Record<Harness, [string, string]>> = {

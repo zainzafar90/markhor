@@ -41,7 +41,7 @@ final class Host: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window = NSWindow(
             contentRect: frame, styleMask: [.titled, .closable, .resizable], backing: .buffered,
             defer: false)
-        window.title = "zenro bench (WKWebView)"
+        window.title = "markhor bench (WKWebView)"
         window.contentView = view
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const script = readFileSync(new URL("mobile-bridge.js", import.meta.url), "utf8");
-const keys = ["zenro.token", "zenro.environments.v1", "zenro.environments.v2"];
+const keys = ["markhor.token", "zenro.environments.v1", "zenro.environments.v2"];
 
 function page(invoke = async () => "saved") {
   class Storage {
@@ -76,9 +76,9 @@ test("credentials use read IPC and durable writes propagate native failures", as
     return "saved";
   });
 
-  assert.equal(window.__zenroShell.mobile, true);
-  assert.equal(await window.__zenroShell.readToken(), "saved");
-  await assert.rejects(window.__zenroShell.storeToken("new"), /keychain locked/);
+  assert.equal(window.__markhorShell.mobile, true);
+  assert.equal(await window.__markhorShell.readToken(), "saved");
+  await assert.rejects(window.__markhorShell.storeToken("new"), /keychain locked/);
   assert.deepEqual(
     calls.map(([command]) => command),
     ["mobile_page_token", "mobile_store_token"],
@@ -100,6 +100,6 @@ test("storage cleanup failure keeps mobile detection and refuses credential read
 
   window.top = window;
   vm.runInNewContext(script, { window, Storage, location: { protocol: "https:" }, console });
-  assert.equal(window.__zenroShell.mobile, true);
-  await assert.rejects(window.__zenroShell.readToken(), /legacy credentials/);
+  assert.equal(window.__markhorShell.mobile, true);
+  await assert.rejects(window.__markhorShell.readToken(), /legacy credentials/);
 });

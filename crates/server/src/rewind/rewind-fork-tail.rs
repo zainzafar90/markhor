@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{CutError, TailQuery};
+use markhor_contract::ids::{ConversationId, RunId};
 use rusqlite::{Connection, params};
-use zenro_contract::adapter::{CutError, TailQuery};
-use zenro_contract::ids::{ConversationId, RunId};
 
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::to_i64;
@@ -37,7 +37,7 @@ pub fn later_run_ids(
 pub async fn resolve_tail(
     rewinds: &Rewinds,
     source: &Source,
-    session: zenro_contract::ids::NativeSessionId,
+    session: markhor_contract::ids::NativeSessionId,
 ) -> Result<String, String> {
     let facts = &source.facts;
     let adapter = rewinds

@@ -20,7 +20,7 @@ pub fn lock_data_dir(data_dir: &Path) -> Result<DataDirLock, String> {
     match file.try_lock() {
         Ok(()) => Ok(DataDirLock { _file: file }),
         Err(TryLockError::WouldBlock) => Err(format!(
-            "another zenro server already owns the data folder {}",
+            "another markhor server already owns the data folder {}",
             data_dir.display()
         )),
         Err(TryLockError::Error(error)) => Err(format!("cannot lock {}: {error}", path.display())),

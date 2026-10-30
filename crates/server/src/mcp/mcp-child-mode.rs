@@ -1,7 +1,7 @@
-use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::chat_group::GroupPlacement;
-use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::harness::Harness;
+use markhor_contract::agent_controls::PermissionMode;
+use markhor_contract::chat_group::GroupPlacement;
+use markhor_contract::chat_settings::ChatSettings;
+use markhor_contract::harness::Harness;
 
 use crate::conversation::controls::{agent_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;

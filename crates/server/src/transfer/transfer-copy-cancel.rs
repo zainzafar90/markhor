@@ -1,5 +1,5 @@
+use markhor_contract::ids::TransferId;
 use rusqlite::{Connection, OptionalExtension};
-use zenro_contract::ids::TransferId;
 
 use crate::op_error::OpError;
 use crate::transfer::endpoint::Endpoint;
@@ -19,7 +19,7 @@ fn copy_allowed(conn: &Connection, id: TransferId) -> Result<(), OpError> {
     }
 
     Err(OpError::rejected(
-        zenro_contract::reply::ErrorCode::MoveRefused,
+        markhor_contract::reply::ErrorCode::MoveRefused,
         "the move was cancelled",
     ))
 }

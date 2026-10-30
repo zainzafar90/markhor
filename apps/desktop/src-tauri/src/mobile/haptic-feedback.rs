@@ -47,7 +47,7 @@ pub fn fire(kind: Haptic) {
         Haptic::Approve => "approve",
     };
 
-    tauri_plugin_zenro_android::vibrate(name);
+    tauri_plugin_markhor_android::vibrate(name);
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]

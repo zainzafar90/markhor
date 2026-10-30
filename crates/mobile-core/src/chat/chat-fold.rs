@@ -1,7 +1,7 @@
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::{CommandKind, CommandStatus};
-use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
-use zenro_contract::ids::{BlockId, CommandId};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::{CommandKind, CommandStatus};
+use markhor_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+use markhor_contract::ids::{BlockId, CommandId};
 
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_fold_run::fold_run;
@@ -19,7 +19,7 @@ pub fn placed(env: &EventEnvelope, index: &BlockIndex, id: BlockId, kind: BlockK
 }
 
 pub fn user_block(index: &BlockIndex, command: Option<CommandId>) -> Option<Block> {
-    let id = zenro_contract::block::user_block_id(command?);
+    let id = markhor_contract::block::user_block_id(command?);
     let block = index.get(&id.0)?;
 
     matches!(block.kind, BlockKind::UserText { .. }).then(|| block.clone())
@@ -57,7 +57,7 @@ fn accepted(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
         return Vec::new();
     };
     let receipt = &command.receipt;
-    let id = zenro_contract::block::user_block_id(receipt.command_id);
+    let id = markhor_contract::block::user_block_id(receipt.command_id);
 
     if receipt.kind == CommandKind::Interrupt || index.get(&id.0).is_some() {
         return Vec::new();

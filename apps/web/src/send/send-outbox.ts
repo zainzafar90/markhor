@@ -146,7 +146,7 @@ export function createOutbox(options: OutboxOptions) {
           ...commandExtras(command),
         });
       } catch (failure) {
-        console.error("zenro: could not save the replacement send", failure);
+        console.error("markhor: could not save the replacement send", failure);
 
         return { kind: "failed", message: NOT_SAVED };
       }

@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use markhor_contract::ids::{ConversationId, ProjectId};
 use serde_json::{Value, json};
-use zenro_contract::ids::{ConversationId, ProjectId};
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::server::TestServer;
@@ -12,9 +12,9 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
     let output = Command::new("git")
         .args([
             "-c",
-            "user.name=Zenro Test",
+            "user.name=Markhor Test",
             "-c",
-            "user.email=test@zenro.invalid",
+            "user.email=test@markhor.invalid",
         ])
         .args(args)
         .current_dir(dir)

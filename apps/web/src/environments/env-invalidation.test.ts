@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import { gitActionStaleKeys, staleKeys } from "./env-invalidation.ts";
 
-function event(body: EventBody): ZenroEvent {
+function event(body: EventBody): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,

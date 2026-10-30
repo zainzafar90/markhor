@@ -1,5 +1,5 @@
-use zenro_contract::harness::Harness;
-use zenro_contract::project::{Project, ProjectList};
+use markhor_contract::harness::Harness;
+use markhor_contract::project::{Project, ProjectList};
 
 use crate::ffi::ffi_records::AgentKind;
 use crate::newchat::newchat_options::{agent_options, harness_of, path_label, project_options};
@@ -12,7 +12,7 @@ fn project(name: &str, path: &str, active: &str) -> Project {
     each.name = name.into();
     each.path = path.into();
     each.last_active_at = active.into();
-    each.project_id = zenro_contract::ids::ProjectId::new_v7();
+    each.project_id = markhor_contract::ids::ProjectId::new_v7();
 
     each
 }
@@ -30,8 +30,11 @@ fn the_most_recently_active_project_comes_first() {
 
 #[test]
 fn a_path_shows_its_last_two_folders() {
-    assert_eq!(path_label("/Users/sam/projects/zenro"), "projects/zenro");
-    assert_eq!(path_label("/zenro"), "zenro");
+    assert_eq!(
+        path_label("/Users/sam/projects/markhor"),
+        "projects/markhor"
+    );
+    assert_eq!(path_label("/markhor"), "markhor");
     assert_eq!(path_label("/"), "");
 }
 
@@ -69,7 +72,7 @@ async fn the_picker_pages_past_two_hundred_projects() {
             .map(|n| project(&format!("p{page}-{n}"), "/a/b", "2026-10-01T00:00:00Z"))
             .collect();
         let list = ProjectList {
-            environment_id: zenro_contract::ids::EnvironmentId::new_v7(),
+            environment_id: markhor_contract::ids::EnvironmentId::new_v7(),
             projects,
             next_cursor: more.then(|| format!("p{}", page + 1)),
         };

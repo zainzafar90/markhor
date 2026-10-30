@@ -2,7 +2,7 @@ import type { Browser } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient, type BenchClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { failureOf, waitUntil } from "./bench-stats.ts";
 
 const ORIGIN = "http://engine-check.test";
@@ -25,7 +25,7 @@ async function missingFeaturesInPage(workerUrl: string): Promise<string[]> {
     setTimeout(() => resolve(false), 5_000);
   });
   const idb = new Promise<boolean>((resolve) => {
-    const open = indexedDB.open("zenro-engine-check", 1);
+    const open = indexedDB.open("markhor-engine-check", 1);
 
     open.addEventListener("upgradeneeded", () => open.result.createObjectStore("values"));
     open.addEventListener("error", () => resolve(false));
@@ -57,7 +57,7 @@ async function missingFeaturesInPage(workerUrl: string): Promise<string[]> {
 
 export type FeatureCheck = { checked: number; missing: string[] };
 
-/* B8: platform features Zenro's UI depends on */
+/* B8: platform features Markhor's UI depends on */
 export async function runFeatureCheck(browser: Browser): Promise<FeatureCheck> {
   const context = await browser.newContext();
 
@@ -92,14 +92,14 @@ function lastText(client: BenchClient): Promise<string> {
 }
 
 async function paints(client: BenchClient): Promise<number> {
-  return client.page.evaluate(() => window.zenroBench?.paintMs.length ?? 0);
+  return client.page.evaluate(() => window.markhorBench?.paintMs.length ?? 0);
 }
 
 /* B8: Chrome A and WebKit B on one chat */
 export async function runMixedPair(
   chrome: Browser,
   webkit: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
 ): Promise<MixedPair> {
   const chat = await createConversation(server, "Mixed pair chat");
 
@@ -109,7 +109,7 @@ export async function runMixedPair(
 }
 
 async function mixedPair(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   a: BenchClient,
   b: BenchClient,

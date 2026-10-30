@@ -1,6 +1,6 @@
 use axum::http::HeaderMap;
+use markhor_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, WorktreeRemoval};
 use serde::Deserialize;
-use zenro_contract::worktree::{KeepReason, RemoveOutcome, WorktreeList, WorktreeRemoval};
 
 use crate::op_error::OpError;
 
@@ -16,9 +16,9 @@ pub fn accepts(headers: &HeaderMap, param: &str) -> bool {
 }
 
 pub fn modern(headers: &HeaderMap) -> bool {
-    accepts(headers, "zenro-worktrees=1")
+    accepts(headers, "markhor-worktrees=1")
         || headers
-            .get("x-zenro-worktrees")
+            .get("x-markhor-worktrees")
             .is_some_and(|value| value == "1")
 }
 

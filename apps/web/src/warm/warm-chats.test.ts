@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
 import { readWarmChatsReply } from "../contract/warm-chats-contract.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { mockWarmIds } from "../mock/mock-warm.ts";
@@ -10,7 +10,7 @@ import { asWarmChoice, settingsFor, warmChoice } from "./warm-choice.ts";
 const ENV = "0192f0c0-0000-7000-8000-000000000001";
 const CHAT = "0192f0c0-0000-7000-8000-000000000002";
 
-function event(chat: string, body: EventBody): ZenroEvent {
+function event(chat: string, body: EventBody): MarkhorEvent {
   return {
     environment_id: ENV,
     journal_generation: 1,
@@ -23,7 +23,7 @@ function event(chat: string, body: EventBody): ZenroEvent {
   };
 }
 
-const completed = (chat: string): ZenroEvent =>
+const completed = (chat: string): MarkhorEvent =>
   event(chat, { type: "run.ended", data: { status: "completed", error: null } });
 
 test("the server reply reads back and rejects a cap it does not know", () => {

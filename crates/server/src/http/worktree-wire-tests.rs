@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use axum::http::{HeaderMap, HeaderValue};
-use zenro_contract::worktree::{KeepReason, WorktreeList};
+use markhor_contract::worktree::{KeepReason, WorktreeList};
 
 use super::{list_for_client, modern, reasons_for_client, visible_event};
 
@@ -10,9 +10,9 @@ fn worktree_extensions_require_explicit_wire_opt_in() {
     let mut headers = HeaderMap::new();
 
     assert!(!modern(&headers));
-    headers.insert("x-zenro-worktrees", HeaderValue::from_static("2"));
+    headers.insert("x-markhor-worktrees", HeaderValue::from_static("2"));
     assert!(!modern(&headers));
-    headers.insert("x-zenro-worktrees", HeaderValue::from_static("1"));
+    headers.insert("x-markhor-worktrees", HeaderValue::from_static("1"));
     assert!(modern(&headers));
 }
 
@@ -71,8 +71,8 @@ fn accept_parameters_negotiate_without_new_cors_headers() {
     let mut headers = axum::http::HeaderMap::new();
 
     for accept in [
-        "application/json; zenro-worktrees=1",
-        "text/event-stream; zenro-worktrees=1",
+        "application/json; markhor-worktrees=1",
+        "text/event-stream; markhor-worktrees=1",
     ] {
         headers.insert("accept", accept.parse().unwrap());
 

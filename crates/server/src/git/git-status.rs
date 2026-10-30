@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::git_status::{FetchState, GitStatusReply, PrSummary};
-use zenro_contract::ids::EnvironmentId;
+use markhor_contract::git_status::{FetchState, GitStatusReply, PrSummary};
+use markhor_contract::ids::EnvironmentId;
 
 use crate::git::chat::Chat;
 use crate::git::command::{READ_STEP, Tool, run};
@@ -42,7 +42,7 @@ pub struct ResolvedRemote {
 pub struct ReplyParts {
     pub fetch: FetchState,
     pub pr: Option<PrSummary>,
-    pub pr_unavailable: Option<zenro_contract::git_status::PrUnavailable>,
+    pub pr_unavailable: Option<markhor_contract::git_status::PrUnavailable>,
     pub resolved: Option<ResolvedRemote>,
 }
 
@@ -83,7 +83,7 @@ pub async fn status_reply(
         unpushed,
         files: facts.files,
         files_truncated: usize::try_from(facts.changed)
-            .is_ok_and(|n| n > zenro_contract::git_status::STATUS_FILE_CAP),
+            .is_ok_and(|n| n > markhor_contract::git_status::STATUS_FILE_CAP),
         pr,
         pr_unavailable: parts.pr_unavailable,
         fetch: parts.fetch,

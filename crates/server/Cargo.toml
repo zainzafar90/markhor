@@ -1,23 +1,23 @@
 [package]
-name = "zenro-server"
+name = "markhor-server"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-description = "Zenro server core: durable intake, journal, dispatcher, HTTP and SSE"
+description = "Markhor server core: durable intake, journal, dispatcher, HTTP and SSE"
 
 [[bin]]
-name = "zenro"
+name = "markhor"
 path = "src/main.rs"
 
 [dependencies]
-zenro-contract = { path = "../contract" }
-zenro-adapter-fake = { path = "../adapter-fake" }
-zenro-adapter-acp = { path = "../adapter-acp" }
-zenro-adapter-claude = { path = "../adapter-claude" }
-zenro-adapter-codex = { path = "../adapter-codex" }
-zenro-adapter-opencode = { path = "../adapter-opencode" }
-zenro-adapter-pi = { path = "../adapter-pi" }
+markhor-contract = { path = "../contract" }
+markhor-adapter-fake = { path = "../adapter-fake" }
+markhor-adapter-acp = { path = "../adapter-acp" }
+markhor-adapter-claude = { path = "../adapter-claude" }
+markhor-adapter-codex = { path = "../adapter-codex" }
+markhor-adapter-opencode = { path = "../adapter-opencode" }
+markhor-adapter-pi = { path = "../adapter-pi" }
 axum = { workspace = true }
 base64ct = { workspace = true }
 clap = { workspace = true }

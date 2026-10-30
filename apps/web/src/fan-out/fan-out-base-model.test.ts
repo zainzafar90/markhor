@@ -39,7 +39,7 @@ test("a failure falls back to the source branch, else blocks", () => {
   const failed = baseView({ ...READY, failure: "offline" });
 
   assert.equal(failed.blocked, null);
-  assert.match(failed.notice ?? "", /new agents start from zenro\/abc/);
+  assert.match(failed.notice ?? "", /new agents start from markhor\/abc/);
 
   const stuck = baseView({ ...READY, source: null, initial: null, failure: "offline" });
 

@@ -1,7 +1,7 @@
 use std::path::Path;
 
+use markhor_contract::adapter::{CutError, CutPoint, CutQuery, ProbeError};
 use serde_json::{Value, json};
-use zenro_contract::adapter::{CutError, CutPoint, CutQuery, ProbeError};
 
 use crate::app_server_probe::{Rpc, spawn_probe};
 use crate::wire::text_at;

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::terminal::EndReason;
+use markhor_contract::terminal::EndReason;
 
 use crate::terminal::test_rig::{output_has, start, start_with, type_line};
 

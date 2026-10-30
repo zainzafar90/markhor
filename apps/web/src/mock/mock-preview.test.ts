@@ -45,12 +45,12 @@ test("a listed server opens, signs in with a ticket and closes", async () => {
   const closed = await api.closePreview(CHAT, slot);
   const again = await api.closePreview(CHAT, slot);
 
-  assert.match(ticket.kind === "ok" ? ticket.value.enter_path : "", /^\/__zenro\/enter\?ticket=/);
+  assert.match(ticket.kind === "ok" ? ticket.value.enter_path : "", /^\/__markhor\/enter\?ticket=/);
   assert.equal(closed.kind, "ok");
   assert.equal(again.kind === "rejected" ? again.error.error : null, "not_found");
 });
 
-test("a server Zenro did not start needs a confirmation and a silent port is not found", async () => {
+test("a server Markhor did not start needs a confirmation and a silent port is not found", async () => {
   const api = await rig();
   const asked = await api.openPreview(CHAT, { port: 8080, confirmed: false });
   const allowed = await api.openPreview(CHAT, { port: 8080, confirmed: true });

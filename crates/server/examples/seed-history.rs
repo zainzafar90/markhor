@@ -8,9 +8,9 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use clap::Parser;
-use zenro_adapter_fake::Barriers;
-use zenro_contract::harness::Harness;
-use zenro_server::{
+use markhor_adapter_fake::Barriers;
+use markhor_contract::harness::Harness;
+use markhor_server::{
     RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, select_adapters, start_server,
 };
 
@@ -48,8 +48,8 @@ async fn create_conversations(data_dir: &Path, count: usize) -> Result<Vec<Strin
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(data_dir, None)?,
-        terminal: zenro_server::TerminalConfig::from_process(false),
-        agent_cli: zenro_server::AgentCliConfig::from_process(),
+        terminal: markhor_server::TerminalConfig::from_process(false),
+        agent_cli: markhor_server::AgentCliConfig::from_process(),
     };
     let server = start_server(config)
         .await

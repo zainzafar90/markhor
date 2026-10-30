@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::Script;
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::Script;
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 use support::control::resume;
 use support::flow::{create_conversation, send_new, wait_status};
@@ -69,7 +69,7 @@ async fn a_first_turn_that_fails_to_start_keeps_the_pick_and_the_retry_reuses_th
     pick(&client, chat, "codex").await;
     agents
         .codex
-        .push_script(Script::new().step(zenro_adapter_fake::Step::CrashBeforeOutput));
+        .push_script(Script::new().step(markhor_adapter_fake::Step::CrashBeforeOutput));
 
     let first = send_new(&client, chat, "two").await;
 

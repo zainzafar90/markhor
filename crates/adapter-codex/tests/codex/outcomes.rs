@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_codex::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::{EndReason, NoticeKind};
+use markhor_adapter_codex::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::{EndReason, NoticeKind};
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts};
 
@@ -97,7 +97,7 @@ async fn an_old_codex_is_refused_with_an_upgrade_message_before_any_thread() {
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some(
-                "Codex 0.120.3 is too old for Zenro. Update to 0.146.0 or newer (npm install -g @openai/codex@latest)."
+                "Codex 0.120.3 is too old for Markhor. Update to 0.146.0 or newer (npm install -g @openai/codex@latest)."
                     .into()
             ),
         }

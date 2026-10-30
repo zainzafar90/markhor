@@ -33,9 +33,9 @@ fn url_query_fragment_and_userinfo_are_hidden_but_host_and_path_stay() {
         None,
     );
     hides(
-        "unable to access 'https://zain:ghp_secretvalue@github.com/z/zenro.git/'",
+        "unable to access 'https://zain:ghp_secretvalue@github.com/z/markhor.git/'",
         "ghp_secretvalue",
-        Some("unable to access 'https://[hidden]@github.com/z/zenro.git/'"),
+        Some("unable to access 'https://[hidden]@github.com/z/markhor.git/'"),
     );
 }
 

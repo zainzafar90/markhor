@@ -25,7 +25,7 @@ pub struct PeerAddArgs {
     pub url: String,
     #[arg(
         long,
-        help = "File holding the token the peer minted (zenro device add)"
+        help = "File holding the token the peer minted (markhor device add)"
     )]
     pub token_file: Option<PathBuf>,
     #[arg(long)]
@@ -109,7 +109,7 @@ fn read_token(file: Option<PathBuf>) -> Result<String, String> {
 fn naming_unused_device(error: String, token: &str) -> String {
     match device_id_of(token) {
         Some(id) => format!(
-            "{error}; the token (device {id}) is unused, revoke it on the machine that minted it: zenro device revoke {id}"
+            "{error}; the token (device {id}) is unused, revoke it on the machine that minted it: markhor device revoke {id}"
         ),
         None => error,
     }

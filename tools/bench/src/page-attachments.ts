@@ -60,7 +60,7 @@ export async function addFileInPage(spec: FileSpec): Promise<AddTimes> {
   const type = spec.kind === "bytes" ? "application/octet-stream" : blob.type;
   const file = new File([blob], spec.name, { type });
   const input = document.querySelector<HTMLInputElement>('[data-testid="attachment-input"]');
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!input || !bench) {
     throw new Error("no attachment input or bench probe");

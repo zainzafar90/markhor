@@ -42,7 +42,7 @@ export function AddServerForm(): ReactElement {
         onChange={(event) => setLink(event.target.value)}
       />
       <p className="sidebar-hint">
-        Paste the link zenro pair printed there. It works once; this device keeps its own token.
+        Paste the link markhor pair printed there. It works once; this device keeps its own token.
       </p>
       {problem && (
         <p className="form-error" role="alert">

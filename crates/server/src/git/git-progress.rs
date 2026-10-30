@@ -1,8 +1,8 @@
 use std::future::Future;
 
-use zenro_contract::event::Event;
-use zenro_contract::git_action::{GitActionKind, GitPhase, GitPhaseState, GitProgress};
-use zenro_contract::ids::ConversationId;
+use markhor_contract::event::Event;
+use markhor_contract::git_action::{GitActionKind, GitPhase, GitPhaseState, GitProgress};
+use markhor_contract::ids::ConversationId;
 
 use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;

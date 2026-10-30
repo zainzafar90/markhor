@@ -3,7 +3,7 @@ import type { Browser, Page } from "playwright";
 import { createConversation, liveRunId, sendText, steerRun, uuidV7 } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
 import { sampleRssKib } from "./bench-server-rss.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, waitUntil } from "./bench-stats.ts";
 import type { KeyPaint } from "./page-probe.ts";
 import {
@@ -36,7 +36,7 @@ type LiveTurn = { conversation: string; runId: string };
 const epochNow = (): number => performance.timeOrigin + performance.now();
 
 /* a fake turn that hangs until stopped */
-async function liveTurn(server: ZenroServer, title: string): Promise<LiveTurn> {
+async function liveTurn(server: MarkhorServer, title: string): Promise<LiveTurn> {
   const conversation = await createConversation(server, title);
   const found: { runId: string | null } = { runId: null };
 
@@ -57,7 +57,7 @@ async function liveTurn(server: ZenroServer, title: string): Promise<LiveTurn> {
   return { conversation, runId: found.runId };
 }
 
-async function timeAccepts(server: ZenroServer, turn: LiveTurn) {
+async function timeAccepts(server: MarkhorServer, turn: LiveTurn) {
   let rssAfterSteersKib = Number.NaN;
   const acceptMs = await repeat(ACCEPT_SAMPLES, async (index) => {
     const started = performance.now();
@@ -99,7 +99,7 @@ async function timeClicks(page: Page): Promise<KeyPaint[]> {
   return repeat(CLICK_SAMPLES, (index) => clickSteer(page, `click steer ${index} ${uuidV7()}`));
 }
 
-async function timeOtherDevice(server: ZenroServer, page: Page, turn: LiveTurn) {
+async function timeOtherDevice(server: MarkhorServer, page: Page, turn: LiveTurn) {
   const deviceAckMs: number[] = [];
   const deviceSendMs: number[] = [];
 
@@ -125,7 +125,7 @@ async function timeOtherDevice(server: ZenroServer, page: Page, turn: LiveTurn) 
 }
 
 /* S9: accept, sender paint, second device, RSS */
-export async function runSteer(browser: Browser, server: ZenroServer): Promise<SteerResult> {
+export async function runSteer(browser: Browser, server: MarkhorServer): Promise<SteerResult> {
   const accepted = await timeAccepts(server, await liveTurn(server, "Steer accept chat"));
   const turn = await liveTurn(server, "Steer paint chat");
 

@@ -17,7 +17,7 @@ import type { Run } from "./bench-composer.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import type { Sizes } from "./bench-options.ts";
 import { seedOf, type GroupContext } from "./bench-group-context.ts";
-import { withServer, type ZenroServer } from "./bench-server.ts";
+import { withServer, type MarkhorServer } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
@@ -31,7 +31,7 @@ import { runStreaming } from "./scenario-stream.ts";
 
 async function seededOn(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   ids: [string, string],
   sizes: Sizes,
 ) {
@@ -91,7 +91,7 @@ function seededScenarios(context: GroupContext) {
 function preloadScenario(context: GroupContext, lanes: readonly EngineBrowser[]) {
   const { sizes } = context;
   const { dir, ids } = seedOf(context, "preload");
-  const preload = (server: ZenroServer) =>
+  const preload = (server: MarkhorServer) =>
     eachEngine(lanes, (browser) =>
       withClient(browser, server, ids[0] ?? null, (client) => {
         console.log("bench: S7 preloaded switches");
@@ -103,7 +103,7 @@ function preloadScenario(context: GroupContext, lanes: readonly EngineBrowser[])
   return withServer(context.artifacts, preload, dir);
 }
 
-async function streamingOn(browser: Browser, server: ZenroServer, sizes: Sizes) {
+async function streamingOn(browser: Browser, server: MarkhorServer, sizes: Sizes) {
   console.log("bench: S8 probe self-check");
 
   const probeCheck = await runProbeCheck(browser);

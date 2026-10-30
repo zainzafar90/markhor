@@ -3,7 +3,7 @@ import type {
   ArchiveReply,
 } from "../../contract/conversation-archive-contract.ts";
 import type { WorktreeRemoval } from "../../contract/worktree-contract.ts";
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { setWorktreeState, tryRemoveWorktree } from "./mock-worktrees.ts";

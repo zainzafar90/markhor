@@ -14,12 +14,12 @@ type RichProbe = { draws: Map<Element, DrawRecord>; formulas: FormulaTimes; stop
 
 declare global {
   interface Window {
-    zenroRich?: RichProbe;
+    markhorRich?: RichProbe;
   }
 }
 
 export function watchRichBlocks(wanted: number): void {
-  window.zenroRich?.stop();
+  window.markhorRich?.stop();
 
   const draws = new Map<Element, DrawRecord>();
   const formulas: FormulaTimes = { started: null, finished: null, found: 0 };
@@ -62,11 +62,11 @@ export function watchRichBlocks(wanted: number): void {
     attributes: true,
     attributeFilter: ["data-diagram"],
   });
-  window.zenroRich = { draws, formulas, stop: () => observer.disconnect() };
+  window.markhorRich = { draws, formulas, stop: () => observer.disconnect() };
 }
 
 export function readFormulaTimes(): FormulaTimes | null {
-  return window.zenroRich?.formulas ?? null;
+  return window.markhorRich?.formulas ?? null;
 }
 
 export type ScrollThrough = {
@@ -82,7 +82,7 @@ export async function scrollThroughDiagrams(args: {
 }): Promise<ScrollThrough> {
   const transcript = document.querySelector<HTMLElement>(".transcript");
 
-  if (!transcript || !window.zenroRich) {
+  if (!transcript || !window.markhorRich) {
     throw new Error("the transcript or the probe is missing");
   }
 
@@ -106,7 +106,7 @@ export async function scrollThroughDiagrams(args: {
     }
   }
 
-  const records = [...window.zenroRich.draws.values()].toSorted((a, b) => a.appeared - b.appeared);
+  const records = [...window.markhorRich.draws.values()].toSorted((a, b) => a.appeared - b.appeared);
   const finished = records.filter((record) => record.done !== null);
   const drawn = finished.filter((record) => record.started !== null);
 

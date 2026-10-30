@@ -1,4 +1,4 @@
-use zenro_contract::adapter::TurnRequest;
+use markhor_contract::adapter::TurnRequest;
 
 /* Claude Code 2.1.310 resolves this to its default */
 const DEFAULT_ALIAS: &str = "default";
@@ -17,15 +17,15 @@ pub fn model_arg(
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-    use zenro_contract::chat_settings::Subagents;
+    use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+    use markhor_contract::chat_settings::Subagents;
 
     use super::*;
 
     fn request(resume: bool, model: Option<&str>) -> TurnRequest {
         TurnRequest {
-            run_id: zenro_contract::ids::RunId::new_v7(),
-            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            run_id: markhor_contract::ids::RunId::new_v7(),
+            conversation_id: markhor_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
             cut: None,
             spawn: Default::default(),
@@ -33,7 +33,7 @@ mod tests {
             text: "hi".to_owned(),
             images: Vec::new(),
             model: model.map(str::to_owned),
-            native_session_id: zenro_contract::ids::NativeSessionId("s".to_owned()),
+            native_session_id: markhor_contract::ids::NativeSessionId("s".to_owned()),
             resume,
             references: Vec::new(),
             subagents: Subagents::On,

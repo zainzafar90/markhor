@@ -22,7 +22,7 @@
     "assistantMessageID": "msg_a_{{session}}",
     "id": "call_1",
     "input": {
-     "command": "touch zenro-approval-test"
+     "command": "touch markhor-approval-test"
     }
    }
   },
@@ -35,7 +35,7 @@
     "id": "per_1",
     "action": "bash",
     "resources": [
-     "touch zenro-approval-test"
+     "touch markhor-approval-test"
     ],
     "source": {
      "type": "tool",

@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, group_gone};
-use zenro_adapter_codex::{CodexAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use markhor_adapter_codex::{CodexAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
 
 #[tokio::test]
 async fn silent_exit_after_turn_start_is_unknown() {
@@ -85,7 +85,7 @@ async fn missing_binary_is_reported() {
     let fake = fake("turn", "text-turn.jsonl");
     let request = fake.request(false, None);
 
-    for binary in ["/nonexistent/zenro/codex", "zenro-no-such-codex-binary"] {
+    for binary in ["/nonexistent/markhor/codex", "markhor-no-such-codex-binary"] {
         let adapter = CodexAdapter::new(Some(PathBuf::from(binary)), fast_timeouts());
 
         let result = adapter.start_turn(request.clone());
@@ -106,7 +106,7 @@ async fn invalid_requests_are_rejected_before_spawn() {
     bad_resume.native_session_id.0 = "--not-a-thread".into();
 
     let mut bad_cwd = fake.request(false, None);
-    bad_cwd.cwd = "/nonexistent/zenro/cwd".into();
+    bad_cwd.cwd = "/nonexistent/markhor/cwd".into();
 
     for request in [bad_resume, bad_cwd] {
         assert!(matches!(

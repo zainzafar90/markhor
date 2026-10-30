@@ -1,5 +1,5 @@
 import { call } from "./bench-api.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 
 export type Slot = { slot: number; gatewayPort: number; upstreamPort: number };
 
@@ -31,7 +31,7 @@ export function chatPath(chat: string, tail: string): string {
   return `/v1/conversations/${chat}/preview/${tail}`;
 }
 
-export async function listedPorts(server: ZenroServer, chat: string): Promise<number[]> {
+export async function listedPorts(server: MarkhorServer, chat: string): Promise<number[]> {
   const reply = await call(server, "GET", chatPath(chat, "servers"));
   const servers = field(reply, "servers");
 
@@ -39,7 +39,7 @@ export async function listedPorts(server: ZenroServer, chat: string): Promise<nu
 }
 
 export async function openSlot(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   port: number,
   confirmed = false,
@@ -54,11 +54,11 @@ export async function openSlot(
   };
 }
 
-export async function closeSlot(server: ZenroServer, chat: string, slot: Slot): Promise<void> {
+export async function closeSlot(server: MarkhorServer, chat: string, slot: Slot): Promise<void> {
   await call(server, "POST", chatPath(chat, `slots/${slot.slot}/close`), {});
 }
 
-export async function signIn(server: ZenroServer, chat: string, slot: Slot): Promise<string> {
+export async function signIn(server: MarkhorServer, chat: string, slot: Slot): Promise<string> {
   const ticket = await call(server, "POST", chatPath(chat, `slots/${slot.slot}/ticket`), {
     path: "/",
   });

@@ -1,9 +1,9 @@
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::{Event, EventEnvelope};
+use markhor_contract::ids::BlockId;
+use markhor_contract::session_import::ImportedRole;
 use uuid::Uuid;
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::ids::BlockId;
-use zenro_contract::session_import::ImportedRole;
 
 use crate::chat::chat_blocks::BlockIndex;
 use crate::chat::chat_fold::user_block;
@@ -57,7 +57,7 @@ pub fn fold_other(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
             };
 
             if let BlockKind::UserText { recovery, .. } = &mut block.kind {
-                *recovery = Some(zenro_contract::reconcile::RecoveryNote {
+                *recovery = Some(markhor_contract::reconcile::RecoveryNote {
                     outcome: *outcome,
                     evidence: evidence.clone(),
                 });

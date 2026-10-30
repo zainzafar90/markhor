@@ -1,11 +1,11 @@
 use std::time::Duration;
 
+use markhor_contract::ids::{ConversationId, Seq};
 use rusqlite::{Connection, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::ids::{ConversationId, Seq};
 
 use crate::mcp::child_output::marked;
 use crate::mcp::child_turn::{ChildTurn, child_turn, final_text};
@@ -81,13 +81,13 @@ async fn news(
         tokio::select! {
             changed = head.changed() => {
                 if changed.is_err() {
-                    return Err(McpFailure::Failed("Zenro is stopping".to_owned()));
+                    return Err(McpFailure::Failed("Markhor is stopping".to_owned()));
                 }
             }
             () = sleep_until(deadline) => return Ok(false),
             _ = switched_off.changed() => return Ok(true),
             _ = shutdown.wait_for(|stop| *stop) => {
-                return Err(McpFailure::Failed("Zenro is stopping".to_owned()));
+                return Err(McpFailure::Failed("Markhor is stopping".to_owned()));
             }
         }
 

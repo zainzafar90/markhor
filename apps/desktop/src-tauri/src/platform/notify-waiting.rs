@@ -23,7 +23,7 @@ pub struct NoticeIvars {
 
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "ZenroNoticeDelegate"]
+    #[name = "MarkhorNoticeDelegate"]
     #[ivars = NoticeIvars]
     struct NoticeDelegate;
 
@@ -87,7 +87,7 @@ fn post(item: &Waiting) {
         item.title.as_str()
     };
 
-    content.setTitle(&NSString::from_str("Zenro needs you"));
+    content.setTitle(&NSString::from_str("Markhor needs you"));
     content.setBody(&NSString::from_str(&format!(
         "{title} is waiting for an answer."
     )));
@@ -113,7 +113,7 @@ pub fn notify_waiting(fresh: &[Waiting]) {
         if granted.as_bool() {
             items.iter().for_each(post);
         } else {
-            log::info!("notifications are not allowed for Zenro");
+            log::info!("notifications are not allowed for Markhor");
         }
     });
 

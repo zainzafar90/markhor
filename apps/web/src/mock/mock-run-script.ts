@@ -47,7 +47,7 @@ const REPLY = [
   "}",
   "```",
   "",
-  "> Nothing here talks to a real model. See [the spec](https://example.com/zenro) for more.",
+  "> Nothing here talks to a real model. See [the spec](https://example.com/markhor) for more.",
 ].join("\n");
 
 function chunks(text: string, size: number): string[] {

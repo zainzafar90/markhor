@@ -2,9 +2,9 @@ use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use markhor_contract::agent_mcp::{McpAttach, McpToken};
+use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use tokio::sync::watch;
-use zenro_contract::agent_mcp::{McpAttach, McpToken};
-use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
 use crate::access::device_token::sha256_hex;
 use crate::access::token::random_hex;

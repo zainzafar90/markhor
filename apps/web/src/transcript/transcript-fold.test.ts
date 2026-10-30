@@ -8,8 +8,8 @@ import {
   type Block,
   type BlockPage,
 } from "../contract/block-contract.ts";
-import { readEvent, type ZenroEvent } from "../contract/event-contract.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import { readEvent, type MarkhorEvent } from "../contract/event-contract.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 import { fixture, FIXTURES, withoutOrdinal } from "./transcript-fold-fixture.ts";
 
@@ -135,7 +135,7 @@ test("events arriving while the page loads are buffered and applied after it", a
   });
   const loading = store.load();
   const textEvent = events.find(
-    (event): event is Extract<ZenroEvent, { type: "run.text" | "run.reasoning" }> =>
+    (event): event is Extract<MarkhorEvent, { type: "run.text" | "run.reasoning" }> =>
       event.type === "run.text",
   );
 
@@ -153,7 +153,7 @@ test("events arriving while the page loads are buffered and applied after it", a
 
 test("an accepted command from another device carries its own text", async () => {
   const store = await readyStore({ ...emptyPage(), seq: 1 });
-  const accepted = events.find((event): event is ZenroEvent => event.type === "command.accepted");
+  const accepted = events.find((event): event is MarkhorEvent => event.type === "command.accepted");
 
   assert.ok(accepted);
   store.applyEvent(accepted);
@@ -163,7 +163,7 @@ test("an accepted command from another device carries its own text", async () =>
   assert.equal(user.text, "Say hi in one word.");
 });
 
-function byType(type: ZenroEvent["type"]): ZenroEvent {
+function byType(type: MarkhorEvent["type"]): MarkhorEvent {
   const found = events.find((event) => event.type === type);
   assert.ok(found);
   return found;
@@ -172,7 +172,7 @@ function byType(type: ZenroEvent["type"]): ZenroEvent {
 test("an approval request adds a pending block that its resolution updates", async () => {
   const store = await readyStore(emptyPage());
 
-  const opening: Array<ZenroEvent["type"]> = ["command.accepted", "run.started", "run.text"];
+  const opening: Array<MarkhorEvent["type"]> = ["command.accepted", "run.started", "run.text"];
 
   opening.forEach((type) => store.applyEvent(byType(type)));
 

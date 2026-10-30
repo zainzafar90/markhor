@@ -141,14 +141,14 @@ export async function runFileEditor(
 
   const codeAfterEdit = client.meter.bytesFor("file-editor", browsing, Date.now());
   const idleFrom = Date.now();
-  const timersBefore = await page.evaluate(() => window.zenroEditorTimers ?? 0);
+  const timersBefore = await page.evaluate(() => window.markhorEditorTimers ?? 0);
 
   await sleep(IDLE_MS);
 
   const idleCalls = client.meter
     .urlsBetween(idleFrom, Date.now())
     .filter((url) => FILE_CALL.test(url)).length;
-  const idleTimers = (await page.evaluate(() => window.zenroEditorTimers ?? 0)) - timersBefore;
+  const idleTimers = (await page.evaluate(() => window.markhorEditorTimers ?? 0)) - timersBefore;
 
   await closeEditor(page);
 

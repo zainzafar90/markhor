@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{ConversationId, RunId};
+use markhor_contract::event::RunEndStatus;
+use markhor_contract::ids::{ConversationId, RunId};
 
 use crate::dispatch::outcome::ended;
 use crate::dispatch::run::finish;
@@ -108,7 +108,7 @@ pub fn claim_in_folder(
     meta: crate::store::open::EnvironmentMeta,
     chat: ConversationId,
     run: RunId,
-    held: &[zenro_contract::harness::Harness],
+    held: &[markhor_contract::harness::Harness],
     expected: Option<&str>,
 ) -> Result<Option<Claim>, OpError> {
     if let Some(folder) = expected

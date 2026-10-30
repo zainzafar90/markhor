@@ -42,7 +42,7 @@ pub fn load_settings(app: &AppHandle) -> Result<DesktopSettings, String> {
 }
 
 /* automation hook; read once, never logged */
-const PAIR_ENV: &str = "ZENRO_DESKTOP_PAIR";
+const PAIR_ENV: &str = "MARKHOR_DESKTOP_PAIR";
 static PAIR_TAKEN: AtomicBool = AtomicBool::new(false);
 
 async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {

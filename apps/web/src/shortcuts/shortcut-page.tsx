@@ -9,7 +9,7 @@ import { filterRows, groupRows, shortcutRows } from "./shortcut-rows.ts";
 import { currentShortcutEnv, useShortcutBindings } from "./use-shortcut-bindings.ts";
 import "../styles/shortcut-page.css";
 
-/* every Zenro key in one list; saved at once, on this device only */
+/* every Markhor key in one list; saved at once, on this device only */
 export function ShortcutPage(props: { onClose(): void }): ReactElement {
   const searchId = useId();
   const { bindings, problems } = useShortcutBindings();

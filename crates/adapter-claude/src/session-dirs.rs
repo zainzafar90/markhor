@@ -1,8 +1,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use zenro_contract::session_lines::modified_ms;
-use zenro_contract::session_store::{SOURCE_FILE_CAP, is_uuid};
+use markhor_contract::session_lines::modified_ms;
+use markhor_contract::session_store::{SOURCE_FILE_CAP, is_uuid};
 
 /* Claude cuts long folder names and adds a hash */
 const ENCODED_CAP: usize = 200;

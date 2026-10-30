@@ -1,4 +1,4 @@
-use zenro_contract::ids::ConversationId;
+use markhor_contract::ids::ConversationId;
 
 use crate::sync::poison_lock::lock;
 use crate::terminal::registry::Terminals;

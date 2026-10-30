@@ -7,7 +7,7 @@ export type ProjectSearchHeadProps = {
   listId: string;
   activeId: string | undefined;
   input: SearchInput;
-  /* "zenro on vps": where the search ran */
+  /* "markhor on vps": where the search ran */
   where: string;
   onInput(input: SearchInput): void;
   onKeyDown(event: KeyboardEvent<HTMLInputElement>): void;

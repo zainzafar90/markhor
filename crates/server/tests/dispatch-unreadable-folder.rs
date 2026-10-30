@@ -4,8 +4,8 @@ mod support;
 
 use std::os::unix::fs::symlink;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::command::CommandStatus;
 
 use support::flow::{send_new, wait_status};
 use support::git_actions::repo_with_remote;

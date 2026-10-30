@@ -9,7 +9,7 @@ use crate::window::nav::main_windows;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
-pub const PROBE_ENV: &str = "ZENRO_DESKTOP_PROBE";
+pub const PROBE_ENV: &str = "MARKHOR_DESKTOP_PROBE";
 const LOCAL_PAGE: &str = "index.html";
 const LOCAL_URL: &str = "tauri://localhost/index.html";
 
@@ -57,7 +57,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     let navigation_app = app.clone();
     let page_app = app.clone();
     let mut builder = WebviewWindowBuilder::new(app, label, url)
-        .title("Zenro")
+        .title("Markhor")
         .inner_size(1200.0, 800.0)
         .min_inner_size(480.0, 360.0)
         .initialization_script(PAGE_BRIDGE)
@@ -141,7 +141,7 @@ pub fn show_local(app: &AppHandle) -> Result<(), String> {
             report(
                 window,
                 "refresh",
-                window.eval("window.zenroLocal?.refresh()"),
+                window.eval("window.markhorLocal?.refresh()"),
             );
         } else {
             report(window, "load", window.navigate(local_url.clone()));

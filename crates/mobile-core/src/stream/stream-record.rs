@@ -1,5 +1,5 @@
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::ids::EnvironmentId;
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::ids::EnvironmentId;
 
 use crate::stream::stream_source::{Resync, StreamEvents};
 use crate::stream::stream_sse_parser::SseRecord;

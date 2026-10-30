@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use super::TtlCache;
 

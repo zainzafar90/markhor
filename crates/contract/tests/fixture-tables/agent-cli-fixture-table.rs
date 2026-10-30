@@ -1,4 +1,4 @@
-use zenro_contract::agent_cli::{AgentCliList, AgentUpdateReply};
+use markhor_contract::agent_cli::{AgentCliList, AgentUpdateReply};
 
 use super::{FixtureCheck, assert_round_trip};
 

@@ -1,8 +1,8 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::ids::EnvironmentId;
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::ids::EnvironmentId;
 
 use super::stream_loop::{StreamEnd, run_stream};
 use super::stream_record::Journal;

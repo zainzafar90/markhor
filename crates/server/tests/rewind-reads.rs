@@ -2,11 +2,11 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::chat_find::ChatFindResults;
-use zenro_contract::event::Event;
-use zenro_contract::ids::CommandId;
-use zenro_contract::search::SearchResults;
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::chat_find::ChatFindResults;
+use markhor_contract::event::Event;
+use markhor_contract::ids::CommandId;
+use markhor_contract::search::SearchResults;
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{journal, of_type};

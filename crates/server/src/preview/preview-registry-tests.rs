@@ -1,5 +1,5 @@
-use zenro_contract::ids::ConversationId;
-use zenro_contract::preview::{GatewayState, MAX_SLOTS};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::preview::{GatewayState, MAX_SLOTS};
 
 use super::test_raw::*;
 use super::test_rig::*;
@@ -106,7 +106,7 @@ async fn a_pid_that_is_already_gone_cannot_be_opened() {
 }
 
 #[tokio::test]
-async fn zenros_own_port_other_hosts_and_low_ports_are_never_upstreams() {
+async fn markhors_own_port_other_hosts_and_low_ports_are_never_upstreams() {
     let rig = Rig::new();
     let own = std::process::id();
 

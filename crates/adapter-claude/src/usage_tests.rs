@@ -1,4 +1,4 @@
-use zenro_contract::usage::{TokenCounts, UsageCompleteness, UsageScope};
+use markhor_contract::usage::{TokenCounts, UsageCompleteness, UsageScope};
 
 use super::turn_usage;
 use crate::wire::{Frame, ResultFrame, parse_frame};

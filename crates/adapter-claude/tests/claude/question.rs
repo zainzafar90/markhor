@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, QuestionAnswer, TurnHandle};
+use markhor_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 use serde_json::{Value, json};
-use zenro_contract::adapter::{AdapterEvent, QuestionAnswer, TurnHandle};
-use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
 use crate::approval::{completed, controls, deny, response, tool_result};
 use crate::fake_claude::{collect, ended, fake, fast_timeouts, next_event};
@@ -93,7 +93,7 @@ async fn a_question_request_becomes_a_card_in_order() {
                     "q3",
                     "Name",
                     "Name it?",
-                    &[("zenro", "The default"), ("zen", "Short")],
+                    &[("markhor", "The default"), ("zen", "Short")],
                     false,
                 ),
             ],
@@ -112,7 +112,7 @@ async fn answers_go_back_keyed_by_question_text() {
         vec![
             item("q1", &["Postgres"], None),
             item("q2", &["fmt", "test"], Some("bench")),
-            item("q3", &[], Some("zenro-x")),
+            item("q3", &[], Some("markhor-x")),
         ],
         false,
     )
@@ -124,7 +124,7 @@ async fn answers_go_back_keyed_by_question_text() {
     input["answers"] = json!({
         "Which database?": "Postgres",
         "Which checks?": "fmt, test, bench",
-        "Name it?": "zenro-x",
+        "Name it?": "markhor-x",
     });
 
     assert!(events.contains(&tool_result(false, "ran")), "{events:?}");
@@ -139,7 +139,7 @@ async fn answers_go_back_keyed_by_question_text() {
 }
 
 #[tokio::test]
-async fn skip_tells_claude_it_was_skipped_in_zenro() {
+async fn skip_tells_claude_it_was_skipped_in_markhor() {
     let fake = fake("approve", "question-ask.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
 
@@ -150,5 +150,5 @@ async fn skip_tells_claude_it_was_skipped_in_zenro() {
 
     assert!(events.contains(&tool_result(true, "denied")), "{events:?}");
     assert_eq!(*ended(&events), completed());
-    assert_eq!(controls(&fake), [deny("req-q", "Skipped in Zenro")]);
+    assert_eq!(controls(&fake), [deny("req-q", "Skipped in Markhor")]);
 }

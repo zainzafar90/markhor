@@ -1,12 +1,14 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use markhor_adapter_fake::{FakeAdapter, FakeSession, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{ConversationId, NativeSessionId, ProjectId};
+use markhor_contract::session_import::{
+    ImportedMessage, ImportedRole, SessionReadiness, SessionRow,
+};
+use markhor_contract::session_store::SessionTail;
 use serde_json::json;
-use zenro_adapter_fake::{FakeAdapter, FakeSession, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId};
-use zenro_contract::session_import::{ImportedMessage, ImportedRole, SessionReadiness, SessionRow};
-use zenro_contract::session_store::SessionTail;
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::{send_new, wait_status};

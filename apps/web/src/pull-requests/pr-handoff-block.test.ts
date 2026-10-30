@@ -33,7 +33,7 @@ test("another kind of hand-off is left alone", () => {
 });
 
 test("a start marker without its end is not a block, so nothing is deleted", () => {
-  const broken = "mine\n<!-- zenro-handoff:fix-checks -->\nhalf";
+  const broken = "mine\n<!-- markhor-handoff:fix-checks -->\nhalf";
   const out = applyBlock(broken, "fix-checks", FIX);
 
   assert.ok(out.startsWith(broken));
@@ -41,7 +41,7 @@ test("a start marker without its end is not a block, so nothing is deleted", () 
 });
 
 test("a quoted marker line inside a comment is not mistaken for a block edge", () => {
-  const block = wrapBlock("fix-checks", "> <!-- /zenro-handoff:fix-checks -->\n> tail");
+  const block = wrapBlock("fix-checks", "> <!-- /markhor-handoff:fix-checks -->\n> tail");
   const out = applyBlock(`top\n\n${block}`, "fix-checks", FIX);
 
   assert.equal(out, `top\n\n${FIX}`);

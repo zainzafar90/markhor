@@ -1,5 +1,5 @@
-use zenro_contract::checkpoint::{CheckpointReason, CheckpointStatus};
-use zenro_contract::turn_diff::TurnState;
+use markhor_contract::checkpoint::{CheckpointReason, CheckpointStatus};
+use markhor_contract::turn_diff::TurnState;
 
 /* what one saved side of a turn says about itself */
 #[derive(Debug, Clone, Copy)]

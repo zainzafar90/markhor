@@ -4,10 +4,10 @@ mod support;
 
 use std::path::Path;
 
+use markhor_adapter_fake::{Point, Script};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
-use zenro_adapter_fake::{Point, Script};
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::command::CommandStatus;
 
 use support::checkpoint::{Rig, latest_start, rig, write};
 use support::control::reached;

@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zenro_contract::ids::ProjectId;
-use zenro_contract::worktree::{UntrackedWorktree, Worktree, WorktreeKind};
+use markhor_contract::ids::ProjectId;
+use markhor_contract::worktree::{UntrackedWorktree, Worktree, WorktreeKind};
 
 use crate::command::receipt::parse_uuid;
 use crate::git::repo::git;

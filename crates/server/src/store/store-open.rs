@@ -1,8 +1,8 @@
 use std::{path::Path, str::FromStr, time::Duration};
 
+use markhor_contract::ids::EnvironmentId;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
-use zenro_contract::ids::EnvironmentId;
 
 use crate::op_error::OpError;
 use crate::store::migrate::migrate;
@@ -111,7 +111,7 @@ pub fn inspect(conn: &Connection) -> Result<Option<(EnvironmentMeta, i64)>, OpEr
         }
 
         return Err(OpError::invalid(
-            "not a zenro database; refusing to modify it",
+            "not a markhor database; refusing to modify it",
         ));
     }
 

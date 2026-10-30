@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { TransferView } from "../contract/transfer-contract.ts";
 
 type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;

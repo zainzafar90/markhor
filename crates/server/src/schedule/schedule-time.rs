@@ -1,7 +1,7 @@
 use jiff::civil::{Date, DateTime};
 use jiff::tz::{AmbiguousOffset, TimeZone};
 use jiff::{Span, Timestamp};
-use zenro_contract::schedule_plan::{MAX_EVERY_MINUTES, MIN_EVERY_MINUTES, Schedule};
+use markhor_contract::schedule_plan::{MAX_EVERY_MINUTES, MIN_EVERY_MINUTES, Schedule};
 
 use crate::op_error::OpError;
 

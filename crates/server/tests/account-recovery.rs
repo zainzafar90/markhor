@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
 use support::accounts::{added, chat_on, start, start_with};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::{hanging_prompt, wait_reconciled};
-use zenro_contract::command::CommandStatus;
 
 #[tokio::test]
 async fn a_run_cut_off_on_an_account_is_checked_in_that_accounts_folder_not_the_default() {

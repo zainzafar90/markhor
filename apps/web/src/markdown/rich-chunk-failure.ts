@@ -16,7 +16,7 @@ export const chunkFailure = {
 export function reportingLoad<T>(load: () => Promise<T>): () => Promise<T> {
   return () =>
     load().catch((error: unknown) => {
-      console.warn("zenro: a rich view could not load; showing the plain content", error);
+      console.warn("markhor: a rich view could not load; showing the plain content", error);
       failed = true;
       listeners.forEach((listener) => listener());
 

@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 
 import { call } from "./bench-api.ts";
 import { RARE } from "./bench-search-repo.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 
 const run = promisify(execFile);
@@ -20,11 +20,11 @@ export type Answer = {
   files: number;
 };
 
-function searchUrl(server: ZenroServer, chat: string, query: string): string {
+function searchUrl(server: MarkhorServer, chat: string, query: string): string {
   return `${server.origin}/v1/conversations/${chat}/project-search?${new URLSearchParams({ q: query })}`;
 }
 
-export async function search(server: ZenroServer, chat: string, query: string): Promise<Answer> {
+export async function search(server: MarkhorServer, chat: string, query: string): Promise<Answer> {
   const started = performance.now();
   const response = await fetch(searchUrl(server, chat, query), {
     headers: { Authorization: `Bearer ${server.token}` },
@@ -63,7 +63,7 @@ function warmState(reply: unknown): string {
 }
 
 /* polls the warm call until the folder's index is built; resolves at that moment */
-export async function untilIndexed(server: ZenroServer, chat: string): Promise<number> {
+export async function untilIndexed(server: MarkhorServer, chat: string): Promise<number> {
   const deadline = performance.now() + READY_TIMEOUT_MS;
 
   while (performance.now() < deadline) {
@@ -92,7 +92,7 @@ async function gitChildren(pid: number): Promise<number> {
 
 /* abort a scan that is already running, then count git left behind */
 export async function abortedSearches(
-  server: ZenroServer,
+  server: MarkhorServer,
   chat: string,
   times: number,
   abortAfterMs: number,

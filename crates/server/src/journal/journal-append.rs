@@ -1,6 +1,6 @@
+use markhor_contract::event::{Event, EventEnvelope};
+use markhor_contract::ids::{CommandId, ConversationId, Revision, RunId, Seq};
 use rusqlite::{Connection, params};
-use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::ids::{CommandId, ConversationId, Revision, RunId, Seq};
 
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;

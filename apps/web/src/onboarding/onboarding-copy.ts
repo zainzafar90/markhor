@@ -3,7 +3,7 @@ export const WELCOME_LINE = "Your coding agents, on your computers, from any scr
 export const LOOK_LINE = "Pick a look. Change it any time in Settings.";
 
 export const MACHINES_LINE =
-  "Zenro runs on each computer you add. Chats run where their folder is.";
+  "Markhor runs on each computer you add. Chats run where their folder is.";
 
 export const PROJECT_LINE = "A project is a folder on one of your machines.";
 
@@ -20,6 +20,6 @@ export const ADD_MACHINE_STEPS: readonly { label: string; command: string }[] = 
     label:
       "On the new machine, add it to the hub over SSH. The token goes through the pipe, not a file you handle",
     command:
-      "~/.local/bin/zenro device add vps-hub --hub --data-dir ~/.zenro | ssh <user>@<hub-address> '~/.local/bin/zenro peer add <name> http://<this-machine-tailscale-ip>:7420 --data-dir ~/.zenro'",
+      "~/.local/bin/markhor device add vps-hub --hub --data-dir ~/.markhor | ssh <user>@<hub-address> '~/.local/bin/markhor peer add <name> http://<this-machine-tailscale-ip>:7420 --data-dir ~/.markhor'",
   },
 ];

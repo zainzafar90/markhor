@@ -2,8 +2,8 @@ import type { LabelWrite } from "./bench-gates-activity.ts";
 
 declare global {
   interface Window {
-    zenroActivity?: { labels: LabelWrite[]; shown: string };
-    zenroRenders?: Record<string, number>;
+    markhorActivity?: { labels: LabelWrite[]; shown: string };
+    markhorRenders?: Record<string, number>;
   }
 }
 
@@ -11,7 +11,7 @@ declare global {
 export function armLabelProbe(): void {
   const state: { labels: LabelWrite[]; shown: string } = { labels: [], shown: "" };
 
-  window.zenroActivity = state;
+  window.markhorActivity = state;
   new MutationObserver(() => {
     const text = document.querySelector(".activity-label")?.textContent ?? "";
 
@@ -24,7 +24,7 @@ export function armLabelProbe(): void {
     const write: LabelWrite = { text, at: performance.now(), paintAt: null };
 
     state.labels.push(write);
-    void window.zenroBench?.paint().then(({ end }) => {
+    void window.markhorBench?.paint().then(({ end }) => {
       write.paintAt = end;
     });
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
@@ -39,19 +39,19 @@ export type PassReading = {
 
 /* in page: clears every counter for a fresh window */
 export function resetCounters(): void {
-  window.zenroRenders = {};
-  window.zenroBench?.reset();
+  window.markhorRenders = {};
+  window.markhorBench?.reset();
 
-  if (window.zenroActivity) {
-    window.zenroActivity.labels.length = 0;
+  if (window.markhorActivity) {
+    window.markhorActivity.labels.length = 0;
   }
 }
 
 export function readCounters(): PassReading {
   return {
-    labels: window.zenroActivity?.labels.map((label) => ({ ...label })) ?? [],
-    renders: { ...window.zenroRenders },
-    longTasks: window.zenroBench?.longTasks.slice() ?? [],
-    toolEvents: window.zenroBench?.toolEvents.slice() ?? [],
+    labels: window.markhorActivity?.labels.map((label) => ({ ...label })) ?? [],
+    renders: { ...window.markhorRenders },
+    longTasks: window.markhorBench?.longTasks.slice() ?? [],
+    toolEvents: window.markhorBench?.toolEvents.slice() ?? [],
   };
 }

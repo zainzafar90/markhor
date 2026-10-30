@@ -69,7 +69,7 @@ export function upgradeLegacy(
       held.storage.removeItem(legacyKey);
     }
   } catch (failure) {
-    console.error("zenro: could not upgrade unsent text", failure);
+    console.error("markhor: could not upgrade unsent text", failure);
     held.memory.set(recordKey, encodeRecord(record));
   }
 }

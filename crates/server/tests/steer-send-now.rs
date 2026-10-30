@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{CommandId, ConversationId, RunId};
 use serde_json::json;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use support::client::{Client, HttpReply};
 use support::flow::{command_status, for_command, journal, send_new, wait_status};
@@ -49,7 +49,7 @@ async fn send_now_turns_the_queued_row_into_one_steer_for_the_run() {
 
     live.adapter
         .barriers()
-        .release(zenro_adapter_fake::Point::MidStream);
+        .release(markhor_adapter_fake::Point::MidStream);
     wait_status(&client, live.chat, live.first, CommandStatus::Completed).await;
 
     let events = journal(&client).await;
@@ -111,7 +111,7 @@ async fn a_promoted_row_the_agent_missed_is_queued_again_once() {
     live.adapter.hold_steers(false);
     live.adapter
         .barriers()
-        .release(zenro_adapter_fake::Point::MidStream);
+        .release(markhor_adapter_fake::Point::MidStream);
     wait_status(&client, live.chat, row, CommandStatus::Completed).await;
 
     let starts = live.adapter.starts();
@@ -149,7 +149,7 @@ async fn missed_steers_run_in_the_order_they_were_steered_not_the_order_they_wer
     live.adapter.hold_steers(false);
     live.adapter
         .barriers()
-        .release(zenro_adapter_fake::Point::MidStream);
+        .release(markhor_adapter_fake::Point::MidStream);
     wait_status(&client, live.chat, promoted, CommandStatus::Completed).await;
 
     let starts: Vec<String> = live

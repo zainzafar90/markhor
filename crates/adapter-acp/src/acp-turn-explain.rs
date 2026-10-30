@@ -1,5 +1,5 @@
-use zenro_contract::adapter::TurnEndStatus;
-use zenro_contract::stderr_tail::{StderrTail, exit_text};
+use markhor_contract::adapter::TurnEndStatus;
+use markhor_contract::stderr_tail::{StderrTail, exit_text};
 
 use crate::acp_end::TurnEnd;
 use crate::acp_process::{Cleanup, ProcessGroup};

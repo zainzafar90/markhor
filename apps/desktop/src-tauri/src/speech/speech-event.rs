@@ -54,7 +54,7 @@ pub fn page_call(event: &Event, take: u64) -> Result<String, serde_json::Error> 
 
     let json = serde_json::to_string(&message)?;
 
-    Ok(format!("window.__zenroShell?.dictationEvent({json})"))
+    Ok(format!("window.__markhorShell?.dictationEvent({json})"))
 }
 
 #[cfg(test)]
@@ -75,7 +75,7 @@ mod tests {
 
         assert_eq!(
             said,
-            r#"window.__zenroShell?.dictationEvent({"kind":"partial","take":4,"text":"say \"hi\"\n"})"#
+            r#"window.__markhorShell?.dictationEvent({"kind":"partial","take":4,"text":"say \"hi\"\n"})"#
         );
     }
 
@@ -85,7 +85,7 @@ mod tests {
             text: "x'); alert(1); ('".to_owned(),
         });
 
-        assert!(said.starts_with("window.__zenroShell?.dictationEvent({\"kind\":\"final\""));
+        assert!(said.starts_with("window.__markhorShell?.dictationEvent({\"kind\":\"final\""));
         assert_eq!(said.matches("dictationEvent(").count(), 1);
         assert!(said.ends_with("\"})"));
     }
@@ -106,7 +106,7 @@ mod tests {
     fn listening_and_levels_carry_no_text() {
         assert_eq!(
             call(&Event::Listening),
-            r#"window.__zenroShell?.dictationEvent({"kind":"listening","take":4})"#
+            r#"window.__markhorShell?.dictationEvent({"kind":"listening","take":4})"#
         );
         assert!(call(&Event::Level { level: 0.5 }).contains(r#""level":0.5"#));
     }

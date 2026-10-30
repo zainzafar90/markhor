@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
 import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";

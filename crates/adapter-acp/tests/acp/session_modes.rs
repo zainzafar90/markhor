@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{Adapter, TurnEndStatus};
+use markhor_contract::agent_controls::PermissionMode;
 use serde_json::{Value, json};
-use zenro_contract::adapter::{Adapter, TurnEndStatus};
-use zenro_contract::agent_controls::PermissionMode;
 
 use crate::fake_acp::{FakeAcp, ended, run_to_end, start};
 

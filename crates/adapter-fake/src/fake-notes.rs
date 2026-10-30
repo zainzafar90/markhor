@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use zenro_contract::adapter::{AdapterNote, AdapterNotes};
+use markhor_contract::adapter::{AdapterNote, AdapterNotes};
 
 use crate::fake_lock::lock;
 

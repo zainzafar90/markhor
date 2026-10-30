@@ -1,4 +1,4 @@
-use zenro_contract::git_status::GitChangedFile;
+use markhor_contract::git_status::GitChangedFile;
 
 use crate::op_error::OpError;
 
@@ -30,7 +30,7 @@ pub fn template_for(title: &str, files: &[GitChangedFile]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use zenro_contract::git::DiffFileStatus;
+    use markhor_contract::git::DiffFileStatus;
 
     use super::*;
 

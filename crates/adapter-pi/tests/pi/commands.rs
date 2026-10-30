@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::Adapter;
-use zenro_contract::agent_commands::AgentCommandKind;
+use markhor_contract::adapter::Adapter;
+use markhor_contract::agent_commands::AgentCommandKind;
 
 use crate::fake_pi::{fake, fast_timeouts};
 

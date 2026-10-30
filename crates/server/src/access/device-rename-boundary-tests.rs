@@ -28,7 +28,7 @@ fn device_rename_parses_and_runs_with_an_explicit_data_directory() {
     let dir = tempfile::tempdir().unwrap();
     let minted = mint_device(dir.path(), "phone").unwrap();
     let cli = Cli::try_parse_from([
-        "zenro",
+        "markhor",
         "device",
         "rename",
         &minted.device_id,

@@ -2,8 +2,8 @@
 
 mod support;
 
-use zenro_adapter_fake::Point;
-use zenro_contract::ids::{CommandId, ConversationId};
+use markhor_adapter_fake::Point;
+use markhor_contract::ids::{CommandId, ConversationId};
 
 use support::checkpoint::{rig, two_turns};
 use support::control::reached;

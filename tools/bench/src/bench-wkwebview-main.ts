@@ -6,7 +6,7 @@ import { machineInfo } from "./bench-machine.ts";
 import { parseOptions } from "./bench-options.ts";
 import { table } from "./bench-report-engines.ts";
 import { writeRunFiles } from "./bench-report-files.ts";
-import { findArtifacts, seedHistory, withServer, type ZenroServer } from "./bench-server.ts";
+import { findArtifacts, seedHistory, withServer, type MarkhorServer } from "./bench-server.ts";
 import { buildHost } from "./bench-wkwebview-host.ts";
 import { measureWebview } from "./bench-wkwebview-measure.ts";
 
@@ -25,14 +25,14 @@ async function main(): Promise<number> {
       console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
 
       const [first = "", second = ""] = await seedHistory(artifacts, data, sizes.messages, 2);
-      const measure = (server: ZenroServer) =>
+      const measure = (server: MarkhorServer) =>
         measureWebview(binary, dir, server, [first, second], sizes.coldOpens, sizes.switches);
 
       return withServer(artifacts, measure, data);
     });
     const machine = await machineInfo({ chromium: null, webkit: null }, REPO_ROOT);
     const markdown = [
-      `# Zenro WKWebView run: ${options.label}`,
+      `# Markhor WKWebView run: ${options.label}`,
       "",
       `Run ${startedAt.toISOString()} on commit \`${machine.commit}\`, ${machine.os}, ${machine.chip}. ` +
         "System WKWebView (the engine Tauri uses), a real window. **Non-blocking:** manual, never gates a merge.",

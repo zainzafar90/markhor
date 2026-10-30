@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::NoticeKind;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::NoticeKind;
 
 use crate::fake_acp::{FakeAcp, ended, run_to_end, start, text_of};
 

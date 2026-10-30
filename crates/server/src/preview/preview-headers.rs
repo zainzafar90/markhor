@@ -1,6 +1,6 @@
 use axum::http::{HeaderMap, HeaderValue, header};
 
-use crate::preview::cookie::without_zenro_cookies;
+use crate::preview::cookie::without_markhor_cookies;
 
 const HOP: &[&str] = &[
     "connection",
@@ -92,7 +92,7 @@ pub fn request_headers(incoming: &HeaderMap, ctx: &Outgoing) -> Result<HeaderMap
         .filter_map(|each| each.to_str().ok())
         .collect();
 
-    if let Some(kept) = without_zenro_cookies(&cookies) {
+    if let Some(kept) = without_markhor_cookies(&cookies) {
         out.insert(header::COOKIE, value(&kept)?);
     }
 

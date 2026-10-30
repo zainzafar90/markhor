@@ -1,4 +1,4 @@
-use zenro_contract::preview::{
+use markhor_contract::preview::{
     OpenPreview, PreviewServers, PreviewSlotReply, PreviewSlots, PreviewTicket,
     PreviewTicketRequest,
 };

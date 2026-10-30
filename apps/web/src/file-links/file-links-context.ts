@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 

@@ -31,7 +31,7 @@ export async function writeRepo(dir: string, files: number): Promise<void> {
       "-c",
       "user.name=bench",
       "-c",
-      "user.email=bench@zenro.invalid",
+      "user.email=bench@markhor.invalid",
       "commit",
       "-q",
       "-m",

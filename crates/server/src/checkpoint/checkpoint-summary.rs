@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use zenro_contract::checkpoint::{ChangeKind, FileChange};
+use markhor_contract::checkpoint::{ChangeKind, FileChange};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::git::command::ToolError;

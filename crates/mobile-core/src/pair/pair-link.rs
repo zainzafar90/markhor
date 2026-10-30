@@ -17,14 +17,14 @@ pub struct PairTarget {
 fn inner_link(text: &str) -> Result<String, CoreError> {
     let trimmed = text.trim();
 
-    if !trimmed.to_ascii_lowercase().starts_with("zenro://") {
+    if !trimmed.to_ascii_lowercase().starts_with("markhor://") {
         return Ok(trimmed.to_owned());
     }
 
     let url = Url::parse(trimmed).map_err(|_| CoreError::invalid("not a link"))?;
 
     if url.host_str() != Some("pair") {
-        return Err(CoreError::invalid("only zenro://pair links open here"));
+        return Err(CoreError::invalid("only markhor://pair links open here"));
     }
 
     url.query_pairs()
@@ -87,7 +87,7 @@ mod tests {
 
     #[test]
     fn the_deep_link_wraps_a_server_link() {
-        let wrapped = "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc";
+        let wrapped = "markhor://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc";
         let target = parse(wrapped).unwrap();
 
         assert_eq!(target.origin, "https://mac.ts.net");
@@ -108,8 +108,8 @@ mod tests {
     #[test]
     fn other_schemes_and_hosts_are_refused() {
         for text in [
-            "zenro://chat/x",
-            "zenro://pair",
+            "markhor://chat/x",
+            "markhor://pair",
             "file:///etc/passwd",
             "javascript:alert(1)",
             "https://user:pw@host.example/",
@@ -122,9 +122,9 @@ mod tests {
     #[test]
     fn malformed_deep_links_never_echo_credentials() {
         for link in [
-            "zenro://pair?link=BARE_SECRET",
-            "zenro://pair?link=scheme%3ABARE_SECRET",
-            "zenro://pair?link=https%3A%2F%2F%5BBARE_SECRET",
+            "markhor://pair?link=BARE_SECRET",
+            "markhor://pair?link=scheme%3ABARE_SECRET",
+            "markhor://pair?link=https%3A%2F%2F%5BBARE_SECRET",
         ] {
             let error = parse(link).unwrap_err().to_string();
 
@@ -138,7 +138,7 @@ mod tests {
         for link in [
             "https://mac.ts.net/#token=OWNER_SECRET_1",
             "https://mac.ts.net/#pair=abc&token=OWNER_SECRET_1",
-            "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23token%3DOWNER_SECRET_1",
+            "markhor://pair?link=https%3A%2F%2Fmac.ts.net%2F%23token%3DOWNER_SECRET_1",
             "http://127.0.0.1:7420/#token=OWNER_SECRET_1",
         ] {
             let error = parse_pair_target(link, true).unwrap_err();

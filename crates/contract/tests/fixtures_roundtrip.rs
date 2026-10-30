@@ -4,13 +4,13 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
+use markhor_contract::command::{CommandKind, fingerprint};
+use markhor_contract::event::EventEnvelope;
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::reply::ErrorReply;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use zenro_contract::command::{CommandKind, fingerprint};
-use zenro_contract::event::EventEnvelope;
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::reply::ErrorReply;
 
 #[path = "fixture-tables/account-fixture-table.rs"]
 mod account_table;

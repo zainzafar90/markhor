@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { longTasksSince, withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { loadOlderInPage, openChatInPage, scrollUpInPage } from "./page-actions.ts";
 import { readDiagramRenders, scrollThroughDiagrams, watchRichBlocks } from "./page-rich-replies.ts";
@@ -24,7 +24,7 @@ const SMALL_NODES = 6;
 
 export async function drawRuns(
   browser: Browser,
-  live: ZenroServer,
+  live: MarkhorServer,
   samples: number,
 ): Promise<DrawResult> {
   const home = await createConversation(live, "Rich home");
@@ -60,7 +60,7 @@ export async function drawRuns(
   });
 }
 
-export async function streamRuns(browser: Browser, live: ZenroServer): Promise<StreamResult> {
+export async function streamRuns(browser: Browser, live: MarkhorServer): Promise<StreamResult> {
   const chat = await createConversation(live, "Rich stream");
 
   await sendText(live, chat, `diagram\n\n${mermaidFence(flowchartSource(SMALL_NODES, 0))}`);
@@ -101,7 +101,7 @@ async function loadAllHistory(page: Page): Promise<void> {
 
 export async function scrollRuns(
   browser: Browser,
-  live: ZenroServer,
+  live: MarkhorServer,
   seconds: number,
 ): Promise<ScrollResult> {
   const home = await createConversation(live, "Rich scroll home");

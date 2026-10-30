@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zenro_contract::harness::Harness;
+use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::MANAGED;
 use crate::agent_cli::state::AgentCli;

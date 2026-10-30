@@ -47,7 +47,7 @@ test("open states read as active and a finished run as good", () => {
 
 const NAMES = {
   chatTitle: (id: string): string | null => (id === "c1" ? "Flaky queue test" : null),
-  projectName: (id: string): string | null => (id === "p1" ? "zenro" : null),
+  projectName: (id: string): string | null => (id === "p1" ? "markhor" : null),
 };
 
 test("a chat target shows the chat's title", () => {
@@ -66,11 +66,11 @@ test("a new-chat target names its project and the worktree mode", () => {
 
   assert.equal(
     targetText({ ...base, kind: "new_chat", mode: "in_folder" }, NAMES),
-    "New chat in zenro",
+    "New chat in markhor",
   );
   assert.equal(
     targetText({ ...base, kind: "new_chat", mode: "worktree" }, NAMES),
-    "New chat in zenro (worktree)",
+    "New chat in markhor (worktree)",
   );
 });
 

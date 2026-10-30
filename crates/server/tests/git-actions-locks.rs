@@ -5,9 +5,9 @@ mod support;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
 
 use support::control::reached;
 use support::flow::{command_status, send_new, wait_status};

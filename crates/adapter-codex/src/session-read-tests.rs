@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::session_import::ImportedRole;
-use zenro_contract::session_store::{SessionError, SessionStore};
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_import::ImportedRole;
+use markhor_contract::session_store::{SessionError, SessionStore};
 
 use crate::session_test_home::{CURRENT, IDS, ITEMS_ONLY, home, store, write_rollout};
 
@@ -96,7 +96,7 @@ fn session_search_can_read_a_found_session_despite_truncation() {
     let home = home();
     let path = write_rollout(&home, &home.project, IDS[0], CURRENT, 1);
 
-    for index in 0..zenro_contract::session_store::SOURCE_FILE_CAP {
+    for index in 0..markhor_contract::session_store::SOURCE_FILE_CAP {
         std::fs::write(
             path.with_file_name(format!("rollout-0000-{index}.jsonl")),
             "",

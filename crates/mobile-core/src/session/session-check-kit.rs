@@ -1,8 +1,8 @@
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use markhor_contract::block::{ConversationList, ConversationSummary};
 use tokio::runtime::Handle;
-use zenro_contract::block::{ConversationList, ConversationSummary};
 
 use crate::ffi::ffi_listener::Notifier;
 use crate::ffi::ffi_traits::{CredentialVault, VaultError};

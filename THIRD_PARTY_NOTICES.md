@@ -2,9 +2,9 @@
 
 ## Zeron (MIT)
 
-Source: https://github.com/zeronsh/comet. Zenro's mobile apps borrow structure and code from these files, rewritten for Zenro.
+Source: https://github.com/zeronsh/comet. Markhor's mobile apps borrow structure and code from these files, rewritten for Markhor.
 
-| Zenro file | Zeron source |
+| Markhor file | Zeron source |
 |---|---|
 | `crates/mobile-core/src/lib.rs` | `crates/mobile/src/lib.rs` |
 | `crates/mobile-core/src/bin/uniffi-bindgen.rs` | `crates/mobile/src/bin/uniffi-bindgen.rs` |
@@ -16,23 +16,23 @@ Source: https://github.com/zeronsh/comet. Zenro's mobile apps borrow structure a
 | `scripts/android/build-core.sh` | `scripts/android/build-core.sh` |
 | `apps/android/app/build.gradle.kts` | `apps/android/app/build.gradle.kts` |
 | `apps/android/gradle/libs.versions.toml` | `apps/android/gradle/libs.versions.toml` |
-| `apps/ios/Zenro/App/SceneDelegate.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
-| `apps/ios/Zenro/App/AppModel.swift` | `apps/ios/Zeron/App/AppModel.swift` |
-| `apps/ios/Zenro/App/CoreListener.swift` | `apps/ios/Zeron/App/AppModel.swift` |
-| `apps/ios/Zenro/App/RootViewController.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
-| `apps/ios/Zenro/Deck/DeckViewController.swift` | `apps/ios/Zeron/Threads/SessionListController.swift` |
-| `apps/ios/Zenro/Deck/DeckCardCell.swift` | `apps/ios/Zeron/Threads/SessionCell.swift` |
-| `apps/ios/Zenro/Ask/QuestionSheet.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
-| `apps/ios/Zenro/Ask/QuestionViewModel.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
-| `apps/ios/Zenro/Ask/QuestionItemView.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
-| `apps/ios/Zenro/Design/ToastView.swift` | `apps/ios/Zeron/Design/Toast.swift` |
-| `apps/android/app/src/main/java/local/zenro/mobile/app/MainActivity.kt` | `apps/android/app/src/main/java/sh/zeron/android/MainActivity.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroApplication.kt` | `apps/android/app/src/main/java/sh/zeron/android/ZeronApplication.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/app/ZenroModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/core/AppModel.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckScreen.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/deck/DeckCard.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
-| `apps/android/app/src/main/java/local/zenro/mobile/ask/AskQuestionSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/QuestionPanel.kt` |
+| `apps/ios/Markhor/App/SceneDelegate.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
+| `apps/ios/Markhor/App/AppModel.swift` | `apps/ios/Zeron/App/AppModel.swift` |
+| `apps/ios/Markhor/App/CoreListener.swift` | `apps/ios/Zeron/App/AppModel.swift` |
+| `apps/ios/Markhor/App/RootViewController.swift` | `apps/ios/Zeron/App/SceneDelegate.swift` |
+| `apps/ios/Markhor/Deck/DeckViewController.swift` | `apps/ios/Zeron/Threads/SessionListController.swift` |
+| `apps/ios/Markhor/Deck/DeckCardCell.swift` | `apps/ios/Zeron/Threads/SessionCell.swift` |
+| `apps/ios/Markhor/Ask/QuestionSheet.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Markhor/Ask/QuestionViewModel.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Markhor/Ask/QuestionItemView.swift` | `apps/ios/Zeron/Composer/QuestionPanel.swift` |
+| `apps/ios/Markhor/Design/ToastView.swift` | `apps/ios/Zeron/Design/Toast.swift` |
+| `apps/android/app/src/main/java/local/markhor/mobile/app/MainActivity.kt` | `apps/android/app/src/main/java/sh/zeron/android/MainActivity.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/app/MarkhorApplication.kt` | `apps/android/app/src/main/java/sh/zeron/android/ZeronApplication.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/app/MarkhorModel.kt` | `apps/android/app/src/main/java/sh/zeron/android/core/AppModel.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/deck/DeckScreen.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/deck/DeckList.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/deck/DeckCard.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/SessionsScreen.kt` |
+| `apps/android/app/src/main/java/local/markhor/mobile/ask/AskQuestionSheet.kt` | `apps/android/app/src/main/java/sh/zeron/android/ui/QuestionPanel.kt` |
 
 ```
 MIT License

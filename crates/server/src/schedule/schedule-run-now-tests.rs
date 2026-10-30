@@ -1,8 +1,8 @@
 use std::time::Duration;
 
+use markhor_contract::schedule_task::ScheduleCreator;
 use rusqlite::params;
 use uuid::Uuid;
-use zenro_contract::schedule_task::ScheduleCreator;
 
 use crate::schedule::claim::{claim_manual, claim_timer};
 use crate::schedule::ops::create_task;
@@ -13,7 +13,7 @@ use crate::schedule::test_rig::{NOW, body, rig};
 async fn task_in_a_rig() -> (
     tempfile::TempDir,
     crate::store::handle::Store,
-    zenro_contract::ids::ScheduleTaskId,
+    markhor_contract::ids::ScheduleTaskId,
 ) {
     let (dir, store, adapters, chat) = rig().await;
     let (view, _) = create_task(

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { SetupStep } from "../../contract/worktree-edit-contract.ts";
 import { StatusRing } from "../../status/status-ring.tsx";
@@ -19,9 +19,9 @@ import { setupQuery } from "../worktree-queries.ts";
 import { setupVisible } from "./worktree-setup-view.ts";
 import "./worktree-setup.css";
 
-const cancel = (api: ZenroApi, conversationId: string) => api.cancelWorktreeSetup(conversationId);
+const cancel = (api: MarkhorApi, conversationId: string) => api.cancelWorktreeSetup(conversationId);
 
-const rerun = (api: ZenroApi, conversationId: string) => api.rerunWorktreeSetup(conversationId);
+const rerun = (api: MarkhorApi, conversationId: string) => api.rerunWorktreeSetup(conversationId);
 
 function StepLine(props: { step: SetupStep }): ReactElement {
   const { step } = props;

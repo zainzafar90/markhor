@@ -1,6 +1,6 @@
+use markhor_contract::ids::TransferId;
+use markhor_contract::transfer::TransferState;
 use rusqlite::Connection;
-use zenro_contract::ids::TransferId;
-use zenro_contract::transfer::TransferState;
 
 use super::{begin_release, set_transfer_state};
 use crate::store::schema_transfer::TRANSFER_DDL;

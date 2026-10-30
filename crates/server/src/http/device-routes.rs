@@ -4,8 +4,8 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
-use zenro_contract::device::{DeviceList, RenameDevice, RevokeDevice, SetDeviceSwitch};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::device::{DeviceList, RenameDevice, RevokeDevice, SetDeviceSwitch};
+use markhor_contract::reply::ErrorCode;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_admin::{rename_as, revoke_as, self_revoke_unconfirmed, switch_as};

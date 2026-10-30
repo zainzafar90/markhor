@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 
 export type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;
@@ -57,7 +57,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
   git_busy: () => "Another git action is still running in this folder. Try again in a moment.",
   peer_unreachable: (_, { envLabel }) => `${envLabel} is offline or asleep. Nothing was sent.`,
   peer_rejected: (_, { envLabel }) =>
-    `${envLabel} refused the hub's token. Mint a new one there with zenro device add --hub.`,
+    `${envLabel} refused the hub's token. Mint a new one there with markhor device add --hub.`,
   peer_no_reply: (_, { envLabel }) =>
     `${envLabel} didn't answer in time, so the outcome is unknown. Trying again is safe.`,
 };

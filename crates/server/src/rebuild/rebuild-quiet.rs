@@ -1,4 +1,4 @@
-use zenro_contract::event::Event;
+use markhor_contract::event::Event;
 
 /* marks and updates are not chat activity */
 pub fn is_quiet(event: &Event) -> bool {

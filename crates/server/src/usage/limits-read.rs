@@ -1,5 +1,5 @@
-use zenro_contract::harness::Harness;
-use zenro_contract::usage_limits::{AccountLimits, AgentLimits, LimitsReply, LimitsSource};
+use markhor_contract::harness::Harness;
+use markhor_contract::usage_limits::{AccountLimits, AgentLimits, LimitsReply, LimitsSource};
 
 use crate::account::store::list_active;
 use crate::op_error::OpError;

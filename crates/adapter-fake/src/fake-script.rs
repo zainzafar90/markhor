@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::question::AgentQuestion;
-use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::question::AgentQuestion;
+use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::fake_barriers::Point;
 

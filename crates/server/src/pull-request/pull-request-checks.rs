@@ -1,6 +1,6 @@
-use zenro_contract::git_status::ChecksSummary;
-use zenro_contract::pull_request_detail::{PrCheck, PrCheckState, PrChecks};
-use zenro_contract::pull_request_facts::{PrCut, PrFailure};
+use markhor_contract::git_status::ChecksSummary;
+use markhor_contract::pull_request_detail::{PrCheck, PrCheckState, PrChecks};
+use markhor_contract::pull_request_facts::{PrCut, PrFailure};
 
 use crate::git::pr_read::valid_oid;
 use crate::pull_request::assess::Viewer;

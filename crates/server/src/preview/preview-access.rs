@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use markhor_contract::preview::TICKET_SECS;
 use tokio::sync::watch;
-use zenro_contract::preview::TICKET_SECS;
 
 use crate::access::device_token::sha256_hex;
 use crate::access::token::random_hex;

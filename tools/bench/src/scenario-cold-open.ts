@@ -1,7 +1,7 @@
 import type { Browser, Page } from "playwright";
 
 import { startCutProxy } from "./bench-proxy.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { repeat, sleep } from "./bench-stats.ts";
 import { installFirstRowsProbe, type FirstRows } from "./page-first-rows.ts";
 
@@ -26,11 +26,11 @@ export async function firstRows(
   timeoutMs: number = PAINT_TIMEOUT_MS,
 ): Promise<FirstRows> {
   await page.goto(url);
-  await page.waitForFunction(() => window.zenroFirstRows !== undefined, null, {
+  await page.waitForFunction(() => window.markhorFirstRows !== undefined, null, {
     timeout: timeoutMs,
   });
 
-  const rows = await page.evaluate(() => window.zenroFirstRows);
+  const rows = await page.evaluate(() => window.markhorFirstRows);
 
   if (rows === undefined) {
     throw new Error(`first rows probe reported nothing for ${url}`);
@@ -42,7 +42,7 @@ export async function firstRows(
 /* a fresh browser opens the chat, then reopens it */
 async function openAndReopen(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversationId: string,
 ): Promise<{ cold: FirstRows; cached: FirstRows }> {
   const chat = `${server.origin}/?c=${conversationId}`;
@@ -65,7 +65,7 @@ async function openAndReopen(
 
 async function behindPhoneLatency(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversationId: string,
 ): Promise<FirstRows> {
   const proxy = await startCutProxy(server, PHONE_LATENCY_MS);
@@ -80,7 +80,7 @@ async function behindPhoneLatency(
 /* S6: timed straight from the server; snapshot use behind latency */
 export async function runColdOpens(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
   conversationId: string,
   runs: number,
 ): Promise<ColdOpenResult> {

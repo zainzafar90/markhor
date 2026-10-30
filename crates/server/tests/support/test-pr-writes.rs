@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use crate::support::binary::spawn_zenro_with;
+use crate::support::binary::spawn_markhor_with;
 use crate::support::client::HttpReply;
 use crate::support::pull_requests::PrWorld;
 
@@ -79,7 +79,7 @@ impl PrWorld {
 
         self.world.binary.child.kill().await.unwrap();
         self.world.binary =
-            spawn_zenro_with(self.dirs.0.path(), &["--harness", "fake"], &envs).await;
+            spawn_markhor_with(self.dirs.0.path(), &["--harness", "fake"], &envs).await;
     }
 }
 

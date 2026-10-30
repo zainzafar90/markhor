@@ -53,7 +53,7 @@ pub fn open_link(app: &AppHandle, link: &str) {
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()
-                .message(format!("Zenro ignored a link: {reason}."))
+                .message(format!("Markhor ignored a link: {reason}."))
                 .kind(MessageDialogKind::Info)
                 .show(|_| {});
         }

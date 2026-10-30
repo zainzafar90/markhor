@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { installFakeVoice } from "./page-voice.ts";
 import type { DeriveResult } from "./scenario-voice-derive.ts";
@@ -25,14 +25,14 @@ export type VoiceResult = {
 export type PageVoice = Omit<VoiceResult, "derive">;
 
 function speaksNow(page: Page): Promise<number> {
-  return page.evaluate(() => window.zenroVoice?.speaks.length ?? 0);
+  return page.evaluate(() => window.markhorVoice?.speaks.length ?? 0);
 }
 
 async function tapRead(page: Page): Promise<number> {
   const before = await speaksNow(page);
 
   await page.locator(IDLE).last().click();
-  await page.waitForFunction((count) => (window.zenroVoice?.speaks.length ?? 0) > count, before);
+  await page.waitForFunction((count) => (window.markhorVoice?.speaks.length ?? 0) > count, before);
 
   return before;
 }
@@ -41,8 +41,8 @@ async function firstWord(page: Page): Promise<number> {
   const before = await tapRead(page);
 
   return page.evaluate((index) => {
-    const spoke = window.zenroVoice?.speaks[index];
-    const tapped = window.zenroTapAt;
+    const spoke = window.markhorVoice?.speaks[index];
+    const tapped = window.markhorTapAt;
 
     if (spoke === undefined || tapped === undefined) {
       throw new Error("the fake voice or the tap time is missing");
@@ -54,10 +54,10 @@ async function firstWord(page: Page): Promise<number> {
 
 /* Escape must reach the app's voice and bring the button back */
 async function escapeStops(page: Page): Promise<boolean> {
-  const stopsBefore = await page.evaluate(() => window.zenroVoice?.stops() ?? 0);
+  const stopsBefore = await page.evaluate(() => window.markhorVoice?.stops() ?? 0);
 
   await page.keyboard.press("Escape");
-  await page.waitForFunction((count) => (window.zenroVoice?.stops() ?? 0) > count, stopsBefore);
+  await page.waitForFunction((count) => (window.markhorVoice?.stops() ?? 0) > count, stopsBefore);
   await page.locator(IDLE).last().waitFor();
 
   return (await page.locator(PAUSE).count()) === 0;
@@ -70,14 +70,14 @@ async function readThrough(page: Page): Promise<{ pieces: string[]; ended: boole
   for (let step = 0; step < END_STEPS; step += 1) {
     if ((await page.locator(PAUSE).count()) === 0) {
       const spoken = await page.evaluate(
-        (start) => (window.zenroVoice?.speaks ?? []).slice(start).map((speak) => speak.text),
+        (start) => (window.markhorVoice?.speaks ?? []).slice(start).map((speak) => speak.text),
         from,
       );
 
       return { pieces: spoken, ended: true };
     }
 
-    await page.evaluate(() => window.zenroVoice?.end());
+    await page.evaluate(() => window.markhorVoice?.end());
   }
 
   return { pieces: [], ended: false };
@@ -88,8 +88,8 @@ async function measure(page: Page, reads: number): Promise<PageVoice> {
   await sleep(IDLE_WATCH_MS);
 
   const idle = await page.evaluate(() => ({
-    speaks: window.zenroVoice?.speaks.length ?? 0,
-    listeners: window.zenroVoice?.listeners() ?? 0,
+    speaks: window.markhorVoice?.speaks.length ?? 0,
+    listeners: window.markhorVoice?.listeners() ?? 0,
   }));
   const firstWordMs: number[] = [];
 
@@ -114,7 +114,7 @@ async function measure(page: Page, reads: number): Promise<PageVoice> {
 /* S44 page side: one real fake-agent turn, the app's voice faked, nothing audible */
 export async function runVoice(
   browser: Browser,
-  live: ZenroServer,
+  live: MarkhorServer,
   reads: number,
 ): Promise<PageVoice> {
   const chat = await createConversation(live, "Voice");

@@ -4,7 +4,7 @@ use std::hash::Hash;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use zenro_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_facts::PrFailure;
 
 use crate::pull_request::cache_bytes::fits;
 

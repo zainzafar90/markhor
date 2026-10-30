@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::harness::Harness;
-use zenro_contract::run_end::EndReason;
+use markhor_contract::harness::Harness;
+use markhor_contract::run_end::EndReason;
 
 use crate::dispatch::scheduler::Dispatcher;
 use crate::run::record::RunOutcome;

@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, QuestionAnswer};
+use markhor_contract::question::AnswerItem;
 use serde_json::{Value, json};
-use zenro_contract::adapter::{AdapterEvent, QuestionAnswer};
-use zenro_contract::question::AnswerItem;
 
 use crate::dialog::{Dialog, Pending, classify};
 
@@ -28,10 +28,10 @@ fn line(text: String) -> Value {
 }
 
 #[test]
-fn the_zenro_guard_is_answered_in_house() {
+fn the_markhor_guard_is_answered_in_house() {
     let body = json!({
         "type": "extension_ui_request", "id": "g", "method": "input",
-        "title": "zenro.reference-write", "placeholder": "../refs/a.rs",
+        "title": "markhor.reference-write", "placeholder": "../refs/a.rs",
     });
 
     assert!(matches!(classify(&body), Dialog::Guard { path, .. } if path == "../refs/a.rs"));

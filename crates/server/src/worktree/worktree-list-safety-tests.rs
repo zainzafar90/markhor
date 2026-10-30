@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use zenro_contract::worktree_cleanup::CleanupRequest;
-use zenro_contract::write::ArchiveConversation;
+use markhor_contract::worktree_cleanup::CleanupRequest;
+use markhor_contract::write::ArchiveConversation;
 
 use crate::conversation::archive::archive_conversation;
 use crate::worktree::cleanup_run::run_cleanup;

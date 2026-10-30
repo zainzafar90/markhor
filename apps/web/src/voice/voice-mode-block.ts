@@ -15,12 +15,12 @@ const OPT_IN =
 export function voiceBlockReason(input: BlockInput): string | null {
   if (!input.recognizer) {
     if (input.desktopApp) {
-      return "The microphone is not available to Zenro";
+      return "The microphone is not available to Markhor";
     }
 
     return input.browserSpeechApi
       ? OPT_IN
-      : "Voice mode needs the Zenro app, or a browser with speech recognition";
+      : "Voice mode needs the Markhor app, or a browser with speech recognition";
   }
 
   if (input.synth.kind === "none") {

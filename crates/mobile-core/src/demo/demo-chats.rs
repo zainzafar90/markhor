@@ -1,9 +1,9 @@
-use zenro_contract::block::{AttentionKind, ConversationStatus, ConversationSummary};
-use zenro_contract::conversation_marks::Snooze;
-use zenro_contract::conversation_outcome::{LastRunOutcome, PendingAsk};
-use zenro_contract::event::RunEndStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{ApprovalId, ProjectId, QuestionId};
+use markhor_contract::block::{AttentionKind, ConversationStatus, ConversationSummary};
+use markhor_contract::conversation_marks::Snooze;
+use markhor_contract::conversation_outcome::{LastRunOutcome, PendingAsk};
+use markhor_contract::event::RunEndStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{ApprovalId, ProjectId, QuestionId};
 
 use crate::demo::demo_ids::{at, conversation, id};
 use crate::ffi::ffi_error::CoreError;

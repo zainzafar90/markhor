@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_pi::Timeouts;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::NoticeKind;
+use markhor_adapter_pi::Timeouts;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::NoticeKind;
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts};
 

@@ -3,17 +3,17 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
-use zenro_contract::adapter::Adapter;
-use zenro_contract::harness::Harness;
-use zenro_mobile::{
-    CardStatus, ChangeScope, ClientListener, CredentialVault, VaultError, ZenroClient,
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
+use markhor_contract::adapter::Adapter;
+use markhor_contract::harness::Harness;
+use markhor_mobile::{
+    CardStatus, ChangeScope, ClientListener, CredentialVault, MarkhorClient, VaultError,
 };
-use zenro_server::{
+use markhor_server::{
     Adapters, AgentCliConfig, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots,
     start_server,
 };
+use serde_json::{Value, json};
 
 pub const WAIT: Duration = Duration::from_secs(15);
 
@@ -98,7 +98,7 @@ impl Owner {
 }
 
 pub fn uuid_text() -> String {
-    zenro_contract::ids::CommandId::new_v7().to_string()
+    markhor_contract::ids::CommandId::new_v7().to_string()
 }
 
 pub async fn until<T>(what: &str, mut probe: impl FnMut() -> Option<T>) -> T {
@@ -114,7 +114,7 @@ pub async fn until<T>(what: &str, mut probe: impl FnMut() -> Option<T>) -> T {
     }
 }
 
-pub fn status_of(client: &ZenroClient, id: &str) -> Option<CardStatus> {
+pub fn status_of(client: &MarkhorClient, id: &str) -> Option<CardStatus> {
     let snapshot = client.inbox_snapshot();
 
     snapshot
@@ -125,13 +125,13 @@ pub fn status_of(client: &ZenroClient, id: &str) -> Option<CardStatus> {
         .map(|card| card.status)
 }
 
-pub async fn start(dir: &std::path::Path) -> (zenro_server::RunningServer, Owner) {
+pub async fn start(dir: &std::path::Path) -> (markhor_server::RunningServer, Owner) {
     let adapter = FakeAdapter::new(Barriers::new());
     let allow = Script::new().text("ran it").completed();
     let deny = Script::new().text("refused").completed();
 
     adapter.push_script(Script::new().session().text("before").approval(
-        ["a1", "Bash", "touch zenro-approval-test"],
+        ["a1", "Bash", "touch markhor-approval-test"],
         allow,
         deny,
     ));
@@ -159,7 +159,7 @@ pub async fn start(dir: &std::path::Path) -> (zenro_server::RunningServer, Owner
 pub async fn start_with(
     dir: &std::path::Path,
     adapter: Arc<FakeAdapter>,
-) -> (zenro_server::RunningServer, Owner) {
+) -> (markhor_server::RunningServer, Owner) {
     let barriers = adapter.barriers();
     let home = dir.join("home");
 

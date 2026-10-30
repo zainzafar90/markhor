@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use zenro_contract::worktree::Worktree;
+use markhor_contract::worktree::Worktree;
 
 use crate::git::repo::git;
 use crate::worktree::walk::walk;

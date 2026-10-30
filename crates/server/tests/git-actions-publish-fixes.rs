@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ConversationId;
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ConversationId;
 
 use support::client::{Client, HttpReply};
 use support::flow::{journal, of_type};
@@ -65,7 +65,7 @@ async fn publish_asks_before_it_switches_the_project_folder() {
         asked.value()["message"]
             .as_str()
             .unwrap()
-            .contains("from main to zenro/")
+            .contains("from main to markhor/")
     );
     assert_eq!(git(&repo, &["branch", "--show-current"]), "main");
     assert_eq!(

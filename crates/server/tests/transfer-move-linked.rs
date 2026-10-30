@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_contract::block::BlockKind;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::ids::{ConversationId, GroupId};
 use serde_json::{Value, json};
-use zenro_contract::block::BlockKind;
-use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{ConversationId, GroupId};
 
 use support::attachment::{PNG, get_bytes, upload};
 use support::flow::{create_conversation, page, wait_status};

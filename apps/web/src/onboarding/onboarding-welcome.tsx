@@ -7,7 +7,7 @@ import { welcomeNote } from "./onboarding-lines.ts";
 
 function AgentChips(): ReactElement {
   return (
-    <ul className="onboarding-chips" aria-label="Agents Zenro works with">
+    <ul className="onboarding-chips" aria-label="Agents Markhor works with">
       {WELCOME_AGENTS.map((agent) => (
         <li key={agent} className="onboarding-chip">
           <HarnessMark harness={agent} size={12} />

@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use zenro_contract::git_action::{GitActionKind, GitPhase};
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::git_action::{GitActionKind, GitPhase};
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::chat::{Chat, GitCtx};
 use crate::git::progress::phase;

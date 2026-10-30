@@ -4,7 +4,7 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
 
 use support::server::TestServer;
 use support::workspace::{home, make_repo, only, open_project, worktree_chat, worktrees};

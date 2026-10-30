@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 
 import { openProject } from "./bench-project-api.ts";
-import type { Artifacts, ZenroServer } from "./bench-server.ts";
+import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { gitIn, seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 import { installFakeGh, type FakeGh } from "./scenario-prs-data.ts";
 
-export type FakeGhServer = { server: ZenroServer; gh: FakeGh; project: string };
+export type FakeGhServer = { server: MarkhorServer; gh: FakeGh; project: string };
 
 /* non-empty lines of a log; a missing log counts zero */
 export async function countLines(file: string): Promise<number> {

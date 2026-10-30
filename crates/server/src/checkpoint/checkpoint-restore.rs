@@ -1,8 +1,8 @@
+use markhor_adapter_fake::Barriers;
+use markhor_contract::checkpoint::RestoreSelection;
+use markhor_contract::ids::{ConversationId, RunId};
+use markhor_contract::reply::ErrorCode;
 use uuid::Uuid;
-use zenro_adapter_fake::Barriers;
-use zenro_contract::checkpoint::RestoreSelection;
-use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
@@ -144,7 +144,7 @@ impl Checkpoints {
         }
 
         barriers
-            .reach(zenro_adapter_fake::Point::AfterRestore)
+            .reach(markhor_adapter_fake::Point::AfterRestore)
             .await;
 
         Ok(paths.len() as u64)

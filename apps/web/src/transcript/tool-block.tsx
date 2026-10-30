@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { LinkedText } from "../file-links/linked-text.tsx";
 import { useFindStepsOnto } from "../find/find-context.ts";

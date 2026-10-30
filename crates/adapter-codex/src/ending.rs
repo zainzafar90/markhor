@@ -1,10 +1,10 @@
 use std::process::ExitStatus;
 use std::time::Duration;
 
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::run_end::EndReason;
+use markhor_contract::stderr_tail::{StderrTail, exit_text};
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::run_end::EndReason;
-use zenro_contract::stderr_tail::{StderrTail, exit_text};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {

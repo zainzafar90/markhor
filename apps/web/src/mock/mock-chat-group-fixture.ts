@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { buildGroupRequest, newFanOutIds } from "../fan-out/fan-out-request.ts";

@@ -22,14 +22,14 @@ export function startRig(title = "Fix the parser", remote = true, stepMs = 1): M
   vps.hub.peers.set("mac", mac.server.journal);
 
   const project = seedProject(vps, {
-    folder: "projects/zenro",
+    folder: "projects/markhor",
     isGitRepo: true,
     remote: true,
     daysAgo: 1,
   });
 
   if (remote) {
-    seedProject(mac, { folder: "code/zenro", isGitRepo: true, remote: true, daysAgo: 1 });
+    seedProject(mac, { folder: "code/markhor", isGitRepo: true, remote: true, daysAgo: 1 });
   }
 
   const chat = seedConversation(vps, title, fillerTurns(2), null, {
@@ -40,7 +40,7 @@ export function startRig(title = "Fix the parser", remote = true, stepMs = 1): M
   gitExtra(vps.server.journal, chat).pushed = true;
   Object.assign(worktreeOf(vps, chat), { uncommitted: 3 });
 
-  return { vps, mac, chat, projectName: "zenro" };
+  return { vps, mac, chat, projectName: "markhor" };
 }
 
 export async function start(rig: MoveRig, transferId: string): Promise<TransferView> {

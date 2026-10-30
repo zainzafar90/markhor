@@ -1,7 +1,7 @@
-use zenro_contract::chat_settings::{ChatSettings, ChatSettingsReply};
-use zenro_contract::conversation_marks::{MarkChange, MarksReply};
-use zenro_contract::queue_edit::{EditCommand, MoveCommand};
-use zenro_contract::reply::ErrorReply;
+use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
+use markhor_contract::conversation_marks::{MarkChange, MarksReply};
+use markhor_contract::queue_edit::{EditCommand, MoveCommand};
+use markhor_contract::reply::ErrorReply;
 
 use super::{FixtureCheck, assert_round_trip};
 

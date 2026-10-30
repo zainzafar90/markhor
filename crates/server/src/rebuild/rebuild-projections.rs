@@ -1,7 +1,7 @@
 use std::path::Path;
 
+use markhor_contract::event::EventEnvelope;
 use rusqlite::{Connection, TransactionBehavior};
-use zenro_contract::event::EventEnvelope;
 
 use crate::handoff::replay::HANDOFF_RESET;
 use crate::op_error::OpError;
@@ -40,7 +40,7 @@ pub fn rebuild_projections(data_dir: &Path) -> Result<RebuildReport, String> {
     let path = data_dir.join(DATABASE_FILE);
 
     if !path.is_file() {
-        return Err(format!("no zenro database at {}", path.display()));
+        return Err(format!("no markhor database at {}", path.display()));
     }
 
     let _lock = lock_data_dir(data_dir)

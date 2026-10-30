@@ -2,18 +2,18 @@
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{NativeSessionId, RunId};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::{NativeSessionId, RunId};
 
 #[tokio::test]
 async fn a_stream_directive_holds_its_token_rate() {
     let adapter = FakeAdapter::new(Barriers::new());
     let request = TurnRequest {
         run_id: RunId::new_v7(),
-        conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+        conversation_id: markhor_contract::ids::ConversationId::new_v7(),
         keep_warm: false,
         cut: None,
         spawn: Default::default(),

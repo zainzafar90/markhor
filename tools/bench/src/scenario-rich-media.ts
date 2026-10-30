@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { longTasksSince, withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { openChatInPage } from "./page-actions.ts";
 import {
@@ -29,7 +29,7 @@ async function oneFormulaChat(
   const mark = await page.evaluate(() => performance.now());
 
   await page.evaluate(openChatInPage, { conversationId: chat, click: true });
-  await page.waitForFunction(() => window.zenroRich?.formulas.finished != null, null, {
+  await page.waitForFunction(() => window.markhorRich?.formulas.finished != null, null, {
     timeout: FORMULA_TIMEOUT_MS,
   });
 
@@ -42,7 +42,7 @@ async function oneFormulaChat(
   return { ms: times.finished - times.started, tasks: await longTasksSince(page, mark) };
 }
 
-export async function formulaRuns(browser: Browser, live: ZenroServer): Promise<FormulaResult> {
+export async function formulaRuns(browser: Browser, live: MarkhorServer): Promise<FormulaResult> {
   const home = await createConversation(live, "Math home");
   const cold = await createConversation(live, "Math cold");
   const warm = await createConversation(live, "Math warm");
@@ -64,7 +64,7 @@ export async function formulaRuns(browser: Browser, live: ZenroServer): Promise<
   });
 }
 
-export async function networkRuns(browser: Browser, live: ZenroServer): Promise<NetworkResult> {
+export async function networkRuns(browser: Browser, live: MarkhorServer): Promise<NetworkResult> {
   const home = await createConversation(live, "Images home");
   const chat = await createConversation(live, "Images");
 

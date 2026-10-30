@@ -74,7 +74,7 @@ function seedSetupRunning(api: MockApi, chatTitle: string): void {
 }
 
 export function seedWorktreeDemo(api: MockApi, projects: VpsProjects): void {
-  const place: SeedPlacement = { projectId: projects.zenro, mode: "worktree" };
+  const place: SeedPlacement = { projectId: projects.markhor, mode: "worktree" };
   const { worktreeSettings } = api.server.journal.workspace;
 
   seedReusable(api, place);

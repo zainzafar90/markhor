@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_contract::block::{BlockKind, ConversationList};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::harness::Harness;
+use markhor_contract::reply::EnvironmentInfo;
 use serde_json::json;
-use zenro_contract::block::{BlockKind, ConversationList};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
-use zenro_contract::reply::EnvironmentInfo;
 
 use support::acp::{AcpWorld, assistant_text};
 use support::flow::{page, send_new, wait_status};
@@ -112,7 +112,8 @@ async fn an_acp_chat_must_name_a_configured_agent_and_no_other_chat_may() {
     let world = AcpWorld::start(scenario()).await;
     let client = world.client();
     let create = |extra: serde_json::Value| {
-        let mut body = json!({ "conversation_id": zenro_contract::ids::ConversationId::new_v7() });
+        let mut body =
+            json!({ "conversation_id": markhor_contract::ids::ConversationId::new_v7() });
 
         for (key, value) in extra.as_object().unwrap() {
             body[key] = value.clone();

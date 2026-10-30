@@ -1,5 +1,5 @@
+use markhor_contract::ids::Seq;
 use rusqlite::{Connection, params};
-use zenro_contract::ids::Seq;
 
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;

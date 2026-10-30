@@ -1,6 +1,6 @@
-use zenro_contract::acp_agent::AcpAgentId;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::NativeSessionId;
 
 use super::tests::{entry, request};
 use super::*;

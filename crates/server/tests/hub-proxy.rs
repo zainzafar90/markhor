@@ -4,11 +4,11 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
-use zenro_contract::ids::CommandId;
-use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorCode, ErrorReply};
+use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use markhor_contract::command::CommandStatus;
+use markhor_contract::event::Event;
+use markhor_contract::ids::CommandId;
+use markhor_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorCode, ErrorReply};
 
 use support::flow::wait_status;
 use support::flow::{WAIT, create_conversation, for_command, head, journal, send, send_new};
@@ -41,7 +41,7 @@ async fn hub_streams_live_events_unbuffered_and_resumes_by_last_event_id() {
 
     while !seen
         .iter()
-        .any(|event: &zenro_contract::event::EventEnvelope| {
+        .any(|event: &markhor_contract::event::EventEnvelope| {
             matches!(event.event, Event::RunText { .. })
         })
     {

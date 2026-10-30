@@ -36,7 +36,7 @@ fn repo() -> tempfile::TempDir {
 }
 
 async fn apply(repo: &Path, text: &str) -> Result<(), crate::op_error::OpError> {
-    let scratch = repo.join(".git").join("zenro-apply");
+    let scratch = repo.join(".git").join("markhor-apply");
 
     apply_sealed(repo, &scratch, text.as_bytes().to_vec()).await
 }

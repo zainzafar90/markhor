@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
-import type { ApiResult, ZenroApi } from "../../api/zenro-api.ts";
+import type { ApiResult, MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import { refreshWorktreeAction, type ActionRefresh } from "./worktree-action-refresh.ts";
 import { refusalText } from "./worktree-refusal-text.ts";
@@ -15,7 +15,7 @@ export type ActionState<T> =
 /* one server call; affected cached reads refresh after */
 export function useWorktreeAction<A extends unknown[], T>(
   session: AppSession,
-  call: (api: ZenroApi, ...args: A) => Promise<ApiResult<T>>,
+  call: (api: MarkhorApi, ...args: A) => Promise<ApiResult<T>>,
   onDone?: (value: T) => void,
   /* false for reads like a dry run */
   refresh: false | ActionRefresh | ((value: T) => ActionRefresh) = false,

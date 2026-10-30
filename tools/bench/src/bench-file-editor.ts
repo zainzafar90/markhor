@@ -23,7 +23,7 @@ async function tornFiles(tries: number): Promise<TornResult> {
       [
         "test",
         "-p",
-        "zenro-server",
+        "markhor-server",
         "--lib",
         "files::save::crash_tests::kill_nine",
         "--",
@@ -35,7 +35,7 @@ async function tornFiles(tries: number): Promise<TornResult> {
           ...process.env,
           CARGO_PROFILE_DEV_DEBUG: "0",
           CARGO_INCREMENTAL: "0",
-          ZENRO_SAVE_CRASH_TRIES: String(tries),
+          MARKHOR_SAVE_CRASH_TRIES: String(tries),
         },
       },
     );

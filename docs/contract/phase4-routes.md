@@ -2,7 +2,7 @@
 
 The contract for the phase 4 server and web work. Types live in `crates/contract/src/{project,worktree,browse,git,write}.rs`
 and `apps/web/src/contract/*-contract.ts`; every shape here has a golden fixture in `crates/contract/fixtures/`.
-Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
+Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
 
 ## Rules for every route
 
@@ -19,7 +19,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   no event); same id, different body is `project_id_conflict`.
 - **Git and gh** run with explicit timeouts (diff steps 10 s, publish and clone steps 120 s / 10 min). A timeout is
   `git_timeout` (504, outcome unknown); any other failure is `git_failed` (502). Messages never carry credentials.
-- Zenro stores no diff, PR body or file content. The PR's URL and number are the only PR facts kept.
+- Markhor stores no diff, PR body or file content. The PR's URL and number are the only PR facts kept.
 
 ## Projects
 
@@ -75,7 +75,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   With a project: it must be live (`not_found`), `cwd` must be null (`invalid`), `harness` null means the project's
   `default_harness`, `mode` null means `in_folder` (cwd is the project folder).
 - **Worktree mode:** needs a git repo with a commit (`not_a_git_repo`) and a branch checked out (detached `HEAD` is
-  `invalid`). Branch `zenro/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.zenro-worktrees/<conversation_id>`; `.zenro-worktrees/` goes into
+  `invalid`). Branch `markhor/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.zenro-worktrees/<conversation_id>`; `.zenro-worktrees/` goes into
   `.git/info/exclude`. Run `git worktree add` first, then one transaction: conversation row (`project_id`,
   `worktree_id`, cwd = worktree folder), worktree row (`active`, kind `folder`), `conversation.created` (with
   `project_id`) then `worktree.created`. A crash between leaves an untracked folder, never a record without one.
@@ -97,7 +97,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 | `POST /worktrees/{worktree_id}/remove` | none | `RemoveWorktreeReply` (200) | `not_found`, `git_failed`, `git_timeout` |
 
 - **States:** `active` → `merged` (branch merged into `base_branch`, or its PR merged) or `abandoned` (chat archived,
-  worktree kept); `abandoned` → `active` on unarchive; any → `removed` (removed by Zenro, or folder found gone).
+  worktree kept); `abandoned` → `active` on unarchive; any → `removed` (removed by Markhor, or folder found gone).
   Each change journals `worktree.state_changed`. Kind `branch` is an in-folder chat's PR branch with no folder of
   its own (`path` is the project folder); removing it deletes only the branch.
 - **List:** records not `removed`, newest first; with `project_id`, that project only, reconciled first. Reconcile
@@ -124,18 +124,18 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   against `base_commit` = merge-base of `HEAD` and `base_branch`. `base_branch` is the chat's worktree record's, else
   the project's current branch (so an in-folder chat on `main` shows its uncommitted changes). Renames detected.
   `branch` is null on a detached `HEAD`. `has_remote` drives the button label ("Publish to GitHub" when false).
-- **Diff caps** (`zenro_contract::git`): a file's patch over 256 KiB, or past the 2 MiB total, is `too_large` with its
+- **Diff caps** (`markhor_contract::git`): a file's patch over 256 KiB, or past the 2 MiB total, is `too_large` with its
   byte size; binary files are `binary` with null counts; after 500 files the rest are dropped and `truncated` is true.
 - **Publish** converges, so a retry after any failure or timeout is safe; each step is skipped when already done:
   1. `run_active` while a run is dispatching or running in the chat.
-  2. An in-folder chat on its base branch first gets branch `zenro/<short id>` and a `branch` worktree record.
+  2. An in-folder chat on its base branch first gets branch `markhor/<short id>` and a `branch` worktree record.
   3. Uncommitted changes are committed (`git add -A`); `message` null means the template: chat title, a blank
      line, then one `- <path>` per changed file. Nothing to commit and nothing ahead of base: `no_changes`.
   4. No remote: `gh repo create <folder name> --private --source . --remote origin`; `published_repo_url` is set.
   5. `git push -u origin <branch>`; a rejected push is `push_rejected`.
   6. A GitHub remote gets a PR (reused if one exists for the branch); other remotes leave `pr_url` null.
   7. Stores `pr_url` / `pr_number` on the worktree row and journals `worktree.published`.
-- `gh_missing` / `gh_logged_out` (422) are checked only when a step needs `gh`. Zenro never stores tokens.
+- `gh_missing` / `gh_logged_out` (422) are checked only when a step needs `gh`. Markhor never stores tokens.
 
 ## Events
 
@@ -152,7 +152,7 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 - `EventEnvelope.conversation_id` is now nullable: null exactly for `project.*` (and, since v11,
   `usage.limits_observed`; see [usage-routes.md](usage-routes.md)). Those are journaled with a NULL
   `journal.conversation_id` and must not touch `conversations.revision`; `journal::append` needs a project variant.
-- `zenro rebuild` must replay all of them. Placeholders today: `rebuild-event.rs` returns `Ok(())` for each;
+- `markhor rebuild` must replay all of them. Placeholders today: `rebuild-event.rs` returns `Ok(())` for each;
   `NOT_EMITTED_YET` in `crates/server/tests/support/test-fixture.rs` exempts them from the emitted-shape test.
   The server work removes both.
 

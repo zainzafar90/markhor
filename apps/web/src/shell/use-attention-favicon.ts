@@ -8,7 +8,7 @@ export function useAttentionFavicon(needsYou: boolean): void {
     const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 
     if (!link) {
-      console.warn("zenro: index.html has no icon link");
+      console.warn("markhor: index.html has no icon link");
       return;
     }
 

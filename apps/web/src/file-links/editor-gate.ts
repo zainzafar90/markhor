@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 
 export type FolderVerdict = { kind: "inside" } | { kind: "refused"; message: string };

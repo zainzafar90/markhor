@@ -56,7 +56,7 @@ export function emitKotlin(model: TokenModel): string {
 
   return [
     `/* ${NOTICE} */`,
-    "package local.zenro.mobile.design",
+    "package local.markhor.mobile.design",
     "",
     `data class R4Palette(\n${fields},\n)`,
     "",

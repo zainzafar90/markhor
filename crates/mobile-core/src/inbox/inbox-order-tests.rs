@@ -10,9 +10,9 @@ fn titles(cards: &[InboxCard]) -> Vec<String> {
 }
 
 fn named(
-    mut chat: zenro_contract::block::ConversationSummary,
+    mut chat: markhor_contract::block::ConversationSummary,
     title: &str,
-) -> zenro_contract::block::ConversationSummary {
+) -> markhor_contract::block::ConversationSummary {
     chat.title = title.to_owned();
 
     chat
@@ -20,9 +20,9 @@ fn named(
 
 #[test]
 fn triage_runs_needs_you_failed_working_done_then_the_rest() {
-    use zenro_contract::block::ConversationStatus::Running;
-    use zenro_contract::conversation_outcome::LastRunOutcome;
-    use zenro_contract::event::RunEndStatus;
+    use markhor_contract::block::ConversationStatus::Running;
+    use markhor_contract::conversation_outcome::LastRunOutcome;
+    use markhor_contract::event::RunEndStatus;
 
     let mut failed = named(unread(10), "failed");
     failed.last_run_outcome = Some(LastRunOutcome {
@@ -105,7 +105,7 @@ fn a_wait_ends_when_the_chat_stops_needing_you_and_restarts_fresh() {
 
     let mut done = asking.clone();
 
-    done.status = zenro_contract::block::ConversationStatus::Idle;
+    done.status = markhor_contract::block::ConversationStatus::Idle;
     done.attention = None;
     observe_waits(&[done], &mut waits, NOW - 5_000);
     assert!(waits.is_empty());

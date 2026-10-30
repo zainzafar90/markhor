@@ -6,18 +6,18 @@ import { git } from "./shell-run.ts";
 import {
   journalHead,
   replyString,
-  zenroCall,
-  ZenroApiError,
-  type ZenroServer,
-} from "./zenro-client.ts";
+  markhorCall,
+  MarkhorApiError,
+  type MarkhorServer,
+} from "./markhor-client.ts";
 
 export async function openProject(
-  server: ZenroServer,
+  server: MarkhorServer,
   projectId: string,
   path: string,
   name: string,
 ) {
-  await zenroCall(server, "POST", "/v1/projects/open", {
+  await markhorCall(server, "POST", "/v1/projects/open", {
     project_id: projectId,
     path,
     name,
@@ -26,7 +26,7 @@ export async function openProject(
 }
 
 /* subagents is optional until the server knows it */
-async function createWorktreeChat(server: ZenroServer, chat: ChatState, title: string) {
+async function createWorktreeChat(server: MarkhorServer, chat: ChatState, title: string) {
   const body = {
     conversation_id: chat.conversationId,
     title,
@@ -37,7 +37,7 @@ async function createWorktreeChat(server: ZenroServer, chat: ChatState, title: s
   };
 
   try {
-    const reply = await zenroCall(server, "POST", "/v1/conversations", {
+    const reply = await markhorCall(server, "POST", "/v1/conversations", {
       ...body,
       subagents: SUBAGENTS_OFF,
     });
@@ -46,7 +46,7 @@ async function createWorktreeChat(server: ZenroServer, chat: ChatState, title: s
   } catch (error) {
     if (
       !(
-        error instanceof ZenroApiError &&
+        error instanceof MarkhorApiError &&
         error.status === 400 &&
         error.message.includes("subagents")
       )
@@ -57,7 +57,7 @@ async function createWorktreeChat(server: ZenroServer, chat: ChatState, title: s
     console.warn(`agent-bench: server refused subagents=off for ${chat.role}; creating without it`);
 
     return {
-      reply: await zenroCall(server, "POST", "/v1/conversations", body),
+      reply: await markhorCall(server, "POST", "/v1/conversations", body),
       subagentsAccepted: false,
     };
   }

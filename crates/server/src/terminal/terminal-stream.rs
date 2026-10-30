@@ -5,9 +5,9 @@ use std::time::Duration;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use base64ct::{Base64, Encoding};
 use futures::Stream;
+use markhor_contract::terminal::{OutputChunk, OutputSnapshot, TerminalEnd};
 use tokio::sync::watch;
 use tokio::time::Instant;
-use zenro_contract::terminal::{OutputChunk, OutputSnapshot, TerminalEnd};
 
 use crate::terminal::ring::Read;
 use crate::terminal::shared::{Shared, ViewerGuard};

@@ -4,8 +4,8 @@ mod support;
 
 use std::path::PathBuf;
 
+use markhor_contract::ids::ConversationId;
 use serde_json::json;
-use zenro_contract::ids::ConversationId;
 
 use support::project_search::{found, paths, repo_chat, start, warmed};
 use support::workspace::git;

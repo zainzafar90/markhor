@@ -9,7 +9,7 @@
       <string>local.zenro.mobile</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>zenro</string>
+        <string>markhor</string>
       </array>
     </dict>
   </array>

@@ -5,7 +5,7 @@ import type { StorageLike } from "../send/send-record.ts";
 
 /* the click's time in ms */
 const stamps = createKeyedRecords<number>({
-  prefix: "zenro.schedule-run-now:",
+  prefix: "markhor.schedule-run-now:",
   read(value) {
     if (typeof value !== "number" || !Number.isFinite(value)) {
       throw new ContractViolation("run stamp is not a number");
@@ -26,7 +26,7 @@ function dropStale(storage: StorageLike, key: string): void {
   const removed = stamps.remove(storage, key);
 
   if (removed.kind === "failed") {
-    console.error("zenro: could not drop an old run", removed.error);
+    console.error("markhor: could not drop an old run", removed.error);
   }
 }
 
@@ -62,7 +62,7 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
       const saved = stamps.save(storage, stamps.key(taskId, id), now());
 
       if (saved.kind === "failed") {
-        console.error("zenro: could not keep the run", saved.error);
+        console.error("markhor: could not keep the run", saved.error);
 
         return { kind: "unsaved" };
       }
@@ -74,7 +74,7 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
       const removed = storage === null ? null : stamps.remove(storage, stamps.key(taskId, id));
 
       if (removed?.kind === "failed") {
-        console.error("zenro: could not clear the run", removed.error);
+        console.error("markhor: could not clear the run", removed.error);
       }
     },
   };

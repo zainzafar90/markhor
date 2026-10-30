@@ -2,8 +2,8 @@ use std::path::Path;
 use std::sync::Arc;
 
 use clap::Parser;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::{Cli, CliCommand, run_admin};
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::{Cli, CliCommand, run_admin};
 
 use crate::support::client::Client;
 use crate::support::server::TestServer;
@@ -43,7 +43,7 @@ impl Hub {
 }
 
 pub fn device_id(server: &TestServer, name: &str) -> String {
-    let listed = zenro(&["device", "list", "--data-dir", dir(&server.data_dir)]).unwrap();
+    let listed = markhor(&["device", "list", "--data-dir", dir(&server.data_dir)]).unwrap();
 
     listed
         .lines()
@@ -59,7 +59,7 @@ pub fn mint(server: &TestServer, name: &str, extra: &[&str]) -> String {
     args.extend_from_slice(extra);
     args.extend_from_slice(&["--data-dir", dir(&server.data_dir)]);
 
-    zenro(&args).unwrap()
+    markhor(&args).unwrap()
 }
 
 /* a client holding a fresh hub-marked device token, as a hub's calls do */
@@ -74,7 +74,7 @@ pub fn hub_client(server: &TestServer, name: &str) -> Client {
     ];
 
     Client {
-        token: Some(zenro(&args).unwrap()),
+        token: Some(markhor(&args).unwrap()),
         ..server.client()
     }
 }
@@ -89,7 +89,7 @@ pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer)
         "--data-dir",
         dir(&server.data_dir),
     ];
-    let token = zenro(&args).unwrap();
+    let token = markhor(&args).unwrap();
 
     add_peer(root, hub, name, &format!("http://{}", server.addr), &token);
 }
@@ -112,12 +112,12 @@ pub fn add_peer(root: &Path, hub: &TestServer, name: &str, url: &str, token: &st
         data_dir,
     ];
 
-    zenro(&args).unwrap();
+    markhor(&args).unwrap();
 }
 
 /* runs one admin command in process */
-pub fn zenro(args: &[&str]) -> Result<String, String> {
-    let cli = Cli::try_parse_from(std::iter::once("zenro").chain(args.iter().copied()))
+pub fn markhor(args: &[&str]) -> Result<String, String> {
+    let cli = Cli::try_parse_from(std::iter::once("markhor").chain(args.iter().copied()))
         .map_err(|error| error.to_string())?;
 
     match cli.command {

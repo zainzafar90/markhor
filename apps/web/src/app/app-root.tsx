@@ -75,7 +75,7 @@ export function AppRoot(): ReactElement {
         });
       })
       .catch((error: unknown) => {
-        console.error("zenro: mock failed to load", error);
+        console.error("markhor: mock failed to load", error);
         setApi({ kind: "failed", message: "The mock server failed to load." });
       });
 

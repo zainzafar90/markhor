@@ -2,7 +2,7 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { traceMainThread, type MainThreadTasks } from "./bench-trace.ts";
 import {
@@ -82,7 +82,7 @@ async function walk(page: Page): Promise<{ steps: SweepStep[]; panelOpenMs: numb
 /* S17: sweep 1400 to 700 px while a long chat streams */
 export async function runResizeSweep(
   browser: Browser,
-  server: ZenroServer,
+  server: MarkhorServer,
 ): Promise<ResizeSweepResult> {
   const id = await createConversation(server, "Resize sweep chat");
 

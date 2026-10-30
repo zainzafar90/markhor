@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
-import type { ZenroApi } from "../../api/zenro-api.ts";
+import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import type { SetProjectEnvCopy } from "../../contract/worktree-settings-contract.ts";
 import { projectsQuery } from "../../projects/use-projects.ts";
@@ -11,7 +11,7 @@ import { envCopyQuery } from "../worktree-queries.ts";
 import "./worktree-settings.css";
 import "../worktree-fields.css";
 
-const save = (api: ZenroApi, projectId: string, body: SetProjectEnvCopy) =>
+const save = (api: MarkhorApi, projectId: string, body: SetProjectEnvCopy) =>
   api.setEnvCopy(projectId, body);
 
 function EnvCopyEditor(props: {

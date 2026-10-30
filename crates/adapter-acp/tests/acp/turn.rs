@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
+use markhor_contract::context_window::ContextFill;
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::context_window::ContextFill;
 
 use crate::fake_acp::{FakeAcp, ended, run_to_end, start, text_of};
 
@@ -101,7 +101,7 @@ async fn an_error_answer_to_the_prompt_fails_the_turn_with_the_agents_words() {
 }
 
 #[tokio::test]
-async fn an_update_kind_zenro_does_not_know_is_ignored_and_the_turn_still_completes() {
+async fn an_update_kind_markhor_does_not_know_is_ignored_and_the_turn_still_completes() {
     let fake = FakeAcp::new(json!({ "prompt": [
         { "update": { "sessionUpdate": "from_the_future", "x": 1 } },
         chunk("agent_message_chunk", "ok"),

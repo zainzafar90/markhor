@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+use markhor_adapter_opencode::{OpenCodeAdapter, Timeouts};
+use markhor_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use markhor_contract::ids::NativeSessionId;
 use serde_json::json;
-use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts, group_gone, text_of};
 
@@ -99,8 +99,8 @@ async fn missing_binary_is_reported() {
     let fake = fake("text-turn");
 
     for binary in [
-        "/nonexistent/zenro/opencode",
-        "zenro-no-such-opencode-binary",
+        "/nonexistent/markhor/opencode",
+        "markhor-no-such-opencode-binary",
     ] {
         let adapter = OpenCodeAdapter::new(Some(PathBuf::from(binary)), fast_timeouts());
 
@@ -126,7 +126,7 @@ async fn invalid_requests_are_rejected_before_the_server_starts() {
     bad_model.model = Some("no-provider".into());
 
     let mut bad_cwd = fake.request();
-    bad_cwd.cwd = "/nonexistent/zenro/cwd".into();
+    bad_cwd.cwd = "/nonexistent/markhor/cwd".into();
 
     for request in [bad_session, bad_model, bad_cwd] {
         assert!(matches!(

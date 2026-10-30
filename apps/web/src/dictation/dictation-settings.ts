@@ -1,6 +1,6 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 
-const KEY = "zenro.dictation";
+const KEY = "markhor.dictation";
 
 export type DictationSettings = {
   showMic: boolean;
@@ -64,7 +64,7 @@ export function loadDictationSettings(storage: SettingStorage | null): Loaded {
 
     return raw === null ? { settings: DICTATION_DEFAULTS, problems: [] } : parse(raw);
   } catch (error) {
-    console.warn("zenro: dictation settings unreadable", error);
+    console.warn("markhor: dictation settings unreadable", error);
     return { settings: DICTATION_DEFAULTS, problems: ["*"] };
   }
 }
@@ -81,7 +81,7 @@ export function saveDictationSettings(
     storage.setItem(KEY, JSON.stringify(settings));
     return true;
   } catch (error) {
-    console.warn("zenro: dictation settings not saved", error);
+    console.warn("markhor: dictation settings not saved", error);
     return false;
   }
 }

@@ -1,6 +1,6 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::context_window::{COMPACT_COMMAND, Compaction};
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::context_window::{COMPACT_COMMAND, Compaction};
 
 #[tokio::test]
 async fn compact_goes_to_claude_as_its_own_slash_command_and_reports_the_boundary() {

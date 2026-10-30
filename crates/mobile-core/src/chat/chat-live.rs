@@ -2,8 +2,8 @@ use crate::chat::chat_live_apply::{apply, restored_turn_text};
 use crate::chat::chat_live_splice::{pending_row, splice_start};
 use std::sync::Arc;
 
-use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::event::{Event, EventEnvelope};
+use markhor_contract::block::{Block, BlockKind};
+use markhor_contract::event::{Event, EventEnvelope};
 
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_notifier::ChatChange;
@@ -119,7 +119,7 @@ impl ChatCtx {
     }
 
     /* the page is the truth at its seq; buffered newer events follow it */
-    pub fn install_page(self: &Arc<Self>, page: zenro_contract::block::BlockPage) {
+    pub fn install_page(self: &Arc<Self>, page: markhor_contract::block::BlockPage) {
         if self.fence().is_err() {
             return;
         }

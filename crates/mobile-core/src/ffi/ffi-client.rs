@@ -15,7 +15,7 @@ use crate::session::session_core::{Options, Session};
 use crate::usage::usage_island::island_view;
 
 #[derive(uniffi::Object)]
-pub struct ZenroClient {
+pub struct MarkhorClient {
     runtime: Option<Runtime>,
     pub(crate) session: Arc<Session>,
 }
@@ -23,7 +23,7 @@ pub struct ZenroClient {
 fn runtime() -> Result<Runtime, CoreError> {
     Builder::new_multi_thread()
         .worker_threads(2)
-        .thread_name("zenro-core")
+        .thread_name("markhor-core")
         .enable_all()
         .build()
         .map_err(|error| CoreError::internal(format!("runtime: {error}")))
@@ -33,7 +33,7 @@ fn closed() -> CoreError {
     CoreError::internal("the client was closed")
 }
 
-impl Drop for ZenroClient {
+impl Drop for MarkhorClient {
     fn drop(&mut self) {
         self.session.stop_stream();
 
@@ -43,7 +43,7 @@ impl Drop for ZenroClient {
     }
 }
 
-impl ZenroClient {
+impl MarkhorClient {
     pub(crate) async fn run<T, F>(&self, work: F) -> Result<T, CoreError>
     where
         T: Send + 'static,
@@ -59,7 +59,7 @@ impl ZenroClient {
 }
 
 #[uniffi::export]
-impl ZenroClient {
+impl MarkhorClient {
     #[uniffi::constructor]
     pub fn new(
         config: ClientConfig,

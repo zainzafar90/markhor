@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use markhor_adapter_fake::Barriers;
+use markhor_contract::ids::{ConversationId, ProjectId, WorktreeId};
+use markhor_contract::worktree::{WorktreeFacts, WorktreeKind};
 use rusqlite::params;
 use tokio::sync::{Notify, watch};
-use zenro_adapter_fake::Barriers;
-use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::store::handle::Store;
@@ -33,7 +33,7 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
             "-c",
             "user.name=Test",
             "-c",
-            "user.email=test@zenro.invalid",
+            "user.email=test@markhor.invalid",
         ])
         .args(args)
         .current_dir(dir)

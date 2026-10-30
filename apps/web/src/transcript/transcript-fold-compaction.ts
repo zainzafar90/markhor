@@ -1,12 +1,12 @@
 import type { Block } from "../contract/block-contract.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
 /* same block the server writes for run.compacted */
 export function foldCompacted(
-  event: Extract<ZenroEvent, { type: "run.compacted" }>,
+  event: Extract<MarkhorEvent, { type: "run.compacted" }>,
   lookup: FoldLookup,
 ): Block[] {
   const { block_id, before_tokens, after_tokens } = event.data;

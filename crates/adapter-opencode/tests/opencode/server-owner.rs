@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use markhor_adapter_opencode::OpenCodeAdapter;
+use markhor_contract::adapter::{Adapter, AdapterEvent, AdapterNote, TurnEndStatus};
 use tokio::sync::mpsc;
-use zenro_adapter_opencode::OpenCodeAdapter;
-use zenro_contract::adapter::{Adapter, AdapterEvent, AdapterNote, TurnEndStatus};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts, process_gone};
 

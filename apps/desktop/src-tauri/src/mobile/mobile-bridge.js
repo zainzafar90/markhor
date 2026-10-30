@@ -1,11 +1,11 @@
 /* mobile shell bridge; the token lives in the Keychain, not the web view */
 (() => {
-  if (window.top !== window || window.__zenroShell || location.protocol === "tauri:") {
+  if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;
   }
 
   const credentialKeys = new Set([
-    "zenro.token",
+    "markhor.token",
     "zenro.environments.v1",
     "zenro.environments.v2",
   ]);
@@ -51,7 +51,7 @@
     return plainRemove.call(this, key);
   };
 
-  Object.defineProperty(window, "__zenroShell", {
+  Object.defineProperty(window, "__markhorShell", {
     value: {
       mobile: true,
       readToken: () => invoke("mobile_page_token"),

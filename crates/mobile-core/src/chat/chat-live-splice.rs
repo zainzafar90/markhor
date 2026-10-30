@@ -1,4 +1,4 @@
-use zenro_contract::block::{Block, BlockKind};
+use markhor_contract::block::{Block, BlockKind};
 
 use crate::chat::chat_state::ChatState;
 use crate::ffi::ffi_records_chat::{AttachmentView, RowBody};

@@ -1,4 +1,4 @@
-use zenro_contract::share::ShareItem;
+use markhor_contract::share::ShareItem;
 
 use crate::share::redact::redact_text;
 

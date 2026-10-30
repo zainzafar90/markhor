@@ -3,11 +3,11 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use zenro_contract::adapter::TurnRequest;
-use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
-use zenro_contract::agent_mcp::{McpAttach, McpToken};
-use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
+use markhor_contract::adapter::TurnRequest;
+use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use markhor_contract::agent_mcp::{McpAttach, McpToken};
+use markhor_contract::chat_settings::Subagents;
+use markhor_contract::ids::{ConversationId, NativeSessionId, RunId};
 
 use super::*;
 use crate::launch::turn_command;
@@ -82,7 +82,7 @@ fn with_tools_off_the_args_and_env_are_the_old_ones_plus_only_the_origin_marker(
     assert_eq!(
         extra,
         [&(
-            OsString::from("ZENRO_ORIGIN"),
+            OsString::from("MARKHOR_ORIGIN"),
             Some(OsString::from("chat-1"))
         )]
     );

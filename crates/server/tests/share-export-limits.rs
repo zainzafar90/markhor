@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::ids::ConversationId;
+use markhor_contract::share::{PREVIEW_TURNS, ShareBody};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::share::{PREVIEW_TURNS, ShareBody};
 
 use support::bookmark::{block_id, chat_with_turns};
 use support::flow::{create_conversation, page};

@@ -1,7 +1,7 @@
+use markhor_adapter_acp::AcpAdapter;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnHandle};
+use markhor_contract::agent_controls::PermissionMode;
 use serde_json::{Value, json};
-use zenro_adapter_acp::AcpAdapter;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle};
-use zenro_contract::agent_controls::PermissionMode;
 
 use crate::fake_acp::FakeAcp;
 

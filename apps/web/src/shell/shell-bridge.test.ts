@@ -11,6 +11,6 @@ test("only a page with the app's bridge is in the desktop app", () => {
   Reflect.set(globalThis, "window", {});
   assert.equal(inDesktopApp(), false);
 
-  Reflect.set(globalThis, "window", { __zenroShell: {} });
+  Reflect.set(globalThis, "window", { __markhorShell: {} });
   assert.equal(inDesktopApp(), true);
 });

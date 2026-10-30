@@ -15,7 +15,7 @@ export type SessionRow = {
   /* written recently; advice, not a lock */
   maybe_open: boolean;
   readiness: SessionReadiness;
-  /* already a Zenro chat */
+  /* already a Markhor chat */
   conversation_id: string | null;
 };
 

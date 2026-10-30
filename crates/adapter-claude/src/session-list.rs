@@ -1,12 +1,12 @@
 use std::io;
 use std::path::Path;
 
-use zenro_contract::ids::NativeSessionId;
-use zenro_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
-use zenro_contract::session_lines::{
+use markhor_contract::ids::NativeSessionId;
+use markhor_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
+use markhor_contract::session_lines::{
     HEAD_BYTES, TITLE_TAIL_BYTES, first_line, head_lines, tail_lines,
 };
-use zenro_contract::session_store::{OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery};
+use markhor_contract::session_store::{OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery};
 
 use crate::session_dirs::{Candidate, candidates};
 use crate::session_folder::verify_folder;

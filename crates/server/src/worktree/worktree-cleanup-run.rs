@@ -1,6 +1,6 @@
-use zenro_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
+use markhor_contract::worktree_cleanup::{CleanupReport, CleanupRequest};
 
-use zenro_contract::worktree::WorktreeKind;
+use markhor_contract::worktree::WorktreeKind;
 
 use crate::op_error::OpError;
 use crate::worktree::cleanup::apply_rules;

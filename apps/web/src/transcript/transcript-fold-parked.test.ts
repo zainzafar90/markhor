@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 
 const BLOCK = "wake:01920000-0000-7000-8000-00000000c001:15";
 
-function parked(text: string): ZenroEvent {
+function parked(text: string): MarkhorEvent {
   return {
     environment_id: "e",
     journal_generation: 1,

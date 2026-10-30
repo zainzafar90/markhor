@@ -1,7 +1,7 @@
 import { journalHead } from "./bench-api.ts";
 import type { BenchClient } from "./bench-browser.ts";
 import type { ReferenceStream } from "./bench-reference-stream.ts";
-import type { ZenroServer } from "./bench-server.ts";
+import type { MarkhorServer } from "./bench-server.ts";
 import { sleep, waitUntil } from "./bench-stats.ts";
 
 /* backoff can reach 30 s after a long outage */
@@ -19,14 +19,14 @@ export type CatchupResult = {
 };
 
 function clientSeq(client: BenchClient): Promise<number> {
-  return client.page.evaluate(() => window.zenroBench?.maxSeq ?? 0);
+  return client.page.evaluate(() => window.markhorBench?.maxSeq ?? 0);
 }
 
 /* S5: offline for a while, then size what reconnect fetched */
 export async function runCatchup(
   client: BenchClient,
   reference: ReferenceStream,
-  server: ZenroServer,
+  server: MarkhorServer,
   offlineSeconds: number,
 ): Promise<CatchupResult> {
   const seenBefore = await clientSeq(client);

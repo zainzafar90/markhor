@@ -11,7 +11,7 @@ export type FindProbe = {
 
 declare global {
   interface Window {
-    zenroFind?: FindProbe;
+    markhorFind?: FindProbe;
   }
 }
 
@@ -19,7 +19,7 @@ declare global {
 export function armCountInPage(expected: string): void {
   const input = document.getElementById("chat-find-input");
   const count = document.querySelector(".find-count");
-  const bench = window.zenroBench;
+  const bench = window.markhorBench;
 
   if (!(input instanceof HTMLInputElement) || count === null || !bench) {
     throw new Error("find bar is not open or no bench probe");
@@ -35,7 +35,7 @@ export function armCountInPage(expected: string): void {
     touched: 0,
   };
 
-  window.zenroFind = probe;
+  window.markhorFind = probe;
   input.addEventListener("input", () => {
     probe.lastInput = performance.now();
   });
@@ -65,15 +65,15 @@ export function armCountInPage(expected: string): void {
 
 /* in page: arms one step; done when a new current match paints in view */
 export function armStepInPage(): void {
-  const probe = window.zenroFind;
-  const bench = window.zenroBench;
+  const probe = window.markhorFind;
+  const bench = window.markhorBench;
   const transcript = document.querySelector(".transcript");
 
   if (!probe || !bench || !transcript) {
     throw new Error("arm the count probe first");
   }
 
-  const first = CSS.highlights.get("zenro-find-current")?.values().next().value;
+  const first = CSS.highlights.get("markhor-find-current")?.values().next().value;
   const old = first instanceof Range ? first : null;
   const moved = (range: Range): boolean =>
     old === null ||
@@ -122,7 +122,7 @@ export function armStepInPage(): void {
   });
 
   const check = (): void => {
-    const value = CSS.highlights.get("zenro-find-current")?.values().next().value;
+    const value = CSS.highlights.get("markhor-find-current")?.values().next().value;
     const range = value instanceof Range ? value : null;
     const view = transcript.getBoundingClientRect();
     const rect = range?.getBoundingClientRect() ?? null;

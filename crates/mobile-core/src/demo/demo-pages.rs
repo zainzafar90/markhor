@@ -1,9 +1,9 @@
-use zenro_contract::block::{Block, BlockKind, BlockPage};
-use zenro_contract::event::ApprovalStatus;
-use zenro_contract::ids::{ApprovalId, BlockId, QuestionId};
-use zenro_contract::question::QuestionStatus;
-use zenro_contract::todo_list::{TodoListReply, TodoStatus};
-use zenro_contract::turn_diff::TurnList;
+use markhor_contract::block::{Block, BlockKind, BlockPage};
+use markhor_contract::event::ApprovalStatus;
+use markhor_contract::ids::{ApprovalId, BlockId, QuestionId};
+use markhor_contract::question::QuestionStatus;
+use markhor_contract::todo_list::{TodoListReply, TodoStatus};
+use markhor_contract::turn_diff::TurnList;
 
 use crate::demo::demo_fixtures::{self as fx, load};
 use crate::demo::demo_ids::{conversation, id};
@@ -63,7 +63,7 @@ pub fn fill_pages(state: &mut DemoState) -> Result<(), CoreError> {
     let approval: Block = load("approval", fx::APPROVAL)?;
     let question: Block = load("question", fx::QUESTION)?;
     let summaries = [
-        (1, "touch zenro-approval-test".to_owned()),
+        (1, "touch markhor-approval-test".to_owned()),
         (2, long_command()),
     ];
 

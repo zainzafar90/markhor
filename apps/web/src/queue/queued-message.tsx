@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 
-import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
+import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import type { Block } from "../contract/block-contract.ts";

@@ -20,7 +20,7 @@ export function SteerModeControl(props: { mode: SteerMode }): ReactElement {
     checked: mode === props.mode,
     run: () => {
       if (!saveSteerMode(deviceStorage(), mode)) {
-        console.warn("zenro: steer setting not saved");
+        console.warn("markhor: steer setting not saved");
       }
     },
   }));

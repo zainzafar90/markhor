@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use zenro_contract::agent_cli::AgentUpdateView;
-use zenro_contract::harness::Harness;
-use zenro_contract::reply::ErrorCode;
+use markhor_contract::agent_cli::AgentUpdateView;
+use markhor_contract::harness::Harness;
+use markhor_contract::reply::ErrorCode;
 
 use crate::agent_cli::busy::{busy_message, chats_running};
 use crate::agent_cli::find::{Located, locate_blocking};
@@ -22,8 +22,8 @@ pub struct Started {
 
 impl AgentCli {
     pub async fn start_update(self: &Arc<Self>, harness: Harness) -> Result<Started, OpError> {
-        let spec =
-            spec_of(harness).ok_or_else(|| OpError::invalid("Zenro does not update that agent"))?;
+        let spec = spec_of(harness)
+            .ok_or_else(|| OpError::invalid("Markhor does not update that agent"))?;
         let binary = installed_binary(spec, self).await?;
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;

@@ -1,5 +1,5 @@
-use zenro_contract::git_action::{GitActionKind, GitActionReply};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
+use markhor_contract::git_action::{GitActionKind, GitActionReply};
+use markhor_contract::ids::{ConversationId, EnvironmentId};
 
 /* no commit and no pull request until added */
 pub fn action_reply(

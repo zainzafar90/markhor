@@ -1,13 +1,13 @@
 use serde_json::{Value, json};
 
-use zenro_contract::question::AgentQuestion;
+use markhor_contract::question::AgentQuestion;
 
 use crate::items::{ToolItem, tool_item};
 use crate::question::questions;
 use crate::wire::{error_reply_line, native_id, reply_line, text_at};
 
-pub const DENIED_OUTPUT: &str = "Denied in Zenro.";
-pub const QUESTION_OUTPUT: &str = "Zenro can't answer questions yet";
+pub const DENIED_OUTPUT: &str = "Denied in Markhor.";
+pub const QUESTION_OUTPUT: &str = "Markhor can't answer questions yet";
 
 pub enum Request {
     Approval(ToolItem),

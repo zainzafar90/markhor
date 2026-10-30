@@ -2,10 +2,10 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_contract::preview::{GatewayState, PreviewServers, PreviewSlotReply, PreviewTicket};
+use markhor_contract::reply::{ErrorCode, ErrorReply};
 use serde_json::json;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::preview::{GatewayState, PreviewServers, PreviewSlotReply, PreviewTicket};
-use zenro_contract::reply::{ErrorCode, ErrorReply};
 
 use support::client::Client;
 use support::preview_world::{Dev, open, ticket, wait_listed};

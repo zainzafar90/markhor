@@ -1,7 +1,7 @@
 {
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "conversation_id": "01920000-0000-7000-8000-00000000c001",
-  "folder": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+  "folder": "/home/zain/projects/markhor-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
   "branch": "zenro/00000000c001",
   "base_branch": "main",
   "default_branch": "main",
@@ -33,7 +33,7 @@
   "files_truncated": false,
   "pr": {
     "number": 12,
-    "url": "https://github.com/zain/zenro-site/pull/12",
+    "url": "https://github.com/zain/markhor-site/pull/12",
     "state": "open",
     "checks": "failing",
     "head": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92"

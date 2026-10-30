@@ -2,9 +2,9 @@
 
 mod support;
 
+use markhor_contract::reply::{ErrorCode, ErrorReply};
+use markhor_contract::terminal::TerminalInputReply;
 use serde_json::json;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::terminal::TerminalInputReply;
 
 use support::terminal::{Shell, Watch, chat};
 use support::terminal_world::{server, terminal_client};

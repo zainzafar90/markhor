@@ -4,8 +4,8 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, RECONCILE_DIRECTIVE, Script};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, RECONCILE_DIRECTIVE, Script};
+use markhor_contract::command::CommandStatus;
 
 use support::flow::{WAIT, create_conversation, journal, of_type, send_new, wait_status};
 use support::server::TestServer;

@@ -11,7 +11,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, ChildStdin, Command};
 
 use support::agent_crash::{adapter_fixture, wait_group_gone};
-use support::binary::spawn_zenro_with;
+use support::binary::spawn_markhor_with;
 
 #[path = "support/test-fake-group.rs"]
 mod fake_group;
@@ -51,7 +51,7 @@ async fn hanging_fake(
 
     command
         .process_group(0)
-        .envs(registry.map(|path| ("ZENRO_TEST_FAKE_GROUPS", path)));
+        .envs(registry.map(|path| ("MARKHOR_TEST_FAKE_GROUPS", path)));
 
     let mut child = spawn_fake(command, harness, "hang", root);
     let (stdin, group) = prompted(&mut child, root).await;
@@ -75,7 +75,7 @@ async fn exits_on_eof(harness: &str) {
 async fn teardown_kills_group(harness: &str) {
     let data = TempDir::new().unwrap();
     let root = TempDir::new().unwrap();
-    let mut server = spawn_zenro_with(data.path(), &["--harness", "fake"], &[]).await;
+    let mut server = spawn_markhor_with(data.path(), &["--harness", "fake"], &[]).await;
     let (mut child, _stdin, group) =
         hanging_fake(harness, root.path(), Some(server.fake_groups.path())).await;
 

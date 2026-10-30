@@ -1,5 +1,5 @@
 import { chatPath, json, projectPath, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import {
   readProjectScripts,
   readScriptRunList,

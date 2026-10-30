@@ -1,7 +1,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use zenro_contract::pull_request_facts::PrFailure;
+use markhor_contract::pull_request_facts::PrFailure;
 
 pub async fn within<T>(
     read: impl Future<Output = Result<T, PrFailure>>,
@@ -11,7 +11,7 @@ pub async fn within<T>(
         .await
         .unwrap_or_else(|_| {
             Err(crate::pull_request::failure::failure(
-                zenro_contract::pull_request_facts::PrFailureClass::GhTimeout,
+                markhor_contract::pull_request_facts::PrFailureClass::GhTimeout,
             ))
         })
 }
@@ -19,7 +19,7 @@ pub async fn within<T>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zenro_contract::pull_request_facts::PrFailureClass;
+    use markhor_contract::pull_request_facts::PrFailureClass;
 
     #[tokio::test]
     async fn the_whole_read_times_out_even_while_waiting_on_a_cache_slot() {

@@ -1,10 +1,10 @@
 use std::str::FromStr;
 
+use markhor_contract::command::{Receipt, SettingsSnapshot, SubmitCommand};
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::{CommandId, ConversationId};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
-use zenro_contract::command::{Receipt, SettingsSnapshot, SubmitCommand};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::command::status::parse_kind;
 use crate::journal::append::{to_i64, to_u64};

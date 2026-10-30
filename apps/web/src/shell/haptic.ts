@@ -2,7 +2,7 @@ export type HapticKind = "send" | "stop" | "approve";
 
 /* no-op in browsers and on the Mac; the phone app injects haptic */
 export function haptic(kind: HapticKind): void {
-  const shell: unknown = Reflect.get(window, "__zenroShell");
+  const shell: unknown = Reflect.get(window, "__markhorShell");
   const tick: unknown =
     typeof shell === "object" && shell !== null ? Reflect.get(shell, "haptic") : undefined;
 

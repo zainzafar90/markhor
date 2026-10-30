@@ -2,14 +2,14 @@
 
 mod support;
 
+use markhor_contract::ids::{ConversationId, TransferId};
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use zenro_contract::ids::{ConversationId, TransferId};
 
 use support::client::Client;
 use support::flow::create_conversation;
-use support::hub::{device_id, dir, mint, zenro};
+use support::hub::{device_id, dir, markhor, mint};
 use support::server::TestServer;
 use support::transfer_world::move_world;
 
@@ -66,7 +66,7 @@ async fn a_lock_paused_before_its_body_is_refused_if_the_hub_mark_is_switched_of
     let id = device_id(mac, "vps-hub");
     let paused = paused_lock(mac, &token, chat).await;
 
-    zenro(&[
+    markhor(&[
         "device",
         "hub",
         &id,
@@ -92,7 +92,7 @@ async fn a_lock_paused_before_its_body_is_refused_if_the_device_is_revoked() {
     let id = device_id(mac, "vps-hub");
     let paused = paused_lock(mac, &token, chat).await;
 
-    zenro(&["device", "revoke", &id, "--data-dir", dir(&mac.data_dir)]).unwrap();
+    markhor(&["device", "revoke", &id, "--data-dir", dir(&mac.data_dir)]).unwrap();
 
     let (status, reply) = finish_lock(paused).await;
 

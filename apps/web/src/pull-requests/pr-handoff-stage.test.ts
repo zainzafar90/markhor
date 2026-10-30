@@ -7,7 +7,7 @@ import { comment, header, thread } from "./pr-handoff-fixture.ts";
 import { stageHandoff } from "./pr-handoff-stage.ts";
 
 function block(body: string): string {
-  return `<!-- zenro-handoff:fix-checks -->\n${body}\n<!-- /zenro-handoff:fix-checks -->`;
+  return `<!-- markhor-handoff:fix-checks -->\n${body}\n<!-- /markhor-handoff:fix-checks -->`;
 }
 
 function openComposer(chat: string, start: string): { text: () => string; stop: () => void } {
@@ -24,13 +24,13 @@ test("staging puts the block below the user's text and sends nothing", () => {
   const result = stageHandoff(
     "chat-a",
     "fix-checks",
-    "<!-- zenro-handoff:fix-checks -->\nx\n<!-- /zenro-handoff:fix-checks -->",
+    "<!-- markhor-handoff:fix-checks -->\nx\n<!-- /markhor-handoff:fix-checks -->",
   );
 
   box.stop();
 
   assert.deepEqual(result, { kind: "staged" });
-  assert.ok(box.text().startsWith("please look\n\n<!-- zenro-handoff:fix-checks -->"));
+  assert.ok(box.text().startsWith("please look\n\n<!-- markhor-handoff:fix-checks -->"));
 });
 
 test("pressing twice keeps one block and the user's edits around it", () => {
@@ -39,7 +39,7 @@ test("pressing twice keeps one block and the user's edits around it", () => {
   stageHandoff("chat-b", "fix-checks", block("two"));
   box.stop();
 
-  assert.equal(box.text().split("zenro-handoff:fix-checks -->").length, 3);
+  assert.equal(box.text().split("markhor-handoff:fix-checks -->").length, 3);
   assert.ok(box.text().includes("two") && !box.text().includes("one"));
 });
 
@@ -93,7 +93,7 @@ test("staging 20 threads with 10 comments each reads each body once per staging"
   }
 
   box.stop();
-  assert.ok(box.text().startsWith("my notes\n\n<!-- zenro-handoff:address-review -->"));
-  assert.equal(box.text().split("<!-- zenro-handoff:address-review -->").length, 2);
+  assert.ok(box.text().startsWith("my notes\n\n<!-- markhor-handoff:address-review -->"));
+  assert.equal(box.text().split("<!-- markhor-handoff:address-review -->").length, 2);
   assert.ok(box.text().length <= 60_100);
 });

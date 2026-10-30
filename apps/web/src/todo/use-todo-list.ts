@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
 import { todosKey } from "../environments/env-query-keys.ts";
 import { newerTodos } from "./todo-model.ts";
@@ -45,7 +45,7 @@ export function useTodoList(conversationId: string): readonly TodoItem[] {
 export function applyTodoEvent(
   client: QueryClient,
   envKey: string,
-  event: Extract<ZenroEvent, { type: "run.todos" }>,
+  event: Extract<MarkhorEvent, { type: "run.todos" }>,
 ): void {
   const conversationId = event.conversation_id;
 

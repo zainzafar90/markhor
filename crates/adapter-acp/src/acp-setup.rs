@@ -1,6 +1,6 @@
+use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
 use tokio::sync::mpsc;
-use zenro_contract::adapter::{AdapterEvent, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
 
 use crate::acp_auth::sign_in_message;
 use crate::acp_call::await_response;

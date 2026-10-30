@@ -52,7 +52,7 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     try {
       return storage.getItem(key) ?? memory.get(key) ?? null;
     } catch (failure) {
-      console.error("zenro: could not read unsent text", failure);
+      console.error("markhor: could not read unsent text", failure);
 
       return memory.get(key) ?? null;
     }
@@ -113,7 +113,7 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     const saved = unsentRecords.save(storage, key, record);
 
     if (saved.kind === "failed") {
-      console.error("zenro: could not save unsent text", saved.error);
+      console.error("markhor: could not save unsent text", saved.error);
       memory.set(key, encodeRecord(record));
       notify(chat);
 
@@ -163,7 +163,7 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       const removed = unsentRecords.remove(storage, key);
 
       if (removed.kind === "failed") {
-        console.error("zenro: could not clear unsent text", removed.error);
+        console.error("markhor: could not clear unsent text", removed.error);
       }
 
       notify(chat);

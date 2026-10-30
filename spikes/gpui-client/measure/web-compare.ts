@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import type { Browser } from "playwright";
 
 import { openClient } from "../../../tools/bench/src/bench-browser.ts";
-import type { ZenroServer } from "../../../tools/bench/src/bench-server.ts";
+import type { MarkhorServer } from "../../../tools/bench/src/bench-server.ts";
 import { loadOlderInPage, openChatInPage } from "../../../tools/bench/src/page-actions.ts";
 
 const benchRequire = createRequire(new URL("../../../tools/bench/package.json", import.meta.url));
@@ -96,7 +96,7 @@ async function scrollFrames(seconds: number): Promise<{ frameMs: number[]; px: n
   return { frameMs: frameMs.slice(1), px: startTop - transcript.scrollTop };
 }
 
-async function coldOpen(browser: Browser, server: ZenroServer, chat: string) {
+async function coldOpen(browser: Browser, server: MarkhorServer, chat: string) {
   const client = await openClient(browser, server, chat);
 
   try {
@@ -110,7 +110,7 @@ async function coldOpen(browser: Browser, server: ZenroServer, chat: string) {
   }
 }
 
-async function scroll(browser: Browser, server: ZenroServer, chat: string, seconds: number) {
+async function scroll(browser: Browser, server: MarkhorServer, chat: string, seconds: number) {
   const client = await openClient(browser, server, chat);
 
   try {
@@ -135,13 +135,13 @@ async function scroll(browser: Browser, server: ZenroServer, chat: string, secon
 }
 
 async function main(): Promise<void> {
-  const server: ZenroServer = {
-    origin: env("ZENRO_URL"),
-    token: env("ZENRO_TOKEN"),
+  const server: MarkhorServer = {
+    origin: env("MARKHOR_URL"),
+    token: env("MARKHOR_TOKEN"),
     pid: -1,
     stop: async () => {},
   };
-  const chat = env("ZENRO_CHATS").split(",")[0] ?? "";
+  const chat = env("MARKHOR_CHATS").split(",")[0] ?? "";
   const runs = Number(process.env["RUNS"] ?? "5");
   const headless = process.env["HEADED"] !== "1";
   const browser = await chromium.launch({ headless });

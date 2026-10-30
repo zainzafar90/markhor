@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, OnceLock};
 
+use markhor_contract::ids::ConversationId;
+use markhor_contract::preview::{GatewayState, MAX_SLOTS, PreviewServer, PreviewSlot, SlotState};
 use tokio::sync::{Mutex, watch};
-use zenro_contract::ids::ConversationId;
-use zenro_contract::preview::{GatewayState, MAX_SLOTS, PreviewServer, PreviewSlot, SlotState};
 
 use crate::preview::access::{AccessError, Grant};
 use crate::preview::listener_check::{Reader, system_reader};
@@ -69,7 +69,7 @@ impl Previews {
         }
     }
 
-    /* zenro's own port is never an upstream */
+    /* markhor's own port is never an upstream */
     pub fn set_server_port(&self, port: u16) {
         if self.inner.server_port.set(port).is_err() {
             tracing::warn!("the preview server port was already set");

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/zenro-api.ts";
+import type { ApiResult } from "../../api/markhor-api.ts";
 import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
 import type { ReusableList } from "../../contract/worktree-edit-contract.ts";
 import type {
@@ -92,7 +92,7 @@ export function setMockWorktreeSettings(
     worktree_branch_prefix:
       body.worktree_branch_prefix === undefined
         ? current.worktree_branch_prefix
-        : body.worktree_branch_prefix || "zenro/",
+        : body.worktree_branch_prefix || "markhor/",
     worktrees_root: root === undefined ? current.worktrees_root : root || null,
     previous_roots: previous,
     cleanup_after_merge: body.cleanup_after_merge ?? current.cleanup_after_merge,

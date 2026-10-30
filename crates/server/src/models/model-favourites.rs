@@ -1,6 +1,6 @@
+use markhor_contract::harness::Harness;
+use markhor_contract::model_favourites::{ModelFavourite, SetModelFavourite};
 use rusqlite::{Connection, params};
-use zenro_contract::harness::Harness;
-use zenro_contract::model_favourites::{ModelFavourite, SetModelFavourite};
 
 use crate::conversation::settings::valid_model_name;
 use crate::journal::append::now;

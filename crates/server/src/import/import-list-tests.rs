@@ -1,6 +1,6 @@
+use markhor_contract::harness::Harness;
+use markhor_contract::ids::ConversationId;
 use rusqlite::{Connection, params};
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
 
 use super::*;
 use crate::store::handle::Store;

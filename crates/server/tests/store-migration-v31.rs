@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use support::checkpoint::{restore, rig, turn, write};
 use support::recovery::database;
 use support::schema_undo_checkpoint_recovery::undo_v31;
 use support::server::TestServer;
 use uuid::Uuid;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 #[tokio::test]
 async fn upgrading_v30_keeps_restore_paths_and_accepts_recoverable_undo() {

@@ -1,4 +1,4 @@
-use zenro_contract::conversation_marks::{ConversationMarks, MarkChange, Snooze};
+use markhor_contract::conversation_marks::{ConversationMarks, MarkChange, Snooze};
 
 use crate::op_error::OpError;
 

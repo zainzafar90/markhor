@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createSseParser } from "./sse-parser.ts";
-import type { ConnectionState } from "./zenro-api.ts";
+import type { ConnectionState } from "./markhor-api.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
@@ -42,7 +42,7 @@ test("sse parser splits records across chunks and line endings", () => {
 
 test("reconnect sends Last-Event-ID and heartbeats are ignored", async () => {
   const requests: Array<{ url: string; lastEventId: string | null; auth: string | null }> = [];
-  const events: ZenroEvent[] = [];
+  const events: MarkhorEvent[] = [];
   const states: ConnectionState[] = [];
   const { promise: resynced, resolve: resolveResync } = Promise.withResolvers<string>();
 
@@ -76,7 +76,7 @@ test("reconnect sends Last-Event-ID and heartbeats are ignored", async () => {
   };
 
   const stop = openEventStream({
-    baseUrl: "http://zenro.test",
+    baseUrl: "http://markhor.test",
     token: () => "secret",
     fetch: fakeFetch,
     after: 4,
@@ -97,10 +97,10 @@ test("reconnect sends Last-Event-ID and heartbeats are ignored", async () => {
     events.map((event) => event.seq),
     [5, 6],
   );
-  assert.equal(requests[0]?.url, "http://zenro.test/v1/events?after=4");
+  assert.equal(requests[0]?.url, "http://markhor.test/v1/events?after=4");
   assert.equal(requests[0]?.lastEventId, null);
   assert.equal(requests[0]?.auth, "Bearer secret");
-  assert.equal(requests[1]?.url, "http://zenro.test/v1/events?after=6");
+  assert.equal(requests[1]?.url, "http://markhor.test/v1/events?after=6");
   assert.equal(requests[1]?.lastEventId, "6");
   assert.deepEqual(states, ["connected", "reconnecting", "connected"]);
 });

@@ -1,4 +1,4 @@
-import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
+import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 import type { PreviewSlot, PreviewSlotReply } from "../contract/preview-contract.ts";
 
 export type OpenOutcome =

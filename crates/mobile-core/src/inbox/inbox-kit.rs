@@ -1,7 +1,7 @@
-use zenro_contract::block::{
+use markhor_contract::block::{
     AttentionKind, ConversationList, ConversationStatus, ConversationSummary,
 };
-use zenro_contract::conversation_marks::Snooze;
+use markhor_contract::conversation_marks::Snooze;
 
 use crate::demo::demo_fixtures::{CHATS, load};
 
@@ -9,14 +9,14 @@ pub const NOW: i64 = 1_793_275_200_000;
 pub const MINUTE: i64 = 60_000;
 
 fn iso(ms: i64) -> String {
-    zenro_contract::usage_limits::rfc3339_from_unix(ms / 1_000).unwrap()
+    markhor_contract::usage_limits::rfc3339_from_unix(ms / 1_000).unwrap()
 }
 
 pub fn chat(ago: i64) -> ConversationSummary {
     let list: ConversationList = load("chats", CHATS).unwrap();
     let mut chat = list.conversations.into_iter().next().unwrap();
 
-    chat.conversation_id = zenro_contract::ids::ConversationId::new_v7();
+    chat.conversation_id = markhor_contract::ids::ConversationId::new_v7();
     chat.status = ConversationStatus::Idle;
     chat.attention = None;
     chat.last_activity_at = iso(NOW - ago * MINUTE);

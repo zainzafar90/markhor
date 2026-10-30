@@ -1,5 +1,5 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
+use markhor_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::ids::NativeSessionId;
 
 use super::{Driver, Outcome};
 use crate::agent_process::{Applied, Carry};
@@ -98,7 +98,7 @@ impl Driver {
     /* written before the prompt, read in order */
     fn apply_live(&mut self, request: &TurnRequest, wanted: Applied) {
         if wanted.model != self.carry.applied.model {
-            let id = format!("zenro-model-{}", request.run_id);
+            let id = format!("markhor-model-{}", request.run_id);
 
             self.stdin
                 .send(set_model_line(&id, wanted.model.as_deref()));
@@ -106,7 +106,7 @@ impl Driver {
         }
 
         if let (Some(effort), true) = (&wanted.effort, wanted.effort != self.carry.applied.effort) {
-            let id = format!("zenro-effort-{}", request.run_id);
+            let id = format!("markhor-effort-{}", request.run_id);
 
             self.stdin.send(effort_line(&id, effort));
             self.settings_requests.push(id);

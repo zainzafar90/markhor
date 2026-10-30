@@ -1,9 +1,9 @@
 use std::time::{Duration, Instant};
 
-use zenro_adapter_pi::PiAdapter;
-use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
-use zenro_contract::ids::RunId;
-use zenro_contract::usage::TokenCounts;
+use markhor_adapter_pi::PiAdapter;
+use markhor_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use markhor_contract::ids::RunId;
+use markhor_contract::usage::TokenCounts;
 
 use crate::fake_pi::{
     FakePi, collect, ended, fake, fast_timeouts, fixtures, group_gone, process_gone, wait_for,

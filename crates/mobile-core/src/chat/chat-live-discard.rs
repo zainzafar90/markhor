@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use zenro_contract::command::CommandStatus;
-use zenro_contract::write::AbandonReply;
+use markhor_contract::command::CommandStatus;
+use markhor_contract::write::AbandonReply;
 
 use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::chat::chat_ctx::ChatCtx;
@@ -39,7 +39,7 @@ impl ChatCtx {
 
     async fn ask_abandon(
         &self,
-        command: zenro_contract::ids::CommandId,
+        command: markhor_contract::ids::CommandId,
     ) -> Result<AbandonReply, CoreError> {
         let (transport, chat) = (self.pinned()?, self.chat_id()?);
         let result = writes::abandon_command(&transport, chat, command).await;

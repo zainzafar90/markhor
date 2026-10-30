@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import { userBlockId } from "../contract/block-ids.ts";
 import type { EditCommand, MoveCommand, QueueMove } from "../contract/queue-edit-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";

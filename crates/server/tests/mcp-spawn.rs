@@ -2,11 +2,11 @@
 
 mod support;
 
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
 use support::flow::{send_new, wait_status};
 use support::mcp::{McpClient, McpWorld};
 use support::workspace::new_chat;
-use zenro_contract::command::CommandStatus;
 
 #[tokio::test]
 async fn with_agent_tools_off_no_agent_spawn_carries_a_token_and_only_the_origin_marker_is_added() {

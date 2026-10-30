@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels, ModelInfo, ModelsReply } from "../contract/model-list-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";

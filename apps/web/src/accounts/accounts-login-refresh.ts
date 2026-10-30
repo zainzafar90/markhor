@@ -76,7 +76,7 @@ export function watchAccountLogin(
     },
     onFailed: (message) => {
       stop();
-      console.warn("zenro: could not watch account login terminal", message);
+      console.warn("markhor: could not watch account login terminal", message);
     },
   });
 

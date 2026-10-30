@@ -22,7 +22,7 @@ function verdict(
   );
 }
 
-test("a key another Zenro action owns is refused and names that action", () => {
+test("a key another Markhor action owns is refused and names that action", () => {
   assert.deepEqual(verdict("Mod+K"), {
     kind: "refused",
     reason: "⌘K is used by Command palette",

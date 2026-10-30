@@ -2,10 +2,10 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 
+use markhor_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use tokio::io::AsyncWriteExt;
 use tokio::process::ChildStdin;
 use tokio::task::JoinHandle;
-use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
 use crate::git::capped::{Ended, Flow, Limits, run_child};
 use crate::git::command::{Tool, ToolError, command};

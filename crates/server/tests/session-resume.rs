@@ -2,9 +2,9 @@
 
 mod support;
 
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
-use zenro_contract::block::{BlockKind, ConversationStatus};
-use zenro_contract::command::CommandStatus;
+use markhor_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use markhor_contract::block::{BlockKind, ConversationStatus};
+use markhor_contract::command::CommandStatus;
 
 use support::control::{queue_state, resolve};
 use support::flow::{create_conversation, page, send_new, wait_status};

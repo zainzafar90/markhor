@@ -2,13 +2,13 @@
 
 mod support;
 
+use markhor_adapter_fake::{Barriers, FakeAdapter};
+use markhor_server::SCHEMA_VERSION;
 use support::checkpoint::{restore, rig, turn, write};
 use support::recovery::database;
 use support::schema_undo_checkpoint_safety::undo_v30;
 use support::server::TestServer;
 use uuid::Uuid;
-use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_server::SCHEMA_VERSION;
 
 #[tokio::test]
 async fn upgrading_v29_keeps_restores_and_adds_unknown_legacy_safety_modes() {

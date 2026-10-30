@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Installs or upgrades Zenro as a systemd user service on Linux.
+# Installs or upgrades Markhor as a systemd user service on Linux.
 # Run from the repo root after building:
-#   cargo build --release -p zenro-server
+#   cargo build --release -p markhor-server
 #   (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 #   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https]
@@ -27,7 +27,7 @@ fail() { echo "install: $*" >&2; exit 1; }
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer is for Linux"
 command -v systemctl >/dev/null || fail "systemd is required"
-[[ -x target/release/zenro ]] || fail "missing target/release/zenro; build it first"
+[[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
 if [[ "$tailscale_https" == true ]]; then
@@ -55,15 +55,15 @@ harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
 peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
 
 bin_dir="$HOME/.local/bin"
-share_dir="$HOME/.local/share/zenro"
-config_dir="$HOME/.config/zenro"
+share_dir="$HOME/.local/share/markhor"
+config_dir="$HOME/.config/markhor"
 unit_dir="$HOME/.config/systemd/user"
 
-install -d -m 700 "$HOME/.zenro" "$config_dir"
+install -d -m 700 "$HOME/.markhor" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
-install -m 755 target/release/zenro "$bin_dir/zenro.new"
-mv "$bin_dir/zenro.new" "$bin_dir/zenro"
-install -m 755 deploy/linux/zenro-offsite.sh "$bin_dir/zenro-offsite"
+install -m 755 target/release/markhor "$bin_dir/markhor.new"
+mv "$bin_dir/markhor.new" "$bin_dir/markhor"
+install -m 755 deploy/linux/markhor-offsite.sh "$bin_dir/markhor-offsite"
 
 rm -rf "$share_dir/web.new"
 cp -R apps/web/dist "$share_dir/web.new"
@@ -72,14 +72,14 @@ rm -rf "$share_dir/web.old"
 mv "$share_dir/web.new" "$share_dir/web"
 rm -rf "$share_dir/web.old"
 
-env_file="$config_dir/zenro.env"
+env_file="$config_dir/markhor.env"
 
 if [[ -f "$env_file" ]]; then
   settings="$(cat "$env_file")"
   echo "kept existing $env_file (flags you pass replace their line)"
-  [[ -z "$bind" ]] || settings="$(set_line "$settings" ZENRO_BIND "$bind")"
-  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" ZENRO_HARNESS_ARGS "$harness_args")"
-  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" ZENRO_PEER_ARGS "$peer_args")"
+  [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
+  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
+  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"
 else
   echo "new $env_file (edit it to change the bind address, agents or peers)"
 
@@ -91,37 +91,37 @@ else
   fi
 
   # agent CLIs must be on the service's PATH
-  settings="ZENRO_BIND=$bind
-ZENRO_HARNESS_ARGS=${harness_args:---harness claude}
-ZENRO_PEER_ARGS=$peer_args
+  settings="MARKHOR_BIND=$bind
+MARKHOR_HARNESS_ARGS=${harness_args:---harness claude}
+MARKHOR_PEER_ARGS=$peer_args
 PATH=$PATH"
 fi
 
 (umask 077 && printf '%s\n' "$settings" > "$env_file.new")
 mv "$env_file.new" "$env_file"
 
-install -m 644 deploy/linux/zenro.service deploy/linux/zenro-backup.service \
-  deploy/linux/zenro-backup.timer "$unit_dir/"
+install -m 644 deploy/linux/markhor.service deploy/linux/markhor-backup.service \
+  deploy/linux/markhor-backup.timer "$unit_dir/"
 
 systemctl --user daemon-reload
-systemctl --user enable zenro.service zenro-backup.timer >/dev/null
-systemctl --user restart zenro.service
-systemctl --user start zenro-backup.timer
+systemctl --user enable markhor.service markhor-backup.timer >/dev/null
+systemctl --user restart markhor.service
+systemctl --user start markhor-backup.timer
 
 if ! loginctl show-user "$USER" --property=Linger 2>/dev/null | grep -q yes; then
   loginctl enable-linger "$USER" 2>/dev/null ||
-    echo "run once so Zenro keeps running after you log out: sudo loginctl enable-linger $USER"
+    echo "run once so Markhor keeps running after you log out: sudo loginctl enable-linger $USER"
 fi
 
-configured_bind="$(setting "$settings" ZENRO_BIND)"
+configured_bind="$(setting "$settings" MARKHOR_BIND)"
 
 for _ in $(seq 1 50); do
-  [[ -f "$HOME/.zenro/token" ]] && break
+  [[ -f "$HOME/.markhor/token" ]] && break
   sleep 0.2
 done
 
-[[ -f "$HOME/.zenro/token" ]] ||
-  fail "Zenro did not start; see: journalctl --user -u zenro -n 50"
+[[ -f "$HOME/.markhor/token" ]] ||
+  fail "Markhor did not start; see: journalctl --user -u markhor -n 50"
 
 if [[ "$tailscale_https" == true ]]; then
   tailscale serve --bg --https=443 "http://$configured_bind" >/dev/null ||
@@ -131,10 +131,10 @@ if [[ "$tailscale_https" == true ]]; then
   [[ -n "$dns_name" && "$dns_name" != "null" ]] ||
     fail "no MagicDNS name; turn on MagicDNS and HTTPS in the Tailscale admin console"
 
-  echo "Zenro is running. Open this on your devices:"
-  echo "https://$dns_name/#token=$(cat "$HOME/.zenro/token")"
+  echo "Markhor is running. Open this on your devices:"
+  echo "https://$dns_name/#token=$(cat "$HOME/.markhor/token")"
   exit 0
 fi
 
-echo "Zenro is running. Open this on your devices:"
-"$bin_dir/zenro" pair --data-dir "$HOME/.zenro" --host "$configured_bind"
+echo "Markhor is running. Open this on your devices:"
+"$bin_dir/markhor" pair --data-dir "$HOME/.markhor" --host "$configured_bind"

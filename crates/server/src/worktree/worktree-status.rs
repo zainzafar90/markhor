@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeStatus};
+use markhor_contract::worktree::{Worktree, WorktreeKind, WorktreeStatus};
 
 use crate::git::command::ToolError;
 use crate::git::repo::{current_branch, uncommitted, unpushed};

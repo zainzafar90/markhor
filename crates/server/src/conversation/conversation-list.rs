@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use zenro_contract::block::{AttentionKind, ConversationList, ConversationSummary};
-use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
+use markhor_contract::block::{AttentionKind, ConversationList, ConversationSummary};
+use markhor_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
 use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};

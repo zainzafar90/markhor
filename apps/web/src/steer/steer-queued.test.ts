@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApiResult } from "../api/zenro-api.ts";
+import type { ApiResult } from "../api/markhor-api.ts";
 import type { SteerQueued } from "../contract/queue-edit-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
 import { ENVIRONMENT, manualClock, rejected, settle, UNKNOWN } from "../send/send-test-kit.ts";

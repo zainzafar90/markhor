@@ -4,12 +4,12 @@ mod support;
 
 use std::time::Duration;
 
+use markhor_adapter_fake::HANG_DIRECTIVE;
+use markhor_contract::command::CommandStatus;
 use serde_json::json;
 use tokio::process::Command;
-use zenro_adapter_fake::HANG_DIRECTIVE;
-use zenro_contract::command::CommandStatus;
 
-use support::binary::spawn_zenro;
+use support::binary::spawn_markhor;
 use support::flow::{
     command_status, create_conversation, for_command, journal, send_new, wait_status,
 };
@@ -17,7 +17,7 @@ use support::flow::{
 #[tokio::test]
 async fn kill_9_mid_run_reopens_without_loss_duplicates_or_resends() {
     let dir = tempfile::tempdir().unwrap();
-    let mut first = spawn_zenro(dir.path()).await;
+    let mut first = spawn_markhor(dir.path()).await;
     let client = first.client.clone();
     let conversation = create_conversation(&client).await;
     let running = send_new(&client, conversation, &format!("{HANG_DIRECTIVE} long")).await;
@@ -26,7 +26,7 @@ async fn kill_9_mid_run_reopens_without_loss_duplicates_or_resends() {
     wait_status(&client, conversation, running, CommandStatus::Running).await;
     first.child.kill().await.unwrap();
 
-    let second = spawn_zenro(dir.path()).await;
+    let second = spawn_markhor(dir.path()).await;
     let client = second.client.clone();
 
     assert_eq!(client.token, first.client.token, "token survives restart");
@@ -70,7 +70,7 @@ async fn kill_9_mid_run_reopens_without_loss_duplicates_or_resends() {
 #[tokio::test]
 async fn sigterm_interrupts_active_runs_and_exits_cleanly() {
     let dir = tempfile::tempdir().unwrap();
-    let mut first = spawn_zenro(dir.path()).await;
+    let mut first = spawn_markhor(dir.path()).await;
     let client = first.client.clone();
     let conversation = create_conversation(&client).await;
     let running = send_new(&client, conversation, &format!("{HANG_DIRECTIVE} sigterm")).await;
@@ -93,7 +93,7 @@ async fn sigterm_interrupts_active_runs_and_exits_cleanly() {
 
     assert!(exit.success(), "{exit:?}");
 
-    let second = spawn_zenro(dir.path()).await;
+    let second = spawn_markhor(dir.path()).await;
 
     assert_eq!(
         command_status(&second.client, conversation, running).await,

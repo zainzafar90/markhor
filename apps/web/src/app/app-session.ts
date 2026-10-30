@@ -1,9 +1,9 @@
-import type { ZenroApi } from "../api/zenro-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import {
   createAttachmentStaging,
   type AttachmentStaging,
 } from "../attachments/attachment-staging.ts";
-import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { Machine } from "../contract/transfer-machine-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
@@ -23,7 +23,7 @@ export type EnvironmentRef = {
 
 export type AppSession = {
   environment: EnvironmentRef;
-  api: ZenroApi;
+  api: MarkhorApi;
   sync: SyncSession;
   outbox: Outbox;
   /* staged files per chat, per device */
@@ -39,10 +39,10 @@ export type AppSession = {
 
 export type AppSessionOptions = {
   environment: EnvironmentRef;
-  api: ZenroApi;
+  api: MarkhorApi;
   storage: StorageLike;
   clock: OutboxClock;
-  onConversationsChanged(event: ZenroEvent | null): void;
+  onConversationsChanged(event: MarkhorEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
 };

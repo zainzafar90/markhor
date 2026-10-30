@@ -6,11 +6,11 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::Duration;
 
+use markhor_contract::harness::Harness;
 use support::mcp::McpWorld;
 use support::mcp_chats::{create_in, lead_in, summary};
 use support::until::until;
 use support::workspace::home;
-use zenro_contract::harness::Harness;
 
 /* git runs this while it makes the worktree, so the test can act in that gap */
 fn hold_worktree_add(repo: &Path, marks: &Path) {

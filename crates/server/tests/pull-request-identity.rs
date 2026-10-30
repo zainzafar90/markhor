@@ -4,8 +4,8 @@ mod support;
 
 use std::path::Path;
 
+use markhor_contract::pull_request_detail::PrPatchReply;
 use serde_json::json;
-use zenro_contract::pull_request_detail::PrPatchReply;
 
 use support::pr_writes::write_body;
 use support::pull_requests::{HEAD, PrWorld, view_json};

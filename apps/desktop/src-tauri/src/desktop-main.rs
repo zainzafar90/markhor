@@ -1,3 +1,3 @@
 fn main() {
-    zenro_desktop_lib::run();
+    markhor_desktop_lib::run();
 }

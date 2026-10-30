@@ -1,7 +1,7 @@
+use markhor_contract::block::approval_block_id;
+use markhor_contract::event::Event;
+use markhor_contract::ids::ApprovalId;
 use rusqlite::{Connection, params};
-use zenro_contract::block::approval_block_id;
-use zenro_contract::event::Event;
-use zenro_contract::ids::ApprovalId;
 
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;
