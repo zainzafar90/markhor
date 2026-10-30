@@ -18,6 +18,18 @@ export function projectOptions(rows: readonly ChatRow[]): ProjectPick[] {
   return [...seen.values()].toSorted((left, right) => left.name.localeCompare(right.name));
 }
 
+/* the picked project, else the only project there is */
+export function projectTarget(
+  options: readonly ProjectPick[],
+  pick: ProjectPick | null,
+): ProjectPick | null {
+  if (pick !== null) {
+    return pick;
+  }
+
+  return options.length === 1 ? (options[0] ?? null) : null;
+}
+
 export function inProject(rows: readonly ChatRow[], pick: ProjectPick | null): ChatRow[] {
   if (pick === null) {
     return [...rows];

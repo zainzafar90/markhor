@@ -49,6 +49,7 @@ export function OtherView(
             projectId={view.projectId}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
+            onOpenSettings={() => props.onOpenView(settingsView("worktrees", view))}
           />
         )}
         {view.kind === "usage" && (

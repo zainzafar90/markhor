@@ -20,6 +20,7 @@ type ViewProps = {
   projectId: string | null;
   onOpenDrawer: (() => void) | null;
   onOpenChat(id: string): void;
+  onOpenSettings(): void;
 };
 
 function Untracked(props: {
@@ -97,6 +98,7 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
         sort={sort}
         onSort={setSort}
         onCleanup={() => setCleaning(true)}
+        onOpenSettings={props.onOpenSettings}
       />
       {shown.length === 0 ? (
         <StateArt art={ZEN_GARDEN} title="No worktrees" className="view-state">

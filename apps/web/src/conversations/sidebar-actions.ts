@@ -21,6 +21,8 @@ export type SidebarActions = {
   setSettledOpen(section: string, open: boolean): void;
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
+  /* the deck has no project headings, so its menu names the project */
+  openProjectDialog(kind: "project-settings" | "new-worktree", envKey: string, projectId: string): void;
   importSession(group: ProjectGroup): void;
   openView(view: MainView): void;
   showMoreProjects(): void;

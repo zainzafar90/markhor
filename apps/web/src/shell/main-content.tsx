@@ -46,6 +46,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           onCreate={props.onCreate}
           onOpenDrawer={props.onOpenDrawer}
           onSearchProject={props.onSearchProject}
+          onOpenProject={props.onOpenProject}
           onOpenChat={props.onOpen}
         />
       </main>

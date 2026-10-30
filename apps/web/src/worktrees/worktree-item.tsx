@@ -50,36 +50,43 @@ export function WorktreeItem(props: {
             {WORKTREE_STATE_LABEL[worktree.state]}
           </span>
         )}
+        <div className="worktree-actions">
+          <button type="button" className="button small" onClick={props.onOpenChat}>
+            Open chat
+          </button>
+          <span className="worktree-actions-hover">
+            {worktree.pr_url && (
+              <a
+                className="button small quiet"
+                href={worktree.pr_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                PR{worktree.pr_number ? ` #${worktree.pr_number}` : ""} ↗
+              </a>
+            )}
+            <button
+              type="button"
+              className="button small quiet"
+              onClick={() => setDialog({ kind: "remove" })}
+            >
+              Remove
+            </button>
+            <WorktreeItemMenu
+              worktree={worktree}
+              onDialog={setDialog}
+              onMerge={() => setMerging(true)}
+            />
+          </span>
+        </div>
       </div>
+      <p className="panel-path">{worktree.path}</p>
       <p className="worktree-meta tabular">
         <span>{baseName(projectFolderOf(worktree))}</span>
         <span>{branchOnly ? "PR branch, no folder" : worktreeCounts(worktree)}</span>
         {!branchOnly && <span>{sizeLabel(worktree)}</span>}
         {age && <span>made {age}</span>}
       </p>
-      <p className="panel-path">{worktree.path}</p>
-      <div className="worktree-actions">
-        <button type="button" className="button small quiet" onClick={props.onOpenChat}>
-          Open chat
-        </button>
-        {worktree.pr_url && (
-          <a className="button small quiet" href={worktree.pr_url} target="_blank" rel="noreferrer">
-            PR{worktree.pr_number ? ` #${worktree.pr_number}` : ""} ↗
-          </a>
-        )}
-        <button
-          type="button"
-          className="button small"
-          onClick={() => setDialog({ kind: "remove" })}
-        >
-          Remove
-        </button>
-        <WorktreeItemMenu
-          worktree={worktree}
-          onDialog={setDialog}
-          onMerge={() => setMerging(true)}
-        />
-      </div>
       {merging && (
         <WorktreeMergeDialog
           session={props.session}

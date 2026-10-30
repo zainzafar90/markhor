@@ -29,8 +29,7 @@ function Pill(props: {
 
 /* one row: views, filter, search, new chat */
 export function DeckToolbar(props: {
-  /* null: a panel such as settings holds the sidebar */
-  view: DeckViewKind | null;
+  view: DeckViewKind;
   deckCount: number;
   shelfCount: number;
   options: readonly ProjectPick[];

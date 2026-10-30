@@ -149,6 +149,9 @@ export function AppShell(props: {
         onOpenView={actions.openView}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
         onSearchProject={searchProject}
+        onOpenProject={(envKey, projectId) =>
+          setDialog({ kind: "project-settings", envKey, projectId })
+        }
       />
       <PaletteHost
         open={paletteOpen}

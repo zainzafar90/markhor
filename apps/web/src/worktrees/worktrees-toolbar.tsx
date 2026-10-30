@@ -16,6 +16,7 @@ export function WorktreesToolbar(props: {
   sort: WorktreeSort;
   onSort(sort: WorktreeSort): void;
   onCleanup(): void;
+  onOpenSettings(): void;
 }): ReactElement {
   const total = totalSizeLabel(props.worktrees);
 
@@ -33,6 +34,9 @@ export function WorktreesToolbar(props: {
       />
       <button type="button" className="button small" onClick={props.onCleanup}>
         Clean up…
+      </button>
+      <button type="button" className="button small quiet" onClick={props.onOpenSettings}>
+        Settings
       </button>
     </div>
   );
