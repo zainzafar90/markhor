@@ -78,14 +78,14 @@ test("forgetting a server clears its drafts and cached chats but not another ser
 
   storage.setItem("https://mac:7420|zenro.send.v1:e:c", "draft");
   storage.setItem("https://mac:74200|zenro.send.v1:e:c", "other port");
-  storage.setItem("markhor.token", "this page's own token");
+  storage.setItem("zenro.token", "this page's own token");
 
   const result = await forgetServerData(MAC, stores({ storage, snapshots: open(port) }));
 
   assert.deepEqual(result, { kind: "forgotten" });
   assert.deepEqual([...storage.items.keys()].toSorted(), [
     "https://mac:74200|zenro.send.v1:e:c",
-    "markhor.token",
+    "zenro.token",
   ]);
   assert.deepEqual(port.left(), ["https://mac:74200|abc|chat-3", "https://vps:7420|abc|chat-4"]);
 });

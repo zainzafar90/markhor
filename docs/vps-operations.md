@@ -4,24 +4,26 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 
 ## Day to day
 
+`<data>` is the folder the service uses: read `MARKHOR_DATA_DIR` in `~/.config/markhor/markhor.env` (`~/.markhor`, or `~/.zenro` on a box that kept it). Never type a folder that line does not name; a wrong `--data-dir` makes an empty store.
+
 | Task | Command |
 |---|---|
 | Status | `systemctl --user status markhor` |
 | Logs | `journalctl --user -u markhor -f` (follow) · `journalctl --user -u markhor --since "1 hour ago"` · `journalctl --user -u markhor -p warning` (warnings and errors) |
-| Pair a new device | `markhor pair --data-dir ~/.markhor --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
-| Devices | `markhor device list --data-dir ~/.markhor` · `markhor device rename <id> <name> --data-dir ~/.markhor` · `markhor device revoke <id> --data-dir ~/.markhor` |
-| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir ~/.markhor \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.markhor'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
-| Mark an already-paired hub token as the hub | On the Mac: `~/.local/bin/markhor device hub <id> on --data-dir ~/.markhor` (`<id>` from `device list`); only a hub-marked device token may drive a move on that machine; a phone, a browser and the host token get 403. Run it once on each machine you paired before this change; a move to or from a machine that has not been marked stops and prints this command |
-| Peers | `markhor peer list --data-dir ~/.markhor` · `markhor peer remove mac --data-dir ~/.markhor` |
+| Pair a new device | `markhor pair --data-dir <data> --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
+| Devices | `markhor device list --data-dir <data>` · `markhor device rename <id> <name> --data-dir <data>` · `markhor device revoke <id> --data-dir <data>` |
+| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir <data> \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir <data>'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
+| Mark an already-paired hub token as the hub | On the Mac: `~/.local/bin/markhor device hub <id> on --data-dir <data>` (`<id>` from `device list`); only a hub-marked device token may drive a move on that machine; a phone, a browser and the host token get 403. Run it once on each machine you paired before this change; a move to or from a machine that has not been marked stops and prints this command |
+| Peers | `markhor peer list --data-dir <data>` · `markhor peer remove mac --data-dir <data>` |
 | Restart | `systemctl --user restart markhor` (running turns end as "outcome unknown"; nothing is re-sent) |
-| Backup now | `markhor backup --data-dir ~/.markhor --to ~/markhor-now.db` |
+| Backup now | `markhor backup --data-dir <data> --to ~/markhor-now.db` |
 
 The service logs go to the journal. The pairing link and token go to stdout, which is discarded, so the journal
 never holds a token. If `journalctl --user` shows nothing, you may not be in the `systemd-journal` group
 (`sudo usermod -aG systemd-journal $USER`, then log in again), or the journal is not stored on disk
 (`sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald`).
 
-Backups run daily into `~/.markhor/backups` and are kept for 14 days. They stay on the same box; add the
+Backups run daily into `<data>/backups` and are kept for 14 days. They stay on the same box; add the
 off-site copy below so losing the box doesn't lose your history.
 
 ## Moving a chat between machines
@@ -39,8 +41,10 @@ again every 30 seconds and after a restart.
 systemctl --user stop markhor
 ```
 
+Check `ls <data>` first: restore needs the existing folder and will not be run against a guessed one.
+
 ```bash
-markhor restore --data-dir ~/.markhor --from ~/.markhor/backups/<file>.db
+markhor restore --data-dir <data> --from <data>/backups/<file>.db
 ```
 
 ```bash

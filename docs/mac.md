@@ -42,7 +42,7 @@ It binds to `<mac-tailscale-ip>:7420` (`tailscale ip -4`). If no Tailscale addre
 | Binary | `~/.local/bin/markhor` |
 | Web files | `~/.local/share/markhor/web` |
 | Settings | `~/.config/markhor/markhor.env` (mode 600) |
-| Data and token | `~/.markhor` (an existing `~/.zenro` is used in place when `~/.markhor` is absent) |
+| Data and token | `<data>`: the folder the installer chose (`~/.markhor`, or `~/.zenro` if that is what you have); `MARKHOR_DATA_DIR` in `markhor.env` names it |
 | launchd agent | `~/Library/LaunchAgents/local.markhor.plist` |
 | Log | `~/Library/Logs/markhor/markhor.log` (the token is never written there) |
 
@@ -96,13 +96,13 @@ installer prints that link with the token.
 | Status | `launchctl print gui/$(id -u)/local.markhor` |
 | Log | `tail -f ~/Library/Logs/markhor/markhor.log` |
 | Restart | `launchctl kickstart -k gui/$(id -u)/local.markhor` (running turns end as "outcome unknown") |
-| Pair a new device | `~/.local/bin/markhor pair --data-dir ~/.markhor --host <bind from markhor.env>` (link works once, 10 min) |
-| Devices | `~/.local/bin/markhor device list --data-dir ~/.markhor` · `... device rename <id> <name>` · `... device revoke <id>` |
-| Terminal for a device (off by default) | `~/.local/bin/markhor device terminal <id> on --data-dir ~/.markhor` · `... off`; the host token always may; refused under `--allow-public-bind` |
-| Hub for a device (off by default) | `~/.local/bin/markhor device hub <id> on --data-dir ~/.markhor` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
-| Backup now | `~/.local/bin/markhor backup --data-dir ~/.markhor --to ~/markhor-now.db` |
+| Pair a new device | `~/.local/bin/markhor pair --data-dir <data> --host <bind from markhor.env>` (link works once, 10 min) |
+| Devices | `~/.local/bin/markhor device list --data-dir <data>` · `... device rename <id> <name>` · `... device revoke <id>` |
+| Terminal for a device (off by default) | `~/.local/bin/markhor device terminal <id> on --data-dir <data>` · `... off`; the host token always may; refused under `--allow-public-bind` |
+| Hub for a device (off by default) | `~/.local/bin/markhor device hub <id> on --data-dir <data>` · `... off`; only the hub (the VPS) may lock, unlock or finish a chat move here, so mark the `vps-hub` device once. New hub pairings use `device add vps-hub --hub` |
+| Backup now | `~/.local/bin/markhor backup --data-dir <data> --to ~/markhor-now.db` |
 
-There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.markhor`.
+There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `<data>`.
 
 ## 6. Uninstall
 
@@ -110,9 +110,9 @@ There is no daily backup job on the Mac yet. Take one by hand, or rely on Time M
 deploy/macos/install.sh --uninstall
 ```
 
-This stops the agent and removes its plist. It never deletes `~/.markhor` or your settings. If you used
+This stops the agent and removes its plist. It never deletes `<data>` or your settings. If you used
 `--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/markhor`,
-`~/.local/share/markhor`, `~/.config/markhor` and, only if you want your history gone, `~/.markhor`.
+`~/.local/share/markhor`, `~/.config/markhor` and, only if you want your history gone, `<data>`.
 
 ## Desktop app
 
@@ -156,7 +156,7 @@ Developer ID.
 | "missing target/release/markhor" or "missing apps/web/dist" | Not built, or not run from the repo root | Run the build in step 2 from the repo root |
 | "Markhor did not start" | The server refused to start | Read `~/Library/Logs/markhor/markhor.log`; the last lines name the cause |
 | The log says "…the access token would travel unencrypted" | `MARKHOR_BIND` is not a private or Tailscale address | Fix `MARKHOR_BIND` in `markhor.env`, then rerun the installer |
-| The log says "another markhor server already owns the data folder" | A `markhor serve` from a terminal uses `~/.markhor` | Stop it, or give it its own `--data-dir` |
+| The log says "another markhor server already owns the data folder" | A `markhor serve` from a terminal uses `<data>` | Stop it, or give it its own `--data-dir` |
 | The log says "--peer-origin … must be http(s)://host[:port]" | The origin has a path, a wildcard, capitals or a default port | Fix `MARKHOR_PEER_ARGS` in `markhor.env` (or pass it again), then rerun |
 | Markhor doesn't come back after waking or logging in | Tailscale wasn't up yet | Nothing to do: launchd retries every few seconds until the address exists |
 | "launchctl bootstrap failed" | The old agent was still shutting down | Rerun the installer, or run the printed `launchctl bootstrap` command |

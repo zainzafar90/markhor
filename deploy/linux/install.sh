@@ -27,8 +27,10 @@ fail() { echo "install: $*" >&2; exit 1; }
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer is for Linux"
 command -v systemctl >/dev/null || fail "systemd is required"
-! systemctl --user is-active --quiet zenro.service ||
-  fail "zenro.service is still running; stop it first (docs/rename-markhor.md, step 5)"
+for old_unit in zenro.service zenro-backup.service; do
+  ! systemctl --user is-active --quiet "$old_unit" ||
+    fail "$old_unit is still running; stop it first (docs/rename-markhor.md)"
+done
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
@@ -60,13 +62,11 @@ bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 unit_dir="$HOME/.config/systemd/user"
-data_dir="$HOME/.markhor"
-[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
 legacy_env="$HOME/.config/zenro/zenro.env"
 
 env_file="$config_dir/markhor.env"
 pinned="$(setting "$(cat "$env_file" 2>/dev/null || true)" MARKHOR_DATA_DIR)"
-[[ -z "$pinned" ]] || data_dir="$pinned"
+choose_data_dir "$pinned"
 
 install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"

@@ -10,7 +10,7 @@ export type ThemeChoice =
 export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
 
 /* one record; index.html boot script reads it */
-export const THEME_STORAGE_KEY = "markhor.theme";
+export const THEME_STORAGE_KEY = "zenro.theme";
 
 const SYSTEM: ThemeChoice = { kind: "system" };
 

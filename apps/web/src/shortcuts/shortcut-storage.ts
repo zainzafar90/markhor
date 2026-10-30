@@ -1,7 +1,7 @@
 import { writeKey } from "../settings/device-setting-store.ts";
 import { ACTIONS } from "./shortcut-actions.ts";
 
-export const SHORTCUTS_KEY = "markhor.shortcuts";
+export const SHORTCUTS_KEY = "zenro.shortcuts";
 
 export const UNREADABLE = "Saved shortcuts could not be read";
 

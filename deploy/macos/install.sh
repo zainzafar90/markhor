@@ -44,8 +44,6 @@ bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 env_file="$config_dir/markhor.env"
-data_dir="$HOME/.markhor"
-[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
 legacy_env="$HOME/.config/zenro/zenro.env"
 log_dir="$HOME/Library/Logs/markhor"
 plist="$HOME/Library/LaunchAgents/$label.plist"
@@ -55,8 +53,21 @@ plist="$HOME/Library/LaunchAgents/$label.plist"
 if [[ "$uninstall" == true ]]; then
   run launchctl bootout "$domain/$label" 2>/dev/null || true
   run rm -f "$plist"
-  echo "Markhor is stopped and won't start at login. Kept $data_dir and $env_file."
+  echo "Markhor is stopped and won't start at login. Kept your data folder and $env_file."
   exit 0
+fi
+
+# the pin is MARKHOR_DATA_DIR in the environment, else in the env file
+pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
+data_dir="$HOME/.markhor"
+
+if [[ -n "$pinned" ]]; then
+  [[ -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin (docs/rename-markhor.md)"
+  data_dir="$pinned"
+elif [[ -d "$HOME/.markhor" && -d "$HOME/.zenro" ]]; then
+  fail "both ~/.markhor and ~/.zenro exist; set MARKHOR_DATA_DIR to the one you use"
+elif [[ -d "$HOME/.zenro" ]]; then
+  data_dir="$HOME/.zenro"
 fi
 
 if [[ "$dry_run" != true ]] && launchctl print "$domain/local.zenro" >/dev/null 2>&1; then
@@ -121,6 +132,7 @@ PATH=$PATH"
   echo "new $env_file (edit it to change the bind address, agents or peers)"
 fi
 
+settings="$(set_line "$settings" MARKHOR_DATA_DIR "$data_dir")"
 bind="$(setting MARKHOR_BIND)"
 read -r -a harness_words <<< "$(setting MARKHOR_HARNESS_ARGS)"
 read -r -a peer_words <<< "$(setting MARKHOR_PEER_ARGS)"

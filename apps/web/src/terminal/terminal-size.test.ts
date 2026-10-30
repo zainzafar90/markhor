@@ -17,7 +17,7 @@ function memory(initial: string | null) {
   const stored = new Map<string, string>();
 
   if (initial !== null) {
-    stored.set("markhor.terminal.font", initial);
+    stored.set("zenro.terminal.font", initial);
   }
 
   return {

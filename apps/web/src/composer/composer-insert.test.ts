@@ -71,5 +71,5 @@ test("a closed composer keeps the change in its saved draft", () => {
   updateComposer("chat-closed", (text) => `${text}hello`);
   updateComposer("chat-closed", (text) => `${text} again`);
 
-  assert.equal(storage.getItem("markhor.draft:chat-closed"), "hello again");
+  assert.equal(storage.getItem("zenro.draft:chat-closed"), "hello again");
 });

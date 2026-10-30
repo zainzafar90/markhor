@@ -13,17 +13,17 @@ comes from one of the role variables below (a test, `theme-tokens.test.ts`, fail
 | `theme-named.ts`                                                | Thirteen named palettes (Zeron, Dusk, Catppuccin, Tokyo Night, Dracula, GitHub, Ayu), derived on first use.    |
 | `theme-derive.ts`                                               | Seed (ground, ink, accent, tones, syntax) to all 42 roles; raises any failing foreground.                      |
 | `theme-mix.ts`                                                  | Hex normalising, mixing, alpha flattening and `raiseContrast`.                                                 |
-| `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["markhor.theme"]`, and `applyThemeChoice`. |
+| `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["zenro.theme"]`, and `applyThemeChoice`. |
 | `theme-store.ts`                                                | The app-lifetime owner of the choice and custom themes; storage only persists it.                              |
 | `theme-contrast.ts`                                             | WCAG ratios; text pairs ≥ 4.5:1, focus and selection indicators ≥ 3:1.                                         |
-| `theme-custom.ts`                                               | Imported themes under `localStorage["markhor.custom-themes"]`, at most 24, validated on read.                  |
+| `theme-custom.ts`                                               | Imported themes under `localStorage["zenro.custom-themes"]`, at most 24, validated on read.                  |
 | `theme-jsonc.ts`, `theme-vscode*.ts`                            | VS Code theme import: JSONC, key map, nearest built-in fallback, warnings.                                     |
 | `theme-picker.tsx`, `theme-list.tsx`, `theme-import-dialog.tsx` | Settings: mode, named list, import.                                                                            |
 
 ## How a theme is applied
 
 - **Boot:** an inline script in `index.html` applies the saved choice before first paint. For a named theme it
-  reads the roles the store cached under `markhor.theme-vars`. `applySavedTheme()` then applies it again.
+  reads the roles the store cached under `zenro.theme-vars`. `applySavedTheme()` then applies it again.
 - **System:** no `data-theme` on `<html>`; `color-scheme: light dark` lets each `light-dark()` follow the OS.
 - **Light / Dark:** `data-theme="light"` or `"dark"` pins `color-scheme`; the same `light-dark()` values resolve.
 - **Named:** `data-theme` is set to the theme's `scheme`, and every role is set as an inline custom property on

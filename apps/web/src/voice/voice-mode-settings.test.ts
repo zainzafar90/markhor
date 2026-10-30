@@ -9,7 +9,7 @@ import {
 } from "./voice-mode-settings.ts";
 
 function storageWith(value: string | null): SettingStorage {
-  const held = new Map<string, string>(value === null ? [] : [["markhor.voice-mode", value]]);
+  const held = new Map<string, string>(value === null ? [] : [["zenro.voice-mode", value]]);
 
   return {
     getItem: (key) => held.get(key) ?? null,

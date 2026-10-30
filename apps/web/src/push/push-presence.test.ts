@@ -16,7 +16,7 @@ test("the page tells the server on a chat change or once a beat, not on every ev
 test("the page opens the chat a tapped notification names, and nothing else", () => {
   assert.equal(OPEN_CHAT_MESSAGE, WORKER_MESSAGE);
   assert.equal(openChatRequest({ type: OPEN_CHAT_MESSAGE, conversationId: CHAT }), CHAT);
-  assert.equal(openChatRequest({ type: "zenro.open-chat", conversationId: CHAT }), CHAT);
+  assert.equal(openChatRequest({ type: "markhor.open-chat", conversationId: CHAT }), CHAT);
   assert.equal(openChatRequest({ type: "other", conversationId: CHAT }), null);
   assert.equal(openChatRequest({ type: OPEN_CHAT_MESSAGE, conversationId: "../x" }), null);
   assert.equal(openChatRequest(null), null);

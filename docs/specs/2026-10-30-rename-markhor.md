@@ -31,13 +31,14 @@ Paths move with `git mv`; contents change with a case-preserving replace that sk
 - **Platform identifiers**: the Claude MCP server name `zenro` (saved permission rules match `mcp__zenro__*`); iOS bundle id and Android `applicationId` `local.zenro.mobile`; Keychain service `local.zenro.mobile` / `pairing-v2`; Android vault prefs and key alias; Tauri `identifier` `local.zenro.desktop`. Changing them makes a new app that loses its pairing and stored data. Revisit only with a planned re-pair.
 - **Stored schema tags** read back from disk or the database (`zenro.intake.v1`, `zenro.environments.v1/v2` and the like): readers accept the old spelling forever; writers may switch to the new one only if every reader accepts both.
 - **File names inside the data directory** (database and journal files).
+- **Names no one reads** (never shown to anyone; renaming only risks data): every `localStorage`, `sessionStorage` and IndexedDB key (`zenro.*`, `zenro-*`, `<origin>|zenro.*`), the desktop page bridge `zenro.token` key, iOS `UserDefaults` keys (`zenro.theme`, `zenro.roundness`, `zenro.haptics`), the `__zenro` preview cookie names (both prefixes are still stripped and reserved) and the `zenro.open-chat` push message (pages also accept `markhor.open-chat`). A one-shot web repair copies any `markhor.*` key back to `zenro.*`.
 
 ## 3. Compatibility (each with a test)
 
 1. **Data directory**: default `~/.markhor`; if it does not exist and `~/.zenro` does, use `~/.zenro` in place and log it once. `--data-dir` wins.
 2. **Environment variables**: one helper reads `MARKHOR_X`, then `ZENRO_X`. Scripts set the new names.
 3. **Wire**: media parameters (`zenro-worktrees=1`, `zenro-summary=1`) and any header or tag exchanged between server and client: send the new spelling, accept both, so a renamed client works with an old server and the reverse. Contract fields keep serde aliases for the old spelling.
-4. **Browser storage**: on first load copy each `zenro-*` / `zenro.*` key to its `markhor` name when the new one is absent, then remove the old key only after the copy is written.
+4. **Browser storage**: keys are frozen (section 2); no migration. A one-shot repair restores keys a renamed build wrote.
 5. **Deep links**: register `markhor://` and keep accepting `zenro://` in iOS, Android, desktop and the core's link parser.
 6. **launchd and install scripts**: new installs use label `local.markhor` and binary `markhor`; scripts never stop, unload or overwrite an existing `local.zenro` job.
 

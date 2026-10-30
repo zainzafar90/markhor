@@ -4,7 +4,7 @@ import { deviceStorage, type SettingStorage } from "../settings/device-storage.t
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 import type { SteerMode } from "./steer-gate.ts";
 
-const MODE_KEY = "markhor.steer.mode";
+const MODE_KEY = "zenro.steer.mode";
 
 /* unreadable storage means the default, queue */
 export function readSteerMode(storage: SettingStorage | null): SteerMode {

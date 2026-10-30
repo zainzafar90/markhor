@@ -133,7 +133,7 @@ fn without_a_known_ui_origin_nothing_may_frame_the_page() {
 #[test]
 fn upstream_cookies_named_for_markhor_are_dropped_and_others_pass() {
     let upstream = map(&[
-        ("set-cookie", "__markhor_pv_41233=forged; Path=/"),
+        ("set-cookie", "__zenro_pv_41233=forged; Path=/"),
         ("set-cookie", "session=abc; Path=/; HttpOnly"),
     ]);
     let policy = frame_policy(None).unwrap();

@@ -115,6 +115,19 @@ check "an existing pin survives a later ~/.markhor" "grep -qx 'MARKHOR_DATA_DIR=
 check "one pin line only" "[ \"\$(grep -c '^MARKHOR_DATA_DIR=' $(env_file))\" = 1 ]"
 PATH="$original_path"
 
+new_sandbox
+mkdir -p "$HOME/.zenro"
+install_run && status=0 || status=$?
+check "two data folders and no pin refuse" "[ $status -ne 0 ] && grep -q 'both ~/.markhor and ~/.zenro exist' $tmp/out"
+check "that refusal touches no unit" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+new_sandbox; seed_env
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.gone" >> "$(env_file)"
+install_run && status=0 || status=$?
+check "a pin to a missing folder refuses" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out && [ ! -e $HOME/.gone ]"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

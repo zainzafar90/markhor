@@ -4,7 +4,7 @@ export type FrecencyTable = ReadonlyMap<string, FrecencyEntry>;
 
 export type FrecencyStorage = Pick<Storage, "getItem" | "setItem">;
 
-export const FRECENCY_KEY = "markhor.palette-frecency";
+export const FRECENCY_KEY = "zenro.palette-frecency";
 
 export const FRECENCY_LIMIT = 300;
 

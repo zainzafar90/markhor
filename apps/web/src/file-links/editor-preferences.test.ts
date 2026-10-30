@@ -39,7 +39,7 @@ test("VS Code is the editor until another is chosen", () => {
 test("an unknown stored editor falls back to the default, not to a guess", () => {
   const storage = memory();
 
-  storage.setItem("markhor.editor", "emacs");
+  storage.setItem("zenro.editor", "emacs");
 
   assert.equal(readEditor(storage), "vscode");
 });

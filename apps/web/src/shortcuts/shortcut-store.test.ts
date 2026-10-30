@@ -11,7 +11,7 @@ function memory(initial?: string): Pick<Storage, "getItem" | "setItem" | "remove
   const data = new Map<string, string>();
 
   if (initial !== undefined) {
-    data.set("markhor.shortcuts", initial);
+    data.set("zenro.shortcuts", initial);
   }
 
   return {
@@ -107,7 +107,7 @@ test("reset with nothing saved is fine and writes nothing", () => {
   const storage = memory();
 
   assert.deepEqual(resetBinding(storage, "dictation.hold", ENV), { ok: true });
-  assert.equal(storage.getItem("markhor.shortcuts"), null);
+  assert.equal(storage.getItem("zenro.shortcuts"), null);
 });
 
 test("saving a clashing key is refused and writes nothing", () => {
@@ -115,7 +115,7 @@ test("saving a clashing key is refused and writes nothing", () => {
   const result = saveBinding(storage, "dictation.hold", "Mod+K", ENV);
 
   assert.equal(result.ok, false);
-  assert.equal(storage.getItem("markhor.shortcuts"), null);
+  assert.equal(storage.getItem("zenro.shortcuts"), null);
 });
 
 test("storage that throws is a failed save with a reason", () => {
@@ -142,7 +142,7 @@ test("reset is refused when the default key now belongs to another action", () =
   const result = resetBinding(storage, "chat.new", ENV);
 
   assert.equal(result.ok, false);
-  assert.equal(storage.getItem("markhor.shortcuts"), saved);
+  assert.equal(storage.getItem("zenro.shortcuts"), saved);
   assert.equal(textOf(storage, "palette.open"), "Mod+N");
 });
 

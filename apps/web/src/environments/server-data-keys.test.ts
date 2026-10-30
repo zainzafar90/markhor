@@ -32,8 +32,8 @@ test("every record a server's chats leave on the device is named, and no other s
   const all = [
     ...keysFor(MAC, MAC_CHAT),
     ...keysFor(VPS, VPS_CHAT),
-    "markhor.token",
-    "markhor.theme",
+    "zenro.token",
+    "zenro.theme",
   ];
 
   assert.deepEqual(serverKeys(all, MAC, [MAC_CHAT]).toSorted(), keysFor(MAC, MAC_CHAT).toSorted());

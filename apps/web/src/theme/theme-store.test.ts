@@ -157,15 +157,15 @@ test("choices saved before the single record still boot and read", () => {
   const storage = memory();
   const vars = { name: "tokyo-night", scheme: "dark", colors: { bg: "#1a1b26" } };
 
-  storage.items.set("markhor.theme", "named:tokyo-night");
-  storage.items.set("markhor.theme-vars", JSON.stringify(vars));
+  storage.items.set("zenro.theme", "named:tokyo-night");
+  storage.items.set("zenro.theme-vars", JSON.stringify(vars));
   assert.equal(boot(storage).props.get("--bg"), "#1a1b26");
   assert.deepEqual(readThemeChoice(storage), { kind: "named", name: "tokyo-night" });
 
-  storage.items.set("markhor.theme", "light");
+  storage.items.set("zenro.theme", "light");
   assert.equal(boot(storage).attrs.get("data-theme"), "light");
 
-  storage.items.set("markhor.theme", "{broken");
+  storage.items.set("zenro.theme", "{broken");
   assert.equal(quiet(() => boot(storage)).attrs.size, 0);
   assert.deepEqual(
     quiet(() => readThemeChoice(storage)),
@@ -176,7 +176,7 @@ test("choices saved before the single record still boot and read", () => {
 test("an old light or dark choice boots even when the stale colour cache is broken", () => {
   const storage = memory();
 
-  storage.items.set("markhor.theme", "dark");
-  storage.items.set("markhor.theme-vars", "{broken");
+  storage.items.set("zenro.theme", "dark");
+  storage.items.set("zenro.theme-vars", "{broken");
   assert.equal(quiet(() => boot(storage)).attrs.get("data-theme"), "dark");
 });

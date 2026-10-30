@@ -5,7 +5,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { loadSpeed, nextSpeed, saveSpeed, speedLabel } from "./voice-speed.ts";
 
 function storageWith(value: string | null): SettingStorage {
-  const held = new Map<string, string>(value === null ? [] : [["markhor.read-aloud-speed", value]]);
+  const held = new Map<string, string>(value === null ? [] : [["zenro.read-aloud-speed", value]]);
 
   return {
     getItem: (key) => held.get(key) ?? null,

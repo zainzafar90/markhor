@@ -76,7 +76,7 @@ test("a chat on another server opens over ssh with the line kept", async () => {
   const { input, opened } = setup({
     envKey: "http://vps.example.com:7420",
     root: "/home/me/app",
-    storage: memory({ "markhor.editor": "cursor" }),
+    storage: memory({ "zenro.editor": "cursor" }),
   });
 
   assert.equal(await openFileInEditor(input), null);
@@ -86,7 +86,7 @@ test("a chat on another server opens over ssh with the line kept", async () => {
 });
 
 test("with no editor chosen, the click copies the full path and position", async () => {
-  const { input, opened, copied } = setup({ storage: memory({ "markhor.editor": "none" }) });
+  const { input, opened, copied } = setup({ storage: memory({ "zenro.editor": "none" }) });
   const message = await openFileInEditor(input);
 
   assert.deepEqual(opened, []);
@@ -114,7 +114,7 @@ test("a file that resolves outside the folder never opens", async () => {
 test("an unusable ssh host is refused, not passed to the editor", async () => {
   const { input, opened } = setup({
     envKey: "http://vps.example.com:7420",
-    storage: memory({ "markhor.editor.ssh-host:http://vps.example.com:7420": "-oProxyCommand=x" }),
+    storage: memory({ "zenro.editor.ssh-host:http://vps.example.com:7420": "-oProxyCommand=x" }),
   });
   const message = await openFileInEditor(input);
 

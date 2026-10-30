@@ -17,7 +17,7 @@ export type TrayAdd =
   | { kind: "full"; message: string }
   | { kind: "unsaved"; message: string };
 
-export const REPLY_COMMENTS_PREFIX = "markhor.reply-comments:";
+export const REPLY_COMMENTS_PREFIX = "zenro.reply-comments:";
 const NONE: readonly ReplyComment[] = [];
 
 function readSource(value: unknown): CommentSource | null {

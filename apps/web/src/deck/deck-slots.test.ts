@@ -29,20 +29,20 @@ test("first appearances save slots and reorder retains shelved slots", (context)
   try {
     assert.equal(typeof slots.rememberDeckSlots, "function");
     slots.rememberDeckSlots(["mac:a", "mac:b", "mac:shelved"]);
-    assert.deepEqual(JSON.parse(values.get("markhor.deck-slots")!), [
+    assert.deepEqual(JSON.parse(values.get("zenro.deck-slots")!), [
       "mac:a",
       "mac:b",
       "mac:shelved",
     ]);
     slots.rememberDeckSlots(["mac:b", "mac:a", "remote:c"]);
-    assert.deepEqual(JSON.parse(values.get("markhor.deck-slots")!), [
+    assert.deepEqual(JSON.parse(values.get("zenro.deck-slots")!), [
       "mac:a",
       "mac:b",
       "mac:shelved",
       "remote:c",
     ]);
     slots.saveDeckSlots(["remote:c", "mac:a", "mac:b"]);
-    assert.deepEqual(JSON.parse(values.get("markhor.deck-slots")!), [
+    assert.deepEqual(JSON.parse(values.get("zenro.deck-slots")!), [
       "remote:c",
       "mac:a",
       "mac:shelved",
@@ -53,7 +53,7 @@ test("first appearances save slots and reorder retains shelved slots", (context)
     slots.rememberDeckSlots(["mac:late"]);
     blocked = false;
     slots.saveDeckSlots(["mac:a", "mac:b"]);
-    assert.ok(JSON.parse(values.get("markhor.deck-slots")!).includes("mac:late"));
+    assert.ok(JSON.parse(values.get("zenro.deck-slots")!).includes("mac:late"));
   } finally {
     if (original) {
       Object.defineProperty(globalThis, "window", original);
