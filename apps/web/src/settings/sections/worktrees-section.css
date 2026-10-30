@@ -1,0 +1,40 @@
+.settings-paths-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-path {
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--settings-note-size);
+}
+
+/* the shared script editor, without its dialog box look */
+.settings-script {
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.settings-script .script-editor {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-script .script-editor legend {
+  padding: 0;
+  color: var(--text);
+  font-size: var(--settings-row-size);
+  font-weight: 400;
+}
+
+.settings-script .form-hint {
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+}
