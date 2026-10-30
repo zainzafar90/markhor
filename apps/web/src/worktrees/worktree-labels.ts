@@ -47,14 +47,14 @@ export function worktreeCounts(worktree: Pick<WorktreeStatus, "uncommitted" | "u
 
 /* what force removal costs, in the counts the server will check */
 export function lossSummary(
-  worktree: Pick<WorktreeStatus, "branch" | "uncommitted" | "unpushed">,
+  worktree: Pick<WorktreeStatus, "worktree_id" | "uncommitted" | "unpushed">,
 ): string {
   const files = plural(worktree.uncommitted ?? 0, "uncommitted file");
   const commits = plural(worktree.unpushed ?? 0, "unpushed commit");
 
   const stay = worktree.unpushed === 1 ? "stays" : "stay";
 
-  return `${files} will be deleted for good. ${commits} ${stay} recoverable from refs/markhor/recovered/${worktree.branch}.`;
+  return `${files} will be deleted for good. ${commits} ${stay} recoverable from refs/markhor/recovery/${worktree.worktree_id}.`;
 }
 
 /* null: git has no upstream to compare with */

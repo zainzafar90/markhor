@@ -81,7 +81,7 @@ export function forceRemoveMock(
   return ok(200, {
     environment_id: journal.environmentId,
     worktree_id: worktreeId,
-    recovery_ref: `refs/markhor/recovered/${worktree.branch}`,
+    recovery_ref: `refs/markhor/recovery/${worktreeId}`,
   });
 }
 

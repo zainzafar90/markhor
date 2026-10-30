@@ -5,8 +5,8 @@ import { aheadBehind, keptBecause, lossSummary, worktreeCounts } from "./worktre
 
 test("force removal names what is lost and what survives", () => {
   assert.equal(
-    lossSummary({ branch: "markhor/spike", uncommitted: 3, unpushed: 1 }),
-    "3 uncommitted files will be deleted for good. 1 unpushed commit stays recoverable from refs/markhor/recovered/markhor/spike.",
+    lossSummary({ worktree_id: "wt-1", uncommitted: 3, unpushed: 1 }),
+    "3 uncommitted files will be deleted for good. 1 unpushed commit stays recoverable from refs/markhor/recovery/wt-1.",
   );
 });
 
