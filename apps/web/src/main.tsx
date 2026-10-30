@@ -1,3 +1,4 @@
+import "./settings/legacy-key-migration-run.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
