@@ -16,7 +16,7 @@ fun decideLink(raw: String): LinkDecision {
 
     return when (uri.scheme?.lowercase()) {
         "https", "http" -> LinkDecision(LinkTarget.Browser)
-        "markhor" -> chatLink(uri)
+        "markhor", "zenro" -> chatLink(uri)
         else -> LinkDecision(LinkTarget.Blocked)
     }
 }

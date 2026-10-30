@@ -12,9 +12,18 @@ enum AttentionNotice {
         "markhor://chat/\(chatId)?p=\(pairingId)"
     }
 
+    /* zenro:// notices raised before the rename still open */
+    static func isAppScheme(_ scheme: String?) -> Bool {
+        guard let scheme = scheme?.lowercased() else {
+            return false
+        }
+
+        return scheme == "markhor" || scheme == "zenro"
+    }
+
     /* a tap opens its chat only for the pairing that raised the notice */
     static func chatId(in url: URL, current pairingId: String?) -> String? {
-        guard url.scheme == "markhor", url.host == "chat", let current = pairingId,
+        guard isAppScheme(url.scheme), url.host == "chat", let current = pairingId,
               let id = url.pathComponents.dropFirst().first,
               pairing(in: url) == current
         else {

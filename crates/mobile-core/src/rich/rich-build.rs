@@ -1,6 +1,6 @@
 use crate::rich::rich_model::{InlineSpan, ListItem, RichBlock, TableCell};
 
-const SCHEMES: [&str; 3] = ["https://", "http://", "markhor://"];
+const SCHEMES: [&str; 4] = ["https://", "http://", "markhor://", "zenro://"];
 
 pub fn link_allowed(target: &str) -> bool {
     let lower = target.trim().to_ascii_lowercase();
@@ -90,6 +90,7 @@ mod tests {
     fn only_web_and_app_links_survive() {
         assert!(link_allowed("https://markhor.test/a"));
         assert!(link_allowed("markhor://chat/1"));
+        assert!(link_allowed("zenro://chat/1"));
         assert!(!link_allowed("javascript:alert(1)"));
         assert!(!link_allowed("file:///etc/passwd"));
         assert_eq!(link("x", "data:text/html,hi").link, None);

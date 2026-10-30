@@ -50,7 +50,7 @@ extension ChatViewController {
             return
         }
 
-        if scheme == "markhor" {
+        if AttentionNotice.isAppScheme(scheme) {
             routeMarkhor(link)
             return
         }

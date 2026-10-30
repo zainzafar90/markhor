@@ -30,12 +30,12 @@ data class Launch(val demo: Boolean, val screen: String?, val lab: Boolean = fal
 fun pairLinkOf(intent: Intent?): String? {
     val data = intent?.data ?: return null
 
-    return if (data.scheme == "markhor" && data.host == "pair") data.toString() else null
+    return if (data.scheme in LinkSchemes && data.host == "pair") data.toString() else null
 }
 
 /* markhor://chat/<id>?p=<pairing> opens that chat, only for that pairing */
 fun chatLinkOf(intent: Intent?, currentPairing: String?): String? {
     val data = intent?.data ?: return null
 
-    return if (data.scheme == "markhor" && data.host == "chat") chatIdFor(data.toString(), currentPairing) else null
+    return if (data.scheme in LinkSchemes && data.host == "chat") chatIdFor(data.toString(), currentPairing) else null
 }

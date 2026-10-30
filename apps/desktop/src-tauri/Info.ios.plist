@@ -10,6 +10,7 @@
       <key>CFBundleURLSchemes</key>
       <array>
         <string>markhor</string>
+        <string>zenro</string>
       </array>
     </dict>
   </array>

@@ -2,6 +2,7 @@ package local.markhor.mobile.pair
 
 import java.net.URI
 import java.net.URLDecoder
+import local.markhor.mobile.app.LinkSchemes
 
 const val LinkLimit = 2048
 
@@ -17,7 +18,7 @@ fun usableScannedLink(raw: String): String? {
 
     return try {
         val uri = URI(candidate)
-        val target = if (uri.scheme.equals("markhor", ignoreCase = true) && uri.host == "pair") {
+        val target = if (LinkSchemes.any { uri.scheme.equals(it, ignoreCase = true) } && uri.host == "pair") {
             val link = uri.rawQuery?.split("&")?.firstOrNull { it.startsWith("link=") }
                 ?.substringAfter("=") ?: return null
             URI(URLDecoder.decode(link, "UTF-8"))

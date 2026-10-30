@@ -83,7 +83,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func open(_ context: UIOpenURLContext) {
-        guard context.url.scheme == "markhor" else {
+        guard AttentionNotice.isAppScheme(context.url.scheme) else {
             return
         }
 

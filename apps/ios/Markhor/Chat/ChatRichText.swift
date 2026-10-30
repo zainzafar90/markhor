@@ -34,7 +34,7 @@ enum ChatRichText {
             return false
         }
 
-        return ["https", "http", "markhor"].contains(scheme)
+        return ["https", "http", "markhor", "zenro"].contains(scheme)
     }
 
     private static func marker(_ ordered: Bool, _ start: UInt64?, _ offset: Int, _ item: ListItem) -> String {

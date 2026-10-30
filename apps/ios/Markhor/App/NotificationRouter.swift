@@ -11,7 +11,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         let link = response.notification.request.content.userInfo["url"] as? String
 
         DispatchQueue.main.async {
-            if let link, let url = URL(string: link), url.scheme == "markhor", url.host == "chat" {
+            if let link, let url = URL(string: link), AttentionNotice.isAppScheme(url.scheme), url.host == "chat" {
                 UIApplication.shared.open(url)
             }
 
