@@ -7,6 +7,7 @@ import {
   notifyState,
   readNotifyEnabled,
   saveNotifyEnabled,
+  showsNote,
   type NotifyState,
   type Permission,
 } from "./notify-setting.ts";
@@ -70,14 +71,16 @@ export function NotifyToggle(props: { quiet?: boolean }): ReactElement | null {
           type="checkbox"
           checked={state === "on"}
           disabled={state !== "on" && state !== "off"}
-          aria-describedby={`${id}-note`}
+          aria-describedby={showsNote(state, props.quiet === true) ? `${id}-note` : undefined}
           onChange={(event) => void change(event.target.checked)}
         />
         Desktop notifications
       </label>
-      <p id={`${id}-note`} className="sidebar-note">
-        {NOTE[state]}
-      </p>
+      {showsNote(state, props.quiet === true) && (
+        <p id={`${id}-note`} className="sidebar-note">
+          {NOTE[state]}
+        </p>
+      )}
     </div>
   );
 }

@@ -137,6 +137,9 @@ export function Composer(props: {
           ref={input}
           id={inputId}
           className="composer-input"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
           rows={1}
           placeholder={
             activeRunId

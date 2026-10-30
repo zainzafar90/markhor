@@ -94,7 +94,6 @@ export function TransferSheetBody(props: SheetBodyProps): ReactElement {
         onReload={reload}
         onAddProject={() => setAdding(true)}
         onMove={() => request && start(request)}
-        onClose={props.onClose}
       />
       {adding && (
         <Suspense fallback={null}>

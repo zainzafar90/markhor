@@ -95,6 +95,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
                   onOpen={actions.select}
                   onShelve={shelve}
                   peek={peek}
+                  onCreate={sidebar.onCreate}
                 />
               ) : (
                 <DeckShelf rows={inProject(shelf, pick)} />

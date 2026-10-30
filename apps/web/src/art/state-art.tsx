@@ -10,14 +10,6 @@ export const ZEN_GARDEN = [
   "└────────────────┘",
 ].join("\n");
 
-export const EMPTY_FRAME = [
-  "┌╌╌╌╌╌╌╌╌╌╌╌┐",
-  "╎           ╎",
-  "╎     ·     ╎",
-  "╎           ╎",
-  "└╌╌╌╌╌╌╌╌╌╌╌┘",
-].join("\n");
-
 export const CRACKED_GARDEN = [
   "┌─────┬─────────┐",
   "│ ~~~ ╲ ~~~~~~~ │",
@@ -27,7 +19,7 @@ export const CRACKED_GARDEN = [
 ].join("\n");
 
 export type StateArtProps = {
-  art: string;
+  art?: string;
   title?: string;
   className?: string;
   role?: "status" | "alert";
@@ -38,9 +30,11 @@ export type StateArtProps = {
 export function StateArt(props: StateArtProps): ReactElement {
   return (
     <section className={`state-art ${props.className ?? ""}`} role={props.role}>
-      <pre className="state-art-drawing" aria-hidden="true">
-        {props.art}
-      </pre>
+      {props.art !== undefined && (
+        <pre className="state-art-drawing" aria-hidden="true">
+          {props.art}
+        </pre>
+      )}
       {props.title !== undefined && <h2 className="state-art-title">{props.title}</h2>}
       {props.children}
     </section>

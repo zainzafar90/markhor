@@ -1,3 +1,4 @@
+import { describeError } from "./failure-text.ts";
 import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
@@ -139,7 +140,7 @@ export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok"
     return result.reason;
   }
 
-  return `${result.error.error}: ${result.error.message}`;
+  return describeError(result.error);
 }
 
 /* a 401 also ends the session */

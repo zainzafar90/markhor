@@ -59,12 +59,20 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black var(--space-4),
+    black calc(100% - var(--space-8)),
+    transparent
+  );
 }
 
+/* a fixed top keeps rows still when one opens */
 .setup-rows {
   width: 100%;
-  margin: auto 0;
-  padding: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0 0 var(--space-8);
   list-style: none;
 }
 
@@ -114,6 +122,7 @@
 
   .setup-scroll {
     overflow: visible;
+    mask-image: none;
   }
 
   .button.primary.setup-start {

@@ -13,6 +13,8 @@ final class ComposerTextView: UITextView {
         font = R4Font.ui(16, .regular)
         adjustsFontForContentSizeCategory = true
         backgroundColor = .clear
+        autocorrectionType = .no
+        autocapitalizationType = .none
         textContainerInset = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 4)
         textContainer.lineFragmentPadding = 0
         placeholder.text = "Message"

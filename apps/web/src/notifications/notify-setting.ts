@@ -37,6 +37,11 @@ export function notifyState(
   return enabled && permission === "granted" ? "on" : "off";
 }
 
+/* a calm row keeps its note for problems only */
+export function showsNote(state: NotifyState, quiet: boolean): boolean {
+  return !quiet || (state !== "on" && state !== "off");
+}
+
 /* per device; unreadable storage means off */
 export function readNotifyEnabled(storage: SettingStorage | null): boolean {
   try {

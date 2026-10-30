@@ -27,6 +27,7 @@ export function DeckList(props: {
   onOpen(id: string): void;
   onShelve(row: ChatRow): void;
   peek: DeckPeekControls;
+  onCreate(): void;
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
@@ -44,7 +45,14 @@ export function DeckList(props: {
   useDeckMotion(list, props.shown.map(slotKey).join());
 
   if (props.shown.length === 0) {
-    return <p className="sidebar-note">Nothing live. Start a chat or open one from the shelf.</p>;
+    return (
+      <div className="deck-empty">
+        <p className="sidebar-note">Nothing live. Start a chat or open one from the shelf.</p>
+        <button type="button" className="button primary" onClick={props.onCreate}>
+          New chat
+        </button>
+      </div>
+    );
   }
 
   return (

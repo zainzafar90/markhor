@@ -54,8 +54,11 @@ test("a branch with a PR can't be renamed", () => {
   assert.equal(items.find((item) => item.id === "rename")?.disabled, true);
 });
 
-test("opening a folder is off outside the desktop app", () => {
+test("opening a folder is hidden outside the desktop app", () => {
   const items = branchMenuItems(inputs({ folderOpenable: false }));
 
-  assert.equal(items.find((item) => item.id === "open-folder")?.disabled, true);
+  assert.equal(
+    items.some((item) => item.id === "open-folder"),
+    false,
+  );
 });

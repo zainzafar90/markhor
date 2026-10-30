@@ -8,6 +8,10 @@
   overflow-wrap: anywhere;
 }
 
+.markdown :is(.md-paragraph, li, th, td) {
+  white-space: pre-line;
+}
+
 .markdown > :first-child {
   margin-top: 0;
 }

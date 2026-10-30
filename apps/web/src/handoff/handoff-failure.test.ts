@@ -40,7 +40,7 @@ test("a pick refused for a running turn shows the server's own words", () => {
 
 test("other refusals and lost connections are reported, not turned into a refresh", () => {
   assert.deepEqual(switchFailure(rejected("unsupported", "pi has no fresh session")), {
-    message: "unsupported: pi has no fresh session",
+    message: "Pi has no fresh session.",
     refresh: false,
   });
   assert.deepEqual(switchFailure({ kind: "unknown", reason: "network error" }), {

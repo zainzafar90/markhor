@@ -10,6 +10,8 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { StatusRing } from "../status/status-ring.tsx";
 import { OnboardingCommand } from "./onboarding-command.tsx";
+import { INSTALL_LINE, OFF_PATH_LINE } from "./onboarding-copy.ts";
+import { OnboardingDisclosure } from "./onboarding-disclosure.tsx";
 import { agentRing, rowOf } from "./onboarding-agents-model.ts";
 
 type Props = {
@@ -75,6 +77,22 @@ function Update(props: Props): ReactElement {
   );
 }
 
+/* a path in the server's words opens on demand */
+function FixNote(props: { fix: string; offPath: boolean }): ReactElement {
+  if (!props.offPath) {
+    return <p className="onboarding-row-detail onboarding-note">{props.fix}</p>;
+  }
+
+  return (
+    <div className="onboarding-row-detail">
+      <p className="onboarding-note">{OFF_PATH_LINE}</p>
+      <OnboardingDisclosure label="Show details">
+        <p className="onboarding-note">{props.fix}</p>
+      </OnboardingDisclosure>
+    </div>
+  );
+}
+
 export function OnboardingAgentRow(props: Props): ReactElement {
   const row = rowOf(props.view);
   const { action } = row;
@@ -101,11 +119,12 @@ export function OnboardingAgentRow(props: Props): ReactElement {
       {hosted && <HostSignIn why={hosted.why} command={hosted.command} />}
       {action.kind === "install" && (
         <div className="onboarding-row-detail onboarding-drop">
+          <p className="onboarding-note">{INSTALL_LINE}</p>
           <OnboardingCommand command={action.command} />
         </div>
       )}
       {props.view.fix !== null && action.kind !== "install" && hosted === null && (
-        <p className="onboarding-row-detail onboarding-note">{props.view.fix}</p>
+        <FixNote fix={props.view.fix} offPath={props.view.off_path_at !== null} />
       )}
     </li>
   );

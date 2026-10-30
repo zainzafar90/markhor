@@ -3,7 +3,14 @@ import { test } from "node:test";
 
 import type { RefusalReason, TransferPreview } from "../contract/transfer-preview-contract.ts";
 import { readyPreview, refusedPreview } from "./transfer-test-kit.ts";
-import { agentLine, branchLine, folderLine, movesLines, staysLines } from "./transfer-plan-text.ts";
+import {
+  agentLine,
+  branchLine,
+  folderLine,
+  movesLines,
+  staysLines,
+  withMachineLabels,
+} from "./transfer-plan-text.ts";
 import { needsAction, previewButton, refusalAction } from "./transfer-rules.ts";
 
 function refusing(reason: RefusalReason, message: string): TransferPreview {
@@ -131,4 +138,12 @@ test("the agent line shows the target's status, off, or no managed CLI", () => {
     agentLine({ ...readyPreview(), target_agent: { enabled: true, status: null } }),
     "Claude Code on mac: ready",
   );
+});
+
+test("machine ids are swapped for their labels", () => {
+  const labelled = withMachineLabels(readyPreview(), "VPS", "Mac");
+  const lines = staysLines(labelled);
+
+  assert.equal(lines[2], "The folder on VPS and its worktree");
+  assert.equal(labelled.target_name, "Mac");
 });

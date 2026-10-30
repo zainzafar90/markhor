@@ -109,3 +109,11 @@ export function agentLine(preview: TransferPreview): string {
 
   return `${name} on ${preview.target_name}: ${status === null ? "ready" : STATUS_TEXT[status]}`;
 }
+
+export function withMachineLabels(
+  preview: TransferPreview,
+  sourceLabel: string,
+  targetLabel: string,
+): TransferPreview {
+  return { ...preview, source_name: sourceLabel, target_name: targetLabel };
+}

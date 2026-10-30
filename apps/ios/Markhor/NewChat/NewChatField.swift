@@ -15,6 +15,8 @@ struct NewChatField: View {
                 .foregroundStyle(Color.r4(\.text))
                 .tint(Color.r4(\.text))
                 .scrollContentBackground(.hidden)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
                 .focused(focused)
                 .accessibilityIdentifier("new-chat-text")
         }

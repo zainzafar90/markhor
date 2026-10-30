@@ -1,3 +1,4 @@
+import { describeError } from "../api/failure-text.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 
@@ -70,7 +71,5 @@ export function workspaceErrorCopy(failure: Failure, context: CopyContext): stri
 
   const copy = COPY[failure.error.error];
 
-  return copy
-    ? copy(failure.error.message, context)
-    : `${failure.error.error}: ${failure.error.message}`;
+  return copy ? copy(failure.error.message, context) : describeError(failure.error);
 }

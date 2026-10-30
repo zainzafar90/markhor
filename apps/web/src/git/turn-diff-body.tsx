@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
+import { StateArt } from "../art/state-art.tsx";
 import type { TurnDiffReply } from "../contract/turn-diff-contract.ts";
 import { TurnDiffFiles } from "./turn-diff-files.tsx";
 import { headMovedText, STAND_IN_LABEL, changedText } from "./turn-diff-text.ts";
@@ -68,7 +68,7 @@ export function TurnDiffBody(props: { diff: TurnDiffReply; label: string }): Rea
       <Notes diff={diff} label={props.label} />
       <Untracked diff={diff} />
       {diff.files.length === 0 ? (
-        <StateArt art={EMPTY_FRAME} title="No changes" className="diff-empty">
+        <StateArt title="No changes" className="diff-empty">
           <p>Nothing in the folder changed in this span.</p>
         </StateArt>
       ) : (
