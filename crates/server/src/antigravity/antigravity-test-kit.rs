@@ -1,9 +1,11 @@
 use std::io::Write;
+use std::path::Path;
 use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
+use tokio::sync::watch;
 
 use crate::antigravity::pin::Pin;
 
@@ -81,4 +83,23 @@ pub async fn serve(reply: Reply) -> String {
     });
 
     format!("http://{address}/agy.zip")
+}
+
+pub fn live() -> (watch::Sender<bool>, watch::Receiver<bool>) {
+    watch::channel(false)
+}
+
+pub fn archive(entry_body: &str) -> Vec<u8> {
+    zip_of(&[(ENTRY, entry_body.as_bytes()), ("lib/helper", b"help")])
+}
+
+pub fn names(root: &Path) -> Vec<String> {
+    let mut found: Vec<String> = std::fs::read_dir(root)
+        .unwrap()
+        .map(|item| item.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+
+    found.sort();
+
+    found
 }

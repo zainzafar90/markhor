@@ -5,7 +5,8 @@ use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::antigravity::ANTIGRAVITY_ID;
 
 use crate::adapter_select::Adapters;
-use crate::antigravity::service::{Antigravity, Config};
+use crate::antigravity::config::Config;
+use crate::antigravity::service::Antigravity;
 
 /* builds the service; it touches nothing until asked */
 pub fn antigravity_for(data_dir: &Path, adapters: &Arc<Adapters>) -> Arc<Antigravity> {

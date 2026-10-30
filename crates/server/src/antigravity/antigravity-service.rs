@@ -1,50 +1,21 @@
-use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
-use markhor_adapter_acp::{AcpAgentSpec, AuthState, Timeouts, check_auth};
+use markhor_adapter_acp::{AcpAgentSpec, AuthState, check_auth};
 use markhor_contract::antigravity::{AntigravityStatus, AntigravityView};
 use markhor_contract::reply::ErrorCode;
 use tokio::time::timeout;
 
-use crate::antigravity::error::Limits;
+use crate::antigravity::config::Config;
 use crate::antigravity::jobs::{spawn_install, spawn_sign_in};
 use crate::antigravity::layout::{agent_root, empty_folder, installed_entry, installed_version};
-use crate::antigravity::pin::{Pin, Unsupported, launch_args};
-use crate::antigravity::spec::{HOME_VAR, check_home, managed_spec};
+use crate::antigravity::spec::{check_home, managed_spec};
 use crate::antigravity::state::{Kind, State};
 use crate::op_error::OpError;
 
 /* a status read never waits longer than this on the agent */
 const CHECK_WITHIN: Duration = Duration::from_secs(20);
-
-pub struct Config {
-    pub data_dir: PathBuf,
-    pub pin: Result<Pin, Unsupported>,
-    pub args: Vec<String>,
-    pub limits: Limits,
-    pub timeouts: Timeouts,
-    /* how long sign-in waits for the person in the browser */
-    pub sign_in_wait: Duration,
-    pub home: Option<OsString>,
-    pub is_loaded: Box<dyn Fn() -> bool + Send + Sync>,
-}
-
-impl Config {
-    pub fn production(data_dir: PathBuf, is_loaded: Box<dyn Fn() -> bool + Send + Sync>) -> Self {
-        Self {
-            data_dir,
-            pin: crate::antigravity::pin::current_pin(),
-            args: launch_args(std::env::consts::OS),
-            limits: Limits::default(),
-            timeouts: Timeouts::default(),
-            sign_in_wait: Duration::from_secs(330),
-            home: std::env::var_os(HOME_VAR),
-            is_loaded,
-        }
-    }
-}
 
 pub struct Antigravity {
     pub(super) config: Config,

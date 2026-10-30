@@ -1,3 +1,5 @@
+#[path = "antigravity-config.rs"]
+pub mod config;
 #[path = "antigravity-error.rs"]
 pub mod error;
 #[path = "antigravity-fetch.rs"]
@@ -21,6 +23,12 @@ mod state;
 #[path = "antigravity-unzip.rs"]
 mod unzip;
 
+#[cfg(test)]
+#[path = "antigravity-install-refusal-tests.rs"]
+mod install_refusal_tests;
+#[cfg(test)]
+#[path = "antigravity-service-rig.rs"]
+mod service_rig;
 #[cfg(test)]
 #[path = "antigravity-service-tests.rs"]
 mod service_tests;
