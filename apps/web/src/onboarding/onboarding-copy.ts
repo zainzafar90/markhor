@@ -8,7 +8,7 @@ export const INSTALL_LINE = "Not installed. Run its install command in a termina
 
 export const OFF_PATH_LINE = "Installed, but this server can't find it on its PATH.";
 
-export const NO_AGENT_REASON ="No agent is signed in yet; chats can't run until one is";
+export const NO_AGENT_REASON = "No agent is signed in yet; chats can't run until one is";
 
 export const ADD_MACHINE_STEPS: readonly { label: string; command: string }[] = [
   {

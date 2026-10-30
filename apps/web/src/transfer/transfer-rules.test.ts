@@ -3,7 +3,14 @@ import { test } from "node:test";
 
 import type { RefusalReason, TransferPreview } from "../contract/transfer-preview-contract.ts";
 import { readyPreview, refusedPreview } from "./transfer-test-kit.ts";
-import { agentLine, branchLine, folderLine, movesLines, staysLines, withMachineLabels } from "./transfer-plan-text.ts";
+import {
+  agentLine,
+  branchLine,
+  folderLine,
+  movesLines,
+  staysLines,
+  withMachineLabels,
+} from "./transfer-plan-text.ts";
 import { needsAction, previewButton, refusalAction } from "./transfer-rules.ts";
 
 function refusing(reason: RefusalReason, message: string): TransferPreview {

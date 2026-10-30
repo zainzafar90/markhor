@@ -61,7 +61,9 @@ test("a failed call keeps the past tense", () => {
 });
 
 test("the title never carries raw json or the wrapper", () => {
-  const title = toolRowTitle(tool("commandExecution", '{"command":"/bin/bash -lc \\"ls\\""}', false));
+  const title = toolRowTitle(
+    tool("commandExecution", '{"command":"/bin/bash -lc \\"ls\\""}', false),
+  );
 
   assert.ok(!title.includes("{") && !title.includes("bash -lc"));
 });
