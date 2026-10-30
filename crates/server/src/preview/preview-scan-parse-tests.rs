@@ -119,6 +119,9 @@ fn the_origin_marker_must_match_the_name_exactly() {
 
 #[test]
 fn an_old_build_marker_still_names_the_chat() {
-    assert_eq!(origin_in(b"A=1\0ZENRO_ORIGIN=chat-2\0").as_deref(), Some("chat-2"));
+    assert_eq!(
+        origin_in(b"A=1\0ZENRO_ORIGIN=chat-2\0").as_deref(),
+        Some("chat-2")
+    );
     assert_eq!(origin_in(b"ZENRO_ORIGIN_X=a\0"), None);
 }

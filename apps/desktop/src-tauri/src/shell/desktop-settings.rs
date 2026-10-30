@@ -121,8 +121,12 @@ pub fn load(path: &Path) -> Result<DesktopSettings, String> {
         }
         Err(error) => return Err(format!("cannot read {}: {error}", path.display())),
     };
-    let settings: DesktopSettings = serde_json::from_str(&text)
+    let mut settings: DesktopSettings = serde_json::from_str(&text)
         .map_err(|error| format!("{} is not valid: {error}", path.display()))?;
+
+    if let Ok(home) = home() {
+        crate::shell::settings_legacy_paths::migrate_old_defaults(&mut settings.local_server, &home);
+    }
 
     validate(&settings).map_err(|error| format!("{}: {error}", path.display()))?;
 

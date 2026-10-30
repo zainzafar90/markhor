@@ -10,7 +10,8 @@ use crate::wire::wire_request::{Method, Reply, Request};
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 pub const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
 /* old servers read only the zenro-* parameters */
-const ACCEPT_JSON: &str = "application/json; markhor-worktrees=1; zenro-worktrees=1; markhor-summary=1; zenro-summary=1";
+const ACCEPT_JSON: &str =
+    "application/json; markhor-worktrees=1; zenro-worktrees=1; markhor-summary=1; zenro-summary=1";
 const ACCEPT_STREAM: &str = "text/event-stream; markhor-worktrees=1; zenro-worktrees=1";
 const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 
