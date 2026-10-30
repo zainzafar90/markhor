@@ -5,8 +5,11 @@
 # rules, so this never deletes anything.
 set -euo pipefail
 
-config="${MARKHOR_OFFSITE_CONFIG:-$HOME/.config/markhor/offsite.env}"
-backups="${MARKHOR_BACKUP_DIR:-$HOME/.markhor/backups}"
+data_dir="$HOME/.markhor"
+[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+config="${MARKHOR_OFFSITE_CONFIG:-${ZENRO_OFFSITE_CONFIG:-$HOME/.config/markhor/offsite.env}}"
+[[ -f "$config" || ! -f "$HOME/.config/zenro/offsite.env" ]] || config="$HOME/.config/zenro/offsite.env"
+backups="${MARKHOR_BACKUP_DIR:-${ZENRO_BACKUP_DIR:-$data_dir/backups}}"
 
 if [[ ! -f "$config" ]]; then
   echo "markhor-offsite: not configured ($config missing); skipping"

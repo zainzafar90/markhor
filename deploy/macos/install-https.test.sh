@@ -54,6 +54,15 @@ check "blocked serve is reported" "grep -q 'nothing was changed' $tmp/out"
 check "blocked serve changes nothing" "! grep -q 'would write\|^+' $tmp/out"
 PATH="$original_path"
 
+new_sandbox
+mkdir -p "$HOME/.config/zenro" "$HOME/.zenro"
+printf 'ZENRO_BIND=100.64.0.3:7420\nZENRO_HARNESS_ARGS=--harness codex\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+dry_run
+check "an old zenro.env seeds the new settings" "grep -qx 'MARKHOR_BIND=100.64.0.3:7420' $tmp/out"
+check "an existing ~/.zenro is kept as the data folder" "grep -q '<string>$HOME/.zenro</string>' $tmp/out"
+check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.3:7420' $HOME/.config/zenro/zenro.env"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

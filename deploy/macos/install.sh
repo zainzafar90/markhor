@@ -45,6 +45,8 @@ share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 env_file="$config_dir/markhor.env"
 data_dir="$HOME/.markhor"
+[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+legacy_env="$HOME/.config/zenro/zenro.env"
 log_dir="$HOME/Library/Logs/markhor"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
@@ -55,6 +57,10 @@ if [[ "$uninstall" == true ]]; then
   run rm -f "$plist"
   echo "Markhor is stopped and won't start at login. Kept $data_dir and $env_file."
   exit 0
+fi
+
+if [[ "$dry_run" != true ]] && launchctl print "$domain/local.zenro" >/dev/null 2>&1; then
+  fail "local.zenro is still loaded; stop it first (docs/rename-markhor.md, step 1)"
 fi
 
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
@@ -88,9 +94,12 @@ setting() { printf '%s\n' "$settings" | sed -n "s/^$1=//p" | tail -n1; }
 harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
 peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
 
-if [[ -f "$env_file" ]]; then
-  settings="$(cat "$env_file")"
-  echo "kept existing $env_file (flags you pass replace their line)"
+env_source="$env_file"
+[[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
+
+if [[ -f "$env_source" ]]; then
+  settings="$(sed 's/^ZENRO_/MARKHOR_/' "$env_source")"
+  echo "kept existing $env_source (flags you pass replace their line)"
   [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
   [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
   [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"

@@ -27,6 +27,8 @@ fail() { echo "install: $*" >&2; exit 1; }
 
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer is for Linux"
 command -v systemctl >/dev/null || fail "systemd is required"
+! systemctl --user is-active --quiet zenro.service ||
+  fail "zenro.service is still running; stop it first (docs/rename-markhor.md, step 5)"
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
@@ -58,8 +60,11 @@ bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 unit_dir="$HOME/.config/systemd/user"
+data_dir="$HOME/.markhor"
+[[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+legacy_env="$HOME/.config/zenro/zenro.env"
 
-install -d -m 700 "$HOME/.markhor" "$config_dir"
+install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
 install -m 755 target/release/markhor "$bin_dir/markhor.new"
 mv "$bin_dir/markhor.new" "$bin_dir/markhor"
@@ -74,9 +79,12 @@ rm -rf "$share_dir/web.old"
 
 env_file="$config_dir/markhor.env"
 
-if [[ -f "$env_file" ]]; then
-  settings="$(cat "$env_file")"
-  echo "kept existing $env_file (flags you pass replace their line)"
+env_source="$env_file"
+[[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
+
+if [[ -f "$env_source" ]]; then
+  settings="$(sed 's/^ZENRO_/MARKHOR_/' "$env_source")"
+  echo "kept existing $env_source (flags you pass replace their line)"
   [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
   [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
   [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"
@@ -116,11 +124,11 @@ fi
 configured_bind="$(setting "$settings" MARKHOR_BIND)"
 
 for _ in $(seq 1 50); do
-  [[ -f "$HOME/.markhor/token" ]] && break
+  [[ -f "$data_dir/token" ]] && break
   sleep 0.2
 done
 
-[[ -f "$HOME/.markhor/token" ]] ||
+[[ -f "$data_dir/token" ]] ||
   fail "Markhor did not start; see: journalctl --user -u markhor -n 50"
 
 if [[ "$tailscale_https" == true ]]; then
@@ -132,9 +140,9 @@ if [[ "$tailscale_https" == true ]]; then
     fail "no MagicDNS name; turn on MagicDNS and HTTPS in the Tailscale admin console"
 
   echo "Markhor is running. Open this on your devices:"
-  echo "https://$dns_name/#token=$(cat "$HOME/.markhor/token")"
+  echo "https://$dns_name/#token=$(cat "$data_dir/token")"
   exit 0
 fi
 
 echo "Markhor is running. Open this on your devices:"
-"$bin_dir/markhor" pair --data-dir "$HOME/.markhor" --host "$configured_bind"
+"$bin_dir/markhor" pair --data-dir "$data_dir" --host "$configured_bind"

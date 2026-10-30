@@ -30,7 +30,7 @@ function renderTried(tried) {
 
 function noServerDetail(state) {
   if (state.launchd_installed) {
-    return "The Markhor launchd agent (local.markhor) is installed but not answering. launchd restarts it on its own; see ~/Library/Logs/markhor/markhor.log.";
+    return "The Markhor launchd agent (local.markhor, or the older local.zenro) is installed but not answering. launchd restarts it on its own; see ~/Library/Logs/markhor/markhor.log.";
   }
 
   if (state.can_start) {

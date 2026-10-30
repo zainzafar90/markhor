@@ -23,7 +23,8 @@ new_sandbox() {
   printf '#!/bin/sh\necho "pair $*"\n' > "$tmp/repo/target/release/markhor"
   chmod +x "$tmp/repo/target/release/markhor"
   stub uname 'echo Linux'
-  stub systemctl 'echo "systemctl $*" >> "$LOG"'
+  stub systemctl 'case "$*" in *is-active*) exit "${OLD_UNIT_ACTIVE:-1}" ;; esac
+echo "systemctl $*" >> "$LOG"'
   stub loginctl 'echo Linger=yes'
   stub tailscale 'echo "tailscale $*" >> "$LOG"
 case "$1 $2" in
@@ -81,6 +82,22 @@ check "blocked serve names the operator fix" "grep -q 'sudo tailscale set --oper
 check "blocked serve keeps the env" "grep -qx 'MARKHOR_BIND=100.64.0.1:7420' $(env_file)"
 check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/markhor ]"
 check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+new_sandbox
+OLD_UNIT_ACTIVE=0 install_run && status=0 || status=$?
+check "a running zenro.service stops the install" "[ $status -ne 0 ] && grep -q 'zenro.service is still running' $tmp/out"
+check "that refusal touches no unit" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+new_sandbox
+rm -rf "$HOME/.markhor"; mkdir -p "$HOME/.zenro" "$HOME/.config/zenro"
+touch "$HOME/.zenro/token"
+printf 'ZENRO_BIND=100.64.0.7:7420\nZENRO_HARNESS_ARGS=--harness codex\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+install_run
+check "an old zenro.env seeds the new env file" "grep -qx 'MARKHOR_BIND=100.64.0.7:7420' $(env_file)"
+check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.7:7420' $HOME/.config/zenro/zenro.env"
+check "an existing ~/.zenro stays the data folder" "[ ! -e $HOME/.markhor ] && grep -q -- '--data-dir $HOME/.zenro' $tmp/out"
 PATH="$original_path"
 
 if [[ "$failures" -gt 0 ]]; then
