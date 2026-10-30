@@ -31,6 +31,7 @@ class ZenroModel(private val app: Application) : ClientListener {
     private var unpairedByUser = false
     private var lastConnection = ConnectionState.CONNECTING
     private var hadPairing = false
+    private var lastPairing: String? = null
 
     val settings = ZenroSettings(app)
     val chatTarget = MutableStateFlow<String?>(null)
@@ -63,6 +64,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
         try {
             client = if (options.demo) ZenroClient.demo(this) else ZenroClient(clientConfig(app), PairVault(app), this)
+            lastPairing = client?.pairingId()
         } catch (error: CoreException) {
             logFailure("start", error)
             startState.value = userText(error)
@@ -78,6 +80,20 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     fun suspend() {
         client?.suspend()
+    }
+
+    /* any touch in the foreground; 30 quiet minutes open an away */
+    fun noteInput() {
+        client?.noteInput()
+    }
+
+    fun pairingId(): String? = client?.pairingId()
+
+    /* demo only: the check the background worker would run */
+    suspend fun attentionCheck() = call("check") { it.backgroundCheck() }
+
+    suspend fun tell(alerts: List<local.zenro.mobile.core.AttentionAlert>) {
+        client?.let { tellAttention(app, it, alerts) }
     }
 
     /* demo only: pretend a long break */
@@ -169,11 +185,26 @@ class ZenroModel(private val app: Application) : ClientListener {
 
         if (scope == ChangeScope.CONNECTION) {
             noteConnection(held.connectionState())
+            notePairing(held)
         }
 
         /* usage rides along with refreshes that only announce the inbox */
         inboxState.value = held.inboxSnapshot()
         usageState.value = held.usageIsland()
+    }
+
+    /* a new or ended pairing leaves nothing of the old one on screen */
+    private fun notePairing(held: ZenroClient) {
+        val current = held.pairingId()
+
+        if (current == lastPairing) {
+            return
+        }
+
+        lastPairing = current
+        clearAttention(app)
+        catchUp.reset()
+        cancelAttentionChecks(app)
     }
 
     /* a 401 returns to pair; leaving by choice shows no notice */

@@ -53,4 +53,15 @@ class CatchUpTest {
         catchUp.start(emptyList())
         assertNull(catchUp.walk.value)
     }
+
+    @Test
+    fun aPairingChangeDropsTheWalkWithoutDismissing() {
+        var dismissed = 0
+        val catchUp = CatchUp(MutableStateFlow(null)) { dismissed += 1 }
+
+        catchUp.start(stops)
+        catchUp.reset()
+        assertNull(catchUp.walk.value)
+        assertEquals(0, dismissed)
+    }
 }

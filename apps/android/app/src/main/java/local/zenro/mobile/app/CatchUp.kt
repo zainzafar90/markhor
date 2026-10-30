@@ -42,6 +42,11 @@ class CatchUp(private val target: MutableStateFlow<String?>, private val dismiss
         target.value = moved.current?.id
     }
 
+    /* the pairing changed: the old walk's chats are not ours any more */
+    fun reset() {
+        walkState.value = null
+    }
+
     fun finish() {
         walkState.value = null
         dismiss()

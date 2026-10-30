@@ -10,7 +10,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import local.zenro.mobile.core.CardStatus
 
 class MainActivity : ComponentActivity() {
     private val model: ZenroModel get() = (application as ZenroApplication).model
@@ -31,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
         model.start(launch)
         model.openLink(pairLinkOf(intent))
-        chatLinkOf(intent)?.let { model.chatTarget.value = it }
+        chatLinkOf(intent, model.pairingId())?.let { model.chatTarget.value = it }
         intent.data = null
         setContent { ZenroRoot(model, launch) }
     }
@@ -53,12 +52,18 @@ class MainActivity : ComponentActivity() {
         }
 
         model.openLink(pairLinkOf(intent))
-        chatLinkOf(intent)?.let { model.chatTarget.value = it }
+        chatLinkOf(intent, model.pairingId())?.let { model.chatTarget.value = it }
         intent.data = null
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        model.noteInput()
     }
 
     override fun onStart() {
         super.onStart()
+        cancelAttentionChecks(this)
         model.resume()
         askNoticesIfOwed(this) { notices.launch(it) }
     }
@@ -67,8 +72,11 @@ class MainActivity : ComponentActivity() {
         model.suspend()
 
         if (!model.launch.demo) {
-            noteLeft(this, model.inbox.value.cards.any { it.status == CardStatus.WORKING })
-            scheduleAttentionChecks(this)
+            noteLeft(this, chatRunning(model.inbox.value))
+
+            if (shouldScheduleChecks(model.pairedHost() != null, model.launch.demo)) {
+                scheduleAttentionChecks(this)
+            }
         }
 
         super.onStop()
