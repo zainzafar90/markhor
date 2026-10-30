@@ -23,7 +23,7 @@ OUT="$ROOT/target/ios-core/$PLATFORM"
 SWIFT_OUT="$ROOT/apps/ios/Markhor/Generated/markhor_core.swift"
 mkdir -p "$OUT/include" "$(dirname "$SWIFT_OUT")"
 
-if [[ "${MARKHOR_SKIP_CORE:-}" == "1" && -f "$OUT/libmarkhor_mobile.a" && -f "$SWIFT_OUT" ]]; then
+if [[ "${MARKHOR_SKIP_CORE:-${ZENRO_SKIP_CORE:-}}" == "1" && -f "$OUT/libmarkhor_mobile.a" && -f "$SWIFT_OUT" ]]; then
   echo "note: MARKHOR_SKIP_CORE=1, reusing $OUT/libmarkhor_mobile.a"
   exit 0
 fi
