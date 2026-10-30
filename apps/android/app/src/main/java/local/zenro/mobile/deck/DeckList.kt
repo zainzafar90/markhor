@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,15 +26,32 @@ import local.zenro.mobile.design.TextKind
 import local.zenro.mobile.design.ZText
 
 @Composable
-fun DeckList(inbox: InboxSnapshot, nowMs: Long, actions: DeckActions, openId: String? = null, modifier: Modifier = Modifier) {
+fun DeckList(
+    inbox: InboxSnapshot,
+    nowMs: Long,
+    actions: DeckActions,
+    openId: String? = null,
+    modifier: Modifier = Modifier,
+    onCatchUp: () -> Unit = {},
+) {
     val rows = remember(inbox.cards) { deckRows(inbox.cards) }
     var shelfOpen by rememberSaveable { mutableStateOf(false) }
 
+    val state = rememberLazyListState()
+
+    /* a row added above the first card must not push the list down */
+    LaunchedEffect(inbox.away != null) { state.scrollToItem(0) }
+
     LazyColumn(
+        state = state,
         modifier = modifier.navigationBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        inbox.away?.let { away ->
+            item(key = "away") { DeckAwayRow(away, onCatchUp) }
+        }
+
         items(rows, key = { it.key }) { row ->
             when (row) {
                 is DeckRow.Header -> DeckSectionHeader(row.group.title, row.count)

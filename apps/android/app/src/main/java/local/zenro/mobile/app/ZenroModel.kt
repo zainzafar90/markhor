@@ -10,12 +10,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import local.zenro.mobile.BuildConfig
 import local.zenro.mobile.core.AnswerInput
 import local.zenro.mobile.core.ApprovalDetail
 import local.zenro.mobile.core.ChangeScope
 import local.zenro.mobile.core.ChatHandle
-import local.zenro.mobile.core.ClientConfig
 import local.zenro.mobile.core.ClientListener
 import local.zenro.mobile.core.ConnectionState
 import local.zenro.mobile.core.CoreException
@@ -36,6 +34,7 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     val settings = ZenroSettings(app)
     val chatTarget = MutableStateFlow<String?>(null)
+    val catchUp = CatchUp(chatTarget) { client?.dismissAway() }
     var launch: Launch = Launch.Live
         private set
 
@@ -62,7 +61,7 @@ class ZenroModel(private val app: Application) : ClientListener {
         launch = options
 
         try {
-            client = if (options.demo) ZenroClient.demo(this) else ZenroClient(config(), PairVault(app), this)
+            client = if (options.demo) ZenroClient.demo(this) else ZenroClient(clientConfig(app), PairVault(app), this)
         } catch (error: CoreException) {
             logFailure("start", error)
             startState.value = userText(error)
@@ -78,6 +77,11 @@ class ZenroModel(private val app: Application) : ClientListener {
 
     fun suspend() {
         client?.suspend()
+    }
+
+    /* demo only: pretend a long break */
+    fun demoAway(minutes: UInt) {
+        client?.demoAway(minutes)
     }
 
     /* listener thread is the core's, so hop to main before reading */
@@ -189,12 +193,4 @@ class ZenroModel(private val app: Application) : ClientListener {
             hadPairing = hadPairing || previous.isPaired() || client?.pairedHost() != null
         }
     }
-
-    private fun config() = ClientConfig(
-        userAgent = "Zenro/${versionName()} (Android; Mobile)",
-        cacheDir = app.noBackupFilesDir.path,
-        allowLoopbackHttp = BuildConfig.DEBUG,
-    )
-
-    private fun versionName(): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0"
 }

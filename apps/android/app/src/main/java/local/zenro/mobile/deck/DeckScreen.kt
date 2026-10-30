@@ -54,10 +54,10 @@ fun DeckScreen(model: ZenroModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat
                 }
             },
         ) {
-            if (inbox.cards.isEmpty() && inbox.shelf.isEmpty()) {
+            if (inbox.cards.isEmpty() && inbox.shelf.isEmpty() && inbox.away == null) {
                 DeckEmpty()
             } else {
-                DeckList(inbox, nowMs, actions, openId)
+                DeckList(inbox, nowMs, actions, openId, onCatchUp = { model.catchUp.start(inbox.away?.stops.orEmpty()) })
             }
         }
     }
