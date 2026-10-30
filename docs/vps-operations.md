@@ -10,7 +10,7 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 | Logs | `journalctl --user -u markhor -f` (follow) · `journalctl --user -u markhor --since "1 hour ago"` · `journalctl --user -u markhor -p warning` (warnings and errors) |
 | Pair a new device | `markhor pair --data-dir ~/.markhor --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
 | Devices | `markhor device list --data-dir ~/.markhor` · `markhor device rename <id> <name> --data-dir ~/.markhor` · `markhor device revoke <id> --data-dir ~/.markhor` |
-| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir ~/.markhor \| ssh zain@markhor '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.markhor'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
+| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir ~/.markhor \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.markhor'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
 | Mark an already-paired hub token as the hub | On the Mac: `~/.local/bin/markhor device hub <id> on --data-dir ~/.markhor` (`<id>` from `device list`); only a hub-marked device token may drive a move on that machine; a phone, a browser and the host token get 403. Run it once on each machine you paired before this change; a move to or from a machine that has not been marked stops and prints this command |
 | Peers | `markhor peer list --data-dir ~/.markhor` · `markhor peer remove mac --data-dir ~/.markhor` |
 | Restart | `systemctl --user restart markhor` (running turns end as "outcome unknown"; nothing is re-sent) |
@@ -106,4 +106,4 @@ markhor-offsite
 age -d -i markhor-backup.key markhor-<time>.db.gz.age | gunzip > markhor-restore.db
 ```
 
-Copy `markhor-restore.db` to the box (`scp markhor-restore.db zain@markhor:`) and follow the restore steps above.
+Copy `markhor-restore.db` to the box (`scp markhor-restore.db zain@zenro:`) and follow the restore steps above.

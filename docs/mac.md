@@ -42,7 +42,7 @@ It binds to `<mac-tailscale-ip>:7420` (`tailscale ip -4`). If no Tailscale addre
 | Binary | `~/.local/bin/markhor` |
 | Web files | `~/.local/share/markhor/web` |
 | Settings | `~/.config/markhor/markhor.env` (mode 600) |
-| Data and token | `~/.markhor` |
+| Data and token | `~/.markhor` (an existing `~/.zenro` is used in place when `~/.markhor` is absent) |
 | launchd agent | `~/Library/LaunchAgents/local.markhor.plist` |
 | Log | `~/Library/Logs/markhor/markhor.log` (the token is never written there) |
 
@@ -65,7 +65,7 @@ address. That address is the link without the `/#token=…` part: `http://100.x.
 deploy/macos/install.sh --peer-origin https://markhor.<tailnet>.ts.net
 ```
 
-On the VPS (`ssh zain@markhor`, `cd ~/markhor`), allow the Mac:
+On the VPS (`ssh zain@zenro`, `cd ~/zenro`), allow the Mac:
 
 ```bash
 deploy/linux/install.sh --peer-origin https://<mac-host>.<tailnet>.ts.net
