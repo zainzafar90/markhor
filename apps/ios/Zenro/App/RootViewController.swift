@@ -67,6 +67,7 @@ final class RootViewController: UISplitViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .r4(\.ground)
+        model.onPairingChange = { [weak self] in self?.dropCatchUp() }
         phoneStack.interactivePopGestureRecognizer?.delegate = self
         Publishers.CombineLatest(model.$connection, model.$pairLink)
             .receive(on: RunLoop.main)
@@ -97,6 +98,7 @@ final class RootViewController: UISplitViewController {
 
         if model.options.selftest {
             ChatRowStoreSelfTest.run()
+            AttentionSelfTest.run()
         }
 
         syncPair(connection: model.connection, link: model.pairLink)

@@ -15,7 +15,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        let window = UIWindow(windowScene: windowScene)
+        let window = ActivityWindow(windowScene: windowScene)
+
+        window.onInput = { [weak self] in self?.model?.noteInput() }
 
         window.overrideUserInterfaceStyle = R4Theme.interfaceStyle
         window.rootViewController = makeRoot()
@@ -34,6 +36,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         cover?.removeFromSuperview()
         cover = nil
+        BackgroundRefresh.cancel()
         model?.resume()
         Task { await AttentionNotices.askIfOwed() }
     }
@@ -51,11 +54,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
-        let running = model?.snapshot.cards.contains { $0.status == .working } ?? false
+        let running = model.map { AttentionNotice.isRunning($0.snapshot) } ?? false
 
         model?.suspend()
         AttentionNotices.noteLeft(chatRunning: running)
-        BackgroundRefresh.schedule()
+
+        if let model, model.connection.isPaired, !model.options.demo {
+            BackgroundRefresh.schedule()
+        }
     }
 
     private var isCoverable: Bool {
@@ -89,7 +95,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func openChat(_ url: URL) {
-        guard let id = url.pathComponents.dropFirst().first, let root = window?.rootViewController as? RootViewController else {
+        guard let model, let root = window?.rootViewController as? RootViewController,
+              let id = AttentionNotice.chatId(in: url, current: model.client.pairingId())
+        else {
             return
         }
 

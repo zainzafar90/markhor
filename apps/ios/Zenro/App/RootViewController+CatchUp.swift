@@ -33,6 +33,16 @@ extension RootViewController {
         model.dismissAway()
     }
 
+    /* the pairing changed: the old walk's chats are not ours any more */
+    func dropCatchUp() {
+        guard catchUp != nil else {
+            return
+        }
+
+        catchUp = nil
+        hideBar()
+    }
+
     private func showBar() {
         guard catchUpBar.superview == nil else {
             return

@@ -17,6 +17,8 @@ final class AppModel: ObservableObject {
     private var seededAsks = false
     private var unpairedByUser = false
     private var hadPairing = false
+    private var pairingId: String?
+    var onPairingChange: (() -> Void)?
 
     init(options: LaunchOptions) throws {
         let listener = CoreListener()
@@ -27,6 +29,7 @@ final class AppModel: ObservableObject {
         snapshot = client.inboxSnapshot()
         usage = client.usageIsland()
         connection = client.connectionState()
+        pairingId = client.pairingId()
         listener.attach(self)
         announceNewAsks()
     }
@@ -42,6 +45,7 @@ final class AppModel: ObservableObject {
             announceNewAsks()
         case .connection:
             setConnection(client.connectionState())
+            notePairing()
         case .usage:
             usage = client.usageIsland()
         }
@@ -57,6 +61,10 @@ final class AppModel: ObservableObject {
 
     func suspend() {
         client.suspend()
+    }
+
+    func noteInput() {
+        client.noteInput()
     }
 
     func dismissAway() {
@@ -100,6 +108,19 @@ final class AppModel: ObservableObject {
             CoreLog.failed("unpair", error)
             return userMessage(for: error)
         }
+    }
+
+    /* a new or ended pairing leaves nothing of the old one on screen */
+    private func notePairing() {
+        let current = client.pairingId()
+
+        guard current != pairingId else {
+            return
+        }
+
+        pairingId = current
+        AttentionNotices.clearAll()
+        onPairingChange?()
     }
 
     private func noteUnpaired(_ error: Error) {
