@@ -7,7 +7,7 @@ use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::parse::{
     SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider,
 };
-use crate::agent_cli::pi_providers::{providers_to_check, read_auth_text};
+use crate::agent_cli::pi_providers::{LIST_MODELS_ARGS, providers_to_check};
 use crate::agent_cli::run::{Ended, run_capped};
 use crate::agent_cli::spec::{CliSpec, StatusReader};
 
@@ -27,7 +27,8 @@ pub async fn check_sign_in(
         };
     }
 
-    let names = providers_to_check(read_auth_text(env).await.as_deref());
+    let listing = listed_models(config, binary, env).await;
+    let names = providers_to_check(listing.as_deref());
     let checks = names.iter().map(|provider| async move {
         match status_text(spec, config, binary, &[provider.as_str()], env).await {
             Some(text) => parse_pi_provider(provider, &text),
@@ -39,6 +40,25 @@ pub async fn check_sign_in(
     });
 
     merge_pi(join_all(checks).await)
+}
+
+/* pi lists only providers it can use */
+async fn listed_models(
+    config: &AgentCliConfig,
+    binary: &Path,
+    env: &[(&str, &Path)],
+) -> Option<String> {
+    let done = run_capped(
+        binary,
+        &LIST_MODELS_ARGS,
+        env,
+        config.probe_limit,
+        STATUS_CAP,
+    )
+    .await
+    .ok()?;
+
+    (done.ended != Ended::TimedOut).then_some(done.text)
 }
 
 fn read_text(reader: StatusReader, text: &str) -> SignIn {
