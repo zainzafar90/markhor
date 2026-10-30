@@ -78,17 +78,22 @@ fn stop_owned(
     }
 }
 
-/* EPERM: only zombies on macOS */
 pub fn group_alive(pgid: libc::pid_t) -> Result<bool, String> {
     /* SAFETY: signal 0 only checks existence */
     if unsafe { libc::killpg(pgid, 0) } == 0 {
+        #[cfg(target_os = "linux")]
+        return crate::process::group_live::group_alive(pgid);
+
+        #[cfg(not(target_os = "linux"))]
         return Ok(true);
     }
 
     let error = io::Error::last_os_error();
 
     match error.raw_os_error() {
-        Some(libc::ESRCH | libc::EPERM) => Ok(false),
+        Some(libc::ESRCH) => Ok(false),
+        #[cfg(target_os = "macos")]
+        Some(libc::EPERM) => Ok(false),
         _ => Err(format!("probe of group {pgid} failed: {error}")),
     }
 }
@@ -120,7 +125,7 @@ pub async fn end_group(group: Option<u32>) -> Result<(), String> {
         return Ok(());
     };
 
-    if !signal_group(pgid, libc::SIGTERM)? {
+    if !group_alive(pgid)? || !signal_group(pgid, libc::SIGTERM)? {
         return Ok(());
     }
 
@@ -135,6 +140,16 @@ pub async fn end_group(group: Option<u32>) -> Result<(), String> {
     }
 
     signal_group(pgid, libc::SIGKILL)?;
+
+    let deadline = tokio::time::Instant::now() + TERM_GRACE;
+
+    while group_alive(pgid)? {
+        if tokio::time::Instant::now() >= deadline {
+            return Err(format!("process group {pgid} did not end after SIGKILL"));
+        }
+
+        tokio::time::sleep(POLL).await;
+    }
 
     Ok(())
 }

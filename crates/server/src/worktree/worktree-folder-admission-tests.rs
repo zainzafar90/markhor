@@ -11,7 +11,7 @@ use markhor_contract::ids::CommandId;
 use crate::adapter_select::Adapters;
 use crate::command::submit::{SubmitContext, submit_command};
 use crate::command::text::text_command;
-use crate::worktree::move_test_world::world;
+use crate::worktree::move_test_world::{git, world};
 
 #[tokio::test]
 async fn unrelated_folder_admission_and_receipt_replay_ignore_other_locks() {
@@ -27,6 +27,9 @@ async fn unrelated_folder_admission_and_receipt_replay_ignore_other_locks() {
     };
     let body = text_command(CommandId::new_v7(), CommandKind::QueueNext, "queued".into());
     let elsewhere = tempfile::tempdir().unwrap();
+
+    git(elsewhere.path(), &["init", "-q"]);
+
     let other = ctx
         .folders
         .acquire_or_busy(elsewhere.path().to_str().unwrap(), Duration::ZERO)

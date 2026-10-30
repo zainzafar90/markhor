@@ -21,12 +21,18 @@ async fn a_shell_that_exits_ends_the_terminal_with_its_exit_code() {
 async fn closing_ends_the_shell_and_its_background_job() {
     let rig = start();
 
-    type_line(&rig.session, "c", 0, "sleep 999 & echo job=$!\n").await;
+    type_line(
+        &rig.session,
+        "c",
+        0,
+        "sleep 999 & printf '\\152ob=%s\\n' \"$!\"\n",
+    )
+    .await;
 
     let text = output_has(&rig.session, "job=").await;
     let job: libc::pid_t = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("job="))
+        .filter_map(|line| line.split_once("job=").map(|(_, digits)| digits.trim()))
         .find_map(|digits| digits.parse().ok())
         .unwrap();
 
@@ -35,8 +41,9 @@ async fn closing_ends_the_shell_and_its_background_job() {
     let end = rig.done.await.unwrap();
 
     tokio::time::sleep(Duration::from_millis(200)).await;
-    /* SAFETY: signal 0 only checks existence */
-    let alive = unsafe { libc::kill(job, 0) == 0 };
+    let alive = crate::process::marker::read_start_marker(job as u32)
+        .unwrap()
+        .is_some();
 
     assert_eq!(end.reason, EndReason::Closed);
     assert!(!alive, "the background job outlived Close");

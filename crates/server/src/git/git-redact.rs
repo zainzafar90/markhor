@@ -1,3 +1,4 @@
+use markhor_contract::credential_prefix::credential_prefix;
 use markhor_contract::stderr_redact::CREDENTIAL_PREFIXES;
 
 /* these start ordinary words, so they need a word start and a long run */
@@ -72,10 +73,7 @@ fn redact_tokens(text: &str) -> String {
 
 /* the length of a token that starts here, else 0 */
 fn token_run(rest: &str, after_word: bool) -> usize {
-    let Some(prefix) = CREDENTIAL_PREFIXES
-        .iter()
-        .find(|prefix| rest.starts_with(**prefix))
-    else {
+    let Some(prefix) = credential_prefix(rest) else {
         return 0;
     };
     let body = &rest[prefix.len()..];
@@ -85,7 +83,7 @@ fn token_run(rest: &str, after_word: bool) -> usize {
 
     let run = prefix.len() + end;
 
-    match WORD_LIKE.contains(prefix) && (after_word || run <= MIN_TOKEN) {
+    match WORD_LIKE.contains(&prefix) && (after_word || run <= MIN_TOKEN) {
         true => 0,
         false => run,
     }

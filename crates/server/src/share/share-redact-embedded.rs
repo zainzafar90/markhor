@@ -1,4 +1,4 @@
-use markhor_contract::stderr_redact::CREDENTIAL_PREFIXES;
+use markhor_contract::credential_prefix::credential_prefix;
 
 const REDACTED: &str = "[redacted]";
 const PARAM_NAMES: [&str; 7] = [
@@ -30,13 +30,8 @@ fn hide_prefixed(line: &str) -> (String, u32) {
         }
 
         let rest = &line[at..];
-        let starts = CREDENTIAL_PREFIXES
-            .iter()
-            .any(|prefix| rest.starts_with(prefix))
-            && !line[..at]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_ascii_alphanumeric());
+        let starts = (at == 0 || !line.as_bytes()[at - 1].is_ascii_alphanumeric())
+            && credential_prefix(rest).is_some();
 
         /* the run is measured only where a prefix starts, so the scan stays linear */
         let run = match starts {

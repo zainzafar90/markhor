@@ -13,22 +13,25 @@ pub struct Facts {
     pub links: u64,
 }
 
-fn kind_of(mode: u32) -> Kind {
-    match mode & u32::from(libc::S_IFMT) {
-        bits if bits == u32::from(libc::S_IFREG) => Kind::File,
-        bits if bits == u32::from(libc::S_IFDIR) => Kind::Folder,
-        bits if bits == u32::from(libc::S_IFLNK) => Kind::Symlink,
+fn kind_of(mode: libc::mode_t) -> Kind {
+    match mode & libc::S_IFMT {
+        libc::S_IFREG => Kind::File,
+        libc::S_IFDIR => Kind::Folder,
+        libc::S_IFLNK => Kind::Symlink,
         _ => Kind::Other,
     }
 }
 
 impl Facts {
     pub fn from_stat(stat: &libc::stat) -> Self {
-        let mode = u32::from(stat.st_mode);
+        #[cfg(target_os = "linux")]
+        let access = stat.st_mode & 0o7777;
+        #[cfg(target_os = "macos")]
+        let access = u32::from(stat.st_mode & 0o7777);
 
         Self {
-            kind: kind_of(mode),
-            access: mode & 0o7777,
+            kind: kind_of(stat.st_mode),
+            access,
             links: u64::from(stat.st_nlink),
         }
     }

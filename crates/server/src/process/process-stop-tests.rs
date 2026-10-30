@@ -4,6 +4,32 @@ use std::os::unix::process::CommandExt;
 
 use super::*;
 
+#[cfg(target_os = "linux")]
+#[test]
+fn an_unreaped_zombie_is_not_a_running_group() {
+    let mut child = std::process::Command::new("true")
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let group = child.id() as libc::pid_t;
+    let mut info = std::mem::MaybeUninit::<libc::siginfo_t>::uninit();
+
+    /* observe exit without reaping our child */
+    let waited = unsafe {
+        libc::waitid(
+            libc::P_PID,
+            child.id(),
+            info.as_mut_ptr(),
+            libc::WEXITED | libc::WNOWAIT,
+        )
+    };
+    let alive = group_alive(group);
+
+    child.wait().unwrap();
+    assert_eq!(waited, 0);
+    assert_eq!(alive, Ok(false));
+}
+
 /* a group that ignores SIGTERM */
 fn stubborn_group() -> (std::process::Child, u32, String) {
     let child = std::process::Command::new("sh")

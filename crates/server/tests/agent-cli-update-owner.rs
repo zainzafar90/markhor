@@ -3,7 +3,6 @@
 mod support;
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
 use support::agent_cli::finished_update;
@@ -34,12 +33,7 @@ fn lingering(version_file: &Path) -> String {
 }
 
 fn alive(pid: &str) -> bool {
-    Command::new("kill")
-        .args(["-0", pid])
-        .output()
-        .unwrap()
-        .status
-        .success()
+    support::process::alive(pid.parse().unwrap())
 }
 
 async fn child_pid(world_dir: &Path) -> String {

@@ -1,6 +1,9 @@
 #[cfg(target_os = "macos")]
 #[path = "process-bsd-info.rs"]
 pub mod bsd_info;
+#[cfg(target_os = "linux")]
+#[path = "process-group-live.rs"]
+mod group_live;
 #[path = "process-group-run.rs"]
 pub mod group_run;
 #[path = "process-leftovers.rs"]

@@ -14,17 +14,17 @@ pub fn redact_text(text: &str, home: &str) -> Redacted {
         .split('\n')
         .map(|line| {
             let (line, found) = redact_counted(line, Slot::Marked);
-            let (line, embedded) = hide_embedded(&line);
 
-            hidden += found + embedded;
+            hidden += found;
 
             if !may_hold_credentials(&line) {
                 return line;
             }
 
+            let (line, embedded) = hide_embedded(&line);
             let bare = redact_url(&line);
 
-            hidden += u32::from(bare != line);
+            hidden += embedded + u32::from(bare != line);
 
             bare
         })

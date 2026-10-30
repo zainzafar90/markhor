@@ -6,6 +6,43 @@ use crate::process::stop::group_alive;
 
 const SH: &str = "/bin/sh";
 
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn a_probe_waits_for_an_updaters_executable_writer() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let binary = dir.path().join("agent");
+
+    std::fs::write(&binary, "#!/bin/sh\necho 1.2.3\n").unwrap();
+    std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let writer = std::fs::OpenOptions::new()
+        .write(true)
+        .open(&binary)
+        .unwrap();
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(100));
+        drop(writer);
+    });
+    let mut text = String::new();
+    let found = super::run_streaming(
+        &binary,
+        &["--version"],
+        &[],
+        Duration::from_secs(2),
+        true,
+        async |_| Ok(()),
+        |_, bytes| text.push_str(&String::from_utf8_lossy(bytes)),
+    )
+    .await;
+
+    release.join().unwrap();
+
+    assert_eq!(found.unwrap(), Ended::Exited(Some(0)));
+    assert_eq!(text, "1.2.3\n");
+}
+
 #[tokio::test]
 async fn stdout_and_stderr_are_both_captured_with_the_exit_code() {
     let script = "echo out; echo err >&2; exit 3";

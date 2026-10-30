@@ -19,7 +19,7 @@ impl Descendant {
     fn alive(&self) -> bool {
         let pid = libc::pid_t::try_from(self.0).unwrap();
 
-        unsafe { libc::kill(pid, 0) == 0 }
+        support::process::alive(pid)
     }
 }
 
