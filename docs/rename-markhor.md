@@ -25,22 +25,42 @@ the bundle id and `applicationId` `local.zenro.mobile`, the Keychain service, th
 the data-folder files (`zenro.sqlite3`, `zenro.lock`, `zenro.backup`), the `zenro/` branch prefix, `refs/zenro/`,
 `.zenro-worktrees`, `.zenro-save-*`, `.zenro-restore-*`, the offsite backup key prefix and the push notice tags.
 
+## Choose the data folder first
+
+The installers pick the data folder once, when they run, and write it into the service (`--data-dir`): `~/.markhor`
+if it exists, otherwise `~/.zenro`. So decide before installing:
+
+- **Keep `~/.zenro`** (simplest): change nothing. Markhor keeps using it.
+- **Rename it**: move it while the old server is stopped and **before** installing (step 2 below).
+
+Never move the folder while a server is running, and never create an empty `~/.markhor` next to a `~/.zenro` you
+still use. After the switch, run `markhor` commands (`pair`, `device`, `peer`) without `--data-dir`, or with the
+folder you chose.
+
 ## Steps (Mac)
 
 1. Stop the old server: `launchctl bootout gui/$(id -u)/local.zenro`.
-2. Build and install: build `target/release/markhor` and `apps/web/dist`, then run `deploy/macos/install.sh`
+2. Only if you chose to rename the folder: `mv ~/.zenro ~/.markhor`.
+3. Build and install: build `target/release/markhor` and `apps/web/dist`, then run `deploy/macos/install.sh`
    (add the flags you used before, or let it copy them from `~/.config/zenro/zenro.env`). It installs
-   `~/.local/bin/markhor` and writes `~/Library/LaunchAgents/local.markhor.plist`.
-3. Data: do nothing to keep `~/.zenro` in use, or move it once with the server stopped: `mv ~/.zenro ~/.markhor`.
+   `~/.local/bin/markhor`, writes `~/Library/LaunchAgents/local.markhor.plist` with the chosen folder, and starts it.
 4. Check: `launchctl print gui/$(id -u)/local.markhor`, then open the pairing link the installer prints.
 5. When happy, remove the old pieces yourself: `rm ~/Library/LaunchAgents/local.zenro.plist ~/.local/bin/zenro`.
 
 ## Steps (VPS)
 
 1. `systemctl --user stop zenro.service zenro-backup.timer` and `systemctl --user disable zenro.service zenro-backup.timer`.
-2. Pull, build, and run `deploy/linux/install.sh` (same flags as before). It installs `markhor.service`,
-   `markhor-backup.timer` and `~/.local/bin/markhor`, and keeps `~/.zenro` as the data folder when `~/.markhor` is absent.
-3. Check `journalctl --user -u markhor -n 50`, then remove the old units from `~/.config/systemd/user`.
+2. Only if you chose to rename the folder: `mv ~/.zenro ~/.markhor`.
+3. Pull, build, and run `deploy/linux/install.sh` (same flags as before). It installs `markhor.service`,
+   `markhor-backup.timer` and `~/.local/bin/markhor` for the chosen folder.
+4. Check `journalctl --user -u markhor -n 50`, then remove the old units from `~/.config/systemd/user`.
+
+## Before you switch
+
+A review on 2026-10-30 found issues that should be fixed first (tracked in `docs/debt.md`, "Rename to Markhor"):
+the Claude MCP server name changed (saved deny rules for `mcp__zenro__…` tools would no longer match), the browser
+key migration can drop an old draft when a new one exists, and some mixed old/new combinations lose detail (new
+clients with an old server, old clients with new preview paths and tokens). Wait for those fixes before switching.
 
 ## Phones and desktop
 

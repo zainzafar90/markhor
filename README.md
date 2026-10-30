@@ -59,7 +59,8 @@ The install restarts Markhor, so running turns end. Check it took: `~/.local/bin
 
 ## Devices
 
-Every paired phone, browser or hub is a device. Add `--data-dir ~/.markhor` to each command (on the Mac, the binary is
+Every paired phone, browser or hub is a device. Commands use the data folder the server uses (`~/.markhor`, or
+`~/.zenro` until it is renamed); pass `--data-dir` only for a different one (on the Mac, the binary is
 `~/.local/bin/markhor`).
 
 | Task | Command |
@@ -71,7 +72,7 @@ Every paired phone, browser or hub is a device. Add `--data-dir ~/.markhor` to e
 | Shell in the browser (off by default) | `markhor device terminal <id> on` · `off` |
 | Mark the hub that drives chat moves | `markhor device hub <id> on` · `off` |
 | Let a device change devices and make pairing links (devices paired by `markhor pair` already are owners; the last owner cannot be turned off) | `markhor device owner <id> on` · `off` |
-| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-ip>:7420 --data-dir ~/.markhor'` |
+| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-ip>:7420'` |
 
 The same list, rename, revoke, shell and hub switches, and one-use pairing links (with a QR code) are in Settings, under Devices paired to this server. Only owner devices can change anything there; other devices see the list read-only. `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
@@ -85,7 +86,7 @@ that server, so pair each phone or browser with both (the Mac at `http://100.88.
 `https://zenro.tailde7922.ts.net`). From the Mac:
 
 ```bash
-ssh zain@zenro '~/.local/bin/markhor pair --data-dir ~/.markhor --host zenro.tailde7922.ts.net:443 --name iphone-zain'
+ssh zain@zenro '~/.local/bin/markhor pair --host zenro.tailde7922.ts.net:443 --name iphone-zain'
 ```
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
