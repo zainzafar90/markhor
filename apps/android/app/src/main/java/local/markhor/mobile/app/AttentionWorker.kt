@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
@@ -56,27 +57,29 @@ fun tellAttention(context: Context, client: MarkhorClient, alerts: List<Attentio
 }
 
 /* its own client: no stream, no cache paint, closed when the run ends */
-class AttentionWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
-    override suspend fun doWork(): Result {
-        val client = try {
-            MarkhorClient(clientConfig(applicationContext), PairVault(applicationContext), Quiet)
-        } catch (error: CoreException) {
-            logFailure("check start", error)
-            return Result.failure()
-        }
-
-        return try {
-            tellAttention(applicationContext, client, client.backgroundCheck())
-            Result.success()
-        } catch (error: CoreException.Unpaired) {
-            clearAttention(applicationContext)
-            cancelAttentionChecks(applicationContext)
-            Result.failure()
-        } catch (error: CoreException) {
-            logFailure("check", error)
-            if (error is CoreException.Offline) Result.retry() else Result.failure()
-        } finally {
-            client.close()
-        }
+suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
+    val client = try {
+        MarkhorClient(clientConfig(context), PairVault(context), Quiet)
+    } catch (error: CoreException) {
+        logFailure("check start", error)
+        return ListenableWorker.Result.failure()
     }
+
+    return try {
+        tellAttention(context, client, client.backgroundCheck())
+        ListenableWorker.Result.success()
+    } catch (error: CoreException.Unpaired) {
+        clearAttention(context)
+        cancelAttentionChecks(context)
+        ListenableWorker.Result.failure()
+    } catch (error: CoreException) {
+        logFailure("check", error)
+        if (error is CoreException.Offline) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
+    } finally {
+        client.close()
+    }
+}
+
+class AttentionWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = runAttentionCheck(applicationContext)
 }

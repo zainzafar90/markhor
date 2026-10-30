@@ -100,6 +100,7 @@ final class RootViewController: UISplitViewController {
             ChatRowStoreSelfTest.run()
             AttentionSelfTest.run()
             NewChatSelfTest.run()
+            LegacyDefaultsSelfTest.run()
         }
 
         syncPair(connection: model.connection, link: model.pairLink)
