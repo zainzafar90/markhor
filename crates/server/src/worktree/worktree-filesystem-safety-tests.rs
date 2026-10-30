@@ -66,7 +66,7 @@ fn env_copy_caps_expanded_files_and_total_bytes() {
 fn roots_replaced_with_filesystem_root_never_manage_descendants() {
     let (dir, project, folder) = folders();
     let configured = dir.path().join("configured");
-    let default = project.join(".zenro-worktrees");
+    let default = project.join(".markhor-worktrees");
 
     std::fs::create_dir_all(&configured).unwrap();
     let stale_roots = vec![std::fs::canonicalize(&configured).unwrap()];
@@ -115,7 +115,7 @@ async fn default_root_resolving_inside_git_is_refused_before_creation() {
         assert!(output.status.success());
     }
 
-    std::os::unix::fs::symlink(project.join(".git"), project.join(".zenro-worktrees")).unwrap();
+    std::os::unix::fs::symlink(project.join(".git"), project.join(".markhor-worktrees")).unwrap();
 
     let result = add_worktree(AddRequest {
         project: &project,

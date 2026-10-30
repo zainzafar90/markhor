@@ -39,7 +39,7 @@ export function addMockWorktree(
     project_id: project.project_id,
     conversation_id: conversationId,
     kind,
-    path: kind === "folder" ? `${project.path}/.zenro-worktrees/${conversationId}` : project.path,
+    path: kind === "folder" ? `${project.path}/.markhor-worktrees/${conversationId}` : project.path,
     branch: options.branch ?? `${prefix}${shortChatId(conversationId)}`,
     base_branch: options.base ?? project.branch,
     base_commit: BASE_COMMIT,

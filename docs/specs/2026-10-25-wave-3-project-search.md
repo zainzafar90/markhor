@@ -1,6 +1,6 @@
 # Wave 3: Project search
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7. Not chat find
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7. Not chat find
 (wave 2, exists) and not the palette's message search.
 
 ## Goal
@@ -20,10 +20,10 @@ Source: T3 toggles and `regexFallbackError` (`ProjectContentSearchDialog.tsx:108
 B4 (Must). Scope:
 - Tracked files plus untracked files that aren't ignored, so `.gitignore` is respected.
 - Binary files are skipped.
-- `.zenro-worktrees` is excluded, and so is `.git`.
+- `.markhor-worktrees` is excluded, and so is `.git`.
 - A non-git folder is searched with the same rules minus gitignore.
 
-Source: Zenro's file list and diff use the same rules (`crates/server/src/files/folder-files-list.rs:17-45`; `crates/server/src/git/git-diff.rs:143-157`). Zeron drops `.git` and symlinked paths (`workspace_files.rs:1489-1494`).
+Source: Markhor's file list and diff use the same rules (`crates/server/src/files/folder-files-list.rs:17-45`; `crates/server/src/git/git-diff.rs:143-157`). Zeron drops `.git` and symlinked paths (`workspace_files.rs:1489-1494`).
 
 B5 (Must). The server runs `git grep` in the chat folder, using `--no-index` for non-git folders. The query is passed as data after `-e` and the path list after `--`, so it can never become an option. Fixed flags: line numbers, column, `-I` (skip binary), and a per-file max count.
 - Output is read with a byte cap of 2 MiB and the process is stopped at the cap.
@@ -31,7 +31,7 @@ B5 (Must). The server runs `git grep` in the chat folder, using `--no-index` for
 - A dropped request kills the process.
 
 The existing runner has no shell, sets the prompt-off env and kills on drop (`crates/server/src/git/git-command.rs:61-78`). But it buffers all stdout with no cap (`git-command.rs:99-123`), so it needs a capped reader.
-Source: Zenro. T3 and Zeron both embed a native `fff` index (`t3code/apps/server/package.json:39`; `comet/crates/engine/src/workspace_search.rs:24-29`). Left out, see below.
+Source: Markhor. T3 and Zeron both embed a native `fff` index (`t3code/apps/server/package.json:39`; `comet/crates/engine/src/workspace_search.rs:24-29`). Left out, see below.
 
 B6 (Must). Typing debounces 150 ms. Only the latest query's answer paints, and an older request still in flight is cancelled.
 Source: T3 debounce 120 ms (`t3code/apps/web/src/state/queries.ts:40-43`). Zeron 80 ms (`command_palette.rs:593-633`).
@@ -46,11 +46,11 @@ Source: T3 opens its right panel at the line (`ProjectContentSearchDialog.tsx:15
 
 B8 (Should). An "in:" path filter (`in: src/ui`) and a "Search reference folders too" toggle.
 
-B9 (Should). The search panel shows the folder and machine it searched ("zenro on vps"). The answer is the same from any device.
+B9 (Should). The search panel shows the folder and machine it searched ("markhor on vps"). The answer is the same from any device.
 
 B10 (Later). Replace across files (the agent does edits), saved searches, and fuzzy file-name search (the palette Files list covers names).
 
-## Zenro today
+## Markhor today
 - There is no content search of files (not found in code). `/v1/search` is message search over FTS5 (`crates/server/src/search/search-read.rs:13-17`). `/conversations/{id}/find` is in-chat find (`crates/server/src/find/find-read.rs:16`).
 - `rg` is neither bundled nor referenced. `git` is already required.
 - The file viewer and its read API are reused (`apps/web/src/files/file-viewer-dialog.tsx`; `crates/server/src/files/folder-file-read.rs`).
@@ -84,7 +84,7 @@ B10 (Later). Replace across files (the agent does edits), saved searches, and fu
 - T3's whole-word is a JS post-filter that needs bigger raw pages (`WorkspaceSearchIndex.ts:257-274,484-487`). Lesson: `git grep -w` does it in one pass.
 
 ## Left out on purpose
-The `fff` index in both references: native code, 25k-entry or 16 MiB caches, a watcher per index, an LRU of 7 indexes, and `malloc_trim` (`workspace_search.rs:33-54,603-677`). `git grep` is already on every machine Zenro runs on. If S26 fails on the 100k repo, the next step is `rg` as an optional tool, not an index.
+The `fff` index in both references: native code, 25k-entry or 16 MiB caches, a watcher per index, an LRU of 7 indexes, and `malloc_trim` (`workspace_search.rs:33-54,603-677`). `git grep` is already on every machine Markhor runs on. If S26 fails on the 100k repo, the next step is `rg` as an optional tool, not an index.
 
 ## Hard constraints
 - User input never reaches a shell or an option position. The query goes after `-e`, and paths go after `--`.
@@ -104,7 +104,7 @@ The `fff` index in both references: native code, 25k-entry or 16 MiB caches, a w
 ## Revision 2026-10-26: capped in-memory index (decision 8 of the wave-3 specs)
 `git grep` failed S26 on 100k files (common word p95 2259 ms, rare word 3758 ms) because the disk scan is the limit. The server now keeps an in-memory index per searched folder. `git grep` stays as the fallback and the way a folder is listed. The goal line above ("keeps no index") and the idle-cost row no longer hold.
 
-- **One index per folder**, built on the first search or a warm call (`POST /conversations/{id}/project-search/warm`, sent when a chat with a project is focused). It lists files with `git ls-files --cached --others --exclude-standard` (a non-git folder: `git grep --no-index --exclude-standard -I -l -e ''`), so ignores, binaries, `.git` and `.zenro-worktrees` follow the same rules. Symlinks and files over 4 MiB are left out; a path through a symlinked folder that leaves the root is never read.
+- **One index per folder**, built on the first search or a warm call (`POST /conversations/{id}/project-search/warm`, sent when a chat with a project is focused). It lists files with `git ls-files --cached --others --exclude-standard` (a non-git folder: `git grep --no-index --exclude-standard -I -l -e ''`), so ignores, binaries, `.git` and `.markhor-worktrees` follow the same rules. Symlinks and files over 4 MiB are left out; a path through a symlinked folder that leaves the root is never read.
 - **Memory:** 128 MiB per index (paths, bookkeeping and text), 256 MiB in total, at most 4 live, least recently used out first, a build in flight is never evicted. Text past an index's budget is not cached: that file is read from disk on each search. A folder idle for 10 min is dropped by a 30 s timer that exists only while an index does.
 - **Freshness (no watcher):** a matching file is re-checked (size and mtime) before it is shown, so a deleted or edited file never shows old text. The file list is refreshed before every search when the folder has at most 5,000 files, and behind the search (single flight) once the index is 5 s old when it has more. A new file in a large folder shows on the search after the refresh.
 - **While building:** a search waits up to 300 ms for a small folder, else `git grep` answers and the reply says `indexing: true`; the dialog shows "· indexing" beside the folder name.

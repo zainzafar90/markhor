@@ -131,11 +131,14 @@ mod tests {
         let args = grep_args(&filtered, Mode::Repo, &[]);
         let tail = &args[position(&args, "--") + 1..];
 
-        assert_eq!(tail, [":(literal):(top)src", ":(exclude).zenro-worktrees"]);
+        assert_eq!(
+            tail,
+            [":(literal):(top)src", ":(exclude).markhor-worktrees"]
+        );
         assert_eq!(
             &grep_args(&request("x"), Mode::Repo, &[])
                 [position(&grep_args(&request("x"), Mode::Repo, &[]), "--") + 1..],
-            [".", ":(exclude).zenro-worktrees"]
+            [".", ":(exclude).markhor-worktrees"]
         );
     }
 

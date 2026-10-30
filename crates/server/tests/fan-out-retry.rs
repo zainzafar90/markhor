@@ -128,7 +128,7 @@ async fn a_worktree_that_cannot_be_made_fails_that_target_and_a_retry_starts_it(
     let project = open_project(&client, &repo).await;
     let targets = [Target::new("fake"), Target::new("fake")];
     let blocker = repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .join(targets[1].chat.to_string());
 
     std::fs::create_dir_all(&blocker).unwrap();

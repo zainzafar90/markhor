@@ -8,7 +8,7 @@ use crate::scripts::store::replace_scripts;
 use crate::store::handle::Store;
 
 pub async fn prepared(dir: &Path) -> (Store, ConversationId) {
-    let store = Store::open(&dir.join("zenro.sqlite3")).await.unwrap();
+    let store = Store::open(&dir.join("markhor.sqlite3")).await.unwrap();
     let project = ProjectId::new_v7();
     let chat = ConversationId::new_v7();
     let root = dir.to_string_lossy().into_owned();

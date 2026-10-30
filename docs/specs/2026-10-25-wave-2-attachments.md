@@ -1,6 +1,6 @@
 # Wave 2: Attachments
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
 Let the user add images and files to a message (paste, drag, pick, screenshot). The agent gets them natively.
@@ -9,13 +9,13 @@ The transcript shows them after reload and on every device.
 ## Behaviours
 
 **B1 Add by paste, drag-drop or picker (Must).** All three work on desktop. Picker works on phone (camera roll, camera, Files).
-Source: T3 `t3code/apps/web/src/components/chat/useComposerAttachmentIntake.ts:233,433` (paste and file intake). Zeron `comet/crates/ui/src/attachments.rs:1-9` (staging). Zenro: none.
+Source: T3 `t3code/apps/web/src/components/chat/useComposerAttachmentIntake.ts:233,433` (paste and file intake). Zeron `comet/crates/ui/src/attachments.rs:1-9` (staging). Markhor: none.
 
 **B2 Staged tiles before send (Must).** Each file shows as a tile with a thumbnail (image) or name and size (file), and a remove button. Send is blocked while any tile is still uploading.
 Source: Zeron `comet/docs/appshots.md` "Presentation and delivery" (docs). T3 `t3code/apps/web/src/components/chat/useComposerAttachmentIntake.ts:57` (docs comment: chips, confirm before removing a referenced image).
 
 **B3 Attachment-only send (Must).** A message with files and no text can be sent. The agent gets a short fixed body such as "See the attached image(s)." so it is never empty.
-Source: Zeron `comet/crates/ui/src/attachments.rs:46-60` (`ATTACHMENT_ONLY_TEXT`). Zenro: `queue_next` rejects empty text, `crates/server/src/command/command-target.rs:24`.
+Source: Zeron `comet/crates/ui/src/attachments.rs:46-60` (`ATTACHMENT_ONLY_TEXT`). Markhor: `queue_next` rejects empty text, `crates/server/src/command/command-target.rs:24`.
 
 **B4 Limits, checked on the client and again on the server (Must).**
 
@@ -28,7 +28,7 @@ Source: Zeron `comet/crates/ui/src/attachments.rs:46-60` (`ATTACHMENT_ONLY_TEXT`
 | One attachment | 24 MiB | Zeron `comet/crates/ui/src/attachments.rs:31` |
 | Message text | 120,000 chars | T3 `t3code/packages/contracts/src/chatAttachment.ts:13` |
 
-Zenro picks: 20 files, 10 MiB per image, 25 MiB per file, 50 MiB per message (Zenro). Over a limit: refuse that file with a visible reason, keep the rest.
+Markhor picks: 20 files, 10 MiB per image, 25 MiB per file, 50 MiB per message (Markhor). Over a limit: refuse that file with a visible reason, keep the rest.
 
 **B5 Types (Must).** Images: PNG, JPEG, GIF, WebP. Any other file type is allowed as a file. T3 allows exactly these four images (`t3code/packages/contracts/src/chatAttachment.ts:18-23`); Claude's adapter accepts the same four (`t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:1843-1848`).
 
@@ -36,26 +36,26 @@ Zenro picks: 20 files, 10 MiB per image, 25 MiB per file, 50 MiB per message (Ze
 Source: T3 `t3code/apps/web/src/lib/imageCompression.ts:15-20,43-50,461-475`. Zeron: not found in code.
 
 **B7 Large paste becomes a file (Should).** Pasted text over a threshold becomes a text-file attachment, so the composer stays fast. Holding a modifier pastes it inline. If it is too big even as a file, show an error and keep the text.
-Source: T3 `t3code/apps/web/src/components/chat/useComposerAttachmentIntake.ts:362-433`. The threshold number was not found (see Not verified). Zenro: pick 20,000 chars, measure.
+Source: T3 `t3code/apps/web/src/components/chat/useComposerAttachmentIntake.ts:362-433`. The threshold number was not found (see Not verified). Markhor: pick 20,000 chars, measure.
 
-**B8 Window and app screenshots, "appshots" (Should).** A global shortcut captures the frontmost app window and stages it as an image tile. Never sends on its own. The user reviews and sends. Optional window text (accessibility) rides as agent context, not as visible message text. Needs a desktop shell. A browser-only Zenro cannot do it.
+**B8 Window and app screenshots, "appshots" (Should).** A global shortcut captures the frontmost app window and stages it as an image tile. Never sends on its own. The user reviews and sends. Optional window text (accessibility) rides as agent context, not as visible message text. Needs a desktop shell. A browser-only Markhor cannot do it.
 Source: Zeron `comet/docs/appshots.md` (docs); `comet/crates/ui/src/appshots.rs:1,55`. T3 "SnapShot" holds accessibility trees: `t3code/packages/contracts/src/chatAttachment.ts:44-71`; the capture UI is `t3code/apps/web/src/routes/settings.snap-shot.tsx`. Capture code in `apps/desktop` was not found.
 
 **B9 Browser-side capture for a remote server (Must if B8 ships).** Capture always happens on the machine the user sits at, then uploads like any file. It is never captured on the server. A server on a VPS cannot see the user's screen.
 Source: T3 issue pingdotgg/t3code#11404 (capture fails through a VPS port tunnel). Zeron: capture is a viewer-side concern, `comet/docs/appshots.md` "Capture and settings belong to the viewer's UI" (docs).
 
 **B10 Server stores the bytes (Must).** The server saves each upload on its own disk and the message holds only a reference (id, name, type, size, image dimensions). Bytes are never inside the command or the event journal. Server owns durability.
-Source: T3 `t3code/apps/server/src/attachmentStore.ts:160-200`, state dir `t3code/apps/server/src/config.ts:134`. Zeron: files stay on the chat's host, none mirrored elsewhere, `comet/crates/engine/src/uploads.rs:1-14`. Zenro: `blobs` table holds text only, `crates/server/src/store/store-schema.rs:105`.
+Source: T3 `t3code/apps/server/src/attachmentStore.ts:160-200`, state dir `t3code/apps/server/src/config.ts:134`. Zeron: files stay on the chat's host, none mirrored elsewhere, `comet/crates/engine/src/uploads.rs:1-14`. Markhor: `blobs` table holds text only, `crates/server/src/store/store-schema.rs:105`.
 
 **B11 Upload is separate from send, in chunks, resumable (Must).** The file goes up first and gets an id. The send then carries ids. A failed or interrupted upload retries from the missing chunk. Unfinished uploads are deleted after 1 hour, unclaimed finished uploads after 24 hours.
-Source: Zeron chunks, retries and 3 in flight, `comet/crates/ui/src/attachments.rs:33-39,455-491`; staged chunks survive restart, `comet/crates/engine/src/uploads.rs:5-9`. T3 `t3code/apps/server/src/attachmentStore.ts:29-30` (24 h pending, 1 h partial). Zenro: none.
+Source: Zeron chunks, retries and 3 in flight, `comet/crates/ui/src/attachments.rs:33-39,455-491`; staged chunks survive restart, `comet/crates/engine/src/uploads.rs:5-9`. T3 `t3code/apps/server/src/attachmentStore.ts:29-30` (24 h pending, 1 h partial). Markhor: none.
 
 **B12 Send stays safe with attachments (Must).** The browser outbox rule holds: a send is never lost and never sent twice. The send record keeps attachment ids, not bytes. Same `command_id` replays to the same result. Fingerprint includes the attachment ids, so the same text with a different file is a conflict, not a replay.
-Source: Zenro `apps/web/src/send/send-record.ts:3-9` (record has only text and model), `crates/contract/src/command.rs:46-76` (fingerprint is text, model, run).
+Source: Markhor `apps/web/src/send/send-record.ts:3-9` (record has only text and model), `crates/contract/src/command.rs:46-76` (fingerprint is text, model, run).
 
 **B13 Native pass-through (Must).** Images go to each agent as real images, not as a path in the text. Other files go as a saved path the agent can open.
 
-| Agent | How Zenro sends the user turn today | Native image input |
+| Agent | How Markhor sends the user turn today | Native image input |
 | --- | --- | --- |
 | Claude Code | stream-json `content` is a string, `crates/adapter-claude/src/wire.rs:155-157` | stream-json takes content blocks (T3 builds them, `t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:1840`) |
 | Codex | `turn/start` input has one text item, `crates/adapter-codex/src/wire.rs:131` | schema has `image` and `localImage` items, `t3code/packages/effect-codex-app-server/src/_generated/schema.gen.ts:28969-28980` |
@@ -65,23 +65,23 @@ Source: Zenro `apps/web/src/send/send-record.ts:3-9` (record has only text and m
 Non-image files: append the saved path as text (T3 pi `t3code/packages/provider-pi/src/server/adapter.ts:2316`, Zeron `comet/crates/ui/src/attachments.rs:110-124`).
 
 **B14 Agent or model cannot take images (Must).** If the chosen model lacks image input, the composer says so before send and offers: remove images, or send them as saved paths. Never drop an image silently. Codex lists input modalities per model (`t3code/packages/effect-codex-app-server/src/_generated/schema.gen.ts:7130`). For the others, treat unknown as "unknown", show a quiet note, and still send.
-Source: Zeron has no such check, not found in code (`rg "supports_image|vision"` found nothing). T3 shows the same gap in pingdotgg/t3code#16144 (OpenCode got only a path, no image). Zenro.
+Source: Zeron has no such check, not found in code (`rg "supports_image|vision"` found nothing). T3 shows the same gap in pingdotgg/t3code#16144 (OpenCode got only a path, no image). Markhor.
 
 **B15 Transcript shows them (Must).** The user message shows image thumbnails (click to open full size) and file chips with name and size. Thumbnails are small server-made copies so scrolling stays smooth. Full image loads only on open.
-Source: Zeron `comet/docs/appshots.md` "Presentation" (docs); image cache `comet/crates/ui/src/attachments.rs:11-15`. Zenro: `apps/web/src/transcript/user-message.tsx` shows text only.
+Source: Zeron `comet/docs/appshots.md` "Presentation" (docs); image cache `comet/crates/ui/src/attachments.rs:11-15`. Markhor: `apps/web/src/transcript/user-message.tsx` shows text only.
 
 **B16 Same view after reload and on another device (Must).** The message block carries the attachment list, so any client rebuilds it. Image URLs need the same auth as the API. No guessable public links.
-Source: Zeron stored refs inside message text and re-read from the host, `comet/crates/ui/src/attachments.rs:6-10` (a text trick; Zenro should use structured data instead). T3 signed short-lived URLs, `chatAttachment`-adjacent `t3code/packages/contracts/src/assets.ts:63-85` (10 min upload URL, `:86`).
+Source: Zeron stored refs inside message text and re-read from the host, `comet/crates/ui/src/attachments.rs:6-10` (a text trick; Markhor should use structured data instead). T3 signed short-lived URLs, `chatAttachment`-adjacent `t3code/packages/contracts/src/assets.ts:63-85` (10 min upload URL, `:86`).
 
-**B17 History import (Should).** Opening an old agent session that holds images shows them as "image (not available)" tiles rather than nothing or an error. Zenro.
+**B17 History import (Should).** Opening an old agent session that holds images shows them as "image (not available)" tiles rather than nothing or an error. Markhor.
 
-**B18 Draft keeps attachments (Should).** Switching chats or reloading keeps staged tiles as long as their uploads finished. Source: Zeron `comet/crates/ui/src/attachments.rs:62-72` (restore for edit); T3 stash is server-authoritative work in progress, pingdotgg/t3code#7626. Zenro: `apps/web/src/composer/composer-draft.ts` stores text only.
+**B18 Draft keeps attachments (Should).** Switching chats or reloading keeps staged tiles as long as their uploads finished. Source: Zeron `comet/crates/ui/src/attachments.rs:62-72` (restore for edit); T3 stash is server-authoritative work in progress, pingdotgg/t3code#7626. Markhor: `apps/web/src/composer/composer-draft.ts` stores text only.
 
-**B19 Remove and delete (Should).** Removing a tile before send deletes the upload. Deleting a chat deletes its attachments. Source: T3 `t3code/apps/server/src/assets/AttachmentUpload.ts:224` (`deletePendingAttachment`). Zenro: worktree/conversation delete code does not touch files.
+**B19 Remove and delete (Should).** Removing a tile before send deletes the upload. Deleting a chat deletes its attachments. Source: T3 `t3code/apps/server/src/assets/AttachmentUpload.ts:224` (`deletePendingAttachment`). Markhor: worktree/conversation delete code does not touch files.
 
 **B20 Accessibility (Must).** Tiles have names, remove buttons have labels, drop zone has a keyboard path (the picker button). Zeron lists focus and accessible names for its setup controls, `comet/docs/appshots.md` (docs).
 
-## Zenro today
+## Markhor today
 - Text only. Composer files: `apps/web/src/composer/composer.tsx`, `composer-send.ts` (`sendChatMessage(session, store, text, model)`), `composer-draft.ts`. No paste, drop or file input in the composer.
 - Outbox record is `{command_id, conversation_id, kind, text, model}`, strict reader rejects extra fields: `apps/web/src/send/send-record.ts:3-34`.
 - Contract: `SubmitCommand` has `text` and `settings.model` only, `deny_unknown_fields`: `crates/contract/src/command.rs:30-43`. User block is `UserText {text, status, recovery}`: `crates/contract/src/block.rs:36-40`.
@@ -159,7 +159,7 @@ Source: Zeron stored refs inside message text and re-read from the host, `comet/
 ## Not verified
 - T3 and Zeron paste-to-file threshold numbers (T3 `pastedTextDisposition` body not read).
 - T3 desktop window-capture code in `apps/desktop` (not found); only the web settings route and contract types were seen.
-- Whether stream-json for Claude Code, Codex `turn/start` and OpenCode `/prompt` in the version Zenro runs accept image blocks. T3 code and a Codex schema suggest yes; no live check was run.
-- Whether Zenro's HTTP layer has a body-size cap that would block uploads (no setting found by search).
+- Whether stream-json for Claude Code, Codex `turn/start` and OpenCode `/prompt` in the version Markhor runs accept image blocks. T3 code and a Codex schema suggest yes; no live check was run.
+- Whether Markhor's HTTP layer has a body-size cap that would block uploads (no setting found by search).
 - OpenCode and pi model image support flags (T3 sends images regardless; Codex alone exposes modalities).
 - GitHub search API was rate limited; issues came from `gh issue list --search`, top results only. Zeron `comet` issues were not searched beyond "attachment".

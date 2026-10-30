@@ -29,7 +29,6 @@ fail() { echo "install: $*" >&2; exit 1; }
 command -v systemctl >/dev/null || fail "systemd is required"
 # shellcheck source=deploy/linux/install-env.sh
 . "$(dirname "$0")/install-env.sh"
-refuse_old_units
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
@@ -58,11 +57,10 @@ bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 unit_dir="$HOME/.config/systemd/user"
-legacy_env="$HOME/.config/zenro/zenro.env"
 
 env_file="$config_dir/markhor.env"
 pinned="$(setting "$(cat "$env_file" 2>/dev/null || true)" MARKHOR_DATA_DIR)"
-choose_data_dir "$pinned"
+data_dir="${pinned:-$HOME/.markhor}"
 
 install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
@@ -77,12 +75,9 @@ rm -rf "$share_dir/web.old"
 mv "$share_dir/web.new" "$share_dir/web"
 rm -rf "$share_dir/web.old"
 
-env_source="$env_file"
-[[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
-
-if [[ -f "$env_source" ]]; then
-  settings="$(sed 's/^ZENRO_/MARKHOR_/' "$env_source")"
-  echo "kept existing $env_source (flags you pass replace their line)"
+if [[ -f "$env_file" ]]; then
+  settings="$(cat "$env_file")"
+  echo "kept existing $env_file (flags you pass replace their line)"
   [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
   [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
   [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"

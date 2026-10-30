@@ -11,7 +11,7 @@ use rusqlite::Connection;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;
 
-const DATABASE: &str = "zenro.sqlite3";
+const DATABASE: &str = "markhor.sqlite3";
 
 fn refused(conn: &Connection, sql: &str, reason: &str) {
     let error = conn.execute_batch(sql).expect_err(sql).to_string();

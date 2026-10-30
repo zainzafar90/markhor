@@ -111,7 +111,7 @@ fn write_v1_database(path: &std::path::Path) {
 async fn a_v1_database_migrates_harness_session_journal_and_search() {
     let dir = tempfile::tempdir().unwrap();
 
-    write_v1_database(&dir.path().join("zenro.sqlite3"));
+    write_v1_database(&dir.path().join("markhor.sqlite3"));
 
     let adapter = FakeAdapter::new(Barriers::new());
     let server = TestServer::start(dir.path(), adapter.clone());
@@ -157,7 +157,7 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
     assert_eq!(found.hits.len(), 2, "new blocks are indexed too");
     server.stop();
 
-    let conn = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let conn = Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
     let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)

@@ -1,4 +1,4 @@
-# Zenro wave 1 contract
+# Markhor wave 1 contract
 
 Status: **draft.** Zain asked for an overnight build before reviewing it, so every *call* below is open to change.
 Code rules: [ENGINEERING.md](../../../ENGINEERING.md). The old plan's PROTOCOL.md and RECOVERY.md are background; this file wins.
@@ -24,7 +24,7 @@ an auto-resend after an unclear outcome; a stuck "working" state with no way out
 | Piece | Path | Owner session | Builds against |
 |---|---|---|---|
 | Contract | `crates/contract` | this session (integrator) | — |
-| Server core | `crates/server` (binary `zenro`) | session S1 | contract + fake adapter |
+| Server core | `crates/server` (binary `markhor`) | session S1 | contract + fake adapter |
 | Claude adapter | `crates/adapter-claude` | session S2 | contract only |
 | Web UI | `apps/web` | session S3 | contract fixtures + mock client |
 
@@ -58,7 +58,7 @@ so drift fails a test on either side. TypeScript types are written by hand next 
 | `POST /v1/conversations/{id}/commands` | below | Send or interrupt |
 | `POST /v1/conversations/{id}/queue/resume` | `{}` | Resumes a paused queue; no-op if active |
 | `POST /v1/commands/{command_id}/resolve` | `action: cancel \| mark_done` | `cancel` for `queued` or `dispatch_unknown`; `mark_done` for `dispatch_unknown` only |
-| `POST /v1/commands/{command_id}/send-again` | empty body | reply `{ command_id, environment_id }`: the new command, id derived from the original (`zenro-send-again` after dispatch_unknown, `zenro-retry-failed` after a failed or interrupted run); one transaction cancels an unknown original, carries its files and submits; repeats return the same id; any other status is 400 |
+| `POST /v1/commands/{command_id}/send-again` | empty body | reply `{ command_id, environment_id }`: the new command, id derived from the original (`markhor-send-again` after dispatch_unknown, `markhor-retry-failed` after a failed or interrupted run); one transaction cancels an unknown original, carries its files and submits; repeats return the same id; any other status is 400 |
 | `POST /v1/conversations/{id}/commands/{command_id}/abandon` | empty body | reply `{ outcome: abandoned }` (that id is refused for good, 409 `command_id_conflict`) or `{ outcome: exists, status }` (a receipt exists; nothing changes) |
 
 New conversations only; wave 1 never imports an existing Claude session. `cwd` must be an existing
@@ -74,7 +74,7 @@ absolute directory; without it the server makes `<data_dir>/scratch/{conversatio
 
 - `kind`: wave 1 accepts `queue_next` and `interrupt` (`interrupt` adds `expected_run_id`). `steer` returns 422 `unsupported`.
 - `settings.model`: `null` means "use the conversation default".
-- Fingerprint = SHA-256 of the canonical JSON `["zenro.cmd.v1", conversation_id, kind, text, model, expected_run_id]`. Text bytes as sent.
+- Fingerprint = SHA-256 of the canonical JSON `["markhor.cmd.v1", conversation_id, kind, text, model, expected_run_id]`. Text bytes as sent.
 
 Replies (always JSON, always include `environment_id`):
 
@@ -175,4 +175,4 @@ Events carry `block_id`, so the client folds `run.*` events into blocks exactly 
 ## Runtime
 
 Adapter boundary, dispatch order, access and the wave 1 gates are in the
-[runtime design](2026-10-24-zenro-runtime-design.md).
+[runtime design](2026-10-24-markhor-runtime-design.md).

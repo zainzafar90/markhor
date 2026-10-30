@@ -1,37 +1,37 @@
 # Wave 2: Tauri desktop shell
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
-A small Mac app around the existing Zenro web UI: its own window, a menu bar item, shortcuts. It connects to a Zenro server that is already running (Mac launchd agent or the VPS) and only starts one itself when none exists. It adds no new product features.
+A small Mac app around the existing Markhor web UI: its own window, a menu bar item, shortcuts. It connects to a Markhor server that is already running (Mac launchd agent or the VPS) and only starts one itself when none exists. It adds no new product features.
 
 ## Behaviours
 1. **Window loads the web UI from a server. Must.** The app shows the same `apps/web` build the browser gets. No second UI.
-   Source: T3 opens a window on its own backend (t3code/apps/desktop/src/app/DesktopApp.ts:335-350). Zenro: apps/web served by the server (`--web-dir`, crates/server/src/serve-cli.rs:65).
+   Source: T3 opens a window on its own backend (t3code/apps/desktop/src/app/DesktopApp.ts:335-350). Markhor: apps/web served by the server (`--web-dir`, crates/server/src/serve-cli.rs:65).
 2. **Prefer an existing server. Must.** On launch, try the saved servers (Mac `127.0.0.1:7420`, VPS). Use the first that answers. Start a bundled server only if the Mac one is absent AND the user allowed it (B4).
-   Source: T3 always spawns its own backend (t3code/apps/desktop/src/backend/DesktopBackendManager.ts:436). Zeron not found in code. Zenro: launchd agent (deploy/macos/zenro-plist.sh:22-26, docs/mac.md).
+   Source: T3 always spawns its own backend (t3code/apps/desktop/src/backend/DesktopBackendManager.ts:436). Zeron not found in code. Markhor: launchd agent (deploy/macos/markhor-plist.sh:22-26, docs/mac.md).
 3. **Never kill what it did not start. Must.** Quit, crash and update must not stop a launchd server, a VPS, or any running agent turn. Only a server this app spawned may be stopped, and it is stopped with SIGTERM so boot recovery stays clean.
-   Source: T3 stops its backends on quit (t3code/apps/desktop/src/app/DesktopApp.ts:342-346); T3 users lost agents this way (pingdotgg/t3code#12930). Zenro: SIGTERM handled, runs marked at next boot (crates/server/src/main.rs:51-60, crates/server/src/server-running.rs:34).
-4. **Own server is opt-in, detached. Should.** If no server exists, offer "Start Zenro here". The server it starts keeps running after the app quits (same data dir `~/.zenro`, same lock). Better path: offer to install the launchd agent (docs/mac.md) so there is one way to run it.
-   Source: Zenro data-dir flock, one server per dir (crates/server/src/store/store-lock.rs:4-20).
-5. **Port taken. Must.** Port 7420 busy and answers as Zenro: attach to it. Busy and not Zenro: say so, name the port, let the user pick another. Never kill the holder.
-   Source: Zenro bind error is explicit (crates/server/src/server-start.rs:50-54 `StartError::Bind`). T3 not found in code for port conflicts.
+   Source: T3 stops its backends on quit (t3code/apps/desktop/src/app/DesktopApp.ts:342-346); T3 users lost agents this way (pingdotgg/t3code#12930). Markhor: SIGTERM handled, runs marked at next boot (crates/server/src/main.rs:51-60, crates/server/src/server-running.rs:34).
+4. **Own server is opt-in, detached. Should.** If no server exists, offer "Start Markhor here". The server it starts keeps running after the app quits (same data dir `~/.markhor`, same lock). Better path: offer to install the launchd agent (docs/mac.md) so there is one way to run it.
+   Source: Markhor data-dir flock, one server per dir (crates/server/src/store/store-lock.rs:4-20).
+5. **Port taken. Must.** Port 7420 busy and answers as Markhor: attach to it. Busy and not Markhor: say so, name the port, let the user pick another. Never kill the holder.
+   Source: Markhor bind error is explicit (crates/server/src/server-start.rs:50-54 `StartError::Bind`). T3 not found in code for port conflicts.
 6. **Server crash while open. Must.** Show the existing offline notice, retry with backoff (first retry within 1 s, cap 10 s). If this app started the server, restart it; if launchd owns it, only wait (launchd already restarts it, throttle 5 s).
-   Source: T3 backoff 500 ms to 10 s (t3code/apps/desktop/src/backend/DesktopBackendManager.ts:34-35,283). Zenro: `ConnectionNotice` (apps/web/src/connection/connection-status.tsx:30-45), KeepAlive (deploy/macos/zenro-plist.sh:22-26).
-7. **Menu bar item. Must.** Shows state: connected, needs you (permission or question waiting), offline. Menu: Open Zenro, active runs count, Server: <name>, Quit. Icon changes when something needs the user. It is the desktop twin of the attention favicon.
-   Source: T3 has a dock badge count, no tray in code (t3code/apps/desktop/src/ipc/methods/notificationBadge.ts:32-41). T3 asked for a tray, closed (pingdotgg/t3code#5511). Zeron: tray not found in code. Zenro: apps/web/src/shell/use-attention-favicon.ts:6-18.
+   Source: T3 backoff 500 ms to 10 s (t3code/apps/desktop/src/backend/DesktopBackendManager.ts:34-35,283). Markhor: `ConnectionNotice` (apps/web/src/connection/connection-status.tsx:30-45), KeepAlive (deploy/macos/markhor-plist.sh:22-26).
+7. **Menu bar item. Must.** Shows state: connected, needs you (permission or question waiting), offline. Menu: Open Markhor, active runs count, Server: <name>, Quit. Icon changes when something needs the user. It is the desktop twin of the attention favicon.
+   Source: T3 has a dock badge count, no tray in code (t3code/apps/desktop/src/ipc/methods/notificationBadge.ts:32-41). T3 asked for a tray, closed (pingdotgg/t3code#5511). Zeron: tray not found in code. Markhor: apps/web/src/shell/use-attention-favicon.ts:6-18.
 8. **Close hides, Quit quits. Must.** Closing the window keeps the app and menu bar item alive (Cmd+W closes the window, never the app). Cmd+Q quits. If the app spawned the server and runs are active, ask first.
-   Source: T3 quit by accident killed agents (pingdotgg/t3code#12930, #10161, #10697). T3 has a hold-to-quit guard (t3code/apps/desktop/src/window/QuitHold.ts:5-6). Zenro: nothing.
+   Source: T3 quit by accident killed agents (pingdotgg/t3code#12930, #10161, #10697). T3 has a hold-to-quit guard (t3code/apps/desktop/src/window/QuitHold.ts:5-6). Markhor: nothing.
 9. **Global shortcut. Should.** One user-set key combo brings the window forward and focuses the composer. Tell the user if the combo is taken. Default off.
    Source: T3 probes availability before registering (t3code/apps/desktop/src/snapShot/DesktopSnapShot.ts:725-733). Zeron registers one global hotkey on Mac (comet/crates/ui/src/appshots/macos.rs:116, comet/crates/ui/src/appshots/shortcut.rs:137).
 10. **App shortcuts and menu. Must.** Standard Mac menu (About, Settings, Edit with copy/paste, View with zoom, Window). The web app's own shortcuts (palette, new chat, switch) work unchanged inside the window.
-    Source: T3 menu (t3code/apps/desktop/src/window/DesktopApplicationMenu.ts). Zenro: palette shortcuts in apps/web/src/palette.
+    Source: T3 menu (t3code/apps/desktop/src/window/DesktopApplicationMenu.ts). Markhor: palette shortcuts in apps/web/src/palette.
 11. **Single instance. Must.** A second launch focuses the first window and passes the link or chat to it.
     Source: T3 (t3code/apps/desktop/src/app/DesktopClerk.ts:109-120). Zeron: not found in code (a data-dir lock exists, comet/apps/zeron/src/auth_cli.rs:231).
 12. **Two windows. Should.** "New window" opens a second window on the same server and the same token. Each keeps its own chat. Sync already handles two clients.
-    Source: Zenro two-device sync (docs/roadmap.md:9).
-13. **Deep link. Should.** `zenro://chat/<id>` and the pair link open the right server and chat. Unknown or malformed links are ignored with a visible message.
-    Source: T3 registers a protocol (t3code/apps/desktop/src/electron/ElectronApp.ts:63, t3code/apps/desktop/src/app/DesktopLinuxUrlHandler.ts:124). Zeron: not found in code. Zenro pair link: crates/server/src/access/pair-url.rs.
+    Source: Markhor two-device sync (docs/roadmap.md:9).
+13. **Deep link. Should.** `markhor://chat/<id>` and the pair link open the right server and chat. Unknown or malformed links are ignored with a visible message.
+    Source: T3 registers a protocol (t3code/apps/desktop/src/electron/ElectronApp.ts:63, t3code/apps/desktop/src/app/DesktopLinuxUrlHandler.ts:124). Zeron: not found in code. Markhor pair link: crates/server/src/access/pair-url.rs.
 14. **Native notification on "needs you". Should.** When the window is not focused and a run needs approval or an answer, post one macOS notification; clicking it opens that chat. No notification while focused.
     Source: Zeron posts and handles clicks (comet/crates/notify/src/lib.rs:62-72). T3 clears badge when focused (t3code/apps/desktop/src/ipc/methods/notificationBadge.ts:28).
 15. **Launch at login. Later.** Off by default. Not needed while launchd runs the server.
@@ -41,13 +41,13 @@ A small Mac app around the existing Zenro web UI: its own window, a menu bar ite
 17. **Update. Later.** First release: manual download. Later: signed update check.
     Source: T3 uses electron-updater (t3code/apps/desktop/src/electron/ElectronUpdater.ts:7). Zeron: sha256 manifest (comet/crates/update/src/lib.rs:1-12).
 18. **Sleep and wake. Must.** On wake, the connection is rechecked within 2 s and the UI resumes from its last event with no reload; missed events replay. A VPS or Mac server that slept shows offline, then recovers.
-    Source: Zenro replay on reconnect (apps/web/src/sync/sync-session.ts); bench S5 offline.
+    Source: Markhor replay on reconnect (apps/web/src/sync/sync-session.ts); bench S5 offline.
 19. **Credentials in the Keychain. Must (needs Zain's OK).** The shell stores each server's token in the macOS Keychain, not in a file or WebView storage another app can read. See Hard constraints.
     Source: web today keeps it in localStorage (apps/web/src/auth/auth-token.ts:1-12). Server file is mode 600 and refused otherwise (crates/server/src/access/access-token.rs:51,79). T3 has secret storage for Linux (t3code/apps/desktop/src/linuxSecretStorage.ts).
 
-## Zenro today
-- Server: `zenro serve`, default bind `127.0.0.1:7420`, data in `~/.zenro`, token file, pair link `http://host:7420/#token=...` (crates/server/src/serve-cli.rs:32-35; docs/mac.md).
-- launchd agent `local.zenro`, RunAtLoad, KeepAlive on failure (deploy/macos/zenro-plist.sh:22-26). The Mac server binds the Tailscale address, not loopback (docs/mac.md).
+## Markhor today
+- Server: `markhor serve`, default bind `127.0.0.1:7420`, data in `~/.markhor`, token file, pair link `http://host:7420/#token=...` (crates/server/src/serve-cli.rs:32-35; docs/mac.md).
+- launchd agent `local.markhor`, RunAtLoad, KeepAlive on failure (deploy/macos/markhor-plist.sh:22-26). The Mac server binds the Tailscale address, not loopback (docs/mac.md).
 - Web reads `#token=` from the link and keeps it in localStorage (apps/web/src/auth/auth-token.ts:20-30). Connection state is `connecting | connected | reconnecting | offline` (apps/web/src/sync/sync-session.ts:11).
 - Attention signal: favicon swap only (apps/web/src/shell/use-attention-favicon.ts).
 - Missing: everything desktop. No `tauri` code, no `apps/desktop`. `docs/roadmap.md:35` lists a native GPUI client as optional; this shell is the cheaper step.
@@ -99,13 +99,13 @@ Baselines: cold open S6 70 ms, S1 90 ms (docs/perf/2026-10-25-full.md:27,43). No
 ## Acceptance checklist
 - [ ] Launch with the launchd server running: no new server starts, UI loads (B1, B2).
 - [ ] Quit the app: `launchctl print` shows the agent still running, an active run keeps going (B3).
-- [ ] Occupy 7420 with a non-Zenro listener: clear message, nothing killed (B5).
+- [ ] Occupy 7420 with a non-Markhor listener: clear message, nothing killed (B5).
 - [ ] Kill the server: offline notice, reconnect after restart, no reload (B6).
 - [ ] Menu bar icon changes on a pending approval and clears after answering (B7).
 - [ ] Cmd+W keeps the app; Cmd+Q asks when it owns a server with active runs (B8).
 - [ ] Global shortcut focuses the composer; a taken combo shows an error (B9).
 - [ ] Second launch focuses the first window (B11); two windows stay in sync (B12).
-- [ ] `zenro://` link opens the right chat; a bad link does nothing harmful (B13).
+- [ ] `markhor://` link opens the right chat; a bad link does nothing harmful (B13).
 - [ ] Unfocused window gets one notification per needs-you; click opens the chat (B14).
 - [ ] Sleep the Mac 5 minutes, wake: UI is live within 2 s (B18).
 - [ ] No token in any readable file, URL or log (B19; after Zain's OK).

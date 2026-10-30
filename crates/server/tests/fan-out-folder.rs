@@ -59,7 +59,7 @@ async fn ask_mode_targets_share_the_project_folder_without_a_worktree() {
         assert_eq!(chat["permission_mode"], "ask");
     }
 
-    assert!(!repo.join(".zenro-worktrees").exists());
+    assert!(!repo.join(".markhor-worktrees").exists());
     server.stop();
 }
 

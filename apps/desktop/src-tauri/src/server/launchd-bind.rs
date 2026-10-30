@@ -6,10 +6,7 @@ use std::time::Duration;
 use crate::server::timed::stdout_within;
 use crate::shell::settings::home;
 
-const PLISTS: [&str; 2] = [
-    "Library/LaunchAgents/local.markhor.plist",
-    "Library/LaunchAgents/local.zenro.plist",
-];
+const PLIST: &str = "Library/LaunchAgents/local.markhor.plist";
 const PLUTIL_LIMIT: Duration = Duration::from_secs(2);
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
 
@@ -22,10 +19,7 @@ pub fn launchd_plist() -> Option<PathBuf> {
 }
 
 fn first_plist(home: &Path) -> Option<PathBuf> {
-    PLISTS
-        .iter()
-        .map(|plist| home.join(plist))
-        .find(|path| path.is_file())
+    Some(home.join(PLIST)).filter(|path| path.is_file())
 }
 
 /* ProgramArguments only; env may hold secrets */
@@ -89,16 +83,14 @@ mod tests {
     }
 
     #[test]
-    fn the_markhor_agent_is_preferred_and_the_zenro_one_still_found() {
-        let both = agents_home("both", &["local.zenro.plist", "local.markhor.plist"]);
-        let old = agents_home("old", &["local.zenro.plist"]);
+    fn the_markhor_agent_is_found_when_present() {
+        let found = agents_home("found", &["local.markhor.plist"]);
         let none = agents_home("none", &[]);
 
-        assert!(first_plist(&both).unwrap().ends_with("local.markhor.plist"));
-        assert!(first_plist(&old).unwrap().ends_with("local.zenro.plist"));
+        assert!(first_plist(&found).unwrap().ends_with("local.markhor.plist"));
         assert!(first_plist(&none).is_none());
 
-        for home in [both, old, none] {
+        for home in [found, none] {
             std::fs::remove_dir_all(home).unwrap();
         }
     }

@@ -1,7 +1,7 @@
 use std::fs::{File, OpenOptions, TryLockError};
 use std::path::Path;
 
-const LOCK_FILE: &str = "zenro.lock";
+const LOCK_FILE: &str = "markhor.lock";
 
 /* flock; OS releases it when the process dies */
 pub struct DataDirLock {

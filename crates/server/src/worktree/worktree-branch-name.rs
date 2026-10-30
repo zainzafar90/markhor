@@ -2,7 +2,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::op_error::OpError;
 
-pub const DEFAULT_PREFIX: &str = "zenro/";
+pub const DEFAULT_PREFIX: &str = "markhor/";
 const MAX_SLUG: usize = 40;
 
 /* git's ref-name rules, minus the exotic ones */
@@ -78,7 +78,7 @@ mod tests {
 
     #[test]
     fn names_follow_git_ref_rules() {
-        assert!(ref_ok("zenro/fix-login"));
+        assert!(ref_ok("markhor/fix-login"));
         assert!(!ref_ok("a..b"));
         assert!(!ref_ok("has space"));
         assert!(!ref_ok("x.lock"));
@@ -95,7 +95,7 @@ mod tests {
 
     #[test]
     fn collisions_get_a_numbered_suffix() {
-        assert_eq!(with_suffix("zenro/x", 1), "zenro/x");
-        assert_eq!(with_suffix("zenro/x", 2), "zenro/x-2");
+        assert_eq!(with_suffix("markhor/x", 1), "markhor/x");
+        assert_eq!(with_suffix("markhor/x", 2), "markhor/x-2");
     }
 }

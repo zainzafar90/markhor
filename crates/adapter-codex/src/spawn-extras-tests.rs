@@ -68,9 +68,9 @@ fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
     let command = app_server_command(Path::new("codex"), "/", &argv, &tools);
     let env = envs(&command);
 
-    assert!(argv.contains(&"mcp_servers.zenro.url=\"http://127.0.0.1:4455/mcp\"".to_owned()));
+    assert!(argv.contains(&"mcp_servers.markhor.url=\"http://127.0.0.1:4455/mcp\"".to_owned()));
     assert!(
-        argv.contains(&"mcp_servers.zenro.bearer_token_env_var=\"MARKHOR_MCP_TOKEN\"".to_owned())
+        argv.contains(&"mcp_servers.markhor.bearer_token_env_var=\"MARKHOR_MCP_TOKEN\"".to_owned())
     );
     assert!(argv.iter().all(|arg| !arg.contains("zmcp_secret-token")));
     assert!(env.contains(&(
@@ -103,7 +103,7 @@ fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_al
 fn the_tool_timeout_outlasts_the_longest_wait_the_server_allows() {
     let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
     let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
-    let key = "mcp_servers.zenro.tool_timeout_sec=";
+    let key = "mcp_servers.markhor.tool_timeout_sec=";
     let seconds: u64 = on
         .iter()
         .find_map(|arg| arg.strip_prefix(key))

@@ -19,7 +19,7 @@ fn inner_link(text: &str) -> Result<String, CoreError> {
 
     let lower = trimmed.to_ascii_lowercase();
 
-    if !(lower.starts_with("markhor://") || lower.starts_with("zenro://")) {
+    if !lower.starts_with("markhor://") {
         return Ok(trimmed.to_owned());
     }
 
@@ -90,15 +90,6 @@ mod tests {
     #[test]
     fn the_deep_link_wraps_a_server_link() {
         let wrapped = "markhor://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc";
-        let target = parse(wrapped).unwrap();
-
-        assert_eq!(target.origin, "https://mac.ts.net");
-        assert!(target.carries_credential);
-    }
-
-    #[test]
-    fn the_old_zenro_deep_link_still_wraps_a_server_link() {
-        let wrapped = "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc";
         let target = parse(wrapped).unwrap();
 
         assert_eq!(target.origin, "https://mac.ts.net");

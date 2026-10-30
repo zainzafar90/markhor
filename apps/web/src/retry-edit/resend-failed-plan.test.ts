@@ -11,7 +11,7 @@ import { finishResend } from "./resend-finish.ts";
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
 const ORIGINAL = "01890a5d-ac96-774b-bcce-b302099a8057";
-const DERIVED = "cf02380f-ea2b-8147-b397-3d4bd385a4f8";
+const DERIVED = "638368b8-c50e-80b2-a83d-e30c7bf5a7ab";
 
 function prompt(extra: Partial<UserBlock> = {}): UserBlock {
   return {

@@ -13,7 +13,7 @@ import { WorktreeItemMenu } from "./worktree-item-menu.tsx";
 import { sizeLabel } from "./worktree-size.ts";
 
 export function projectFolderOf(worktree: Pick<WorktreeStatus, "kind" | "path">): string {
-  const marker = worktree.path.indexOf("/.zenro-worktrees/");
+  const marker = worktree.path.indexOf("/.markhor-worktrees/");
 
   return marker === -1 ? worktree.path : worktree.path.slice(0, marker);
 }

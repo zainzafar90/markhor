@@ -89,7 +89,7 @@ fn cost(unit: Unit, plan: &mut UntrackedPlan, size_of: SizeOf) -> Option<Costed>
         return None;
     };
 
-    if path.starts_with(".zenro-worktrees/") {
+    if path.starts_with(".markhor-worktrees/") {
         return None;
     }
 

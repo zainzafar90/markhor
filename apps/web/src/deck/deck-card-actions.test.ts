@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { deckCardActions } from "./deck-card-actions.ts";
 
 test("Deck card menu copies the exact local or worktree branch name", () => {
-  for (const branch of ["feature/local", "zenro/worktree"]) {
+  for (const branch of ["feature/local", "markhor/worktree"]) {
     const copied: string[] = [];
     let shelved = 0;
     const items = deckCardActions(

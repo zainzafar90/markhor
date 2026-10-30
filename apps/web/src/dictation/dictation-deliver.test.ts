@@ -73,19 +73,19 @@ function savedDrafts(initial: Record<string, string>, full = false): Map<string,
 }
 
 test("speech with a closed composer lands in the saved draft at the captured spot", () => {
-  const drafts = savedDrafts({ "zenro.draft:chat-a": "fix bug" });
+  const drafts = savedDrafts({ "markhor.draft:chat-a": "fix bug" });
   const note = deliverSpeech({ text: "the", context: context("fix bug", 3) }, null);
 
   assert.equal(note, null);
-  assert.equal(drafts.get("zenro.draft:chat-a"), "fix the bug");
+  assert.equal(drafts.get("markhor.draft:chat-a"), "fix the bug");
 });
 
 test("a saved draft that moved on gets the speech at the end", () => {
-  const drafts = savedDrafts({ "zenro.draft:chat-a": "fix bug now" });
+  const drafts = savedDrafts({ "markhor.draft:chat-a": "fix bug now" });
 
   deliverSpeech({ text: "please", context: context("fix bug", 3) }, null);
 
-  assert.equal(drafts.get("zenro.draft:chat-a"), "fix bug now please");
+  assert.equal(drafts.get("markhor.draft:chat-a"), "fix bug now please");
 });
 
 test("speech for a chat the composer has left goes to that chat's draft", () => {

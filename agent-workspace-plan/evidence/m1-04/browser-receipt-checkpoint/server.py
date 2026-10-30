@@ -8,7 +8,7 @@ import signal
 import subprocess
 from pathlib import Path
 
-repo = Path('/Users/zainzafar/projects/fun/zenro')
+repo = Path('.')
 out = Path(__file__).parent
 dist = repo / 'apps/web/dist'
 assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip() == '60e987577bca301fa6d16fff8599f892820e2135'

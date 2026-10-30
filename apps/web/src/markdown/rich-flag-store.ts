@@ -34,6 +34,6 @@ export function useFlag(store: FlagStore): boolean {
   return useSyncExternalStore(store.subscribe, store.get, store.get);
 }
 
-export const codeWrapFlag = createFlagStore("zenro.code-wrap", deviceStorage);
+export const codeWrapFlag = createFlagStore("markhor.code-wrap", deviceStorage);
 
-export const singleDollarFlag = createFlagStore("zenro.math-single-dollar", deviceStorage);
+export const singleDollarFlag = createFlagStore("markhor.math-single-dollar", deviceStorage);

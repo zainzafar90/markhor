@@ -8,8 +8,8 @@ const worktree: WorktreeStatus = {
   worktree_id: "w",
   project_id: "p",
   kind: "folder",
-  path: "/p/.zenro-worktrees/c",
-  branch: "zenro/c",
+  path: "/p/.markhor-worktrees/c",
+  branch: "markhor/c",
   base_branch: "main",
   base_commit: "abc",
   conversation_id: "c",
@@ -24,7 +24,7 @@ const worktree: WorktreeStatus = {
 
 function inputs(patch: Partial<BranchMenuInputs>): BranchMenuInputs {
   return {
-    branch: "zenro/c",
+    branch: "markhor/c",
     worktree,
     inProject: true,
     folderOpenable: true,

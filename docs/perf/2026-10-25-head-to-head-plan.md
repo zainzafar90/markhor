@@ -1,10 +1,10 @@
-# Head-to-head plan: Zenro vs Zeron vs T3 (this Mac)
+# Head-to-head plan: Markhor vs Zeron vs T3 (this Mac)
 
 Same machine, same agent (Claude Code, default model), same prompts, same project copy.
 
 | App | Build | How it runs |
 |---|---|---|
-| Zenro | `main` release build | `zenro serve` on a temp port and data folder + one Chrome window with its own profile |
+| Markhor | `main` release build | `markhor serve` on a temp port and data folder + one Chrome window with its own profile |
 | Zeron | v0.2.122 (`~/explore/bench-apps/zeron/Zeron.app`, checksum matches GitHub) | native GPUI app + its engine process |
 | T3 | v0.1.2 (`~/explore/bench-apps/t3/t3-0.1.2-darwin-arm64/t3`, checksum matches GitHub) | Node server + one Chrome window with its own profile |
 

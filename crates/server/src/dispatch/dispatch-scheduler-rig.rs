@@ -14,7 +14,7 @@ use crate::conversation::create::{Stored, insert};
 
 pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
     let root = tempfile::tempdir().unwrap();
-    let store = Store::open(&root.path().join("zenro.sqlite3"))
+    let store = Store::open(&root.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let adapter = FakeAdapter::new(Barriers::new());

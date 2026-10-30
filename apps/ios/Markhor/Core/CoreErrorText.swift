@@ -30,7 +30,7 @@ extension CoreError {
 }
 
 enum CoreLog {
-    static let logger = Logger(subsystem: "local.zenro.mobile", category: "core")
+    static let logger = Logger(subsystem: "local.markhor.mobile", category: "core")
 
     static func failed(_ call: String, _ error: Error) {
         let code = (error as? CoreError)?.logCode ?? "unknown"

@@ -1,4 +1,4 @@
-# Zenro recovery contract (phase 1)
+# Markhor recovery contract (phase 1)
 
 Status: **approved to build** (roadmap phase 1, 2026-10-24). Adds to the wave 1, runtime, v2 and approvals contracts.
 
@@ -71,7 +71,7 @@ Reconciled = NotStarted { evidence } | Completed { evidence, text? } | Interrupt
 
 ## 4. Rebuildable projections
 
-`zenro rebuild [--data-dir D]` (offline; takes the folder lock) rebuilds blocks, conversation summaries, command
+`markhor rebuild [--data-dir D]` (offline; takes the folder lock) rebuilds blocks, conversation summaries, command
 states, approvals and the search index from the journal plus blobs. Test: after a scripted workload, every page,
 summary and search result is identical before and after a rebuild.
 

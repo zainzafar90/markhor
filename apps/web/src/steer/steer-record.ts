@@ -15,7 +15,7 @@ export type StoredSteer =
   | { kind: "valid"; key: string; record: SteerRecord }
   | { kind: "broken"; key: string; reason: string };
 
-const PREFIX = "zenro.steer.v1:";
+const PREFIX = "markhor.steer.v1:";
 
 export function steerRecordKey(environmentId: string, commandId: string): string {
   return steers.key(environmentId, commandId);

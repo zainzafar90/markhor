@@ -74,7 +74,7 @@ async function fiftyTasks(server: MarkhorServer): Promise<string[]> {
 
 /* the API cannot make a thousand runs within its rate limit */
 function seedRuns(dir: string, tasks: readonly string[]): number {
-  const db = new DatabaseSync(join(dir, "zenro.sqlite3"));
+  const db = new DatabaseSync(join(dir, "markhor.sqlite3"));
   const insert = db.prepare(
     `INSERT INTO schedule_runs (run_id, task_id, due_at, state, created_at, ended_at)
      VALUES (?, ?, ?, 'done', ?, ?)`,

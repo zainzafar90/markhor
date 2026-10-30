@@ -38,7 +38,7 @@ pub async fn fixture(mode: &str) -> Fixture {
     let root = tempfile::tempdir().unwrap();
     let cwd = root.path().join("cwd");
     let log = root.path().join("log");
-    let database = root.path().join("zenro.sqlite3");
+    let database = root.path().join("markhor.sqlite3");
     let fixtures =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../adapter-claude/tests/fixtures");
 

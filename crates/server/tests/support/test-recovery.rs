@@ -22,7 +22,7 @@ pub fn hanging_prompt(outcome: &str, child: bool) -> String {
 }
 
 pub fn database(dir: &Path) -> Connection {
-    Connection::open(dir.join("zenro.sqlite3")).unwrap()
+    Connection::open(dir.join("markhor.sqlite3")).unwrap()
 }
 
 pub fn recorded_group(dir: &Path) -> Option<u32> {

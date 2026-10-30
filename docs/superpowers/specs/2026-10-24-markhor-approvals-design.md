@@ -1,4 +1,4 @@
-# Zenro approvals
+# Markhor approvals
 
 Status: **approved to build** (Zain, 2026-10-24). It adds to the wave 1, runtime and v2 contracts.
 Every *call* here is the integrator's.
@@ -20,7 +20,7 @@ work stalls. Approvals let an agent ask, and let Zain answer from Mac or phone, 
 - Interrupting a run with a pending approval denies it in the agent, then interrupts.
 - A conversation with a pending approval shows as `needs_attention`.
 - Questions to the user (Claude `AskUserQuestion`, OpenCode `question.asked`) are out of scope. The adapter
-  denies them with "Zenro can't answer questions yet", which shows as a failed tool result.
+  denies them with "Markhor can't answer questions yet", which shows as a failed tool result.
 
 ## Adapter boundary (`crates/contract/src/adapter.rs`)
 
@@ -33,7 +33,7 @@ work stalls. Approvals let an agent ask, and let Zain answer from Mac or phone, 
 
 | Agent | Request | Allow | Deny |
 |---|---|---|---|
-| Claude | `--permission-prompt-tool stdio`, then a `can_use_tool` control request | control response allowing it with the original input | control response denying it ("Denied in Zenro") |
+| Claude | `--permission-prompt-tool stdio`, then a `can_use_tool` control request | control response allowing it with the original input | control response denying it ("Denied in Markhor") |
 | Codex | `item/*/requestApproval` server request | `{"decision":"accept"}` | `{"decision":"decline"}` |
 | OpenCode | `permission.asked` event | reply `once` | reply `reject` |
 
@@ -61,5 +61,5 @@ work stalls. Approvals let an agent ask, and let Zain answer from Mac or phone, 
 - A server restart with a pending approval: it becomes `expired`, and the run is not resumed.
 - A silent agent waiting on an approval is not killed by the watchdog.
 - Each adapter: allow, deny, interrupt while pending, and a question auto-denied, all against its fake agent.
-- One live, harmless approval per agent: a command outside your allow-list (like `touch zenro-approval-test`) in a
+- One live, harmless approval per agent: a command outside your allow-list (like `touch markhor-approval-test`) in a
   scratch folder, allowed once.

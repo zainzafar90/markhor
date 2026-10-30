@@ -25,12 +25,6 @@ test("a preview is never framed from the page's own origin where the token lives
   assert.equal(implied.kind, "refused");
 });
 
-test("a ticket from a server that still uses the zenro path is framed", () => {
-  const old = "/__zenro/enter?ticket=0123456789abcdef0123456789abcdef";
-
-  assert.equal(previewFrameUrl(PAGE, { gateway_port: 41233, enter_path: old }).kind, "ok");
-});
-
 test("ports outside the gateway's range are refused", () => {
   for (const gateway_port of [0, 80, 1023, 65536, 1.5, -1]) {
     assert.equal(previewFrameUrl(PAGE, { gateway_port, enter_path: ENTER }).kind, "refused");

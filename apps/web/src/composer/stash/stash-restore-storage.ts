@@ -11,7 +11,7 @@ export type RestoreReceipt = {
 
 /* every receipt of one server's chats */
 export function restoreServerPrefix(environmentKey: string): string {
-  return `zenro.stash.restore.v1:${encodeURIComponent(environmentKey)}:`;
+  return `markhor.stash.restore.v1:${encodeURIComponent(environmentKey)}:`;
 }
 
 function restoreStoragePrefix(environmentKey: string, conversationId: string): string {

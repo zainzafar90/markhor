@@ -3,7 +3,7 @@ MERGE-OK
 **P1 review:** No new P1s found. The dispositions below are for local PR head `2fe073ca`, compared with `origin/main` at `eba58d78`.
 
 1. **CLOSED — Hidden later turns:** In the A → handoff → hidden C scenario, the tail query includes C and stops before it. `crates/server/src/rewind/rewind-fork-tail.rs:17`, `crates/adapter-opencode/src/fork-boundary.rs:29`.
-2. **CLOSED — OpenCode race:** If B arrives between the tail check and native fork, the post-fork read rejects the result before Zenro configures or uses it. This closes the reported race without holding a lock. `crates/adapter-opencode/src/fork-boundary.rs:62`, `crates/adapter-opencode/src/setup.rs:146`.
+2. **CLOSED — OpenCode race:** If B arrives between the tail check and native fork, the post-fork read rejects the result before Markhor configures or uses it. This closes the reported race without holding a lock. `crates/adapter-opencode/src/fork-boundary.rs:62`, `crates/adapter-opencode/src/setup.rs:146`.
 3. **CLOSED — Message ordering:** Non-monotonic IDs now use the successor in history order. `crates/adapter-opencode/src/fork-boundary.rs:21`.
 4. **CLOSED — Old unbounded forks:** An unsent boundaryless fork, including one restored by rebuild, is refused at dispatch with the requested guidance. `crates/server/src/queue/queue-claim.rs:115`, `crates/server/src/rewind/rewind-replay.rs:42`.
 5. **CLOSED — Wrong account:** Forking Work’s turn after switching to Personal now resolves Work’s config directory. `crates/server/src/rewind/rewind-fork-cut.rs:62`.

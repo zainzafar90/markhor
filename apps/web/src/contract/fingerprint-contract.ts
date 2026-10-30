@@ -23,7 +23,7 @@ export async function commandFingerprint(input: FingerprintInput): Promise<strin
   const attachments = input.attachments ?? [];
   const imagesAsFiles = input.images_as_files ?? false;
   const parts: unknown[] = [
-    "zenro.cmd.v1",
+    "markhor.cmd.v1",
     input.conversation_id,
     input.kind,
     input.text,

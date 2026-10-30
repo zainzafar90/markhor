@@ -211,7 +211,7 @@
 				OTHER_LDFLAGS = (
 					"-lmarkhor_mobile",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = local.zenro.mobile;
+				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -244,7 +244,7 @@
 				OTHER_LDFLAGS = (
 					"-lmarkhor_mobile",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = local.zenro.mobile;
+				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

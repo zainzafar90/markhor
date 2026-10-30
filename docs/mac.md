@@ -42,7 +42,7 @@ It binds to `<mac-tailscale-ip>:7420` (`tailscale ip -4`). If no Tailscale addre
 | Binary | `~/.local/bin/markhor` |
 | Web files | `~/.local/share/markhor/web` |
 | Settings | `~/.config/markhor/markhor.env` (mode 600) |
-| Data and token | `<data>`: the folder the installer chose (`~/.markhor`, or `~/.zenro` if that is what you have); `MARKHOR_DATA_DIR` in `markhor.env` names it |
+| Data and token | `<data>`: `~/.markhor` by default; `MARKHOR_DATA_DIR` in `markhor.env` names it |
 | launchd agent | `~/Library/LaunchAgents/local.markhor.plist` |
 | Log | `~/Library/Logs/markhor/markhor.log` (the token is never written there) |
 
@@ -65,7 +65,7 @@ address. That address is the link without the `/#token=…` part: `http://100.x.
 deploy/macos/install.sh --peer-origin https://markhor.<tailnet>.ts.net
 ```
 
-On the VPS (`ssh zain@zenro`, `cd ~/zenro`), allow the Mac:
+On the VPS (`ssh zain@markhor`, `cd ~/markhor`), allow the Mac:
 
 ```bash
 deploy/linux/install.sh --peer-origin https://<mac-host>.<tailnet>.ts.net
@@ -136,14 +136,14 @@ Developer ID.
   window and frees its memory; the menu bar item stays. ⌘Q asks first while runs are active (they keep running).
 - **Shortcuts:** the web app's own ⌘K, ⌘N, ⌘1–9 work unchanged. New window is ⇧⌘N. Zoom ⌘= ⌘- ⌘0.
 - **Links:** `markhor://chat/<id>` opens that chat. Other links open in your browser.
-- **Settings** (⌘, opens the file): `~/Library/Application Support/local.zenro.desktop/desktop-settings.json`.
+- **Settings** (⌘, opens the file): `~/Library/Application Support/local.markhor.desktop/desktop-settings.json`.
   Keys: `servers` (`name`, `url`), `use_launchd_agent`, `local_server` (`allowed`, `binary`, `web_dir`, `bind`,
   `data_dir`, `harnesses`), `global_shortcut` (for example `"Alt+Shift+Z"`; off when null) and `keychain_tokens`
   (off; see below). Changes apply on the next search (Retry) or launch.
 - **Tokens:** by default the page keeps its token where the browser does (WebView storage), and the app holds a
   copy in memory only to follow the server for the menu bar. `keychain_tokens: true` also stores it in the macOS
-  Keychain (service `local.zenro.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
-- **Logs:** `~/Library/Logs/local.zenro.desktop/desktop.log`; a server the app started logs to
+  Keychain (service `local.markhor.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
+- **Logs:** `~/Library/Logs/local.markhor.desktop/desktop.log`; a server the app started logs to
   `~/Library/Logs/markhor/desktop-server.log`. Tokens are never logged.
 - **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `cd tools/bench && pnpm bench:desktop` re-measures it
   (needs the release app, `target/release/markhor`, `seed-history` and `apps/web/dist`).

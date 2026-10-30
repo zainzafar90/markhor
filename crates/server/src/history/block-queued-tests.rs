@@ -7,7 +7,7 @@ use crate::store::open::open_writer;
 
 fn plan(sql: &str) -> String {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = open_writer(&dir.path().join("zenro.sqlite3")).unwrap();
+    let (conn, _) = open_writer(&dir.path().join("markhor.sqlite3")).unwrap();
     let mut statement = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
     let rows = statement
         .query_map(params!["conversation", 10_i64], |row| {

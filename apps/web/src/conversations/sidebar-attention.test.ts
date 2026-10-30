@@ -67,8 +67,8 @@ function worktree(pr: number | null): WorktreeStatus {
     project_id: PROJECT,
     conversation_id: "w",
     kind: "folder",
-    path: "/home/z/markhor/.zenro-worktrees/w",
-    branch: "zenro/fix-queue",
+    path: "/home/z/markhor/.markhor-worktrees/w",
+    branch: "markhor/fix-queue",
     base_branch: "main",
     base_commit: "abc",
     state: "active",
@@ -149,7 +149,7 @@ test("the second line names the project outside its group, the agent, and the PR
   const [withPr] = pr;
 
   assert.ok(row && withPr);
-  assert.deepEqual(rowMeta(row, true), ["markhor", "Codex", "zenro/fix-queue"]);
-  assert.deepEqual(rowMeta(row, false), ["Codex", "zenro/fix-queue"]);
+  assert.deepEqual(rowMeta(row, true), ["markhor", "Codex", "markhor/fix-queue"]);
+  assert.deepEqual(rowMeta(row, false), ["Codex", "markhor/fix-queue"]);
   assert.deepEqual(rowMeta(withPr, false), ["Codex", "#42"]);
 });

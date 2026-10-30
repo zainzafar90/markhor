@@ -20,7 +20,7 @@ async fn reconcile_reports_strays_and_retires_missing_folders() {
     let repo = make_repo(&home(&server).join("site"));
     let project = open_project(&client, &repo).await;
     let (_, created) = worktree_chat(&client, project).await;
-    let stray = repo.join(".zenro-worktrees/old-experiment");
+    let stray = repo.join(".markhor-worktrees/old-experiment");
 
     std::fs::create_dir_all(&stray).unwrap();
 

@@ -1,6 +1,6 @@
 # Wave 3: Git actions from a chat
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7. Background: idea 3
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7. Background: idea 3
 "Ship bar" in [ux ideas](../research/2026-10-25-ux-ideas-from-usage.md) (about 1 in 12 messages asks to commit, push,
 merge or open a PR).
 
@@ -17,10 +17,10 @@ B1 (Must). A ship bar in the changes card and the session panel shows:
 - the PR number, its state (open, draft, merged, closed) and a checks summary (passing, failing, pending)
 
 The data comes from a new light read with no diff bodies. "Behind" needs a fetch. Fetch runs when the bar opens and then every 5 min while it is visible, with a 10 s timeout and no prompts. The bar never waits for the fetch to paint.
-Source: T3 status model (`t3code/packages/contracts/src/git.ts:217-252`), caches with a 1 s status TTL and 60 s PR lookups (`t3code/apps/server/src/git/GitManager.ts:166-186`), and prompt-off env (`t3code/apps/server/src/vcs/GitVcsDriverCore.ts:104-110`). Zenro has no ahead/behind, fetch or checks (not found). The only PR read is `gh pr view --json url,number,state` (`crates/server/src/git/git-publish-steps.rs:135-154`).
+Source: T3 status model (`t3code/packages/contracts/src/git.ts:217-252`), caches with a 1 s status TTL and 60 s PR lookups (`t3code/apps/server/src/git/GitManager.ts:166-186`), and prompt-off env (`t3code/apps/server/src/vcs/GitVcsDriverCore.ts:104-110`). Markhor has no ahead/behind, fetch or checks (not found). The only PR read is `gh pr view --json url,number,state` (`crates/server/src/git/git-publish-steps.rs:135-154`).
 
 B2 (Must). Actions are Commit, Push and Open PR, plus the existing combined "Commit, push & create PR". Each runs the same idempotent steps Publish uses today, exposed on their own. Running a step that is already done reports "nothing to do", not an error.
-Source: T3 action enum commit / push / create_pr / commit_push / commit_push_pr (`t3code/packages/contracts/src/git.ts:18-24`). Zenro steps `commit_all`, `push`, `existing_pr`, `open_pr` (`git-publish-steps.rs:35-172`). Publish "converges, so a retry is always safe" (`apps/web/src/git/use-publish.ts:15`).
+Source: T3 action enum commit / push / create_pr / commit_push / commit_push_pr (`t3code/packages/contracts/src/git.ts:18-24`). Markhor steps `commit_all`, `push`, `existing_pr`, `open_pr` (`git-publish-steps.rs:35-172`). Publish "converges, so a retry is always safe" (`apps/web/src/git/use-publish.ts:15`).
 
 B3 (Must). Commit opens a small box with the message. The default is today's template: the chat title, a blank line, then one `- path` per file (`git-publish-steps.rs:61-69`). A file checklist lets you leave files out. The PR body is the commit message body, or the file list. It is never empty.
 Source: today the PR body is empty when the template was used (`crates/server/src/git/git-publish.rs:78`, `message.unwrap_or_default()`). T3 lets you deselect files (`t3code/apps/web/src/components/GitActionsControl.tsx:1097`).
@@ -32,7 +32,7 @@ B4 (Must). Locks:
 This closes today's race, where `RunActive` is checked once and a run can start mid-publish (`git-publish.rs:40-45`). T3 has no such guard (not found in GitManager).
 
 B5 (Must). Progress is journaled per phase (branch, commit, push, PR), so every device sees "Pushing…". A failure shows a fixed sentence plus the last 40 lines of hook or git output (stdout and stderr, credentials redacted).
-Source: T3 streams phase and hook events with lines capped at 500 chars (`git.ts:436-493`; `GitManager.ts:163,509-518`). Zenro drops stdout on failure (`crates/server/src/git/git-command.rs:141-147`) and shows only "Publishing…" (`apps/web/src/git/changes-card.tsx:26-93`).
+Source: T3 streams phase and hook events with lines capped at 500 chars (`git.ts:436-493`; `GitManager.ts:163,509-518`). Markhor drops stdout on failure (`crates/server/src/git/git-command.rs:141-147`) and shows only "Publishing…" (`apps/web/src/git/changes-card.tsx:26-93`).
 
 B6 (Must). New error classes with fixed copy:
 - `git_auth_failed`: push or fetch was refused for credentials.
@@ -42,12 +42,12 @@ B6 (Must). New error classes with fixed copy:
 - `behind_upstream`: "pull or rebase first".
 
 The raw stderr never forms the class text.
-Source: T3 reasons and their regex table, "stderr can echo credentials" (`git.ts:350-365`; `GitVcsDriverCore.ts:433-472`). Zenro maps push auth to generic `git_failed` (`git-command.rs:48-58`). The redaction it does have is at `crates/server/src/git/git-redact.rs:2-22`.
+Source: T3 reasons and their regex table, "stderr can echo credentials" (`git.ts:350-365`; `GitVcsDriverCore.ts:433-472`). Markhor maps push auth to generic `git_failed` (`git-command.rs:48-58`). The redaction it does have is at `crates/server/src/git/git-redact.rs:2-22`.
 
-B7 (Must). Branch, for chats in the project folder: the bar shows the current branch. "New branch" creates a branch and switches to it. "Switch branch" picks from local branches (search, at most 200). Git's own refusal on a dirty tree is shown, never forced. Publish no longer switches the user's folder to a `zenro/…` branch silently. It asks: "Publish will switch <folder> from main to zenro/ab12. Continue?"
+B7 (Must). Branch, for chats in the project folder: the bar shows the current branch. "New branch" creates a branch and switches to it. "Switch branch" picks from local branches (search, at most 200). Git's own refusal on a dirty tree is shown, never forced. Publish no longer switches the user's folder to a `markhor/…` branch silently. It asks: "Publish will switch <folder> from main to markhor/ab12. Continue?"
 Source: today Publish checks out the chat branch in the project folder (`git-publish.rs:56`; `git-publish-steps.rs:18-32`). T3 `switchRef` ends with `--` so a stale ref can't become a path checkout (`GitVcsDriverCore.ts:4269-4358`, `:4340`).
 
-B8 (Must). Worktree chats keep their fixed branch `zenro/<id>` (`crates/server/src/worktree/worktree-add.rs:21-25`). There is no switch. (Should) Rename the branch from the chat title.
+B8 (Must). Worktree chats keep their fixed branch `markhor/<id>` (`crates/server/src/worktree/worktree-add.rs:21-25`). There is no switch. (Should) Rename the branch from the chat title.
 Source: Zeron renames worktree branches from the title (`comet/crates/engine/src/repos.rs:1591-1628`).
 
 B9 (Must). Merge:
@@ -71,7 +71,7 @@ B13 (Later):
 - Pull and rebase buttons.
 - Multi-forge (GitLab and others), and a PR review page.
 
-## Zenro today
+## Markhor today
 - The only write path is Publish, `POST /v1/conversations/{id}/publish` (`crates/server/src/http/http-router.rs:96`; `crates/server/src/git/git-publish.rs:30-119`): validate, RunActive check, repo checks, ensure branch, `add -A` + commit, then ahead check, optional `gh repo create`, `push --porcelain -u origin`, PR view or create, and record.
 - Runner: Git and Gh tools, no shell, prompts off, 120 s publish step, group kill on timeout reading "outcome unknown" (`git-command.rs:11-13,42-43,61-78`).
 - Errors: `crates/contract/src/reply.rs:17-77`. Web copy: `apps/web/src/errors/workspace-error-copy.ts:10-41`.
@@ -82,7 +82,7 @@ B13 (Later):
 - Offline client: the bar shows the last state with its age. Actions are disabled.
 - VPS vs Mac: `gh` login is per machine. "Logged out" names the machine: "gh is not logged in on vps". A Mac asleep reads offline (existing).
 - Crash or timeout mid-push: `git_timeout` reads "outcome unknown, safe to retry" (`reply.rs`; `use-publish.ts:48`). The next status read shows the truth.
-- Slow hooks: they get the 120 s step. Signing with a pinentry prompt would hang, so when `commit.gpgsign` is on and no agent is reachable, Zenro says so up front.
+- Slow hooks: they get the 120 s step. Signing with a pinentry prompt would hang, so when `commit.gpgsign` is on and no agent is reachable, Markhor says so up front.
 - Large repos: the status read uses `status --porcelain=v2 --branch` once. No diff bodies.
 - Detached HEAD, no commits yet and submodule changes are each named in the bar. LFS pushes count against the step timeout.
 - The agent commits by itself during a turn: the bar refreshes when the run ends.
@@ -96,9 +96,9 @@ B13 (Later):
 | Idle with the bar hidden | 0 git calls, 0 timers | S6 trace |
 
 ## Their bugs to avoid
-- Zenro's own `existing_pr` treats any gh failure (network, auth) as "no PR" and then tries to create one (`git-publish-steps.rs:139-141`). Lesson: classify the failure first.
-- Zeron deletes worktrees with `--force` and `branch -D`, which loses unpushed work (`comet/crates/engine/src/repos.rs:1633-1665`). Zenro's removal is already safer.
-- Zeron's git helper has no timeout and no prompt-off env (`repos.rs:276-300`). Zenro's runner already has both.
+- Markhor's own `existing_pr` treats any gh failure (network, auth) as "no PR" and then tries to create one (`git-publish-steps.rs:139-141`). Lesson: classify the failure first.
+- Zeron deletes worktrees with `--force` and `branch -D`, which loses unpushed work (`comet/crates/engine/src/repos.rs:1633-1665`). Markhor's removal is already safer.
+- Zeron's git helper has no timeout and no prompt-off env (`repos.rs:276-300`). Markhor's runner already has both.
 - T3's 2,077-line GitActionsControl infers one "quick action" from many states (`GitActionsControl.logic.ts:177-327`). Lesson: show the buttons that apply, with reasons, not a guessed default.
 
 ## Left out on purpose

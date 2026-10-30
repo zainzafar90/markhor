@@ -21,7 +21,7 @@ use crate::warm::store::read_settings;
 pub(in crate::warm) async fn warm_chats(
     dir: &std::path::Path,
 ) -> (Arc<WarmChats>, Arc<FakeAdapter>) {
-    let store = Store::open(&dir.join("zenro.sqlite3")).await.unwrap();
+    let store = Store::open(&dir.join("markhor.sqlite3")).await.unwrap();
     let fake = FakeAdapter::new(Barriers::new());
     let adapter: Arc<dyn Adapter> = fake.clone();
     let adapters = Adapters::new(vec![(Harness::Fake, adapter)]).unwrap();

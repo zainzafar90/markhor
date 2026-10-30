@@ -19,7 +19,7 @@ const CONFIG: &str = "[core]
 ";
 
 /* always last, so a user's un-ignore cannot win */
-const WORKTREES_EXCLUDE: &str = ".zenro-worktrees/\n";
+const WORKTREES_EXCLUDE: &str = ".markhor-worktrees/\n";
 
 /* one bare store per project; reads the checkout's objects as an alternate */
 #[derive(Debug, Clone)]

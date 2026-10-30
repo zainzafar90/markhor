@@ -13,7 +13,7 @@ warning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/l
   |
   = note: `#[warn(linker_messages)]` on by default
 
-warning: `zenro-intake` (lib test) generated 2 warnings
+warning: `markhor-intake` (lib test) generated 2 warnings
 warning: output of `xcrun` while finding MacOSX.sdk
   |
   = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-rrgnVvW3' (errno=Operation not permitted)
@@ -224,20 +224,20 @@ warning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/l
   |
   = note: `#[warn(linker_messages)]` on by default
 
-warning: `zenro-intake` (test "open_guard") generated 2 warnings
-warning: `zenro-intake` (test "http_identity") generated 2 warnings
-warning: `zenro-intake` (test "http_boundary") generated 2 warnings
-warning: `zenro-intake` (test "fingerprint_vector") generated 2 warnings
-warning: `zenro-intake` (test "cors_requests") generated 2 warnings
-warning: `zenro-intake` (test "cors_denials") generated 2 warnings
-warning: `zenro-intake` (test "projection") generated 2 warnings
-warning: `zenro-intake` (bin "zenro-intake" test) generated 2 warnings
-warning: `zenro-intake` (test "ordering") generated 2 warnings
-warning: `zenro-intake` (test "identity") generated 2 warnings
-warning: `zenro-intake` (test "http_durability") generated 2 warnings
-warning: `zenro-intake` (test "hot_journal") generated 2 warnings
-warning: `zenro-intake` (test "environment") generated 2 warnings
-warning: `zenro-intake` (test "cors_preflight") generated 2 warnings
+warning: `markhor-intake` (test "open_guard") generated 2 warnings
+warning: `markhor-intake` (test "http_identity") generated 2 warnings
+warning: `markhor-intake` (test "http_boundary") generated 2 warnings
+warning: `markhor-intake` (test "fingerprint_vector") generated 2 warnings
+warning: `markhor-intake` (test "cors_requests") generated 2 warnings
+warning: `markhor-intake` (test "cors_denials") generated 2 warnings
+warning: `markhor-intake` (test "projection") generated 2 warnings
+warning: `markhor-intake` (bin "markhor-intake" test) generated 2 warnings
+warning: `markhor-intake` (test "ordering") generated 2 warnings
+warning: `markhor-intake` (test "identity") generated 2 warnings
+warning: `markhor-intake` (test "http_durability") generated 2 warnings
+warning: `markhor-intake` (test "hot_journal") generated 2 warnings
+warning: `markhor-intake` (test "environment") generated 2 warnings
+warning: `markhor-intake` (test "cors_preflight") generated 2 warnings
 warning: output of `xcrun` while finding MacOSX.sdk
   |
   = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Ene3P3p0' (errno=Operation not permitted)
@@ -283,17 +283,17 @@ warning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/l
   |
   = note: `#[warn(linker_messages)]` on by default
 
-warning: `zenro-intake` (example "browser_fixture") generated 2 warnings
-warning: `zenro-intake` (bin "zenro-intake") generated 2 warnings
-warning: `zenro-intake` (test "persistence_failure") generated 2 warnings
+warning: `markhor-intake` (example "browser_fixture") generated 2 warnings
+warning: `markhor-intake` (bin "markhor-intake") generated 2 warnings
+warning: `markhor-intake` (test "persistence_failure") generated 2 warnings
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
-     Running unittests src/lib.rs (crates/intake/target/debug/deps/zenro_intake-683b25e4d1fdaea8)
+     Running unittests src/lib.rs (crates/intake/target/debug/deps/markhor_intake-683b25e4d1fdaea8)
 
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (crates/intake/target/debug/deps/zenro_intake-29b1947df30380b7)
+     Running unittests src/main.rs (crates/intake/target/debug/deps/markhor_intake-29b1947df30380b7)
 
 running 0 tests
 

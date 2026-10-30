@@ -1,6 +1,6 @@
 # GPUI spike: numbers, license audit, decision
 
-Date: 2026-10-24. Spec: `docs/superpowers/specs/2026-10-24-zenro-phase3-desktop-ux-design.md` section 6.
+Date: 2026-10-24. Spec: `docs/superpowers/specs/2026-10-24-markhor-phase3-desktop-ux-design.md` section 6.
 
 ## Verdict
 
@@ -18,7 +18,7 @@ in the decision rule and does not change the call. The phone keeps the web UI ei
 
 - Apple M4 Pro, 24 GiB, macOS 26.5.1, built-in 120 Hz Liquid Retina XDR display.
 - GPUI from `zed-industries/zed` tag `v1.23.2` (`gpui` 0.2.2), release build, stripped binary 7.7 MB.
-- One `zenro serve --harness fake` on the 50k-message seed fixture, shared by both clients. Same token, same API.
+- One `markhor serve --harness fake` on the 50k-message seed fixture, shared by both clients. Same token, same API.
 - The spike renders the newest 100 blocks as Markdown with code, scrolls, switches between two chats and streams.
 - Scripts: `spikes/gpui-client/measure/spike-measure.py` (runs), `spike-report.py` (summary),
   `web-compare.ts` (web side, reuses `tools/bench`), `spike-licenses.py` (license tally).
@@ -87,12 +87,12 @@ deesign (`~/explore/deesign`) carries its `crates/*` from Zeron, MIT, Copyright 
 | `zeron-markdown` | block Markdown model with append-incremental reparse | MIT | keep copyright and MIT text |
 | `zeron-syntax` | tree-sitter highlighting | MIT | as above, plus the tree-sitter grammar notices in deesign's `THIRD_PARTY_NOTICES.md` (all MIT or MIT-compatible) |
 | `zeron-theme` | palettes | MIT | as above, plus the VS Code, Catppuccin and Tokyo Night MIT notices it lists |
-| `zeron-harness` | Claude and Codex control requests | MIT | already adapted into zenro's adapters, see `crates/adapter-*/NOTICE.md` |
+| `zeron-harness` | Claude and Codex control requests | MIT | already adapted into markhor's adapters, see `crates/adapter-*/NOTICE.md` |
 
 deesign's editor layer also uses the `zeronsh/gpui-component` fork (`gpui-base`, Apache-2.0), `mermaid-rs-renderer`
 (MIT) and Ropey (MIT). Each would need its notice if reused.
 
-Zenro already follows the right pattern: each crate that adapts Zeron code carries a `NOTICE.md` naming the source files
+Markhor already follows the right pattern: each crate that adapts Zeron code carries a `NOTICE.md` naming the source files
 and the MIT text. Any further reuse would do the same. Nothing found blocks reuse.
 
 The spike itself reuses no Zeron code and is `UNLICENSED`, unpublished, and excluded from the main workspace.

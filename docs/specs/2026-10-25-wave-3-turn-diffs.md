@@ -1,6 +1,6 @@
 # Wave 3: Per-turn diffs
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7.
 
 ## Goal
 Every finished turn shows what it changed in the folder, file by file, without asking the agent. A running turn shows "so far". This is built on [checkpoints](2026-10-25-wave-3-checkpoints.md) and reuses the existing diff pane.
@@ -14,13 +14,13 @@ B2 (Must). The diff pane gets a scope picker: "All changes" (today's working tre
 Source: T3 "Latest turn" / "Turn N" / "Uncommitted" / "Changes" (`t3code/apps/web/src/components/DiffPanel.tsx:286-300,644-690`). Zeron scopes WorkingTree / Branch / Latest turn / History / Commit (`comet/crates/ui/src/changes.rs:878-912`).
 
 B3 (Must). A turn diff is the turn's start tree against its end tree. The first reply is the file list only (path, status, counts, `binary`, `too_large`, the end tree id; 500 files). Each file's patch comes from `GET /conversations/{id}/turn-diffs/{run_id}/patch?to=&path=&old_path=&tree=` with the same `text`, `binary` or `too_large` and the 256 KiB per-file cap (Zain, 2026-10-26). A "now" scope passes the list's `tree` so every patch reads the snapshot its list named. `DiffFileView` is reused.
-Source: Zenro `DiffReply`, `DiffFile`, `DiffPatch` and caps (`crates/contract/src/git.rs:6-25`). T3 returns one unified patch string capped at 10 MB (`t3code/packages/contracts/src/checkpointDiff.ts:6-47`; `t3code/apps/server/src/checkpointing/CheckpointDiffQuery.ts:223-253`). Zeron caps the patch at 3 MiB (`comet/crates/engine/src/diff_sync.rs:70`).
+Source: Markhor `DiffReply`, `DiffFile`, `DiffPatch` and caps (`crates/contract/src/git.rs:6-25`). T3 returns one unified patch string capped at 10 MB (`t3code/packages/contracts/src/checkpointDiff.ts:6-47`; `t3code/apps/server/src/checkpointing/CheckpointDiffQuery.ts:223-253`). Zeron caps the patch at 3 MiB (`comet/crates/engine/src/diff_sync.rs:70`).
 
 B4 (Must). The label is honest: "Changes in the folder during this turn. May include edits not made by the agent." If HEAD moved during the turn (the agent committed, or a pull), it also says "HEAD moved abc123 → def456 during this turn". The diff stays content against content.
 Source: Zeron has no attribution either; it diffs start against now (`diff_sync.rs:1998-2070`). T3 runs a 4-call "authored paths" filter to drop pulled files (`t3code/apps/server/src/vcs/GitVcsDriver.ts:1202-1247`) and silently falls back to the full diff on any error (`CheckpointDiffQuery.ts:212-221`).
 
 B5 (Must). Untracked files that were new in the turn show as added, with full content, under the same caps. Files the checkpoint skipped (too big or past budget) are listed as "not tracked by checkpoints". They are never shown as unchanged.
-Source: Zeron "skipped" list (`comet/crates/engine/src/diff_sync/turn_snapshot.rs:44-60`). Zenro today builds added patches for untracked files (`crates/server/src/git/git-diff.rs:104-138`).
+Source: Zeron "skipped" list (`comet/crates/engine/src/diff_sync/turn_snapshot.rs:44-60`). Markhor today builds added patches for untracked files (`crates/server/src/git/git-diff.rs:104-138`).
 
 B6 (Must). Missing snapshots:
 - With no end snapshot (crash), the next turn's start stands in, labelled "Shows up to the next turn's start".
@@ -38,7 +38,7 @@ B10 (Should). Line comments on a turn diff go to the composer tray ([reply comme
 
 B11 (Later). Side-by-side view, an ignore-whitespace toggle and word diff. T3 ignores whitespace by default (`CheckpointDiffQuery.ts:92`). We show the real change by default.
 
-## Zenro today
+## Markhor today
 - One diff: `GET /conversations/{id}/diff` gives the working tree vs `merge-base HEAD <base>` (`crates/server/src/http/git-routes.rs:13-26`; `crates/server/src/git/git-diff.rs:17-47`). It is "never stored" (`git-diff.rs:16`).
 - Pipeline: name-status, numstat and an untracked listing, with patches streamed per file (`git-diff.rs:49-84`; `crates/server/src/git/git-diff-stream.rs:1-60`) and caps applied by `PatchBudget` (`crates/server/src/git/git-diff-parse.rs:66-86`).
 - Quirk: name-status and numstat are joined by list position (`git-diff.rs:68`). The turn diff should take counts and status from one parse, or join by path.

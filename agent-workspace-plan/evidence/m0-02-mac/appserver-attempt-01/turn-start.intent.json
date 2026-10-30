@@ -5,7 +5,7 @@
     "input": [
       {
         "type": "text",
-        "text": "Reply with exactly ZENRO_OK. Do not use tools or read/write files.",
+        "text": "Reply with exactly MARKHOR_OK. Do not use tools or read/write files.",
         "text_elements": []
       }
     ]

@@ -1,11 +1,11 @@
 # Wave 4: File editor (edit, save, conflicts)
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416. The tree and previews are in [file-browser](2026-10-26-wave-4-file-browser.md).
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416. The tree and previews are in [file-browser](2026-10-26-wave-4-file-browser.md).
 
 Depends on: wave 3 [open in editor](2026-10-25-wave-3-open-in-editor.md) (viewer), wave 3 [git actions](2026-10-25-wave-3-git-actions.md) (folder lock), wave 3 [checkpoints](2026-10-25-wave-3-checkpoints.md) (restore writes the same files). The external editor (VS Code, Cursor, Zed) stays the tool for big work; this is for quick fixes from any device.
 
 ## Goal
-Make a small change to a file in the chat's folder from Zenro, on desktop or phone, and save it safely. A save never overwrites a change the agent (or anyone) made since you opened the file, never mangles bytes you didn't touch, and never leaves a half-written file.
+Make a small change to a file in the chat's folder from Markhor, on desktop or phone, and save it safely. A save never overwrites a change the agent (or anyone) made since you opened the file, never mangles bytes you didn't touch, and never leaves a half-written file.
 
 ## Behaviours
 
@@ -18,12 +18,12 @@ Source: Zeron has autosave off by default, `mod-s` to save and a toolbar button 
 B3 (Must). Conflict check. The read returns a hash of the exact bytes on disk. A save sends that hash. If the file on disk no longer matches, the save is refused with `file_conflict`, and nothing is written. The editor keeps your text and offers:
 - Compare: a diff of disk against yours.
 - Reload: drop yours and load the disk version (asks first).
-- Overwrite: save yours over the disk version (asks first, names who changed it if Zenro knows: "the agent's turn at 14:03").
+- Overwrite: save yours over the disk version (asks first, names who changed it if Markhor knows: "the agent's turn at 14:03").
 
 Source: Zeron compares SHA-256 before writing and returns `Conflict {Changed, current_hash}` (`comet/crates/engine/src/workspace_files.rs:2056-2063`), but offers no overwrite, so a kept buffer can never be saved (`comet/crates/ui/src/files/document.rs:172-180`; `preview.rs:2216-2300`). T3 has no check at all: the write takes only `{cwd, relativePath, contents}` (`t3code/packages/contracts/src/project.ts:510-515`), and a pending autosave wins over an agent edit (`FilePreviewPanel.tsx:1130-1134`).
 
-B4 (Must). The write is atomic. Zenro writes a temp file in the same folder, flushes it to disk, checks the target's hash again, then renames over the target. A crash leaves either the old file or the new one, never a cut one. The file's mode bits are kept. A leftover temp from a crash is removed the next time that folder is saved to, and the tree never shows it.
-Source: Zeron temp file, `sync_all`, re-hash, rename, parent fsync (`workspace_files.rs:2068-2151,2245-2250`). T3 truncates in place with no temp file and no fsync (`t3code/apps/server/src/workspace/WorkspaceFileSystem.ts:548-557`). Zenro's checkpoint restore writes a temp and renames but sets 0644 or 0755, losing the mode (`crates/server/src/checkpoint/checkpoint-restore-files.rs:147-172`), and its review found the temp can overwrite unrelated files (`docs/debt.md`, checkpoints P1s).
+B4 (Must). The write is atomic. Markhor writes a temp file in the same folder, flushes it to disk, checks the target's hash again, then renames over the target. A crash leaves either the old file or the new one, never a cut one. The file's mode bits are kept. A leftover temp from a crash is removed the next time that folder is saved to, and the tree never shows it.
+Source: Zeron temp file, `sync_all`, re-hash, rename, parent fsync (`workspace_files.rs:2068-2151,2245-2250`). T3 truncates in place with no temp file and no fsync (`t3code/apps/server/src/workspace/WorkspaceFileSystem.ts:548-557`). Markhor's checkpoint restore writes a temp and renames but sets 0644 or 0755, losing the mode (`crates/server/src/checkpoint/checkpoint-restore-files.rs:147-172`), and its review found the temp can overwrite unrelated files (`docs/debt.md`, checkpoints P1s).
 
 B5 (Must). Bytes you didn't touch stay the same:
 - A UTF-8 BOM is kept.
@@ -42,7 +42,7 @@ B6 (Must). Where a save may go. The path rules of the read apply, plus:
 Source: T3 refuses `.git` including NTFS aliases and checks the nearest existing parent's real path (`WorkspaceFileSystem.ts:31-35,468-517`). Zeron refuses any symlink in the path (`workspace_files.rs:1779-1824`).
 
 B7 (Must). Saving and the agent. A save is allowed while a run is active in that folder, with a banner: "The agent is working here. It may change this file too." The conflict check (B3) catches overlap either way. A save takes the folder lock briefly, so it never lands in the middle of a git action or a checkpoint restore. A `file.saved` event updates the viewer and tree on every device.
-Source: T3 lets saves run during turns with no warning. Zenro's folder lock: `crates/server/src/dispatch/folder-locks.rs:33`; used by git actions (`crates/server/src/git/git-chat.rs:33-35,66-75`).
+Source: T3 lets saves run during turns with no warning. Markhor's folder lock: `crates/server/src/dispatch/folder-locks.rs:33`; used by git actions (`crates/server/src/git/git-chat.rs:33-35,66-75`).
 
 B8 (Must). Unsaved changes are never lost by the app. Closing the editor, switching chats or files, or closing the tab with unsaved changes asks "Save, Discard, or Keep editing". The unsaved text is also kept on this device (IndexedDB) until saved or discarded, so a crash or reload offers "Restore unsaved changes from 14:03".
 Source: T3 keeps dirty text in memory only and has no unload guard (`t3code/apps/web/src/components/files/projectFilesQueryState.ts:35-36`). Zeron blocks close on an unsaved conflict and offers Retry, Keep Open, Discard (`preview.rs:383-392,2150-2213`).
@@ -51,7 +51,7 @@ B9 (Must). When the file changes on disk while open:
 - with no unsaved changes, the view reloads quietly and keeps the scroll;
 - with unsaved changes, a bar says "Changed on disk" with Compare and Reload.
 
-Zenro learns of changes from run ends and saves (B8 of the file browser), not a watcher.
+Markhor learns of changes from run ends and saves (B8 of the file browser), not a watcher.
 Source: Zeron reconciles quietly when clean and marks `ExternallyModified` when dirty (`preview.rs:1738-1839`).
 
 B10 (Should). New file and Rename from the tree. New file asks for a name in the chosen folder and refuses an existing one. Rename refuses to replace an existing file, and keeps an open buffer pointed at the new name.
@@ -60,9 +60,9 @@ Source: Zeron renames with no-replace calls (`comet/crates/engine/src/workspace_
 B11 (Later). Delete (Zeron's is permanent with no trash, `mutations.rs:156-167`). Folder create, move and drag. Autosave as a setting. Format on save. Multi-cursor. Editing files over 1 MiB.
 
 ## Agent support
-Saves are plain file writes, the same for Claude, Codex, OpenCode and pi. Some agents re-read before editing and notice the change. Zenro does not tell the agent about a save in wave 4. (Should, later) the next send could carry "You edited: path".
+Saves are plain file writes, the same for Claude, Codex, OpenCode and pi. Some agents re-read before editing and notice the change. Markhor does not tell the agent about a save in wave 4. (Should, later) the next send could carry "You edited: path".
 
-## Zenro today
+## Markhor today
 - No write path for chat files. The only writes are checkpoint restore, tokens and private files (grep of `crates/server/src` for `fs::write`, `rename`, `OpenOptions`).
 - `FileText` has no hash and no editable flag (`crates/contract/src/folder-files.rs:23-30`). Read cap 1 MiB, lossy decode (`folder-file-read.rs:8,80`).
 - No scopes: any paired device can call any route (`crates/server/src/http/http-router.rs:181`). A file write is a new power for every paired browser.
@@ -96,7 +96,7 @@ Saves are plain file writes, the same for Claude, Codex, OpenCode and pi. Some a
 - Zeron's write timeout can land the write and still report failure, so the retry conflicts with itself (`comet/crates/engine/src/rpc.rs:4139-4144`; `workspace_files.rs:2064,2085`). Lesson: a timed-out save re-reads the hash; if it equals ours, it reads "Saved".
 
 ## Left out on purpose
-T3's inline review comments in the editor, Markdown task toggles that write back, and editor-dismiss rules. Zeron's 16-document cache, its watcher hub and its multi-entry moves. Delete and folder operations. These grow a code editor; Zenro needs a safe quick fix.
+T3's inline review comments in the editor, Markdown task toggles that write back, and editor-dismiss rules. Zeron's 16-document cache, its watcher hub and its multi-entry moves. Delete and folder operations. These grow a code editor; Markhor needs a safe quick fix.
 
 ## Hard constraints
 - A file write is a new capability for every paired device. It needs Zain's explicit OK before building (AGENTS.md: no auth or security changes without it).
@@ -117,5 +117,5 @@ T3's inline review comments in the editor, Markdown task toggles that write back
 
 ## Not verified
 - Which editor engine meets the bundle and phone typing budgets; none was measured.
-- That rename over a file on every Zenro host filesystem keeps it atomic (believed true on APFS and ext4).
+- That rename over a file on every Markhor host filesystem keeps it atomic (believed true on APFS and ext4).
 - Which agents re-read a file before editing it after a user save.

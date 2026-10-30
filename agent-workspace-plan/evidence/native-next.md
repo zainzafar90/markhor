@@ -12,12 +12,12 @@ now or redesign the architecture. D27 records this priority/scope clarification.
 ## Exact next assignment proposed: M0-02 local native CLI boundary
 
 Use installed Codex 0.164.0 first for one smallest real process/JSON probe. Create a
-fresh isolated `/tmp/zenro-native-probe.<unique>` directory, retain existing native
+fresh isolated `/tmp/markhor-native-probe.<unique>` directory, retain existing native
 login/config/permission/billing flows, and launch the unmodified binary once:
 
 ```text
 codex exec --json --skip-git-repo-check --cd <isolated-probe-directory>
-  "Reply with exactly ZENRO_OK. Do not use tools or read/write files."
+  "Reply with exactly MARKHOR_OK. Do not use tools or read/write files."
 ```
 
 This command shape was checked against actual installed `codex exec --help`

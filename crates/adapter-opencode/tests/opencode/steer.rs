@@ -19,7 +19,7 @@ pub fn steer(text: &str) -> SteerInput {
 }
 
 pub fn inbox(steer: &SteerInput) -> String {
-    format!("msg_zenro_steer_ses_fake1:{}", steer.command_id)
+    format!("msg_markhor_steer_ses_fake1:{}", steer.command_id)
 }
 
 pub fn hold(steer_hold: Duration) -> Timeouts {

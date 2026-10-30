@@ -3,7 +3,7 @@
 Reviewed clean `phase/m1` commit
 `60e987577bca301fa6d16fff8599f892820e2135`, base
 `5e85beee4694d1b34ba7fda37546ac0dd357559d`, in
-`/Users/zainzafar/projects/fun/zenro`.
+`.`.
 
 **Hold bounded acceptance for one remaining P2 in frozen-body validation.**
 The original malformed-receipt rendering defect is closed; this follow-up

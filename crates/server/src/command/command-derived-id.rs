@@ -2,8 +2,8 @@ use markhor_contract::ids::CommandId;
 use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
-pub const AFTER_UNKNOWN: &[u8] = b"zenro-send-again";
-pub const AFTER_FAILED: &[u8] = b"zenro-retry-failed";
+pub const AFTER_UNKNOWN: &[u8] = b"markhor-send-again";
+pub const AFTER_FAILED: &[u8] = b"markhor-retry-failed";
 
 /* web retry derives the same id */
 pub fn derive_command_id(domain: &[u8], original: CommandId) -> CommandId {
@@ -56,11 +56,11 @@ mod tests {
 
         assert_eq!(
             derive_command_id(AFTER_FAILED, original).to_string(),
-            "cf02380f-ea2b-8147-b397-3d4bd385a4f8"
+            "638368b8-c50e-80b2-a83d-e30c7bf5a7ab"
         );
         assert_eq!(
             derive_command_id(AFTER_UNKNOWN, original).to_string(),
-            "8149fedc-aa76-85d8-8e6c-38e681333b44"
+            "aff1f73a-2208-856f-9ff4-6a58c7e8514a"
         );
     }
 }

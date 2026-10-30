@@ -13,7 +13,7 @@ use support::flow::{command_status, create_conversation, send_new, wait_status};
 async fn a_restored_backup_boots_through_recovery_with_working_search() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
-    let file = out.path().join("zenro.backup");
+    let file = out.path().join("markhor.backup");
     let mut server = spawn_markhor(dir.path()).await;
     let client = server.client.clone();
     let searched = create_conversation(&client).await;

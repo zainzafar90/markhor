@@ -1,4 +1,4 @@
-# Zenro M0 review @ `9519c976` (fixture code and planned contracts reviewed separately)
+# Markhor M0 review @ `9519c976` (fixture code and planned contracts reviewed separately)
 
 I worked only from the supplied packet; no tools were run. Because plan mode is active, I've written no plan file: this report is the whole deliverable. Nothing here marks T06, T14 or T19 as passed, and nothing here establishes live-provider or Linux ARM64 compatibility.
 

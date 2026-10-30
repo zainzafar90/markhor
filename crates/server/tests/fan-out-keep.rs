@@ -91,7 +91,7 @@ async fn keeping_one_archives_the_rest_and_leaves_every_worktree_folder_on_disk(
     assert!(!gone.contains(&made.chats[1].to_string()));
 
     for chat in &made.chats {
-        let folder = made.repo.join(".zenro-worktrees").join(chat.to_string());
+        let folder = made.repo.join(".markhor-worktrees").join(chat.to_string());
 
         assert!(folder.exists(), "never force-removed: {folder:?}");
     }

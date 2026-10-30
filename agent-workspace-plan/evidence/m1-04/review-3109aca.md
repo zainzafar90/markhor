@@ -1,6 +1,6 @@
-# Zenro browser intake review — 3109aca
+# Markhor browser intake review — 3109aca
 
-Repository: `/Users/zainzafar/projects/fun/zenro`, `phase/m1`.
+Repository: `.`, `phase/m1`.
 Reviewed commit: `3109acae946846e09d2d850bc0918445797e807f`.
 Initial tree was clean. During review the coordinator added untracked factual
 M1-04 evidence files; implementation source remained unchanged.
@@ -89,7 +89,7 @@ verify invocation completed successfully. The denied optional trimming
 inspection was not repeated by this reviewer.
 
 Coordinator-observed IAB QA is preserved in
-`/tmp/zenro-m1-builder/checkpoint-browser-qa.md` and
+`/tmp/markhor-m1-builder/checkpoint-browser-qa.md` and
 `prompt-browser-evidence.txt`: normal/lost-reply/conflict/reload, simulated
 disconnect, concurrent fixture principals, slow response, delayed target
 isolation, keyboard submission and ordered final queue. The source's proxy

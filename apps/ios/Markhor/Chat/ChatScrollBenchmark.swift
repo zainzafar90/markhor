@@ -4,7 +4,7 @@ import UIKit
 /* simulator proxy for S15: scrolls the whole chat and logs frame gaps */
 @MainActor
 final class ChatScrollBenchmark {
-    private static let log = Logger(subsystem: "local.zenro.mobile", category: "bench")
+    private static let log = Logger(subsystem: "local.markhor.mobile", category: "bench")
     private let transcript: ChatTranscriptController
     private var link: CADisplayLink?
     private var last: CFTimeInterval = 0

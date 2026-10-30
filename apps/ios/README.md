@@ -8,7 +8,7 @@ xcodebuild -project apps/ios/Markhor.xcodeproj -scheme Markhor -sdk iphonesimula
   CODE_SIGNING_ALLOWED=NO build
 xcrun simctl boot "iPhone 17 Pro"
 xcrun simctl install booted apps/ios/build/Build/Products/Debug-iphonesimulator/Markhor.app
-xcrun simctl launch booted local.zenro.mobile
+xcrun simctl launch booted local.markhor.mobile
 ```
 
 The "Rust core" build phase runs `scripts/ios/build-core.sh` and writes bindings to the git-ignored `Markhor/Generated/`.

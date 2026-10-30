@@ -6,7 +6,7 @@ import android.os.Build
 import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.core.InboxSnapshot
 
-private const val PREFS = "zenro.notices"
+private const val PREFS = "markhor.notices"
 private const val LEFT = "left-while-running"
 private const val ASKED = "asked"
 

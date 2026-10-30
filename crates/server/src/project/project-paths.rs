@@ -4,7 +4,7 @@ use markhor_contract::reply::ErrorCode;
 
 use crate::op_error::OpError;
 
-pub const WORKTREES_DIR: &str = ".zenro-worktrees";
+pub const WORKTREES_DIR: &str = ".markhor-worktrees";
 
 /* home is canonical; folder paths never leave it */
 #[derive(Debug, Clone)]

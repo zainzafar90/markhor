@@ -6,9 +6,8 @@
 
   const credentialKeys = new Set([
     "markhor.token",
-    "zenro.token",
-    "zenro.environments.v1",
-    "zenro.environments.v2",
+    "markhor.environments.v1",
+    "markhor.environments.v2",
   ]);
   let cleanupFailed = false;
   const invoke = (cmd, args) => {
@@ -60,6 +59,4 @@
   };
 
   Object.defineProperty(window, "__markhorShell", { value: shell });
-  /* a page from an older server reads this name */
-  Object.defineProperty(window, "__zenroShell", { value: shell });
 })();

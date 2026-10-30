@@ -78,7 +78,7 @@ SSE/reconciliation, Linux and full M0/M0-05/M1 gates remain unverified.
 3. **Grant (user-approved, then applied).** The user approved read access to
    this session's output folder only. The coordinator appended the literal
    `allowRead` directory
-   `/private/tmp/claude-501/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tasks`.
+   `/private/tmp/claude-501/-Users-zainzafar-projects-fun-markhor/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tasks`.
    - Installed 2.1.309 maps this to a recursive `file-read*` subpath, which
      includes metadata.
    - New policy SHA-256:
@@ -112,7 +112,7 @@ SSE/reconciliation, Linux and full M0/M0-05/M1 gates remain unverified.
 - `vite build apps/web`: native success, 92 modules.
   - The only output is 15 `MODULE_LEVEL_DIRECTIVE` "use client" warnings from
     the third-party `@tanstack/react-query` bundle.
-- Rust (`CARGO_HOME=/tmp/zenro-m1-builder/cargo-home` prefix):
+- Rust (`CARGO_HOME=/tmp/markhor-m1-builder/cargo-home` prefix):
   - `cargo fmt` and `--check`: clean.
   - `cargo clippy --all-targets -- -D warnings`: native success, which compiles the
     changed fixture example.
@@ -172,7 +172,7 @@ specifiers while Node's type stripping needs them.
 ## Fixture usage and actual run
 
 ```sh
-CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo run --manifest-path crates/intake/Cargo.toml --example browser_fixture
+CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo run --manifest-path crates/intake/Cargo.toml --example browser_fixture
 NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/vite/bin/vite.js apps/web --host 127.0.0.1 --port 4173 --strictPort
 ```
 

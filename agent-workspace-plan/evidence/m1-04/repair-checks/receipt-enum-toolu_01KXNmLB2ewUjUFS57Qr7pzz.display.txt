@@ -144,7 +144,7 @@ ok 10 - frozen intents carry the fingerprint of exactly their text and conversat
       ---
       duration_ms: 1.504917
       type: 'test'
-      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:77:13'
+      location: 'apps/web/tests/intake-persisted.test.mjs:77:13'
       failureType: 'testCodeFailure'
       error: |-
         unknown state with a matching receipt

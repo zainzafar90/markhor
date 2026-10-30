@@ -32,7 +32,7 @@ async fn batch_counts_follow_real_branch_commits_and_missing_bases_are_unknown()
         .unwrap()
         .unwrap();
 
-    git(&world.project, &["tag", "zenro/test"]);
+    git(&world.project, &["tag", "markhor/test"]);
 
     assert_eq!(
         unpushed_counts(&[record.clone()], Arc::new(Semaphore::new(8))).await[&id],
@@ -79,11 +79,11 @@ async fn older_git_fallback_returns_real_counts_and_preserves_unknown() {
     git(&world.project, &["remote", "add", "origin", "/nonexistent"]);
     git(
         &world.project,
-        &["config", "branch.zenro/test.remote", "origin"],
+        &["config", "branch.markhor/test.remote", "origin"],
     );
     git(
         &world.project,
-        &["config", "branch.zenro/test.merge", "refs/heads/gone"],
+        &["config", "branch.markhor/test.merge", "refs/heads/gone"],
     );
 
     assert_eq!(
@@ -92,7 +92,7 @@ async fn older_git_fallback_returns_real_counts_and_preserves_unknown() {
     );
     git(
         &world.project,
-        &["config", "--remove-section", "branch.zenro/test"],
+        &["config", "--remove-section", "branch.markhor/test"],
     );
 
     record.base_branch = "missing".into();

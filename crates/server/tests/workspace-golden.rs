@@ -72,7 +72,7 @@ async fn every_workspace_reply_matches_its_golden_shape() {
 
     assert_shape(&created, &fixture("conversation-created-reply"), "created");
     std::fs::write(folder.join("README.md"), "changed\n").unwrap();
-    std::fs::create_dir_all(flow.repo.join(".zenro-worktrees/old-experiment")).unwrap();
+    std::fs::create_dir_all(flow.repo.join(".markhor-worktrees/old-experiment")).unwrap();
     check::<DiffReply>(
         &client.get(&format!("/v1/conversations/{chat}/diff")).await,
         "reply-diff",

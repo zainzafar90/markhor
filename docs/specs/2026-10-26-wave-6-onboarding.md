@@ -1,11 +1,11 @@
 # Wave 6: Onboarding (1 of 2): the flow
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 Part 2, [look and feel](2026-10-26-wave-6-onboarding-look.md), holds the motion, layout, copy and keyboard rules.
 
 ## Goal
 A first run that feels like Zeron's: a calm, short, centred flow where every choice applies at once and the last
-screen says what is ready. In under two minutes Zain (or anyone installing Zenro) sees which machines are connected,
+screen says what is ready. In under two minutes Zain (or anyone installing Markhor) sees which machines are connected,
 which agents can run on each, has a project, and starts a chat. Nothing is required except reaching one server.
 
 Depends on: wave 5 [CLI management](2026-10-26-wave-5-cli-management.md) (owner of the agent probes and sign-in
@@ -41,7 +41,7 @@ Source: Zeron counts installed only (`onboarding.rs:133-150`), shows Skip only a
 (`onboarding.rs:1351-1365`), and greys Continue to 0.35 with no reason (`onboarding.rs:642-652`).
 
 B4 (Must). Each agent row has its fix in place: "Sign in" opens wave 5's sign-in terminal on that machine; "Too
-old" shows the update button; "Not installed" shows the install command to copy. Zenro does not install agents.
+old" shows the update button; "Not installed" shows the install command to copy. Markhor does not install agents.
 Source: T3 opens a terminal with the command typed for the user to run (`WelcomeWizard.tsx:1008-1169`;
 `t3code/apps/web/src/onboarding/providerReadiness.logic.ts:74-115`). Zeron installs CLIs itself with a
 15 min deadline (`comet/crates/harness/src/install.rs:12`).
@@ -58,7 +58,7 @@ wave 2's import and is resend-safe.
 Source: T3's Projects step imports with stable ids (`WelcomeWizard.tsx:1173-1522,1299-1347`). Zeron has none.
 
 B7 (Must). Done shows a summary card: Look ("Dark · Nord"), Machines ("VPS, Mac (asleep)"), Agents ("Claude,
-Codex on VPS; Claude on Mac"), Project ("zenro" or "None yet"). With a project: "Start a chat" opens a new chat in
+Codex on VPS; Claude on Mac"), Project ("markhor" or "None yet"). With a project: "Start a chat" opens a new chat in
 it. Without: "Add a project" plus a quiet "I'll do this later".
 Source: Zeron Done (`onboarding.rs:1196-1321`): "You're all set", summary rows, "Start using Zeron" or "Add a
 project" with "I'll do this later".
@@ -81,8 +81,8 @@ B11 (Should). On desktop, a Notifications step between Project and Done when the
 
 B12 (Later). A "what's new" step after big updates; a short shortcuts tour.
 
-## Zenro today
-- The only first-run screen is the auth gate: "Connect to Zenro", "Open the link `zenro serve` printed, or paste
+## Markhor today
+- The only first-run screen is the auth gate: "Connect to Markhor", "Open the link `markhor serve` printed, or paste
   the token from it here." (`apps/web/src/auth/token-screen.tsx:18-46`). Pair links use `#pair=` once
   (`apps/web/src/auth/pair-claim.ts:7-16`). The installer prints a link (`deploy/macos/install.sh:181-186`).
 - No onboarding code (grep of `apps/web/src` and the desktop shell for onboard, welcome, first run: nothing).
@@ -113,12 +113,12 @@ B12 (Later). A "what's new" step after big updates; a short shortcuts tour.
   (`onboarding.rs:1351-1365`); "ready" ignores sign-in (`onboarding.rs:133-150`); restart from Welcome after quit.
 - Zeron's `awaiting_sign_in` is never cleared after a failed or cancelled sign-in, so a later sign-in jumps the flow
   (`onboarding.rs:211-215,297-300`). Lesson: no hidden flags; each step reads current state.
-- T3 swallows Escape entirely and has only a telemetry notice (`WelcomeWizard.tsx:221-225,433-445`). Zenro sends no
+- T3 swallows Escape entirely and has only a telemetry notice (`WelcomeWizard.tsx:221-225,433-445`). Markhor sends no
   telemetry, so there is nothing to consent to.
 
 ## Left out on purpose
 Zeron's cloud sign-in, workspace creation, GitHub device code and wallpaper (`onboarding.rs:916-1109`). T3's T3
-Connect and pairing form. Installing agents from Zenro.
+Connect and pairing form. Installing agents from Markhor.
 
 ## Hard constraints
 - No change to auth, pairing or tokens. The gate stays first. No telemetry.

@@ -53,5 +53,5 @@ export function runNotice(event: MarkhorEvent, context: NoticeContext): RunNotic
     return null;
   }
 
-  return { conversationId, tag: `zenro:${conversationId}`, title: context.title ?? "Chat", body };
+  return { conversationId, tag: `markhor:${conversationId}`, title: context.title ?? "Chat", body };
 }

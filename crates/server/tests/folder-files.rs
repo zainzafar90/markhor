@@ -75,7 +75,7 @@ async fn a_plain_folder_is_walked_and_reads_stay_inside_it() {
     assert_eq!(listed.source, FileSource::Walk);
     assert_eq!(listed.files, ["notes.md"]);
 
-    let escape = file(&client, chat, "../../zenro.sqlite3").await;
+    let escape = file(&client, chat, "../../markhor.sqlite3").await;
     let missing = file(&client, chat, "nope.md").await;
 
     assert_eq!(

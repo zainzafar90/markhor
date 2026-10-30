@@ -52,7 +52,7 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
 pub async fn world() -> World {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let chat = ConversationId::new_v7();
@@ -62,11 +62,11 @@ pub async fn world() -> World {
     std::fs::create_dir(&project).unwrap();
 
     let project = std::fs::canonicalize(&project).unwrap();
-    let folder = project.join(".zenro-worktrees/test");
+    let folder = project.join(".markhor-worktrees/test");
 
     git(&project, &["init", "-q", "-b", "main"]);
     std::fs::write(project.join("README.md"), "hello\n").unwrap();
-    std::fs::write(project.join(".gitignore"), ".zenro-worktrees/\n.env\n").unwrap();
+    std::fs::write(project.join(".gitignore"), ".markhor-worktrees/\n.env\n").unwrap();
     git(&project, &["add", "-A"]);
     git(&project, &["commit", "-qm", "initial"]);
     git(
@@ -75,7 +75,7 @@ pub async fn world() -> World {
             "worktree",
             "add",
             "-qb",
-            "zenro/test",
+            "markhor/test",
             folder.to_str().unwrap(),
         ],
     );
@@ -85,7 +85,7 @@ pub async fn world() -> World {
         project_id,
         kind: WorktreeKind::Folder,
         path: folder.to_str().unwrap().to_owned(),
-        branch: "zenro/test".into(),
+        branch: "markhor/test".into(),
         base_branch: "main".into(),
         base_commit: git(&project, &["rev-parse", "HEAD"]),
     };

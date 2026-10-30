@@ -6,7 +6,7 @@ use security_framework::passwords::{
 use crate::mobile::record::{decode, encode};
 use crate::mobile::state::Pairing;
 
-const SERVICE: &str = "local.zenro.mobile";
+const SERVICE: &str = "local.markhor.mobile";
 const PAIRING_ACCOUNT: &str = "pairing-v2";
 const WEBSITE_DATA_CLEANED: &str = "website-data-cleaned-v1";
 

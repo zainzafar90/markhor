@@ -188,4 +188,4 @@ or target-host behavior validation of those systems occurred here.
 No acceptance status changes: T01 blocked, T50 process-only checkpoint passed,
 T51 not_run, all native runtime results unknown. M0-03 may proceed only after the
 coordinator's scoped dependency disposition; these unreviewed references are not
-required to build a deterministic fake harness from Zenro's own written contracts.
+required to build a deterministic fake harness from Markhor's own written contracts.

@@ -1,7 +1,7 @@
 # Wave 3: Message actions (time, retry, edit, copy, bookmark, fork)
 
 2026-10-25. Behaviour spec. Sources: Claude desktop app screenshot (Zain, 2026-10-25, in
-[ux ideas](../research/2026-10-25-ux-ideas-from-usage.md)), T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7.
+[ux ideas](../research/2026-10-25-ux-ideas-from-usage.md)), T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7.
 
 ## Goal
 Under each sent message is a quiet row: when it was sent ("just now"), Retry, Edit, Copy and Bookmark, like the Claude desktop app. Under each finished reply: Copy and Fork from here. Retry and Edit are built on [rewind](2026-10-25-wave-3-rewind-fork.md). Bookmarks show as marks on the existing timeline minimap.
@@ -12,10 +12,10 @@ B1 (Must). Each sent user message shows a relative time: "just now" (under 1 min
 Source: Claude app. Zeron shows a timestamp per row (`comet/crates/ui/src/transcript.rs:7695-7750`). The time comes from `receipts.accepted_at` (`crates/server/src/store/store-schema.rs:58`). The user block has no time today (`crates/contract/src/block.rs:36-40`), so it needs a `sent_at` field (a contract change).
 
 B2 (Must). On desktop the row shows on hover or keyboard focus of the message. It is always shown for the latest user message. On phone, a tap on the bubble shows it. Showing it never shifts layout: the space is reserved, or the row overlays the gap under the bubble.
-Source: Claude app. Zenro's bubble today has only status and recovery actions (`apps/web/src/transcript/user-message.tsx:36-110`).
+Source: Claude app. Markhor's bubble today has only status and recovery actions (`apps/web/src/transcript/user-message.tsx:36-110`).
 
 B3 (Must). Copy on a user message copies the raw text. Copy on a reply copies the reply's Markdown source. Both show a short "Copied". Code-block copy stays as it is.
-Source: Zeron "Copy message" (`comet/crates/ui/src/transcript.rs:7695-7750`, `assistant_copy_text` `:1285`). Zenro code-block copy (`apps/web/src/markdown/markdown-copy.ts`).
+Source: Zeron "Copy message" (`comet/crates/ui/src/transcript.rs:7695-7750`, `assistant_copy_text` `:1285`). Markhor code-block copy (`apps/web/src/markdown/markdown-copy.ts`).
 
 B4 (Must). Retry re-runs a turn: rewind to before it, then send the same text as a new command. On the latest turn it is one click. On an earlier turn a confirm says "This hides the 3 turns after it" and shows the files choice (B6). Retry is offered on done, failed and stopped turns.
 Source: T3 has no retry (not found in code). Its "Edit from here" rewinds and puts the text back in the composer (`t3code/apps/web/src/components/chat/chatViewSend.ts:156-260`). The resend reuses `sendRecoveredAgain` (`apps/web/src/transcript/recovery-send-again.ts`). Note: `user-message.tsx:60-68` has an inline copy of that logic, which should be merged.
@@ -24,7 +24,7 @@ B5 (Must). Edit turns the bubble into an editable box in place, with Cancel and 
 Source: Claude app edits in place. T3 appends the old text to the composer draft (`chatViewSend.ts:221-250`), which mixes it with whatever the user was typing.
 
 B6 (Must). Retry and Edit default to "Rewind chat and files" when the checkpoint is ready. The confirm has a "Keep current files" toggle. When files can't be restored, it says why and goes on with chat only. On the latest turn with no file changes, there is no confirm.
-Source: Zenro (default to decide, see open questions in the [index](2026-10-25-wave-3-specs.md)).
+Source: Markhor (default to decide, see open questions in the [index](2026-10-25-wave-3-specs.md)).
 
 B7 (Must). Disabled actions say why on hover or tap:
 - "Stop the run first" while a run is active.
@@ -34,7 +34,7 @@ B7 (Must). Disabled actions say why on hover or tap:
 - `dispatch_unknown` keeps Mark done / Send again / Cancel (`user-message.tsx:76-100`).
 
 B8 (Must). Bookmark toggles a mark on a turn. It is stored on the server, so every device sees it. The minimap draws bookmarked turns in a distinct shade. A grouped mark that contains a bookmark shows it. Clicking it jumps as today.
-Source: Zenro. Neither reference has message bookmarks: Zeron's "bookmark" is device-local PR bookmarks (`comet/crates/ui/src/settings.rs:1223`); T3 has none. Minimap today: marks come only from `kind='user_text'` (`crates/server/src/timeline/timeline-turns.rs:13-14`), groups are `{ordinal, turns}` (`timeline-turns.rs:24-36`), and the web reader is a strict field list (`apps/web/src/contract/timeline-contract.ts:27`), so a `bookmarked` flag is a server and web contract change.
+Source: Markhor. Neither reference has message bookmarks: Zeron's "bookmark" is device-local PR bookmarks (`comet/crates/ui/src/settings.rs:1223`); T3 has none. Minimap today: marks come only from `kind='user_text'` (`crates/server/src/timeline/timeline-turns.rs:13-14`), groups are `{ordinal, turns}` (`timeline-turns.rs:24-36`), and the web reader is a strict field list (`apps/web/src/contract/timeline-contract.ts:27`), so a `bookmarked` flag is a server and web contract change.
 
 B9 (Must). A finished turn's last reply has Copy and "Fork from here" (rewind B10). Fork is hidden on running, rewound and failed-before-reply turns.
 Source: T3 "Fork from this response" in the reply meta (`t3code/apps/web/src/components/chat/TimelineAssistantRows.tsx:80-121`).
@@ -47,7 +47,7 @@ B12 (Should). Retry on a failed turn whose failure was "usage limit" says when t
 
 B13 (Later). Keep versions of an edited message and page them with ‹ 1/2 › like claude.ai. Bookmark notes. Bookmarks on replies.
 
-## Zenro today
+## Markhor today
 - `UserMessage` renders the bubble, a status chip, `RecoveryNote` and the unknown-dispatch actions (`apps/web/src/transcript/user-message.tsx:22-152`).
 - The minimap is complete for user turns: `GET /conversations/{id}/turns?slots=` with `MAX_SLOTS = 400` (`timeline-turns.rs:11`; route `crates/server/src/http/http-router.rs:70`), a client strip with `data-hit` for find (`apps/web/src/timeline/timeline-strip.tsx:64-125`), and `SLOT_PX = 6` (`apps/web/src/timeline/timeline-groups.ts:4-9`).
 - Conversation-level marks exist (seen, pin, snooze; `crates/server/src/store/store-schema-marks.rs`). Message bookmarks are new: a small table keyed by conversation and the user block's ordinal.
@@ -74,7 +74,7 @@ B13 (Later). Keep versions of an edited message and page them with ‹ 1/2 › l
 ## Their bugs to avoid
 - T3 puts the edited text into the shared composer draft (`chatViewSend.ts:221-250`). Lesson: B5, edit in place.
 - T3 blocks rewind while composer attachments are pending (`chatViewSend.ts:186-188`), which confuses an unrelated draft with the edit. Lesson: the inline edit has its own state.
-- Zeron's only retry is delivery retry (`comet/crates/ui/src/transcript.rs:7143-7165`). Lesson: name ours "Retry" for re-running a turn. Zenro's dispatch-unknown "Send again" keeps its own label.
+- Zeron's only retry is delivery retry (`comet/crates/ui/src/transcript.rs:7143-7165`). Lesson: name ours "Retry" for re-running a turn. Markhor's dispatch-unknown "Send again" keeps its own label.
 
 ## Left out on purpose
 Message versions and branches (B13), reactions and thumbs, "copy as image", and share links. None was asked for. Versions need a tree model that rewind's fold already covers.

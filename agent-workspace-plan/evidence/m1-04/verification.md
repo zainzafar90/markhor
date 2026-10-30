@@ -36,7 +36,7 @@ submission 9, target-queue 6. Rust's 17 summaries contain 14 nonzero groups:
 
 ```sh
 NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs
-CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml -q 2>/dev/null
+CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml -q 2>/dev/null
 ```
 
 The native tool records report `is_error:false`, `interrupted:false`;

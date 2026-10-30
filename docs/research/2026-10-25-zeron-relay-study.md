@@ -1,4 +1,4 @@
-# Zeron's cross-machine system, and a lite version for Zenro
+# Zeron's cross-machine system, and a lite version for Markhor
 
 > **Verified by Codex (gpt-6.1-sol max), 2026-10-25:** read `2026-10-25-zeron-relay-study-verify-codex.md` first. It marks every claim confirmed, wrong (with the correct fact) or unverifiable, and lists design corrections. Where they differ, the verify doc wins.
 
@@ -147,9 +147,9 @@ say WebRTC is gone, but it is live.
 8. **Comment drift:** `device-room.ts:74` says hosts ping every 15 s; the code pings every 10 s
    (`crates/rpc/src/device_room.rs:56`).
 
-## 7. A lite design for Zenro
+## 7. A lite design for Markhor
 
-**Zenro today:** each server has its own token (`crates/server/src/access/access-token.rs`). Each server has a
+**Markhor today:** each server has its own token (`crates/server/src/access/access-token.rs`). Each server has a
 gapless SQLite journal and SSE that resumes by `Last-Event-ID`, with `resync_required` on a generation change
 (`http/event-stream.rs`). `command_id` receipts make sends idempotent (`command/command-submit.rs:86-101`), and
 `expected_environment_id` stops a misrouted command. The browser keeps one session per paired server (`apps/web/src/
@@ -182,7 +182,7 @@ another.
 
 | Step | Effort |
 |---|---|
-| Hub peer store + `GET /v1/peers` + `zenro peer add` CLI | S |
+| Hub peer store + `GET /v1/peers` + `markhor peer add` CLI | S |
 | Streaming proxy route with header swap, timeouts and tests (SSE resume, 503, replayed `command_id`) | M |
 | Web: environment specs from the hub's peer list | S |
 | Per-device tokens with revoke (the hub token becomes a master key) | M |

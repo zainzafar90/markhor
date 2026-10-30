@@ -48,7 +48,7 @@
       "copy": "byte-for-byte; reviewed for secrets, none present"
     },
     {
-      "original": "/tmp/zenro-m1-builder/stdout-browser-retention.jsonl",
+      "original": "/tmp/markhor-m1-builder/stdout-browser-retention.jsonl",
       "sha256": "e255310e8668bfe2a5251cca9c11d511cb3a32c179ec889c74098e6cdf6ed1ba",
       "archive": "selected command/result records and exact stdout/stderr only; entire native conversation not copied"
     },
@@ -60,7 +60,7 @@
     },
     {
       "path": "review-3109aca.md",
-      "original": "/Users/zainzafar/Documents/Codex/2026-10-23/task/zenro-browser-review/review.md",
+      "original": "/Users/zainzafar/Documents/Codex/2026-10-23/task/markhor-browser-review/review.md",
       "sha256": "0b71f748114fd9a520e03f9c71ef94c73c728d988aef47525806b49c9ea22633",
       "bytes": 7309,
       "copy": "byte-for-byte; reviewer report unchanged; coordinator disposition separate"

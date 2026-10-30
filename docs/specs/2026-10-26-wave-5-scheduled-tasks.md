@@ -1,11 +1,11 @@
 # Wave 5: Scheduled tasks
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
 Send a saved prompt on a schedule ("every weekday at 9:00, check CI and summarise") or once later ("resume at the
 limit reset"), into a chat you pick or a fresh chat each time. Runs happen on the server that owns the project, so
-the phone can be off. Every run is a normal Zenro send: queued, durable, visible, never sent twice.
+the phone can be off. Every run is a normal Markhor send: queued, durable, visible, never sent twice.
 
 ## Behaviours
 
@@ -19,7 +19,7 @@ B2 (Must). Each task stores its own time zone (the creating device's zone, edita
 across DST. A time that does not exist on a spring-forward day runs at the next valid minute. A repeated hour runs
 once.
 Source: T3 is server-local only (`t3code/apps/server/src/scheduledTasks/ScheduledTaskService.ts:278`;
-`Schedule.ts:24-37`). Zenro's hub is a VPS whose zone is not Zain's.
+`Schedule.ts:24-37`). Markhor's hub is a VPS whose zone is not Zain's.
 
 B3 (Must). Target: an existing chat (the prompt is queued behind any running turn, like a typed send) or a new chat
 per run in a project, in the project folder or a new worktree. The agent, model and effort for new chats are stored
@@ -49,7 +49,7 @@ An agent fooled by injected text could otherwise set a recurring spend.
 
 B8 (Must). Quota guard: a run is `skipped: limit nearly used` when the target agent's latest reported limit window
 is at or over 95% (setting). A run is `skipped: signed out` when the agent last ended with signed-out.
-Source: Zenro limits (`crates/contract/src/usage-limits.rs:6-13`) and end reasons (`crates/contract/src/run-end.rs:6-12`).
+Source: Markhor limits (`crates/contract/src/usage-limits.rs:6-13`) and end reasons (`crates/contract/src/run-end.rs:6-12`).
 
 B9 (Must). Notify: a finished or failed scheduled run sends the normal run push/notification with the task name. A
 `missed` or `skipped` run notifies once per task per day, not per run.
@@ -58,18 +58,18 @@ Source: T3 stores `lastRunError` only, with no notification (`t3code/packages/co
 B10 (Must). Run now, pause, resume, edit and delete from the task list. Run now obeys B5 and B8. Deleting a task
 keeps its past runs' chats.
 
-B11 (Should). **Resume at reset.** When a turn ends with `usage_limit` and Zenro knows a reset time for that agent,
+B11 (Should). **Resume at reset.** When a turn ends with `usage_limit` and Markhor knows a reset time for that agent,
 the end row offers "Resume at reset (14:20)". It makes a once task into that chat with the text "Continue where
 you left off." It is cancelled if anyone sends to the chat first.
 Source: T3 `t3code/apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.ts:17-71` (idempotent ids `limit-resume:<thread>:<run>:<resetMs>`, `:34,56-58`),
-off by default (`t3code/packages/contracts/src/settings.ts:1167-1168`). Zenro has `EndReason::UsageLimit`
+off by default (`t3code/packages/contracts/src/settings.ts:1167-1168`). Markhor has `EndReason::UsageLimit`
 (`run-end.rs:8`) and `resets_at` per window (`usage-limits.rs:12`).
 
 B12 (Should). The chat header shows a small clock when a task targets that chat, with the next run time.
 
 B13 (Later). Webhook triggers, run history charts, a "run only if the branch changed" condition.
 
-## Zenro today
+## Markhor today
 - No scheduler, no timer table (grep for schedule, cron, recurring in `crates/server/src` found nothing).
 - The queue, the outbox and `CommandStatus` exist (`crates/contract/src/command.rs:9-154`). One run per chat
   (`one_active_run`, `crates/server/src/store/store-schema.rs:80`).

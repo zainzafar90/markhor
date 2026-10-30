@@ -6,7 +6,7 @@ use crate::command::derived_id::uuid_from_digest;
 /* same task and due time, same ids */
 fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
     uuid_from_digest(
-        b"zenro.schedule.v1",
+        b"markhor.schedule.v1",
         &[
             purpose.as_bytes(),
             task_id.0.as_bytes(),
@@ -18,7 +18,7 @@ fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
 /* a click has no timer second: its operation names it */
 fn derive_click(purpose: &str, task_id: ScheduleTaskId, operation: Uuid) -> Uuid {
     uuid_from_digest(
-        b"zenro.schedule.click.v1",
+        b"markhor.schedule.click.v1",
         &[
             purpose.as_bytes(),
             task_id.0.as_bytes(),
@@ -76,14 +76,14 @@ mod tests {
     }
 
     #[test]
-    fn ids_are_the_ones_earlier_versions_derived() {
+    fn derived_ids_are_stable() {
         assert_eq!(
             run_command_id(task(1), 1_000).0.to_string(),
-            "82102da4-3fab-8bba-b1b8-ba64991569de"
+            "cf3b3bf9-f67d-82cf-b2cc-348fb2b2dba6"
         );
         assert_eq!(
             run_conversation_id(task(1), 1_000).0.to_string(),
-            "0fbaab19-b830-8300-9884-946439e9c111"
+            "f43ac20d-dba9-8a60-bf7f-8c055d6d5108"
         );
     }
 }

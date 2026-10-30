@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { answerQuestions, decideApproval, FIXED_OTHER_ANSWER } from "./auto-answer.ts";
 import { parseFrames } from "./markhor-stream.ts";
 
-const TREE = "/home/zain/agent-bench/pilot/repos/t/.zenro-worktrees/c1";
+const TREE = "/home/zain/agent-bench/pilot/repos/t/.markhor-worktrees/c1";
 
 test("commands inside the worktree are allowed", () => {
   assert.equal(decideApproval("cargo test -p markhor-server", TREE), "allow");

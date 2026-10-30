@@ -75,7 +75,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
   With a project: it must be live (`not_found`), `cwd` must be null (`invalid`), `harness` null means the project's
   `default_harness`, `mode` null means `in_folder` (cwd is the project folder).
 - **Worktree mode:** needs a git repo with a commit (`not_a_git_repo`) and a branch checked out (detached `HEAD` is
-  `invalid`). Branch `zenro/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.zenro-worktrees/<conversation_id>`; `.zenro-worktrees/` goes into
+  `invalid`). Branch `markhor/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.markhor-worktrees/<conversation_id>`; `.markhor-worktrees/` goes into
   `.git/info/exclude`. Run `git worktree add` first, then one transaction: conversation row (`project_id`,
   `worktree_id`, cwd = worktree folder), worktree row (`active`, kind `folder`), `conversation.created` (with
   `project_id`) then `worktree.created`. A crash between leaves an untracked folder, never a record without one.
@@ -101,7 +101,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
   Each change journals `worktree.state_changed`. Kind `branch` is an in-folder chat's PR branch with no folder of
   its own (`path` is the project folder); removing it deletes only the branch.
 - **List:** records not `removed`, newest first; with `project_id`, that project only, reconciled first. Reconcile
-  compares `git worktree list` and `.zenro-worktrees/` with the table: records whose folder is gone become `removed`
+  compares `git worktree list` and `.markhor-worktrees/` with the table: records whose folder is gone become `removed`
   (then `git worktree prune`); unknown folders are returned in `untracked`, never stored or deleted. Without
   `project_id` nothing is reconciled. Boot reconciles only projects that have live records.
 - `uncommitted` counts `git status --porcelain` entries; `unpushed` counts commits not on the upstream (no upstream:
@@ -120,7 +120,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
 | `GET /conversations/{id}/diff` | none | `DiffReply` (200) | `not_found`, `not_a_git_repo`, `git_failed`, `git_timeout` |
 | `POST /conversations/{id}/publish` | `PublishBody` | `PublishReply` (200) | `invalid` (projectless chat, bad message), `not_found`, `not_a_git_repo`, `run_active`, `no_changes`, `push_rejected`, `gh_missing`, `gh_logged_out`, `git_failed`, `git_timeout` |
 
-- **Diff:** computed on demand, never stored. Working tree (untracked files as `added`, `.zenro-worktrees/` excluded)
+- **Diff:** computed on demand, never stored. Working tree (untracked files as `added`, `.markhor-worktrees/` excluded)
   against `base_commit` = merge-base of `HEAD` and `base_branch`. `base_branch` is the chat's worktree record's, else
   the project's current branch (so an in-folder chat on `main` shows its uncommitted changes). Renames detected.
   `branch` is null on a detached `HEAD`. `has_remote` drives the button label ("Publish to GitHub" when false).
@@ -128,7 +128,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
   byte size; binary files are `binary` with null counts; after 500 files the rest are dropped and `truncated` is true.
 - **Publish** converges, so a retry after any failure or timeout is safe; each step is skipped when already done:
   1. `run_active` while a run is dispatching or running in the chat.
-  2. An in-folder chat on its base branch first gets branch `zenro/<short id>` and a `branch` worktree record.
+  2. An in-folder chat on its base branch first gets branch `markhor/<short id>` and a `branch` worktree record.
   3. Uncommitted changes are committed (`git add -A`); `message` null means the template: chat title, a blank
      line, then one `- <path>` per changed file. Nothing to commit and nothing ahead of base: `no_changes`.
   4. No remote: `gh repo create <folder name> --private --source . --remote origin`; `published_repo_url` is set.

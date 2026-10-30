@@ -54,7 +54,7 @@ export function lossSummary(
 
   const stay = worktree.unpushed === 1 ? "stays" : "stay";
 
-  return `${files} will be deleted for good. ${commits} ${stay} recoverable from refs/zenro/recovered/${worktree.branch}.`;
+  return `${files} will be deleted for good. ${commits} ${stay} recoverable from refs/markhor/recovered/${worktree.branch}.`;
 }
 
 /* null: git has no upstream to compare with */

@@ -109,7 +109,7 @@ async fn committing_on_the_default_branch_asks_and_can_branch_off() {
     let branch = off.value()["branch"].as_str().unwrap().to_owned();
 
     assert_eq!(off.status, 200, "{}", off.body);
-    assert!(branch.starts_with("zenro/"), "{branch}");
+    assert!(branch.starts_with("markhor/"), "{branch}");
     assert_eq!(git(&world.repo, &["branch", "--show-current"]), branch);
     assert_eq!(
         git(&world.repo, &["log", "main", "-1", "--format=%s"]),

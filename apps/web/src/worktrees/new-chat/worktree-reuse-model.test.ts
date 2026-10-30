@@ -6,7 +6,7 @@ import { reuseRows } from "./worktree-reuse-model.ts";
 
 const free = {
   worktree_id: "w-free",
-  branch: "zenro/old",
+  branch: "markhor/old",
   base_branch: "main",
   path: "/p/old",
   title: "Old spike",
@@ -18,7 +18,7 @@ function active(id: string, chat: string): WorktreeStatus {
     project_id: "p",
     kind: "folder",
     path: `/p/${id}`,
-    branch: `zenro/${id}`,
+    branch: `markhor/${id}`,
     base_branch: "main",
     base_commit: "c",
     conversation_id: chat,

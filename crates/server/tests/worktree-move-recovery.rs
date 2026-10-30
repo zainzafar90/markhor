@@ -21,7 +21,7 @@ async fn restart_completes_move_after_folder_removal_before_cwd_commit() {
     let project = open_project(&client, &repo).await;
     let (chat, created) = worktree_chat(&client, project).await;
     let folder = Path::new(created["cwd"].as_str().unwrap());
-    let db = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let db = Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
 
     std::fs::write(folder.join("README.md"), "survives crash\n").unwrap();
     db.execute_batch(

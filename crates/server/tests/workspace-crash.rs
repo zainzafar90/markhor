@@ -71,7 +71,7 @@ async fn crash_between_worktree_add_and_record_leaves_only_an_untracked_folder()
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
-    let folder = repo.join(".zenro-worktrees").join(chat.to_string());
+    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
     let young = worktrees(&client, project).await;
 
     assert_eq!(young["untracked"], json!([]), "unfinished creation grace");
@@ -93,7 +93,7 @@ async fn crash_between_worktree_add_and_record_leaves_only_an_untracked_folder()
         list["untracked"][0]["branch"]
             .as_str()
             .unwrap()
-            .starts_with("zenro/")
+            .starts_with("markhor/")
     );
 
     let chats = client.get("/v1/conversations").await.value();

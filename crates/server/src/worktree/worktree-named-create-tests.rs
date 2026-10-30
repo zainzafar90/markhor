@@ -81,7 +81,7 @@ async fn named_creation_is_atomic_and_replays_after_a_later_rename() {
 #[tokio::test]
 async fn typed_branch_collisions_and_invalid_names_never_create_a_chat() {
     let world = world().await;
-    let existing = body(&world, "zenro/test").await;
+    let existing = body(&world, "markhor/test").await;
     let invalid = body(&world, "has space").await;
 
     for request in [existing, invalid] {
@@ -104,7 +104,7 @@ async fn typed_branch_collisions_and_invalid_names_never_create_a_chat() {
         assert_eq!(stored, 0);
     }
 
-    assert!(git(&world.project, &["branch", "--list", "zenro/test-2"]).is_empty());
+    assert!(git(&world.project, &["branch", "--list", "markhor/test-2"]).is_empty());
 }
 
 #[tokio::test]

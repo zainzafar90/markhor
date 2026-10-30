@@ -2,7 +2,7 @@ import type { BlockPage } from "../contract/block-contract.ts";
 import { accessIdb, openIdb, type IdbAccess } from "../ui/browser-idb-open.ts";
 import { isSnapshotMeta, type SnapshotMeta, type SnapshotPort } from "./snapshot-cache.ts";
 
-const DB_NAME = "zenro-snapshots";
+const DB_NAME = "markhor-snapshots";
 const DB_VERSION = 1;
 const PAGES = "pages";
 const META = "meta";

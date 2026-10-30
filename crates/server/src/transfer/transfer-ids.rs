@@ -2,7 +2,7 @@ use markhor_contract::ids::{AttachmentId, CommandId, ConversationId, TransferId}
 
 use crate::command::derived_id::uuid_from_digest;
 
-const DOMAIN: &[u8] = b"zenro.transfer.v1";
+const DOMAIN: &[u8] = b"markhor.transfer.v1";
 
 /* minted from the new chat, so a move back never clashes */
 pub fn moved_block_id(chat: ConversationId, position: u64) -> String {

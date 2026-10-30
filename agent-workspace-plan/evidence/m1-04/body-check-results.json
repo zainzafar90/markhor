@@ -333,7 +333,7 @@
         "id": "toolu_01CrqXjzaEXB4af1eoGYcRyP",
         "name": "Bash",
         "input": {
-          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml",
+          "command": "CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml",
           "description": "Run Rust intake tests",
           "timeout": 600000
         },
@@ -347,7 +347,7 @@
         "interrupted": false,
         "isImage": false,
         "noOutputExpected": false,
-        "persistedOutputPath": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt",
+        "persistedOutputPath": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-markhor/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt",
         "persistedOutputSize": 31559
       },
       "interrupted": false,
@@ -363,14 +363,14 @@
         "bytes": 0,
         "kind": "exact serialized native stderr"
       },
-      "native_display_content": "<persisted-output>\nOutput too large (30.8KB). Full output saved to: /Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt\n\nPreview (first 2KB):\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-aw0tyc0L' (errno=Operation not permitted)\n          2026-10-24 01:48:18.508 xcodebuild[29208:13760100]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:19.004 xcodebuild[29247:13760808]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-6EFOBfMP' (errno=Operation not permitted)\n          2026-10-24 01:48:19.564 xcodebuild[29268:13761701]  DVTFilePathFSEvents: Failed to start fs event stream.\n\nwarning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-3kjoiWW2' (errno=Operation not permitted)\n         2026-10-24 01:48:20.216 xcodebuild[29311:13762282]  DVTFilePathFSEvents: Failed to start fs event stream.\n         cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Oh1W8r1B' (errno=Operation not permitted)\n         2026-10-24 01:48:20.871 xcodebuild[29364:13762459]  DVTFilePathFSEvents: Failed to start fs event stream.\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `zenro-intake` (lib test) generated 2 warnings\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Pr4ER1ZJ' (errno=Operation not permitted)\n          2026-10-24 01:48:18.966 xcodebuild[29246:13760754]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:19.429 xcodebuild[29262:13761432]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-x7ZpaefJ' (errno=Operation not permitted)\n...\n</persisted-output>",
+      "native_display_content": "<persisted-output>\nOutput too large (30.8KB). Full output saved to: /Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-markhor/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt\n\nPreview (first 2KB):\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-aw0tyc0L' (errno=Operation not permitted)\n          2026-10-24 01:48:18.508 xcodebuild[29208:13760100]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:19.004 xcodebuild[29247:13760808]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-6EFOBfMP' (errno=Operation not permitted)\n          2026-10-24 01:48:19.564 xcodebuild[29268:13761701]  DVTFilePathFSEvents: Failed to start fs event stream.\n\nwarning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-3kjoiWW2' (errno=Operation not permitted)\n         2026-10-24 01:48:20.216 xcodebuild[29311:13762282]  DVTFilePathFSEvents: Failed to start fs event stream.\n         cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Oh1W8r1B' (errno=Operation not permitted)\n         2026-10-24 01:48:20.871 xcodebuild[29364:13762459]  DVTFilePathFSEvents: Failed to start fs event stream.\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `markhor-intake` (lib test) generated 2 warnings\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Pr4ER1ZJ' (errno=Operation not permitted)\n          2026-10-24 01:48:18.966 xcodebuild[29246:13760754]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:19.429 xcodebuild[29262:13761432]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-x7ZpaefJ' (errno=Operation not permitted)\n...\n</persisted-output>",
       "full_captured_output": {
         "path": "body-checks/rust-tests-full.txt",
         "sha256": "470221e7505aa00ce3e76251dd9676218c63954537c41cd63ea27e6aa35e76e2",
         "bytes": 31559,
-        "kind": "byte-for-byte original spooled Zenro test output; combined display stream, not reconstructed stderr"
+        "kind": "byte-for-byte original spooled Markhor test output; combined display stream, not reconstructed stderr"
       },
-      "full_output_original": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt",
+      "full_output_original": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-markhor/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b4a2rx5f0.txt",
       "verified_summary": {
         "passed": 49,
         "failed": 0,
@@ -390,7 +390,7 @@
         "id": "toolu_01TdM9yUa3SJqVxF3GriE94g",
         "name": "Bash",
         "input": {
-          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings",
+          "command": "CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings",
           "description": "Run Clippy with warnings as errors",
           "timeout": 600000
         },

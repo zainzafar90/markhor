@@ -1,9 +1,9 @@
 # Wave 3: Dictation
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7.
 
 ## Goal
-Talk instead of type in the composer on the Mac and on the phone. Audio stays on the device. Nothing is downloaded, and nothing goes to the Zenro server or a cloud service.
+Talk instead of type in the composer on the Mac and on the phone. Audio stays on the device. Nothing is downloaded, and nothing goes to the Markhor server or a cloud service.
 
 ## Behaviours
 
@@ -13,7 +13,7 @@ B1 (Must). The system's own dictation works in the composer with no lost or doub
 - The draft is saved from input events, so dictated text survives a reload.
 
 This is the zero-code path, and the phone story in wave 3.
-Source: T3 notes that bare DOM focus "can misplace fast dictation" (`t3code/apps/web/src/components/ComposerPromptEditorTiptap.tsx:1648`). Zenro composer is a plain textarea (`apps/web/src/composer/composer.tsx:113-136`), and wave 2 already ignores keys during IME composition (wave 2 composer-power B1 to B4).
+Source: T3 notes that bare DOM focus "can misplace fast dictation" (`t3code/apps/web/src/components/ComposerPromptEditorTiptap.tsx:1648`). Markhor composer is a plain textarea (`apps/web/src/composer/composer.tsx:113-136`), and wave 2 already ignores keys during IME composition (wave 2 composer-power B1 to B4).
 
 B2 (Must, desktop app). A mic button in the composer and a hold-to-talk shortcut, rebindable, with a default to be picked against the existing keys. It uses macOS on-device speech recognition through the desktop shell, so audio never leaves the Mac. Partial words appear in grey at the cursor while you speak. On release they become normal text.
 Source: Zeron is hold-to-talk on `mod-d` (`comet/crates/ui/src/settings.rs:1450,1478`; `comet/crates/ui/src/composer.rs:2903-2972`), with no partials: "decodes once on Stop" (`comet/crates/voice/NOTICE.md`).
@@ -24,8 +24,8 @@ Source: Zeron `Tapped` hint (`comet/crates/ui/src/dictation.rs:166-172`).
 B4 (Must). Text goes where the cursor was when dictation started. If the draft changed in the meantime (typed on, or changed on another device), the text goes at the end with a short "Added at the end". Speech is never thrown away.
 Source: Zeron and T3 both refuse to insert when the draft changed, which loses the speech (`comet/crates/ui/src/dictation.rs:260-275`; `t3code/packages/client-runtime/src/voice-input/controller.ts:60-110`).
 
-B5 (Must). Permissions: macOS asks for Microphone and Speech Recognition the first time. A denial shows "Allow Microphone and Speech Recognition for Zenro in System Settings → Privacy & Security", with a button that opens that page. The app needs the two usage strings and, when signed, the audio-input entitlement.
-Source: Zeron's denied copy and plist (`comet/crates/ui/src/dictation.rs:78-83`; `comet/dist/macos/Info.plist:40-41`; `comet/dist/macos/Zeron.entitlements:5`). Zenro's plist has neither string (`apps/desktop/src-tauri/Info.plist:5-9`).
+B5 (Must). Permissions: macOS asks for Microphone and Speech Recognition the first time. A denial shows "Allow Microphone and Speech Recognition for Markhor in System Settings → Privacy & Security", with a button that opens that page. The app needs the two usage strings and, when signed, the audio-input entitlement.
+Source: Zeron's denied copy and plist (`comet/crates/ui/src/dictation.rs:78-83`; `comet/dist/macos/Info.plist:40-41`; `comet/dist/macos/Zeron.entitlements:5`). Markhor's plist has neither string (`apps/desktop/src-tauri/Info.plist:5-9`).
 
 B6 (Must). Limits and states:
 - Listening shows a level meter and the elapsed time.
@@ -37,13 +37,13 @@ B6 (Must). Limits and states:
 Source: Zeron caps at 60 s (`comet/crates/voice/src/lib.rs:17`). T3 caps at 5 min (`controller.ts:5`). Zeron phase copy (`dictation.rs:174-197`).
 
 B7 (Must). Language follows the system language. A setting picks another one if the Mac supports it on device. If on-device recognition isn't available for a language, the mic says so and doesn't fall back to a server.
-Source: Zenro rule (no audio to a cloud service). T3's iOS path also uses Apple's on-device transcriber only (`t3code/apps/mobile/src/native/voiceTranscription.ios.ts:1-98`).
+Source: Markhor rule (no audio to a cloud service). T3's iOS path also uses Apple's on-device transcriber only (`t3code/apps/mobile/src/native/voiceTranscription.ios.ts:1-98`).
 
 B8 (Should). In a desktop browser without the app, a mic button uses the browser's speech API. It is off by default, and a setting says plainly where the audio goes (Chrome sends it to Google).
 
-B9 (Later). Send on release, voice commands ("send", "new line"), a Zenro mic button on the phone (the keyboard mic covers it), and pick-your-mic.
+B9 (Later). Send on release, voice commands ("send", "new line"), a Markhor mic button on the phone (the keyboard mic covers it), and pick-your-mic.
 
-## Zenro today
+## Markhor today
 - There is no mic or speech code anywhere (grep of `apps`, `crates`, `docs` for microphone, getUserMedia, SpeechRecognition found nothing).
 - The desktop shell has no microphone usage string and no entitlements file (`apps/desktop/src-tauri/Info.plist:5-9`). Its capabilities allow only the local page commands (`apps/desktop/src-tauri/capabilities/local-page.json:7-12`). The minimum macOS is 13.0 (`apps/desktop/src-tauri/tauri.conf.json:23-30`).
 - The page bridge exposes `wake`, `focusComposer` and `openChat` (`apps/desktop/src-tauri/src/window/page-bridge.js:43-56`). Dictation adds start, stop and partial/final events.
@@ -77,7 +77,7 @@ B9 (Later). Send on release, voice commands ("send", "new line"), a Zenro mic bu
 Zeron's Parakeet model, its download and its meter and waveform crates, and Codex realtime voice sessions (`comet/crates/voice-session`, `voice-media`, which stream audio to OpenAI). T3's Expo audio stack. The phone keyboard's mic already does phone dictation well.
 
 ## Hard constraints
-- No audio or transcript goes to the Zenro server or any network service in B1 to B7.
+- No audio or transcript goes to the Markhor server or any network service in B1 to B7.
 - Adding usage strings and entitlements changes the signed app's privacy surface, so it needs Zain's OK (AGENTS.md).
 - The native part is one small shell module behind the page bridge. The web part is one component and one hook, each under 200 lines.
 

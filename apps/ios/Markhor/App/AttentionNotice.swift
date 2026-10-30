@@ -12,13 +12,12 @@ enum AttentionNotice {
         "markhor://chat/\(chatId)?p=\(pairingId)"
     }
 
-    /* zenro:// notices raised before the rename still open */
     static func isAppScheme(_ scheme: String?) -> Bool {
         guard let scheme = scheme?.lowercased() else {
             return false
         }
 
-        return scheme == "markhor" || scheme == "zenro"
+        return scheme == "markhor"
     }
 
     /* a link tagged with a pairing opens only for that pairing; a plain link always opens */

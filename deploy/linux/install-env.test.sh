@@ -25,12 +25,7 @@ new_sandbox() {
   stub uname 'echo Linux'
   stub systemctl 'for unit; do :; done
 case "$*" in
-  *is-active*) [ "$unit" = markhor.service ] && exit "${NEW_INACTIVE:-0}"
-    case " ${ACTIVE_UNITS:-} " in *" $unit "*) exit 0 ;; esac; exit 1 ;;
-  *ActiveState*) case " ${ACTIVE_UNITS:-} " in *" $unit "*) echo active; exit 0 ;; esac
-    case " ${ACTIVATING_UNITS:-} " in *" $unit "*) echo activating; exit 0 ;; esac; echo inactive; exit 0 ;;
-  *is-enabled*) case " ${ENABLED_UNITS:-} " in *" $unit "*) echo enabled; exit 0 ;; esac
-    case " ${STATIC_UNITS:-} " in *" $unit "*) echo static; exit 0 ;; esac; echo disabled; exit 1 ;;
+  *is-active*) [ "$unit" = markhor.service ] && exit "${NEW_INACTIVE:-0}"; exit 1 ;;
 esac
 echo "systemctl $*" >> "$LOG"'
   stub curl 'echo "${CURL_CODE:-200}"'
@@ -94,34 +89,6 @@ check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/markhor ]"
 check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
 PATH="$original_path"
 
-for unit in zenro.service zenro-backup.service zenro-backup.timer; do
-  new_sandbox
-  ACTIVE_UNITS="$unit" install_run && status=0 || status=$?
-  check "a running $unit stops the install" "[ $status -ne 0 ] && grep -q '$unit is still running' $tmp/out"
-  check "that refusal touches no unit" "! grep -q systemctl $LOG"
-  PATH="$original_path"
-
-  PATH="$original_path"
-done
-
-for unit in zenro.service zenro-backup.timer; do
-  new_sandbox
-  ENABLED_UNITS="$unit" install_run && status=0 || status=$?
-  check "an enabled $unit stops the install" "[ $status -ne 0 ] && grep -q '$unit is still enabled' $tmp/out"
-  check "that refusal installs nothing" "! grep -q systemctl $LOG && [ ! -e $HOME/.local/bin/markhor ]"
-  PATH="$original_path"
-done
-
-new_sandbox
-ACTIVATING_UNITS="zenro-backup.service" install_run && status=0 || status=$?
-check "a backup still starting stops the install" "[ $status -ne 0 ] && grep -q 'zenro-backup.service is still running' $tmp/out"
-PATH="$original_path"
-
-new_sandbox
-STATIC_UNITS="zenro-backup.service" install_run && status=0 || status=$?
-check "the static old backup service does not block the install" "[ $status -eq 0 ]"
-PATH="$original_path"
-
 new_sandbox
 CURL_CODE=000 install_run && status=0 || status=$?
 check "a server that does not answer fails the install" "[ $status -ne 0 ] && grep -q 'Markhor did not start' $tmp/out && ! grep -q 'is running' $tmp/out"
@@ -133,16 +100,6 @@ check "an inactive service fails the install even if the port answers" "[ $statu
 PATH="$original_path"
 
 new_sandbox
-rm -rf "$HOME/.markhor"; mkdir -p "$HOME/.zenro" "$HOME/.config/zenro"
-touch "$HOME/.zenro/token"
-printf 'ZENRO_BIND=100.64.0.7:7420\nZENRO_HARNESS_ARGS=--harness codex\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
-install_run
-check "an old zenro.env seeds the new env file" "grep -qx 'MARKHOR_BIND=100.64.0.7:7420' $(env_file)"
-check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.7:7420' $HOME/.config/zenro/zenro.env"
-check "an existing ~/.zenro stays the data folder" "[ ! -e $HOME/.markhor ] && grep -q -- '--data-dir $HOME/.zenro' $tmp/out"
-PATH="$original_path"
-
-new_sandbox
 install_run
 check "the data folder is pinned in the shared env file" "grep -qx 'MARKHOR_DATA_DIR=$HOME/.markhor' $(env_file)"
 check "the service passes the pinned folder" "grep -q -- '--data-dir \${MARKHOR_DATA_DIR}' $HOME/.config/systemd/user/markhor.service"
@@ -150,24 +107,11 @@ check "the backup job reads the same env file" "grep -q 'EnvironmentFile=.*markh
 PATH="$original_path"
 
 new_sandbox; seed_env
-mkdir -p "$HOME/.zenro"; touch "$HOME/.zenro/token"
-printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.zenro" >> "$(env_file)"
+mkdir -p "$HOME/pinned"
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/pinned" >> "$(env_file)"
 install_run
-check "an existing pin survives a later ~/.markhor" "grep -qx 'MARKHOR_DATA_DIR=$HOME/.zenro' $(env_file)"
+check "an existing pin is kept" "grep -qx 'MARKHOR_DATA_DIR=$HOME/pinned' $(env_file)"
 check "one pin line only" "[ \"\$(grep -c '^MARKHOR_DATA_DIR=' $(env_file))\" = 1 ]"
-PATH="$original_path"
-
-new_sandbox
-mkdir -p "$HOME/.zenro"
-install_run && status=0 || status=$?
-check "two data folders and no pin refuse" "[ $status -ne 0 ] && grep -q 'both ~/.markhor and ~/.zenro exist' $tmp/out"
-check "that refusal touches no unit" "! grep -q systemctl $LOG"
-PATH="$original_path"
-
-new_sandbox; seed_env
-printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.gone" >> "$(env_file)"
-install_run && status=0 || status=$?
-check "a pin to a missing folder refuses" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out && [ ! -e $HOME/.gone ]"
 PATH="$original_path"
 
 if [[ "$failures" -gt 0 ]]; then

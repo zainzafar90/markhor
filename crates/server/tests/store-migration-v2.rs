@@ -53,7 +53,7 @@ fn write_v2_database(path: &std::path::Path) {
 async fn a_v2_database_gains_approvals_and_keeps_its_data() {
     let dir = tempfile::tempdir().unwrap();
 
-    write_v2_database(&dir.path().join("zenro.sqlite3"));
+    write_v2_database(&dir.path().join("markhor.sqlite3"));
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
@@ -78,7 +78,7 @@ async fn a_v2_database_gains_approvals_and_keeps_its_data() {
     );
     server.stop();
 
-    let conn = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let conn = Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
     let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)

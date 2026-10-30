@@ -1,4 +1,4 @@
-# Zenro phase 5: sub-agents and delegation
+# Markhor phase 5: sub-agents and delegation
 
 Status: **draft for Zain's approval** (2026-10-25). Builds on the phase 1–4 contracts and the decision in
 `docs/research/2026-10-25-orchestration-decision.md`. Sourced research: `docs/research/2026-10-25-orchestration-notes.md`.
@@ -6,14 +6,14 @@ Status: **draft for Zain's approval** (2026-10-25). Builds on the phase 1–4 co
 ## Why
 
 Zain wants to ask any agent to bring in another ("Claude, get Codex to implement this", and the reverse), with T3
-Code's good ideas but not its cost blowups or bugs, built to Zenro's own practices, and proven by measurement before
+Code's good ideas but not its cost blowups or bugs, built to Markhor's own practices, and proven by measurement before
 anything becomes a default.
 
 ## Goals, in build order
 
 1. **See and control each agent's own sub-agents** (needed regardless; also a precondition for any measurement).
 2. **Fix usage accounting** so cost is comparable across agents.
-3. **Delegation pilot:** any agent can start, message and cancel another agent as a normal Zenro chat, approval-gated,
+3. **Delegation pilot:** any agent can start, message and cancel another agent as a normal Markhor chat, approval-gated,
    off by default. The "Hand off" button in the UI uses the same machinery.
 4. **Benchmark harness** that can prove or kill delegation and handoff by the promotion rule. Running it costs quota
    and waits for Zain's go.
@@ -35,7 +35,7 @@ steering agents away from their own sub-agents.
 ## 1. Native sub-agents: visible and switchable
 
 - Per chat setting `subagents: off | on`, default **on** for Claude and OpenCode (as today), **off** for Codex until
-  measured (it is on by default in Codex 0.164 and Zenro neither shows nor limits it today).
+  measured (it is on by default in Codex 0.164 and Markhor neither shows nor limits it today).
 - **Off is enforced:** Codex via config at thread start (`agents.enabled=false` or the per-version equivalent; verify),
   Claude via a deny rule for its `Agent` tool, OpenCode via its `subagent` permission. Caps are shown only where the
   agent enforces them.
@@ -51,7 +51,7 @@ Claude doesn't). A dated price table turns usage into cost. Golden fixtures per 
 
 ## 3. Delegation pilot
 
-**Tools** (one Zenro MCP server, the same three tools for every agent, frozen descriptions ≤ 600 characters total,
+**Tools** (one Markhor MCP server, the same three tools for every agent, frozen descriptions ≤ 600 characters total,
 enforced by a size test):
 - `start_agent { name, agent, task, workspace = worktree | same_folder, model? }` → returns at once:
   "awaiting approval; its report will arrive as a message here". `name` is the idempotency key, the child chat's title
@@ -80,7 +80,7 @@ enforced by a size test):
 - OpenCode: a chat with delegation on gets its own `opencode serve` with the MCP config in its environment (no stable
   runtime MCP add in v2.0.32).
 
-**Package:** `crates/orchestration` (`zenro-orchestration`), pure functions with no I/O: delegation state and its single
+**Package:** `crates/orchestration` (`markhor-orchestration`), pure functions with no I/O: delegation state and its single
 `transition` function, call parsing, caps, ceiling, replay, wake planning, result capping, brief text, the frozen tool
 list and JSON-RPC encode/decode. Dependency direction: contract ← orchestration ← server. Package rules on top of
 ENGINEERING.md: no `String` errors (rejection, infrastructure and bug are separate enum variants); functions ≤ 60
@@ -89,7 +89,7 @@ delivery path before merge.
 
 ## 4. Benchmark harness
 
-`tools/agent-bench`, driving Zenro's API: 30+ tasks with held-out tests (SWE-rebench after model cut-offs,
+`tools/agent-bench`, driving Markhor's API: 30+ tasks with held-out tests (SWE-rebench after model cut-offs,
 Multi-SWE-bench TS/Rust/Go, and private re-broken fixes from Zain's repos, including multi-part parallel tasks);
 arms: single agent, native sub-agents, delegation, handoff, fresh cross-model review. Paired log-ratios, task-clustered
 bootstrap, promotion rule from the decision doc. Resumable and idempotent. **Estimated API-equivalent cost: pilot (10
@@ -99,10 +99,10 @@ without Zain's go.
 ## Contract additions
 
 Events `delegation.requested`, `delegation.state_changed`; `conversation.created` gains `parent`; block kind
-`delegation`; chat settings `subagents`, `delegation`, `delegation_auto_allow`; receipt `origin: user | zenro`;
-`ConversationSummary.parent_conversation_id`; `TurnRequest.zenro_mcp`; explicit `Usage` fields; routes
+`delegation`; chat settings `subagents`, `delegation`, `delegation_auto_allow`; receipt `origin: user | markhor`;
+`ConversationSummary.parent_conversation_id`; `TurnRequest.markhor_mcp`; explicit `Usage` fields; routes
 `POST /v1/delegations/{id}/decide`, `/cancel`, `GET /v1/conversations/{id}/delegations`, chat settings, `POST /mcp`.
-Golden fixtures, Rust and TS readers, `zenro rebuild` parity.
+Golden fixtures, Rust and TS readers, `markhor rebuild` parity.
 
 ## Done means
 
@@ -114,7 +114,7 @@ Golden fixtures, Rust and TS readers, `zenro rebuild` parity.
 
 ## Calls made for Zain to check
 
-- Codex's own sub-agents default to off in Zenro until measured.
+- Codex's own sub-agents default to off in Markhor until measured.
 - Delegation is off by default and every start needs an approval click unless auto-allow is on for that chat.
 - Three tools only; no status polling.
 - The benchmark is built but not run without your go.

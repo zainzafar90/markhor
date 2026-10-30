@@ -60,7 +60,7 @@ pub fn push_notice(
         conversation_id,
         title: "Markhor".to_owned(),
         body,
-        tag: format!("zenro:{conversation_id}"),
+        tag: format!("markhor:{conversation_id}"),
     })
 }
 

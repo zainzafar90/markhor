@@ -1,5 +1,5 @@
 {
-  "identifier": "local.zenro.mobile",
+  "identifier": "local.markhor.mobile",
   "build": {
     "frontendDist": "../mobile-page"
   },

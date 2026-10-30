@@ -1,10 +1,10 @@
 # Wave 5: Multi-model send
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
 Send one first prompt to several agents or models at once ("Claude Opus, Codex and pi, each try this"), each in its
-own chat and worktree, then compare and keep the best. One tap from the phone, durable like every Zenro send.
+own chat and worktree, then compare and keep the best. One tap from the phone, durable like every Markhor send.
 
 ## Fence
 | Feature | Wave | What it does | Not this spec |
@@ -34,7 +34,7 @@ command, creates all chats and queues all first prompts. A retry with the same i
 never leaves half a group or a double send.
 Source: T3 does `Promise.all` from the browser, one `startTurn` each (`useMultipleModelSend.ts:59-60,151-205`), and
 needs an "Allow retry" confirm after an unclear failure (`t3code/apps/web/src/components/chat/chatViewSend.ts:76-142`).
-Zenro's outbox already gives one command id per send.
+Markhor's outbox already gives one command id per send.
 
 B4 (Must). One target failing (agent missing, signed out, worktree error) does not stop the others. Its chat shows
 the error with Retry, which reuses its ids. The group shows "3 of 4 started".
@@ -43,7 +43,7 @@ Source: T3 toasts "Could not start <model>" and keeps failed models selected (`c
 
 B5 (Must). Attachments upload once. The server links the same stored files to every chat in the group; the phone
 never uploads twice.
-Source: T3 reuses one prepared list (`useMultipleModelSend.ts:126-131,172`). Zenro uploads per chat today
+Source: T3 reuses one prepared list (`useMultipleModelSend.ts:126-131,172`). Markhor uploads per chat today
 (`/conversations/{id}/attachments`, `crates/server/src/http/http-router.rs:93`).
 
 B6 (Must). The sidebar shows the group as one row ("Compare · 3") that folds open to its chats, each with its agent
@@ -65,7 +65,7 @@ Source: UX idea 16 (`docs/research/2026-10-25-ux-ideas-from-usage.md`); limits i
 
 B10 (Later). A follow-up sent to every chat in the group. Auto-judging by a reviewer agent. More than 4 targets.
 
-## Zenro today
+## Markhor today
 - One model per chat; the picker is single-choice (`apps/web/src/models/model-picker.tsx`).
 - Create takes agent, folder, project and mode per chat (`crates/contract/src/write.rs:12-34`); worktree chats and
   their setup script exist (`crates/server/src/scripts/script-start.rs:138-160`).

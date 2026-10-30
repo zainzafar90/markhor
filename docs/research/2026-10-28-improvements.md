@@ -1,7 +1,7 @@
 # Improvements and borrow list
 
 2026-10-28, overnight. Read-only scans of T3 Code (`~/explore/t3code` @e9d6125) and Zeron (`~/explore/comet`
-@4443e6b) against Zenro `main` @2cfbb34, plus the wave 6 simplify reviews. Every "missing" was grepped in
+@4443e6b) against Markhor `main` @2cfbb34, plus the wave 6 simplify reviews. Every "missing" was grepped in
 `apps/web/src` and `crates/server/src`. Nothing here is built until Zain picks it.
 
 Effort: **S** = a day or two, **M** = about a week, **L** = weeks.
@@ -10,7 +10,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = weeks.
 
 **Parked (Zain, 2026-10-28): too much for now.** T3-style worktrees (estimated 6-8 days of work, 2-3 calendar days with two builders; full T3 inventory in the conversation summary: base branch picker, start from origin, worktree-by-default, reuse, branch prefix, setup wait/settle scripts, one worktrees folder, idle-day and no-commit cleanup with "Clean up now", one-click move into a worktree):
 
-1. Auto-cleanup of worktrees for idle chats and chats whose PR merged (keep Zenro's safety checks; T3 once deleted dirty worktrees, #23866). T3 `apps/server/src/storageCleanup.ts:118`.
+1. Auto-cleanup of worktrees for idle chats and chats whose PR merged (keep Markhor's safety checks; T3 once deleted dirty worktrees, #23866). T3 `apps/server/src/storageCleanup.ts:118`.
 2. Merge a worktree chat back into its source chat/branch. T3 `t3_thread_merge_back`, `ThreadRelationshipsControl.tsx:626`.
 3. One-click move a chat into a worktree or back (handoff). T3 `t3_worktree_handoff`.
 4. Choose the base branch or start from the remote when creating a worktree chat. T3 `workspaceStrategy` (`baseRef`, `startFromOrigin`).
@@ -22,7 +22,7 @@ Then: the native iOS app (Zeron route, SwiftUI, iOS only, focused phone scope), 
 Sorted by value, then effort. Dropped by decision and not counted: spaces (15), sharing beyond export (14),
 GitLab and other hosts (5).
 
-| # | Feature | From | Zenro today | Value | Effort | Port |
+| # | Feature | From | Markhor today | Value | Effort | Port |
 |---|---|---|---|---|---|---|
 | 1 | "Always allow this session" on approvals, deny with a typed reason | T3 `components/chat/ComposerPendingApprovalActions.tsx:28` | allow / deny only | high (fewer phone taps) | S | own design |
 | 2 | Plan card in the chat: "Plan ready", Implement / refine | T3 `components/chat/ProposedPlanCard.tsx:41`, `proposedPlan.ts` | Plan toggle only | high | M | UI reference; adapters emit a plan block |
@@ -43,7 +43,7 @@ GitLab and other hosts (5).
 | 17 | AI chat titles, regenerate title | Zeron `engine/src/titles.rs:33`; T3 `ThreadTitleRegenerationService.ts` | first 60 chars | med | M | retry ladder |
 | 18 | Agent CLI auto-update policy and "update available" banner | Zeron `engine/src/harness_updates.rs` | manual update panel | med | M | own design |
 | 19 | Context chips: terminal selection, another chat, drag a file to mention | T3 `TerminalContextInlineChip.tsx`, `fileTreeDragMention.ts` | `@file` only | med | M | `fileTreeDragMention.ts` |
-| 20 | Update Zenro servers from the UI | T3 `updateEverything.logic.ts` | agent CLIs only | med | M | the flow |
+| 20 | Update Markhor servers from the UI | T3 `updateEverything.logic.ts` | agent CLIs only | med | M | the flow |
 | 21 | Undo toast after archive, pin, snooze | T3 `SidebarThreadUndoNotice.tsx:11` | missing | low-med | S | pattern |
 | 22 | Fork merge back, files in question answers, Cursor and Antigravity ACP presets | T3, Zeron | missing | low | S each | config / own |
 | 23 | More agent MCP tools (search chats, worktree, queue control) | T3 `apps/server/src/mcp/toolkits` | 10 tools | low-med | M | tool schemas |

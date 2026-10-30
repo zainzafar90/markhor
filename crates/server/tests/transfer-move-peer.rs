@@ -81,7 +81,7 @@ async fn a_chat_moves_to_a_new_worktree_on_its_branch_with_its_uncommitted_chang
 fn arrived_cwd(world: &support::transfer_world::MoveWorld, moved: ConversationId) -> String {
     world
         .mac_repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .join(moved.to_string())
         .to_string_lossy()
         .into_owned()

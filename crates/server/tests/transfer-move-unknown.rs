@@ -80,13 +80,13 @@ async fn cancel_after_the_mac_returns_clears_its_hidden_chat_and_worktree_and_un
 
     let worktree = dead
         .mac_repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .join(dead.target.to_string());
     let listed: Value = mac.client().get("/v1/conversations").await.value();
 
     assert!(!worktree.exists(), "the hidden worktree is removed");
     assert!(
-        !branches(&dead.mac_repo).contains("zenro/"),
+        !branches(&dead.mac_repo).contains("markhor/"),
         "{}",
         branches(&dead.mac_repo)
     );

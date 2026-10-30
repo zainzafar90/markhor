@@ -16,7 +16,7 @@ use support::server::TestServer;
 #[tokio::test]
 async fn a_rewindable_seed_folds_at_a_turn_past_the_first() {
     let dir = tempfile::tempdir().unwrap();
-    let db = dir.path().join("zenro.sqlite3");
+    let db = dir.path().join("markhor.sqlite3");
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let chat = create_conversation(&server.client()).await;
 

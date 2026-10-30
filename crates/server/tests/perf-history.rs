@@ -23,7 +23,7 @@ async fn recent_page_p95_on_50k_messages() {
     let conversation = create_conversation(&server.client()).await;
 
     server.stop();
-    seed_history(&dir.path().join("zenro.sqlite3"), conversation);
+    seed_history(&dir.path().join("markhor.sqlite3"), conversation);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();

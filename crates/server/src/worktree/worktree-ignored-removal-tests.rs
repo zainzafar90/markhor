@@ -35,7 +35,7 @@ async fn forced_removal_refuses_ignored_files_even_with_zero_count_confirmation(
     std::fs::write(world.folder.join(".env"), "UNIQUE=preserve\n").unwrap();
 
     let confirmed = ForceRemove {
-        confirmation: Some("zenro/test".into()),
+        confirmation: Some("markhor/test".into()),
         uncommitted: 0,
         unpushed: 0,
     };

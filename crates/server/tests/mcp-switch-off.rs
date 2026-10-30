@@ -42,7 +42,7 @@ fn hook_runs(marks: &Path) -> usize {
 
 /* what a refused create must not leave behind: a folder or a branch */
 fn leftovers(repo: &Path) -> Vec<String> {
-    let folders = repo.join(".zenro-worktrees");
+    let folders = repo.join(".markhor-worktrees");
     let mut found: Vec<String> = std::fs::read_dir(&folders)
         .map(|entries| {
             entries
@@ -53,7 +53,7 @@ fn leftovers(repo: &Path) -> Vec<String> {
         .unwrap_or_default();
     let branches = std::process::Command::new("git")
         .current_dir(repo)
-        .args(["branch", "--list", "zenro/*"])
+        .args(["branch", "--list", "markhor/*"])
         .output()
         .unwrap();
 

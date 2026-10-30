@@ -27,7 +27,7 @@ fn notice() -> PushNotice {
         conversation_id,
         title: "Fix flaky queue".to_owned(),
         body: "Needs approval: Bash".to_owned(),
-        tag: format!("zenro:{conversation_id}"),
+        tag: format!("markhor:{conversation_id}"),
     }
 }
 

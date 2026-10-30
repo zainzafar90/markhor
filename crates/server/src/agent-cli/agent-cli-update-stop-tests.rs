@@ -14,7 +14,7 @@ use crate::store::handle::Store;
 #[tokio::test]
 async fn an_updater_a_crash_left_is_stopped_at_boot_and_reads_as_unknown() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let mut child = Command::new("sleep")
         .arg("60")
         .process_group(0)
@@ -72,7 +72,7 @@ fn an_updater_boot_could_not_confirm_gone_keeps_its_agent_closed() {
 #[tokio::test]
 async fn a_group_whose_leader_is_gone_but_members_live_stays_recorded_after_the_sweep() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let mut leader = Command::new("sh")
         .args(["-c", "sleep 60 & sleep 1"])
         .process_group(0)
@@ -98,7 +98,7 @@ async fn a_group_whose_leader_is_gone_but_members_live_stays_recorded_after_the_
 #[tokio::test]
 async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confirmed_gone() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let mut child = Command::new("sh")
         .args(["-c", "(trap '' TERM; sleep 60) & wait"])
         .process_group(0)
@@ -130,7 +130,7 @@ async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confir
 #[tokio::test]
 async fn a_stubborn_updater_is_forced_down_and_confirmed_gone_before_its_row_goes() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let mut child = Command::new("sh")
         .args(["-c", "trap '' TERM HUP; while :; do sleep 1; done"])
         .process_group(0)

@@ -31,7 +31,7 @@
   mutation replay, and projection folding checkpoints from bounded log loading.
   Its observations guide future tests; upstream tests/benchmarks were not executed.
 - Explicit queue-next/steer selection remains required for a future OpenCode v2
-  adapter; a native default must not silently choose Zenro's command semantics.
+  adapter; a native default must not silently choose Markhor's command semantics.
 
 - A received receipt is not a durable receipt, and a durable receipt is not a
   terminal result. Crash probes must distinguish all three boundaries.

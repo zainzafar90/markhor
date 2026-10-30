@@ -1,14 +1,14 @@
 # Wave 6: Spaces
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
 Zain runs 3 to 4 projects at once across the VPS and the Mac. A space is a named set of projects from any machine
-("Zenro", "Meelio", "Fun"). Switching to a space narrows the sidebar, new-chat defaults and search ranking to it, so
+("Markhor", "Meelio", "Fun"). Switching to a space narrows the sidebar, new-chat defaults and search ranking to it, so
 one context is in view at a time, without hiding anything that needs him.
 
 What "space" means is an open question (index, question 5): in Zeron a space is one device plus one folder, which
-Zenro already has as a project per environment. This spec proposes the named-set meaning and keeps Zeron's
+Markhor already has as a project per environment. This spec proposes the named-set meaning and keeps Zeron's
 cross-machine project grouping as B6.
 
 ## Behaviours
@@ -37,14 +37,14 @@ Source: Zeron's filter scopes the sidebar only, not tabs, and the new-session sp
 
 B4 (Must). Nothing that needs Zain is hidden. The picker shows "3 waiting elsewhere" when chats outside the space
 need attention, and one tap lists them. Desktop and push notifications ignore spaces. The favicon counts all.
-Source: Zenro attention favicon and notifications (`apps/web/src/shell/use-attention-favicon.ts`, `apps/web/src/push/`).
+Source: Markhor attention favicon and notifications (`apps/web/src/shell/use-attention-favicon.ts`, `apps/web/src/push/`).
 
 B5 (Must). Create, rename, reorder and delete spaces. Delete removes only the space; projects and chats stay. Adding
 a project to a space is a checkbox list grouped by machine, offline machines included and marked.
 Source: Zeron's Remove "permanently deletes its {count} sessions on {device}. This can't be undone."
 (`spaces.rs:8941-8945`).
 
-B6 (Should). The same repo on two machines shows as one heading with a chip per machine ("zenro · VPS · Mac"),
+B6 (Should). The same repo on two machines shows as one heading with a chip per machine ("markhor · VPS · Mac"),
 matched by the git remote URL. Each chat row says which machine it is on. A setting turns this off.
 Source: Zeron groups spaces by repository across devices (`comet/crates/proto/src/view.rs:202-207`). T3 groups by
 repository by default (`settings.ts:68-74`; `t3code/packages/client-runtime/src/state/projectGrouping.ts:287`).
@@ -56,7 +56,7 @@ Source: ENGINEERING.md (shareable view state in the URL; the server owns durabil
 B8 (Later). Per-space default agent, account and model; a space wallpaper or theme; rules ("new projects under
 ~/projects/fun go to Fun").
 
-## Zenro today
+## Markhor today
 - The sidebar groups chats by environment and project, with Pinned, Active, Settled and Snoozed sections and a cap
   with "more projects" (`apps/web/src/conversations/sidebar-groups.ts:7-31,109-110`).
 - A text filter for projects searches the server, debounced 250 ms (`apps/web/src/conversations/project-filter.tsx:3-36`).
@@ -89,7 +89,7 @@ B8 (Later). Per-space default agent, account and model; a space wallpaper or the
 
 ## Left out on purpose
 Zeron's organize options (by device, by project, display toggles, `spaces.rs:4297-4309`), named sidebar sections
-(Zenro has pins and folds), and T3's three grouping modes.
+(Markhor has pins and folds), and T3's three grouping modes.
 
 ## Hard constraints
 - Spaces never delete or move projects or chats.

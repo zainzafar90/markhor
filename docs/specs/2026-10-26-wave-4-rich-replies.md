@@ -1,6 +1,6 @@
 # Wave 4: Rich replies (diagrams, math, images, tables, callouts)
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416. Background: gap 34 "Mermaid diagrams and LaTeX math in replies" in [feature gaps](../research/2026-10-25-feature-gaps-zeron-t3.md).
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416. Background: gap 34 "Mermaid diagrams and LaTeX math in replies" in [feature gaps](../research/2026-10-25-feature-gaps-zeron-t3.md).
 
 Depends on: wave 3 [message actions](2026-10-25-wave-3-message-actions.md) (Copy reply copies the Markdown source; unchanged), wave 3 [reply comments](2026-10-25-wave-3-reply-comments.md) (text selection in replies), [file browser](2026-10-26-wave-4-file-browser.md) B6 (the image read). HTML pages the agent writes open in the wave 5 preview browser, not inline here.
 
@@ -27,29 +27,29 @@ B4 (Must). Math: `$$…$$` and `\[…\]` blocks, ` ```math ` fences, and `\(…\
 Source: Zeron renders math by default and leaves unclosed formulas literal (`comet/crates/ui/src/settings.rs:1335`; `comet/crates/ui/src/markdown/mend.rs:21-29`), falling back to code (`render.rs:826-832`; `comet/crates/ui/src/markdown/math.rs:51-53`). T3 has math off by default and, when on, enables single-dollar math (`t3code/packages/contracts/src/settings.ts:477`; `ChatMarkdown.tsx:1584-1585`), with KaTeX `trust:false, maxExpand:1000` (`t3code/apps/web/src/components/chat/MathTypeset.tsx:17-26`).
 
 B5 (Must). Local images: `![alt](path)` where the path is in the chat's file list shows the image from the chat's machine through the image read (file browser B6). Relative paths resolve against the chat folder. Up to 30 rem tall in the reply; tap opens it full size. Missing or refused paths show "Image not found: path" as plain text.
-Source: T3 resolves workspace paths to signed asset URLs and shows a placeholder on failure (`t3code/packages/client-runtime/src/markdownImages.ts:44-85`; `t3code/apps/web/src/components/chat/ChatMarkdownMedia.tsx:26-36,306-466`). Zeron does not draw reply images at all (`comet/crates/ui/src/transcript.rs:6533-6539`). Zenro never fetches an image today, only links it (`apps/web/src/markdown/markdown-inline-view.tsx:15-29`).
+Source: T3 resolves workspace paths to signed asset URLs and shows a placeholder on failure (`t3code/packages/client-runtime/src/markdownImages.ts:44-85`; `t3code/apps/web/src/components/chat/ChatMarkdownMedia.tsx:26-36,306-466`). Zeron does not draw reply images at all (`comet/crates/ui/src/transcript.rs:6533-6539`). Markhor never fetches an image today, only links it (`apps/web/src/markdown/markdown-inline-view.tsx:15-29`).
 
 B6 (Must). Remote images (`https:`) never load by themselves. They show as a "Load image from example.com" chip; one tap loads that one image. `data:` raster images up to 1 MiB show directly. No other scheme loads. Link previews and favicons are never fetched.
 Source: T3 loads http(s) images straight away (`markdownImages.ts:15,58-60`) and fetches every external link's favicon from Google (`t3code/apps/web/src/components/ChatMarkdown.browser.test.tsx:93-111`), which leaks each host. Zeron loads only GitHub-hosted images in PR text and makes the rest click-to-load (`comet/crates/ui/src/pull_request_media.rs:339-400`).
 
 B7 (Should). Tables get a header bar with "Copy as Markdown", "Copy as CSV" and a wrap toggle (shown only when a cell is clipped). They keep today's sideways scroll.
-Source: T3 `MarkdownTable` (`t3code/apps/web/src/components/chat/MarkdownTable.tsx:22-40,112-163`). Zenro tables scroll with alignment and no copy (`apps/web/src/markdown/markdown-block-view.tsx:11-36`).
+Source: T3 `MarkdownTable` (`t3code/apps/web/src/components/chat/MarkdownTable.tsx:22-40,112-163`). Markhor tables scroll with alignment and no copy (`apps/web/src/markdown/markdown-block-view.tsx:11-36`).
 
 B8 (Should). GitHub callouts (`> [!NOTE]`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`) render as coloured callouts with an icon. Footnotes render as superscript links with the notes at the end of the reply.
-Source: T3 alerts and footnotes (`t3code/packages/shared/src/markdownGithubAlerts.ts:10-53`; `t3code/apps/web/src/index.css:2022-2048`). Zeron has neither (`comet/crates/markdown/src/parser.rs:142-147`). Zenro prints `[^id]` (`apps/web/src/markdown/markdown-parse.ts:59-61`).
+Source: T3 alerts and footnotes (`t3code/packages/shared/src/markdownGithubAlerts.ts:10-53`; `t3code/apps/web/src/index.css:2022-2048`). Zeron has neither (`comet/crates/markdown/src/parser.rs:142-147`). Markhor prints `[^id]` (`apps/web/src/markdown/markdown-parse.ts:59-61`).
 
 B9 (Should). A small allow-list of HTML tags renders: `<details>`/`<summary>` (closed by default, opened by find), `<kbd>`, `<sub>`, `<sup>`, `<br>`. They become parsed elements, never inserted HTML. Every other tag stays text, as today.
-Source: T3 runs raw HTML through `rehype-sanitize` and renders `<details>` as a collapsible (`t3code/packages/shared/src/markdownPipeline.ts:130-192`; `t3code/apps/web/src/components/chat/MarkdownDetails.tsx:14-65`). Zeron turns all HTML into text (`parser.rs:1460-1480`). Zenro does the same (`markdown-parse.ts:32-35`).
+Source: T3 runs raw HTML through `rehype-sanitize` and renders `<details>` as a collapsible (`t3code/packages/shared/src/markdownPipeline.ts:130-192`; `t3code/apps/web/src/components/chat/MarkdownDetails.tsx:14-65`). Zeron turns all HTML into text (`parser.rs:1460-1480`). Markhor does the same (`markdown-parse.ts:32-35`).
 
 B10 (Should). Code blocks: a wrap toggle per block (remembered per device), and a filename title from the fence info (` ```ts title=src/a.ts `), which links through open in editor when the file is listed.
-Source: T3 wrap and `title=`/`file=` meta (`t3code/apps/web/src/components/chat/MarkdownCodeBlock.tsx:156,248-266`; `MarkdownCodeBlock.logic.ts:15-24`). Zeron's global "Fit" toggle (`render.rs:233-241`). Zenro already has the label, copy, 400-line fold and Run (`apps/web/src/markdown/markdown-code-view.tsx:12,48-99`).
+Source: T3 wrap and `title=`/`file=` meta (`t3code/apps/web/src/components/chat/MarkdownCodeBlock.tsx:156,248-266`; `MarkdownCodeBlock.logic.ts:15-24`). Zeron's global "Fit" toggle (`render.rs:233-241`). Markhor already has the label, copy, 400-line fold and Run (`apps/web/src/markdown/markdown-code-view.tsx:12,48-99`).
 
 B11 (Later). Line numbers in code blocks. ` ```html ` and ` ```svg ` "Preview" buttons that open the wave 5 preview browser. Agent screenshots gathered per turn (UX idea 5). Video and audio.
 
 ## Agent support
 All four agents write plain Markdown, so behaviour is the same. Which math delimiters each agent prefers was not checked, so every common form except single-dollar is on by default. GitHub callout syntax is the only callout form supported.
 
-## Zenro today
+## Markhor today
 - Parse in a worker (`mdast-util-from-markdown`, GFM), JSON tree out, React views in (`apps/web/src/markdown/markdown-parse.ts:135-175`; `markdown-tree.ts:1-48`; `use-parsed-markdown.ts:17-65`). 200,000 characters, depth 16 (`markdown-parse.ts:17-20`).
 - A test fails if any file inserts raw HTML (`apps/web/src/markdown/markdown-no-inner-html.test.ts:8-24`). Links allow http, https and mailto only (`markdown-href.ts:1-22`).
 - Supported: paragraphs, headings, quotes, lists, rules, GFM tables, read-only task lists, highlighted code in 15 grammars including diff (`markdown-highlight.ts:25-44`).

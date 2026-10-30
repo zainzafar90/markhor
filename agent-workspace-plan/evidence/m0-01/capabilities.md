@@ -2,7 +2,7 @@
 
 Observed from pinned sources/types on 2026-10-23. All 45 entries have
 `live_tested=false`; every runtime `result` remains `unknown`. `documented=true`
-means a route/type exists, not that Zenro may use it or it satisfies every
+means a route/type exists, not that Markhor may use it or it satisfies every
 invariant. The adapter matrix carries per-entry limits and these evidence links.
 
 ## Claude Code 2.1.309 / candidate TS SDK 0.3.309
@@ -23,7 +23,7 @@ The SDK is uninstalled and its auth route gated; CLI parity remains unproven.
 | approval | `canUseTool`; auto-approved/denied cases differ |
 | user_question | `AskUserQuestion` / user-input callback; exact live request required |
 | cancel | Streaming `Query.interrupt()`; completion/queued survivors require probes |
-| steer | Unknown against Zenro's expected active-turn identity contract |
+| steer | Unknown against Markhor's expected active-turn identity contract |
 | native_history_query | TS `getSessionMessages` with dir/limit/offset; not event replay |
 | native_event_replay | Unknown for durable missed-event replay |
 | child_visibility | Partial parent/tool/task events; not complete process-tree visibility |
@@ -71,7 +71,7 @@ Source: [pinned v2 OpenAPI](https://github.com/anomalyco/opencode/blob/843a6c514
 | approval | Session permission list/get/reply |
 | user_question | Session form list/get/reply/cancel |
 | cancel | Session `/interrupt`; only execution owned by that OpenCode process |
-| steer | Prompt delivery steer/queue; lacks expected active-turn ID, so Zenro semantics unproven |
+| steer | Prompt delivery steer/queue; lacks expected active-turn ID, so Markhor semantics unproven |
 | native_history_query | Paginated session `/message`, message detail/context |
 | native_event_replay | Separate experimental session `/log?after=...&follow=true`; exclusive aggregate sequence; generic `/api/event` misses disconnected events |
 | child_visibility | Partial parentID/list filter; no proven complete descendant tree |

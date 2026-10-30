@@ -2,10 +2,7 @@ use sha2::{Digest, Sha256};
 
 use crate::access::token::{random_hex, same_secret};
 
-/* minted as zenro_ so an old server or peer accepts it */
-const PREFIX: &str = "zenro_";
-/* tokens minted by a markhor_ build keep working */
-const MARKHOR_PREFIX: &str = "markhor_";
+const PREFIX: &str = "markhor_";
 const ID_BYTES: usize = 6;
 const SECRET_BYTES: usize = 32;
 const CODE_BYTES: usize = 16;
@@ -35,9 +32,7 @@ pub fn new_pairing_code() -> Result<String, String> {
 
 /* None: not shaped like a device token */
 pub fn device_id_of(token: &str) -> Option<&str> {
-    let rest = token
-        .strip_prefix(PREFIX)
-        .or_else(|| token.strip_prefix(MARKHOR_PREFIX))?;
+    let rest = token.strip_prefix(PREFIX)?;
     let (id, secret) = rest.split_once('_')?;
 
     (is_hex(id, ID_BYTES) && is_hex(secret, SECRET_BYTES)).then_some(id)
@@ -89,18 +84,11 @@ mod tests {
     }
 
     #[test]
-    fn a_token_minted_before_the_rename_still_names_its_device() {
-        let old = format!("zenro_{}_{}", "a1".repeat(6), "b2".repeat(32));
-
-        assert_eq!(device_id_of(&old), Some("a1a1a1a1a1a1"));
-        assert!(new_device_token().unwrap().token.starts_with("zenro_"));
-    }
-
-    #[test]
-    fn a_markhor_prefixed_token_is_still_accepted() {
+    fn a_markhor_prefixed_token_names_its_device() {
         let token = format!("markhor_{}_{}", "a1".repeat(6), "b2".repeat(32));
 
         assert_eq!(device_id_of(&token), Some("a1a1a1a1a1a1"));
+        assert!(new_device_token().unwrap().token.starts_with("markhor_"));
     }
 
     #[test]

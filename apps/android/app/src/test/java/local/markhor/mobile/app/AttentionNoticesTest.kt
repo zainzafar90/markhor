@@ -37,9 +37,7 @@ class AttentionNoticesTest {
         assertEquals("abc", chatIdFor(link, "p1"))
         assertNull(chatIdFor(link, "p2"))
         assertNull(chatIdFor(link, null))
-        assertEquals("abc", chatIdFor("zenro://chat/abc?p=p1", "p1"))
         assertEquals("abc", chatIdFor("markhor://chat/abc", "p1"))
-        assertEquals("abc", chatIdFor("zenro://chat/abc", "p2"))
         assertNull(chatIdFor("markhor://chat/abc", null))
         assertNull(chatIdFor("markhor://pair/abc?p=p1", "p1"))
     }

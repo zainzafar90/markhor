@@ -14,7 +14,7 @@ pub const NOW: i64 = 1_800_000_000;
 
 pub async fn rig() -> (tempfile::TempDir, Store, Arc<Adapters>, ConversationId) {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let chat = ConversationId::new_v7();

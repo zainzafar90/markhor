@@ -1,6 +1,6 @@
-# Zenro M1-01 final bounded review
+# Markhor M1-01 final bounded review
 
-Repository: `/Users/zainzafar/projects/fun/zenro`, `phase/m1`.
+Repository: `.`, `phase/m1`.
 Reviewed committed HEAD: `c8fcff3929323c2850087fd78915b11492e288c1`.
 Prior reviewed checkpoint: `3b27c73c99c0eac833db6a96672e8b82830bbde1`.
 Working tree was clean; 37 captured file hashes match the commit.
@@ -38,7 +38,7 @@ captured Edit sequence.
 ## Evidence verification performed
 
 Independently read the committed evidence and the selected raw native capture
-under `/tmp/zenro-m1-builder`; did not run Cargo or any tests.
+under `/tmp/markhor-m1-builder`; did not run Cargo or any tests.
 
 All three documented artifact hashes match:
 

@@ -5,7 +5,7 @@ import type { StorageLike } from "../send/send-record.ts";
 
 /* the click's time in ms */
 const stamps = createKeyedRecords<number>({
-  prefix: "zenro.schedule-run-now:",
+  prefix: "markhor.schedule-run-now:",
   read(value) {
     if (typeof value !== "number" || !Number.isFinite(value)) {
       throw new ContractViolation("run stamp is not a number");

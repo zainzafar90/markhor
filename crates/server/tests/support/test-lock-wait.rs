@@ -3,7 +3,7 @@ use std::path::Path;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-const LOCK_FILE: &str = "zenro.lock";
+const LOCK_FILE: &str = "markhor.lock";
 const LOCK_WAIT: Duration = Duration::from_secs(10);
 const LOCK_POLL: Duration = Duration::from_millis(20);
 

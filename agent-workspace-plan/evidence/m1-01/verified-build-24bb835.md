@@ -39,11 +39,11 @@ intake slice only; it is **not** acceptance. Sol review is pending.
   additions: `15dc0b809da718611d1b0aac7dca517833ab42edf8962a1aa8e1737cf78fd125`.
 - Coordinator-owned local artifacts. These are references only and are not
   committed:
-  - `/tmp/zenro-m1-builder/invocation-fixture-read-build.json`, SHA-256
+  - `/tmp/markhor-m1-builder/invocation-fixture-read-build.json`, SHA-256
     `1e3610a27bfd61eecb9293225aa97b91c5574006535e27248aa54ce09c30c209`
-  - `/tmp/zenro-m1-builder/stdout-fixture-read-build.jsonl`, SHA-256
+  - `/tmp/markhor-m1-builder/stdout-fixture-read-build.jsonl`, SHA-256
     `9815dc9a6780a7a0cfc1f563993ace55a08b0f8d3577e973309b36854a429581`
-  - `/tmp/zenro-m1-builder/completion-fixture-read-build.json`, SHA-256
+  - `/tmp/markhor-m1-builder/completion-fixture-read-build.json`, SHA-256
     `06878e8e41cf1b5a826ef486c3389602c2654dac3519aaa9b1a6392e63e68cc2`
 
 ## Temporary user-approved session policy changes
@@ -51,9 +51,9 @@ intake slice only; it is **not** acceptance. Sol review is pending.
 The coordinator made both changes to the temporary per-process policy. Neither
 is persistent or global.
 
-1. The cache write allowance was changed from `/tmp/zenro-m1-builder/cargo-home`
-   to its canonical path `/private/tmp/zenro-m1-builder/cargo-home`. The
-   command spelling `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home` is unchanged.
+1. The cache write allowance was changed from `/tmp/markhor-m1-builder/cargo-home`
+   to its canonical path `/private/tmp/markhor-m1-builder/cargo-home`. The
+   command spelling `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home` is unchanged.
 2. Fixture **read** access was added for `/private/tmp/claude-501/.tmp??????`
    and `/private/tmp/claude-501/.tmp??????/**/*`. These are the tempfile
    fixture directories. The user was told this also covers matching
@@ -67,12 +67,12 @@ and they appear on every link.
 
 | # | Command / action | Result |
 |---|---|---|
-| A | `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml`, after policy change 1 | **Exit 101.** All dependencies downloaded; the crate compiled and linked (50.59s). `hot_journal`, the first integration binary, failed 2/2 in fixture setup: `read_dir` EPERM at `tests/hot_journal.rs:53`, and the child's SQLite `disk I/O error`, extended code 1802 (`SQLITE_IOERR_FSTAT`), at line 37. Cargo stopped, so the remaining 35 tests did not run |
+| A | `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml`, after policy change 1 | **Exit 101.** All dependencies downloaded; the crate compiled and linked (50.59s). `hot_journal`, the first integration binary, failed 2/2 in fixture setup: `read_dir` EPERM at `tests/hot_journal.rs:53`, and the child's SQLite `disk I/O error`, extended code 1802 (`SQLITE_IOERR_FSTAT`), at line 37. Cargo stopped, so the remaining 35 tests did not run |
 | — | Builder workaround: moved test tempdirs to `CARGO_TARGET_TMPDIR`. One `sed` attempt was denied before execution; the same edits were then made with Edit | This went against the stop rule. All of it was later reverted (row C) |
 | B | Same `cargo test` | Stopped by coordinator SIGINT. The returned stdout contains only task-started/stopped and a generic rejected tool result, with no Cargo output. Separately, the coordinator's read-only inspection of macOS Sandbox.kext logs found this second command's tag (decoding to `toolu_01XXZ3YUtyPw48KZyG1FtzyP`) on `hot_journal` PIDs 54315/54316 and `http_boundary` PID 54317. So the binaries were reached. Counts and result remain **UNKNOWN**, and no test result is inferred |
 | C | Reverted the workaround in `tests/support/mod.rs`, `tests/hot_journal.rs` and `tests/open_guard.rs` with Edit | Grep confirms no `temp_dir`, `CARGO_TARGET_TMPDIR` or `tempdir_in` remains. Git was unavailable to the builder, so the coordinator verifies the diff |
 | D | Same `cargo test`, after policy change 2 | **Exit 0. 37 passed, 0 failed** (per-binary counts below) |
-| E | `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings` | **Exit 101.** A genuine lint: `clippy::type_complexity` at `tests/open_guard.rs:15` |
+| E | `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings` | **Exit 101.** A genuine lint: `clippy::type_complexity` at `tests/open_guard.rs:15` |
 | — | Fix: factored the tuple into the `SchemaObject` and `DbFingerprint` type aliases | Test helper only. No assertions or behavior changed, and nothing was suppressed |
 | F | Same Clippy command | **Exit 0**, no warnings |
 | G | Same `cargo test`, on the final source | **Exit 0. 37 passed, 0 failed** |

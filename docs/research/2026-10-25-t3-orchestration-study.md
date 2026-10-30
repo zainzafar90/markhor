@@ -129,11 +129,11 @@ and spawns a duplicate (`apps/server/src/mcp/OrchestratorMcpService.ts:1003-1006
 | Recovery storms and orphans | `S/ProviderRuntimeRecoveryService.ts`; `S/RestartContinuation.ts` | #24059, #24222, #15197, #22422 |
 | Size: 2,000-line `dispatchMessage`, 10k-line `Orchestrator.ts`, 6k-line `ProjectionStore.ts` | wc | n/a |
 
-## 5. Zenro today (helper-read, spot-checked)
+## 5. Markhor today (helper-read, spot-checked)
 
 - Agent fixed per chat: `harness` is NOT NULL with a CHECK (`crates/server/src/store/store-schema.rs:43`); nothing
   changes it. The Phase 5 spec makes in-chat provider switching a non-goal
-  (`docs/superpowers/specs/2026-10-25-zenro-phase5-delegation-design.md:23`).
+  (`docs/superpowers/specs/2026-10-25-markhor-phase5-delegation-design.md:23`).
 - Model: per-chat `default_model`, changeable any time (`crates/server/src/conversation/conversation-settings.rs:83-140`),
   frozen per command at submit into the settings snapshot (`crates/server/src/command/command-submit.rs:128-135`).
   The reply sets `uncached_reread` after the first turn (`conversation-settings.rs:136`), but no web component shows
@@ -144,7 +144,7 @@ and spawns a duplicate (`apps/server/src/mcp/OrchestratorMcpService.ts:1003-1006
 - No effort setting stored. No handoff in the product; the bench's `handoff` arm pastes the planner's text into a new
   chat (`tools/agent-bench/src/run-arms.ts:46-56`). Picker: `apps/web/src/models/model-picker.tsx`, `use-chat-model.ts`.
 
-## 6. A lite design for Zenro
+## 6. A lite design for Markhor
 
 **Same agent, new model (S).** Keep what exists: per-chat default, frozen per turn, native session kept. Add: (1) show
 `uncached_reread` as one line when the model changes after the first turn; (2) show each queued turn's frozen model
@@ -153,7 +153,7 @@ stored and frozen the same way as the model.
 
 **Another agent (M): "Continue in <agent>".** Keep one agent per chat (no schema change, matches the spec):
 1. Allowed only when the chat is idle (no running turn, empty queue), so no session is killed mid-turn (#22748).
-2. Zenro builds a brief from its own journal: first user message, then newest user and final assistant texts until a
+2. Markhor builds a brief from its own journal: first user message, then newest user and final assistant texts until a
    fixed character cap (say 24k chars), whole items only, "N of M messages carried" stated, plus `git diff --stat` of
    the folder and attachment file names. No tool output, no reasoning (#23820). No token estimation, no refusal:
    the target is a fresh session with nothing in it, so the brief always fits (#23142, #22407, #22636).

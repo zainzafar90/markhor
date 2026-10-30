@@ -12,7 +12,7 @@ function add(journal: MockJournal, id: string): MockWorktree {
     project_id: "project",
     conversation_id: `chat-${id}`,
     kind: "folder",
-    path: `/project/.zenro-worktrees/${id}`,
+    path: `/project/.markhor-worktrees/${id}`,
     branch: `fix/${id}`,
     base_branch: "main",
     base_commit: "base",

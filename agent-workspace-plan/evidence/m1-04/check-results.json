@@ -265,7 +265,7 @@
         "id": "toolu_01DmUE6TN67DevWKLcfsdh3J",
         "name": "Bash",
         "input": {
-          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings",
+          "command": "CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings",
           "description": "Run Clippy directly to capture exit code",
           "timeout": 600000
         },
@@ -303,7 +303,7 @@
         "id": "toolu_014sKbzh7QLCSvd7hLVPWMcp",
         "name": "Bash",
         "input": {
-          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml -q 2>/dev/null",
+          "command": "CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml -q 2>/dev/null",
           "description": "Run intake tests directly, hiding linker cache noise",
           "timeout": 600000
         },

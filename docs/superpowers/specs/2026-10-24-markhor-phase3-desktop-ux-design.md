@@ -1,4 +1,4 @@
-# Zenro phase 3: desktop UX
+# Markhor phase 3: desktop UX
 
 Status: **approved to build** (roadmap phase 3, 2026-10-24). It adds to the earlier contracts. Every *call* here
 is the integrator's.
@@ -36,7 +36,7 @@ and a decision on GPUI based on numbers, not taste. The phone uses the same web 
 
 - When a conversation's title is still the default and its first user message is accepted, the server sets the
   title to that message's first line: trimmed, whitespace collapsed, at most 60 characters on a word boundary.
-- New event `conversation.titled { title, source: "auto" | "user" }`, also applied by `zenro rebuild`.
+- New event `conversation.titled { title, source: "auto" | "user" }`, also applied by `markhor rebuild`.
 - `POST /v1/conversations/{id}/title { title }` renames (1–120 characters after trimming); a rename by the user is
   never overwritten by the automatic title.
 - The web UI renames in place: double-click the title, or the row's context menu.
@@ -63,7 +63,7 @@ and a decision on GPUI based on numbers, not taste. The phone uses the same web 
 
 ## 4. HTTPS over Tailscale
 
-`install.sh --tailscale-https` binds Zenro to `127.0.0.1` and runs
+`install.sh --tailscale-https` binds Markhor to `127.0.0.1` and runs
 `tailscale serve --bg --https=443 http://127.0.0.1:<port>`. The pairing link becomes `https://<host>.<tailnet>.ts.net/#token=…`.
 Without the flag, nothing changes. The docs cover turning it on and its prerequisites (MagicDNS and HTTPS enabled
 in the tailnet).
@@ -82,7 +82,7 @@ Screenshots before and after. No new dependencies.
 ## 6. GPUI spike (throwaway, measured)
 
 - A separate Cargo workspace in `spikes/gpui-client` (excluded from the main workspace, never shipped).
-- A GPUI window that reads one conversation from a running `zenro serve` (the same HTTP API and token) and renders its
+- A GPUI window that reads one conversation from a running `markhor serve` (the same HTTP API and token) and renders its
   newest 100 blocks of the 50k fixture as Markdown with code, with smooth scrolling and switching between two chats.
 - Measured on this Mac against the web numbers:
   - cold start to first paint;

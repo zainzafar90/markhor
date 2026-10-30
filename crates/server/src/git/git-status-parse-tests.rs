@@ -10,14 +10,14 @@ fn join(parts: &[&str]) -> String {
 fn a_tracked_branch_reads_ahead_and_behind_from_the_header() {
     let text = join(&[
         "# branch.oid abc",
-        "# branch.head zenro/ab12",
-        "# branch.upstream origin/zenro/ab12",
+        "# branch.head markhor/ab12",
+        "# branch.upstream origin/markhor/ab12",
         "# branch.ab +2 -1",
     ]);
     let facts = parse_status(&text);
 
-    assert_eq!(facts.branch.as_deref(), Some("zenro/ab12"));
-    assert_eq!(facts.upstream.as_deref(), Some("origin/zenro/ab12"));
+    assert_eq!(facts.branch.as_deref(), Some("markhor/ab12"));
+    assert_eq!(facts.upstream.as_deref(), Some("origin/markhor/ab12"));
     assert_eq!((facts.ahead, facts.behind), (Some(2), Some(1)));
     assert!(!facts.detached && !facts.no_commits);
 }

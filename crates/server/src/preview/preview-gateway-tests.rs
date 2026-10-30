@@ -28,31 +28,6 @@ async fn a_request_without_the_slot_cookie_gets_401_and_nothing_reaches_the_dev_
 }
 
 #[tokio::test]
-async fn the_old_zenro_enter_path_still_takes_a_ticket() {
-    let up = Upstream::start(|_| ok("", "page")).await;
-    let rig = Rig::new();
-    let slot = rig.open(&up).await;
-    let grant = crate::preview::access::Grant {
-        owner: None,
-        path: "/".to_owned(),
-        ui_origin: None,
-    };
-    let issued = rig
-        .previews
-        .ticket(rig.chat, slot.slot, grant)
-        .await
-        .unwrap();
-    let entered = raw(
-        slot.gateway_port,
-        &get(&format!("/__zenro/enter?ticket={}", issued.ticket), None),
-    )
-    .await;
-
-    assert_eq!(entered.status, 302);
-    assert!(entered.header("set-cookie").is_some());
-}
-
-#[tokio::test]
 async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_the_ticket() {
     let up = Upstream::start(|_| ok("", "page")).await;
     let rig = Rig::new();
@@ -76,7 +51,7 @@ async fn a_ticket_sets_an_http_only_strict_cookie_and_lands_on_the_path_without_
 
     assert_eq!(entered.status, 302);
     assert_eq!(entered.header("location").as_deref(), Some("/app?x=1"));
-    assert!(cookie.starts_with(&format!("__zenro_pv_{}=", slot.gateway_port)));
+    assert!(cookie.starts_with(&format!("__markhor_pv_{}=", slot.gateway_port)));
     assert!(cookie.contains("HttpOnly") && cookie.contains("SameSite=Strict"));
     assert!(!cookie.contains(&issued.ticket));
     assert!(up.heads().is_empty());
@@ -121,7 +96,7 @@ async fn a_signed_in_request_reaches_only_its_upstream_as_localhost_without_mark
     assert!(head.contains("x-forwarded-host: 100.64.0.9:9"));
     assert!(head.contains("x-forwarded-proto: http"));
     assert!(head.contains("cookie: theme=dark"));
-    assert!(!head.contains("__markhor") && !head.contains("__zenro"));
+    assert!(!head.contains("__markhor"));
 }
 
 #[tokio::test]
@@ -161,7 +136,7 @@ async fn a_request_naming_another_host_still_goes_only_to_the_slots_upstream() {
 async fn upstream_cookies_named_for_markhor_are_dropped_and_others_pass() {
     let up = Upstream::start(|_| {
         ok(
-            "set-cookie: __zenro_pv_1=forged; Path=/\r\nset-cookie: app=1; Path=/\r\n",
+            "set-cookie: __markhor_pv_1=forged; Path=/\r\nset-cookie: app=1; Path=/\r\n",
             "x",
         )
     })

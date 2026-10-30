@@ -2,7 +2,7 @@
 
 On 2026-10-23 at 21:18:50.356 UTC, the coordinator attempted the prepared
 documentation-only continuation of native Claude session
-`eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37` in the Zenro repository.
+`eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37` in the Markhor repository.
 It reported **`authentication_failed`** with the exact message:
 
 > Not logged in · Please run /login

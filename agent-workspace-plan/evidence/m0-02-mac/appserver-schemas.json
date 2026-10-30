@@ -2,7 +2,7 @@
   "installed_codex": "0.164.0",
   "source_revision": "6aaac694803004a63c6f393d153c96d22521a6b9",
   "generated_utc": "2026-10-23",
-  "command": "codex app-server generate-json-schema --out /tmp/zenro-appserver-schema.oj1jhrvx",
+  "command": "codex app-server generate-json-schema --out /tmp/markhor-appserver-schema.oj1jhrvx",
   "exit_code": 0,
   "experimental": false,
   "source_root": "https://github.com/openai/codex/tree/6aaac694803004a63c6f393d153c96d22521a6b9/codex-rs/app-server-protocol/schema/json",

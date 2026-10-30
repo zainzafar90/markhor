@@ -42,7 +42,7 @@ test("fix checks names only the failing checks with branch and head", () => {
 
   assert.match(text, /`test`/);
   assert.ok(!text.includes("`lint`") && !text.includes("`deploy`"));
-  assert.ok(text.includes("`zenro/share`") && text.includes(HEAD));
+  assert.ok(text.includes("`markhor/share`") && text.includes(HEAD));
   assert.ok(text.includes("https://github.com/zain/site/actions/runs/9"));
 });
 

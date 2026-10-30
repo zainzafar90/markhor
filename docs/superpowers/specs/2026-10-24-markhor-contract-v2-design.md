@@ -1,7 +1,7 @@
-# Zenro contract v2: agent choice, search, single owner
+# Markhor contract v2: agent choice, search, single owner
 
-Status: **draft**, an addition to the [wave 1 contract](2026-10-24-zenro-contract-design.md) and
-[runtime](2026-10-24-zenro-runtime-design.md). Every *call* here is the integrator's and open to change.
+Status: **draft**, an addition to the [wave 1 contract](2026-10-24-markhor-contract-design.md) and
+[runtime](2026-10-24-markhor-runtime-design.md). Every *call* here is the integrator's and open to change.
 
 ## Why
 
@@ -11,7 +11,7 @@ need server-side search. Two servers on one data folder would break "one owner p
 ## Agent per conversation
 
 - New type `Harness`: `claude | codex | opencode | fake` (JSON snake_case).
-- `zenro serve --harness <h>` is repeatable. The first one is the default. Without the flag the list is `[claude]`.
+- `markhor serve --harness <h>` is repeatable. The first one is the default. Without the flag the list is `[claude]`.
 - `POST /v1/conversations` takes an optional `harness`. Absent means the server default.
   A harness the server didn't enable gets 422 `unsupported`, and nothing is stored.
 - The harness is part of the create's idempotency: same `conversation_id`, different harness → 409 `conversation_id_conflict`.
@@ -39,6 +39,6 @@ need server-side search. Two servers on one data folder would break "one owner p
 
 ## Single owner of a data folder
 
-`zenro serve` takes an exclusive OS lock (`flock`) on `<data_dir>/zenro.lock` before opening the database.
+`markhor serve` takes an exclusive OS lock (`flock`) on `<data_dir>/markhor.lock` before opening the database.
 A second server on the same folder exits non-zero, with an error naming the folder. The lock is released by
 the OS when the process dies, so `kill -9` never leaves a stale lock.

@@ -1,7 +1,7 @@
 import { accessIdb, openIdb, type IdbAccess } from "../ui/browser-idb-open.ts";
 import type { Draft, DraftPort } from "./file-editor-draft.ts";
 
-const DB_NAME = "zenro-file-drafts";
+const DB_NAME = "markhor-file-drafts";
 const STORE = "drafts";
 
 function isDraft(value: unknown): value is Draft {

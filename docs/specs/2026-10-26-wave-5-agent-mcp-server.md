@@ -1,6 +1,6 @@
-# Wave 5: Agent MCP server (Zenro as tools for agents)
+# Wave 5: Agent MCP server (Markhor as tools for agents)
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416. Local CLIs seen with
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416. Local CLIs seen with
 `--help` only: Claude Code 2.1.310, codex-cli 0.164.0, OpenCode 2.1.4, pi 1.4.0.
 
 ## Goal
@@ -17,7 +17,7 @@ to any agent.
 Source: Zeron injects its server into every session (`comet/crates/engine/src/sessions.rs:2121-2155,3374`); T3 into
 every provider session (`t3code/apps/server/src/orchestration-v2/ProviderSessionManager.ts:439-470`).
 
-B2 (Must). Transport: MCP over HTTP on a loopback-only listener of the Zenro server, apart from the device API.
+B2 (Must). Transport: MCP over HTTP on a loopback-only listener of the Markhor server, apart from the device API.
 Each agent process gets its own random token, stored only as a hash, mapped to (chat, project, machine). It is not a
 device token and opens nothing else. It dies when the chat is archived or deleted, and on server restart.
 Source: T3 per-session token with stored SHA-256 and scope (`t3code/apps/server/src/mcp/McpSessionRegistry.ts:94-135`),
@@ -32,12 +32,12 @@ B4 (Must). Injection per agent, never with the token on a command line:
 | Agent | How |
 |---|---|
 | Claude | `--mcp-config <file>`; the file is 0600 in a private per-turn folder (the pi guard pattern) |
-| Codex | `-c mcp_servers.zenro.url=…` with the token in an env var named by `bearer_token_env_var` |
+| Codex | `-c mcp_servers.markhor.url=…` with the token in an env var named by `bearer_token_env_var` |
 | OpenCode | a remote MCP entry merged into `OPENCODE_CONFIG_CONTENT` for `opencode serve` (Zeron: `comet/crates/harness/src/opencode/mod.rs:876-879`) |
-| pi | an extension bridge in the per-turn folder Zenro already writes |
+| pi | an extension bridge in the per-turn folder Markhor already writes |
 Source: Zeron keeps the token off argv because `ps` shows Claude's inline `--mcp-config` (`sessions.rs:2117-2120`).
 T3 Codex `http_headers.Authorization` (`t3code/apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts:1355-1367`).
-Zenro per-turn folder: `crates/adapter-pi/src/extension.rs:13-30`.
+Markhor per-turn folder: `crates/adapter-pi/src/extension.rs:13-30`.
 
 B5 (Must). Tools (about 10, each annotated read-only or not):
 | Tool | Does | Limits |
@@ -67,7 +67,7 @@ any chat. No tool can approve, answer, archive, delete, push, merge, open a term
 Source: T3 mode ceilings (`t3code/apps/server/src/mcp/McpToolAccess.ts:116-148`). Zeron lets `create_chat` ask for
 `danger-full-access` (`tools.rs:132,995-999`) and lets agents answer inputs (`respond_to_input`).
 
-B8 (Must). The caller's own approval mode applies to Zenro tools: read tools are pre-allowed; write tools follow the
+B8 (Must). The caller's own approval mode applies to Markhor tools: read tools are pre-allowed; write tools follow the
 chat's mode (in Ask they ask).
 Source: T3 pre-approves `mcp__t3-code__*` (`t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:1491`); Zeron sets Codex
 `default_tools_approval_mode=approve` (`comet/crates/harness/src/codex/mod.rs:121-133`).
@@ -84,7 +84,7 @@ output, not instructions.
 
 B12 (Later). Preview tools, PR tools, a child on another machine through the hub, external MCP clients.
 
-## Zenro today
+## Markhor today
 - No MCP server; adapters already render agents' MCP tool calls (`crates/adapter-codex/src/items.rs:32,35`) and Codex
   elicitations (`crates/adapter-codex/src/approval.rs:31-35`).
 - Claude is launched with `-p`, stream JSON, `--settings` deny rules (`crates/adapter-claude/src/launch.rs:59-127`). Codex
@@ -97,7 +97,7 @@ B12 (Later). Preview tools, PR tools, a child on another machine through the hub
 - Parent and child in the same folder: only when both are in Ask mode (multi-model send B2 rule).
 - Phone: children show in the sidebar group and notify like any chat.
 - Crash: tokens are memory only; after restart agents get new ones at their next turn.
-- Agent quirks: Claude's MCP tool names are `mcp__zenro__*`; Codex may call through its own sub-agents (counts as the
+- Agent quirks: Claude's MCP tool names are `mcp__markhor__*`; Codex may call through its own sub-agents (counts as the
   same caller); OpenCode passes MCP config per server, so one token per `opencode serve`; pi's MCP path is unverified.
 - Large data: `read_chat` caps at 64 KiB and says "cut".
 

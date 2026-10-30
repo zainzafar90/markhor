@@ -45,7 +45,10 @@ async fn three_targets_make_three_chats_in_three_worktrees_with_the_same_first_p
         let first = serde_json::to_string(&page.blocks).unwrap();
 
         assert!(first.contains("Fix the flaky login test"), "{first}");
-        folders.push(repo.join(".zenro-worktrees").join(target.chat.to_string()));
+        folders.push(
+            repo.join(".markhor-worktrees")
+                .join(target.chat.to_string()),
+        );
     }
 
     for folder in &folders {

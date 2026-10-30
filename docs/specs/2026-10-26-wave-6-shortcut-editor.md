@@ -1,13 +1,13 @@
 # Wave 6: Shortcut editor
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
-See every Zenro keyboard shortcut in one list and rebind any of them by pressing the new keys. Clashes with Zenro's own
+See every Markhor keyboard shortcut in one list and rebind any of them by pressing the new keys. Clashes with Markhor's own
 keys, the browser and the OS are caught before saving. Every hint in the app shows the current binding.
 
 Depends on: wave 3 [dictation](2026-10-25-wave-3-dictation.md), decision 7 in the [wave 3 index](2026-10-25-wave-3-specs.md):
-dictation owns the collision registry (Zenro keys, browser and OS reserved keys incl. Fn Fn; refuse or warn). This
+dictation owns the collision registry (Markhor keys, browser and OS reserved keys incl. Fn Fn; refuse or warn). This
 spec reuses it and adds no second checker. If this lane starts first, it builds the registry to decision 7 in the
 file dictation names, and dictation adopts it. Wave 5 [voice](2026-10-26-wave-5-voice.md) B11 registers its key there.
 
@@ -29,10 +29,10 @@ Voice, Desktop app.
 | Hold to dictate (wave 3) | picked by dictation | composer, hold |
 | Save file (wave 4 file editor B2) | ⌘S / Ctrl+S | editor |
 | Voice mode (wave 5 voice B11) | picked by voice | global |
-| Focus Zenro from anywhere | off | desktop app, system-wide |
+| Focus Markhor from anywhere | off | desktop app, system-wide |
 Source: Zeron's fixed list of 24 ids with labels and defaults (`comet/crates/ui/src/settings.rs:1395-1511`). T3's
-84 command ids (`t3code/packages/contracts/src/keybindings.ts:37-125`). Zenro's keys are hard-coded per file today
-(Zenro today below).
+84 command ids (`t3code/packages/contracts/src/keybindings.ts:37-125`). Markhor's keys are hard-coded per file today
+(Markhor today below).
 
 B2 (Must). Fixed keys are listed greyed with "Fixed": Enter to send, Shift+Enter, Esc, Tab, copy/paste/undo/select
 all, ⌘↵ inside comment and edit boxes (wave 4 PR review B1, B9), and the OS keys (⌘Q, ⌘W in the desktop app, ⌘H,
@@ -54,11 +54,11 @@ input (`t3code/apps/web/src/components/settings/KeybindingsSettings.tsx:739,830`
 (`t3code/packages/shared/src/keybindings.ts:32-54`).
 
 B4 (Must). Checks run through the collision registry before saving:
-- Another Zenro action in an overlapping scope: refused, "⌘K is used by Command palette". A "Swap" button moves the
+- Another Markhor action in an overlapping scope: refused, "⌘K is used by Command palette". A "Swap" button moves the
   old action to this action's previous key, in one save.
 - A fixed key or an OS key (⌘Space, ⌘Tab, Fn Fn): refused with the reason.
 - A browser key (⌘W, ⌘T, ⌘N, ⌘L, ⌘R, ⌘1…9 in a tab): saved with a warning, "Your browser may take this first; the
-  desktop app gets it". Such a binding shows a small "app only" mark when Zenro runs in a browser tab.
+  desktop app gets it". Such a binding shows a small "app only" mark when Markhor runs in a browser tab.
 Comparison is on the normalised combo for this platform, not the stored text.
 Source: Zeron refuses clashes by comparing stored strings (`shortcuts.rs:666-671`). T3 only warns, also on raw
 strings (`t3code/apps/web/src/components/settings/KeybindingsSettings.logic.ts:176-196`), and shows "The browser may
@@ -78,7 +78,7 @@ system-wide shortcut in its own settings, as today. A saved file with an unknown
 key by key: the bad ones fall back to defaults and the page shows which.
 Source: Zeron keeps the keymap in device-local `ui-settings.json` and falls back to defaults on a parse error
 (`settings.rs:2179-2183`). T3 keeps a file per server and writes to all servers in parallel without rollback
-(`KeybindingsSettings.tsx:1366-1384`). Zenro's desktop shortcut (`apps/desktop/src-tauri/src/platform/global-shortcut.rs:16-40`).
+(`KeybindingsSettings.tsx:1366-1384`). Markhor's desktop shortcut (`apps/desktop/src-tauri/src/platform/global-shortcut.rs:16-40`).
 
 B8 (Should). A search box filters by label, group or key ("⌘⇧" finds every Cmd+Shift binding).
 Source: T3 "Search keybindings" (`KeybindingsSettings.tsx:112-143`); Zeron has none.
@@ -88,7 +88,7 @@ press-and-release behaviour belongs to dictation.
 
 B10 (Later). Sequences (⌘K then X), per-project keys, syncing bindings across devices, a JSON file to edit.
 
-## Zenro today
+## Markhor today
 - Hard-coded checks, one per file: new chat (`apps/web/src/shell/use-new-chat-hotkey.ts:9-11`), palette
   (`apps/web/src/palette/use-palette-hotkey.ts:10-15`), find (`apps/web/src/find/find-keys.ts:5-7`), project search
   (`apps/web/src/project-search/project-search-keys.ts:18-25`), chat jumps and Ctrl+Tab
@@ -134,7 +134,7 @@ T3's `when` expression language, 256-rule JSON file, file watcher and per-server
 - No new server state; no contract change. Files named `shortcut-*`, components under 200 lines.
 
 ## Acceptance checklist
-- [ ] Every current key in "Zenro today" reads from the list; hints update after a rebind (B1).
+- [ ] Every current key in "Markhor today" reads from the list; hints update after a rebind (B1).
 - [ ] Recording: Esc cancels, Backspace clears, Tab moves focus, bare keys refused (B3).
 - [ ] Clash refused with Swap; OS key refused; browser key warned and marked (B4).
 - [ ] Reset and Reset all touch only bindings (B6). A bad saved binding falls back alone (B7).

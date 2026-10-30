@@ -76,7 +76,7 @@ test("a damaged saved request is reported broken instead of sent", () => {
   const storage = memoryStorage();
   const chat = "01920000-0000-7000-8000-00000000c001";
 
-  storage.setItem(`zenro.fan-out.v1:${chat}`, '{"group_id":"nope"}');
+  storage.setItem(`markhor.fan-out.v1:${chat}`, '{"group_id":"nope"}');
 
   assert.equal(readPending(storage, chat).kind, "broken");
 });

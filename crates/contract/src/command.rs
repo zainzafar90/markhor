@@ -96,7 +96,7 @@ fn canonical(
     expected_run_id: Option<RunId>,
 ) -> Vec<serde_json::Value> {
     vec![
-        serde_json::json!("zenro.cmd.v1"),
+        serde_json::json!("markhor.cmd.v1"),
         serde_json::json!(conversation_id),
         serde_json::json!(kind.as_str()),
         serde_json::json!(text),

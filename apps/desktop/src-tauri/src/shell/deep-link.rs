@@ -18,7 +18,7 @@ pub fn chat_id(text: &str) -> Result<ConversationId, String> {
 pub fn parse(link: &str) -> Result<DeepLink, String> {
     let url = Url::parse(link).map_err(|_| "not a link".to_owned())?;
 
-    if !matches!(url.scheme(), "markhor" | "zenro") {
+    if url.scheme() != "markhor" {
         return Err(format!("{} links are not Markhor links", url.scheme()));
     }
 
@@ -43,13 +43,6 @@ mod tests {
             opened,
             Ok("01a172d9-dc64-743a-a601-c37457ba2e8d".to_owned())
         );
-    }
-
-    #[test]
-    fn the_old_zenro_scheme_still_opens_a_chat() {
-        let opened = parse("zenro://chat/01A172D9-dc64-743a-a601-c37457ba2e8d").is_ok();
-
-        assert!(opened);
     }
 
     #[test]

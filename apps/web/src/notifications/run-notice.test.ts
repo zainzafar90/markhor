@@ -40,7 +40,7 @@ test("a finished, failed or waiting run notifies with the chat title", () => {
 
   assert.deepEqual(runNotice(ENDED, AWAY), {
     conversationId: CHAT,
-    tag: `zenro:${CHAT}`,
+    tag: `markhor:${CHAT}`,
     title: "Fix flaky queue",
     body: "Finished",
   });

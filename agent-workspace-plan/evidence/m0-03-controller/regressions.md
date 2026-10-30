@@ -33,7 +33,7 @@ Cargo.lock records package versions, registry identities and checksums. The
 provider executable itself still uses only Rust's standard library.
 
 The supplied [prior review probes](prior-review-probes.json) were preserved from
-`/tmp/zenro-m0-03-review.awtRAi/extra-probes.json`; they are attributed reviewer
+`/tmp/markhor-m0-03-review.awtRAi/extra-probes.json`; they are attributed reviewer
 fixture results, not newly executed full application acceptance.
 
 Supplied probe file SHA-256: `7fc86c8f0730155e58639abef10f918bb21f4b7486da52395fdba59e5e431ade`.

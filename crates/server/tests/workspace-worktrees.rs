@@ -36,18 +36,18 @@ async fn worktree_chat_gets_its_own_branch_and_folder() {
     let project = open_project(&client, &repo).await;
     let (chat, created) = worktree_chat(&client, project).await;
     let hex = chat.0.simple().to_string();
-    let folder = repo.join(".zenro-worktrees").join(chat.to_string());
+    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
 
     assert_eq!(created["cwd"], folder.to_str().unwrap());
     assert!(created["worktree_id"].is_string());
     assert_eq!(
         git(&folder, &["branch", "--show-current"]),
-        format!("zenro/{}", &hex[20..])
+        format!("markhor/{}", &hex[20..])
     );
     assert!(
         std::fs::read_to_string(repo.join(".git/info/exclude"))
             .unwrap()
-            .contains(".zenro-worktrees/")
+            .contains(".markhor-worktrees/")
     );
     assert!(!repo.join(".gitignore").exists());
     assert_eq!(
@@ -177,6 +177,6 @@ async fn remove_keeps_work_and_reports_every_reason() {
     wait_status(&client, chat, running, CommandStatus::Interrupted).await;
     assert_eq!(remove(&client, &list).await["outcome"], "removed");
     assert!(!folder.exists());
-    assert_eq!(git(&repo, &["branch", "--list", "zenro/*"]), "");
+    assert_eq!(git(&repo, &["branch", "--list", "markhor/*"]), "");
     assert_eq!(worktrees(&client, project).await["worktrees"], json!([]));
 }

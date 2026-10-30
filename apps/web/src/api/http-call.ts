@@ -114,7 +114,7 @@ function contentType(body: unknown): boolean | string {
 
 function authHeaders(options: HttpApiOptions, body: boolean | string): Headers {
   const result = new Headers({
-    Accept: "application/json; markhor-worktrees=1; zenro-worktrees=1; markhor-summary=1; zenro-summary=1",
+    Accept: "application/json; markhor-worktrees=1; markhor-summary=1",
   });
   const token = options.token();
 

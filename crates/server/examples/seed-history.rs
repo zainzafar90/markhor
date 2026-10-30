@@ -17,7 +17,7 @@ use markhor_server::{
 use seed_http::post_json;
 use seed_rows::seed_conversation;
 
-const DATABASE_FILE: &str = "zenro.sqlite3";
+const DATABASE_FILE: &str = "markhor.sqlite3";
 
 /// Seeds a fresh data folder with Markdown-heavy history (dev only).
 #[derive(Debug, Parser)]

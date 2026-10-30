@@ -10,8 +10,6 @@ class PairLinkTest {
         assertEquals("https://mac.ts.net/#pair=abc", usableScannedLink(" \nhttps://mac.ts.net/#pair=abc  "))
         val wrapped = "markhor://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc"
         assertEquals(wrapped, usableScannedLink(wrapped))
-        val old = "zenro://pair?link=https%3A%2F%2Fmac.ts.net%2F%23pair%3Dabc"
-        assertEquals(old, usableScannedLink(old))
     }
 
     @Test

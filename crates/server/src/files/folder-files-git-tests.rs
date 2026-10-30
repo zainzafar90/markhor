@@ -39,7 +39,7 @@ async fn byte_budgets_stop_reading_before_allocating_an_overlong_entry() {
 
 #[tokio::test]
 async fn entry_budgets_count_duplicates_and_ignored_paths_before_collection() {
-    let bytes = b".zenro-worktrees/ignored\0".repeat(MAX_ENTRIES + 1);
+    let bytes = b".markhor-worktrees/ignored\0".repeat(MAX_ENTRIES + 1);
     let (output, truncated) = bounded_output(bytes.as_slice()).await.unwrap();
 
     assert_eq!(

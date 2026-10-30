@@ -16,17 +16,17 @@
 ## Command, run once, directly with no pipeline
 
 ```sh
-CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml
+CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml
 ```
 
 **Exit code 101.** Complete output:
 
 ```text
     Updating crates.io index
-warning: failed to write cache, path: /tmp/zenro-m1-builder/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sh/a2/sha2, error: Operation not permitted (os error 1)
+warning: failed to write cache, path: /tmp/markhor-m1-builder/cargo-home/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/sh/a2/sha2, error: Operation not permitted (os error 1)
  Downloading crates ...
   Downloaded crypto-common v0.1.7
-error: failed to create directory `/tmp/zenro-m1-builder/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f`
+error: failed to create directory `/tmp/markhor-m1-builder/cargo-home/registry/cache/index.crates.io-1949cf8c6b5b557f`
 
 Caused by:
   Operation not permitted (os error 1)
@@ -52,8 +52,8 @@ Caused by:
 - The coordinator's read-only filesystem metadata checks, after the attempt,
   observed:
   - `/tmp` resolves to `/private/tmp`.
-  - The run directory `/tmp/zenro-m1-builder` exists (uid 501, mode 755).
-  - `/tmp/zenro-m1-builder/cargo-home` and every descendant **do not exist**.
+  - The run directory `/tmp/markhor-m1-builder` exists (uid 501, mode 755).
+  - `/tmp/markhor-m1-builder/cargo-home` and every descendant **do not exist**.
 - No writes, probes, SQL or test retry were performed.
 - These facts do not establish why the sandbox denied the writes.
 - A builder hypothesis, unverified, is that the sandbox write allowance names

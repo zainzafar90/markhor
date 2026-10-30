@@ -11,7 +11,7 @@ async fn archived_merged(world: &World) {
     std::fs::write(world.folder.join("feature"), "done\n").unwrap();
     git(&world.folder, &["add", "-A"]);
     git(&world.folder, &["commit", "-qm", "feature"]);
-    git(&world.project, &["merge", "--ff-only", "zenro/test"]);
+    git(&world.project, &["merge", "--ff-only", "markhor/test"]);
     archive_conversation(
         &world.ctx,
         world.chat,

@@ -23,7 +23,7 @@ fn git_internals_worktrees_and_climbing_paths_are_never_listed() {
         "../x",
         "a/../x",
         "a//b",
-        ".zenro-worktrees/w/a.txt",
+        ".markhor-worktrees/w/a.txt",
     ] {
         assert!(!keep(bad), "{bad:?}");
     }
@@ -32,7 +32,7 @@ fn git_internals_worktrees_and_climbing_paths_are_never_listed() {
         "a.txt",
         "src/ui/a.tsx",
         ".github/ci.yml",
-        ".zenro-worktrees-x",
+        ".markhor-worktrees-x",
     ] {
         assert!(keep(good), "{good:?}");
     }

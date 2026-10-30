@@ -4,7 +4,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const script = readFileSync(new URL("mobile-bridge.js", import.meta.url), "utf8");
-const keys = ["markhor.token", "zenro.token", "zenro.environments.v1", "zenro.environments.v2"];
+const keys = ["markhor.token", "markhor.environments.v1", "markhor.environments.v2"];
 
 function page(invoke = async () => "saved") {
   class Storage {

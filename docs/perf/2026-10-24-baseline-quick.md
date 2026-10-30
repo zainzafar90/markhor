@@ -1,4 +1,4 @@
-# Zenro benchmark: baseline-quick
+# Markhor benchmark: baseline-quick
 
 Run 2026-10-24T10:39:14.843Z on commit `d85f773` with `pnpm bench` --quick. 2 of 13 gates failed.
 
@@ -51,5 +51,5 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 - **FPS:** `requestAnimationFrame` frames during a scripted upward scroll (`scrollTop` per frame) that crosses every preloaded block in a fixed time.
 - **Event → paint:** the app exposes no SSE hook outside mock mode, so the bench wraps `fetch` for `/v1/events`, tees the body and timestamps each `run.text` chunk for the viewed chat on receipt; a `MutationObserver` on `.assistant-text` then waits one `requestAnimationFrame` plus a `MessageChannel` turn for the paint. Clients reach the server through a loopback TCP proxy.
 - **Client memory:** CDP `HeapProfiler.collectGarbage`, then `Performance.getMetrics` `JSHeapUsedSize`.
-- **Server RSS:** `ps -o rss=` on the `zenro` process every second.
+- **Server RSS:** `ps -o rss=` on the `markhor` process every second.
 - **Reconnect bytes:** CDP `Network.dataReceived` body bytes from going online until the client has seen the journal head; missed bytes come from an always-online reference SSE reader over the offline window. Offline = Chromium offline mode plus the proxy cutting open sockets (offline mode alone keeps streams open).

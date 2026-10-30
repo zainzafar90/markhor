@@ -2,7 +2,7 @@ import { readAttachmentRef, type AttachmentRef } from "../contract/attachment-co
 import { fail, parseJsonText } from "../contract/contract-reader.ts";
 import type { StorageLike } from "../send/send-record.ts";
 
-const PREFIX = "zenro.staged:";
+const PREFIX = "markhor.staged:";
 
 function key(scope: string, conversationId: string): string {
   return `${PREFIX}${scope}:${conversationId}`;

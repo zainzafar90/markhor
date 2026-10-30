@@ -13,7 +13,6 @@ class ChatLinksTest {
     @Test
     fun chatLinkRoutesInApp() {
         assertEquals(LinkDecision(LinkTarget.Chat, "abc-1"), decideLink("markhor://chat/abc-1"))
-        assertEquals(LinkDecision(LinkTarget.Chat, "abc-1"), decideLink("zenro://chat/abc-1"))
     }
 
     @Test

@@ -1,7 +1,7 @@
 # Wave 3: Live activity line
 
 2026-10-25. Behaviour spec. Sources: Claude desktop app screenshot (Zain, 2026-10-25), T3 Code @e9d61252, Zeron
-@4443e6b, Zenro main @18460f7.
+@4443e6b, Markhor main @18460f7.
 
 ## Goal
 While a turn runs, its tail shows one live line saying what the agent is doing right now, for example "Writing out full SVG path commands…" or "Running `pnpm test`". The line also shows elapsed time and a ▸ to see a little more. Today the tail says only "Working" and the time (`apps/web/src/transcript/transcript-tail.tsx:8-61`).
@@ -25,7 +25,7 @@ B3 (Must). The line is calm:
 - Elapsed ticks once a second by writing the text node, with no React render of the tail or transcript.
 - The spinner stays off under reduced motion, as today.
 
-Source: T3 updates the timer through `textContent` once a second (`t3code/apps/web/src/components/chat/TimelineWorkGroupRows.tsx:111-130`). Zenro uses `useState` per second (`transcript-tail.tsx:8-61`).
+Source: T3 updates the timer through `textContent` once a second (`t3code/apps/web/src/components/chat/TimelineWorkGroupRows.tsx:111-130`). Markhor uses `useState` per second (`transcript-tail.tsx:8-61`).
 
 B4 (Must). ▸ expands a small panel under the line. It shows the last 5 activity items (thought headings and tool labels, each done or running) and the last 6 lines of the current thought. Expanding never moves the scroll position when the user has scrolled up. With follow-bottom on, the bottom stays pinned (S8 rules). The choice is remembered per chat while the app is open.
 Source: Claude app ▸. T3 clicks the live row to expand its work group (`TimelineWorkGroupRows.tsx:500-532`). Zeron shows the live thought's last 24 lines in the group (`comet/crates/ui/src/transcript.rs:708-748`).
@@ -39,13 +39,13 @@ B7 (Must). Fallbacks:
 - A sub-agent tool (Task) gives "Running a sub-agent: <description>".
 - A tool with an unknown name gives "Using <name>".
 
-B8 (Should). Codex reasoning summary parts reach Zenro as one stream with no break between parts (`crates/adapter-codex/src/normalize.rs:93-98`). The adapter should add a paragraph break between summary parts, so headings start on their own line.
+B8 (Should). Codex reasoning summary parts reach Markhor as one stream with no break between parts (`crates/adapter-codex/src/normalize.rs:93-98`). The adapter should add a paragraph break between summary parts, so headings start on their own line.
 
-B9 (Should). The same label shows in the browser tab title while the chat is open and the tab is hidden: "Running pnpm test · Zenro".
+B9 (Should). The same label shows in the browser tab title while the chat is open and the tab is hidden: "Running pnpm test · Markhor".
 
 B10 (Later). The same label is derived on the server for sidebar rows and the attention inbox (ideas 1 and 2 in [ux ideas](../research/2026-10-25-ux-ideas-from-usage.md)), plus a short "catch me up".
 
-## Zenro today
+## Markhor today
 - Tail: a braille spinner, the literal "Working" and `Elapsed` (`transcript-tail.tsx:8-61`), hidden while awaiting (`:72-74`).
 - Data already in the browser, with no server work:
   - the active run id
@@ -82,7 +82,7 @@ B10 (Later). The same label is derived on the server for sidebar rows and the at
 - T3's thought line expects Codex-style `**Heading**` first lines (`presentation.ts:639-651`). Claude's raw thinking has none, hence our last-paragraph rule.
 
 ## Left out on purpose
-Shimmer animations, flavour words, T3's compacting and worktree labels (Zenro has its own notices for those), and a server-side summary model. No extra agent turn or model call is used to make the label.
+Shimmer animations, flavour words, T3's compacting and worktree labels (Markhor has its own notices for those), and a server-side summary model. No extra agent turn or model call is used to make the label.
 
 ## Hard constraints
 - Client-only, except B2's start time (one field in the snapshot, a contract change through the integrator) and B8 (adapter).
@@ -99,5 +99,5 @@ Shimmer animations, flavour words, T3's compacting and worktree labels (Zenro ha
 - [ ] The S28 gates pass; S3 and S8 don't regress.
 
 ## Not verified
-- Whether Codex sends summary deltas with Zenro's current config, and whether Claude's thinking reaches Zenro redacted for some models.
+- Whether Codex sends summary deltas with Markhor's current config, and whether Claude's thinking reaches Markhor redacted for some models.
 - The Claude app's exact rule for its line (thinking summary vs tool title). It was inferred from one screenshot.

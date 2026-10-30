@@ -13,7 +13,7 @@ Setup is in [vps.md](vps.md).
 | `tailscale: command not found`, or the install script opens the App Store | The command ran **on the Mac** (prompt shows `~/projects/...`). Commands typed with `!` in the Claude chat also run on the Mac | SSH into the server first; the prompt must show `root@ubuntu-…` or `zain@ubuntu-…` |
 | The Tailscale "Add Linux server" page wants a tag | Tags must exist in Access Controls first; a host name isn't a tag | Turn **Tags off** |
 | A machine shows **Expired** in Tailscale | Its node key expired (the default is about 6 months) | Re-run `tailscale up` on it; for servers, use **… → Disable key expiry** right after adding them |
-| `ssh zain@zenro` doesn't resolve | MagicDNS off, or the Mac's Tailscale app isn't signed in | Use the 100.x address from the Machines page, or sign in to the Mac app |
+| `ssh zain@markhor` doesn't resolve | MagicDNS off, or the Mac's Tailscale app isn't signed in | Use the 100.x address from the Machines page, or sign in to the Mac app |
 | Locked out after deleting the port 22 rule | Tailscale is down on the box | Re-add the TCP 22 rule for a few minutes, or use the Hetzner **Console** (set a root password first via **Rescue → Reset root password**) |
 
 ## Packages and toolchain

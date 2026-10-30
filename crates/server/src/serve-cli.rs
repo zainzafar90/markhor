@@ -13,7 +13,6 @@ use crate::admin_cli::AdminCommand;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::project::paths::WorkspaceRoots;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
-use crate::serve_data_dir_default::default_data_dir;
 use crate::server_start::ServerConfig;
 use crate::terminal::config::TerminalConfig;
 
@@ -115,13 +114,8 @@ pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
         None => {
             let home = std::env::var_os("HOME")
                 .ok_or_else(|| "HOME is not set; pass --data-dir".to_owned())?;
-            let found = default_data_dir(&PathBuf::from(home));
 
-            if found.legacy {
-                tracing::info!(path = %found.path.display(), "using the old ~/.zenro data folder");
-            }
-
-            Ok(found.path)
+            Ok(PathBuf::from(home).join(".markhor"))
         }
     }
 }

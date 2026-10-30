@@ -6,7 +6,7 @@ use crate::store::open::open_writer;
 
 fn database() -> (tempfile::TempDir, Connection) {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = open_writer(&dir.path().join("zenro.db")).unwrap();
+    let (conn, _) = open_writer(&dir.path().join("markhor.db")).unwrap();
 
     (dir, conn)
 }

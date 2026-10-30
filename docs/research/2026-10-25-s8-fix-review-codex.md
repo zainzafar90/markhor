@@ -4,7 +4,7 @@
 
 ### 1. P1 — A deferred library correction can undo the bottom pin and disable following
 
-**Location:** [use-transcript-scroll.ts:53](/Users/zainzafar/projects/fun/zenro/apps/web/src/transcript/use-transcript-scroll.ts:53), [use-transcript-scroll.ts:65](/Users/zainzafar/projects/fun/zenro/apps/web/src/transcript/use-transcript-scroll.ts:65).
+**Location:** [use-transcript-scroll.ts:53](apps/web/src/transcript/use-transcript-scroll.ts:53), [use-transcript-scroll.ts:65](apps/web/src/transcript/use-transcript-scroll.ts:65).
 
 **Failure scenario:** While following, a width change or other reflow increases an overscan row above the viewport and the last visible row in the same ResizeObserver batch. The virtualizer:
 
@@ -13,7 +13,7 @@
 3. Calls the app, which pins to the new bottom.
 4. Retries its earlier clamped correction **after the app callback**, overwriting the pin.
 
-That retry is explicit in [virtual-core/index.ts:671](/Users/zainzafar/projects/fun/zenro/apps/web/node_modules/.pnpm/@tanstack+virtual-core@3.19.7/node_modules/@tanstack/virtual-core/src/index.ts:671) and [index.ts:1298](/Users/zainzafar/projects/fun/zenro/apps/web/node_modules/.pnpm/@tanstack+virtual-core@3.19.7/node_modules/@tanstack/virtual-core/src/index.ts:1298).
+That retry is explicit in [virtual-core/index.ts:671](apps/web/node_modules/.pnpm/@tanstack+virtual-core@3.19.7/node_modules/@tanstack/virtual-core/src/index.ts:671) and [index.ts:1298](apps/web/node_modules/.pnpm/@tanstack+virtual-core@3.19.7/node_modules/@tanstack/virtual-core/src/index.ts:1298).
 
 When the visible range remains unchanged, direct mode skips the React commit that previously retried the correction before the app’s follow layout effect.
 
@@ -33,7 +33,7 @@ Modeling the parent’s React sizing/layout-effect order leaves a zero gap.
 
 ### 2. P2 — The late ResizeObserver does not necessarily observe the layout that paints
 
-**Location:** [scenario-follow.ts:73](/Users/zainzafar/projects/fun/zenro/tools/bench/src/scenario-follow.ts:73).
+**Location:** [scenario-follow.ts:73](tools/bench/src/scenario-follow.ts:73).
 
 **Failure scenario:** Creating the probe after the app’s observers puts it last in an observer broadcast, not last in the complete rendering update. An earlier observer can change or mount deeper rows, causing another layout and observer broadcast before paint. The shallow tick has not resized again, so the probe does not run again.
 
@@ -51,7 +51,7 @@ This demonstrates the sampling blind spot; it is not browser paint evidence.
 
 ### 3. P2 — The new overlap gate passes when its target is missing
 
-**Location:** [scenario-follow.ts:65](/Users/zainzafar/projects/fun/zenro/tools/bench/src/scenario-follow.ts:65), [bench-gates-follow.ts:19](/Users/zainzafar/projects/fun/zenro/tools/bench/src/bench-gates-follow.ts:19).
+**Location:** [scenario-follow.ts:65](tools/bench/src/scenario-follow.ts:65), [bench-gates-follow.ts:19](tools/bench/src/bench-gates-follow.ts:19).
 
 **Failure scenario:** If the newest row or Working line fails to render, the overlap check silently skips that reading. Nevertheless, `paintedFrames` increases and `tailOverlapFrames` remains zero.
 
@@ -61,7 +61,7 @@ A correctly sized but blank canvas can therefore pass both geometry gates. `.tra
 
 ### 4. P2 — The “stays put” gate can pass after a substantial reading-position jump
 
-**Location:** [scenario-follow.ts:116](/Users/zainzafar/projects/fun/zenro/tools/bench/src/scenario-follow.ts:116), [bench-gates-follow.ts:26](/Users/zainzafar/projects/fun/zenro/tools/bench/src/bench-gates-follow.ts:26). **Pre-existing weakness retained by this merge.**
+**Location:** [scenario-follow.ts:116](tools/bench/src/scenario-follow.ts:116), [bench-gates-follow.ts:26](tools/bench/src/bench-gates-follow.ts:26). **Pre-existing weakness retained by this merge.**
 
 **Failure scenario:** The gate checks only the final distance from the bottom. Streaming growth can make that distance large despite an unwanted scroll.
 
@@ -105,7 +105,7 @@ The committed report records these before → after values:
 | S7 warm-switch p95 | 8.4 → 8.9 ms |
 | S7 preloaded-switch p95 | 22.6 → 23.7 ms |
 
-All remain within their gates. S7 is slightly slower in this single comparison; this does not establish a repeatable regression. The [report identifies its revision as `fe0b7de+dirty`](/Users/zainzafar/projects/fun/zenro/docs/perf/2026-10-25-full.md:3), and I did not independently rerun those benchmarks.
+All remain within their gates. S7 is slightly slower in this single comparison; this does not establish a repeatable regression. The [report identifies its revision as `fe0b7de+dirty`](docs/perf/2026-10-25-full.md:3), and I did not independently rerun those benchmarks.
 
 Verification completed: **25 focused transcript tests passed**, both package typechecks passed, and changed-file lint/format checks passed. The callback and scheduling reproductions ran in memory. I made no file changes.
 

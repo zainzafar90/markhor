@@ -94,7 +94,7 @@ export function WorktreeSettingsForm(props: {
       <fieldset className="wt-settings-fields" disabled={props.readOnly}>
         <TextField
           label="Branch prefix"
-          hint="New worktree branches start with this. Empty goes back to zenro/."
+          hint="New worktree branches start with this. Empty goes back to markhor/."
           value={draft.prefix}
           mono
           onChange={(prefix) => patch({ prefix })}

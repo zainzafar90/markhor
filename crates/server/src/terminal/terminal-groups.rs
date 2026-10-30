@@ -38,7 +38,7 @@ mod tests {
 
     async fn store() -> (Store, tempfile::TempDir) {
         let dir = tempfile::tempdir().unwrap();
-        let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+        let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
 
         (store, dir)
     }

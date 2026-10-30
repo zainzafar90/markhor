@@ -1,6 +1,6 @@
 # Supplied Sol review provenance
 
-- Source: `/Users/zainzafar/Documents/Codex/2026-10-23/task/zenro-browser-review/review.md`.
+- Source: `/Users/zainzafar/Documents/Codex/2026-10-23/task/markhor-browser-review/review.md`.
 - Reviewed source commit: `3109acae946846e09d2d850bc0918445797e807f`.
 - Archived unchanged as [review-3109aca.md](review-3109aca.md).
 - Bytes: **7309**.

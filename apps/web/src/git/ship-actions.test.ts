@@ -12,7 +12,7 @@ function status(patch: Partial<GitStatusReply> = {}): GitStatusReply {
     environment_id: "e",
     conversation_id: "c",
     folder: "/f",
-    branch: "zenro/ab12",
+    branch: "markhor/ab12",
     base_branch: "main",
     default_branch: "main",
     detached: false,
@@ -37,7 +37,7 @@ function reasons(patch: Partial<GitStatusReply>, context = CONTEXT): Record<stri
 }
 
 test("a clean branch with nothing to push offers only reasons", () => {
-  const clean = reasons({ upstream: "origin/zenro/ab12", ahead: 0, behind: 0 });
+  const clean = reasons({ upstream: "origin/markhor/ab12", ahead: 0, behind: 0 });
 
   assert.equal(clean["commit"], "Nothing to commit.");
   assert.equal(clean["push"], "Nothing to push.");

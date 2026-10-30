@@ -8,7 +8,7 @@
       "url": "https://github.com/zain/markhor-site/pull/12",
       "title": "Add the share sheet",
       "author": "zain",
-      "head_branch": "zenro/00000000c001",
+      "head_branch": "markhor/00000000c001",
       "base_branch": "main",
       "draft": false,
       "checks": "failing",

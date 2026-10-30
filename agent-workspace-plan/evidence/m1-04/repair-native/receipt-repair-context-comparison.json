@@ -3,7 +3,7 @@
   "user": "zainzafar",
   "logname": "zainzafar",
   "home": "/Users/zainzafar",
-  "cwd": "/Users/zainzafar/projects/fun/zenro",
+  "cwd": ".",
   "path_resolved_claude": "/Users/zainzafar/.local/bin/claude",
   "explicit_claude": "/Users/zainzafar/.local/bin/claude",
   "resolved_explicit_claude": "/Users/zainzafar/.local/share/claude/versions/2.1.309",

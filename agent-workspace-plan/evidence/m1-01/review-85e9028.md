@@ -1,6 +1,6 @@
-# Zenro INTAKE-02 CORS backend review
+# Markhor INTAKE-02 CORS backend review
 
-Repository: `/Users/zainzafar/projects/fun/zenro`, `phase/m1`.
+Repository: `.`, `phase/m1`.
 Commit: `85e902859fe2e4e01fda82ea8bfdcbb33ae48c41`, parent `c8fcff3`.
 Working tree clean; captured committed hashes match all reviewed working files.
 
@@ -59,11 +59,11 @@ commands and tool results agree with `evidence/m1-01/cors-backend.md`:
 
 Captured artifact SHA-256:
 
-- `/tmp/zenro-m1-builder/invocation-cors-backend.json`:
+- `/tmp/markhor-m1-builder/invocation-cors-backend.json`:
   `675bc911cfe4f0c69df4758729773d390844407257c85b9f94fce0af1df5f42f`
-- `/tmp/zenro-m1-builder/stdout-cors-backend.jsonl`:
+- `/tmp/markhor-m1-builder/stdout-cors-backend.jsonl`:
   `a5cb1beb0f109edf35002864fbfa4548e7d41afed6a254598e206ed0db05423f`
-- `/tmp/zenro-m1-builder/completion-cors-backend.json`:
+- `/tmp/markhor-m1-builder/completion-cors-backend.json`:
   `b3ca3d7a069e8c026b75bf77d2a3e54b58fc1edf6580c45648e8a4b053fa705f`
 
 `captured-command-summary.json` preserves compact observed command/results and

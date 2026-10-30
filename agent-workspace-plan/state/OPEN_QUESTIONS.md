@@ -35,7 +35,7 @@ The full blocker/action/owner disposition is in `evidence/m0-01/acceptance.md`.
 - Q02: Mac inventory pins Claude 2.1.309, Codex 0.164.0 and OpenCode 2.0.32.
   D23 selects installed OpenCode 2.0.32 and its matching v2 source/schema; no
   downgrade or new installation. None is tested on Linux ARM64.
-- Q03: Zenro repository and local Mac access are established; no authorized
+- Q03: Markhor repository and local Mac access are established; no authorized
   Linux ARM64 host exists. Host purchase/provisioning remains outside authority.
 - Q04: source-level query/replay possibilities are inventoried; they do not prove
   acknowledgement-gap reconciliation. OpenCode v2 generic events are volatile;

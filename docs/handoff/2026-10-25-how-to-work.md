@@ -1,16 +1,16 @@
-# Handoff 1 of 2: how to work on Zenro with Zain
+# Handoff 1 of 2: how to work on Markhor with Zain
 
 2026-10-25. Written by the orchestrating Claude (Opus 5.5) for whoever picks this up. Read this file, then
 [the state file](2026-10-25-state.md), then `AGENTS.md` and `ENGINEERING.md`. The auto-memory in
-`~/.claude/projects/-Users-zainzafar-projects-fun-zenro/memory/` holds the same rules in short form.
+`~/.claude/projects/-Users-zainzafar-projects-fun-markhor/memory/` holds the same rules in short form.
 
-## What Zenro is
+## What Markhor is
 
 A personal, fast, reliable control plane and chat UI around native coding agents: Claude Code, Codex, OpenCode
 and pi. One Rust server (`crates/server`, axum, SQLite in WAL mode, an append-only journal) per machine, one
 adapter crate per agent (`crates/adapter-{claude,codex,opencode,pi,fake}`), a shared contract
 (`crates/contract`), a React web app (`apps/web`), a Tauri 2 desktop shell (`apps/desktop`, outside the cargo
-workspace) and a bench (`tools/bench`). It runs on Zain's VPS (Hetzner, Tailscale host `zenro`, the hub) and
+workspace) and a bench (`tools/bench`). It runs on Zain's VPS (Hetzner, Tailscale host `markhor`, the hub) and
 his Mac; he uses it from desktop and phone. The goal is T3 Code and Zeron (zeron.sh, GPUI) feature parity
 "minus the bloat", faster and with less memory. Reference checkouts, read-only: `~/explore/t3code`,
 `~/explore/comet` (Zeron). `deesign` in `~/explore` is a different project; never touch other folders there.

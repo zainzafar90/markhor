@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 import { isStepId, type StepId } from "./onboarding-steps.ts";
 
-export const ONBOARDING_KEY = "zenro.onboarding";
+export const ONBOARDING_KEY = "markhor.onboarding";
 
 const VERSION = 1;
 

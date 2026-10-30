@@ -16,7 +16,7 @@ fn derive(purpose: &str, parent: ConversationId, parts: &[&str]) -> Uuid {
         framed.push(part.as_bytes());
     }
 
-    uuid_from_digest(b"zenro.mcp.v1", &framed)
+    uuid_from_digest(b"markhor.mcp.v1", &framed)
 }
 
 pub fn child_chat_id(parent: ConversationId, key: &str) -> ConversationId {

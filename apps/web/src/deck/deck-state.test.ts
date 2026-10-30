@@ -35,7 +35,7 @@ test("first Deck render saves slots before activity updates or a reorder", () =>
 
     assert.ok(initial);
     rememberDeckSlots(initial.deck.cards.map(slotKey));
-    assert.deepEqual(JSON.parse(saved.get("zenro.deck-slots") ?? "[]"), [
+    assert.deepEqual(JSON.parse(saved.get("markhor.deck-slots") ?? "[]"), [
       "vps:first",
       "vps:second",
     ]);
@@ -54,7 +54,7 @@ test("first Deck render saves slots before activity updates or a reorder", () =>
     ];
     const updated = deckState(
       index,
-      parseSlots(saved.get("zenro.deck-slots") ?? null),
+      parseSlots(saved.get("markhor.deck-slots") ?? null),
       NOW,
       initial.waits,
       true,

@@ -1,10 +1,10 @@
-# Zenro reference-source audit
+# Markhor reference-source audit
 
 Date: 23 October 2026 (UTC).
 
-Completed the expanded audit: **all six design-reference codebases plus four native integration repositories are accounted for.** Identities match Zenro’s ledger and source pins. DeepSeek Harness is explicitly `deepseek-ai/deepseek-harness`; its identity needs no clarification.
+Completed the expanded audit: **all six design-reference codebases plus four native integration repositories are accounted for.** Identities match Markhor’s ledger and source pins. DeepSeek Harness is explicitly `deepseek-ai/deepseek-harness`; its identity needs no clarification.
 
-Inspection used pinned source files and test definitions. **No reference code, tests, benchmarks or provider calls were executed. No Zenro files were modified.**
+Inspection used pinned source files and test definitions. **No reference code, tests, benchmarks or provider calls were executed. No Markhor files were modified.**
 
 | Verified repository | Commit inspected | Root license |
 |---|---|---|
@@ -27,7 +27,7 @@ Codex and OpenCode maps use the ledger’s selected installed-release commits, r
 
 `ThreadTimeline.tsx` isolates live subscriptions; `MessagesTimeline.tsx` uses stable virtualized rows; `state/threads.ts:loadEarlier` rejects stale cursor completions.
 
-Useful lessons: commit/publication ordering, server-driven queues and stale-response protection. Avoid copying `CommandPolicy.ts`’s automatic steer/interrupt choices. The inspected package also depends on `provider-pi`, so whole-product adoption conflicts with Zenro. History paging permits oversized turns and reads full-thread metadata before selecting payloads.
+Useful lessons: commit/publication ordering, server-driven queues and stale-response protection. Avoid copying `CommandPolicy.ts`’s automatic steer/interrupt choices. The inspected package also depends on `provider-pi`, so whole-product adoption conflicts with Markhor. History paging permits oversized turns and reads full-thread metadata before selecting payloads.
 
 Tests inspected: `threadHistoryPaging.test.ts`, `ThreadTransportPerformance.test.ts`, `threads-sync.test.ts`, `MessagesTimeline.browser.test.tsx`. These define paging, replay and rendering checks; no measured performance established. Provider internals, ownership containment and complete retry safety remain uninspected.
 
@@ -35,7 +35,7 @@ Tests inspected: `threadHistoryPaging.test.ts`, `ThreadTransportPerformance.test
 
 `managed.rs` detaches and locks the engine; `EngineCore` assembles document storage, journals and sessions; `SessionsEngine` launches per-session Tokio tasks. UI subscriptions prepare transcript rows off-thread. `SessionDoc::read_opening_tail` bounds initial materialization by parts; client tracking reuses unchanged decoded entries.
 
-These are useful engine/UI and huge-message lessons, but full history subsequently loads and several update paths scan the entire transcript. Session tasks remain inside one engine, unlike Zenro’s proposed independent services.
+These are useful engine/UI and huge-message lessons, but full history subsequently loads and several update paths scan the entire transcript. Session tasks remain inside one engine, unlike Markhor’s proposed independent services.
 
 A significant policy mismatch: [`recover_stale`](https://github.com/zeronsh/zeron/blob/dd0c36fa3ec1e269a630562179e655b1ed26f0a0/crates/engine/src/sessions.rs#L1331) automatically redispatches recent crashed prompts. Transcript deduplication does not prevent repeated external effects. Journal publication also permits broadcast after append failure.
 
@@ -79,13 +79,13 @@ Tests inspected: session-manager `tree-traversal.test.ts`, `file-operations.test
 
 `codex-rs/app-server/src/request_processors/turn_processor.rs` loads native threads and forwards start/steer/interrupt operations. [`turn_steer_inner`](https://github.com/openai/codex/blob/6aaac694803004a63c6f393d153c96d22521a6b9/codex-rs/app-server/src/request_processors/turn_processor.rs#L1045) requires an expected turn ID and returns mismatch/non-steerable errors. `thread_lifecycle.rs` tracks native events before translation and recognizes terminal completion/abortion.
 
-`tests/suite/v2/turn_steer.rs` defines active-turn, input-limit and continuation checks. Preserve these native identities/errors in M0 probes. This source does not establish Zenro receipts, ownership containment or permitted hosted authentication. Desktop Codex visual implementation was not inspected.
+`tests/suite/v2/turn_steer.rs` defines active-turn, input-limit and continuation checks. Preserve these native identities/errors in M0 probes. This source does not establish Markhor receipts, ownership containment or permitted hosted authentication. Desktop Codex visual implementation was not inspected.
 
 **OpenCode — selected v2 native service**
 
 `packages/server/src/handlers/session.ts` forwards explicit prompt identity/delivery to core admission. `core/src/session/session.ts` reconciles existing identity before admission; `run-coordinator.ts` coalesces work into one process-local execution.
 
-[`server/src/event-feed.ts`](https://github.com/anomalyco/opencode/blob/843a6c514e606b436a7fe713422ace0a93ad3d61/packages/server/src/event-feed.ts) bounds subscriber queues and fails overflow; subscription code streams live events without a persisted replay cursor. Reconnect therefore needs reconciliation. Prompt delivery defaults to steer in the inspected service; Zenro must send its intended semantics explicitly.
+[`server/src/event-feed.ts`](https://github.com/anomalyco/opencode/blob/843a6c514e606b436a7fe713422ace0a93ad3d61/packages/server/src/event-feed.ts) bounds subscriber queues and fails overflow; subscription code streams live events without a persisted replay cursor. Reconnect therefore needs reconciliation. Prompt delivery defaults to steer in the inspected service; Markhor must send its intended semantics explicitly.
 
 Tests inspected: `event-feed.test.ts` and `session-run-coordinator.test.ts`, including overflow isolation and concurrent resume joining. Cross-process ownership, live resume, auth and ARM64 behavior remain unverified.
 
@@ -99,6 +99,6 @@ Both repositories’ `LICENSE.md` files specify reserved rights and Commercial T
 
 MIT reuse requires retained copyright/permission notices; Apache reuse requires its applicable license, notice and modification obligations. Dependency and asset terms were not exhaustively audited; T3 and Zeron have additional third-party notices/configuration.
 
-For M0/M1, the concrete lessons support stronger fixtures for uncertain delivery, stale generations, publication ordering, feed overflow, huge individual messages and full-history loading. **They do not justify changing Zenro’s architecture or accepting any runtime gate.**
+For M0/M1, the concrete lessons support stronger fixtures for uncertain delivery, stale generations, publication ordering, feed overflow, huge individual messages and full-history loading. **They do not justify changing Markhor’s architecture or accepting any runtime gate.**
 
 Some oversized recursive-tree reads failed with `Transport closed`; scoped tree/file reads recovered. No action was denied and no mutation outcome is uncertain. The remaining substantive coverage gap is unavailable Claude runtime/SDK implementation source, plus deliberately unperformed live, CI, ARM64 and benchmark verification.

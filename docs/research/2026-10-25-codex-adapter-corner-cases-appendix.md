@@ -1,12 +1,12 @@
 # Codex adapter corner cases: appendix
 
 Companion to [the main audit](2026-10-25-codex-adapter-corner-cases.md). Same path shorthands
-(`A2`, `CP`, `PR`, `TS`, `ZM`, `ZN`, `ZS`, bare Zenro paths under `crates/adapter-codex/src/`,
+(`A2`, `CP`, `PR`, `TS`, `ZM`, `ZN`, `ZS`, bare Markhor paths under `crates/adapter-codex/src/`,
 `srv/` for `crates/server/src/`).
 
 ## Low-severity cases
 
-| Case | What happens | T3 | Zeron | Zenro | Approach |
+| Case | What happens | T3 | Zeron | Markhor | Approach |
 | --- | --- | --- | --- | --- | --- |
 | Legacy v1 approvals | Older or v1 paths send `execCommandApproval` / `applyPatchApproval` | handled, `approved_for_session` / `abort` `A2:5416`, `A2:5486`, `A2:565-578` | -32601 `ZM:2592-2598` | -32601 `approval.rs:39-47` | Leave; only matters on old CLIs, which the version gate should refuse |
 | `cancel` decision | Deny and stop the turn in one answer | `cancel` -> `abort` `A2:576-577` | n/a | accept/decline only `approval.rs:51-55` | Add with "always allow" if the card grows a menu |
@@ -21,7 +21,7 @@ Companion to [the main audit](2026-10-25-codex-adapter-corner-cases.md). Same pa
 | Model rerouted | Codex swaps the model mid-thread | `model/rerouted`, `thread/settings/updated` `A2:4421-4431` | ignored | model from `thread/start` reply only `session.rs:173-176` | Update the reported model on `model/rerouted` |
 | Model list cursor | Empty or repeating `nextCursor` | n/a | `seen_cursors`, empty means end `ZM:305-340` | loops 20 pages, then errors `model-list.rs:26-35` | Treat `""` as end; stop on a repeated cursor |
 | Catalog fallback | Discovery fails | cached catalog `CP:425-438` | static fallback `ZM:678-689` | probe error | Server can keep the last good list |
-| `CODEX_HOME` with `~` | Spawn passes a literal `~` | expands it `CP:468-477` | n/a | env passed through | Expand `~` if Zenro ever sets `CODEX_HOME` |
+| `CODEX_HOME` with `~` | Spawn passes a literal `~` | expands it `CP:468-477` | n/a | env passed through | Expand `~` if Markhor ever sets `CODEX_HOME` |
 | Originator env | Pre-initialize refresh overwrites shared `models_cache.json` | `CODEX_INTERNAL_ORIGINATOR_OVERRIDE` `CP:440-446` | n/a | none | Set it at spawn; cheap |
 | String or float response ids | Valid JSON-RPC, never matched | string ids kept `PR:286-303` | `response_id` tolerant `crates/harness/src/jsonrpc.rs:293-306` | `as_u64` `wire.rs:46`; stalls to handshake timeout | Accept `"5"` and `5.0` |
 | Background terminals on interrupt | Commands survive a turn stop | `thread/backgroundTerminals/terminate` `A2:7135-7165` | prunes via list `ZM:2355-2391` | group kill covers it `interrupt.rs:36-45` | Fine while interrupt ends the process; revisit if interrupt keeps it warm |
@@ -30,7 +30,7 @@ Companion to [the main audit](2026-10-25-codex-adapter-corner-cases.md). Same pa
 | Skills, `/review`, fork, rollback, service tier, titles | Product features on the same wire | `skills/list` `CP:538`; fork/rollback `A2:991-1074`; tier `apps/server/src/codexModelOptions.ts:6-14` | `/review` `ZM:699-712`; tier `ZM:364-410`; ephemeral title thread `ZM:1285-1310` | none | Product choices, not corner cases |
 | Delta coalescing | Many tiny deltas | 50 ms flush `A2:209-211` | none | none | Server-side if it ever matters |
 
-## Where Zenro already matches or beats both
+## Where Markhor already matches or beats both
 
 - Whole process group dies, with SIGTERM then SIGKILL escalation (`launch.rs:98-131`,
   `interrupt.rs:36-45`).
@@ -46,7 +46,7 @@ Companion to [the main audit](2026-10-25-codex-adapter-corner-cases.md). Same pa
 - Resetting the model to Default on a resumed thread reads `config/read`, then the `model/list`
   default (`session.rs:112-157`). Neither reference handles this.
 - Crash recovery reads the thread with `thread/read` and gives a verdict (`reconcile.rs`,
-  `reconcile_history.rs`). T3 re-runs with "Continue where you left off"; Zeron resumes. Zenro's
+  `reconcile_history.rs`). T3 re-runs with "Continue where you left off"; Zeron resumes. Markhor's
   verdict approach is sound once the prompt matching in the main doc is fixed.
 - Usage splits cached input from fresh input and reports per-turn deltas on warm turns
   (`usage.rs:14-64`).
@@ -56,7 +56,7 @@ Companion to [the main audit](2026-10-25-codex-adapter-corner-cases.md). Same pa
 1. Does `codex app-server --disable multi_agent_v2` fail on a CLI that lacks that feature?
 2. Does `optOutNotificationMethods` require `experimentalApi: true`? T3 and Zeron always set both.
 3. Does `approvalsReviewer: "auto_review"` (sent with `experimentalApi: false`) work on the
-   minimum version Zenro picks? Same question for `item/tool/requestUserInput`.
+   minimum version Markhor picks? Same question for `item/tool/requestUserInput`.
 4. How fast does a parked process's unread stdout fill in practice (limit updates, background
    command output with no opt-out)? A dev server started by the agent is the likely worst case.
 5. Does `turn/interrupt` sent between the `turn/start` reply and `turn/started` still fail on

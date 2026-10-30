@@ -2,7 +2,7 @@
 
 2026-10-25. Product ideas drawn from 60 days of one heavy user's agent sessions (about 6,700 typed messages across
 111 long-lived chats, 52 active days). Only aggregate rates are used here; the raw analysis stays private.
-Compared against Zenro `main`, [the feature gaps](2026-10-25-feature-gaps-zeron-t3.md) and
+Compared against Markhor `main`, [the feature gaps](2026-10-25-feature-gaps-zeron-t3.md) and
 [the wave 2 specs](../specs/2026-10-25-wave-2-specs.md).
 
 Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or needs its own design.
@@ -44,7 +44,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 | 13 | Model and effort per role (main, sub-agents, reviewer) | Model switching and wrong sub-agent models | Partial (Z traits picker) | S–M |
 | 14 | Quote-reply and point-by-point answer | Quoting parts of a reply back | Partial (Z/T diff comments) | S |
 | 15 | Plain summary of a long reply | "Explain simpler", "too long" | none | S |
-| 16 | Spend guard before fan-out | Worry about limits and cost | Partial (Zenro usage page) | S |
+| 16 | Spend guard before fan-out | Worry about limits and cost | Partial (Markhor usage page) | S |
 
 ## The ideas
 
@@ -53,7 +53,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 - **Feature:** one list of every chat that is waiting on you (finished turn, question, approval, failure),
   oldest first, across all machines. Each row shows the last reply's last lines and a small composer. `j`/`k` to move,
   Enter to send, `e` to mark seen. A single key ("next needing me") jumps to the top row from anywhere.
-- **Why it beats today:** Zenro has a favicon, push and Ctrl+Tab to the adjacent chat. T3 groups chats into
+- **Why it beats today:** Markhor has a favicon, push and Ctrl+Tab to the adjacent chat. T3 groups chats into
   Active/Settled but you still open each one. Answering in place removes the open, scroll, read, type, switch loop
   that happens every two minutes.
 
@@ -61,7 +61,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 
 - **Feature:** each sidebar row and chat header carries one derived line: what the agent is doing now, done, or
   blocked on you, plus to-dos done/total. "Catch me up" writes a short digest of one chat or all chats since you
-  last looked: what changed, what is pending, what needs a decision. It is built from Zenro's journal (to-do snapshots,
+  last looked: what changed, what is pending, what needs a decision. It is built from Markhor's journal (to-do snapshots,
   last tool, last paragraph), so it never interrupts the agent and costs no agent turn.
 - **Why it beats today:** no competitor summarises a chat for you. Asking the agent itself costs a turn, waits
   behind the running work and can derail it.
@@ -71,7 +71,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 - **Feature:** a bar on every repo chat: branch, ahead/behind, uncommitted files, unpushed commits, PR state and CI
   checks. Buttons: Commit, Push, Merge into base (for worktree chats), Open PR, Re-run checks. Shows where the work
   lives (folder, worktree, branch, deploy if known) so you never ask "where are the changes".
-- **Why it beats today:** Zenro's Publish commits, pushes and opens a PR but shows no live state and can't merge.
+- **Why it beats today:** Markhor's Publish commits, pushes and opens a PR but shows no live state and can't merge.
   T3's PR page is a separate screen. Zeron hands PR work back to the agent.
 
 ### 4. Suggested replies and numbered answers
@@ -107,7 +107,7 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 ### 8. Context meter with fresh-chat hand-off
 
 - **Feature:** the context meter and Compact from gap #10, plus "Hand off": the agent writes done / pending /
-  decisions / open files, and Zenro opens a new linked chat in the same folder seeded with it. The old chat stays
+  decisions / open files, and Markhor opens a new linked chat in the same folder seeded with it. The old chat stays
   readable and links forward.
 - **Why it beats today:** compaction loses detail silently. A linked hand-off is explicit and reviewable.
 
@@ -178,8 +178,8 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 - **Send now on a queued message.** The queued bubble sits in the thread under the running turn with a quiet
   "Send now ⌘↵" that steers it into the turn. Passed to the wave 2 steer build (B2 label and key).
 - **Live activity line.** The running turn shows what the agent is doing right now ("Writing out full SVG path
-  commands for ea…"), elapsed seconds, and a ▸ to expand. Zenro shows only "Working" and the time
+  commands for ea…"), elapsed seconds, and a ▸ to expand. Markhor shows only "Working" and the time
   (`apps/web/src/transcript/transcript-tail.tsx`). Source it from the latest thinking summary or tool title.
-- **Action row on sent messages.** Time ("just now"), retry, edit, copy, bookmark. Zenro's sent bubble has only
+- **Action row on sent messages.** Time ("just now"), retry, edit, copy, bookmark. Markhor's sent bubble has only
   Cancel and dispatch-unknown recovery (`apps/web/src/transcript/user-message.tsx`). Retry and edit belong with
   wave 3 checkpoints and rewind; copy is small; bookmark can feed the find and minimap marks.

@@ -32,7 +32,7 @@ test("mobile tokens initialize through IPC and never enter WebView storage", asy
     assert.equal(auth.readStoredToken(), "saved");
     await auth.storeToken(" replacement ");
     assert.equal(auth.readStoredToken(), "replacement");
-    assert.equal(storage.getItem("zenro.token"), null);
+    assert.equal(storage.getItem("markhor.token"), null);
     await auth.clearToken();
     assert.equal(auth.readStoredToken(), null);
     assert.deepEqual(writes, ["replacement", null]);
@@ -72,7 +72,7 @@ test("mobile refuses additional pairing before claiming or touching stored crede
   const previousWindow = Reflect.get(globalThis, "window");
   const pairings = [{ url: "http://remote", token: "secret" }];
 
-  storage.setItem("zenro.environments.v1", JSON.stringify(pairings));
+  storage.setItem("markhor.environments.v1", JSON.stringify(pairings));
   Reflect.set(globalThis, "window", { __markhorShell: { mobile: true } });
 
   try {
@@ -91,7 +91,7 @@ test("mobile refuses additional pairing before claiming or touching stored crede
       savePairings(() => storage, pairings),
       false,
     );
-    assert.equal(storage.getItem("zenro.environments.v2"), null);
+    assert.equal(storage.getItem("markhor.environments.v2"), null);
   } finally {
     Reflect.set(globalThis, "window", previousWindow);
   }

@@ -17,7 +17,7 @@ fn exists(conn: &Connection, kind: &str, name: &str) -> bool {
 #[test]
 fn a_failed_upgrade_rolls_back_every_step_and_keeps_the_version() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("zenro.sqlite3");
+    let path = dir.path().join("markhor.sqlite3");
 
     drop(open_writer(&path).unwrap());
 

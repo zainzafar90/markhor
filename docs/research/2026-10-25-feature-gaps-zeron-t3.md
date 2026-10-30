@@ -1,7 +1,7 @@
-# Feature gaps: Zenro vs Zeron and T3 Code
+# Feature gaps: Markhor vs Zeron and T3 Code
 
 2026-10-25. Read-only look at Zeron (`~/explore/comet` @4443e6b) and T3 Code (`~/practice/t3code`, plus
-[the T3 inventory](2026-10-25-t3-feature-inventory.md)), against Zenro `main` @9700660. Zeron paths are under
+[the T3 inventory](2026-10-25-t3-feature-inventory.md)), against Markhor `main` @9700660. Zeron paths are under
 `~/explore/comet`, T3 paths under `~/practice/t3code`. No code from either was run. Security and sandbox
 hardening are out of scope. deesign is derived from Zeron; its markdown, syntax and theme crates are already
 covered in [the reuse inventory](2026-10-25-zeron-reuse-inventory.md).
@@ -9,13 +9,13 @@ covered in [the reuse inventory](2026-10-25-zeron-reuse-inventory.md).
 Scoring is for one person running 3–4 projects at once on a VPS and a Mac, from desktop and phone.
 Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or needs its own design.
 
-## What Zenro has today
+## What Markhor has today
 
 | Area | What works |
 |---|---|
 | Agents | Claude Code, Codex, OpenCode, pi (plus a fake). Native logins, sessions and billing are kept. |
 | Reliability | Durable SQLite journal and queue. A browser outbox means a send is never lost or sent twice. After a crash, leftover agent processes are killed and the outcome is settled from each agent's own history. |
-| Machines | The VPS and the Mac each run a Zenro server. Each browser pairs once with each server (a token link). One sidebar shows both, and an asleep Mac shows as offline. Reached over Tailscale, with optional HTTPS. |
+| Machines | The VPS and the Mac each run a Markhor server. Each browser pairs once with each server (a token link). One sidebar shows both, and an asleep Mac shows as offline. Reached over Tailscale, with optional HTTPS. |
 | Devices | A React web UI with desktop and phone layouts. Live sync over SSE with replay. Chat snapshots are cached in IndexedDB. |
 | Chats | Create, auto-title, rename, archive and unarchive. Grouped by project and environment in the sidebar, with folds. Projectless chats. Ctrl+Tab and ⌘↑/↓ step between chats. |
 | Composer | Send, queue the next message while a run is going, Stop. Steer exists in the API but has no button. |
@@ -59,18 +59,18 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 - **Load balancing:** can pick the machine for a new thread. "Existing threads stay where they started" (`docs/user/remote-access.md`).
 - **"Portable handoff":** switches the agent provider, not the machine.
 
-**Zenro today:**
+**Markhor today:**
 
 - Each browser pairs once with each server (a token link), and both servers need each other's `--peer-origin`.
 - The browser talks to each server directly over Tailscale, with no relay. So the phone can't reach the Mac through the VPS.
 - Chats can't move between machines.
-- Moving a chat would put Zenro ahead of both (see #15).
+- Moving a chat would put Markhor ahead of both (see #15).
 
 ## Gaps, ranked by value then effort
 
 Who: Z = Zeron, T = T3, Z+T = both.
 
-| # | Gap | Who | How they do it | Zenro now | Value | Effort |
+| # | Gap | Who | How they do it | Markhor now | Value | Effort |
 |---|---|---|---|---|---|---|
 | 1 | Desktop browser notifications when a run finishes, fails or needs you | Z+T | Z: engine banners even with the app closed (`crates/notify`, `engine/src/desktop_notify.rs`). T: notify, sound or both (`apps/web/src/threadNotifications.ts`, `NotificationSettings.tsx`) | Missing (favicon only) | High | S |
 | 2 | Unread / "done, not seen" marker, synced across devices | Z+T | Z: synced `last_seen_at` drives the dot (`crates/proto/src/entities.rs`). T: Active/Settled sections | Missing (problems log) | High | S |
@@ -100,7 +100,7 @@ Who: Z = Zeron, T = T3, Z+T = both.
 | 26 | Branch picker / switch branch, git history graph | Z+T | Z: `SwitchRef`, history pane (`crates/ui/src/history.rs`). T: `BranchPicker.tsx` | Partial: branch shown, worktree branch made for you | Medium | M |
 | 27 | Several accounts per agent + quick switch; "resume at limit reset" | Z+T | Z: account cards, credential swap (`engine/src/agent_accounts.rs`). T: provider instances; schedules resume at reset | Missing | Medium | M |
 | 28 | Update servers and agent CLIs from the UI | Z+T | Z: in-app update, remote agent updates (`crates/update`, `engine/src/harness_updates.rs`). T: updates remote servers too (`DesktopRemoteUpdates.ts`) | Missing (git pull, rebuild, rerun installer per host) | Medium | M |
-| 29 | Agents can create and drive other chats (Zenro as an MCP server) | Z+T | Z: `zeron mcp`, auto-injected (`crates/mcp`, `docs/mcp.md`). T: orchestrator toolkit `create_threads`, `delegate_task` | Missing (phase 5 decided handoff doesn't pay yet) | Medium | M |
+| 29 | Agents can create and drive other chats (Markhor as an MCP server) | Z+T | Z: `zeron mcp`, auto-injected (`crates/mcp`, `docs/mcp.md`). T: orchestrator toolkit `create_threads`, `delegate_task` | Missing (phase 5 decided handoff doesn't pay yet) | Medium | M |
 | 30 | Dev-server preview (finds ports, works from another device) | Z+T | Z: `http://<device>.<project>.localhost:7331` over WebRTC (`crates/preview`). T: port scan, element picking, PiP (`preview/PreviewPanel.tsx`) | Missing (Tailscale reaches ports by hand) | Medium | L |
 | 31 | PR page: review, comments, "fix checks", "address feedback" | Z+T | Z: PR board and handoff prompts (`pull_request_handoff.rs`). T: full PR review route (`components/pullRequest/*`) | Partial: Publish opens a PR | Medium | L |
 | 32 | Native phone app | Z+T | Z: UIKit/Compose on a Rust core (`crates/mobile`, `apps/ios`). T: Expo app with terminal, widgets | Partial: phone web layout | Medium | L |
@@ -117,17 +117,17 @@ Who: Z = Zeron, T = T3, Z+T = both.
 | 43 | Load-balance new chats across machines | T | Settings → Connections → Load balancing | Missing | Low | M |
 
 Neither product has a UI to attach or manage your own MCP servers. T3 offers only "Restart agent session" after
-an MCP config change. Zenro's phase 6 "attached connectors" item would be first.
+an MCP config change. Markhor's phase 6 "attached connectors" item would be first.
 
 ## Corrections (checked in source, 2026-10-25)
 
-The first draft claimed Zenro leads on approvals and on several other points. Checked against the code, that was wrong:
+The first draft claimed Markhor leads on approvals and on several other points. Checked against the code, that was wrong:
 
-- **Permission modes:** both have them, and Zenro doesn't. T3 has four per chat: `approval-required`, `auto-accept-edits`,
+- **Permission modes:** both have them, and Markhor doesn't. T3 has four per chat: `approval-required`, `auto-accept-edits`,
   `auto` and `full-access` (its default), plus a separate plan mode (`packages/contracts/src/providerPolicy.ts`). Zeron
   sets a sandbox level per chat (`read-only`, `workspace-write` (its default) or `danger-full-access`) plus an
   `auto_approve` switch (`crates/proto/src/agent.rs`).
-- **Compaction:** Zenro does nothing with it. Each agent compacts inside its own process; Zenro doesn't show when it
+- **Compaction:** Markhor does nothing with it. Each agent compacts inside its own process; Markhor doesn't show when it
   happens, doesn't measure context fill and has no Compact button. Zeron passes the agent's own `/compact` command
   through.
 - **Usage:** T3 has a usage page. Zeron shows rate-limit meters.

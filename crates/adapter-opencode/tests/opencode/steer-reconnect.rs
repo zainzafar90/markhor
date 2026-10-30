@@ -7,7 +7,7 @@ use crate::fake_opencode::{collect, ended, fake_with, fast_timeouts, text_of, wa
 #[tokio::test]
 async fn reconnect_recovers_steer_delivery_before_its_answer_and_stops_at_foreign_input() {
     let command_id = CommandId::new_v7();
-    let inbox = format!("msg_zenro_steer_ses_fake1:{command_id}");
+    let inbox = format!("msg_markhor_steer_ses_fake1:{command_id}");
     let fake = fake_with("steer-reconnect", json!({"fill": {"steer": inbox}}));
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
 

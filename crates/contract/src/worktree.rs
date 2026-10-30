@@ -64,7 +64,7 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
-/* on disk under .zenro-worktrees, never stored */
+/* on disk under .markhor-worktrees, never stored */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UntrackedWorktree {
     pub project_id: ProjectId,

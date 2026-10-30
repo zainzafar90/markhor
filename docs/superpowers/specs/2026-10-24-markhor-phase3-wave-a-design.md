@@ -1,4 +1,4 @@
-# Zenro phase 3, wave A: sidebar, cards and polish
+# Markhor phase 3, wave A: sidebar, cards and polish
 
 Status: **approved to build** (2026-10-24). Finishes phase 3. Web only, plus one small contract field.
 
@@ -6,7 +6,7 @@ Status: **approved to build** (2026-10-24). Finishes phase 3. Web only, plus one
 
 Zain wants the desktop to feel like the best of Claude Code, Codex and T3 Code: a clean sidebar, quiet status
 signals, cards that read well, and commands he can run from a code block, including on the phone. References are
-in `design/inputs/` and the clickable prototype is the "Zenro layout experiments" artifact.
+in `design/inputs/` and the clickable prototype is the "Markhor layout experiments" artifact.
 
 ## Goals
 

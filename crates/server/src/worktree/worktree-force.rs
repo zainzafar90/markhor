@@ -16,7 +16,7 @@ use crate::worktree::root::require_managed;
 use crate::worktree::status::{uncommitted_of, unpushed_of};
 
 pub fn recovery_ref(worktree_id: WorktreeId) -> String {
-    format!("refs/zenro/recovery/{worktree_id}")
+    format!("refs/markhor/recovery/{worktree_id}")
 }
 
 /* keep commits reachable after folder and branch removal */

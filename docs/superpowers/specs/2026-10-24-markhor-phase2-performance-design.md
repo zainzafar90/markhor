@@ -1,4 +1,4 @@
-# Zenro phase 2: rendering and performance foundation
+# Markhor phase 2: rendering and performance foundation
 
 Status: **approved to build** (roadmap phase 2, 2026-10-24). Every *call* here is the integrator's.
 
@@ -32,7 +32,7 @@ end to end: opening and scrolling huge chats, and five sessions streaming at onc
 
 ## Benchmarks (`tools/bench`, rerunnable with `pnpm bench`)
 
-Real `zenro serve` with the fake agent, driven by Playwright Chromium (a version at least two weeks old) on this
+Real `markhor serve` with the fake agent, driven by Playwright Chromium (a version at least two weeks old) on this
 Mac. Each run writes JSON plus `docs/perf/<date>-<label>.md`.
 
 | Scenario | What runs | Gate |

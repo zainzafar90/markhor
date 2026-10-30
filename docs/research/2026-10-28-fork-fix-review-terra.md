@@ -24,7 +24,7 @@ Reviewed `origin/main` at `97c4381f` against PR head `b4ed83ce`. File and line r
 3. **P1 — OpenCode compares IDs instead of following message order.**  
    `crates/adapter-opencode/src/fork-boundary.rs:24`, `crates/adapter-opencode/src/prompt-id.rs:5`.
 
-   OpenCode v2.1.4 orders history by [message sequence](https://raw.githubusercontent.com/anomalyco/opencode/v2.1.4/packages/core/src/session/store.ts), not by ID. Zenro’s prompt ID uses a separate timestamp counter. For example, in the same millisecond A’s tail can end in counter `002`, B’s prompt in `001`, and B’s answer in `003`. `successor` chooses B’s **answer**, so the exclusive fork still includes B’s prompt. A small in-memory model produced that result; it did not execute the Rust code. Find the pinned ID in the ordered history and use its actual successor, failing closed if the pin is absent.
+   OpenCode v2.1.4 orders history by [message sequence](https://raw.githubusercontent.com/anomalyco/opencode/v2.1.4/packages/core/src/session/store.ts), not by ID. Markhor’s prompt ID uses a separate timestamp counter. For example, in the same millisecond A’s tail can end in counter `002`, B’s prompt in `001`, and B’s answer in `003`. `successor` chooses B’s **answer**, so the exclusive fork still includes B’s prompt. A small in-memory model produced that result; it did not execute the Rust code. Find the pinned ID in the ordered history and use its actual successor, failing closed if the pin is absent.
 
 4. **P1 — Existing boundaryless forks still leak later turns, including after rebuild.**  
    `crates/server/src/queue/queue-claim.rs:179`, `crates/adapter-claude/src/fork-args.rs:14`, `crates/adapter-codex/src/wire.rs:119`, `crates/server/src/rewind/rewind-replay.rs:42`.
@@ -39,7 +39,7 @@ Reviewed `origin/main` at `97c4381f` against PR head `b4ed83ce`. File and line r
 6. **P2 — OpenCode accepts a tail belonging to a different turn.**  
    `crates/adapter-opencode/src/fork-boundary.rs:55`, `crates/adapter-opencode/src/turn.rs:49`, `crates/server/src/rewind/rewind-turns.rs:63`.
 
-   Complete A, then let B fail or be interrupted before its prompt reaches OpenCode. B is eligible as a finished fork target, but `session_tail` ignores `query.run_id` and returns A’s newest message. Zenro creates a fork showing B while the agent receives only A’s native history. Verify that the selected run is represented before accepting its tail; otherwise refuse.
+   Complete A, then let B fail or be interrupted before its prompt reaches OpenCode. B is eligible as a finished fork target, but `session_tail` ignores `query.run_id` and returns A’s newest message. Markhor creates a fork showing B while the agent receives only A’s native history. Verify that the selected run is represented before accepting its tail; otherwise refuse.
 
 7. **P2 — A valid unsent OpenCode fork stops working after 200 later messages.**  
    `crates/adapter-opencode/src/history_read.rs:6`, `crates/adapter-opencode/src/fork-boundary.rs:28`.
@@ -47,12 +47,12 @@ Reviewed `origin/main` at `97c4381f` against PR head `b4ed83ce`. File and line r
    Create a fork after A, leave it unused, and let the source add 200 messages. The pin falls outside the single fetched page and the first fork send fails. This limit is disclosed in the PR’s debt note, but it leaves the accepted fork unusable. Page back to the pin, or use another native mechanism that retains the boundary.
 
 8. **P2 — OpenCode’s native fork inherits newer session instructions despite the message cut.**  
-   `crates/adapter-opencode/src/setup.rs:146`. OpenCode v2.1.4’s [fork implementation](https://raw.githubusercontent.com/anomalyco/opencode/v2.1.4/packages/core/src/session.ts) seeds the fork with the parent’s **current** instruction state and entries, even when `before` identifies an older message. For example, a source-side integration can update a session instruction after the Zenro fork is created; the later first send inherits that update. The message pin alone does not freeze this native state. Ensure the provider can preserve the historical state, or refuse when it cannot.
+   `crates/adapter-opencode/src/setup.rs:146`. OpenCode v2.1.4’s [fork implementation](https://raw.githubusercontent.com/anomalyco/opencode/v2.1.4/packages/core/src/session.ts) seeds the fork with the parent’s **current** instruction state and entries, even when `before` identifies an older message. For example, a source-side integration can update a session instruction after the Markhor fork is created; the later first send inherits that update. The message pin alone does not freeze this native state. Ensure the provider can preserve the historical state, or refuse when it cannot.
 
 9. **P2 — Claude can accept an incomplete transcript as a valid earlier tail.**  
    `crates/adapter-claude/src/tail.rs:46`, `crates/adapter-claude/src/tail.rs:74`.
 
-   If an assistant record after A’s prompt is truncated or malformed, `find_tail` skips it and can return A’s user UUID as a successful tail. If Claude accepts that prefix, the fork omits the assistant response shown in Zenro. An unreadable potentially relevant tail should produce an error rather than silently selecting an earlier message.
+   If an assistant record after A’s prompt is truncated or malformed, `find_tail` skips it and can return A’s user UUID as a successful tail. If Claude accepts that prefix, the fork omits the assistant response shown in Markhor. An unreadable potentially relevant tail should produce an error rather than silently selecting an earlier message.
 
 **Test review**
 

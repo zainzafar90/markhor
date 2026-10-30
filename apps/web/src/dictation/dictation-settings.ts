@@ -1,6 +1,6 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
 
-const KEY = "zenro.dictation";
+const KEY = "markhor.dictation";
 
 export type DictationSettings = {
   showMic: boolean;

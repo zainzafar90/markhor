@@ -11,7 +11,7 @@ python3 integration/native-probe/appserver-probe.py --run-live --out agent-works
 
 Shell escalation succeeded; native preflight reported Codex 0.164.0 and existing
 ChatGPT login. No auth/global-config/security/model/billing changes or private repository
-payload. Process cwd was fresh/empty `/tmp/zenro-appserver-probe.6tyj1g_7`; it
+payload. Process cwd was fresh/empty `/tmp/markhor-appserver-probe.6tyj1g_7`; it
 remained empty. Per-thread project_doc_max_bytes0 suppressed repository discovery
 only; inherited global/skills/MCP context was not proven absent or measured.
 

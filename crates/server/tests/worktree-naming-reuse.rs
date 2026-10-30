@@ -43,11 +43,11 @@ async fn branches_come_from_the_title_with_a_prefix_and_a_collision_suffix() {
 
     assert_eq!(
         branch_of(&titled(&client, project, "Fix the Login!").await),
-        "zenro/fix-the-login"
+        "markhor/fix-the-login"
     );
     assert_eq!(
         branch_of(&titled(&client, project, "Fix the login").await),
-        "zenro/fix-the-login-2"
+        "markhor/fix-the-login-2"
     );
 
     let set = client

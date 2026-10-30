@@ -2,7 +2,7 @@
   "timestamp_utc": "2026-10-23T14:49:51.497076+00:00",
   "environment": "macOS 26.5.1 Darwin 25.5.0 arm64; Rust/Cargo 1.99.0",
   "scope": "Offline fixture checks only; T06/T14/T19 remain not_run; no live provider or Linux host",
-  "command": "target/debug/zenro-fake-provider --seed 42 --counter <temporary-directory>/counter; stdin scripts below; Python subprocess timeout=5; json.loads stdout validation",
+  "command": "target/debug/markhor-fake-provider --seed 42 --counter <temporary-directory>/counter; stdin scripts below; Python subprocess timeout=5; json.loads stdout validation",
   "results": [
     {
       "scenario": "plain-seed42",

@@ -33,7 +33,7 @@ async function worktreeChat(api: MockApi): Promise<{ chat: string; projectId: st
   );
 
   assert.ok(created.worktree_id);
-  assert.match(created.cwd, /\.zenro-worktrees\//);
+  assert.match(created.cwd, /\.markhor-worktrees\//);
   return { chat, projectId: project.project_id };
 }
 

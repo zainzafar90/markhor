@@ -66,15 +66,10 @@ async fn a_torn_500_is_an_unknown_outcome_not_unauthorized() {
 }
 
 #[test]
-fn accept_names_both_spellings_for_old_and_new_servers() {
-    for param in ["markhor-worktrees=1", "zenro-worktrees=1"] {
-        assert!(
-            ACCEPT_JSON.contains(param) && ACCEPT_STREAM.contains(param),
-            "{param}"
-        );
-    }
-
-    for param in ["markhor-summary=1", "zenro-summary=1"] {
-        assert!(ACCEPT_JSON.contains(param), "{param}");
-    }
+fn accept_names_the_wire_parameters() {
+    assert!(
+        ACCEPT_JSON.contains("markhor-worktrees=1")
+            && ACCEPT_STREAM.contains("markhor-worktrees=1")
+    );
+    assert!(ACCEPT_JSON.contains("markhor-summary=1"));
 }

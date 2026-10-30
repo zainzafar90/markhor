@@ -68,7 +68,7 @@ export function createWorkspace(home: string): MockWorkspace {
     nextPr: 1,
     worktreeSettings: {
       environment_id: "",
-      worktree_branch_prefix: "zenro/",
+      worktree_branch_prefix: "markhor/",
       worktrees_root: null,
       previous_roots: [],
       cleanup_after_merge: true,

@@ -3,7 +3,7 @@
   "action": "read-only cwd process inspection",
   "command": "lsof -d cwd -Fpcn (output filtered in memory to the exact probe cwd)",
   "exit_code": 0,
-  "scratch_cwd": "/tmp/zenro-appserver-probe.6tyj1g_7",
+  "scratch_cwd": "/tmp/markhor-appserver-probe.6tyj1g_7",
   "matching_processes": [],
   "limit": "No cwd match does not prove detached descendants are stopped. Original process group ID was not persisted; cleanup remains unverified."
 }

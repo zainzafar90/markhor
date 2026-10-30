@@ -17,7 +17,7 @@ async fn orphan_folders_wait_an_hour_and_sizes_fill_in_after_the_first_list() {
     let repo = make_repo(&home(&server).join("site"));
     let project = open_project(&client, &repo).await;
     let (_, _) = worktree_chat(&client, project).await;
-    let stray = repo.join(".zenro-worktrees/stray");
+    let stray = repo.join(".markhor-worktrees/stray");
 
     std::fs::create_dir_all(&stray).unwrap();
 

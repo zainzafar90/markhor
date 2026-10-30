@@ -4,7 +4,7 @@
   "removed": [
     {
       "worktree_id": "01920000-0000-7000-8000-000000002001",
-      "branch": "zenro/fix-login",
+      "branch": "markhor/fix-login",
       "path": "/home/zain/trees/x",
       "reason": "merged",
       "size_bytes": 1048576
@@ -13,7 +13,7 @@
   "kept": [
     {
       "worktree_id": "01920000-0000-7000-8000-000000002002",
-      "branch": "zenro/other",
+      "branch": "markhor/other",
       "reasons": [
         "uncommitted_changes",
         "run_active"

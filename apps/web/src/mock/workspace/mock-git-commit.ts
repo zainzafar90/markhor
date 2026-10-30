@@ -26,7 +26,7 @@ export function commitOrPush(
     return rejection(journal, "confirm_required", question);
   }
 
-  const at = answer.branchOff ? `zenro/${shortChatId(id)}` : scene.branch;
+  const at = answer.branchOff ? `markhor/${shortChatId(id)}` : scene.branch;
 
   if (answer.branchOff) {
     extra.current = at;

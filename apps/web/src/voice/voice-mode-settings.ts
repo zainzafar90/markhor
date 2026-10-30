@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import { writeKey } from "../settings/device-setting-store.ts";
 import { SILENCE_MS } from "./voice-mode-rules.ts";
 
-const KEY = "zenro.voice-mode";
+const KEY = "markhor.voice-mode";
 
 export const SILENCE_CHOICES: readonly number[] = [800, SILENCE_MS, 2_000];
 

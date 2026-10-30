@@ -10,8 +10,8 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-private const val KEY_ALIAS = "local.zenro.mobile.vault-v1"
-private const val STORE_NAME = "zenro-vault"
+private const val KEY_ALIAS = "local.markhor.mobile.vault-v1"
+private const val STORE_NAME = "markhor-vault"
 private const val IV_BYTES = 12
 private const val TAG_BITS = 128
 

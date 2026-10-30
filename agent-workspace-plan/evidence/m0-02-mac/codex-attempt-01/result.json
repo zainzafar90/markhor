@@ -39,7 +39,7 @@
   "stderr_bytes": 101591,
   "native_invocations": 1,
   "automatic_retry": false,
-  "isolated_cwd": "/tmp/zenro-native-probe.mje0dmu5",
+  "isolated_cwd": "/tmp/markhor-native-probe.mje0dmu5",
   "cwd_entries_after": [],
   "completed_at_utc": "2026-10-23T16:16:30.883257+00:00",
   "stderr_summary": {

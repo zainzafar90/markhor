@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 
 import type { SidebarFolds } from "./sidebar-items.ts";
 
-const STORAGE_KEY = "zenro.sidebar.folds.v1";
+const STORAGE_KEY = "markhor.sidebar.folds.v1";
 
 type StoredFolds = { collapsed: string[]; settledOpen: string[] };
 

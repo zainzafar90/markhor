@@ -17,8 +17,8 @@ const STASH = "01920000-0000-7000-8000-00000000c001";
 
 function keysFor(server: string, chat: string): string[] {
   return [
-    `${server}|zenro.send.v1:e:c`,
-    `${server}|zenro.steer.v1:c`,
+    `${server}|markhor.send.v1:e:c`,
+    `${server}|markhor.steer.v1:c`,
     `${DRAFT_PREFIX}${chat}`,
     `${REPLY_COMMENTS_PREFIX}${chat}`,
     `${TODO_DISMISSED_PREFIX}${chat}`,
@@ -32,8 +32,8 @@ test("every record a server's chats leave on the device is named, and no other s
   const all = [
     ...keysFor(MAC, MAC_CHAT),
     ...keysFor(VPS, VPS_CHAT),
-    "zenro.token",
-    "zenro.theme",
+    "markhor.token",
+    "markhor.theme",
   ];
 
   assert.deepEqual(serverKeys(all, MAC, [MAC_CHAT]).toSorted(), keysFor(MAC, MAC_CHAT).toSorted());

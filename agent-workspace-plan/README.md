@@ -1,7 +1,7 @@
-# Zenro — engineering plan v1
+# Markhor — engineering plan v1
 
 **Owner:** Zain. **Prepared:** 23 October 2026. **Status:** planning package; application not implemented.
-**Product / repository:** Zenro, `https://github.com/zainzafar90/zenro.git`, selected by the development handoff on 23 October 2026. The package stays in `agent-workspace-plan/`; root instructions point here. The original package and manifest are preserved at commit `004c10f`; the manifest is import provenance, not current-file verification.
+**Product / repository:** Markhor, `https://github.com/zainzafar90/zenro.git`, selected by the development handoff on 23 October 2026. The package stays in `agent-workspace-plan/`; root instructions point here. The original package and manifest are preserved at commit `004c10f`; the manifest is import provenance, not current-file verification.
 
 ## Start here
 

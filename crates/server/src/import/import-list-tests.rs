@@ -22,7 +22,7 @@ fn chat(conn: &Connection, harness: &str, native: &str, resume: Option<&str>) ->
 #[tokio::test]
 async fn one_lookup_matches_every_listed_session_to_its_chat() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let ids: Vec<String> = ["a", "b", "c", "d"].map(str::to_owned).to_vec();
@@ -48,7 +48,7 @@ async fn one_lookup_matches_every_listed_session_to_its_chat() {
 #[tokio::test]
 async fn an_empty_page_asks_nothing() {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let found = store

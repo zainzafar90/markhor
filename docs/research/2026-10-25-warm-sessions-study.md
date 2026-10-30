@@ -105,7 +105,7 @@ child has its own process group and `kill_on_drop` (`H/process/owned.rs:13-18`, 
 found. **Boot:** journals not ending in `Done` are stamped aborted and auto-resumed, max 3 in a row, under 12 h old
 (`crates/engine/src/run_journal.rs:1-10`, `S:1495-1518`).
 
-## 3. Takeaways for Zenro
+## 3. Takeaways for Markhor
 
 - Park after a clean turn end, keyed by chat; reap after 30 min idle. Both apps agree (`PSM:56`, `S:3785`).
 - Defer reaping while the agent reports background work, but cap it (4 h) and reset on activity (`PSM:1084-1122`).

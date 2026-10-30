@@ -1,10 +1,10 @@
 # Desktop Deck: layout, states, themes
 
 2026-10-29. Locked direction (Zain). Desktop only; the phone layout does not change.
-Mockups: [Zenro desktop layouts](https://claude.ai/artifact/Ed6dHHcUDDaoTYk2KhvcdD), boards **R4 · Deck** (the target),
+Mockups: [Markhor desktop layouts](https://claude.ai/artifact/Ed6dHHcUDDaoTYk2KhvcdD), boards **R4 · Deck** (the target),
 R4 · Status rings, R3 · Peek, R3 · Details panel, R3 · Usage island, R2 · Coming back, R2 · Wall.
 Evidence: [usage deep dive](../research/2026-10-29-usage-deep-dive.md). It replaces the sidebar-of-every-chat
-with a deck of the 3 to 6 chats that are live. This spec does not borrow the old Zenro look or Zeron's.
+with a deck of the 3 to 6 chats that are live. This spec does not borrow the old Markhor look or Zeron's.
 
 ## Layout
 
@@ -133,7 +133,7 @@ Project colours: violet #a48af5, teal #45c2a8, blue #7aa7f7, orange #f09a5b, pin
 **T2 (Must). Type.** IBM Plex Sans 400/500/600 for UI, IBM Plex Mono for counts, times, branches, code. Self-host
 (OFL). Body 14/22, cards 13.5, meta 12, faint meta 11.5.
 
-**T3 (Must). Roundness** (setting `zenro.roundness`, default Round). Swaps radius variables only.
+**T3 (Must). Roundness** (setting `markhor.roundness`, default Round). Swaps radius variables only.
 
 | Variable | Sharp | Soft | Round |
 |---|---|---|---|

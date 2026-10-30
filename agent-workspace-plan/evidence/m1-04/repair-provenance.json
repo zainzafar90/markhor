@@ -17,13 +17,13 @@
   },
   "original_native_logs": [
     {
-      "original": "/tmp/zenro-m1-builder/stdout-receipt-repair.jsonl",
+      "original": "/tmp/markhor-m1-builder/stdout-receipt-repair.jsonl",
       "sha256": "359956513180e584bec54c5bc353338a875b3308eb26151f3abab0da42ad49cf",
       "bytes": 1192760,
       "archive": "Bash input/result records and selected terminal metadata; entire conversation not copied"
     },
     {
-      "original": "/tmp/zenro-m1-builder/stdout-receipt-enum.jsonl",
+      "original": "/tmp/markhor-m1-builder/stdout-receipt-enum.jsonl",
       "sha256": "851e11f6abac2d03152c11256d47dd3e23c126063cd14dcd4dea74371188c203",
       "bytes": 235743,
       "archive": "Bash input/result records and selected terminal metadata; entire conversation not copied"
@@ -370,7 +370,7 @@
       "path": "repair-checks/rust-tests-full.txt",
       "sha256": "c7726dd63d51b3f9191bfc2d3240f8ee0d865759f34dfd0f3d19935a5411f5c9",
       "bytes": 31559,
-      "kind": "byte-for-byte original spooled Zenro test output; combined display stream, not reconstructed stderr"
+      "kind": "byte-for-byte original spooled Markhor test output; combined display stream, not reconstructed stderr"
     },
     {
       "path": "repair-native/auth-status-receipt-repair.json",

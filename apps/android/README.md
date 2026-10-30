@@ -10,7 +10,7 @@ cd apps/android
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n local.zenro.mobile/local.markhor.mobile.app.MainActivity
+adb shell am start -n local.markhor.mobile/local.markhor.mobile.app.MainActivity
 ```
 
 The `buildCoreDebug` and `buildCoreRelease` tasks run `scripts/android/build-core.sh`; each variant builds the core into `app/build/rustJniLibs/<debug|release>/` (release uses the `mobile-dist` profile).

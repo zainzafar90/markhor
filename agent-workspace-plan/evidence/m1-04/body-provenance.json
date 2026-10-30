@@ -17,7 +17,7 @@
   },
   "original_native_logs": [
     {
-      "original": "/tmp/zenro-m1-builder/stdout-body-binding.jsonl",
+      "original": "/tmp/markhor-m1-builder/stdout-body-binding.jsonl",
       "sha256": "3720a54c384fcf02c20901917f33770137977e1c1f68b5827b5e8aaa72934bda",
       "bytes": 361964,
       "archive": "Bash input/result records and selected terminal metadata; entire conversation not copied"
@@ -184,7 +184,7 @@
       "path": "body-checks/rust-tests-full.txt",
       "sha256": "470221e7505aa00ce3e76251dd9676218c63954537c41cd63ea27e6aa35e76e2",
       "bytes": 31559,
-      "kind": "byte-for-byte original spooled Zenro test output; combined display stream, not reconstructed stderr"
+      "kind": "byte-for-byte original spooled Markhor test output; combined display stream, not reconstructed stderr"
     },
     {
       "path": "body-native/process-preflight.json",

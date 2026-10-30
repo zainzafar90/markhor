@@ -21,7 +21,7 @@ fn plan_of(conn: &Connection, sql: &str) -> String {
 #[test]
 fn outcomes_seek_the_run_end_index_then_the_primary_key() {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = crate::store::open::open_writer(&dir.path().join("zenro.db")).unwrap();
+    let (conn, _) = crate::store::open::open_writer(&dir.path().join("markhor.db")).unwrap();
     let plan = plan_of(&conn, OUTCOMES_SQL);
 
     assert!(
@@ -39,7 +39,7 @@ fn outcomes_seek_the_run_end_index_then_the_primary_key() {
 #[test]
 fn pending_asks_read_partial_indexes_and_the_unique_block_id() {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = crate::store::open::open_writer(&dir.path().join("zenro.db")).unwrap();
+    let (conn, _) = crate::store::open::open_writer(&dir.path().join("markhor.db")).unwrap();
     let plan = plan_of(&conn, PENDING_SQL);
 
     assert!(plan.contains("INDEX pending_approvals"), "{plan}");

@@ -20,7 +20,7 @@ fn before_restore_copies(dir: &Path) -> Vec<String> {
     std::fs::read_dir(dir)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.starts_with("zenro.sqlite3.before-restore-"))
+        .filter(|name| name.starts_with("markhor.sqlite3.before-restore-"))
         .filter(|name| !name.ends_with("-wal") && !name.ends_with("-shm"))
         .collect()
 }
@@ -29,7 +29,7 @@ fn before_restore_copies(dir: &Path) -> Vec<String> {
 async fn a_backup_taken_mid_traffic_restores_a_consistent_prefix_and_forces_resync() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
-    let file = out.path().join("zenro.backup");
+    let file = out.path().join("markhor.backup");
     let mut server = spawn_markhor(dir.path()).await;
     let client = server.client.clone();
     let conversation = create_conversation(&client).await;
@@ -104,7 +104,7 @@ async fn a_backup_taken_mid_traffic_restores_a_consistent_prefix_and_forces_resy
 async fn restore_is_refused_while_a_server_owns_the_folder() {
     let dir = tempfile::tempdir().unwrap();
     let out = tempfile::tempdir().unwrap();
-    let file = out.path().join("zenro.backup");
+    let file = out.path().join("markhor.backup");
     let server = spawn_markhor(dir.path()).await;
 
     create_conversation(&server.client).await;
@@ -138,8 +138,8 @@ async fn restore_refuses_a_foreign_sqlite_file_and_leaves_it_byte_identical() {
     assert!(!refused.status.success());
     assert!(stderr.contains("is not a markhor backup"), "{stderr}");
     assert_eq!(std::fs::read(&foreign).unwrap(), before, "byte-identical");
-    assert!(!dir.path().join("zenro.sqlite3").exists());
-    assert!(!dir.path().join("zenro.sqlite3.restoring").exists());
+    assert!(!dir.path().join("markhor.sqlite3").exists());
+    assert!(!dir.path().join("markhor.sqlite3.restoring").exists());
 }
 
 #[tokio::test]

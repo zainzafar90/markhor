@@ -30,7 +30,7 @@ Controls first), Ephemeral off, exit node off, Reusable off. Generate the script
 server**, and:
 
 ```bash
-tailscale set --ssh --hostname=zenro
+tailscale set --ssh --hostname=markhor
 ```
 
 Back in the admin page: **markhor → … → Disable key expiry** (otherwise it drops off the tailnet in months).
@@ -44,11 +44,11 @@ adduser zain && usermod -aG sudo zain && rsync -a ~/.ssh /home/zain/ && chown -R
 From the Mac, check that this works:
 
 ```bash
-ssh zain@zenro
+ssh zain@markhor
 ```
 
 Then **delete the temporary TCP 22 rule** in the Hetzner firewall. From now on the box is reachable only from
-your tailnet. Do everything below as `zain` over `ssh zain@zenro`.
+your tailnet. Do everything below as `zain` over `ssh zain@markhor`.
 
 ## 5. Updates and toolchain
 
@@ -109,14 +109,14 @@ Check: `claude --version && codex --version && opencode --version` (OpenCode mus
 The repo is private, so give the box a **read-only deploy key** (it can read only this repo):
 
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/zenro_deploy -N "" -C zenro-vps && printf 'Host github.com\n  IdentityFile ~/.ssh/zenro_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config && cat ~/.ssh/zenro_deploy.pub
+ssh-keygen -t ed25519 -f ~/.ssh/markhor_deploy -N "" -C markhor-vps && printf 'Host github.com\n  IdentityFile ~/.ssh/markhor_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config && cat ~/.ssh/markhor_deploy.pub
 ```
 
-GitHub → zenro → **Settings → Deploy keys → Add deploy key**: paste the printed line, name it `zenro-vps`,
+GitHub → markhor → **Settings → Deploy keys → Add deploy key**: paste the printed line, name it `markhor-vps`,
 leave **Allow write access** unchecked. Then clone into your home folder:
 
 ```bash
-cd ~ && git clone git@github.com:zainzafar90/zenro.git && cd zenro
+cd ~ && git clone git@github.com:zainzafar90/markhor.git && cd markhor
 ```
 
 ```bash
@@ -145,5 +145,5 @@ moves to `127.0.0.1` and Tailscale serves it at `https://<host>.<tailnet>.ts.net
 **First check:** send one harmless message per agent ("Reply with exactly: pong"), and try one approval
 ("run `touch markhor-test`" → Allow).
 
-**Upgrade later:** `cd ~/zenro && git pull`, rebuild (step 7), rerun the installer. Your settings in
+**Upgrade later:** `cd ~/markhor && git pull`, rebuild (step 7), rerun the installer. Your settings in
 `~/.config/markhor/markhor.env` are kept.

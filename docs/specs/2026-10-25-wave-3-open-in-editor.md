@@ -1,22 +1,22 @@
 # Wave 3: Open in editor
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7.
 
 ## Goal
-A file path in tool output, a diff or a reply becomes a link. Click it to see the file in Zenro at that line. Cmd-click it to open the file at that line in VS Code, Cursor or Zed, whether the chat runs on this Mac or on the VPS over SSH.
+A file path in tool output, a diff or a reply becomes a link. Click it to see the file in Markhor at that line. Cmd-click it to open the file at that line in VS Code, Cursor or Zed, whether the chat runs on this Mac or on the VPS over SSH.
 
 ## Behaviours
 
 B1 (Must). These are scanned for paths: tool input and output previews, inline code and links in replies, diff file headers, and the find and project-search results. A path becomes a link only when it resolves inside the chat folder (or one of its reference folders) and is in the chat's file list. That list is the one the `@` mention list already loads. No new server call, no guessing at hostnames or version numbers.
-Source: Zeron links inline code only when the file exists (`comet/crates/ui/src/workspace_links.rs:112-131`) and refuses paths that escape the root (`:552-566`). T3 uses a TLD list, a version-number rule and extension lists to guess (`t3code/packages/shared/src/markdownLinks.ts:36-200`). Zenro file list: `git ls-files --cached --others --exclude-standard`, capped at 25,000 (`crates/server/src/files/folder-files-list.rs:17-45`; `crates/server/src/files/folder-files-walk.rs:4`), cached 20 s on the web (`apps/web/src/files/use-folder-files.ts:23-41`).
+Source: Zeron links inline code only when the file exists (`comet/crates/ui/src/workspace_links.rs:112-131`) and refuses paths that escape the root (`:552-566`). T3 uses a TLD list, a version-number rule and extension lists to guess (`t3code/packages/shared/src/markdownLinks.ts:36-200`). Markhor file list: `git ls-files --cached --others --exclude-standard`, capped at 25,000 (`crates/server/src/files/folder-files-list.rs:17-45`; `crates/server/src/files/folder-files-walk.rs:4`), cached 20 s on the web (`apps/web/src/files/use-folder-files.ts:23-41`).
 
 B2 (Must). Positions: `path:12`, `path:12:5`, `path#L12`, `path#L12C5` and `path#L12-L20`. A line or column of 0 means no position. An absolute path under the chat folder is shortened to its relative form. Trailing `.,;:!?)` and unbalanced brackets are trimmed.
 Source: Zeron grammar (`workspace_links.rs:450-536`). T3 position regexes and trimming (`t3code/packages/shared/src/fileLinks.ts:8-10,37-49`; `t3code/apps/web/src/terminal-links.ts:37-63`).
 
-B3 (Must). Click or tap opens Zenro's file viewer scrolled to the line, with the line (or range) highlighted. This works on every device, including the phone. The viewer has "Open in editor", "Copy path" and "Insert into message".
-Source: T3 plain click opens its in-app preview, and Cmd-click opens the editor (`t3code/apps/web/src/components/chat/MarkdownFileLink.tsx:335-347`). Zenro's viewer has no line prop today (`apps/web/src/files/file-viewer-dialog.tsx:44-100`).
+B3 (Must). Click or tap opens Markhor's file viewer scrolled to the line, with the line (or range) highlighted. This works on every device, including the phone. The viewer has "Open in editor", "Copy path" and "Insert into message".
+Source: T3 plain click opens its in-app preview, and Cmd-click opens the editor (`t3code/apps/web/src/components/chat/MarkdownFileLink.tsx:335-347`). Markhor's viewer has no line prop today (`apps/web/src/files/file-viewer-dialog.tsx:44-100`).
 
-B4 (Must). Cmd-click (Ctrl-click elsewhere), or the viewer's button, opens the editor with a URL that Zenro builds from the resolved absolute path. No server process is spawned.
+B4 (Must). Cmd-click (Ctrl-click elsewhere), or the viewer's button, opens the editor with a URL that Markhor builds from the resolved absolute path. No server process is spawned.
 - Local: `vscode://file/<abs>:<line>:<col>`, `cursor://file/<abs>:<line>:<col>`, `zed://file/<abs>:<line>:<col>`.
 - Remote: `vscode://vscode-remote/ssh-remote+<host><abs>:<line>:<col>` (Cursor uses the same form with `cursor://`), and `zed://ssh/<host><abs>`.
 
@@ -32,18 +32,18 @@ Source: T3 `local-exec | remote-links | remote-unavailable` (`t3code/apps/web/sr
 B6 (Must). Settings has an editor choice: VS Code (default), Cursor or Zed. It is stored per device. On the phone the editor option is hidden.
 Source: T3's 20-editor table (`t3code/packages/contracts/src/editor.ts:7-149`). We start with three.
 
-B7 (Must). Desktop app: the shell's external-open allowlist gains exactly `vscode:`, `cursor:` and `zed:`, only for URLs Zenro built (B4). A link in agent Markdown with a custom scheme stays refused.
+B7 (Must). Desktop app: the shell's external-open allowlist gains exactly `vscode:`, `cursor:` and `zed:`, only for URLs Markhor built (B4). A link in agent Markdown with a custom scheme stays refused.
 Source: `open_outside` allows only http, https and mailto (`apps/desktop/src-tauri/src/window/main-window.rs:26-38`). The Markdown href gate allows http, https and mailto (`apps/web/src/markdown/markdown-href.ts:1-22`).
 
 B8 (Should). Diff line numbers are links. A new-side line opens the editor or viewer at that line. An old-side line opens the viewer at the matching line of the base text when it exists.
-Source: T3 diff clicks pass no line (`t3code/apps/web/src/diffFileActions.ts:80-100`). Zenro patch lines carry `oldNo`/`newNo` (`apps/web/src/git/diff-file-view.tsx:21-28`).
+Source: T3 diff clicks pass no line (`t3code/apps/web/src/diffFileActions.ts:80-100`). Markhor patch lines carry `oldNo`/`newNo` (`apps/web/src/git/diff-file-view.tsx:21-28`).
 
 B9 (Should). A context menu (right-click or long-press) has Copy path and Copy relative path, both keeping the position.
 Source: T3 `fileContextMenu.ts:17,90,122`.
 
 B10 (Later). JetBrains (`jetbrains://gateway`, project-level only per `editor.ts:189-200`), Reveal in Finder for local chats, and Windows paths.
 
-## Zenro today
+## Markhor today
 - Nothing links paths. Inline code is a plain `<code>` (`apps/web/src/markdown/markdown-inline-view.tsx:58-59`). Tool previews are plain `<pre>` (`apps/web/src/transcript/tool-block.tsx:84-96`). The diff path is a span (`diff-file-view.tsx:50-65`).
 - The file read API is safe and reused as is: relative paths only, `..`, NUL and symlink escapes refused, 1 MiB cap, binary refused (`crates/server/src/files/folder-file-read.rs:8-75`).
 - The web app knows the environment's origin, not its machine type (`crates/server/src/http/read-routes.rs:46-56`).
@@ -55,7 +55,7 @@ B10 (Later). JetBrains (`jetbrains://gateway`, project-level only per `editor.ts
 - Paths with spaces or quotes: only quoted forms (`"a b.ts"`) link. URLs are percent-encoded per segment.
 - Two servers (Mac and VPS): each environment has its own local or remote rule, so a Mac chat opens locally and a VPS chat over SSH from the same browser.
 - Browser (not the app): the browser asks once to open VS Code. That is expected and noted in settings.
-- Worktree chats: paths under `.zenro-worktrees/<id>/` are inside the chat folder and open there.
+- Worktree chats: paths under `.markhor-worktrees/<id>/` are inside the chat folder and open there.
 - 25,000-file cap reached: paths past the cap don't link. The viewer still opens from search.
 
 ## Performance budget (S25)

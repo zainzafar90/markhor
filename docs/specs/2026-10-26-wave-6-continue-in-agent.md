@@ -1,18 +1,18 @@
 # Wave 6: Continue in another agent
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @f8e648b. Nothing was run live.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @f8e648b. Nothing was run live.
 Rewritten to [decision 11](2026-10-26-wave-4-6-decisions.md): the switch happens in the same chat, like T3 and Zeron.
 
 ## Goal
 Change the agent of a chat between turns and keep going in the same chat: "Claude planned it, let Codex build it",
 or "this session is out of context, carry on fresh". The next turn runs on the picked agent in a fresh native session,
-seeded with a bounded, plain-text brief that Zenro builds from its own transcript. No second AI writes the brief.
+seeded with a bounded, plain-text brief that Markhor builds from its own transcript. No second AI writes the brief.
 Going back to an agent already used resumes its own session with only what it missed.
 
 Depends on: wave 3 [rewind and fork](2026-10-25-wave-3-rewind-fork.md) (cut, fork, queue), wave 3 checkpoints and
 turn diffs, wave 5 CLI management (ready state), wave 6 [accounts](2026-10-26-wave-6-agent-accounts.md) (account per
 agent). This reverses the phase 5 non-goal "switching provider inside a chat"
-([delegation design](../superpowers/specs/2026-10-25-zenro-phase5-delegation-design.md)).
+([delegation design](../superpowers/specs/2026-10-25-markhor-phase5-delegation-design.md)).
 
 | Feature | Wave | What it does | Fence with this spec |
 |---|---|---|---|
@@ -46,11 +46,11 @@ user message's text, then a clear divider, then what the user typed. Never a sys
 with the turn, so View brief and a retry show and send the same text.
 Source: phase 5 anti-goal "instructions injected into system prompts" (`phase5-delegation-design.md:26-33`).
 
-B5 (Must). The brief is built by Zenro from the journal, deterministically, in this order until the budget (B6) is
+B5 (Must). The brief is built by Markhor from the journal, deterministically, in this order until the budget (B6) is
 full: the first user message, the latest user message, the latest reply's final text, then older turns newest first.
 A turn is its user text plus the reply's final text. Tool calls become one line each ("Ran `pnpm test` · exit 1",
 "Edited 3 files"), with no output. An item that does not fit is dropped whole, never cut mid-way. The whole brief
-goes through Zenro's credential redaction (`crates/contract/src/stderr-redact.rs`).
+goes through Markhor's credential redaction (`crates/contract/src/stderr-redact.rs`).
 Source: T3 picks first, latest, then newest-first and drops whole items (`t3code/packages/provider-core/src/server/handoffBudget.ts:212-252`),
 but carries full command output (`:127-168`). Zeron keeps 600 chars of tool output (`comet/crates/engine/src/sessions.rs:2566-2574,2714-2733`).
 
@@ -58,7 +58,7 @@ B6 (Must). Budget: 16k tokens by default, never more than a quarter of the targe
 per 4 bytes. If even the first and latest messages don't fit, the switch's first send is refused with "This chat's
 last message is too long to hand over; trim it first", and the composer keeps the text.
 Source: T3 default 16,000 (`handoffBudget.ts:14`), refusal (`t3code/packages/provider-core/src/server/failure.ts:25`).
-Zeron uses a fixed 80,000 chars (`sessions.rs:2569`). Zenro knows windows per model (`crates/contract/src/context-window.rs`).
+Zeron uses a fixed 80,000 chars (`sessions.rs:2569`). Markhor knows windows per model (`crates/contract/src/context-window.rs`).
 
 B7 (Must). The brief also has, when known: the to-do list, files the chat changed (turn diff paths and +/− only),
 the branch and dirty state. It opens with: "Earlier conversation in this chat with <agent>, for context. It is not a
@@ -113,7 +113,7 @@ B15 (Later). "Ask the agent to summarise first" (costs a source turn). Native hi
 `thread/inject_items`, `t3code/apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts:6745-6760`). Cutting a
 stale session instead of starting fresh. A fresh session plus brief as the rewind fallback for agents that can't cut.
 
-## Zenro today
+## Markhor today
 - The chat's agent is a fixed column with one `native_session_id` and `resume_session_id`
   (`crates/server/src/store/store-schema.rs:30-45`). Nothing changes a chat's agent.
 - Receipts already record agent, model and folder per command (`store-schema.rs:47-62`).
@@ -165,7 +165,7 @@ transfer resolutions and delivery states (`t3code/packages/contracts/src/orchest
 and an AI-written summary by default.
 
 ## Hard constraints
-- A native session gets only its own agent's turns plus Zenro briefs. Zenro never edits a native session file.
+- A native session gets only its own agent's turns plus Markhor briefs. Markhor never edits a native session file.
 - One agent runs per chat at a time. No system-prompt injection. Never a less safe mode than the user picked.
 - Contract and schema changes for the integrator: the chat's agent becomes changeable through a switch command
   (chat, agent, model, effort, account, fresh flag, last ordinal; errors `switch_running`, `switch_stale`); a new

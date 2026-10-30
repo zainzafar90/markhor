@@ -55,7 +55,7 @@ fn count(conn: &Connection, sql: &str) -> i64 {
 async fn a_v3_database_gains_run_ownership_and_keeps_its_data() {
     let dir = tempfile::tempdir().unwrap();
 
-    write_v3_database(&dir.path().join("zenro.sqlite3"));
+    write_v3_database(&dir.path().join("markhor.sqlite3"));
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
@@ -69,7 +69,7 @@ async fn a_v3_database_gains_run_ownership_and_keeps_its_data() {
     wait_status(&client, conversation, command, CommandStatus::Completed).await;
     server.stop();
 
-    let conn = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let conn = Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
 
     assert_eq!(
         count(&conn, "SELECT schema_version FROM environment"),

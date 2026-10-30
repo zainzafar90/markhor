@@ -8,7 +8,7 @@ const PERSONAL: &str = "01920000-0000-7000-8000-0000000000a2";
 
 async fn switched_chat() -> (tempfile::TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
 

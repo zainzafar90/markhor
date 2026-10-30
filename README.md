@@ -59,7 +59,7 @@ The install restarts Markhor, so running turns end. Check it took: `~/.local/bin
 
 ## Devices
 
-Every paired phone, browser or hub is a device. Commands use `~/.zenro` when it exists, else `~/.markhor`, the same
+Every paired phone, browser or hub is a device. Commands use `~/.markhor`, the same
 folder the service uses; pass `--data-dir` only for a different one (on the Mac, the binary is `~/.local/bin/markhor`).
 
 | Task | Command |
@@ -71,7 +71,7 @@ folder the service uses; pass `--data-dir` only for a different one (on the Mac,
 | Shell in the browser (off by default) | `markhor device terminal <id> on` · `off` |
 | Mark the hub that drives chat moves | `markhor device hub <id> on` · `off` |
 | Let a device change devices and make pairing links (devices paired by `markhor pair` already are owners; the last owner cannot be turned off) | `markhor device owner <id> on` · `off` |
-| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-ip>:7420'` |
+| Mint a hub token for the VPS | `markhor device add vps-hub --hub \| ssh zain@markhor '~/.local/bin/markhor peer add mac http://<mac-ip>:7420'` |
 
 The same list, rename, revoke, shell and hub switches, and one-use pairing links (with a QR code) are in Settings, under Devices paired to this server. Only owner devices can change anything there; other devices see the list read-only. `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
@@ -82,10 +82,10 @@ Trust boundary: a paired device that can start agents or scripts can run code on
 
 Each server has its own chats and its own device list. A device sees a server's chats only after it pairs with
 that server, so pair each phone or browser with both (the Mac at `http://100.88.140.26:7420`, the VPS at
-`https://zenro.tailde7922.ts.net`). From the Mac:
+`https://markhor.tailde7922.ts.net`). From the Mac:
 
 ```bash
-ssh zain@zenro '~/.local/bin/markhor pair --host zenro.tailde7922.ts.net:443 --name iphone-zain'
+ssh zain@markhor '~/.local/bin/markhor pair --host markhor.tailde7922.ts.net:443 --name iphone-zain'
 ```
 
 Paste the printed link into the "Pairing link or token" box. On an iPhone, paste it inside the home-screen app;
@@ -98,7 +98,7 @@ Chats on the Mac stop when the laptop sleeps or shuts down; chats on the VPS kee
 
 The desktop app opens the last server it used, then the Mac. Switch from its menu, no quit and no file editing:
 
-1. **Markhor > Switch Server > Add Server…**, paste the VPS address (`https://zenro.tailde7922.ts.net`) or a VPS
+1. **Markhor > Switch Server > Add Server…**, paste the VPS address (`https://markhor.tailde7922.ts.net`) or a VPS
    pairing link (`--name macos-app`) and an optional name (`VPS`), then Connect. A server the app does not know yet
    asks you to confirm, showing its full address with `http://` or `https://`, and is then saved to the menu.
 2. With an address only, the app shows the pairing box for that server; paste a pairing link there.

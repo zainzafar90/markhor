@@ -1,6 +1,6 @@
 # Wave 2: Agent to-do panel
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
 Show the agent's own live task list in a small panel above the composer. It stays correct while the agent works, after the turn, after reload, on a second device and after a crash.
@@ -8,7 +8,7 @@ Show the agent's own live task list in a small panel above the composer. It stay
 ## Behaviours
 
 **B1 (Must). Read the list from each agent's native tool.** Claude TodoWrite, Codex `turn/plan/updated`, OpenCode `todowrite`. Pi: nothing to read.
-Source: Zeron `comet/crates/harness/src/claude/normalize.rs:187`, `comet/crates/harness/src/codex/mod.rs:1878`, `comet/crates/harness/src/opencode/mod.rs:4609`. T3 `t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:8337`, `t3code/apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts:4314`. T3 Pi and OpenCode say `emitsTodoList: false` (`t3code/packages/provider-pi/src/server/adapter.ts:147`, `t3code/packages/provider-opencode/src/server/v2/adapter.ts:145`). Zenro: none of these are read (see Zenro today).
+Source: Zeron `comet/crates/harness/src/claude/normalize.rs:187`, `comet/crates/harness/src/codex/mod.rs:1878`, `comet/crates/harness/src/opencode/mod.rs:4609`. T3 `t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:8337`, `t3code/apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts:4314`. T3 Pi and OpenCode say `emitsTodoList: false` (`t3code/packages/provider-pi/src/server/adapter.ts:147`, `t3code/packages/provider-opencode/src/server/v2/adapter.ts:145`). Markhor: none of these are read (see Markhor today).
 
 **B2 (Must). Current list = the latest full snapshot.** Each TodoWrite, `update_plan` and `todowrite` call carries the whole list. The newest one replaces the old one. No merging. An empty snapshot clears the panel.
 Source: Zeron `comet/crates/ui/src/todo_panel.rs:41` (latest part wins; empty list gives none). Codex "replaced on every call" `comet/crates/harness/src/codex/mod.rs:1876`. T3 marks older plan `superseded` (`t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:6140`).
@@ -38,10 +38,10 @@ Source: Zeron `comet/crates/ui/src/todo_panel.rs:168,223,230`. T3: no dismiss fo
 Source: Zeron `comet/crates/ui/src/todo_panel.rs:36` ("subagent traffic lives in separate docs"). T3 ignores sub-agent TodoWrite (`t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:8337`, `parentToolUseId === null`) but that broke shared task stores: `pingdotgg/t3code#20986`.
 
 **B11 (Must). Phone.** The panel sits directly above the composer, one row high when collapsed (under 44 px), and stays one row when the keyboard is open. Expanded, it covers at most 40 percent of the visible height and scrolls. Tap target for the header is the full row.
-Source: Zenro (neither product has a phone rule for this). Zeron panel is tray-above-composer `comet/crates/ui/src/todo_panel.rs:279`.
+Source: Markhor (neither product has a phone rule for this). Zeron panel is tray-above-composer `comet/crates/ui/src/todo_panel.rs:279`.
 
 **B12 (Must). Server owns the list.** The server derives the current list from stored tool calls, so a second device, a reload or a restart shows the same list without the agent re-sending it.
-Source: Zenro. T3 keeps it as a stored plan per run (`t3code/apps/server/src/orchestration-v2/ProjectionStore.ts:3176-3213`). Zeron derives it from the transcript on the client (`comet/crates/ui/src/todo_panel.rs:41`).
+Source: Markhor. T3 keeps it as a stored plan per run (`t3code/apps/server/src/orchestration-v2/ProjectionStore.ts:3176-3213`). Zeron derives it from the transcript on the client (`comet/crates/ui/src/todo_panel.rs:41`).
 
 **B13 (Should). Live update without flicker.** Each new snapshot updates only changed rows. An item moving to in progress or completed animates once, short, and honours reduced motion.
 Source: Zeron `comet/crates/ui/src/todo_panel.rs` imports `motion` (line 20). T3: not found in code.
@@ -49,7 +49,7 @@ Source: Zeron `comet/crates/ui/src/todo_panel.rs` imports `motion` (line 20). T3
 **B14 (Later). Codex proposed plan (markdown plan card) is a different feature** and stays out of this panel. Same for Claude plan mode text.
 Source: T3 separates `proposed_plan` from `todo_list` (`t3code/packages/contracts/src/orchestrationV2.ts:1225-1237`).
 
-## Zenro today
+## Markhor today
 - No panel. Only a word: `todowrite` maps to "updated todos" in the folded tool summary (`apps/web/src/transcript/tool-summary.ts:31,73`). Claude's tool is named `TodoWrite`; the map is lower-cased, so it matches.
 - Tool calls are generic blocks: name, `input_preview`, output (`crates/contract/src/block.rs:41-48`). No todo type.
 - Input preview is cut at 4 KiB; full input goes to a blob (`crates/server/src/run/run-tools.rs:13,38-45`). A 100-item TodoWrite is over 4 KiB, so the preview alone is not a full list.
@@ -118,7 +118,7 @@ Source: T3 separates `proposed_plan` from `todo_list` (`t3code/packages/contract
 
 ## Not verified
 - Exact OpenCode `todowrite` status values and the `priority` field; no real run was done.
-- Whether Claude's TaskCreate / TaskUpdate tools reach Zenro today without the `CLAUDE_CODE_ENABLE_TODO_TOOLS` setting; T3 issues say they are off by default for Claude 5.
-- Pi: no todo tool found in Zenro or T3 code; assumed none.
+- Whether Claude's TaskCreate / TaskUpdate tools reach Markhor today without the `CLAUDE_CODE_ENABLE_TODO_TOOLS` setting; T3 issues say they are off by default for Claude 5.
+- Pi: no todo tool found in Markhor or T3 code; assumed none.
 - Zeron phone/iOS behaviour for this panel (`apps/ios`) was not read.
 - Zeron relay and cross-device behaviour of the dismiss state: not found in code.

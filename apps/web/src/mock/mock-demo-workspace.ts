@@ -166,7 +166,7 @@ export function seedVpsWorkspaceChats(api: MockApi, projects: VpsProjects): void
   heroDiff(api, hero);
   api.server.journal.workspace.untracked.push({
     project_id: projects.site,
-    path: "/home/zain/projects/markhor-site/.zenro-worktrees/old-experiment",
+    path: "/home/zain/projects/markhor-site/.markhor-worktrees/old-experiment",
     branch: null,
   });
 }

@@ -110,7 +110,7 @@ test("settling keeps the send id for the same words and starts a new one for cha
 test("text saved by an earlier version is kept, shown and moved to its own record", () => {
   const storage = memoryStorage();
 
-  storage.setItem("zenro.resend-unsent:c1", "my old edit");
+  storage.setItem("markhor.resend-unsent:c1", "my old edit");
 
   const first = createUnsentStore(storage).list("c1");
   const again = createUnsentStore(storage).list("c1");
@@ -118,13 +118,13 @@ test("text saved by an earlier version is kept, shown and moved to its own recor
   assert.equal(first[0]?.text, "my old edit");
   assert.equal(again.length, 1);
   assert.equal(again[0]?.sendId, first[0]?.sendId);
-  assert.equal(storage.getItem("zenro.resend-unsent:c1"), null);
+  assert.equal(storage.getItem("markhor.resend-unsent:c1"), null);
 });
 
 test("an upgrade never touches an intent another tab stored meanwhile", () => {
   const storage = memoryStorage();
 
-  storage.setItem("zenro.resend-unsent:c1", "my old edit");
+  storage.setItem("markhor.resend-unsent:c1", "my old edit");
   createUnsentStore(storage).begin("c1", "new edit", REQUEST);
 
   const records = createUnsentStore(storage).list("c1");

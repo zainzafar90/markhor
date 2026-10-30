@@ -11,8 +11,8 @@ Preserve the original working directory or recreate that directory if its tempor
 Create `next-review-prompt.md` from a new explicitly allowed committed snapshot, excluding secrets, untracked and unrelated files. Use the same empty tool set, safe mode, restricted mode, empty MCP and non-prompting plan permissions. Do not use `--continue` or a latest-session shortcut. Do not add API credentials or change auth/security settings.
 
 ```sh
-cd /tmp/zenro-native-claude-review.94Phob
-/Users/zainzafar/.local/bin/claude --safe-mode --restricted --tools '' --permission-mode plan --permission-prompts none --disable-slash-commands --no-chrome --strict-mcp-config --mcp-config '{"mcpServers":{}}' --setting-sources '' --settings '{}' --resume 191ee531-3ddd-4bfd-ac07-e0ee159f74cf --name 'Zenro bounded queue review follow-up' --print --output-format json < next-review-prompt.md
+cd /tmp/markhor-native-claude-review.94Phob
+/Users/zainzafar/.local/bin/claude --safe-mode --restricted --tools '' --permission-mode plan --permission-prompts none --disable-slash-commands --no-chrome --strict-mcp-config --mcp-config '{"mcpServers":{}}' --setting-sources '' --settings '{}' --resume 191ee531-3ddd-4bfd-ac07-e0ee159f74cf --name 'Markhor bounded queue review follow-up' --print --output-format json < next-review-prompt.md
 ```
 
 These are native CLI help-based continuation instructions; successful resume/lifecycle behavior is not claimed. Keep normal existing-login behavior and exclude API/cloud auth overrides as in the recorded invocation.

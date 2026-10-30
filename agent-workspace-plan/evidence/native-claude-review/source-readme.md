@@ -30,4 +30,4 @@ The packet includes 13 selected committed files/ranges plus two JSON record subs
 
 A preflight process inventory command was blocked by the shell sandbox and was not retried. The parent had identified the previous sharing attempt as denied/unexecuted; this task then made the single authorized review invocation above. There is no uncertain review outcome.
 
-Other work changed Zenro concurrently; that work was neither included in the snapshot nor attributed to this review. The report is static review evidence, not a provider adapter lifecycle, native resume/cancel, queue correctness, Linux ARM64, or full application acceptance pass.
+Other work changed Markhor concurrently; that work was neither included in the snapshot nor attributed to this review. The report is static review evidence, not a provider adapter lifecycle, native resume/cancel, queue correctness, Linux ARM64, or full application acceptance pass.

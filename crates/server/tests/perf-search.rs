@@ -23,7 +23,7 @@ async fn search_p95_on_50k_messages() {
     let quiet = create_conversation(&server.client()).await;
 
     server.stop();
-    seed_history(&dir.path().join("zenro.sqlite3"), busy);
+    seed_history(&dir.path().join("markhor.sqlite3"), busy);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();

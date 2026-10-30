@@ -12,7 +12,7 @@ function memory(initial?: string): Pick<Storage, "getItem" | "setItem" | "remove
   const data = new Map<string, string>();
 
   if (initial !== undefined) {
-    data.set("zenro.dictation", initial);
+    data.set("markhor.dictation", initial);
   }
 
   return {

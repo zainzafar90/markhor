@@ -6,10 +6,10 @@
     "--json",
     "--skip-git-repo-check",
     "--cd",
-    "/tmp/zenro-native-probe.mje0dmu5",
-    "Reply with exactly ZENRO_OK. Do not use tools or read/write files."
+    "/tmp/markhor-native-probe.mje0dmu5",
+    "Reply with exactly MARKHOR_OK. Do not use tools or read/write files."
   ],
-  "cwd": "/tmp/zenro-native-probe.mje0dmu5",
+  "cwd": "/tmp/markhor-native-probe.mje0dmu5",
   "empty_before_dispatch": true,
   "state": "dispatch_intent_unknown",
   "native_invocations": 1

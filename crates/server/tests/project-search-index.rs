@@ -82,8 +82,8 @@ async fn an_indexed_search_keeps_the_scope_rules_of_the_git_path() {
     std::fs::write(repo.join("blob.bin"), b"needle\0binary").unwrap();
     std::fs::write(outside.path().join("secret.txt"), "needle secret\n").unwrap();
     std::os::unix::fs::symlink(outside.path().join("secret.txt"), repo.join("link.txt")).unwrap();
-    std::fs::create_dir_all(repo.join(".zenro-worktrees/w")).unwrap();
-    std::fs::write(repo.join(".zenro-worktrees/w/a.txt"), "needle tree\n").unwrap();
+    std::fs::create_dir_all(repo.join(".markhor-worktrees/w")).unwrap();
+    std::fs::write(repo.join(".markhor-worktrees/w/a.txt"), "needle tree\n").unwrap();
     git(&repo, &["add", "tracked.txt", ".gitignore"]);
     warmed(&client, chat).await;
 

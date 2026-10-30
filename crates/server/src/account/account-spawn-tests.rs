@@ -11,7 +11,7 @@ use crate::store::handle::Store;
 
 async fn store_with(account: Option<&AccountRow>) -> (Store, tempfile::TempDir) {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
 

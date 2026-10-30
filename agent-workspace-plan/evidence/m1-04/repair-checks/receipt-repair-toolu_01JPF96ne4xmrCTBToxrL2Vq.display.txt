@@ -66,7 +66,7 @@ ok 10 - frozen intents carry the fingerprint of exactly their text and conversat
       ---
       duration_ms: 12.88125
       type: 'test'
-      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:13'
+      location: 'apps/web/tests/intake-persisted.test.mjs:74:13'
       failureType: 'testCodeFailure'
       error: |-
         empty receipt
@@ -134,7 +134,7 @@ ok 10 - frozen intents carry the fingerprint of exactly their text and conversat
         unreadable:
       operator: 'deepStrictEqual'
       stack: |-
-        assertQuarantined (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:43:10)
+        assertQuarantined (file://apps/web/tests/intake-persisted.test.mjs:43:10)
         TestContext.<anonymous> (file:///Users/zainzafar/
 
 ... [20012 characters truncated] ...
@@ -147,10 +147,10 @@ fixture-model'
         unreadable:
       operator: 'deepStrictEqual'
       stack: |-
-        assertQuarantined (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:43:10)
-        TestContext.<anonymous> (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:76:13)
+        assertQuarantined (file://apps/web/tests/intake-persisted.test.mjs:43:10)
+        TestContext.<anonymous> (file://apps/web/tests/intake-persisted.test.mjs:76:13)
         async Test.run (node:internal/test_runner/test:1054:7)
-        async TestContext.<anonymous> (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:5)
+        async TestContext.<anonymous> (file://apps/web/tests/intake-persisted.test.mjs:74:5)
         async Test.run (node:internal/test_runner/test:1054:7)
         async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
       ...
@@ -159,7 +159,7 @@ fixture-model'
       ---
       duration_ms: 0.5955
       type: 'test'
-      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:13'
+      location: 'apps/web/tests/intake-persisted.test.mjs:74:13'
       failureType: 'testCodeFailure'
       error: |-
         another command's receipt

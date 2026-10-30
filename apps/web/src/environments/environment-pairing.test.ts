@@ -58,12 +58,12 @@ test("pairings survive storage; junk and blocked storage read as unreadable", ()
   );
   assert.deepEqual(withoutPairing(paired, "https://mac:1"), []);
 
-  storage.setItem("zenro.environments.v2", '{"url":1}');
+  storage.setItem("markhor.environments.v2", '{"url":1}');
   assert.equal(loadPairings(() => storage).kind, "unreadable");
 
   const older = memoryStorage();
 
-  older.setItem("zenro.environments.v1", '{"url":1}');
+  older.setItem("markhor.environments.v1", '{"url":1}');
   assert.equal(loadPairings(() => older).kind, "unreadable");
 
   assert.deepEqual(loadPairings(blocked), { kind: "unreadable", reason: "SecurityError" });
@@ -74,13 +74,13 @@ test("namespaced storage only sees its own keys", () => {
   const shared = memoryStorage();
   const mac = namespacedStorage(shared, "mac");
 
-  shared.setItem("zenro.send.v1:e:c", "here");
-  mac.setItem("zenro.send.v1:e:d", "there");
+  shared.setItem("markhor.send.v1:e:c", "here");
+  mac.setItem("markhor.send.v1:e:d", "there");
 
   assert.equal(mac.length, 1);
-  assert.equal(mac.key(0), "zenro.send.v1:e:d");
-  assert.equal(mac.getItem("zenro.send.v1:e:c"), null);
-  mac.removeItem("zenro.send.v1:e:d");
+  assert.equal(mac.key(0), "markhor.send.v1:e:d");
+  assert.equal(mac.getItem("markhor.send.v1:e:c"), null);
+  mac.removeItem("markhor.send.v1:e:d");
   assert.equal(shared.length, 1);
 });
 
@@ -92,8 +92,8 @@ test("a lost connection reads as offline, a refused token as unpaired", () => {
   assert.equal(environmentStatus("connected", true), "unauthorized");
 });
 
-const V1 = "zenro.environments.v1";
-const V2 = "zenro.environments.v2";
+const V1 = "markhor.environments.v1";
+const V2 = "markhor.environments.v2";
 
 /* the reader on main: url and token only */
 function oldClientReads(storage: ReturnType<typeof memoryStorage>): unknown[] {

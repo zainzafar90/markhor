@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 final class KeychainCredentialVault: CredentialVault {
-    private let service = "local.zenro.mobile"
+    private let service = "local.markhor.mobile"
     private let account = "pairing-v2"
     private static let migratedMarker = "legacy-migrated-v1"
 

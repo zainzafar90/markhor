@@ -20,7 +20,7 @@ impl Purpose {
     pub const fn prefix(self) -> &'static str {
         match self {
             Self::Save => SAVE_PREFIX,
-            Self::Restore => ".zenro-restore-",
+            Self::Restore => ".markhor-restore-",
         }
     }
 
@@ -30,7 +30,7 @@ impl Purpose {
     }
 }
 
-pub const SAVE_PREFIX: &str = ".zenro-save-";
+pub const SAVE_PREFIX: &str = ".markhor-save-";
 
 /* exact, else the replaced file's mode */
 #[derive(Debug, Clone, Copy)]

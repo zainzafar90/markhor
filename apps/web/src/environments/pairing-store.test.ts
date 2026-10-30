@@ -89,7 +89,7 @@ test("a refused save is a failure and leaves the stored list as it was", () => {
 test("an unreadable stored list falls back to what this tab holds", () => {
   const storage = memoryStorage();
 
-  storage.setItem("zenro.environments.v2", "junk");
+  storage.setItem("markhor.environments.v2", "junk");
 
   const result = editPairings(
     () => storage,

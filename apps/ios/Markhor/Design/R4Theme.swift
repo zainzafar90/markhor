@@ -23,8 +23,8 @@ enum RoundnessChoice: String, CaseIterable {
 
 enum R4Theme {
     static let didChange = Notification.Name("markhor.theme.didChange")
-    private static let themeKey = "zenro.theme"
-    private static let roundnessKey = "zenro.roundness"
+    private static let themeKey = "markhor.theme"
+    private static let roundnessKey = "markhor.roundness"
 
     static var theme: ThemeChoice {
         get { ThemeChoice(rawValue: UserDefaults.standard.string(forKey: themeKey) ?? "") ?? .system }

@@ -20,7 +20,7 @@ struct World {
 
 async fn world() -> World {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let store = Store::open(&dir.path().join("markhor.db")).await.unwrap();
     let (_stop, shutdown) = watch::channel(false);
     let config = TerminalConfig {
         shell: "/bin/sh".into(),

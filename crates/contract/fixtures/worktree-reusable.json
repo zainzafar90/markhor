@@ -3,9 +3,9 @@
   "worktrees": [
     {
       "worktree_id": "01920000-0000-7000-8000-000000002001",
-      "branch": "zenro/fix-login",
+      "branch": "markhor/fix-login",
       "base_branch": "main",
-      "path": "/home/zain/projects/markhor-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+      "path": "/home/zain/projects/markhor-site/.markhor-worktrees/01920000-0000-7000-8000-00000000c001",
       "title": "Fix login"
     }
   ]

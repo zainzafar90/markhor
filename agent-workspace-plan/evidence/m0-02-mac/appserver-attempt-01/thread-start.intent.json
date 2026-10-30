@@ -1,7 +1,7 @@
 {
   "method": "thread/start",
   "params": {
-    "cwd": "/tmp/zenro-appserver-probe.6tyj1g_7",
+    "cwd": "/tmp/markhor-appserver-probe.6tyj1g_7",
     "config": {
       "project_doc_max_bytes": 0
     }

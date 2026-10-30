@@ -76,7 +76,7 @@ pub async fn send_notice(app: &App, claim: &Claim, body: &str) {
         conversation_id,
         title: claim.task.name.clone(),
         body: body.to_owned(),
-        tag: format!("zenro:schedule:{}", claim.task.task_id),
+        tag: format!("markhor:schedule:{}", claim.task.task_id),
     };
 
     notify_away(&app.push, notice).await;

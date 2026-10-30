@@ -1,4 +1,4 @@
-# Zenro WKWebView run: webkit-gate
+# Markhor WKWebView run: webkit-gate
 
 Run 2026-10-25T15:00:50.136Z on commit `793b65a+dirty`, macOS 26.5.1 (Darwin 25.5.0), Apple M4 Pro, 14 cores. System WKWebView (the engine Tauri uses), a real window. **Non-blocking:** manual, never gates a merge.
 iOS Simulator Safari: not run (no way to drive its page without Web Inspector automation).

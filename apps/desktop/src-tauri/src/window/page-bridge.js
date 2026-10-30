@@ -112,11 +112,9 @@
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
   Object.defineProperty(window, "__markhorShell", { value: shell });
-  /* a page from an older server reads this name */
-  Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
-  const TOKEN_KEY = "zenro.token";
+  const TOKEN_KEY = "markhor.token";
   let sent;
   const report = () => {
     let token = null;

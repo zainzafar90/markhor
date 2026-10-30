@@ -7,10 +7,10 @@ ships as more than a pilot.
 
 ## Decision
 
-**No general orchestrator now.** Nothing in the evidence proves a large win for Zenro. Phase 5 is, in order:
+**No general orchestrator now.** Nothing in the evidence proves a large win for Markhor. Phase 5 is, in order:
 
 1. **Fix today's blind spots (needed regardless).**
-   - Codex spawns its own sub-agents by default and Zenro neither shows nor limits them
+   - Codex spawns its own sub-agents by default and Markhor neither shows nor limits them
      (`crates/adapter-codex/src/launch.rs`, `wire.rs`; `items.rs` ignores collaboration items).
    - Claude's child agents are dropped from the transcript (`crates/adapter-claude/src/normalize.rs`, frames with
      `parent_tool_use_id`).
@@ -41,7 +41,7 @@ None of the options has met this yet.
 | Option | What it is | Verdict |
 |---|---|---|
 | A | Govern each agent's own sub-agents: show, cap, meter | Partly: visibility and an off switch now; caps only where enforced |
-| B | Zenro MCP tool for model-driven delegation across agents (T3-style) | Deferred: large surface, unproven vs handoff |
+| B | Markhor MCP tool for model-driven delegation across agents (T3-style) | Deferred: large surface, unproven vs handoff |
 | C | User-triggered recipes: fresh review, best-of-n, parallel tasks | Pilot review only; the rest deferred |
 | D | Swarms, agent teams, negotiating agents | Cut |
 | E | Explicit handoff to another agent | Pilot |
@@ -64,7 +64,7 @@ None of the options has met this yet.
 - **Billing:** Anthropic paused the June 2026 Agent SDK credit change. Subscription `claude -p` still draws on plan
   limits, per Anthropic's support article as cited in Codex's review; not yet read first-hand.
 
-## Cache rules Zenro enforces from now on
+## Cache rules Markhor enforces from now on
 
 - Keep session IDs and working folders stable; freeze tool and MCP schemas and their order within a session.
 - Append briefs and results; never rewrite earlier history or put changing status into the system prompt.

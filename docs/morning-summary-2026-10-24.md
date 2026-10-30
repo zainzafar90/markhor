@@ -4,7 +4,7 @@ Everything is committed on `master` and pushed. After your OK, each real agent r
 
 ## What works now
 
-You can run one `zenro` binary, open it in a browser on desktop or at phone width, pick an agent per chat,
+You can run one `markhor` binary, open it in a browser on desktop or at phone width, pick an agent per chat,
 and chat. Sends survive a bad network and a server crash without being lost, duplicated or silently re-sent.
 
 | Piece | State |
@@ -42,7 +42,7 @@ and chat. Sends survive a bad network and a server crash without being lost, dup
 
 ## Live agent runs (after your OK)
 
-Harmless prompts in empty scratch folders, through `zenro serve`, with your normal logins:
+Harmless prompts in empty scratch folders, through `markhor serve`, with your normal logins:
 
 | Check | Claude | Codex | OpenCode |
 |---|---|---|---|
@@ -70,8 +70,8 @@ conflicting second answer gets 409. Nothing is auto-approved.
 
 | Live check | Result |
 |---|---|
-| Claude: `touch` allowed in the browser, then via API | card shown, tab title "(1) Zenro", file created |
-| Claude: denied | tool shows "Denied in Zenro", Claude reports it, no file |
+| Claude: `touch` allowed in the browser, then via API | card shown, tab title "(1) Markhor", file created |
+| Claude: denied | tool shows "Denied in Markhor", Claude reports it, no file |
 | Codex: `touch` allowed (its sandbox is read-only, so it asked) | card shows command, folder and Codex's reason; file created |
 | OpenCode | **not tested live:** your OpenCode config allows everything, so it never asks; proven against its fake only |
 | Database upgrade (format 2 → 3) on the live data | ran cleanly on startup |
@@ -81,7 +81,7 @@ Codex "wider permissions" requests also become cards; Allow grants exactly what 
 ## Calls I made that you should check
 
 1. **Agent permissions:** superseded by approvals (below). Anything your own agent settings don't already allow
-   now asks in Zenro.
+   now asks in Markhor.
 2. **The workflow changed:** AGENTS.md and CLAUDE.md now point at ENGINEERING.md, the README and the new
    contract. The old plan and `.legacy/` are background only.
 3. **Parallel work ran as subagents in worktrees, not separate sessions,** so I could merge without waking you.
@@ -92,7 +92,7 @@ Codex "wider permissions" requests also become cards; Allow grants exactly what 
    `useVirtualizer`, and the app doesn't use the compiler. It is a weakened lint rule.
 6. **Rust file naming is mixed:** the server uses kebab-case files with `#[path]` (your rule); the adapters
    use single-word snake files. Pick one and I'll align the rest.
-7. **`zenro serve` with no `--harness` enables Claude only.**
+7. **`markhor serve` with no `--harness` enables Claude only.**
 
 ## Debt (deferred, with the reason)
 

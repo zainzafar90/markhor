@@ -61,7 +61,7 @@ async fn an_untracked_file_keeps_the_worktree_and_force_leaves_a_recovery_ref() 
 
     let reference = forced.value()["recovery_ref"].as_str().unwrap().to_owned();
 
-    assert_eq!(reference, format!("refs/zenro/recovery/{id}"));
+    assert_eq!(reference, format!("refs/markhor/recovery/{id}"));
     assert_eq!(git(&repo, &["rev-parse", &reference]), head);
     assert!(!folder.exists());
 }
@@ -125,7 +125,7 @@ async fn a_chat_moves_to_the_local_checkout_and_back_into_a_new_worktree() {
 
     let target = again.value()["cwd"].as_str().unwrap().to_owned();
 
-    assert!(target.contains(".zenro-worktrees"), "{target}");
+    assert!(target.contains(".markhor-worktrees"), "{target}");
     assert_eq!(
         std::fs::read_to_string(Path::new(&target).join("README.md")).unwrap(),
         "hello\nedited\n"

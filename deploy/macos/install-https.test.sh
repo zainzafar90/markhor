@@ -55,40 +55,19 @@ check "blocked serve changes nothing" "! grep -q 'would write\|^+' $tmp/out"
 PATH="$original_path"
 
 new_sandbox
-mkdir -p "$HOME/.config/zenro" "$HOME/.zenro"
-printf 'ZENRO_BIND=100.64.0.3:7420\nZENRO_HARNESS_ARGS=--harness codex\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+mkdir -p "$HOME/pinned"
+printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_DATA_DIR=%s\n' "$HOME/pinned" > "$HOME/.config/markhor/markhor.env"
 dry_run
-check "an old zenro.env seeds the new settings" "grep -qx 'MARKHOR_BIND=100.64.0.3:7420' $tmp/out"
-check "an existing ~/.zenro is kept as the data folder" "grep -q '<string>$HOME/.zenro</string>' $tmp/out"
-check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.3:7420' $HOME/.config/zenro/zenro.env"
+check "a pinned data folder is used" "grep -q '<string>$HOME/pinned</string>' $tmp/out"
 PATH="$original_path"
 
 new_sandbox
-mkdir -p "$HOME/.zenro" "$HOME/.markhor"
-dry_run && status=0 || status=$?
-check "two data folders and no pin refuse" "[ $status -ne 0 ] && grep -q 'both ~/.markhor and ~/.zenro exist' $tmp/out"
-PATH="$original_path"
-
-new_sandbox
-printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.gone" > "$HOME/.config/markhor/markhor.env"
-dry_run && status=0 || status=$?
-check "a pin to a missing folder refuses" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out"
-PATH="$original_path"
-
-new_sandbox
-printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\nMARKHOR_CLAUDE_BIN=/opt/claude\nZENRO_CODEX_BIN=/opt/codex\nMARKHOR_PI_BIN=/opt/pi\nMARKHOR_OPENCODE_BIN=/opt/oc\nPATH=/x\n' > "$HOME/.config/markhor/markhor.env"
+printf 'MARKHOR_BIND=100.64.0.1:7420\nMARKHOR_HARNESS_ARGS=--harness claude\nMARKHOR_PEER_ARGS=\nMARKHOR_CLAUDE_BIN=/opt/claude\nMARKHOR_CODEX_BIN=/opt/codex\nMARKHOR_PI_BIN=/opt/pi\nMARKHOR_OPENCODE_BIN=/opt/oc\nPATH=/x\n' > "$HOME/.config/markhor/markhor.env"
 dry_run
 for pair in MARKHOR_CLAUDE_BIN:/opt/claude MARKHOR_CODEX_BIN:/opt/codex MARKHOR_PI_BIN:/opt/pi MARKHOR_OPENCODE_BIN:/opt/oc; do
   check "${pair%%:*} reaches the launchd environment" "grep -q '<key>${pair%%:*}</key><string>${pair#*:}</string>' $tmp/out"
 done
 check "arguments carried settings stay out of the environment" "! grep -q '<key>MARKHOR_\(BIND\|DATA_DIR\|HARNESS_ARGS\|PEER_ARGS\)</key>' $tmp/out"
-PATH="$original_path"
-
-new_sandbox
-mkdir -p "$HOME/Library/LaunchAgents"
-touch "$HOME/Library/LaunchAgents/local.zenro.plist"
-dry_run --bind 127.0.0.1:7420 && status=0 || status=$?
-check "an enabled local.zenro.plist refuses" "[ $status -ne 0 ] && grep -q 'local.zenro.plist is still enabled' $tmp/out"
 PATH="$original_path"
 
 if [[ "$failures" -gt 0 ]]; then

@@ -1,8 +1,8 @@
-**NO-GO on treating the study as fully verified or implementing the lite design unchanged.** The hub approach is viable, but the documents contain factual errors and overstate what Zenro’s existing client can reuse.
+**NO-GO on treating the study as fully verified or implementing the lite design unchanged.** The hub approach is viable, but the documents contain factual errors and overstate what Markhor’s existing client can reuse.
 
-Verified against Zeron `4443e6b589d7f53fc68c064fcd459f184372c9d7` and Zenro `4845d2b77075cb790ee48f9910817ab974c514c8`. Both checkouts were preserved. GitHub reads used read-only `gh` where it worked, then the read-only connector after connectivity failures. `zeronsh/comet` redirects to `zeronsh/zeron`.
+Verified against Zeron `4443e6b589d7f53fc68c064fcd459f184372c9d7` and Markhor `4845d2b77075cb790ee48f9910817ab974c514c8`. Both checkouts were preserved. GitHub reads used read-only `gh` where it worked, then the read-only connector after connectivity failures. `zeronsh/comet` redirects to `zeronsh/zeron`.
 
-Below, **S** means a line in the [study](/Users/zainzafar/projects/fun/zenro/docs/research/2026-10-25-zeron-relay-study.md); **A** means a line in the [appendix](/Users/zainzafar/projects/fun/zenro/docs/research/2026-10-25-zeron-relay-study-appendix.md). **C/** paths are under `/Users/zainzafar/explore/comet`; **Z/** paths are under `/Users/zainzafar/projects/fun/zenro`. Repeated claims are consolidated.
+Below, **S** means a line in the [study](docs/research/2026-10-25-zeron-relay-study.md); **A** means a line in the [appendix](docs/research/2026-10-25-zeron-relay-study-appendix.md). **C/** paths are under `/Users/zainzafar/explore/comet`; **Z/** paths are under `.`. Repeated claims are consolidated.
 
 **CONFIRMED** means the evidence supports the stated scope. Historical incidents and billing figures are confirmed *as source reports*, not independently observed production events.
 
@@ -172,15 +172,15 @@ Below, **S** means a line in the [study](/Users/zainzafar/projects/fun/zenro/doc
 | A86–92 | The earlier gap document’s physical-host wake and “only tests use SetChatHost” statements needed correction. | CONFIRMED | Earlier statements at `Z/docs/research/2026-10-25-feature-gaps-zeron-t3.md:42,48`; actual nudge and live-RPC paths are cited above. |
 | A91–92 | Remaining machine-sync description supports a shared list, doc commands and relay control without ordinary device pairing. | CONFIRMED | Registry, command and relay evidence above. “No pairing” is scoped to ordinary sync devices, not vault/Cloud runner enrollment. |
 | A91–92, referencing earlier machine section | Pins, sections and seen marks synchronize; an All-spaces view exists. | CONFIRMED | `C/crates/doc/src/registry/sidebar_pins.rs`; `C/crates/doc/src/registry/sidebar_sections.rs:9`; chat seen marks at `C/crates/doc/src/registry.rs:1269,1312–1320`; All-spaces filtering at `C/crates/ui/src/shell/spaces.rs:3049`. |
-| S150 | Zenro has one token per server. | CONFIRMED | More precisely, one token per server data directory: `Z/crates/server/src/access/access-token.rs:40–98`; loaded at `Z/crates/server/src/server-start.rs:72–104`. |
-| S151 | Zenro’s SQLite journal is gapless. | CONFIRMED | Next sequence at `Z/crates/server/src/journal/journal-append.rs:24–26`; gapless/append-only database triggers at `Z/crates/server/src/store/store-schema.rs:22–28`; commit handling at `Z/crates/server/src/store/store-handle.rs:16–84`. |
+| S150 | Markhor has one token per server. | CONFIRMED | More precisely, one token per server data directory: `Z/crates/server/src/access/access-token.rs:40–98`; loaded at `Z/crates/server/src/server-start.rs:72–104`. |
+| S151 | Markhor’s SQLite journal is gapless. | CONFIRMED | Next sequence at `Z/crates/server/src/journal/journal-append.rs:24–26`; gapless/append-only database triggers at `Z/crates/server/src/store/store-schema.rs:22–28`; commit handling at `Z/crates/server/src/store/store-handle.rs:16–84`. |
 | S151–152 | SSE resumes with `Last-Event-ID`. | CONFIRMED | Server prioritizes it over `after`: `Z/crates/server/src/http/event-stream.rs:94–103`; emits sequence IDs at `:128–136`. Browser sends it using fetch at `Z/apps/web/src/api/event-stream.ts:36–48`. |
 | S151–152 | A generation change always causes `resync_required`. | WRONG | Server checks generation only when the request supplies `?generation=`. Current browser supplies only `after`; it detects changed generation when an event arrives. An idle restored journal can therefore escape immediate detection. `Z/crates/server/src/http/event-stream.rs:46–75`; `Z/apps/web/src/api/event-stream.ts:121–130`; `Z/apps/web/src/sync/sync-session.ts:49–63`. |
 | S152 | `command_id` receipts make retries idempotent. | CONFIRMED | Same ID/fingerprint returns the existing receipt; changed payload conflicts. `Z/crates/server/src/command/command-submit.rs:86–101`; unique receipt key at `Z/crates/server/src/store/store-schema.rs:47–69`. |
 | S153 | `expected_environment_id` rejects a misrouted command. | CONFIRMED | Checked before persistence/dedupe at `Z/crates/server/src/command/command-submit.rs:77–84`. It is optional in the server contract; browser-generated commands supply it. It does not protect every other API mutation. |
 | S153–154 | Browser maintains independent sessions and outboxes for paired environments. | CONFIRMED | `Z/apps/web/src/environments/environment-spec.ts:31–50`; `use-environment-sessions.ts:6–55`; send records/restoration at `Z/apps/web/src/send/send-record.ts:56–80` and `send-outbox.ts:176–190`. |
 | S154 | Browser has persistent last-known transcript snapshots. | CONFIRMED | IndexedDB pages/meta at `Z/apps/web/src/sync/snapshot-idb.ts:4–8,25–63`; cache at `snapshot-cache.ts:93–145`. This is not a durable sidebar catalog. |
-| S155 | Current Zenro servers are not connected to each other. | CONFIRMED | Browser-to-each-server architecture at `Z/docs/mac.md:52–72`; no peer/proxy routes in `Z/crates/server/src/http/http-router.rs:35–95`. |
+| S155 | Current Markhor servers are not connected to each other. | CONFIRMED | Browser-to-each-server architecture at `Z/docs/mac.md:52–72`; no peer/proxy routes in `Z/crates/server/src/http/http-router.rs:35–95`. |
 | S159–162 | Peer discovery plus existing environment sessions can produce one online list. | CONFIRMED | Existing UI already combines conversations across sessions: `Z/apps/web/src/shell/use-workspace-index.ts:99–146`; `Z/apps/web/src/conversations/sidebar-groups.ts:121–170`. The new discovery/spec construction still needs implementation. |
 | S161 | `/v1/peers/{id}` is mechanically usable as the API `baseUrl`. | CONFIRMED | HTTP and SSE concatenate that prefix with `/v1/...`: `Z/apps/web/src/api/http-call.ts:85–93`; `event-stream.ts:126–130`. The proxy must expose the resulting nested path exactly. |
 | S161–162 | Existing pairing, query keys, storage and snapshots work unchanged, keyed by peer `environment_id`. | WRONG | Query keys use `EnvironmentRef.key`; pairing uses an origin; outboxes combine URL namespace and environment ID; snapshots use origin/token hash. `Z/apps/web/src/environments/environment-pairing.ts:63–87`; `environment-spec.ts:19–49`; `env-query-keys.ts:1–27`; `Z/apps/web/src/sync/snapshot-cache.ts:37–40,101`. |
@@ -191,7 +191,7 @@ Below, **S** means a line in the [study](/Users/zainzafar/projects/fun/zenro/doc
 | S166 | A uniform 30-second POST timeout preserves current API behavior. | WRONG | Existing client budgets include 60 seconds for Git operations, eight minutes for publishing and eleven minutes for cloning. `Z/apps/web/src/api/http-workspace-api.ts:11–14,42–45,61–84`. |
 | S167–168 | Transport-unknown command submissions retry using the same command ID. | CONFIRMED | `Z/apps/web/src/send/send-decision.ts:34–52`; `send-outbox.ts:71–104`; Mac dedupe at `Z/crates/server/src/command/command-submit.rs:86–101`. This is not blanket permission to retry every POST. |
 | S168 | Ordering remains the Mac’s journal order. | CONFIRMED | A transparent per-peer proxy can preserve that order and IDs. It does not create one global order across machines. `Z/crates/server/src/http/event-stream.rs:128–154`. |
-| S168–169 | HTTPS at one browser origin removes browser-to-Mac mixed-content/CORS problems. | CONFIRMED | Provided all browser peer requests stay under the hub origin. [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) supplies tailnet HTTPS/reverse proxying; it does not itself implement Zenro peer discovery/auth. |
+| S168–169 | HTTPS at one browser origin removes browser-to-Mac mixed-content/CORS problems. | CONFIRMED | Provided all browser peer requests stay under the hub origin. [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) supplies tailnet HTTPS/reverse proxying; it does not itself implement Markhor peer discovery/auth. |
 | S169 | Phone needs only the VPS, from any device/network. | WRONG | It need not reach the Mac directly, but **Tailscale Serve remains tailnet access**. The phone still needs an admitted Tailscale connection and policy access, unless another public-access design is added. [Serve documentation](https://tailscale.com/docs/features/tailscale-serve). |
 | S170–172 | Transcript-based continuation/migration already exists. | UNVERIFIABLE | This is a proposed feature. Branch transfer alone does not implement transcript import, native-session continuation, archival links or recovery semantics. |
 | S172 | `SetChatHost` purports to be a complete migration feature. | WRONG | Its own comment calls it tooling/seeds for a future flow. `C/crates/engine/src/workspace_host.rs:1336–1338`. Criticize its limitations without implying it promises finished migration. |
@@ -208,7 +208,7 @@ Below, **S** means a line in the [study](/Users/zainzafar/projects/fun/zenro/doc
 
 **Design critique**
 
-The VPS hub can deliver **one combined list and remote control of online machines** without CRDT replication. Zenro already has the client-side list aggregation and per-server command durability. That makes this a sensible direction for a personal Mac/VPS setup.
+The VPS hub can deliver **one combined list and remote control of online machines** without CRDT replication. Markhor already has the client-side list aggregation and per-server command durability. That makes this a sensible direction for a personal Mac/VPS setup.
 
 It does **not**, as written, deliver Zeron’s complete cross-device experience.
 
@@ -232,9 +232,9 @@ It does **not**, as written, deliver Zeron’s complete cross-device experience.
 
    Preserve the raw stream: `id`, `data`, event names, heartbeat comments, `resync_required`, query parameters and `Last-Event-ID`. Keep cursors independent per environment. Do not merge streams while preserving their bare numeric IDs: sequence `42` on the Mac is unrelated to sequence `42` on the VPS.
 
-   Zenro sends heartbeats every 15 seconds and its client watchdog expires after 45 seconds. Every proxy layer must flush them promptly, propagate backpressure with bounded memory, and cancel upstream work when the browser disconnects. Upstream EOF must close downstream promptly.
+   Markhor sends heartbeats every 15 seconds and its client watchdog expires after 45 seconds. Every proxy layer must flush them promptly, propagate backpressure with bounded memory, and cancel upstream work when the browser disconnects. Upstream EOF must close downstream promptly.
 
-   Add a response-header deadline as well as a connection timeout. “No total SSE timeout” should allow a healthy long-lived stream, not an indefinitely stalled handshake. These requirements come directly from [server SSE](/Users/zainzafar/projects/fun/zenro/crates/server/src/http/event-stream.rs:23) and [client SSE](/Users/zainzafar/projects/fun/zenro/apps/web/src/api/event-stream.ts:77).
+   Add a response-header deadline as well as a connection timeout. “No total SSE timeout” should allow a healthy long-lived stream, not an indefinitely stalled handshake. These requirements come directly from [server SSE](crates/server/src/http/event-stream.rs:23) and [client SSE](apps/web/src/api/event-stream.ts:77).
 
 4. **Replay needs generation and identity handling, not just header forwarding.**
 
@@ -274,7 +274,7 @@ It does **not**, as written, deliver Zeron’s complete cross-device experience.
    - Push notifications when background clients cannot maintain a stream.
    - Existing remote files, terminals, attachments, previews and provider-login routing.
 
-   Zenro need not copy Zeron’s implementation for any of these. But a proxy only exposes capabilities Zenro already has; it does not create remote terminals, file transfer, preview routing or notification delivery.
+   Markhor need not copy Zeron’s implementation for any of these. But a proxy only exposes capabilities Markhor already has; it does not create remote terminals, file transfer, preview routing or notification delivery.
 
 8. **Transcript continuation should be presented as a new conversation.**
 
@@ -284,7 +284,7 @@ It does **not**, as written, deliver Zeron’s complete cross-device experience.
 
 My judgment is **GO for the hub architecture after revising the design; NO-GO for the “existing plumbing works unchanged” claim**. The minimum complete design needs explicit peer identity/auth, repaired cache isolation, correct SSE generation/replay behavior, operation-specific failure handling, and a decision on durable catalog and pending delivery.
 
-Verification included source traces, live read-only GitHub evidence, official platform documentation and a focused in-memory execution of Zenro’s cache functions. No Zeron code, builds, full test suites, live agents, proxy deployment or outage scenarios were run. **Confidence: 97% overall; production billing and incidents remain source-reported evidence.**
+Verification included source traces, live read-only GitHub evidence, official platform documentation and a focused in-memory execution of Markhor’s cache functions. No Zeron code, builds, full test suites, live agents, proxy deployment or outage scenarios were run. **Confidence: 97% overall; production billing and incidents remain source-reported evidence.**
 
 🟢 Complete claim audit and design critique delivered; both checkouts preserved.
 

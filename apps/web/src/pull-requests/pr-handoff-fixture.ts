@@ -15,7 +15,7 @@ export function header(over: Partial<PrHeader> = {}): PrHeader {
     body_cut: false,
     author: "zain",
     state: "open",
-    head_branch: "zenro/share",
+    head_branch: "markhor/share",
     base_branch: "main",
     head_sha: HEAD,
     review: null,

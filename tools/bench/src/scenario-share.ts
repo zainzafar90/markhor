@@ -68,7 +68,7 @@ function shareOnce(server: MarkhorServer, chat: string, preview: boolean): Promi
 }
 
 function storedTextBytes(dataDir: string): number {
-  const db = new DatabaseSync(join(dataDir, "zenro.sqlite3"));
+  const db = new DatabaseSync(join(dataDir, "markhor.sqlite3"));
 
   try {
     const row = db

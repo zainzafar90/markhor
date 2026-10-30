@@ -1,37 +1,37 @@
 # Wave 2: WebKit speed gate
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
-Run the Zenro bench on WebKit (Safari engine: Tauri on Mac, every iPhone browser) next to Chrome, in one report, with
+Run the Markhor bench on WebKit (Safari engine: Tauri on Mac, every iPhone browser) next to Chrome, in one report, with
 pass/fail gates. A change that is fast in Chrome but slow or broken in WebKit must fail the bench.
 
 ## Behaviours
 B1 (Must). One command runs the same scenarios (S1 to S8) on Chromium and WebKit against the same seeded server, and
 writes one report with a Chrome column, a WebKit column and a ratio column per gate.
-Source: Zenro `tools/bench/src/bench-main.ts:139` launches only `chromium`; `bench-main.ts:4` imports only `chromium`.
+Source: Markhor `tools/bench/src/bench-main.ts:139` launches only `chromium`; `bench-main.ts:4` imports only `chromium`.
 
 B2 (Must). Every bench measurement is classified in the report as shared (same code, both engines), engine-specific
 (different method per engine) or Chrome-only (marked "n/a on WebKit", never silently skipped). See the table below.
-Source: Zenro `tools/bench/src/bench-browser.ts:74` (CDP session) has no WebKit equivalent.
+Source: Markhor `tools/bench/src/bench-browser.ts:74` (CDP session) has no WebKit equivalent.
 
 B3 (Must). Functional gates are shared and absolute. S8 (frames off the bottom, shrink frames, overlap, drift) and S5
 (reconnect bytes) have the same target on both engines. A WebKit failure here fails the run.
-Source: Zenro `tools/bench/src/bench-gates-follow.ts:32-40` (`framesOffBottom === 0`).
+Source: Markhor `tools/bench/src/bench-gates-follow.ts:32-40` (`framesOffBottom === 0`).
 
 B4 (Must). Timing gates have two checks on WebKit: the existing absolute target AND a ratio to Chrome measured in the
 same run on the same machine. Either failing fails the gate. Ratios are warn above 1.5x, fail above 2.5x (see budget).
 
 B5 (Must). A WebKit gate that cannot be measured is "not measured" and fails the run unless it is on the allowlist in
 this spec. No gate may pass because a metric was missing.
-Source: Zenro `bench-browser.ts:33` already throws on a missing CDP metric; keep that rule.
+Source: Markhor `bench-browser.ts:33` already throws on a missing CDP metric; keep that rule.
 
 B6 (Must). The report states which WebKit was used: Playwright WebKit build, OS, and "not Safari, not WKWebView".
-Source: Zenro `bench-machine.ts:28` records only the Chromium version today.
+Source: Markhor `bench-machine.ts:28` records only the Chromium version today.
 
 B7 (Should). A second, slower path runs the same page in the real WKWebView window and in iOS Simulator Safari. It
 reports memory and the shared in-page numbers (S1, S6, S7) only. It is manual or nightly, never per commit.
-Source: Zenro `docs/perf/head-to-head/webview-host.swift` (WKWebView host), `docs/perf/2026-10-25-head-to-head.md:50-65`
+Source: Markhor `docs/perf/head-to-head/webview-host.swift` (WKWebView host), `docs/perf/2026-10-25-head-to-head.md:50-65`
 (docs; memory only, "smoothness and input latency were not measured").
 
 B8 (Should). Engine-specific CSS and API behaviour has a one-time WebKit check in the bench (list under Edge cases), so a
@@ -51,9 +51,9 @@ B9 (Later). Compare against T3 and Zeron on iPhone. Neither ships a Safari-measu
 | Cold open (S6) | init-script observer + rAF + `MessageChannel`, `page-first-rows.ts:9-21` | Same code. IndexedDB snapshot write wait (500 ms) may need to be longer | Shared |
 | Warm and preloaded switch (S7) | click inside rAF, `page-switch.ts:1-45`; comment assumes "Chrome delivers input at a frame's start", `bench-report.ts:36` | Same code; the frame-start assumption must be checked on WebKit | Shared, assumption to verify |
 | Follow / shrink (S8) | `page-paint-sampler.ts:148-159` | Same code | Shared |
-| Server RSS (S3) | `ps` on the zenro process | Same | Shared (engine-free) |
+| Server RSS (S3) | `ps` on the markhor process | Same | Shared (engine-free) |
 
-## Zenro today
+## Markhor today
 - Bench is Chromium only: `bench-main.ts:4`, `bench-main.ts:139`, `bench-shrink-main.ts:4,32`. Playwright is 1.64.0
   (`tools/bench/package.json`).
 - Playwright WebKit is not installed here: `~/Library/Caches/ms-playwright` holds only chromium-1248,
@@ -72,7 +72,7 @@ B9 (Later). Compare against T3 and Zeron on iPhone. Neither ships a Safari-measu
 - Zeron: no web UI to test. WebKit appears only as the embedded browser on macOS (`comet/crates/ui/src/browser/macos.rs:20`
   WKWebView). Perf work is native: iOS `comet/apps/ios/ZeronUITests/ScrollPerformanceTests.swift`, Rust profile scripts, `docs/performance-*.md`
   (docs). Nothing compares engines.
-- So neither has a WebKit speed gate. Zenro would be first. Their users do hit it:
+- So neither has a WebKit speed gate. Markhor would be first. Their users do hit it:
 
 ## Their bugs to avoid
 - `pingdotgg/t3code#22350` (open): scrolling up a long thread on iPhone jerks backwards because scroll corrections are
@@ -97,10 +97,10 @@ B9 (Later). Compare against T3 and Zeron on iPhone. Neither ships a Safari-measu
 - Two devices on one chat: S3 already runs clients A and B; both run on WebKit, one engine per client pair in the first
   version, plus one mixed pair (Chrome A, WebKit B) as a smoke test.
 - Large inputs: S2 (2000 blocks) and the 50,000-message seed run unchanged on WebKit.
-- Known WebKit differences that touch Zenro (each needs a pass on WebKit, "pass" meaning the S8 gates hold):
-  - Scroll anchoring: Safari lacks `overflow-anchor`. Zenro turns it off anyway (`apps/web/src/styles/transcript.css:6`)
+- Known WebKit differences that touch Markhor (each needs a pass on WebKit, "pass" meaning the S8 gates hold):
+  - Scroll anchoring: Safari lacks `overflow-anchor`. Markhor turns it off anyway (`apps/web/src/styles/transcript.css:6`)
     and holds position in code, so S8 "row holds position" is the real test.
-  - `content-visibility`: not used in Zenro today (rg found none). If added, WebKit support and scroll-height jumps must
+  - `content-visibility`: not used in Markhor today (rg found none). If added, WebKit support and scroll-height jumps must
     pass S8 first.
   - ResizeObserver timing: the follow-pin runs on a `ResizeObserver` (`use-transcript-scroll.ts:170`). Delivery order
     versus paint differs by engine; S8 "stays at bottom, 0 frames off" covers it.
@@ -162,6 +162,6 @@ Allowlist of "n/a on WebKit" (B5): JS heap (replaced by footprint), CDP bytes (r
 - Whether Playwright WebKit supports `context.setOffline`, runs rAF at 60 Hz headless, delivers clicks at frame start, or
   exposes the WebContent pid.
 - Safari lacking the Long Tasks API and `performance.memory` (from memory, not tested here).
-- Which Safari version Playwright 1.64.0 WebKit matches, and the minimum Safari Zenro supports.
+- Which Safari version Playwright 1.64.0 WebKit matches, and the minimum Safari Markhor supports.
 - Whether Playwright WebKit's timings track real Safari on iPhone. They will not on memory or touch scrolling.
 - Comet issues (no access).

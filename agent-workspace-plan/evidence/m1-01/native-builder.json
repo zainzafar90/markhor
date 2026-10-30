@@ -29,7 +29,7 @@
       "--tools",
       "Read,Glob,Grep,Edit,Write,Bash",
       "--settings",
-      "/tmp/zenro-m1-builder/policy.json",
+      "/tmp/markhor-m1-builder/policy.json",
       "--setting-sources",
       "",
       "--strict-mcp-config",
@@ -40,7 +40,7 @@
       "--session-id",
       "eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37"
     ],
-    "cwd": "/Users/zainzafar/projects/fun/zenro",
+    "cwd": ".",
     "session_id": "eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37",
     "started_unix": 1792774235.370324,
     "environment_keys": [
@@ -76,7 +76,7 @@
       "--tools",
       "Read,Glob,Grep,Edit,Write,Bash",
       "--settings",
-      "/tmp/zenro-m1-builder/policy.json",
+      "/tmp/markhor-m1-builder/policy.json",
       "--setting-sources",
       "",
       "--strict-mcp-config",
@@ -92,7 +92,7 @@
       "Bash(cargo clippy*)",
       "Bash(cargo generate-lockfile*)"
     ],
-    "cwd": "/Users/zainzafar/projects/fun/zenro",
+    "cwd": ".",
     "session_id": "eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37",
     "started_unix": 1792774917.853046,
     "environment_keys": [

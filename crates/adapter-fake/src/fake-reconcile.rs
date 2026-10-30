@@ -131,14 +131,4 @@ mod tests {
             }))
         );
     }
-
-    #[test]
-    fn the_old_zenro_variable_name_still_scripts_the_answer() {
-        /* only this test touches the old name */
-        unsafe { std::env::set_var("ZENRO_FAKE_RECONCILE", "hang") };
-        let plan = env_plan();
-        unsafe { std::env::remove_var("ZENRO_FAKE_RECONCILE") };
-
-        assert_eq!(plan, Ok(Some(ReconcilePlan::Hang)));
-    }
 }

@@ -44,7 +44,6 @@ bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/markhor"
 config_dir="$HOME/.config/markhor"
 env_file="$config_dir/markhor.env"
-legacy_env="$HOME/.config/zenro/zenro.env"
 log_dir="$HOME/Library/Logs/markhor"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
@@ -57,25 +56,9 @@ if [[ "$uninstall" == true ]]; then
   exit 0
 fi
 
-# the pin is MARKHOR_DATA_DIR in the environment, else in the env file
-pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
-data_dir="$HOME/.markhor"
-
-if [[ -n "$pinned" ]]; then
-  [[ -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin (docs/rename-markhor.md)"
-  data_dir="$pinned"
-elif [[ -d "$HOME/.markhor" && -d "$HOME/.zenro" ]]; then
-  fail "both ~/.markhor and ~/.zenro exist; set MARKHOR_DATA_DIR to the one you use"
-elif [[ -d "$HOME/.zenro" ]]; then
-  data_dir="$HOME/.zenro"
-fi
-
-if [[ "$dry_run" != true ]] && launchctl print "$domain/local.zenro" >/dev/null 2>&1; then
-  fail "local.zenro is still loaded; stop it first (docs/rename-markhor.md, step 1)"
-fi
-
-[[ ! -e "$HOME/Library/LaunchAgents/local.zenro.plist" ]] ||
-  fail "local.zenro.plist is still enabled; move it aside first (docs/rename-markhor.md, step 1)"
+# MARKHOR_DATA_DIR in the environment or the env file overrides the default
+data_dir="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
+data_dir="${data_dir:-$HOME/.markhor}"
 
 [[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
@@ -108,12 +91,9 @@ setting() { printf '%s\n' "$settings" | sed -n "s/^$1=//p" | tail -n1; }
 harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
 peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
 
-env_source="$env_file"
-[[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
-
-if [[ -f "$env_source" ]]; then
-  settings="$(sed 's/^ZENRO_/MARKHOR_/' "$env_source")"
-  echo "kept existing $env_source (flags you pass replace their line)"
+if [[ -f "$env_file" ]]; then
+  settings="$(cat "$env_file")"
+  echo "kept existing $env_file (flags you pass replace their line)"
   [[ -z "$bind" ]] || settings="$(set_line "$settings" MARKHOR_BIND "$bind")"
   [[ -z "$harness_args" ]] || settings="$(set_line "$settings" MARKHOR_HARNESS_ARGS "$harness_args")"
   [[ -z "$peer_args" ]] || settings="$(set_line "$settings" MARKHOR_PEER_ARGS "$peer_args")"

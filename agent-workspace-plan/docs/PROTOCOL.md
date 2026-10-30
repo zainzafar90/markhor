@@ -101,7 +101,7 @@ freeze remains open.
 - **Idempotency scope:** a `command_id` is unique within one environment
   database, across all its conversations and the single owner's devices.
 - **Submitted fingerprint:** the server computes SHA-256 over the compact JSON
-  array `["zenro.submit.v1", conversation_id, kind, text, settings.model|null,
+  array `["markhor.submit.v1", conversation_id, kind, text, settings.model|null,
   settings.permission_policy_ref|null]`.
   - Text bytes are used exactly as sent; there is no trimming or Unicode
     normalization.

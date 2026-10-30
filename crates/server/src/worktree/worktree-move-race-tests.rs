@@ -18,7 +18,7 @@ use crate::worktree::move_test_world::{git, world};
 #[tokio::test]
 async fn a_run_admitted_mid_move_cannot_lose_its_work() {
     let world = world().await;
-    let sibling = world.project.join(".zenro-worktrees/sibling");
+    let sibling = world.project.join(".markhor-worktrees/sibling");
 
     git(
         &world.project,
@@ -26,7 +26,7 @@ async fn a_run_admitted_mid_move_cannot_lose_its_work() {
             "worktree",
             "add",
             "-qb",
-            "zenro/sibling",
+            "markhor/sibling",
             sibling.to_str().unwrap(),
         ],
     );

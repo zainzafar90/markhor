@@ -1,6 +1,6 @@
 # Wave 5: Terminal
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
 A real interactive shell per chat, in the chat's folder, on the chat's machine, usable from the Mac and the phone.
@@ -64,7 +64,7 @@ Source: T3 "Add to chat" and `<terminal_context>` (`t3code/apps/web/src/componen
 `t3code/packages/contracts/src/composerContext.ts:36`).
 
 B8 (Should). Links: a URL opens in the preview browser if it is loopback, else a new tab; a file path inside the
-chat folder opens Zenro's viewer at the line (wave 3 open in editor rules).
+chat folder opens Markhor's viewer at the line (wave 3 open in editor rules).
 Source: T3 `t3code/apps/web/src/terminal-links.ts`, `ThreadTerminalDrawer.tsx:923-960`.
 
 B9 (Should). Find in the kept output (Cmd-F inside the pane). Neither has it (grep of both terminal UIs).
@@ -76,7 +76,7 @@ Source: T3 types scripts into a terminal (`t3code/apps/web/src/components/chat/u
 B11 (Later). Typing prediction on slow links (Zeron `comet/crates/term/src/predict.rs:1-36`). Splits. `!` shell lines
 in the composer (UX idea 11), which would reuse this security design. Agents reading or typing into a terminal.
 
-## Zenro today
+## Markhor today
 - No PTY, no terminal (grep for pty, xterm in `crates`, `apps/web/src` found nothing relevant).
 - No WebSocket: axum is built without the `ws` feature (`Cargo.toml:12`). Live data goes over SSE (`crates/server/src/http/event-stream.rs`).
 - Auth is a bearer header per device (`crates/server/src/access/access-auth.rs:26-108`); revoke cuts streams within
@@ -128,8 +128,8 @@ path. A maintained web renderer, lazy-loaded, covers both screens.
 - H5. Logs record open, attach, close and refusals with device, chat and terminal id; never content.
 - H6. Revoking a device refuses its input at once and ends its streams within 5 s.
 - H7. Terminal input has its own limit (≤ 200 writes/s, ≤ 1 MiB/s per terminal). Opening counts against the 120/min limit.
-- H8. Shell env is the server's env minus Zenro's own variables, plus `TERM`, `COLORTERM`, `ZENRO_PROJECT_ROOT`,
-  `ZENRO_WORKTREE_PATH` and a `ZENRO_ORIGIN` marker for the preview. No Zenro token is ever in it.
+- H8. Shell env is the server's env minus Markhor's own variables, plus `TERM`, `COLORTERM`, `MARKHOR_PROJECT_ROOT`,
+  `MARKHOR_WORKTREE_PATH` and a `MARKHOR_ORIGIN` marker for the preview. No Markhor token is ever in it.
 - Files named `terminal-*`, each under 200 lines. Contract changes through the integrator.
 
 ## Acceptance checklist

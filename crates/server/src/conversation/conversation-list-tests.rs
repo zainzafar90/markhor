@@ -6,7 +6,7 @@ use crate::store::open::open_writer;
 #[test]
 fn listing_reads_settings_revision_and_output_seq_through_their_own_indexes() {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = open_writer(&dir.path().join("zenro.sqlite3")).unwrap();
+    let (conn, _) = open_writer(&dir.path().join("markhor.sqlite3")).unwrap();
     let mut statement = conn
         .prepare(&format!("EXPLAIN QUERY PLAN {}", list_sql()))
         .unwrap();

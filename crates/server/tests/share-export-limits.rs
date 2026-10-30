@@ -85,7 +85,7 @@ async fn the_preview_of_a_long_chat_shows_the_first_turns_and_reports_the_whole(
     let client = server.client();
     let chat = create_conversation(&client).await;
 
-    seed_history(&dir.path().join("zenro.sqlite3"), chat);
+    seed_history(&dir.path().join("markhor.sqlite3"), chat);
 
     let mut body = request("markdown");
 

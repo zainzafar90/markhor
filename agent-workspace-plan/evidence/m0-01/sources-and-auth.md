@@ -13,7 +13,7 @@ including on a hosted platform; collecting/intermediating credentials is
 prohibited. This is a candidate for preserving personal subscription use.
 The [SDK overview](https://code.claude.com/docs/en/agent-sdk/overview) directs
 third-party SDK products to API-key authentication absent prior approval.
-Zenro's exact CLI versus SDK route, entitlement and costs remain unselected.
+Markhor's exact CLI versus SDK route, entitlement and costs remain unselected.
 No subscription token was read or repackaged; no API/cloud billing is authorized.
 
 The [programmatic CLI](https://code.claude.com/docs/en/headless) and installed
@@ -46,7 +46,7 @@ also identifies Ratatui MIT material. Preserve applicable notices if reused.
 from separately billed API keys. The
 [app-server auth section](https://learn.chatgpt.com/docs/app-server#auth-endpoints)
 limits legacy auth to existing local/open-source apps and excludes hosted or
-commercial services. Zenro's personal remote use is not assumed exempt.
+commercial services. Markhor's personal remote use is not assumed exempt.
 [SIWC self-hosted VMs](https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms)
 and [native app-server integration](https://developers.openai.com/siwc/token-sharing-open-source/codex-app-server)
 document another plan-usage candidate, with registration, host identity and token

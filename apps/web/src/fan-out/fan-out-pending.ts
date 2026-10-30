@@ -11,7 +11,7 @@ export type PendingGroup =
   | { kind: "broken"; reason: string };
 
 const pending = createKeyedRecords<CreateChatGroup>({
-  prefix: "zenro.fan-out.v1:",
+  prefix: "markhor.fan-out.v1:",
   read: readCreateChatGroup,
 });
 

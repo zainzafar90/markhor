@@ -84,7 +84,7 @@ async fn an_existing_typed_branch_is_refused_without_a_suffix() {
     assert_eq!(error_code(&refused), "invalid");
     assert!(
         !repo
-            .join(".zenro-worktrees")
+            .join(".markhor-worktrees")
             .join(chat.to_string())
             .exists()
     );

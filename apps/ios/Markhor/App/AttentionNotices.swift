@@ -3,8 +3,8 @@ import UserNotifications
 
 /* S13: local notices; the words of a chat never leave the app */
 enum AttentionNotices {
-    private static let askedKey = "zenro.notices.asked"
-    private static let leftKey = "zenro.notices.leftWhileRunning"
+    private static let askedKey = "markhor.notices.asked"
+    private static let leftKey = "markhor.notices.leftWhileRunning"
 
     static func identifier(_ alert: AttentionAlert) -> String {
         "chat-\(alert.id)"

@@ -140,7 +140,7 @@ fn a_save_sweeps_the_scratch_a_crashed_save_left_in_its_folder() {
 
     put(
         dir.path(),
-        ".zenro-save-0192f0c4-7b5e-7000-8000-00000000dead",
+        ".markhor-save-0192f0c4-7b5e-7000-8000-00000000dead",
         b"half",
     );
     save(dir.path(), "a.txt", "y", &hash).unwrap();

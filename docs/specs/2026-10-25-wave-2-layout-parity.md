@@ -1,6 +1,6 @@
 # Wave 2: Layout parity (medium widths and phone/desktop)
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
 The chat stays readable at every window width, and every action on desktop can be done on a phone, and the reverse. Opening the session panel must never crush the chat.
@@ -8,35 +8,35 @@ The chat stays readable at every window width, and every action on desktop can b
 ## Behaviours
 
 **B1 (Must). Chat column floor.** With sidebar and a right pane both open, the chat column is never narrower than 480 px. If it would be, the right pane stops being a column and becomes an overlay sheet (B2).
-Source: T3 keeps main content at least 640 px when dragging the sidebar (`t3code/apps/web/src/components/threadSidebarWidth.ts:4`, `t3code/apps/web/src/components/AppSidebarLayout.tsx:410-414`). Zeron keeps the pane inside a budget that reserves the conversation (`comet/crates/ui/src/shell/files_panel.rs:177`, `comet/crates/ui/src/settings.rs:49-51`). Zenro has no floor (see Zenro today).
+Source: T3 keeps main content at least 640 px when dragging the sidebar (`t3code/apps/web/src/components/threadSidebarWidth.ts:4`, `t3code/apps/web/src/components/AppSidebarLayout.tsx:410-414`). Zeron keeps the pane inside a budget that reserves the conversation (`comet/crates/ui/src/shell/files_panel.rs:177`, `comet/crates/ui/src/settings.rs:49-51`). Markhor has no floor (see Markhor today).
 
 **B2 (Must). Three width modes, not two.** Wide (room for chat floor plus panel): panel is a column. Medium: panel is an overlay sheet from the right, over the chat, with a backdrop; the chat does not resize. Phone (640 px and under): bottom sheet, as today.
-Source: T3 switches the right panel to a sheet at 980 px (`t3code/apps/web/src/rightPanelLayout.ts:1`, `t3code/apps/web/src/components/ChatView.tsx:661,968-978`). Zeron has a "takeover" mode when it does not fit (`comet/crates/ui/src/shell/files_panel.rs:185-196`). Zenro has only two modes.
+Source: T3 switches the right panel to a sheet at 980 px (`t3code/apps/web/src/rightPanelLayout.ts:1`, `t3code/apps/web/src/components/ChatView.tsx:661,968-978`). Zeron has a "takeover" mode when it does not fit (`comet/crates/ui/src/shell/files_panel.rs:185-196`). Markhor has only two modes.
 
 **B3 (Must). Sidebar collapses before chat shrinks.** Below the medium line the sidebar rail+list becomes a drawer, as on phone, so the chat gets the width. Medium mode keeps only the 48 px rail.
-Source: T3 `Sidebar collapsible="offcanvas"` (`t3code/apps/web/src/components/AppSidebarLayout.tsx:405-406`). Zeron fixes a minimum window of 900x600 so it never faces this (`comet/crates/ui/src/lib.rs:422`). Zenro: sidebar is always a fixed 316 px column above 640 px.
+Source: T3 `Sidebar collapsible="offcanvas"` (`t3code/apps/web/src/components/AppSidebarLayout.tsx:405-406`). Zeron fixes a minimum window of 900x600 so it never faces this (`comet/crates/ui/src/lib.rs:422`). Markhor: sidebar is always a fixed 316 px column above 640 px.
 
 **B4 (Must). Follow-bottom survives a resize.** If the chat is pinned to the bottom while streaming, a window resize, a panel opening or closing, or a sidebar change keeps it pinned (gap 0 px at the next painted frame). If the user scrolled up, the visible row holds its position (drift 1 px or less).
-Source: Zenro `apps/web/src/transcript/use-transcript-scroll.ts:170` (ResizeObserver on the column). Bench S8 covers rewrap, not a pane open.
+Source: Markhor `apps/web/src/transcript/use-transcript-scroll.ts:170` (ResizeObserver on the column). Bench S8 covers rewrap, not a pane open.
 
 **B5 (Must). Panel memory per width class.** Remember panel open/closed separately for wide and medium. Phone never remembers (as today). Resizing across a line restores what that class last had; it never opens a sheet on its own at medium or phone.
-Source: Zenro `shell/use-panel-state.ts:3-35` keeps one flag for desktop. T3 stores widths per key (`t3code/apps/web/src/hooks/useResizableWidth.ts:33`). Open issue: sidebar state saved but not restored, `pingdotgg/t3code#24191`.
+Source: Markhor `shell/use-panel-state.ts:3-35` keeps one flag for desktop. T3 stores widths per key (`t3code/apps/web/src/hooks/useResizableWidth.ts:33`). Open issue: sidebar state saved but not restored, `pingdotgg/t3code#24191`.
 
 **B6 (Must). Parity of actions.** Every action in the table below is reachable by touch with a 44 px target, and every phone-only control has a desktop route.
-Source: Zenro parity table below.
+Source: Markhor parity table below.
 
 **B7 (Should). Phone landscape and iPad.** At phone landscape (short height, width over 640) the header shrinks and the composer does not exceed 40% of height. On iPad portrait (768) use medium mode; iPad landscape (1024) uses wide mode. The reading column is centred with a 768 px max.
-Source: Zeron iOS centres a 768 column on iPad/landscape (`comet/apps/ios/Zeron/Session/SessionViewController.swift:218-222`). Zenro `--column-width: 760px` (`apps/web/src/styles/tokens.css:121`).
+Source: Zeron iOS centres a 768 column on iPad/landscape (`comet/apps/ios/Zeron/Session/SessionViewController.swift:218-222`). Markhor `--column-width: 760px` (`apps/web/src/styles/tokens.css:121`).
 
 **B8 (Must). Keyboard open on iOS.** The composer stays visible above the keyboard, the transcript keeps its bottom pinned if it was pinned, and no page-level scroll appears. Safe-area insets apply to the bottom sheet, composer and drawer (left/right too in landscape).
-Source: Zeron iOS tests cover keyboard dismiss and composer rest (`comet/apps/ios/ZeronUITests/SessionFlowTests.swift:50,714-728,778-784`). Zenro uses `100dvh` and bottom inset only (`styles/shell.css:4`, `composer.css:44`); `visualViewport` not found in code.
+Source: Zeron iOS tests cover keyboard dismiss and composer rest (`comet/apps/ios/ZeronUITests/SessionFlowTests.swift:50,714-728,778-784`). Markhor uses `100dvh` and bottom inset only (`styles/shell.css:4`, `composer.css:44`); `visualViewport` not found in code.
 
 **B9 (Should). Shortcut-only actions have a touch route.** New chat, chat switch 1-9, palette, rename (F2) each have a visible control.
-Source: Zenro `shell/use-new-chat-hotkey.ts`, `conversations/use-chat-shortcuts.ts`, `shell/pane-header.tsx:41-46`. T3 bug: Cmd+1..9 dead when sidebar closed (`pingdotgg/t3code#21789`).
+Source: Markhor `shell/use-new-chat-hotkey.ts`, `conversations/use-chat-shortcuts.ts`, `shell/pane-header.tsx:41-46`. T3 bug: Cmd+1..9 dead when sidebar closed (`pingdotgg/t3code#21789`).
 
 **B10 (Later). Draggable panel and sidebar widths** with the same floor as B1. Zeron has 242-400 sidebar and 360 min pane (`comet/crates/ui/src/settings.rs:40-52`).
 
-## Zenro today
+## Markhor today
 Grid `rail 48 + sidebar 268 + 1fr (+ panel 320 or diff min(52vw,780))` (`apps/web/src/styles/tokens.css:114-117`, `apps/web/src/styles/shell.css:3`, `apps/web/src/styles/panels.css:1-11`). One breakpoint, 640 px, in `shell/use-drawer.ts:3` and CSS (`shell.css:159`, `right-pane-sheet.css:2`, `sidebar-rail.css:44`).
 
 Chat width, computed from those tokens:
@@ -127,17 +127,17 @@ the chat. Lines live in `shell/use-shell-width.ts` and the CSS; `styles/layout-l
 - [ ] S17 resize gate passes on Chrome and WebKit. Chrome passes; WebKit is not installed here.
 
 ## Reference check after the build
-Read after Zenro's version was built and measured (T3 `AppSidebarLayout`, `RightPanelSheet`, `chatCanvasLayout`,
+Read after Markhor's version was built and measured (T3 `AppSidebarLayout`, `RightPanelSheet`, `chatCanvasLayout`,
 `threadSidebarWidth`, `ui/sidebar`; Zeron `shell/panel_layout.rs`, `files_panel.rs`, `navigation_focus.rs`).
 - Fixed: focus left in a collapsing list or a closing pane fell to `body`. T3 moves it out before `inert`; Zeron
-  recovers it. Zenro now focuses the list on open and returns focus to the opener or the panel toggle.
-- Fixed: T3's right sheet closes on Escape. Zenro's sheet does too (only when it is a sheet).
-- Kept different: T3 re-renders the layout on every `resize` event; Zenro listens to three media queries only.
+  recovers it. Markhor now focuses the list on open and returns focus to the opener or the panel toggle.
+- Fixed: T3's right sheet closes on Escape. Markhor's sheet does too (only when it is a sheet).
+- Kept different: T3 re-renders the layout on every `resize` event; Markhor listens to three media queries only.
 - Kept different: Zeron evicts the oldest-opened column and squeezes the sidebar between 242 and 400 px before
-  hiding it; Zenro uses fixed lines (B3 order) and fixed widths until B10.
-- Kept different: a hidden Zeron pane comes back with its tabs when space returns; Zenro restores the per-class panel
+  hiding it; Markhor uses fixed lines (B3 order) and fixed widths until B10.
+- Kept different: a hidden Zeron pane comes back with its tabs when space returns; Markhor restores the per-class panel
   flag (B5) but drops an open diff when the class changes.
-- Already fine: T3 #21789 (shortcuts dead with the sidebar closed); Zenro's chat shortcuts read the list model, not
+- Already fine: T3 #21789 (shortcuts dead with the sidebar closed); Markhor's chat shortcuts read the list model, not
   the DOM.
 
 ## Not verified

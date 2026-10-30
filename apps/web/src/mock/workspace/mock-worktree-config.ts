@@ -92,7 +92,7 @@ export function setMockWorktreeSettings(
     worktree_branch_prefix:
       body.worktree_branch_prefix === undefined
         ? current.worktree_branch_prefix
-        : body.worktree_branch_prefix || "zenro/",
+        : body.worktree_branch_prefix || "markhor/",
     worktrees_root: root === undefined ? current.worktrees_root : root || null,
     previous_roots: previous,
     cleanup_after_merge: body.cleanup_after_merge ?? current.cleanup_after_merge,

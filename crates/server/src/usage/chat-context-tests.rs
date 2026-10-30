@@ -77,7 +77,7 @@ fn a_fill_after_a_compaction_replaces_it() {
 #[test]
 fn context_readings_use_indexes_and_never_scan_the_journal() {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = open_writer(&dir.path().join("zenro.sqlite3")).unwrap();
+    let (conn, _) = open_writer(&dir.path().join("markhor.sqlite3")).unwrap();
     let mut statement = conn
         .prepare(&format!("EXPLAIN QUERY PLAN {CONTEXT_READINGS_SQL}"))
         .unwrap();

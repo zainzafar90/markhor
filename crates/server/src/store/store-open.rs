@@ -10,7 +10,7 @@ use crate::store::open_ddl::create_schema;
 use crate::store::schema::SCHEMA_VERSION;
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
-pub const DATABASE_FILE: &str = "zenro.sqlite3";
+pub const DATABASE_FILE: &str = "markhor.sqlite3";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EnvironmentMeta {

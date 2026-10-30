@@ -14,7 +14,7 @@ pub use crate::git::diff_section::Section;
 /* the parser reads a/ and b/; user settings must not change them */
 pub const PREFIXES: [&str; 2] = ["--src-prefix=a/", "--dst-prefix=b/"];
 
-pub const EXCLUDE_WORKTREES: &str = ":(exclude).zenro-worktrees";
+pub const EXCLUDE_WORKTREES: &str = ":(exclude).markhor-worktrees";
 
 /* streams the work tree's diff; memory bounded by file cap */
 pub async fn stream_patches(

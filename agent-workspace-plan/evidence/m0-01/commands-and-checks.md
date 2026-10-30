@@ -33,14 +33,14 @@ was committed locally:
 ```sh
 git switch -c chore/baseline-m0-01
 git add -- agent-workspace-plan
-git commit -m "docs: preserve imported Zenro engineering plan baseline"
+git commit -m "docs: preserve imported Markhor engineering plan baseline"
 ```
 
 Initial sandbox branch creation could not create `.git/refs/heads/chore/...` and
 exited 128 before staging/commit. Authorized local Git escalation then succeeded:
 `004c10f`, 31 files / 3439 insertions. No push. Root discovery/name/readback was
 checked with the plan checker and `git diff --check` (both exit 0), then committed
-as `8f7a031` with message `docs: connect root instructions and select Zenro repository`.
+as `8f7a031` with message `docs: connect root instructions and select Markhor repository`.
 
 Instruction reads used `cat`, `rg --files`, selected JSON reads in Python and
 `sed`. Parent `/Users/zainzafar/AGENTS.md`, package instructions, handoffs, all
@@ -72,7 +72,7 @@ aliases. OpenCode's initial version read exited 1 on a log-file EPERM; root
 retried `--version` and `--help` with only child XDG paths/cwd isolated:
 
 ```python
-with tempfile.TemporaryDirectory(prefix='zenro-opencode-inventory-') as d:
+with tempfile.TemporaryDirectory(prefix='markhor-opencode-inventory-') as d:
     env = os.environ.copy()
     env.update({k: d+'/'+k.lower() for k in [
         'XDG_DATA_HOME','XDG_CONFIG_HOME','XDG_CACHE_HOME','XDG_STATE_HOME']})
@@ -86,7 +86,7 @@ flags. No server or auth command was run.
 
 ## Schema generation and primary-source reads
 
-Python `TemporaryDirectory(prefix='zenro-codex-schema-')` supplied the actual
+Python `TemporaryDirectory(prefix='markhor-codex-schema-')` supplied the actual
 output directory to:
 
 ```sh

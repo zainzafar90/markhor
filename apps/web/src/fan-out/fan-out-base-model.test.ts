@@ -5,7 +5,7 @@ import { baseScope, baseView, syncPick, type BaseInputs } from "./fan-out-base-m
 
 const READY: BaseInputs = {
   picked: null,
-  source: "zenro/abc",
+  source: "markhor/abc",
   initial: "main",
   loading: false,
   failure: null,
@@ -26,7 +26,7 @@ test("a pick survives the same scope and clears on any change", () => {
 });
 
 test("the source branch is the default; a pick wins", () => {
-  assert.equal(baseView(READY).value, "zenro/abc");
+  assert.equal(baseView(READY).value, "markhor/abc");
   assert.equal(baseView({ ...READY, picked: "develop" }).value, "develop");
   assert.equal(baseView({ ...READY, source: null }).value, "main");
 });
@@ -39,7 +39,7 @@ test("a failure falls back to the source branch, else blocks", () => {
   const failed = baseView({ ...READY, failure: "offline" });
 
   assert.equal(failed.blocked, null);
-  assert.match(failed.notice ?? "", /new agents start from zenro\/abc/);
+  assert.match(failed.notice ?? "", /new agents start from markhor\/abc/);
 
   const stuck = baseView({ ...READY, source: null, initial: null, failure: "offline" });
 

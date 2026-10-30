@@ -14,7 +14,7 @@ use crate::worktree::config::WorktreeConfig;
 use crate::worktree::env_copy::CopyReport;
 use crate::worktree::root::folder_for as root_folder;
 
-const EXCLUDE_LINE: &str = ".zenro-worktrees/";
+const EXCLUDE_LINE: &str = ".markhor-worktrees/";
 
 #[derive(Clone)]
 pub struct AddedWorktree {
@@ -40,7 +40,7 @@ pub struct AddRequest<'a> {
 
 /* an in-folder chat's pr branch */
 pub fn branch_for(conversation_id: ConversationId) -> String {
-    format!("zenro/{}", short_id(conversation_id))
+    format!("markhor/{}", short_id(conversation_id))
 }
 
 pub fn folder_for(project: &Path, conversation_id: ConversationId) -> PathBuf {

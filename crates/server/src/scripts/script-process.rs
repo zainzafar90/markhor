@@ -64,7 +64,6 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .arg(TERM_GRACE.as_secs().to_string())
         .current_dir(&job.cwd)
         .env("MARKHOR_PROJECT_ROOT", &job.project_root)
-        .env("ZENRO_PROJECT_ROOT", &job.project_root)
         .env(ORIGIN_VAR, &job.origin)
         .env("NO_COLOR", "1")
         .stdin(Stdio::piped())
@@ -75,7 +74,6 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
 
     if worktree != job.project_root {
         command.env("MARKHOR_WORKTREE_PATH", worktree.as_ref());
-        command.env("ZENRO_WORKTREE_PATH", worktree.as_ref());
     }
 
     command

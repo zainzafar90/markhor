@@ -12,7 +12,7 @@ const KEEP: Access = Access {
     created: 0o666,
 };
 
-const DEAD: &str = ".zenro-save-0192f0c4-7b5e-7000-8000-00000000dead";
+const DEAD: &str = ".markhor-save-0192f0c4-7b5e-7000-8000-00000000dead";
 
 fn put(at: &Located, text: &str) -> std::io::Result<()> {
     Staged::file(at, text.as_bytes(), Purpose::Save, KEEP)?.commit()

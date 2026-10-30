@@ -9,7 +9,7 @@ import sys
 import subprocess
 from pathlib import Path
 
-repo = Path('/Users/zainzafar/projects/fun/zenro')
+repo = Path('.')
 out = Path(__file__).parent
 dist = repo / 'apps/web/dist'
 assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo, text=True).strip() == (out / 'source-commit.txt').read_text().strip()
@@ -28,7 +28,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         raw = self.rfile.read(length)
         payload = json.loads(raw)
         assert payload['target'] == 'http://localhost:7411|conv-browser'
-        assert all(k.startswith('zenro.intake.v1.cmd.http%3A%2F%2Flocalhost%3A7411%7Cconv-browser.qa-r0') or k.endswith(payload.get('owned_new_command', '[none]')) for k in payload['raws'])
+        assert all(k.startswith('markhor.intake.v1.cmd.http%3A%2F%2Flocalhost%3A7411%7Cconv-browser.qa-r0') or k.endswith(payload.get('owned_new_command', '[none]')) for k in payload['raws'])
         for key, value in payload['raws'].items():
             assert hashlib.sha256(value.encode()).hexdigest() == payload['hashes'][key]
         number = len(list(out.glob('snapshot-*.json'))) + 1

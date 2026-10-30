@@ -1,6 +1,6 @@
 # Wave 3: Rewind and fork
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @18460f7. Local CLIs probed with
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @18460f7. Local CLIs probed with
 `--help` and `strings` only: Claude Code 2.1.310, codex-cli 0.164.0, OpenCode 2.1.4, pi 1.4.0. No live agent was run.
 
 ## Goal
@@ -18,7 +18,7 @@ B2 (Must). The confirm has two choices: "Rewind chat and files" and "Rewind chat
 Source: T3 "Revert and keep changes" / "Revert files too" (`t3code/apps/web/src/components/chat/useTimelineRewind.ts:131-134`).
 
 B3 (Must). Rewound turns stay in the journal. A new rewind event hides them. The transcript shows one row, "4 turns rewound · Show", where they can be read again. The minimap, find counts, palette search and the activity line skip hidden turns.
-Source: Zenro's journal and receipts are append-only (`crates/server/src/store/store-schema.rs:25-28`). T3 keeps rolled-back runs as audit rows and filters them out (`t3code/apps/server/src/orchestration-v2/CheckpointRollbackService.ts:260-266`).
+Source: Markhor's journal and receipts are append-only (`crates/server/src/store/store-schema.rs:25-28`). T3 keeps rolled-back runs as audit rows and filters them out (`t3code/apps/server/src/orchestration-v2/CheckpointRollbackService.ts:260-266`).
 
 B4 (Must). The agent side is lazy and never destroys anything. A rewind stores a durable "cut" on the chat. The next turn starts a new native session forked at the cut. The old native session file is never edited. Before turn 1, the cut means "fresh session". See the table below.
 Source: T3 also applies the Claude cut on the next turn (`t3code/apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts:9244,9336-9342`). Codex `thread/revert` and OpenCode `revert` change history in place, so we skip them (Left out).
@@ -27,13 +27,13 @@ B5 (Must). Rewind is refused while a run is active in the chat: "Stop the run fi
 Source: T3 "Interrupt the current turn before reverting checkpoints." (`useTimelineRewind.ts:97-134`).
 
 B6 (Must). A parked warm agent for the chat is released before the cut is stored, so the next turn can't reuse a process that remembers the dropped turns.
-Source: Zenro `release_warm` (`crates/contract/src/adapter.rs:174`). T3 closes the live query first (`ClaudeAdapterV2.ts:10396,10473`).
+Source: Markhor `release_warm` (`crates/contract/src/adapter.rs:174`). T3 closes the live query first (`ClaudeAdapterV2.ts:10396,10473`).
 
 B7 (Must). Rewind is one server command with a command id. It carries the chat's last ordinal as `expected`. A retry with the same id is a no-op. A stale `expected` returns `rewind_stale` and nothing changes. The reply holds the new state, so the client never waits for a later event to see it.
 Source: T3 polls for up to 120 s and can fail with "The thread has changed. Select a message to rewind again." (`t3code/apps/web/src/components/ChatView.logic.ts:1068-1098`).
 
 B8 (Must). "Undo rewind" brings the turns back, drops the cut and puts files back from the safety snapshot. It is offered until the next send in that chat.
-Source: Zenro. T3's rollback "cannot be undone" (`useTimelineRewind.ts:178-227`).
+Source: Markhor. T3's rollback "cannot be undone" (`useTimelineRewind.ts:178-227`).
 
 B9 (Must). When the agent can't cut (pi until its adapter work lands, or a cut the agent refuses), "Rewind chat" is off, with the reason. "Rewind files only" stays.
 Source: T3 hides the action when the provider lacks rollback (`useTimelineRewind.ts:113-119`).
@@ -54,7 +54,7 @@ B14 (Should). The source chat shows "Forked to <chat>" on the turn it was forked
 B15 (Later). Fork into a new worktree seeded with that turn's files. Fork while the source is running. Edited-message versions with ‹ 1/2 › paging.
 
 ## Agent support
-| Agent | Cut | Native call on the next turn | Zenro has | Zenro needs |
+| Agent | Cut | Native call on the next turn | Markhor has | Markhor needs |
 | --- | --- | --- | --- | --- |
 | Claude | The `parentUuid` of the user entry whose `uuid` = turn N's `run_id`, read from `~/.claude/projects/**/<sid>.jsonl` | `--resume <sid> --fork-session --resume-session-at <uuid>`; when exactly one turn is dropped, add `--resume-drops-turn <run_id>` as a guard | `run_id` is the prompt uuid (`crates/adapter-claude/src/wire-control.rs:57-65`, `turn.rs:107`); transcript reader (`transcript.rs:39`); launch (`launch.rs:78-85`) | Fork args in `launch.rs`; read `parentUuid`; record the new id from `SessionStarted` (`crates/server/src/run/run-record.rs:80-84`) |
 | Codex | Native turn id of turn N−1 (inclusive) | `thread/fork {threadId, lastTurnId}`, then `turn/start` on the new thread | Turn id held in memory only (`crates/adapter-codex/src/session.rs:91-93`); `clientUserMessageId = run_id` (`wire.rs:134`) | Persist the turn id per run; for old runs, find it with `thread/turns/list` by `clientUserMessageId` |
@@ -68,14 +68,14 @@ Evidence:
 - Codex.
   - `thread/fork` has `lastTurnId`, "inclusive" (`t3code/packages/effect-codex-app-server/src/_generated/schema.gen.ts:54671-54735`).
   - `thread/revert` exists but only for paginated threads loaded in that app-server (`schema.gen.ts:401-414`; T3 `CodexAdapterV2.ts:7380-7383`).
-  - Zenro starts app-server with `experimentalApi: false` (`crates/adapter-codex/src/wire.rs:100`), and T3 uses `true` (`CodexAdapterV2.ts:231`). Whether fork needs it is unknown.
+  - Markhor starts app-server with `experimentalApi: false` (`crates/adapter-codex/src/wire.rs:100`), and T3 uses `true` (`CodexAdapterV2.ts:231`). Whether fork needs it is unknown.
 - OpenCode. The v2.1.4 binary route table has `session.fork {before?}` ("copying projected history before a message"). T3 forks with it (`v2/adapter.ts:3933-4010`).
 - pi.
   - `fork {entryId}` requires a user `message` entry. An unsaved session can't fork: "Send a message before cloning or forking it." (pi 1.4.0 `dist/core/agent-session-runtime.js:174-255`).
   - T3 rolls back with `fork`, then reads `get_state` for the new file (`t3code/packages/provider-pi/src/server/adapter.ts:2806-2931`).
 - Zeron forks at the app level. It primes the new chat by replaying history as prompt text (`comet/crates/engine/src/sessions.rs:2662-2720`) and uses no native fork in any harness.
 
-## Zenro today
+## Markhor today
 - No rewind, fork, retry or edit anywhere (grep of `apps/web/src`, `crates/server/src`, `crates/contract/src`). A turn is one command with a run id. Blocks carry both (`crates/contract/src/block.rs:25-45`).
 - `TurnRequest` has `native_session_id` and `resume` but no cut (`crates/contract/src/adapter.rs:28-44`). `Capabilities` is `{steer, interrupt, model_in_place}` (`adapter.rs:21-25`). Both are contract changes for the integrator.
 - Queued messages can already be edited (`crates/server/src/queue/queue-claim.rs:44-47`).

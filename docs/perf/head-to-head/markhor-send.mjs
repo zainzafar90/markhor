@@ -1,11 +1,11 @@
-// usage: node zenro-send.mjs <count> "<prompt>"
-// Starts <count> Claude chats in the test project on the test Zenro, sends the
+// usage: node markhor-send.mjs <count> "<prompt>"
+// Starts <count> Claude chats in the test project on the test Markhor, sends the
 // prompt to each, and reports time to first assistant text and to run end.
 import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 
 const base = "http://127.0.0.1:7812";
-const token = readFileSync(`${process.env.HOME}/explore/bench-apps/zenro-data/token`, "utf8").trim();
+const token = readFileSync(`${process.env.HOME}/explore/bench-apps/markhor-data/token`, "utf8").trim();
 const cwd = `${process.env.HOME}/explore/bench-apps/project`;
 const [count, prompt] = [Number(process.argv[2] ?? 1), process.argv[3] ?? "hello"];
 

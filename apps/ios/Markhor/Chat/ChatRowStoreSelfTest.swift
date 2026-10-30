@@ -2,7 +2,7 @@ import os
 
 /* run with -selftest; logs one pass or fail line */
 enum ChatRowStoreSelfTest {
-    private static let log = Logger(subsystem: "local.zenro.mobile", category: "selftest")
+    private static let log = Logger(subsystem: "local.markhor.mobile", category: "selftest")
 
     static func run() {
         let failures = checks().filter { !$0.passed }.map(\.name)

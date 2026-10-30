@@ -1,7 +1,7 @@
 {
   "timestamp_utc": "2026-10-23T16:36:41.206103+00:00",
   "scope": "M0-02 Mac app-server initialize/thread/turn only; not full T03/Linux",
-  "prompt": "Reply with exactly ZENRO_OK. Do not use tools or read/write files.",
+  "prompt": "Reply with exactly MARKHOR_OK. Do not use tools or read/write files.",
   "automatic_retry": false,
   "host": {
     "system": "Darwin",

@@ -126,7 +126,10 @@ async fn reuse_rejects_dirty_merged_and_script_running_folders() {
         })
         .await
         .unwrap();
-    git(&world.project, &["merge", "-q", "--ff-only", "zenro/test"]);
+    git(
+        &world.project,
+        &["merge", "-q", "--ff-only", "markhor/test"],
+    );
 
     assert_eq!(
         admit_reuse(&world.ctx, Some(world.id), project)

@@ -9,7 +9,7 @@ use crate::window::main::open_outside;
 
 /* denies capture and notifications */
 const DENY_PERMISSIONS: &str = include_str!("preview-window-deny.js");
-const ENTER_PATHS: [&str; 2] = ["/__markhor/enter", "/__zenro/enter"];
+const ENTER_PATH: &str = "/__markhor/enter";
 const TICKET_LEN: usize = 32;
 const FIRST_PORT: u16 = 1024;
 
@@ -36,7 +36,7 @@ pub fn check_preview_url(server_origin: &str, text: &str) -> Result<Url, String>
         _ => return Err("a preview has a port of its own".to_owned()),
     }
 
-    if !ENTER_PATHS.contains(&url.path()) || !ticket_ok {
+    if url.path() != ENTER_PATH || !ticket_ok {
         return Err("only a preview sign-in address opens".to_owned());
     }
 
@@ -111,15 +111,6 @@ mod tests {
         ] {
             assert_eq!(refuse_permission(kind), PermissionResponse::Deny);
         }
-    }
-
-    #[test]
-    fn the_old_zenro_sign_in_path_still_opens() {
-        let url = check(&format!(
-            "http://100.64.0.9:41233/__zenro/enter?ticket={TICKET}"
-        ));
-
-        assert!(url.is_ok());
     }
 
     #[test]

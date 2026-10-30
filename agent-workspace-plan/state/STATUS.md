@@ -1,6 +1,6 @@
 # Current status
 
-Updated 2026-10-24 UTC. Zenro: `https://github.com/zainzafar90/zenro.git`.
+Updated 2026-10-24 UTC. Markhor: `https://github.com/zainzafar90/zenro.git`.
 Active branch `phase/m1`, created by the coordinator from reviewed phase/m0 HEAD
 `27d8f912ac3b7b4adee1eb6e6d51ff8a84858d38`; phase/m0 is preserved. Local commits
 only, made by the coordinator. No push, merge, deployment, or auth/billing change.
@@ -185,7 +185,7 @@ M0/M0-05 gates remain open.
 
 First real build, 2026-10-23 UTC, session eb931c41. It ran from starting HEAD
 `24bb835` (source `8a0421d`) plus the uncommitted `open_guard` type-alias fix:
-- `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path
+- `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path
   crates/intake/Cargo.toml`: exit 0, **37/37 passed** across 9 integration
   binaries.
 - Clippy `--all-targets -- -D warnings`: exit 0, after fixing one genuine
@@ -259,7 +259,7 @@ eb931c41:
 - The finding was not runtime-reproduced.
 
 Pass 5 (user-approved build on `8a0421d`):
-- `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path
+- `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path
   crates/intake/Cargo.toml` ran once and exited 101 before compiling.
 - Cargo attempted the index refresh and reported one download, then hit OS
   filesystem EPERM creating `…/cargo-home/registry/cache/…`.
@@ -364,7 +364,7 @@ capture. Unsupported/unexecuted outcomes stay unpassed.
   or native adapter exists there. See evidence/m0-04/README.md for measurements
   and explicit unverified workloads; no more UI work was performed here.
 - Earlier native Codex CLI probe at c64759b succeeded once: thread
-  01a1698c-8b9f-7d42-ad54-1b56c91af2cc, exact ZENRO_OK, exit 0,10.1s; stdout omitted
+  01a1698c-8b9f-7d42-ad54-1b56c91af2cc, exact MARKHOR_OK, exit 0,10.1s; stdout omitted
   turn ID. Native reported31,904 input/7 output tokens from inherited context.
   This prior CLI success is separate from the unknown public app-server attempt.
 

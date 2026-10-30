@@ -17,7 +17,7 @@ check() {
 new_sandbox() {
   tmp="$(mktemp -d)"
   export HOME="$tmp/home"
-  mkdir -p "$HOME/.markhor/backups" "$HOME/.config/markhor" "$HOME/.config/zenro" "$tmp/bin"
+  mkdir -p "$HOME/.markhor/backups" "$HOME/.config/markhor" "$tmp/bin"
   printf '#!/bin/sh\ncat\n' > "$tmp/bin/age"
   printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/curl"
   printf '#!/bin/sh\necho 0000 "$1"\n' > "$tmp/bin/sha256sum"
@@ -34,20 +34,15 @@ run() { bash "$root/deploy/linux/markhor-offsite.sh" > "$tmp/out" 2>&1 || true; 
 original_path="$PATH"
 
 new_sandbox; config "$HOME/.config/markhor/offsite.env"
-touch "$HOME/.markhor/backups/markhor-20260101T000000Z.db" "$HOME/.markhor/backups/zenro-20260301T000000Z.db"
+touch "$HOME/.markhor/backups/markhor-20260101T000000Z.db" "$HOME/.markhor/backups/markhor-20260401T000000Z.db"
 run
-check "an old zenro backup is selected when it is the newest" "grep -q 'zenro-20260301T000000Z.db' $tmp/out"
-touch "$HOME/.markhor/backups/markhor-20260401T000000Z.db"
-run
-check "a newer markhor backup wins over a zenro one" "grep -q 'markhor-20260401T000000Z.db' $tmp/out"
+check "the newest backup by timestamp is selected" "grep -q 'markhor-20260401T000000Z.db' $tmp/out"
 PATH="$original_path"
 
-new_sandbox; config "$HOME/.config/zenro/offsite.env"
+new_sandbox; config "$HOME/.config/markhor/offsite.env"
 touch "$HOME/.markhor/backups/markhor-20260101T000000Z.db"
 MARKHOR_OFFSITE_CONFIG="$HOME/missing.env" run
-check "an explicit config that is missing skips, never the old default" "grep -q 'not configured' $tmp/out"
-run
-check "with no override the old default config is used" "grep -q 'uploaded' $tmp/out"
+check "an explicit config that is missing skips" "grep -q 'not configured' $tmp/out"
 PATH="$original_path"
 
 new_sandbox; config "$HOME/.config/markhor/offsite.env"
@@ -58,15 +53,11 @@ check "the pinned data folder is used" "grep -q 'uploaded' $tmp/out"
 PATH="$original_path"
 
 new_sandbox; config "$HOME/.config/markhor/offsite.env"
-mkdir -p "$HOME/.zenro/backups"
-touch "$HOME/.zenro/backups/markhor-20260101T000000Z.db"
-run
-check "with only ~/.zenro the default order picks it" "grep -q 'markhor-20260101T000000Z.db' $tmp/out"
 mkdir -p "$HOME/pinned/backups"
 touch "$HOME/pinned/backups/markhor-20260202T000000Z.db"
 printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/pinned" > "$HOME/.config/markhor/markhor.env"
 run
-check "the service env pin wins over the default order" "grep -q 'markhor-20260202T000000Z.db' $tmp/out"
+check "the service env pin wins over the default folder" "grep -q 'markhor-20260202T000000Z.db' $tmp/out"
 PATH="$original_path"
 
 if [[ "$failures" -gt 0 ]]; then

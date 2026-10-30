@@ -4,7 +4,7 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 
 ## Day to day
 
-`<data>` is the folder the service uses: read `MARKHOR_DATA_DIR` in `~/.config/markhor/markhor.env` (`~/.markhor`, or `~/.zenro` on a box that kept it). Never type a folder that line does not name; a wrong `--data-dir` makes an empty store.
+`<data>` is the folder the service uses: read `MARKHOR_DATA_DIR` in `~/.config/markhor/markhor.env` (`~/.markhor` by default). Never type a folder that line does not name; a wrong `--data-dir` makes an empty store.
 
 | Task | Command |
 |---|---|
@@ -12,7 +12,7 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 | Logs | `journalctl --user -u markhor -f` (follow) · `journalctl --user -u markhor --since "1 hour ago"` · `journalctl --user -u markhor -p warning` (warnings and errors) |
 | Pair a new device | `markhor pair --data-dir <data> --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
 | Devices | `markhor device list --data-dir <data>` · `markhor device rename <id> <name> --data-dir <data>` · `markhor device revoke <id> --data-dir <data>` |
-| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir <data> \| ssh zain@zenro '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir <data>'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
+| Reach the Mac through this box | On the Mac: `~/.local/bin/markhor device add vps-hub --hub --data-dir <data> \| ssh zain@markhor '~/.local/bin/markhor peer add mac http://<mac-tailscale-ip>:7420 --data-dir <data>'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
 | Mark an already-paired hub token as the hub | On the Mac: `~/.local/bin/markhor device hub <id> on --data-dir <data>` (`<id>` from `device list`); only a hub-marked device token may drive a move on that machine; a phone, a browser and the host token get 403. Run it once on each machine you paired before this change; a move to or from a machine that has not been marked stops and prints this command |
 | Peers | `markhor peer list --data-dir <data>` · `markhor peer remove mac --data-dir <data>` |
 | Restart | `systemctl --user restart markhor` (running turns end as "outcome unknown"; nothing is re-sent) |
@@ -51,7 +51,7 @@ markhor restore --data-dir <data> --from <data>/backups/<file>.db
 systemctl --user start markhor
 ```
 
-Restore keeps the old database as `zenro.sqlite3.before-restore-<time>`. Every open browser reloads its view,
+Restore keeps the old database as `markhor.sqlite3.before-restore-<time>`. Every open browser reloads its view,
 because the restore starts a new journal generation.
 
 ## Off-site backups (Cloudflare R2)
@@ -104,10 +104,10 @@ AGE_RECIPIENT=<the age1... public key printed by age-keygen>
 markhor-offsite
 ```
 
-**Restore from R2:** download the `.gz.age` file from the bucket (under `zenro/<host>/`) to your Mac, then:
+**Restore from R2:** download the `.gz.age` file from the bucket (under `markhor/<host>/`) to your Mac, then:
 
 ```bash
 age -d -i markhor-backup.key markhor-<time>.db.gz.age | gunzip > markhor-restore.db
 ```
 
-Copy `markhor-restore.db` to the box (`scp markhor-restore.db zain@zenro:`) and follow the restore steps above.
+Copy `markhor-restore.db` to the box (`scp markhor-restore.db zain@markhor:`) and follow the restore steps above.

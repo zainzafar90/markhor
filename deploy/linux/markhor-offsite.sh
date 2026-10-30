@@ -9,13 +9,8 @@ if [[ -z "${MARKHOR_DATA_DIR:-}" ]]; then
   MARKHOR_DATA_DIR="$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$HOME/.config/markhor/markhor.env" 2>/dev/null | tail -n1 || true)"
 fi
 data_dir="${MARKHOR_DATA_DIR:-$HOME/.markhor}"
-[[ -n "$MARKHOR_DATA_DIR" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
-config="${MARKHOR_OFFSITE_CONFIG:-${ZENRO_OFFSITE_CONFIG:-}}"
-if [[ -z "$config" ]]; then
-  config="$HOME/.config/markhor/offsite.env"
-  [[ -f "$config" || ! -f "$HOME/.config/zenro/offsite.env" ]] || config="$HOME/.config/zenro/offsite.env"
-fi
-backups="${MARKHOR_BACKUP_DIR:-${ZENRO_BACKUP_DIR:-$data_dir/backups}}"
+config="${MARKHOR_OFFSITE_CONFIG:-$HOME/.config/markhor/offsite.env}"
+backups="${MARKHOR_BACKUP_DIR:-$data_dir/backups}"
 
 if [[ ! -f "$config" ]]; then
   echo "markhor-offsite: not configured ($config missing); skipping"
@@ -39,12 +34,8 @@ command -v age >/dev/null || fail "age is not installed (sudo apt install age)"
 
 endpoint="${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com}"
 region="${R2_REGION:-auto}"
-# newest by the timestamp in the name, whichever prefix it carries
-latest="$(find "$backups" -maxdepth 1 \( -name 'markhor-*.db' -o -name 'zenro-*.db' \) -type f |
-  while IFS= read -r file; do
-    name="$(basename "$file")"
-    printf '%s %s\n' "${name#*-}" "$file"
-  done | sort | tail -n1 | cut -d' ' -f2-)"
+# newest by the timestamp in the name
+latest="$(find "$backups" -maxdepth 1 -name 'markhor-*.db' -type f | sort | tail -n1)"
 
 [[ -n "$latest" ]] || fail "no backups in $backups"
 
@@ -53,7 +44,7 @@ trap 'rm -f "$sealed"' EXIT
 
 gzip -c "$latest" | age -r "$AGE_RECIPIENT" > "$sealed"
 
-key="zenro/$(hostname -s)/$(basename "$latest").gz.age"
+key="markhor/$(hostname -s)/$(basename "$latest").gz.age"
 sha="$(sha256sum "$sealed" | cut -d' ' -f1)"
 
 curl -sS --fail-with-body --max-time 300 --retry 3 --retry-all-errors \

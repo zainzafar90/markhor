@@ -27,7 +27,7 @@ pub(super) async fn fixture(root: &Path) -> (Checkpoints, ProjectStore, ProjectI
     );
     std::fs::write(repo.join("file.txt"), "checkpoint bytes").unwrap();
 
-    let database = Store::open(&root.join("zenro.sqlite3")).await.unwrap();
+    let database = Store::open(&root.join("markhor.sqlite3")).await.unwrap();
     let project = ProjectId::new_v7();
     let path = repo.to_str().unwrap().to_owned();
 

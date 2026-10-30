@@ -1,6 +1,6 @@
 # Android shell
 
-Tauri 2 shell, bundle id `local.zenro.mobile`, min SDK 24. It opens the same pair page and paired-server page as iOS. `gen/android` is generated and git-ignored; `cargo tauri android init` recreates it.
+Tauri 2 shell, bundle id `local.markhor.mobile`, min SDK 24. It opens the same pair page and paired-server page as iOS. `gen/android` is generated and git-ignored; `cargo tauri android init` recreates it.
 
 ## Toolchain (one time)
 
@@ -19,7 +19,7 @@ cd apps/desktop/src-tauri
 cargo tauri android init --ci
 cargo tauri android build --debug --apk -t aarch64   # x86_64 for an Intel emulator
 adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
-adb shell am start -n local.zenro.mobile/.MainActivity
+adb shell am start -n local.markhor.mobile/.MainActivity
 ```
 
 Debug builds allow `http` to loopback only. For a local server: `adb reverse tcp:<port> tcp:<port>`, then pair with `markhor://pair?...` using `127.0.0.1:<port>`. Release builds need `https`.

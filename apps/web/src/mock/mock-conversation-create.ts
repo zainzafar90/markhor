@@ -23,7 +23,7 @@ function cwdFor(body: CreateConversation, placement: Placement): string {
   }
 
   return body.mode === "worktree"
-    ? `${project.path}/.zenro-worktrees/${body.conversation_id}`
+    ? `${project.path}/.markhor-worktrees/${body.conversation_id}`
     : project.path;
 }
 

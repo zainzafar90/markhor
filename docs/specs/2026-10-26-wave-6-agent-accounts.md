@@ -1,11 +1,11 @@
 # Wave 6: Multiple accounts per agent
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416. Nothing was run live.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416. Nothing was run live.
 No credential file or Keychain item was opened.
 
 ## Goal
 Use two or more logins of one agent on one machine (for example a work and a personal Claude plan) and pick one per
-chat. When one account hits its limit, carry on with another in one tap. Zenro never reads, copies, moves or writes a
+chat. When one account hits its limit, carry on with another in one tap. Markhor never reads, copies, moves or writes a
 credential: each account is its own agent config folder, and the agent's own login fills it.
 
 Depends on: wave 5 [CLI management](2026-10-26-wave-5-cli-management.md) (owner of sign-in through the CLI's login in
@@ -17,7 +17,7 @@ account change mid-chat is a continue).
 
 B1 (Must). An account is: agent, a label ("Work"), and a config folder on that machine. The Default account is the
 agent exactly as today, with no override, so nothing changes for anyone who adds no account. Extra accounts get a
-folder Zenro creates under its data dir (`accounts/<agent>/<id>/`), or a folder the user already has.
+folder Markhor creates under its data dir (`accounts/<agent>/<id>/`), or a folder the user already has.
 Source: T3 "provider instances" with a home per instance (`t3code/packages/contracts/src/providerInstance.ts:22-83`;
 `settings.ts:596-632,672-680`).
 
@@ -46,7 +46,7 @@ B5 (Must). Usage limits are kept per account: the usage page and the limit chip 
 14:00". A run that ends on a limit shows "Limit reached on Work · resets 14:00", with "Continue on Personal" when
 another signed-in account of that agent exists.
 Source: Zeron detects limits by error text (`comet/crates/proto/src/run_errors.rs:48-82`) and offers only "Log in".
-Zenro keys limits by agent today (`crates/contract/src/usage-limits.rs:22-28`).
+Markhor keys limits by agent today (`crates/contract/src/usage-limits.rs:22-28`).
 
 B6 (Must). Adding, renaming or signing out an account never touches running chats. A parked warm process belongs to
 its account and is released if that account is signed out. Removing an account that has chats is refused ("4 chats
@@ -70,7 +70,7 @@ Codex accounts through a shadow home (T3 symlinks all but `auth.json` and `model
 `t3code/apps/server/src/provider/Drivers/CodexHomeLayout.ts:31`). OpenCode accounts. Linking the user's Claude
 settings into account folders (open question).
 
-## Zenro today
+## Markhor today
 - Agents run with the server's environment. The Claude adapter reads `CLAUDE_CONFIG_DIR` only to find transcripts
   (`crates/adapter-claude/src/adapter-build.rs:17`, `transcript.rs:13-24`); Codex reads `CODEX_HOME` for sessions
   (`crates/adapter-codex/src/session-store.rs:12,37`); pi has `PI_CODING_AGENT_DIR` (`crates/adapter-pi/src/session-file.rs:7-8`).
@@ -107,7 +107,7 @@ settings into account folders (open question).
 
 ## Left out on purpose
 Zeron's slot swap, its own OAuth and usage endpoints (`agent_accounts.rs:121-135`), T3's managed ChatGPT OAuth and
-token broker (`CodexManagedRuntime.ts:22-136`). Each needs Zenro to hold credentials.
+token broker (`CodexManagedRuntime.ts:22-136`). Each needs Markhor to hold credentials.
 
 ## Hard constraints
 - Never read, copy, move, log or store a credential or token (AGENTS.md). The Default account is unchanged behaviour.
@@ -122,7 +122,7 @@ token broker (`CodexManagedRuntime.ts:22-136`). Each needs Zenro to hold credent
 - [ ] Changing a chat's account switches in the same chat with a divider and a fresh seeded session (B4).
 - [ ] Limits show per account; "Continue on Personal" appears on a limit end (B5).
 - [ ] Sign-out or remove never touches running chats; remove with chats is refused (B6).
-- [ ] A test asserts no Zenro code path opens a file named `.credentials.json` or `auth.json`.
+- [ ] A test asserts no Markhor code path opens a file named `.credentials.json` or `auth.json`.
 
 ## Not verified
 - That `claude auth status --json`, `codex login status` and `pi auth check` honour the folder variable. No live run.

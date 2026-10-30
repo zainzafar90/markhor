@@ -1,6 +1,6 @@
-# Zenro wave 1 runtime
+# Markhor wave 1 runtime
 
-Status: **draft**, the second half of the [wave 1 contract](2026-10-24-zenro-contract-design.md).
+Status: **draft**, the second half of the [wave 1 contract](2026-10-24-markhor-contract-design.md).
 Same status, owners and rules.
 
 ## Adapter boundary (Rust trait in `crates/contract`)
@@ -43,7 +43,7 @@ The event channel delivers events in order and ends with exactly one `Ended { st
 
 ## Access
 
-`zenro serve` binds `127.0.0.1:7420` by default; `--bind` picks another address (for example a Tailscale IP).
+`markhor serve` binds `127.0.0.1:7420` by default; `--bind` picks another address (for example a Tailscale IP).
 There's no public port in wave 1. The binary also serves the built web UI, so the browser stays on one origin.
 CORS is only for an exact list of dev origins (Vite).
 

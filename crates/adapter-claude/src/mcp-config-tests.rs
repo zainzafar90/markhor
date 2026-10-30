@@ -20,7 +20,7 @@ fn the_config_file_is_private_and_holds_the_token_and_the_url() {
     let mode = |path: &Path| path.metadata().unwrap().permissions().mode() & 0o777;
     let text = std::fs::read_to_string(file.path()).unwrap();
     let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
-    let server = &parsed["mcpServers"]["zenro"];
+    let server = &parsed["mcpServers"]["markhor"];
 
     assert_eq!(mode(&file.path()), 0o600);
     assert_eq!(mode(file.path().parent().unwrap()), 0o700);
@@ -57,7 +57,7 @@ fn only_read_tools_are_pre_allowed() {
     let args = mcp_args(Path::new("/x/mcp.json"), &attach());
 
     assert_eq!(args[2], "--allowedTools");
-    assert_eq!(args[3], "mcp__zenro__whoami,mcp__zenro__list_chats");
+    assert_eq!(args[3], "mcp__markhor__whoami,mcp__markhor__list_chats");
 }
 
 #[test]

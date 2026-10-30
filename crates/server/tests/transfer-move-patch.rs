@@ -53,7 +53,7 @@ async fn a_patch_that_creates_a_symlink_is_refused_and_leaves_nothing_on_the_tar
     let done = wait_move(&hub, transfer, &["committed", "failed"]).await;
     let leftovers = world
         .mac_repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .read_dir()
         .map(|dir| dir.count())
         .unwrap_or(0);

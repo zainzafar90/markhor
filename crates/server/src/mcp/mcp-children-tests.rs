@@ -11,7 +11,7 @@ fn chat(byte: u8) -> ConversationId {
 
 fn conn() -> (Connection, tempfile::TempDir) {
     let dir = tempfile::tempdir().unwrap();
-    let (conn, _) = open_writer(&dir.path().join("zenro.sqlite3")).unwrap();
+    let (conn, _) = open_writer(&dir.path().join("markhor.sqlite3")).unwrap();
 
     (conn, dir)
 }

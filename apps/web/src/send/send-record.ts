@@ -19,7 +19,7 @@ export type StoredSend =
   | { kind: "valid"; storageKey: string; environmentId: string; record: SendRecord }
   | { kind: "broken"; storageKey: string; raw: string; reason: string };
 
-const PREFIX = "zenro.send.v1:";
+const PREFIX = "markhor.send.v1:";
 
 export function sendStorageKey(environmentId: string, commandId: string): string {
   return sends.key(environmentId, commandId);

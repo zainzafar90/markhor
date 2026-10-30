@@ -1,11 +1,11 @@
 {
   "coordinator_pid": 19482,
   "fixture_pid": 19494,
-  "fixture_executable": "/Users/zainzafar/projects/fun/zenro/crates/intake/target/debug/examples/browser_fixture",
+  "fixture_executable": "crates/intake/target/debug/examples/browser_fixture",
   "fixture_sha256": "061ca3278e2a102a0af76c4a591c7da6bcb2e9b55c6317d539eabb10d6766c0c",
   "source_commit": "60e987577bca301fa6d16fff8599f892820e2135",
   "ui_origin": "http://127.0.0.1:4173",
-  "static_dist": "/Users/zainzafar/projects/fun/zenro/apps/web/dist",
+  "static_dist": "apps/web/dist",
   "test_namespace": "http://localhost:7411|conv-browser",
   "environment_keys": [
     "HOME",

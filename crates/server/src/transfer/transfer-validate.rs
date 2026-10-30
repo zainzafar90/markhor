@@ -136,7 +136,7 @@ mod tests {
 
     #[test]
     fn a_hostile_branch_or_commit_never_reaches_a_git_argument() {
-        for branch in ["feat/parser", "zenro/0123456789ab", "release-1.2"] {
+        for branch in ["feat/parser", "markhor/0123456789ab", "release-1.2"] {
             assert!(validate_branch(branch).is_ok(), "{branch}");
         }
 

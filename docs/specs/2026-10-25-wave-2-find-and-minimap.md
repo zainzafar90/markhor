@@ -1,6 +1,6 @@
 # Wave 2: Find in chat and timeline minimap
 
-2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @999cb85.
+2026-10-25. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @999cb85.
 
 ## Goal
 Cmd+F inside the open chat finds every match in the whole history, even rows that are not on screen, and steps through them. A thin strip beside the transcript shows the chat's turns and jumps to one on click.
@@ -9,34 +9,34 @@ Cmd+F inside the open chat finds every match in the whole history, even rows tha
 
 ### Find
 B1 (Must). Cmd+F (Ctrl+F elsewhere) opens a find bar in the open chat and takes focus. It replaces the browser's own find while a chat is open. Esc closes it and returns focus to the composer. A second Cmd+F selects the text in the bar.
-Source: T3 has command `chat.find` (`t3code/packages/contracts/src/keybindings.ts:105`) and a palette action "Find in current thread" (`t3code/apps/web/src/components/CommandPalette.tsx:1258-1268`, `:2414`). Zeron: not found in code (its Cmd+F at `comet/crates/ui/src/pickers.rs:9850` is the picker). Zenro: none.
+Source: T3 has command `chat.find` (`t3code/packages/contracts/src/keybindings.ts:105`) and a palette action "Find in current thread" (`t3code/apps/web/src/components/CommandPalette.tsx:1258-1268`, `:2414`). Zeron: not found in code (its Cmd+F at `comet/crates/ui/src/pickers.rs:9850` is the picker). Markhor: none.
 
 B2 (Must). The bar shows "3/17" (current/total) and "0/0" when nothing matches. Enter or the next button goes to the next match, Shift+Enter or prev goes back. Both wrap around.
 Source: `t3code/apps/web/src/components/chat/threadFind.ts:13-25` (step with wrap, "n/total").
 
 B3 (Must). Search covers the whole chat, not only the loaded rows. A match in a row that is not loaded makes the transcript load around it and scroll to it. This is the main reason the browser's Cmd+F is not enough.
-Source: T3 does it on the server: `OrchestrationV2SearchThreadInput` has thread id, query (max 200), index and a start position (`t3code/packages/contracts/src/orchestrationV2.ts:3700-3716`). Zenro already has jump-to-block: `apps/web/src/transcript/transcript-store.ts:150-158`, `transcript-phase.ts:16-19`.
+Source: T3 does it on the server: `OrchestrationV2SearchThreadInput` has thread id, query (max 200), index and a start position (`t3code/packages/contracts/src/orchestrationV2.ts:3700-3716`). Markhor already has jump-to-block: `apps/web/src/transcript/transcript-store.ts:150-158`, `transcript-phase.ts:16-19`.
 
 B4 (Must). Matches are highlighted in every visible row; the current match has a stronger highlight and is centred in view. Highlight must not change text, layout or selection.
 Source: `t3code/apps/web/src/components/chat/threadFindHighlights.ts:17-45` (DOM Ranges per match).
 
 B5 (Must). A match inside a folded tool group opens that group, then scrolls to the match. Moving on does not close it again (the group stays open, like a user click).
-Source: `t3code/apps/web/src/components/chat/threadFindHighlights.ts:77-100` (reveals hidden folds). Zenro folds: `apps/web/src/transcript/tool-group.tsx:16-17,39-52` (an `openGroups` set that survives scroll-out).
+Source: `t3code/apps/web/src/components/chat/threadFindHighlights.ts:77-100` (reveals hidden folds). Markhor folds: `apps/web/src/transcript/tool-group.tsx:16-17,39-52` (an `openGroups` set that survives scroll-out).
 
 B6 (Must). Matches are in order of position in the chat, top to bottom. Next from the start goes to the first match at or after the viewport, not always to number 1.
-Source: T3 passes a start position (`t3code/packages/contracts/src/orchestrationV2.ts:3712-3714`, `t3code/apps/web/src/components/chat/threadFind.ts:3`). Zenro: the server FTS list is newest first (`crates/server/src/search/search-read.rs:12`); find needs oldest-first order and a count.
+Source: T3 passes a start position (`t3code/packages/contracts/src/orchestrationV2.ts:3712-3714`, `t3code/apps/web/src/components/chat/threadFind.ts:3`). Markhor: the server FTS list is newest first (`crates/server/src/search/search-read.rs:12`); find needs oldest-first order and a count.
 
 B7 (Must). While the agent streams, the find keeps working: new text that matches adds to the total, the current match does not jump away, and the view does not scroll by itself because of find. Follow-the-bottom rules from the transcript still apply when the bar is closed.
-Source: T3 re-scans on DOM changes (`t3code/apps/web/src/components/chat/threadFindHighlights.ts:100-110`, `affectsSearchableText`). Zenro scroll rules: `docs/perf/2026-10-25-full.md` S8 (docs).
+Source: T3 re-scans on DOM changes (`t3code/apps/web/src/components/chat/threadFindHighlights.ts:100-110`, `affectsSearchableText`). Markhor scroll rules: `docs/perf/2026-10-25-full.md` S8 (docs).
 
 B8 (Should). Matching ignores case. A bar query is plain text, never a pattern. Spaces between words mean the words appear next to each other in that order (a phrase), unlike the palette's prefix-AND match.
-Source: Zenro palette match is word-prefix AND (`crates/server/src/search/search-query.rs:42-48`). Phrase vs. prefix is a Zenro choice.
+Source: Markhor palette match is word-prefix AND (`crates/server/src/search/search-query.rs:42-48`). Phrase vs. prefix is a Markhor choice.
 
 B9 (Should). Find searches what the user can read: user text, assistant text, and tool input/output. Thinking text and hidden metadata are not searched unless shown.
-Source: Zenro index covers `user_text`, `assistant_text`, `tool` (`crates/server/src/store/store-schema.rs:137-145`).
+Source: Markhor index covers `user_text`, `assistant_text`, `tool` (`crates/server/src/store/store-schema.rs:137-145`).
 
 B10 (Should). Switching chat closes the bar and clears highlights. Returning to a chat does not restore the old query.
-Source: Zenro; neither reference does more (not found in code).
+Source: Markhor; neither reference does more (not found in code).
 
 B11 (Later). Whole-word and case-sensitive toggles. Find across all chats stays in the palette.
 
@@ -54,20 +54,20 @@ B15 (Must). In a chat with 50,000 messages the strip stays readable: marks are g
 Source: bug `pingdotgg/t3code#16248` (marks merge in very long chats).
 
 B16 (Should). When find is open, matches show as small ticks on the strip, so the user sees where in the chat they are. The current match tick is distinct.
-Source: Zenro; neither reference does this (not found in code).
+Source: Markhor; neither reference does this (not found in code).
 
 B17 (Should). A setting turns the strip off. It is off-pointer-safe: it does not sit over text or catch drags that start in the transcript.
 Source: `pingdotgg/t3code#17735` (easy to click by accident, cannot be turned off), `#16447` (preview covers text and blocks selection).
 
 B18 (Should). Streaming adds a mark when a new user turn is sent, nothing else. The strip does not re-render per token.
-Source: Zenro; see budget. T3 re-renders the whole timeline per update: `pingdotgg/t3code#24120`.
+Source: Markhor; see budget. T3 re-renders the whole timeline per update: `pingdotgg/t3code#24120`.
 
 B19 (Later). Marks for plan, error and approval events, in a different shade.
 
-## Zenro today
+## Markhor today
 - Virtualised transcript: only visible rows plus overscan 6 are in the DOM (`apps/web/src/transcript/use-transcript-scroll.ts:67-73`). Browser Cmd+F misses everything else. Pages load in 100-block chunks, 50,000 messages seeded in bench (`docs/perf/2026-10-25-full.md`, docs).
 - Jump exists: `jumpTo({blockId, ordinal})` loads a page around the target (`transcript-store.ts:150-158`, `JUMP_AFTER = 50` in `transcript-phase.ts:19`).
-- Server search exists for the palette: FTS5 over user, assistant and tool blocks, prefix match, query up to 200 chars, limit 50, newest first, optional chat filter (`crates/server/src/search/search-query.rs:5-7`, `search-read.rs:12-17`, client `apps/web/src/api/zenro-api.ts:72`).
+- Server search exists for the palette: FTS5 over user, assistant and tool blocks, prefix match, query up to 200 chars, limit 50, newest first, optional chat filter (`crates/server/src/search/search-query.rs:5-7`, `search-read.rs:12-17`, client `apps/web/src/api/markhor-api.ts:72`).
 - Highlight helper for snippets: `apps/web/src/search/search-highlight.ts`.
 - Tool groups fold and remember open state in a module set (`tool-group.tsx:16-17`).
 - Missing: a find bar, a keybinding, an in-chat match list with order and count, DOM highlighting, auto-open of folds, and any minimap. The server cannot return "all matches in this chat, oldest first, with total" (cap is 50, newest first).
@@ -101,7 +101,7 @@ Existing gates stay unchanged (S1 warm switch p95 17.8 ms, S2 scroll 60 FPS and 
 
 ## Their bugs to avoid
 - `pingdotgg/t3code#10159`: in-thread find was marked done once, but the patch (#1501) was never merged. Lesson: a checklist item needs a test that opens the bar, not a closed issue.
-- `pingdotgg/t3code#22952`: Cmd+F does nothing in T3's embedded browser. Lesson: the key must work in every Zenro shell (Mac Chrome, WebKit, desktop wrapper).
+- `pingdotgg/t3code#22952`: Cmd+F does nothing in T3's embedded browser. Lesson: the key must work in every Markhor shell (Mac Chrome, WebKit, desktop wrapper).
 - `pingdotgg/t3code#16248`: minimap becomes a solid bar in long chats. Lesson: B15.
 - `pingdotgg/t3code#17735`, `#16447`: minimap is easy to click by accident, cannot be turned off, preview blocks text selection. Lesson: B17.
 - `pingdotgg/t3code#24120`: streaming rebuilds the whole timeline about 20 times a second. Lesson: find and strip must not subscribe to every token (B7, B18).
@@ -142,5 +142,5 @@ Existing gates stay unchanged (S1 warm switch p95 17.8 ms, S2 scroll 60 FPS and 
 - How T3 sizes marks in long chats (cap logic in `resolveTimelineMinimapHeightStyle` not read).
 - Zeron issues, and any Zeron in-chat find: GitHub access failed and nothing found in code; Zeron may have find outside the files searched.
 - T3 issue bodies were skimmed only for the first lines; #10159 and #13706 details are from titles.
-- S13 and S14 targets are proposals; no run has measured find or the strip on Zenro. Phone (iPhone Safari) numbers need a device run, the bench is desktop Chromium only.
+- S13 and S14 targets are proposals; no run has measured find or the strip on Markhor. Phone (iPhone Safari) numbers need a device run, the bench is desktop Chromium only.
 - That the 5,000-hit word and 6 px grouping are the right test values; they are picked, not measured.

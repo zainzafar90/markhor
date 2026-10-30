@@ -18,10 +18,10 @@ reported ChatGPT, fixed harmless no-tool prompt, fresh empty isolated cwd.
 | Native turn ID in stdout | Not emitted; unavailable, not synthesized from stderr |
 | Native item ID | `item_0` |
 | Structured sequence | thread.started → turn.started → item.completed(agent_message) → turn.completed |
-| Exact reply | `ZENRO_OK` |
+| Exact reply | `MARKHOR_OK` |
 | Native exit / duration | 0 /10,131.266ms |
 | Tool / parse observations | No tool items;0 malformed JSON records |
-| Cwd | `/tmp/zenro-native-probe.mje0dmu5`; empty before and after |
+| Cwd | `/tmp/markhor-native-probe.mje0dmu5`; empty before and after |
 | Owned process group | PID/PGID91437; group cleanup verified by harness |
 | Native invocations / retries | 1 /0 wrapper retries |
 | Native usage | input 31,904; output 7; cached/cache-write/reasoning-output0, as reported by CLI |
@@ -33,8 +33,8 @@ python3 integration/native-probe/codex-probe.py --run-live --out agent-workspace
 ```
 
 The harness launched `codex exec --json --skip-git-repo-check --cd <isolated cwd>`
-with exactly: `Reply with exactly ZENRO_OK. Do not use tools or read/write files.`
-No stdin content, Zenro/private project files, model/auth/billing/security override
+with exactly: `Reply with exactly MARKHOR_OK. Do not use tools or read/write files.`
+No stdin content, Markhor/private project files, model/auth/billing/security override
 or credential material was supplied. Native global config/instructions/plugins/MCP
 metadata were inherited. Thus **not** an empty-context/token-cost measurement.
 No provider or model was selected by the wrapper, and no billing switch occurred;

@@ -35,7 +35,7 @@ function seedReusable(api: MockApi, place: SeedPlacement): void {
   backdateChat(api, chat, 6).archivedAt = daysAgoIso(6);
   Object.assign(worktree, {
     state: "abandoned",
-    branch: "zenro/login-rate-limit",
+    branch: "markhor/login-rate-limit",
     created_at: daysAgoIso(7),
     sizeBytes: 640 * MB,
   });
@@ -48,7 +48,7 @@ function seedStale(api: MockApi, place: SeedPlacement): void {
   backdateChat(api, chat, 34).archivedAt = daysAgoIso(33);
   Object.assign(worktreeOf(api, chat), {
     state: "abandoned",
-    branch: "zenro/parser-refactor",
+    branch: "markhor/parser-refactor",
     created_at: daysAgoIso(36),
     sizeBytes: 2300 * MB,
   });

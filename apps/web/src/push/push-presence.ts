@@ -1,8 +1,5 @@
 /* must equal OPEN_CHAT_MESSAGE in push-click-route.ts */
-export const OPEN_CHAT_MESSAGE = "zenro.open-chat";
-
-/* a renamed build may send this spelling */
-const ALSO_OPEN_CHAT_MESSAGE = "markhor.open-chat";
+export const OPEN_CHAT_MESSAGE = "markhor.open-chat";
 
 /* below the server's 75s presence expiry */
 export const BEAT_MS = 30_000;
@@ -21,7 +18,7 @@ export function openChatRequest(data: unknown): string | null {
     return null;
   }
 
-  if (!("type" in data) || (data.type !== OPEN_CHAT_MESSAGE && data.type !== ALSO_OPEN_CHAT_MESSAGE) || !("conversationId" in data)) {
+  if (!("type" in data) || data.type !== OPEN_CHAT_MESSAGE || !("conversationId" in data)) {
     return null;
   }
 

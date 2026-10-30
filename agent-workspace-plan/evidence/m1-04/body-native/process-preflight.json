@@ -3,9 +3,9 @@
   "records": [
     {
       "pid": 53558,
-      "cwd_within_zenro": false,
-      "cwd": "[outside Zenro omitted]"
+      "cwd_within_markhor": false,
+      "cwd": "[outside Markhor omitted]"
     }
   ],
-  "no_Zenro_writer": true
+  "no_Markhor_writer": true
 }

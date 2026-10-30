@@ -437,7 +437,7 @@
             "evidence/m0-01/capabilities.md",
             "evidence/m0-01/schema-pins.json"
           ],
-          "limit": "delivery steer/queue exists but no expected active-turn ID; Zenro stale-target semantics unproven."
+          "limit": "delivery steer/queue exists but no expected active-turn ID; Markhor stale-target semantics unproven."
         },
         "native_history_query": {
           "documented": true,

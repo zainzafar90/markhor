@@ -195,7 +195,7 @@ Verdicts: FIXED, OPEN (still open), GONE, UNSURE. Line numbers are today's.
 | Layout parity | Width-only resize starts redundant scroll commands (P3) | OPEN | web/transcript/use-transcript-scroll.ts:178-184 |
 | Phone push (L138) | Lost "away" report; tabs overwrite presence | OPEN | row text; web/push/push-presence.ts, needs contract change |
 | Tauri shell (L136) | Keychain token mode off | OPEN (owner OK) | desk/shell/shell-state.rs:69, desktop-settings.rs:77 |
-| Tauri shell | No `zenro://pair` link | OPEN | desk/shell/deep-link.rs:17-30 (chat only) |
+| Tauri shell | No `markhor://pair` link | OPEN | desk/shell/deep-link.rs:17-30 (chat only) |
 | Tauri shell | Menu bar follows only the window's server | OPEN | desk/tracker/event-follow.rs:58-68 (one origin) |
 | Tauri shell | Probe parses with strict contract types (newer enum = "another service") | OPEN | desk/server/server-probe.rs:46 |
 | Tauri shell | Held ⌘W can close several windows (P3) | OPEN | desk/window/app-menu.rs:83 (predefined close, no repeat guard) |

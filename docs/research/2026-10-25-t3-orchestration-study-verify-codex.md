@@ -6,7 +6,7 @@ Citation notation:
 
 - **O**: T3 `65731f986ba2175063b0182deb6a143f8f323b74`, `/Users/zainzafar/practice/t3code`.
 - **N**: T3 `e9d61252f6fd8369b80fe8f7e07209cbbb7221d9`, `/Users/zainzafar/explore/t3code`.
-- **Z**: Zenro `4845d2b77075cb790ee48f9910817ab974c514c8`.
+- **Z**: Markhor `4845d2b77075cb790ee48f9910817ab974c514c8`.
 - **D**: study line; **A**: appendix line.
 - T3 path abbreviations: **S** = `apps/server/src/orchestration-v2`, **W** = `apps/web/src`, **C** = `packages/contracts/src`, **P** = `packages/provider-core/src/server`, **M** = `apps/server/src/mcp`.
 
@@ -125,13 +125,13 @@ Citation notation:
 | D111–112; D126: retry without `clientRequestId` generates another key and can duplicate children | **CONFIRMED:** `M/OrchestratorMcpService.ts:1003–1006`; command-derived child creation. Duplicate creation is possible, not inevitable for every failed request. | **CONFIRMED:** key generation `:1467–1468`; delegation `:2120` onward. |
 | D126: delegation supports blocking waits | **CONFIRMED:** `M/OrchestratorMcpService.ts:1427–1438`. The citation `:1407` alone identifies wake policy, not the wait. | **CONFIRMED:** `:2248–2257`; default/max remain 10/60 minutes at `:115–116`. |
 
-**Zenro claims**
+**Markhor claims**
 
 | Document claim | Verdict and evidence in Z |
 |---|---|
 | D132: chat harness is NOT NULL and checked | **CONFIRMED:** `crates/server/src/store/store-schema.rs:30–44`. Current allowed values also include Pi and fake. |
 | D132: “nothing changes” a chat’s harness | **CONFIRMED for runtime operations; WRONG if literal across all code.** Migration code assigns it: `crates/server/src/store/store-migrate.rs:19–22`. No runtime harness-changing endpoint/path was found. |
-| D133–134: Phase 5 excludes provider switching inside a chat | **CONFIRMED:** `docs/superpowers/specs/2026-10-25-zenro-phase5-delegation-design.md:21–24`; existing v2 contract also states harness immutability at `2026-10-24-zenro-contract-v2-design.md:21`. |
+| D133–134: Phase 5 excludes provider switching inside a chat | **CONFIRMED:** `docs/superpowers/specs/2026-10-25-markhor-phase5-delegation-design.md:21–24`; existing v2 contract also states harness immutability at `2026-10-24-markhor-contract-v2-design.md:21`. |
 | D135: default model can change while work exists | **CONFIRMED**, subject to validation and settings-revision conflict handling: `crates/server/src/conversation/conversation-settings.rs:83–140`. There is no idle-only guard. |
 | D136: requested model/default selection freezes into the command receipt | **CONFIRMED:** `crates/server/src/command/command-submit.rs:128–135`; immutable receipt triggers `store-schema.rs:66–69`. This freezes a selection string; a native “default” alias is not a frozen resolved model identity. |
 | D137: `uncached_reread` is set “after the first turn” | **WRONG in exact semantics.** It is `!replayed && stored.started`; `started` means `resume_session_id IS NOT NULL`, not “one turn completed.” It can apply to a changed subagent setting too. `conversation-settings.rs:136,143–148`. |
@@ -214,9 +214,9 @@ All stated creation dates and open/closed states in the appendix’s issue table
 
 | Design assertion | Verdict and evidence |
 |---|---|
-| D147–150: retaining chat defaults and frozen command selections preserves current Zenro behavior | **CONFIRMED**, with the native-default alias qualification above. Receipt creation is `Z command-submit.rs:128–135`; model change does not rewrite accepted receipts. |
+| D147–150: retaining chat defaults and frozen command selections preserves current Markhor behavior | **CONFIRMED**, with the native-default alias qualification above. Receipt creation is `Z command-submit.rs:128–135`; model change does not rewrite accepted receipts. |
 | D148: `uncached_reread` reliably means the next turn will incur an uncached reread | **UNVERIFIABLE.** It is a server-generated advisory based on settings change/session existence, not measured cache telemetry. `Z conversation-settings.rs:136,147`. |
-| D148–149: displaying a queued selection prevents silent use of an older model | **CONFIRMED only as a visibility improvement.** It does not change which model executes or prevent an automatic run overwriting a thread default. Zenro currently freezes the receipt without that T3 write-back pattern. |
+| D148–149: displaying a queued selection prevents silent use of an older model | **CONFIRMED only as a visibility improvement.** It does not change which model executes or prevent an automatic run overwriting a thread default. Markhor currently freezes the receipt without that T3 write-back pattern. |
 | D152: “Continue in” needs no schema change | **WRONG as a blanket claim.** Keeping the harness immutable needs no change, but durable continuation links, source retirement and the stated “link columns” at D174 require persisted representation/contract decisions. Existing archive does not enforce retirement. |
 | D153: idle plus empty queue prevents killing a running source turn | **CONFIRMED only if enforced atomically at server intake**, including dispatching/unknown/recovering states. A UI idle check alone does not establish this. |
 | D155–157: 24k whole-message characters always fit a fresh target | **WRONG.** A character cap is not a token/window bound, native instructions/tool schemas already consume space, and original/recent individual messages may exceed the cap. Even T3’s fresh-target budget still subtracts current input and reserves space: `N P/handoffBudget.ts:107–124`. |
@@ -234,7 +234,7 @@ The central choice—**one native agent per chat, explicit editable continuation
 | Proposal | Does it avoid the stated quirk? | Required correction |
 |---|---|---|
 | Show a model-change notice | **Partly.** It improves disclosure; it cannot predict an actual cache miss. | Say the model changed and cost/context reuse may differ. Do not present `uncached_reread` as measured billing truth. |
-| Show each queued command’s frozen model | **Yes for visibility.** This is compatible with Zenro’s current receipt semantics. | Preserve the distinction between requested selection, native default alias and actual reported run model. Do not copy T3’s queued-run write-back into chat defaults. |
+| Show each queued command’s frozen model | **Yes for visibility.** This is compatible with Markhor’s current receipt semantics. | Preserve the distinction between requested selection, native default alias and actual reported run model. Do not copy T3’s queued-run write-back into chat defaults. |
 | Add effort selection | **Yes, if frozen and applied consistently.** | Extend validation, receipt snapshots, fingerprints, golden contracts and adapter application together. Catalog availability alone is insufficient. |
 | Permit continuation only while idle | **Yes for avoiding a deliberate mid-turn detach, conditionally.** | Check and reserve the source in one server operation against competing sends, queue claims and recovery. Treat unknown outcomes as unresolved. |
 | Build a bounded journal brief without tool/reasoning bodies | **Yes for avoiding T3’s oversized-command serialization path.** | Query only needed text, bound all added material, state omissions, preserve chronology and label failed/partial work. A whole-item cap cannot guarantee the first or newest message is retained. |
@@ -245,13 +245,13 @@ The central choice—**one native agent per chat, explicit editable continuation
 | Always start fresh when switching back | **Yes for stale-target resumption and delta-tracking bugs.** | Explicitly accept loss of native memory and cache reuse. Keep a source link/export so omitted context remains recoverable. |
 | Require durable caller keys and cap delegation | **Yes, but these are already Phase 5 requirements.** | Retain the existing scoped key/input-hash and transactional report requirements. A key alone does not ensure child/result delivery after crashes. |
 | Stop children when parent is archived | **Potentially, with lifecycle work.** | Define queued, running, approval-blocked and unknown outcomes; cancel durably and report results. This changes current archive behavior and needs explicit semantics. |
-| Drop restart auto-continuation | **Yes for automatic re-prompt storms.** | Preserve Zenro’s existing unknown-outcome reconciliation and explicit user recovery. Removing automatic retry must not strand accepted work silently. |
+| Drop restart auto-continuation | **Yes for automatic re-prompt storms.** | Preserve Markhor’s existing unknown-outcome reconciliation and explicit user recovery. Removing automatic retry must not strand accepted work silently. |
 
 The most important missing or misrepresented parts of T3’s approach are:
 
 1. **Its delivery ledger addresses duplicate/uncertain external writes.** The `pending` state can produce bad recovery, but deleting the ledger without deleting the external write would remove protection. Editable first-message continuation genuinely removes that particular write; chat creation and retirement still need durable retry semantics.
 
-2. **T3 already trims history rather than refusing whenever it is large.** It preserves intact selected items, counts omissions and provides retrieval pointers. The proposed brief should retain explicit omission and recovery affordances even if Zenro does not add MCP history tools.
+2. **T3 already trims history rather than refusing whenever it is large.** It preserves intact selected items, counts omissions and provides retrieval pointers. The proposed brief should retain explicit omission and recovery affordances even if Markhor does not add MCP history tools.
 
 3. **The two budgets serve different purposes.** Preparation bounds retained handoff material; delivery checks the actual target’s remaining allowance. Fresh sessions simplify the second problem but do not prove unlimited headroom.
 

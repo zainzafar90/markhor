@@ -46,7 +46,7 @@ pub struct Steering {
 
 /* deterministic, so a retried steer is one item */
 pub fn inbox_id(session: &str, command_id: &CommandId) -> String {
-    format!("msg_zenro_steer_{session}:{command_id}")
+    format!("msg_markhor_steer_{session}:{command_id}")
 }
 
 impl Steering {

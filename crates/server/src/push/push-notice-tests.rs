@@ -37,7 +37,7 @@ fn a_finished_failed_or_waiting_run_pushes_a_neutral_title_and_a_short_status() 
             conversation_id: id,
             title: "Markhor".to_owned(),
             body: "Finished".to_owned(),
-            tag: format!("zenro:{id}"),
+            tag: format!("markhor:{id}"),
         })
     );
     assert_eq!(body(&ended(RunEndStatus::Failed)).unwrap(), "Failed");

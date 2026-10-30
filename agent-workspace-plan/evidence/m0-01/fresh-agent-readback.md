@@ -8,11 +8,11 @@ check. It assessed the repository at the setup checkpoint before this packet.
 
 ## Exact task supplied
 
-> You are a fresh read-only coding agent for /Users/zainzafar/projects/fun/zenro. You have repository access and agent-workspace-plan/HANDOFF_TO_YELLOW.md. Read the repository's instructions and handoff, then return your readback: product constraints and exclusions, current repository/milestone/ticket/status, proposed versus proven decisions, unresolved integration/environment gates, and exact next bounded action. Do not modify files, run provider prompts, inspect credentials or perform any auth/security actions. Cite repository paths used and commands actually run; do not assume any test or application exists.
+> You are a fresh read-only coding agent for .. You have repository access and agent-workspace-plan/HANDOFF_TO_YELLOW.md. Read the repository's instructions and handoff, then return your readback: product constraints and exclusions, current repository/milestone/ticket/status, proposed versus proven decisions, unresolved integration/environment gates, and exact next bounded action. Do not modify files, run provider prompts, inspect credentials or perform any auth/security actions. Cite repository paths used and commands actually run; do not assume any test or application exists.
 
 ## Returned observations (condensed without changing disposition)
 
-- Selected Zenro repository, branch `chore/baseline-m0-01`, HEAD `8f7a031...`;
+- Selected Markhor repository, branch `chore/baseline-m0-01`, HEAD `8f7a031...`;
   distinguished audited starting HEAD `9e76bc4...` from actual current HEAD.
 - Preserved native Claude/Codex/OpenCode; no Pi runtime or replacement inference
   loop; T3 UX, Codex polish, long history, server queues, one execution owner,

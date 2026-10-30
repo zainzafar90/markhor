@@ -1,4 +1,4 @@
-const DOMAIN = new TextEncoder().encode("zenro-retry-failed");
+const DOMAIN = new TextEncoder().encode("markhor-retry-failed");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UUID_BYTES = 16;
 

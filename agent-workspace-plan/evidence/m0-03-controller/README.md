@@ -9,7 +9,7 @@ fixture work only. This does not complete M0-01, M0-03 or application acceptance
   `29d2f5a8970b90f6b4ab07d8256bff8e388a029e`: stdout approval identity,
   rejected approval bypass and complete dropped-ack plain/approval flows.
   [Regression evidence](regressions.md) records the twelve-test checkpoint.
-- Separate `zenro-fixture-controller` executable, versioned fixture state,
+- Separate `markhor-fixture-controller` executable, versioned fixture state,
   receive/persist controls and eight new subprocess tests. Find its checkpoint
   with `git log -1 --format=%H -- fixtures/fake-provider/src/controller`.
 - [Protocol and limits](../../../fixtures/fake-provider/controller-fixture.md),

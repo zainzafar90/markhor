@@ -45,7 +45,7 @@ test("the device record holds only a subscription id and starts off", () => {
   assert.equal(readPushRecord(storage), null);
   assert.equal(savePushRecord(storage, id), true);
   assert.equal(readPushRecord(storage), id);
-  storage.setItem("zenro.push.subscription", "junk");
+  storage.setItem("markhor.push.subscription", "junk");
   assert.equal(readPushRecord(storage), null);
   assert.equal(savePushRecord(storage, null), true);
   assert.equal(savePushRecord(null, id), false);

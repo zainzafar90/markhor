@@ -65,5 +65,5 @@ and the counter read independently after child exit. Both checks passed.
   [barriers](ack-gap-seed42.barriers.txt) end after the synced effect, exit 86/count 1.
 
 Independent review was read-only and included a separate counter/process review.
-No reviewed reference tests were executed; these commands run Zenro's new fixture
+No reviewed reference tests were executed; these commands run Markhor's new fixture
 self-tests only. Full T06/T14/T19 remain `not_run`; T01 remains blocked.

@@ -34,7 +34,7 @@ function listedCount(reply: unknown): number {
 
 /* the edge allows 120 writes a minute, so copy one real chat row */
 function cloneChats(dataDir: string, template: string): void {
-  const db = new DatabaseSync(join(dataDir, "zenro.sqlite3"));
+  const db = new DatabaseSync(join(dataDir, "markhor.sqlite3"));
   const columns = db
     .prepare("SELECT name FROM pragma_table_info('conversations')")
     .all()

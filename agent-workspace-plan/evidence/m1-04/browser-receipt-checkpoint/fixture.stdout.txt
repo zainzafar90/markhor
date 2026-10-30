@@ -1,6 +1,6 @@
-zenro browser fixture (synthetic data, loopback only)
+markhor browser fixture (synthetic data, loopback only)
   environment  env-browser-fixture-1792799635-19494   (new for every run)
-  data dir     /Users/zainzafar/projects/fun/zenro/crates/intake/target/test-results/browser-fixture-1792799635-19494
+  data dir     crates/intake/target/test-results/browser-fixture-1792799635-19494
   API direct   http://127.0.0.1:7410
   fault proxy  http://127.0.0.1:7411   (point the web UI here)
   control page http://127.0.0.1:7412

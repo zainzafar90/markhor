@@ -71,7 +71,7 @@ changed in this pass.
 
 | Step | Command | Result |
 |---|---|---|
-| 1 | `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml` | **Exit 101**: a genuine compile error, E0716 (a temporary borrowed across `tokio::join!` in the new `cors_requests.rs`). Fixed by binding the requests first |
+| 1 | `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml` | **Exit 101**: a genuine compile error, E0716 (a temporary borrowed across `tokio::join!` in the new `cors_requests.rs`). Fixed by binding the requests first |
 | 2 | same | Exit 0, 43 passed (pre-format source) |
 | 3 | `CARGO_HOME=… cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings` | Exit 0 |
 | 4 | `cargo fmt …`, then `--check`, then Clippy, then test | fmt reformatted 3 new files. All exit 0; 43 passed |

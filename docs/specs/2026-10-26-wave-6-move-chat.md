@@ -1,6 +1,6 @@
 # Wave 6: Move a chat between machines
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416. Nothing was run live.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416. Nothing was run live.
 
 ## Goal
 Move an idle chat from the VPS to the Mac, or back, and keep working there: same history, same agent, the work's
@@ -17,7 +17,7 @@ B1 (Must). "Move to <machine>…" in the chat header menu and the palette. Targe
 hub reaches. The hub is the mover: it reads from the source and writes to the target, so the phone only sends one
 command and never carries the data. Without a hub (only direct pairings), the action is off with "Moving needs the
 hub. See docs/vps-operations.md".
-Source: Zenro's hub forwards to peers with a token each peer minted for it (`crates/server/src/peer/peer-store.rs:13-20`,
+Source: Markhor's hub forwards to peers with a token each peer minted for it (`crates/server/src/peer/peer-store.rs:13-20`,
 `peer-proxy.rs:40-89`); a peer holds no token for the hub, so the hub must drive. Zeron's re-home RPC is "tooling/seeds;
 device migration later" (`comet/crates/engine/src/rpc.rs:681-683`).
 
@@ -33,7 +33,7 @@ which breaks its rule "the space fixes their host device and base cwd" (`comet/c
 B3 (Must). The target folder:
 - The project is matched on the target by its git remote URL; if none matches, the move is refused with "Add this
   repo on <target> first" and an Add project button (clone stays local-only, `peer-route.rs:20`).
-- The chat lands in a new Zenro worktree on the target, on the chat's branch. Never the target's main checkout.
+- The chat lands in a new Markhor worktree on the target, on the chat's branch. Never the target's main checkout.
 - The branch must exist on the remote. If it has unpushed commits, the dry run offers "Push first" (git actions).
 - Uncommitted changes and untracked, non-ignored files (≤ 50 MiB, ≤ 5,000 files) are carried as a binary patch and
   applied in the new worktree. If the patch does not apply, the worktree is removed and the move fails cleanly.
@@ -56,11 +56,11 @@ Source: ENGINEERING.md (a timeout is an unknown outcome; every effect has a dura
 B6 (Must). Refused, with the reason, when: a run is active in the chat; the target is offline or asleep ("Mac is
 asleep; nothing was moved"); the target doesn't have the agent enabled or wave 5 reports it Signed out or Too old;
 the attachments or patch pass their caps; the chat is already moving.
-Source: Zenro's peer errors already say "offline or asleep; nothing was sent" (`crates/server/src/peer/peer-proxy.rs:142`).
+Source: Markhor's peer errors already say "offline or asleep; nothing was sent" (`crates/server/src/peer/peer-proxy.rs:142`).
 
 B7 (Must). Queued messages travel in order and arrive paused: "Queue paused: moved from VPS. Resume". They never
 run before the user looks.
-Source: Zenro `queue_paused_reason` (`crates/server/src/store/store-schema.rs:41`).
+Source: Markhor `queue_paused_reason` (`crates/server/src/store/store-schema.rs:41`).
 
 B8 (Should). "Move back" from the archived source re-runs the same flow in the other direction (new chat, new
 worktree), not an undo.
@@ -68,8 +68,8 @@ worktree), not an undo.
 B9 (Later). Moving the native session file with paths rewritten, so the agent resumes with full native state. It
 edits native session files, which AGENTS.md forbids without Zain's OK. Moving a running chat. Moving checkpoints.
 
-## Zenro today
-- Hub: `zenro peer add` stores peers in `peers.json` with a token the peer minted (`docs/vps-operations.md:12-13`).
+## Markhor today
+- Hub: `markhor peer add` stores peers in `peers.json` with a token the peer minted (`docs/vps-operations.md:12-13`).
   The hub forwards an allowlist of routes (`crates/server/src/peer/peer-route.rs:4-20`), streams replies without
   buffering (`peer-proxy.rs:116-132`), and the browser shows each peer as an environment (`apps/web/src/environments/use-hub-peers.ts`).
 - Fork copies blocks inside one server (`crates/server/src/rewind/rewind-fork-copy.rs`). Session import reads native

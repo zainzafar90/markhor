@@ -18,9 +18,9 @@ export type PairingParse =
   | { kind: "invalid"; reason: string };
 
 /* v2 is the list, v1 mirrors older builds */
-export const PAIRINGS_KEY = "zenro.environments.v2";
+export const PAIRINGS_KEY = "markhor.environments.v2";
 
-const MIRROR_KEY = "zenro.environments.v1";
+const MIRROR_KEY = "markhor.environments.v1";
 
 type StorageGetter = () => Pick<Storage, "getItem" | "setItem">;
 

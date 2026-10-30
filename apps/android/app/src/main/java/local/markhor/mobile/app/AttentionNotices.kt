@@ -24,14 +24,11 @@ fun noticeText(alert: AttentionAlert): String = if (alert.failed) "A chat failed
 
 fun noticeLink(chatId: String, pairingId: String): String = "markhor://chat/$chatId?p=$pairingId"
 
-/* zenro:// notices raised before the rename still open */
-val LinkSchemes = listOf("markhor", "zenro")
+const val LinkScheme = "markhor"
 
 /* a tagged link opens only for its pairing; a plain link always opens */
 fun chatIdFor(link: String, currentPairing: String?): String? {
-    val rest = LinkSchemes.firstNotNullOfOrNull { scheme ->
-        link.removePrefix("$scheme://chat/").takeIf { it != link }
-    } ?: return null
+    val rest = link.removePrefix("$LinkScheme://chat/").takeIf { it != link } ?: return null
     val id = rest.substringBefore('?')
     val tagged = rest.takeIf { "?p=" in it }?.substringAfter("?p=")?.substringBefore('&')
 

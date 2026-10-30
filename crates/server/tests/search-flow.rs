@@ -176,7 +176,7 @@ async fn the_index_moves_with_block_writes_and_rollbacks() {
     finished(&client, conversation, "streamed reply").await;
     server.stop();
 
-    let mut conn = rusqlite::Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let mut conn = rusqlite::Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
     let count = |conn: &rusqlite::Connection, sql: &str| -> i64 {
         conn.query_row(sql, [], |row| row.get(0)).unwrap()
     };

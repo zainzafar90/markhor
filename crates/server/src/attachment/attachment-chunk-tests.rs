@@ -15,7 +15,7 @@ const SHORT: Duration = Duration::from_millis(30);
 
 async fn rig_with_upload() -> (tempfile::TempDir, Uploads, AttachmentId) {
     let dir = tempfile::tempdir().unwrap();
-    let store = Store::open(&dir.path().join("zenro.sqlite3"))
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
         .await
         .unwrap();
     let owner = ConversationId::new_v7();

@@ -97,7 +97,7 @@ mod tests {
 
     #[test]
     fn git_output_is_sorted_deduped_and_hides_markhor_worktrees() {
-        let listing = git_listing("src/b.rs\0README.md\0src/b.rs\0.zenro-worktrees/x/a\0");
+        let listing = git_listing("src/b.rs\0README.md\0src/b.rs\0.markhor-worktrees/x/a\0");
 
         assert_eq!(listing.files, ["README.md", "src/b.rs"]);
         assert!(!listing.truncated);
@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn a_half_finished_write_never_reaches_the_tree() {
-        let listing = git_listing("src/a.rs\0src/.zenro-save-01920000\0.zenro-restore-x\0");
+        let listing = git_listing("src/a.rs\0src/.markhor-save-01920000\0.markhor-restore-x\0");
 
         assert_eq!(listing.files, ["src/a.rs"]);
     }

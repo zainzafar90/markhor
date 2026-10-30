@@ -9,7 +9,7 @@ enum BackgroundRefresh {
         case failed
     }
 
-    static let identifier = "local.zenro.mobile.refresh"
+    static let identifier = "local.markhor.mobile.refresh"
     static let earliest: TimeInterval = 15 * 60
 
     /* an unpaired phone asks for no more wakeups, and a foreground app owns the connection */

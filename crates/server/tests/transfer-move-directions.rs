@@ -27,7 +27,7 @@ async fn a_moved_chat_moves_back_as_a_new_chat_in_a_new_worktree_not_an_undo() {
     /* the branch is still checked out by the archived source on the hub */
     let worktree = world
         .mac_repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .join(on_mac.to_string());
 
     std::fs::write(worktree.join("from-mac.txt"), "written on the mac\n").unwrap();
@@ -44,7 +44,7 @@ async fn a_moved_chat_moves_back_as_a_new_chat_in_a_new_worktree_not_an_undo() {
 
     let folder = world
         .hub_repo
-        .join(".zenro-worktrees")
+        .join(".markhor-worktrees")
         .join(returned.to_string());
 
     assert_eq!(

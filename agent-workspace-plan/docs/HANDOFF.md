@@ -8,7 +8,7 @@ Use the repository as canonical desired state and verified progress. Chat is for
 
 ## Bootstrap
 
-The development handoff selected **Zenro**, `https://github.com/zainzafar90/zenro.git`, in `/Users/zainzafar/projects/fun/zenro`. The package remains under `agent-workspace-plan/`; root `AGENTS.md` and `CLAUDE.md` discover it. Original import: `004c10f`. Preserve the files rather than replacing them with a shortened summary. Current execution/authorization state is in `state/STATUS.md`.
+The development handoff selected **Markhor**, `https://github.com/zainzafar90/zenro.git`, in `.`. The package remains under `agent-workspace-plan/`; root `AGENTS.md` and `CLAUDE.md` discover it. Original import: `004c10f`. Preserve the files rather than replacing them with a shortened summary. Current execution/authorization state is in `state/STATUS.md`.
 
 Give Yellow repository/environment access through the supported account controls. For Codex cloud tasks, create the coding environment first; dot task creation uses an existing environment [S01]. Do not assume this chat has performed that setup.
 

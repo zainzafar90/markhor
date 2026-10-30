@@ -17,7 +17,7 @@ use support::steer::{live_turn, steer};
 
 /* web derives the same pair; see retry-derived-id.test.ts */
 const ORIGINAL: &str = "01890a5d-ac96-774b-bcce-b302099a8057";
-const RETRY_ID: &str = "cf02380f-ea2b-8147-b397-3d4bd385a4f8";
+const RETRY_ID: &str = "638368b8-c50e-80b2-a83d-e30c7bf5a7ab";
 
 fn id(text: &str) -> CommandId {
     serde_json::from_str(&format!("\"{text}\"")).unwrap()

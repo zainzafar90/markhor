@@ -58,7 +58,7 @@ build state is in [build-attempt-8a0421d.md](build-attempt-8a0421d.md).
   scrub. Temporary policy: scoped repository writes and test commands, strict
   native shell sandbox, no unsandboxed fallback, crates.io download domains only.
   Native logs, invocation and policy are kept outside the repository under
-  `/tmp/zenro-m1-builder` and were not copied here.
+  `/tmp/markhor-m1-builder` and were not copied here.
 - Passes, all in the same session:
   1. Initial build. Coordinator SIGINT after the cache denial; the native result
      was `error_during_execution`/`is_error:true`. Wrapper exit 0 was not task
@@ -90,7 +90,7 @@ build state is in [build-attempt-8a0421d.md](build-attempt-8a0421d.md).
 | `cargo --version; rustc --version; echo $CARGO_HOME` | Denied before execution (unverifiable variable) |
 | `cargo generate-lockfile --manifest-path crates/intake/Cargo.toml` | Denied before execution |
 | `cargo test --manifest-path crates/intake/Cargo.toml 2>&1 \| tail -80` | Invoked; **failed before compilation**. It resolved 75 packages into `Cargo.lock`, then failed downloading `atomic-waker 1.1.2`: the sandbox denied writing `~/.cargo/registry/cache`, because the shell used `~/.cargo` rather than the intended CARGO_HOME. The `\| tail` pipeline masked Cargo's exit code, so shell exit 0 was **not** a passing build. Zero tests ran |
-| `CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path …` | Historical (pass 1): denied before execution because approval was then pending. Not retried in that pass. The user later approved, and the command ran in pass 5 (exit 101) |
+| `CARGO_HOME=/tmp/markhor-m1-builder/cargo-home cargo test --manifest-path …` | Historical (pass 1): denied before execution because approval was then pending. Not retried in that pass. The user later approved, and the command ran in pass 5 (exit 101) |
 | `cargo fmt --manifest-path crates/intake/Cargo.toml` (several runs) | Ran; reformatted sources |
 | `cargo fmt --manifest-path crates/intake/Cargo.toml --check` | Final run after all edits: exit 0, no diff |
 | `cargo fmt … --check; echo "fmt-check exit=$?"` | Compound command denied before execution; reran as the plain command above |
@@ -146,7 +146,7 @@ the lockfile committed.
 
 These are listed in `docs/PROTOCOL.md` §10. Summary:
 - Command IDs are environment-local for the single owner.
-- The fingerprint is SHA-256 over `[zenro.submit.v1, conversation_id, kind,
+- The fingerprint is SHA-256 over `[markhor.submit.v1, conversation_id, kind,
   exact text, model override|null, policy override|null]`, recomputed by the
   server before defaults are resolved.
 - Identity resolves first.

@@ -51,34 +51,34 @@ Secondary view, geometric mean of per-pair ratios (pairs with zero or unknown va
 | semver-less-prerelease | review | 0 | 0 | accepted | 1.2 | $0.40 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
 | semver-less-prerelease | single-claude | 0 | 0 | accepted | 0.9 | $0.35 | claude-opus-5-5 | true |  |
 | semver-less-prerelease | single-codex | 0 | 0 | accepted | 0.7 | $0.07 | gpt-6.1-sol | true |  |
-| zenro-empty-query-number | handoff | 0 | 0 | accepted | 2.5 | $0.67 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-empty-query-number | review | 0 | 0 | accepted | 3.5 | $0.69 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-empty-query-number | single-claude | 0 | 0 | accepted | 3.1 | $0.60 | claude-opus-5-5 | true |  |
-| zenro-empty-query-number | single-codex | 0 | 0 | accepted | 1.2 | $0.19 | gpt-6.1-sol | true |  |
-| zenro-markdown-cache-prefix | handoff | 0 | 0 | accepted | 4.1 | $0.64 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-markdown-cache-prefix | review | 0 | 0 | accepted | 10.0 | $1.01 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-markdown-cache-prefix | single-claude | 0 | 0 | accepted | 5.0 | $0.56 | claude-opus-5-5 | true |  |
-| zenro-markdown-cache-prefix | single-codex | 0 | 0 | accepted | 3.1 | $0.32 | gpt-6.1-sol | true |  |
-| zenro-open-chat-worktree | handoff | 0 | 0 | accepted | 3.3 | $0.75 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-open-chat-worktree | review | 0 | 0 | accepted | 9.3 | $1.36 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-open-chat-worktree | single-claude | 0 | 0 | accepted | 3.8 | $0.59 | claude-opus-5-5 | true |  |
-| zenro-open-chat-worktree | single-codex | 0 | 0 | accepted | 3.1 | $0.31 | gpt-6.1-sol | true |  |
-| zenro-queued-placement | handoff | 0 | 0 | accepted | 6.2 | $1.35 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-queued-placement | review | 0 | 0 | accepted | 11.3 | $3.30 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-queued-placement | single-claude | 0 | 0 | accepted | 6.7 | $2.21 | claude-opus-5-5 | true |  |
-| zenro-queued-placement | single-codex | 0 | 0 | accepted | 2.3 | $0.34 | gpt-6.1-sol | true |  |
-| zenro-reconcile-every-boot | handoff | 0 | 0 | accepted | 3.4 | $0.84 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-reconcile-every-boot | review | 0 | 0 | accepted | 4.5 | $1.07 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-reconcile-every-boot | single-claude | 0 | 0 | accepted | 3.5 | $0.80 | claude-opus-5-5 | true |  |
-| zenro-reconcile-every-boot | single-codex | 0 | 0 | accepted | 2.5 | $0.29 | gpt-6.1-sol | true |  |
-| zenro-reconcile-session-id | handoff | 0 | 0 | accepted | 7.3 | $1.80 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-reconcile-session-id | review | 0 | 0 | accepted | 9.2 | $2.03 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-reconcile-session-id | single-claude | 0 | 0 | accepted | 8.6 | $1.86 | claude-opus-5-5 | true |  |
-| zenro-reconcile-session-id | single-codex | 0 | 0 | accepted | 3.3 | $0.69 | gpt-6.1-sol | true |  |
-| zenro-scroll-follow | handoff | 0 | 0 | tests_failed | 3.1 | $0.62 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-scroll-follow | review | 0 | 0 | tests_failed | 7.7 | $1.04 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
-| zenro-scroll-follow | single-claude | 0 | 0 | tests_failed | 3.6 | $0.55 | claude-opus-5-5 | true |  |
-| zenro-scroll-follow | single-codex | 0 | 0 | tests_failed | 2.7 | $0.25 | gpt-6.1-sol | true |  |
+| markhor-empty-query-number | handoff | 0 | 0 | accepted | 2.5 | $0.67 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-empty-query-number | review | 0 | 0 | accepted | 3.5 | $0.69 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-empty-query-number | single-claude | 0 | 0 | accepted | 3.1 | $0.60 | claude-opus-5-5 | true |  |
+| markhor-empty-query-number | single-codex | 0 | 0 | accepted | 1.2 | $0.19 | gpt-6.1-sol | true |  |
+| markhor-markdown-cache-prefix | handoff | 0 | 0 | accepted | 4.1 | $0.64 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-markdown-cache-prefix | review | 0 | 0 | accepted | 10.0 | $1.01 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-markdown-cache-prefix | single-claude | 0 | 0 | accepted | 5.0 | $0.56 | claude-opus-5-5 | true |  |
+| markhor-markdown-cache-prefix | single-codex | 0 | 0 | accepted | 3.1 | $0.32 | gpt-6.1-sol | true |  |
+| markhor-open-chat-worktree | handoff | 0 | 0 | accepted | 3.3 | $0.75 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-open-chat-worktree | review | 0 | 0 | accepted | 9.3 | $1.36 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-open-chat-worktree | single-claude | 0 | 0 | accepted | 3.8 | $0.59 | claude-opus-5-5 | true |  |
+| markhor-open-chat-worktree | single-codex | 0 | 0 | accepted | 3.1 | $0.31 | gpt-6.1-sol | true |  |
+| markhor-queued-placement | handoff | 0 | 0 | accepted | 6.2 | $1.35 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-queued-placement | review | 0 | 0 | accepted | 11.3 | $3.30 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-queued-placement | single-claude | 0 | 0 | accepted | 6.7 | $2.21 | claude-opus-5-5 | true |  |
+| markhor-queued-placement | single-codex | 0 | 0 | accepted | 2.3 | $0.34 | gpt-6.1-sol | true |  |
+| markhor-reconcile-every-boot | handoff | 0 | 0 | accepted | 3.4 | $0.84 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-reconcile-every-boot | review | 0 | 0 | accepted | 4.5 | $1.07 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-reconcile-every-boot | single-claude | 0 | 0 | accepted | 3.5 | $0.80 | claude-opus-5-5 | true |  |
+| markhor-reconcile-every-boot | single-codex | 0 | 0 | accepted | 2.5 | $0.29 | gpt-6.1-sol | true |  |
+| markhor-reconcile-session-id | handoff | 0 | 0 | accepted | 7.3 | $1.80 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-reconcile-session-id | review | 0 | 0 | accepted | 9.2 | $2.03 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-reconcile-session-id | single-claude | 0 | 0 | accepted | 8.6 | $1.86 | claude-opus-5-5 | true |  |
+| markhor-reconcile-session-id | single-codex | 0 | 0 | accepted | 3.3 | $0.69 | gpt-6.1-sol | true |  |
+| markhor-scroll-follow | handoff | 0 | 0 | tests_failed | 3.1 | $0.62 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-scroll-follow | review | 0 | 0 | tests_failed | 7.7 | $1.04 | claude-opus-5-5, gpt-6.1-sol | true, true |  |
+| markhor-scroll-follow | single-claude | 0 | 0 | tests_failed | 3.6 | $0.55 | claude-opus-5-5 | true |  |
+| markhor-scroll-follow | single-codex | 0 | 0 | tests_failed | 2.7 | $0.25 | gpt-6.1-sol | true |  |
 
 ## Method
 

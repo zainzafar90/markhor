@@ -1,6 +1,6 @@
 # Wave 6: Sharing
 
-2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Zenro main @17d6416.
+2026-10-26. Behaviour spec. Sources: T3 Code @e9d61252, Zeron @4443e6b, Markhor main @17d6416.
 
 ## Goal
 Show a chat to someone else: a teammate, a bug report, a blog post. First as a file (Markdown or a single HTML page)
@@ -21,7 +21,7 @@ Source: T3 has no export ("T3 Code does not currently have a whole-thread export
 B2 (Must). Every exported text passes a redaction step before the preview: values that look like tokens, keys,
 passwords and bearer headers become `[redacted]`, and the user's home path becomes `~`. The preview header says
 "7 values hidden" and highlights them. Redaction can't be turned off in wave 6.
-Source: Zenro already redacts credentials in agent stderr and git output (`crates/contract/src/stderr-redact.rs:1-25`,
+Source: Markhor already redacts credentials in agent stderr and git output (`crates/contract/src/stderr-redact.rs:1-25`,
 `crates/server/src/git/git-redact.rs`). T3 guest links show everything: "Anything the agent read or printed can
 show… Share only threads you are comfortable showing." (`t3code/docs/user/guest-links.md:34-35`).
 
@@ -30,8 +30,8 @@ The server builds the text; nothing is uploaded anywhere.
 
 B4 (Must). What an export contains: a title line, agent and model per turn, local time per message, user messages,
 replies as Markdown, and tool lines ("Ran `pnpm test` · exit 1"). It never contains: hidden (rewound) turns, queued
-or cancelled messages, approval decisions, file paths outside the chat's folder, or Zenro ids and tokens.
-Source: Zenro rewound turns stay in the journal but are hidden (wave 3 rewind B3).
+or cancelled messages, approval decisions, file paths outside the chat's folder, or Markhor ids and tokens.
+Source: Markhor rewound turns stay in the journal but are hidden (wave 3 rewind B3).
 
 B5 (Must). Exports are reproducible: the same chat, options and redaction rules give byte-identical output, so a
 user can diff two exports.
@@ -50,7 +50,7 @@ hosted on the owner's T3 Connect tunnel (`GuestShareService.ts:322-347`).
 B7 (Later). Live guest view, guest messages waiting for the owner's Send (T3, `guest-links.md:19-32`), sharing a
 diff, and posting to a gist.
 
-## Zenro today
+## Markhor today
 - No export, share or public route (grep of `crates/server/src/http` and `apps/web/src` for share and export: only
   unrelated hits). Blocks, blobs and turn diffs are all server-side and readable through `/v1` with a device token.
 - Redaction helpers exist for stderr and git (B2). Auth has two caller kinds, the master token and revocable device

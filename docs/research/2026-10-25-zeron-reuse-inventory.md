@@ -5,9 +5,9 @@ Claude model catalog there mirrors t3code, see its THIRD_PARTY_NOTICES.md).
 
 ## Verdict
 
-Take little of the UI: its look is the opposite of Zenro's direction (12 px radii, blue accent, 12 px type) and its
+Take little of the UI: its look is the opposite of Markhor's direction (12 px radii, blue accent, 12 px type) and its
 code breaks ENGINEERING.md (PascalCase files, brace-less ifs, long lines), so every port is a rewrite. Its "sandbox"
-is an allowlist for design runs that turns off the user's own tools, the opposite of Zenro's native rule; only its
+is an allowlist for design runs that turns off the user's own tools, the opposite of Markhor's native rule; only its
 OpenCode server runs under an OS sandbox, with a key relay that would need credential reads.
 
 ## Worth taking, in order
@@ -28,7 +28,7 @@ OpenCode server runs under an OS sandbox, with a key relay that would need crede
 ## Don't take
 
 Design-tool UI (`project/`, `style-picker/`, attachments, fixtures), the engine RPC and Tauri shell, deesign's own
-Claude/Codex/OpenCode drivers (Zenro's are live-tested), the design allowlists, the token palette, new icon/avatar
+Claude/Codex/OpenCode drivers (Markhor's are live-tested), the design allowlists, the token palette, new icon/avatar
 dependencies, auto-downloading installers, voice crates, `acp/mod.rs` as is.
 
 Bench hooks any UI change must keep: `.transcript[data-phase][data-conversation-id]`, `.transcript-row`,

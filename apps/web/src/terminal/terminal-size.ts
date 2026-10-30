@@ -4,7 +4,7 @@ export const MIN_FONT = 9;
 export const MAX_FONT = 24;
 export const DEFAULT_FONT = 13;
 
-const FONT_KEY = "zenro.terminal.font";
+const FONT_KEY = "markhor.terminal.font";
 const MIN_COLS = 2;
 const MIN_ROWS = 1;
 

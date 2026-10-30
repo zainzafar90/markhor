@@ -1,7 +1,7 @@
 use security_framework::passwords::{get_generic_password, set_generic_password};
 
 /* only used when keychain_tokens is on */
-const SERVICE: &str = "local.zenro.desktop";
+const SERVICE: &str = "local.markhor.desktop";
 
 pub fn read(origin: &str) -> Option<String> {
     match get_generic_password(SERVICE, origin) {

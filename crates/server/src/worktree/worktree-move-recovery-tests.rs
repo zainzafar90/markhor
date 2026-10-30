@@ -106,7 +106,7 @@ async fn failed_move_intent_commit_changes_no_files() {
 #[tokio::test]
 async fn upgrading_v45_adds_durable_move_intents() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("zenro.sqlite3");
+    let path = dir.path().join("markhor.sqlite3");
     let store = crate::store::handle::Store::open(&path).await.unwrap();
 
     drop(store);

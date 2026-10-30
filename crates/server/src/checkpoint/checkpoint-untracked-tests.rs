@@ -67,7 +67,7 @@ fn nested_repos_worktrees_gone_files_and_odd_names_never_enter_the_save() {
     let odd = Unit::File(vec![0xff, 0xfe]);
     let units = vec![
         file("lib/"),
-        file(".zenro-worktrees/x/a.rs"),
+        file(".markhor-worktrees/x/a.rs"),
         file("gone.txt"),
         odd,
     ];

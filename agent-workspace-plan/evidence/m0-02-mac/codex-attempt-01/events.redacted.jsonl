@@ -1,4 +1,4 @@
 {"type": "thread.started", "thread_id": "01a1698c-8b9f-7d42-ad54-1b56c91af2cc", "omitted_fields": []}
 {"type": "turn.started", "omitted_fields": []}
-{"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": "ZENRO_OK"}, "omitted_fields": []}
+{"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": "MARKHOR_OK"}, "omitted_fields": []}
 {"type": "turn.completed", "usage": {"input_tokens": 31904, "cached_input_tokens": 0, "cache_write_input_tokens": 0, "output_tokens": 7, "reasoning_output_tokens": 0}, "omitted_fields": []}
