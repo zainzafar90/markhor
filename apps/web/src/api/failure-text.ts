@@ -8,7 +8,6 @@ const FIXED: Partial<Record<ErrorCode, string>> = {
   command_id_conflict: "That request was already used. Try again.",
   conversation_id_conflict: "That chat id is already taken. Try again.",
   environment_mismatch: "That belongs to a different server.",
-  unsupported: "This server doesn't support that.",
 };
 
 const FALLBACK = "That didn't work. Try again.";

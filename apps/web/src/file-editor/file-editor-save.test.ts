@@ -92,7 +92,7 @@ test("any other rejection fails with the server's message", async () => {
   const outcome = await performSave(fake, ARGS);
 
   assert.equal(outcome.kind, "failed");
-  assert.match(outcome.kind === "failed" ? outcome.message : "", /file edits are off/);
+  assert.match(outcome.kind === "failed" ? outcome.message : "", /File edits are off/);
 });
 
 test("a timed-out save whose text landed reads as saved", async () => {

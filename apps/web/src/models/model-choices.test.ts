@@ -117,7 +117,7 @@ test("an unknown outcome says the change may have landed", () => {
     kind: "failed",
     message: "Model may not have changed (timeout). Try again.",
   });
-  assert.deepEqual(rejected, { kind: "failed", message: "Model not changed: invalid: bad model" });
+  assert.deepEqual(rejected, { kind: "failed", message: "Model not changed: Bad model." });
 });
 
 test("the chip names the model Default runs, else says Default model", () => {

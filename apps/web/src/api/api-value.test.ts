@@ -30,7 +30,7 @@ test("a rejection throws its message and does not end the session", async () => 
     Promise.resolve({ kind: "rejected", status: 404, error: NOT_FOUND, retryAfterMs: null }),
   );
 
-  await assert.rejects(call, /gone/);
+  await assert.rejects(call, /Gone/);
   assert.equal(ended, 0);
 });
 

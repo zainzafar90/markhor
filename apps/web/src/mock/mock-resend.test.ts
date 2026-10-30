@@ -180,7 +180,7 @@ test("a retry from a stale view is refused and nothing is sent twice", async () 
   const stale: ResendDeps = { ...rig.deps, newestUserOrdinal: () => 1 };
   const started = await startResend(stale, rig.prompts[1] ?? "", null);
 
-  assert.equal(started.kind === "failed" && started.message.startsWith("rewind_stale"), true);
+  assert.equal(started.kind === "failed" && started.message.startsWith("This chat changed"), true);
   assert.equal(foldedCount(rig.store), 0);
   assert.equal(runsEnded(rig.store), 2);
 });
