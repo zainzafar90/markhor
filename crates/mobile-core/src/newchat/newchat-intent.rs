@@ -70,7 +70,7 @@ impl Session {
         }
 
         self.outbox
-            .reclaim_create(&id)?
+            .reclaim_create(&id, facts.generation)?
             .ok_or_else(|| CoreError::invalid("This chat is already starting. Wait a moment."))
     }
 
@@ -114,13 +114,19 @@ impl Session {
         )
         .await;
 
+        let current = self.pinned_for(record, pairing_gen).is_some();
+
         match outcome {
-            Some(RetryOutcome::Ok(_)) if self.pinned_for(record, pairing_gen).is_some() => Ok(()),
+            Some(RetryOutcome::Ok(_)) if current => Ok(()),
             Some(RetryOutcome::Ok(_)) | None => Err(CreateFail::Stale),
             Some(RetryOutcome::Unauthorized) if self.unpaired_if(epoch.load(Ordering::Relaxed)) => {
                 Err(CreateFail::Unpaired)
             }
             Some(RetryOutcome::Unauthorized) => Err(CreateFail::Stale),
+            /* an answer for a pairing that ended says nothing about this record */
+            Some(RetryOutcome::Failed(_) | RetryOutcome::Exhausted(_)) if !current => {
+                Err(CreateFail::Stale)
+            }
             Some(RetryOutcome::Failed(failure)) => Err(CreateFail::Failed(failure)),
             Some(RetryOutcome::Exhausted(failure)) => Err(CreateFail::Exhausted(failure)),
         }

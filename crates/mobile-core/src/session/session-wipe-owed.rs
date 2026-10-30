@@ -116,6 +116,11 @@ impl Session {
     pub(crate) fn settle_owed_wipe(&self) -> Result<(), CoreError> {
         let _pairing = self.pairing_lock();
 
+        self.settle_owed_locked()
+    }
+
+    /* call inside the pairing lock */
+    pub(crate) fn settle_owed_locked(&self) -> Result<(), CoreError> {
         if !self.wipe_owed() {
             return Ok(());
         }

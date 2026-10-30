@@ -9,6 +9,7 @@ use crate::ffi::ffi_records_inbox::AttentionAlert;
 use crate::inbox::inbox_alerts::attention_alerts;
 use crate::session::session_clock::now_ms;
 use crate::session::session_core::{Pinned, Session, stale_pairing};
+use crate::session::session_restore::{Restored, Restoring};
 use crate::wire::wire_api_reads as api;
 
 impl Session {
@@ -98,11 +99,11 @@ impl Session {
             return Ok(());
         }
 
-        self.settle_owed_wipe()?;
-
-        let pairing = self.load_pairing()?.ok_or(CoreError::Unpaired)?;
-
-        self.attach(pairing).map(|_| ()).ok_or(CoreError::Unpaired)
+        match self.restore() {
+            Ok(Restored::Attached { .. }) => Ok(()),
+            Ok(Restored::Unpaired | Restored::Refused) => Err(CoreError::Unpaired),
+            Err(Restoring::Owed(error) | Restoring::Unreadable(error)) => Err(error),
+        }
     }
 
     fn pairing_id_of(&self, transport: &Pinned) -> Result<String, CoreError> {

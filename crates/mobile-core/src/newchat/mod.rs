@@ -18,6 +18,9 @@ pub mod newchat_options;
 #[path = "newchat-options-tests.rs"]
 mod newchat_options_tests;
 #[cfg(test)]
+#[path = "newchat-reclaim-tests.rs"]
+mod newchat_reclaim_tests;
+#[cfg(test)]
 #[path = "newchat-recovery-tests.rs"]
 mod newchat_recovery_tests;
 #[path = "newchat-resume.rs"]

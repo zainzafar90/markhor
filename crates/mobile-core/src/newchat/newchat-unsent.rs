@@ -116,15 +116,17 @@ impl Session {
         ))
     }
 
-    /* unconfirmed keeps the intent for a retry; a refusal drops it */
+    /* unconfirmed keeps the intent for a retry; only a current refusal drops it */
     pub(crate) fn settle_failed_create(self: &Arc<Self>, record: &StoredSend, fail: &CreateFail) {
-        if !matches!(fail, CreateFail::Exhausted(_)) {
-            return self.drop_intent(record);
+        match fail {
+            CreateFail::Failed(_) => self.drop_intent(record),
+            CreateFail::Exhausted(_) => {
+                self.outbox.end_attempt(&record.id());
+                self.give_up_unless_woken(record);
+                self.wake_delivery();
+            }
+            CreateFail::Stale | CreateFail::Unpaired => self.outbox.end_attempt(&record.id()),
         }
-
-        self.outbox.end_attempt(&record.id());
-        self.give_up_unless_woken(record);
-        self.wake_delivery();
     }
 
     /* a reconnect or a launch: unconfirmed creates deliver again */

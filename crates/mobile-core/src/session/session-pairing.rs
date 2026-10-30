@@ -55,8 +55,21 @@ impl Session {
     fn unpair(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         let _pairing = self.pairing_lock();
 
-        if only_epoch.is_some() && !self.may_wipe_after_401() {
-            return None;
+        self.unpair_locked(only_epoch)
+    }
+
+    /* call inside the pairing lock; a stale generation does nothing */
+    pub(crate) fn unpair_locked(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
+        if let Some(epoch) = only_epoch {
+            if !self.generation_is(epoch) {
+                tracing::info!(class = "stale_generation", "a late 401 was ignored");
+
+                return None;
+            }
+
+            if !self.may_wipe_after_401() {
+                return None;
+            }
         }
 
         if let Err(error) = self.drop_pairing(only_epoch)? {
@@ -91,14 +104,22 @@ impl Session {
         }
     }
 
+    #[cfg(test)]
     pub fn load_pairing(&self) -> Result<Option<Pairing>, CoreError> {
+        let _pairing = self.pairing_lock();
+
+        self.load_locked()
+    }
+
+    /* call inside the pairing lock */
+    pub(crate) fn load_locked(&self) -> Result<Option<Pairing>, CoreError> {
         let Some(vault) = &self.vault else {
             return Ok(None);
         };
 
         /* a token whose pairing ended is never adopted while its wipe is owed */
         if self.wipe_owed() {
-            self.settle_owed_wipe()
+            self.settle_owed_locked()
                 .map_err(crate::session::session_claim::unwiped)?;
         }
 

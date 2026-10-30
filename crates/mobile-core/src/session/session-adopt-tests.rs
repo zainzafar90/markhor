@@ -1,3 +1,4 @@
+use crate::ffi::ffi_traits::{CredentialVault, VaultError};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 

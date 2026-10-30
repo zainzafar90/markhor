@@ -19,6 +19,8 @@ pub mod session_claim_keep;
 #[cfg(test)]
 #[path = "session-claim-race-tests.rs"]
 mod session_claim_race_tests;
+#[path = "session-claim-vault.rs"]
+pub mod session_claim_vault;
 #[path = "session-clock.rs"]
 pub mod session_clock;
 #[path = "session-connection.rs"]
@@ -31,6 +33,9 @@ pub mod session_deliveries;
 pub mod session_events;
 #[path = "session-gate.rs"]
 pub mod session_gate;
+#[cfg(test)]
+#[path = "session-generation-tests.rs"]
+mod session_generation_tests;
 #[path = "session-guard.rs"]
 pub mod session_guard;
 #[cfg(test)]
@@ -42,10 +47,18 @@ pub mod session_ids;
 pub mod session_lifecycle;
 #[path = "session-live.rs"]
 pub mod session_live;
+#[cfg(test)]
+#[path = "session-lock-order-tests.rs"]
+mod session_lock_order_tests;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
 #[path = "session-pairing-fence.rs"]
 pub mod session_pairing_fence;
+#[cfg(test)]
+#[path = "session-pairing-kit.rs"]
+pub mod session_pairing_kit;
+#[path = "session-pairing-view.rs"]
+pub mod session_pairing_view;
 #[path = "session-pinned.rs"]
 pub mod session_pinned;
 #[path = "session-question.rs"]
@@ -53,12 +66,17 @@ pub mod session_question;
 #[cfg(test)]
 #[path = "session-restart-401-tests.rs"]
 mod session_restart_401_tests;
+#[path = "session-restore.rs"]
+pub mod session_restore;
 #[path = "session-run.rs"]
 pub mod session_run;
 #[path = "session-shared-lock.rs"]
 pub mod session_shared_lock;
 #[path = "session-state.rs"]
 pub mod session_state;
+#[cfg(test)]
+#[path = "session-stress-tests.rs"]
+mod session_stress_tests;
 #[path = "session-sync.rs"]
 pub mod session_sync;
 #[cfg(test)]

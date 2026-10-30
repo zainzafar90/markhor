@@ -29,8 +29,17 @@ impl OutboxStore {
     }
 
     /* the user starts the same chat again: a Held intent is taken back with a new token */
-    pub fn reclaim_create(&self, id: &str) -> Result<Option<StoredSend>, CoreError> {
+    pub fn reclaim_create(
+        &self,
+        id: &str,
+        generation: u64,
+    ) -> Result<Option<StoredSend>, CoreError> {
         let mut state = self.lock();
+
+        if state.generation != generation {
+            return Err(CoreError::Unpaired);
+        }
+
         let mut next = self.items(&mut state)?.clone();
         let fresh = state.attempts + 1;
         let Some(found) = next

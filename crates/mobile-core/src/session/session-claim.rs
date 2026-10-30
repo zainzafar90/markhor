@@ -2,37 +2,14 @@ use std::sync::{Arc, PoisonError};
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ConnectionState;
-use crate::ffi::ffi_traits::{CredentialVault, VaultError};
 use crate::pair::pair_claim::{claim, credentials};
 use crate::pair::pair_link::PairTarget;
 use crate::pair::pair_record::{Pairing, encode};
-use crate::session::session_core::Session;
+use crate::session::session_core::{Session, stale_pairing};
 use crate::session::session_pairing::storage;
 use crate::wire::wire_http::HttpTransport;
 use crate::wire::wire_scrub::scrub;
 use crate::wire::wire_transport::Transport;
-
-const TRY_AGAIN: &str = "Secure storage is busy. Try again.";
-
-pub fn prepare_storage(vault: &dyn CredentialVault) -> Result<(), CoreError> {
-    let saved = match vault.load() {
-        Ok(saved) => saved,
-        Err(VaultError::Corrupt { .. }) => {
-            tracing::warn!("saved pairing is unreadable; wiping it");
-            vault.clear().map_err(storage)?;
-            None
-        }
-        Err(VaultError::Transient { .. }) => {
-            return Err(CoreError::Storage {
-                transient: true,
-                reason: TRY_AGAIN.to_owned(),
-            });
-        }
-    };
-    let tombstone = encode(None)?;
-
-    vault.save(saved.unwrap_or(tombstone)).map_err(storage)
-}
 
 pub(crate) fn unwiped(error: CoreError) -> CoreError {
     tracing::warn!(class = error.class(), "an earlier wipe is still owed");
@@ -72,6 +49,7 @@ impl Session {
             .as_ref()
             .ok_or_else(|| CoreError::internal("no vault"))?;
         let _pairing = self.pairing_lock();
+        let seen = self.lock().epoch;
 
         /* every claim starts clean, even over a live pairing; the fence closes first */
         let keep = self.keeps_sends_for(pairing);
@@ -81,6 +59,13 @@ impl Session {
             .as_ref()
             .map(|each| each.pairing_id.clone());
         let pairing = &kept_id(pairing, earlier.as_deref().filter(|_| keep));
+
+        if !self.generation_is(seen) {
+            tracing::info!(class = "stale_generation", "a stale claim was ignored");
+
+            return Err(stale_pairing());
+        }
+
         let closed = self.close_admission();
         let cleaned = if keep {
             self.clean_keeping_sends()
@@ -105,11 +90,15 @@ impl Session {
             return Err(storage(error));
         }
 
-        let epoch =
-            self.lock()
-                .begin_pairing(Arc::new(Transport::Http(http)), pairing.clone(), true);
+        let epoch = {
+            let mut state = self.lock();
+            let epoch = state.begin_pairing(Arc::new(Transport::Http(http)), pairing.clone(), true);
 
-        self.outbox.open_for(&pairing.pairing_id);
+            /* session lock first, outbox second */
+            self.outbox.open_for(&pairing.pairing_id);
+
+            epoch
+        };
 
         if let Err(error) = self.cache.clear(epoch) {
             tracing::warn!(class = error.class(), "could not clear the cache");
@@ -131,12 +120,12 @@ impl Session {
             return Err(CoreError::internal("this client cannot pair"));
         };
         let secrets = credentials(&target);
-        let owed = Arc::clone(self);
+        let (owed, prepared) = (Arc::clone(self), Arc::clone(self));
 
         self.blocking(move || owed.settle_owed_wipe())
             .await
             .map_err(unwiped)?;
-        self.blocking(move || prepare_storage(vault.as_ref()))
+        self.blocking(move || prepared.prepare_vault(vault.as_ref()))
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 

@@ -35,25 +35,19 @@ impl Session {
         });
     }
 
-    /* origin, pairing generation and transport are read as one value */
-    pub(crate) fn pinned_for(&self, record: &StoredSend, pairing_gen: u64) -> Option<Pinned> {
-        let state = self.lock();
-        let same = state.pairing_gen == pairing_gen
-            && state.pairing.as_ref().is_some_and(|pairing| {
-                pairing.origin == record.origin && pairing.pairing_id == record.pairing_id
-            });
-
-        Some(Pinned {
-            transport: state.transport.clone().filter(|_| same)?,
-            epoch: state.epoch,
-        })
-    }
-
     async fn deliver_all(self: Arc<Self>, pairing_gen: u64) {
         loop {
-            let fits = |record: &StoredSend| self.pinned_for(record, pairing_gen).is_some();
+            /* session lock first: the outbox lock never waits for it */
+            let view = self.view(pairing_gen);
+            let fits = |record: &StoredSend| view.pin(record).is_some();
 
             if let Some(record) = self.outbox.claim_create(None, fits) {
+                if !self.view_is_current(&view) {
+                    self.outbox.end_attempt(&record.id());
+
+                    continue;
+                }
+
                 if !self.drive_create(record, pairing_gen).await {
                     tokio::time::sleep(STORE_BACKOFF).await;
                 }
@@ -88,12 +82,19 @@ impl Session {
         let (id, epoch) = (record.id(), AtomicU64::new(0));
         let outcome = retry_while(
             || {
+                let view = self.view(pairing_gen);
                 let mut pinned = None;
 
                 self.outbox.admit(&id, record.attempt, |each| {
-                    pinned = self.pinned_for(each, pairing_gen);
+                    pinned = view.pin(each);
                     pinned.is_some()
                 })?;
+
+                if !self.view_is_current(&view) {
+                    self.outbox.end_attempt(&id);
+
+                    return None;
+                }
 
                 pinned
             },
