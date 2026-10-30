@@ -1,26 +1,43 @@
 import { boxCorners, insetPlan } from "../iso/iso-plan.ts";
 import { dotsNode, lineNode, solidNode, type HeroNode } from "../hero-node.ts";
-import { haloNode } from "../hero-parts.ts";
 import { depthOf, iso, pathOf } from "../iso/iso-projection.ts";
-import { cylinder, haloOf, slabOf } from "../iso/iso-solids.ts";
+import { cylinder, slabOf } from "../iso/iso-solids.ts";
 import type { Plan, Projection, SolidPaths, Vec2, Vec3 } from "../iso/iso-types.ts";
-
-export const CHASSIS: Plan = { x: -118, y: -42, w: 236, d: 84, r: 8 };
 
 export const DECK_Z = 12;
 
-export const SOCKET_X: readonly number[] = [-84, -28, 28, 84];
+const PITCH = 56;
 
-const DECK = insetPlan(CHASSIS, 5);
+const MARGIN = 12;
+
+const DEPTH = 84;
+
+/* the chassis grows by one pitch per key */
+export function chassisPlan(count: number): Plan {
+  const w = count * PITCH + MARGIN;
+
+  return { x: -w / 2, y: -DEPTH / 2, w, d: DEPTH, r: 8 };
+}
+
+/* keys sit evenly, centred on the chassis */
+export function socketX(index: number, count: number): number {
+  return (index - (count - 1) / 2) * PITCH;
+}
 
 export type Chassis = { nodes: HeroNode[]; solids: SolidPaths[] };
 
-export function dockPoints(): Vec3[] {
-  return [...boxCorners(CHASSIS, -6, DECK_Z + 24), [0, 0, DECK_Z + 40]];
+export function dockPoints(count: number): Vec3[] {
+  return [...boxCorners(chassisPlan(count), -6, DECK_Z + 24), [0, 0, DECK_Z + 40]];
 }
 
-function feet(P: Projection): { nodes: HeroNode[]; solids: SolidPaths[] } {
-  const spots: Vec2[] = [-88, 0, 88].flatMap((x) => [[x, -34] as Vec2, [x, 34] as Vec2]);
+function footXs(plan: Plan): number[] {
+  const reach = Math.max(plan.w / 2 - 30, 16);
+
+  return plan.w > 150 ? [-reach, 0, reach] : [-reach, reach];
+}
+
+function feet(plan: Plan, P: Projection): { nodes: HeroNode[]; solids: SolidPaths[] } {
+  const spots: Vec2[] = footXs(plan).flatMap((x) => [[x, -34] as Vec2, [x, 34] as Vec2]);
   const ordered = spots.toSorted(
     (a, b) => depthOf([a[0], a[1], 0], P) - depthOf([b[0], b[1], 0], P),
   );
@@ -39,31 +56,25 @@ function feet(P: Projection): { nodes: HeroNode[]; solids: SolidPaths[] } {
   return { nodes, solids };
 }
 
-function vents(P: Projection): HeroNode {
+function vents(plan: Plan, P: Projection): HeroNode {
   const lines: string[] = [];
+  const count = Math.max(1, Math.floor((plan.w - 40) / 22));
+  const start = -(count * 22 - 12) / 2;
+  const front = plan.y + plan.d;
 
-  for (let i = 0; i < 8; i++) {
-    const x = -80 + i * 22;
+  for (let i = 0; i < count; i++) {
+    const x = start + i * 22;
 
-    lines.push(
-      pathOf([
-        iso([x, CHASSIS.y + CHASSIS.d, 2.6], P),
-        iso([x + 10, CHASSIS.y + CHASSIS.d, 2.6], P),
-      ]),
-    );
-    lines.push(
-      pathOf([
-        iso([x, CHASSIS.y + CHASSIS.d, 5.2], P),
-        iso([x + 10, CHASSIS.y + CHASSIS.d, 5.2], P),
-      ]),
-    );
+    for (const z of [2.6, 5.2]) {
+      lines.push(pathOf([iso([x, front, z], P), iso([x + 10, front, z], P)]));
+    }
   }
 
   return lineNode(lines.join(""), "lo");
 }
 
-function endPort(P: Projection): HeroNode[] {
-  const x = CHASSIS.x + CHASSIS.w;
+function endPort(plan: Plan, P: Projection): HeroNode[] {
+  const x = plan.x + plan.w;
   const slot = (z: number, y: number): Vec2 => iso([x, y, z], P);
   const port = pathOf([slot(3, -12), slot(3, 12), slot(8.4, 12), slot(8.4, -12)], true);
 
@@ -74,26 +85,19 @@ function endPort(P: Projection): HeroNode[] {
   ];
 }
 
-export function chassis(P: Projection): Chassis {
-  const base = slabOf(CHASSIS, 0, DECK_Z - 4, P, 6, 1.2);
-  const deck = slabOf(DECK, DECK_Z - 4, 4, P, 6, 0.8);
-  const foot = feet(P);
+export function chassis(count: number, P: Projection): Chassis {
+  const plan = chassisPlan(count);
+  const base = slabOf(plan, 0, DECK_Z - 4, P, 6, 1.2);
+  const deck = slabOf(insetPlan(plan, 5), DECK_Z - 4, 4, P, 6, 0.8);
+  const foot = feet(plan, P);
 
   return {
     solids: [base, deck, ...foot.solids],
     nodes: [
-      haloNode(
-        haloOf(
-          { ...CHASSIS, x: CHASSIS.x - 4, y: CHASSIS.y - 4, w: CHASSIS.w + 8, d: CHASSIS.d + 8 },
-          -10,
-          1,
-          P,
-        ),
-      ),
       ...foot.nodes,
       solidNode(base, { tone: "mid", material: "dark" }),
-      vents(P),
-      ...endPort(P),
+      vents(plan, P),
+      ...endPort(plan, P),
       solidNode(deck, { tone: "hi", material: "dark" }),
     ],
   };

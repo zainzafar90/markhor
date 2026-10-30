@@ -4,8 +4,8 @@ import test from "node:test";
 import type { Machine } from "./onboarding-agents-model.ts";
 import { stepLine, welcomeNote } from "./onboarding-lines.ts";
 
-const CHECKING: Machine = { key: "vps", label: "VPS", scan: { kind: "checking", slow: false } };
-const ASLEEP: Machine = { key: "mac", label: "Mac", scan: { kind: "asleep" } };
+const CHECKING: Machine = { key: "vps", label: "VPS", scan: { kind: "checking", slow: false }, acp: [] };
+const ASLEEP: Machine = { key: "mac", label: "Mac", scan: { kind: "asleep" }, acp: [] };
 
 test("with one machine the agents line is that machine's own line, so it is not said twice", () => {
   assert.equal(

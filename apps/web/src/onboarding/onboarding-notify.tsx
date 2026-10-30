@@ -8,7 +8,7 @@ import type { FlowKind } from "./onboarding-steps.ts";
 export function OnboardingNotify(props: { kind: FlowKind }): ReactElement {
   return (
     <div className="onboarding-toggle">
-      {props.kind === "phone" ? <PushToggle /> : <NotifyToggle />}
+      {props.kind === "phone" ? <PushToggle /> : <NotifyToggle quiet />}
     </div>
   );
 }

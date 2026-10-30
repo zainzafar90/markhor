@@ -34,7 +34,7 @@ function view(patch: Partial<AgentCliView> = {}): AgentCliView {
 }
 
 function machine(scan: MachineScan, label = "VPS"): Machine {
-  return { key: label, label, scan };
+  return { key: label, label, scan, acp: [] };
 }
 
 function found(...agents: AgentCliView[]): MachineScan {

@@ -21,7 +21,7 @@ export function onboardingSummary(input: {
 }): SummaryLine[] {
   return [
     { label: "Look", value: lookSummary(input.choice, input.themes) },
-    { label: "Machines", value: machinesSummary(input.infos) },
+    { label: input.infos.length > 1 ? "Machines" : "Machine", value: machinesSummary(input.infos) },
     { label: "Agents", value: agentsSummary(input.machines) },
     {
       label: "Project",

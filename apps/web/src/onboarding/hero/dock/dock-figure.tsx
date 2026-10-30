@@ -1,13 +1,14 @@
-import { useMemo, type ReactElement } from "react";
+import { useMemo, type CSSProperties, type ReactElement } from "react";
 
 import type { Machine } from "../../onboarding-agents-model.ts";
 import { HeroFigure } from "../hero-figure.tsx";
 import { dockArt } from "./dock-art.ts";
-import { dockLamps } from "./dock-lamp.ts";
+import { dockEntries } from "./dock-lamp.ts";
 
 export function AgentDock(props: { machines: readonly Machine[] }): ReactElement {
-  const lamps = useMemo(() => dockLamps(props.machines), [props.machines]);
-  const art = useMemo(() => dockArt(lamps), [lamps]);
+  const entries = useMemo(() => dockEntries(props.machines), [props.machines]);
+  const art = useMemo(() => dockArt(entries), [entries]);
+  const style = { "--dock-w": art.view.w } as CSSProperties;
 
-  return <HeroFigure art={art} className="hero-dock" />;
+  return <HeroFigure art={art} className="hero-dock" style={style} />;
 }

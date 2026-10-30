@@ -7,6 +7,8 @@ import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { AntigravityOnboardingRow } from "../antigravity/antigravity-onboarding-row.tsx";
 import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
+import { plainAcp } from "./onboarding-acp-model.ts";
+import { OnboardingAcpRow } from "./onboarding-acp-row.tsx";
 import { OnboardingAgentRow } from "./onboarding-agent-row.tsx";
 import { AgentDock } from "./hero/dock/dock-figure.tsx";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
@@ -73,6 +75,9 @@ function MachineAgents(props: SectionProps): ReactElement {
               chatId={props.chatId}
               onShowTerminal={props.onShowTerminal}
             />
+          ))}
+          {plainAcp(machine.acp).map((entry) => (
+            <OnboardingAcpRow key={entry.id} entry={entry} />
           ))}
           <AntigravityOnboardingRow session={session} />
         </ul>

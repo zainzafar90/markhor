@@ -1,14 +1,18 @@
 import type { AgentCliView } from "../../../contract/agent-cli-contract.ts";
-import type { Harness } from "../../../contract/harness-contract.ts";
+import { acpKey, HARNESS_LABEL } from "../../../harness/harness-choice.ts";
 import type { Machine } from "../../onboarding-agents-model.ts";
 
-export type LampState = "ready" | "update" | "signed-out" | "off";
+/* idle: set up, status unchecked; seated with a dark lamp */
+export type LampState = "ready" | "update" | "signed-out" | "idle" | "off";
 
-export const DOCK_AGENTS = ["claude", "codex", "opencode", "pi"] as const;
+export type DockEntry = { key: string; label: string; lamp: LampState };
 
-export type DockAgent = (typeof DOCK_AGENTS)[number];
+const RANK: Record<LampState, number> = { off: 0, idle: 1, "signed-out": 2, update: 3, ready: 4 };
 
-const RANK: Record<LampState, number> = { off: 0, "signed-out": 1, update: 2, ready: 3 };
+/* shown until a scan answers, so the dock is never empty */
+const WAITING: readonly DockEntry[] = (["claude", "codex", "opencode", "pi"] as const).map(
+  (harness) => ({ key: harness, label: HARNESS_LABEL[harness], lamp: "off" }),
+);
 
 /* green only when ready; unknown is not a claim, so it stays dark */
 export function lampOf(view: AgentCliView | undefined): LampState {
@@ -35,32 +39,67 @@ export function lampOf(view: AgentCliView | undefined): LampState {
 
 /* the colour a lamp shows; both amber states look alike */
 export function lampLook(state: LampState): "ready" | "amber" | "off" {
-  if (state === "off" || state === "ready") {
-    return state;
+  switch (state) {
+    case "ready": {
+      return "ready";
+    }
+    case "off":
+    case "idle": {
+      return "off";
+    }
+    case "update":
+    case "signed-out": {
+      return "amber";
+    }
   }
-
-  return "amber";
 }
 
 export function seated(state: LampState): boolean {
   return state !== "off";
 }
 
-function viewOf(machines: readonly Machine[], harness: Harness): LampState {
-  return machines.reduce<LampState>((best, machine) => {
-    if (machine.scan.kind !== "found") {
-      return best;
-    }
+function add(into: Map<string, DockEntry>, entry: DockEntry): void {
+  const held = into.get(entry.key);
 
-    const state = lampOf(machine.scan.agents.find((view) => view.harness === harness));
-
-    return RANK[state] > RANK[best] ? state : best;
-  }, "off");
+  if (held === undefined || RANK[entry.lamp] > RANK[held.lamp]) {
+    into.set(entry.key, entry);
+  }
 }
 
-/* the best state of each agent across the machines that answered */
-export function dockLamps(machines: readonly Machine[]): LampState[] {
-  return DOCK_AGENTS.map((agent) => viewOf(machines, agent));
+function builtIn(view: AgentCliView): DockEntry | null {
+  if (view.harness === "acp" || view.harness === "fake") {
+    return null;
+  }
+
+  return { key: view.harness, label: HARNESS_LABEL[view.harness], lamp: lampOf(view) };
+}
+
+/* every agent the answering machines report, best state each */
+export function dockEntries(machines: readonly Machine[]): readonly DockEntry[] {
+  const entries = new Map<string, DockEntry>();
+  const acps = new Map<string, DockEntry>();
+
+  for (const machine of machines) {
+    if (machine.scan.kind !== "found") {
+      continue;
+    }
+
+    for (const view of machine.scan.agents) {
+      const entry = builtIn(view);
+
+      if (entry !== null) {
+        add(entries, entry);
+      }
+    }
+
+    for (const acp of machine.acp) {
+      add(acps, { key: acpKey(acp.id), label: acp.label, lamp: acp.lamp });
+    }
+  }
+
+  const all = [...entries.values(), ...acps.values()];
+
+  return all.length === 0 ? WAITING : all;
 }
 
 export function lampLabel(agent: string, state: LampState): string {
@@ -73,6 +112,9 @@ export function lampLabel(agent: string, state: LampState): string {
     }
     case "signed-out": {
       return `${agent} is signed out`;
+    }
+    case "idle": {
+      return `${agent} is set up`;
     }
     case "off": {
       return `${agent} is not available`;

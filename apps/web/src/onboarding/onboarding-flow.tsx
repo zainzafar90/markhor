@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactElement } from "react";
 
-import { StatusRing } from "../status/status-ring.tsx";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
 import { continueModel } from "./onboarding-agents-model.ts";
 import { OnboardingFooterBar } from "./onboarding-footer-bar.tsx";
 import { footerModel } from "./onboarding-footer.ts";
 import { OnboardingFrame } from "./onboarding-frame.tsx";
-import { keysSeen } from "./onboarding-keys-seen.ts";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { WELCOME_ACCENT } from "./onboarding-copy.ts";
 import { stepLine } from "./onboarding-lines.ts";
@@ -28,7 +26,6 @@ import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
 import { useOnboardingRun } from "./use-onboarding-run.ts";
 import { useOnboardingScan } from "./use-onboarding-scan.ts";
-import { useOnboardingRecord } from "./use-onboarding-record.ts";
 import "../styles/onboarding.css";
 import "../styles/onboarding-rail.css";
 import "@fontsource-variable/outfit/wght.css";
@@ -69,8 +66,8 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
-function fieldFor(step: StepId): "welcome" | "done" | null {
-  return step === "welcome" || step === "done" ? step : null;
+function fieldFor(step: StepId): "welcome" | null {
+  return step === "welcome" ? step : null;
 }
 
 /* the lazy chunk: setup runs here, and is never loaded again once done */
@@ -82,7 +79,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const infos = useMachineInfos();
   const scan = useOnboardingScan(infos, step !== "welcome");
   const look = useThemeState();
-  const record = useOnboardingRecord();
   const first = props.projects[0];
   const run = useOnboardingRun({
     steps,
@@ -144,7 +140,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     adding: run.adding,
     summary,
     model,
-    showKeys: !keysSeen(record),
   };
 
   return (
@@ -164,7 +159,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         position={positionOf(steps, step)}
         rail={rail}
         title={STEP_TITLE[step]}
-        titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
         accent={step === "welcome" ? WELCOME_ACCENT : undefined}
         line={stepLine(step, {
           machines: scan.machines,
@@ -187,7 +181,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
             onShowTerminal: props.onShowTerminal,
             onPrimary: run.primary,
             onLater: run.later,
-            onKeysSeen: run.keysSeen,
           }}
         />
       </OnboardingFrame>

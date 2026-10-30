@@ -1,3 +1,4 @@
+import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { ChatSettings } from "../contract/chat-settings-contract.ts";
@@ -39,6 +40,7 @@ const PAUSE_REASONS = {
 export type MockServerOptions = {
   stepDelayMs: number;
   harnesses?: readonly Harness[];
+  acpAgents?: readonly AcpAgent[];
   home?: string;
 };
 
@@ -153,7 +155,7 @@ export function createMockServer(options: MockServerOptions) {
       seq: journal.seq,
       harnesses: [...journal.harnesses],
       steer_harnesses: mockSteerHarnesses(journal.harnesses),
-      acp_agents: [],
+      acp_agents: [...(options.acpAgents ?? [])],
       machine_name: "Zains-MacBook-Pro",
     }),
     search: (q: string, conversationId: string | null, limit: number | null) =>

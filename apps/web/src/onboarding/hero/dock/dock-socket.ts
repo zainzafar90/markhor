@@ -14,7 +14,7 @@ import { cylinder, slabOf } from "../iso/iso-solids.ts";
 import { ring } from "../iso/iso-strokes.ts";
 import type { Plan, Projection, SolidPaths } from "../iso/iso-types.ts";
 import { DECK_Z } from "./dock-chassis.ts";
-import { lampLook, type DockAgent, type LampState } from "./dock-lamp.ts";
+import { lampLook, seated, type DockEntry, type LampState } from "./dock-lamp.ts";
 import { markOf } from "./dock-marks.ts";
 
 const CRADLE_Z = DECK_Z;
@@ -64,14 +64,20 @@ function pins(x: number, P: Projection): HeroNode[] {
   ];
 }
 
-function markNode(agent: DockAgent, x: number, lift: number, P: Projection): HeroNode {
+function lineAttrs(stroke: string): Record<string, string | number> {
+  return { stroke, strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" };
+}
+
+function markNode(agent: string, x: number, lift: number, P: Projection): HeroNode {
   const mark = markOf(agent);
   const place = `${topMatrix([x, 0], TOKEN_TOP + lift, P)} translate(-10.4 -10.4) scale(1.3)`;
+  const line = mark.stroke === undefined ? {} : lineAttrs(mark.stroke);
   const parts = mark.parts.map((part) =>
     pathNode(part.d, "hero-mark", {
       fill: mark.fill,
       fillOpacity: part.opacity ?? 1,
       fillRule: part.evenOdd === true ? "evenodd" : "nonzero",
+      ...line,
     }),
   );
 
@@ -79,7 +85,7 @@ function markNode(agent: DockAgent, x: number, lift: number, P: Projection): Her
 }
 
 function token(
-  agent: DockAgent,
+  agent: string,
   x: number,
   lift: number,
   P: Projection,
@@ -121,9 +127,10 @@ function cradle(x: number, P: Projection): { nodes: HeroNode[]; solid: SolidPath
   return { solid, nodes: [solidNode(solid, { tone: "mid" })] };
 }
 
-export function socket(agent: DockAgent, x: number, state: LampState, P: Projection): Socket {
+export function socket(entry: DockEntry, x: number, P: Projection): Socket {
+  const state = entry.lamp;
   const body = cradle(x, P);
-  const seat = state === "off" ? null : token(agent, x, state === "signed-out" ? LIFT : 0, P);
+  const seat = seated(state) ? token(entry.key, x, state === "signed-out" ? LIFT : 0, P) : null;
 
   return {
     solids: seat === null ? [body.solid] : [body.solid, seat.solid],

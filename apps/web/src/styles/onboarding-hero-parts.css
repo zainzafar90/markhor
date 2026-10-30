@@ -50,7 +50,7 @@
   --hero-ramp: color-mix(in srgb, var(--hero-t0), var(--hero-t4) 100%);
 }
 
-.hero-mark {
+.hero-mark:not([stroke]) {
   stroke: none;
 }
 
@@ -103,8 +103,8 @@
 }
 
 .hero-dock {
-  width: min(360px, 100%);
-  min-width: 280px;
+  /* 0.9px per view unit keeps each key one size */
+  width: min(calc(var(--dock-w) * 0.9px), 100%);
   margin-inline: 0;
   margin-bottom: var(--space-3);
 }

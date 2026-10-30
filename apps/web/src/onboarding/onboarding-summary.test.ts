@@ -38,7 +38,7 @@ function agent(harness: AgentCliView["harness"], ready: boolean): AgentCliView {
 }
 
 function found(label: string, ...agents: AgentCliView[]): Machine {
-  return { key: label, label, scan: { kind: "found", agents, rescanning: false } };
+  return { key: label, label, scan: { kind: "found", agents, rescanning: false }, acp: [] };
 }
 
 test("an online or connecting machine is scanned, so the agent list is there on arrival", () => {
@@ -71,33 +71,35 @@ test("the machines line marks an unreachable server too, so Done never claims it
   assert.equal(machinesSummary([info({ status: "offline" })]), "VPS (can't reach)");
 });
 
-test("the agents line groups ready agents by machine and leaves signed-out ones out", () => {
-  const machines = [
-    found("VPS", agent("claude", true), agent("codex", true), agent("pi", false)),
-    found("Mac", agent("claude", true)),
-  ];
+test("the agents line is a count of what the machines found, ACP agents included", () => {
+  const vps = found("VPS", agent("claude", true), agent("codex", true), agent("pi", false));
+  const mac = {
+    ...found("Mac", agent("claude", true)),
+    acp: [{ id: "grok", label: "Grok", lamp: "idle" as const }],
+  };
 
-  assert.equal(agentsSummary(machines), "Claude Code, Codex on VPS; Claude Code on Mac");
+  assert.equal(agentsSummary([vps, mac]), "4 agents");
+  assert.equal(agentsSummary([found("VPS", agent("claude", true))]), "1 agent");
 });
 
-test("the agents line says none are ready yet instead of an empty string", () => {
-  assert.equal(agentsSummary([found("VPS", agent("claude", false))]), "None ready yet");
+test("the agents line says none yet instead of an empty string", () => {
+  assert.equal(agentsSummary([found("VPS")]), "None yet");
 });
 
 test("the agents line says a machine is still being checked rather than reporting it empty", () => {
   const machines: Machine[] = [
-    { key: "vps", label: "VPS", scan: { kind: "checking", slow: false } },
+    { key: "vps", label: "VPS", scan: { kind: "checking", slow: false }, acp: [] },
   ];
 
-  assert.equal(agentsSummary(machines), "Still checking VPS");
+  assert.equal(agentsSummary(machines), "Still checking");
 });
 
-test("the look line names the mode, and a named theme adds its scheme and label", () => {
+test("the look line names the mode, or the theme label", () => {
   const nord: ThemeFacts = { name: "nord", label: "Nord", scheme: "dark" };
 
   assert.equal(lookSummary({ kind: "system" }, []), "System");
   assert.equal(lookSummary({ kind: "light" }, []), "Light");
-  assert.equal(lookSummary({ kind: "named", name: "nord" }, [nord]), "Dark · Nord");
+  assert.equal(lookSummary({ kind: "named", name: "nord" }, [nord]), "Nord");
 });
 
 test("a named theme that is no longer installed shows its saved name instead of throwing", () => {
