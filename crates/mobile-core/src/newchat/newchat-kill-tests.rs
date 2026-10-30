@@ -69,6 +69,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
         expected_environment_id: Some(EnvironmentId::new_v7()),
         attachments: Vec::new(),
         images_as_files: false,
+        retry_of: None,
     };
     let item = StoredSend::new(
         ORIGIN.into(),

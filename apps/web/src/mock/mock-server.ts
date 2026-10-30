@@ -64,6 +64,7 @@ export function createMockServer(options: MockServerOptions) {
       }
 
       conversation.pausedReason = PAUSE_REASONS[end];
+      conversation.pausedBy = command.receipt.command_id;
       emit(
         journal,
         conversation,
@@ -79,6 +80,7 @@ export function createMockServer(options: MockServerOptions) {
     }
 
     conversation.pausedReason = null;
+    conversation.pausedBy = null;
     emit(
       journal,
       conversation,

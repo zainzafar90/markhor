@@ -14,6 +14,7 @@ use crate::attachment::claim::claim_attachments;
 use crate::command::abandon::is_abandoned;
 use crate::command::decline::decline_pending;
 use crate::command::receipt::{find_receipt, insert_receipt};
+use crate::command::retry_of::resume_for_retry;
 use crate::command::status::{command_status, status_text};
 use crate::command::target::{load_conversation, validate_harness, validate_shape};
 use crate::command::wake::{Placement, Wake, place_command};
@@ -94,6 +95,8 @@ pub fn accept(
     if conversation.switching {
         admit_first_send(tx, conversation_id, body)?;
     }
+
+    resume_for_retry(tx, meta, conversation_id, body)?;
 
     let Placement {
         queue_position: position,

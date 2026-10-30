@@ -130,6 +130,7 @@ pub fn move_queue(
                 .map(|file| moved_attachment_id(ctx.tid, file.attachment_id))
                 .collect(),
             images_as_files: message.images_as_files,
+            retry_of: None,
         };
 
         accept(tx, ctx.meta, adapters, ctx.chat, &body)?;

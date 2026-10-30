@@ -10,6 +10,8 @@ pub mod derived_id;
 pub mod receipt;
 #[path = "command-resolve.rs"]
 pub mod resolve;
+#[path = "command-retry-of.rs"]
+pub mod retry_of;
 #[path = "command-send-again.rs"]
 pub mod send_again;
 #[path = "command-send-again-load.rs"]

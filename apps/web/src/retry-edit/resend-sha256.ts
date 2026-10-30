@@ -17,13 +17,26 @@ function rotr(value: number, bits: number): number {
   return (value >>> bits) | (value << (32 - bits));
 }
 
+const WORD = 2 ** 32;
+
+/* the message length in bits as 64 big-endian bits */
+export function bitLengthBytes(byteLength: number): Uint8Array {
+  const bits = byteLength * 8;
+  const out = new DataView(new ArrayBuffer(8));
+
+  out.setUint32(0, Math.floor(bits / WORD), false);
+  out.setUint32(4, bits % WORD, false);
+
+  return new Uint8Array(out.buffer);
+}
+
 function padded(input: Uint8Array): Uint8Array {
   const length = Math.ceil((input.length + 9) / 64) * 64;
   const out = new Uint8Array(length);
 
   out.set(input);
   out[input.length] = 0x80;
-  new DataView(out.buffer).setUint32(length - 4, input.length * 8, false);
+  out.set(bitLengthBytes(input.length), length - 8);
 
   return out;
 }

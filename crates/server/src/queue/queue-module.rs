@@ -4,6 +4,8 @@ pub mod claim;
 pub mod claim_session;
 #[path = "queue-edit.rs"]
 pub mod edit;
+#[path = "queue-pause-owner.rs"]
+pub mod pause_owner;
 #[path = "queue-ready.rs"]
 pub mod ready;
 #[path = "queue-move.rs"]

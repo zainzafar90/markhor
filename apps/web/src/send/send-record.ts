@@ -1,5 +1,5 @@
 import { readOptionalFlag, readOptionalIds } from "../contract/attachment-contract.ts";
-import { readExact, readUuid } from "../contract/contract-reader.ts";
+import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
 import { createKeyedRecords, keyOrThrow } from "./keyed-record-store.ts";
 
 /* ids only: the bytes are already on the server */
@@ -11,6 +11,7 @@ export type SendRecord = {
   model: string | null;
   attachments: string[];
   images_as_files: boolean;
+  retry_of?: string;
 };
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
@@ -31,8 +32,9 @@ function readRecord(value: unknown): SendRecord {
     value,
     "send",
     ["command_id", "conversation_id", "kind", "text", "model"],
-    ["attachments", "images_as_files"],
+    ["attachments", "images_as_files", "retry_of"],
   );
+  const retryOf = readOptionalUuid(record, "retry_of");
 
   return {
     command_id: readUuid(record, "command_id"),
@@ -42,6 +44,7 @@ function readRecord(value: unknown): SendRecord {
     model: record.nullableStr("model"),
     attachments: readOptionalIds(record, "attachments"),
     images_as_files: readOptionalFlag(record, "images_as_files"),
+    ...(retryOf !== null && { retry_of: retryOf }),
   };
 }
 

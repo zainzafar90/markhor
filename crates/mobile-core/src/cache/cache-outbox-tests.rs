@@ -16,6 +16,7 @@ fn send(text: &str) -> StoredSend {
             expected_environment_id: None,
             attachments: Vec::new(),
             images_as_files: false,
+            retry_of: None,
         },
         Vec::new(),
     )

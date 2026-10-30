@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sha256 } from "./resend-sha256.ts";
+import { bitLengthBytes, sha256 } from "./resend-sha256.ts";
 
 function hex(bytes: Uint8Array): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -31,4 +31,13 @@ test("it agrees with SubtleCrypto on lengths around the block edge", async () =>
 
     assert.deepEqual(sha256(input), subtle);
   }
+});
+
+test("the length is a full 64-bit count of bits, not its low 32 bits", () => {
+  assert.deepEqual([...bitLengthBytes(0)], [0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual([...bitLengthBytes(3)], [0, 0, 0, 0, 0, 0, 0, 24]);
+  /* 2^29 bytes is 2^32 bits: the high word is the first to be set */
+  assert.deepEqual([...bitLengthBytes(2 ** 29)], [0, 0, 0, 1, 0, 0, 0, 0]);
+  assert.deepEqual([...bitLengthBytes(2 ** 29 + 1)], [0, 0, 0, 1, 0, 0, 0, 8]);
+  assert.deepEqual([...bitLengthBytes(2 ** 40)], [0, 0, 8, 0, 0, 0, 0, 0]);
 });

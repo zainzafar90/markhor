@@ -114,6 +114,7 @@ pub fn command(text: &str) -> SubmitCommand {
         expected_environment_id: None,
         attachments: Vec::new(),
         images_as_files: false,
+        retry_of: None,
     }
 }
 

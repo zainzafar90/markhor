@@ -4,7 +4,7 @@ import {
   readOptionalRefs,
   type AttachmentRef,
 } from "./attachment-contract.ts";
-import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 
 export const COMMAND_KINDS = ["queue_next", "interrupt", "steer"] as const;
@@ -36,6 +36,8 @@ export type SubmitCommand = {
   /* omitted when empty or false */
   attachments?: string[];
   images_as_files?: boolean;
+  /* the failed command this send retries; the server resumes its pause with it */
+  retry_of?: string;
 };
 
 export type SettingsSnapshot = { harness: Harness; model: string; cwd: string };
@@ -73,8 +75,9 @@ export function readSubmitCommand(value: unknown): SubmitCommand {
     value,
     "command",
     ["command_id", "kind", "text", "settings", "expected_run_id", "expected_environment_id"],
-    ["attachments", "images_as_files"],
+    ["attachments", "images_as_files", "retry_of"],
   );
+  const retryOf = readOptionalUuid(body, "retry_of");
   const attachments = readOptionalIds(body, "attachments");
   const imagesAsFiles = readOptionalFlag(body, "images_as_files");
 
@@ -87,6 +90,7 @@ export function readSubmitCommand(value: unknown): SubmitCommand {
     expected_environment_id: readNullableUuid(body, "expected_environment_id"),
     ...(attachments.length > 0 && { attachments }),
     ...(imagesAsFiles && { images_as_files: true }),
+    ...(retryOf !== null && { retry_of: retryOf }),
   };
 }
 

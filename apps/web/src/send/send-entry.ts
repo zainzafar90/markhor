@@ -37,7 +37,12 @@ export function isVisibleSend(entry: OutboxEntry): entry is PendingSend {
   return entry.kind === "pending" && entry.command.kind === "queue_next";
 }
 
-export type SendExtras = { attachments: string[]; images_as_files: boolean };
+export type SendExtras = {
+  attachments: string[];
+  images_as_files: boolean;
+  /* only the retry's own send carries it; a resend under a new id drops it */
+  retry_of?: string;
+};
 
 export const NO_EXTRAS: SendExtras = { attachments: [], images_as_files: false };
 
@@ -58,6 +63,7 @@ export function queueNextCommand(
     expected_environment_id: environmentId,
     ...(extras.attachments.length > 0 && { attachments: extras.attachments }),
     ...(extras.images_as_files && { images_as_files: true }),
+    ...(extras.retry_of !== undefined && { retry_of: extras.retry_of }),
   };
 }
 

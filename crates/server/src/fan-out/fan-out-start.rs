@@ -87,6 +87,7 @@ pub fn start_target(
     let command = SubmitCommand {
         attachments: cx.body.attachments.clone(),
         images_as_files: cx.body.images_as_files,
+        retry_of: None,
         ..text_command(
             planned.target.command_id,
             CommandKind::QueueNext,

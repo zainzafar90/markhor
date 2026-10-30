@@ -1,6 +1,6 @@
 use markhor_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
 use markhor_contract::event::ResolveAction;
-use markhor_contract::ids::{CommandId, ConversationId};
+use markhor_contract::ids::CommandId;
 use markhor_contract::write::SendAgainReply;
 use rusqlite::Transaction;
 
@@ -10,9 +10,8 @@ use crate::command::resolve::apply_resolve;
 use crate::command::send_again_load::{load_original, release_attachments};
 use crate::command::submit::{SubmitContext, accept};
 use crate::command::wake::{Wake, wake};
-use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::queue::state::{COMMAND_RESOLVED, paused_reason, resume_queue};
+use crate::queue::pause_owner::resume_run_end_of;
 use crate::store::open::EnvironmentMeta;
 
 /* the resolution check allows only these */
@@ -47,26 +46,6 @@ fn plan(
     }
 }
 
-/* retry resumes only run-end pauses */
-fn resume_after_run_end(
-    tx: &Transaction<'_>,
-    meta: EnvironmentMeta,
-    conversation_id: ConversationId,
-) -> Result<(), OpError> {
-    if !matches!(
-        paused_reason(tx, conversation_id)?.as_deref(),
-        Some("run failed" | "run interrupted")
-    ) {
-        return Ok(());
-    }
-
-    let at = now(tx)?;
-
-    resume_queue(tx, meta, &at, conversation_id, COMMAND_RESOLVED)?;
-
-    Ok(())
-}
-
 struct Outcome {
     derived: CommandId,
     wake: Wake,
@@ -94,7 +73,7 @@ fn send_again_in(
     if find_receipt(tx, derived)?.is_some() {
         /* a retry submitted elsewhere may still wait behind the pause */
         if original.status != CommandStatus::DispatchUnknown {
-            resume_after_run_end(tx, meta, original.conversation_id)?;
+            resume_run_end_of(tx, meta, original.conversation_id, command_id)?;
         }
 
         return Ok(Outcome {
@@ -112,7 +91,7 @@ fn send_again_in(
     }
 
     if original.status != CommandStatus::DispatchUnknown {
-        resume_after_run_end(tx, meta, original.conversation_id)?;
+        resume_run_end_of(tx, meta, original.conversation_id, command_id)?;
     }
 
     let (attachments, images_as_files) = release_attachments(tx, command_id)?;
@@ -127,6 +106,7 @@ fn send_again_in(
         expected_environment_id: None,
         attachments,
         images_as_files,
+        retry_of: None,
     };
     let accepted = accept(tx, meta, adapters, original.conversation_id, &body)?;
 

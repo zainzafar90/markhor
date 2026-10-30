@@ -46,6 +46,7 @@ impl Session {
             expected_environment_id: Some(page.environment_id),
             attachments: Vec::new(),
             images_as_files: false,
+            retry_of: None,
         };
         let outcome = retry_idempotent(
             || writes::submit_command(&transport, id, &command),

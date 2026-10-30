@@ -9,7 +9,6 @@ import { clearEditDraft, editDraftKey } from "../transcript/message-edit-drafts.
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { planFailedRetry, type FailedRetryPlan } from "./resend-failed-plan.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
-import { resumeAfterRetry } from "./resend-resume.ts";
 import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { startResend } from "./resend-run.ts";
@@ -41,21 +40,12 @@ export function useResend(
 
   const rewound = useRef<string | null>(null);
   const retryId = useRef<string | undefined>(undefined);
+  const retryOf = useRef<string | undefined>(undefined);
   const attempt = useRef(0);
   const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
 
   function finish(text: string, id: string): ResendOutcome {
-    const outcome = finishResend(resendSendDeps(session, store), chat, id, text);
-
-    if (outcome.kind === "sent" && retryId.current !== undefined) {
-      void resumeAfterRetry(session.api, chat, session.reportUnauthorized).then((message) => {
-        if (message !== null) {
-          setState({ kind: "failed", message });
-        }
-      });
-    }
-
-    return outcome;
+    return finishResend(resendSendDeps(session, store, retryOf.current), chat, id, text);
   }
 
   async function start(text: string | null): Promise<void> {
@@ -95,6 +85,7 @@ export function useResend(
     }
 
     retryId.current = plan.kind === "rewind" ? plan.sendId : undefined;
+    retryOf.current = plan.kind === "rewind" ? plan.original : undefined;
 
     const started = await startResend(
       {

@@ -28,28 +28,38 @@ function prompt(extra: Partial<UserBlock> = {}): UserBlock {
 }
 
 test("a completed turn is a plain retry with its own fresh id", async () => {
-  assert.deepEqual(planFailedRetry(prompt({ status: "completed" }), () => false), {
-    kind: "plain",
-  });
+  assert.deepEqual(
+    planFailedRetry(prompt({ status: "completed" }), () => false),
+    {
+      kind: "plain",
+    },
+  );
   assert.equal(failedRunOf(prompt({ status: "completed" })), null);
 });
 
 test("a failed or interrupted turn rewinds and sends under the derived id", async () => {
   for (const status of ["failed", "interrupted"] as const) {
-    assert.deepEqual(planFailedRetry(prompt({ status }), () => false), {
-      kind: "rewind",
-      sendId: DERIVED,
-    });
+    assert.deepEqual(
+      planFailedRetry(prompt({ status }), () => false),
+      {
+        kind: "rewind",
+        sendId: DERIVED,
+        original: ORIGINAL,
+      },
+    );
   }
 });
 
 test("a failed turn with files goes through the server instead of being refused", async () => {
   const files = [{ attachment_id: "a" }] as unknown as UserBlock["attachments"];
 
-  assert.deepEqual(planFailedRetry(prompt({ attachments: files }), () => false), {
-    kind: "server",
-    original: ORIGINAL,
-  });
+  assert.deepEqual(
+    planFailedRetry(prompt({ attachments: files }), () => false),
+    {
+      kind: "server",
+      original: ORIGINAL,
+    },
+  );
 });
 
 test("a retry already in the transcript is not undone by a second rewind", async () => {

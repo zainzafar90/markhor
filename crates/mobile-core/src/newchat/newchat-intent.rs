@@ -44,6 +44,7 @@ impl Session {
             expected_environment_id: Some(facts.environment),
             attachments: input.attachments.clone(),
             images_as_files: false,
+            retry_of: None,
         };
         let files = input
             .attachments

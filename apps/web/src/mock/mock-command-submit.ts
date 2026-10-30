@@ -81,6 +81,26 @@ function receiptFor(
   };
 }
 
+/* the retry resumes only the pause its failed run wrote */
+function resumeRetried(
+  journal: MockJournal,
+  conversation: MockConversation,
+  body: SubmitCommand,
+): void {
+  if (body.retry_of === undefined || conversation.pausedBy !== body.retry_of) {
+    return;
+  }
+
+  conversation.pausedReason = null;
+  conversation.pausedBy = null;
+  emit(
+    journal,
+    conversation,
+    { runId: null, commandId: null },
+    { type: "queue.resumed", data: { reason: "command resolved" } },
+  );
+}
+
 /* identity first, then kind, then state */
 export async function submitMockCommand(
   journal: MockJournal,
@@ -165,6 +185,7 @@ export async function submitMockCommand(
     command.status = "steering";
     scheduleMockSteer(journal, conversation, command, drain);
   } else {
+    resumeRetried(journal, conversation, body);
     conversation.queue.push(body.command_id);
     drain(conversation);
   }

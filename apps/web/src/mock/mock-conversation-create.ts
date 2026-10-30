@@ -44,6 +44,7 @@ function newMockConversation(body: CreateConversation, placement: Placement): Mo
     positions: new Map(),
     queue: [],
     pausedReason: null,
+    pausedBy: null,
     activeRun: null,
     revision: 0,
     lastActivityAt: nowIso(),

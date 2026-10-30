@@ -12,6 +12,7 @@ pub fn text_command(command_id: CommandId, kind: CommandKind, text: String) -> S
         expected_environment_id: None,
         attachments: Vec::new(),
         images_as_files: false,
+        retry_of: None,
     }
 }
 

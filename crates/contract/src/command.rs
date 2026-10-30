@@ -46,6 +46,9 @@ pub struct SubmitCommand {
     /* the model cannot see images: send paths */
     #[serde(default, skip_serializing_if = "is_false")]
     pub images_as_files: bool,
+    /* the failed command this send retries; the server resumes its pause with the accept */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retry_of: Option<CommandId>,
 }
 
 fn is_false(value: &bool) -> bool {
