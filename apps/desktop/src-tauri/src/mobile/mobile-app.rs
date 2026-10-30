@@ -69,7 +69,7 @@ fn start_page(app: &AppHandle) -> Result<WebviewUrl, String> {
 /* debug builds only: pair without typing, for simulator checks */
 #[cfg(debug_assertions)]
 fn pair_from_env(app: &AppHandle) {
-    let Ok(link) = std::env::var("MARKHOR_PAIR_LINK") else {
+    let Ok(link) = markhor_contract::env_names::var("MARKHOR_PAIR_LINK") else {
         return;
     };
 

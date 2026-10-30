@@ -82,7 +82,7 @@ impl Default for DesktopSettings {
 }
 
 pub fn settings_path(config_dir: &Path) -> PathBuf {
-    std::env::var_os(SETTINGS_ENV)
+    markhor_contract::env_names::var_os(SETTINGS_ENV)
         .map(PathBuf::from)
         .unwrap_or_else(|| config_dir.join(SETTINGS_FILE))
 }

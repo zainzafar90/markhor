@@ -58,7 +58,7 @@ fn act(app: &AppHandle, action: &str) {
 }
 
 pub fn run_probe_actions(app: &AppHandle) {
-    let Ok(script) = std::env::var(ACTIONS_ENV) else {
+    let Ok(script) = markhor_contract::env_names::var(ACTIONS_ENV) else {
         return;
     };
 

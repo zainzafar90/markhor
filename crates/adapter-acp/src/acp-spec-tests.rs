@@ -46,6 +46,7 @@ fn env_names_that_are_not_shell_safe_or_would_spoof_markhor_are_refused() {
         "A-B",
         "MARKHOR_ORIGIN",
         "MARKHOR_MCP_TOKEN",
+        "ZENRO_ORIGIN",
     ] {
         let broken = AcpAgentSpec {
             env_allow: vec![bad.to_owned()],

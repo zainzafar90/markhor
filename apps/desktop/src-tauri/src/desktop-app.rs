@@ -61,7 +61,7 @@ pub fn open_link(app: &AppHandle, link: &str) {
 }
 
 fn setup(app: &AppHandle) -> Result<(), String> {
-    if std::env::var_os(PROBE_ENV).is_some() {
+    if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         println!("setup_epoch_ms={}", epoch_ms());
     }
 

@@ -94,7 +94,7 @@ fn refresh_now(app: &AppHandle) {
             next.server
         );
 
-        if std::env::var_os(PROBE_ENV).is_some() {
+        if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
             println!("menu_bar={:?} epoch_ms={}", next.icon, epoch_ms());
         }
     }

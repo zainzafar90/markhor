@@ -80,7 +80,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
             NewWindowResponse::Deny
         });
 
-    if std::env::var_os(PROBE_ENV).is_some() {
+    if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         builder = builder.initialization_script(FIRST_ROWS_PROBE);
     }
 

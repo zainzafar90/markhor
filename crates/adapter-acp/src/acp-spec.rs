@@ -65,7 +65,9 @@ impl AcpAgentSpec {
         }
 
         if self.env_allow.len() > ENV_MAX || self.env_allow.iter().any(|name| !valid_env(name)) {
-            return refuse("an env name is not A-Z, 0-9 or _, or uses the MARKHOR_ prefix");
+            return refuse(
+                "an env name is not A-Z, 0-9 or _, or uses the MARKHOR_ or ZENRO_ prefix",
+            );
         }
 
         Ok(self)
@@ -84,7 +86,7 @@ fn valid_env(name: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'_');
 
-    shaped && !name.starts_with("MARKHOR_")
+    shaped && !markhor_contract::env_names::is_reserved(name)
 }
 
 #[cfg(test)]

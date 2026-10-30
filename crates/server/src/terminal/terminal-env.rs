@@ -16,17 +16,20 @@ pub fn shell_env(server: Vec<(OsString, OsString)>, spec: &EnvSpec) -> Vec<(OsSt
     set("TERM", "xterm-256color");
     set("COLORTERM", "truecolor");
     set("MARKHOR_PROJECT_ROOT", &spec.project_root);
+    set("ZENRO_PROJECT_ROOT", &spec.project_root);
     set(markhor_contract::agent_mcp::ORIGIN_VAR, &spec.origin);
 
     if spec.folder != spec.project_root {
         set("MARKHOR_WORKTREE_PATH", &spec.folder);
+        set("ZENRO_WORKTREE_PATH", &spec.folder);
     }
 
     env
 }
 
 fn is_replaced(name: &str) -> bool {
-    name.starts_with("MARKHOR_") || matches!(name, "TERM" | "COLORTERM" | "NO_COLOR")
+    markhor_contract::env_names::is_reserved(name)
+        || matches!(name, "TERM" | "COLORTERM" | "NO_COLOR")
 }
 
 #[cfg(test)]
@@ -107,6 +110,17 @@ mod tests {
         assert_eq!(
             value(&env, "MARKHOR_WORKTREE_PATH"),
             Some(&OsString::from("/work/app-wt"))
+        );
+    }
+
+    #[test]
+    fn old_zenro_variables_never_reach_the_shell_but_the_root_keeps_its_old_name() {
+        let env = shell_env(vec![pair("ZENRO_TOKEN", "secret")], &spec());
+
+        assert!(value(&env, "ZENRO_TOKEN").is_none());
+        assert_eq!(
+            value(&env, "ZENRO_PROJECT_ROOT"),
+            Some(&OsString::from("/work/app"))
         );
     }
 }

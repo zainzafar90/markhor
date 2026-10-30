@@ -58,7 +58,7 @@ pub fn shell_page_token(
 
 #[tauri::command]
 pub fn shell_first_rows(epoch_ms: f64, navigation_ms: f64) {
-    if std::env::var_os(PROBE_ENV).is_some() {
+    if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         println!("first_rows_epoch_ms={epoch_ms:.1} navigation_epoch_ms={navigation_ms:.1}");
     }
 }

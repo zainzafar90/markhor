@@ -50,7 +50,7 @@ async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {
         return None;
     }
 
-    let link = std::env::var(PAIR_ENV)
+    let link = markhor_contract::env_names::var(PAIR_ENV)
         .ok()
         .filter(|link| has_pair_token(link))?;
     let client = app.state::<Shell>().client.clone();

@@ -17,7 +17,7 @@ impl ClaudeAdapter {
             default_config_root(std::env::var_os(CONFIG_DIR_ENV), std::env::var_os("HOME"));
 
         Self {
-            binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
+            binary: configured_binary(binary, markhor_contract::env_names::var_os(BINARY_ENV)),
             timeouts,
             sessions: ClaudeSessions {
                 root: config_root.clone(),

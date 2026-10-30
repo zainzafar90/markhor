@@ -44,7 +44,7 @@ impl CodexAdapter {
         let (shutdown, _) = watch::channel(());
 
         Self {
-            binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
+            binary: configured_binary(binary, markhor_contract::env_names::var_os(BINARY_ENV)),
             timeouts,
             shutdown,
             parking: Arc::default(),
