@@ -63,9 +63,9 @@ systemctl --user status markhor markhor-backup.timer
 ```
 
 ```bash
-curl -s -H "Authorization: Bearer $(cat ~/.markhor/token)" http://$(tailscale ip -4):7420/v1/environment | jq
+curl -s -H "Authorization: Bearer $(cat <data>/token)" http://$(tailscale ip -4):7420/v1/environment | jq
 ```
 
 ```bash
-markhor pair --data-dir ~/.markhor --host "$(tailscale ip -4):7420"
+markhor pair --data-dir <data> --host "$(tailscale ip -4):7420"
 ```

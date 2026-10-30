@@ -63,6 +63,18 @@ check "an existing ~/.zenro is kept as the data folder" "grep -q '<string>$HOME/
 check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.3:7420' $HOME/.config/zenro/zenro.env"
 PATH="$original_path"
 
+new_sandbox
+mkdir -p "$HOME/.zenro" "$HOME/.markhor"
+dry_run && status=0 || status=$?
+check "two data folders and no pin refuse" "[ $status -ne 0 ] && grep -q 'both ~/.markhor and ~/.zenro exist' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.gone" > "$HOME/.config/markhor/markhor.env"
+dry_run && status=0 || status=$?
+check "a pin to a missing folder refuses" "[ $status -ne 0 ] && grep -q 'does not exist' $tmp/out"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1
