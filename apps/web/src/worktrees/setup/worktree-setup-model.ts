@@ -32,8 +32,18 @@ export function setupSettled(steps: readonly SetupStep[]): boolean {
   return steps.every((step) => step.status === "succeeded" || step.status === "skipped");
 }
 
-export function setupSummary(steps: readonly SetupStep[]): string {
-  const details = steps.flatMap((step) => (step.detail === null ? [] : [step.detail]));
+/* one line for a setup that is not done yet */
+export function setupLine(steps: readonly SetupStep[]): string {
+  if (setupFailed(steps)) {
+    const failed = steps.find((step) => step.status === "failed");
 
-  return details.length === 0 ? "Worktree ready" : `Worktree ready · ${details.join(", ")}`;
+    return failed?.detail ? `Setup failed · ${failed.detail}` : "Setup failed";
+  }
+
+  return setupRunning(steps) ? "Setting up worktree" : "Setup stopped";
+}
+
+/* a worktree whose setup succeeded needs no strip */
+export function setupNeedsStrip(steps: readonly SetupStep[]): boolean {
+  return steps.length > 0 && !(setupSettled(steps) && !setupFailed(steps));
 }

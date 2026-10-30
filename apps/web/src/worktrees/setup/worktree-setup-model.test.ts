@@ -6,7 +6,8 @@ import {
   setupFailed,
   setupRunning,
   setupSettled,
-  setupSummary,
+  setupLine,
+  setupNeedsStrip,
   stageRing,
 } from "./worktree-setup-model.ts";
 
@@ -29,14 +30,12 @@ test("failure and cancellation are not settled", () => {
   assert.equal(setupFailed(steps("succeeded", "failed")), true);
 });
 
-test("the summary joins what the stages reported", () => {
-  const done: SetupStep[] = [
-    { stage: "copy_files", status: "succeeded", detail: "2 files copied" },
-    { stage: "script", status: "succeeded", detail: "pnpm install" },
-  ];
-
-  assert.equal(setupSummary(done), "Worktree ready · 2 files copied, pnpm install");
-  assert.equal(setupSummary(steps("succeeded")), "Worktree ready");
+test("a succeeded setup leaves no strip; running and failed keep one line", () => {
+  assert.equal(setupNeedsStrip(steps("succeeded", "skipped")), false);
+  assert.equal(setupNeedsStrip(steps("succeeded", "running")), true);
+  assert.equal(setupLine(steps("succeeded", "running")), "Setting up worktree");
+  assert.equal(setupLine(steps("succeeded", "failed")), "Setup failed");
+  assert.equal(setupLine(steps("succeeded", "cancelled")), "Setup stopped");
 });
 
 test("stages map to the shared status rings", () => {
