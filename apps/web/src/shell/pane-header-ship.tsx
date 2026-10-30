@@ -5,7 +5,12 @@ import { useNow } from "../conversations/use-now.ts";
 import { useCommitDraft } from "../git/commit-draft.ts";
 import { CommitBox } from "../git/commit-box.tsx";
 import { progressLabel } from "../git/git-progress.ts";
-import { shipActions, type ShipAction, type ShipActionId } from "../git/ship-actions.ts";
+import {
+  headerShip,
+  shipActions,
+  type ShipAction,
+  type ShipActionId,
+} from "../git/ship-actions.ts";
 import { ShipResult } from "../git/ship-result.tsx";
 import { useGitAction } from "../git/use-git-action.ts";
 import { useGitProgress } from "../git/use-git-progress.ts";
@@ -44,13 +49,14 @@ export function HeaderShip(props: {
   const commit = actionOf(actions, "commit");
   const push = actionOf(actions, "push");
   const feedback = state.kind !== "idle" || progress !== null;
+  const offered = headerShip(status);
 
   return (
     <>
-      {commit && (
+      {commit && offered.commit && (
         <button
           type="button"
-          className="button small header-ship"
+          className="button small primary header-ship"
           disabled={commit.reason !== null || busy}
           title={commit.reason ?? undefined}
           aria-expanded={committing}
@@ -59,10 +65,10 @@ export function HeaderShip(props: {
           Commit
         </button>
       )}
-      {push && (
+      {push && offered.push && (
         <button
           type="button"
-          className="button small primary header-ship"
+          className={`button small header-ship${offered.commit ? "" : " primary"}`}
           disabled={push.reason !== null || busy}
           title={push.reason ?? undefined}
           onClick={() => run({ action: "push", body: { confirmed: false, branch_off: false } })}

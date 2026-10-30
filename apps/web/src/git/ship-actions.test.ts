@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
-import { ageLabel, barFacts, prChip, shipActions } from "./ship-actions.ts";
+import { ageLabel, barFacts, headerShip, prChip, shipActions } from "./ship-actions.ts";
 
 const CONTEXT = { envLabel: "vps", online: true };
 const HEAD = "a".repeat(40);
@@ -151,6 +151,14 @@ test("the PR chip joins number, state and non-empty checks", () => {
     prChip(status({ pr: { number: 1, url: "u", state: null, checks: "none", head: null } }))?.text,
     "PR #1",
   );
+});
+
+test("the header shows Commit for changes and Push for commits, else nothing", () => {
+  assert.deepEqual(headerShip(status()), { commit: false, push: false });
+  assert.deepEqual(headerShip(status({ uncommitted: 2 })), { commit: true, push: false });
+  assert.deepEqual(headerShip(status({ unpushed: 1 })), { commit: false, push: true });
+  assert.deepEqual(headerShip(status({ ahead: 2 })), { commit: false, push: true });
+  assert.deepEqual(headerShip(status({ remote: null, ahead: 2 })), { commit: false, push: false });
 });
 
 test("age reads just now, minutes, then hours", () => {
