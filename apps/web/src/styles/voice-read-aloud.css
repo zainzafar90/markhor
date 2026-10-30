@@ -39,3 +39,16 @@
     transition: none;
   }
 }
+
+/* idle read aloud waits for hover or focus; touch keeps it */
+@media (hover: hover) {
+  .run-worked .read-aloud:not(:has(.read-aloud-speed, .read-aloud-failed)) {
+    opacity: 0;
+    transition: opacity var(--motion-quick) var(--ease-standard);
+  }
+
+  .run-worked:hover .read-aloud,
+  .run-worked:focus-within .read-aloud {
+    opacity: 1;
+  }
+}
