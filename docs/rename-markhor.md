@@ -12,10 +12,13 @@ while it is loaded, so stop it first.
 | `ZENRO_*` environment variables | Read after the `MARKHOR_*` name (adapter binary overrides, desktop probes). |
 | `~/.config/zenro/zenro.env` | Seeds `~/.config/markhor/markhor.env` on a new install (`ZENRO_` lines become `MARKHOR_`). The old file is not touched. |
 | `zenro://` links | Still open chats and pair links on iOS, Android and the desktop. New links use `markhor://`. |
-| Browser `zenro.*` keys | Copied to `markhor.*` on first load, then removed. |
-| `zenro-worktrees=1`, `zenro-summary=1`, `X-Zenro-Worktrees`, `/__zenro/enter` | Accepted by the server; clients send the new spelling. |
-| Device tokens starting `zenro_` | Still valid. New tokens start `markhor_`. |
+| Browser `zenro.*` keys (also `<origin>\|zenro.*` peer keys) | Copied to `markhor.*` on first load. An old value that differs from the new one is kept (drafts are merged, nothing is dropped); a failed copy leaves the old key readable. `zenro.token` is kept updated for old desktop shells. |
+| `zenro-worktrees=1`, `zenro-summary=1`, `X-Zenro-Worktrees` | Accepted by the server. New web and phone clients send both spellings. |
+| `/__zenro/enter`, `__zenro` cookies | The server still returns `/__zenro/enter` and accepts both paths; both cookie prefixes are stripped and reserved. |
+| Device tokens | New tokens still start `zenro_` (an old server or peer accepts them); `markhor_` tokens are accepted too. |
 | `local.zenro.plist` | The desktop app finds it when `local.markhor.plist` is absent. |
+| Saved desktop `local_server` paths | The old default binary and web folder are swapped for the new ones; custom paths stay. |
+| Backups | `zenro-*.db` and `markhor-*.db` are both pruned and uploaded (newest by timestamp). |
 
 ## Never renamed
 
@@ -27,7 +30,8 @@ the data-folder files (`zenro.sqlite3`, `zenro.lock`, `zenro.backup`), the `zenr
 
 ## Choose the data folder first
 
-The installers pick the data folder once, when they run, and write it into the service (`--data-dir`): `~/.markhor`
+The installers pick the data folder once, when they run, and write it into the service (`--data-dir`; on Linux as
+`MARKHOR_DATA_DIR` in `~/.config/markhor/markhor.env`, shared by the service and the backup job, and kept on reruns): `~/.markhor`
 if it exists, otherwise `~/.zenro`. So decide before installing:
 
 - **Keep `~/.zenro`** (simplest): change nothing. Markhor keeps using it.
@@ -54,13 +58,6 @@ folder you chose.
 3. Pull, build, and run `deploy/linux/install.sh` (same flags as before). It installs `markhor.service`,
    `markhor-backup.timer` and `~/.local/bin/markhor` for the chosen folder.
 4. Check `journalctl --user -u markhor -n 50`, then remove the old units from `~/.config/systemd/user`.
-
-## Before you switch
-
-A review on 2026-10-30 found issues that should be fixed first (tracked in `docs/debt.md`, "Rename to Markhor"):
-the Claude MCP server name changed (saved deny rules for `mcp__zenro__…` tools would no longer match), the browser
-key migration can drop an old draft when a new one exists, and some mixed old/new combinations lose detail (new
-clients with an old server, old clients with new preview paths and tokens). Wait for those fixes before switching.
 
 ## Phones and desktop
 
