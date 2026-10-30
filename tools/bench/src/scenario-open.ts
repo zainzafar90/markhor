@@ -2,6 +2,8 @@ import type { Page, Response } from "playwright";
 
 import type { BenchClient } from "./bench-browser.ts";
 import { openChatInPage } from "./page-actions.ts";
+import { navigationPace } from "./bench-navigation-pace.ts";
+import { sleep } from "./bench-stats.ts";
 import { switchInFrameInPage } from "./page-switch.ts";
 
 export type OpenResult = {
@@ -65,14 +67,17 @@ export async function runOpen(
   const coldSwitchMs = await page.evaluate(openChatInPage, { conversationId: ids[1], click: true });
   const warmSwitchMs: number[] = [];
   const warmFrameMs: number[] = [];
+  const pause = navigationPace({ now: () => performance.now(), wait: sleep });
 
   for (let index = 0; index < switches; index += 1) {
     const conversationId = ids[index % 2] ?? ids[0];
 
+    await pause();
     warmSwitchMs.push(await page.evaluate(openChatInPage, { conversationId, click: true }));
   }
 
   for (let index = 0; index < switches; index += 1) {
+    await pause();
     warmFrameMs.push(await page.evaluate(switchInFrameInPage, ids[(index + 1) % 2] ?? ids[0]));
   }
 

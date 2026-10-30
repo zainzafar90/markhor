@@ -3,6 +3,7 @@ import type { Page } from "playwright";
 import type { BenchClient } from "./bench-browser.ts";
 import { loadOlderInPage } from "./page-actions.ts";
 import { repeat } from "./bench-stats.ts";
+import { pageShortcut } from "./bench-shortcut-key.ts";
 import { armKeyPaint, keyPaintResult, type KeyArm } from "./page-composer.ts";
 import type { KeyPaint } from "./page-probe.ts";
 
@@ -48,14 +49,12 @@ async function loadAll(client: BenchClient): Promise<number> {
   }
 }
 
-/* Mod+S: the page reads the Mac user agent on both engines */
-const STASH_KEY = "ControlOrMeta+s";
 const STASH_LOAD_TIMEOUT_MS = 10_000;
 
 /* a save needs the stash list loaded, and opening it once loads it */
 async function loadStashList(page: Page, box: string): Promise<void> {
   await page.fill(box, "open the stash");
-  await page.keyboard.press(STASH_KEY);
+  await page.keyboard.press(await pageShortcut(page, "s"));
   await page
     .getByText("Loading stashed drafts…")
     .waitFor({ state: "detached", timeout: STASH_LOAD_TIMEOUT_MS });
@@ -98,11 +97,13 @@ export async function runComposer(
   });
   await loadStashList(page, box);
 
+  const stashKey = await pageShortcut(page, "s");
+
   const stash = await repeat(STASH_RUNS, async () => {
     await page.fill(box, `stash me ${Date.now()}`);
 
     return timeKey(page, { wait: { kind: "value", equals: "" }, endsOn: "keydown" }, () =>
-      page.keyboard.press(STASH_KEY),
+      page.keyboard.press(stashKey),
     );
   });
 

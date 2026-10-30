@@ -2,6 +2,7 @@ import type { Page } from "playwright";
 
 import { longTasksSince, type BenchClient } from "./bench-browser.ts";
 import { openChatInPage } from "./page-actions.ts";
+import { pageShortcut } from "./bench-shortcut-key.ts";
 import { armCountInPage, armStepInPage } from "./page-find.ts";
 import type { LongTask } from "./page-probe.ts";
 
@@ -42,7 +43,7 @@ async function openFind(page: Page): Promise<void> {
   if (await page.locator("#chat-find-button").isVisible()) {
     await page.locator("#chat-find-button").click();
   } else {
-    await page.keyboard.press("ControlOrMeta+f");
+    await page.keyboard.press(await pageShortcut(page, "f"));
   }
 
   await page.locator("#chat-find-input").waitFor();

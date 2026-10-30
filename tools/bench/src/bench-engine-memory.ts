@@ -1,9 +1,11 @@
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { promisify } from "node:util";
 import { webkit, type BrowserContext, type Page } from "playwright";
 
 import { createByteLog, type ByteMeter } from "./bench-byte-meter.ts";
+import { linuxFootprint, webContentCommand } from "./bench-webkit-process.ts";
 
 const run = promisify(execFile);
 const TOOL_TIMEOUT_MS = 10_000;
@@ -63,7 +65,7 @@ export async function pidsMatching(test: (command: string) => boolean): Promise<
 export function webContentPids(): Promise<Set<number>> {
   const home = dirname(webkit.executablePath());
 
-  return pidsMatching((line) => line.includes(`${home}/com.apple.WebKit.WebContent.xpc/`));
+  return pidsMatching((line) => webContentCommand(line, home));
 }
 
 /* the one WebContent process that appeared for a new page */
@@ -79,6 +81,10 @@ export function newPid(before: ReadonlySet<number>, after: ReadonlySet<number>):
 }
 
 export async function footprintBytes(pid: number): Promise<number> {
+  if (process.platform === "linux") {
+    return linuxFootprint(await readFile(`/proc/${pid}/smaps_rollup`, "utf8"));
+  }
+
   const { stdout } = await run("footprint", ["-p", String(pid), "--noCategories", "-f", "bytes"], {
     timeout: TOOL_TIMEOUT_MS,
   });

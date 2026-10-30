@@ -45,7 +45,8 @@ export const ENGINE_METHOD = [
     "absolute on both; S1 first-page numbers must be equal. A gate missing on either engine fails.",
   "- **Reconnect and wire bytes:** counted in the loopback proxy (server → browser wire bytes, " +
     "headers and chunk framing included) on both engines; Chromium's CDP body count is kept as a note.",
-  "- **WebKit memory:** `footprint` of the page's WebContent process (no CDP, no `performance.memory`, " +
+  "- **WebKit memory:** macOS `footprint`, or Linux proportional resident plus swapped pages " +
+    "(`Pss + SwapPss` from the page's `smaps_rollup`); no CDP, no `performance.memory`, " +
     "no forced GC); the JS heap gates are n/a on WebKit (allowlisted) and footprint gates stand in.",
   "- **WebKit long tasks:** no Long Tasks API, so a `requestAnimationFrame` gap over 50 ms counts as one; " +
     "S17's trace becomes the worst rAF gap minus one frame. WebKit's clock is coarsened to 1 ms.",
