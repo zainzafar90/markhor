@@ -93,7 +93,7 @@ async fn crash_between_worktree_add_and_record_leaves_only_an_untracked_folder()
         list["untracked"][0]["branch"]
             .as_str()
             .unwrap()
-            .starts_with("markhor/")
+            .starts_with("zenro/")
     );
 
     let chats = client.get("/v1/conversations").await.value();

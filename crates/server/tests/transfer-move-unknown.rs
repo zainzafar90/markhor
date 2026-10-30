@@ -86,7 +86,7 @@ async fn cancel_after_the_mac_returns_clears_its_hidden_chat_and_worktree_and_un
 
     assert!(!worktree.exists(), "the hidden worktree is removed");
     assert!(
-        !branches(&dead.mac_repo).contains("markhor/"),
+        !branches(&dead.mac_repo).contains("zenro/"),
         "{}",
         branches(&dead.mac_repo)
     );

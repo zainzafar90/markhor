@@ -1,4 +1,4 @@
-export const DEFAULT_PREFIX = "markhor/";
+export const DEFAULT_PREFIX = "zenro/";
 
 const BANNED_MARKS = " ~^:?*[\\";
 

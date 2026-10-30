@@ -59,7 +59,7 @@ async fn diff_shows_text_binary_renames_and_big_files() {
 
     assert_eq!(value["base_branch"], "main");
     assert_eq!(value["base_commit"], git(&repo, &["rev-parse", "main"]));
-    assert!(value["branch"].as_str().unwrap().starts_with("markhor/"));
+    assert!(value["branch"].as_str().unwrap().starts_with("zenro/"));
     assert_eq!(value["has_remote"], json!(false));
     assert_eq!(value["truncated"], json!(false));
 

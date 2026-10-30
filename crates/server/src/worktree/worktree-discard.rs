@@ -83,7 +83,7 @@ mod tests {
         discard_worktree(project.path(), &adopted).await;
 
         assert!(Path::new(&first.folder).join("edit.txt").exists());
-        assert!(run(project.path(), &["branch", "--list", &first.branch]).contains("markhor/"));
+        assert!(run(project.path(), &["branch", "--list", &first.branch]).contains("zenro/"));
     }
 
     #[tokio::test]

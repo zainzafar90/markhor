@@ -2,7 +2,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::op_error::OpError;
 
-pub const DEFAULT_PREFIX: &str = "markhor/";
+pub const DEFAULT_PREFIX: &str = "zenro/";
 const MAX_SLUG: usize = 40;
 
 /* git's ref-name rules, minus the exotic ones */

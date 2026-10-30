@@ -13,7 +13,7 @@ import {
 
 const settings: WorktreeSettings = {
   environment_id: "e",
-  worktree_branch_prefix: "markhor/",
+  worktree_branch_prefix: "zenro/",
   worktrees_root: null,
   previous_roots: [],
   cleanup_after_merge: true,

@@ -65,7 +65,7 @@ async fn publish_asks_before_it_switches_the_project_folder() {
         asked.value()["message"]
             .as_str()
             .unwrap()
-            .contains("from main to markhor/")
+            .contains("from main to zenro/")
     );
     assert_eq!(git(&repo, &["branch", "--show-current"]), "main");
     assert_eq!(

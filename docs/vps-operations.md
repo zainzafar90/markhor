@@ -100,7 +100,7 @@ AGE_RECIPIENT=<the age1... public key printed by age-keygen>
 markhor-offsite
 ```
 
-**Restore from R2:** download the `.gz.age` file from the bucket (under `markhor/<host>/`) to your Mac, then:
+**Restore from R2:** download the `.gz.age` file from the bucket (under `zenro/<host>/`) to your Mac, then:
 
 ```bash
 age -d -i markhor-backup.key markhor-<time>.db.gz.age | gunzip > markhor-restore.db

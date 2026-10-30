@@ -75,7 +75,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
   With a project: it must be live (`not_found`), `cwd` must be null (`invalid`), `harness` null means the project's
   `default_harness`, `mode` null means `in_folder` (cwd is the project folder).
 - **Worktree mode:** needs a git repo with a commit (`not_a_git_repo`) and a branch checked out (detached `HEAD` is
-  `invalid`). Branch `markhor/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.zenro-worktrees/<conversation_id>`; `.zenro-worktrees/` goes into
+  `invalid`). Branch `zenro/<last 12 hex of the chat id>` from `HEAD` (`base_branch`, `base_commit`), folder `<project>/.zenro-worktrees/<conversation_id>`; `.zenro-worktrees/` goes into
   `.git/info/exclude`. Run `git worktree add` first, then one transaction: conversation row (`project_id`,
   `worktree_id`, cwd = worktree folder), worktree row (`active`, kind `folder`), `conversation.created` (with
   `project_id`) then `worktree.created`. A crash between leaves an untracked folder, never a record without one.
@@ -128,7 +128,7 @@ Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
   byte size; binary files are `binary` with null counts; after 500 files the rest are dropped and `truncated` is true.
 - **Publish** converges, so a retry after any failure or timeout is safe; each step is skipped when already done:
   1. `run_active` while a run is dispatching or running in the chat.
-  2. An in-folder chat on its base branch first gets branch `markhor/<short id>` and a `branch` worktree record.
+  2. An in-folder chat on its base branch first gets branch `zenro/<short id>` and a `branch` worktree record.
   3. Uncommitted changes are committed (`git add -A`); `message` null means the template: chat title, a blank
      line, then one `- <path>` per changed file. Nothing to commit and nothing ahead of base: `no_changes`.
   4. No remote: `gh repo create <folder name> --private --source . --remote origin`; `published_repo_url` is set.
