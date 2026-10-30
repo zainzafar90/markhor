@@ -41,7 +41,7 @@ fn the_agent_gets_only_base_env_the_allowlist_and_the_origin_marker() {
 
     assert_eq!(
         envs(&command),
-        ["HERMES_HOME", "HOME", "PATH", "MARKHOR_ORIGIN"]
+        ["HERMES_HOME", "HOME", "MARKHOR_ORIGIN", "PATH"]
     );
 }
 
