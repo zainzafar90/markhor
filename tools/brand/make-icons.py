@@ -49,9 +49,12 @@ def horn_icon(size, mark_frac=0.62):
     return base
 
 
+GOAT_BOX = (480, 60, 1400, 960)
+
+
 def goat_layer(size, frac):
     """the goat on #0B0A0B; its near-black backdrop is keyed out"""
-    goat = Image.open(BRAND / "goat-teal.png").convert("RGB")
+    goat = Image.open(BRAND / "goat-hero.png").convert("RGB").crop(GOAT_BOX)
     side = int(size * frac)
     goat = goat.resize((side, round(side * goat.height / goat.width)), Image.LANCZOS)
     peak = ImageChops.lighter(ImageChops.lighter(*goat.split()[:2]), goat.split()[2])

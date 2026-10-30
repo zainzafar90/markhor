@@ -1,0 +1,48 @@
+/* light themes: the art keeps its dark ground as a panel */
+:root[data-theme="light"] .welcome-art {
+  inset: var(--space-6) var(--space-6) var(--space-6) auto;
+  width: min(34vw, 520px);
+  overflow: hidden;
+  border-radius: 32px;
+  background: black;
+}
+
+:root[data-theme="light"] .welcome-art img {
+  height: 100%;
+  object-fit: cover;
+  object-position: 92% 50%;
+  mix-blend-mode: normal;
+  mask-image: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .welcome-art {
+    inset: var(--space-6) var(--space-6) var(--space-6) auto;
+    width: min(34vw, 520px);
+    overflow: hidden;
+    border-radius: 32px;
+    background: black;
+  }
+
+  :root:not([data-theme]) .welcome-art img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 92% 50%;
+    mix-blend-mode: normal;
+    mask-image: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :root[data-theme="light"] .welcome-art {
+    inset: auto;
+    width: calc(100% - 40px);
+    margin: var(--space-5) var(--space-5) var(--space-6);
+  }
+
+  :root[data-theme="light"] .welcome-art img {
+    width: 100%;
+    margin: 0;
+    object-position: 70% 40%;
+  }
+}

@@ -1,4 +1,6 @@
-export const WELCOME_LINE = "Your coding agents, on your computers, from any screen.";
+export const WELCOME_LINE = "Run Claude Code, Codex, OpenCode and Pi together, in one place.";
+
+export const WELCOME_ACCENT = "AI";
 
 export const LOOK_LINE = "Pick a look. Change it any time in Settings.";
 

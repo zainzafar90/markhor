@@ -9,6 +9,7 @@ import { footerModel } from "./onboarding-footer.ts";
 import { OnboardingFrame } from "./onboarding-frame.tsx";
 import { keysSeen } from "./onboarding-keys-seen.ts";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
+import { WELCOME_ACCENT } from "./onboarding-copy.ts";
 import { stepLine } from "./onboarding-lines.ts";
 import { railItems } from "./onboarding-rail.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
@@ -40,6 +41,8 @@ import "../styles/onboarding-machines.css";
 import "../styles/onboarding-detail.css";
 import "../styles/onboarding-look.css";
 import "../styles/onboarding-motion.css";
+import "../styles/onboarding-welcome.css";
+import "../styles/onboarding-welcome-paper.css";
 
 export type OnboardingFlowProps = {
   step: StepId;
@@ -160,6 +163,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         rail={rail}
         title={STEP_TITLE[step]}
         titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
+        accent={step === "welcome" ? WELCOME_ACCENT : undefined}
         line={stepLine(step, { machines: scan.machines, hasProject: first !== undefined })}
         field={fieldFor(step)}
         footer={

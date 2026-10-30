@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Traces the goat art into a filled outline and a dither mark.
 
-Usage: trace-logo.py <art.png> <out-dir> [field-goat-art.ts]
+Usage: trace-logo.py <art.png> <out-dir>
 The art is one goat on black, about 386 px square.
 """
 import sys
@@ -10,12 +10,9 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
-from goat_grid import goat_module, goat_rows
-
 MASK_LEVEL = 44
 CLOSE_SIZE = 13
 DITHER_COLS = 132
-GOAT_COLS = 60
 DITHER_GAMMA = 0.95
 DITHER_FLOOR = 0.1
 SIMPLIFY = 1.8
@@ -174,8 +171,6 @@ def main():
 
     (out / "markhor-outline.svg").write_text(outline_svg(path, box))
     (out / "markhor-dither.svg").write_text(dither_svg(gray, part, box))
-    if len(sys.argv) > 3:
-        Path(sys.argv[3]).write_text(goat_module(goat_rows(gray, part, box, GOAT_COLS)))
     print(f"box {box}, {len(path)} outline points")
 
 

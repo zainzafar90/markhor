@@ -13,17 +13,12 @@
 
 .onboarding-shell[data-numbered="false"] .onboarding-title {
   justify-content: center;
-  font-size: 30px;
-  line-height: 38px;
+  font-size: var(--onb-title);
+  line-height: 1.1;
 }
 
 .onboarding-shell[data-numbered="false"] .onboarding-line {
   margin-bottom: 0;
-}
-
-.onboarding-shell[data-step="done"] .onboarding-title {
-  font-size: 20px;
-  line-height: 28px;
 }
 
 .onboarding-field {
@@ -45,33 +40,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  width: min(100%, 320px);
-  margin-top: 28px;
+  gap: var(--space-4);
+  width: min(100%, 360px);
+  margin-top: var(--space-8);
 }
 
 .onboarding-finish .onboarding-hint-text {
   margin: 0;
 }
 
-.onboarding-start {
-  gap: 10px;
-  height: 38px;
-  padding: 0 20px;
-  font-size: var(--text-md);
-}
-
-.onboarding-start .kbd {
-  border-color: currentcolor;
-  color: inherit;
-  opacity: 0.5;
-}
-
 .onboarding-wide {
   gap: 10px;
   width: 100%;
-  height: 38px;
-  font-size: var(--text-md);
+  height: 52px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lg);
 }
 
 .onboarding-wide .kbd {
@@ -82,9 +65,9 @@
 
 .onboarding-summary {
   width: min(100%, 460px);
-  margin: 24px 0 0;
+  margin: var(--space-8) 0 0;
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   background: var(--bg-raised);
   text-align: left;
 }
@@ -93,7 +76,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: 10px 14px;
+  padding: var(--space-4) var(--space-5);
 }
 
 .onboarding-summary > div + div {
@@ -115,9 +98,9 @@
 .onboarding-keys {
   width: min(100%, 620px);
   margin-top: var(--space-4);
-  padding: 12px 16px;
+  padding: var(--space-5);
   border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   background: var(--bg-raised);
   text-align: left;
   animation: onboarding-fade var(--motion-dialog) linear both;
@@ -165,9 +148,4 @@
   .onboarding-keys-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.onboarding-goat {
-  width: min(400px, 70vw);
-  margin-bottom: var(--space-3);
 }

@@ -24,15 +24,12 @@ export function OnboardingWelcome(props: {
   onStart(): void;
 }): ReactElement {
   return (
-    <>
+    <div className="onboarding-welcome">
+      <button type="button" className="button primary onboarding-start" onClick={props.onStart}>
+        {props.label}
+      </button>
       <AgentChips />
-      <div className="onboarding-finish">
-        <button type="button" className="button primary onboarding-start" onClick={props.onStart}>
-          {props.label}
-          <span className="kbd">↵</span>
-        </button>
-        <p className="onboarding-hint-text">{welcomeNote(props.steps)}</p>
-      </div>
-    </>
+      <p className="onboarding-hint-text">{welcomeNote(props.steps)}</p>
+    </div>
   );
 }

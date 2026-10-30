@@ -15,7 +15,7 @@ export type FlowKind = "desktop" | "phone";
 export type Position = { number: number; total: number };
 
 export const STEP_TITLE: Record<StepId, string> = {
-  welcome: "Welcome to Markhor",
+  welcome: "Your AI coding workspace.",
   look: "Make it yours",
   machines: "Your machines",
   agents: "Your agents",

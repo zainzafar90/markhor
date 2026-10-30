@@ -4,7 +4,7 @@
   height: 64px;
   overflow: hidden;
   border: var(--hairline) solid var(--border);
-  border-radius: calc(var(--radius-card) - 2px);
+  border-radius: calc(var(--radius-panel) - 6px);
 }
 
 .look-half {

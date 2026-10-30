@@ -39,7 +39,7 @@ test("the other steps use their fixed copy", () => {
   );
   assert.equal(
     stepLine("welcome", { machines: [], hasProject: false }),
-    "Your coding agents, on your computers, from any screen.",
+    "Run Claude Code, Codex, OpenCode and Pi together, in one place.",
   );
 });
 

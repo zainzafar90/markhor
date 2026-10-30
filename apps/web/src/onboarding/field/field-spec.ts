@@ -1,5 +1,4 @@
 import type { FieldClear, FieldPool, FieldSpec } from "./field-frame.ts";
-import { GOAT, placeGoat, type GoatPlacement, type GoatSlot } from "./field-goat.ts";
 
 export type FieldVariant = "welcome" | "done";
 
@@ -19,7 +18,7 @@ const LAYOUTS: Record<FieldVariant, Layout> = {
   welcome: {
     board: { w: 1440, h: 900 },
     base: 0.035,
-    alpha: 0.85,
+    alpha: 0.55,
     pools: [
       { x: 720, y: 290, r: 260, hue: 0, a: 0.16 },
       { x: 540, y: 220, r: 520, hue: 1, a: 0.1 },
@@ -27,6 +26,7 @@ const LAYOUTS: Record<FieldVariant, Layout> = {
     ],
     clears: [
       { x: 720, y: 600, rx: 430, ry: 150, k: 0.95, p: 2 },
+      { x: 720, y: 290, rx: 120, ry: 90, k: 0.6, p: 2 },
     ],
   },
   done: {
@@ -45,28 +45,7 @@ const LAYOUTS: Record<FieldVariant, Layout> = {
   },
 };
 
-const GOAT_CLEAR_REACH = 0.62;
-
-const GOAT_CLEAR_K = 0.85;
-
-function goatClear(goat: GoatPlacement): FieldClear {
-  return {
-    x: (goat.col + goat.cols / 2) * CELL,
-    y: (goat.row + goat.rows / 2) * CELL,
-    rx: goat.cols * CELL * GOAT_CLEAR_REACH,
-    ry: goat.rows * CELL * GOAT_CLEAR_REACH,
-    k: GOAT_CLEAR_K,
-    p: 2,
-  };
-}
-
-export function fieldSpec(
-  variant: FieldVariant,
-  width: number,
-  height: number,
-  slot: GoatSlot | null = null,
-): FieldSpec {
-  const goat = variant === "welcome" && slot !== null ? placeGoat(GOAT, slot) : null;
+export function fieldSpec(variant: FieldVariant, width: number, height: number): FieldSpec {
   const layout = LAYOUTS[variant];
   const sx = width / layout.board.w;
   const sy = height / layout.board.h;
@@ -83,16 +62,12 @@ export function fieldSpec(
       y: pool.y * sy,
       r: pool.r * sx,
     })),
-    clears: [
-      ...layout.clears.map((clear) => ({
-        ...clear,
-        x: clear.x * sx,
-        y: clear.y * sy,
-        rx: clear.rx * sx,
-        ry: clear.ry * sy,
-      })),
-      ...(goat ? [goatClear(goat)] : []),
-    ],
-    goat,
+    clears: layout.clears.map((clear) => ({
+      ...clear,
+      x: clear.x * sx,
+      y: clear.y * sy,
+      rx: clear.rx * sx,
+      ry: clear.ry * sy,
+    })),
   };
 }
