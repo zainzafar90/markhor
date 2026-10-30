@@ -35,7 +35,11 @@ fn a_minted_device_token_inside_markdown_is_hidden() {
     for wrapped in [format!("`{token}`"), format!("**{token}**"), token.clone()] {
         let found = redact_text(&format!("use {wrapped} now"), "/Users/zain");
 
-        assert!(!found.text.contains(&token[8..]), "{wrapped} -> {}", found.text);
+        assert!(
+            !found.text.contains(&token[8..]),
+            "{wrapped} -> {}",
+            found.text
+        );
         assert!(found.hidden >= 1, "{wrapped}");
     }
 }
