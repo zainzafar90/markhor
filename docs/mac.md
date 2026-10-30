@@ -138,9 +138,9 @@ Developer ID.
   only that one is restarted if it crashes. It is not offered while the launchd agent is installed.
 - **Menu bar item:** ring = connected, ring with dot and a count = chats need you, crossed = offline. ⌘W closes the
   window and frees its memory; the menu bar item stays. ⌘Q asks first while runs are active (they keep running).
-- **Shortcuts:** the web app's own ⌘K, ⌘N, ⌘1–9 work unchanged. New window is ⇧⌘N. Zoom ⌘= ⌘- ⌘0.
+- **Shortcuts:** the web app's own ⌘K, ⌘N, ⌘, ⌘1–9 work unchanged. New window is ⇧⌘N. Zoom ⌘= ⌘- ⌘0.
 - **Links:** `markhor://chat/<id>` opens that chat. Other links open in your browser.
-- **Settings** (⌘, opens the file): `~/Library/Application Support/local.markhor.desktop/desktop-settings.json`.
+- **Settings:** ⌘, opens Settings in the web UI. Markhor > Desktop Settings File… opens `~/Library/Application Support/local.markhor.desktop/desktop-settings.json`.
   Keys: `servers` (`name`, `url`), `use_launchd_agent`, `local_server` (`allowed`, `binary`, `web_dir`, `bind`,
   `data_dir`, `harnesses`), `global_shortcut` (for example `"Alt+Shift+Z"`; off when null) and `keychain_tokens`
   (off; see below). Changes apply on the next search (Retry) or launch.
