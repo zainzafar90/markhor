@@ -12,6 +12,7 @@ pub fn config_env_var(harness: Harness) -> Option<&'static str> {
         Harness::Claude => Some("CLAUDE_CONFIG_DIR"),
         Harness::Codex => Some("CODEX_HOME"),
         Harness::Pi => Some("PI_CODING_AGENT_DIR"),
+        Harness::Cursor => Some("CURSOR_CONFIG_DIR"),
         Harness::Opencode | Harness::Acp | Harness::Fake => None,
     }
 }
@@ -90,6 +91,7 @@ mod tests {
         assert_eq!(config_env_var(Harness::Claude), Some("CLAUDE_CONFIG_DIR"));
         assert_eq!(config_env_var(Harness::Codex), Some("CODEX_HOME"));
         assert_eq!(config_env_var(Harness::Pi), Some("PI_CODING_AGENT_DIR"));
+        assert_eq!(config_env_var(Harness::Cursor), Some("CURSOR_CONFIG_DIR"));
         assert_eq!(config_env_var(Harness::Opencode), None);
         assert_eq!(config_env_var(Harness::Acp), None);
         assert_eq!(config_env_var(Harness::Fake), None);

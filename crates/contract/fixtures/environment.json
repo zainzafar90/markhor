@@ -5,7 +5,8 @@
   "harnesses": [
     "claude",
     "codex",
-    "pi"
+    "pi",
+    "cursor"
   ],
   "steer_harnesses": [
     "claude",

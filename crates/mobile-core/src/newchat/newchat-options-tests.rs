@@ -53,6 +53,7 @@ fn the_first_offered_agent_is_the_default_and_acp_is_left_out() {
 fn an_acp_agent_cannot_start_a_chat() {
     assert!(harness_of(AgentKind::Acp).is_err());
     assert_eq!(harness_of(AgentKind::Pi).unwrap(), Harness::Pi);
+    assert_eq!(harness_of(AgentKind::Cursor).unwrap(), Harness::Cursor);
 }
 
 #[tokio::test(start_paused = true)]

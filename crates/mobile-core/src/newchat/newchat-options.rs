@@ -52,6 +52,7 @@ pub fn harness_of(agent: AgentKind) -> Result<Harness, CoreError> {
         AgentKind::Codex => Ok(Harness::Codex),
         AgentKind::Opencode => Ok(Harness::Opencode),
         AgentKind::Pi => Ok(Harness::Pi),
+        AgentKind::Cursor => Ok(Harness::Cursor),
         AgentKind::Fake => Ok(Harness::Fake),
         AgentKind::Acp => Err(CoreError::invalid("this agent cannot start from the phone")),
     }
