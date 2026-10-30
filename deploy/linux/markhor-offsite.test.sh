@@ -20,7 +20,7 @@ new_sandbox() {
   mkdir -p "$HOME/.markhor/backups" "$HOME/.config/markhor" "$HOME/.config/zenro" "$tmp/bin"
   printf '#!/bin/sh\ncat\n' > "$tmp/bin/age"
   printf '#!/bin/sh\nexit 0\n' > "$tmp/bin/curl"
-  printf '#!/bin/sh\ncat >/dev/null\necho 0000 -\n' > "$tmp/bin/sha256sum"
+  printf '#!/bin/sh\necho 0000 "$1"\n' > "$tmp/bin/sha256sum"
   chmod +x "$tmp/bin/"*
   export PATH="$tmp/bin:$PATH"
 }
