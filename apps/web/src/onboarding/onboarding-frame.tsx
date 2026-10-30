@@ -1,5 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import { useRef, type ReactElement, type ReactNode } from "react";
 
+import { GOAT } from "./field/field-goat.ts";
 import { OnboardingField } from "./field/onboarding-field.tsx";
 import type { FieldVariant } from "./field/field-spec.ts";
 import type { RailItem } from "./onboarding-rail.ts";
@@ -34,7 +35,6 @@ export type FrameProps = {
   rail: readonly RailItem[];
   title: string;
   titleMark?: ReactNode;
-  hero?: ReactNode;
   line: string;
   field: FieldVariant | null;
   footer: ReactNode;
@@ -44,15 +44,23 @@ export type FrameProps = {
 /* rail, footer stay; only body keys per step */
 export function OnboardingFrame(props: FrameProps): ReactElement {
   const numbered = props.position !== null;
+  const goat = useRef<HTMLDivElement>(null);
 
   return (
     <div className="onboarding-shell" data-numbered={numbered} data-step={props.step}>
-      {props.field && <OnboardingField variant={props.field} />}
+      {props.field && <OnboardingField variant={props.field} slot={goat} />}
       {numbered && <OnboardingRail items={props.rail} position={props.position} />}
       <div className="onboarding-main">
         {props.position && <PhoneProgress position={props.position} />}
         <section className="onboarding-body" key={props.step} aria-labelledby="onboarding-title">
-          {props.hero}
+          {props.field === "welcome" && (
+            <div
+              ref={goat}
+              className="onboarding-goat"
+              style={{ aspectRatio: `${GOAT.cols} / ${GOAT.rows}` }}
+              aria-hidden="true"
+            />
+          )}
           <h1 id="onboarding-title" ref={focusHeading} tabIndex={-1} className="onboarding-title">
             {props.titleMark}
             {props.title}

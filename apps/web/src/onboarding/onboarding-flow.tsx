@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactElement } from "react";
 
-import { MarkhorFigure } from "./hero/markhor/markhor-figure.tsx";
 import { StatusRing } from "../status/status-ring.tsx";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
@@ -160,7 +159,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         position={positionOf(steps, step)}
         rail={rail}
         title={STEP_TITLE[step]}
-        hero={step === "welcome" ? <MarkhorFigure /> : undefined}
         titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
         line={stepLine(step, { machines: scan.machines, hasProject: first !== undefined })}
         field={fieldFor(step)}

@@ -1,3 +1,4 @@
+import { goatBrightness, goatLevel, type GoatPlacement } from "./field-goat.ts";
 import { glareGain, NO_LIGHTS, pointerGain, type Lights } from "./field-light.ts";
 
 export type FieldPool = { x: number; y: number; r: number; hue: number; a: number };
@@ -12,6 +13,7 @@ export type FieldSpec = {
   alpha: number;
   pools: readonly FieldPool[];
   clears: readonly FieldClear[];
+  goat: GoatPlacement | null;
 };
 
 export type FieldFrame = {
@@ -105,8 +107,16 @@ export function cellLevel(
   const { v, hue } = strongest(spec, x, y, t);
   const lit = pointerGain(lights.pointer, x, y);
   const grain = 0.7 + 0.6 * noise(x / 70 + t * 0.15, y / 70, 7);
-  const sheen = glareGain(lights.glare, x, y) * (0.5 + v * 4);
-  const level = Math.min(1, cleared(spec, x, y, (v + spec.base + lit) * grain + sheen));
+  const sheen = glareGain(lights.glare, x, y);
+  const art = goatLevel(spec.goat, col, row);
+
+  if (art > 0) {
+    const bright = goatBrightness(art, x, y, t, lit, sheen);
+
+    return { level: Math.min(1, cleared(spec, x, y, v) + bright), hue: 0 };
+  }
+
+  const level = Math.min(1, cleared(spec, x, y, (v + spec.base + lit) * grain + sheen * (0.5 + v * 4)));
 
   return { level, hue: lit > v ? 0 : hue };
 }

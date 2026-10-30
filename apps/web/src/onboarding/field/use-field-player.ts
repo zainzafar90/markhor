@@ -1,9 +1,10 @@
 import { useEffect, type RefObject } from "react";
 
 import { themeStore } from "../../theme/theme-store.ts";
-import { buildFrame } from "./field-frame.ts";
+import { buildFrame, type FieldSpec } from "./field-frame.ts";
 import { glareAt, NO_LIGHTS, type Lights } from "./field-light.ts";
 import { fieldAnimates, frameDue, type FieldPlay } from "./field-loop.ts";
+import { slotCells } from "./field-slot.ts";
 import { paintField, parseRgb, type Rgb } from "./field-paint.ts";
 import { trackPointer } from "./field-pointer.ts";
 import { CELL, fieldSpec, HUE_ROLES, type FieldVariant } from "./field-spec.ts";
@@ -32,6 +33,7 @@ export function useFieldPlayer(
   boxRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   variant: FieldVariant,
+  slotRef: RefObject<HTMLElement | null>,
 ): void {
   useEffect(() => {
     const box = boxRef.current;
@@ -43,13 +45,20 @@ export function useFieldPlayer(
     }
 
     const media = window.matchMedia(REDUCED);
-    let spec = fieldSpec(variant, box.clientWidth, box.clientHeight);
+    let spec = specOf();
     let colours = coloursOf(canvas);
     let seconds = media.matches ? STILL_SECONDS : 0;
     let last: number | null = null;
     let frame = 0;
     let lights: Lights = NO_LIGHTS;
     const pointer = trackPointer(box);
+
+    function specOf(): FieldSpec {
+      const root = box?.parentElement ?? null;
+      const slot = root ? slotCells(slotRef.current, root) : null;
+
+      return fieldSpec(variant, box?.clientWidth ?? 0, box?.clientHeight ?? 0, slot);
+    }
 
     function draw(): void {
       if (canvas === null || ctx === null) {
@@ -96,7 +105,7 @@ export function useFieldPlayer(
     }
 
     function resize(): void {
-      spec = fieldSpec(variant, box?.clientWidth ?? 0, box?.clientHeight ?? 0);
+      spec = specOf();
       draw();
     }
 
@@ -109,6 +118,11 @@ export function useFieldPlayer(
     const unsubscribe = themeStore.subscribe(recolour);
 
     observer.observe(box);
+
+    if (slotRef.current) {
+      observer.observe(slotRef.current);
+    }
+
     media.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     window.addEventListener("blur", sync);
@@ -125,5 +139,5 @@ export function useFieldPlayer(
       window.removeEventListener("blur", sync);
       window.removeEventListener("focus", sync);
     };
-  }, [boxRef, canvasRef, variant]);
+  }, [boxRef, canvasRef, slotRef, variant]);
 }
