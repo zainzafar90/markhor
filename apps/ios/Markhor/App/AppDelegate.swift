@@ -9,6 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        LegacyDefaults.migrate()
         BackgroundRefresh.register()
         UNUserNotificationCenter.current().delegate = router
 

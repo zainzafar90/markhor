@@ -93,3 +93,19 @@ fn accept_parameters_negotiate_without_new_cors_headers() {
         assert!(super::modern(&headers));
     }
 }
+
+#[test]
+fn the_accept_new_clients_send_opts_in_under_either_spelling() {
+    let mut headers = HeaderMap::new();
+
+    headers.insert(
+        "accept",
+        HeaderValue::from_static(
+            "application/json; markhor-worktrees=1; zenro-worktrees=1; markhor-summary=1; zenro-summary=1",
+        ),
+    );
+
+    assert!(modern(&headers) && crate::http::summary_wire::reads_outcome(&headers));
+    assert!(super::accepts(&headers, "zenro-worktrees=1"));
+    assert!(super::accepts(&headers, "zenro-summary=1"));
+}

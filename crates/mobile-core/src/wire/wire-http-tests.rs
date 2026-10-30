@@ -64,3 +64,17 @@ async fn a_torn_500_is_an_unknown_outcome_not_unauthorized() {
 
     assert!(status_for(reply).await.is_err());
 }
+
+#[test]
+fn accept_names_both_spellings_for_old_and_new_servers() {
+    for param in ["markhor-worktrees=1", "zenro-worktrees=1"] {
+        assert!(
+            ACCEPT_JSON.contains(param) && ACCEPT_STREAM.contains(param),
+            "{param}"
+        );
+    }
+
+    for param in ["markhor-summary=1", "zenro-summary=1"] {
+        assert!(ACCEPT_JSON.contains(param), "{param}");
+    }
+}

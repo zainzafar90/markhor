@@ -2,6 +2,9 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use markhor_contract::agent_mcp::ORIGIN_VAR;
 
+/* a process started by an old build carries this */
+const LEGACY_ORIGIN_VAR: &str = "ZENRO_ORIGIN";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SocketRow {
     pub pid: u32,
@@ -123,11 +126,16 @@ pub fn procargs_arguments(buffer: &[u8]) -> Option<Vec<String>> {
 }
 
 pub fn origin_in(environment: &[u8]) -> Option<String> {
-    let prefix = format!("{ORIGIN_VAR}=");
+    let current = format!("{ORIGIN_VAR}=");
+    let legacy = format!("{LEGACY_ORIGIN_VAR}=");
 
     environment
         .split(|byte| *byte == 0)
-        .find_map(|entry| entry.strip_prefix(prefix.as_bytes()))
+        .find_map(|entry| {
+            entry
+                .strip_prefix(current.as_bytes())
+                .or_else(|| entry.strip_prefix(legacy.as_bytes()))
+        })
         .map(|value| String::from_utf8_lossy(value).into_owned())
         .filter(|value| !value.is_empty())
 }

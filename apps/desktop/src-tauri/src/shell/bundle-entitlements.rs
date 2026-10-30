@@ -12,4 +12,12 @@ mod tests {
         assert!(ENTITLEMENTS.contains("<key>com.apple.security.device.audio-input</key>"));
         assert!(ENTITLEMENTS.contains("<true/>"));
     }
+
+    #[test]
+    fn the_mobile_shell_registers_the_old_scheme_too() {
+        let config: serde_json::Value = serde_json::from_str(CONFIG).unwrap_or_default();
+        let schemes = &config["plugins"]["deep-link"]["mobile"][0]["scheme"];
+
+        assert_eq!(schemes, &serde_json::json!(["markhor", "zenro"]));
+    }
 }

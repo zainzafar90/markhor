@@ -15,7 +15,7 @@
   },
   "plugins": {
     "deep-link": {
-      "mobile": [{ "scheme": ["markhor"], "appLink": false }],
+      "mobile": [{ "scheme": ["markhor", "zenro"], "appLink": false }],
       "desktop": {
         "schemes": ["markhor", "zenro"]
       }

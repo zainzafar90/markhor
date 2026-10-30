@@ -1,15 +1,21 @@
-/* markhor cookies never reach a dev server */
+/* markhor and old zenro cookies never reach a dev server */
 const PREFIX: &str = "__markhor";
+const LEGACY_PREFIX: &str = "__zenro";
 pub const SESSION_SECS: u64 = 12 * 60 * 60;
 
 pub fn slot_cookie_name(gateway_port: u16) -> String {
     format!("{PREFIX}_pv_{gateway_port}")
 }
 
+fn has_prefix(name: &str, prefix: &str) -> bool {
+    name.get(..prefix.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+}
+
 fn is_markhor_name(name: &str) -> bool {
-    name.trim()
-        .get(..PREFIX.len())
-        .is_some_and(|start| start.eq_ignore_ascii_case(PREFIX))
+    let name = name.trim();
+
+    has_prefix(name, PREFIX) || has_prefix(name, LEGACY_PREFIX)
 }
 
 pub fn cookie_value(headers: &[&str], name: &str) -> Option<String> {
@@ -45,6 +51,15 @@ pub fn is_markhor_set_cookie(set_cookie: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_zenro_cookies_are_stripped_and_reserved_too() {
+        let kept = without_markhor_cookies(&["a=1; __zenro_pv_9=tok; __ZENRO_x=1"]);
+
+        assert_eq!(kept.as_deref(), Some("a=1"));
+        assert!(is_markhor_set_cookie("__zenro_pv_9=forged; Path=/"));
+        assert!(!is_markhor_set_cookie("zenro=1"));
+    }
 
     #[test]
     fn a_slot_cookie_is_found_by_exact_name_not_by_prefix() {

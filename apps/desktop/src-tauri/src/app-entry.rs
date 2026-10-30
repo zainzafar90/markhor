@@ -71,6 +71,8 @@ mod shell {
     pub mod own;
     #[path = "desktop-settings.rs"]
     pub mod settings;
+    #[path = "settings-legacy-paths.rs"]
+    pub mod settings_legacy_paths;
     #[path = "settings-update.rs"]
     pub mod settings_update;
     #[path = "shell-state.rs"]

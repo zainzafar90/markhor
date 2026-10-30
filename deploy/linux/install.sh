@@ -64,6 +64,10 @@ data_dir="$HOME/.markhor"
 [[ -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
 legacy_env="$HOME/.config/zenro/zenro.env"
 
+env_file="$config_dir/markhor.env"
+pinned="$(setting "$(cat "$env_file" 2>/dev/null || true)" MARKHOR_DATA_DIR)"
+[[ -z "$pinned" ]] || data_dir="$pinned"
+
 install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
 install -m 755 target/release/markhor "$bin_dir/markhor.new"
@@ -76,8 +80,6 @@ rm -rf "$share_dir/web.old"
 [[ -d "$share_dir/web" ]] && mv "$share_dir/web" "$share_dir/web.old"
 mv "$share_dir/web.new" "$share_dir/web"
 rm -rf "$share_dir/web.old"
-
-env_file="$config_dir/markhor.env"
 
 env_source="$env_file"
 [[ -f "$env_file" || ! -f "$legacy_env" ]] || env_source="$legacy_env"
@@ -104,6 +106,8 @@ MARKHOR_HARNESS_ARGS=${harness_args:---harness claude}
 MARKHOR_PEER_ARGS=$peer_args
 PATH=$PATH"
 fi
+
+settings="$(set_line "$settings" MARKHOR_DATA_DIR "$data_dir")"
 
 (umask 077 && printf '%s\n' "$settings" > "$env_file.new")
 mv "$env_file.new" "$env_file"

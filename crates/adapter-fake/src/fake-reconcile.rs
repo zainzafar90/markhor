@@ -41,7 +41,7 @@ impl FakeAdapter {
 }
 
 pub fn env_plan() -> Result<Option<ReconcilePlan>, String> {
-    match std::env::var(RECONCILE_ENV) {
+    match markhor_contract::env_names::var(RECONCILE_ENV) {
         Ok(body) => plan_from_body(&body)
             .map(Some)
             .ok_or_else(|| format!("{RECONCILE_ENV}={body} is not a reconcile answer")),
@@ -130,5 +130,15 @@ mod tests {
                 evidence: "fake history says not_started".to_owned(),
             }))
         );
+    }
+
+    #[test]
+    fn the_old_zenro_variable_name_still_scripts_the_answer() {
+        /* only this test touches the old name */
+        unsafe { std::env::set_var("ZENRO_FAKE_RECONCILE", "hang") };
+        let plan = env_plan();
+        unsafe { std::env::remove_var("ZENRO_FAKE_RECONCILE") };
+
+        assert_eq!(plan, Ok(Some(ReconcilePlan::Hang)));
     }
 }

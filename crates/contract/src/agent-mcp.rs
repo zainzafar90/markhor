@@ -11,8 +11,8 @@ pub const ORIGIN_VAR: &str = "MARKHOR_ORIGIN";
 /* the env var an agent reads its bearer token from */
 pub const MCP_TOKEN_ENV: &str = "MARKHOR_MCP_TOKEN";
 
-/* agents see tools as mcp__markhor__<name> */
-pub const MCP_SERVER_NAME: &str = "markhor";
+/* frozen: permission rules match mcp__zenro__<name> */
+pub const MCP_SERVER_NAME: &str = "zenro";
 
 /* never printed; Debug hides it */
 #[derive(Clone, PartialEq, Eq)]

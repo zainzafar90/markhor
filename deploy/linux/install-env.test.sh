@@ -100,6 +100,21 @@ check "the old env file is left alone" "grep -qx 'ZENRO_BIND=100.64.0.7:7420' $H
 check "an existing ~/.zenro stays the data folder" "[ ! -e $HOME/.markhor ] && grep -q -- '--data-dir $HOME/.zenro' $tmp/out"
 PATH="$original_path"
 
+new_sandbox
+install_run
+check "the data folder is pinned in the shared env file" "grep -qx 'MARKHOR_DATA_DIR=$HOME/.markhor' $(env_file)"
+check "the service passes the pinned folder" "grep -q -- '--data-dir \${MARKHOR_DATA_DIR}' $HOME/.config/systemd/user/markhor.service"
+check "the backup job reads the same env file" "grep -q 'EnvironmentFile=.*markhor.env' $HOME/.config/systemd/user/markhor-backup.service"
+PATH="$original_path"
+
+new_sandbox; seed_env
+mkdir -p "$HOME/.zenro"; touch "$HOME/.zenro/token"
+printf 'MARKHOR_DATA_DIR=%s\n' "$HOME/.zenro" >> "$(env_file)"
+install_run
+check "an existing pin survives a later ~/.markhor" "grep -qx 'MARKHOR_DATA_DIR=$HOME/.zenro' $(env_file)"
+check "one pin line only" "[ \"\$(grep -c '^MARKHOR_DATA_DIR=' $(env_file))\" = 1 ]"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

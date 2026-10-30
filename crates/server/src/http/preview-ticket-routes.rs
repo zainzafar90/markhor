@@ -87,7 +87,7 @@ pub async fn post_ticket(
     Ok(Json(PreviewTicket {
         environment_id: env,
         gateway_port: issued.gateway_port,
-        enter_path: format!("/__markhor/enter?ticket={}", issued.ticket),
+        enter_path: format!("/__zenro/enter?ticket={}", issued.ticket),
         expires_in_secs: TICKET_SECS,
     }))
 }
