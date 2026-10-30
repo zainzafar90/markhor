@@ -4,7 +4,11 @@ export const WELCOME_ACCENT = "AI";
 
 export const NOTIFY_LINE_NATIVE = "Hear when a chat needs you.";
 
-export const NO_AGENT_REASON = "No agent is signed in yet; chats can't run until one is";
+export const INSTALL_LINE = "Not installed. Run its install command in a terminal on this machine.";
+
+export const OFF_PATH_LINE = "Installed, but this server can't find it on its PATH.";
+
+export const NO_AGENT_REASON ="No agent is signed in yet; chats can't run until one is";
 
 export const ADD_MACHINE_STEPS: readonly { label: string; command: string }[] = [
   {

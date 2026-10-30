@@ -16,6 +16,21 @@
   display: none;
 }
 
+.onboarding-disclosure > summary {
+  width: fit-content;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.onboarding-disclosure > summary:hover {
+  color: var(--text);
+}
+
+.onboarding-disclosure[open] > summary {
+  margin-bottom: var(--space-1);
+}
+
 .onboarding-command-line {
   display: flex;
   align-items: center;
