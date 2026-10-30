@@ -154,6 +154,7 @@ export function createMockServer(options: MockServerOptions) {
       harnesses: [...journal.harnesses],
       steer_harnesses: mockSteerHarnesses(journal.harnesses),
       acp_agents: [],
+      machine_name: "Zains-MacBook-Pro",
     }),
     search: (q: string, conversationId: string | null, limit: number | null) =>
       searchMock(journal, q, conversationId, limit),

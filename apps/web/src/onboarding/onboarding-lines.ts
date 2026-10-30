@@ -5,12 +5,17 @@ import {
   LOOK_LINE,
   MACHINES_LINE,
   NOTIFY_LINE,
+  NOTIFY_LINE_NATIVE,
   PROJECT_LINE,
   WELCOME_LINE,
 } from "./onboarding-copy.ts";
 import type { StepId } from "./onboarding-steps.ts";
 
-export type LineContext = { machines: readonly Machine[]; hasProject: boolean };
+export type LineContext = {
+  machines: readonly Machine[];
+  hasProject: boolean;
+  nativeNotices: boolean;
+};
 
 const MANY_MACHINES = "Sign in to any agent you want to use.";
 
@@ -34,7 +39,7 @@ export function stepLine(step: StepId, context: LineContext): string {
       return PROJECT_LINE;
     }
     case "notifications": {
-      return NOTIFY_LINE;
+      return context.nativeNotices ? NOTIFY_LINE_NATIVE : NOTIFY_LINE;
     }
     case "done": {
       return context.hasProject ? DONE_WITH_PROJECT : DONE_NO_PROJECT;

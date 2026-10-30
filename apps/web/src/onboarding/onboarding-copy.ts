@@ -11,6 +11,8 @@ export const PROJECT_LINE = "A project is a folder on one of your machines.";
 
 export const NOTIFY_LINE = "Hear when a run finishes, fails or needs you.";
 
+export const NOTIFY_LINE_NATIVE = "Hear when a chat needs you.";
+
 export const DONE_WITH_PROJECT = "Pick a project and start a chat.";
 
 export const DONE_NO_PROJECT = "Add a project to start your first chat.";

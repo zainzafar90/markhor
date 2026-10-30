@@ -23,6 +23,7 @@ import {
 } from "./onboarding-steps.ts";
 import { StepBody, type StepData } from "./onboarding-step-view.tsx";
 import { onboardingSummary } from "./onboarding-summary-lines.ts";
+import { hasNativeNotices } from "../notifications/notify-native.ts";
 import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
 import { useOnboardingRun } from "./use-onboarding-run.ts";
@@ -165,7 +166,11 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         title={STEP_TITLE[step]}
         titleMark={step === "done" ? <StatusRing status="done" decorative /> : undefined}
         accent={step === "welcome" ? WELCOME_ACCENT : undefined}
-        line={stepLine(step, { machines: scan.machines, hasProject: first !== undefined })}
+        line={stepLine(step, {
+          machines: scan.machines,
+          hasProject: first !== undefined,
+          nativeNotices: hasNativeNotices(),
+        })}
         field={fieldFor(step)}
         footer={
           <OnboardingFooterBar

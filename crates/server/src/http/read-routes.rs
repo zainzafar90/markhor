@@ -15,6 +15,7 @@ use crate::conversation::list::list_conversations;
 use crate::history::blob_read::read_blob;
 use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
+use crate::http::machine_name::machine_name;
 use crate::http::query_number::empty_as_none;
 use crate::http::summary_wire::reads_outcome;
 use crate::http::write_routes::parse_id;
@@ -55,6 +56,7 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
         harnesses: app.submit.adapters.harnesses(),
         steer_harnesses: app.submit.adapters.steer_harnesses(),
         acp_agents: app.submit.adapters.acp_agents(),
+        machine_name: machine_name(),
     })
 }
 

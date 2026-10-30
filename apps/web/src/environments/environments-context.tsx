@@ -41,7 +41,7 @@ export function sessionFor(environments: Environments, key: string): AppSession 
   return environments.sessions.find((session) => session.environment.key === key) ?? null;
 }
 
-function subscribeAll(sessions: readonly AppSession[]) {
+export function subscribeAll(sessions: readonly AppSession[]) {
   return (listener: () => void): (() => void) => {
     const stops = sessions.map((session) => session.sync.subscribe(listener));
 

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactElement } from "react";
 
 import { deviceStorage } from "../settings/device-storage.ts";
+import { currentNativeNoticeLine, hasNativeNotices } from "./notify-native.ts";
 import {
   browserPermission,
   notifyState,
@@ -11,10 +12,10 @@ import {
 } from "./notify-setting.ts";
 
 const NOTE: Record<NotifyState, string> = {
+  native: currentNativeNoticeLine(),
   on: "When a run finishes, fails or needs you while its chat is out of view.",
   off: "When a run finishes, fails or needs you while its chat is out of view.",
-  "needs-https":
-    "Needs a secure address. Open Markhor over Tailscale HTTPS (rerun the installer with --tailscale-https).",
+  "needs-https": "Notifications need a secure HTTPS address.",
   blocked: "Blocked in this browser's site settings.",
   unsupported: "This browser can't show notifications.",
 };
@@ -37,7 +38,7 @@ export function NotifyToggle(): ReactElement {
   const id = useId();
   const [enabled, setEnabled] = useState(() => readNotifyEnabled(deviceStorage()));
   const [permission, setPermission] = useState(browserPermission);
-  const state = notifyState(permission, enabled, window.isSecureContext);
+  const state = notifyState(permission, enabled, window.isSecureContext, hasNativeNotices());
 
   async function change(on: boolean): Promise<void> {
     const granted = on ? await permissionFor(permission) : permission;
@@ -50,6 +51,14 @@ export function NotifyToggle(): ReactElement {
     }
 
     setEnabled(next);
+  }
+
+  if (state === "native") {
+    return (
+      <div className="notify-setting">
+        <p className="sidebar-note">{NOTE.native}</p>
+      </div>
+    );
   }
 
   return (

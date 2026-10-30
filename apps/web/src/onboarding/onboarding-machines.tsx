@@ -33,7 +33,9 @@ function MachineCard(props: { info: MachineInfo }): ReactElement {
   return (
     <li className="onboarding-machine-card" data-status={info.status}>
       <div className="onboarding-machine-name">
-        <span className="onboarding-row-name">{info.label}</span>
+        <span className="onboarding-row-name" title={info.label}>
+          {info.label}
+        </span>
         <MachineChip info={info} />
       </div>
       <p className="onboarding-machine-note">{machineNote(info)}</p>
