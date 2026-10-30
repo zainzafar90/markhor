@@ -10,7 +10,7 @@
 .deck-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--deck-card-gap);
   padding: 0;
   margin: 0;
   list-style: none;

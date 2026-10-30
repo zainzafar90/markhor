@@ -153,6 +153,8 @@
   --column-width: 760px;
   --header-height: 48px;
   --strip-height: 28px;
+  --deck-card-pad: 8px;
+  --deck-card-gap: 4px;
   --chip-height: 28px;
   --control-height: 30px;
   --control-height-sm: 24px;
