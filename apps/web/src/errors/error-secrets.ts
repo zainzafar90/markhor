@@ -116,6 +116,13 @@ function maskKeyed(
   return `${key}${separator}${quote}${HIDDEN}`;
 }
 
+/* --flag value, space separated; --flag=value is KEYED's */
+const FLAG = /(?<![\w-])(--[\w-]+)([ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|[^\s"'-][^\s"']*)/g;
+
+function maskFlag(match: string, flag: string, space: string): string {
+  return isCredential(flag.slice(2)) ? `${flag}${space}${HIDDEN}` : match;
+}
+
 function maskPrefixed(text: string): string {
   return PREFIXED.reduce((masked, pattern) => masked.replace(pattern, HIDDEN), text);
 }
@@ -128,6 +135,7 @@ export function withoutSecrets(raw: string): string {
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
+    (text: string) => text.replace(FLAG, maskFlag),
     maskPrefixed,
     withoutSecretRuns,
   ];

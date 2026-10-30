@@ -138,3 +138,24 @@ test("ids, commit hashes, paths and identifiers stay readable", () => {
   keeps("See https://github.com/z/markhor/pull/42 for details.");
   keeps("");
 });
+
+const COMMAND_CASES: ReadonlyArray<[string, string]> = [
+  ["markhor pair --token 3f9a1c7e5b2d4a60", "3f9a1c7e5b2d4a60"],
+  ["login --password hunter2 now", "hunter2"],
+  ['login --password "two words" now', "two words"],
+  ["run --api-key abc123xyz", "abc123xyz"],
+  ["run --api-key=abc123xyz", "abc123xyz"],
+  ["curl -H 'Authorization: Bearer abc123xyz789'", "abc123xyz789"],
+  ["FOO_TOKEN=abc123xyz run", "abc123xyz"],
+  ["open https://h.example/pair#token=abc123xyz", "abc123xyz"],
+];
+
+for (const [command, secret] of COMMAND_CASES) {
+  test(`command secrets are hidden: ${command}`, () => {
+    hides(command, secret);
+  });
+}
+
+test("flags that only count tokens stay readable", () => {
+  keeps("run --max-tokens 100 --verbose");
+});
