@@ -68,7 +68,7 @@
   margin: var(--space-8) 0 0;
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--bg-raised);
+  background: transparent;
   text-align: left;
 }
 
@@ -101,7 +101,7 @@
   padding: var(--space-5);
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--bg-raised);
+  background: transparent;
   text-align: left;
   animation: onboarding-fade var(--motion-dialog) linear both;
 }

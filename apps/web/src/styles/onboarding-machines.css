@@ -15,7 +15,7 @@
   padding: var(--space-5);
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--bg-raised);
+  background: transparent;
 }
 
 .onboarding-machine-name {

@@ -3,7 +3,7 @@
   padding: 0;
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--bg-raised);
+  background: transparent;
   list-style: none;
   transition: opacity var(--motion-quick) var(--ease-pane);
 }
