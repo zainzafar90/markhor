@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "./harness-choice.ts";
-import { MARK_ART, type MarkArt } from "./harness-mark-paths.ts";
+import { markArt, type MarkArt } from "./harness-mark-paths.ts";
 
 function MarkBody(props: { art: MarkArt }): ReactElement {
   const art = props.art;
@@ -36,6 +36,8 @@ function markFrame(art: MarkArt): { viewBox: string; stroke?: string } {
 
 export function HarnessMark(props: {
   harness: Harness | null;
+  acpAgent?: string | null;
+  label?: string;
   size?: number;
 }): ReactElement | null {
   if (props.harness === null) {
@@ -43,8 +45,8 @@ export function HarnessMark(props: {
   }
 
   const size = props.size ?? 13;
-  const label = HARNESS_LABEL[props.harness];
-  const art = MARK_ART[props.harness];
+  const label = props.label ?? HARNESS_LABEL[props.harness];
+  const art = markArt(props.harness, props.acpAgent);
   const frame = markFrame(art);
 
   return (

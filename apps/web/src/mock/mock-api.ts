@@ -4,6 +4,7 @@ import { createMockServer, type MockServer, type MockServerOptions } from "./moc
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";
 import { mockAccountsApi } from "./mock-accounts.ts";
 import { mockAgentsApi } from "./mock-agents.ts";
+import { mockAntigravityApi } from "./mock-antigravity.ts";
 import { mockAgentCommandsApi } from "./mock-agent-commands.ts";
 import { mockAttachmentApi } from "./mock-attachments.ts";
 import { mockChatGroupApi } from "./mock-chat-group-api.ts";
@@ -88,6 +89,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockUsageApi(server.journal, read),
     ...mockScheduleApi(server.journal, read, write, options.stepDelayMs),
     ...mockAgentsApi(server.journal, read, write),
+    ...mockAntigravityApi(server.journal, read, write),
     ...mockAccountsApi(server.journal, read, write),
     ...mockAgentToolsApi(server.journal, read, write),
     ...mockChatGroupApi(server.journal, read, write, server.drain),

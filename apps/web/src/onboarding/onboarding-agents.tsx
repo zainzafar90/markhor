@@ -5,6 +5,7 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
+import { AntigravityOnboardingRow } from "../antigravity/antigravity-onboarding-row.tsx";
 import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
 import { OnboardingAgentRow } from "./onboarding-agent-row.tsx";
 import { AgentDock } from "./hero/dock/dock-figure.tsx";
@@ -73,6 +74,7 @@ function MachineAgents(props: SectionProps): ReactElement {
               onShowTerminal={props.onShowTerminal}
             />
           ))}
+          <AntigravityOnboardingRow session={session} />
         </ul>
       )}
     </section>

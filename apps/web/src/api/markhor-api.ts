@@ -44,6 +44,7 @@ import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { AgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import type { AccountsApi } from "../accounts/accounts-api.ts";
 import type { AgentsApi } from "../agents/agents-api.ts";
+import type { AntigravityApi } from "../antigravity/antigravity-api.ts";
 import type { ScheduleApi } from "../schedule/schedule-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { ShareApi } from "../share/share-api.ts";
@@ -75,6 +76,7 @@ export type MarkhorApi = WorkspaceApi &
   UsageApi &
   ScheduleApi &
   AgentsApi &
+  AntigravityApi &
   AccountsApi &
   AgentToolsApi &
   ChatGroupApi &

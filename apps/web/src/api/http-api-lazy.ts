@@ -1,6 +1,7 @@
 import type { AccountsApi } from "../accounts/accounts-api.ts";
 import type { AgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import type { AgentsApi } from "../agents/agents-api.ts";
+import type { AntigravityApi } from "../antigravity/antigravity-api.ts";
 import type { DevicesApi } from "../devices/devices-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
@@ -18,6 +19,7 @@ import { createLazyApi } from "./lazy-api.ts";
 type LazyClients = AccountsApi &
   AgentToolsApi &
   AgentsApi &
+  AntigravityApi &
   DevicesApi &
   FileEditorApi &
   HandoffApi &
@@ -42,6 +44,16 @@ export function createLazyClients(call: HttpCall): LazyClients {
     ...createLazyApi<AgentsApi>(
       { listAgents: true, getAgentUpdate: true, startAgentUpdate: true },
       () => import("../agents/agents-api.ts").then((m) => m.createHttpAgentsApi(call)),
+    ),
+    ...createLazyApi<AntigravityApi>(
+      {
+        getAntigravity: true,
+        installAntigravity: true,
+        signInAntigravity: true,
+        cancelAntigravity: true,
+      },
+      () =>
+        import("../antigravity/antigravity-api.ts").then((m) => m.createHttpAntigravityApi(call)),
     ),
     ...createLazyApi<DevicesApi>(
       {

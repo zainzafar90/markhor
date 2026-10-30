@@ -13,6 +13,15 @@ verbatim:
 - `src/acp-init.rs`: the `initialize` request that declines the client file system and terminal
   (from `mod.rs`: `initialize_params`).
 
+- `src/acp-sign-in.rs`: signing in by sending `authenticate` for the agent's Google method, in a short-lived
+  process started in a fixed folder (from `mod.rs`: `sign_in_with`, `sign_in_auth_method`). T3 Code
+  (Copyright (c) T3 Tools Inc., MIT) also signs Antigravity in through its ACP `authenticate`.
+- `crates/server/src/antigravity/`: the pinned Google archive per platform, the entry name, the Linux `--uid=`
+  argument and the archive checks (no escaping path, no links, entry and size limits) follow Zeron's
+  `archive_install.rs` and `acp/mod.rs` (`antigravity_archive`, `extract_zip_blocking`). Release 1.4.5 and its
+  checksums come from the ACP registry manifest instead of Zeron's 1.2.1 pins. The anchored settings folder
+  follows Zeron's `antigravity_paths.rs`.
+
 Zeron's permission fallback to the first option when no allow option exists is not ported; see
 `src/acp-permission.rs`.
 
