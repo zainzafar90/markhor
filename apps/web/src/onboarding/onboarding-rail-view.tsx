@@ -4,21 +4,6 @@ import { StatusRing } from "../status/status-ring.tsx";
 import type { RailItem, RailMark } from "./onboarding-rail.ts";
 import type { Position } from "./onboarding-steps.ts";
 
-function ZMark(): ReactElement {
-  return (
-    <svg className="onboarding-zmark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <path
-        d="M5 5h6L5 11h6"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function RailRing(props: { mark: RailMark }): ReactElement {
   switch (props.mark) {
     case "done": {
@@ -43,7 +28,7 @@ export function OnboardingRail(props: {
   return (
     <aside className="onboarding-rail" aria-label="Setup steps">
       <div className="onboarding-brand">
-        <ZMark />
+        <img className="onboarding-mark" src="/favicon.svg" width="16" height="16" alt="" />
         <span className="onboarding-brand-name">Markhor</span>
         <span className="onboarding-brand-note">setup</span>
       </div>

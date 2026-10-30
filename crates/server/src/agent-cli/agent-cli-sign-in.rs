@@ -7,8 +7,9 @@ use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::parse::{
     SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider,
 };
+use crate::agent_cli::pi_providers::{providers_to_check, read_auth_text};
 use crate::agent_cli::run::{Ended, run_capped};
-use crate::agent_cli::spec::{CliSpec, PI_PROVIDERS, StatusReader};
+use crate::agent_cli::spec::{CliSpec, StatusReader};
 
 const STATUS_CAP: usize = 16 * 1024;
 
@@ -26,11 +27,12 @@ pub async fn check_sign_in(
         };
     }
 
-    let checks = PI_PROVIDERS.map(|provider| async move {
-        match status_text(spec, config, binary, &[provider], env).await {
+    let names = providers_to_check(read_auth_text(env).await.as_deref());
+    let checks = names.iter().map(|provider| async move {
+        match status_text(spec, config, binary, &[provider.as_str()], env).await {
             Some(text) => parse_pi_provider(provider, &text),
             None => ProviderSignIn {
-                provider: provider.to_owned(),
+                provider: provider.clone(),
                 state: SignInState::Unknown,
             },
         }
@@ -71,3 +73,7 @@ async fn status_text(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "agent-cli-sign-in-tests.rs"]
+mod tests;

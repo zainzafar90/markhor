@@ -14,6 +14,8 @@ pub mod find;
 pub mod hold;
 #[path = "agent-cli-parse.rs"]
 pub mod parse;
+#[path = "agent-cli-pi-providers.rs"]
+mod pi_providers;
 #[path = "agent-cli-probe.rs"]
 mod probe;
 #[path = "agent-cli-run.rs"]
