@@ -36,7 +36,6 @@ export type SubmitCommand = {
   /* omitted when empty or false */
   attachments?: string[];
   images_as_files?: boolean;
-  /* the failed command this send retries; the server resumes its pause with it */
   retry_of?: string;
 };
 

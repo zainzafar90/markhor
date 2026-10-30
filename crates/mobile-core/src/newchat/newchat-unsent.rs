@@ -116,7 +116,7 @@ impl Session {
         ))
     }
 
-    /* unconfirmed keeps the intent for a retry; only a current refusal drops it */
+    /* only a current refusal drops the intent */
     pub(crate) fn settle_failed_create(self: &Arc<Self>, record: &StoredSend, fail: &CreateFail) {
         match fail {
             CreateFail::Failed(_) => self.drop_intent(record),

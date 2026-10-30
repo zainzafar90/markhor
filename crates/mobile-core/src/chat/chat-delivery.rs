@@ -37,7 +37,7 @@ impl Session {
 
     async fn deliver_all(self: Arc<Self>, pairing_gen: u64) {
         loop {
-            /* session lock first: the outbox lock never waits for it */
+            /* read the view before the outbox lock */
             let view = self.view(pairing_gen);
             let fits = |record: &StoredSend| view.pin(record).is_some();
 

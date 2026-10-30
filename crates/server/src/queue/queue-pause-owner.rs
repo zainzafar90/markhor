@@ -7,7 +7,7 @@ use crate::op_error::OpError;
 use crate::queue::state::{COMMAND_RESOLVED, paused_reason, resume_queue};
 use crate::store::open::EnvironmentMeta;
 
-/* the conversation's newest run end: whose it was and how it ended; same terms as the index */
+/* terms must match the partial index */
 fn last_run_end(
     conn: &Connection,
     conversation_id: ConversationId,
@@ -26,7 +26,6 @@ fn last_run_end(
         .optional()?)
 }
 
-/* the pause blocking now is the one this command's run end wrote, and no run ended since */
 pub fn pause_is_run_end_of(
     conn: &Connection,
     conversation_id: ConversationId,
@@ -42,7 +41,7 @@ pub fn pause_is_run_end_of(
     Ok(last == command_id.to_string() && reason == format!("run {status}"))
 }
 
-/* None: the pause is not this failure's, so it stays */
+/* None: pause is not this failure's */
 pub fn resume_run_end_of(
     tx: &Connection,
     meta: EnvironmentMeta,

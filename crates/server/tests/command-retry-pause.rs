@@ -55,7 +55,6 @@ async fn send_again(client: &Client, command: CommandId) -> Value {
     reply.value()
 }
 
-/* the web retry: the derived id plus the failed command it retries */
 async fn retry(client: &Client, chat: ConversationId, retry_id: &str, of: CommandId) -> u16 {
     let body = json!({ "command_id": retry_id, "kind": "queue_next", "text": "again",
         "settings": { "model": null }, "retry_of": of });

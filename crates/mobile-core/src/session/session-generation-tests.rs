@@ -4,7 +4,6 @@ use crate::session::session_claim_vault::prepare_storage;
 use crate::session::session_pairing_kit::{Gate, Overlap, old_pairing, session_with};
 use crate::session::session_unpair_tests::{fresh_pairing, with_unsent_data};
 
-/* finding 1: a 401 wipes only when its generation is current */
 #[tokio::test(start_paused = true)]
 async fn a_late_401_from_before_a_same_origin_repair_wipes_nothing() {
     let rig = rig(|_, _| down());
@@ -25,7 +24,6 @@ async fn a_late_401_from_before_a_same_origin_repair_wipes_nothing() {
     assert_ne!(rig.session.lock().connection, ConnectionState::Unpaired);
 }
 
-/* finding 2: the claim lands while a resume has read the old pairing */
 #[tokio::test]
 async fn a_resume_that_read_the_old_pairing_cannot_overwrite_a_claim_that_landed() {
     let dir = tempfile::tempdir().unwrap();
@@ -60,7 +58,6 @@ async fn a_resume_that_read_the_old_pairing_cannot_overwrite_a_claim_that_landed
     );
 }
 
-/* finding 5: an unpair lands between the preflight's read and its save */
 #[tokio::test]
 async fn a_preflight_cannot_restore_a_pairing_that_ended_after_its_read() {
     let dir = tempfile::tempdir().unwrap();
@@ -80,7 +77,6 @@ async fn a_preflight_cannot_restore_a_pairing_that_ended_after_its_read() {
     assert_eq!(vault.token(), None, "the ended token stays gone");
 }
 
-/* a stale generation does nothing: the preflight skips its save */
 #[test]
 fn a_preflight_whose_generation_moved_does_not_write() {
     let vault = Gate::default();

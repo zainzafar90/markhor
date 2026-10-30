@@ -6,7 +6,7 @@ use crate::session::session_pairing::storage;
 
 const TRY_AGAIN: &str = "Secure storage is busy. Try again.";
 
-/* `current` is asked after the read: a pairing that ended in between is not restored */
+/* skip the save once the generation moved */
 pub(crate) fn prepare_storage(
     vault: &dyn CredentialVault,
     current: &dyn Fn() -> bool,
@@ -38,7 +38,7 @@ pub(crate) fn prepare_storage(
 }
 
 impl Session {
-    /* one section with unpair and 401: they cannot land between the read and the save */
+    /* same section as unpair and 401 */
     pub(crate) fn prepare_vault(&self, vault: &dyn CredentialVault) -> Result<(), CoreError> {
         let _pairing = self.pairing_lock();
         let seen = self.lock().epoch;

@@ -58,7 +58,7 @@ impl Session {
         self.unpair_locked(only_epoch)
     }
 
-    /* call inside the pairing lock; a stale generation does nothing */
+    /* inside the pairing lock; stale does nothing */
     pub(crate) fn unpair_locked(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         if let Some(epoch) = only_epoch {
             if !self.generation_is(epoch) {

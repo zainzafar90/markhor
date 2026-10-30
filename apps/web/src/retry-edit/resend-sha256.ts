@@ -19,7 +19,7 @@ function rotr(value: number, bits: number): number {
 
 const WORD = 2 ** 32;
 
-/* the message length in bits as 64 big-endian bits */
+/* 64 big-endian bits of length */
 export function bitLengthBytes(byteLength: number): Uint8Array {
   const bits = byteLength * 8;
   const out = new DataView(new ArrayBuffer(8));

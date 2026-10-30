@@ -34,7 +34,7 @@ impl Session {
         }
     }
 
-    /* a pairing that changed since the attach is not this resume's to start */
+    /* a changed pairing is not this resume's */
     fn connect(self: &Arc<Self>, warm: bool, epoch: u64) {
         if !self.generation_is(epoch) {
             tracing::info!(class = "stale_generation", "a stale resume was ignored");

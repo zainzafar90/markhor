@@ -124,7 +124,7 @@ impl Session {
                 Err(CreateFail::Unpaired)
             }
             Some(RetryOutcome::Unauthorized) => Err(CreateFail::Stale),
-            /* an answer for a pairing that ended says nothing about this record */
+            /* answers for an ended pairing are stale */
             Some(RetryOutcome::Failed(_) | RetryOutcome::Exhausted(_)) if !current => {
                 Err(CreateFail::Stale)
             }

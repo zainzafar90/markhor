@@ -62,7 +62,6 @@ fn sends(session: &Arc<Session>, rounds: usize, saved: &Saved) {
     }
 }
 
-/* the saved half of a new chat: the intent must outlive any pairing change */
 fn fresh_chats(session: &Arc<Session>, saved: &Saved, rounds: usize) {
     for _ in 0..rounds {
         let input = NewChat::parse(None, AgentKind::Claude, "first".into(), Vec::new());
@@ -84,7 +83,6 @@ fn fresh_chats(session: &Arc<Session>, saved: &Saved, rounds: usize) {
     }
 }
 
-/* the sends that survive are the ones under the pairing that is current at the end */
 fn assert_none_lost(session: &Session, saved: &Saved) {
     let current = session
         .lock()

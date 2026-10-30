@@ -17,7 +17,7 @@ use crate::wire::wire_transport::Transport;
 
 type Hook = Box<dyn FnOnce() + Send>;
 
-/* a memory vault whose next load first runs a hook, then answers with what it read before */
+/* memory vault that runs a hook on load */
 #[derive(Default)]
 pub(crate) struct Gate {
     pub(crate) record: Mutex<Option<String>>,
@@ -66,7 +66,6 @@ impl Gate {
         Arc::new(gate)
     }
 
-    /* the token the vault would hand to the next launch */
     pub(crate) fn token(&self) -> Option<String> {
         let record = self
             .record
@@ -118,7 +117,7 @@ pub(crate) fn old_pairing() -> Pairing {
     Pairing::new(ORIGIN.into(), Some("old".into()))
 }
 
-/* work started on its own thread from inside a hook; does the hook see it finish? */
+/* work run from inside a hook */
 pub(crate) struct Overlap {
     pub(crate) finished_inside: Arc<Mutex<Option<bool>>>,
     pub(crate) thread: Arc<Mutex<Option<JoinHandle<()>>>>,
@@ -127,7 +126,6 @@ pub(crate) struct Overlap {
 const GRACE: Duration = Duration::from_millis(300);
 
 impl Overlap {
-    /* the hook waits a grace period: finished inside means nothing serialized the work */
     pub(crate) fn hook(&self, work: impl FnOnce() + Send + 'static) -> Hook {
         let (finished, thread) = (self.finished_inside.clone(), self.thread.clone());
 

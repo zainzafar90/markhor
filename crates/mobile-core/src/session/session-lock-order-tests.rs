@@ -22,7 +22,6 @@ impl Drop for Background {
     }
 }
 
-/* a deadlocked worker must fail the test, not hang the runtime's shutdown */
 pub(crate) fn on_runtime(workers: usize, body: impl FnOnce()) {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(workers)
@@ -35,7 +34,6 @@ pub(crate) fn on_runtime(workers: usize, body: impl FnOnce()) {
     body();
 }
 
-/* a timeout fails the test; a hung thread is left behind, not waited on */
 pub(crate) fn finishes(name: &'static str, work: impl FnOnce() + Send + 'static) {
     let (done, wait) = channel();
 
@@ -50,7 +48,6 @@ pub(crate) fn finishes(name: &'static str, work: impl FnOnce() + Send + 'static)
     );
 }
 
-/* records of another pairing: the worker looks at every one and delivers none */
 fn strangers(session: &Session, count: usize) {
     let (generation, _) = session.outbox.admission().unwrap();
 
@@ -67,7 +64,6 @@ fn strangers(session: &Session, count: usize) {
     }
 }
 
-/* finding 4: the claim's fence and the worker's scan, together on threads */
 #[test]
 fn the_delivery_worker_and_the_claim_fence_never_deadlock() {
     on_runtime(2, || {

@@ -7,7 +7,7 @@ use crate::session::session_core::Session;
 use crate::wire::wire_http::HttpTransport;
 use crate::wire::wire_transport::Transport;
 
-/* a warm attach had a stream before; epoch is the generation it made */
+/* warm: a stream ran before */
 pub(crate) enum Restored {
     Attached { warm: bool, epoch: u64 },
     Unpaired,
@@ -20,7 +20,7 @@ pub(crate) enum Restoring {
 }
 
 impl Session {
-    /* owed wipe, vault read and attach are one section: a claim cannot land between */
+    /* load and attach as one section */
     pub(crate) fn restore(self: &Arc<Self>) -> Result<Restored, Restoring> {
         let _pairing = self.pairing_lock();
         let seen = self.lock().epoch;
@@ -33,7 +33,7 @@ impl Session {
         }
     }
 
-    /* call inside the pairing lock; `seen` is the generation the pairing was read under */
+    /* inside the pairing lock */
     fn attach_locked(self: &Arc<Self>, pairing: Pairing, seen: u64) -> Restored {
         let (Some(client), Some(token)) = (self.client.clone(), pairing.token.clone()) else {
             return Restored::Refused;

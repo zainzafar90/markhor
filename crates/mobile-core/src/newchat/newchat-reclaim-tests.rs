@@ -10,7 +10,6 @@ fn input() -> NewChat {
     NewChat::parse(None, AgentKind::Claude, "first words".into(), Vec::new()).unwrap()
 }
 
-/* an unconfirmed create left Held, as a relaunch finds it */
 async fn held_intent() -> Rig {
     let rig = rig(|_, _| down());
     let _ = rig.session.create_chat(input()).await;
@@ -20,7 +19,6 @@ async fn held_intent() -> Rig {
     rig
 }
 
-/* finding 3: the claim finishes after `add` found the held intent and before it is reclaimed */
 #[tokio::test(start_paused = true)]
 async fn a_claim_between_add_and_reclaim_leaves_the_held_intent_alone() {
     let rig = held_intent().await;
@@ -45,7 +43,6 @@ async fn a_claim_between_add_and_reclaim_leaves_the_held_intent_alone() {
     assert_eq!(kept[0].attempt, held.attempt, "no new token was minted");
 }
 
-/* the same race, whole: the stale create must not delete what the claim kept */
 #[tokio::test(start_paused = true)]
 async fn a_stale_create_never_deletes_the_intent_it_raced() {
     let rig = held_intent().await;

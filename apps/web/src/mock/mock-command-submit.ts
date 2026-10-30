@@ -81,7 +81,6 @@ function receiptFor(
   };
 }
 
-/* the retry resumes only the pause its failed run wrote */
 function resumeRetried(
   journal: MockJournal,
   conversation: MockConversation,

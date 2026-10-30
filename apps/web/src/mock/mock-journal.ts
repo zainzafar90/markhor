@@ -42,7 +42,7 @@ export type MockConversation = {
   positions: Map<string, number>;
   queue: string[];
   pausedReason: string | null;
-  /* the command whose run end paused the queue */
+  /* command whose run end paused the queue */
   pausedBy: string | null;
   activeRun: {
     runId: string;

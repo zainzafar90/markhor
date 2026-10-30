@@ -8,7 +8,6 @@ export type FailedRetryPlan =
   | { kind: "plain" }
   /* the server resends the files it already holds */
   | { kind: "server"; original: string }
-  /* the send names the failed command, so the server resumes only its pause */
   | { kind: "rewind"; sendId: string; original: string }
   | { kind: "refused"; message: string };
 

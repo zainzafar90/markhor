@@ -7,7 +7,6 @@ use crate::op_error::OpError;
 use crate::queue::pause_owner::resume_run_end_of;
 use crate::store::open::EnvironmentMeta;
 
-/* a retry names its failed run; its pause resumes only if that failure still blocks the chat */
 pub fn resume_for_retry(
     tx: &Connection,
     meta: EnvironmentMeta,

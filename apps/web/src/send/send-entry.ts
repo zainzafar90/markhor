@@ -40,7 +40,6 @@ export function isVisibleSend(entry: OutboxEntry): entry is PendingSend {
 export type SendExtras = {
   attachments: string[];
   images_as_files: boolean;
-  /* only the retry's own send carries it; a resend under a new id drops it */
   retry_of?: string;
 };
 

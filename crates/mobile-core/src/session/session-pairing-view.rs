@@ -4,7 +4,7 @@ use crate::cache::cache_outbox::StoredSend;
 use crate::session::session_core::{Pinned, Session};
 use crate::wire::wire_transport::Transport;
 
-/* the pairing facts one delivery decision needs, read under one session lock */
+/* pairing facts read under one session lock */
 pub(crate) struct View {
     fresh: bool,
     pub(crate) pairing_gen: u64,
@@ -28,12 +28,12 @@ impl View {
 }
 
 impl Session {
-    /* epoch is the credential generation: claim, unpair, wipe and attach bump it */
+    /* epoch is the credential generation */
     pub(crate) fn generation_is(&self, epoch: u64) -> bool {
         self.lock().epoch == epoch
     }
 
-    /* read before any outbox lock; revalidate with `view_is_current` after */
+    /* read before the outbox lock */
     pub(crate) fn view(&self, wanted_gen: u64) -> View {
         let state = self.lock();
         let (origin, pairing_id) = state
