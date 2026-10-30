@@ -20,6 +20,7 @@ const REQUEST_HEADERS: &[&str] = &[
     "accept",
     "last-event-id",
     "x-markhor-worktrees",
+    "x-zenro-worktrees",
 ];
 const REPLY_HEADERS: &[&str] = &[
     "content-type",

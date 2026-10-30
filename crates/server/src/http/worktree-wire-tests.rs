@@ -17,6 +17,20 @@ fn worktree_extensions_require_explicit_wire_opt_in() {
 }
 
 #[test]
+fn the_old_zenro_header_and_accept_parameter_still_opt_in() {
+    let mut header = HeaderMap::new();
+    let mut accept = HeaderMap::new();
+
+    header.insert("x-zenro-worktrees", HeaderValue::from_static("1"));
+    accept.insert(
+        "accept",
+        HeaderValue::from_static("application/json; zenro-worktrees=1"),
+    );
+
+    assert!(modern(&header) && modern(&accept));
+}
+
+#[test]
 fn legacy_removals_only_use_preexisting_keep_reasons() {
     let reasons = vec![KeepReason::TerminalOpen, KeepReason::Shared];
     let mut legacy = reasons.clone();

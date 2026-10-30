@@ -16,10 +16,15 @@ pub fn accepts(headers: &HeaderMap, param: &str) -> bool {
 }
 
 pub fn modern(headers: &HeaderMap) -> bool {
-    accepts(headers, "markhor-worktrees=1")
-        || headers
-            .get("x-markhor-worktrees")
-            .is_some_and(|value| value == "1")
+    accepts_either(headers, "markhor-worktrees=1", "zenro-worktrees=1")
+        || ["x-markhor-worktrees", "x-zenro-worktrees"]
+            .iter()
+            .any(|name| headers.get(*name).is_some_and(|value| value == "1"))
+}
+
+/* the old zenro spelling stays accepted */
+pub fn accepts_either(headers: &HeaderMap, current: &str, legacy: &str) -> bool {
+    accepts(headers, current) || accepts(headers, legacy)
 }
 
 pub fn list_for_client(modern: bool, list: &mut WorktreeList) {
