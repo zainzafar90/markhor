@@ -80,7 +80,9 @@ function ConversationView(props: {
     <>
       <PaneHeader
         crumb={workspace.project?.name ?? null}
-        onCrumb={project ? () => props.onOpenProject(workspace.envKey, project.project_id) : undefined}
+        onCrumb={
+          project ? () => props.onOpenProject(workspace.envKey, project.project_id) : undefined
+        }
         desk={desktop ? { conversationId: props.conversationId, workspace, fresh } : undefined}
         title={summary?.title ?? "Conversation"}
         panel={props.panel}

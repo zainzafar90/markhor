@@ -121,7 +121,10 @@ function viewParams(next: MainView): URLSearchParams {
     params.set("group", next.groupId);
   }
 
-  if ((next.kind === "prs" || next.kind === "worktrees" || next.kind === "settings") && next.projectId !== null) {
+  if (
+    (next.kind === "prs" || next.kind === "worktrees" || next.kind === "settings") &&
+    next.projectId !== null
+  ) {
     params.set("project", next.projectId);
   }
 

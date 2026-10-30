@@ -20,7 +20,10 @@ function AgentRow(): ReactElement {
         <SettingsSelect
           label="Agent for new chats"
           value={picker.selected}
-          choices={picker.options.map((key) => ({ value: key, label: optionLabel(key, acpAgents) }))}
+          choices={picker.options.map((key) => ({
+            value: key,
+            label: optionLabel(key, acpAgents),
+          }))}
           onChange={choose}
         />
       </SettingsRow>

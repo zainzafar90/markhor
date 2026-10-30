@@ -76,7 +76,9 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
         </button>
       </SettingsRow>
       {state.unsaved && (
-        <SettingsProblem>This device would not save the theme; it lasts until reload.</SettingsProblem>
+        <SettingsProblem>
+          This device would not save the theme; it lasts until reload.
+        </SettingsProblem>
       )}
     </>
   );

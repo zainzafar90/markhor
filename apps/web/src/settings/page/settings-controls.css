@@ -4,6 +4,18 @@
   font-size: var(--settings-row-size);
 }
 
+.settings-page :is(.segment, .kbd, .settings-learn, .agents-fix, .agents-path) {
+  font-size: var(--settings-note-size);
+}
+
+.settings-page .segment {
+  font-size: var(--settings-row-size);
+}
+
+.settings-page code {
+  font-size: inherit;
+}
+
 .settings-input,
 .settings-area {
   min-width: 0;

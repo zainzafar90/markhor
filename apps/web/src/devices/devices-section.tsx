@@ -36,9 +36,7 @@ export function DevicesSection(props: { session: AppSession; serverUrl?: string 
       title="Devices paired to this server"
       note={list && !list.can_manage ? READ_ONLY_REASON : undefined}
     >
-      {list === undefined && !query.isError && (
-        <SettingsRow title="Loading devices…" />
-      )}
+      {list === undefined && !query.isError && <SettingsRow title="Loading devices…" />}
       {list?.devices.length === 0 && <SettingsRow title="No devices are paired yet." />}
       {list && list.devices.length > 0 && (
         <SettingsList>

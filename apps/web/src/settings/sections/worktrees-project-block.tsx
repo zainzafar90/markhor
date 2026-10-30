@@ -48,7 +48,11 @@ export function WorktreeProjectBlock(props: {
         readOnly={props.readOnly}
       />
       <div className="settings-script">
-        <ScriptEditor key={project.project_id} session={props.session} projectId={project.project_id} />
+        <ScriptEditor
+          key={project.project_id}
+          session={props.session}
+          projectId={project.project_id}
+        />
       </div>
     </SettingsGroup>
   );

@@ -5,10 +5,7 @@ import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
 import type { SetProjectEnvCopy } from "../../contract/worktree-settings-contract.ts";
 import { useWorktreeAction } from "../../worktrees/actions/use-worktree-action.ts";
-import {
-  envListProblem,
-  parseEnvList,
-} from "../../worktrees/settings/worktree-settings-draft.ts";
+import { envListProblem, parseEnvList } from "../../worktrees/settings/worktree-settings-draft.ts";
 import { envCopyQuery } from "../../worktrees/worktree-queries.ts";
 import { SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 

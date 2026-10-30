@@ -50,7 +50,10 @@ function VoiceModeRows(): ReactElement {
   return (
     <SettingsGroup title="Voice mode">
       <PhoneSpeechRow />
-      <SettingsRow title="Pause that ends your turn" note="How long you stay quiet before it sends.">
+      <SettingsRow
+        title="Pause that ends your turn"
+        note="How long you stay quiet before it sends."
+      >
         <SettingsSelect
           label="Pause that ends your turn"
           choices={PAUSES}

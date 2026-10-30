@@ -50,9 +50,7 @@ export function matchesTheme(theme: Theme, query: string): boolean {
   const needle = query.trim().toLowerCase();
 
   return (
-    needle === "" ||
-    theme.label.toLowerCase().includes(needle) ||
-    theme.scheme.includes(needle)
+    needle === "" || theme.label.toLowerCase().includes(needle) || theme.scheme.includes(needle)
   );
 }
 

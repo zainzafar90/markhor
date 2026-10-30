@@ -30,8 +30,11 @@
 .settings-script .script-editor legend {
   padding: 0;
   color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--settings-row-size);
   font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .settings-script .form-hint {

@@ -73,6 +73,10 @@
 }
 
 @media (max-width: 640px) {
+  .wt-total {
+    flex-basis: 100%;
+  }
+
   .worktree-main {
     flex-wrap: wrap;
   }

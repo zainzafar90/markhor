@@ -36,7 +36,10 @@ export function runPlaceAction(action: PlaceAction, inputs: PaletteInputs): void
     }
     case "worktree-settings": {
       inputs.actions.openView(
-        settingsView("worktrees", { envKey: chatEnvKey ?? inputs.currentEnv, projectId: chatProjectId }),
+        settingsView("worktrees", {
+          envKey: chatEnvKey ?? inputs.currentEnv,
+          projectId: chatProjectId,
+        }),
       );
       return;
     }

@@ -56,7 +56,10 @@ export function LanguageRow(props: {
 
   return (
     <>
-      <SettingsRow title="Dictation language" note="Only languages this Mac can recognise on the device.">
+      <SettingsRow
+        title="Dictation language"
+        note="Only languages this Mac can recognise on the device."
+      >
         <SettingsSelect
           label="Dictation language"
           choices={choices}
