@@ -21,6 +21,7 @@ final class ChatViewModel {
     var draftTask: Task<Void, Never>?
     var loadingOlder = false
     private var relay: ChatFrameRelay?
+    private var closed = false
 
     init(model: AppModel, conversationId: String) throws {
         let core = try ChatCore(client: model.client, conversationId: conversationId)
@@ -52,6 +53,11 @@ final class ChatViewModel {
     }
 
     func stopListening() {
+        guard !closed else {
+            return
+        }
+
+        closed = true
         relay?.stop()
         relay = nil
         core.close()

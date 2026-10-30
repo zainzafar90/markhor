@@ -10,13 +10,13 @@ extension RootViewController {
         do {
             let chat = try makeChat(id)
 
-            openChatId = id
-
             if isCollapsed {
                 phoneStack.pushViewController(chat, animated: true)
             } else {
                 chatColumn.setViewControllers([chat], animated: false)
             }
+
+            openChatId = id
         } catch {
             CoreLog.failed("open-chat", error)
             ToastView.show(userMessage(for: error), in: topViewController?.view ?? view)
@@ -27,19 +27,43 @@ extension RootViewController {
         try ChatViewController(model: model, conversationId: id, showsBack: isCollapsed)
     }
 
-    /* a layout switch rebuilds the chat for the other container */
+    /* every chat controller in either container */
+    private var shownChats: [ChatViewController] {
+        (phoneStack.viewControllers + chatColumn.viewControllers).compactMap { $0 as? ChatViewController }
+    }
+
+    /* a layout switch closes the old chat, then rebuilds it with the same composer */
     func rebuildForLayout() {
-        let chat = openChatId.flatMap { try? makeChat($0) }
+        let id = openChatId
+        let old = shownChats
+        let carry = old.last { $0.viewModel.conversationId == id }?.viewModel.carried()
+
+        old.forEach { $0.shutDown() }
+        phoneStack.setViewControllers([phoneDeck].compactMap { $0 }, animated: false)
+        chatColumn.setViewControllers([ChatPlaceholderViewController()], animated: false)
+
+        let chat = id.flatMap { try? makeChat($0) }
+
+        if let chat, let carry {
+            chat.viewModel.resume(carry)
+        }
 
         if isCollapsed {
             phoneStack.setViewControllers([phoneDeck].compactMap { $0 } + [chat].compactMap { $0 }, animated: false)
-        } else {
-            chatColumn.setViewControllers([chat ?? ChatPlaceholderViewController()], animated: false)
+        } else if let chat {
+            chatColumn.setViewControllers([chat], animated: false)
         }
 
-        if chat == nil {
-            openChatId = nil
-        }
+        openChatId = chat == nil ? nil : id
+        syncDecks()
+    }
+
+    /* only the inbox in view applies updates, and it keeps the other's shelf */
+    func syncDecks() {
+        let (active, idle) = isCollapsed ? (phoneDeck, tabletDeck) : (tabletDeck, phoneDeck)
+
+        idle?.isActive = false
+        active?.activate(inheriting: idle)
     }
 }
 
@@ -62,8 +86,10 @@ extension RootViewController: UISplitViewControllerDelegate {
 
 extension RootViewController: UINavigationControllerDelegate {
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
-        if navigationController === phoneStack, viewController is DeckViewController {
-            openChatId = nil
+        guard navigationController === phoneStack, isCollapsed else {
+            return
         }
+
+        openChatId = (viewController as? ChatViewController)?.viewModel.conversationId
     }
 }

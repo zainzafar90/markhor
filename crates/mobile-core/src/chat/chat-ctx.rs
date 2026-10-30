@@ -123,8 +123,32 @@ impl ChatCtx {
         self.changed(&[ChatChange::Header]);
     }
 
+    /* a chat just made, before the list has it: it opens and shows as updating */
+    fn unlisted_header(&self) -> Option<ChatHeader> {
+        if !self.live() {
+            return None;
+        }
+
+        let state = self.lock();
+
+        Some(ChatHeader {
+            conversation_id: self.id.clone(),
+            project_name: None,
+            title: "New chat".to_owned(),
+            status: CardStatus::Working,
+            agent: state.settings.agent,
+            context_percent: None,
+            running: state.running,
+            stop_available: false,
+            has_older: false,
+            updating: true,
+        })
+    }
+
     pub fn header(&self) -> Option<ChatHeader> {
-        let summary = self.summary()?;
+        let Some(summary) = self.summary() else {
+            return self.unlisted_header();
+        };
         let state = self.lock();
         let project_name = self.session.lock().project_name(&summary);
 

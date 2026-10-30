@@ -93,6 +93,7 @@ final class RootViewController: UISplitViewController {
         }
 
         launched = true
+        syncDecks()
 
         if model.options.selftest {
             ChatRowStoreSelfTest.run()

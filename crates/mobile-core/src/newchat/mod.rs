@@ -23,3 +23,6 @@ mod newchat_recovery_tests;
 #[cfg(test)]
 #[path = "newchat-tests.rs"]
 mod newchat_tests;
+#[cfg(test)]
+#[path = "newchat-unlisted-tests.rs"]
+mod newchat_unlisted_tests;
