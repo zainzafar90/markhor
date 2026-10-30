@@ -32,6 +32,8 @@ export function ModelPicker(props: {
   lastRun: string | null;
   /* desktop: the agent trigger is folded into this chip */
   onSwitchAgent?(): void;
+  /* rows after the models, such as effort on a phone */
+  extraItems?: readonly MenuItem[];
 }): ReactElement {
   const { chat } = props;
   const trigger = useRef<HTMLButtonElement>(null);
@@ -73,6 +75,8 @@ export function ModelPicker(props: {
   if (props.onSwitchAgent) {
     items.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
   }
+
+  items.push(...(props.extraItems ?? []));
 
   const menuItems = compareMenuItems(items, props.harness, compare);
 

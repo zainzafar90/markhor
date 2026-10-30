@@ -11,6 +11,15 @@
   font-size: var(--text-xs);
 }
 
+.composer-context .context-indicator {
+  margin-left: auto;
+}
+
+/* the mic sits over the top right corner */
+.composer:has(.dictation-mic) .composer-context {
+  padding-right: calc(var(--space-2) + 34px);
+}
+
 .composer-context:empty {
   display: none;
 }
@@ -44,8 +53,6 @@
 .composer-chip-env {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
 }
 
 .composer-chip-mono {
@@ -54,7 +61,27 @@
 }
 
 @media (max-width: 640px) {
+  .composer-context {
+    flex-wrap: nowrap;
+  }
+
+  .composer-chips {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
   .composer-chip {
+    flex: 0 1 auto;
+    min-width: 0;
     max-width: 140px;
+  }
+
+  .composer-chip-env + .composer-chip::before,
+  .composer-chip-env {
+    display: none;
+  }
+
+  .composer-context .badge {
+    display: none;
   }
 }

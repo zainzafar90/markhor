@@ -67,6 +67,11 @@ export function nativeControls(harness: Harness): AgentControls {
   return { permission_mode: AGENT_SUPPORT[harness].native, plan: "off", effort: DEFAULT_EFFORT };
 }
 
+/* the quiet default: no permissions chip */
+export function inNativeMode(harness: Harness, shown: string): boolean {
+  return shown === AGENT_SUPPORT[harness].native;
+}
+
 export function effortLabel(effort: string): string {
   return effort === DEFAULT_EFFORT ? "Default effort" : effort;
 }
