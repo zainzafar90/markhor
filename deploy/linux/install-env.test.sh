@@ -27,7 +27,10 @@ new_sandbox() {
 case "$*" in
   *is-active*) [ "$unit" = markhor.service ] && exit "${NEW_INACTIVE:-0}"
     case " ${ACTIVE_UNITS:-} " in *" $unit "*) exit 0 ;; esac; exit 1 ;;
-  *is-enabled*) case " ${ENABLED_UNITS:-} " in *" $unit "*) exit 0 ;; esac; exit 1 ;;
+  *ActiveState*) case " ${ACTIVE_UNITS:-} " in *" $unit "*) echo active; exit 0 ;; esac
+    case " ${ACTIVATING_UNITS:-} " in *" $unit "*) echo activating; exit 0 ;; esac; echo inactive; exit 0 ;;
+  *is-enabled*) case " ${ENABLED_UNITS:-} " in *" $unit "*) echo enabled; exit 0 ;; esac
+    case " ${STATIC_UNITS:-} " in *" $unit "*) echo static; exit 0 ;; esac; echo disabled; exit 1 ;;
 esac
 echo "systemctl $*" >> "$LOG"'
   stub curl 'echo "${CURL_CODE:-200}"'
@@ -98,12 +101,26 @@ for unit in zenro.service zenro-backup.service zenro-backup.timer; do
   check "that refusal touches no unit" "! grep -q systemctl $LOG"
   PATH="$original_path"
 
+  PATH="$original_path"
+done
+
+for unit in zenro.service zenro-backup.timer; do
   new_sandbox
   ENABLED_UNITS="$unit" install_run && status=0 || status=$?
   check "an enabled $unit stops the install" "[ $status -ne 0 ] && grep -q '$unit is still enabled' $tmp/out"
   check "that refusal installs nothing" "! grep -q systemctl $LOG && [ ! -e $HOME/.local/bin/markhor ]"
   PATH="$original_path"
 done
+
+new_sandbox
+ACTIVATING_UNITS="zenro-backup.service" install_run && status=0 || status=$?
+check "a backup still starting stops the install" "[ $status -ne 0 ] && grep -q 'zenro-backup.service is still running' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+STATIC_UNITS="zenro-backup.service" install_run && status=0 || status=$?
+check "the static old backup service does not block the install" "[ $status -eq 0 ]"
+PATH="$original_path"
 
 new_sandbox
 CURL_CODE=000 install_run && status=0 || status=$?

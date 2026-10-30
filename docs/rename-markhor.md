@@ -48,11 +48,19 @@ Every step below can be repeated after an interruption. If a step fails, stop an
 2. Stop any Markhor left from an earlier attempt: `launchctl bootout gui/$(id -u)/local.markhor` (ignore "not found").
 3. Build `target/release/markhor` and `apps/web/dist`, then run `deploy/macos/install.sh` (flags as before). It installs
    `~/.local/bin/markhor`, writes `local.markhor.plist` (settings from `markhor.env`, agent binary overrides included) and starts it.
-   If it fails: `mv ...local.zenro.plist.off ...local.zenro.plist`, `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.zenro.plist`.
+   If it fails, go back (the "Back to Zenro" block below).
 4. Verify: `curl -s -o /dev/null -w '%{http_code}' http://<bind from markhor.env>/` prints 200, and
    `lsof -p $(launchctl print gui/$(id -u)/local.markhor | awk '/pid =/{print $3}') | grep zenro.sqlite3` names `<data>`.
-   If not: `launchctl bootout gui/$(id -u)/local.markhor`, then re-enable the old job as in step 3.
+   If not, go back (the "Back to Zenro" block below).
 5. Only then remove the old pieces: `rm ~/Library/LaunchAgents/local.zenro.plist.off ~/.local/bin/zenro`.
+
+**Back to Zenro** (after a failed step 3 or 4; Markhor must be fully gone first, both share `~/.zenro`):
+
+1. `launchctl bootout gui/$(id -u)/local.markhor` (ignore "not found"), check `launchctl print gui/$(id -u)/local.markhor` fails.
+2. `mv ~/Library/LaunchAgents/local.markhor.plist ~/Library/LaunchAgents/local.markhor.plist.off` so it cannot load at login.
+3. `mv ~/Library/LaunchAgents/local.zenro.plist.off ~/Library/LaunchAgents/local.zenro.plist`, then
+   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.zenro.plist`.
+4. Check the old process owns the store: `lsof -p $(launchctl print gui/$(id -u)/local.zenro | awk '/pid =/{print $3}') | grep zenro.sqlite3`.
 
 ## Steps (VPS)
 

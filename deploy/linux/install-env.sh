@@ -37,9 +37,14 @@ choose_data_dir() {
 refuse_old_units() {
   local unit
   for unit in zenro.service zenro-backup.service zenro-backup.timer; do
-    ! systemctl --user is-active --quiet "$unit" ||
-      fail "$unit is still running; stop it first (docs/rename-markhor.md)"
-    ! systemctl --user is-enabled --quiet "$unit" 2>/dev/null ||
+    case "$(systemctl --user show -p ActiveState --value "$unit" 2>/dev/null || true)" in
+      active | activating | reloading | deactivating)
+        fail "$unit is still running; stop it first (docs/rename-markhor.md)" ;;
+    esac
+  done
+  # the backup service is static: never enabled itself
+  for unit in zenro.service zenro-backup.timer; do
+    [[ "$(systemctl --user is-enabled "$unit" 2>/dev/null || true)" != enabled ]] ||
       fail "$unit is still enabled; disable it first (docs/rename-markhor.md)"
   done
 }
