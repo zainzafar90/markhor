@@ -1,10 +1,20 @@
 use std::collections::HashSet;
 
 use zenro_contract::block::ConversationSummary;
+use zenro_contract::conversation_outcome::PendingAsk;
 
 use crate::ffi::ffi_records_inbox::{AttentionAlert, CardStatus};
 use crate::inbox::inbox_card::status_of;
 use crate::inbox::inbox_marks::{activity_ms, is_snoozed};
+
+/* the ask's own id, else the output seq it raised; never a timestamp */
+fn identity_of(chat: &ConversationSummary) -> String {
+    match &chat.pending_ask {
+        Some(PendingAsk::Approval { approval_id, .. }) => approval_id.to_string(),
+        Some(PendingAsk::Question { question_id, .. }) => question_id.to_string(),
+        None => format!("seq{}", chat.output_seq),
+    }
+}
 
 /* a chat is told about once per ask or failure */
 fn key_of(chat: &ConversationSummary, now: i64) -> Option<(String, bool)> {
@@ -23,7 +33,7 @@ fn key_of(chat: &ConversationSummary, now: i64) -> Option<(String, bool)> {
         "{}:{}:{}",
         chat.conversation_id,
         if failed { "failed" } else { "asked" },
-        activity_ms(chat).unwrap_or(0)
+        identity_of(chat)
     );
 
     Some((key, failed))
@@ -34,6 +44,7 @@ pub fn attention_alerts(
     chats: &[ConversationSummary],
     seen: &HashSet<String>,
     now: i64,
+    pairing_id: &str,
 ) -> (Vec<AttentionAlert>, HashSet<String>) {
     let mut found: Vec<_> = chats
         .iter()
@@ -48,10 +59,11 @@ pub fn attention_alerts(
     let alerts = found
         .into_iter()
         .filter(|(_, (key, _))| !seen.contains(key))
-        .map(|(chat, (_, failed))| AttentionAlert {
+        .map(|(chat, (key, failed))| AttentionAlert {
             id: chat.conversation_id.to_string(),
-            title: chat.title.clone(),
             failed,
+            key,
+            pairing_id: pairing_id.to_owned(),
         })
         .collect();
 

@@ -84,6 +84,7 @@ impl Session {
                 state.facts.changes.extend(totals.map(|each| (id, each)));
             }
             state.chats = chats;
+            state.list_loaded = true;
             state.updating = false;
         }
         self.touch();

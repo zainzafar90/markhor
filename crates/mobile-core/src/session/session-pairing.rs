@@ -54,6 +54,10 @@ impl Session {
     fn unpair(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         let _pairing = self.pairing_lock();
 
+        if only_epoch.is_some() && !self.may_wipe_after_401() {
+            return None;
+        }
+
         if let Err(error) = self.drop_pairing(only_epoch)? {
             return Some(Err(error));
         }

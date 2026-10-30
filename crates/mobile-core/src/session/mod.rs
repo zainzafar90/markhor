@@ -2,6 +2,8 @@
 pub mod session_approval;
 #[path = "session-away.rs"]
 pub mod session_away;
+#[path = "session-away-state.rs"]
+pub mod session_away_state;
 #[path = "session-check.rs"]
 pub mod session_check;
 #[path = "session-claim.rs"]
@@ -36,6 +38,8 @@ pub mod session_lifecycle;
 pub mod session_live;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
+#[path = "session-pairing-fence.rs"]
+pub mod session_pairing_fence;
 #[path = "session-pairing-id.rs"]
 pub mod session_pairing_id;
 #[path = "session-pinned.rs"]
@@ -47,6 +51,8 @@ pub mod session_question;
 mod session_restart_401_tests;
 #[path = "session-run.rs"]
 pub mod session_run;
+#[path = "session-shared-lock.rs"]
+pub mod session_shared_lock;
 #[path = "session-state.rs"]
 pub mod session_state;
 #[path = "session-sync.rs"]
@@ -57,6 +63,12 @@ pub(crate) mod session_unpair_tests;
 #[path = "session-wipe-owed.rs"]
 pub mod session_wipe_owed;
 
+#[cfg(test)]
+#[path = "session-check-fence-tests.rs"]
+mod session_check_fence_tests;
+#[cfg(test)]
+#[path = "session-check-kit.rs"]
+pub(crate) mod session_check_kit;
 #[cfg(test)]
 #[path = "session-demo-ask-tests.rs"]
 mod session_demo_ask_tests;
