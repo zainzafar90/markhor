@@ -1,0 +1,7 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod failures;
+mod fake_cursor;
+mod interrupt;
+mod startup;
+mod turn;
