@@ -1,6 +1,7 @@
 use markhor_contract::ids::{CommandId, RunId};
 use uuid::Uuid;
 
+/* hash domains keep the old name: ids must not change */
 /* the run's tag keeps two runs' steers apart */
 const RUN_TAG: usize = 6;
 const VERSION_BYTE: usize = 6;
@@ -32,14 +33,14 @@ fn finish(mut value: u64) -> u64 {
 }
 
 fn run_tag(run_id: RunId) -> [u8; 16] {
-    mix(&[b"markhor-steer-run", run_id.0.as_bytes()])
+    mix(&[b"zenro-steer-run", run_id.0.as_bytes()])
 }
 
 /* Claude stores a steer under this uuid, so recovery needs no saved list */
 pub fn steer_uuid(run_id: RunId, command_id: CommandId) -> Uuid {
     let tag = run_tag(run_id);
     let mut bytes = mix(&[
-        b"markhor-steer-command",
+        b"zenro-steer-command",
         run_id.0.as_bytes(),
         command_id.0.as_bytes(),
     ]);
@@ -57,6 +58,17 @@ mod tests {
 
     fn command(text: &str) -> CommandId {
         CommandId(Uuid::parse_str(text).unwrap())
+    }
+
+    #[test]
+    fn a_steer_uuid_keeps_its_value_from_before_the_rename() {
+        let run = RunId(Uuid::parse_str("018a0000-0001-7000-8000-00000000000a").unwrap());
+        let sent = command("018a0000-0002-7000-8000-0000deadbeef");
+
+        assert_eq!(
+            steer_uuid(run, sent).to_string(),
+            "968f169e-2215-8eb2-ad5e-dfcc51028579"
+        );
     }
 
     #[test]
