@@ -14,6 +14,14 @@
   color: var(--text);
 }
 
+.session-panel-head h2.label {
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .session-panel-body,
 .diff-pane-body {
   flex: 1;
