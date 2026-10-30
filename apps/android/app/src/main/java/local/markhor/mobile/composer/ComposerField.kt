@@ -32,7 +32,7 @@ fun ComposerField(text: String, hint: String, onText: (String) -> Unit, onFocus:
             cursorBrush = SolidColor(colors.text),
             minLines = 1,
             maxLines = 6,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
         )
     }
 }
