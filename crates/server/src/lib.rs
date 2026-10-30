@@ -161,6 +161,8 @@ mod op_error;
 mod probe_deadline;
 #[path = "serve-cli.rs"]
 mod serve_cli;
+#[path = "serve-data-dir-default.rs"]
+mod serve_data_dir_default;
 #[path = "server-app.rs"]
 mod server_app;
 #[path = "server-drains.rs"]
