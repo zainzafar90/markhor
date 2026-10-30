@@ -116,13 +116,16 @@ pub fn changed_chats(
     entries
 }
 
-/* a timed wake is known exactly; a manual one only when it was seen */
+/* a timed wake is known exactly, whenever it was seen; a manual one only when seen */
 fn returned_at(old: &ConversationSummary, seen: Option<i64>) -> Option<i64> {
-    seen.or_else(|| {
-        let until = old.marks.snooze.as_ref()?.until.as_deref()?;
+    let timed = old
+        .marks
+        .snooze
+        .as_ref()
+        .and_then(|snooze| snooze.until.as_deref())
+        .and_then(unix_millis);
 
-        unix_millis(until)
-    })
+    timed.or(seen)
 }
 
 fn reason_of(

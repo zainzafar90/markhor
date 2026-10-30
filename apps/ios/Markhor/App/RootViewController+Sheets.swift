@@ -39,16 +39,8 @@ extension RootViewController {
 
         viewModel.fixture = fixture
 
-        /* a late finish only touches the sheet that started it */
-        viewModel.onCreated = { [weak self, weak anchor] id in
-            guard let self, let sheet = anchor?.sheet, sheet.presentingViewController != nil, !sheet.isBeingDismissed else {
-                return
-            }
-
-            sheet.dismiss(animated: true)
-            openChat(id: id)
-        }
-        show(NewChatSheet(viewModel: viewModel, close: { [weak anchor] in anchor?.sheet?.dismiss(animated: true) }))
+        viewModel.onCreated = anchor.completion { [weak self] id in self?.openChat(id: id) }
+        show(NewChatSheet(viewModel: viewModel, close: anchor.cancel))
         anchor.sheet = SheetPresenter.top(of: self)
     }
 
@@ -101,8 +93,4 @@ extension RootViewController {
             closePair()
         }
     }
-}
-
-final class SheetAnchor {
-    weak var sheet: UIViewController?
 }

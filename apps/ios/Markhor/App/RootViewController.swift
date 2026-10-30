@@ -99,6 +99,7 @@ final class RootViewController: UISplitViewController {
         if model.options.selftest {
             ChatRowStoreSelfTest.run()
             AttentionSelfTest.run()
+            NewChatSelfTest.run()
         }
 
         syncPair(connection: model.connection, link: model.pairLink)

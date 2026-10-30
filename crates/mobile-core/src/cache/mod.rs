@@ -2,6 +2,8 @@
 pub mod cache_alerts;
 #[path = "cache-away.rs"]
 pub mod cache_away;
+#[path = "cache-away-window.rs"]
+pub mod cache_away_window;
 #[path = "cache-chats.rs"]
 pub mod cache_chats;
 #[path = "cache-drafts.rs"]
@@ -12,6 +14,8 @@ pub mod cache_drafts_inner;
 pub mod cache_file;
 #[path = "cache-outbox.rs"]
 pub mod cache_outbox;
+#[path = "cache-outbox-create.rs"]
+pub mod cache_outbox_create;
 #[cfg(test)]
 #[path = "cache-outbox-format-tests.rs"]
 mod cache_outbox_format_tests;

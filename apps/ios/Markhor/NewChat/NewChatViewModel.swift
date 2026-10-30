@@ -13,6 +13,7 @@ final class NewChatViewModel: ObservableObject {
     @Published private(set) var projects: [ProjectOption] = []
     @Published private(set) var agents: [AgentOption] = []
     @Published private(set) var starting = false
+    private var gate = NewChatStartGate()
     @Published var projectId: String?
     @Published var agent: AgentKind?
     @Published var text = ""
@@ -58,13 +59,12 @@ final class NewChatViewModel: ObservableObject {
     }
 
     func create() async {
-        guard canStart, let agent else {
+        guard canStart, let agent, gate.begin() else {
             return
         }
 
         starting = true
         error = nil
-        defer { starting = false }
 
         do {
             let id = try await BackgroundWork.run("new-chat") {
@@ -76,6 +76,8 @@ final class NewChatViewModel: ObservableObject {
         } catch {
             CoreLog.failed("new-chat-create", error)
             self.error = userMessage(for: error)
+            gate.release()
+            starting = false
         }
     }
 

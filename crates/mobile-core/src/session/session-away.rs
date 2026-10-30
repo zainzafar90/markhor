@@ -1,4 +1,4 @@
-use crate::cache::cache_away;
+use crate::cache::{cache_away, cache_away_window};
 use crate::session::session_away_state::Left;
 use crate::session::session_clock::now_ms;
 use crate::session::session_core::Session;
@@ -46,8 +46,67 @@ impl Session {
         };
         let restored = saved.map(|(at, chats)| Left { at, chats });
 
-        if self.lock().away.come_back(now_ms(), restored) {
+        let opened = self.lock().away.come_back(now_ms(), restored);
+
+        self.keep_window(opened);
+
+        if opened || self.restore_saved_window() {
             self.touch();
+        }
+    }
+
+    /* disk follows memory: written when a window opens, gone when it is dismissed */
+    fn keep_window(&self, opened: bool) {
+        let dir = &self.options.cache_dir;
+
+        if dir.is_empty() || !opened {
+            return;
+        }
+
+        let (parts, id) = {
+            let state = self.lock();
+            let parts = state
+                .away
+                .window_parts()
+                .map(|(a, b, c)| (a, b, c.to_vec()));
+
+            (
+                parts,
+                state.pairing.as_ref().map(|each| each.pairing_id.clone()),
+            )
+        };
+
+        if let (Some((since, until, before)), Some(id)) = (parts, id)
+            && let Err(error) = cache_away_window::save(dir, &id, (since, until, &before))
+        {
+            tracing::warn!(class = error.class(), "could not save the away window");
+        }
+    }
+
+    fn restore_saved_window(&self) -> bool {
+        let dir = &self.options.cache_dir;
+        let id = self
+            .lock()
+            .pairing
+            .as_ref()
+            .map(|each| each.pairing_id.clone());
+
+        let (false, Some(id)) = (dir.is_empty(), id) else {
+            return false;
+        };
+
+        match cache_away_window::load(dir, &id) {
+            Ok(Some(window)) if !self.lock().away.has_window() => {
+                self.lock().away.restore_window(window);
+
+                true
+            }
+            Ok(_) => false,
+            Err(error) => {
+                tracing::warn!(class = error.class(), "could not read the away window");
+
+                false
+            }
         }
     }
 
@@ -60,6 +119,8 @@ impl Session {
             state.away.input(now_ms(), state.revision, &state.chats)
         };
 
+        self.keep_window(opened);
+
         if opened {
             self.touch();
         }
@@ -67,6 +128,13 @@ impl Session {
 
     pub fn dismiss_away(&self) {
         self.lock().away.dismiss();
+
+        if !self.options.cache_dir.is_empty()
+            && let Err(error) = cache_away_window::clear(&self.options.cache_dir)
+        {
+            tracing::warn!(class = error.class(), "could not clear the away window");
+        }
+
         self.touch();
     }
 

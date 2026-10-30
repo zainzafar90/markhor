@@ -60,6 +60,9 @@ pub struct StoredSend {
     /* a new chat whose create is not confirmed; the send waits for it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub create: Option<CreateConversation>,
+    /* held after unconfirmed retries: a reconnect tries again */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stalled: bool,
     #[serde(skip)]
     pub in_flight: bool,
 }
@@ -83,6 +86,7 @@ impl StoredSend {
             files,
             replaced_by: None,
             create: None,
+            stalled: false,
             in_flight: false,
         }
     }

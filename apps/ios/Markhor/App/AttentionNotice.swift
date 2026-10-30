@@ -21,16 +21,17 @@ enum AttentionNotice {
         return scheme == "markhor" || scheme == "zenro"
     }
 
-    /* a tap opens its chat only for the pairing that raised the notice */
+    /* a link tagged with a pairing opens only for that pairing; a plain link always opens */
     static func chatId(in url: URL, current pairingId: String?) -> String? {
         guard isAppScheme(url.scheme), url.host == "chat", let current = pairingId,
-              let id = url.pathComponents.dropFirst().first,
-              pairing(in: url) == current
+              let id = url.pathComponents.dropFirst().first
         else {
             return nil
         }
 
-        return id
+        let tagged = pairing(in: url)
+
+        return tagged == nil || tagged == current ? id : nil
     }
 
     private static func pairing(in url: URL) -> String? {

@@ -52,6 +52,11 @@ impl Session {
             return;
         };
         let _pairing = self.pairing_lock();
+
+        if !self.pairing_is_current(&id) {
+            return;
+        }
+
         let (_, keys) = attention_alerts(&chats, &HashSet::new(), now_ms(), &id);
         let mut told = self.told(&id).unwrap_or_default();
 

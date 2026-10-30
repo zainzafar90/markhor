@@ -33,6 +33,8 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
     val settings = MarkhorSettings(app)
     val chatTarget = MutableStateFlow<String?>(null)
+
+    val liveComposers = local.markhor.mobile.composer.LiveComposers<local.markhor.mobile.composer.ComposerModel>()
     val newChatStarter = local.markhor.mobile.newchat.NewChatStarter(scope) { chatTarget.value = it }
     val catchUp = CatchUp(chatTarget) { client?.dismissAway() }
     var launch: Launch = Launch.Live
@@ -79,8 +81,6 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     fun suspend() {
         client?.suspend()
     }
-
-    fun pairingId(): String? = client?.pairingId()
 
     internal val core: MarkhorClient? get() = client
 

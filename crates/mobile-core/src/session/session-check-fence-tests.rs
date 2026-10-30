@@ -89,3 +89,23 @@ async fn two_clients_over_one_folder_take_turns_changing_the_pairing() {
     drop(held);
     assert!(two.pairing_lock.try_lock().is_ok());
 }
+
+#[tokio::test]
+async fn a_stale_remember_attention_does_not_write_the_old_baseline_over_the_new() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().to_str().unwrap();
+    let vault = Arc::new(MemVault::default());
+    let (old, new) = (pairing("https://a.test"), pairing("https://b.test"));
+    let (script, _) = stub(None);
+    let stale = client(dir.path(), &vault, &old, script);
+
+    stale.lock().list_loaded = true;
+    save_pairing(&vault, &new);
+    cache_alerts::save(path, &new.pairing_id, &["kept".to_owned()].into()).unwrap();
+
+    stale.remember_attention();
+
+    let kept = cache_alerts::load(path, &new.pairing_id).unwrap();
+
+    assert_eq!(kept, Some(["kept".to_owned()].into()));
+}

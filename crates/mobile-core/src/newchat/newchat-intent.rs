@@ -70,7 +70,7 @@ impl Session {
         }
 
         self.outbox
-            .claim_create(Some(&id), |_| true)
+            .reclaim_create(&id)?
             .ok_or_else(|| CoreError::invalid("This chat is already starting. Wait a moment."))
     }
 

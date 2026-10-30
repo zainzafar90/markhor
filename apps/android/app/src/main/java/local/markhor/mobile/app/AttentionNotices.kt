@@ -27,16 +27,19 @@ fun noticeLink(chatId: String, pairingId: String): String = "markhor://chat/$cha
 /* zenro:// notices raised before the rename still open */
 val LinkSchemes = listOf("markhor", "zenro")
 
-/* a tap opens its chat only for the pairing that raised the notice */
+/* a tagged link opens only for its pairing; a plain link always opens */
 fun chatIdFor(link: String, currentPairing: String?): String? {
     val rest = LinkSchemes.firstNotNullOfOrNull { scheme ->
         link.removePrefix("$scheme://chat/").takeIf { it != link }
     } ?: return null
     val id = rest.substringBefore('?')
-    val pairing = rest.substringAfter("?p=", "").substringBefore('&')
+    val tagged = rest.takeIf { "?p=" in it }?.substringAfter("?p=")?.substringBefore('&')
 
-    return id.takeIf { it.isNotEmpty() && '/' !in it && currentPairing != null && pairing == currentPairing }
+    return id.takeIf { it.isNotEmpty() && '/' !in it && currentPairing != null && (tagged == null || tagged == currentPairing) }
 }
+
+/* a blocked channel swallows a notify, so it cannot count as told */
+fun channelBlocked(importance: Int?): Boolean = importance == NotificationManager.IMPORTANCE_NONE
 
 private fun canPost(context: Context): Boolean {
     val granted = Build.VERSION.SDK_INT < 33 ||
@@ -54,6 +57,10 @@ fun postAttention(context: Context, alerts: List<AttentionAlert>): List<Attentio
     val manager = context.getSystemService(NotificationManager::class.java)
 
     manager.createNotificationChannel(NotificationChannel(CHANNEL, "Needs you", NotificationManager.IMPORTANCE_DEFAULT))
+
+    if (channelBlocked(manager.getNotificationChannel(CHANNEL)?.importance)) {
+        return emptyList()
+    }
 
     return alerts.filter { alert ->
         val open = Intent(Intent.ACTION_VIEW, Uri.parse(noticeLink(alert.id, alert.pairingId)), context, MainActivity::class.java)

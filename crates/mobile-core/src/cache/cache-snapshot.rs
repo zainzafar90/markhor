@@ -71,6 +71,7 @@ pub fn clear(dir: &str) -> Result<(), CoreError> {
     for file in [
         crate::cache::cache_alerts::FILE,
         crate::cache::cache_away::FILE,
+        crate::cache::cache_away_window::FILE,
     ] {
         crate::cache::cache_file::remove(dir, file)?;
     }

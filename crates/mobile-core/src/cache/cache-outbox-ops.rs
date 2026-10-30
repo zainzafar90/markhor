@@ -38,49 +38,6 @@ impl OutboxStore {
         Some(found.clone())
     }
 
-    /* a new chat still to create, not being created now; nothing is marked */
-    pub fn wants_create(&self, mut fits: impl FnMut(&StoredSend) -> bool) -> bool {
-        let mut state = self.lock();
-
-        self.items(&mut state)
-            .is_ok_and(|items| items.iter().any(|each| createable(each) && fits(each)))
-    }
-
-    /* the create attempt starts: this caller alone may run it until end_attempt */
-    pub fn claim_create(
-        &self,
-        id: Option<&str>,
-        mut fits: impl FnMut(&StoredSend) -> bool,
-    ) -> Option<StoredSend> {
-        let mut state = self.lock();
-        let found =
-            self.items(&mut state).ok()?.iter_mut().find(|each| {
-                createable(each) && id.is_none_or(|id| each.id() == id) && fits(each)
-            })?;
-
-        found.in_flight = true;
-
-        Some(found.clone())
-    }
-
-    /* the server holds the chat: the send may go. false: the record is gone or changed */
-    pub fn confirm_create(&self, id: &str, attempt: u64) -> Result<bool, CoreError> {
-        let mut state = self.lock();
-        let mut next = self.items(&mut state)?.clone();
-        let Some(found) = next
-            .iter_mut()
-            .find(|each| each.id() == id && each.attempt == attempt && each.create.is_some())
-        else {
-            return Ok(false);
-        };
-
-        found.create = None;
-        found.in_flight = false;
-        self.publish(&mut state, next)?;
-
-        Ok(true)
-    }
-
     pub fn end_attempt(&self, id: &str) {
         let mut state = self.lock();
 
@@ -176,6 +133,7 @@ impl OutboxStore {
         };
 
         found.phase = to;
+        found.stalled = false;
 
         /* the user's retry adopts a record from before pairing ids */
         if let Some(pairing_id) = stamp.filter(|_| found.pairing_id.is_empty()) {
@@ -191,8 +149,4 @@ impl OutboxStore {
 
         Ok(true)
     }
-}
-
-fn createable(each: &StoredSend) -> bool {
-    each.phase == Phase::Deliver && each.create.is_some() && !each.in_flight
 }

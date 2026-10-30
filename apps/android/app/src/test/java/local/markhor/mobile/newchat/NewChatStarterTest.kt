@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import local.markhor.mobile.core.AgentKind
+import local.markhor.mobile.core.ResumedNewChat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,5 +51,28 @@ class NewChatStarterTest {
 
         assertEquals(listOf("chat-2"), opened)
         assertTrue(starter.phase.value is StartPhase.Idle)
+    }
+
+    @Test
+    fun aRestoredSheetShowsTheSavedStartAndRefusesANewOne() {
+        val gate = CompletableDeferred<Result<String>>()
+        val saved = ResumedNewChat("chat-9", "hello", "p", AgentKind.CLAUDE, emptyList())
+        var created = 0
+
+        assertTrue(resumeStart(starter, saved) { gate.await() })
+        starter.begin(input.copy(text = "typed again")) { created += 1; Result.success("second") }
+
+        assertEquals(StartPhase.Running(input), starter.phase.value)
+        assertEquals(0, created)
+
+        gate.complete(Result.success("chat-9"))
+
+        assertEquals(StartPhase.Created(input, "chat-9"), starter.phase.value)
+    }
+
+    @Test
+    fun nothingSavedStartsNothing() {
+        assertEquals(false, resumeStart(starter, null) { Result.success("x") })
+        assertEquals(StartPhase.Idle, starter.phase.value)
     }
 }
