@@ -124,6 +124,24 @@ impl AwayState {
         });
     }
 
+    /* the open window, for the disk */
+    pub fn window_parts(&self) -> Option<(i64, i64, &[ConversationSummary])> {
+        let window = self.window.as_ref()?;
+
+        Some((window.since, window.until, &window.before))
+    }
+
+    /* a window from before a kill, unless a newer one is open */
+    pub fn restore_window(&mut self, (since, until, before): (i64, i64, Vec<ConversationSummary>)) {
+        if self.window.is_none() {
+            self.open(since, until, before);
+        }
+    }
+
+    pub fn has_window(&self) -> bool {
+        self.window.is_some()
+    }
+
     pub fn dismiss(&mut self) {
         self.window = None;
     }

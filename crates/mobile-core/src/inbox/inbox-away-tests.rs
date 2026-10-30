@@ -104,6 +104,25 @@ fn a_manual_unshelve_counts_only_when_it_happened_inside_the_break() {
 }
 
 #[test]
+fn a_timed_wake_inside_the_break_counts_even_when_seen_after_it() {
+    let before = snoozed_until(chat(31), Some(NOW - 10 * MINUTE));
+    let mut after = chat(31);
+
+    after.conversation_id = before.conversation_id;
+
+    let seen_later = BackTimes::from([(after.conversation_id, NOW + 5 * MINUTE)]);
+    let entries = changed_chats(
+        from_ref(&before),
+        from_ref(&after),
+        NOW - 30 * MINUTE,
+        NOW,
+        &seen_later,
+    );
+
+    assert_eq!(entries[0].reason, AwayReason::Back);
+}
+
+#[test]
 fn found_entries_outlive_the_chat_moving_on() {
     let waiting_chat = waiting(10);
     let mut found = changed(

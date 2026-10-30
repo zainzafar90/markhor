@@ -1,5 +1,5 @@
 use super::*;
-use crate::cache::cache_away;
+use crate::cache::{cache_away, cache_away_window};
 use crate::inbox::inbox_kit::NOW;
 use crate::session::session_check_kit::{MemVault, client, pairing, save_pairing, stub};
 use crate::session::session_demo_kit::demo;
@@ -64,4 +64,43 @@ async fn input_right_after_start_opens_nothing() {
 
     session.note_input();
     assert!(session.lock().snapshot(now_ms()).away.is_none());
+}
+
+#[tokio::test]
+async fn the_window_survives_a_second_kill_until_it_is_dismissed() {
+    let dir = tempfile::tempdir().unwrap();
+    let vault = std::sync::Arc::new(MemVault::default());
+    let paired = pairing("https://a.test");
+    let (script, _) = stub(None);
+    let session = client(dir.path(), &vault, &paired, script);
+    let path = dir.path().to_str().unwrap();
+    let before = chat_at(100, 10);
+    let mut after = before.clone();
+
+    save_pairing(&vault, &paired);
+    cache_away::save(path, &paired.pairing_id, now_ms() - 90 * 60_000, &[before]).unwrap();
+    after.output_seq = 11;
+    after.marks.seen_seq = 11;
+    after.last_activity_at = chat_at(50, 11).last_activity_at;
+    session.lock().chats = vec![after.clone()];
+    session.note_return();
+    drop(session);
+
+    let (script, _) = stub(None);
+    let relaunched = client(dir.path(), &vault, &paired, script);
+
+    relaunched.lock().chats = vec![after];
+    relaunched.note_return();
+
+    let stops = |each: &crate::session::session_core::Session| {
+        each.lock()
+            .snapshot(now_ms())
+            .away
+            .map(|away| away.stops.len())
+    };
+
+    assert_eq!(stops(&relaunched), Some(1), "still there after the kill");
+    relaunched.dismiss_away();
+    assert!(!dir.path().join(cache_away_window::FILE).exists());
+    assert_eq!(stops(&relaunched), None);
 }
