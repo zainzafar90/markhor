@@ -36,7 +36,7 @@ test("server detail shows only where it helps", () => {
     "That wasn't accepted: name is empty.",
   );
   assert.doesNotMatch(workspaceErrorCopy(rejected("gh_missing", "secret detail"), MAC), /secret/);
-  assert.equal(workspaceErrorCopy(rejected("approval_resolved", "x"), MAC), "approval_resolved: x");
+  assert.equal(workspaceErrorCopy(rejected("approval_resolved", "x"), MAC), "X.");
 });
 
 test("a lost reply is unknown, not a failure", () => {
