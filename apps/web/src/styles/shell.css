@@ -67,6 +67,19 @@
   content: "/";
 }
 
+.pane-crumb-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pane-crumb-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pane-title {
   flex: 1;
   min-width: 0;

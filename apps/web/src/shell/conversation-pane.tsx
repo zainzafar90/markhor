@@ -48,6 +48,7 @@ export type PaneProps = {
   onCreate(): void;
   onOpenDrawer: (() => void) | null;
   onSearchProject: (() => void) | null;
+  onOpenProject(envKey: string, projectId: string): void;
   onOpenChat(conversationId: string): void;
 };
 
@@ -58,6 +59,7 @@ function ConversationView(props: {
   panel: PanelToggle;
   onOpenDrawer: (() => void) | null;
   onSearchProject: (() => void) | null;
+  onOpenProject(envKey: string, projectId: string): void;
   onOpenChat(conversationId: string): void;
 }): ReactElement {
   const { sync } = useAppSession();
@@ -70,6 +72,7 @@ function ConversationView(props: {
   const desktop = useDrawerScope() === null;
   const fresh = useFreshChat(store);
   const { summary, workspace } = props;
+  const { project } = workspace;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
 
@@ -77,6 +80,9 @@ function ConversationView(props: {
     <>
       <PaneHeader
         crumb={workspace.project?.name ?? null}
+        onCrumb={
+          project ? () => props.onOpenProject(workspace.envKey, project.project_id) : undefined
+        }
         desk={desktop ? { conversationId: props.conversationId, workspace, fresh } : undefined}
         title={summary?.title ?? "Conversation"}
         panel={props.panel}
@@ -187,6 +193,7 @@ export function ConversationPane(props: PaneProps): ReactElement {
       }}
       onOpenDrawer={props.onOpenDrawer}
       onSearchProject={props.onSearchProject}
+      onOpenProject={props.onOpenProject}
       onOpenChat={props.onOpenChat}
     />
   );

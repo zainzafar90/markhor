@@ -1,7 +1,7 @@
 .theme-list {
   display: flex;
   flex-direction: column;
-  max-height: 320px;
+  max-height: min(420px, 55dvh);
   margin: var(--space-1) 0;
   padding: 0;
   overflow-y: auto;
@@ -54,10 +54,13 @@
 
 .theme-option-scheme {
   color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.theme-search {
+  width: 100%;
+  height: var(--control-height);
 }
 
 .theme-swatch {

@@ -77,6 +77,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
           envKey: group.envKey,
           projectId: group.project.project_id,
         }),
+      openProjectDialog: (kind, envKey, projectId) => setDialog({ kind, envKey, projectId }),
       importSession: (group) =>
         setDialog({
           kind: "import-session",

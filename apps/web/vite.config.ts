@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
+
 import { defaultClientConditions, defineConfig } from "vite";
 
+const { version }: { version: string } = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+);
+
 export default defineConfig({
+  define: { MARKHOR_VERSION: JSON.stringify(version) },
   resolve: {
     /* markdown parsing runs in a worker without document */
     conditions: ["worker", ...defaultClientConditions],

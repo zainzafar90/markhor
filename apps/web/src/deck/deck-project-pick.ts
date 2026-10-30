@@ -18,6 +18,31 @@ export function projectOptions(rows: readonly ChatRow[]): ProjectPick[] {
   return [...seen.values()].toSorted((left, right) => left.name.localeCompare(right.name));
 }
 
+/* the picked project, else the open chat's, else the only one there is */
+export function projectTarget(
+  options: readonly ProjectPick[],
+  pick: ProjectPick | null,
+  current: ProjectPick | null,
+): ProjectPick | null {
+  if (pick !== null || current !== null) {
+    return pick ?? current;
+  }
+
+  return options.length === 1 ? (options[0] ?? null) : null;
+}
+
+/* the option the open chat belongs to */
+export function projectOfChat(
+  options: readonly ProjectPick[],
+  row: Pick<ChatRow, "envKey" | "projectId"> | undefined,
+): ProjectPick | null {
+  const found = options.find(
+    (option) => option.envKey === row?.envKey && option.projectId === row.projectId,
+  );
+
+  return found ?? null;
+}
+
 export function inProject(rows: readonly ChatRow[], pick: ProjectPick | null): ChatRow[] {
   if (pick === null) {
     return [...rows];

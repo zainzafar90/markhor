@@ -1,0 +1,97 @@
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--border);
+  font-size: var(--settings-row-size);
+}
+
+.settings-item[data-off="true"] .settings-item-title {
+  color: var(--text-muted);
+}
+
+.settings-item-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 32px;
+}
+
+.settings-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.settings-item-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  overflow-wrap: anywhere;
+}
+
+.settings-item-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* quiet until the row is hovered or holds focus; touch always shows */
+.settings-hover {
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-standard);
+}
+
+:is(.settings-item, .settings-row):is(:hover, :focus-within) .settings-hover,
+.settings-hover:focus-within {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .settings-hover {
+    opacity: 1;
+  }
+}
+
+/* badges read as words here, not mono capitals */
+.settings-page :is(.badge, .state-pill) {
+  font-family: var(--font-sans);
+  font-size: var(--settings-note-size);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .settings-item-line {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .settings-item-actions {
+    flex-wrap: wrap;
+  }
+}

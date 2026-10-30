@@ -1,0 +1,51 @@
+.settings-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.settings-search .settings-input {
+  width: 100%;
+  height: 32px;
+}
+
+/* the picker is its own row: label, key, reset, then its note */
+.settings-rows .shortcut-picker {
+  min-height: 52px;
+  padding: var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--border);
+  column-gap: var(--space-3);
+}
+
+.settings-rows .shortcut-label {
+  color: var(--text);
+  font-size: var(--settings-row-size);
+}
+
+.settings-rows .shortcut-chip {
+  min-width: 88px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: var(--settings-row-size);
+}
+
+.settings-rows .shortcut-reset,
+.settings-rows .shortcut-swap,
+.settings-rows .shortcut-tag,
+.settings-rows .shortcut-note {
+  font-size: var(--settings-note-size);
+}
+
+.settings-rows .shortcut-note {
+  margin-top: calc(var(--space-1) * -1);
+}
+
+.shortcut-reset-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--settings-note-size);
+}

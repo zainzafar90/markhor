@@ -1,9 +1,7 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
-import { useAppSession } from "../app/app-context.tsx";
 import type { MainContentProps } from "./main-content-props.ts";
-import type { MainView } from "./use-main-view.ts";
-import { lazyPane } from "../ui/lazy-pane.tsx";
+import { settingsView, type MainView } from "./use-main-view.ts";
 
 const WorktreesView = lazy(() =>
   import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
@@ -14,9 +12,6 @@ const UsageView = lazy(() =>
 const ScheduleView = lazy(() =>
   import("../schedule/schedule-view.tsx").then((module) => ({ default: module.ScheduleView })),
 );
-const AgentsView = lazy(() =>
-  import("../agents/agents-view.tsx").then((module) => ({ default: module.AgentsView })),
-);
 const CompareView = lazy(() =>
   import("../fan-out/fan-out-compare-view.tsx").then((module) => ({
     default: module.FanOutCompareView,
@@ -25,19 +20,15 @@ const CompareView = lazy(() =>
 const PrListView = lazy(() =>
   import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
 );
-const ConnectionsView = lazy(() =>
-  import("../connections/connections-view.tsx").then((module) => ({
-    default: module.ConnectionsView,
+const SettingsView = lazy(() =>
+  import("../settings/page/settings-view.tsx").then((module) => ({
+    default: module.SettingsView,
   })),
 );
 const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
 
-const DevicesSection = lazyPane(
-  () => import("../devices/devices-section.tsx"),
-  (module) => module.DevicesSection,
-);
 const AwaySummaryView = lazy(() =>
   import("../deck/away-summary-view.tsx").then((module) => ({
     default: module.AwaySummaryView,
@@ -48,7 +39,6 @@ export function OtherView(
   props: MainContentProps & { view: Exclude<MainView, { kind: "chat" }> },
 ): ReactElement {
   const { view } = props;
-  const current = useAppSession();
 
   return (
     <main className="main" inert={props.inert}>
@@ -59,6 +49,7 @@ export function OtherView(
             projectId={view.projectId}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
+            onOpenSettings={() => props.onOpenView(settingsView("worktrees", view))}
           />
         )}
         {view.kind === "usage" && (
@@ -69,17 +60,6 @@ export function OtherView(
             envKey={view.envKey}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
-          />
-        )}
-        {view.kind === "agents" && (
-          <AgentsView
-            envKey={view.envKey}
-            chatId={props.workspace?.envKey === view.envKey ? props.selected : null}
-            onOpenDrawer={props.onOpenDrawer}
-            onShowTerminal={(id) => {
-              props.onOpen(id);
-              props.panel.openTab("terminal");
-            }}
           />
         )}
         {view.kind === "compare" && (
@@ -97,11 +77,21 @@ export function OtherView(
             onOpenDrawer={props.onOpenDrawer}
           />
         )}
-        {view.kind === "connections" && (
-          <ConnectionsView
-            onOpenDrawer={props.onOpenDrawer}
-            onOpenView={props.onOpenView}
-            devices={<DevicesSection session={current} serverUrl={window.location.origin} />}
+        {view.kind === "settings" && (
+          <SettingsView
+            section={view.section}
+            scope={{
+              envKey: view.envKey,
+              projectId: view.projectId,
+              chatId: null,
+              showView: props.onOpenView,
+              goTo: (section) => props.onOpenView(settingsView(section, view)),
+              showTerminal: (id) => {
+                props.onOpen(id);
+                props.panel.openTab("terminal");
+              },
+            }}
+            onClose={() => props.onOpenView({ kind: "chat" })}
           />
         )}
         {view.kind === "away" && (

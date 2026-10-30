@@ -1,0 +1,126 @@
+import { lazy, Suspense, useState, type ReactElement } from "react";
+
+import { Segmented, type SegmentOption } from "../../ui/segmented.tsx";
+import { parseThemeChoice, serializeThemeChoice } from "../../theme/theme-choice.ts";
+import {
+  parseRoundness,
+  setRoundness,
+  useRoundnessState,
+  type Roundness,
+} from "../../theme/roundness-store.ts";
+import { themeStore } from "../../theme/theme-store.ts";
+import { useNamedThemes } from "../../theme/use-named-themes.ts";
+import { useThemeState } from "../../theme/use-theme-choice.ts";
+import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
+
+const ThemeMoreDialog = lazy(() =>
+  import("../../theme/theme-more-dialog.tsx").then((module) => ({
+    default: module.ThemeMoreDialog,
+  })),
+);
+const ThemeImportDialog = lazy(() =>
+  import("../../theme/theme-import-dialog.tsx").then((module) => ({
+    default: module.ThemeImportDialog,
+  })),
+);
+
+const BASE_OPTIONS: readonly SegmentOption<string>[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+const ROUNDNESS: readonly SegmentOption<Roundness>[] = [
+  { value: "sharp", label: "Sharp" },
+  { value: "soft", label: "Soft" },
+  { value: "round", label: "Round" },
+];
+
+type Dialog = "more" | "import" | null;
+
+function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
+  const state = useThemeState();
+  const named = useNamedThemes();
+  const value = serializeThemeChoice(state.choice);
+  const { choice } = state;
+  const chosen =
+    choice.kind === "named"
+      ? [...named, ...state.custom].find((theme) => theme.name === choice.name)
+      : null;
+  const options =
+    choice.kind === "named"
+      ? [...BASE_OPTIONS, { value, label: chosen?.label ?? "Custom" }]
+      : BASE_OPTIONS;
+
+  return (
+    <>
+      <SettingsRow title="Theme" note="System follows your device's light or dark setting.">
+        <Segmented
+          label="Theme"
+          options={options}
+          value={value}
+          onChange={(next) => themeStore.choose(parseThemeChoice(next))}
+        />
+      </SettingsRow>
+      <SettingsRow
+        title="More themes"
+        note={`${named.length + state.custom.length} to pick from, with search.`}
+      >
+        <button type="button" className="button small" onClick={() => props.onDialog("more")}>
+          Choose…
+        </button>
+      </SettingsRow>
+      <SettingsRow title="Import a theme" note="Bring a VS Code colour theme from a file or paste.">
+        <button type="button" className="button small" onClick={() => props.onDialog("import")}>
+          Import…
+        </button>
+      </SettingsRow>
+      {state.unsaved && (
+        <SettingsProblem>
+          This device would not save the theme; it lasts until reload.
+        </SettingsProblem>
+      )}
+    </>
+  );
+}
+
+function RoundnessRow(): ReactElement {
+  const { value, unsaved } = useRoundnessState();
+
+  return (
+    <>
+      <SettingsRow title="Roundness" note="Corners on buttons, cards and panels.">
+        <Segmented
+          label="Roundness"
+          options={ROUNDNESS}
+          value={value}
+          onChange={(next) => setRoundness(parseRoundness(next))}
+        />
+      </SettingsRow>
+      {unsaved && (
+        <SettingsProblem>
+          This device would not save the roundness; it lasts until reload.
+        </SettingsProblem>
+      )}
+    </>
+  );
+}
+
+export function AppearanceSection(): ReactElement {
+  const [dialog, setDialog] = useState<Dialog>(null);
+
+  return (
+    <>
+      <SettingsGroup title="Theme">
+        <ThemeRows onDialog={setDialog} />
+      </SettingsGroup>
+      <SettingsGroup title="Shape">
+        <RoundnessRow />
+      </SettingsGroup>
+      <Suspense fallback={null}>
+        {dialog === "more" && <ThemeMoreDialog onClose={() => setDialog(null)} />}
+        {dialog === "import" && <ThemeImportDialog onClose={() => setDialog(null)} />}
+      </Suspense>
+    </>
+  );
+}

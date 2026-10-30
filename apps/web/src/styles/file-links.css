@@ -75,35 +75,3 @@
   box-shadow: var(--shadow-raised);
   font-size: var(--text-sm);
 }
-
-.editor-setting,
-.editor-setting-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.editor-setting-row {
-  padding: var(--space-1) 0 0;
-}
-
-.editor-setting label,
-.editor-setting-row label {
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-}
-
-.editor-setting select,
-.editor-setting-row input {
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  font-size: var(--text-sm);
-}

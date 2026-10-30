@@ -1,0 +1,64 @@
+/* the shared agent cards, read as rows with hairlines */
+.settings-agents {
+  font-size: var(--settings-row-size);
+}
+
+.settings-agents .view-subtitle,
+.settings-agents .agents-name {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--settings-row-size);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.settings-agents .agents-name {
+  font-weight: 500;
+}
+
+.settings-agents .agents-bar {
+  margin-bottom: var(--space-1);
+}
+
+.settings-agents .agents-list {
+  margin: 0 0 var(--space-6);
+  gap: 0;
+  border-top: var(--hairline) solid var(--border);
+}
+
+.settings-agents .agents-card {
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: var(--hairline) solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-agents .agents-facts,
+.settings-agents .agents-install,
+.settings-agents .agents-host-line {
+  font-size: var(--settings-note-size);
+}
+
+.settings-agents .agents-facts dt,
+.settings-agents .status-chip,
+.settings-agents .accounts-rename-label {
+  font-family: var(--font-sans);
+  font-size: var(--settings-note-size);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.settings-agents .agents-facts dt {
+  color: var(--text-muted);
+}
+
+.settings-agents .accounts {
+  margin-top: var(--space-8);
+}
+
+.settings-agents .button {
+  font-size: var(--settings-note-size);
+}

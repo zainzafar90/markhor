@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseMainView } from "./use-main-view.ts";
+import { parseMainView, settingsView } from "./use-main-view.ts";
 
 test("usage links name their server, so one without it opens chat", () => {
   assert.deepEqual(parseMainView("usage\nmac\n"), { kind: "usage", envKey: "mac" });
@@ -11,11 +11,6 @@ test("usage links name their server, so one without it opens chat", () => {
 test("schedule links name their server, so one without it opens chat", () => {
   assert.deepEqual(parseMainView("schedule\nmac\n"), { kind: "schedule", envKey: "mac" });
   assert.deepEqual(parseMainView("schedule\n\n"), { kind: "chat" });
-});
-
-test("agents links name their server, so one without it opens chat", () => {
-  assert.deepEqual(parseMainView("agents\nmac\n"), { kind: "agents", envKey: "mac" });
-  assert.deepEqual(parseMainView("agents\n\n"), { kind: "chat" });
 });
 
 test("a PR list link names its server and project, so one without either opens chat", () => {
@@ -28,8 +23,23 @@ test("a PR list link names its server and project, so one without either opens c
   assert.deepEqual(parseMainView("prs\n\nproj-1"), { kind: "chat" });
 });
 
-test("the connections page needs no server, so its link opens it as it is", () => {
-  assert.deepEqual(parseMainView("connections\n\n\n"), { kind: "connections" });
+test("a settings link names a section, or none for the list", () => {
+  assert.deepEqual(parseMainView("settings\n\n\n\nworktrees"), settingsView("worktrees"));
+  assert.deepEqual(parseMainView("settings\n\n\n\n"), settingsView(null));
+  assert.deepEqual(parseMainView("settings\n\n\n\nnope"), settingsView(null));
+});
+
+test("a settings link can name a server and a project", () => {
+  assert.deepEqual(
+    parseMainView("settings\nmac\nproj-1\n\nworktrees"),
+    settingsView("worktrees", { envKey: "mac", projectId: "proj-1" }),
+  );
+});
+
+test("old connections and agents links land on their settings section", () => {
+  assert.deepEqual(parseMainView("connections\n\n\n"), settingsView("servers"));
+  assert.deepEqual(parseMainView("agents\nmac\n"), settingsView("agents", { envKey: "mac" }));
+  assert.deepEqual(parseMainView("agents\n\n"), settingsView("agents"));
 });
 
 test("a compare link names its server and group, so one without either opens chat", () => {

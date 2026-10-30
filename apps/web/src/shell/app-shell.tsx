@@ -19,10 +19,11 @@ import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
-import { chooseSidebarMode } from "./sidebar-mode-navigation.ts";
+import { chooseChats } from "./sidebar-chats-navigation.ts";
 import { useDrawer } from "./use-drawer.ts";
 import { useAutoSelectChat } from "./auto-select-chat.ts";
 import { useMainView } from "./use-main-view.ts";
+import { useSettingsEntry } from "./use-settings-entry.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
 import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
@@ -48,8 +49,8 @@ export function AppShell(props: {
   const harnessChoice = useHarnessPicker();
   const deck = useDeckState(sidebar, drawerScope === null);
   const firstChat = (deck?.chatIds ?? sidebar.chatIds)[0];
-  const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
+  const settings = useSettingsEntry(view, showView, closeDrawer);
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
@@ -112,11 +113,11 @@ export function AppShell(props: {
         sidebar={{
           items: sidebar.items,
           load: sidebar.index.currentChats,
-          harness: harnessChoice,
-          mode: sidebar.mode,
+          settingsOpen: settings.open,
           archivedOpen: view.kind === "archived",
           filter: sidebar.filter,
-          onMode: (mode) => chooseSidebarMode(mode, sidebar, drawer, drawerScope),
+          onChats: () => chooseChats(settings.open, drawer, drawerScope, settings.leave),
+          onSettings: settings.toggle,
           onSearch: openPalette,
           onArchived: () => {
             closeDrawer();
@@ -139,6 +140,9 @@ export function AppShell(props: {
         onOpenView={actions.openView}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
         onSearchProject={searchProject}
+        onOpenProject={(envKey, projectId) =>
+          setDialog({ kind: "project-settings", envKey, projectId })
+        }
       />
       <PaletteHost
         open={paletteOpen}
@@ -158,10 +162,6 @@ export function AppShell(props: {
           createChat,
           showView,
           setDialog,
-          showSettings: () => {
-            setMode("settings");
-            drawer.setOpen(drawerScope !== null);
-          },
           togglePanel: panel.togglePanel,
           closeDrawer,
         }}

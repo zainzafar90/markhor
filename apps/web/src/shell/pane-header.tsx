@@ -77,6 +77,8 @@ export type PanelToggle = {
 
 export function PaneHeader(props: {
   crumb?: string | null;
+  /* the project name opens its settings */
+  onCrumb?: () => void;
   /* desktop: project icon, chips and ship buttons, none before the chat starts */
   desk?: { conversationId: string; workspace: ChatWorkspace; fresh: boolean };
   title: string;
@@ -115,7 +117,19 @@ export function PaneHeader(props: {
           name={props.desk.workspace.project.name}
         />
       )}
-      {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
+      {props.crumb && props.onCrumb ? (
+        <button
+          type="button"
+          className="pane-crumb pane-crumb-link label"
+          title="Project settings"
+          aria-label={`Project settings for ${props.crumb}`}
+          onClick={props.onCrumb}
+        >
+          {props.crumb}
+        </button>
+      ) : (
+        props.crumb && <span className="pane-crumb label">{props.crumb}</span>
+      )}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       {props.desk === undefined && <HarnessBadge harness={props.harness ?? null} />}
       {props.desk && !props.desk.fresh && (

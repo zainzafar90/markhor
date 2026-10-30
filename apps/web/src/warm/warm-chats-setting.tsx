@@ -1,8 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { warmChatsKey } from "../environments/env-query-keys.ts";
+import { SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
+import { SettingsSelect } from "../settings/page/settings-select.tsx";
 import {
   WARM_CHOICES,
   WARM_CHOICE_LABEL,
@@ -15,7 +17,6 @@ import { warmChatsQuery, warmValue } from "./warm-queries.ts";
 /* per server: each environment has its own */
 export function WarmChatsSetting(props: { session: AppSession }): ReactElement {
   const { session } = props;
-  const id = useId();
   const client = useQueryClient();
   const query = useQuery(warmChatsQuery(session));
   const [saving, setSaving] = useState(false);
@@ -45,32 +46,28 @@ export function WarmChatsSetting(props: { session: AppSession }): ReactElement {
     }
   }
 
+  const note = reply
+    ? `Keeps agents running between messages; idle ones stop after ${reply.idle_minutes} min.`
+    : "Keeps agents running between messages.";
+
   return (
-    <div className="env-warm">
-      <label htmlFor={id}>Warm chats</label>
-      <select
-        id={id}
-        value={reply ? warmChoice(reply) : ""}
-        disabled={reply === undefined || saving}
-        onChange={(event) => void choose(event.target.value)}
-      >
-        {reply === undefined && <option value="">{query.isError ? "Unavailable" : "…"}</option>}
-        {WARM_CHOICES.map((choice) => (
-          <option key={choice} value={choice}>
-            {WARM_CHOICE_LABEL[choice]}
-          </option>
-        ))}
-      </select>
-      <p className="env-meta">
-        {reply
-          ? `Keeps agents running between messages; idle ones stop after ${reply.idle_minutes} min.`
-          : "Keeps agents running between messages."}
-      </p>
-      {shown && (
-        <p className="form-error" role="alert">
-          {shown}
-        </p>
-      )}
-    </div>
+    <>
+      <SettingsRow title="Warm chats" note={note}>
+        {reply === undefined ? (
+          <span className="settings-unit">{query.isError ? "Unavailable" : "…"}</span>
+        ) : (
+          <SettingsSelect
+            label="Warm chats"
+            value={warmChoice(reply)}
+            choices={WARM_CHOICES.map((choice) => ({
+              value: choice,
+              label: WARM_CHOICE_LABEL[choice],
+            }))}
+            onChange={(value) => !saving && void choose(value)}
+          />
+        )}
+      </SettingsRow>
+      {shown && <SettingsProblem>{shown}</SettingsProblem>}
+    </>
   );
 }

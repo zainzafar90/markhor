@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useId, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { DeviceList } from "../contract/device-contract.ts";
+import { SettingsList } from "../settings/page/settings-item.tsx";
+import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { READ_ONLY_REASON } from "./device-format.ts";
 import { DeviceRow } from "./device-row.tsx";
 import { devicesQuery } from "./devices-queries.ts";
@@ -20,7 +22,6 @@ function lastOwnerId(list: DeviceList): string | null {
 /* one server's paired devices; serverUrl is the address a new device uses */
 export function DevicesSection(props: { session: AppSession; serverUrl?: string }): ReactElement {
   const { session } = props;
-  const titleId = useId();
   const query = useQuery(devicesQuery(session));
   const actions = useDeviceActions(session);
   const now = useNow(30_000);
@@ -31,15 +32,14 @@ export function DevicesSection(props: { session: AppSession; serverUrl?: string 
   const lastOwner = list === undefined ? null : lastOwnerId(list);
 
   return (
-    <section className="devices" aria-labelledby={titleId}>
-      <h3 id={titleId} className="devices-title">
-        Devices paired to this server
-      </h3>
-      {list && !list.can_manage && <p className="devices-note">{READ_ONLY_REASON}</p>}
-      {list === undefined && !query.isError && <p className="env-meta">Loading devices…</p>}
-      {list?.devices.length === 0 && <p className="env-meta">No devices are paired yet.</p>}
+    <SettingsGroup
+      title="Devices paired to this server"
+      note={list && !list.can_manage ? READ_ONLY_REASON : undefined}
+    >
+      {list === undefined && !query.isError && <SettingsRow title="Loading devices…" />}
+      {list?.devices.length === 0 && <SettingsRow title="No devices are paired yet." />}
       {list && list.devices.length > 0 && (
-        <ul className="device-list">
+        <SettingsList>
           {list.devices.map((device) => (
             <DeviceRow
               key={device.device_id}
@@ -50,14 +50,14 @@ export function DevicesSection(props: { session: AppSession; serverUrl?: string 
               nowSecs={nowSecs}
             />
           ))}
-        </ul>
+        </SettingsList>
       )}
-      {problem && (
-        <p className="form-error" role="alert">
-          {problem}
-        </p>
+      {problem && <SettingsProblem>{problem}</SettingsProblem>}
+      {list?.can_manage && (
+        <div className="settings-after">
+          <PairDevicePanel session={session} address={address} />
+        </div>
       )}
-      {list?.can_manage && <PairDevicePanel session={session} address={address} />}
-    </section>
+    </SettingsGroup>
   );
 }

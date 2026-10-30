@@ -29,12 +29,12 @@ function Pill(props: {
 
 /* one row: views, filter, search, new chat */
 export function DeckToolbar(props: {
-  /* null: a panel such as settings holds the sidebar */
-  view: DeckViewKind | null;
+  view: DeckViewKind;
   deckCount: number;
   shelfCount: number;
   options: readonly ProjectPick[];
   pick: ProjectPick | null;
+  target: ProjectPick | null;
   onView(view: DeckViewKind): void;
   onPick(pick: ProjectPick | null): void;
   onSearch(): void;
@@ -59,7 +59,12 @@ export function DeckToolbar(props: {
           onClick={() => props.onView("shelf")}
         />
       </div>
-      <DeckFilterButton options={props.options} pick={props.pick} onPick={props.onPick} />
+      <DeckFilterButton
+        options={props.options}
+        pick={props.pick}
+        target={props.target}
+        onPick={props.onPick}
+      />
       <Tooltip label="Search" keycap={palette?.cap}>
         <button
           type="button"

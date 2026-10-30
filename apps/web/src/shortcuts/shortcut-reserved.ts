@@ -32,7 +32,6 @@ const MAC_OS: readonly Row[] = [
   ["Mod+Q", "Quits the app on macOS"],
   ["Mod+H", "Hides the app on macOS"],
   ["Mod+M", "Minimises the window on macOS"],
-  ["Mod+Comma", "Opens Settings on macOS"],
   ["Mod+Alt+Escape", "macOS uses this to force quit"],
   ["Mod+Shift+3", "macOS uses this for screenshots"],
   ["Mod+Shift+4", "macOS uses this for screenshots"],

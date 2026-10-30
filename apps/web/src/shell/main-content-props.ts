@@ -19,4 +19,5 @@ export type MainContentProps = {
   onOpenView(view: MainView): void;
   onOpenDrawer: (() => void) | null;
   onSearchProject: (() => void) | null;
+  onOpenProject(envKey: string, projectId: string): void;
 };

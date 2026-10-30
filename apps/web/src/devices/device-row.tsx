@@ -1,6 +1,9 @@
 import { useState, type ReactElement } from "react";
 
 import type { DeviceInfo } from "../contract/device-contract.ts";
+import { SettingsItem } from "../settings/page/settings-item.tsx";
+import { SettingsMenu } from "../settings/page/settings-menu.tsx";
+import type { MenuItem } from "../ui/menu.tsx";
 import { kindLabel, lastSeenText, pairedText } from "./device-format.ts";
 import { DeviceNameForm } from "./device-name-form.tsx";
 import { DeviceRevokeConfirm } from "./device-revoke-confirm.tsx";
@@ -8,24 +11,32 @@ import type { DeviceActions } from "./use-device-actions.ts";
 
 type Mode = "idle" | "renaming" | "revoking";
 
-function Switch(props: {
-  label: string;
-  checked: boolean;
-  disabled: boolean;
-  onChange(enabled: boolean): void;
-}): ReactElement {
-  return (
-    <label className="device-switch">
-      <input
-        type="checkbox"
-        role="switch"
-        checked={props.checked}
-        disabled={props.disabled}
-        onChange={(event) => props.onChange(event.target.checked)}
-      />
-      {props.label}
-    </label>
-  );
+/* shell and hub stay on the server's own checks; this only asks */
+function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boolean): MenuItem[] {
+  return [
+    {
+      id: "shell",
+      label: "Shell",
+      checked: device.terminal,
+      checkbox: true,
+      disabled: locked,
+      run: () => void actions.switchTerminal(device, !device.terminal),
+    },
+    {
+      id: "hub",
+      label: "Hub",
+      checked: device.hub,
+      checkbox: true,
+      disabled: locked,
+      run: () => void actions.switchHub(device, !device.hub),
+    },
+  ];
+}
+
+function grantedText(device: DeviceInfo): string {
+  const granted = [device.terminal ? "Shell" : null, device.hub ? "Hub" : null];
+
+  return granted.filter((each) => each !== null).join(" and ") || "No extra access";
 }
 
 export function DeviceRow(props: {
@@ -43,70 +54,72 @@ export function DeviceRow(props: {
   const locked = !canManage || anyBusy;
 
   return (
-    <li className="device-row">
-      <div className="device-main">
-        <span className="device-name">
-          {device.name}
-          <span className="badge">{kindLabel(device.kind)}</span>
-          {device.owner && <span className="badge badge-blue">Owner</span>}
-          {device.current && <span className="badge badge-green">This device</span>}
-        </span>
-        <span className="device-meta">
-          {lastSeenText(device.last_seen_unix, props.nowSecs)} ·{" "}
-          {pairedText(device.paired_at_unix, props.nowSecs)}
-        </span>
-      </div>
-      <div className="device-switches">
-        <Switch
-          label="Shell"
-          checked={device.terminal}
-          disabled={locked}
-          onChange={(enabled) => void actions.switchTerminal(device, enabled)}
-        />
-        <Switch
-          label="Hub"
-          checked={device.hub}
-          disabled={locked}
-          onChange={(enabled) => void actions.switchHub(device, enabled)}
-        />
-      </div>
-      {canManage && mode === "idle" && (
-        <div className="device-actions">
-          <button
-            type="button"
-            className="button small quiet"
-            disabled={anyBusy}
-            onClick={() => setMode("renaming")}
-          >
-            Rename
-          </button>
-          <button
-            type="button"
-            className="button small quiet"
-            disabled={anyBusy || props.lastOwner}
-            title={props.lastOwner ? "The last owner device cannot be revoked" : undefined}
-            onClick={() => setMode("revoking")}
-          >
-            Revoke
-          </button>
-        </div>
-      )}
-      {mode === "renaming" && (
-        <DeviceNameForm
-          name={device.name}
-          busy={busy}
-          onSave={(name) => actions.rename(device, name)}
-          onCancel={() => setMode("idle")}
-        />
-      )}
-      {mode === "revoking" && (
-        <DeviceRevokeConfirm
-          device={device}
-          busy={busy}
-          onConfirm={() => actions.revoke(device)}
-          onCancel={() => setMode("idle")}
-        />
-      )}
-    </li>
+    <SettingsItem
+      main={
+        <>
+          <span className="settings-item-title">
+            {device.name}
+            <span className="badge">{kindLabel(device.kind)}</span>
+            {device.owner && <span className="badge badge-blue">Owner</span>}
+            {device.current && <span className="badge badge-green">This device</span>}
+          </span>
+          <p className="settings-item-meta">
+            {lastSeenText(device.last_seen_unix, props.nowSecs)} ·{" "}
+            {pairedText(device.paired_at_unix, props.nowSecs)} · {grantedText(device)}
+          </p>
+        </>
+      }
+      actions={
+        canManage &&
+        mode === "idle" && (
+          <>
+            <SettingsMenu
+              label={`Permissions for ${device.name}`}
+              items={permissionItems(device, actions, locked)}
+              disabled={locked}
+            >
+              Permissions…
+            </SettingsMenu>
+            <button
+              type="button"
+              className="button small quiet"
+              disabled={anyBusy}
+              onClick={() => setMode("renaming")}
+            >
+              Rename
+            </button>
+            <button
+              type="button"
+              className="button small quiet"
+              disabled={anyBusy || props.lastOwner}
+              title={props.lastOwner ? "The last owner device cannot be revoked" : undefined}
+              onClick={() => setMode("revoking")}
+            >
+              Revoke
+            </button>
+          </>
+        )
+      }
+      below={
+        <>
+          {mode === "renaming" && (
+            <DeviceNameForm
+              name={device.name}
+              busy={busy}
+              onSave={(name) => actions.rename(device, name)}
+              onCancel={() => setMode("idle")}
+            />
+          )}
+          {mode === "revoking" && (
+            <DeviceRevokeConfirm
+              device={device}
+              busy={busy}
+              onConfirm={() => actions.revoke(device)}
+              onCancel={() => setMode("idle")}
+            />
+          )}
+        </>
+      }
+    />
   );
 }

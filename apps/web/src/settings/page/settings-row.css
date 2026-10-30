@@ -1,0 +1,110 @@
+/* two sizes only: 13px rows, 12px notes */
+.settings-page {
+  --settings-row-size: 13px;
+  --settings-note-size: 12px;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-8);
+}
+
+.settings-group-title {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--settings-row-size);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  line-height: 1.5;
+}
+
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-1);
+  border-top: var(--hairline) solid var(--border);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: 52px;
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--border);
+  font-size: var(--settings-row-size);
+}
+
+.settings-row[data-stacked="true"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.settings-row-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-row-title {
+  color: var(--text);
+  font-size: var(--settings-row-size);
+  line-height: 1.4;
+}
+
+.settings-row-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--settings-note-size);
+  line-height: 1.45;
+}
+
+.settings-row-note code,
+.settings-row-note kbd {
+  font-size: inherit;
+}
+
+.settings-row-control {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  max-width: 60%;
+}
+
+.settings-row[data-stacked="true"] .settings-row-control {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  max-width: none;
+}
+
+.settings-problem {
+  margin: var(--space-2) 0 0;
+  color: var(--tone-red);
+  font-size: var(--settings-note-size);
+}
+
+@media (max-width: 640px) {
+  .settings-row {
+    min-height: var(--tap-height);
+    gap: var(--space-3);
+  }
+
+  .settings-row-control {
+    max-width: 55%;
+  }
+}

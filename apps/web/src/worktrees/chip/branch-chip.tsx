@@ -5,6 +5,7 @@ import { BranchIcon } from "../../art/icon.tsx";
 import type { GitStatusReply } from "../../contract/git-status-contract.ts";
 import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
 import { Menu } from "../../ui/menu.tsx";
+import { settingsView, useMainView } from "../../shell/use-main-view.ts";
 import { copyText } from "../../ui/browser-copy.ts";
 import { branchChipLabel, branchChipParts } from "./branch-chip-model.ts";
 import { branchMenuItems } from "./branch-menu-items.ts";
@@ -25,6 +26,7 @@ export function BranchChip(props: {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useWorktreeDialog();
+  const [, showView] = useMainView();
   const { status, worktree } = props;
   const parts = branchChipParts(status, worktree);
   const folder = worktree?.kind === "folder" ? worktree.path : (status?.folder ?? null);
@@ -40,8 +42,13 @@ export function BranchChip(props: {
         onDialog: setDialog,
       }),
       { id: "details", label: "Show details", run: props.onOpenDetails },
+      {
+        id: "worktree-settings",
+        label: "Worktree settings",
+        run: () => showView(settingsView("worktrees", { envKey: session.environment.key })),
+      },
     ],
-    [parts?.branch, worktree, props, folder, setDialog],
+    [parts?.branch, worktree, props, folder, setDialog, showView, session.environment.key],
   );
 
   if (parts === null) {

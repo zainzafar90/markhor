@@ -14,6 +14,10 @@ export type ActionId =
   | "connections"
   | "prs"
   | "settings"
+  | "worktrees"
+  | "worktree-settings"
+  | "project-settings"
+  | "new-worktree-chat"
   | "toggle-panel"
   | "switch-model"
   | "switch-agent"
@@ -23,7 +27,7 @@ export type ActionId =
   | "move-chat"
   | "project-search";
 
-export type SettingId = "theme" | "agent" | "worktrees";
+export type SettingId = "theme" | "agent";
 
 export type PaletteTarget =
   | { kind: "action"; action: ActionId }

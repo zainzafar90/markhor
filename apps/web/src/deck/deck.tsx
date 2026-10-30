@@ -1,16 +1,20 @@
 import { Suspense, useState, type ReactElement } from "react";
 
-import { BackIcon } from "../art/icon.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
-import { LazySidebarSettings } from "../conversations/sidebar-settings-lazy.tsx";
 import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckList } from "./deck-list.tsx";
-import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
+import {
+  inProject,
+  projectOfChat,
+  projectOptions,
+  projectTarget,
+  type ProjectPick,
+} from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
 import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
 import { useDeckPeek } from "./use-deck-peek.ts";
@@ -25,24 +29,6 @@ const DeckPeek = lazyPane(
   (module) => module.DeckPeek,
 );
 
-function Settings(props: { sidebar: SidebarProps }): ReactElement {
-  const { sidebar } = props;
-
-  return (
-    <div className="deck-settings">
-      <button type="button" className="deck-back" onClick={() => sidebar.onMode("chats")}>
-        <BackIcon />
-        <span>Deck</span>
-      </button>
-      <LazySidebarSettings
-        picker={sidebar.harness.picker}
-        acpAgents={sidebar.harness.acpAgents}
-        onChoose={sidebar.harness.choose}
-      />
-    </div>
-  );
-}
-
 export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactElement {
   const { state, sidebar } = props;
   const actions = useSidebarActions();
@@ -50,6 +36,8 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const [pick, setPick] = useState<ProjectPick | null>(null);
   const { cards, shelf } = state.deck;
   const options = projectOptions(state.rows);
+  const openRow = state.rows.find((row) => row.id === actions.selected);
+  const target = projectTarget(options, pick, projectOfChat(options, openRow));
   const peek = useDeckPeek();
   const keys = useMetaHint();
   const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
@@ -62,22 +50,18 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   return (
     <nav className="deck" aria-label="Deck" data-keys={keys ? "true" : undefined}>
       <DeckToolbar
-        view={sidebar.mode === "settings" ? null : view}
+        view={view}
         deckCount={cards.length}
         shelfCount={shelf.length}
         options={options}
         pick={pick}
-        onView={(next) => {
-          sidebar.onMode("chats");
-          setView(next);
-        }}
+        target={target}
+        onView={setView}
         onPick={setPick}
         onSearch={sidebar.onSearch}
         onCreate={sidebar.onCreate}
       />
-      {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
       {deckContent(
-        sidebar.mode,
         sidebar.load,
         (load) => (
           <ChatsState load={load} empty={false} />
@@ -104,9 +88,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
           </>
         ),
       )}
-      <DeckFooter
-        onSettings={() => sidebar.onMode(sidebar.mode === "settings" ? "chats" : "settings")}
-      >
+      <DeckFooter onSettings={sidebar.onSettings}>
         <UsageIsland chatId={actions.selected} />
       </DeckFooter>
       {peeked !== undefined && (
