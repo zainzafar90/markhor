@@ -52,6 +52,7 @@ const PREFIXED = [
   /gh[pousr]_[A-Za-z0-9]{20,}/g,
   /github_pat_[A-Za-z0-9_]{20,}/g,
   /glpat-[A-Za-z0-9_-]{20,}/g,
+  /markhor_[A-Za-z0-9_]{20,}/g,
   /xox[abprs]-[A-Za-z0-9-]{10,}/g,
   /AIza[A-Za-z0-9_-]{30,}/g,
   /(?:AKIA|ASIA)[A-Z0-9]{16}/g,

@@ -4,7 +4,8 @@ const HIDDEN: &str = "[hidden]";
 
 const URL_TRAILER: &str = ").,;:!]";
 
-const PREFIXES: [(&str, usize); 19] = [
+const PREFIXES: [(&str, usize); 20] = [
+    ("markhor_", 20),
     ("sk-", 16),
     ("sk_live_", 16),
     ("sk_test_", 16),

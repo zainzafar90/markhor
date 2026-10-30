@@ -111,6 +111,7 @@ test("API keys of common shapes are hidden without a label", () => {
     "AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY",
     "AKIAIOSFODNN7EXAMPLE",
     "npm_abcdefghijklmnopqrstuvwxyz0123456789",
+    `markhor_${"a1".repeat(6)}_${"b2".repeat(32)}`,
   ];
 
   for (const key of keys) {

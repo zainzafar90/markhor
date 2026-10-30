@@ -25,6 +25,22 @@ fn a_key_inside_markdown_or_punctuation_is_hidden() {
 }
 
 #[test]
+fn a_minted_device_token_inside_markdown_is_hidden() {
+    let token = crate::access::device_token::new_device_token()
+        .map(|minted| minted.token)
+        .unwrap_or_default();
+
+    assert!(token.starts_with("markhor_"));
+
+    for wrapped in [format!("`{token}`"), format!("**{token}**"), token.clone()] {
+        let found = redact_text(&format!("use {wrapped} now"), "/Users/zain");
+
+        assert!(!found.text.contains(&token[8..]), "{wrapped} -> {}", found.text);
+        assert!(found.hidden >= 1, "{wrapped}");
+    }
+}
+
+#[test]
 fn a_token_in_a_url_query_or_fragment_is_hidden_and_the_rest_kept() {
     for (url, kept) in [
         ("https://app.test/cb#token=abc123&state=1", "state=1"),

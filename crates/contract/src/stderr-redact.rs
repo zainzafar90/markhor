@@ -9,7 +9,8 @@ const SECRET_NAMES: [&str; 6] = [
 ];
 
 /* every redactor reads this one list */
-pub const CREDENTIAL_PREFIXES: [&str; 11] = [
+pub const CREDENTIAL_PREFIXES: [&str; 12] = [
+    "markhor_",
     "sk-",
     "eyJ",
     "ghp_",

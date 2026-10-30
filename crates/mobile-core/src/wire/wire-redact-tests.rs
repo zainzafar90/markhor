@@ -76,6 +76,13 @@ fn well_known_key_shapes_are_hidden_anywhere() {
 }
 
 #[test]
+fn a_markhor_device_token_is_hidden() {
+    let token = format!("markhor_{}_{}", "a1".repeat(6), "b2".repeat(32));
+
+    hides(&format!("paired with {token} ok"), &token, None);
+}
+
+#[test]
 fn plain_text_is_untouched() {
     for text in [
         "Could not reach the server. Try again.",

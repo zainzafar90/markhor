@@ -117,6 +117,17 @@ mod tests {
     }
 
     #[test]
+    fn redact_masks_a_minted_device_token_in_git_error_output() {
+        let token = crate::access::device_token::new_device_token()
+            .map(|minted| minted.token)
+            .unwrap_or_default();
+        let shown = redact(&format!("fatal: bad header `{token}` refused"));
+
+        assert!(token.starts_with("markhor_"));
+        assert_eq!(shown, "fatal: bad header `***` refused");
+    }
+
+    #[test]
     fn redact_masks_every_listed_prefix_but_not_words_that_contain_one() {
         assert_eq!(
             redact("auth sk-ant-api03-abcdefghij glpat-abcdefghijkl1234 AKIAABCDEFGHIJKLMNOP end"),
