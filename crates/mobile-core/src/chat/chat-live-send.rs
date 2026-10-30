@@ -32,23 +32,22 @@ pub fn run_id(text: &str) -> Result<RunId, CoreError> {
 }
 
 impl ChatCtx {
-    pub fn stored(&self, command: SubmitCommand) -> Result<StoredSend, CoreError> {
+    /* the pairing and the admission generation are read as one value */
+    pub fn stored(&self, command: SubmitCommand) -> Result<(StoredSend, u64), CoreError> {
         let files = self.files_of(&command);
-        let pairing_id = self
-            .session
-            .lock()
-            .pairing
-            .as_ref()
-            .map(|each| each.pairing_id.clone())
-            .ok_or(CoreError::Unpaired)?;
+        let (generation, pairing_id) = self.session.outbox.admission()?;
 
-        Ok(StoredSend::new(
+        self.fence()?;
+
+        let item = StoredSend::new(
             self.origin().ok_or(CoreError::Unpaired)?,
             pairing_id,
             self.id.clone(),
             command,
             files,
-        ))
+        );
+
+        Ok((item, generation))
     }
 
     /* names from the uploads of this session; a relaunch has none */
@@ -70,19 +69,10 @@ impl ChatCtx {
     }
 
     /* disk first, so a send the user was told about survives a kill; false: already held */
-    pub fn persist_send(&self, item: &StoredSend) -> Result<bool, CoreError> {
-        let generation = self.fenced_generation()?;
-
-        self.session.outbox.add(item.clone(), generation)
-    }
-
-    /* read before the fence: a wipe after it must reject the write */
-    pub fn fenced_generation(&self) -> Result<u64, CoreError> {
-        let generation = self.session.outbox.generation();
-
+    pub fn persist_send(&self, item: &StoredSend, generation: u64) -> Result<bool, CoreError> {
         self.fence()?;
 
-        Ok(generation)
+        self.session.outbox.add(item.clone(), generation)
     }
 
     /* a saved send that cannot be read must not be overtaken */
@@ -97,9 +87,9 @@ impl ChatCtx {
     }
 
     pub fn queue_pending(self: &Arc<Self>, command: SubmitCommand) -> Result<(), CoreError> {
-        let item = self.stored(command)?;
+        let (item, generation) = self.stored(command)?;
 
-        if self.persist_send(&item)? {
+        if self.persist_send(&item, generation)? {
             self.start_pending(&item);
         }
 

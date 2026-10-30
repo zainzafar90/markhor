@@ -50,7 +50,7 @@ async fn failed_original(
 }
 
 #[tokio::test]
-async fn send_again_after_a_web_submit_of_the_derived_id_creates_nothing_new() {
+async fn send_again_after_a_web_submit_of_the_derived_id_makes_no_second_command_and_runs_it() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
     let server = TestServer::start(dir.path(), adapter.clone());
@@ -64,7 +64,8 @@ async fn send_again_after_a_web_submit_of_the_derived_id_creates_nothing_new() {
 
     assert_eq!(status, 200, "{body}");
     assert_eq!(body["command_id"], RETRY_ID, "the same identity");
-    assert_eq!(adapter.starts().len(), 1, "no second run was made");
+    wait_status(&client, chat, id(RETRY_ID), CommandStatus::Completed).await;
+    assert_eq!(adapter.starts().len(), 2, "the queued retry ran once");
 }
 
 #[tokio::test]

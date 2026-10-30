@@ -161,7 +161,7 @@ fn a_stale_token_cannot_delete_or_hold_a_record() {
     let first = store.pending("https://a.test").unwrap().remove(0);
 
     assert!(store.hold(&id, Some(first.attempt)).unwrap());
-    assert!(store.retry(&id, "p1").unwrap());
+    assert!(store.retry(&id).unwrap());
     assert!(!store.hold(&id, Some(first.attempt)).unwrap());
     assert!(!store.remove_if(&id, Phase::Deliver, first.attempt).unwrap());
     assert_eq!(store.pending("https://a.test").unwrap().len(), 1);

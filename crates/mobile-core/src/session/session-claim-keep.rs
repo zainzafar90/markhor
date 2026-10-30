@@ -20,39 +20,34 @@ impl Session {
         let mut state = self.lock();
 
         state.pairing_gen += 1;
+        self.outbox.close();
         state.pairing_gen
     }
 
     /* a failed claim leaves the old pairing as it was */
-    pub(crate) fn reopen_admission(&self, closed: u64) {
+    pub(crate) fn reopen_admission(&self, closed: u64, earlier: Option<&str>) {
         let mut state = self.lock();
 
         if state.pairing_gen == closed {
             state.pairing_gen -= 1;
         }
-    }
 
-    /* the claim failed after the records moved: they go back under the old pairing */
-    pub(crate) fn restore_sends(&self, kept: bool, earlier: Option<&str>, origin: &str) {
-        let Some(earlier) = earlier.filter(|_| kept) else {
-            return;
-        };
-
-        if let Err(error) = self.outbox.rebind(origin, earlier) {
-            tracing::warn!(class = error.class(), "could not return the saved sends");
+        if let Some(earlier) = earlier {
+            self.outbox.open_for(earlier);
         }
     }
 
-    pub(crate) fn wipe_keeping_sends(&self, next: &Pairing) -> Result<(), CoreError> {
+    /* the vault is untouched: a crash leaves the old pairing or the new one, with its sends */
+    pub(crate) fn clean_keeping_sends(&self) -> Result<(), CoreError> {
         let epoch = self.lock().epoch;
 
         self.deliveries().clear();
         self.live_chats().iter().for_each(|ctx| ctx.forget());
 
-        let storage = self.wipe_storage(epoch);
+        let caches = self.wipe_caches(epoch);
         let drafts = retry_once("drafts", || self.drafts.wipe());
-        let kept = self.outbox.rebind(&next.origin, &next.pairing_id);
+        let held = self.outbox.hold_all();
 
-        storage.and(drafts).and(kept)
+        caches.and(drafts).and(held)
     }
 }

@@ -82,7 +82,7 @@ async fn a_user_stop_is_not_reopened_by_a_reconnect() {
 
     let record = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
 
-    rig.session.outbox.retry(&record.id(), "x").unwrap();
+    rig.session.outbox.retry(&record.id()).unwrap();
     rig.session.outbox.hold(&record.id(), None).unwrap();
     rig.session.reopen_stalled();
 

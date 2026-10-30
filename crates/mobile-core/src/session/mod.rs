@@ -9,10 +9,16 @@ pub mod session_check;
 #[path = "session-claim.rs"]
 pub mod session_claim;
 #[cfg(test)]
+#[path = "session-claim-crash-tests.rs"]
+mod session_claim_crash_tests;
+#[cfg(test)]
 #[path = "session-claim-fence-tests.rs"]
 mod session_claim_fence_tests;
 #[path = "session-claim-keep.rs"]
 pub mod session_claim_keep;
+#[cfg(test)]
+#[path = "session-claim-race-tests.rs"]
+mod session_claim_race_tests;
 #[path = "session-clock.rs"]
 pub mod session_clock;
 #[path = "session-connection.rs"]
@@ -40,8 +46,6 @@ pub mod session_live;
 pub mod session_pairing;
 #[path = "session-pairing-fence.rs"]
 pub mod session_pairing_fence;
-#[path = "session-pairing-id.rs"]
-pub mod session_pairing_id;
 #[path = "session-pinned.rs"]
 pub mod session_pinned;
 #[path = "session-question.rs"]

@@ -92,6 +92,11 @@ fn send_again_in(
     } = plan(command_id, original.status, original.resolution.as_deref())?;
 
     if find_receipt(tx, derived)?.is_some() {
+        /* a retry submitted elsewhere may still wait behind the pause */
+        if original.status != CommandStatus::DispatchUnknown {
+            resume_after_run_end(tx, meta, original.conversation_id)?;
+        }
+
         return Ok(Outcome {
             derived,
             wake: Wake::Nothing,

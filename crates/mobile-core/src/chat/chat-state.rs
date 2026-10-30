@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use markhor_contract::command::SubmitCommand;
 use markhor_contract::event::EventEnvelope;
@@ -47,8 +47,6 @@ pub struct Live {
     pub staged: HashMap<String, StoredFile>,
     /* set when saved sends cannot be read: sending waits */
     pub outbox_error: Option<String>,
-    /* originals an older build replaced; they get no Send again */
-    pub bound: HashSet<String>,
 }
 
 pub struct ChatState {

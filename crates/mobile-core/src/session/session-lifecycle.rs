@@ -71,9 +71,12 @@ impl Session {
 
         let warm = self.lock().cursor.is_some();
         let http = HttpTransport::new(client, pairing.origin.clone(), token);
+        let pairing_id = pairing.pairing_id.clone();
         let epoch = self
             .lock()
             .begin_pairing(Arc::new(Transport::Http(http)), pairing, false);
+
+        self.outbox.open_for(&pairing_id);
 
         self.cache.begin(epoch);
         self.chat_cache.begin(epoch);

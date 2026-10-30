@@ -19,7 +19,7 @@ impl Session {
             .remove_if(&record.id(), Phase::Deliver, record.attempt)
         {
             Ok(true) => {
-                self.set_pending(record, send_state(status, false));
+                self.set_pending(record, send_state(status));
                 self.request_refresh(0);
 
                 true

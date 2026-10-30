@@ -12,6 +12,8 @@ pub(crate) struct State {
     pub(crate) items: Option<Vec<StoredSend>>,
     pub(crate) generation: u64,
     pub(crate) attempts: u64,
+    /* sends are admitted only for this pairing; none while a claim runs */
+    pub(crate) open_for: Option<String>,
 }
 
 pub struct OutboxStore {
@@ -36,10 +38,7 @@ impl OutboxStore {
         state: &'a mut State,
     ) -> Result<&'a mut Vec<StoredSend>, CoreError> {
         if state.items.is_none() && !self.dir.is_empty() {
-            let mut saved: Vec<StoredSend> = read_json(&self.dir, FILE)?.unwrap_or_default();
-
-            saved.iter_mut().for_each(StoredSend::settle_format);
-            state.items = Some(saved);
+            state.items = Some(read_json(&self.dir, FILE)?.unwrap_or_default());
         }
 
         Ok(state.items.get_or_insert_with(Vec::new))
@@ -73,6 +72,32 @@ impl OutboxStore {
 
     pub fn generation(&self) -> u64 {
         self.lock().generation
+    }
+
+    /* the admission generation and the pairing it admits, read as one value */
+    pub fn admission(&self) -> Result<(u64, String), CoreError> {
+        let state = self.lock();
+
+        state
+            .open_for
+            .clone()
+            .map(|pairing_id| (state.generation, pairing_id))
+            .ok_or(CoreError::Unpaired)
+    }
+
+    /* a claim, unpair or wipe: sends already read an admission are refused */
+    pub fn close(&self) {
+        let mut state = self.lock();
+
+        state.generation += 1;
+        state.open_for = None;
+    }
+
+    pub fn open_for(&self, pairing_id: &str) {
+        let mut state = self.lock();
+
+        state.generation += 1;
+        state.open_for = Some(pairing_id.to_owned());
     }
 
     /* false: the id is already held, so nothing changed */
@@ -125,37 +150,24 @@ impl OutboxStore {
             .collect())
     }
 
-    /* what the rows show: this pairing's records, and held ones from before ids */
+    /* what the rows show: this pairing's records */
     pub fn shown(&self, origin: &str, pairing_id: &str) -> Result<Vec<StoredSend>, CoreError> {
         Ok(self
             .pending(origin)?
             .into_iter()
-            .filter(|each| each.belongs_to(pairing_id) && each.replaced_by.is_none())
+            .filter(|each| each.belongs_to(pairing_id))
             .collect())
     }
 
-    /* originals an older build replaced: the server must not replace them again */
-    pub fn bound(&self, origin: &str, pairing_id: &str) -> Result<Vec<String>, CoreError> {
-        Ok(self
-            .pending(origin)?
-            .into_iter()
-            .filter(|each| each.belongs_to(pairing_id) && each.replaced_by.is_some())
-            .map(|each| each.id())
-            .collect())
-    }
-
-    /* a same-origin re-pair: every record waits for the user under the new pairing */
-    pub fn rebind(&self, origin: &str, pairing_id: &str) -> Result<(), CoreError> {
+    /* a same-origin re-pair: every record waits for the user, under the same pairing id */
+    pub fn hold_all(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
 
-        next.retain(|each| each.origin == origin);
         next.iter_mut().for_each(|each| {
-            each.pairing_id = pairing_id.to_owned();
             each.phase = Phase::Held;
             each.stalled = false;
         });
-        state.generation += 1;
 
         self.publish(&mut state, next)
     }
@@ -164,6 +176,7 @@ impl OutboxStore {
         let mut state = self.lock();
 
         state.generation += 1;
+        state.open_for = None;
         state.items = Some(Vec::new());
 
         if self.dir.is_empty() {

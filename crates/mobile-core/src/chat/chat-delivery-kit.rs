@@ -83,10 +83,14 @@ fn build(
 
     session.install(Some(Arc::new(Transport::Stub(stub))));
 
+    let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
+
+    session.outbox.open_for(&pairing.pairing_id);
+
     {
         let mut state = session.lock();
 
-        state.pairing = Some(Pairing::new(ORIGIN.into(), Some("tok".into())));
+        state.pairing = Some(pairing);
         state.connection = ConnectionState::Connected;
     }
 

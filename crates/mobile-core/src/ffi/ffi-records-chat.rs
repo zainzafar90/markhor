@@ -61,8 +61,6 @@ pub enum SendState {
     Cancelled,
     /* the run ended without finishing; retry asks the server */
     Interrupted,
-    /* as DispatchUnknown, but an older build already sent a replacement */
-    UnknownReplaced,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

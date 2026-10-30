@@ -10,10 +10,10 @@ use crate::wire::wire_transport::Transport;
 #[tokio::test(flavor = "multi_thread")]
 async fn a_wipe_after_the_fence_rejects_the_write() {
     let rig = rig(|_, _| down());
-    let item = rig.ctx.stored(command("late")).unwrap();
+    let (item, generation) = rig.ctx.stored(command("late")).unwrap();
     let ctx = Arc::clone(&rig.ctx);
     let held = rig.session.lock();
-    let worker = std::thread::spawn(move || ctx.persist_send(&item));
+    let worker = std::thread::spawn(move || ctx.persist_send(&item, generation));
 
     std::thread::sleep(Duration::from_millis(300));
     rig.session.outbox.wipe().unwrap();

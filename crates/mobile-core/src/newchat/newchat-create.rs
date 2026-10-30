@@ -9,8 +9,10 @@ use uuid::Uuid;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
+use crate::newchat::newchat_intent::CreateFail;
 use crate::newchat::newchat_options::harness_of;
 use crate::session::session_core::{Session, stale_pairing};
+use crate::wire::wire_result::into_core;
 
 pub struct NewChat {
     pub project: Option<ProjectId>,
@@ -89,13 +91,22 @@ impl NewChat {
 }
 
 impl Session {
+    pub(crate) fn create_error(&self, fail: CreateFail) -> CoreError {
+        match fail {
+            CreateFail::Unpaired => CoreError::Unpaired,
+            CreateFail::Stale => stale_pairing(),
+            CreateFail::Failed(failure) | CreateFail::Exhausted(failure) => {
+                self.scrubbed(into_core(failure))
+            }
+        }
+    }
+
     /* the intent is saved before the create, so a kill never loses the message */
     pub async fn create_chat(self: &Arc<Self>, input: NewChat) -> Result<String, CoreError> {
         if self.demo {
             return self.create_demo_chat(&input).await;
         }
 
-        let generation = self.outbox.generation();
         let facts = self.pairing_facts()?;
         let key = input.key(&facts.pairing_id);
         let (chat, command) = match self.saved_ids(&facts, &key) {
@@ -106,7 +117,7 @@ impl Session {
                 .unwrap_or_else(PoisonError::into_inner)
                 .ids_for(&key),
         };
-        let record = self.save_intent(&input, (chat, command), &facts, generation)?;
+        let record = self.save_intent(&input, (chat, command), &facts)?;
 
         if let Err(fail) = self.run_create(&record, facts.pairing_gen).await {
             self.settle_failed_create(&record, &fail);

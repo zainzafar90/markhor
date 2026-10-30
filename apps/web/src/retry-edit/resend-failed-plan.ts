@@ -19,17 +19,17 @@ export function failedRunOf(block: UserBlock): string | null {
 }
 
 /* one identity with the phone: whichever retry lands first wins */
-export async function planFailedRetry(
+export function planFailedRetry(
   block: UserBlock,
   hasBlock: (blockId: string) => boolean,
-): Promise<FailedRetryPlan> {
+): FailedRetryPlan {
   const original = failedRunOf(block);
 
   if (original === null) {
     return { kind: "plain" };
   }
 
-  const sendId = await retryFailedId(original);
+  const sendId = retryFailedId(original);
 
   /* a rewind would undo the retry that already ran */
   if (hasBlock(userBlockId(sendId))) {

@@ -33,12 +33,10 @@ impl OutboxStore {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
         let fresh = state.attempts + 1;
-        let Some(found) = next.iter_mut().find(|each| {
-            each.id() == id
-                && each.create.is_some()
-                && !each.in_flight
-                && each.replaced_by.is_none()
-        }) else {
+        let Some(found) = next
+            .iter_mut()
+            .find(|each| each.id() == id && each.create.is_some() && !each.in_flight)
+        else {
             return Ok(None);
         };
 

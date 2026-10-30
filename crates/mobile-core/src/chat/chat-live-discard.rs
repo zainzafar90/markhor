@@ -101,7 +101,7 @@ impl ChatCtx {
         status: CommandStatus,
     ) -> Result<(), CoreError> {
         /* the row shows the server's state even if the reload below fails */
-        let shown = send_state(status, false);
+        let shown = send_state(status);
 
         self.move_pending(id, Some(SendState::Checking), shown);
 

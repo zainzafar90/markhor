@@ -43,6 +43,14 @@ pub(crate) fn unwiped(error: CoreError) -> CoreError {
     }
 }
 
+/* kept sends were written under this id, so the new pairing takes it */
+fn kept_id(pairing: &Pairing, kept: Option<&str>) -> Pairing {
+    Pairing {
+        pairing_id: kept.map_or_else(|| pairing.pairing_id.clone(), str::to_owned),
+        ..pairing.clone()
+    }
+}
+
 fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
     let all: Vec<&str> = secrets
         .iter()
@@ -72,15 +80,16 @@ impl Session {
             .pairing
             .as_ref()
             .map(|each| each.pairing_id.clone());
+        let pairing = &kept_id(pairing, earlier.as_deref().filter(|_| keep));
         let closed = self.close_admission();
         let cleaned = if keep {
-            self.wipe_keeping_sends(pairing)
+            self.clean_keeping_sends()
         } else {
             self.pay_wipe()
         };
 
         if let Err(error) = cleaned {
-            self.reopen_admission(closed);
+            self.reopen_admission(closed, earlier.as_deref());
 
             return Err(unwiped(error));
         }
@@ -91,8 +100,7 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner);
 
         if let Err(error) = vault.save(encode(Some(pairing))?) {
-            self.reopen_admission(closed);
-            self.restore_sends(keep, earlier.as_deref(), &pairing.origin);
+            self.reopen_admission(closed, earlier.as_deref());
 
             return Err(storage(error));
         }
@@ -100,6 +108,8 @@ impl Session {
         let epoch =
             self.lock()
                 .begin_pairing(Arc::new(Transport::Http(http)), pairing.clone(), true);
+
+        self.outbox.open_for(&pairing.pairing_id);
 
         if let Err(error) = self.cache.clear(epoch) {
             tracing::warn!(class = error.class(), "could not clear the cache");

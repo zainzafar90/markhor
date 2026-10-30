@@ -74,9 +74,6 @@ pub mod chat_handle_settings;
 #[cfg(test)]
 #[path = "chat-heap-tests.rs"]
 mod chat_heap_tests;
-#[cfg(test)]
-#[path = "chat-legacy-binding-tests.rs"]
-mod chat_legacy_binding_tests;
 #[path = "chat-live.rs"]
 pub mod chat_live;
 #[path = "chat-live-apply.rs"]

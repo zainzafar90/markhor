@@ -8,9 +8,9 @@ use markhor_contract::ids::{CommandId, ConversationId, EnvironmentId};
 use crate::cache::cache_outbox::{Phase, StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 use crate::newchat::newchat_create::NewChat;
-use crate::session::session_core::{Pinned, Session, stale_pairing};
+use crate::session::session_core::{Pinned, Session};
 use crate::wire::wire_api_writes as writes;
-use crate::wire::wire_result::{Failure, into_core};
+use crate::wire::wire_result::Failure;
 use crate::wire::wire_retry::{RetryOutcome, retry_while};
 
 pub enum CreateFail {
@@ -25,6 +25,7 @@ pub(crate) struct Facts {
     pub pairing_id: String,
     pub environment: EnvironmentId,
     pub pairing_gen: u64,
+    pub generation: u64,
 }
 
 impl Session {
@@ -33,7 +34,6 @@ impl Session {
         input: &NewChat,
         (chat, command): (ConversationId, CommandId),
         facts: &Facts,
-        generation: u64,
     ) -> Result<StoredSend, CoreError> {
         let send = SubmitCommand {
             command_id: command,
@@ -63,7 +63,7 @@ impl Session {
         /* owned from the first write, so the worker cannot also create it */
         item.in_flight = true;
 
-        if self.outbox.add(item.clone(), generation)? {
+        if self.outbox.add(item.clone(), facts.generation)? {
             item.attempt = self.outbox.attempt_of(&id).ok_or(CoreError::Unpaired)?;
 
             return Ok(item);
@@ -75,6 +75,7 @@ impl Session {
     }
 
     pub(crate) fn pairing_facts(&self) -> Result<Facts, CoreError> {
+        let (generation, pairing_id) = self.outbox.admission()?;
         let state = self.lock();
         let pairing = state.pairing.as_ref().ok_or(CoreError::Unpaired)?;
         let environment = state.environment_id.ok_or_else(|| CoreError::Offline {
@@ -83,9 +84,10 @@ impl Session {
 
         Ok(Facts {
             origin: pairing.origin.clone(),
-            pairing_id: pairing.pairing_id.clone(),
+            pairing_id,
             environment,
             pairing_gen: state.pairing_gen,
+            generation,
         })
     }
 
@@ -121,16 +123,6 @@ impl Session {
             Some(RetryOutcome::Unauthorized) => Err(CreateFail::Stale),
             Some(RetryOutcome::Failed(failure)) => Err(CreateFail::Failed(failure)),
             Some(RetryOutcome::Exhausted(failure)) => Err(CreateFail::Exhausted(failure)),
-        }
-    }
-
-    pub(crate) fn create_error(&self, fail: CreateFail) -> CoreError {
-        match fail {
-            CreateFail::Unpaired => CoreError::Unpaired,
-            CreateFail::Stale => stale_pairing(),
-            CreateFail::Failed(failure) | CreateFail::Exhausted(failure) => {
-                self.scrubbed(into_core(failure))
-            }
         }
     }
 

@@ -18,9 +18,8 @@ class ChatResolveTest {
     }
 
     @Test
-    fun anInterruptedRunOffersRetryAndAReplacedOriginOffersNoSendAgain() {
+    fun anInterruptedRunOffersRetryOnly() {
         assertEquals(listOf(SendResolution.RETRY), rowResolutions(SendState.INTERRUPTED))
-        assertEquals(listOf(SendResolution.MARK_DONE, SendResolution.CANCEL), rowResolutions(SendState.UNKNOWN_REPLACED))
         assertEquals("Run interrupted", sendStateWord(SendState.INTERRUPTED)?.first)
     }
 

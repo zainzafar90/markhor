@@ -28,7 +28,7 @@ function prompt(extra: Partial<UserBlock> = {}): UserBlock {
 }
 
 test("a completed turn is a plain retry with its own fresh id", async () => {
-  assert.deepEqual(await planFailedRetry(prompt({ status: "completed" }), () => false), {
+  assert.deepEqual(planFailedRetry(prompt({ status: "completed" }), () => false), {
     kind: "plain",
   });
   assert.equal(failedRunOf(prompt({ status: "completed" })), null);
@@ -36,7 +36,7 @@ test("a completed turn is a plain retry with its own fresh id", async () => {
 
 test("a failed or interrupted turn rewinds and sends under the derived id", async () => {
   for (const status of ["failed", "interrupted"] as const) {
-    assert.deepEqual(await planFailedRetry(prompt({ status }), () => false), {
+    assert.deepEqual(planFailedRetry(prompt({ status }), () => false), {
       kind: "rewind",
       sendId: DERIVED,
     });
@@ -46,21 +46,21 @@ test("a failed or interrupted turn rewinds and sends under the derived id", asyn
 test("a failed turn with files goes through the server instead of being refused", async () => {
   const files = [{ attachment_id: "a" }] as unknown as UserBlock["attachments"];
 
-  assert.deepEqual(await planFailedRetry(prompt({ attachments: files }), () => false), {
+  assert.deepEqual(planFailedRetry(prompt({ attachments: files }), () => false), {
     kind: "server",
     original: ORIGINAL,
   });
 });
 
 test("a retry already in the transcript is not undone by a second rewind", async () => {
-  const plan = await planFailedRetry(prompt(), (id) => id === `cmd:${DERIVED}`);
+  const plan = planFailedRetry(prompt(), (id) => id === `cmd:${DERIVED}`);
 
   assert.equal(plan.kind, "refused");
 });
 
 test("the stored record sends under the derived id on every attempt", async () => {
   const unsent = createUnsentStore(memoryStorage());
-  const sendId = await retryFailedId(ORIGINAL);
+  const sendId = retryFailedId(ORIGINAL);
   const request = {
     command_id: "01890a5d-ac96-774b-bcce-b302099a8099",
     block_id: "b",

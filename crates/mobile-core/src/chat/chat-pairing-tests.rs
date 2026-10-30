@@ -1,7 +1,6 @@
 use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::chat::chat_delivery_kit::{CHAT, ORIGIN, accepted, command, exhaust, rig};
 use crate::chat::chat_open::open;
-use crate::ffi::ffi_records_composer::SendResolution;
 
 fn record_of(pairing_id: &str, text: &str) -> StoredSend {
     StoredSend::new(
@@ -62,25 +61,4 @@ async fn a_record_of_the_current_pairing_is_delivered() {
     exhaust().await;
 
     assert_eq!(rig.posts(), 1);
-}
-
-#[tokio::test(start_paused = true)]
-async fn retrying_a_record_from_before_pairing_ids_adopts_the_current_pairing() {
-    let rig = rig(|_, _| accepted());
-    let mut legacy = record_of("", "from an older build");
-    let id = legacy.id();
-
-    legacy.phase = Phase::Held;
-
-    let generation = rig.session.outbox.generation();
-
-    rig.session.outbox.add(legacy, generation).unwrap();
-    open(rig.session.clone(), CHAT)
-        .unwrap()
-        .resolve_real(&id, SendResolution::Retry)
-        .await
-        .unwrap();
-    exhaust().await;
-
-    assert_eq!(rig.posts(), 1, "the user's retry sent it once");
 }

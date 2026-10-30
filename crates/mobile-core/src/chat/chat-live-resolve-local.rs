@@ -41,15 +41,9 @@ impl ChatCtx {
     }
 
     fn retry_delivery(self: &Arc<Self>, id: &str) -> Result<(), CoreError> {
-        let pairing_id = self
-            .session
-            .lock()
-            .pairing
-            .as_ref()
-            .map(|each| each.pairing_id.clone())
-            .ok_or(CoreError::Unpaired)?;
+        self.fence()?;
 
-        if !self.session.outbox.retry(id, &pairing_id)? {
+        if !self.session.outbox.retry(id)? {
             return Err(CoreError::NotPending);
         }
 

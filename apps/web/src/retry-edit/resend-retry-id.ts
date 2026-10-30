@@ -1,3 +1,5 @@
+import { sha256 } from "./resend-sha256.ts";
+
 const DOMAIN = new TextEncoder().encode("markhor-retry-failed");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UUID_BYTES = 16;
@@ -21,13 +23,13 @@ function format(bytes: Uint8Array): string {
 }
 
 /* same digest as the server's send-again of a failed run */
-export async function retryFailedId(original: string): Promise<string> {
+export function retryFailedId(original: string): string {
   const input = new Uint8Array(DOMAIN.length + UUID_BYTES);
 
   input.set(DOMAIN);
   input.set(bytesOf(original), DOMAIN.length);
 
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", input)).slice(0, UUID_BYTES);
+  const digest = sha256(input).slice(0, UUID_BYTES);
 
   digest[6] = ((digest[6] ?? 0) & 0x0f) | 0x80;
   digest[8] = ((digest[8] ?? 0) & 0x3f) | 0x80;

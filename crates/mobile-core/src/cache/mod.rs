@@ -16,11 +16,11 @@ pub mod cache_file;
 pub mod cache_outbox;
 #[path = "cache-outbox-create.rs"]
 pub mod cache_outbox_create;
-#[cfg(test)]
-#[path = "cache-outbox-format-tests.rs"]
-mod cache_outbox_format_tests;
 #[path = "cache-outbox-ops.rs"]
 pub mod cache_outbox_ops;
+#[cfg(test)]
+#[path = "cache-outbox-pairing-tests.rs"]
+mod cache_outbox_pairing_tests;
 #[path = "cache-outbox-record.rs"]
 pub mod cache_outbox_record;
 #[path = "cache-snapshot.rs"]

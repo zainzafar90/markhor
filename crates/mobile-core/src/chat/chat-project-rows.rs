@@ -17,12 +17,6 @@ pub fn first_line(text: &str) -> String {
     line.trim().chars().take(80).collect()
 }
 
-fn bound(env: &Env, block: &Block) -> bool {
-    block
-        .command_id
-        .is_some_and(|id| env.bound.contains(&id.to_string()))
-}
-
 pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
     let id = block.block_id.0.as_str();
 
@@ -36,7 +30,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         } => RowBody::User {
             text: text.clone(),
             attachments: attachments.iter().map(view).collect(),
-            state: send_state(*status, bound(env, block)),
+            state: send_state(*status),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
         },

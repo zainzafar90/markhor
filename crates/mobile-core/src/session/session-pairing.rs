@@ -42,6 +42,7 @@ impl Session {
 
         state.begin_generation(None);
         state.pairing_gen += 1;
+        self.outbox.close();
         state.cursor = None;
         state.forget_server_data();
         state.pairing = None;
@@ -114,9 +115,7 @@ impl Session {
         };
 
         match decode(&saved) {
-            Ok(pairing) => {
-                self.with_id(vault.as_ref(), pairing.filter(|each| each.token.is_some()))
-            }
+            Ok(pairing) => Ok(pairing.filter(|each| each.token.is_some())),
             Err(error) => {
                 vault.clear().map_err(storage)?;
                 tracing::warn!(class = error.class(), "wiped an unreadable pairing");

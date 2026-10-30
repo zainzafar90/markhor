@@ -96,10 +96,17 @@ impl Session {
                 .clear()
                 .or_else(|_| vault.save(encode(None).unwrap_or_default()))
         });
+        let caches = self.wipe_caches(epoch);
+
+        wiped.map_err(storage_error)?;
+
+        caches
+    }
+
+    pub(crate) fn wipe_caches(&self, epoch: u64) -> Result<(), CoreError> {
         let cache = self.cache.clear(epoch);
         let chats = self.chat_cache.clear(epoch);
 
-        wiped.map_err(storage_error)?;
         chats?;
 
         cache

@@ -114,9 +114,8 @@ async fn a_record_that_changed_during_the_discard_keeps_its_row_and_delivers_on(
         /* the user taps Retry while the abandon is in flight */
         let session = hook.get().unwrap();
         let id = request.path.split('/').nth_back(1).unwrap().to_owned();
-        let pairing = session.lock().pairing.as_ref().unwrap().pairing_id.clone();
 
-        assert!(session.outbox.retry(&id, &pairing).unwrap());
+        assert!(session.outbox.retry(&id).unwrap());
         ok(ABANDONED)
     });
 

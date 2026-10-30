@@ -82,12 +82,9 @@ async fn a_reopened_chat_shows_deliver_as_sending_and_held_as_not_confirmed() {
     let held_id = held_send(&rig, "held").await;
     let waiting = command("waiting");
     let waiting_id = waiting.command_id;
-    let item = rig.ctx.stored(waiting).unwrap();
+    let (item, generation) = rig.ctx.stored(waiting).unwrap();
 
-    rig.session
-        .outbox
-        .add(item, rig.session.outbox.generation())
-        .unwrap();
+    rig.session.outbox.add(item, generation).unwrap();
 
     let reopened =
         crate::chat::chat_open::open(rig.session.clone(), crate::chat::chat_delivery_kit::CHAT)

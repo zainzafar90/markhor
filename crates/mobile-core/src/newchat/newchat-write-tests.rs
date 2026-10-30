@@ -107,16 +107,12 @@ async fn a_restored_sheet_sees_the_create_under_way_and_waits_for_it() {
     let first = rig_in(tempfile::tempdir().unwrap(), |_, _| down());
     let pairing = pairing_id(&first);
     let facts = first.session.pairing_facts().unwrap();
-    let gen_ = first.session.outbox.generation();
     let ids = (
         markhor_contract::ids::ConversationId::new_v7(),
         markhor_contract::ids::CommandId::new_v7(),
     );
 
-    first
-        .session
-        .save_intent(&input(), ids, &facts, gen_)
-        .unwrap();
+    first.session.save_intent(&input(), ids, &facts).unwrap();
     first.session.outbox.end_attempt(&ids.1.to_string());
 
     let Rig { _dir, session, .. } = first;

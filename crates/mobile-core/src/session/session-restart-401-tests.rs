@@ -131,3 +131,37 @@ async fn a_restart_never_adopts_a_token_whose_wipe_is_still_owed() {
     assert!(!holds_token(&vault));
     assert!(!dir.path().join("wipe-owed.json").exists());
 }
+
+/* nothing can be written: the record reloads after a kill, and the next 401 wipes it again */
+#[tokio::test(flavor = "multi_thread")]
+async fn a_401_when_every_write_fails_is_repeated_by_the_next_401_after_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let vault = Arc::new(Vault::default());
+    let session = paired(dir.path(), &vault);
+    let epoch = session.lock().epoch;
+
+    vault.clear_fails.store(true, Ordering::SeqCst);
+    vault.save_fails.store(true, Ordering::SeqCst);
+    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o555)).unwrap();
+
+    assert!(session.unpaired_if(epoch));
+    assert!(
+        session.load_pairing().is_err(),
+        "this process never reloads it"
+    );
+    assert!(holds_token(&vault), "the vault could not be touched");
+
+    std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
+    vault.clear_fails.store(false, Ordering::SeqCst);
+    vault.save_fails.store(false, Ordering::SeqCst);
+
+    let restarted = start(dir.path(), &vault);
+    let reloaded = restarted.load_pairing().unwrap().unwrap();
+
+    restarted.lock().pairing = Some(reloaded);
+
+    let again = restarted.lock().epoch;
+
+    assert!(restarted.unpaired_if(again));
+    assert!(!holds_token(&vault), "the second 401 removed it");
+}

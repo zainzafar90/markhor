@@ -8,14 +8,12 @@ use crate::ffi::ffi_records_ask::{QuestionChoice, QuestionItem};
 use crate::ffi::ffi_records_chat::{AttachmentView, RunEndKind, SendState};
 use crate::wire::wire_redact::without_secrets;
 
-/* bound: an older build already replaced this command */
-pub fn send_state(status: CommandStatus, bound: bool) -> SendState {
+pub fn send_state(status: CommandStatus) -> SendState {
     match status {
         CommandStatus::Queued => SendState::Queued,
         CommandStatus::Steering => SendState::Steering,
         CommandStatus::Failed => SendState::Failed,
         CommandStatus::Interrupted => SendState::Interrupted,
-        CommandStatus::DispatchUnknown if bound => SendState::UnknownReplaced,
         CommandStatus::DispatchUnknown => SendState::DispatchUnknown,
         CommandStatus::Cancelled => SendState::Cancelled,
         _ => SendState::Sent,
@@ -93,22 +91,15 @@ mod tests {
 
     #[test]
     fn a_cancelled_message_keeps_a_row_marked_cancelled() {
-        assert_eq!(
-            send_state(CommandStatus::Cancelled, false),
-            SendState::Cancelled
-        );
-        assert_eq!(send_state(CommandStatus::Completed, false), SendState::Sent);
+        assert_eq!(send_state(CommandStatus::Cancelled), SendState::Cancelled);
+        assert_eq!(send_state(CommandStatus::Completed), SendState::Sent);
     }
 
     #[test]
-    fn interrupted_and_replaced_commands_have_their_own_states() {
+    fn an_interrupted_command_has_its_own_state() {
         assert_eq!(
-            send_state(CommandStatus::Interrupted, false),
+            send_state(CommandStatus::Interrupted),
             SendState::Interrupted
-        );
-        assert_eq!(
-            send_state(CommandStatus::DispatchUnknown, true),
-            SendState::UnknownReplaced
         );
     }
 }

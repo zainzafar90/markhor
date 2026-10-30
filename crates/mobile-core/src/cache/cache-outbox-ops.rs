@@ -65,13 +65,13 @@ impl OutboxStore {
         Ok(true)
     }
 
-    /* the server holds these now, so the phone stops keeping them; bindings stay */
+    /* the server holds these now, so the phone stops keeping them */
     pub fn remove_seen(&self, seen: &[String]) -> Result<(), CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
         let before = next.len();
 
-        next.retain(|each| each.replaced_by.is_some() || !seen.contains(&each.id()));
+        next.retain(|each| !seen.contains(&each.id()));
 
         if next.len() == before {
             return Ok(());
@@ -82,12 +82,12 @@ impl OutboxStore {
 
     /* Deliver to Held, for the attempt that gave up or for the user's Stop */
     pub fn hold(&self, id: &str, attempt: Option<u64>) -> Result<bool, CoreError> {
-        self.move_phase(id, Phase::Deliver, attempt, Phase::Held, None)
+        self.move_phase(id, Phase::Deliver, attempt, Phase::Held)
     }
 
     /* Held to Deliver under a new token; a record already delivering stays so */
-    pub fn retry(&self, id: &str, pairing_id: &str) -> Result<bool, CoreError> {
-        if self.move_phase(id, Phase::Held, None, Phase::Deliver, Some(pairing_id))? {
+    pub fn retry(&self, id: &str) -> Result<bool, CoreError> {
+        if self.move_phase(id, Phase::Held, None, Phase::Deliver)? {
             return Ok(true);
         }
 
@@ -121,7 +121,6 @@ impl OutboxStore {
         from: Phase,
         attempt: Option<u64>,
         to: Phase,
-        stamp: Option<&str>,
     ) -> Result<bool, CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
@@ -134,11 +133,6 @@ impl OutboxStore {
 
         found.phase = to;
         found.stalled = false;
-
-        /* the user's retry adopts a record from before pairing ids */
-        if let Some(pairing_id) = stamp.filter(|_| found.pairing_id.is_empty()) {
-            found.pairing_id = pairing_id.to_owned();
-        }
 
         if to == Phase::Deliver {
             found.attempt = fresh;

@@ -29,7 +29,7 @@ import local.markhor.mobile.design.ZText
 fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
     val colors = Design.colors
     val shape = RoundedCornerShape(Design.radii.card.dp)
-    val failed = body.state in listOf(SendState.FAILED, SendState.INTERRUPTED, SendState.UNCONFIRMED, SendState.DISPATCH_UNKNOWN, SendState.UNKNOWN_REPLACED)
+    val failed = body.state in listOf(SendState.FAILED, SendState.INTERRUPTED, SendState.UNCONFIRMED, SendState.DISPATCH_UNKNOWN)
     val limit = (LocalConfiguration.current.screenWidthDp * 0.85f).dp
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -69,7 +69,7 @@ fun sendStateWord(state: SendState): Pair<String, (local.markhor.mobile.design.D
     SendState.FAILED -> "Run failed" to { it.failed }
     SendState.UNCONFIRMED -> "Not confirmed" to { it.needsYou }
     SendState.CHECKING -> "Checking…" to { it.muted }
-    SendState.DISPATCH_UNKNOWN, SendState.UNKNOWN_REPLACED -> "May have run" to { it.needsYou }
+    SendState.DISPATCH_UNKNOWN -> "May have run" to { it.needsYou }
     SendState.INTERRUPTED -> "Run interrupted" to { it.failed }
     SendState.CANCELLED -> "Cancelled" to { it.muted }
     SendState.SENT -> null
