@@ -2,7 +2,7 @@ import type { HeroArt } from "../hero-figure.tsx";
 import { silhouetteOf } from "../hero-node.ts";
 import { rigOf } from "../hero-parts.ts";
 import { chassis, chassisPlan, dockPoints, socketX } from "./dock-chassis.ts";
-import { lampLabel, type DockEntry } from "./dock-lamp.ts";
+import { lampLabel, withEmptySockets, type DockEntry } from "./dock-lamp.ts";
 import { socket } from "./dock-socket.ts";
 
 const AZIMUTH = 90;
@@ -19,11 +19,12 @@ export function dockView(count: number): { w: number; h: number } {
 }
 
 export function dockArt(entries: readonly DockEntry[]): HeroArt {
-  const count = entries.length;
+  const sockets = withEmptySockets(entries);
+  const count = sockets.length;
   const view = dockView(count);
   const { P } = rigOf(dockPoints(count), view, AZIMUTH, PAD);
   const base = chassis(count, P);
-  const parts = entries.map((entry, i) => socket(entry, socketX(i, count), P));
+  const parts = sockets.map((entry, i) => socket(entry, socketX(i, count), P));
   const status = entries.map((entry) => lampLabel(entry.label, entry.lamp));
 
   return {

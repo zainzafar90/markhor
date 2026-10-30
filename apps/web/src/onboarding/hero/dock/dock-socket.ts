@@ -98,7 +98,7 @@ function token(
     nodes: [
       solidNode(solid, { tone: "mid" }),
       lineNode(ring({ cx: x, cy: 0, radius: 12 }, TOKEN_TOP + lift, P, 36), "faint"),
-      markNode(agent, x, lift, P),
+      ...(agent === "" ? [] : [markNode(agent, x, lift, P)]),
     ],
   };
 }

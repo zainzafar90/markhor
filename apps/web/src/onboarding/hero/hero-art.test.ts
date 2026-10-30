@@ -56,16 +56,14 @@ test("a configured ACP agent is seated with a dark lamp", () => {
   assert.match(text(art.over ?? []), /"data-lamp":"off"/);
 });
 
-test("the dock draws 1, 4 and 9 keys, wider as keys are added", () => {
-  const widths = [1, 4, 9].map((n) => {
-    const art = dockArt(entries(...Array.from({ length: n }, () => "ready" as const)));
+test("the dock keeps one size, and spare sockets show no mark", () => {
+  const few = dockArt(entries("ready"));
+  const many = dockArt(entries(...Array.from({ length: 9 }, () => "ready" as const)));
 
-    assertDrawn(art, 20);
-
-    return art.view.w;
-  });
-
-  assert.ok((widths[0] ?? 0) < (widths[1] ?? 0) && (widths[1] ?? 0) < (widths[2] ?? 0));
+  assert.deepEqual(few.view, many.view);
+  assert.ok(!text(few.body).includes('data-agent=""'));
+  assert.ok(text(few.body).includes("is ready") || few.label.includes("is ready"));
+  assert.ok(!few.label.includes(" is not available"));
 });
 
 test("the camera maps the origin to the centre and nearer points sort later", () => {

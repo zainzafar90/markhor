@@ -9,6 +9,17 @@ export type DockEntry = { key: string; label: string; lamp: LampState };
 
 const RANK: Record<LampState, number> = { off: 0, idle: 1, "signed-out": 2, update: 3, ready: 4 };
 
+export const DOCK_SOCKETS = 10;
+
+const EMPTY_SOCKET: DockEntry = { key: "", label: "", lamp: "off" };
+
+/* one size for everyone; spare sockets stay dark */
+export function withEmptySockets(entries: readonly DockEntry[]): readonly DockEntry[] {
+  const spare = Math.max(DOCK_SOCKETS - entries.length, 0);
+
+  return [...entries, ...Array.from({ length: spare }, () => EMPTY_SOCKET)];
+}
+
 /* shown until a scan answers, so the dock is never empty */
 const WAITING: readonly DockEntry[] = (["claude", "codex", "opencode", "pi"] as const).map(
   (harness) => ({ key: harness, label: HARNESS_LABEL[harness], lamp: "off" }),
