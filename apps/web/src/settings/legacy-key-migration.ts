@@ -1,69 +1,91 @@
+import { isDraftKey, markhorKeyFor } from "./legacy-key-names.ts";
+
+export { markhorKeyFor } from "./legacy-key-names.ts";
+
 export type MigrationStorage = Pick<
   Storage,
   "length" | "key" | "getItem" | "setItem" | "removeItem"
 >;
 
-export type MigrationResult = { moved: number; failed: number };
+export type MigrationResult = { moved: number; failed: number; kept: number };
 
-/* versioned records and unsent text keep their zenro name */
-const KEPT = /^zenro\.(?:[a-z][a-z-]*\.)*v\d|^zenro\.resend-unsent:/;
-const OLD_PREFIX = /^zenro(?=[.-])/;
-
-export function markhorKeyFor(key: string): string | null {
-  if (!OLD_PREFIX.test(key) || KEPT.test(key)) {
-    return null;
+/* both texts survive: old first, new after, nothing twice */
+export function mergeDrafts(oldText: string, newText: string): string {
+  if (newText.includes(oldText)) {
+    return newText;
   }
 
-  return key.replace(OLD_PREFIX, "markhor");
+  return oldText.includes(newText) ? oldText : `${oldText}\n\n${newText}`;
 }
 
-function moveKey(storage: MigrationStorage, oldKey: string, newKey: string): boolean {
+function writeVerified(storage: MigrationStorage, key: string, value: string): boolean {
+  storage.setItem(key, value);
+
+  return storage.getItem(key) === value;
+}
+
+type Outcome = "moved" | "kept" | "failed";
+
+function moveKey(storage: MigrationStorage, oldKey: string, newKey: string): Outcome {
   const value = storage.getItem(oldKey);
 
   if (value === null) {
-    return true;
+    return "moved";
   }
 
-  if (storage.getItem(newKey) === null) {
-    storage.setItem(newKey, value);
+  const current = storage.getItem(newKey);
 
-    if (storage.getItem(newKey) !== value) {
-      return false;
+  if (current === null) {
+    if (!writeVerified(storage, newKey, value)) {
+      return "failed";
+    }
+  } else if (current !== value) {
+    if (!isDraftKey(newKey)) {
+      return "kept";
+    }
+
+    if (!writeVerified(storage, newKey, mergeDrafts(value, current))) {
+      return "failed";
     }
   }
 
   storage.removeItem(oldKey);
 
-  return true;
+  return "moved";
 }
 
-/* copies each old key to its new name, then removes the old one */
-export function migrateLegacyKeys(storage: MigrationStorage): MigrationResult {
-  const oldKeys: string[] = [];
+function oldKeysIn(storage: MigrationStorage): string[] {
+  const keys: string[] = [];
 
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index);
 
     if (key !== null && markhorKeyFor(key) !== null) {
-      oldKeys.push(key);
+      keys.push(key);
     }
   }
 
-  const result = { moved: 0, failed: 0 };
+  return keys;
+}
 
-  for (const oldKey of oldKeys) {
-    const newKey = markhorKeyFor(oldKey);
+function outcomeOf(storage: MigrationStorage, oldKey: string): Outcome {
+  const newKey = markhorKeyFor(oldKey);
 
-    try {
-      if (newKey !== null && moveKey(storage, oldKey, newKey)) {
-        result.moved += 1;
-        continue;
-      }
-    } catch (error) {
-      console.warn("markhor: could not move an old setting", oldKey, error);
-    }
+  try {
+    return newKey === null ? "failed" : moveKey(storage, oldKey, newKey);
+  } catch (error) {
+    console.warn("markhor: could not move an old setting", oldKey, error);
 
-    result.failed += 1;
+    return "failed";
+  }
+}
+
+/* copies each old key to its new name; an old value that differs stays */
+export function migrateLegacyKeys(storage: MigrationStorage): MigrationResult {
+  const result = { moved: 0, failed: 0, kept: 0 };
+
+  for (const oldKey of oldKeysIn(storage)) {
+    result[outcomeOf(storage, oldKey)] += 1;
   }
 
   return result;
