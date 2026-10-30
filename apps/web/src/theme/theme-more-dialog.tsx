@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ThemeList } from "./theme-list.tsx";
@@ -10,6 +10,14 @@ export function ThemeMoreDialog(props: { onClose(): void }): ReactElement {
   const searchId = useId();
   const state = useThemeState();
   const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+
+  /* the dialog opens after this mounts, so focus waits a frame */
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => search.current?.focus());
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <ModalDialog title="More themes" onClose={props.onClose}>
@@ -17,13 +25,13 @@ export function ThemeMoreDialog(props: { onClose(): void }): ReactElement {
         Search themes
       </label>
       <input
+        ref={search}
         id={searchId}
         type="search"
         className="settings-input theme-search"
         placeholder="Search themes"
         autoComplete="off"
         spellCheck={false}
-        autoFocus
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />

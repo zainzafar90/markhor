@@ -34,6 +34,7 @@ export function DeckToolbar(props: {
   shelfCount: number;
   options: readonly ProjectPick[];
   pick: ProjectPick | null;
+  target: ProjectPick | null;
   onView(view: DeckViewKind): void;
   onPick(pick: ProjectPick | null): void;
   onSearch(): void;
@@ -58,7 +59,12 @@ export function DeckToolbar(props: {
           onClick={() => props.onView("shelf")}
         />
       </div>
-      <DeckFilterButton options={props.options} pick={props.pick} onPick={props.onPick} />
+      <DeckFilterButton
+        options={props.options}
+        pick={props.pick}
+        target={props.target}
+        onPick={props.onPick}
+      />
       <Tooltip label="Search" keycap={palette?.cap}>
         <button
           type="button"

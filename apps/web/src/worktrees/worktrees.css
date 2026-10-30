@@ -39,6 +39,14 @@
   gap: var(--space-1);
 }
 
+.worktree-item :is(.badge, .state-pill) {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .worktree-item .panel-path {
   margin: 0;
   color: var(--text-muted);

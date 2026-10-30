@@ -8,7 +8,13 @@ import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckList } from "./deck-list.tsx";
-import { inProject, projectOptions, type ProjectPick } from "./deck-project-pick.ts";
+import {
+  inProject,
+  projectOfChat,
+  projectOptions,
+  projectTarget,
+  type ProjectPick,
+} from "./deck-project-pick.ts";
 import { DeckShelf } from "./deck-shelf.tsx";
 import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
 import { useDeckPeek } from "./use-deck-peek.ts";
@@ -30,6 +36,8 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const [pick, setPick] = useState<ProjectPick | null>(null);
   const { cards, shelf } = state.deck;
   const options = projectOptions(state.rows);
+  const openRow = state.rows.find((row) => row.id === actions.selected);
+  const target = projectTarget(options, pick, projectOfChat(options, openRow));
   const peek = useDeckPeek();
   const keys = useMetaHint();
   const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
@@ -47,6 +55,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
         shelfCount={shelf.length}
         options={options}
         pick={pick}
+        target={target}
         onView={setView}
         onPick={setPick}
         onSearch={sidebar.onSearch}

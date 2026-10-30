@@ -4,7 +4,7 @@ import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { Menu } from "../ui/menu.tsx";
 import { DeckFilterIcon } from "./deck-icons.tsx";
-import { projectTarget, type ProjectPick } from "./deck-project-pick.ts";
+import type { ProjectPick } from "./deck-project-pick.ts";
 
 function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
   return left?.projectId === right.projectId && left.envKey === right.envKey;
@@ -12,7 +12,7 @@ function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
 
 type Actions = ReturnType<typeof useSidebarActions>;
 
-/* acts on the picked project, or the only one; else asks for a pick */
+/* acts on the target project; with none it asks for a pick */
 function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[] {
   const hint = target === null ? "Pick a project" : undefined;
 
@@ -39,6 +39,8 @@ function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[
 export function DeckFilterButton(props: {
   options: readonly ProjectPick[];
   pick: ProjectPick | null;
+  /* what Project settings and New worktree chat act on */
+  target: ProjectPick | null;
   onPick(pick: ProjectPick | null): void;
 }): ReactElement | null {
   const [open, setOpen] = useState(false);
@@ -62,7 +64,7 @@ export function DeckFilterButton(props: {
       checked: sameProject(props.pick, option),
       run: () => props.onPick(option),
     })),
-    ...projectActions(projectTarget(props.options, props.pick), actions),
+    ...projectActions(props.target, actions),
   ];
 
   return (
