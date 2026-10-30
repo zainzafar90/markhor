@@ -48,7 +48,7 @@ export function OnboardingLook(): ReactElement {
         label="Theme"
         options={grid}
         chosen={chosenIndex(options, choiceKey(state.choice))}
-        columns={4}
+        columns={5}
         onPick={(index) => {
           const pick = options[index];
 
