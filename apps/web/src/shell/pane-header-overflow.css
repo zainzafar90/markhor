@@ -40,7 +40,8 @@
   animation: header-menu-in var(--motion-in) var(--ease-float);
 }
 
-.header-overflow[data-narrow] .header-action-list .icon-button {
+.header-overflow[data-narrow] .header-action-list > .icon-button,
+.header-overflow[data-narrow] .header-action-list > .tip-host > .icon-button {
   display: flex;
   justify-content: flex-start;
   gap: 10px;
@@ -50,7 +51,8 @@
   white-space: nowrap;
 }
 
-.header-overflow[data-narrow] .header-action-list .icon-button::after {
+.header-overflow[data-narrow] .header-action-list > .icon-button::after,
+.header-overflow[data-narrow] .header-action-list > .tip-host > .icon-button::after {
   content: attr(aria-label);
 }
 
