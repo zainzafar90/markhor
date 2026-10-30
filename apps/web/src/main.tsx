@@ -1,4 +1,3 @@
-import "./settings/markhor-key-repair-run.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

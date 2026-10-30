@@ -5,8 +5,11 @@
 # rules, so this never deletes anything.
 set -euo pipefail
 
+if [[ -z "${MARKHOR_DATA_DIR:-}" ]]; then
+  MARKHOR_DATA_DIR="$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$HOME/.config/markhor/markhor.env" 2>/dev/null | tail -n1 || true)"
+fi
 data_dir="${MARKHOR_DATA_DIR:-$HOME/.markhor}"
-[[ -n "${MARKHOR_DATA_DIR:-}" || -d "$data_dir" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
+[[ -n "$MARKHOR_DATA_DIR" || ! -d "$HOME/.zenro" ]] || data_dir="$HOME/.zenro"
 config="${MARKHOR_OFFSITE_CONFIG:-${ZENRO_OFFSITE_CONFIG:-}}"
 if [[ -z "$config" ]]; then
   config="$HOME/.config/markhor/offsite.env"

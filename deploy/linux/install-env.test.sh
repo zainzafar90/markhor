@@ -23,8 +23,15 @@ new_sandbox() {
   printf '#!/bin/sh\necho "pair $*"\n' > "$tmp/repo/target/release/markhor"
   chmod +x "$tmp/repo/target/release/markhor"
   stub uname 'echo Linux'
-  stub systemctl 'case "$*" in *is-active*) exit "${OLD_UNIT_ACTIVE:-1}" ;; esac
+  stub systemctl 'for unit; do :; done
+case "$*" in
+  *is-active*) [ "$unit" = markhor.service ] && exit "${NEW_INACTIVE:-0}"
+    case " ${ACTIVE_UNITS:-} " in *" $unit "*) exit 0 ;; esac; exit 1 ;;
+  *is-enabled*) case " ${ENABLED_UNITS:-} " in *" $unit "*) exit 0 ;; esac; exit 1 ;;
+esac
 echo "systemctl $*" >> "$LOG"'
+  stub curl 'echo "${CURL_CODE:-200}"'
+  stub sleep 'exit 0'
   stub loginctl 'echo Linger=yes'
   stub tailscale 'echo "tailscale $*" >> "$LOG"
 case "$1 $2" in
@@ -84,10 +91,28 @@ check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/markhor ]"
 check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
 PATH="$original_path"
 
+for unit in zenro.service zenro-backup.service zenro-backup.timer; do
+  new_sandbox
+  ACTIVE_UNITS="$unit" install_run && status=0 || status=$?
+  check "a running $unit stops the install" "[ $status -ne 0 ] && grep -q '$unit is still running' $tmp/out"
+  check "that refusal touches no unit" "! grep -q systemctl $LOG"
+  PATH="$original_path"
+
+  new_sandbox
+  ENABLED_UNITS="$unit" install_run && status=0 || status=$?
+  check "an enabled $unit stops the install" "[ $status -ne 0 ] && grep -q '$unit is still enabled' $tmp/out"
+  check "that refusal installs nothing" "! grep -q systemctl $LOG && [ ! -e $HOME/.local/bin/markhor ]"
+  PATH="$original_path"
+done
+
 new_sandbox
-OLD_UNIT_ACTIVE=0 install_run && status=0 || status=$?
-check "a running zenro.service stops the install" "[ $status -ne 0 ] && grep -q 'zenro.service is still running' $tmp/out"
-check "that refusal touches no unit" "! grep -q systemctl $LOG"
+CURL_CODE=000 install_run && status=0 || status=$?
+check "a server that does not answer fails the install" "[ $status -ne 0 ] && grep -q 'Markhor did not start' $tmp/out && ! grep -q 'is running' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+NEW_INACTIVE=3 install_run && status=0 || status=$?
+check "an inactive service fails the install even if the port answers" "[ $status -ne 0 ] && grep -q 'Markhor did not start' $tmp/out"
 PATH="$original_path"
 
 new_sandbox

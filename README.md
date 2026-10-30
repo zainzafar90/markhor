@@ -59,8 +59,8 @@ The install restarts Markhor, so running turns end. Check it took: `~/.local/bin
 
 ## Devices
 
-Every paired phone, browser or hub is a device. Commands use the data folder the server uses (`~/.markhor`, or
-`~/.zenro` until it is renamed); pass `--data-dir` only for a different one (on the Mac, the binary is
+Every paired phone, browser or hub is a device. Commands use `~/.zenro` when it exists, else `~/.markhor`, unless
+`MARKHOR_DATA_DIR` is set (the installers write it for the service); pass `--data-dir` only for a different one (on the Mac, the binary is
 `~/.local/bin/markhor`).
 
 | Task | Command |
