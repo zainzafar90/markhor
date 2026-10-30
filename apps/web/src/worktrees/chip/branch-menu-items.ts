@@ -1,7 +1,6 @@
 import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
 import type { MenuItem } from "../../ui/menu.tsx";
 import type { WorktreeDialog } from "../actions/worktree-dialogs.tsx";
-import { OPEN_FOLDER_HINT } from "../actions/worktree-folder.ts";
 
 export type BranchMenuInputs = {
   branch: string;
@@ -46,14 +45,13 @@ export function branchMenuItems(inputs: BranchMenuInputs): MenuItem[] {
   const folder: MenuItem = {
     id: "open-folder",
     label: "Open folder",
-    hint: inputs.folderOpenable ? undefined : OPEN_FOLDER_HINT,
-    disabled: !inputs.folderOpenable,
     run: inputs.onOpenFolder,
   };
   const copy: MenuItem = { id: "copy", label: "Copy branch name", run: inputs.onCopy };
+  const shown = inputs.folderOpenable ? [copy, folder] : [copy];
 
   if (worktree?.kind === "folder") {
-    return [copy, folder, ...worktreeItems(inputs, worktree)];
+    return [...shown, ...worktreeItems(inputs, worktree)];
   }
 
   const out: MenuItem[] = inputs.inProject
@@ -66,5 +64,5 @@ export function branchMenuItems(inputs: BranchMenuInputs): MenuItem[] {
       ]
     : [];
 
-  return [copy, folder, ...out];
+  return [...shown, ...out];
 }
