@@ -8,11 +8,10 @@ import { resendUnsent } from "./resend-unsent.ts";
 export function resendSendDeps(
   session: Pick<AppSession, "outbox" | "sync">,
   store: TranscriptStore,
-  retryOf?: string,
 ) {
   return {
     unsent: resendUnsent,
-    send: (body: string, commandId: string): ChatSendResult =>
+    send: (body: string, commandId: string, retryOf?: string): ChatSendResult =>
       sendChatMessage(
         session,
         store,

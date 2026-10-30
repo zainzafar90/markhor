@@ -41,6 +41,28 @@ async fn a_late_401_for_an_old_credential_wipes_nothing_and_the_current_one_does
     assert_eq!(vault.token(), None);
 }
 
+#[tokio::test]
+async fn a_claim_that_found_an_older_credential_leaves_the_newer_pairing_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let paired = old_pairing();
+    let vault = Gate::holding(&paired);
+    let slow = session_with(&vault, &dir, Some(paired.clone()));
+    let quick = session_with(&vault, &dir, Some(paired));
+    let (seen, found) = (slow.lock().epoch, slow.vault_credential());
+    let (next, http) = fresh_pairing();
+
+    quick.adopt(&next, http).unwrap();
+
+    let newer = quick.vault_credential();
+    let (late, http) = fresh_pairing();
+
+    assert!(
+        slow.adopt_from(&late, http, seen, found.as_deref())
+            .is_err()
+    );
+    assert_eq!(quick.vault_credential(), newer);
+}
+
 struct Busy;
 
 impl CredentialVault for Busy {

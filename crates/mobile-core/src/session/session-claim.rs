@@ -46,16 +46,18 @@ impl Session {
         http: HttpTransport,
     ) -> Result<(), CoreError> {
         let seen = self.lock().epoch;
+        let found = self.vault_credential();
 
-        self.adopt_from(pairing, http, seen)
+        self.adopt_from(pairing, http, seen, found.as_deref())
     }
 
-    /* seen: epoch read before the request */
+    /* seen and found: read before the request */
     pub(crate) fn adopt_from(
         self: &Arc<Self>,
         pairing: &Pairing,
         http: HttpTransport,
         seen: u64,
+        found: Option<&str>,
     ) -> Result<(), CoreError> {
         let vault = self
             .vault
@@ -72,7 +74,7 @@ impl Session {
             .map(|each| each.pairing_id.clone());
         let pairing = &kept_id(pairing, earlier.as_deref().filter(|_| keep));
 
-        if !self.generation_is(seen) {
+        if !self.generation_is(seen) || self.vault_credential().as_deref() != found {
             tracing::info!(class = "stale_generation", "a stale claim was ignored");
 
             return Err(stale_pairing());
@@ -142,6 +144,7 @@ impl Session {
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
         let seen = self.lock().epoch;
+        let found = self.vault_credential();
         let token = claim(&target, &client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
@@ -149,7 +152,7 @@ impl Session {
         let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
         let session = Arc::clone(self);
         let adopted = self
-            .blocking(move || session.adopt_from(&pairing, http, seen))
+            .blocking(move || session.adopt_from(&pairing, http, seen, found.as_deref()))
             .await
             .map_err(|error| scrub_all(error, &secrets, &[&token]));
 

@@ -149,7 +149,9 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       const earlier = list(chat).find((each) => each.id === id) ?? null;
       const sendId = keptSendId(earlier, shown, text);
 
-      const kept = { text, rewind: null, retryOf: earlier?.retryOf };
+      /* edited words are a new send, not the retry */
+      const retryOf = sendId === earlier?.sendId ? earlier?.retryOf : undefined;
+      const kept = { text, rewind: null, retryOf };
 
       return write(chat, { ...newRecord(kept, sendId), id: earlier?.id ?? id });
     },

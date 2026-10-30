@@ -44,6 +44,13 @@ impl Session {
         self.saved_pairing_id().is_some_and(|saved| saved == id)
     }
 
+    pub(crate) fn vault_credential(&self) -> Option<String> {
+        match self.held() {
+            Some(Held::Saved(saved)) => Some(saved.credential_id),
+            _ => None,
+        }
+    }
+
     /* pairing lock; wipe only on credential match */
     pub(crate) fn may_wipe_after_401(&self) -> bool {
         let ours = self

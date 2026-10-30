@@ -45,7 +45,7 @@ export function useResend(
   const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
 
   function finish(text: string, id: string): ResendOutcome {
-    return finishResend(resendSendDeps(session, store, retryOf.current), chat, id, text);
+    return finishResend(resendSendDeps(session, store), chat, id, text);
   }
 
   async function start(text: string | null): Promise<void> {
