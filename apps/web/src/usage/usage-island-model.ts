@@ -46,7 +46,7 @@ function limitsOf(agent: AgentLimits, now: number): { limits: IslandLimit[]; obs
   return { limits, observedAt: view.observedAt };
 }
 
-/* null: no agent has a reading, so the island is not shown */
+/* null: no agent reading, so island is hidden */
 export function islandView(agents: readonly AgentLimits[], now: number): IslandView | null {
   const read = agents.map((agent) => limitsOf(agent, now));
   const firsts = read.flatMap((each) => each.limits.slice(0, 1));

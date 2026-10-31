@@ -30,7 +30,7 @@ function useDismiss(open: boolean, close: () => void, root: RefObject<HTMLElemen
         return;
       }
 
-      /* capture first, or the composer's esc stops the run */
+      /* capture first or composer esc stops the run */
       event.preventDefault();
       close();
     };

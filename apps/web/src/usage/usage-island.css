@@ -1,4 +1,3 @@
-/* the pill is quiet text in the deck footer */
 .usage-island {
   flex: none;
 }
@@ -22,7 +21,7 @@
   color: var(--text);
 }
 
-/* colours are fixed: the card looks the same in every theme */
+/* colours fixed: same card in every theme */
 .island-mono {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
