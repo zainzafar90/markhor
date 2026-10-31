@@ -1,4 +1,6 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+
+import { CheckIcon } from "../art/icon.tsx";
 
 /* a side control: a star, or a glyph action */
 export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: string };
@@ -7,6 +9,7 @@ export type MenuRowItem = {
   id: string;
   label: string;
   run(): void;
+  icon?: ReactNode;
   hint?: string;
   danger?: boolean;
   disabled?: boolean;
@@ -50,8 +53,12 @@ export function MenuRow(props: {
       aria-disabled={item.disabled || undefined}
       onClick={(event) => props.onPick(event.shiftKey)}
     >
-      <span>{item.label}</span>
+      <span className="menu-item-label">
+        {item.icon}
+        <span>{item.label}</span>
+      </span>
       {item.hint && <span className="menu-hint">{item.hint}</span>}
+      {item.checked === true && <CheckIcon size={13} />}
     </button>
   );
 

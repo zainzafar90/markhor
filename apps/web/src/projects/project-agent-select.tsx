@@ -3,6 +3,7 @@ import { useId, useSyncExternalStore, type ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { SelectField, type SelectChoice } from "../ui/select-field.tsx";
 
 function asHarness(value: string): Harness | null {
@@ -32,7 +33,7 @@ export function ProjectAgentSelect(props: {
           },
         ]
       : []),
-    ...enabled.map((harness) => ({ value: harness, label: HARNESS_LABEL[harness] })),
+    ...enabled.map(harnessSelectChoice),
   ];
 
   return (

@@ -33,10 +33,15 @@
 .select-field svg {
   flex: none;
   color: var(--text-muted);
+}
+
+/* the caret is always the last icon */
+.select-field > svg:last-child {
   transform: rotate(90deg);
 }
 
 .select-field-value {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

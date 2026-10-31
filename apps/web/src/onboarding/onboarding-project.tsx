@@ -2,6 +2,7 @@ import { useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
+import { machineSelectChoices } from "../environments/machine-select-choices.tsx";
 import { FolderBrowser } from "../projects/folder-browser.tsx";
 import { useProjectSubmit } from "../projects/use-project-submit.ts";
 import { SelectField } from "../ui/select-field.tsx";
@@ -13,7 +14,7 @@ export type OnboardingProjectItem = {
   name: string;
 };
 
-function AddFolder(props: { session: AppSession; onDone(): void; onCancel(): void }): ReactElement {
+function AddFolder(props: { session: AppSession; onDone(): void }): ReactElement {
   const { session } = props;
   const { state, submit } = useProjectSubmit(session, props.onDone);
 
@@ -38,9 +39,6 @@ function AddFolder(props: { session: AppSession; onDone(): void; onCancel(): voi
           {state.message}
         </p>
       )}
-      <button type="button" className="button small" onClick={props.onCancel}>
-        Cancel
-      </button>
     </>
   );
 }
@@ -57,13 +55,7 @@ function MachinePick(props: { value: string; onChange(key: string): void }): Rea
         id={id}
         label="Runs on"
         value={props.value}
-        choices={sessions.map((each) => ({
-          value: each.environment.key,
-          label:
-            each.environment.label +
-            (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
-          disabled: statuses.get(each.environment.key) !== "online",
-        }))}
+        choices={machineSelectChoices(sessions, statuses)}
         onChange={props.onChange}
       />
     </div>
@@ -83,12 +75,7 @@ export function OnboardingAddFolder(props: { onDone(): void }): ReactElement | n
   return (
     <>
       {sessions.length > 1 && <MachinePick value={session.environment.key} onChange={setEnvKey} />}
-      <AddFolder
-        key={session.environment.key}
-        session={session}
-        onDone={props.onDone}
-        onCancel={props.onDone}
-      />
+      <AddFolder key={session.environment.key} session={session} onDone={props.onDone} />
     </>
   );
 }

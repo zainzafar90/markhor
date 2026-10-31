@@ -3,7 +3,7 @@ import { useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/account-contract.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import { accountFailure } from "./accounts-failure.ts";
@@ -73,10 +73,7 @@ export function AccountAddDialog(props: {
             id={ids.agent}
             label="Agent"
             value={form.harness}
-            choices={ACCOUNT_HARNESSES.map((harness) => ({
-              value: harness,
-              label: HARNESS_LABEL[harness],
-            }))}
+            choices={ACCOUNT_HARNESSES.map(harnessSelectChoice)}
             onChange={(value) => setForm({ ...form, harness: harnessOf(value) })}
           />
         </div>

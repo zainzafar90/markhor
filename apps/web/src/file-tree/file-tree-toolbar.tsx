@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactElement } from "react";
 
+import { FolderIcon } from "../art/icon.tsx";
 import type { RootId } from "../contract/folder-files-contract.ts";
 import { SelectField } from "../ui/select-field.tsx";
 import { FILTER_LIMIT, MAX_QUERY, type FilterResult } from "./file-tree-filter.ts";
@@ -28,6 +29,7 @@ export function FileTreeToolbar(props: {
   const options = props.roots.map((root) => ({
     value: root.id ?? CHAT_VALUE,
     label: root.readOnly ? `${root.label} (read-only)` : root.label,
+    icon: <FolderIcon size={15} />,
   }));
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {

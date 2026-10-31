@@ -1,9 +1,10 @@
 import { useId, useSyncExternalStore, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
+import { FolderIcon } from "../art/icon.tsx";
 import type { ConversationMode } from "../contract/conversation-contract.ts";
 import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import { ScheduleField, type FieldProps } from "./schedule-field.tsx";
@@ -85,8 +86,8 @@ function HarnessPicker(props: TargetProps): ReactElement {
         value={chosen ?? ""}
         choices={[
           { value: "", label: "Server default" },
-          ...(kept && chosen ? [{ value: chosen, label: HARNESS_LABEL[chosen] }] : []),
-          ...enabled.map((harness) => ({ value: harness, label: HARNESS_LABEL[harness] })),
+          ...(kept && chosen ? [harnessSelectChoice(chosen)] : []),
+          ...enabled.map(harnessSelectChoice),
         ]}
         onChange={(value) => props.onChange({ harness: asHarness(value) })}
       />
@@ -136,7 +137,11 @@ function NewChatFields(props: TargetProps): ReactElement {
             ...(missing
               ? [{ value: props.form.projectId, label: "A project that isn't loaded" }]
               : []),
-            ...items.map((project) => ({ value: project.project_id, label: project.name })),
+            ...items.map((project) => ({
+              value: project.project_id,
+              label: project.name,
+              icon: <FolderIcon size={15} />,
+            })),
           ]}
           onChange={(value) => props.onChange({ projectId: value })}
           invalid={Boolean(error)}

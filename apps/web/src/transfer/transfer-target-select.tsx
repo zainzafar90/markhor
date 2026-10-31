@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { MachineIcon } from "../art/icon.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import type { MoveEnv } from "./transfer-machines.ts";
 
@@ -28,7 +29,11 @@ export function TransferTargetSelect(props: {
         id={id}
         label="Move to"
         value={props.value}
-        choices={props.targets.map((target) => ({ value: target.key, label: target.label }))}
+        choices={props.targets.map((target) => ({
+          value: target.key,
+          label: target.label,
+          icon: <MachineIcon size={15} />,
+        }))}
         onChange={props.onChange}
       />
     </div>

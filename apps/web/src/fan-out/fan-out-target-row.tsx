@@ -1,10 +1,11 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
 import { effortLabel } from "../controls/agent-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { modelChoices } from "../models/model-choices.ts";
 import { SelectField } from "../ui/select-field.tsx";
 import { useModelList } from "../models/use-model-list.ts";
@@ -23,7 +24,7 @@ type RowProps = {
 function Select(props: {
   label: string;
   value: string;
-  options: readonly { id: string; label: string }[];
+  options: readonly { id: string; label: string; icon?: ReactNode }[];
   onChange(value: string): void;
 }): ReactElement {
   return (
@@ -32,7 +33,7 @@ function Select(props: {
         compact
         label={props.label}
         value={props.value}
-        choices={props.options.map((option) => ({ value: option.id, label: option.label }))}
+        choices={props.options.map((option) => ({ ...option, value: option.id }))}
         onChange={props.onChange}
       />
     </div>
@@ -60,7 +61,11 @@ export function FanOutTargetRow(props: RowProps): ReactElement {
         <Select
           label={`${props.label} agent`}
           value={target.harness}
-          options={harnesses.map((harness) => ({ id: harness, label: HARNESS_LABEL[harness] }))}
+          options={harnesses.map((harness) => ({
+            id: harness,
+            label: HARNESS_LABEL[harness],
+            icon: <HarnessMark harness={harness} label="" size={13} />,
+          }))}
           onChange={(value) => {
             const picked = harnesses.find((harness) => harness === value);
 

@@ -22,6 +22,7 @@ export function SelectField<T extends string>(props: {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const shown = shownLabel(props.choices, props.value);
+  const icon = props.choices.find((choice) => choice.value === props.value)?.icon;
   const items = choiceItems(props.choices, props.value, props.onChange).map((item) => ({
     ...item,
     run: () => {
@@ -54,6 +55,7 @@ export function SelectField<T extends string>(props: {
         onClick={() => setOpen(true)}
         onKeyDown={onKeyDown}
       >
+        {icon}
         <span className="select-field-value">{shown}</span>
         <CaretIcon size={11} />
       </button>

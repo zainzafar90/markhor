@@ -3,6 +3,7 @@ import { useId, useState, type ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
+import { machineSelectChoices } from "../environments/machine-select-choices.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { Segmented } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";
@@ -95,13 +96,7 @@ export function NewProjectDialog(props: {
             id={envId}
             label="Runs on"
             value={envKey}
-            choices={sessions.map((each) => ({
-              value: each.environment.key,
-              label:
-                each.environment.label +
-                (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
-              disabled: statuses.get(each.environment.key) !== "online",
-            }))}
+            choices={machineSelectChoices(sessions, statuses)}
             onChange={setEnvKey}
           />
         </div>

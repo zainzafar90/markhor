@@ -168,3 +168,12 @@ export function ShareIcon(props: { size?: number }): ReactElement {
     </Icon>
   );
 }
+
+export function MachineIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="4" y="5" width="16" height="11" rx="2" />
+      <path d="M2.5 19.5h19" />
+    </Icon>
+  );
+}

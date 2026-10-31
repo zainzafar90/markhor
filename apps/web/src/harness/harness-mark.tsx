@@ -60,10 +60,11 @@ export function HarnessMark(props: {
       strokeWidth={1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
-      role="img"
-      aria-label={label}
+      role={label === "" ? undefined : "img"}
+      aria-label={label === "" ? undefined : label}
+      aria-hidden={label === "" || undefined}
     >
-      <title>{label}</title>
+      {label !== "" && <title>{label}</title>}
       <MarkBody art={art} />
     </svg>
   );
