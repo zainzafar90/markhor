@@ -9,7 +9,7 @@ import {
 
 import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
 import type { SegmentOption } from "../../ui/segmented.tsx";
-import { stopAt } from "./model-picker-effort.ts";
+import { MAX_EFFORT, stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 
 /* a drag previews; the level saves on release */
@@ -83,6 +83,7 @@ export function ModelPickerEffort(props: {
         role="radiogroup"
         aria-label="Effort"
         data-dragging={drag !== null || undefined}
+        data-max={shown === MAX_EFFORT || undefined}
         style={style}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}

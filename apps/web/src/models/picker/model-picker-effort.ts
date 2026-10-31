@@ -25,6 +25,8 @@ export function effortOnTrigger(current: string): string | null {
   return current === DEFAULT_EFFORT ? null : effortName(current);
 }
 
+export const MAX_EFFORT = "max";
+
 const RANKS = ["minimal", "low", "medium", "high", "xhigh", "max"];
 
 /* matches --slider-inset: the thumb's centre at each end */

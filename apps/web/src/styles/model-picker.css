@@ -97,3 +97,35 @@ path.effort-gauge-lit {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* at max the needle fights the redline, then settles */
+.effort-gauge-needle {
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+}
+
+.effort-gauge[data-max] .effort-gauge-needle {
+  animation: effort-redline var(--motion-rumble) linear 10 alternate;
+}
+
+.model-picker-trigger:is(:hover, [aria-expanded="true"])
+  .effort-gauge[data-max]
+  .effort-gauge-needle {
+  animation-iteration-count: infinite;
+}
+
+@keyframes effort-redline {
+  from {
+    transform: rotate(-7deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effort-gauge[data-max] .effort-gauge-needle {
+    animation: none;
+  }
+}
