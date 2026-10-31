@@ -5,6 +5,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/account-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { SelectField } from "../ui/select-field.tsx";
 import { accountFailure } from "./accounts-failure.ts";
 import {
   addRequest,
@@ -68,17 +69,16 @@ export function AccountAddDialog(props: {
       >
         <div className="form-field">
           <label htmlFor={ids.agent}>Agent</label>
-          <select
+          <SelectField
             id={ids.agent}
+            label="Agent"
             value={form.harness}
-            onChange={(event) => setForm({ ...form, harness: harnessOf(event.target.value) })}
-          >
-            {ACCOUNT_HARNESSES.map((harness) => (
-              <option key={harness} value={harness}>
-                {HARNESS_LABEL[harness]}
-              </option>
-            ))}
-          </select>
+            choices={ACCOUNT_HARNESSES.map((harness) => ({
+              value: harness,
+              label: HARNESS_LABEL[harness],
+            }))}
+            onChange={(value) => setForm({ ...form, harness: harnessOf(value) })}
+          />
         </div>
         <div className="form-field">
           <label htmlFor={ids.label}>Name</label>

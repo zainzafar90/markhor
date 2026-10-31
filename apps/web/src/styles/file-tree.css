@@ -38,7 +38,6 @@
   padding: var(--space-2) var(--space-3);
 }
 
-.file-tree-root,
 .file-tree-filter {
   width: 100%;
 }

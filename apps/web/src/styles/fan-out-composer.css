@@ -55,13 +55,6 @@
 
 .fan-out-select {
   max-width: 11rem;
-  min-height: 28px;
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--text-xs);
 }
 
 .fan-out-because,

@@ -131,7 +131,6 @@ dialog::backdrop {
 }
 
 .form-field input,
-.form-field select,
 .pair-form input,
 .reference-item input {
   height: var(--control-height);

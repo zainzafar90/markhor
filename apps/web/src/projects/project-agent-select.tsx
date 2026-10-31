@@ -3,6 +3,7 @@ import { useId, useSyncExternalStore, type ReactElement } from "react";
 import type { AppSession } from "../app/app-session.ts";
 import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { SelectField, type SelectChoice } from "../ui/select-field.tsx";
 
 function asHarness(value: string): Harness | null {
   return HARNESSES.find((harness) => harness === value) ?? null;
@@ -22,26 +23,23 @@ export function ProjectAgentSelect(props: {
   );
   const enabled = environment?.harnesses ?? [];
   const first = enabled[0];
+  const choices: SelectChoice<string>[] = [
+    ...(props.allowDefault
+      ? [{ value: "", label: first ? `Server default (${HARNESS_LABEL[first]})` : "Server default" }]
+      : []),
+    ...enabled.map((harness) => ({ value: harness, label: HARNESS_LABEL[harness] })),
+  ];
 
   return (
     <div className="form-field">
       <label htmlFor={id}>Default agent</label>
-      <select
+      <SelectField
         id={id}
+        label="Default agent"
         value={props.value ?? ""}
-        onChange={(event) => props.onChange(asHarness(event.target.value))}
-      >
-        {props.allowDefault && (
-          <option value="">
-            {first ? `Server default (${HARNESS_LABEL[first]})` : "Server default"}
-          </option>
-        )}
-        {enabled.map((harness) => (
-          <option key={harness} value={harness}>
-            {HARNESS_LABEL[harness]}
-          </option>
-        ))}
-      </select>
+        choices={choices}
+        onChange={(value) => props.onChange(asHarness(value))}
+      />
     </div>
   );
 }

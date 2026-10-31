@@ -41,16 +41,8 @@ button.turn-changes:hover {
   min-width: 52px;
 }
 
-.diff-scope-row select {
+.diff-scope-row .select-field {
   flex: 1;
-  min-width: 0;
-  height: var(--control-height-sm);
-  padding: 0 var(--space-1);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg-raised);
-  font-size: var(--text-xs);
-  text-overflow: ellipsis;
 }
 
 .turn-label {
@@ -71,8 +63,7 @@ button.turn-changes:hover {
 }
 
 @media (max-width: 640px) {
-  button.turn-changes,
-  .diff-scope-row select {
+  button.turn-changes {
     min-height: var(--tap-height);
   }
 }

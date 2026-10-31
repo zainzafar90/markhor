@@ -5,6 +5,7 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { Segmented } from "../ui/segmented.tsx";
+import { SelectField } from "../ui/select-field.tsx";
 import { FolderBrowser } from "./folder-browser.tsx";
 import { CloneProjectForm, CreateProjectForm } from "./project-forms.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
@@ -90,18 +91,19 @@ export function NewProjectDialog(props: {
       {sessions.length > 1 && (
         <div className="form-field form-inline">
           <label htmlFor={envId}>Runs on</label>
-          <select id={envId} value={envKey} onChange={(event) => setEnvKey(event.target.value)}>
-            {sessions.map((each) => (
-              <option
-                key={each.environment.key}
-                value={each.environment.key}
-                disabled={statuses.get(each.environment.key) !== "online"}
-              >
-                {each.environment.label}
-                {statuses.get(each.environment.key) === "online" ? "" : " (offline)"}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            id={envId}
+            label="Runs on"
+            value={envKey}
+            choices={sessions.map((each) => ({
+              value: each.environment.key,
+              label:
+                each.environment.label +
+                (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
+              disabled: statuses.get(each.environment.key) !== "online",
+            }))}
+            onChange={setEnvKey}
+          />
         </div>
       )}
       {session && (
