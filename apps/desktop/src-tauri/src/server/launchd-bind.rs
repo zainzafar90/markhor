@@ -87,7 +87,11 @@ mod tests {
         let found = agents_home("found", &["local.markhor.plist"]);
         let none = agents_home("none", &[]);
 
-        assert!(first_plist(&found).unwrap().ends_with("local.markhor.plist"));
+        assert!(
+            first_plist(&found)
+                .unwrap()
+                .ends_with("local.markhor.plist")
+        );
         assert!(first_plist(&none).is_none());
 
         for home in [found, none] {

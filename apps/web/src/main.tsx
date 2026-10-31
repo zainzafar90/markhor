@@ -15,6 +15,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/buttons.css";
 import "./styles/ui-controls.css";
 import "./styles/ui-menu.css";
 import "./styles/shell.css";

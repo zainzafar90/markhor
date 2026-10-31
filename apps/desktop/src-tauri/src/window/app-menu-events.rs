@@ -1,0 +1,63 @@
+use markhor_contract::ids::ConversationId;
+use tauri::menu::MenuEvent;
+use tauri::{AppHandle, Manager};
+
+use crate::shell::state::Shell;
+use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
+use crate::window::actions::{Zoom, new_window, open_chat, page_command, zoom};
+use crate::window::main::focus_or_open;
+use crate::window::menu::{
+    GO_BACK, GO_FORWARD, GO_NEW_CHAT, SETTINGS, TOGGLE_SIDEBAR, ZOOM_IN, ZOOM_OUT, ZOOM_RESET,
+};
+use crate::window::quit::request_quit;
+
+fn open_settings(app: &AppHandle) {
+    let path = app.state::<Shell>().settings_path.clone();
+    let opened = std::process::Command::new("/usr/bin/open")
+        .arg("-t")
+        .arg(&path)
+        .spawn();
+
+    if let Err(error) = opened {
+        log::warn!("cannot open {}: {error}", path.display());
+    }
+}
+
+fn first_waiting(app: &AppHandle) -> Option<ConversationId> {
+    let shell = app.state::<Shell>();
+    let inner = shell.lock();
+
+    inner
+        .tray
+        .counts
+        .as_ref()?
+        .waiting
+        .first()
+        .map(|item| item.conversation_id)
+}
+
+pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
+    match event.id().as_ref() {
+        OPEN => {
+            if let Err(error) = focus_or_open(app) {
+                log::warn!("{error}");
+            }
+        }
+        STATUS => {
+            if let Some(id) = first_waiting(app) {
+                open_chat(app, id);
+            }
+        }
+        NEW_WINDOW => new_window(app),
+        QUIT => request_quit(app),
+        SETTINGS => open_settings(app),
+        ZOOM_IN => zoom(app, Zoom::In),
+        ZOOM_OUT => zoom(app, Zoom::Out),
+        ZOOM_RESET => zoom(app, Zoom::Reset),
+        GO_BACK => page_command(app, "back"),
+        GO_FORWARD => page_command(app, "forward"),
+        GO_NEW_CHAT => page_command(app, "new-chat"),
+        TOGGLE_SIDEBAR => page_command(app, "toggle-sidebar"),
+        _ => {}
+    }
+}

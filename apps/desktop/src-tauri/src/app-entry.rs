@@ -143,6 +143,8 @@ mod window {
     pub mod main;
     #[path = "app-menu.rs"]
     pub mod menu;
+    #[path = "app-menu-events.rs"]
+    pub mod menu_events;
     #[path = "server-nav.rs"]
     pub mod nav;
     #[path = "preview-window.rs"]

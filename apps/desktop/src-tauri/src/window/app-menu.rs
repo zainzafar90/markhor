@@ -1,25 +1,20 @@
 use std::sync::atomic::{AtomicU64, Ordering};
-use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
-
-use markhor_contract::ids::ConversationId;
+use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Runtime};
 
 use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
-use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
-use crate::window::actions::{Zoom, new_window, open_chat, page_command, zoom};
-use crate::window::main::focus_or_open;
-use crate::window::quit::request_quit;
+use crate::tray::menu::{NEW_WINDOW, QUIT};
 use crate::window::server_menu::{known_list, switch_submenu};
 
-const SETTINGS: &str = "app-settings";
-const ZOOM_IN: &str = "zoom-in";
-const ZOOM_OUT: &str = "zoom-out";
-const ZOOM_RESET: &str = "zoom-reset";
-const GO_BACK: &str = "go-back";
-const GO_FORWARD: &str = "go-forward";
-const GO_NEW_CHAT: &str = "go-new-chat";
-const TOGGLE_SIDEBAR: &str = "toggle-sidebar";
+pub(super) const SETTINGS: &str = "app-settings";
+pub(super) const ZOOM_IN: &str = "zoom-in";
+pub(super) const ZOOM_OUT: &str = "zoom-out";
+pub(super) const ZOOM_RESET: &str = "zoom-reset";
+pub(super) const GO_BACK: &str = "go-back";
+pub(super) const GO_FORWARD: &str = "go-forward";
+pub(super) const GO_NEW_CHAT: &str = "go-new-chat";
+pub(super) const TOGGLE_SIDEBAR: &str = "toggle-sidebar";
 
 fn item<R: Runtime>(
     app: &AppHandle<R>,
@@ -148,55 +143,4 @@ pub fn refresh_app_menu(app: &AppHandle) {
             log::warn!("cannot update the app menu: {error}");
         }
     });
-}
-
-fn open_settings(app: &AppHandle) {
-    let path = app.state::<Shell>().settings_path.clone();
-    let opened = std::process::Command::new("/usr/bin/open")
-        .arg("-t")
-        .arg(&path)
-        .spawn();
-
-    if let Err(error) = opened {
-        log::warn!("cannot open {}: {error}", path.display());
-    }
-}
-
-fn first_waiting(app: &AppHandle) -> Option<ConversationId> {
-    let shell = app.state::<Shell>();
-    let inner = shell.lock();
-
-    inner
-        .tray
-        .counts
-        .as_ref()?
-        .waiting
-        .first()
-        .map(|item| item.conversation_id)
-}
-
-pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
-    match event.id().as_ref() {
-        OPEN => {
-            if let Err(error) = focus_or_open(app) {
-                log::warn!("{error}");
-            }
-        }
-        STATUS => {
-            if let Some(id) = first_waiting(app) {
-                open_chat(app, id);
-            }
-        }
-        NEW_WINDOW => new_window(app),
-        QUIT => request_quit(app),
-        SETTINGS => open_settings(app),
-        ZOOM_IN => zoom(app, Zoom::In),
-        ZOOM_OUT => zoom(app, Zoom::Out),
-        ZOOM_RESET => zoom(app, Zoom::Reset),
-        GO_BACK => page_command(app, "back"),
-        GO_FORWARD => page_command(app, "forward"),
-        GO_NEW_CHAT => page_command(app, "new-chat"),
-        TOGGLE_SIDEBAR => page_command(app, "toggle-sidebar"),
-        _ => {}
-    }
 }
