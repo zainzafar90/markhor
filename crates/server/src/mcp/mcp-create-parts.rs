@@ -5,8 +5,8 @@ use markhor_contract::ids::{ConversationId, GroupId};
 use markhor_contract::project::Project;
 use rusqlite::Connection;
 
+use crate::chat_group::plan::PlannedTarget;
 use crate::conversation::title::auto_title;
-use crate::fan_out::plan::PlannedTarget;
 use crate::mcp::create_check::{Fresh, Ids, Request};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::op_error::OpError;

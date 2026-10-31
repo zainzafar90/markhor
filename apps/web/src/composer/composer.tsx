@@ -9,9 +9,9 @@ import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
-import { FanOutContext } from "../fan-out/fan-out-context.tsx";
-import { FanOutStrip } from "../fan-out/fan-out-strip.tsx";
-import { useFanOut } from "../fan-out/use-fan-out.ts";
+import { ChatGroupContext } from "../chat-group/chat-group-context.tsx";
+import { ChatGroupStrip } from "../chat-group/chat-group-strip.tsx";
+import { useChatGroup } from "../chat-group/use-chat-group.ts";
 import { DictationMic } from "../dictation/dictation-mic.tsx";
 import { HandoffChip } from "../handoff/handoff-chip.tsx";
 import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
@@ -61,7 +61,7 @@ export function Composer(props: {
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
   const [imagesAsFiles, setImagesAsFiles] = useState(false);
-  const fanOut = useFanOut({
+  const chatGroup = useChatGroup({
     store: props.store,
     conversationId: props.conversationId,
     harness: props.harness,
@@ -77,7 +77,7 @@ export function Composer(props: {
     draft,
     model: chat.send,
     imagesAsFiles,
-    fanOut: fanOut.sender,
+    chatGroup: chatGroup.sender,
   });
   const menu = useComposerMenu({
     draft,
@@ -106,13 +106,15 @@ export function Composer(props: {
   }
 
   return (
-    <FanOutContext.Provider value={fanOut}>
+    <ChatGroupContext.Provider value={chatGroup}>
       <ComposerQuick
         store={props.store}
         draft={draft}
         model={chat.send}
         offered={offersQuickReply(props.workspace.summary)}
-        blocked={handoff.refusal !== null || fanOut.sender.armed || fanOut.sender.blocked !== null}
+        blocked={
+          handoff.refusal !== null || chatGroup.sender.armed || chatGroup.sender.blocked !== null
+        }
       />
       <form
         ref={form}
@@ -125,7 +127,7 @@ export function Composer(props: {
         <HandoffChip chip={handoff.chip} />
         <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
         <ReplyCommentTray conversationId={props.conversationId} />
-        <FanOutStrip />
+        <ChatGroupStrip />
         <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
         <label htmlFor={inputId} className="visually-hidden">
           Message
@@ -195,6 +197,6 @@ export function Composer(props: {
           onNotice={intake.notify}
         />
       </form>
-    </FanOutContext.Provider>
+    </ChatGroupContext.Provider>
   );
 }

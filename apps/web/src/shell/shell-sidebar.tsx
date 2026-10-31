@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "reac
 
 import { ConversationSidebar, type SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { SidebarActionsContext, type SidebarActions } from "../conversations/sidebar-actions.ts";
-import { FanOutGroupFailures } from "../fan-out/fan-out-group-failures.tsx";
+import { ChatGroupFailures } from "../chat-group/chat-group-failures.tsx";
 import { Deck } from "../deck/deck.tsx";
 import type { DeckState } from "../deck/use-deck-state.ts";
 import { ChromeNav } from "./chrome-nav.tsx";
@@ -59,7 +59,7 @@ function useDrawerFocus(
       Boolean(
         list?.contains(focused) ||
         previousList?.contains(focused) ||
-        (focused instanceof Element && focused.closest(".fan-out-group-failures")),
+        (focused instanceof Element && focused.closest(".chat-group-failures")),
       ),
       scope === null,
       Boolean(opener.current?.isConnected && opener.current.offsetWidth > 0),
@@ -105,7 +105,7 @@ export function ShellSidebar(props: {
           </div>
         )}
         <SidebarActionsContext.Provider value={props.actions}>
-          <FanOutGroupFailures />
+          <ChatGroupFailures />
           {props.deck === null ? (
             <ConversationSidebar {...props.sidebar} />
           ) : (

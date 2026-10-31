@@ -16,6 +16,8 @@ pub mod attachment_routes;
 pub mod bookmark_routes;
 #[path = "capability-gate.rs"]
 pub mod capability_gate;
+#[path = "chat-group-routes.rs"]
+pub mod chat_group_routes;
 #[path = "checkpoint-routes.rs"]
 pub mod checkpoint_routes;
 #[path = "device-guard.rs"]
@@ -28,8 +30,6 @@ pub mod device_routes;
 pub mod error;
 #[path = "event-stream.rs"]
 pub mod event_stream;
-#[path = "fan-out-routes.rs"]
-pub mod fan_out_routes;
 #[path = "favourite-routes.rs"]
 pub mod favourite_routes;
 #[path = "file-listing-view.rs"]

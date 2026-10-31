@@ -93,7 +93,7 @@ fn referenced(
 /* the sending command and the thumbnail */
 type SentFile = (String, Option<Vec<u8>>);
 
-/* the command that sent it here, and its thumbnail; a fan-out file is linked, not owned */
+/* the command that sent it here, and its thumbnail; a chat-group file is linked, not owned */
 fn sent_here(conn: &Connection, chat: &str, id: AttachmentId) -> Result<Option<SentFile>, OpError> {
     let owned = conn
         .query_row(

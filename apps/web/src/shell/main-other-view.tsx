@@ -13,8 +13,8 @@ const ScheduleView = lazy(() =>
   import("../schedule/schedule-view.tsx").then((module) => ({ default: module.ScheduleView })),
 );
 const CompareView = lazy(() =>
-  import("../fan-out/fan-out-compare-view.tsx").then((module) => ({
-    default: module.FanOutCompareView,
+  import("../chat-group/chat-group-compare-view.tsx").then((module) => ({
+    default: module.ChatGroupCompareView,
   })),
 );
 const PrListView = lazy(() =>

@@ -6,9 +6,9 @@ use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_tools_routes::agent_tools_router;
 use crate::http::antigravity_routes::antigravity_router;
+use crate::http::chat_group_routes::chat_group_router;
 use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::device_routes::device_router;
-use crate::http::fan_out_routes::fan_out_router;
 use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
 use crate::http::handoff_routes::handoff_router;
@@ -37,7 +37,7 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(rewind_router())
         .merge(turn_diff_router())
         .merge(schedule_router())
-        .merge(fan_out_router())
+        .merge(chat_group_router())
         .merge(file_router())
         .merge(project_search_router())
         .merge(push_router())

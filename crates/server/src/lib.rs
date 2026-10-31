@@ -25,8 +25,8 @@ mod dispatch;
 #[path = "history/history-module.rs"]
 mod history;
 
-#[path = "fan-out/fan-out-module.rs"]
-mod fan_out;
+#[path = "chat-group/chat-group-module.rs"]
+mod chat_group;
 #[path = "files/folder-files-module.rs"]
 mod files;
 

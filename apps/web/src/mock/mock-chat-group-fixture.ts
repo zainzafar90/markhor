@@ -4,8 +4,8 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import { buildGroupRequest, newFanOutIds } from "../fan-out/fan-out-request.ts";
-import type { FanOutTarget } from "../fan-out/fan-out-target.ts";
+import { buildGroupRequest, newChatGroupIds } from "../chat-group/chat-group-request.ts";
+import type { ChatGroupTarget } from "../chat-group/chat-group-target.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 
 export function value<T>(result: ApiResult<T>): T {
@@ -46,10 +46,10 @@ export async function groupSetup(harnesses: readonly Harness[] = ["claude", "cod
 
 export function groupBody(
   setup: GroupSetup,
-  targets: readonly FanOutTarget[],
+  targets: readonly ChatGroupTarget[],
   patch: Partial<CreateChatGroup> = {},
 ): CreateChatGroup {
-  const request = buildGroupRequest(newFanOutIds(setup.openChat, targets.length), {
+  const request = buildGroupRequest(newChatGroupIds(setup.openChat, targets.length), {
     text: "Fix the flaky login test.",
     projectId: setup.projectId,
     placement: "worktree",
@@ -61,7 +61,7 @@ export function groupBody(
   return { ...request, ...patch };
 }
 
-export const THREE: FanOutTarget[] = [
+export const THREE: ChatGroupTarget[] = [
   { harness: "claude", model: "opus", effort: null },
   { harness: "codex", model: null, effort: null },
   { harness: "claude", model: "sonnet", effort: null },

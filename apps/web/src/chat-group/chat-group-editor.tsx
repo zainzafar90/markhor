@@ -1,0 +1,76 @@
+import type { ReactElement } from "react";
+
+import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
+import { ChatGroupBaseField } from "./chat-group-base.tsx";
+import { targetLabels } from "./chat-group-labels.ts";
+import { runAtOnceText } from "./chat-group-spend.ts";
+import { ChatGroupSpendLine } from "./chat-group-spend-line.tsx";
+import { ChatGroupTargetRow } from "./chat-group-target-row.tsx";
+import type { ChatGroup } from "./use-chat-group.ts";
+import "../styles/chat-group-composer.css";
+
+export function ChatGroupEditor(props: { chatGroup: ChatGroup }): ReactElement | null {
+  const { chatGroup } = props;
+  const { first } = chatGroup;
+  const labels = targetLabels(chatGroup.targets);
+
+  if (first === null) {
+    return null;
+  }
+
+  return (
+    <section className="chat-group-strip" aria-label="Compare agents">
+      <header className="chat-group-head">
+        <h2 className="chat-group-heading">Compare</h2>
+        <span className="chat-group-count">{runAtOnceText(chatGroup.targets.length)}</span>
+        <button type="button" className="chat-group-link chat-group-stop" onClick={chatGroup.stop}>
+          Use one model
+        </button>
+      </header>
+      <ul className="chat-group-rows">
+        <ChatGroupTargetRow
+          label={`${labels[0]} (this chat)`}
+          target={first.target}
+          onHarness={null}
+          onModel={first.chooseModel}
+          onEffort={first.chooseEffort}
+          onRemove={null}
+        />
+        {chatGroup.others.map((target, index) => (
+          <ChatGroupTargetRow
+            key={index}
+            label={labels[index + 1] ?? target.harness}
+            target={target}
+            onHarness={(harness) => chatGroup.change(index, { harness, model: null, effort: null })}
+            onModel={(model) =>
+              chatGroup.change(index, { model: model === "default" ? null : model, effort: null })
+            }
+            onEffort={(effort) =>
+              chatGroup.change(index, { effort: effort === "default" ? null : effort })
+            }
+            onRemove={() => chatGroup.remove(index)}
+          />
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="chat-group-link"
+        disabled={chatGroup.targets.length >= MAX_GROUP_TARGETS}
+        onClick={chatGroup.addPartner}
+      >
+        Add agent
+      </button>
+      {chatGroup.check.kind === "blocked" && chatGroup.check.because !== null && (
+        <p className="chat-group-because">{chatGroup.check.because}</p>
+      )}
+      {chatGroup.check.kind === "ok" && chatGroup.check.placement === "worktree" && (
+        <ChatGroupBaseField base={chatGroup.base} />
+      )}
+      <ChatGroupSpendLine
+        targets={chatGroup.targets}
+        projectId={chatGroup.projectId}
+        placement={chatGroup.check.kind === "ok" ? chatGroup.check.placement : null}
+      />
+    </section>
+  );
+}

@@ -4,8 +4,8 @@ import {
   MIN_GROUP_TARGETS,
   type CreateChatGroup,
 } from "../contract/chat-group-request-contract.ts";
-import { targetLabels } from "../fan-out/fan-out-labels.ts";
-import { IN_FOLDER_BLOCKED } from "../fan-out/fan-out-rules.ts";
+import { targetLabels } from "../chat-group/chat-group-labels.ts";
+import { IN_FOLDER_BLOCKED } from "../chat-group/chat-group-rules.ts";
 import type { MockGroup } from "./mock-chat-group-state.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { autoTitle } from "./mock-title.ts";

@@ -3,8 +3,8 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "
 import { CaretIcon } from "../art/icon.tsx";
 import { effortChoices } from "../controls/effort-choices.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
-import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
+import { useChatGroupContext } from "../chat-group/chat-group-context.tsx";
+import { compareMenuItems } from "../chat-group/chat-group-model-items.ts";
 import { useAgentTabs, type AgentRailSource } from "../handoff/use-agent-tabs.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
@@ -84,7 +84,7 @@ export function ModelPicker(props: {
   const ran = onDefault ? (props.lastRun ?? rememberedDefault(harness)) : null;
   const label = chipLabel(list, choices, chat.shown, ran);
   const favourites = useModelFavourites(railWanted);
-  const compare = useFanOutContext();
+  const compare = useChatGroupContext();
   const levels = effortLevels(effortChoices(list, harness, chat.shown), props.effort.shown);
   const effortText = effortOnTrigger(props.effort.shown);
 

@@ -70,7 +70,7 @@
 
   .composer .composer-error,
   .composer .composer-notice,
-  .composer .fan-out-strip {
+  .composer .chat-group-strip {
     padding-inline: 0;
   }
 }

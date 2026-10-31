@@ -4,7 +4,7 @@ import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import type { FanOutSender } from "../fan-out/fan-out-sender.ts";
+import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
 import { foldComments, sendTooLong } from "../reply-comments/reply-comment-format.ts";
 import {
   registerCommentSender,
@@ -26,8 +26,8 @@ export type { ComposerSubmit } from "./composer-submit-state.ts";
 
 const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
 
-function waitingFor(uploading: boolean, fanOutBlocked: string | null): string | null {
-  return uploading ? "Send waits for the uploads to finish." : fanOutBlocked;
+function waitingFor(uploading: boolean, chatGroupBlocked: string | null): string | null {
+  return uploading ? "Send waits for the uploads to finish." : chatGroupBlocked;
 }
 
 /* queue, steer or say why not; never both */
@@ -37,7 +37,7 @@ export function useComposerSubmit(input: {
   draft: ComposerText;
   model: string | null;
   imagesAsFiles: boolean;
-  fanOut: FanOutSender;
+  chatGroup: ChatGroupSender;
   blocked: string | null;
 }): ComposerSubmit {
   const session = useAppSession();
@@ -72,13 +72,13 @@ export function useComposerSubmit(input: {
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
-  const { fanOut } = input;
+  const { chatGroup } = input;
   const canSend =
     hasContent &&
     environment !== null &&
     (!uploading || offline) &&
-    !fanOut.sending &&
-    fanOut.blocked === null &&
+    !chatGroup.sending &&
+    chatGroup.blocked === null &&
     input.blocked === null;
 
   function queue(): void {
@@ -99,8 +99,8 @@ export function useComposerSubmit(input: {
 
     const sent = submittedOf(draft.text, tiles, comments, draft.revision());
 
-    if (fanOut.armed) {
-      fanOut.send(
+    if (chatGroup.armed) {
+      chatGroup.send(
         { text, attachments: extras.attachments, imagesAsFiles: extras.images_as_files },
         () => finishSend(sent),
       );
@@ -143,7 +143,7 @@ export function useComposerSubmit(input: {
 
   const result: ComposerSubmit = {
     canSend,
-    waiting: input.blocked ?? waitingFor(uploading && !offline, fanOut.blocked),
+    waiting: input.blocked ?? waitingFor(uploading && !offline, chatGroup.blocked),
     error,
     mode,
     setting,

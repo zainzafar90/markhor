@@ -1,0 +1,73 @@
+.chat-group {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.chat-group.nested {
+  padding-left: calc(var(--space-1) + var(--nest-indent));
+}
+
+.chat-group-fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.chat-group-fold svg {
+  transition: transform var(--motion-pane) var(--ease-float);
+}
+
+.chat-group-fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.chat-group-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.chat-group-main, .chat-group-fold):is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+}
+
+.chat-group-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.chat-group-title {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-item.in-group .conversation-row {
+  padding-left: calc(var(--space-2) + var(--nest-indent));
+}
+
+.conversation-item.nested.in-group .conversation-row {
+  padding-left: calc(var(--space-2) + var(--nest-indent) * 2);
+}

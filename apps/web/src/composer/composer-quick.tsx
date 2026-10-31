@@ -14,7 +14,7 @@ export function ComposerQuick(props: {
   store: TranscriptStore;
   draft: ComposerText;
   model: string | null;
-  /* nothing to say to while a handoff or fan-out holds the send */
+  /* nothing to say to while a handoff or chat-group holds the send */
   blocked: boolean;
   offered: boolean;
 }): ReactElement | null {

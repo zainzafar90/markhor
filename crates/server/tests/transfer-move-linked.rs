@@ -19,7 +19,7 @@ fn target_chat(view: &Value) -> ConversationId {
 
 /* the file belongs to the first chat; the second only links to it */
 #[tokio::test]
-async fn a_file_a_fan_out_chat_only_links_to_still_moves_with_its_message() {
+async fn a_file_a_chat_group_chat_only_links_to_still_moves_with_its_message() {
     let world = move_world().await;
     let hub = world.hub.hub.client();
     let mac = world.hub.mac.client();

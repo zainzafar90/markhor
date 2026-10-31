@@ -1,4 +1,4 @@
-import type { ChatGroupApi } from "../fan-out/fan-out-api.ts";
+import type { ChatGroupApi } from "../chat-group/chat-group-api.ts";
 import { createMockGroup } from "./mock-chat-group-create.ts";
 import { keepMockGroupChat } from "./mock-chat-group-keep.ts";
 import { groupStateOf, openGroups } from "./mock-chat-group-state.ts";
