@@ -94,7 +94,7 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
       let launched = false;
       let closing: Promise<boolean> | null = null;
       let unsubscribe: (() => void) | null = null;
-      /* the take the shell answered with; older takes' messages are not ours */
+      /* ignore messages from older takes */
       let take: number | null = null;
       const early: unknown[] = [];
       const previous = closingTakes.get(shell);

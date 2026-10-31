@@ -51,7 +51,6 @@ test("a draft that changed during the take gets the speech at the end with a not
   assert.deepEqual(box.writes, [["fix bug now please", 18]]);
 });
 
-/* the saved draft of a chat with no open composer */
 function savedDrafts(initial: Record<string, string>, full = false): Map<string, string> {
   const data = new Map(Object.entries(initial));
 

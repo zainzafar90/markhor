@@ -22,7 +22,7 @@ export function mayRefocus(
   return active === null || active === body || active === input;
 }
 
-/* the chat's own draft takes it at the captured spot */
+/* draft takes it at the captured spot */
 function saveToDraft(text: string, context: TakeContext): Notice | null {
   try {
     updateComposer(context.conversationId, (draft) => {
