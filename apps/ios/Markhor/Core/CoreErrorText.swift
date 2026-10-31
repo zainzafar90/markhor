@@ -6,7 +6,7 @@ extension CoreError {
         switch self {
         case .Invalid(let reason): reason.hasSuffix("Try again.") ? reason : "That did not work: \(reason)"
         case .Unpaired: "This phone was unpaired."
-        case .Offline: "No answer from the server. Check the connection and try again."
+        case .Offline: "No reply from this server. It may have gone through; check before trying again."
         case .Rejected(_, _, let message, _): message.isEmpty ? "The server refused this." : message
         case .Storage: "Secure storage on this phone failed. Try again."
         case .NotPending: "Nothing is waiting on this any more."
