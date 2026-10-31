@@ -114,3 +114,19 @@ test("moving the selection reuses ranked sections; only a new query reranks", ()
   assert.notEqual(sectionsFor("root", "queue 9", sources, NONE), first);
   assert.ok(reads > ranked);
 });
+
+function action(label: string): PaletteItem {
+  return paletteItem(`action:${label}`, label, [], { kind: "action", action: "new-project" });
+}
+
+test("an exact title match outranks partial matches, even well-used ones", () => {
+  const items = [action("New chat in project…"), action("New project"), action("Project settings")];
+  const table = recordUse(new Map(), "action:New chat in project…", NOW);
+
+  assert.equal(
+    labels(rankItems(items, "new project", { frecency: table, now: NOW }))[0],
+    "New project",
+  );
+  assert.equal(labels(rankItems(items, "NEW  project ", NONE))[0], "New project");
+  assert.deepEqual(labels(rankItems(items, "new", NONE)), ["New chat in project…", "New project"]);
+});

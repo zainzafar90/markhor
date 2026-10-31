@@ -71,6 +71,11 @@ export function frecencyBoost(table: FrecencyTable, key: string, now: number): n
   return Math.min(MAX_BOOST, Math.round(frecencyScore(table.get(key), now) * 10));
 }
 
+/* the whole query is the title, so it leads the list */
+function isExactTitle(item: PaletteItem, tokens: readonly string[]): boolean {
+  return item.search[0] === tokens.join(" ");
+}
+
 export type RankContext = { frecency: FrecencyTable; now: number };
 
 /* stable: equal scores keep the input order */
@@ -81,7 +86,7 @@ export function rankItems(
   limit = Number.POSITIVE_INFINITY,
 ): PaletteItem[] {
   const tokens = queryTokens(query);
-  const scored: { item: PaletteItem; score: number }[] = [];
+  const scored: { item: PaletteItem; score: number; exact: boolean }[] = [];
 
   if (tokens.length === 0) {
     return items.slice(0, limit);
@@ -94,12 +99,13 @@ export function rankItems(
       scored.push({
         item,
         score: match * TIER + frecencyBoost(context.frecency, item.key, context.now),
+        exact: isExactTitle(item, tokens),
       });
     }
   }
 
   return scored
-    .toSorted((one, two) => two.score - one.score)
+    .toSorted((one, two) => Number(two.exact) - Number(one.exact) || two.score - one.score)
     .slice(0, limit)
     .map((each) => each.item);
 }
