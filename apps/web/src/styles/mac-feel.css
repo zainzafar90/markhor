@@ -34,4 +34,9 @@
   .conversation-item .conversation-row {
     padding-right: 30px;
   }
+
+  /* titles keep the space; marks reach the card edge */
+  .conversation-item .row-line > :last-child:not(:first-child) {
+    margin-right: -18px;
+  }
 }
