@@ -14,7 +14,6 @@ const SERVERS_EVERY_MS = 15_000;
 
 type ServerScan = PreviewServers & { emptyScans: number };
 
-/* the chat's own slow check, for the dev server chip */
 export function previewServersQuery(session: AppSession, conversationId: string) {
   const queryKey = previewServersKey(session.environment.key, conversationId);
 
