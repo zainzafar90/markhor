@@ -12,7 +12,7 @@ export type TransferSheetProps = {
   sourceEnvKey: string;
   /* move back: the target is fixed */
   fixedTargetKey: string | null;
-  /* a move already running on the hub, from the chat's link */
+  /* move already running on the hub */
   resume: string | null;
   onOpenChat(conversationId: string): void;
   onClose(): void;
@@ -33,7 +33,6 @@ function Unavailable(props: { message: string; onClose(): void }): ReactElement 
   );
 }
 
-/* a sheet on a phone and a dialog on a desktop, both the same modal */
 export function TransferSheet(props: TransferSheetProps): ReactElement {
   const environments = useEnvironments();
   const refs = environments.sessions.map((session) => session.environment);

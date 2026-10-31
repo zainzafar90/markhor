@@ -5,7 +5,7 @@ import { useGitAction } from "../git/use-git-action.ts";
 
 const PUSH = { action: "push", body: { confirmed: false, branch_off: false } } as const;
 
-/* the chat's own git push, on the machine the chat is on */
+/* push runs on the chat's own machine */
 export function TransferPushFirst(props: {
   session: AppSession;
   conversationId: string;

@@ -11,10 +11,10 @@ import {
   type TransferPreview,
 } from "../contract/transfer/transfer-preview-contract.ts";
 
-/* the hub peers can be slow to answer a dry run */
+/* peers answer dry runs slowly */
 const PREVIEW_TIMEOUT_MS = 30_000;
 
-/* hub routes: call them on the page's own server, never through a peer */
+/* hub routes: own server, never via a peer */
 export type TransferApi = {
   previewMove(body: PreviewTransferRequest): Promise<ApiResult<TransferPreview>>;
   startMove(body: StartTransferRequest): Promise<ApiResult<TransferView>>;

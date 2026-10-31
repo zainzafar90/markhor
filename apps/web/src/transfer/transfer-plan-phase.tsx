@@ -63,7 +63,6 @@ function PreviewBody(props: PlanPhaseProps): ReactElement | null {
   );
 }
 
-/* before the move: choose, read the dry run, fix what blocks, Move */
 export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
   const whyId = useId();
   const button = moveButton(props.preview);

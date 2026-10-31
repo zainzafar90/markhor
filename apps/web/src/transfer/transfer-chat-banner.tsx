@@ -41,7 +41,6 @@ function MovingBanner(props: {
   );
 }
 
-/* the chat's link, in words: moving, moved away, or moved here */
 export function TransferChatBanner(props: {
   summary: ConversationSummary;
   envKey: string;

@@ -12,7 +12,7 @@ const ACTIONS: Partial<Record<RefusalReason, RefusalAction>> = {
   project_missing: "add-project",
 };
 
-/* every refusal blocks the move; some can be fixed from the sheet */
+/* every refusal blocks; some fixable from the sheet */
 export function refusalAction(reason: RefusalReason): RefusalAction | null {
   return ACTIONS[reason] ?? null;
 }
@@ -23,7 +23,6 @@ export function needsAction(preview: TransferPreview, action: RefusalAction): bo
 
 export type MoveButton = { enabled: true } | { enabled: false; reason: string };
 
-/* a disabled Move says why, from the first refusal */
 export function previewButton(preview: TransferPreview): MoveButton {
   const [first, ...rest] = preview.refusals;
 
@@ -36,7 +35,7 @@ export function previewButton(preview: TransferPreview): MoveButton {
   return { enabled: false, reason: `${first.message}${more}` };
 }
 
-/* a ready preview lists its refusals, so the reason is not repeated */
+/* ready previews list refusals; reason not repeated */
 export function whyIsRepeated(state: PreviewState): boolean {
   return state.kind === "ready";
 }

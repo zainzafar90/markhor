@@ -27,7 +27,6 @@ export type SheetBodyProps = {
   onClose(): void;
 };
 
-/* owns the sheet's one question: which phase, and what the hub said */
 export function TransferSheetBody(props: SheetBodyProps): ReactElement {
   const { sessions } = useEnvironments();
   const { source, targets, conversationId } = props;

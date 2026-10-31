@@ -14,7 +14,7 @@ import { failureText, startOutcome } from "./transfer-start-outcome.ts";
 
 export type RunState =
   | { kind: "idle" }
-  /* reading a move that already runs on the hub */
+  /* reading a move already running on hub */
   | { kind: "loading" }
   | { kind: "starting" }
   | { kind: "failed"; message: string }
@@ -27,7 +27,7 @@ export type MoveRun = {
   reset(): void;
 };
 
-/* the move runs on the hub; this only starts it and watches */
+/* move runs on hub; this starts and watches */
 export function useMoveRun(input: {
   hub: TransferApi;
   resume: string | null;

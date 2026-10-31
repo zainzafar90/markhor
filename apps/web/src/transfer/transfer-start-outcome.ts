@@ -4,17 +4,16 @@ import { lostReplyLead, workspaceErrorCopy, type Failure } from "../errors/works
 
 const HUB = { envLabel: "the hub" };
 
-/* plain words for a refusal or a lost reply */
 export function failureText(result: Failure): string {
   return workspaceErrorCopy(result, HUB);
 }
 
 export type StartOutcome =
   | { kind: "tracking"; view: TransferView }
-  /* keepId: the hub may have the move, so a retry reuses the id */
+  /* keepId: hub may hold the move; reuse id */
   | { kind: "failed"; message: string; keepId: boolean };
 
-/* a rejection is definite; a lost reply is not, so the id stays */
+/* rejection is definite; lost reply is not */
 export function startOutcome(result: ApiResult<TransferView>): StartOutcome {
   if (result.kind === "ok") {
     return { kind: "tracking", view: result.value };

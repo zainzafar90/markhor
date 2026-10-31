@@ -4,7 +4,6 @@ import { MachineIcon } from "../art/icon.tsx";
 import { SelectField } from "../ui/select-field.tsx";
 import type { MoveEnv } from "./transfer-machines.ts";
 
-/* one target reads as text; several make a choice */
 export function TransferTargetSelect(props: {
   targets: readonly MoveEnv[];
   value: string;

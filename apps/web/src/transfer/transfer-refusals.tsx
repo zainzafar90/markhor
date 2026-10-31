@@ -5,7 +5,6 @@ import type { TransferPreview } from "../contract/transfer/transfer-preview-cont
 import { TransferPushFirst } from "./transfer-push-first.tsx";
 import { needsAction } from "./transfer-rules.ts";
 
-/* every refusal with its reason; the fixable ones come with the fix */
 export function TransferRefusals(props: {
   preview: TransferPreview;
   sourceSession: AppSession;

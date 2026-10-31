@@ -8,7 +8,7 @@ function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/* Full access is the one mode a person must see before it lands on another machine */
+/* Full access must be visible before landing elsewhere */
 function modeText(preview: TransferPreview): string {
   const label = MODE_LABEL[preview.permission_mode];
 
@@ -72,7 +72,7 @@ export function folderLine(preview: TransferPreview): FolderLine {
   };
 }
 
-/* null: no folder moves, so there is no branch to check */
+/* null: no folder moves, no branch to check */
 export function branchLine(preview: TransferPreview): string | null {
   const { folder } = preview;
 

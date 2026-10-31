@@ -4,7 +4,7 @@ import { useCallback, useRef } from "react";
 import type { TransferState, TransferView } from "../contract/transfer/transfer-contract.ts";
 import { archivedKey, conversationsKey } from "../environments/env-query-keys.ts";
 
-/* the chat lists change when a move locks, settles or fails */
+/* chat lists change when a move locks/settles/fails */
 export function useMoveRefresh(envKeys: readonly string[]): (view: TransferView) => void {
   const queryClient = useQueryClient();
   const seen = useRef<TransferState | null>(null);

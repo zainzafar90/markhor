@@ -14,7 +14,7 @@ const TransferSheet = lazy(() =>
 
 const LABEL = "Move to…";
 
-/* the header's move action; without a hub it stays, disabled, and says why */
+/* no hub: stays disabled and says why */
 export function MoveChatButton(props: {
   conversationId: string;
   title: string;

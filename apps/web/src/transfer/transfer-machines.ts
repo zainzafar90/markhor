@@ -1,7 +1,6 @@
 import type { EnvironmentRef } from "../app/app-session.ts";
 import { sameMachine, type Machine } from "../contract/transfer/transfer-machine-contract.ts";
 
-/* an environment the hub reaches, so a chat can live there */
 export type MoveEnv = { key: string; label: string; machine: Machine };
 
 export const HUB_NEEDED = "Moving needs the hub. See docs/vps-operations.md";
@@ -29,7 +28,6 @@ export function moveChoices(refs: readonly EnvironmentRef[], sourceKey: string):
   return { kind: "ready", source, targets };
 }
 
-/* the environment a machine names, as the page knows it */
 export function envOfMachine(refs: readonly EnvironmentRef[], machine: Machine): MoveEnv | null {
   const found = refs.find((ref) => ref.machine !== undefined && sameMachine(ref.machine, machine));
 

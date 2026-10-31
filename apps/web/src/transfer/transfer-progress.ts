@@ -8,7 +8,7 @@ export type ProgressView = {
   action: ProgressAction | null;
 };
 
-/* the source is locked from "locked" until the move settles */
+/* source stays locked from "locked" until settled */
 export function progressView(view: TransferView, targetName: string): ProgressView {
   switch (view.state) {
     case "preflight": {

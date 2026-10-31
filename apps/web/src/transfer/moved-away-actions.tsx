@@ -8,7 +8,7 @@ const TransferSheet = lazy(() =>
 
 const NOT_LOADED = "The new chat has not loaded yet";
 
-/* Open goes to the new chat; Move back starts a new move in the other direction */
+/* Move back starts a new move, reverse direction */
 export function MovedAwayActions(props: {
   title: string;
   /* where the moved-away chat lives */

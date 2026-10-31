@@ -16,7 +16,7 @@ function fixture(name: string): unknown {
   return JSON.parse(readFileSync(new URL(name, FIXTURES), "utf8"));
 }
 
-/* the server's own examples, for tests of the view rules */
+/* server's own examples, for view-rule tests */
 export function readyPreview(): TransferPreview {
   return readTransferPreview(fixture("reply-transfer-preview.json"));
 }

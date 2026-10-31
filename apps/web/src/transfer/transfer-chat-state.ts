@@ -5,7 +5,7 @@ export type ChatMoveNote =
   | { kind: "moved-away"; machine: string; otherId: string | null }
   | { kind: "moved-here"; machine: string };
 
-/* what the chat's link says about it; null: an ordinary chat */
+/* null: an ordinary chat */
 export function chatMoveNote(link: ChatMove | undefined): ChatMoveNote | null {
   if (link === undefined) {
     return null;
@@ -20,7 +20,7 @@ export function chatMoveNote(link: ChatMove | undefined): ChatMoveNote | null {
     : { kind: "moved-away", machine: link.machine, otherId: link.other_conversation_id };
 }
 
-/* the server refuses these sends too; the composer says why first */
+/* server refuses these sends too */
 export function moveSendRefusal(summary: { chat_move?: ChatMove } | null): string | null {
   const note = chatMoveNote(summary?.chat_move);
 

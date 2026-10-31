@@ -12,12 +12,12 @@ export type PreviewState =
   | { kind: "ready"; preview: TransferPreview }
   | { kind: "failed"; message: string };
 
-/* a dry run on every open, and again on demand; it changes nothing */
+/* dry run: re-runs on demand, changes nothing */
 export function useMovePreview(
   hub: TransferApi,
   request: PreviewTransferRequest | null,
 ): { state: PreviewState; reload(): void } {
-  /* not under "env": move events must not re-run the dry run */
+  /* not under "env"; move events must not rerun */
   const query = useQuery({
     queryKey: ["transfer-preview", request],
     gcTime: 0,

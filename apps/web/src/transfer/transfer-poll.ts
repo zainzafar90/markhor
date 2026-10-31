@@ -7,7 +7,7 @@ export const RESOLVE_MS = 10_000;
 
 export type PollStep = "stop" | "poll" | "resolve";
 
-/* an unknown move also asks the hub to resolve, every RESOLVE_MS */
+/* unknown moves also ask the hub to resolve */
 export function pollStep(input: {
   view: TransferView;
   now: number;

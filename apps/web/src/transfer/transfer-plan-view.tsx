@@ -23,7 +23,6 @@ function Column(props: { title: string; lines: readonly string[] }): ReactElemen
   );
 }
 
-/* the dry run: two columns, then where it lands and who runs it */
 export function TransferPlanView(props: {
   preview: TransferPreview;
   sourceLabel: string;
