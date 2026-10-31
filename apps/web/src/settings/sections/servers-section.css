@@ -86,9 +86,17 @@
   margin: 0;
 }
 
+.settings-item:has(.server-settings) {
+  padding-bottom: 0;
+}
+
 .server-settings {
   border-top: var(--hairline) solid var(--border);
   font-size: var(--settings-row-size);
+}
+
+.server-settings[open] {
+  padding-bottom: var(--space-3);
 }
 
 .server-settings summary {
