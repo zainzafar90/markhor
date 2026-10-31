@@ -39,27 +39,24 @@ export type Sizes = {
   gitReads: number;
   gitRefreshes: number;
   gitActions: number;
-  /* S19: the small repo, turns per repo, turns of the growth run */
   checkpointSmallFiles: number;
   checkpointTurns: number;
   checkpointGrowthTurns: number;
   rewind: RewindSizes;
   /* S24 */
   selectionSamples: number;
-  /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
   /* S31: samples per interaction */
   treeSamples: number;
   /* S33: warm 100-node draws */
   richDraws: number;
-  /* S27: takes timed, and seconds of 50 partials a second */
   dictationTakes: number;
   dictationSeconds: number;
   prs: PrsTraceSizes;
   schedule: ScheduleSizes;
 };
 
-/* the merge gate; input, layout and activity run on request */
+/* merge gate; others run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
 
 export type BenchOptions = {
@@ -85,7 +82,7 @@ const FULL: Sizes = {
   offlineAtSeconds: 60,
   offlineSeconds: 60,
   coldOpens: 5,
-  /* more than the 5 warm chats, so each target is cold */
+  /* above the 5 warm chats; targets stay cold */
   preloadChats: 7,
   preloadMessages: 2_000,
   preloadSwitches: 50,

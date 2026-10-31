@@ -20,7 +20,6 @@ function p95Gate(name: string, samples: readonly number[], limit: number): Gate 
   );
 }
 
-/* S23 from the wave 3 git actions spec; server side, engine-free */
 export function gitGates(result: GitResult): Gate[] {
   const worstRefresh = max(result.refreshMs);
 

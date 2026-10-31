@@ -41,7 +41,7 @@ async function stripPaint(page: Page): Promise<number> {
   return (seen?.stripAt ?? Number.NaN) - (seen?.readyAt ?? Number.NaN);
 }
 
-/* the menu closes on an off-screen anchor; a reply can push the prompt above the fold */
+/* menu closes on an off-screen anchor */
 async function showNewestPrompt(page: Page): Promise<void> {
   const row = page.locator(".message-row").last();
   const box = await page.locator(".transcript").boundingBox();
@@ -114,10 +114,9 @@ export async function runStrip(
         }
       }
 
-      /* S21: the newest prompt is mounted; mark it, then clear it */
       await page.reload();
       await page.locator('.transcript[data-phase="ready"] .message-row').last().waitFor();
-      /* a mark made while the first turns read is in flight is lost */
+      /* a mark made mid-read is lost */
       await page.locator(".timeline-mark").first().waitFor();
       await showNewestPrompt(page);
 

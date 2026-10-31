@@ -88,7 +88,7 @@ async function measure(
   };
 }
 
-/* the pane's own schedule: one detail read, then checks every 2 minutes */
+/* detail read, then checks every 2 minutes */
 async function openTrace(
   gh: FakeGh,
   get: (tail: string) => Promise<unknown>,
@@ -113,7 +113,6 @@ async function openTrace(
   return (await callCount(gh)) - from;
 }
 
-/* S29: server reads through a fake gh, 300 ms slow where cold matters */
 export function runPrs(
   artifacts: Artifacts,
   fakeGhScript: string,

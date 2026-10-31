@@ -7,7 +7,6 @@ import { lastOrdinal, runIdle, userBlocks } from "./scenario-rewind-read.ts";
 
 const TURN_TIMEOUT_MS = 120_000;
 
-/* S20, retry: rewind the newest turn, then send its text again */
 export async function retrySamples(artifacts: Artifacts, sizes: RewindSizes): Promise<number[]> {
   return withDataDir(async (data) => {
     const [chat = ""] = await seedHistory(artifacts, data, sizes.turns * 2, 1, ["--rewindable"]);

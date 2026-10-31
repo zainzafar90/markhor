@@ -11,7 +11,7 @@ import { withMcpWorld, type McpWorld } from "./scenario-mcp-world.ts";
 const CHATS = 500;
 const LIST_SAMPLES = 40;
 const WARMUP_CALLS = 5;
-/* one parent may start 6 chats a minute; so 6 parents of 6 */
+/* one parent may start 6 chats a minute */
 const PARENTS = 6;
 const CREATES_PER_PARENT = 6;
 
@@ -32,7 +32,7 @@ function listedCount(reply: unknown): number {
   throw new Error(`list_chats has no chats: ${JSON.stringify(reply)}`);
 }
 
-/* the edge allows 120 writes a minute, so copy one real chat row */
+/* edge allows 120 writes a minute; clone instead */
 function cloneChats(dataDir: string, template: string): void {
   const db = new DatabaseSync(join(dataDir, "markhor.sqlite3"));
   const columns = db
@@ -77,7 +77,7 @@ function chatIdOf(made: unknown): string {
   return chat;
 }
 
-/* each child ends before the next create, so the live cap never bites */
+/* each child ends first; live cap never bites */
 async function createTimes(world: McpWorld): Promise<number[]> {
   const samples: number[] = [];
 
@@ -104,7 +104,6 @@ async function createTimes(world: McpWorld): Promise<number[]> {
   return samples;
 }
 
-/* cpu the server spends while one call waits on a child that never ends */
 async function waitCpu(world: McpWorld, seconds: number): Promise<number> {
   const { handle } = await world.lead("[fake:hang] waiter");
   const made = await callOk(handle, "create_chat", {

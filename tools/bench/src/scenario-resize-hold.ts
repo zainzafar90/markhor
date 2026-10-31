@@ -12,7 +12,6 @@ const RUN_END_TIMEOUT_MS = 30_000;
 
 export type ResizeHoldResult = { frames: number; driftPx: number; gapAfterPx: number };
 
-/* S17: scrolled up, widening keeps the visible row in place */
 export async function holdWhileWidening(
   page: Page,
   widths: readonly number[],
@@ -43,7 +42,7 @@ export async function holdWhileWidening(
   };
 }
 
-/* idle, so no stream growth re-pins; a keyboard does this */
+/* idle, so no stream growth re-pins */
 export async function pinnedThroughShorterWindow(
   page: Page,
   width: number,

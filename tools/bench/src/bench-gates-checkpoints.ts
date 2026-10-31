@@ -22,7 +22,7 @@ function p95Gate(name: string, samples: readonly number[], limit: number, ok: bo
   return onceWithin("S19", name, samples, limit, "turns", ok);
 }
 
-/* the first start may be skipped (timed out); then the turn was not held */
+/* skipped first start means turn not held */
 function coldGate(run: SnapshotRun): Gate {
   const first = run.starts[0];
   const skipped = first?.status === "Missing";
@@ -80,7 +80,7 @@ function rssGate({ small, large }: CheckpointsResult): Gate {
   );
 }
 
-/* skip the cold first one; the warm turns are the claim */
+/* skip cold first; warm turns are the claim */
 function warm(run: SnapshotRun): number[] {
   return times(run.starts.slice(1));
 }

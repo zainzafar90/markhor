@@ -1,6 +1,6 @@
 export type PaintSampleOptions = {
   sampleMs: number;
-  /* the newest row and Working line must be on screen */
+  /* newest row and Working line must be visible */
   streaming: boolean;
   /* track the first visible row's screen position */
   anchored: boolean;
@@ -20,7 +20,6 @@ export type PaintSample = {
 
 type Reading = { gap: number; height: number; overlap: number | null; top: number | null };
 
-/* runs in the page: px below the view, rounded */
 export function bottomGapInPage(): number {
   const view = document.querySelector(".transcript");
 
@@ -108,7 +107,7 @@ export function samplePaintedFrames(options: PaintSampleOptions): Promise<PaintS
     }
   };
 
-  /* deeper than any app node: delivered after every observer pass */
+  /* deeper than any app node, so delivered last */
   const host = document.createElement("div");
   let tick = host;
 
@@ -125,7 +124,7 @@ export function samplePaintedFrames(options: PaintSampleOptions): Promise<PaintS
 
   const stop = new AbortController();
 
-  /* the re-armed tick always ends a frame's loop undelivered */
+  /* re-armed tick always ends a frame undelivered */
   window.addEventListener(
     "error",
     (event) => {

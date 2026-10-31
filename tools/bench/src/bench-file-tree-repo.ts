@@ -39,7 +39,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([head, body, tail]);
 }
 
-/* noise does not compress: about 4 MiB that a browser really decodes */
+/* noise does not compress; browser really decodes */
 function noisePng(): Buffer {
   const header = Buffer.alloc(13);
 
@@ -92,7 +92,7 @@ async function writeExtras(dir: string): Promise<Pick<TreeRepo, "wideFirst" | "t
   return { wideFirst: `${WIDE_FOLDER}/f-0000.ts`, texts, images };
 }
 
-/* 25,000 listed files: the S12 repo cut down, plus the folders S31 opens */
+/* 25,000 listed files plus folders S31 opens */
 export async function withTreeRepo<T>(use: (repo: TreeRepo) => Promise<T>): Promise<T> {
   return withDataDir(async (dir) => {
     console.log("bench: S31 writing the 25,000-file repo");

@@ -6,7 +6,6 @@ export type ShellReading = {
 export type ShellBoxSample = {
   frames: number;
   changedFrames: number;
-  /* longest run of back-to-back frames that moved a box */
   worstRun: number;
   /* what moved in a run's later frames */
   lateMoves: string[];
@@ -30,7 +29,7 @@ export function readShell(): ShellReading {
   return { chatPx: main.offsetWidth, pane };
 }
 
-/* runs in the page; layout boxes only, transforms ignored */
+/* layout boxes only, transforms ignored */
 export function sampleShellBoxes(sampleMs: number): Promise<ShellBoxSample> {
   const selectors = [".main", ".transcript", ".right-pane > :last-child", ".sidebar"];
   const read = (): string =>
@@ -80,7 +79,7 @@ export function sampleShellBoxes(sampleMs: number): Promise<ShellBoxSample> {
   });
 }
 
-/* runs in the page; a DOM click; false if already closed */
+/* false if already closed */
 export function closePanel(): boolean {
   if (!document.querySelector(".right-pane .sheet-backdrop")) {
     return false;
@@ -97,7 +96,6 @@ export function closePanel(): boolean {
   return true;
 }
 
-/* runs in the page: header toggle to the first frame showing it */
 export function openPanelTimed(timeoutMs: number): Promise<number> {
   const toggle = document.querySelector('.pane-header [aria-label="Session panel"]');
   const bench = window.markhorBench;
@@ -113,7 +111,7 @@ export function openPanelTimed(timeoutMs: number): Promise<number> {
   return new Promise((done, fail) => {
     const frame = (): void => {
       if (document.querySelector(".right-pane .session-panel")) {
-        /* a task queued in that frame runs after its paint */
+        /* task queued in that frame runs after paint */
         void bench.afterPaint().then((end) => done(end - started));
       } else if (performance.now() - started > timeoutMs) {
         fail(new Error("session panel never painted"));

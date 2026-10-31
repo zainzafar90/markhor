@@ -8,7 +8,7 @@ import { runTodos } from "./scenario-todos.ts";
 /* the spec's size, quick or not */
 const SESSIONS_ON_DISK = 5_000;
 
-/* S15 against real adapters once, S16 on each engine */
+/* S15 uses real adapters once; S16 per engine */
 export async function importRun({ lanes, artifacts, live }: GroupContext): Promise<PerEngine<Run>> {
   console.log(`bench: S15 list and import with ${SESSIONS_ON_DISK} sessions on disk`);
 

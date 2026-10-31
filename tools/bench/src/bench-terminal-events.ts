@@ -37,7 +37,7 @@ function offsetOf(body: unknown): number {
   return offset;
 }
 
-/* null for a keep-alive comment; a name the server never sends is an error */
+/* null for keep-alive; unknown event name errors */
 export function decodeTerminalEvent(record: SseRecord, at: number): TerminalEvent | null {
   if (record.kind === "comment") {
     return null;
@@ -76,7 +76,7 @@ export function largestGapMs(arrivals: readonly number[]): number {
   return widest;
 }
 
-/* user plus system ticks from /proc/<pid>/stat; the name may hold spaces */
+/* process name may hold spaces */
 export function procCpuMs(stat: string, ticksPerSecond: number): number {
   const fields = stat
     .slice(stat.lastIndexOf(")") + 1)

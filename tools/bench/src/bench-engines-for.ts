@@ -1,7 +1,7 @@
 import { ENGINES, type Engine } from "./bench-engine.ts";
 import { NO_BROWSER_GROUPS, type Group } from "./bench-groups.ts";
 
-/* S9 and S10 drive Chromium only; S19, S20 and S26 drive no browser, so one lane is enough */
+/* S9/S10 Chromium only; S19, S20, S26 browserless */
 export function enginesFor(
   groups: readonly Group[],
   chosen: readonly Engine[] | null,

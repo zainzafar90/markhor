@@ -15,7 +15,7 @@ export type FollowResults = {
   reflow: ReflowFollowResult;
 };
 
-/* frames are read after each frame's last layout pass, not as pixels */
+/* frames read after last layout pass, not pixels */
 export function followGates({ follow, sent, probe, reflow }: FollowResults): Gate[] {
   return [
     {

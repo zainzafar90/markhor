@@ -4,7 +4,7 @@ import { dictationGates, dictationNotes } from "./bench-gates-dictation.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runDictation } from "./scenario-dictation.ts";
 
-/* S27: the page side of the mic; the Mac half is a manual run */
+/* page side only; Mac half is manual */
 export async function dictationRun({ lanes, live, sizes }: GroupContext): Promise<PerEngine<Run>> {
   const outcomes = await eachEngine(lanes, (browser) => {
     console.log("bench: S27 dictation, hold-to-talk, 50 partials/s, typing with the mic");

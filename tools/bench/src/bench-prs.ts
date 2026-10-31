@@ -10,7 +10,6 @@ import { runPrs } from "./scenario-prs.ts";
 const FAKE_GH = join(REPO_ROOT, "crates/server/tests/support/fake-gh.sh");
 const COLD_READS = 5;
 
-/* S29 talks to the server only, so one run stands for every engine */
 export async function prsRun({ lanes, artifacts, sizes }: GroupContext): Promise<PerEngine<Run>> {
   console.log("bench: S29 pull requests");
 

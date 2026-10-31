@@ -53,7 +53,6 @@ export async function fileEditorRun(context: GroupContext): Promise<PerEngine<Ru
   const measured = await eachEngine(lanes, (browser): Promise<FileEditorResult> => {
     console.log("bench: S32 file editor");
 
-    /* each engine edits its own copy of the files */
     return withEditorRepo((repo) =>
       withServer(artifacts, async (server) => {
         const chat = await createConversation(server, "Editor chat", repo.dir);

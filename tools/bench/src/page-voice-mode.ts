@@ -26,7 +26,7 @@ export function installFakeVoiceMode(): void {
   const speaks: FakeVoiceMode["speaks"] = [];
   const turnEnds: number[] = [];
   let said = "";
-  /* the page drops messages from a take the shell did not name */
+  /* page drops messages from unnamed takes */
   let take = 0;
   const emit = (event: unknown): void => {
     if (typeof event === "object" && event !== null && Reflect.get(event, "kind") === "partial") {

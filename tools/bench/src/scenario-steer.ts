@@ -27,7 +27,6 @@ export type SteerResult = {
   clicks: KeyPaint[];
   /* steer acknowledged → painted on the other page */
   deviceAckMs: number[];
-  /* steer POST sent → painted on the other page */
   deviceSendMs: number[];
 };
 

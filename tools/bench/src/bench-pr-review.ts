@@ -10,7 +10,6 @@ import { runPrReview } from "./scenario-pr-review.ts";
 
 const SUPPORT = join(REPO_ROOT, "crates/server/tests/support");
 
-/* S30 talks to the server only, so one run stands for every engine */
 export async function prReviewRun({
   lanes,
   artifacts,

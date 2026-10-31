@@ -51,7 +51,7 @@ async function loadAll(client: BenchClient): Promise<number> {
 
 const STASH_LOAD_TIMEOUT_MS = 10_000;
 
-/* a save needs the stash list loaded, and opening it once loads it */
+/* saving needs the stash list opened once */
 async function loadStashList(page: Page, box: string): Promise<void> {
   await page.fill(box, "open the stash");
   await page.keyboard.press(await pageShortcut(page, "s"));
@@ -61,7 +61,6 @@ async function loadStashList(page: Page, box: string): Promise<void> {
   await page.keyboard.press("Escape");
 }
 
-/* S11: typing, / menu, ArrowUp recall and stash in a long chat */
 export async function runComposer(
   client: BenchClient,
   keystrokes: number,

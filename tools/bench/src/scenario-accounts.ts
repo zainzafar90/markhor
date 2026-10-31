@@ -19,7 +19,7 @@ export type AccountsResult = {
   callsPerRefresh: number;
 };
 
-/* two Claude, two Codex, two pi: each answers through its fake CLI */
+/* each answers through its fake CLI */
 const AGENTS = ["claude", "codex", "pi"] as const;
 
 async function addAccounts(server: MarkhorServer, count: number): Promise<void> {

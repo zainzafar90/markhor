@@ -8,7 +8,6 @@ import { switchingGates } from "./bench-gates-switching.ts";
 import { engineNotes, reconnectGate, webkitGates } from "./bench-gates-webkit.ts";
 import { describeRun } from "./bench-notes.ts";
 
-/* the same gates for every engine, plus WebKit's own */
 export function phaseGates(engine: Engine, results: Results): Run {
   const gates = [
     ...evaluateGates(results),

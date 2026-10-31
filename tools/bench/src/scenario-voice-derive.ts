@@ -20,7 +20,7 @@ function fiftyKilobytes(): string {
   return source;
 }
 
-/* the parsed tree is already on screen, so only the walk is timed */
+/* only the walk is timed, not parsing */
 export function runVoiceDerive(): DeriveResult {
   const doc = parseMarkdown(fiftyKilobytes(), false);
   const samples: number[] = [];

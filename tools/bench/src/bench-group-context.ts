@@ -41,7 +41,7 @@ function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number
   }
 }
 
-/* seeding is not measured, so it runs at once */
+/* seeding is unmeasured, so runs at once */
 export async function seedGroups(
   artifacts: Artifacts,
   root: string,

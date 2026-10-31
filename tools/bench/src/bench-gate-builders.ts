@@ -1,6 +1,5 @@
 import { max, percentile } from "./bench-stats.ts";
 
-/* how a row is judged on WebKit; see bench-engine-classes */
 export type GateKind =
   | "plain"
   | "timing"
@@ -118,7 +117,6 @@ export function noLongTasks(
   };
 }
 
-/* a yes-or-no row, judged the same on both engines */
 export function check(
   scenario: string,
   name: string,
@@ -137,7 +135,7 @@ export function check(
   };
 }
 
-/* a server-only row: judged once, the same for both engines */
+/* server-only row: judged once for both engines */
 export function once(
   scenario: string,
   name: string,
@@ -149,7 +147,7 @@ export function once(
   return { scenario, name, target, measured, value, kind: "server-once", pass };
 }
 
-/* p95 of server times against a ms limit; unit names what was sampled */
+/* unit names what was sampled */
 export function onceWithin(
   scenario: string,
   name: string,

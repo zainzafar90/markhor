@@ -6,7 +6,6 @@ declare global {
   }
 }
 
-/* runs in the page: select in the newest reply, then time the popover painted */
 export async function selectAndMeasure(): Promise<KeyPaint> {
   const bench = window.markhorBench;
   const replies = document.querySelectorAll(".assistant-text");
@@ -51,7 +50,6 @@ export function clearSelection(): void {
   window.getSelection()?.removeAllRanges();
 }
 
-/* mean ms of a selectionchange while the caret sits in the composer */
 export function selectionChangeCost(events: number): number {
   const box = document.querySelector<HTMLTextAreaElement>(".composer-input");
 
@@ -71,7 +69,6 @@ export function selectionChangeCost(events: number): number {
   return (performance.now() - started) / events;
 }
 
-/* the popover layer's added or removed nodes from now on */
 export function watchPopoverMutations(): void {
   const seen = { count: 0, stop: () => observer.disconnect() };
   const observer = new MutationObserver((records) => {

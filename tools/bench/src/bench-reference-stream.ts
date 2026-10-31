@@ -2,7 +2,7 @@ import type { MarkhorServer } from "./bench-server.ts";
 
 type Chunk = { at: number; bytes: number };
 
-/* an always-online SSE reader; sizes what a client missed */
+/* always online; sizes what a client missed */
 export type ReferenceStream = {
   bytesBetween(from: number, to: number): number;
   stop(): void;

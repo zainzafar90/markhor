@@ -1,4 +1,3 @@
-/* S51: turns in the moved chat, attachment files, dry-run samples */
 export type MoveSizes = {
   turns: number;
   files: number;

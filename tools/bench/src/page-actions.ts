@@ -1,6 +1,5 @@
 export type OpenChat = { conversationId: string; click: boolean };
 
-/* in page: ms from click, or from navigation, to painted chat */
 export async function openChatInPage(args: OpenChat): Promise<number> {
   const selector = `.transcript[data-conversation-id="${args.conversationId}"][data-phase="ready"]`;
   const ready = (): boolean => document.querySelector(`${selector} .transcript-row`) !== null;
@@ -13,7 +12,7 @@ export async function openChatInPage(args: OpenChat): Promise<number> {
       );
     let row = find();
 
-    /* the deck shows a chat on deck or shelf */
+    /* chat may be on the other pill */
     if (!row) {
       const other = document.querySelector<HTMLButtonElement>(
         ".deck-pills button:not([aria-pressed='true'])",
@@ -64,7 +63,6 @@ export async function openChatInPage(args: OpenChat): Promise<number> {
   return performance.now() - started;
 }
 
-/* in page: scroll to the top once; resolves with loaded blocks */
 export async function loadOlderInPage(timeoutMs: number): Promise<number> {
   const transcript = document.querySelector<HTMLElement>(".transcript");
 
@@ -95,7 +93,6 @@ export type ScrollRun = {
   lastIndex: number;
 };
 
-/* in page: rAF-driven upward scroll that arrives on time */
 export async function scrollUpInPage(args: {
   seconds: number;
   stopPx: number;

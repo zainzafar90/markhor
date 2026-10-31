@@ -19,7 +19,7 @@ export function repoPaths(files: number): string[] {
   });
 }
 
-/* content gets the file's index; the repo is staged, not committed */
+/* repo is staged, not committed */
 export async function makeRepo(
   dir: string,
   files: number,

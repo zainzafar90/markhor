@@ -17,7 +17,7 @@ const CONNECT_TIMEOUT_MS = 30_000;
 
 const DEFAULT_VIEWPORT = { width: 1280, height: 800 };
 
-/* S14: room for the timeline strip beside the text */
+/* S14 needs room for timeline strip */
 export type WideLayout = { viewport: { width: number; height: number } };
 
 export type ClientOptions = { beforeGoto?: (page: Page) => void; wide?: WideLayout };
@@ -134,7 +134,6 @@ export async function withClient<T>(
   }
 }
 
-/* the probe's long tasks that started at or after from */
 export function longTasksSince(page: Page, from: number): Promise<LongTask[]> {
   return page.evaluate(
     (start) => (window.markhorBench?.longTasks ?? []).filter((task) => task.start >= start),

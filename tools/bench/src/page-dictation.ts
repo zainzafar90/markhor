@@ -1,5 +1,4 @@
 export type FakeSpeech = {
-  /* counts of what the page asked of the shell */
   calls: { starts: number; stops: number; cancels: number; languages: number };
   /* live listeners and live 125 ms ticks */
   alive(): { listeners: number; ticks: number };
@@ -14,13 +13,13 @@ declare global {
   }
 }
 
-/* init script: the app's dictation without a microphone; self-contained */
+/* init script; must stay self-contained */
 export function installFakeSpeech(): void {
   const listeners = new Set<(event: unknown) => void>();
   const ticks = new Set<number>();
   const calls = { starts: 0, stops: 0, cancels: 0, languages: 0 };
   let said = "";
-  /* the shell names each take, and the page drops other takes' messages */
+  /* page drops messages from other takes */
   let take = 0;
   const emit = (event: unknown): void => {
     if (typeof event === "object" && event !== null && Reflect.get(event, "kind") === "partial") {
@@ -100,7 +99,6 @@ export function installFakeSpeech(): void {
   };
 }
 
-/* ms from the pointer going down to the Listening strip painted */
 export async function listeningPainted(): Promise<number> {
   const bench = window.markhorBench;
   const pressedAt = window.markhorPressAt;
@@ -120,7 +118,6 @@ export async function listeningPainted(): Promise<number> {
   throw new Error("the strip never showed Listening");
 }
 
-/* ms from the pointer coming up to the words painted in the box */
 export async function wordsPainted(expected: string): Promise<number> {
   const bench = window.markhorBench;
   const releasedAt = window.markhorReleaseAt;
@@ -141,7 +138,6 @@ export async function wordsPainted(expected: string): Promise<number> {
   throw new Error("the words never reached the box");
 }
 
-/* sends partials at a steady rate; counts how often the strip's words changed */
 export async function streamPartials(options: {
   perSecond: number;
   seconds: number;

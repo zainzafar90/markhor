@@ -98,7 +98,6 @@ export function treePaintResult(): Promise<KeyPaint> {
   return pending;
 }
 
-/* init script: counts timers whose stack names tree code */
 export function watchTreeTimers(): void {
   window.markhorTreeTimers = 0;
 

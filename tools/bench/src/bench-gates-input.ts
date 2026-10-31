@@ -51,7 +51,6 @@ function heicProxyGates(jpeg: readonly AddRun[]): Gate[] {
   ];
 }
 
-/* S9 and S10 from the wave 2 steer and attachments specs */
 export function inputGates({ steer, attachments, uploads }: InputResults): Gate[] {
   const uploadMs = readyMs(attachments.upload);
   const uploadP95 = percentile(uploadMs, 0.95);

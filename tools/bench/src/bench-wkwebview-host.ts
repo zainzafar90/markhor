@@ -14,7 +14,7 @@ const SPAWN_SETTLE_MS = 3_000;
 type Reply = { id: number; ok: boolean; value?: unknown; error?: string };
 
 export type WebviewHost = {
-  /* call after loading the app: navigation may swap processes */
+  /* navigation may swap processes; call after load */
   webContentPid(): Promise<number>;
   load(url: string): Promise<void>;
   evaluate<A>(fn: (arg: A) => unknown, arg: A): Promise<unknown>;
@@ -94,7 +94,7 @@ export async function launchHost(
   const waiting = new Map<number, (reply: Reply) => void>();
   let next = 1;
 
-  /* id -1: the host could not read a command */
+  /* id -1 means host could not read command */
   const settle = (reply: Reply): void => {
     const handlers = reply.id === -1 ? [...waiting.values()] : [waiting.get(reply.id)];
 

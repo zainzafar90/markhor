@@ -4,7 +4,6 @@ import type { BenchClient } from "./bench-browser.ts";
 import { sleep } from "./bench-stats.ts";
 import { switchInFrameInPage } from "./page-switch.ts";
 
-/* where the pointer rests when not hovering a row */
 const AWAY = { x: 900, y: 400 };
 
 export type PreloadResult = {
@@ -22,7 +21,7 @@ function latestPageOf(request: Request): string | null {
   return match?.[1] !== undefined && !url.searchParams.has("before") ? match[1] : null;
 }
 
-/* S7: each switch targets the least recently used chat, so it is cold */
+/* each switch targets the least recently used chat */
 export async function runPreloadedSwitches(
   client: BenchClient,
   ids: readonly string[],
@@ -58,7 +57,7 @@ export async function runPreloadedSwitches(
       if (hover) {
         const card = `:is(.conversation-row, .deck-card-open)[data-conversation-id="${target}"]`;
 
-        /* the deck shows a chat on deck or shelf */
+        /* chat may be on the other pill */
         if ((await page.locator(card).count()) === 0) {
           await page.locator(".deck-pills button:not([aria-pressed='true'])").first().click();
           await page.locator(card).waitFor();

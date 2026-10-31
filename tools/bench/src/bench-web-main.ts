@@ -19,13 +19,12 @@ import { onboardingRun } from "./bench-onboarding.ts";
 import { shortcutsRun } from "./bench-shortcuts.ts";
 import type { WebGroupContext } from "./bench-web-only.ts";
 
-/* groups that need a browser and the web build, never a Markhor server */
 const WEB_RUNS: Record<WebGroup, (context: WebGroupContext) => Promise<PerEngine<Run>>> = {
   shortcuts: shortcutsRun,
   onboarding: onboardingRun,
 };
 
-/* a web group runs on its own: it starts no server for the others */
+/* web groups start no Markhor server */
 export function isWebOnly(groups: readonly Group[]): boolean {
   const web = groups.filter(isWebGroup);
 
@@ -48,7 +47,7 @@ function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | nu
   return engine === "webkit" ? `${version} (${webkitBuild()})` : version;
 }
 
-/* no release server: the build is only read for chunk sizes */
+/* no server; build is read for chunk sizes */
 export async function mainWebOnly(options: BenchOptions): Promise<number> {
   const startedAt = new Date();
   const lanes = await launchLanes(options.engines);

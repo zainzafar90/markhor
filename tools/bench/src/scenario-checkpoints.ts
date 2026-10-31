@@ -65,7 +65,7 @@ export async function withHomeRepo<T>(
 
 export type Edit = (path: string, turn: number) => Promise<void>;
 
-/* turns one after another; edits land between turns, as a person's would */
+/* edits land between turns, like a person's */
 export async function playTurns(
   server: MarkhorServer,
   chat: string,
@@ -131,7 +131,7 @@ async function snapshotRun(
   });
 }
 
-/* S19 growth: every turn rewrites five 20 KiB files with fresh bytes */
+/* every turn rewrites five 20 KiB files fresh */
 async function growthRun(artifacts: Artifacts, files: number, turns: number): Promise<GrowthRun> {
   return withHomeRepo(files, (repo, paths) => {
     const log: string[] = [];
@@ -157,7 +157,6 @@ async function growthRun(artifacts: Artifacts, files: number, turns: number): Pr
   });
 }
 
-/* S19: the added start and end time, git-dir and store growth, RSS */
 export async function runCheckpoints(
   artifacts: Artifacts,
   sizes: CheckpointSizes,

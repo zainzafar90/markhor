@@ -1,12 +1,10 @@
 export type LongTask = { start: number; duration: number };
 
-/* tool call and result events of the viewed chat, as they arrive */
 export type ToolEvent = { type: string; at: number };
 
-/* a frame's rAF start and the task after its paint */
 export type PaintStamp = { frameStart: number; end: number };
 
-/* raw: event stamp to paint; aligned: dispatch, no vsync wait */
+/* aligned skips the vsync wait */
 export type KeyPaint = { rawMs: number; alignedMs: number };
 
 export type BenchProbe = {

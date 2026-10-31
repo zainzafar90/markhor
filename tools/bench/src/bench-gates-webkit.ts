@@ -62,7 +62,7 @@ export function webkitGates(results: Pick<Results, "stream" | "cold">): Gate[] {
 /* the client's own connect timeout */
 const CONNECT_TIMEOUT_MS = 30_000;
 
-/* offline edge case: the ratio to Chrome is the real check */
+/* offline edge case; ratio to Chrome decides */
 export function reconnectGate(results: Pick<Results, "stream">): Gate {
   const { reconnectMs } = results.stream.switching;
 

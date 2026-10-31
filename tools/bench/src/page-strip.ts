@@ -8,7 +8,6 @@ declare global {
   }
 }
 
-/* init script: chat ready, then the first painted mark */
 export function installStripProbe(): void {
   const seen: Partial<StripPaint> = {};
   const bench = window.markhorBench;
@@ -72,7 +71,6 @@ declare global {
   }
 }
 
-/* in page: renders, and renders that changed a mark */
 export function watchStripInPage(): void {
   const strip = document.querySelector(".timeline-strip");
   const watch: StripWatch = { renders: 0, markChanges: 0 };
@@ -97,7 +95,6 @@ export function watchStripInPage(): void {
 
 export type MarkClick = { ms: number; loaded: boolean };
 
-/* in page: frame-aligned click; ms until the focused turn paints */
 export async function clickMarkInPage(index: number): Promise<MarkClick> {
   const marks = document.querySelectorAll<HTMLButtonElement>(".timeline-mark");
   const mark = marks[index < 0 ? marks.length + index : index];

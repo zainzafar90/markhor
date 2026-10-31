@@ -13,7 +13,6 @@ const BIG_FILE_BYTES = 25 * MIB;
 const RSS_EVERY_MS = 10;
 
 export type UploadApiResult = {
-  /* 10 MiB: create plus 4 MiB PUTs, to ready */
   rawMs: number[];
   rawBytes: number;
   /* queue_next with 3 ready images → 201 */
@@ -41,7 +40,6 @@ function timeSends(server: MarkhorServer, conversation: string): Promise<number[
   });
 }
 
-/* two 25 MiB files at once; RSS on a timer and per chunk */
 async function bigUpload(server: MarkhorServer, conversation: string) {
   const files = [randomFile("big-a.bin", BIG_FILE_BYTES), randomFile("big-b.bin", BIG_FILE_BYTES)];
   const rssBeforeKib = await sampleRssKib(server.pid);

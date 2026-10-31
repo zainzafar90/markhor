@@ -6,7 +6,6 @@ declare global {
   }
 }
 
-/* in page: message-row renders, and the time labels that changed */
 export function watchRowsInPage(): void {
   const view = document.querySelector(".transcript");
   const watch: RowWatch = { renders: 0, labelChanges: 0 };
@@ -32,7 +31,6 @@ export function watchRowsInPage(): void {
   });
 }
 
-/* in page: toggle the newest row's bookmark; ms until the strip mark follows, painted */
 export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
   /* the page function must carry its own selector */
   const rows = document.querySelectorAll<HTMLElement>(".message-row");
@@ -43,7 +41,7 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     throw new Error("no message row or bench probe");
   }
 
-  /* a closing menu ignores picks; its row would match */
+  /* a closing menu ignores picks */
   while (document.querySelector(".menu[data-closing]")) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }

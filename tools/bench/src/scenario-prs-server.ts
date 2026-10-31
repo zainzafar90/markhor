@@ -7,14 +7,13 @@ import { installFakeGh, type FakeGh } from "./scenario-prs-data.ts";
 
 export type FakeGhServer = { server: MarkhorServer; gh: FakeGh; project: string };
 
-/* non-empty lines of a log; a missing log counts zero */
+/* a missing log counts zero */
 export async function countLines(file: string): Promise<number> {
   const text = await readFile(file, "utf8").catch(() => "");
 
   return text.split("\n").filter((line) => line.length > 0).length;
 }
 
-/* a server whose gh is the fake, with the repo opened as a project */
 export async function withFakeGhServer<T>(
   artifacts: Artifacts,
   scripts: { gh: string; write?: string },

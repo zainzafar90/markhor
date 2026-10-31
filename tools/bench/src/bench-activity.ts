@@ -5,7 +5,6 @@ import type { GroupContext } from "./bench-group-context.ts";
 import { runActivity } from "./scenario-activity.ts";
 import { runDerive } from "./scenario-activity-derive.ts";
 
-/* S28 alone for activity-line work; the phase group still guards S3 and S8 */
 export async function activityRun({ lanes, live, sizes }: GroupContext): Promise<PerEngine<Run>> {
   const derive = runDerive();
   const outcomes = await eachEngine(lanes, (browser) => {

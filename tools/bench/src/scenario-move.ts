@@ -16,10 +16,8 @@ export type MoveResult = {
   previewMs: number[];
   moveMs: number;
   moved: boolean;
-  /* the hub relays between two peers; its RSS before and the most it reached */
   hubRssBeforeKib: number;
   hubRssMaxKib: number;
-  /* a target killed mid copy: the source journal head before and after the cancel */
   headBefore: number;
   headAfter: number;
   sourceUnlocked: boolean;
@@ -53,7 +51,7 @@ async function previews(hub: MarkhorServer, chat: string, sizes: MoveSizes): Pro
   return samples;
 }
 
-/* nudge: ask the machines again while the move waits on one */
+/* nudge: ask again while the move waits */
 async function settled(
   hub: MarkhorServer,
   transfer: string,
@@ -94,7 +92,7 @@ async function relayed(machines: Machines, chat: string) {
   return { moveMs, before, max: Math.max(before, ...sampler.stop()) };
 }
 
-/* polled tightly: the copy of the files is the window to kill the target in */
+/* poll tightly; the copy is the kill window */
 async function stagedOn(target: MarkhorServer, transfer: string): Promise<void> {
   await waitUntil(
     async () => {
@@ -108,7 +106,6 @@ async function stagedOn(target: MarkhorServer, transfer: string): Promise<void> 
   );
 }
 
-/* the target dies once it holds a staged copy; cancel and resolve once it is back */
 async function killedMidCopy(
   artifacts: Artifacts,
   dirs: { hub: string; target: string },
@@ -137,7 +134,6 @@ async function killedMidCopy(
   }
 }
 
-/* a hub with two peers: the chat moves between them, never held by the hub */
 export async function runMove(artifacts: Artifacts, sizes: MoveSizes): Promise<MoveResult> {
   return withDataDir((hubDir) =>
     withDataDir((sourceDir) =>

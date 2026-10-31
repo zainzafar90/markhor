@@ -1,4 +1,3 @@
-/* S50: turns in the chat, pick samples, first-send rounds */
 export type HandoffSizes = {
   turns: number;
   pickSamples: number;

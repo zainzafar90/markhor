@@ -24,7 +24,7 @@ export type FollowResult = {
   anchorDriftPx: number;
 };
 
-/* the wheel can animate; false if still moving at the timeout */
+/* false if still moving at timeout */
 function waitScrollSettled(timeoutMs: number): Promise<boolean> {
   const view = document.querySelector(".transcript");
 
@@ -55,7 +55,6 @@ function waitScrollSettled(timeoutMs: number): Promise<boolean> {
   });
 }
 
-/* S8: the bottom stays pinned while a reply streams */
 export async function runFollow(
   browser: Browser,
   server: MarkhorServer,

@@ -25,12 +25,10 @@ export type ReplyCommentsResult = {
   idleEventMs: number;
   /* S11 with a full tray */
   keys: KeyPaint[];
-  /* popover layer mounts or unmounts across a streamed run */
   streamMutations: number;
   streamSeconds: number;
 };
 
-/* S24: select in the newest reply, over and over */
 export async function selectionRuns(client: BenchClient, samples: number): Promise<KeyPaint[]> {
   const { page } = client;
 
@@ -60,7 +58,6 @@ function seedTray(conversation: string): (page: Page) => void {
 
 const TEXT = "refactor the queue so retries keep their command id ";
 
-/* S11's keystroke path with a 20-comment tray above the box */
 export async function trayKeys(
   browser: Browser,
   server: MarkhorServer,
@@ -91,11 +88,10 @@ export async function trayKeys(
   );
 }
 
-/* a selection stays up while 80 tokens a second stream below it */
 export async function streamMutations(browser: Browser, live: MarkhorServer): Promise<number> {
   const chat = await createConversation(live, "Reply comments stream");
 
-  /* long enough to overflow, so the stream below does not scroll it */
+  /* long enough to overflow, so streaming cannot scroll */
   await sendText(live, chat, "first reply to quote [fake:stream=2@1000]");
   await waitIdle(live, [chat], 60_000, "the first reply to finish");
 

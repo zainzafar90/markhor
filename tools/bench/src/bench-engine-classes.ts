@@ -2,7 +2,6 @@ import type { Gate, GateKind } from "./bench-gate-builders.ts";
 
 export type GateClass = "shared" | "engine-specific" | "chrome-only";
 
-/* what the WebKit value must meet besides the gate */
 export type WebkitCheck = "absolute" | "ratio" | "equal";
 
 /* the spec's "n/a on WebKit" allowlist; nothing else */

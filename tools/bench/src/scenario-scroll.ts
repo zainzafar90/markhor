@@ -34,7 +34,6 @@ async function preload(client: BenchClient, target: number): Promise<number> {
   return loaded;
 }
 
-/* S2: preload history, then a timed scroll through it */
 export async function runScroll(
   client: BenchClient,
   conversationId: string,

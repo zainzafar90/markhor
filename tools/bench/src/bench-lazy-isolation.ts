@@ -5,7 +5,7 @@ import { check, once, type Gate } from "./bench-gate-builders.ts";
 import { isChunkOf } from "./bench-gate-counts.ts";
 import { firstLoadFiles, leakedMarkers, type Leak } from "./bench-rich-bundle.ts";
 
-/* leaks: lazy strings in the first load; unseen: markers the lazy chunk no longer has */
+/* leaks load eagerly; unseen markers left the chunk */
 export type Isolation = { leaks: Leak[]; unseen: string[] };
 
 export function isolationOf(
@@ -29,7 +29,7 @@ async function readAll(dir: string, files: readonly string[]): Promise<Record<st
   return Object.fromEntries(entries);
 }
 
-/* the built page against one lazy feature; a missing chunk is an error */
+/* a missing chunk is an error */
 export async function readIsolation(
   prefix: string,
   webDir: string,
@@ -62,7 +62,7 @@ export function isolationVerdict(isolation: Isolation): { ok: boolean; said: str
   return { ok: said === "", said };
 }
 
-/* a lazy feature must stay out of the first load; server-once when the scenario is server side */
+/* lazy feature must stay out of first load */
 export function isolationGate(
   scenario: string,
   name: string,

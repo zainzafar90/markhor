@@ -21,13 +21,11 @@ export type FileTreeResult = {
   listed: number;
   buildMs: number | null;
   rowsMounted: number;
-  /* heap after the tab painted, minus heap before it opened */
   treeBytes: number;
   expandMs: number[];
   filterMs: number[];
   textMs: number[];
   imageMs: number[];
-  /* file calls and tree timers while the tab was closed */
   idleCallsBefore: number;
   idleCallsAfter: number;
   idleTimers: number;

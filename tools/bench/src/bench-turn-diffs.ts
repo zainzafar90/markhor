@@ -4,7 +4,6 @@ import { turnDiffGates, turnDiffNotes } from "./bench-gates-turn-diffs.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runTurnDiffs } from "./scenario-turn-diffs.ts";
 
-/* S22 needs no browser; each engine's side reads the same server numbers */
 export async function turnDiffsRun({
   lanes,
   artifacts,

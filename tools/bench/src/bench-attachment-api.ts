@@ -52,7 +52,7 @@ async function putChunk(
   return readState(await call(server, "PUT", path, chunk, REQUEST_TIMEOUT_MS));
 }
 
-/* create, then 4 MiB chunks; returns the id once ready */
+/* 4 MiB chunks; returns id once ready */
 export async function uploadFile(
   server: MarkhorServer,
   conversation: string,

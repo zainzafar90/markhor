@@ -1,10 +1,10 @@
 import { atMost, KIB, kib, type Gate } from "./bench-gate-builders.ts";
 import { plainGate } from "./bench-gate-counts.ts";
 
-/* raise on purpose in the PR that grows the main chunk */
+/* raise only in the PR growing it */
 export const MAIN_CHUNK_LIMIT_BYTES = 250 * KIB;
 
-/* a zero read is a broken build, not a small chunk */
+/* zero read means broken build */
 export function mainChunkGate(entryGzipBytes: number): Gate {
   return plainGate(
     "S1",

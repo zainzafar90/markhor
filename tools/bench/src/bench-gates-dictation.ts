@@ -11,12 +11,10 @@ const KEY_MS = 16;
 
 const aligned = (result: DictationResult): number[] => result.keys.map((key) => key.alignedMs);
 
-/* anything alive or asked of the app while no take is open */
 function idleCost(idle: Idle, expectedStarts: number): number {
   return Math.abs(idle.starts - expectedStarts) + idle.languages + idle.listeners + idle.ticks;
 }
 
-/* S27 from the wave 3 dictation spec; the native half is a manual Mac run */
 export function dictationGates(result: DictationResult, takes: number): Gate[] {
   const perSecond = result.partials.changes / (result.partials.windowMs / 1_000);
   const idle = idleCost(result.idleBefore, 0) + idleCost(result.idleAfter, takes + 2);

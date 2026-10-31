@@ -41,7 +41,7 @@ export async function footprint(dir: string): Promise<Footprint> {
   return found;
 }
 
-/* st_blocks is what du counts; size is what the bytes are */
+/* st_blocks is what du counts */
 export async function storeSize(dir: string): Promise<{ apparent: number; blocks: number }> {
   const total = { apparent: 0, blocks: 0 };
 

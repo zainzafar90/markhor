@@ -1,4 +1,4 @@
-/* random pixels drawn up from noise width; smaller is smoother */
+/* noiseWidth: smaller is smoother */
 export type FileSpec =
   | { kind: "png" | "jpeg"; name: string; width: number; height: number; noiseWidth: number }
   | { kind: "bytes"; name: string; size: number };
@@ -14,7 +14,6 @@ export type AddTimes = {
   readyAt: number;
 };
 
-/* in page: build the file, add it, stamp painted milestones */
 export async function addFileInPage(spec: FileSpec): Promise<AddTimes> {
   /* getRandomValues takes at most 64 KiB */
   const chunk = 65_536;

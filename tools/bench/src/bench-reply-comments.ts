@@ -15,7 +15,6 @@ import {
 
 type Part = Pick<ReplyCommentsResult, "selection" | "idleEventMs">;
 
-/* S24 on the 50k-block chat, then S11 with a full tray, then a stream */
 export async function replyCommentsRun(context: GroupContext): Promise<PerEngine<Run>> {
   const { lanes, artifacts, sizes, live } = context;
   const history = seedOf(context, "history");

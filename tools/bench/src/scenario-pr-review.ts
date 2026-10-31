@@ -33,7 +33,6 @@ function writeCount(gh: FakeGh): Promise<number> {
   return countLines(join(gh.state, "writes.log"));
 }
 
-/* the click to the refreshed conversation, both through the 300 ms gh */
 async function postToShown(
   gh: FakeGh,
   get: Get,
@@ -99,7 +98,6 @@ async function measure(
   };
 }
 
-/* S30: writes and drafts through a fake gh that is 300 ms slow */
 export function runPrReview(
   artifacts: Artifacts,
   scripts: { gh: string; write: string },

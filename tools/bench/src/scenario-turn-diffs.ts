@@ -16,9 +16,7 @@ export type TurnDiffsResult = {
   turns: number;
   rows: Timed[];
   bigTurn: Timed[];
-  /* the first file's patch, read against the list's tree */
   firstPatch: Timed[];
-  /* what the 200 patches add up to; the old reply carried all of them */
   bigTurnPatchBytes: number;
   bigTurnPatchLines: number;
   soFar: Timed[];
@@ -69,7 +67,7 @@ function patchPath(chat: string, run: string, list: Listed, file: string): strin
   return `/v1/conversations/${chat}/turn-diffs/${run}/patch?${query}`;
 }
 
-/* real edits: a block of lines per file, so patches are multi-line like an agent's */
+/* multi-line blocks per file, like an agent's patches */
 function editBlock(path: string): string {
   return Array.from(
     { length: EDIT_LINES },
@@ -77,7 +75,7 @@ function editBlock(path: string): string {
   ).join("");
 }
 
-/* every patch once; proves the list's files all have a multi-line patch behind them */
+/* proves every listed file has a multi-line patch */
 async function allPatches(
   server: MarkhorServer,
   chat: string,
@@ -98,7 +96,6 @@ async function allPatches(
   return { bytes, lines };
 }
 
-/* S22: stored rows, a 200-file turn read, and "so far" on the big repo */
 export async function runTurnDiffs(
   artifacts: Artifacts,
   sizes: { files: number; turns: number; reads: number },
@@ -127,7 +124,7 @@ export async function runTurnDiffs(
             .map((path) => appendFile(join(repo, path), editBlock(path))),
         );
 
-        /* edits land between turns, so a 200-file read is the span since the last start */
+        /* 200-file read spans edits since the last start */
         const bigTurn = await many(server, `${base}/turn-diffs/${run}?to=now`, sizes.reads);
 
         const list = bigTurn[0]?.body as Listed;

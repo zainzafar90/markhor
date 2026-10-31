@@ -39,7 +39,6 @@ export async function firstRows(
   return rows;
 }
 
-/* a fresh browser opens the chat, then reopens it */
 async function openAndReopen(
   browser: Browser,
   server: MarkhorServer,
@@ -77,7 +76,6 @@ async function behindPhoneLatency(
   }
 }
 
-/* S6: timed straight from the server; snapshot use behind latency */
 export async function runColdOpens(
   browser: Browser,
   server: MarkhorServer,

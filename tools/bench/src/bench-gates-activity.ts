@@ -12,7 +12,7 @@ const LINE_ELEMENTS = 6;
 const DERIVE_MS = 0.2;
 const RELOAD_OFF_S = 2;
 
-/* paintAt is null when the frame was never seen */
+/* paintAt null: frame never seen */
 export type LabelWrite = { text: string; at: number; paintAt: number | null };
 
 export type PassResult = {
@@ -31,7 +31,6 @@ export type ActivityResults = {
   reload: { shownSeconds: number; ageSeconds: number };
 };
 
-/* the most writes inside any window of one second */
 export function maxPerSecond(times: readonly number[]): number {
   const sorted = times.toSorted((left, right) => left - right);
   let most = 0;
@@ -52,10 +51,9 @@ function isRunning(label: LabelWrite | undefined): boolean {
   return label?.text.startsWith("Running") ?? false;
 }
 
-/* the app reads the stream before the probe's copy does */
+/* app reads the stream before probe's copy */
 const STREAM_SKEW_MS = 10;
 
-/* result event to the paint of the label that replaced "Running" */
 export function toolResultPaintMs(
   events: readonly ToolEvent[],
   labels: readonly LabelWrite[],

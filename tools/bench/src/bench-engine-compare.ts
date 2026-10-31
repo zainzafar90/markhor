@@ -11,7 +11,6 @@ import type { Gate } from "./bench-gate-builders.ts";
 
 export type Row = RowBase & Judged;
 
-/* one engine's gates, why it has none, or not run */
 export type EngineGates = { gates: Gate[]; own: Gate[] } | { error: string } | null;
 
 function cellOf(gate: Gate | undefined, missing: string): Cell {
@@ -81,7 +80,7 @@ function whyMissing(side: EngineGates, label: string): string {
   return "error" in side ? side.error : `no ${label} gate`;
 }
 
-/* gates come from the same functions, so they pair by position */
+/* gates pair by position; keep order identical */
 export function compareEngines(chrome: EngineGates, webkit: EngineGates): Row[] {
   const left = listOf(chrome);
   const right = listOf(webkit);

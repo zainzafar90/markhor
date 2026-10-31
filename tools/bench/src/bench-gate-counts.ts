@@ -17,7 +17,6 @@ export function zeroGate(scenario: string, name: string, value: number, target =
   return plainGate(scenario, name, target, String(value), value, value === 0);
 }
 
-/* a count that must equal the target or stay at most it */
 export function counted(
   scenario: string,
   name: string,

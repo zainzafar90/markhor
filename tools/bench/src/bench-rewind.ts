@@ -4,7 +4,6 @@ import { rewindGates, rewindNotes } from "./bench-gates-rewind.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runRewind } from "./scenario-rewind.ts";
 
-/* S20 needs no browser; each engine's side reads the same server numbers */
 export async function rewindRun({
   lanes,
   artifacts,

@@ -114,7 +114,6 @@ function list(): string {
 
 export type FakeGh = { bin: string; state: string };
 
-/* the shared fake gh, a state folder, and PRs 1..20 plus a 300-file PR 300 */
 export async function installFakeGh(
   root: string,
   script: string,

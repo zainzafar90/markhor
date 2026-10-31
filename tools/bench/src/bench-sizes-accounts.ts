@@ -1,4 +1,3 @@
-/* S52: accounts listed, cold refreshes, cached reads, idle seconds */
 export type AccountsSizes = {
   accounts: number;
   coldOpens: number;

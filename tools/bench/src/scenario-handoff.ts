@@ -12,12 +12,11 @@ export type HandoffResult = {
   turns: number;
   buildMs: number[];
   chipMs: number[];
-  /* first send after a pick, less a plain send: the extra time before the prompt */
+  /* first pick send minus a plain send */
   extraMs: number;
   briefBytes: number;
   briefTokens: number;
   budgetTokens: number;
-  /* the agent was sent exactly the text the chip showed, before the message */
   promptMatchesChip: boolean;
 };
 
@@ -59,7 +58,7 @@ async function newestBlocks(server: MarkhorServer, chat: string): Promise<Shown[
   }));
 }
 
-/* the turn is done once its run status block lands; polled tightly */
+/* done when the run status block lands */
 async function sendAndWait(server: MarkhorServer, chat: string, text: string): Promise<number> {
   const before = Math.max(...(await newestBlocks(server, chat)).map((block) => block.ordinal));
   const started = performance.now();

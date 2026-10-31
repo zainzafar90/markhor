@@ -42,7 +42,7 @@ export async function runCrashReopen(
     await crashed;
 
     const reopened = await context.newPage();
-    /* the token is stored; S6 reopens without it too */
+    /* token is stored, so reopen needs none */
     const rows = await firstRows(reopened, `${server.origin}/?c=${chat}`, TIMEOUT_MS);
     const reconnectError = await failureOf(
       reopened.locator('[data-connection="connected"]').waitFor({ timeout: TIMEOUT_MS }),

@@ -8,7 +8,6 @@ import { gitIn, withHomeServer, type HomeWorld } from "./bench-world.ts";
 
 const STUB = fileURLToPath(new URL("../../../target/release/examples/acp-stub", import.meta.url));
 
-/* the stub answers at once, or after 25 s */
 const AGENTS = ["quick", "hold"] as const;
 
 async function writeAgents(dataDir: string): Promise<void> {
@@ -31,7 +30,6 @@ async function writeAgents(dataDir: string): Promise<void> {
 
 export type AcpWorld = HomeWorld<null>;
 
-/* a real release server with two configured ACP agents */
 export function withAcpWorld<T>(
   artifacts: Artifacts,
   use: (world: AcpWorld) => Promise<T>,

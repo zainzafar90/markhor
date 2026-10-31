@@ -14,7 +14,6 @@ export type SendFollowResult = {
   worstGapPx: number;
 };
 
-/* S8: sending from the composer keeps the bottom pinned */
 export async function runSendFollow(
   browser: Browser,
   server: MarkhorServer,

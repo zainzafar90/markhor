@@ -1,4 +1,3 @@
-/* the setup dialog and its parts, as the web app names them */
 export const SETUP_DIALOG = "dialog.onboarding[open]";
 
 export const WELCOME_TITLE = "dialog.onboarding[open] h1";
@@ -9,7 +8,7 @@ export const MACHINE_SECTION = ".onboarding-machine";
 
 export const AGENT_ROW = ".onboarding-agent";
 
-/* the lazy setup module; a dev server serves it by path */
+/* dev server serves it by path */
 export const SETUP_MODULE = "onboarding-flow";
 
 export type FirstRunMarks = { shell: number; welcome: number };
@@ -21,7 +20,7 @@ declare global {
   }
 }
 
-/* self-contained, runs before the page: shell mounted, then Welcome there */
+/* self-contained; runs before the page loads */
 export function installFirstRunMarks(): void {
   const marks: FirstRunMarks = { shell: -1, welcome: -1 };
 
@@ -41,7 +40,7 @@ export function installFirstRunMarks(): void {
   watch.observe(document, { childList: true, subtree: true, attributes: true });
 }
 
-/* self-contained: the frame after Welcome shows, from the shell mounting */
+/* must stay self-contained */
 export async function welcomePaintMs(): Promise<number> {
   const marks = window.markhorFirstRun;
   const probe = window.markhorBench;
@@ -55,7 +54,7 @@ export async function welcomePaintMs(): Promise<number> {
   return stamp.end - marks.shell;
 }
 
-/* self-contained: the clock starts on the click, not on Playwright's wait for it */
+/* self-contained; clock starts on the click */
 export function armScanClock(): void {
   document.addEventListener(
     "click",

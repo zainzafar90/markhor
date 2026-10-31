@@ -17,7 +17,7 @@ const MIC = '[data-testid="dictation-mic"]';
 const STRIP = '[data-testid="dictation-strip"]';
 const BOX = ".composer-input";
 const PARTIALS_PER_SECOND = 50;
-/* past the 300 ms tap line, so release stops the take */
+/* past the 300 ms tap line */
 const HOLD_MS = 350;
 const IDLE_WATCH_MS = 1_500;
 /* about 10 s of speech */
@@ -63,7 +63,6 @@ async function micCenter(page: Page): Promise<{ x: number; y: number }> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/* hold the mic, say ten seconds' worth, let go */
 async function holdTake(page: Page, run: number): Promise<{ press: number; release: number }> {
   const at = await micCenter(page);
   const text = `${SPEECH}${run}`;
@@ -83,7 +82,6 @@ async function holdTake(page: Page, run: number): Promise<{ press: number; relea
   return { press, release };
 }
 
-/* tap to start, 50 partials a second, tap to stop */
 async function partialStream(page: Page, seconds: number) {
   await page.click(MIC);
   await page.locator(`${STRIP}[data-phase="listening"]`).waitFor();
@@ -101,7 +99,7 @@ async function partialStream(page: Page, seconds: number) {
   return { partials, longTasks };
 }
 
-/* typed on during a tap-started take: the words still land, at the end */
+/* words typed mid-take still land at the end */
 async function draftChangedMidTake(page: Page): Promise<boolean> {
   await page.fill(BOX, "fix");
   await page.click(MIC);
@@ -135,7 +133,6 @@ function fakeShell(page: Page): void {
   void page.addInitScript(installFakeSpeech);
 }
 
-/* S27: the page side of dictation; the native recogniser is the manual half */
 export async function runDictation(
   browser: Browser,
   live: MarkhorServer,

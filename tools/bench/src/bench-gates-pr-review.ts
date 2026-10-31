@@ -15,7 +15,6 @@ export type PrReviewMeasured = {
   handoff: number[] | null;
 };
 
-/* S30 from the wave 4 PR review spec; server side, engine-free */
 export function prReviewGates(result: PrReviewMeasured): Gate[] {
   const { server, saves } = result;
   const spaced = saves.saves <= 1 || saves.minGapMs >= DRAFT_SAVE_MS;

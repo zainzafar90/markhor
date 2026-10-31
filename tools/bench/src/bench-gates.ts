@@ -99,7 +99,7 @@ function streamGates(stream: StreamResult): Gate[] {
   ];
 }
 
-/* the parse cache may fill; anything beyond is retention */
+/* parse cache may fill; beyond is retention */
 const CACHE_CAP_MIB = 16;
 const CLIENT_BUDGET_MIB = 250;
 

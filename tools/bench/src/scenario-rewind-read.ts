@@ -15,7 +15,6 @@ export async function runIdle(server: MarkhorServer, chat: string): Promise<bool
   return field(page, "active_run") === undefined;
 }
 
-/* user message ids, oldest first, read page by page like a client */
 export async function userBlocks(server: MarkhorServer, chat: string): Promise<string[]> {
   const found: { ordinal: number; id: string }[] = [];
   let before: number | null = null;

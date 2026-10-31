@@ -22,13 +22,10 @@ const FINISH_KEYS = 12;
 const ARRIVAL_DWELL_MS = 2_000;
 
 export type OnboardingResult = {
-  /* shell mounted to Welcome painted, one fresh browser context each */
   welcomeMs: number[];
-  /* Get started to every machine's rows painted on Agents */
   scanMs: number[];
   machines: number;
   machinesWithRows: number;
-  /* long tasks over the step changes of the scan runs */
   stepTasks: LongTask[];
   /* requests for the lazy setup module */
   setupRequestsExistingUser: number;
@@ -62,7 +59,7 @@ function setupRequests(requests: readonly string[]): number {
   return requests.filter((url) => url.includes(SETUP_MODULE)).length;
 }
 
-/* a fresh context: no HTTP cache and no saved snapshot, as the spec asks */
+/* fresh context: no HTTP cache, no saved snapshot */
 async function welcomeSample(browser: Browser, origin: string): Promise<number> {
   return inFreshPage(browser, async (page) => {
     await page.goto(`${origin}/?mock=1&seed=0`);
@@ -94,7 +91,7 @@ async function scanSample(
   });
 }
 
-/* the scan starts at Look; a person spends the scan budget there before Agents */
+/* scan starts at Look, before Agents */
 async function arrivalSample(
   browser: Browser,
   origin: string,
@@ -109,7 +106,7 @@ async function arrivalSample(
     await page.keyboard.press("Enter");
     await page.locator(AGENTS_TITLE).waitFor({ timeout: WAIT_MS });
 
-    /* counted at once: waiting here would hide an empty list */
+    /* count at once; waiting hides an empty list */
     return {
       machines: await page.locator(MACHINE_SECTION).count(),
       withRows: await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).count(),
@@ -130,7 +127,6 @@ async function finishSetup(page: Page): Promise<void> {
   throw new Error(`setup was still open after ${FINISH_KEYS} Enter presses`);
 }
 
-/* an existing user, then a finished first run followed by a normal load */
 async function requestCounts(browser: Browser, origin: string): Promise<[number, number]> {
   const existing = await inFreshPage(browser, async (page, requests) => {
     await page.goto(`${origin}/?mock=1&projects=2`);

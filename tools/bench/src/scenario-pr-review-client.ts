@@ -24,7 +24,6 @@ async function typeFor(touch: () => void, ms: number): Promise<void> {
   }
 }
 
-/* two typed bursts through the client's own save timer */
 export async function draftSaveRate(): Promise<DraftSaves> {
   const stamps: number[] = [];
   const timer = createSaveTimer(() => stamps.push(Date.now()), DRAFT_SAVE_MS);
@@ -45,7 +44,7 @@ export async function draftSaveRate(): Promise<DraftSaves> {
   };
 }
 
-/* the fixture module stages a 20-thread hand-off; absent until it lands */
+/* fixture absent until the hand-off module lands */
 export async function handoffTimes(): Promise<number[] | null> {
   if (!existsSync(FIXTURE)) {
     return null;

@@ -90,7 +90,6 @@ async function warmRun(
   };
 }
 
-/* S12: @ on a 100k-file repo, cold then warm */
 export async function runMention(
   browser: Browser,
   artifacts: Artifacts,

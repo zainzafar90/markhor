@@ -53,7 +53,7 @@ function sessionGates({ sessions }: ImportResults): Gate[] {
   ];
 }
 
-/* one heavy task per snapshot; the 50 heaviest stand in */
+/* heaviest 50 stand in for one per snapshot */
 function todoGates({ todos }: ImportResults): Gate[] {
   const heaviest = todos.tasks.heaviestMs.slice(0, todos.snapshots);
   const p95 = percentile(heaviest, 0.95);

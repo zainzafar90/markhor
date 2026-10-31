@@ -9,20 +9,20 @@ import type { LongTask } from "./page-probe.ts";
 const STEP_TIMEOUT_MS = 15_000;
 /* a user's pace; above the app's debounce */
 const TYPE_DELAY_MS = 90;
-/* about 5,000 hits, the spec's size, in any seed */
+/* about 5,000 hits in any seed */
 const COUNT_QUERY = "turn 2";
 /* three letters in most replies: about 22,000 hits */
 const STRESS_QUERY = "seq";
 /* dense in every reply, for painting while scrolling */
 export const HIGHLIGHT_QUERY = "queue";
-/* one 5-digit prompt each, 1,402 blocks apart: each step loads */
+/* prompts 1,402 blocks apart, so each step loads */
 function oldTurn(run: number): string {
   return `turn ${10_000 + ((run * 701) % 14_000)}`;
 }
 
 export type FindResult = {
   countMs: number[];
-  /* typing stops → loaded-rows count painted; NaN when none showed */
+  /* NaN when no count showed */
   partialMs: number[];
   stressCountMs: number[];
   firstReplyBytes: number;
@@ -89,7 +89,6 @@ async function step(
   }));
 }
 
-/* S13: count latency, then Enter on loaded and unloaded matches */
 export async function runFind(
   client: BenchClient,
   conversationId: string,
@@ -131,7 +130,6 @@ export async function runFind(
 
   const startedAt = await page.evaluate(() => performance.now());
 
-  /* 50 in the full run, as the spec measures */
   for (let run = 0; run < (samples * 5) / 2; run += 1) {
     const done = await step(page, "Enter");
 

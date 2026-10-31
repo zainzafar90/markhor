@@ -11,7 +11,7 @@ import { sleep } from "./bench-stats.ts";
 
 export type { Answer } from "./bench-search-calls.ts";
 
-/* a scan aborted past the index wait is running git, not still waiting */
+/* aborted past index wait means git is running */
 const ABORT_AFTER_MS = 350;
 const IDLE_WINDOW_MS = 5_000;
 
@@ -22,16 +22,12 @@ export type ProjectSearchResult = {
   first: Answer;
   common: Answer[];
   rare: Answer[];
-  /* RSS growth during searches once the index is built */
   rssGrowthKib: number;
-  /* server RSS after the index is built minus before it */
   indexRssKib: number;
   /* first search until the warm call says ready */
   buildMs: number;
-  /* server CPU spent over a quiet window with the index live */
   idleCpuMs: number;
   idleWindowMs: number;
-  /* git processes still alive under the server after an aborted search */
   orphans: number;
   aborts: number;
 };
@@ -49,7 +45,6 @@ async function measure(server: MarkhorServer, chat: string, sizes: SearchSizes) 
   return { common, rare };
 }
 
-/* S26: one fresh server, one committed repo under HOME, no browser */
 export async function runProjectSearch(
   artifacts: Artifacts,
   sizes: SearchSizes,

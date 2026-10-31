@@ -49,7 +49,6 @@ function lineElements(): number {
   return document.querySelectorAll(".activity-line, .activity-line *").length;
 }
 
-/* one streamed run, measured after a lead-in so the line is warm */
 async function measuredPass(
   client: BenchClient,
   server: MarkhorServer,
@@ -91,7 +90,6 @@ function parseElapsed(text: string): number {
   return Number(hours ?? 0) * 3_600 + Number(minutes ?? 0) * 60 + Number(seconds);
 }
 
-/* B2: a reload mid-run still shows the run's real age */
 async function reloadCheck(client: BenchClient, server: MarkhorServer, chat: string) {
   const sentAt = Date.now();
 
@@ -110,7 +108,6 @@ async function reloadCheck(client: BenchClient, server: MarkhorServer, chat: str
   return { shownSeconds: parseElapsed(text), ageSeconds };
 }
 
-/* S28: collapsed and expanded passes at 100 thought deltas/s, then a reload */
 export async function runActivity(
   browser: Browser,
   server: MarkhorServer,

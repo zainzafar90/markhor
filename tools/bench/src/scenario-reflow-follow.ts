@@ -6,7 +6,7 @@ import type { MarkhorServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
-/* like a web font swap: every row rewraps at once */
+/* like a font swap: every row rewraps */
 const SPACINGS = ["1px", "0px", "2px", "0px", "1px"];
 const STEP_MS = 300;
 const SETTLE_MS = 1_000;
@@ -30,7 +30,6 @@ function setLetterSpacing(value: string): void {
   canvas.style.letterSpacing = value;
 }
 
-/* S8: rows above the fold and at the bottom resize in one pass */
 export async function runReflowFollow(
   browser: Browser,
   server: MarkhorServer,

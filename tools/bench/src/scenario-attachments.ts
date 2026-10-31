@@ -19,7 +19,7 @@ const PNG: FileSpec = {
   height: 860,
   noiseWidth: 1200,
 };
-/* 12 MP, about 4.8 MB like an iPhone photo */
+/* 12 MP, about 4.8 MB phone photo */
 const JPEG: FileSpec = {
   kind: "jpeg",
   name: "photo.jpg",
@@ -56,7 +56,6 @@ async function addOnce(page: Page, spec: FileSpec): Promise<AddRun> {
   return { ...times, longTasks };
 }
 
-/* S10a–c in the web app, files built in the page */
 export async function runAttachments(
   browser: Browser,
   server: MarkhorServer,

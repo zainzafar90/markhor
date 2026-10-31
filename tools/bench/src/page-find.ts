@@ -1,7 +1,6 @@
 export type FindProbe = {
   lastInput: number;
   countMs: number | null;
-  /* the "12+" count of loaded rows, before the server's */
   partialMs: number | null;
   stepStart: number;
   stepMs: number | null;
@@ -15,7 +14,6 @@ declare global {
   }
 }
 
-/* in page: ms from the last keystroke to a painted n/total */
 export function armCountInPage(expected: string): void {
   const input = document.getElementById("chat-find-input");
   const count = document.querySelector(".find-count");
@@ -63,7 +61,6 @@ export function armCountInPage(expected: string): void {
   observer.observe(count, { subtree: true, childList: true, characterData: true });
 }
 
-/* in page: arms one step; done when a new current match paints in view */
 export function armStepInPage(): void {
   const probe = window.markhorFind;
   const bench = window.markhorBench;
@@ -79,7 +76,7 @@ export function armStepInPage(): void {
     old === null ||
     range.startContainer !== old.startContainer ||
     range.startOffset !== old.startOffset;
-  /* row mounting and virtual layout are not find's work */
+  /* row mounting and layout are not find's work */
   const watch = new MutationObserver((records) => {
     for (const record of records) {
       const node = record.target instanceof Element ? record.target : record.target.parentElement;

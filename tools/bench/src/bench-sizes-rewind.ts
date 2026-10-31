@@ -1,4 +1,3 @@
-/* S20: turns, fork blocks, samples, fork samples, the S19 repo, files a turn changes */
 export type RewindSizes = {
   turns: number;
   forkBlocks: number;

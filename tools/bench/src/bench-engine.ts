@@ -10,7 +10,6 @@ export type EngineBrowser = { engine: Engine; browser: Browser };
 
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
 
-/* each engine's result for one group, or why not */
 export type PerEngine<T> = Map<Engine, Outcome<T>>;
 
 export function parseEngine(value: string): Engine {
@@ -56,7 +55,7 @@ export async function closeLanes(lanes: readonly EngineBrowser[]): Promise<void>
   await Promise.all(lanes.map(({ browser }) => browser.close()));
 }
 
-/* runs work on each engine in turn; a throw is that engine's outcome */
+/* a throw is that engine's outcome */
 export async function eachEngine<T>(
   lanes: readonly EngineBrowser[],
   work: (browser: Browser, engine: Engine) => Promise<T>,
@@ -79,7 +78,6 @@ export async function eachEngine<T>(
   return outcomes;
 }
 
-/* a server-only group: one value stands for every lane */
 export function sameForEveryEngine<T>(lanes: readonly EngineBrowser[], value: T): PerEngine<T> {
   return new Map(lanes.map(({ engine }) => [engine, { ok: true, value }]));
 }
@@ -94,7 +92,7 @@ export function okLanes(
 
 export type Failure = { ok: false; error: string };
 
-/* why parts did not all work; a missing part was skipped */
+/* a missing part was skipped, not failed */
 export function firstFailure(parts: readonly (Outcome<unknown> | undefined)[]): Failure {
   for (const part of parts) {
     if (part === undefined) {

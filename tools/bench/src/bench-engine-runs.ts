@@ -30,7 +30,7 @@ function webkitValue(note: Note): string {
   return /\bheap\b/i.test(note.name) ? `${note.value} (WebContent footprint)` : note.value;
 }
 
-/* notes come from the same functions, so they pair by position */
+/* notes pair by position; keep order identical */
 export function pairNotes(chrome: readonly Note[], webkit: readonly Note[]): NoteRow[] {
   const length = Math.max(chrome.length, webkit.length);
 
@@ -65,7 +65,7 @@ function record(compared: Compared, engine: Engine, side: EngineSide): void {
   }
 }
 
-/* groups pair separately, so one failed group costs only its rows */
+/* groups pair separately; one failure costs its rows */
 export function compareGroups(
   requested: readonly Engine[],
   groups: readonly PerEngine<Run>[],

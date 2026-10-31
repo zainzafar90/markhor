@@ -46,7 +46,6 @@ export function lineQueue(stream: Readable): LineQueue {
   };
 }
 
-/* the number after the = in a line's nth field */
 export function fieldOf(line: string, index = 0): number {
   const found = /=([\d.]+)/.exec(line.split(" ")[index] ?? "")?.[1];
 

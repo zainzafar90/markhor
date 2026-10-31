@@ -3,7 +3,6 @@ import type { KeyPaint, PaintStamp } from "./page-probe.ts";
 type SteerProbe = {
   /* steer click → the row with text painted */
   armClick(text: string): void;
-  /* epoch ms when the row with text is painted */
   armRow(text: string): void;
   click: Promise<KeyPaint> | null;
   row: Promise<number> | null;
@@ -24,7 +23,6 @@ export function installSteerProbe(): void {
     throw new Error("installProbe did not run");
   }
 
-  /* resolves at the paint of the frame showing it */
   const rowIn = (text: string): Promise<PaintStamp & { inDom: number }> => {
     const shown = (): boolean =>
       [...document.querySelectorAll('[data-testid="steer-row"]')].some((row) =>

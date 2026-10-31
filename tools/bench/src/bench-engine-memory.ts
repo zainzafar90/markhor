@@ -26,7 +26,7 @@ function metric(metrics: { name: string; value: number }[], name: string): numbe
   return found.value;
 }
 
-/* CDP heap, plus CDP body bytes to cross-check the proxy */
+/* body bytes cross-check the proxy */
 export async function chromeProbes(context: BrowserContext, page: Page): Promise<ChromeProbes> {
   const cdp = await context.newCDPSession(page);
   const urls = new Map<string, string>();
@@ -68,7 +68,6 @@ export function webContentPids(): Promise<Set<number>> {
   return pidsMatching((line) => webContentCommand(line, home));
 }
 
-/* the one WebContent process that appeared for a new page */
 export function newPid(before: ReadonlySet<number>, after: ReadonlySet<number>): number {
   const fresh = [...after].filter((pid) => !before.has(pid));
   const [pid] = fresh;

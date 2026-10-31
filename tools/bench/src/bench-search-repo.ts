@@ -8,7 +8,7 @@ const GIT_TIMEOUT_MS = 900_000;
 export const COMMON = "compute";
 export const RARE = "rarezzqx";
 
-/* each file has the common word on every line; a few have the rare one */
+/* a few files also hold the rare word */
 function fileText(at: number): string {
   const lines = Array.from({ length: 12 }, (_, line) => {
     return `const value_${line} = ${COMMON}(item_${at}, ${line}); // handler for ${at}`;

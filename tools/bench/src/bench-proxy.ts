@@ -3,7 +3,7 @@ import { connect, createServer, type Socket } from "node:net";
 import { createByteLog, requestPath, type ByteMeter } from "./bench-byte-meter.ts";
 import type { MarkhorServer } from "./bench-server.ts";
 
-/* Chromium offline mode keeps open streams; this cuts them */
+/* Chromium offline mode keeps streams open; this cuts */
 export type CutProxy = {
   server: MarkhorServer;
   /* wire bytes server to browser, any engine */

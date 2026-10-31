@@ -49,7 +49,7 @@ function passOf(cell: Cell, label: string): Judged {
     : { verdict: "fail", why: `${label} misses the target` };
 }
 
-/* no Chrome this run, so no ratio can pass */
+/* no Chrome, so no ratio can pass */
 function webkitAlone(row: RowBase): Judged {
   const judged = passOf(row.webkit, "WebKit");
 

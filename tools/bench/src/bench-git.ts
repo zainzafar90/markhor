@@ -4,7 +4,7 @@ import { gitGates, gitNotes } from "./bench-gates-git.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runGit } from "./scenario-git.ts";
 
-/* S23 talks to the server only, so one run stands for every engine */
+/* server only; one run covers every engine */
 export async function gitRun({ lanes, artifacts, sizes }: GroupContext): Promise<PerEngine<Run>> {
   const result = await runGit(artifacts, {
     files: sizes.gitFiles,

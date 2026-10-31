@@ -95,7 +95,6 @@ async function paints(client: BenchClient): Promise<number> {
   return client.page.evaluate(() => window.markhorBench?.paintMs.length ?? 0);
 }
 
-/* B8: Chrome A and WebKit B on one chat */
 export async function runMixedPair(
   chrome: Browser,
   webkit: Browser,

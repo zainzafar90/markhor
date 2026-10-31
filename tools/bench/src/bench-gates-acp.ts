@@ -6,7 +6,6 @@ import type { AcpResult } from "./scenario-acp.ts";
 const EXTRA_FIRST_DELTA_MS = 30;
 const LIVE_CHAT_MIB = 2;
 
-/* S53 from the wave 6 ACP spec; server side, engine-free */
 export function acpGates(result: AcpResult): Gate[] {
   const extraMs = percentile(result.acpMs, 0.5) - percentile(result.fakeMs, 0.5);
   const perChatMib = (result.rssLiveKib - result.rssBeforeKib) / KIB / result.liveChats;

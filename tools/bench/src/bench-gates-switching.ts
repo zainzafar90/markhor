@@ -2,7 +2,6 @@ import { timing, type Gate } from "./bench-gate-builders.ts";
 import type { Results } from "./bench-gates.ts";
 import { percentile } from "./bench-stats.ts";
 
-/* S6 cold opens and S7 switches, from the phase 3 spec */
 export function switchingGates(results: Results): Gate[] {
   const { cold, open, preload } = results;
   const runs = `(median of ${cold.runs})`;

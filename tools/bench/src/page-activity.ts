@@ -7,7 +7,6 @@ declare global {
   }
 }
 
-/* in page: records each label change and the paint after it */
 export function armLabelProbe(): void {
   const state: { labels: LabelWrite[]; shown: string } = { labels: [], shown: "" };
 
@@ -37,7 +36,6 @@ export type PassReading = {
   toolEvents: { type: string; at: number }[];
 };
 
-/* in page: clears every counter for a fresh window */
 export function resetCounters(): void {
   window.markhorRenders = {};
   window.markhorBench?.reset();

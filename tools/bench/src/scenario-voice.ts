@@ -52,7 +52,6 @@ async function firstWord(page: Page): Promise<number> {
   }, before);
 }
 
-/* Escape must reach the app's voice and bring the button back */
 async function escapeStops(page: Page): Promise<boolean> {
   const stopsBefore = await page.evaluate(() => window.markhorVoice?.stops() ?? 0);
 
@@ -63,7 +62,6 @@ async function escapeStops(page: Page): Promise<boolean> {
   return (await page.locator(PAUSE).count()) === 0;
 }
 
-/* the app reports each piece done until the reply ends */
 async function readThrough(page: Page): Promise<{ pieces: string[]; ended: boolean }> {
   const from = await tapRead(page);
 
@@ -111,7 +109,6 @@ async function measure(page: Page, reads: number): Promise<PageVoice> {
   };
 }
 
-/* S44 page side: one real fake-agent turn, the app's voice faked, nothing audible */
 export async function runVoice(
   browser: Browser,
   live: MarkhorServer,

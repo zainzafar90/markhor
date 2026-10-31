@@ -6,7 +6,6 @@ import { runProjectSearch } from "./scenario-project-search.ts";
 
 const ABORTS = 5;
 
-/* S26 needs no browser; each engine's side reads the same server numbers */
 export async function projectSearchRun({
   lanes,
   artifacts,

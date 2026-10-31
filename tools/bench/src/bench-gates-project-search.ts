@@ -11,7 +11,7 @@ const RSS_LIMIT_MIB = 16;
 const INDEX_MIB = 256;
 const IDLE_CPU_MS = 50;
 
-/* server round trip to the whole reply; paint time is the page's own */
+/* round trip to whole reply; paint excluded */
 function p95Gate(name: string, answers: readonly Answer[], limit: number): Gate {
   return onceWithin(
     "S26",

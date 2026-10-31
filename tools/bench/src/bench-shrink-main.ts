@@ -8,7 +8,6 @@ import { runProbeCheck } from "./scenario-probe-check.ts";
 import { runReflowFollow } from "./scenario-reflow-follow.ts";
 import { runSendFollow } from "./scenario-send-follow.ts";
 
-/* the 10 s stream, minus the 1 s lead-in */
 const SAMPLE_MS = 8_000;
 
 function parseRuns(argv: readonly string[]): number {

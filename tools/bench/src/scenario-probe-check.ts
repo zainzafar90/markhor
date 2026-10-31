@@ -7,7 +7,7 @@ const BAD_GAP_PX = 64;
 
 export type ProbeCheckResult = { frames: number; caught: number };
 
-/* a pinned scroller that a second observer pass knocks off */
+/* pinned scroller a second observer pass knocks off */
 const ADVERSARY = `
 <div class="transcript" style="height:300px;overflow:auto">
   <div style="height:3000px"></div>
@@ -48,7 +48,7 @@ function armAdversary(badGap: number): void {
   requestAnimationFrame(frame);
 }
 
-/* the sampler must see a state set in a later observer pass */
+/* sampler must see later observer-pass state */
 export async function runProbeCheck(browser: Browser): Promise<ProbeCheckResult> {
   const page = await browser.newPage();
 

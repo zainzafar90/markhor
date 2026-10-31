@@ -19,18 +19,16 @@ export type GitResult = {
   statusMs: number[];
   /* POST git/refresh against a local bare remote */
   refreshMs: number[];
-  /* a quick status read taken while a refresh is in flight */
   statusDuringRefreshMs: number[];
   /* POST commit sent → first git.progress on /v1/events */
   firstProgressMs: number[];
 };
 
-/* a repo with one commit on main and a local bare origin */
 async function seedRepo(home: string, repo: string, files: number): Promise<void> {
   const bare = join(home, "remote.git");
 
   await mkdir(bare, { recursive: true });
-  /* the server's own commits read the identity from HOME */
+  /* server commits read identity from HOME */
   await writeFile(
     join(home, ".gitconfig"),
     "[user]\n\tname = Bench\n\temail = bench@markhor.invalid\n",
@@ -52,7 +50,6 @@ async function dirty(repo: string, count: number, tag: string): Promise<void> {
   }
 }
 
-/* resolves with the ms from `from` to the first git.progress row */
 async function firstProgress(server: MarkhorServer, after: number, from: number): Promise<number> {
   const stop = new AbortController();
   const response = await fetch(`${server.origin}/v1/events?after=${after}`, {
@@ -129,7 +126,6 @@ async function measure(server: MarkhorServer, repo: string, sizes: GitSizes): Pr
   return { files: sizes.files, statusMs, refreshMs, statusDuringRefreshMs, firstProgressMs };
 }
 
-/* S23 on a 10k-file repo with a local bare origin */
 export async function runGit(artifacts: Artifacts, sizes: GitSizes): Promise<GitResult> {
   console.log(`bench: S23 writing a ${sizes.files.toLocaleString("en")}-file repo`);
 

@@ -12,7 +12,6 @@ const BATCHES_QUICK = 150;
 const OPENS_FULL = 20;
 const OPENS_QUICK = 8;
 
-/* S54: the key lookup and the lazy Shortcuts page, on the mock app */
 export async function shortcutsRun({
   lanes,
   webDir,

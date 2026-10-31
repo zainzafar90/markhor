@@ -10,7 +10,6 @@ import { runOnboarding } from "./scenario-onboarding.ts";
 const SAMPLES_FULL = 12;
 const SAMPLES_QUICK = 5;
 
-/* S57: first run on the mock app, and the lazy setup chunk from the build */
 export async function onboardingRun({
   lanes,
   webDir,

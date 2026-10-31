@@ -34,7 +34,7 @@ function overheadGate(name: string, direct: readonly number[], through: readonly
   );
 }
 
-/* per round, the gateway's time over the direct time; the median ignores a noisy round */
+/* median ignores a noisy round */
 export function assetRatio(direct: readonly number[], through: readonly number[]): number {
   const ratios = direct.map((plain, round) => (through[round] ?? Number.NaN) / plain);
 

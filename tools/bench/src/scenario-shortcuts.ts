@@ -15,7 +15,6 @@ export type ShortcutsPageResult = {
   coldOpenMs: number;
   warmOpenMs: number[];
   rows: number;
-  /* the page left nothing in the document after it closed */
   closedClean: boolean;
 };
 

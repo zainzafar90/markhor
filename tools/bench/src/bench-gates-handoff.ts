@@ -5,7 +5,7 @@ import type { HandoffResult } from "./scenario-handoff.ts";
 
 const BUILD_MS = 150;
 const CHIP_MS = 200;
-/* the extra time before the first prompt may cost the brief build, no more */
+/* extra time may cost brief build, no more */
 const EXTRA_MS = BUILD_MS;
 const BYTES_PER_TOKEN = 4;
 

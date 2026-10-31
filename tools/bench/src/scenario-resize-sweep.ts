@@ -45,7 +45,6 @@ export type ResizeSweepResult = {
   panelOpenMs: number[];
   tasks: MainThreadTasks;
   hold: ResizeHoldResult;
-  /* worst gap while idle and the window gets shorter */
   shorterGapPx: number;
 };
 
@@ -55,7 +54,7 @@ export function sweepWidths(): number[] {
   );
 }
 
-/* a sheet closed by memory is reopened, so each step has a panel */
+/* reopen memory-closed sheets; each step needs a panel */
 async function walk(page: Page): Promise<{ steps: SweepStep[]; panelOpenMs: number[] }> {
   const steps: SweepStep[] = [];
   const panelOpenMs: number[] = [];
@@ -79,7 +78,6 @@ async function walk(page: Page): Promise<{ steps: SweepStep[]; panelOpenMs: numb
   return { steps, panelOpenMs };
 }
 
-/* S17: sweep 1400 to 700 px while a long chat streams */
 export async function runResizeSweep(
   browser: Browser,
   server: MarkhorServer,

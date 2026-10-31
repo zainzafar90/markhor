@@ -4,7 +4,7 @@ import type { ReferenceStream } from "./bench-reference-stream.ts";
 import type { MarkhorServer } from "./bench-server.ts";
 import { sleep, waitUntil } from "./bench-stats.ts";
 
-/* backoff can reach 30 s after a long outage */
+/* backoff reaches 30 s after long outages */
 const CATCH_UP_TIMEOUT_MS = 90_000;
 
 export type CatchupResult = {
@@ -22,7 +22,6 @@ function clientSeq(client: BenchClient): Promise<number> {
   return client.page.evaluate(() => window.markhorBench?.maxSeq ?? 0);
 }
 
-/* S5: offline for a while, then size what reconnect fetched */
 export async function runCatchup(
   client: BenchClient,
   reference: ReferenceStream,

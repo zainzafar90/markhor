@@ -4,7 +4,6 @@ import { layoutGates, layoutNotes } from "./bench-gates-layout.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runResizeSweep } from "./scenario-resize-sweep.ts";
 
-/* S17 alone for layout work; phase runs it too */
 export function layoutRun({ lanes, live }: GroupContext): Promise<PerEngine<Run>> {
   return eachEngine(lanes, async (browser) => {
     console.log("bench: S17 resize sweep while streaming");

@@ -21,7 +21,6 @@ function calls(name: string, count: number, limit: number, window: string): Gate
   );
 }
 
-/* S29 from the wave 4 PR workspace spec; server side, engine-free */
 export function prGates(result: PrsResult): Gate[] {
   const growthMib = result.rssGrowthKib / KIB;
   const gates: Gate[] = [

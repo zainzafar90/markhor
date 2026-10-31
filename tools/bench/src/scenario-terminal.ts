@@ -15,12 +15,11 @@ const RSS_EVERY_MS = 200;
 
 export type TerminalRun = Omit<TerminalMeasured, "chunks" | "isolation">;
 
-/* a printed line of x or y, then a sum only the shell can compute */
 function printCommand(bytes: number, letter: string, marker: string): string {
   return `head -c ${bytes} /dev/zero | tr '\\0' ${letter}; echo ${marker}-$((11*11))\n`;
 }
 
-/* cat echoes each typed character through the tty at once */
+/* cat echoes each character through the tty */
 async function echoTimes(viewer: Viewer, typer: Typer, samples: number): Promise<number[]> {
   await typer.send("cat\n");
   await sleep(SETTLE_MS);
@@ -128,7 +127,6 @@ async function idle(
   return { seconds, cpuMs: cpu, events };
 }
 
-/* S41 server side: echo, reattach, flood and idle on a real release server */
 export function runTerminal(artifacts: Artifacts, sizes: TerminalSizes): Promise<TerminalRun> {
   return withTerminalWorld(artifacts, async ({ server, open }) => {
     const rssBeforeKib = await sampleRssKib(server.pid);

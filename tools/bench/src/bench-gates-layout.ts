@@ -15,12 +15,12 @@ function usable(step: SweepStep): boolean {
   return Number.isFinite(step.chatPx) && step.chatPx > 0;
 }
 
-/* a column from PANEL_COLUMN_MIN_PX up, a sheet below; a chat must have a real width */
+/* column from PANEL_COLUMN_MIN_PX up; chat needs real width */
 function readWidths(steps: readonly SweepStep[]): WidthReading {
   const columns = steps.filter((step) => step.pane === "column");
 
   return {
-    /* NaN is not under the floor by comparison, so it is counted as unusable instead */
+    /* NaN never compares under floor; count as unusable */
     squeezed: columns.filter((step) => usable(step) && step.chatPx < CHAT_FLOOR_PX).length,
     unusable: steps.filter((step) => !usable(step)).length,
     wrongMode: steps.filter(
@@ -30,7 +30,6 @@ function readWidths(steps: readonly SweepStep[]): WidthReading {
   };
 }
 
-/* S17: the chat keeps its floor and the bottom while the window narrows */
 export function layoutGates(sweep: ResizeSweepResult): Gate[] {
   const widths = readWidths(sweep.steps);
   const narrowest = Math.min(

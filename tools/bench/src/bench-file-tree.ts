@@ -8,7 +8,6 @@ import type { GroupContext } from "./bench-group-context.ts";
 import { withServer } from "./bench-server.ts";
 import { runFileTree, type FileTreeResult } from "./scenario-file-tree.ts";
 
-/* S31: the Files tab on a 25,000-file repo, on each engine */
 export async function fileTreeRun(context: GroupContext): Promise<PerEngine<Run>> {
   const { lanes, artifacts, sizes } = context;
   const measured = await withTreeRepo((repo) =>

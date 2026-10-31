@@ -34,7 +34,7 @@ const DIALOG_MARKER = "hiding values is best effort";
 const CHUNK_FILE = /^share-dialog-[\w-]+\.js$/;
 const BUILDER_FILE = /^share-html-[\w-]+\.js$/;
 
-/* the page's own request: one flat query, a read */
+/* mirrors the page's own flat read query */
 function shareQuery(preview: boolean): string {
   return new URLSearchParams({
     format: "markdown",

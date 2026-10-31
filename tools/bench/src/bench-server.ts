@@ -153,7 +153,6 @@ export async function startMarkhor(
   }
 }
 
-/* on dir, else a fresh one; stopped after use; logLines as in startMarkhor */
 export async function withServer<T>(
   artifacts: Artifacts,
   use: (server: MarkhorServer, dir: string) => Promise<T>,

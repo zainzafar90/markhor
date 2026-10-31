@@ -41,7 +41,7 @@ function typerFor(server: MarkhorServer, terminal: string): Typer {
   };
 }
 
-/* the host token has no terminal switch; a paired device with it on does */
+/* host token has no terminal switch; devices do */
 async function terminalDevice(
   artifacts: Artifacts,
   dataDir: string,

@@ -40,7 +40,7 @@ export function serverGroup<Result extends object>(
   };
 }
 
-/* each engine's measurement built into a run; a failure stays that engine's */
+/* a failure stays that engine's */
 export function runsFrom<T>(
   lanes: readonly EngineBrowser[],
   measured: PerEngine<T>,

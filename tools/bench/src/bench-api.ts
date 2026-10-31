@@ -62,7 +62,7 @@ export async function call(
   return parsed;
 }
 
-/* cwd: the chat's folder; none makes a scratch one */
+/* no cwd makes a scratch folder */
 export async function createConversation(
   server: MarkhorServer,
   title: string,
@@ -110,7 +110,7 @@ export async function steerRun(
   });
 }
 
-/* user rows carry no run id; agent rows do */
+/* user rows carry no run id */
 export async function liveRunId(server: MarkhorServer, conversation: string): Promise<string | null> {
   const reply = await call(server, "GET", `/v1/conversations/${conversation}/blocks`);
   const blocks = typeof reply === "object" && reply !== null && "blocks" in reply;
@@ -156,7 +156,6 @@ export async function conversationStatuses(server: MarkhorServer): Promise<Map<s
   return statuses;
 }
 
-/* every chat in ids idle, else a timeout error */
 export async function waitIdle(
   server: MarkhorServer,
   ids: readonly string[],

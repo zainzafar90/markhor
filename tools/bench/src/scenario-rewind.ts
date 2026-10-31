@@ -25,7 +25,6 @@ export type RewindResult = {
   retryMs: number[];
 };
 
-/* chat only on a seeded chat: fold to the first turn, then undo it */
 async function chatSamples(
   artifacts: Artifacts,
   sizes: RewindSizes,
@@ -91,7 +90,6 @@ async function forkSamples(
   });
 }
 
-/* a turn that changes many files, then a rewind that puts them all back */
 async function fileSamples(
   artifacts: Artifacts,
   sizes: RewindSizes,
@@ -115,7 +113,7 @@ async function fileSamples(
           const seen = (kind: string) =>
             parseCaptures(log).filter((each) => each.kind === kind).length;
 
-          /* the edit lands while the agent streams, so the turn owns it */
+          /* edit lands mid-stream, so the turn owns it */
           await sendText(server, chat, `turn ${sample} [fake:stream=2@20]`);
           await waitUntil(
             async () => seen("Start") > sample,
@@ -124,7 +122,7 @@ async function fileSamples(
           );
           await Promise.all(touched.map((path) => appendFile(join(repo, path), `// ${sample}\n`)));
           await waitUntil(async () => seen("End") > sample, TURN_TIMEOUT_MS, "the end checkpoint");
-          /* a turn is rewindable only once its run settles */
+          /* rewindable only once its run settles */
           await waitUntil(() => runIdle(server, chat), TURN_TIMEOUT_MS, "the turn to end");
 
           const block = (await userBlocks(server, chat)).at(-1) ?? "";
@@ -159,7 +157,6 @@ async function fileSamples(
   });
 }
 
-/* S20: rewind, retry and fork on the server; the paint leg is not measured here */
 export async function runRewind(artifacts: Artifacts, sizes: RewindSizes): Promise<RewindResult> {
   const chat = await chatSamples(artifacts, sizes);
   const fork = await forkSamples(artifacts, sizes);

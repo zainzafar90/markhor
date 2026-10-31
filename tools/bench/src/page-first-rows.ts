@@ -6,7 +6,6 @@ declare global {
   }
 }
 
-/* init script: ms from navigation to the first painted transcript rows */
 export function installFirstRowsProbe(): void {
   const observer = new MutationObserver(() => {
     const transcript = document.querySelector<HTMLElement>(".transcript");

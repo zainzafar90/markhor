@@ -62,7 +62,6 @@ function warmState(reply: unknown): string {
   throw new Error("the warm reply has no state");
 }
 
-/* polls the warm call until the folder's index is built; resolves at that moment */
 export async function untilIndexed(server: MarkhorServer, chat: string): Promise<number> {
   const deadline = performance.now() + READY_TIMEOUT_MS;
 
@@ -79,7 +78,6 @@ export async function untilIndexed(server: MarkhorServer, chat: string): Promise
   throw new Error("the project search index was not ready in time");
 }
 
-/* children of the server whose command line says git */
 async function gitChildren(pid: number): Promise<number> {
   try {
     const { stdout } = await run("pgrep", ["-P", String(pid), "-l"]);
@@ -90,7 +88,6 @@ async function gitChildren(pid: number): Promise<number> {
   }
 }
 
-/* abort a scan that is already running, then count git left behind */
 export async function abortedSearches(
   server: MarkhorServer,
   chat: string,
@@ -116,7 +113,7 @@ export async function abortedSearches(
   return orphans;
 }
 
-/* CPU seconds the process has used, from ps (M:SS.ss or H:MM:SS) */
+/* ps cputime is M:SS.ss or H:MM:SS */
 export async function cpuMs(pid: number): Promise<number> {
   const { stdout } = await run("ps", ["-o", "cputime=", "-p", String(pid)]);
   const parts = stdout.trim().split(":").map(Number);

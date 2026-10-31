@@ -10,12 +10,10 @@ type Waiter = {
   done: (event: TerminalEvent) => void;
 };
 
-/* one attached SSE viewer; events carry their arrival time */
 export type Viewer = {
   events: TerminalEvent[];
   /* the last characters shown, across events */
   window(): string;
-  /* resolves with the first later event that matches; rejects on timeout */
   next(match: (event: TerminalEvent) => boolean, timeoutMs?: number): Promise<TerminalEvent>;
   close(): void;
 };
@@ -52,7 +50,7 @@ function pump(
   );
 }
 
-/* resolves once the stream answered 200; the first event may follow */
+/* first event may arrive after resolving */
 export async function attachViewer(
   server: MarkhorServer,
   terminal: string,
@@ -117,7 +115,7 @@ export async function attachViewer(
   };
 }
 
-/* resolves once the window shows text, even if it is already there */
+/* matches text already in the window */
 export async function windowShows(
   viewer: Viewer,
   text: string,

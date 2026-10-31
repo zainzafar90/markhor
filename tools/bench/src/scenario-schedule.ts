@@ -58,7 +58,7 @@ async function watchWakes(server: MarkhorServer, lines: string[], seconds: numbe
   return count;
 }
 
-/* the edge allows 120 writes a minute, so tasks share one chat */
+/* 120 writes a minute; tasks share one chat */
 async function fiftyTasks(server: MarkhorServer): Promise<string[]> {
   const chat = await newChat(server, "shared");
   const tasks: string[] = [];
@@ -72,7 +72,7 @@ async function fiftyTasks(server: MarkhorServer): Promise<string[]> {
   return tasks;
 }
 
-/* the API cannot make a thousand runs within its rate limit */
+/* API rate limit blocks a thousand runs */
 function seedRuns(dir: string, tasks: readonly string[]): number {
   const db = new DatabaseSync(join(dir, "markhor.sqlite3"));
   const insert = db.prepare(

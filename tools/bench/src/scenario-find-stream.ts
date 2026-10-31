@@ -12,7 +12,7 @@ import { typeQuery } from "./scenario-find.ts";
 import { WIDE } from "./scenario-strip.ts";
 
 const IDLE_TIMEOUT_MS = 60_000;
-/* the stream's prompt is a new turn; its mark lands first */
+/* stream prompt's mark lands first */
 const MARK_SETTLE_MS = 2_000;
 /* a word the fake stream repeats */
 const STREAMED_WORD = "queue";
@@ -25,7 +25,6 @@ export type FindStreamResult = {
   stripRenders: number;
   /* renders that changed no mark: per-token work */
   stripIdleRenders: number;
-  /* S21: message-row renders, and those that changed no time label */
   rowRenders: number;
   rowIdleRenders: number;
   totalBefore: number;
@@ -49,7 +48,6 @@ function total(text: string | null): number {
   return Number((text ?? "").split("/")[1] ?? Number.NaN);
 }
 
-/* S13/S14 under S3: find open, strip shown, a matching stream */
 export async function runFindStream(
   browser: Browser,
   server: MarkhorServer,

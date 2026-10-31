@@ -32,7 +32,7 @@ function built(webDir: string, outDir: string): Promise<void> {
   });
 }
 
-/* a bundled app with the mock compiled in: lazy chunks arrive as one file, as in a release */
+/* bundled build, so lazy chunks load like release */
 export async function withMockBuild<T>(use: (origin: string) => Promise<T>): Promise<T> {
   const webDir = join(REPO_ROOT, "apps/web");
   const outDir = await mkdtemp(join(tmpdir(), "markhor-mock-build-"));

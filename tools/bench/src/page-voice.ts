@@ -1,5 +1,4 @@
 export type FakeVoice = {
-  /* what the page asked the app to say, with the page clock */
   speaks: { text: string; rate: number; at: number }[];
   stops(): number;
   /* live listeners on the app's speech events */
@@ -15,7 +14,7 @@ declare global {
   }
 }
 
-/* init script: the app's macOS voice without a speaker; self-contained */
+/* init script; must stay self-contained */
 export function installFakeVoice(): void {
   const listeners = new Set<(event: unknown) => void>();
   const speaks: FakeVoice["speaks"] = [];

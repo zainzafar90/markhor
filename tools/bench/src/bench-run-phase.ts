@@ -81,7 +81,7 @@ function seededScenarios(context: GroupContext) {
         seededOn(browser, server, [first, second], sizes),
       );
 
-      /* the 50k chat makes the snapshot win the race */
+      /* 50k chat makes snapshot win the race */
       return { runs, checks: await webkitChecks(okLanes(lanes, runs), server, first) };
     },
     dir,
@@ -136,7 +136,6 @@ async function streamingOn(browser: Browser, server: MarkhorServer, sizes: Sizes
   };
 }
 
-/* S1 to S8, S13, S14 and S17; each group's server serves every engine */
 export async function phaseRuns(context: GroupContext): Promise<PerEngine<Run>> {
   const { lanes, live, sizes } = context;
   const seeded = await seededScenarios(context);

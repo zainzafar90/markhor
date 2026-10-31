@@ -1,4 +1,4 @@
-/* in page, self-contained: click at a frame's start; ms until the chat paints */
+/* self-contained; runs in the page */
 export async function switchInFrameInPage(conversationId: string): Promise<number> {
   const selector =
     `.transcript[data-conversation-id="${conversationId}"][data-phase="ready"] ` +
@@ -9,7 +9,7 @@ export async function switchInFrameInPage(conversationId: string): Promise<numbe
     );
   let row = find();
 
-  /* the deck shows a chat on deck or shelf */
+  /* chat may be on the other pill */
   if (!row) {
     const other = document.querySelector<HTMLButtonElement>(
       ".deck-pills button:not([aria-pressed='true'])",
@@ -38,7 +38,7 @@ export async function switchInFrameInPage(conversationId: string): Promise<numbe
 
   row.click();
 
-  /* a task posted now runs after this frame's paint */
+  /* task posted now runs after this paint */
   await new Promise<void>((resolve) => {
     painted.push(resolve);
     channel.port2.postMessage(null);

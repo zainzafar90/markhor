@@ -9,7 +9,7 @@ import { runFindStream } from "./scenario-find-stream.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runStrip } from "./scenario-strip.ts";
 
-/* S13 and S14; the stream runs in a fresh chat */
+/* stream runs in a fresh chat */
 export async function findScenarios(
   browser: Browser,
   server: MarkhorServer,

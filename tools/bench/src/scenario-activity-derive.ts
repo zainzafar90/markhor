@@ -4,12 +4,12 @@ import { percentile } from "./bench-stats.ts";
 const THOUGHT_BYTES = 100 * 1024;
 const DELTA = "the quick brown fox jumps over the lazy dog. ";
 const RUN = "01920000-0000-7000-8000-00000000b002";
-/* the machine is shared; a real slowdown lifts every repeat */
+/* real slowdowns lift every repeat */
 const REPEATS = 5;
 
 export type DeriveResult = { p95Ms: number; updates: number };
 
-/* one read per delta on a growing 100 KB thought: no throttle, the worst case */
+/* one read per delta, unthrottled: worst case */
 function growThought(): number[] {
   const index = createActivityIndex();
   const samples: number[] = [];
@@ -35,7 +35,6 @@ function growThought(): number[] {
   return samples;
 }
 
-/* a warm-up pass, then the best p95 of five */
 export function runDerive(): DeriveResult {
   growThought();
 

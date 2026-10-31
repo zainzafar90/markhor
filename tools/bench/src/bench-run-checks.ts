@@ -9,7 +9,7 @@ function liveBrowser(lanes: readonly EngineBrowser[], engine: Engine) {
   return lanes.find((lane) => lane.engine === engine)?.browser;
 }
 
-/* B8 on the seeded server; a throw is a failed row */
+/* a throw is a failed row */
 export async function webkitChecks(
   lanes: readonly EngineBrowser[],
   server: MarkhorServer,

@@ -29,7 +29,7 @@ export function createByteLog(): ByteLog {
 
 const REQUEST_LINE = /^[A-Z]+ (\S+) HTTP\/1\.[01]\r\n/;
 
-/* ponytail: assumes no pipelining, browsers send one request at a time */
+/* ponytail: assumes no request pipelining */
 export function requestPath(chunk: Buffer): string | null {
   return REQUEST_LINE.exec(chunk.toString("latin1", 0, 2048))?.[1] ?? null;
 }

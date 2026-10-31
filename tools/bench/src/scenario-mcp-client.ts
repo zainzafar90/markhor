@@ -6,7 +6,6 @@ import { sleep } from "./bench-stats.ts";
 const CALL_TIMEOUT_MS = 60_000;
 const TOKEN_WAIT_MS = 15_000;
 
-/* the way back into Markhor that a fake agent left in a file */
 export type McpHandle = { url: string; token: string };
 
 export type ToolReply = { isError: boolean; text: string };
@@ -67,7 +66,7 @@ export async function callTool(
   return textOf(body.result);
 }
 
-/* a call that must work; its text is the JSON the tool returned */
+/* text is the JSON the tool returned */
 export async function callOk(
   handle: McpHandle,
   tool: string,

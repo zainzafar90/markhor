@@ -51,7 +51,6 @@ function readResult(text: string): SessionsResult {
   };
 }
 
-/* S15: fixture tree, then list and import through a server */
 export async function runSessions(binary: string, sessions: number): Promise<SessionsResult> {
   return withDataDir(async (dir) => {
     const { stdout } = await run(binary, ["--dir", dir, "--sessions", String(sessions)], {

@@ -4,7 +4,7 @@ import { checkpointGates, checkpointNotes } from "./bench-gates-checkpoints.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runCheckpoints } from "./scenario-checkpoints.ts";
 
-/* S19 needs no browser; each engine's side reads the same server numbers */
+/* S19 needs no browser; engines share server numbers */
 export async function checkpointsRun({
   lanes,
   artifacts,

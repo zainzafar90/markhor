@@ -48,7 +48,6 @@ async function warmedUp(client: BenchClient): Promise<number> {
   return heap;
 }
 
-/* S3 with S4 on client A and S5 on client B */
 export async function runStreaming(
   browser: Browser,
   server: MarkhorServer,

@@ -29,7 +29,6 @@ function countBlocks(body: Buffer): number {
   throw new Error("blocks reply has no blocks array");
 }
 
-/* resolves with the first latest-page reply for a chat */
 export function captureFirstPage(page: Page, conversation: string): Promise<FirstPage> {
   const path = `/v1/conversations/${conversation}/blocks`;
 
@@ -51,7 +50,6 @@ export function captureFirstPage(page: Page, conversation: string): Promise<Firs
   });
 }
 
-/* S1: cold open, one cold switch, then warm switches twice */
 export async function runOpen(
   client: BenchClient,
   firstPage: Promise<FirstPage>,

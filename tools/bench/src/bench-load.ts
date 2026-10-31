@@ -1,11 +1,11 @@
 import { cpus, loadavg } from "node:os";
 
-/* over this a build or another run is probably sharing the cores */
+/* above this, cores are probably shared */
 export const NOISY_LOAD_PER_CORE = 0.5;
 
 export type LoadReading = { oneMinute: number; cores: number; noisy: boolean };
 
-/* unreadable load or cores is noisy: an unknown machine is not an idle one */
+/* unreadable load or cores counts as noisy */
 export function loadReading(oneMinute: number, cores: number): LoadReading {
   const known = Number.isFinite(oneMinute) && cores > 0;
 

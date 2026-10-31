@@ -28,7 +28,6 @@ async function reconnect(client: BenchClient): Promise<number> {
   return Date.now() - started;
 }
 
-/* S4: switch chat, drop and restore the stream, repeat */
 export async function runSwitchCycles(
   client: BenchClient,
   ids: readonly string[],

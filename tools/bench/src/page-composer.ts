@@ -4,7 +4,6 @@ import type { KeyPaint } from "./page-probe.ts";
 export type KeyWait =
   | { kind: "render" }
   | { kind: "rows"; query: string }
-  /* rows or a "no match" note for this query */
   | { kind: "answer"; query: string }
   | { kind: "value"; equals: string }
   | { kind: "changed" };
@@ -68,7 +67,7 @@ export function armKeyPaint({ wait, endsOn }: KeyArm): void {
         });
       };
 
-      /* window bubble runs after React's root; its flush is a microtask */
+      /* window bubble runs after React's root */
       window.addEventListener(
         endsOn,
         () => queueMicrotask(() => frame(performance.now() - dispatched)),

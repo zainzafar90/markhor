@@ -51,7 +51,7 @@ async function chatOf(server: MarkhorServer, cwd: string, agent: ChatAgent): Pro
 
   await call(server, "POST", "/v1/conversations", { conversation_id: id, cwd, ...agent });
 
-  /* the stub reports no mode Markhor can verify, so only full access runs it */
+  /* no verifiable stub mode; only full access runs */
   if (agent.harness === "acp") {
     await call(server, "POST", `/v1/conversations/${id}/settings`, {
       permission_mode: "full_access",
@@ -61,7 +61,6 @@ async function chatOf(server: MarkhorServer, cwd: string, agent: ChatAgent): Pro
   return id;
 }
 
-/* from the send to the first reply text a reader could see */
 async function firstDeltaMs(server: MarkhorServer, chat: string): Promise<number> {
   const started = performance.now();
 
@@ -80,7 +79,7 @@ async function firstDeltaMs(server: MarkhorServer, chat: string): Promise<number
   return performance.now() - started;
 }
 
-/* every sample is a fresh chat, so each is a first turn */
+/* each sample is a fresh first turn */
 async function samples(server: MarkhorServer, cwd: string, acp: boolean): Promise<number[]> {
   const agent = acp ? QUICK_AGENT : FAKE_AGENT;
 

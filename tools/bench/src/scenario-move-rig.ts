@@ -15,7 +15,6 @@ const run = promisify(execFile);
 const MIB = 1024 * 1024;
 const TURN_TIMEOUT_MS = 60_000;
 
-/* the peer mints a token for the hub; the hub learns the peer's address and that token */
 export async function pairPeer(
   artifacts: Artifacts,
   hubDir: string,
@@ -45,7 +44,7 @@ export async function pairPeer(
   }
 }
 
-/* the files ride in messages, one each, so the chat holds them as sent */
+/* one file per message, kept as sent */
 export async function sendFiles(
   server: MarkhorServer,
   chat: string,

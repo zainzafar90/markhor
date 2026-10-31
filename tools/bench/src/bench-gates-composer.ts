@@ -10,7 +10,6 @@ const raw = (samples: readonly KeyPaint[]): number[] => samples.map((sample) => 
 const aligned = (samples: readonly KeyPaint[]): number[] =>
   samples.map((sample) => sample.alignedMs);
 
-/* S11 and S12 from the wave 2 composer spec */
 export function composerGates({ composer, mention }: ComposerResults): Gate[] {
   return [
     within("S11", "Keystroke → paint p95, menu closed, frame-aligned", aligned(composer.keys), 16),

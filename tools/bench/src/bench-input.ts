@@ -7,7 +7,7 @@ import { runAttachments } from "./scenario-attachments.ts";
 import { runSteer } from "./scenario-steer.ts";
 import { runUploadApi } from "./scenario-upload-api.ts";
 
-/* S9 steer and S10a–d; a fresh rate-limit bucket each */
+/* each engine gets a fresh rate-limit bucket */
 export function inputRun({ lanes, artifacts }: GroupContext): Promise<PerEngine<Run>> {
   return eachEngine(lanes, async (browser) => {
     console.log("bench: S9 steer");

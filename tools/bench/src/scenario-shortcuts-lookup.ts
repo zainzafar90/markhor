@@ -16,7 +16,6 @@ export type LookupResult = {
 
 const NONE = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
 
-/* typing, bound keys, a key near the end of the list and a miss with a modifier */
 const EVENTS: readonly MatchEvent[] = [
   { ...NONE, key: "e", code: "KeyE" },
   { ...NONE, key: "k", code: "KeyK", metaKey: true },
@@ -26,7 +25,7 @@ const EVENTS: readonly MatchEvent[] = [
   { ...NONE, key: "Z", code: "KeyZ", ctrlKey: true, altKey: true },
 ];
 
-/* the registry's own defaults, padded to the spec's 40 */
+/* registry defaults, padded to 40 */
 function fortyBindings(): Map<string, Combo | null> {
   const bindings = new Map<string, Combo | null>(defaultBindings("mac"));
   const spare = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -59,7 +58,7 @@ function batch(bindings: ReadonlyMap<string, Combo | null>): { ms: number; hits:
   return { ms: performance.now() - start, hits };
 }
 
-/* S54: the keydown lookup, run in node; the engine is the same V8 */
+/* runs in node; same V8 engine */
 export function runShortcutLookup(batches: number): LookupResult {
   const bindings = fortyBindings();
 
