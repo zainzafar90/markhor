@@ -39,7 +39,7 @@ export type FileDraft = {
   offer: DraftOffer | null;
   dismiss(): void;
   discard(): void;
-  /* the restored text replaces the stored copy when next written */
+  /* restored text replaces stored copy on next write */
   release(): void;
 };
 

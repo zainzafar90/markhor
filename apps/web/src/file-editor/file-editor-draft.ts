@@ -33,7 +33,7 @@ export async function keepDraft(
   wrote: boolean,
 ): Promise<void> {
   if (draft.text === base.text) {
-    /* a clean tab must not erase another tab's draft */
+    /* clean tabs must not erase another's draft */
     if (wrote) {
       await port.remove(key);
     }

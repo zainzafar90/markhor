@@ -121,7 +121,7 @@ export function compactRows(all: readonly DiffRow[], context: number): CompactRo
   return skipped > 0 ? [...out, { kind: "skip", count: skipped }] : out;
 }
 
-/* the coarse fallback can yield a million rows; mount a bounded few */
+/* coarse fallback can yield millions; mount bounded few */
 export const MAX_SHOWN_ROWS = 2_000;
 
 export function capRows(
