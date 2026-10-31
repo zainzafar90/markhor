@@ -167,3 +167,13 @@
     transition: none;
   }
 }
+
+/* the row label already says notifications */
+.setup-toggle .notify-row > span:first-child {
+  display: none;
+}
+
+.setup-toggle .notify-setting .sidebar-note {
+  max-width: none;
+  white-space: nowrap;
+}
