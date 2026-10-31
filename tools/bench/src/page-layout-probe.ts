@@ -86,7 +86,7 @@ export function closePanel(): boolean {
     return false;
   }
 
-  const close = document.querySelector('.right-pane [aria-label="Close session panel"]');
+  const close = document.querySelector('.right-pane [aria-label="Close panel"]');
 
   if (!(close instanceof HTMLButtonElement)) {
     throw new Error("session panel close button missing");
