@@ -6,11 +6,11 @@ type ListStorage = Pick<Storage, "getItem" | "key" | "length">;
 
 export type RecordSpec<T> = {
   prefix: string;
-  /* throws a ContractViolation on a shape it does not know */
+  /* throws ContractViolation on unknown shape */
   read(value: unknown): T;
   /* stored as JSON when absent */
   encode?(record: T): string;
-  /* when set, a key must end with ":<id>" under a scope */
+  /* key must end with ":<id>" under a scope */
   idOf?(record: T): string;
 };
 
@@ -24,7 +24,7 @@ export type RemoveResult = { kind: "removed" } | { kind: "failed"; error: unknow
 
 const KEY_MISMATCH = "storage key does not match the record";
 
-/* callers whose contract is to throw when storage is full or blocked */
+/* for callers that throw when storage is blocked */
 export function keyOrThrow(result: SaveResult): string {
   if (result.kind === "failed") {
     throw result.error;
@@ -68,14 +68,13 @@ function keysUnder<T>(spec: RecordSpec<T>, storage: ListStorage, scope: string):
   return keysWithPrefix(storage, scope === "" ? spec.prefix : `${spec.prefix}${scope}:`);
 }
 
-/* one place for the prefix, the shape check and the failure results */
 export function createKeyedRecords<T>(spec: RecordSpec<T>) {
   return {
     key: (...parts: string[]): string => spec.prefix + parts.join(":"),
     keys: (storage: ListStorage, scope: string = ""): string[] => keysUnder(spec, storage, scope),
-    /* for a value read some other way, such as from memory */
+    /* for values read elsewhere, such as memory */
     decode: (key: string, raw: string): StoredRecord<T> => stored(spec, key, raw),
-    /* a missing key is null; an unreadable value is broken, never skipped */
+    /* missing is null; unreadable is broken, never skipped */
     get(storage: ReadStorage, key: string): StoredRecord<T> | null {
       const raw = storage.getItem(key);
 

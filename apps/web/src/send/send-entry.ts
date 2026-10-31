@@ -41,7 +41,7 @@ export type SendExtras = {
 
 export const NO_EXTRAS: SendExtras = { attachments: [], images_as_files: false };
 
-/* the fields are omitted when empty, as on the server */
+/* fields omitted when empty, as on server */
 export function queueNextCommand(
   commandId: string,
   text: string,

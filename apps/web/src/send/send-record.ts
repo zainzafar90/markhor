@@ -2,7 +2,7 @@ import { readOptionalFlag, readOptionalIds } from "../contract/workspace/attachm
 import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
 import { createKeyedRecords, keyOrThrow } from "./keyed-record-store.ts";
 
-/* ids only: the bytes are already on the server */
+/* ids only; bytes are already on server */
 export type SendRecord = {
   command_id: string;
   conversation_id: string;

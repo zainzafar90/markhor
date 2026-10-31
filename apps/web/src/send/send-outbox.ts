@@ -97,7 +97,7 @@ export function createOutbox(options: OutboxOptions) {
 
     const queued = entries.get(commandId);
 
-    /* a caller-chosen id already in flight is not sent twice */
+    /* a caller-chosen id in flight is not resent */
     if (queued?.kind === "pending") {
       return queued;
     }
