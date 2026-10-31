@@ -1,16 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type { SetProjectEnvCopy } from "../../contract/worktree-settings-contract.ts";
-import { useWorktreeAction } from "../../worktrees/actions/use-worktree-action.ts";
+import {
+  envCopySaveKey,
+  envCopySaves,
+  sendEnvCopy,
+  useSaveSlot,
+} from "../../worktrees/settings/worktree-saves.ts";
 import { envListProblem, parseEnvList } from "../../worktrees/settings/worktree-settings-draft.ts";
 import { envCopyQuery } from "../../worktrees/worktree-queries.ts";
 import { SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
-
-const save = (api: MarkhorApi, projectId: string, body: SetProjectEnvCopy) =>
-  api.setEnvCopy(projectId, body);
 
 const NOTE =
   "One path per line, relative to the project. A fresh worktree lacks untracked files, so these are copied in when it is made.";
@@ -21,11 +21,12 @@ function CopyEditor(props: {
   paths: readonly string[];
   readOnly: boolean;
 }): ReactElement {
-  const [text, setText] = useState(props.paths.join("\n"));
+  const client = useQueryClient();
+  const key = envCopySaveKey(props.session, props.projectId);
+  const slot = useSaveSlot(envCopySaves, key);
+  const saved = (slot.queued ?? slot.inflight)?.paths ?? props.paths;
+  const [text, setText] = useState(saved.join("\n"));
   const [problem, setProblem] = useState<string | null>(null);
-  const { state, run } = useWorktreeAction(props.session, save, undefined, {
-    envCopy: props.projectId,
-  });
 
   /* saves when you leave the box, and only if the list changed */
   function commit(): void {
@@ -34,8 +35,8 @@ function CopyEditor(props: {
 
     setProblem(refused);
 
-    if (refused === null && paths.join("\n") !== props.paths.join("\n")) {
-      run(props.projectId, { paths });
+    if (refused === null && paths.join("\n") !== saved.join("\n")) {
+      envCopySaves.save(key, { paths }, sendEnvCopy(props.session, client, props.projectId));
     }
   }
 
@@ -55,7 +56,7 @@ function CopyEditor(props: {
         />
       </SettingsRow>
       {problem !== null && <SettingsProblem>{problem}</SettingsProblem>}
-      {state.kind === "failed" && <SettingsProblem>{state.message}</SettingsProblem>}
+      {slot.error !== null && <SettingsProblem>{slot.error}</SettingsProblem>}
     </>
   );
 }
