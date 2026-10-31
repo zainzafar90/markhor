@@ -1,5 +1,5 @@
 import type { RewindPreview } from "../contract/transfer/rewind-contract.ts";
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 
 export type PreparedRewind = { preview: RewindPreview; expected: number };
 

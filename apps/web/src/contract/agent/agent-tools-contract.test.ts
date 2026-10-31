@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { staleKeys } from "../../environments/env-invalidation.ts";
-import { foldEvent } from "../../transcript/transcript-fold.ts";
+import { foldEvent } from "../../transcript/fold/transcript-fold.ts";
 import { readProjectAgentTools, readProjectAgentToolsReply } from "./agent-tools-contract.ts";
 import { parseWith } from "../contract-reader.ts";
 import { readConversationList } from "../conversation/conversation-contract.ts";

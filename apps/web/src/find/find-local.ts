@@ -1,5 +1,5 @@
 import type { Block } from "../contract/run/block-contract.ts";
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { countMatches, isBroad } from "./find-match.ts";
 
 /* what the server indexes; thinking is left out */

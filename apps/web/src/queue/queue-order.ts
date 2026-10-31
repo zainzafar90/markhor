@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 
 /* a string snapshot: stable between unrelated renders */
 export function queuedKey(blocks: Pick<BlockIndex, "order" | "get">): string {

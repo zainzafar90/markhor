@@ -5,7 +5,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 
 const fastClock = {

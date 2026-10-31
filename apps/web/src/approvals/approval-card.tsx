@@ -3,8 +3,8 @@ import { useEffect, useState, type ReactElement } from "react";
 import type { Block } from "../contract/run/block-contract.ts";
 import type { Decision } from "../contract/run/approval-contract.ts";
 import "../styles/agent-card.css";
-import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { approvalCardView, type ApprovalCardView } from "./approval-card-state.ts";
 import { useApprovalDecision } from "./use-approval-decision.ts";
 

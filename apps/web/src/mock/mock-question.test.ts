@@ -9,7 +9,7 @@ import { createConversation } from "../conversations/conversation-create.ts";
 import { sendQuestionAnswer } from "../questions/question-answer.ts";
 import { questionCardView } from "../questions/question-card-state.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 
 const clock = {

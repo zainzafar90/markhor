@@ -1,6 +1,10 @@
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
-import { firstBlockId, rowIndexOf, type TranscriptRow } from "../transcript/transcript-rows.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
+import {
+  firstBlockId,
+  rowIndexOf,
+  type TranscriptRow,
+} from "../transcript/view/transcript-rows.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 type BoundarySource = {
   environment: { key: string };

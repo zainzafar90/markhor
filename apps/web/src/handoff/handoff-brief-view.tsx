@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
-import { blobQuery } from "../transcript/blob-queries.ts";
+import { blobQuery } from "../transcript/store/blob-queries.ts";
 import "../styles/handoff.css";
 
 export type BriefSource = { kind: "text"; text: string } | { kind: "blob"; blobId: string };

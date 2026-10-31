@@ -1,6 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 
-import type { TranscriptStore } from "../../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import type { ComposerText } from "../use-composer-text.ts";
 import { caretEdges } from "./caret-line.ts";
 import { recallStep, stillRecalled, type HistoryCursor } from "./prompt-history.ts";

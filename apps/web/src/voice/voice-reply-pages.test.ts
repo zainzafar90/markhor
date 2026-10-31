@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block, BlockPage } from "../contract/run/block-contract.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { completeReplyBlocks } from "./voice-reply-pages.ts";
 
 function assistant(ordinal: number, text: string): Block {

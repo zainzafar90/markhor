@@ -3,8 +3,8 @@ import { useMemo, useState, type ReactElement } from "react";
 import { CloseIcon } from "../art/icon.tsx";
 import type { TodoItem } from "../contract/run/todo-contract.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import { useActiveRunId } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useTodoDismissal } from "./todo-dismiss.ts";
 import {
   DESKTOP_FOLD_ABOVE,

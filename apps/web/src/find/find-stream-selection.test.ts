@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../contract/run/block-contract.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { createFindStore } from "./find-store.ts";
 
 function reply(ordinal: number, text: string): Block {

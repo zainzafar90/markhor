@@ -1,6 +1,6 @@
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
-import { useTranscriptPhase } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useTranscriptPhase } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 /* why rewind and fork are off right now, or null */
 export function useChatGate(store: TranscriptStore, runActive: boolean): string | null {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 /* warms the chat's transcript; the id is fixed per mounted column */
 export function useMemberStore(

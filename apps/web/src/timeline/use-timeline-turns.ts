@@ -5,8 +5,8 @@ import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TimelineTurns } from "../contract/conversation/timeline-contract.ts";
 import { timelineTurnsKey } from "../environments/env-query-keys.ts";
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useLoadedTimeline } from "./use-loaded-timeline.ts";
 
 export type TurnsState =

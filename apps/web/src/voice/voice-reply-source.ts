@@ -1,5 +1,5 @@
 import type { Block } from "../contract/run/block-contract.ts";
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 
 export type AssistantBlock = Extract<Block, { kind: "assistant_text" }>;
 

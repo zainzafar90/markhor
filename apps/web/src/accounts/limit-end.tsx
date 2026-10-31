@@ -5,7 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { Block } from "../contract/run/block-contract.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { useAgentSwitch } from "../handoff/use-agent-switch.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";
 import { limitEndView } from "./account-limits-model.ts";
 import { useAccounts } from "./use-accounts.ts";

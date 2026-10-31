@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createHttpApi } from "../api/http-api.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { createFindStore } from "./find-store.ts";
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));

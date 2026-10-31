@@ -4,8 +4,8 @@ import {
   useActiveRunId,
   useBlockOrder,
   useTranscriptPhase,
-} from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+} from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 /* loaded, empty and nothing sent: the chat has not started */
 export function useFreshChat(store: TranscriptStore): boolean {

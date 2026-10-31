@@ -3,9 +3,9 @@ import { useEffect, useState, type ReactElement } from "react";
 import { useAppSession, useOutboxEntries, useSyncSnapshot } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { userBlockId } from "../contract/run/block-ids.ts";
-import { useHasBlock } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { StatusChip } from "../transcript/user-message.tsx";
+import { useHasBlock } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { StatusChip } from "../transcript/message/user-message.tsx";
 import { isVisibleSend, sendNeedsEdit, type PendingSend, type SendState } from "./send-entry.ts";
 
 function useSecondsUntil(at: number): number {

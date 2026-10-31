@@ -11,7 +11,7 @@ import { startResend, type ResendDeps } from "../retry-edit/resend-run.ts";
 import { createUnsentStore } from "../retry-edit/resend-unsent-store.ts";
 import { NO_EXTRAS } from "../send/send-entry.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 
 const fastClock = {

@@ -2,8 +2,8 @@ import { createMatchQueue, startMatchWorker } from "./find-match-queue.ts";
 import type { Virtualizer } from "@tanstack/react-virtual";
 import { useEffect, type RefObject } from "react";
 
-import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { blockAtOrdinal } from "../transcript/store/transcript-ordinal.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { centreOffset, clearMatches, paintMatches, type RowCache } from "./find-paint.ts";
 import type { FindStore } from "./find-types.ts";
 import { createFindCentering } from "./find-centering.ts";

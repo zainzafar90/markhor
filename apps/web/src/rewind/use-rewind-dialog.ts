@@ -10,7 +10,7 @@ import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { rewindPreviewKey } from "../environments/env-query-keys.ts";
 import type { RewindPreview, RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { rewindChoices, type RewindChoices } from "./rewind-choices.ts";
 import { prepareRewind, type PreparedRewind } from "./rewind-preview.ts";
 

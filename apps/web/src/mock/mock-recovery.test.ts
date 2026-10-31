@@ -7,7 +7,10 @@ import { isRecoveredText } from "../contract/run/block-ids.ts";
 import type { Reconciled, ReconcileOutcome } from "../contract/conversation/reconcile-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
-import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
+import {
+  createTranscriptStore,
+  type TranscriptStore,
+} from "../transcript/store/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { RECOVERED_PAUSE_REASON, RECOVERED_TEXT } from "./mock-recovery.ts";
 

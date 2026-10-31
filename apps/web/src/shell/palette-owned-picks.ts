@@ -1,5 +1,5 @@
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
-import type { JumpTarget } from "../transcript/transcript-phase.ts";
+import type { JumpTarget } from "../transcript/run/transcript-phase.ts";
 
 type Jumpable = {
   sync: { view(conversationId: string): { jumpTo(target: JumpTarget): Promise<void> } };

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
-import { applyTranscriptEvent } from "../transcript/transcript-event-apply.ts";
-import { createRunTracker } from "../transcript/transcript-active-run.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
+import { applyTranscriptEvent } from "../transcript/store/transcript-event-apply.ts";
+import { createRunTracker } from "../transcript/run/transcript-active-run.ts";
 import { createFindStore } from "./find-store.ts";
 
 test("a rewind beyond the loaded window refreshes matches in unloaded turns", async () => {

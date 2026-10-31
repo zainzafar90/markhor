@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import type { Block } from "../contract/run/block-contract.ts";
 import type { CommandStatus } from "../contract/run/command-contract.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
-import { foldEvent } from "../transcript/transcript-fold.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
+import { foldEvent } from "../transcript/fold/transcript-fold.ts";
 import { moveTarget, queuedKey } from "./queue-order.ts";
 
 function user(id: string, ordinal: number, status: CommandStatus): Block {

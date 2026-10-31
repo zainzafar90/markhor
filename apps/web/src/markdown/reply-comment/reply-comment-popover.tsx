@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 
 
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { requestCommentSend, replyTray } from "../../reply-comments/use-reply-comments.ts";
-import type { TranscriptStore } from "../../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import { ReplyCommentBox } from "./reply-comment-box.tsx";
 import { placePopover } from "./reply-comment-place.ts";
 import type { ReplySelection } from "./reply-comment-selection.ts";

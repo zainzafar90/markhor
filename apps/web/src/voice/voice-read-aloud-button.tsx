@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { readReply, reader } from "./voice-read-aloud.ts";
 import { ReadControls } from "./voice-read-controls.tsx";
 import { isMine, useAbility, useReadState } from "./voice-read-state.ts";

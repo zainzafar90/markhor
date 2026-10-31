@@ -1,8 +1,8 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";
-import { useTranscriptPhase } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useTranscriptPhase } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { newestAssistantText, previewText, PREVIEW_CHARS } from "./chat-group-reply-preview.ts";
 
 function useNewestReply(store: TranscriptStore): string | null {

@@ -2,9 +2,9 @@ import type { Virtualizer } from "@tanstack/react-virtual";
 import { useSyncExternalStore, type ReactElement, type RefObject } from "react";
 
 import { ArrowIcon } from "../art/arrow-icons.tsx";
-import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
-import { rowIndexOf, type TranscriptRow } from "../transcript/transcript-rows.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
+import { rowIndexOf, type TranscriptRow } from "../transcript/view/transcript-rows.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 export function ApprovalChip(props: {
   store: TranscriptStore;

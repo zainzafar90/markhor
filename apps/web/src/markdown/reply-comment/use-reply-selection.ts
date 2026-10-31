@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { TranscriptStore } from "../../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import { isOnScreen } from "./reply-comment-place.ts";
 import { replyOf, replySelection, type ReplySelection } from "./reply-comment-selection.ts";
 

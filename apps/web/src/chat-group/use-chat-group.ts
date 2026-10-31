@@ -5,8 +5,8 @@ import type { ConversationSummary } from "../contract/conversation/conversation-
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
-import { useBlockOrder, useTranscriptPhase } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useBlockOrder, useTranscriptPhase } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { checkChatGroup, type ChatGroupCheck } from "./chat-group-rules.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import type { ChatGroupPayload, ChatGroupSender } from "./chat-group-sender.ts";

@@ -9,8 +9,8 @@ import {
   startAttempt,
 } from "../conversations/seen-attempt.ts";
 import { useChatMarks } from "../conversations/use-chat-marks.ts";
-import { useShownSeq } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useShownSeq } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 function subscribeVisibility(listener: () => void): () => void {
   document.addEventListener("visibilitychange", listener);

@@ -2,7 +2,10 @@ import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { EnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { ConnectionState, StopStream, MarkhorApi } from "../api/markhor-api.ts";
-import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
+import {
+  createTranscriptStore,
+  type TranscriptStore,
+} from "../transcript/store/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
 import { touchWarm } from "./warm-chats.ts";
 

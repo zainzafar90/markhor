@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { createAwayBoundaryReader } from "./away-boundary-reader.ts";
 import { AWAY_AFTER_MS, comeBack, startClock } from "./away-clock.ts";
 

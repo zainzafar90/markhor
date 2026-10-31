@@ -5,7 +5,7 @@ function fetchDeferredChunks(): void {
     import("../palette/command-palette.tsx"),
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),
-    import("../transcript/recovery-note.tsx"),
+    import("../transcript/run/recovery-note.tsx"),
     import("../deck/deck-peek.tsx"),
     import("../find/find-bar.tsx"),
     import("../deck/deck-wall.tsx"),

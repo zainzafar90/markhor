@@ -1,5 +1,5 @@
 import type { Block } from "../../contract/run/block-contract.ts";
-import type { TranscriptStore } from "../../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../../transcript/store/transcript-store.ts";
 import { recallStep, sentPrompts, type HistoryCursor, type HistoryStep } from "./prompt-history.ts";
 
 type HistorySource = Pick<TranscriptStore, "blocks" | "phase" | "loadOlder">;

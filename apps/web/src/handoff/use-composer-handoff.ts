@@ -1,5 +1,5 @@
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { moveSendRefusal } from "../transfer/transfer-chat-state.ts";
 import { settledChip, useSwitchDivider } from "./handoff-chip-settled.ts";
 import { chipRefusal } from "./handoff-chip-view.ts";

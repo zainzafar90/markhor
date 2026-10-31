@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { TimelineTurns } from "../contract/conversation/timeline-contract.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { loadedTimeline } from "./timeline-loaded.ts";
 
 const NO_BLOCKS: readonly string[] = [];

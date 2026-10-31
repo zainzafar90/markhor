@@ -1,6 +1,6 @@
 import { openChatId } from "../conversations/use-selected-conversation.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import type { TranscriptSource } from "../transcript/transcript-store-types.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import type { TranscriptSource } from "../transcript/store/transcript-store-types.ts";
 import { watchReading } from "./voice-read-guards.ts";
 import { createReader } from "./voice-reader.ts";
 import type { ReadOwner } from "./voice-reader-types.ts";

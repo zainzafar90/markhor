@@ -18,7 +18,7 @@ import type {
   QuestionStatus,
 } from "../contract/run/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { foldEvent } from "../transcript/transcript-fold.ts";
+import { foldEvent } from "../transcript/fold/transcript-fold.ts";
 import { upsertBlocks } from "./mock-block-order.ts";
 import { createWorkspace, type MockWorkspace } from "./workspace/mock-workspace-state.ts";
 

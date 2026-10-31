@@ -1,4 +1,4 @@
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { captureOrdinal } from "./away-divider.ts";
 
 type BoundaryStore = Pick<TranscriptStore, "blocks" | "phase" | "activeRunId" | "subscribePhase">;

@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from "react";
 
-import { rowOrdinal, topRow } from "../transcript/transcript-ordinal.ts";
+import { rowOrdinal, topRow } from "../transcript/store/transcript-ordinal.ts";
 import { matchesAbove } from "./find-paint.ts";
-import type { TranscriptRow } from "../transcript/transcript-rows.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import type { TranscriptScroll } from "../transcript/use-transcript-scroll.ts";
+import type { TranscriptRow } from "../transcript/view/transcript-rows.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import type { TranscriptScroll } from "../transcript/view/use-transcript-scroll.ts";
 import type { FindStore } from "./find-types.ts";
 import { useFindPaint } from "./use-find-paint.ts";
 import { useFindReveal } from "./use-find-reveal.ts";

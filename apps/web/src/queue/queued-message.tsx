@@ -10,7 +10,7 @@ import { sendNowHold } from "../steer/send-now-hold.ts";
 import { useHeldEdit } from "../steer/use-held-edit.ts";
 import { SendNowButton } from "../steer/send-now-button.tsx";
 import { useQueuedSteer } from "../steer/use-queued-steer.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import "../styles/queued-message.css";
 import { moveTarget, useQueueOrder } from "./queue-order.ts";
 import { QueuedActions } from "./queued-actions.tsx";

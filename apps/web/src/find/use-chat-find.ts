@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createFindStore } from "./find-store.ts";
 import type { FindStore } from "./find-types.ts";
 import { useFindHotkey } from "./use-find-hotkey.ts";

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import type { RewoundSpan } from "../transcript/transcript-rewound.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { RewoundSpan } from "../transcript/fold/transcript-rewound.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { turnCount } from "./rewind-choices.ts";
 import { useRewindState, useUndoRewind } from "./use-rewind-state.ts";
 import "../styles/rewind.css";

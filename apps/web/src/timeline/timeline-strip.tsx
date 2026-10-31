@@ -11,8 +11,8 @@ import {
 
 import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import type { FindStore } from "../find/find-types.ts";
-import { jumpToOrdinal } from "../transcript/transcript-ordinal.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { jumpToOrdinal } from "../transcript/store/transcript-ordinal.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { markLabels } from "./timeline-groups.ts";
 import { TimelinePreview, type PreviewSpot } from "./timeline-preview.tsx";
 import { useTimelineShown } from "./timeline-setting.ts";

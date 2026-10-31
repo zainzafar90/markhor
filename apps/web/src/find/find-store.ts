@@ -1,4 +1,4 @@
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 import {
   countsLocally,
   NO_SERVER,

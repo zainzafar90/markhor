@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 import "../styles/desktop-composer.css";

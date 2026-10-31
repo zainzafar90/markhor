@@ -1,4 +1,4 @@
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { FindStore, FindTarget } from "./find-types.ts";
 
 export async function loadFindTarget(

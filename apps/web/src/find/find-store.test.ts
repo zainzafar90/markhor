@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { Block } from "../contract/run/block-contract.ts";
 import type { ChatFindResults } from "../contract/conversation/chat-find-contract.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { createFindStore } from "./find-store.ts";
 
 const ENV = "01920000-0000-7000-8000-00000000e001";

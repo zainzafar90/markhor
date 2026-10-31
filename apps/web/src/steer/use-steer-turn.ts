@@ -1,8 +1,8 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 
 import type { Harness } from "../contract/agent/harness-contract.ts";
-import { useActiveRunId } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { SteerTurn } from "./steer-gate.ts";
 
 /* the chat's agent, for rows below the composer */

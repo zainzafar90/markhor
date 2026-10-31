@@ -1,4 +1,4 @@
-import type { BlockIndex } from "../transcript/transcript-blocks.ts";
+import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 
 /* one recount per burst of block changes; returns the unsubscribe */
 export function watchBlocks(

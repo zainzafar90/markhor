@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 
 import type { Block } from "../contract/run/block-contract.ts";
 import { useFlash } from "../markdown/blocks/use-flash.ts";
-import { useActiveRunId } from "../transcript/transcript-hooks.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
 import { LazyRewindDialog } from "./rewind-dialog-lazy.tsx";

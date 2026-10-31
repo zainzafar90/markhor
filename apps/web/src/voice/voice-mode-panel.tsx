@@ -5,7 +5,7 @@ import { pickVoiceRecognizer } from "../dictation/dictation-source.ts";
 import { useDictationSettings } from "../dictation/use-dictation-settings.ts";
 import { useChatModel } from "../models/use-chat-model.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { VoiceModeBar } from "./voice-mode-bar.tsx";
 import { VoiceModeButton } from "./voice-mode-button.tsx";
 import { useVoiceMode } from "./use-voice-mode.ts";

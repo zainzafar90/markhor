@@ -1,4 +1,4 @@
-import { createActivityIndex } from "../../../apps/web/src/transcript/activity-index.ts";
+import { createActivityIndex } from "../../../apps/web/src/transcript/activity/activity-index.ts";
 import { percentile } from "./bench-stats.ts";
 
 const THOUGHT_BYTES = 100 * 1024;

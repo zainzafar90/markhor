@@ -16,7 +16,7 @@ import { WorktreeSetupSection } from "../worktrees/setup/worktree-setup-section.
 import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
 import { LazyReplyCommentPopover } from "../markdown/reply-comment/reply-comment-popover-lazy.tsx";
-import { TranscriptView } from "../transcript/transcript-view.tsx";
+import { TranscriptView } from "../transcript/view/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 import { ConversationComposer } from "./conversation-composer.tsx";

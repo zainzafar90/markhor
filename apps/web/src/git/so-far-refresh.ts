@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { turnDiffsKey } from "../environments/env-query-keys.ts";
-import { createThrottle, type Throttle } from "../transcript/activity-throttle.ts";
+import { createThrottle, type Throttle } from "../transcript/activity/activity-throttle.ts";
 
 /* "So far" reads the folder, so it is capped at one read per 2 s */
 export const SO_FAR_GAP_MS = 2_000;

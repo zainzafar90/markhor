@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
-import { groupSlots } from "../transcript/tool-groups.ts";
-import { transcriptRows } from "../transcript/transcript-rows.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
+import { groupSlots } from "../transcript/tool/tool-groups.ts";
+import { transcriptRows } from "../transcript/view/transcript-rows.ts";
 import { awayDividerKey, awayPromptOrdinal, captureAwayOrdinals } from "./away-divider.ts";
 
 test("unvisited history locates a new turn by its sent time", () => {

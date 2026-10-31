@@ -1,7 +1,7 @@
 import { apiValue } from "../api/api-value.ts";
 import type { BlockPage } from "../contract/run/block-contract.ts";
-import { createBlockIndex, type BlockIndex } from "../transcript/transcript-blocks.ts";
-import type { TranscriptSource } from "../transcript/transcript-store-types.ts";
+import { createBlockIndex, type BlockIndex } from "../transcript/store/transcript-blocks.ts";
+import type { TranscriptSource } from "../transcript/store/transcript-store-types.ts";
 import { replyBlocks, type AssistantBlock } from "./voice-reply-source.ts";
 
 function cachedReply(

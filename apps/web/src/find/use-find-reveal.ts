@@ -1,9 +1,9 @@
 import type { Virtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
-import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
-import { ownBlockId, type TranscriptRow } from "../transcript/transcript-rows.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { blockAtOrdinal } from "../transcript/store/transcript-ordinal.ts";
+import { ownBlockId, type TranscriptRow } from "../transcript/view/transcript-rows.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { FindStore, FindTarget } from "./find-types.ts";
 import { loadFindTarget } from "./find-reveal-load.ts";
 

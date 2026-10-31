@@ -1,6 +1,6 @@
 import type { AppSession } from "../app/app-session.ts";
 import { NO_EXTRAS, type SendExtras } from "../send/send-entry.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
 export type ChatSendResult = { kind: "sent" } | { kind: "failed"; message: string };
 

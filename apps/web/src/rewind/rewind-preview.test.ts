@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Block } from "../contract/run/block-contract.ts";
 import type { RewindPreview } from "../contract/transfer/rewind-contract.ts";
-import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createBlockIndex } from "../transcript/store/transcript-blocks.ts";
 import { prepareRewind } from "./rewind-preview.ts";
 
 function prompt(ordinal: number): Block {

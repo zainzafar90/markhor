@@ -11,7 +11,7 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { ComposerBarDesk } from "./composer-bar-desk.tsx";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";

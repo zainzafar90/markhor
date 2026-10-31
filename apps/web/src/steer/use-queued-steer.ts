@@ -1,6 +1,6 @@
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { Block } from "../contract/run/block-contract.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { sendNowState, type SendNow } from "./queued-send-now.ts";
 import { steerGate } from "./steer-gate.ts";
 import { steerQueued } from "./steer-queued.ts";

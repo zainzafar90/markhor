@@ -3,8 +3,8 @@ import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "reac
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { sendChatMessage } from "../composer/composer-send.ts";
 import { useDictationSettings } from "../dictation/use-dictation-settings.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import { blockReasonNow, newVoiceMode, type LiveVoice } from "./voice-mode-deps.ts";
 import type { VoiceController, VoiceState } from "./voice-mode-types.ts";
 import { useVoiceGuards, useVoiceShortcut } from "./use-voice-mode-guards.ts";

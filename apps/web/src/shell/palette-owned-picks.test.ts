@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { SearchHit } from "../contract/conversation/search-contract.ts";
-import type { JumpTarget } from "../transcript/transcript-phase.ts";
+import type { JumpTarget } from "../transcript/run/transcript-phase.ts";
 import {
   openOwnedHit,
   runOwnedScript,
