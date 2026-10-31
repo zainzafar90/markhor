@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useState, type ChangeEvent, type ReactElement } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactElement,
+} from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ThemeSwatch } from "./theme-list.tsx";
@@ -38,6 +46,7 @@ export function ThemeImportDialog(props: { onClose(): void }): ReactElement {
   const [source, setSource] = useState<Source>({ text: "", fileName: null });
   const [label, setLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const pasteId = useId();
   const nameId = useId();
   const result = useMemo(
@@ -114,14 +123,21 @@ export function ThemeImportDialog(props: { onClose(): void }): ReactElement {
           onChange={(event) => setSource({ text: event.target.value, fileName: null })}
         />
       </div>
-      <label className="form-hint theme-import-file">
-        Or pick a .json file:{" "}
+      <div className="theme-import-file">
+        <button type="button" className="button small" onClick={() => picker.current?.click()}>
+          Choose a .json file
+        </button>
+        {source.fileName !== null && <span className="form-hint">{source.fileName}</span>}
         <input
+          ref={picker}
           type="file"
           accept=".json,.jsonc,application/json"
+          className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
           onChange={(event) => void pick(event)}
         />
-      </label>
+      </div>
       {result?.kind === "invalid" && <p className="form-error">{result.message}</p>}
       {imported && <ImportSummary result={imported} />}
       {imported && (
