@@ -22,7 +22,7 @@ test("worktree review files stay within the engineering limit", async () => {
 test("the two reviewed comments keep every word within the comment limit", async () => {
   for (const path of [
     "crates/server/src/conversation/conversation-project-insert.rs",
-    "crates/server/src/worktree/worktree-env-write.rs",
+    "crates/server/src/worktree/create/worktree-env-write.rs",
   ]) {
     const text = await readFile(new URL(`../../../../${path}`, import.meta.url), "utf8");
 
@@ -38,7 +38,7 @@ test("the two reviewed comments keep every word within the comment limit", async
 test("debug performance gate is enabled by default", async () => {
   const source = await readFile(
     new URL(
-      "../../../../crates/server/src/worktree/worktree-debug-performance-tests.rs",
+      "../../../../crates/server/src/worktree/admission/worktree-debug-performance-tests.rs",
       import.meta.url,
     ),
     "utf8",
