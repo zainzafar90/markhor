@@ -92,7 +92,6 @@ export function WorktreeGlobalRows(props: {
           value={draft.root}
           placeholder="Inside each project"
           mono
-          wide
           disabled={readOnly}
           onCommit={(root) => commit({ root })}
         />

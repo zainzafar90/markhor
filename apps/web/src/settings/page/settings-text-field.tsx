@@ -8,7 +8,6 @@ export function SettingsTextField(props: {
   value: string;
   placeholder?: string;
   mono?: boolean;
-  wide?: boolean;
   width?: number;
   numeric?: boolean;
   disabled?: boolean;
@@ -33,7 +32,6 @@ export function SettingsTextField(props: {
   return (
     <input
       className="settings-input"
-      data-wide={props.wide ? "true" : undefined}
       data-mono={props.mono ? "true" : undefined}
       style={props.width === undefined ? undefined : { width: props.width }}
       aria-label={props.label}
