@@ -10,7 +10,7 @@ type Step = { kind: "closed" } | { kind: "form" } | { kind: "ready"; link: Pairi
 
 const DEFAULT_NAME = "New device";
 
-/* the new device is never an owner; the machine promotes it */
+/* new device is never owner; machine promotes it */
 export function PairDevicePanel(props: { session: AppSession; address: string }): ReactElement {
   const nameId = useId();
   const addressId = useId();

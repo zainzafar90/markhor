@@ -1,6 +1,6 @@
 export type Gated<T> = { ran: true; value: T } | { ran: false };
 
-/* one task at a time; a second is refused, not queued */
+/* second task refused, not queued */
 export function createGate() {
   let running = false;
 

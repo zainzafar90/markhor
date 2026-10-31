@@ -26,7 +26,7 @@ export function applyMask(grid: Grid, mask: number): void {
   }
 }
 
-/* 3 + (run - 5) for each run of five or more in one line */
+/* 3 + (run-5) per run of 5+ */
 function runPenalty(line: readonly boolean[]): number {
   let total = 0;
   let run = 1;
@@ -46,7 +46,7 @@ function runPenalty(line: readonly boolean[]): number {
 
 const FINDER_LIKE = [true, false, true, true, true, false, true];
 
-/* the 1:1:3:1:1 pattern with four light modules on either side */
+/* 1:1:3:1:1 pattern with four light modules either side */
 function finderPenalty(line: readonly boolean[]): number {
   let total = 0;
 

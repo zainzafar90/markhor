@@ -14,7 +14,6 @@ const MINUTE = 60;
 const HOUR = 3_600;
 const DAY = 86_400;
 
-/* the largest unit that fits, so a row stays short */
 export function ageText(seconds: number): string {
   if (seconds < MINUTE) {
     return "just now";
@@ -31,7 +30,7 @@ export function ageText(seconds: number): string {
   return `${Math.floor(seconds / DAY)} d ago`;
 }
 
-/* null: the server has not seen it since tracking began */
+/* null: unseen since tracking began */
 export function lastSeenText(lastSeenUnix: number | null, nowSecs: number): string {
   if (lastSeenUnix === null) {
     return "Not seen yet";

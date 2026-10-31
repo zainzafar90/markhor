@@ -11,7 +11,7 @@ import {
   type SetDeviceSwitch,
 } from "../contract/workspace/device-contract.ts";
 
-/* every change returns the list as it now stands */
+/* changes return the current list */
 export type DevicesApi = {
   getDevices(): Promise<ApiResult<DeviceList>>;
   renameDevice(deviceId: string, body: RenameDevice): Promise<ApiResult<DeviceList>>;

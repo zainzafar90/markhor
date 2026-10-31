@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 
 import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
 
-/* the device being used signs itself out, so it says so */
 export function revokeWarning(device: DeviceInfo): string {
   return device.current
     ? "This is the device you are using. Revoking it signs you out of this server."

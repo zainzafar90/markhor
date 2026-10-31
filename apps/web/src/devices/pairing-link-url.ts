@@ -24,14 +24,14 @@ function parseOrigin(address: string): { origin: URL } | { reason: string } {
   return { origin };
 }
 
-/* null when the address can carry a link; checked before a link is made */
+/* null when address can carry a link */
 export function pairingAddressProblem(address: string): string | null {
   const parsed = parseOrigin(address);
 
   return "reason" in parsed ? parsed.reason : null;
 }
 
-/* the link a new device opens; the code stays in the fragment */
+/* code stays in the fragment */
 export function buildPairingUrl(address: string, code: string): PairingUrl {
   const parsed = parseOrigin(address);
 

@@ -11,7 +11,7 @@ import type { DeviceActions } from "./use-device-actions.ts";
 
 type Mode = "idle" | "renaming" | "revoking";
 
-/* shell and hub stay on the server's own checks; this only asks */
+/* server enforces shell and hub; this only asks */
 function permissionItems(device: DeviceInfo, actions: DeviceActions, locked: boolean): MenuItem[] {
   return [
     {

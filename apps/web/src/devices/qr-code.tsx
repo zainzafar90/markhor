@@ -4,7 +4,7 @@ import { encodeQr } from "./qr/qr-encode.ts";
 
 const QUIET_ZONE = 4;
 
-/* a scanner needs dark on light, whatever the page theme */
+/* scanners need dark on light, in any theme */
 export function QrCode(props: { text: string; label: string }): ReactElement {
   const result = useMemo(() => encodeQr(props.text), [props.text]);
 

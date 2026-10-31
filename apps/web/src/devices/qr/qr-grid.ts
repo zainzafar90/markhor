@@ -2,7 +2,7 @@ import { at } from "./qr-at.ts";
 import { formatBits, versionBits } from "./qr-info-bits.ts";
 import { sizeOf, specFor } from "./qr-spec.ts";
 
-/* fixed: a function module the data and mask never touch */
+/* fixed: function modules data and mask never touch */
 export type Grid = { size: number; dark: boolean[][]; fixed: boolean[][] };
 
 function matrix(size: number): boolean[][] {
@@ -98,7 +98,7 @@ export function drawFunctionPatterns(grid: Grid, version: number): void {
   drawFormat(grid, 0);
 }
 
-/* both copies, plus the one module that is always dark */
+/* both copies, plus the always-dark module */
 export function drawFormat(grid: Grid, mask: number): void {
   const bits = formatBits(mask);
   const bit = (index: number): boolean => ((bits >> index) & 1) === 1;
@@ -127,7 +127,7 @@ export function drawFormat(grid: Grid, mask: number): void {
   setCell(grid, 8, size - 8, true, true);
 }
 
-/* data bits snake up and down two-column strips from the right */
+/* data snakes up and down two-column strips */
 export function placeData(grid: Grid, words: readonly number[]): void {
   const total = words.length * 8;
   let index = 0;

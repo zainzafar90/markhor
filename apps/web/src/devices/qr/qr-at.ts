@@ -1,4 +1,4 @@
-/* an index out of range is a bug here, never a default */
+/* out-of-range index is a bug, never defaulted */
 export function at<T>(list: readonly T[], index: number): T {
   const value = list[index];
 

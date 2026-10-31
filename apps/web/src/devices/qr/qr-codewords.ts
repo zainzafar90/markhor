@@ -73,7 +73,7 @@ function interleaved(blocks: readonly (readonly number[])[]): number[] {
   return out;
 }
 
-/* data bytes column by column, then check bytes the same way */
+/* data bytes by column, then check bytes alike */
 export function interleave(words: readonly number[], version: number): number[] {
   const blocks = splitBlocks(words, version);
   const checks = blocks.map((block) => reedSolomon(block, specFor(version).checkPerBlock));

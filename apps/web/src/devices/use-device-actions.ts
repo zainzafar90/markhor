@@ -18,7 +18,7 @@ export type DeviceActions = {
   revoke(device: DeviceInfo): Promise<boolean>;
 };
 
-/* one change at a time across all rows; each reply is the list as it now stands */
+/* one change at a time across all rows */
 export function useDeviceActions(session: AppSession): DeviceActions {
   const client = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export function useDeviceActions(session: AppSession): DeviceActions {
       return true;
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
-      /* a partly done change shows as it now stands */
+      /* refetch so partly done changes show */
       void client.invalidateQueries({ queryKey: key });
 
       return false;

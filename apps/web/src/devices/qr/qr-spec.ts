@@ -1,6 +1,6 @@
 import { at } from "./qr-at.ts";
 
-/* error level M only: a screen is scanned from a short distance */
+/* level M only: screens scan at short distance */
 export type VersionSpec = {
   version: number;
   checkPerBlock: number;

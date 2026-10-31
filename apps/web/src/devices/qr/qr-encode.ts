@@ -36,7 +36,7 @@ function bestMasked(base: Grid): Grid {
   return best;
 }
 
-/* byte mode, error level M; too_long is never cut short */
+/* byte mode, level M; too_long is never truncated */
 export function encodeQr(text: string): QrResult {
   const bytes = new TextEncoder().encode(text);
   const version = chooseVersion(bytes.length);

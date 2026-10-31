@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* ms since mount from a monotonic timer, so a clock change cannot move it */
+/* monotonic timer, so clock changes cannot move it */
 export function useElapsedMs(intervalMs: number): number {
   const [elapsed, setElapsed] = useState(0);
 

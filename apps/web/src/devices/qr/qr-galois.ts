@@ -45,7 +45,6 @@ function generator(degree: number): number[] {
   return poly;
 }
 
-/* the check bytes for one block of data bytes */
 export function reedSolomon(data: readonly number[], checkLength: number): number[] {
   const poly = generator(checkLength);
   const remainder = Array.from({ length: checkLength }, () => 0);

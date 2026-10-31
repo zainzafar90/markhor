@@ -19,7 +19,7 @@ function lastOwnerId(list: DeviceList): string | null {
   return owners.length === 1 ? (owners[0]?.device_id ?? null) : null;
 }
 
-/* one server's paired devices; serverUrl is the address a new device uses */
+/* serverUrl is the address new devices use */
 export function DevicesSection(props: { session: AppSession; serverUrl?: string }): ReactElement {
   const { session } = props;
   const query = useQuery(devicesQuery(session));

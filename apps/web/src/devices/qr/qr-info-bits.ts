@@ -18,7 +18,7 @@ function bitLength(value: number): number {
   return value === 0 ? 0 : 32 - Math.clz32(value);
 }
 
-/* 15 bits, masked so it is never all zero */
+/* 15 bits, masked to never be all zero */
 export function formatBits(mask: number): number {
   const data = (LEVEL_M << 3) | mask;
 
