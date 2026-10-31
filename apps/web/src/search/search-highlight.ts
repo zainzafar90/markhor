@@ -18,7 +18,7 @@ function matchLength(text: string, at: number, words: readonly string[]): number
   return word?.length ?? 0;
 }
 
-/* plain string matching; the query is never a regex */
+/* plain string matching; never a regex */
 export function splitHighlights(text: string, query: string): HighlightPart[] {
   const words = queryWords(query);
   const parts: HighlightPart[] = [];
