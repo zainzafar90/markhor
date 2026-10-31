@@ -59,7 +59,11 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   function start(): void {
     startSetup({
       first: props.projects[0],
-      finish: () => onboardingStore.save({ kind: "done" }),
+      finish: () => {
+        onboardingStore.save({ kind: "done" });
+        /* a later rerun starts from the welcome */
+        setStep("welcome");
+      },
       onStartChat: props.onStartChat,
       onAddProject: props.onAddProject,
     });
