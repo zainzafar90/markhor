@@ -8,6 +8,8 @@ mod group_live;
 pub mod group_run;
 #[path = "process-leftovers.rs"]
 pub mod leftovers;
+#[path = "process-leftovers-log.rs"]
+mod leftovers_log;
 #[path = "process-marker.rs"]
 pub mod marker;
 #[path = "process-own.rs"]

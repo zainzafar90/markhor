@@ -10,6 +10,9 @@ pub mod chat_delivery;
 #[path = "chat-delivery-kit.rs"]
 pub(crate) mod chat_delivery_kit;
 #[cfg(test)]
+#[path = "chat-delivery-pages-kit.rs"]
+pub(crate) mod chat_delivery_pages_kit;
+#[cfg(test)]
 #[path = "chat-delivery-probe.rs"]
 pub(crate) mod chat_delivery_probe;
 #[cfg(test)]

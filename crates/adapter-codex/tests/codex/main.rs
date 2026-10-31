@@ -39,6 +39,8 @@ mod steer_decline;
 mod steer_input;
 mod subagents;
 mod turn;
+#[path = "turn-resume.rs"]
+mod turn_resume;
 mod warm;
 #[path = "warm-end.rs"]
 mod warm_end;

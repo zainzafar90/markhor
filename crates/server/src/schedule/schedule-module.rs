@@ -28,6 +28,8 @@ pub mod run_now;
 pub mod run_row;
 #[path = "schedule-send.rs"]
 pub mod send;
+#[path = "schedule-send-chat.rs"]
+mod send_chat;
 #[path = "schedule-send-retry.rs"]
 pub mod send_retry;
 #[path = "schedule-settle.rs"]

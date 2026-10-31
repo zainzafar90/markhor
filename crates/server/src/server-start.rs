@@ -11,7 +11,6 @@ use crate::attachment::{files::AttachmentDir, upload::Uploads};
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
-use crate::dispatch::scheduler::Dispatcher;
 use crate::dispatch::{active_runs::ActiveRuns, folder_locks::FolderLocks};
 use crate::files::cache::FileCache;
 use crate::mcp::sessions::McpSessions;
@@ -27,6 +26,7 @@ use crate::server_running::{ServerTasks, shutdown_drains};
 use crate::server_start_background::{spawn_background, spawn_workers};
 use crate::server_start_bind::{ListenSettings, listen};
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
+use crate::server_start_dispatcher::dispatcher_for;
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
 use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
@@ -163,21 +163,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let schedule_loop = spawn_background(&app, shutdown_rx.clone());
     let listeners = listen(app.clone(), listen_settings, shutdown_rx.clone()).await?;
 
-    let dispatcher = Arc::new(Dispatcher {
-        store,
-        adapters,
-        active_runs: active_runs.clone(),
-        scheduler: scheduler.clone(),
-        barriers: config.barriers,
-        recovering: boot.recovering,
-        folder_locks,
-        warm: warm.clone(),
-        agent_cli: agent_cli.clone(),
-        accounts,
-        attachments,
-        checkpoints,
-        mcp,
-    });
+    let dispatcher = dispatcher_for(&app, boot.recovering, attachments);
 
     let workers = spawn_workers(
         dispatcher,

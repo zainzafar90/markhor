@@ -2,7 +2,8 @@ use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
 use crate::chat::chat_composer::resolutions_for;
-use crate::chat::chat_delivery_kit::{accepted, ok, rig, row_state, server_has};
+use crate::chat::chat_delivery_kit::{accepted, ok, rig};
+use crate::chat::chat_delivery_pages_kit::{row_state, server_has};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;

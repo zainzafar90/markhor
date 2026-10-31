@@ -4,7 +4,8 @@ use std::time::Duration;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use crate::chat::chat_delivery_kit::{down, ok, page_of, rig_with_pages, user_block};
+use crate::chat::chat_delivery_kit::{down, ok, rig_with_pages};
+use crate::chat::chat_delivery_pages_kit::{page_of, user_block};
 use crate::ffi::ffi_records_chat::ChatChangeSet;
 use crate::ffi::ffi_traits::ChatListener;
 

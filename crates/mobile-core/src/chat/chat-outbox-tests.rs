@@ -1,9 +1,8 @@
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use crate::chat::chat_delivery_kit::{
-    ORIGIN, Rig, accepted, command, down, exhaust, ok, rig, server_has,
-};
+use crate::chat::chat_delivery_kit::{ORIGIN, Rig, accepted, command, down, exhaust, ok, rig};
+use crate::chat::chat_delivery_pages_kit::server_has;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;

@@ -177,6 +177,8 @@ mod server_start_background;
 mod server_start_bind;
 #[path = "server-start-data-dir.rs"]
 mod server_start_data_dir;
+#[path = "server-start-dispatcher.rs"]
+mod server_start_dispatcher;
 #[path = "server-start-error.rs"]
 mod server_start_error;
 #[path = "server-start-types.rs"]

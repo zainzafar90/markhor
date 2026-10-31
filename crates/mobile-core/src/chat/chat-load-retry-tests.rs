@@ -2,7 +2,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, PoisonError};
 use std::time::Duration;
 
-use crate::chat::chat_delivery_kit::{Rig, down, ok, page_of, rig_with_pages};
+use crate::chat::chat_delivery_kit::{Rig, down, ok, rig_with_pages};
+use crate::chat::chat_delivery_pages_kit::page_of;
 use crate::chat::chat_live_load::LOAD_TRIES;
 use crate::wire::wire_request::{Reply, Request};
 

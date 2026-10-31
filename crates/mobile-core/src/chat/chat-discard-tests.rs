@@ -4,9 +4,8 @@ use std::sync::{Arc, OnceLock};
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use crate::chat::chat_delivery_kit::{
-    Rig, command, down, exhaust, ok, page_of, rig_with_pages, row_state, user_block,
-};
+use crate::chat::chat_delivery_kit::{Rig, command, down, exhaust, ok, rig_with_pages};
+use crate::chat::chat_delivery_pages_kit::{page_of, row_state, user_block};
 use crate::chat::chat_outbox_tests::{held, held_send};
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records_chat::SendState;

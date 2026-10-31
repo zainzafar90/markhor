@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::op_error::OpError;
+use crate::process::leftovers_log::log_outcome;
 use crate::process::record::{forget_process, recorded_processes};
 use crate::process::shared::{forget_shared, shared_groups};
 use crate::process::stop::{Leftover, stop_leftover};
@@ -167,35 +168,6 @@ fn settle(
         .count();
 
     (stopped, confirmed, cleared)
-}
-
-fn log_outcome(owner: &str, group: u32, outcome: &Stopped) {
-    match outcome {
-        Ok(Leftover::Gone) => tracing::info!(owner, group, "leftover agent group already gone"),
-        Ok(Leftover::Reused) => {
-            tracing::warn!(
-                owner,
-                group,
-                "pid now belongs to another process; left alone"
-            )
-        }
-        Ok(Leftover::Terminated) => {
-            tracing::warn!(owner, group, "leftover agent leader ended after SIGTERM")
-        }
-        Ok(Leftover::Killed) => {
-            tracing::warn!(owner, group, "killed leftover agent group with SIGKILL")
-        }
-        Ok(Leftover::Orphaned) => {
-            tracing::warn!(
-                owner,
-                group,
-                "leader gone, group members live; left, row kept"
-            )
-        }
-        Err(error) => {
-            tracing::error!(owner, group, %error, "could not stop leftover agent group; row kept")
-        }
-    }
 }
 
 #[cfg(test)]

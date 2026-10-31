@@ -3,25 +3,20 @@ use std::time::Duration;
 
 use markhor_adapter_fake::Point;
 use markhor_contract::command::CommandKind;
-use markhor_contract::ids::{ConversationId, ScheduleRunId};
+use markhor_contract::ids::ScheduleRunId;
 use markhor_contract::schedule_plan::ScheduleTarget;
-use markhor_contract::write::CreateConversation;
 
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
-use crate::conversation::create::{CreateContext, create_conversation};
-use crate::conversation::settings::change_settings;
-use crate::conversation::settings_picks::settings_from_picks;
 use crate::journal::append::now as stamp_now;
 use crate::op_error::OpError;
 use crate::queue::state::{paused_reason, resume_queue};
 use crate::schedule::claim::Claim;
 use crate::schedule::guard_facts::moved_on;
-use crate::schedule::ids::{
-    click_command_id, click_conversation_id, run_command_id, run_conversation_id,
-};
+use crate::schedule::ids::{click_command_id, run_command_id};
 use crate::schedule::notice::send_notice;
+use crate::schedule::send_chat::make_chat;
 use crate::schedule::settle::{fail_run, mark_queued};
 use crate::server_app::App;
 
@@ -118,70 +113,6 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
         )
         .await?
         .map(|_| ())
-}
-
-async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpError> {
-    let task = &claim.task;
-
-    let ScheduleTarget::NewChat {
-        project_id,
-        mode,
-        harness,
-        model,
-        effort,
-    } = &task.target
-    else {
-        return Err(OpError::Persistence("task has no chat to make".to_owned()));
-    };
-
-    let id = match claim.run.operation {
-        Some(operation) => click_conversation_id(task.task_id, operation),
-        None => run_conversation_id(task.task_id, claim.run.due_at),
-    };
-
-    let ctx = CreateContext {
-        store: &app.store,
-        data_dir: &app.data_dir,
-        adapters: &app.submit.adapters,
-        barriers: &app.barriers,
-        scripts: &app.scripts,
-        worktrees: &app.worktrees,
-    };
-
-    let body = CreateConversation {
-        conversation_id: id,
-        title: Some(task.name.clone()),
-        cwd: None,
-        harness: *harness,
-        project_id: Some(*project_id),
-        mode: Some(*mode),
-        subagents: None,
-        acp_agent: None,
-        base: None,
-        reuse_worktree: None,
-        branch: None,
-    };
-
-    create_conversation(&ctx, body).await?;
-
-    if let Some(settings) = settings_from_picks(model.clone(), effort.clone(), None) {
-        change_settings(&app.store, id, settings).await?;
-    }
-
-    let run_id = claim.run.run_id.to_string();
-
-    app.store
-        .write(move |tx| {
-            tx.execute(
-                "UPDATE schedule_runs SET conversation_id = ?2 WHERE run_id = ?1",
-                rusqlite::params![run_id, id.to_string()],
-            )?;
-
-            Ok(())
-        })
-        .await?;
-
-    Ok(id)
 }
 
 async fn deliver_retryable(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
