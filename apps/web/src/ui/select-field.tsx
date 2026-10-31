@@ -22,11 +22,13 @@ export function SelectField<T extends string>(props: {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const shown = shownLabel(props.choices, props.value);
-
-  function pick(value: T): void {
-    props.onChange(value);
-    trigger.current?.focus();
-  }
+  const items = choiceItems(props.choices, props.value, props.onChange).map((item) => ({
+    ...item,
+    run: () => {
+      item.run();
+      trigger.current?.focus();
+    },
+  }));
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -58,7 +60,7 @@ export function SelectField<T extends string>(props: {
       {open && (
         <Menu
           label={props.label}
-          items={choiceItems(props.choices, props.value, pick)}
+          items={items}
           anchor={trigger}
           align="start"
           matchAnchor={!props.compact}
