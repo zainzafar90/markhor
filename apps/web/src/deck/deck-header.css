@@ -26,8 +26,8 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 2px;
-  height: 52px;
-  padding: var(--space-2) var(--space-3) 0;
+  height: var(--header-height);
+  padding: 0 var(--space-3);
 }
 
 .deck-ghost {
