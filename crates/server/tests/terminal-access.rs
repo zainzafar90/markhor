@@ -69,14 +69,14 @@ async fn a_device_with_access_may_switch_another_on_but_one_without_may_not() {
     let body = json!({ "enabled": true });
     let denied = tablet
         .client
-        .post(&format!("/v1/terminal/devices/{}", phone.id), &body)
+        .post(&format!("/v1/terminals/devices/{}", phone.id), &body)
         .await;
     let allowed = phone
         .client
-        .post(&format!("/v1/terminal/devices/{}", tablet.id), &body)
+        .post(&format!("/v1/terminals/devices/{}", tablet.id), &body)
         .await;
     let access: TerminalAccess = allowed.json();
-    let mine = tablet.client.get("/v1/terminal/access").await;
+    let mine = tablet.client.get("/v1/terminals/access").await;
 
     assert_eq!(denied.status, 403);
     assert_eq!(access.permission, TerminalPermission::Allowed);
@@ -97,7 +97,7 @@ async fn a_device_without_access_is_told_so_and_shown_no_device_list() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
     let tablet = device(&server, "tablet");
-    let access: TerminalAccess = tablet.client.get("/v1/terminal/access").await.json();
+    let access: TerminalAccess = tablet.client.get("/v1/terminals/access").await.json();
 
     assert_eq!(access.permission, TerminalPermission::DeviceOff);
     assert!(access.devices.is_empty());
@@ -113,9 +113,9 @@ async fn the_host_token_is_refused_a_terminal_over_http_like_a_device_with_its_s
     let listing = host
         .get(&format!("/v1/conversations/{chat}/terminals"))
         .await;
-    let access: TerminalAccess = host.get("/v1/terminal/access").await.json();
+    let access: TerminalAccess = host.get("/v1/terminals/access").await.json();
     let switched = host
-        .post("/v1/terminal/devices/anyone", &json!({ "enabled": true }))
+        .post("/v1/terminals/devices/anyone", &json!({ "enabled": true }))
         .await;
 
     assert_eq!(refused.status, 403, "{}", refused.body);

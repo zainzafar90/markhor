@@ -168,6 +168,11 @@ A page is `{ environment_id, journal_generation, seq, blocks, next_before }`. A 
 `ordinal` is the block's position in the conversation. `before` and `next_before` are ordinals.
 Events carry `block_id`, so the client folds `run.*` events into blocks exactly as the server does.
 
+**Paging has two shapes, on purpose.** Blocks page by `before`: an ordinal in a gapless sequence that also orders the
+journal, so the cursor is a number the client can read. Lists with no such sequence, such as projects, page by an opaque
+`cursor` the server hands back as `next_cursor`; a client passes it on unread. A new list uses `cursor`. `before` stays
+only for blocks.
+
 - On connect: read the page and `seq` together, then stream events after that `seq`. Apply events idempotently by `seq`.
 - A cursor that is too old, or a `journal_generation` mismatch, gets a `resync_required` SSE event. The client reloads the page.
 - SSE only carries events. It never starts, resumes or re-sends anything.

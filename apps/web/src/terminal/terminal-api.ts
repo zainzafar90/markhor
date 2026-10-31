@@ -43,11 +43,11 @@ function terminalPath(terminalId: string, tail: string): string {
 
 export function createHttpTerminalApi(call: HttpCall, connection: TerminalConnection): TerminalApi {
   return {
-    getTerminalAccess: () => call("GET", "/v1/terminal/access", json(readTerminalAccess)),
+    getTerminalAccess: () => call("GET", "/v1/terminals/access", json(readTerminalAccess)),
     setDeviceTerminal: (deviceId, body) =>
       call(
         "POST",
-        `/v1/terminal/devices/${encodeURIComponent(deviceId)}`,
+        `/v1/terminals/devices/${encodeURIComponent(deviceId)}`,
         json(readTerminalAccess),
         body,
       ),

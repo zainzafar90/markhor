@@ -87,7 +87,7 @@ async fn deleting_a_task_leaves_the_chat_its_past_run_made() {
     wait_state(&client, TASK, "done").await;
 
     let deleted = client
-        .post(&format!("/v1/schedule/tasks/{TASK}/delete"), &json!({}))
+        .post(&format!("/v1/schedule/tasks/{TASK}/remove"), &json!({}))
         .await;
 
     assert_eq!(deleted.status, 200);

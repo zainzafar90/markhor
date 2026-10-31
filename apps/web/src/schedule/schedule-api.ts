@@ -60,7 +60,7 @@ export function createHttpScheduleApi(call: HttpCall): ScheduleApi {
       call("POST", taskPath(taskId, "run-now"), json(readScheduleRunReply), {
         operation_id: operationId,
       }),
-    deleteScheduleTask: (taskId) => call("POST", taskPath(taskId, "delete"), json(readOkReply), {}),
+    deleteScheduleTask: (taskId) => call("POST", taskPath(taskId, "remove"), json(readOkReply), {}),
     listScheduleRuns: (taskId, limit) => {
       const query = queryString({ limit: String(limit) });
 

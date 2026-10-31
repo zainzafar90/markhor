@@ -153,5 +153,5 @@ pub fn schedule_router() -> Router<Arc<App>> {
         .route("/schedule/tasks", get(get_tasks).post(post_task))
         .route("/schedule/tasks/{id}/update", post(post_update))
         .route("/schedule/tasks/{id}/enabled", post(post_enabled))
-        .route("/schedule/tasks/{id}/delete", post(post_delete))
+        .route("/schedule/tasks/{id}/remove", post(post_delete))
 }

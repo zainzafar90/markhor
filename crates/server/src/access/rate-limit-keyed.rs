@@ -30,7 +30,7 @@ impl KeyedLimiter {
 pub fn is_device_admin(path: &str) -> bool {
     let inside = path.strip_prefix("/v1").unwrap_or(path);
 
-    inside.starts_with("/devices/") || inside.starts_with("/terminal/devices/")
+    inside.starts_with("/devices/") || inside.starts_with("/terminals/devices/")
 }
 
 fn keyed_admission(buckets: &mut HashMap<String, Bucket>, key: &str, now: Instant) -> Admission {
@@ -59,7 +59,7 @@ mod tests {
     fn only_device_change_routes_skip_the_shared_limit() {
         assert!(is_device_admin("/v1/devices/abc/revoke"));
         assert!(is_device_admin("/v1/devices/pairing-links"));
-        assert!(is_device_admin("/v1/terminal/devices/abc"));
+        assert!(is_device_admin("/v1/terminals/devices/abc"));
         assert!(!is_device_admin("/v1/devices"));
         assert!(!is_device_admin("/v1/conversations"));
     }

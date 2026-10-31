@@ -61,7 +61,7 @@ async fn a_guest_with_the_shell_on_cannot_flip_another_devices_shell() {
 
     let reply = as_device(&server, &guest.token)
         .post(
-            &format!("/v1/terminal/devices/{}", owner.device_id),
+            &format!("/v1/terminals/devices/{}", owner.device_id),
             &json!({ "enabled": true }),
         )
         .await;

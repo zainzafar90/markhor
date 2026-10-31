@@ -33,7 +33,7 @@ test("the first call loads the real client and reaches the server path", async (
   await api.getTerminalAccess();
   await api.closeTerminal(ID);
 
-  assert.deepEqual(calls, ["GET /v1/terminal/access", `POST /v1/terminals/${ID}/close`]);
+  assert.deepEqual(calls, ["GET /v1/terminals/access", `POST /v1/terminals/${ID}/close`]);
 });
 
 test("a stream stopped before the client loads never connects", async () => {

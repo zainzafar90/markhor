@@ -20,7 +20,7 @@ async fn terminals_are_refused_even_to_the_host_when_a_public_bind_is_allowed() 
     let server = TestServer::start_public_bind(root.path(), FakeAdapter::new(Barriers::new()));
     let (chat, _) = chat(&server.client(), &server, "site").await;
     let refused = open(&server.client(), chat, TerminalId::new_v7()).await;
-    let access: TerminalAccess = server.client().get("/v1/terminal/access").await.json();
+    let access: TerminalAccess = server.client().get("/v1/terminals/access").await.json();
 
     assert_eq!(refused.status, 403, "{}", refused.body);
     assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
@@ -51,7 +51,7 @@ async fn the_hub_does_not_forward_terminal_routes_to_the_mac() {
     let listed = through
         .get(&format!("/v1/conversations/{chat}/terminals"))
         .await;
-    let access = through.get("/v1/terminal/access").await;
+    let access = through.get("/v1/terminals/access").await;
 
     assert!(![201, 200].contains(&opened.status), "{}", opened.body);
     assert!(listed.status >= 400 && access.status >= 400);

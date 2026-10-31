@@ -21,7 +21,7 @@ pub const FORWARDED: &[&str] = &[
 ];
 pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
 /* shells and previews stay off the hub */
-pub const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals", "preview"];
+pub const SHELL_SEGMENTS: &[&str] = &["terminals", "preview"];
 
 /* the hub drives a move's steps itself; a browser must not reach them */
 pub fn is_transfer_step(segments: &[&str]) -> bool {

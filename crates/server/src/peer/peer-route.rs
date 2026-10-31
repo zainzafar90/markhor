@@ -90,8 +90,8 @@ mod tests {
             format!("conversations/{id}/terminals"),
             format!("terminals/{id}/input"),
             format!("terminals/{id}/output"),
-            "terminal/access".to_owned(),
-            format!("terminal/devices/{id}"),
+            "terminals/access".to_owned(),
+            format!("terminals/devices/{id}"),
         ] {
             assert_eq!(forward_rule(&rest), None, "{rest}");
         }

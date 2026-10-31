@@ -33,7 +33,7 @@ pub fn terminal_router(app: Arc<App>) -> Router<Arc<App>> {
         capability: Capability::Terminal,
     };
     let gated = Router::new()
-        .route("/terminal/devices/{device_id}", post(post_device))
+        .route("/terminals/devices/{device_id}", post(post_device))
         .route(
             "/conversations/{id}/terminals",
             get(get_terminals).post(post_terminal),
@@ -45,7 +45,7 @@ pub fn terminal_router(app: Arc<App>) -> Router<Arc<App>> {
         .route_layer(from_fn_with_state(gate, require_capability));
 
     Router::new()
-        .route("/terminal/access", get(get_access))
+        .route("/terminals/access", get(get_access))
         .merge(gated)
 }
 
