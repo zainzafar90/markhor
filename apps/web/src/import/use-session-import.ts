@@ -12,7 +12,7 @@ export type ImportState =
   | { kind: "importing" }
   | { kind: "failed"; message: string };
 
-/* one request key per session, so a retry is the same import */
+/* one request key per session; retries repeat import */
 export function useSessionImport(
   session: AppSession | null,
   projectId: string,

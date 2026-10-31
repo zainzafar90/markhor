@@ -8,7 +8,7 @@ import type {
 } from "../contract/transfer/session-import-contract.ts";
 import { importStatusKey } from "../environments/env-query-keys.ts";
 
-/* the terminal check is advice; a fresh look each little while */
+/* terminal check is advice; recheck periodically */
 const RECHECK_MS = 15_000;
 
 /* null: born in Markhor, or not known yet */

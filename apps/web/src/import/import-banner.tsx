@@ -6,7 +6,6 @@ import { skippedLine } from "./session-row-model.ts";
 import { useImportStatus } from "./use-import-status.ts";
 import "../styles/import.css";
 
-/* the visible line at the top of an imported chat */
 export function ImportBanner(props: { conversationId: string }): ReactElement | null {
   const imported = useImportStatus(props.conversationId);
 
@@ -22,7 +21,7 @@ export function ImportBanner(props: { conversationId: string }): ReactElement | 
   );
 }
 
-/* advice before a send; it never stops the terminal */
+/* advice only; never stops the terminal */
 export function TerminalWarning(props: { conversationId: string }): ReactElement | null {
   const imported = useImportStatus(props.conversationId);
   const [dismissed, setDismissed] = useState(false);
