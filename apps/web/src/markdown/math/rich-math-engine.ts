@@ -9,7 +9,7 @@ const MAX_MESSAGE = 160;
 /* loops fail instead of spinning */
 const MAX_EXPAND = 1_000;
 
-/* em and pt ceilings for any size a formula asks for */
+/* em and pt ceilings for any requested size */
 const MAX_SIZE: [number, number] = [50, 500];
 
 function shortMessage(message: string): string {

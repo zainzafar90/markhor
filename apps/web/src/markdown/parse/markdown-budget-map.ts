@@ -2,7 +2,7 @@ export type BudgetMap<V> = {
   get(key: string): V | undefined;
   /* a read that makes the entry the newest */
   touch(key: string): V | undefined;
-  /* an entry over the whole budget is not kept */
+  /* entries over the whole budget are dropped */
   set(key: string, value: V, bytes: number): void;
   delete(key: string): void;
   keepOnly(keep: (value: V) => boolean): void;
@@ -12,7 +12,7 @@ export type BudgetMap<V> = {
 
 type Slot<V> = { value: V; bytes: number };
 
-/* Map order is age order; the oldest go first */
+/* Map order is age order; oldest drop first */
 export function createBudgetMap<V>(
   maxBytes: number,
   onDrop: (key: string, value: V) => void = () => undefined,

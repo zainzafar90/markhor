@@ -121,7 +121,7 @@ function trailingSpace(text: string): string {
   return text.slice(start);
 }
 
-/* unparsed streamed text joins the last block until reparsed */
+/* tail joins the last block until reparsed */
 export function withTail(doc: MdDocument, tail: string, parsed = ""): MdBlock[] {
   if (tail.length === 0) {
     return [...doc.blocks];

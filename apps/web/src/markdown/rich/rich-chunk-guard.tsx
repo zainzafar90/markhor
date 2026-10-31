@@ -12,7 +12,7 @@ import { reportingLoad } from "./rich-chunk-failure.ts";
 
 type BoundaryProps = { plain: ReactNode; children: ReactNode };
 
-/* a failed chunk shows the plain content; the notice offers a reload */
+/* failed chunk shows plain content with a reload */
 class ChunkBoundary extends Component<BoundaryProps, { failed: boolean }> {
   override state = { failed: false };
 
@@ -25,7 +25,7 @@ class ChunkBoundary extends Component<BoundaryProps, { failed: boolean }> {
   }
 }
 
-/* lazy view whose plain stand-in shows while loading and after a failed load */
+/* plain stand-in shows while loading or failed */
 export function guardedLazy<M, P extends object>(
   load: () => Promise<M>,
   pick: (module: M) => ComponentType<P>,

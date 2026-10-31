@@ -50,7 +50,7 @@ export function readTheme(doc: Document): ThemeRead {
     : { kind: "failed", reason: "the theme is incomplete" };
 }
 
-/* the same palette keeps its object, so nothing redraws */
+/* same palette keeps its object; nothing redraws */
 export function steadyTheme(previous: ThemeRead | null, next: ThemeRead): ThemeRead {
   if (previous === null || previous.kind !== next.kind) {
     return next;

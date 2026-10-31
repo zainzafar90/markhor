@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { frameDocument } from "./rich-diagram-frame.ts";
 import { frameNonce } from "./rich-diagram-nonce.ts";
 
-/* an http page (the documented Tailscale URL) has no randomUUID */
+/* http pages (Tailscale URL) have no randomUUID */
 const insecureContext = { getRandomValues: crypto.getRandomValues.bind(crypto) };
 
 test("a nonce is made where only getRandomValues exists", () => {

@@ -46,7 +46,6 @@ function Buttons(props: {
   );
 }
 
-/* Comment and Quote beside a selection in one finished reply */
 export function ReplyCommentPopover(props: { store: TranscriptStore }): ReactElement | null {
   const conversationId = props.store.conversationId;
   const [editing, setEditing] = useState(false);
@@ -60,7 +59,7 @@ export function ReplyCommentPopover(props: { store: TranscriptStore }): ReactEle
     clear();
   }
 
-  /* keep the quote even if the system drops the selection */
+  /* keep the quote if the selection drops */
   function save(comment: string, send: boolean): void {
     if (!target) {
       return;

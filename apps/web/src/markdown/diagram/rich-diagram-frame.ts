@@ -84,7 +84,7 @@ export function frameMain(mermaid: FrameMermaid, win: FrameWindow): void {
   reply({ type: "ready" });
 }
 
-/* nothing may leave the frame: Mermaid fetches image URLs while rendering */
+/* nothing leaves frame: Mermaid fetches image URLs */
 function frameCsp(nonce: string): string {
   return [
     "default-src 'none'",

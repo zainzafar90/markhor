@@ -2,7 +2,7 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 
 type Measured = { scrollWidth: number; clientWidth: number; firstElementChild: Element | null };
 
-/* the wrapper's box stays fixed while cell text grows, so the table is watched too */
+/* wrapper box stays fixed; watch the table too */
 export function watchClipped(
   element: Measured & Element,
   onChange: (clipped: boolean) => void,

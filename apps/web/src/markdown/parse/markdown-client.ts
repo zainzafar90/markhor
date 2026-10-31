@@ -36,7 +36,7 @@ function rank(input: ParseInput): number {
   return input.text.length * 2 + (input.streaming ? 0 : 1);
 }
 
-/* useful only if newer than shown and extended by latest */
+/* useful if newer than shown, extended by latest */
 function isStale(slot: Slot, input: ParseInput): boolean {
   if (!slot.latest.text.startsWith(input.text)) {
     return true;

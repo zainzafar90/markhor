@@ -16,7 +16,7 @@ const MARKS = 8_000;
 
 const HOSTILE = `${"**a ".repeat(MARKS)}${"x_ ".repeat(MARKS)}[b *c`;
 
-/* load only adds time; the minimum is true cost */
+/* load only adds time; minimum is true cost */
 function fastest(run: () => void): number {
   const times = Array.from({ length: 5 }, () => {
     const start = performance.now();

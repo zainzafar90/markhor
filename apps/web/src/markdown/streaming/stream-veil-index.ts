@@ -7,7 +7,7 @@ export function emptyIndex<N>(): TextIndex<N> {
   return { nodes: [], starts: [], parts: [], length: 0 };
 }
 
-/* scans back from the end; streams change the tail */
+/* scans from the end; streams change tail */
 export function stableCount<N>(nodes: readonly N[], isStable: (node: N) => boolean): number {
   let count = nodes.length;
 
@@ -24,7 +24,6 @@ export function stableCount<N>(nodes: readonly N[], isStable: (node: N) => boole
   return count;
 }
 
-/* swaps nodes from `keep` on for a fresh tail */
 export function spliceTail<N extends { data: string }>(
   index: TextIndex<N>,
   keep: number,

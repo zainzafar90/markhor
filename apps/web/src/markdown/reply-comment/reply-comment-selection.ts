@@ -19,7 +19,7 @@ export function replyOf(node: Node | null): Element | null {
   return element?.closest(REPLY) ?? null;
 }
 
-/* a triple-click overshoots into the next block: clip it to the reply */
+/* triple-click overshoots into next block: clip it */
 function withinReply(range: Range, reply: Element): Range | null {
   if (replyOf(range.endContainer) === reply) {
     return range;
@@ -36,7 +36,7 @@ function withinReply(range: Range, reply: Element): Range | null {
   return clipped;
 }
 
-/* null: not one finished reply, or nothing worth quoting */
+/* null: no finished reply, or nothing to quote */
 export function replySelection(
   selection: Selection | null,
   isStreaming: (blockId: string) => boolean,

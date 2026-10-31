@@ -52,7 +52,7 @@ export function commonPrefix(before: string, after: string): number {
   return at;
 }
 
-/* rewrites keep fades on the shared prefix; the new tail fades */
+/* rewrites keep prefix fades; new tail fades */
 export function chunksAfterChange(
   chunks: readonly VeilChunk[],
   kept: number,
@@ -78,7 +78,6 @@ export function advanceChunk(chunk: VeilChunk, now: number, boost: number): Veil
   return { ...chunk, progress: chunk.progress + (elapsed * boost) / chunk.durationMs, at: now };
 }
 
-/* which of `steps` alpha buckets a chunk paints in */
 export function veilStep(progress: number, steps: number): number {
   return Math.min(steps - 1, Math.floor(veilOpacity(progress) * steps));
 }

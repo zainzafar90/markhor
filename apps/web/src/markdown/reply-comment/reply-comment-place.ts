@@ -3,7 +3,7 @@ export type Size = { width: number; height: number };
 
 const EDGE_PX = 8;
 
-/* below the last line; above when the bottom is tight */
+/* below last line; above when bottom is tight */
 export function placePopover(
   anchor: Box,
   size: Size,
@@ -20,7 +20,7 @@ export function placePopover(
   return { left, top };
 }
 
-/* a selection scrolled out of view gets no button */
+/* scrolled-out selections get no button */
 export function isOnScreen(box: Box, view: Size): boolean {
   return box.bottom > 0 && box.top < view.height && box.right > 0 && box.left < view.width;
 }

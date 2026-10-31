@@ -1,7 +1,7 @@
 import { safeWebHref } from "./markdown-href.ts";
 import type { MdBlock, MdInline, MdListItem } from "./markdown-tree.ts";
 
-/* text from other people: no automatic loads, no diagram engine */
+/* other people's text: no auto loads, no diagrams */
 
 function label(alt: string): MdInline {
   return { kind: "text", text: `Image: ${alt || "untitled"}` };

@@ -3,7 +3,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactElement, type RefObjec
 import { commentKeyAction } from "./reply-comment-keys.ts";
 import "../../styles/reply-comment-popover.css";
 
-/* the on-screen keyboard height, so a bottom sheet clears it */
+/* keyboard height, so a bottom sheet clears it */
 function useKeyboardInset(target: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const viewport = window.visualViewport;

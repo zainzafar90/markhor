@@ -1,4 +1,4 @@
-/* randomUUID needs a secure context; http pages lack it */
+/* randomUUID needs a secure context */
 export function frameNonce(source: Pick<Crypto, "getRandomValues"> = crypto): string {
   const bytes = source.getRandomValues(new Uint8Array(16));
 

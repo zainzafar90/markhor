@@ -17,7 +17,7 @@ function memory(
   };
 }
 
-/* the shared store listens for other tabs on window */
+/* store listens for other tabs on window */
 Object.assign(globalThis, {
   window: { addEventListener: () => undefined, removeEventListener: () => undefined },
 });

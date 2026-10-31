@@ -6,7 +6,6 @@ import { replyOf, replySelection, type ReplySelection } from "./reply-comment-se
 
 const SETTLE_MS = 150;
 
-/* a reply is streaming while its run is active and it is the newest block */
 export function isStreamingReply(store: TranscriptStore, blockId: string): boolean {
   const block = store.blocks.get(blockId);
 
@@ -31,7 +30,7 @@ function same(a: ReplySelection | null, b: ReplySelection | null): boolean {
   );
 }
 
-/* the selected span of one finished reply; idle work is one closest() */
+/* idle work is one closest() */
 export function useReplySelection(
   store: TranscriptStore,
   frozen: boolean,
@@ -89,7 +88,7 @@ export function useReplySelection(
       }
     }
 
-    /* a mouse drag shows the button on release; touch has no release */
+    /* mouse shows button on release; touch has none */
     function onPointerDown(event: PointerEvent): void {
       pressing = event.pointerType === "mouse";
     }
@@ -101,7 +100,7 @@ export function useReplySelection(
       }
     }
 
-    /* fixed position goes stale on scroll: hide, then re-place */
+    /* fixed position stales on scroll: hide, re-place */
     function onMove(): void {
       if (!shown.current || frozenRef.current) {
         return;

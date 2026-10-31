@@ -17,7 +17,7 @@ export function safeLinkHref(raw: string): string | null {
   return allowed(raw, LINK_PROTOCOLS);
 }
 
-/* images, and links from people we do not trust */
+/* images, and links from untrusted people */
 export function safeWebHref(raw: string | null): string | null {
   return raw === null ? null : allowed(raw, WEB_PROTOCOLS);
 }

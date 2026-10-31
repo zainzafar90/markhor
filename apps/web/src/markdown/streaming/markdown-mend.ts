@@ -27,7 +27,7 @@ function mendFence(source: string, container: ContainerMark[]): string | null {
   return partial ? source.slice(0, source.lastIndexOf("\n")) : null;
 }
 
-/* one or two backticks may be opening a fence */
+/* one or two backticks may open a fence */
 function mendFenceStart(source: string): string | null {
   const newline = source.lastIndexOf("\n");
 
