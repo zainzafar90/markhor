@@ -70,10 +70,7 @@ impl Session {
             Ok(held) => {
                 if held {
                     self.set_pending(record, SendState::Unconfirmed);
-
-                    if record.create.is_some() {
-                        self.notify_unsent();
-                    }
+                    self.notify_unsent();
                 }
 
                 true

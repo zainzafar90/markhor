@@ -33,6 +33,8 @@ mod newchat_tests;
 mod newchat_unlisted_tests;
 #[path = "newchat-unsent.rs"]
 pub mod newchat_unsent;
+#[path = "newchat-unsent-cards.rs"]
+pub mod newchat_unsent_cards;
 #[cfg(test)]
 #[path = "newchat-unsent-tests.rs"]
 mod newchat_unsent_tests;

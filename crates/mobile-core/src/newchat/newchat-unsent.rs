@@ -4,25 +4,13 @@ use markhor_contract::ids::{CommandId, ConversationId};
 
 use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::ffi::ffi_records::ChangeScope;
-use crate::ffi::ffi_records_inbox::{CardStatus, InboxCard, InboxSnapshot};
-use crate::inbox::inbox_agent::agent_kind;
+use crate::ffi::ffi_records_inbox::{InboxCard, InboxSnapshot};
 use crate::newchat::newchat_create::NewChat;
 use crate::newchat::newchat_intent::{CreateFail, Facts};
+use crate::newchat::newchat_unsent_cards::{card_of, note_held};
 use crate::session::session_clock::now_ms;
 use crate::session::session_core::Session;
 use crate::session::session_ids::conversation_id;
-
-const TITLE_CHARS: usize = 80;
-const UNSENT: &str = "Not sent. Open it to retry or discard.";
-
-fn title_of(text: &str) -> String {
-    let line = text.lines().map(str::trim).find(|each| !each.is_empty());
-
-    line.map_or_else(
-        || "Attachment".to_owned(),
-        |each| each.chars().take(TITLE_CHARS).collect(),
-    )
-}
 
 pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
     let body = record.create.as_ref()?;
@@ -35,60 +23,41 @@ pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
     })
 }
 
-fn card_of(record: &StoredSend, harness: markhor_contract::harness::Harness) -> InboxCard {
-    InboxCard {
-        id: record.conversation_id.clone(),
-        title: title_of(&record.command.text),
-        project_id: record
-            .create
-            .as_ref()
-            .and_then(|body| body.project_id)
-            .map(|id| id.to_string()),
-        project_name: None,
-        agent: agent_kind(harness),
-        status: CardStatus::Failed,
-        steps_done: 0,
-        steps_total: 0,
-        active_at_ms: now_ms(),
-        waiting_since_ms: None,
-        ask: None,
-        fail_reason: Some(UNSENT.to_owned()),
-        changes: None,
-        unread: true,
-        pinned: false,
-    }
-}
-
 impl Session {
-    pub(crate) fn uncreated(&self) -> Vec<StoredSend> {
+    fn saved_sends(&self) -> Vec<StoredSend> {
         let (origin, pairing_id) = match self.lock().pairing.as_ref() {
             Some(pairing) => (pairing.origin.clone(), pairing.pairing_id.clone()),
             None => return Vec::new(),
         };
 
-        match self.outbox.shown(&origin, &pairing_id) {
-            Ok(all) => all
-                .into_iter()
-                .filter(|each| each.create.is_some())
-                .collect(),
-            Err(error) => {
+        self.outbox
+            .shown(&origin, &pairing_id)
+            .unwrap_or_else(|error| {
                 tracing::warn!(class = error.class(), "could not read the outbox");
 
                 Vec::new()
-            }
-        }
+            })
+    }
+
+    pub(crate) fn uncreated(&self) -> Vec<StoredSend> {
+        let mut saved = self.saved_sends();
+
+        saved.retain(|each| each.create.is_some());
+        saved
     }
 
     /* a first message that never reached the server must stay visible */
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
         let mut snapshot = self.lock().snapshot(now_ms());
-        let mut unsent: Vec<InboxCard> = self
-            .uncreated()
+        let saved = self.saved_sends();
+        let mut unsent: Vec<InboxCard> = saved
             .iter()
-            .filter(|each| each.phase == Phase::Held)
+            .filter(|each| each.create.is_some() && each.phase == Phase::Held)
             .filter_map(|each| Some(card_of(each, each.create.as_ref()?.harness?)))
             .collect();
 
+        note_held(&mut snapshot.cards, &saved);
+        note_held(&mut snapshot.shelf, &saved);
         unsent.append(&mut snapshot.cards);
         snapshot.cards = unsent;
 

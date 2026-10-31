@@ -1,13 +1,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::cache::cache_outbox::Phase;
+use crate::cache::cache_outbox::{Phase, StoredSend};
 use crate::chat::chat_open::open;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;
 use crate::newchat::newchat_create::NewChat;
 use crate::newchat::newchat_kit::{ORIGIN, accepted, created, down, exhaust, rig, settle};
+use crate::newchat::newchat_unsent_cards::{card_of, note_held};
 
 fn input() -> NewChat {
     NewChat::parse(None, AgentKind::Claude, "first words".into(), Vec::new()).unwrap()
@@ -94,6 +95,38 @@ async fn a_held_chat_reads_its_page_once_it_exists() {
     settle().await;
 
     assert!(reads() > before);
+}
+
+#[tokio::test(start_paused = true)]
+async fn only_a_held_send_of_an_existing_chat_marks_its_card() {
+    let rig = rig(|_, _| down());
+
+    let _ = rig.session.create_chat(input()).await;
+
+    let uncreated = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
+    let harness = uncreated.create.as_ref().unwrap().harness.unwrap();
+    let card = card_of(&uncreated, harness);
+    let plain = StoredSend {
+        create: None,
+        ..uncreated.clone()
+    };
+    let noted = |saved: StoredSend| {
+        let mut cards = [card.clone()];
+
+        note_held(&mut cards, &[saved]);
+        cards[0].unsent_note.is_some()
+    };
+
+    assert!(noted(plain.clone()));
+    assert!(!noted(uncreated), "an uncreated chat has its own card");
+    assert!(!noted(StoredSend {
+        phase: Phase::Deliver,
+        ..plain.clone()
+    }));
+    assert!(!noted(StoredSend {
+        conversation_id: "other".into(),
+        ..plain
+    }));
 }
 
 #[tokio::test(start_paused = true)]

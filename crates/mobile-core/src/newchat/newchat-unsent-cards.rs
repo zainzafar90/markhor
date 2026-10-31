@@ -1,0 +1,58 @@
+use crate::cache::cache_outbox::{Phase, StoredSend};
+use crate::ffi::ffi_records_inbox::{CardStatus, InboxCard};
+use crate::inbox::inbox_agent::agent_kind;
+use crate::session::session_clock::now_ms;
+
+const TITLE_CHARS: usize = 80;
+const UNSENT: &str = "Not sent. Open it to retry or discard.";
+const HELD: &str = "A message was not sent. Open it to retry.";
+
+fn title_of(text: &str) -> String {
+    let line = text.lines().map(str::trim).find(|each| !each.is_empty());
+
+    line.map_or_else(
+        || "Attachment".to_owned(),
+        |each| each.chars().take(TITLE_CHARS).collect(),
+    )
+}
+
+/* a chat that exists, holding a send it never confirmed */
+pub(crate) fn note_held(cards: &mut [InboxCard], saved: &[StoredSend]) {
+    let held = |card: &InboxCard| {
+        saved.iter().any(|each| {
+            each.phase == Phase::Held && each.create.is_none() && each.conversation_id == card.id
+        })
+    };
+
+    for card in cards.iter_mut().filter(|card| held(card)) {
+        card.unsent_note = Some(HELD.to_owned());
+    }
+}
+
+pub(crate) fn card_of(
+    record: &StoredSend,
+    harness: markhor_contract::harness::Harness,
+) -> InboxCard {
+    InboxCard {
+        id: record.conversation_id.clone(),
+        title: title_of(&record.command.text),
+        project_id: record
+            .create
+            .as_ref()
+            .and_then(|body| body.project_id)
+            .map(|id| id.to_string()),
+        project_name: None,
+        agent: agent_kind(harness),
+        status: CardStatus::Failed,
+        steps_done: 0,
+        steps_total: 0,
+        active_at_ms: now_ms(),
+        waiting_since_ms: None,
+        ask: None,
+        fail_reason: Some(UNSENT.to_owned()),
+        unsent_note: None,
+        changes: None,
+        unread: true,
+        pinned: false,
+    }
+}

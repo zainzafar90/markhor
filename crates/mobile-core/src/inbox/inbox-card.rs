@@ -84,6 +84,7 @@ pub fn build_card(chat: &ConversationSummary, facts: &CardFacts) -> InboxCard {
         waiting_since_ms: waiting,
         ask: ask_of(chat),
         fail_reason: fail_reason(chat, status),
+        unsent_note: None,
         changes: facts
             .changes
             .get(&id)

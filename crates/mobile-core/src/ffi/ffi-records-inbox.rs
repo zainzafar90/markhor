@@ -39,6 +39,8 @@ pub struct InboxCard {
     pub waiting_since_ms: Option<i64>,
     pub ask: Option<CardAsk>,
     pub fail_reason: Option<String>,
+    /* a message here never reached the agent */
+    pub unsent_note: Option<String>,
     pub changes: Option<CardChanges>,
     pub unread: bool,
     pub pinned: bool,

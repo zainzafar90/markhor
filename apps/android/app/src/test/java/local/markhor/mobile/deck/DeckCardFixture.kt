@@ -17,6 +17,7 @@ fun card(id: String, status: CardStatus, unread: Boolean = false, waiting: Long?
     waitingSinceMs = waiting,
     ask = null,
     failReason = null,
+    unsentNote = null,
     changes = null,
     unread = unread,
     pinned = false,

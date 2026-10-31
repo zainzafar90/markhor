@@ -53,7 +53,7 @@ enum AttentionSelfTest {
         InboxCard(
             id: "c1", title: "t", projectId: nil, projectName: nil, agent: .claude, status: status,
             stepsDone: 0, stepsTotal: 0, activeAtMs: 0, waitingSinceMs: nil, ask: nil, failReason: nil,
-            changes: nil, unread: false, pinned: false
+            unsentNote: nil, changes: nil, unread: false, pinned: false
         )
     }
 

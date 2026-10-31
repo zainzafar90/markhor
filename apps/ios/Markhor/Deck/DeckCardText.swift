@@ -23,6 +23,10 @@ struct DeckCardDetail {
             return DeckCardDetail(text: plain(ask.label, .r4(\.muted)), showsReview: true)
         }
 
+        if let note = card.unsentNote {
+            return DeckCardDetail(text: plain(note, .r4(\.failed)), showsReview: false)
+        }
+
         if card.status == .failed, let reason = card.failReason {
             return DeckCardDetail(text: plain(reason, .r4(\.failed)), showsReview: false)
         }
