@@ -7,7 +7,7 @@ import { projectsKey } from "../environments/env-query-keys.ts";
 
 export type ProjectPages = { projects: Project[]; more: boolean };
 
-/* ponytail: refetches earlier pages on show more; per-env infinite query if deep paging matters */
+/* ponytail: refetches earlier pages; infinite query if deep */
 export function projectsQuery(session: AppSession, q: string, pages: number) {
   return {
     queryKey: projectsKey(session.environment.key, q, pages),

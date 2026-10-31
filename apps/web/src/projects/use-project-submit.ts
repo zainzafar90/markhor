@@ -10,7 +10,7 @@ import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 
 export type SubmitState = { kind: "idle" } | { kind: "busy" } | { kind: "failed"; message: string };
 
-/* same id after a lost reply; a fresh one after a refusal */
+/* same id after lost reply; fresh after refusal */
 export function useProjectSubmit(
   session: AppSession,
   onDone: () => void,

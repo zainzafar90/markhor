@@ -20,7 +20,7 @@ export function crumbs(path: string): Crumb[] {
   ];
 }
 
-/* folders first; names repeat across pages only by bug */
+/* names repeating across pages would be a bug */
 export function mergedEntries(pages: readonly BrowsePage[]): BrowseEntry[] {
   const seen = new Set<string>();
   const entries = pages
