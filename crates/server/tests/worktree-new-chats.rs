@@ -51,6 +51,40 @@ async fn a_project_default_places_chats_that_name_no_mode() {
     assert_eq!(folder.value()["cwd"], repo.to_str().unwrap());
 }
 
+/* the phone and web retry with the mode they first sent: none */
+#[tokio::test]
+async fn a_retry_with_no_mode_replays_a_defaulted_worktree_chat() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+    let project = open_project(&client, &repo).await;
+    let path = format!("/v1/projects/{project}/new-chats");
+    let set = json!({ "start_in": "worktree", "base": null });
+
+    assert_eq!(client.post(&path, &set).await.status, 200);
+
+    let body = chat(project, None);
+    let first = client.post("/v1/conversations", &body).await;
+    let again = client.post("/v1/conversations", &body).await;
+
+    assert_eq!(first.status, 201, "{}", first.body);
+    assert_eq!(again.status, 200, "{}", again.body);
+    assert_eq!(again.value()["replayed"], true);
+    assert_eq!(again.value()["worktree_id"], first.value()["worktree_id"]);
+
+    let in_folder = json!({
+        "conversation_id": body["conversation_id"],
+        "project_id": project,
+        "mode": "in_folder",
+    });
+
+    assert_eq!(
+        client.post("/v1/conversations", &in_folder).await.status,
+        409
+    );
+}
+
 #[tokio::test]
 async fn a_base_that_could_be_a_flag_is_refused() {
     let dir = tempfile::tempdir().unwrap();

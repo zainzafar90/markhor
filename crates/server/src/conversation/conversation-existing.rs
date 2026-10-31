@@ -116,7 +116,7 @@ pub fn replay(
         && created_harness == body.harness.unwrap_or(harness)
         && stored_acp_agent(created_acp)? == body.acp_agent
         && existing.stored.project_id == body.project_id
-        && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder)
+        && body.mode.is_none_or(|mode| existing.mode == mode)
         && crate::conversation::worktree_branch::matches_original(conn, body)?
         && existing.created_subagents == requested_subagents(body, created_harness);
 
