@@ -30,6 +30,10 @@
     width: min(100% - 2 * var(--space-5), 700px);
   }
 
+  :root .transcript-column .todo-panel {
+    width: 100%;
+  }
+
   :root .todo-panel {
     padding: 14px 16px;
     border-color: var(--border);
