@@ -10,6 +10,15 @@
   gap: var(--space-3);
 }
 
+.pr-list-detail > .button.quiet {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.pr-toolbar + .panel-mono {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
 @media (min-width: 1024px) {
   .pr-list-layout[data-selected] {
     grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);

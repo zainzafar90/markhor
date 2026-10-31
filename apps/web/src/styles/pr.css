@@ -21,6 +21,7 @@
 .pr-facts {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin: 0;
   font-size: var(--text-sm);
@@ -74,6 +75,11 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 10em;
+}
+
+.pr-field > span {
+  flex: none;
+  white-space: nowrap;
 }
 
 .pr-toolbar .input {
