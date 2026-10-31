@@ -49,18 +49,18 @@
 .agents-chip {
   padding: 0;
   background: none;
+  color: var(--text-muted);
+}
+
+.agents-chip-ok {
   color: var(--tone-green);
 }
 
 .agents-chip-warn {
-  padding: 0;
-  background: none;
   color: var(--tone-amber);
 }
 
 .agents-chip-bad {
-  padding: 0;
-  background: none;
   color: var(--tone-red);
 }
 
