@@ -1,10 +1,18 @@
-import { useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactElement,
+} from "react";
 
-import type { SegmentOption } from "../../ui/segmented.tsx";
 import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
+import type { SegmentOption } from "../../ui/segmented.tsx";
+import { stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 
-/* rising bars; picking a level keeps the popover open */
+/* a drag previews; the level saves on release */
 export function ModelPickerEffort(props: {
   options: readonly SegmentOption<string>[];
   value: string;
@@ -12,11 +20,39 @@ export function ModelPickerEffort(props: {
 }): ReactElement {
   const { options } = props;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const [hover, setHover] = useState<string | null>(null);
-  const current = Math.max(
+  const [drag, setDrag] = useState<number | null>(null);
+  const saved = Math.max(
     0,
     options.findIndex((option) => option.value === props.value),
   );
+  const current = drag ?? saved;
+  const shown = options[current]?.value ?? props.value;
+
+  function pick(index: number): void {
+    const option = options[index];
+
+    if (option && !option.disabled && index !== saved) {
+      props.onChange(option.value);
+    }
+  }
+
+  function stopOf(event: PointerEvent<HTMLDivElement>): number {
+    const box = event.currentTarget.getBoundingClientRect();
+
+    return stopAt(event.clientX - box.left, box.width, options.length);
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag(stopOf(event));
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>): void {
+    if (drag !== null) {
+      pick(stopOf(event));
+      setDrag(null);
+    }
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     if (!isRovingKey(event.key)) {
@@ -26,28 +62,39 @@ export function ModelPickerEffort(props: {
     event.preventDefault();
     const next = rovingIndex(
       event.key,
-      current,
+      saved,
       options.map((option) => option.disabled === true),
     );
-    const option = options[next];
 
-    if (option) {
-      props.onChange(option.value);
-      buttons.current[next]?.focus();
-    }
+    pick(next);
+    buttons.current[next]?.focus();
   }
+
+  const style = { "--last-stop": options.length - 1, "--at": current } as CSSProperties;
 
   return (
     <div className="model-pop-effort">
-      <span className="model-pop-effort-label">Effort</span>
+      <div className="model-pop-effort-head">
+        <span className="model-pop-effort-label">Effort</span>
+        <span className="model-pop-effort-name">{effortName(shown)}</span>
+      </div>
       <div
-        className="model-pop-meter"
-        data-peak={current === options.length - 1 || undefined}
+        className="model-pop-slider"
         role="radiogroup"
         aria-label="Effort"
+        data-dragging={drag !== null || undefined}
+        style={style}
         onKeyDown={onKeyDown}
-        onMouseLeave={() => setHover(null)}
+        onPointerDown={onPointerDown}
+        onPointerMove={(event) => {
+          if (drag !== null) {
+            setDrag(stopOf(event));
+          }
+        }}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => setDrag(null)}
       >
+        <span className="model-pop-slider-fill" />
         {options.map((option, index) => (
           <button
             key={option.value}
@@ -56,20 +103,17 @@ export function ModelPickerEffort(props: {
             }}
             type="button"
             role="radio"
-            className="model-pop-step"
-            aria-checked={index === current}
+            className="model-pop-stop"
+            aria-checked={index === saved}
             aria-label={effortName(option.value)}
-            tabIndex={index === current ? 0 : -1}
+            tabIndex={index === saved ? 0 : -1}
             disabled={option.disabled}
             data-lit={index <= current || undefined}
-            onMouseEnter={() => setHover(option.value)}
-            onClick={() => props.onChange(option.value)}
-          >
-            <span style={{ height: `${28 + (72 * index) / Math.max(1, options.length - 1)}%` }} />
-          </button>
+            style={{ "--stop-at": index } as CSSProperties}
+          />
         ))}
+        <span className="model-pop-slider-thumb" />
       </div>
-      <span className="model-pop-effort-name">{effortName(hover ?? props.value)}</span>
     </div>
   );
 }

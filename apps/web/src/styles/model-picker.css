@@ -43,9 +43,27 @@
   transform: rotate(90deg);
 }
 
-.effort-bars {
+.effort-gauge path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.effort-gauge {
+  color: var(--text);
+}
+
+.effort-gauge-track {
+  opacity: 0.25;
+}
+
+path.effort-gauge-lit {
+  stroke: var(--accent-tint);
+}
+
+.effort-gauge-hub {
   fill: currentColor;
-  color: var(--text-muted);
 }
 
 .model-picker-name {
@@ -69,7 +87,7 @@
     padding: 0 4px;
   }
 
-  .effort-bars {
+  .effort-gauge {
     display: none;
   }
 }

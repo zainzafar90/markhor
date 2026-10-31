@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { MenuItem } from "../../ui/menu.tsx";
-import { effortChoices, effortOnTrigger, effortSegments } from "./model-picker-effort.ts";
+import {
+  effortChoices,
+  effortLevel,
+  effortOnTrigger,
+  effortSegments,
+  stopAt,
+} from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { pickerNotes } from "./model-picker-notes.ts";
 
@@ -48,4 +54,21 @@ test("notes: loading shows none, a failure offers retry, favourites do not", () 
     { text: "Models unavailable: boom", retry: true },
     { text: "Favourites unavailable: x", retry: false },
   ]);
+});
+
+test("the stop under the pointer holds at both ends of a drag", () => {
+  assert.equal(stopAt(-40, 300, 6), 0);
+  assert.equal(stopAt(0, 300, 6), 0);
+  assert.equal(stopAt(19, 300, 6), 0);
+  assert.equal(stopAt(160, 300, 6), 3);
+  assert.equal(stopAt(281, 300, 6), 5);
+  assert.equal(stopAt(900, 300, 6), 5);
+});
+
+test("the gauge rises with the effort and never reads empty", () => {
+  assert.deepEqual(
+    ["minimal", "low", "medium", "high", "xhigh", "max"].map(effortLevel),
+    [1, 1, 2, 3, 4, 5],
+  );
+  assert.equal(effortLevel("future"), 3);
 });

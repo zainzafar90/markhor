@@ -10,8 +10,8 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { chipLabel, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
-import { EffortBars } from "./model-effort-bars.tsx";
-import { effortBarsLit, effortChoices, effortOnTrigger } from "./picker/model-picker-effort.ts";
+import { EffortGauge } from "./model-effort-gauge.tsx";
+import { effortChoices, effortLevel, effortOnTrigger } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
@@ -125,7 +125,7 @@ export function ModelPicker(props: {
           label=""
         />
         <span className="model-picker-name">{label}</span>
-        {effortText && <EffortBars lit={effortBarsLit(props.effort.shown)} />}
+        {effortText && <EffortGauge level={effortLevel(props.effort.shown)} />}
         <CaretIcon size={10} />
       </button>
       {open && (
