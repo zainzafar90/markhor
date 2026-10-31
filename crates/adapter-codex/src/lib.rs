@@ -2,8 +2,11 @@ mod adapter;
 #[path = "app-server-probe.rs"]
 mod app_server_probe;
 mod approval;
+#[path = "approval-pending.rs"]
 mod approval_pending;
+#[path = "approval-reference.rs"]
 mod approval_reference;
+#[path = "approval-summary.rs"]
 mod approval_summary;
 #[path = "codex-live.rs"]
 mod codex_live;
@@ -35,12 +38,15 @@ mod normalize;
 #[path = "normalize-plan-tests.rs"]
 mod normalize_plan_tests;
 #[cfg(test)]
+#[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod question;
+#[path = "question-pending.rs"]
 mod question_pending;
 #[path = "rate-limits.rs"]
 mod rate_limits;
 mod reconcile;
+#[path = "reconcile-history.rs"]
 mod reconcile_history;
 mod reference;
 mod rfc3339;

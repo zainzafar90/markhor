@@ -191,5 +191,5 @@ pub fn encode_directory(directory: &str) -> String {
 }
 
 #[cfg(test)]
-#[path = "http_tests.rs"]
+#[path = "http-tests.rs"]
 mod tests;

@@ -152,5 +152,5 @@ fn question(field: &FormField) -> AgentQuestion {
 }
 
 #[cfg(test)]
-#[path = "form_tests.rs"]
+#[path = "form-tests.rs"]
 mod tests;

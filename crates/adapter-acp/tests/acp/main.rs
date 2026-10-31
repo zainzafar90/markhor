@@ -1,19 +1,26 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "fake-acp.rs"]
 mod fake_acp;
 mod launch;
+#[path = "permission-modes.rs"]
 mod permission_modes;
+#[path = "permission-world.rs"]
 mod permission_world;
 mod permissions;
 mod protocol;
 mod resume;
+#[path = "session-modes.rs"]
 mod session_modes;
 #[path = "setup-debt.rs"]
 mod setup_debt;
+#[path = "sign-in.rs"]
 mod sign_in;
 mod stop;
 #[path = "tool-budget.rs"]
 mod tool_budget;
 mod turn;
+#[path = "turn-guards.rs"]
 mod turn_guards;
+#[path = "turn-options.rs"]
 mod turn_options;

@@ -36,6 +36,7 @@ mod model_arg;
 mod model_list;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-tests.rs"]
 mod normalize_tests;
 #[path = "null-default.rs"]
 mod null_default;

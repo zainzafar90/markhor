@@ -15,6 +15,7 @@ mod compact_recovery;
 #[path = "default-model.rs"]
 mod default_model;
 mod exit;
+#[path = "fake-claude.rs"]
 mod fake_claude;
 mod fork;
 mod images;

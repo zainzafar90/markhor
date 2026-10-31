@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod approval;
+#[path = "approval-edges.rs"]
 mod approval_edges;
 #[path = "approval-gate.rs"]
 mod approval_gate;
@@ -12,11 +13,13 @@ mod controls;
 mod diagnostics;
 mod exit;
 mod failures;
+#[path = "fake-opencode.rs"]
 mod fake_opencode;
 mod fork;
 #[path = "fork-tail.rs"]
 mod fork_tail;
 mod form;
+#[path = "form-edges.rs"]
 mod form_edges;
 mod interrupt;
 #[path = "lost-session.rs"]

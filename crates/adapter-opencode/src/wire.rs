@@ -178,5 +178,5 @@ fn source_tool(source: &Value) -> Option<String> {
 }
 
 #[cfg(test)]
-#[path = "wire_tests.rs"]
+#[path = "wire-tests.rs"]
 mod tests;

@@ -3,10 +3,12 @@
 mod approval;
 mod compact;
 mod controls;
+#[path = "default-reset.rs"]
 mod default_reset;
 #[path = "effort-reset.rs"]
 mod effort_reset;
 mod exit;
+#[path = "fake-codex.rs"]
 mod fake_codex;
 mod fork;
 #[path = "held-frames.rs"]
@@ -22,6 +24,7 @@ mod question_edge;
 mod reconcile;
 #[path = "reconcile-id.rs"]
 mod reconcile_id;
+#[path = "reconcile-thread.rs"]
 mod reconcile_thread;
 mod reference;
 #[path = "resume-lost.rs"]

@@ -175,5 +175,5 @@ fn per_model(totals: &ModelMap, since: Option<&ModelMap>) -> Vec<ModelUsage> {
 }
 
 #[cfg(test)]
-#[path = "usage_tests.rs"]
+#[path = "usage-tests.rs"]
 mod tests;

@@ -4,6 +4,7 @@ mod commands;
 mod compact;
 mod dialogs;
 mod exit;
+#[path = "fake-pi.rs"]
 mod fake_pi;
 mod fork;
 mod images;

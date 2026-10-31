@@ -140,5 +140,5 @@ fn unknown(reason: &str) -> Reconciled {
 }
 
 #[cfg(test)]
-#[path = "history_judge_tests.rs"]
+#[path = "history-judge-tests.rs"]
 mod tests;

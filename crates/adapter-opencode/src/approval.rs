@@ -132,5 +132,5 @@ fn clip(mut text: String, max: usize) -> String {
 }
 
 #[cfg(test)]
-#[path = "approval_tests.rs"]
+#[path = "approval-tests.rs"]
 mod tests;

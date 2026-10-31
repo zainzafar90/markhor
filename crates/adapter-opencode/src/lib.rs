@@ -1,8 +1,11 @@
 mod adapter;
 mod api;
 mod approval;
+#[path = "approval-api.rs"]
 mod approval_api;
+#[path = "approval-drive.rs"]
 mod approval_drive;
+#[path = "approval-recover.rs"]
 mod approval_recover;
 mod auth;
 mod bus;
@@ -19,11 +22,15 @@ mod failure;
 #[path = "fork-boundary.rs"]
 mod fork_boundary;
 mod form;
+#[path = "form-answer.rs"]
 mod form_answer;
+#[path = "form-drive.rs"]
 mod form_drive;
 mod group;
 mod history;
+#[path = "history-judge.rs"]
 mod history_judge;
+#[path = "history-read.rs"]
 mod history_read;
 mod http;
 mod interrupt;
@@ -35,6 +42,7 @@ mod model_list;
 mod model_list_cli;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod payload;
 #[path = "prompt-api.rs"]
@@ -48,6 +56,7 @@ mod reconcile;
 mod recover;
 mod reference;
 #[cfg(test)]
+#[path = "reference-tests.rs"]
 mod reference_tests;
 mod reply;
 #[path = "retry-stop.rs"]
@@ -62,6 +71,7 @@ mod server_idle;
 mod server_lease;
 #[path = "server-register.rs"]
 mod server_register;
+#[path = "server-start.rs"]
 mod server_start;
 #[path = "session-busy.rs"]
 mod session_busy;
