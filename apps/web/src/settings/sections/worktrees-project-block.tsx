@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
 import { projectsQuery } from "../../projects/use-projects.ts";
@@ -23,11 +23,9 @@ export function WorktreeProjectBlock(props: {
   const found = pickProject(list, projects.data?.more ?? false, picked ?? props.projectId);
   const searching = found.kind === "more" && !projects.isFetching;
 
-  useEffect(() => {
-    if (searching) {
-      setPages((count) => count + 1);
-    }
-  }, [searching]);
+  if (searching) {
+    setPages(pages + 1);
+  }
 
   if (found.kind === "more") {
     return (
