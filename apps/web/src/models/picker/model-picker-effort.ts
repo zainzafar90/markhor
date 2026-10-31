@@ -14,9 +14,8 @@ export function effortOnTrigger(current: string): string | null {
   return current === DEFAULT_EFFORT ? null : effortName(current);
 }
 
-export const MAX_EFFORT = "max";
-
 const RANKS = ["minimal", "low", "medium", "high", "xhigh", "max"];
+const GAUGE_TOP = 5;
 
 /* matches --slider-inset: the thumb's centre at each end */
 export const SLIDER_INSET = 19;
@@ -29,9 +28,13 @@ export function stopAt(x: number, width: number, stops: number): number {
   return Math.min(stops - 1, Math.max(0, stop));
 }
 
-/* gauge level out of five; unknown sits mid */
-export function effortLevel(effort: string): number {
+/* gauge level out of five; above max fills it, unknown sits mid */
+export function effortLevel(effort: string, levels: readonly string[] = []): number {
   const rank = RANKS.indexOf(effort);
 
-  return rank < 0 ? 3 : Math.max(1, rank);
+  if (rank >= 0) {
+    return Math.max(1, rank);
+  }
+
+  return levels.includes("max") && levels.indexOf(effort) > levels.indexOf("max") ? GAUGE_TOP : 3;
 }

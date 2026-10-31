@@ -2,12 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { prefersReducedMotion } from "../../ui/use-reduced-motion.ts";
 import { clearHeat, drawHeat, stageReader } from "./model-picker-effort-canvas.ts";
-import {
-  EFFORT_TRAVEL_MS,
-  heatFor,
-  stepParticles,
-  type Particle,
-} from "./model-picker-effort-heat.ts";
+import { EFFORT_TRAVEL_MS, stepParticles, type Particle } from "./model-picker-effort-heat.ts";
 
 const FRAME_MS = 16;
 
@@ -63,9 +58,8 @@ function runHeat(
 
 export function useEffortHeat(
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  effort: string,
+  intensity: number,
 ): void {
-  const intensity = heatFor(effort);
   const target = useRef<HeatTarget>({ intensity, boostStartMs: 0 });
   const stop = useRef<(() => void) | null>(null);
 

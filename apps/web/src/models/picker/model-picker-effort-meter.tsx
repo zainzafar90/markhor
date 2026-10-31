@@ -9,7 +9,8 @@ import {
 } from "react";
 
 import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
-import { MAX_EFFORT, stopAt } from "./model-picker-effort.ts";
+import { heatFor } from "./model-picker-effort-heat.ts";
+import { stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { useEffortHeat } from "./use-effort-heat.ts";
 import "../../styles/model-picker-effort.css";
@@ -28,11 +29,12 @@ export function ModelPickerEffort(props: PickerEffort): ReactElement {
   const saved = Math.max(0, options.indexOf(props.value));
   const current = drag ?? saved;
   const shown = options[current] ?? props.value;
+  const heat = heatFor(shown, options);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const dragging = drag !== null;
 
-  useEffortHeat(canvas, shown);
+  useEffortHeat(canvas, heat);
 
   useEffect(() => {
     if (!dragging) {
@@ -108,7 +110,7 @@ export function ModelPickerEffort(props: PickerEffort): ReactElement {
         role="radiogroup"
         aria-label="Effort"
         data-dragging={drag !== null || undefined}
-        data-max={shown === MAX_EFFORT || undefined}
+        data-max={heat === 1 || undefined}
         style={style}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}

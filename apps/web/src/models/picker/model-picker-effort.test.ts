@@ -49,8 +49,10 @@ test("the stop under the pointer holds at both ends of a drag", () => {
 
 test("the gauge rises with the effort and never reads empty", () => {
   assert.deepEqual(
-    ["minimal", "low", "medium", "high", "xhigh", "max"].map(effortLevel),
+    ["minimal", "low", "medium", "high", "xhigh", "max"].map((effort) => effortLevel(effort)),
     [1, 1, 2, 3, 4, 5],
   );
   assert.equal(effortLevel("future"), 3);
+  assert.equal(effortLevel("ultra", ["high", "max", "ultra"]), 5);
+  assert.equal(effortLevel("ultra"), 3);
 });

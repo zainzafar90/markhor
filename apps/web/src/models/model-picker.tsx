@@ -133,7 +133,7 @@ export function ModelPicker(props: {
           label=""
         />
         <span className="model-picker-name">{label}</span>
-        {effortText && <EffortGauge level={effortLevel(props.effort.shown)} />}
+        {effortText && <EffortGauge level={effortLevel(props.effort.shown, levels ?? [])} />}
         <CaretIcon size={10} />
       </button>
       {open && (

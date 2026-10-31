@@ -27,7 +27,8 @@ export type HeatInput = {
   random: () => number;
 };
 
-const LEVEL_INTENSITY: Record<string, number> = { medium: 0.08, high: 0.33, xhigh: 0.6, max: 1 };
+const HIGH_HEAT = 0.33;
+const LEVEL_INTENSITY: Record<string, number> = { medium: 0.08, high: HIGH_HEAT };
 
 export const EFFORT_TRAVEL_MS = 200;
 
@@ -36,9 +37,17 @@ const DUST_FLAMES = 2;
 const DUST_WEIGHT = 2.2;
 const SURGE_SECONDS = 0.5;
 
-/* low levels stay cold; max burns at full */
-export function heatFor(effort: string): number {
-  return LEVEL_INTENSITY[effort] ?? 0;
+/* above high climbs to the agent's top stop, whatever its name */
+export function heatFor(effort: string, levels: readonly string[]): number {
+  const from = levels.indexOf("high");
+  const at = levels.indexOf(effort);
+  const top = levels.length - 1;
+
+  if (from < 0 || at <= from) {
+    return LEVEL_INTENSITY[effort] ?? 0;
+  }
+
+  return HIGH_HEAT + ((1 - HIGH_HEAT) * (at - from)) / (top - from);
 }
 
 export function parseRgb(text: string): Rgb | null {

@@ -21,17 +21,34 @@ const input: HeatInput = {
   random: () => 0.5,
 };
 
+const CLAUDE = ["default", "low", "medium", "high", "xhigh", "max"];
+
 test("heat rises with effort and low levels stay cold", () => {
-  assert.deepEqual(
-    ["default", "low", "medium", "high", "xhigh", "max"].map(heatFor),
-    [0, 0, 0.08, 0.33, 0.6, 1],
-  );
-  assert.equal(heatFor("future"), 0);
+  const heats = CLAUDE.map((effort) => heatFor(effort, CLAUDE));
+
+  assert.deepEqual(heats.slice(0, 4), [0, 0, 0.08, 0.33]);
+  assert.ok(heats[3]! < heats[4]! && heats[4]! < heats[5]!);
+  assert.equal(heats[5], 1);
+  assert.equal(heatFor("future", CLAUDE), 0);
+});
+
+test("the agent's top stop burns at full, whatever it is called", () => {
+  const codex = ["default", "low", "medium", "high", "xhigh", "max", "ultra"];
+  const claude = [...CLAUDE, "ultracode", "ultrathink"];
+
+  assert.equal(heatFor("ultra", codex), 1);
+  assert.ok(heatFor("max", codex) < 1);
+  assert.equal(heatFor("ultrathink", claude), 1);
+  assert.equal(heatFor("xhigh", ["low", "medium", "high", "xhigh"]), 1);
+});
+
+test("a model that stops at high never burns", () => {
+  assert.equal(heatFor("high", ["low", "medium", "high"]), 0.33);
 });
 
 test("medium is only dust", () => {
-  assert.equal(isDust(heatFor("medium")), true);
-  assert.equal(isDust(heatFor("high")), false);
+  assert.equal(isDust(heatFor("medium", CLAUDE)), true);
+  assert.equal(isDust(heatFor("high", CLAUDE)), false);
   assert.equal(isDust(0), false);
 });
 
