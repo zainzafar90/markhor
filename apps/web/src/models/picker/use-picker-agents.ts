@@ -6,10 +6,9 @@ import { rowsFromSwitchItems, type MoreRows } from "./model-picker-sections.ts";
 export type PickerAgents = {
   groups: readonly AgentGroup[];
   shownKey: string;
-  /* set while browsing an agent the chat is not on */
+  /* set while browsing another agent */
   other: AgentGroup | null;
   more: readonly MoreRows[];
-  /* why moving is blocked right now */
   blocked: string | null;
   view(key: string): void;
 };

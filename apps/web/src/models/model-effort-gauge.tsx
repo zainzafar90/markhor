@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 const SWEEP = 240;
 const START = -120;
 
-/* level of five; the needle sweeps with the arc */
+/* level of five; needle sweeps with arc */
 export function EffortGauge(props: { level: number }): ReactElement {
   const share = props.level / 5;
 

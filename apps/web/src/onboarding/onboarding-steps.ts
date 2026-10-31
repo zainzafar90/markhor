@@ -2,7 +2,7 @@ import type { FlowKind } from "./use-onboarding-device.ts";
 
 export type Step = "welcome" | "look" | "agents" | "project" | "done";
 
-/* a phone joins a set-up server, so it has less to do */
+/* a phone joins a set-up server; fewer steps */
 export function stepsFor(kind: FlowKind): readonly Step[] {
   return kind === "desktop"
     ? ["welcome", "look", "agents", "project", "done"]

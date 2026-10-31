@@ -105,7 +105,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       Queue
     </button>
   );
-  /* while it runs, an empty box needs only Stop */
+  /* while running, an empty box needs only Stop */
   const nothingToSend = props.running && !submit.canSend;
   const sendButton = (
     <button

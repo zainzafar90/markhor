@@ -138,7 +138,7 @@
   outline: var(--hairline) solid var(--focus);
 }
 
-/* a sheet: full width, tap-height rows, 16px input so iOS does not zoom */
+/* sheet: tap-height rows; 16px input stops iOS zoom */
 @media (max-width: 640px) {
   .model-pop {
     --pop-row: var(--tap-height);

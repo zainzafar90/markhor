@@ -1,4 +1,4 @@
-/* Mac app: the page runs under the window controls */
+/* desktop app: page runs under window controls */
 :root {
   --chrome-row: 44px;
   --lights-width: 82px;
@@ -32,7 +32,7 @@
   opacity: 0.35;
 }
 
-/* the sidebar column's top row; the lights sit at its left */
+/* sidebar column top row; lights sit left */
 .chrome-row {
   position: absolute;
   inset: 0 0 auto;
@@ -48,7 +48,7 @@
   padding-top: var(--chrome-row);
 }
 
-/* collapsed by choice: the chat takes the whole window */
+/* collapsed by choice: chat takes whole window */
 @media (width >= 1024px) {
   .app.app.app[data-sidebar="hidden"] {
     --rail-width: 0px;
@@ -61,7 +61,7 @@
   }
 }
 
-/* sidebar hidden: the header holds the lights and the buttons */
+/* sidebar hidden: header holds lights and buttons */
 html[data-shell="mac"] .app[data-sidebar="hidden"] .pane-header {
   padding-left: var(--lights-width);
 }

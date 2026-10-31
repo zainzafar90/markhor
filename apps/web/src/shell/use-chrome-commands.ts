@@ -8,7 +8,7 @@ import { toggleSidebarCollapsed, useSidebarHidden } from "./sidebar-collapse.ts"
 import type { useDrawer } from "./use-drawer.ts";
 import type { DrawerScope } from "./use-shell-width.ts";
 
-/* menu bar items and the Mac keys; browsers keep their own; true when the sidebar is out */
+/* menu items and Mac keys; true: sidebar out */
 export function useChromeCommands(
   drawer: ReturnType<typeof useDrawer>,
   drawerScope: DrawerScope | null,

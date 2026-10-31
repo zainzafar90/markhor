@@ -32,7 +32,7 @@ fn item<R: Runtime>(
 
 static REFRESHES: AtomicU64 = AtomicU64::new(0);
 
-/* web app owns ⌘N ⌘K ⌘F ⌘, ⌘[ ⌘] ⌃⌘S ⌘digits; those items carry no key */
+/* web app owns these keys; items carry none */
 pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     build_menu_with(app, &[])
 }

@@ -52,7 +52,7 @@
       document.querySelector(".composer-input")?.focus();
     },
     mac: /Mac/.test(navigator.platform),
-    /* menu bar items reach the app as a command event */
+    /* menu items reach the app as commands */
     command(name) {
       dispatchEvent(new CustomEvent("markhor:command", { detail: name }));
     },

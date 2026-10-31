@@ -46,7 +46,7 @@ pub fn open_outside(url: &Url) {
 
 type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
 
-/* content runs under the bar; the page reserves room */
+/* content under bar; page reserves room */
 #[cfg(target_os = "macos")]
 fn unified_title_bar(builder: Builder<'_>) -> Builder<'_> {
     builder

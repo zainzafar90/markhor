@@ -5,7 +5,7 @@ import "../styles/select-field.css";
 import { Menu } from "./menu.tsx";
 import { choiceItems, type SelectChoice } from "./select-choices.ts";
 
-/* replaces the native select; the menu is a top-layer popover */
+/* replaces native select; menu is top-layer popover */
 export function SelectField<T extends string>(props: {
   label: string;
   id?: string;

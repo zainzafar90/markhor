@@ -44,7 +44,7 @@ export function onPickerSearchKey(
 ): void {
   const { nav } = context;
 
-  /* an empty field: left and right walk the agents */
+  /* empty field: left and right walk agents */
   if (nav.query === "" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     walkAgents(event, context);
     return;

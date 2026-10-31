@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
 
-/* returns the call that asks for the next scroll */
 export function useScrollToActive(activeId: string | undefined, activeIndex: number): () => void {
   const wanted = useRef(true);
 
@@ -13,7 +12,7 @@ export function useScrollToActive(activeId: string | undefined, activeIndex: num
 
     wanted.current = false;
 
-    /* the first row brings its section label with it */
+    /* first row brings its section label */
     if (activeIndex === 0) {
       active.closest(".model-pop-list")?.scrollTo({ top: 0 });
     } else {

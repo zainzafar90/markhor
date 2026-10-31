@@ -38,7 +38,7 @@ function groundFade(y) {
   return (1 - t) ** 2;
 }
 
-/* front to back per column: the first thing seen wins */
+/* front to back per column; first seen wins */
 function project() {
   const lit = new Float32Array(OUT_W * OUT_H);
   const crest = new Float32Array(OUT_W).fill(OUT_H);
@@ -79,7 +79,7 @@ function project() {
   return { lit, crest };
 }
 
-/* blur of white noise, rescaled: grain that clumps like ink */
+/* blurred white noise, rescaled: grain clumps like ink */
 function inkNoise(seed, width, height) {
   const random = rng(seed);
   const white = Float32Array.from({ length: width * height }, () => random());
@@ -103,7 +103,7 @@ function inkNoise(seed, width, height) {
   return clumped;
 }
 
-/* soft tone plus grain, as the brand board prints it */
+/* soft tone plus grain, as brand board */
 function stipple(tone, seed, gain, width = OUT_W, height = OUT_H) {
   const noise = inkNoise(seed, width, height);
   const alpha = new Uint8Array(width * height * 4);
@@ -122,7 +122,7 @@ function stipple(tone, seed, gain, width = OUT_W, height = OUT_H) {
 
 const { lit, crest } = project();
 
-/* a bright edge whose grain falls away from it */
+/* bright edge; grain fades away from it */
 function arc(x, y, cx, cy, radius, reach, from, to) {
   const d = Math.hypot(x - cx, y - cy) - radius;
 
@@ -140,7 +140,7 @@ function arc(x, y, cx, cy, radius, reach, from, to) {
   return Math.exp(-d / reach) * Math.sin(Math.PI * t) ** 1.8;
 }
 
-/* the horns rise behind the summit; the mountain hides their base */
+/* horns rise behind summit; mountain hides base */
 function sky(summitX, summitY) {
   const tone = new Float32Array(SKY_W * SKY_H);
 

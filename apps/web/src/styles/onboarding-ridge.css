@@ -110,7 +110,7 @@
   }
 }
 
-/* the content takes the left, the mountain the right */
+/* content takes left, mountain the right */
 @media (min-width: 900px) {
   .onboarding[open] {
     justify-items: start;

@@ -15,7 +15,7 @@ function fitCanvas(canvas: HTMLCanvasElement, box: DOMRect): void {
   }
 }
 
-/* the colour holds for a burn; the thumb moves */
+/* colour holds for a burn; thumb moves */
 export function stageReader(canvas: HTMLCanvasElement): () => Stage | null {
   const colour = parseRgb(getComputedStyle(canvas).color) ?? FALLBACK;
   const thumb = canvas.parentElement?.querySelector(".model-pop-slider-thumb");
@@ -40,7 +40,7 @@ export function stageReader(canvas: HTMLCanvasElement): () => Stage | null {
   };
 }
 
-/* white at the nozzle, neon in the jet, embers at the tail */
+/* white nozzle, neon jet, ember tail */
 function flameColour(particle: Particle): Rgb {
   if (particle.life > 0.84) {
     return [255, 255, 255];

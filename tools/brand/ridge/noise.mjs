@@ -55,7 +55,6 @@ export function gradientNoise(seed) {
   };
 }
 
-/* sharp crests, smooth valleys */
 export function ridged(noise, x, y, octaves) {
   let total = 0;
   let amp = 0.55;

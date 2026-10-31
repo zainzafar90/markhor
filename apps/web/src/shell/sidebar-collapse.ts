@@ -43,7 +43,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/* the column hides by choice; below 1024px it is always a drawer */
+/* hidden by choice; below 1024px always a drawer */
 export function useSidebarHidden(): boolean {
   const byChoice = useSyncExternalStore(subscribe, current);
   const scope = useDrawerScope();

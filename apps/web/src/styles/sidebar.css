@@ -95,7 +95,6 @@
   list-style: none;
 }
 
-/* same card as the Deck */
 .conversation-row {
   display: flex;
   flex-direction: column;

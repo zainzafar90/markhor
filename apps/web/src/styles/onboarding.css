@@ -118,7 +118,7 @@
   }
 }
 
-/* the browser fills the step; only its list scrolls */
+/* browser fills step; only its list scrolls */
 .setup-scroll .folder-browser {
   flex: 1 1 auto;
   min-height: 0;

@@ -16,7 +16,7 @@ export function sendShellCommand(command: ShellCommand): void {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: command }));
 }
 
-/* the desktop menu bar and the header buttons speak this */
+/* desktop menu bar and header buttons use this */
 export function useShellCommands(handlers: Record<ShellCommand, () => void>): void {
   const latest = useLatest(handlers);
 

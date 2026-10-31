@@ -58,7 +58,6 @@ export function parseRgb(text: string): Rgb | null {
   ];
 }
 
-/* the kick on arrival, then a steady burn */
 export function surgeAt(nowMs: number, boostStartMs: number): number {
   const seconds = (nowMs - boostStartMs) / 1000;
 
@@ -69,7 +68,7 @@ export function fillEndAt(knobX: number): number {
   return knobX + SLIDER_INSET;
 }
 
-/* a low flame runs pale; max keeps the full colour */
+/* low flame runs pale; max keeps full colour */
 export function jetColour(colour: Rgb, intensity: number): Rgb {
   const toWhite = 1 - intensity;
   const lift = (channel: number): number => Math.round(channel + (255 - channel) * toWhite);

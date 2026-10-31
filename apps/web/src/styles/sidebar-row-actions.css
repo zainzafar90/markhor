@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 
-/* touch: hold a row; screen readers keep the buttons */
+/* touch: hold a row; screen readers keep buttons */
 @media (hover: none) {
   .project-action,
   .row-more {

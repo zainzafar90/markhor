@@ -11,7 +11,7 @@ function ledgeStyle(x: number): CSSProperties {
   };
 }
 
-/* the progress bar: light follows the climb to the summit */
+/* progress bar: light follows climb to summit */
 export function OnboardingRidge(props: { steps: readonly Step[]; step: Step }): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   const ledges = ledgesFor(props.steps);

@@ -39,7 +39,7 @@
   }
 }
 
-/* inline controls keep their size; the tap area grows */
+/* inline controls keep size; tap area grows */
 @media (pointer: coarse) {
   :is(.copy-button, .diff-comment-add, .details-link, .details-quiet, .details-accent) {
     position: relative;

@@ -19,7 +19,7 @@ export type PickerNav = {
   moveTo(index: number): void;
 };
 
-/* the query and the highlighted row; the highlight follows its key */
+/* query and highlighted row; highlight follows key */
 export function useModelPickerNav(
   rows: readonly PickerRow[],
   agent: string,

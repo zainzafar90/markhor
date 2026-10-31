@@ -7,7 +7,7 @@ export function movedTooFar(dx: number, dy: number): boolean {
   return Math.hypot(dx, dy) > MOVE_SLOP;
 }
 
-/* touch hold opens a menu; iOS sends no contextmenu */
+/* touch hold opens menu; iOS sends no contextmenu */
 export function useLongPress(onHold: () => void) {
   const timer = useRef<number | null>(null);
   const start = useRef({ x: 0, y: 0 });

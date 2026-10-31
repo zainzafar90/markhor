@@ -5,7 +5,7 @@ import { placeElement } from "../../ui/placement.ts";
 const MAX_HEIGHT = 560;
 const HEIGHT_SHARE = 0.78;
 
-/* opens above the trigger; late content keeps its bottom edge there */
+/* opens above trigger; late content keeps bottom edge */
 export function usePickerPlacement(
   root: RefObject<HTMLElement | null>,
   input: RefObject<HTMLInputElement | null>,

@@ -5,7 +5,7 @@ import { RIDGE_SUMMIT_X } from "./onboarding-ridge-crest.ts";
 import { easeInOut, RIDGE_HEIGHT, RIDGE_WIDTH, ridgeY } from "./onboarding-ridge-model.ts";
 
 const CLIMB_MS = 1100;
-/* enough to light the whole range from the summit */
+/* enough to light the whole range */
 const SUMMIT_LIGHT = 34;
 
 function percent(part: number, whole: number): string {
@@ -16,7 +16,7 @@ function lightAt(x: number): number {
   return (x / RIDGE_WIDTH) * 100 + SUMMIT_LIGHT * (x / RIDGE_SUMMIT_X) ** 6;
 }
 
-/* walks the climber along the ridge; rests on target */
+/* walks climber along ridge; rests on target */
 export function useRidgeClimb(root: RefObject<HTMLElement | null>, target: number): void {
   const at = useRef(0);
 

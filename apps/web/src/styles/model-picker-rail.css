@@ -76,7 +76,7 @@
   font-weight: 500;
 }
 
-/* the thumb reaches both ends; stops sit along its run */
+/* thumb reaches both ends; stops sit along run */
 .model-pop-slider {
   --slider-inset: 19px;
   --slider-run: calc(100% - var(--slider-inset) * 2);
@@ -176,7 +176,7 @@
   pointer-events: none;
 }
 
-/* max: a darker fill lets the jet read as neon */
+/* max: darker fill lets jet read neon */
 .model-pop-slider[data-max] {
   box-shadow: 0 0 18px color-mix(in srgb, var(--accent-tint) 38%, transparent);
 }
@@ -189,7 +189,7 @@
   opacity: 0;
 }
 
-/* max shakes the panel; it stops as the panel closes */
+/* max shakes the panel; stops on close */
 @media (prefers-reduced-motion: no-preference) {
   .model-pop:not([data-closing]):has(.model-pop-slider[data-max]) {
     animation:

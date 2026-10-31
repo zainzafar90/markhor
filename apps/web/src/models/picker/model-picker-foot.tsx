@@ -6,7 +6,7 @@ export type FootAction = {
   id: string;
   label: string;
   hint?: string;
-  /* set: an on or off row, with a check on the left */
+  /* set: on or off row with check */
   checked?: boolean;
   run(): void;
 };

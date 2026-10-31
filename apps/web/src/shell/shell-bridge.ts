@@ -12,7 +12,7 @@ export function inDesktopApp(): boolean {
   return shellGlobal() !== undefined;
 }
 
-/* the Mac app draws its window controls over the page */
+/* desktop app draws window controls over page */
 export function inMacApp(): boolean {
   const shell: unknown = shellGlobal();
 

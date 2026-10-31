@@ -112,7 +112,7 @@ export function ModelPickerEffort(props: PickerEffort): ReactElement {
             aria-label={effortName(option)}
             tabIndex={index === saved ? 0 : -1}
             data-lit={index <= current || undefined}
-            /* detail 0: Space or assistive tech, not a pointer */
+            /* detail 0: Space or assistive tech */
             onClick={(event) => {
               if (event.detail === 0) {
                 pick(index);

@@ -39,7 +39,7 @@ export type Action = {
   hold: boolean;
   /* mod is command on a mac */
   fallback: string;
-  /* where the mac key would clash off a mac */
+  /* where the mac key clashes off a mac */
   fallbackOther?: string;
 };
 

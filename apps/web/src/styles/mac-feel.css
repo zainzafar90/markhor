@@ -1,4 +1,4 @@
-/* a Mac app does not select its chrome, point at its controls or bounce */
+/* desktop chrome: no select, no pointers, no bounce */
 @media (hover: hover) and (pointer: fine) {
   html {
     overscroll-behavior: none;
@@ -30,7 +30,7 @@
     cursor: default !important;
   }
 
-  /* hover shows the row actions in space the row already holds */
+  /* hover shows row actions in existing row space */
   .conversation-item .conversation-row {
     padding-right: 30px;
   }

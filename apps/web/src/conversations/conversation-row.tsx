@@ -10,7 +10,6 @@ type RowMode = "view" | "menu" | "edit";
 export type ConversationRowProps = {
   id: string;
   title: string;
-  /* the details a one-line row leaves out */
   hint: string;
   current: boolean;
   /* null while the server has no such conversation */

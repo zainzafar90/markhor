@@ -1,6 +1,6 @@
 const PAGE = 7;
 
-/* next index for a list key, wrapping at the ends; null: not ours */
+/* next index, wrapping at ends; null: not ours */
 export function keyedIndex(key: string, index: number, count: number): number | null {
   if (count === 0) {
     return null;

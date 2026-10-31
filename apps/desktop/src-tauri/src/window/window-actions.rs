@@ -88,7 +88,7 @@ pub fn zoom(app: &AppHandle, change: Zoom) {
     }
 }
 
-/* a menu item the page owns; only fixed names */
+/* page-owned menu item; fixed names only */
 pub fn page_command(app: &AppHandle, name: &str) {
     let focused = windows(app)
         .into_iter()

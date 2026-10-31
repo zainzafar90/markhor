@@ -68,7 +68,7 @@ export function PlanToggle(props: { plan: ChatSetting }): ReactElement {
   );
 }
 
-/* agent · model · mode, one line; effort lives in the model popover */
+/* agent, model, mode; effort lives in popover */
 export function ComposerControls(props: {
   harness: Harness;
   chat: ChatModel;

@@ -7,7 +7,7 @@ function gaussian(x, z, cx, cz, sx, sz) {
   return Math.exp(-(((x - cx) ** 2) / sx + ((z - cz) ** 2) / sz));
 }
 
-/* low on the left, one big massif on the right */
+/* low left, one big massif right */
 function envelope(x, z) {
   const peak = gaussian(x, z, 0.84, 0.5, 0.02, 0.05);
   const shoulder = gaussian(x, z, 0.72, 0.58, 0.012, 0.03) * 0.4;
@@ -17,7 +17,7 @@ function envelope(x, z) {
   return foothills + peak + shoulder + far;
 }
 
-/* flat triangles on a jittered grid give the low-poly facets */
+/* flat triangles on jittered grid: low-poly facets */
 function facetGrid(height, cell, seed) {
   const random = rng(seed);
   const cols = Math.ceil(MAP_W / cell) + 2;
@@ -77,7 +77,7 @@ export function buildTerrain(seed) {
   return map;
 }
 
-/* sweeps toward the sun; 1 lit, 0 in shadow */
+/* sweeps toward sun; 1 lit, 0 shadow */
 export function shadows(map, sun, scale) {
   const out = new Float32Array(MAP_W * MAP_D).fill(1);
   const len = Math.hypot(sun.x, sun.z);

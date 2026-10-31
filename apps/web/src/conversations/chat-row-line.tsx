@@ -12,7 +12,7 @@ import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
 
-/* a live worktree is the normal case, so it stays quiet */
+/* a live worktree is normal; stay quiet */
 const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
   active: null,
   merged: "Worktree, merged",
@@ -92,7 +92,6 @@ function RowSignal(props: { row: ChatRow; current: boolean }): ReactElement | nu
   ) : null;
 }
 
-/* a fixed two-line card, as on the Deck */
 export function ChatRowLine(props: {
   row: ChatRow;
   nested: boolean;

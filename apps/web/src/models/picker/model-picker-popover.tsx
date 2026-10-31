@@ -32,7 +32,7 @@ import "../../styles/model-picker-rail.css";
 
 const NO_ROWS: readonly PickerRow[] = [];
 
-/* combobox over a listbox: focus never leaves the search field */
+/* combobox over listbox: focus stays in search */
 export function ModelPickerPopover(props: {
   anchor: RefObject<HTMLElement | null>;
   agent: string;

@@ -38,7 +38,7 @@ function NavButton(props: {
   );
 }
 
-/* back, forward and the sidebar, beside the window controls */
+/* back, forward, sidebar beside window controls */
 export function ChromeNav(): ReactElement {
   const position = useHistoryPosition();
 

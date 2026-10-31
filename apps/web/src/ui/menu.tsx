@@ -25,7 +25,7 @@ export function Menu(props: {
   items: readonly MenuItem[];
   anchor: RefObject<HTMLElement | null>;
   align?: Align;
-  /* a form field's menu is as wide as the field */
+  /* form field menu matches field width */
   matchAnchor?: boolean;
   onClose(refocus: boolean): void;
 }): ReactElement {

@@ -53,7 +53,7 @@ function agentTab(input: SwitchInput, agent: AgentChoice): AgentTab | null {
   };
 }
 
-/* one tab per agent and account, built from the switch menu's rows */
+/* one tab per agent and account */
 export function agentTabs(input: SwitchInput): AgentTab[] {
   return input.agents.flatMap((agent) => agentTab(input, agent) ?? []);
 }
@@ -69,7 +69,6 @@ export type AgentGroup = {
   tabs: readonly AgentTab[];
 };
 
-/* accounts of one agent share a rail icon */
 export function agentGroups(tabs: readonly AgentTab[]): AgentGroup[] {
   const groups = new Map<string, AgentTab[]>();
 

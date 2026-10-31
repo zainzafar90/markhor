@@ -16,7 +16,6 @@ export function stampState(state: unknown, index: number): object {
   return { ...base, [KEY]: index };
 }
 
-/* a push drops every forward entry */
 export function afterPush(position: Position): Position {
   const index = position.index + 1;
 
@@ -69,7 +68,7 @@ function saveLast(last: number): void {
   }
 }
 
-/* a reload keeps the index in the entry; the tab keeps how far forward goes */
+/* reload keeps index in entry; tab keeps depth */
 export function trackHistory(): void {
   if (installed) {
     return;

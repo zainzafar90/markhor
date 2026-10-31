@@ -28,7 +28,7 @@
   }
 }
 
-/* stays flush with the bubble; actions open to its left */
+/* flush with bubble; actions open to its left */
 .message-row-time {
   order: 1;
   margin-right: var(--space-1);

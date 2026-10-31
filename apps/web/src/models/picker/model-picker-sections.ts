@@ -26,7 +26,7 @@ export type PickerNote = { text: string; retry: boolean };
 
 export type PickerView = { sections: PickerSection[]; flat: PickerEntry[] };
 
-/* only the model rows; compare and notes live elsewhere */
+/* model rows only; compare and notes elsewhere */
 export function rowsFromItems(items: readonly MenuItem[]): PickerRow[] {
   return items
     .filter((item) => item.id.startsWith(MODEL_PREFIX))
@@ -40,12 +40,11 @@ export function rowsFromItems(items: readonly MenuItem[]): PickerRow[] {
     }));
 }
 
-/* another agent's rows; picking one moves the chat */
 export function rowsFromSwitchItems(items: readonly MenuItem[]): PickerRow[] {
   return items.map((item) => ({
     id: item.id,
     label: item.label,
-    /* a blocked row's reason shows once, in the foot */
+    /* blocked reason shows once, in the foot */
     hint: item.disabled === true ? null : (item.hint ?? null),
     current: false,
     star: null,
@@ -58,7 +57,7 @@ export function pickerEntryDisabled(entry: PickerEntry): boolean {
   return entry.kind === "use" ? entry.use.problem !== null : entry.row.disabled === true;
 }
 
-/* a typed id that is not listed; an invalid one shows only when nothing matched */
+/* typed unlisted id; invalid shows only without matches */
 export function unlistedIdRow(
   query: string,
   rows: readonly PickerRow[],
@@ -111,7 +110,7 @@ export function pickerView(
   return { sections, flat };
 }
 
-/* no query: the current model; typing starts at the best match */
+/* no query: current model; typing picks best match */
 export function startKey(flat: readonly PickerEntry[], query: string): string | null {
   const current = flat.find((entry) => entry.kind === "row" && entry.row.current);
 

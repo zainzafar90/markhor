@@ -25,7 +25,7 @@ export type OnboardingFlowProps = {
   onShowTerminal(chatId: string): void;
   onStartChat(project: OnboardingProjectItem): void;
   onAddProject(): void;
-  /* the host keeps it across a trip to the terminal */
+  /* host keeps it across terminal trips */
   step: Step;
   onStep(step: Step): void;
 };

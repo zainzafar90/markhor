@@ -92,7 +92,6 @@ export function readyAgents(machine: Machine): readonly AgentCliView[] {
     : [];
 }
 
-/* each ready agent once, across machines */
 export function readyHarnesses(machines: readonly Machine[]): Harness[] {
   return [...new Set(machines.flatMap(readyAgents).map((view) => view.harness))];
 }

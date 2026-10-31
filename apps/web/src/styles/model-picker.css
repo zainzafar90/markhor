@@ -1,4 +1,4 @@
-/* a stable slot, content to the end: late labels never move the row */
+/* stable slot, content to end: no label shifts */
 .model-picker-trigger {
   display: inline-flex;
   flex: 0 1 auto;
@@ -98,7 +98,7 @@ path.effort-gauge-lit {
   white-space: nowrap;
 }
 
-/* at max the needle fights the redline, then settles */
+/* at max the needle fights redline, settles */
 .effort-gauge-needle {
   transform-box: view-box;
   transform-origin: 8px 8px;

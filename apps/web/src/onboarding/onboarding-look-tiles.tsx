@@ -2,7 +2,7 @@ import type { MouseEvent, ReactElement } from "react";
 
 import type { LookOption } from "./onboarding-look-model.ts";
 
-/* the setup ridge, in the colours of each look */
+/* setup ridge in each look's colours */
 function LookArt(props: { optionKey: string }): ReactElement {
   return (
     <span className="setup-look-art" data-look={props.optionKey} aria-hidden="true">

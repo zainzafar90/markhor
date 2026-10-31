@@ -13,7 +13,7 @@ const FRAME_MS = 16;
 
 type HeatTarget = { intensity: number; boostStartMs: number };
 
-/* burns until cold and the last flame is out */
+/* burns until cold and flame is out */
 function runHeat(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,

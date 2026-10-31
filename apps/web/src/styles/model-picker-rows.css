@@ -80,7 +80,7 @@
   color: var(--text);
 }
 
-/* a star shows on hover, on the highlighted row, on touch, or once set */
+/* star: hover, highlight, touch, or once set */
 @media (hover: hover) {
   .model-pop-star:not([aria-pressed="true"]) {
     opacity: 0;

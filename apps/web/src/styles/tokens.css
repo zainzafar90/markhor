@@ -121,7 +121,7 @@
   --radius-lg: var(--radius-panel);
   --hairline: 1px;
 
-  /* setup art keeps its own colours in every theme */
+  /* setup art keeps own colours in every theme */
   --setup-ground: light-dark(#ffffff, color-mix(in srgb, #171717 24%, black));
   --brand-night: #0d0f10;
   --brand-teal: #5ce0c0;

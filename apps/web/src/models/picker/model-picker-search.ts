@@ -15,7 +15,7 @@ function wordScore(word: string, label: string, id: string): number | null {
   return label.includes(word) || id.includes(word) ? 3 : null;
 }
 
-/* every word of the query must hit the label or the id */
+/* every query word must hit label or id */
 export function matchScore(query: string, label: string, id: string): number | null {
   const words = query.toLowerCase().split(/\s+/u).filter(Boolean);
   const lowerLabel = label.toLowerCase();

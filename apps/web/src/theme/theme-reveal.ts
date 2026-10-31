@@ -10,7 +10,7 @@ export function revealRadius(point: RevealPoint, width: number, height: number):
   return Math.hypot(Math.max(point.x, width - point.x), Math.max(point.y, height - point.y));
 }
 
-/* a keyboard click has no pointer; use the control's centre */
+/* keyboard click has no pointer; use centre */
 export function clickPoint(event: {
   clientX: number;
   clientY: number;
@@ -47,7 +47,6 @@ function grow(point: RevealPoint): void {
   );
 }
 
-/* the new theme opens outward from the control */
 export function revealTheme(change: () => void, at: RevealPoint | null = null): void {
   const root = document.documentElement;
 

@@ -1,4 +1,4 @@
-/* desktop: dictate waits for hover or focus; touch keeps it */
+/* desktop: dictate waits for hover/focus; touch keeps */
 @media (hover: hover) {
   .composer-bar-desk .dictation-mic:not(.dictation-mic-on) {
     opacity: 0;

@@ -5,7 +5,7 @@ export type MenuExit = {
   closing: RefObject<boolean>;
 };
 
-/* an endless animation would never let a menu close */
+/* endless animation would block menu close */
 export function finiteExits(motions: readonly Animation[]): Promise<Animation>[] {
   return motions
     .filter((motion) => motion.effect?.getComputedTiming().iterations !== Infinity)

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactElement, type ReactNode } from "rea
 
 import { CloseIcon } from "../art/icon.tsx";
 
-/* the first field, or quietly the dialog: never the close button */
+/* first field, else dialog; never close button */
 function focusFirst(dialog: HTMLDialogElement | null): void {
   const field = dialog?.querySelector<HTMLElement>("input:not([type='checkbox']), textarea");
 
