@@ -11,7 +11,7 @@ import { useScheduleCommand, type ScheduleCommand } from "./use-schedule-command
 
 const runOperations = createRunOperations(deviceStorageLike());
 
-/* without a kept id a lost reply could run the task twice */
+/* no kept id: a lost reply could rerun */
 const NOT_KEPT: ApiResult<never> = {
   kind: "unknown",
   reason:

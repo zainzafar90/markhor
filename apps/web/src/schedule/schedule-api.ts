@@ -35,7 +35,7 @@ export type ScheduleApi = {
     taskId: string,
     body: SetScheduleEnabled,
   ): Promise<ApiResult<ScheduleTaskReply>>;
-  /* the same id on every retry of one click */
+  /* same id on every retry of a click */
   runScheduleTaskNow(taskId: string, operationId: string): Promise<ApiResult<ScheduleRunReply>>;
   deleteScheduleTask(taskId: string): Promise<ApiResult<OkReply>>;
   listScheduleRuns(taskId: string, limit: number): Promise<ApiResult<ScheduleRunList>>;

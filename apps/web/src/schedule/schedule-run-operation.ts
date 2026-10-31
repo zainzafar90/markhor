@@ -16,12 +16,12 @@ const stamps = createKeyedRecords<number>({
   encode: String,
 });
 
-/* shorter than the server's 30-day receipt, so a retry never outlives it */
+/* shorter than server's 30-day receipt */
 export const OPERATION_DAYS = 7;
 
 export type RunOperation = { kind: "ready"; id: string } | { kind: "unsaved" };
 
-/* a stale record that stays is skipped again next time */
+/* stale records that remain are skipped later */
 function dropStale(storage: StorageLike, key: string): void {
   const removed = stamps.remove(storage, key);
 
@@ -30,12 +30,12 @@ function dropStale(storage: StorageLike, key: string): void {
   }
 }
 
-/* one record per click, kept until the server answers that click, even across a reload */
+/* one record per click, kept until answered */
 export function createRunOperations(storage: StorageLike | null, now: () => number = Date.now) {
   const expired = (stamp: number): boolean => now() - stamp > OPERATION_DAYS * 86_400_000;
 
   return {
-    /* the oldest click the server has not answered, or a new one that is safely kept */
+    /* oldest unanswered click, else a new safely kept */
     begin(taskId: string): RunOperation {
       if (storage === null) {
         return { kind: "unsaved" };
