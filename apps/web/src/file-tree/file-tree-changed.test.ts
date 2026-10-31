@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import { dotPaths, lastTurnRun, nextSeen, type SeenFiles } from "./file-tree-changed.ts";
 
 const NONE: SeenFiles = { runId: null, paths: new Set() };

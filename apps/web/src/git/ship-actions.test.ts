@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { ageLabel, barFacts, headerShip, prChip, shipActions } from "./ship-actions.ts";
 
 const CONTEXT = { envLabel: "vps", online: true };

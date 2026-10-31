@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { HandoffBriefView } from "./handoff-brief-view.tsx";
 import { dividerText } from "./handoff-divider-text.ts";
 import "../styles/handoff.css";

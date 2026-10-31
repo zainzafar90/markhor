@@ -1,6 +1,9 @@
-import { MAX_EVERY_MINUTES, MIN_EVERY_MINUTES } from "../contract/schedule-plan-contract.ts";
-import type { Schedule, ScheduleTarget } from "../contract/schedule-plan-contract.ts";
-import { MAX_ENABLED_TASKS } from "../contract/schedule-task-contract.ts";
+import {
+  MAX_EVERY_MINUTES,
+  MIN_EVERY_MINUTES,
+} from "../contract/schedule/schedule-plan-contract.ts";
+import type { Schedule, ScheduleTarget } from "../contract/schedule/schedule-plan-contract.ts";
+import { MAX_ENABLED_TASKS } from "../contract/schedule/schedule-task-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { enabledCount, type MockScheduleState } from "./mock-schedule-state.ts";
 

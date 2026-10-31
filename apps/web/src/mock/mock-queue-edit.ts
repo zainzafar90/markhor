@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import { userBlockId } from "../contract/block-ids.ts";
-import type { EditCommand, MoveCommand, QueueMove } from "../contract/queue-edit-contract.ts";
-import type { OkReply } from "../contract/reply-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
+import type { EditCommand, MoveCommand, QueueMove } from "../contract/run/queue-edit-contract.ts";
+import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

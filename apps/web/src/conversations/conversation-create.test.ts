@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CreateConversation } from "../contract/conversation-contract.ts";
-import { readCreateConversation } from "../contract/conversation-contract.ts";
+import type { CreateConversation } from "../contract/conversation/conversation-contract.ts";
+import { readCreateConversation } from "../contract/conversation/conversation-contract.ts";
 import { createConversation } from "./conversation-create.ts";
 
 function recordingApi(sent: CreateConversation[]): Parameters<typeof createConversation>[0] {

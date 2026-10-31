@@ -1,6 +1,6 @@
-import type { RestoreFile } from "../contract/checkpoint-contract.ts";
-import type { Block } from "../contract/block-contract.ts";
-import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { RestoreFile } from "../contract/transfer/checkpoint-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { RewindPreview } from "../contract/transfer/rewind-contract.ts";
 import { isTurnPrompt } from "../steer/steer-status.ts";
 
 export type Choice = { enabled: true } | { enabled: false; reason: string };

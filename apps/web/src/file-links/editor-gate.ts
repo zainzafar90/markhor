@@ -1,5 +1,5 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { FileText } from "../contract/folder-files-contract.ts";
+import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 
 export type FolderVerdict = { kind: "inside" } | { kind: "refused"; message: string };
 

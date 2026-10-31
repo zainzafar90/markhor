@@ -6,9 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import type { WorktreeList, WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
+import type { WorktreeList, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import type { EnvSnapshot } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";

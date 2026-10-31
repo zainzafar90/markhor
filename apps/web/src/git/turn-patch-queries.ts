@@ -1,9 +1,9 @@
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { DiffPatch } from "../contract/git-contract.ts";
-import type { TurnUntil } from "../contract/turn-diff-contract.ts";
-import type { TurnFile, TurnPatchReply } from "../contract/turn-patch-contract.ts";
+import type { DiffPatch } from "../contract/git/git-contract.ts";
+import type { TurnUntil } from "../contract/git/turn-diff-contract.ts";
+import type { TurnFile, TurnPatchReply } from "../contract/git/turn-patch-contract.ts";
 import { turnPatchKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
 import { settled, type Failed } from "./turn-load.ts";

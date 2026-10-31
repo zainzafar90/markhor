@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { TerminalAccess } from "../contract/terminal-contract.ts";
+import type { TerminalAccess } from "../contract/workspace/terminal-contract.ts";
 import { devicesQuery } from "../devices/devices-queries.ts";
 import { terminalSwitchesLocked } from "./terminal-devices-policy.ts";
 import { terminalAccessKey } from "./terminal-queries.ts";

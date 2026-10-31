@@ -5,9 +5,9 @@ import {
   ACCOUNT_HARNESSES,
   type AccountReply,
   type AccountView,
-} from "../contract/account-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AccountLimits } from "../contract/usage-limits-contract.ts";
+} from "../contract/agent/account-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AccountLimits } from "../contract/agent/usage-limits-contract.ts";
 import { accountView, seedAccountWindows, seedAccounts } from "./mock-accounts-seed.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

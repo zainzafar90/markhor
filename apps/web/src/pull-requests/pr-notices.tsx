@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { ExternalIcon } from "../art/arrow-icons.tsx";
 import { useNow } from "../conversations/use-now.ts";
-import type { PrCut, PrFailure } from "../contract/pull-request-facts-contract.ts";
+import type { PrCut, PrFailure } from "../contract/git/pull-request-facts-contract.ts";
 import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { sectionFailureText } from "./pr-failure-text.ts";
 import { cutText } from "./pr-format.ts";

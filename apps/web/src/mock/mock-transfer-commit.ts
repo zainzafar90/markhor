@@ -1,8 +1,8 @@
-import type { Block } from "../contract/block-contract.ts";
-import { userBlockId } from "../contract/block-ids.ts";
-import type { PendingSwitch } from "../contract/handoff-contract.ts";
-import type { ChatMove } from "../contract/transfer-link-contract.ts";
-import type { MovedBlock } from "../contract/transfer-event-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
+import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
+import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
+import type { MovedBlock } from "../contract/transfer/transfer-event-contract.ts";
 import { upsertBlocks } from "./mock-block-order.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { emit, nowIso, type MockConversation } from "./mock-journal.ts";

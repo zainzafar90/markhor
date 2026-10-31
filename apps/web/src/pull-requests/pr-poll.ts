@@ -1,4 +1,4 @@
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 
 export const PENDING_POLL_MS = 30_000;
 export const SETTLED_POLL_MS = 120_000;

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readCleanupRequest, readCleanupReport } from "../../contract/worktree-cleanup-contract.ts";
+import {
+  readCleanupRequest,
+  readCleanupReport,
+} from "../../contract/git/worktree-cleanup-contract.ts";
 
 const ID = "018f0000-0000-7000-8000-000000000001";
 

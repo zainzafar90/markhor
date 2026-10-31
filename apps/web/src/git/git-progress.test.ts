@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { gitProgressKey } from "../environments/env-query-keys.ts";
 import { applyGitProgress, progressLabel, type ProgressNote } from "./git-progress.ts";
 

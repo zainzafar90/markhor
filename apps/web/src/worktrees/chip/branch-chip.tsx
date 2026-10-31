@@ -2,8 +2,8 @@ import { useMemo, useRef, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
 import { BranchIcon } from "../../art/icon.tsx";
-import type { GitStatusReply } from "../../contract/git-status-contract.ts";
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
+import type { GitStatusReply } from "../../contract/git/git-status-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
 import { Menu } from "../../ui/menu.tsx";
 import { settingsView, useMainView } from "../../shell/use-main-view.ts";
 import { copyText } from "../../ui/browser-copy.ts";

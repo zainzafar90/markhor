@@ -1,7 +1,7 @@
-import type { AccountView } from "../contract/account-contract.ts";
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import type { AgentChoice } from "./handoff-picker-items.ts";

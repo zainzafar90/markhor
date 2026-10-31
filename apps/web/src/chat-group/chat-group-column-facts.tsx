@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { turnListQuery } from "../git/use-turn-diffs.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { ChatUsageRow } from "../usage/chat-usage-row.tsx";

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiValue } from "../api/api-value.ts";
 import { describeServerFailure, type ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AntigravityView } from "../contract/antigravity-contract.ts";
+import type { AntigravityView } from "../contract/agent/antigravity-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 import { isAntigravityBusy, type AntigravityAction } from "./antigravity-model.ts";
 

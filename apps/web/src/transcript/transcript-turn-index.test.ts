@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
 import { createRunTracker } from "./transcript-active-run.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 

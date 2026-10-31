@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TodoItem, TodoStatus } from "../contract/todo-contract.ts";
+import type { TodoItem, TodoStatus } from "../contract/run/todo-contract.ts";
 import { todoLabel, todoRows, todoSignature, todoSummary, type TodoRow } from "./todo-model.ts";
 
 const CLOSED = { earlier: false, later: false };

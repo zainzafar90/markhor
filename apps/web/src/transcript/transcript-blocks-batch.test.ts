@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 
 function reply(id: string, ordinal: number, text: string): Block {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlockPage } from "../contract/block-contract.ts";
+import { readBlockPage } from "../contract/run/block-contract.ts";
 import { createTranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

@@ -1,18 +1,18 @@
 import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
+import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import type {
   CreateScheduleTask,
   ResumeAtReset,
   SetScheduleEnabled,
   UpdateScheduleTask,
-} from "../contract/schedule-request-contract.ts";
+} from "../contract/schedule/schedule-request-contract.ts";
 import {
   readScheduleRunList,
   readScheduleRunReply,
   type ScheduleRunList,
   type ScheduleRunReply,
-} from "../contract/schedule-run-contract.ts";
+} from "../contract/schedule/schedule-run-contract.ts";
 import {
   readResumeOfferReply,
   readScheduleTaskList,
@@ -20,7 +20,7 @@ import {
   type ResumeOfferReply,
   type ScheduleTaskList,
   type ScheduleTaskReply,
-} from "../contract/schedule-task-contract.ts";
+} from "../contract/schedule/schedule-task-contract.ts";
 
 export const RUN_HISTORY_LIMIT = 20;
 

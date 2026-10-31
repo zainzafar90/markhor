@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { describeFailure } from "../api/markhor-api.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 
 export type ImportState =

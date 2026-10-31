@@ -3,7 +3,7 @@ import type {
   QuestionAction,
   QuestionStatus,
   ResolvedQuestionStatus,
-} from "../contract/question-contract.ts";
+} from "../contract/run/question-contract.ts";
 
 export type LocalAnswer =
   | { kind: "idle" }

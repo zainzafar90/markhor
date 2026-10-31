@@ -1,6 +1,6 @@
 import { parseJsonText } from "../contract/contract-reader.ts";
-import { readEvent } from "../contract/event-contract.ts";
-import { readResyncRequired } from "../contract/resync-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
+import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseRecord } from "./sse-parser.ts";
 import type { StopStream, StreamHandlers } from "./markhor-api.ts";

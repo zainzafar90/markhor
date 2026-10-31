@@ -1,4 +1,4 @@
-import type { BlockPage } from "../contract/block-contract.ts";
+import type { BlockPage } from "../contract/run/block-contract.ts";
 import { accessIdb, openIdb, type IdbAccess } from "../ui/browser-idb-open.ts";
 import { isSnapshotMeta, type SnapshotMeta, type SnapshotPort } from "./snapshot-cache.ts";
 

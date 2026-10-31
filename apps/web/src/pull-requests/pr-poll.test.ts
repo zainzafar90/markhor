@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import { checksPollMs, headMoved, sectionIsStale, seenHeadMoved } from "./pr-poll.ts";
 
 function checks(state: "pending" | "passing"): PrChecks {

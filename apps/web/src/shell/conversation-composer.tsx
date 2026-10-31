@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { Composer } from "../composer/composer.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ChatChipsRow } from "./chat-chips-row.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";

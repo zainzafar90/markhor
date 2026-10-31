@@ -5,7 +5,7 @@ import { apiValue } from "../api/api-value.ts";
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
-import type { RewindState } from "../contract/rewind-reply-contract.ts";
+import type { RewindState } from "../contract/transfer/rewind-reply-contract.ts";
 import { rewindStateKey } from "../environments/env-query-keys.ts";
 import type { ChatActionState } from "./chat-action-state.ts";
 

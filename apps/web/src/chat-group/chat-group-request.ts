@@ -1,5 +1,8 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { CreateChatGroup, GroupPlacement } from "../contract/chat-group-request-contract.ts";
+import type {
+  CreateChatGroup,
+  GroupPlacement,
+} from "../contract/conversation/chat-group-request-contract.ts";
 import { permissionFor } from "./chat-group-rules.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 

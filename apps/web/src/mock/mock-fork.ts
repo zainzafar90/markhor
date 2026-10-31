@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";

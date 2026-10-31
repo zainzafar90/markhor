@@ -1,7 +1,7 @@
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { accessDraftPort } from "../file-editor/file-editor-draft-idb.ts";
 import { archivedKey, conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";

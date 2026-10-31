@@ -1,6 +1,6 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { TerminalAccess, TerminalInfo } from "../contract/terminal-contract.ts";
+import type { TerminalAccess, TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import { chatKey, envRootKey } from "../environments/env-query-keys.ts";
 
 export function terminalAccessKey(envKey: string): readonly unknown[] {

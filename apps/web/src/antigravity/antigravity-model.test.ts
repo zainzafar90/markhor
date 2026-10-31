@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ANTIGRAVITY_STATUSES, type AntigravityView } from "../contract/antigravity-contract.ts";
+import {
+  ANTIGRAVITY_STATUSES,
+  type AntigravityView,
+} from "../contract/agent/antigravity-contract.ts";
 import { antigravityRow, isAntigravityBusy } from "./antigravity-model.ts";
 
 function view(patch: Partial<AntigravityView> = {}): AntigravityView {

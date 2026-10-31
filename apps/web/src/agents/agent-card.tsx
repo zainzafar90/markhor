@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import {

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ApprovalDecision, ApprovalReply } from "../contract/run/approval-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { approvalCardView } from "./approval-card-state.ts";
 import { sendApprovalDecision } from "./approval-decision.ts";

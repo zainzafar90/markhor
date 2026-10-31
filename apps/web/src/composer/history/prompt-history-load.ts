@@ -1,4 +1,4 @@
-import type { Block } from "../../contract/block-contract.ts";
+import type { Block } from "../../contract/run/block-contract.ts";
 import type { TranscriptStore } from "../../transcript/transcript-store.ts";
 import { recallStep, sentPrompts, type HistoryCursor, type HistoryStep } from "./prompt-history.ts";
 

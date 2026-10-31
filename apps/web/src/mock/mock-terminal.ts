@@ -1,4 +1,4 @@
-import type { TerminalAccess } from "../contract/terminal-contract.ts";
+import type { TerminalAccess } from "../contract/workspace/terminal-contract.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { close, input, mockTerminals, open, state, stream } from "./mock-terminal-ops.ts";

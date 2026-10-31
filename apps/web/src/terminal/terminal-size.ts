@@ -1,4 +1,4 @@
-import { MAX_COLS, MAX_ROWS } from "../contract/terminal-contract.ts";
+import { MAX_COLS, MAX_ROWS } from "../contract/workspace/terminal-contract.ts";
 
 export const MIN_FONT = 9;
 export const MAX_FONT = 24;

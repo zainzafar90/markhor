@@ -1,5 +1,5 @@
-import type { DiffFile } from "../../contract/git-contract.ts";
-import type { TurnFile } from "../../contract/turn-patch-contract.ts";
+import type { DiffFile } from "../../contract/git/git-contract.ts";
+import type { TurnFile } from "../../contract/git/turn-patch-contract.ts";
 
 /* the list entry: the seeded file without its patch */
 export function listed(file: DiffFile): TurnFile {

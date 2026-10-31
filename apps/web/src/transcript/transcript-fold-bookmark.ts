@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type BookmarkEvent = Extract<MarkhorEvent, { type: "message.bookmarked" }>;

@@ -1,5 +1,5 @@
 import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
-import { readErrorReply } from "../contract/reply-contract.ts";
+import { readErrorReply } from "../contract/conversation/reply-contract.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import type { ApiResult } from "./markhor-api.ts";
 

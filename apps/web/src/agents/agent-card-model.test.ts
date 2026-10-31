@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentCliView, AgentUpdateView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView, AgentUpdateView } from "../contract/agent/agent-cli-contract.ts";
 import {
   accountLine,
   canUpdate,

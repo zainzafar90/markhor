@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { pickerFor, sessionHarnessChoice, type HarnessPicker } from "./harness-choice.ts";
 

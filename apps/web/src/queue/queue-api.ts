@@ -1,7 +1,7 @@
 import { json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { EditCommand, MoveCommand, SteerQueued } from "../contract/queue-edit-contract.ts";
-import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
+import type { EditCommand, MoveCommand, SteerQueued } from "../contract/run/queue-edit-contract.ts";
+import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 
 export type QueueApi = {
   editCommand(commandId: string, body: EditCommand): Promise<ApiResult<OkReply>>;

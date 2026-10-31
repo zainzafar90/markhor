@@ -1,6 +1,6 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { AttachmentStatus } from "../contract/attachment-contract.ts";
+import type { AttachmentStatus } from "../contract/workspace/attachment-contract.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 import { readStagedDraft } from "./attachment-draft.ts";

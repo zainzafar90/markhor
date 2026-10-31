@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { RestoreFile } from "../contract/checkpoint-contract.ts";
+import type { RestoreFile } from "../contract/transfer/checkpoint-contract.ts";
 
 const ACTION_TEXT: Record<RestoreFile["action"], string> = {
   write: "Put back",

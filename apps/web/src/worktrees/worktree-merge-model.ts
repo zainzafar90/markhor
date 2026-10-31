@@ -1,5 +1,5 @@
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 
 export function worktreeMergeReason(
   worktree: WorktreeStatus,

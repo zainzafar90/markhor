@@ -1,4 +1,4 @@
-import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
+import type { ChatGroupReply } from "../contract/conversation/chat-group-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { allStarted } from "./chat-group-progress.ts";
 import { isUnknownOutcome } from "../api/idempotent-retry.ts";

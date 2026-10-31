@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { GitMergeOptions } from "../contract/git-action-contract.ts";
+import type { GitMergeOptions } from "../contract/git/git-action-contract.ts";
 import { mergeLabel, shownMethod } from "./merge-method.ts";
 
 const OPTIONS: GitMergeOptions = { allowed: ["squash", "rebase"], default: "squash" };

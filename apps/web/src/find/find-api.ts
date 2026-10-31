@@ -1,12 +1,15 @@
 import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readChatFindResults, type ChatFindResults } from "../contract/chat-find-contract.ts";
+import {
+  readChatFindResults,
+  type ChatFindResults,
+} from "../contract/conversation/chat-find-contract.ts";
 import {
   readTimelineTurns,
   readTurnPreview,
   type TimelineTurns,
   type TurnPreview,
-} from "../contract/timeline-contract.ts";
+} from "../contract/conversation/timeline-contract.ts";
 
 export type FindApi = {
   findInChat(

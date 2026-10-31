@@ -2,8 +2,8 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { failureMessage } from "../api/markhor-api.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { applyMark } from "./chat-marks.ts";

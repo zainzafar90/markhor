@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import { TransferPushFirst } from "./transfer-push-first.tsx";
 import { needsAction } from "./transfer-rules.ts";
 

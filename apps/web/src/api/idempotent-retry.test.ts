@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { retryIdempotent } from "./idempotent-retry.ts";
 import type { ApiResult } from "./markhor-api.ts";
 

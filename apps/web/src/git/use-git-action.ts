@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { gitActionStaleKeys } from "../environments/env-invalidation.ts";
 import { workspaceErrorCopy, type CopyContext } from "../errors/workspace-error-copy.ts";
 import {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrLineComment } from "../contract/pull-request-write-contract.ts";
+import type { PrLineComment } from "../contract/git/pull-request-write-contract.ts";
 import { patchLines } from "../git/diff-patch.ts";
 import { isMarked } from "./pr-review-mark.ts";
 

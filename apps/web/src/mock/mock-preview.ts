@@ -1,4 +1,4 @@
-import { MAX_SLOTS, type PreviewSlot } from "../contract/preview-contract.ts";
+import { MAX_SLOTS, type PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import type { PreviewApi } from "../preview/preview-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

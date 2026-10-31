@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CommandStatus } from "../contract/command-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
 import { chooseSend, defaultMode, steerGate, type SteerGateInput } from "./steer-gate.ts";
 
 function input(patch: Partial<SteerGateInput> = {}): SteerGateInput {

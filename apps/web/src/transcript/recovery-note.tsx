@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { ReconcileOutcome, Reconciled } from "../contract/reconcile-contract.ts";
+import type { ReconcileOutcome, Reconciled } from "../contract/conversation/reconcile-contract.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
 

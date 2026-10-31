@@ -2,8 +2,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { ExternalIcon } from "../art/arrow-icons.tsx";
 import { useAppSession } from "../app/app-context.tsx";
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { MarkhorApi } from "../api/markhor-api.ts";
 import { CopyButton } from "./details-copy-button.tsx";
 import {

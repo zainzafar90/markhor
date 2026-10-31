@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { MergeSplitButton } from "../git/merge-split-button.tsx";
 import { mergeRequest } from "../git/ship-request.ts";
 import { ShipResult } from "../git/ship-result.tsx";

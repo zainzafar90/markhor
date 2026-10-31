@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
-import type { TransferState, TransferView } from "../contract/transfer-contract.ts";
-import type { Machine } from "../contract/transfer-machine-contract.ts";
+import type { TransferState, TransferView } from "../contract/transfer/transfer-contract.ts";
+import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import { okValue } from "./mock-assert.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";

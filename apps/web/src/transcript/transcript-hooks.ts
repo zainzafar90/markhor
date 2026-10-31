@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import type { TranscriptPhase } from "./transcript-phase.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 

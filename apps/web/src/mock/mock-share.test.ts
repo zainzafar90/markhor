@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ShareExport, ShareRequest } from "../contract/share-contract.ts";
+import type { ShareExport, ShareRequest } from "../contract/transfer/share-contract.ts";
 import { DEFAULT_INCLUDE } from "../share/share-options.ts";
 import { createMockApi } from "./mock-api.ts";
 import { seedConversation } from "./mock-seed.ts";

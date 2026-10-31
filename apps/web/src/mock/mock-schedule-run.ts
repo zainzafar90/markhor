@@ -1,7 +1,10 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ScheduleRunReply, ScheduleRunView } from "../contract/schedule-run-contract.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type {
+  ScheduleRunReply,
+  ScheduleRunView,
+} from "../contract/schedule/schedule-run-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

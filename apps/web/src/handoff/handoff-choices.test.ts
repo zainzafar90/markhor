@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { agentChoices } from "./handoff-choices.ts";
 
 const CODEX: AgentModels = {

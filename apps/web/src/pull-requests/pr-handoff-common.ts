@@ -1,4 +1,4 @@
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
 import { wrapBlock, type HandoffKind } from "./pr-handoff-block.ts";
 import { inlineCode, keepOwnLinks, quoteLines } from "./pr-handoff-text.ts";
 

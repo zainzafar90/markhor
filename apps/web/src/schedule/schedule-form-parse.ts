@@ -1,8 +1,8 @@
-import type { Schedule, ScheduleTarget } from "../contract/schedule-plan-contract.ts";
+import type { Schedule, ScheduleTarget } from "../contract/schedule/schedule-plan-contract.ts";
 import type {
   CreateScheduleTask,
   UpdateScheduleTask,
-} from "../contract/schedule-request-contract.ts";
+} from "../contract/schedule/schedule-request-contract.ts";
 import type { ScheduleForm } from "./schedule-form.ts";
 import {
   everyMinutes,

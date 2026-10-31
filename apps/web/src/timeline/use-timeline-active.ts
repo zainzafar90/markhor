@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 
-import type { TurnGroup } from "../contract/timeline-contract.ts";
+import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import { topRowOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { groupAt } from "./timeline-groups.ts";

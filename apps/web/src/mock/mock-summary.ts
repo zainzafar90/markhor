@@ -2,7 +2,7 @@ import type {
   AttentionKind,
   ConversationStatus,
   ConversationSummary,
-} from "../contract/conversation-contract.ts";
+} from "../contract/conversation/conversation-contract.ts";
 import { hasPendingMockApproval } from "./mock-approval.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";

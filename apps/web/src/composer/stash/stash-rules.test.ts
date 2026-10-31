@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import {
   STASH_MAX_BYTES,
   oldestIfFull,

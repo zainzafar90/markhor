@@ -6,7 +6,7 @@ import type {
   WorktreeRemoval,
   WorktreeState,
   WorktreeStatus,
-} from "../../contract/worktree-contract.ts";
+} from "../../contract/git/worktree-contract.ts";
 import type { ApiResult } from "../../api/markhor-api.ts";
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";

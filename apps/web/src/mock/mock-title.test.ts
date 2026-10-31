@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { createAppSession } from "../app/app-session.ts";
-import type { ConversationList } from "../contract/conversation-contract.ts";
+import type { ConversationList } from "../contract/conversation/conversation-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";

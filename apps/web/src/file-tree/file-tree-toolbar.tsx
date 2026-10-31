@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactElement } from "react";
 
 import { FolderIcon } from "../art/icon.tsx";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { SelectField } from "../ui/select-field.tsx";
 import { FILTER_LIMIT, MAX_QUERY, type FilterResult } from "./file-tree-filter.ts";
 import type { TreeRoot } from "./file-tree-roots.ts";

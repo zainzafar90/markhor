@@ -6,8 +6,8 @@ import type {
   PendingSwitch,
   SwitchAgentReply,
   SwitchAgentRequest,
-} from "../contract/handoff-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+} from "../contract/transfer/handoff-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { agentName } from "../handoff/handoff-agent-label.ts";
 import { WAIT_FOR_TURN } from "../handoff/handoff-pick-reason.ts";
 import { modelIdProblem } from "../models/model-choices.ts";

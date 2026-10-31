@@ -1,6 +1,6 @@
-import type { CommandStatus } from "../contract/command-contract.ts";
-import { COMPACT_COMMAND } from "../contract/context-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
+import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 /* the newest prompt and its run */
 export type SteerTurn = { runId: string; status: CommandStatus; text: string } | null;

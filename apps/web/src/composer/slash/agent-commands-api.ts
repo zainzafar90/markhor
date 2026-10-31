@@ -3,7 +3,7 @@ import type { ApiResult } from "../../api/markhor-api.ts";
 import {
   readAgentCommandsReply,
   type AgentCommandsReply,
-} from "../../contract/agent-commands-contract.ts";
+} from "../../contract/agent/agent-commands-contract.ts";
 
 export type AgentCommandsApi = {
   listAgentCommands(conversationId: string): Promise<ApiResult<AgentCommandsReply>>;

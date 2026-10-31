@@ -1,6 +1,6 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { Block } from "../contract/block-contract.ts";
-import type { ShareExport, ShareItem, ShareRequest } from "../contract/share-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { ShareExport, ShareItem, ShareRequest } from "../contract/transfer/share-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import type { ShareApi } from "../share/share-api.ts";

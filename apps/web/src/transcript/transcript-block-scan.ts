@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 
 /* loaded blocks at or after the ordinal */
 export function blocksFrom(blocks: ReadonlyMap<string, Block>, ordinal: number): Block[] {

@@ -1,4 +1,7 @@
-import type { AgentCommand, AgentCommandsReply } from "../../contract/agent-commands-contract.ts";
+import type {
+  AgentCommand,
+  AgentCommandsReply,
+} from "../../contract/agent/agent-commands-contract.ts";
 
 export type AgentCommandList = { commands: readonly AgentCommand[]; note: string | null };
 

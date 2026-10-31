@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TurnFile } from "../contract/turn-patch-contract.ts";
+import type { TurnFile } from "../contract/git/turn-patch-contract.ts";
 import { openAtFirstCounts } from "./diff-summary.ts";
 import { patchWanted, tooLargeNotice, withPatch } from "./turn-patch-want.ts";
 

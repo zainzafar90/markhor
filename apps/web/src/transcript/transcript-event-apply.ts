@@ -1,4 +1,4 @@
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { RunTracker } from "./transcript-active-run.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";

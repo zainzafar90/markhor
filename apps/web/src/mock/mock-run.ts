@@ -1,6 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { COMPACT_COMMAND } from "../contract/context-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { mockCompactSteps, mockContextStep } from "./mock-context.ts";

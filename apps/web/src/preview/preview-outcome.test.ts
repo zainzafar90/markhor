@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { PreviewSlotReply } from "../contract/preview-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { chipText, openOutcome, stoppedText } from "./preview-outcome.ts";
 
 const ENV = "01920000-0000-7000-8000-00000000e001";

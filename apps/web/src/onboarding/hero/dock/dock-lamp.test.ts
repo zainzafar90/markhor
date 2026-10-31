@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentCliView } from "../../../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../../../contract/agent/agent-cli-contract.ts";
 import type { AcpEntry } from "../../onboarding-acp-model.ts";
 import type { Machine } from "../../onboarding-agents-model.ts";
 import { dockEntries, lampLook, lampOf, seated } from "./dock-lamp.ts";

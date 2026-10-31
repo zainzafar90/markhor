@@ -1,4 +1,4 @@
-import type { PendingAsk } from "../contract/conversation-outcome-contract.ts";
+import type { PendingAsk } from "../contract/conversation/conversation-outcome-contract.ts";
 
 /* what a needs-you chat waits on */
 export type ChatAsk =

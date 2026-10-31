@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrWrite } from "../contract/git/pull-request-write-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { refreshDetail } from "./pr-queries.ts";
 import { usePrScope } from "./pr-scope.ts";

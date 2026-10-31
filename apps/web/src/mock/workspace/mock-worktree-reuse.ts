@@ -1,6 +1,6 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
-import type { CreateConversation } from "../../contract/conversation-contract.ts";
-import type { BaseFetch } from "../../contract/worktree-base-contract.ts";
+import type { CreateConversation } from "../../contract/conversation/conversation-contract.ts";
+import type { BaseFetch } from "../../contract/git/worktree-base-contract.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { listMockReusable } from "./mock-worktree-config.ts";

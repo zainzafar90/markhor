@@ -1,5 +1,5 @@
-import { reasoningBlockId } from "../contract/block-ids.ts";
-import type { EventBody } from "../contract/event-contract.ts";
+import { reasoningBlockId } from "../contract/run/block-ids.ts";
+import type { EventBody } from "../contract/run/event-contract.ts";
 
 const THOUGHTS = [
   "**Planning the change**\n\nI will read the layout first. Then edit the config.\n\n",

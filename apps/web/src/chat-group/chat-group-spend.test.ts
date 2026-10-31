@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentLimits, LimitWindow } from "../contract/usage-limits-contract.ts";
+import type { AgentLimits, LimitWindow } from "../contract/agent/usage-limits-contract.ts";
 import { runAtOnceText, setupRunsText, spendLines } from "./chat-group-spend.ts";
 
 const NOW = Date.parse("2026-10-26T12:00:00Z");

@@ -1,6 +1,6 @@
 import type { ReactElement, RefObject } from "react";
 
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { insertPathMention, openInEditor } from "../files/file-actions.ts";
 import { copyText } from "../ui/browser-copy.ts";

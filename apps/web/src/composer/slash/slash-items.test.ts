@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentCommand } from "../../contract/agent-commands-contract.ts";
+import type { AgentCommand } from "../../contract/agent/agent-commands-contract.ts";
 import { slashItems } from "./slash-items.ts";
 
 const command = (name: string, description: string | null = null): AgentCommand => ({

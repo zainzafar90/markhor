@@ -1,6 +1,9 @@
 import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
-import type { FileWriteReply, FileWriteRequest } from "../contract/file-write-contract.ts";
-import type { FileText } from "../contract/folder-files-contract.ts";
+import type {
+  FileWriteReply,
+  FileWriteRequest,
+} from "../contract/workspace/file-write-contract.ts";
+import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 
 export type SaveDeps = {
   write(request: FileWriteRequest): Promise<ApiResult<FileWriteReply>>;

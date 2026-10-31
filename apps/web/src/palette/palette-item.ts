@@ -1,4 +1,4 @@
-import type { SearchHit } from "../contract/search-contract.ts";
+import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
 
 export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files" | "bookmarks";

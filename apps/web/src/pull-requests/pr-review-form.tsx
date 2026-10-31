@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { PrVerdict } from "../contract/pull-request-write-contract.ts";
+import type { PrVerdict } from "../contract/git/pull-request-write-contract.ts";
 import { usePrReview } from "./pr-review-context.ts";
 import {
   gateReason,

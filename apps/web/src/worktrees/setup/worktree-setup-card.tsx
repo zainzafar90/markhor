@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import type { MarkhorApi } from "../../api/markhor-api.ts";
 import { useAppSession } from "../../app/app-context.tsx";
-import type { ScriptRun } from "../../contract/project-script-contract.ts";
+import type { ScriptRun } from "../../contract/workspace/project-script-contract.ts";
 import { ScriptRunOutput } from "../../scripts/script-run-output.tsx";
 import { StatusRing } from "../../status/status-ring.tsx";
 import { useCreateNotice } from "../new-chat/worktree-create-notices.ts";

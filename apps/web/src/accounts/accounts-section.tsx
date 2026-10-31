@@ -3,8 +3,8 @@ import { useState, type ReactElement } from "react";
 
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AccountView } from "../contract/account-contract.ts";
-import type { AccountLimits } from "../contract/usage-limits-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { AccountLimits } from "../contract/agent/usage-limits-contract.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";
 import { UsageLoadFailed, UsageLoading } from "../usage/usage-query-status.tsx";

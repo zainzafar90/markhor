@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../conversations/sidebar-chat-rows.ts";
 import { dismissAway, showAway } from "./away-store.ts";

@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { createActivityIndex } from "./activity-index.ts";
 import { byOrdinal, byPlacement, placementChanged } from "./transcript-block-order.ts";
 import { blocksFrom, newestAwaiting, newestUserOrdinal } from "./transcript-block-scan.ts";

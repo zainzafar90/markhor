@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { DeviceInfo } from "../contract/device-contract.ts";
+import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
 import { SettingsItem } from "../settings/page/settings-item.tsx";
 import { SettingsMenu } from "../settings/page/settings-menu.tsx";
 import type { MenuItem } from "../ui/menu.tsx";

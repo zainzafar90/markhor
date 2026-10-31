@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { SteerTurn } from "./steer-gate.ts";

@@ -1,5 +1,8 @@
-import type { ScheduleTarget } from "../contract/schedule-plan-contract.ts";
-import type { ScheduleRunState, ScheduleRunView } from "../contract/schedule-run-contract.ts";
+import type { ScheduleTarget } from "../contract/schedule/schedule-plan-contract.ts";
+import type {
+  ScheduleRunState,
+  ScheduleRunView,
+} from "../contract/schedule/schedule-run-contract.ts";
 
 export type ChipTone = "active" | "good" | "warn" | "bad";
 

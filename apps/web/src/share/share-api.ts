@@ -4,7 +4,7 @@ import {
   readShareExport,
   type ShareExport,
   type ShareRequest,
-} from "../contract/share-contract.ts";
+} from "../contract/transfer/share-contract.ts";
 
 const EXPORT_TIMEOUT_MS = 40_000;
 

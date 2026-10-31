@@ -1,6 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { handoffBlockId } from "../contract/block-ids.ts";
-import type { HandoffFacts } from "../contract/handoff-event-contract.ts";
+import { handoffBlockId } from "../contract/run/block-ids.ts";
+import type { HandoffFacts } from "../contract/transfer/handoff-event-contract.ts";
 import { mockAccountLabel, runKey } from "./mock-handoff-account.ts";
 import { mockBriefFor } from "./mock-handoff-preview.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";

@@ -1,13 +1,13 @@
-import type { BrowseEntry } from "../../contract/browse-contract.ts";
-import type { EventBody, MarkhorEvent } from "../../contract/event-contract.ts";
-import type { DiffFile } from "../../contract/git-contract.ts";
-import type { Project } from "../../contract/project-contract.ts";
-import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
-import type { WorktreeSetup } from "../../contract/worktree-edit-contract.ts";
+import type { BrowseEntry } from "../../contract/workspace/browse-contract.ts";
+import type { EventBody, MarkhorEvent } from "../../contract/run/event-contract.ts";
+import type { DiffFile } from "../../contract/git/git-contract.ts";
+import type { Project } from "../../contract/workspace/project-contract.ts";
+import type { UntrackedWorktree, Worktree } from "../../contract/git/worktree-contract.ts";
+import type { WorktreeSetup } from "../../contract/git/worktree-edit-contract.ts";
 import type {
   SetProjectNewChats,
   WorktreeSettings,
-} from "../../contract/worktree-settings-contract.ts";
+} from "../../contract/git/worktree-settings-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import type { MockTurnDiff } from "./mock-turn-diff.ts";
 

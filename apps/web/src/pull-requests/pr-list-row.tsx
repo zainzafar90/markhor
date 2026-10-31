@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 
 import { ArrowIcon } from "../art/arrow-icons.tsx";
-import type { ChecksSummary } from "../contract/git-status-contract.ts";
-import type { PrListRow } from "../contract/pull-request-list-contract.ts";
+import type { ChecksSummary } from "../contract/git/git-status-contract.ts";
+import type { PrListRow } from "../contract/git/pull-request-list-contract.ts";
 import { ageText, decisionText, reasonText } from "./pr-format.ts";
 
 const CHECKS: Record<ChecksSummary, string> = {

@@ -1,4 +1,4 @@
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import { turnRowText } from "../git/turn-diff-text.ts";
 
 export function columnDiffText(turns: readonly TurnSummary[]): string {

@@ -1,4 +1,4 @@
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 
 const base = {
   enabled: true,

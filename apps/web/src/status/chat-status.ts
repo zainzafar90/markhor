@@ -1,4 +1,4 @@
-import type { AttentionKind } from "../contract/conversation-contract.ts";
+import type { AttentionKind } from "../contract/conversation/conversation-contract.ts";
 import type { RowStatus } from "../conversations/sidebar-rows.ts";
 
 export type ChatStatus =

@@ -3,7 +3,7 @@ import {
   type ApprovalDecision,
   type ApprovalReply,
   type Decision,
-} from "../contract/approval-contract.ts";
+} from "../contract/run/approval-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";

@@ -1,13 +1,13 @@
 import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readFileImage } from "../contract/file-image-contract.ts";
+import { readFileImage } from "../contract/workspace/file-image-contract.ts";
 import {
   readFileText,
   readFolderFiles,
   type FileText,
   type FolderFiles,
   type RootId,
-} from "../contract/folder-files-contract.ts";
+} from "../contract/workspace/folder-files-contract.ts";
 import { loadedImage, type LoadedImage } from "./file-image-loaded.ts";
 
 export type ListOptions = {

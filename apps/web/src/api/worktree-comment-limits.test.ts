@@ -3,14 +3,14 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const files = [
-  "apps/web/src/contract/chat-group-request-contract.ts",
-  "apps/web/src/contract/conversation-contract.ts",
-  "apps/web/src/contract/conversation-created-contract.ts",
-  "apps/web/src/contract/worktree-base-contract.ts",
-  "apps/web/src/contract/worktree-cleanup-contract.ts",
-  "apps/web/src/contract/worktree-contract.ts",
-  "apps/web/src/contract/worktree-edit-contract.ts",
-  "apps/web/src/contract/worktree-settings-contract.ts",
+  "apps/web/src/contract/conversation/chat-group-request-contract.ts",
+  "apps/web/src/contract/conversation/conversation-contract.ts",
+  "apps/web/src/contract/conversation/conversation-created-contract.ts",
+  "apps/web/src/contract/git/worktree-base-contract.ts",
+  "apps/web/src/contract/git/worktree-cleanup-contract.ts",
+  "apps/web/src/contract/git/worktree-contract.ts",
+  "apps/web/src/contract/git/worktree-edit-contract.ts",
+  "apps/web/src/contract/git/worktree-settings-contract.ts",
   "crates/contract/src/chat-group.rs",
   "crates/contract/src/worktree-base.rs",
   "crates/contract/src/worktree-cleanup.rs",

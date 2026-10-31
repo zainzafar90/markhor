@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ErrorReply } from "../contract/reply-contract.ts";
+import type { ErrorReply } from "../contract/conversation/reply-contract.ts";
 import { apiValue } from "./api-value.ts";
 
 const NOT_FOUND: ErrorReply = {

@@ -1,4 +1,4 @@
-import type { SearchHit } from "../contract/search-contract.ts";
+import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import type { JumpTarget } from "../transcript/transcript-phase.ts";
 
 type Jumpable = {

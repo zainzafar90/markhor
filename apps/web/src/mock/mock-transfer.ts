@@ -1,5 +1,5 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { TransferView } from "../contract/transfer-contract.ts";
+import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 import { commitMockMove } from "./mock-transfer-commit.ts";

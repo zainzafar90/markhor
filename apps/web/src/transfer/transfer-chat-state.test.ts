@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ChatMove } from "../contract/transfer-link-contract.ts";
+import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
 import { chatMoveNote, moveSendRefusal } from "./transfer-chat-state.ts";
 
 const LINK: ChatMove = {

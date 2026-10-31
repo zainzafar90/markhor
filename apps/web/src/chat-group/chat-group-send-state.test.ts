@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
+import type { ChatGroupReply } from "../contract/conversation/chat-group-contract.ts";
 import { nextSendState } from "./chat-group-send-state.ts";
 
 function reply(states: ("started" | "failed")[]): ChatGroupReply {

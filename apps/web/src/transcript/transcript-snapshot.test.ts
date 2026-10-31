@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readBlockPage, type BlockPage } from "../contract/block-contract.ts";
-import { readEvent } from "../contract/event-contract.ts";
+import { readBlockPage, type BlockPage } from "../contract/run/block-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
 import { createTranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

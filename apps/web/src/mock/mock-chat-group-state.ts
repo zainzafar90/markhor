@@ -4,8 +4,8 @@ import type {
   ChatGroupView,
   DiscardedGroupChat,
   GroupMemberView,
-} from "../contract/chat-group-contract.ts";
-import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
+} from "../contract/conversation/chat-group-contract.ts";
+import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 export type MockKept = { conversationId: string; archived: DiscardedGroupChat[] };

@@ -1,6 +1,6 @@
 import { keepPreviousData } from "@tanstack/react-query";
 
-import type { Project, ProjectList } from "../contract/project-contract.ts";
+import type { Project, ProjectList } from "../contract/workspace/project-contract.ts";
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { projectsKey } from "../environments/env-query-keys.ts";

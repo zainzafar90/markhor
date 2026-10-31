@@ -1,6 +1,6 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { WarmChatsReply } from "../contract/warm-chats-contract.ts";
+import type { WarmChatsReply } from "../contract/conversation/warm-chats-contract.ts";
 import { warmChatsKey } from "../environments/env-query-keys.ts";
 
 /* idle reaping sends no event */

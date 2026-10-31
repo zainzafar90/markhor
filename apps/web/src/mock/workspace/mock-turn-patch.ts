@@ -1,7 +1,7 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
 import type { TurnPatchRequest } from "../../api/workspace-api.ts";
-import type { TurnUntil } from "../../contract/turn-diff-contract.ts";
-import type { TurnPatchReply } from "../../contract/turn-patch-contract.ts";
+import type { TurnUntil } from "../../contract/git/turn-diff-contract.ts";
+import type { TurnPatchReply } from "../../contract/git/turn-patch-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { mockSpan } from "./mock-turn-span.ts";

@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { TimelineTurns } from "../contract/timeline-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { TimelineTurns } from "../contract/conversation/timeline-contract.ts";
 
 export function loadedTimeline(
   blocks: readonly Block[],

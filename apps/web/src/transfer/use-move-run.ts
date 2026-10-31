@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ApiResult } from "../api/markhor-api.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { PreviewTransferRequest, TransferView } from "../contract/transfer-contract.ts";
+import type {
+  PreviewTransferRequest,
+  TransferView,
+} from "../contract/transfer/transfer-contract.ts";
 import type { TransferApi } from "./transfer-api.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { POLL_MS, pollStep } from "./transfer-poll.ts";

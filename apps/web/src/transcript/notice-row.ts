@@ -1,6 +1,6 @@
 import { createElement, type ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 
 export function NoticeRow(props: { block: Extract<Block, { kind: "notice" }> }): ReactElement {
   const folderChanged = props.block.block_id.startsWith("folder:");

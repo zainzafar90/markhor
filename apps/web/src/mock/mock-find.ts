@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { TurnGroup } from "../contract/timeline-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import { searchableText } from "../find/find-local.ts";
 import type { FindApi } from "../find/find-api.ts";
 import { countMatches, findWords, MAX_FIND_CHARS, phrasePattern } from "../find/find-match.ts";

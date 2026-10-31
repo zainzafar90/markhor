@@ -1,4 +1,4 @@
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import type { MachineScan } from "./onboarding-agents-model.ts";
 import type { MachinePlan } from "./onboarding-machines-model.ts";
 

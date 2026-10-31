@@ -3,7 +3,7 @@ import { useEffect, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
-import type { MergeMethod } from "../contract/git-action-contract.ts";
+import type { MergeMethod } from "../contract/git/git-action-contract.ts";
 import { progressLabel } from "../git/git-progress.ts";
 import { MergeSplitButton } from "../git/merge-split-button.tsx";
 import { ShipResult } from "../git/ship-result.tsx";

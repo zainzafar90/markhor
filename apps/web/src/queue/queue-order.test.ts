@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
 import { createBlockIndex } from "../transcript/transcript-blocks.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
 import { moveTarget, queuedKey } from "./queue-order.ts";

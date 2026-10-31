@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { ProjectScript, ScriptRun } from "../contract/project-script-contract.ts";
+import type { ProjectScript, ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { PanelCard } from "../git/panel-card.tsx";
 import { projectScriptsQuery, scriptRunsQuery } from "./script-queries.ts";
 import { ScriptRunOutput } from "./script-run-output.tsx";

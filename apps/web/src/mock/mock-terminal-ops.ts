@@ -3,7 +3,7 @@ import {
   type TerminalAccess,
   type TerminalEnd,
   type TerminalInfo,
-} from "../contract/terminal-contract.ts";
+} from "../contract/workspace/terminal-contract.ts";
 import { decodeBase64 } from "../terminal/terminal-base64.ts";
 import type { TerminalStreamHandlers } from "../terminal/terminal-stream.ts";
 import type { MockJournal } from "./mock-journal.ts";

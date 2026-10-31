@@ -1,4 +1,4 @@
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { SelectChoice } from "../ui/select-choices.ts";
 import { HARNESS_LABEL } from "./harness-choice.ts";
 import { HarnessMark } from "./harness-mark.tsx";

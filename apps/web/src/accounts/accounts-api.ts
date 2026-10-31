@@ -9,7 +9,7 @@ import {
   type AddAccountRequest,
   type RemovedAccount,
   type RenameAccountRequest,
-} from "../contract/account-contract.ts";
+} from "../contract/agent/account-contract.ts";
 
 export type AccountsApi = {
   listAccounts(refresh: boolean): Promise<ApiResult<AccountList>>;

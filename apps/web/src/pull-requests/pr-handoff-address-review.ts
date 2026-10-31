@@ -1,5 +1,5 @@
-import type { PrComment, PrThread } from "../contract/pull-request-conversation-contract.ts";
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import type { PrComment, PrThread } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
 import {
   assemble,
   branchLine,

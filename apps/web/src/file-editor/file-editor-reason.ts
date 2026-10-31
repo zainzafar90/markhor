@@ -1,4 +1,4 @@
-import type { FileEdit, ReadOnlyReason } from "../contract/folder-files-contract.ts";
+import type { FileEdit, ReadOnlyReason } from "../contract/workspace/folder-files-contract.ts";
 import type { ViewerKind } from "../files/file-viewer-kind.ts";
 
 const NOTES: Record<ReadOnlyReason, string> = {

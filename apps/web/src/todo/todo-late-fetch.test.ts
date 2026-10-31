@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TodoListReply } from "../contract/todo-contract.ts";
+import type { TodoListReply } from "../contract/run/todo-contract.ts";
 import { newerTodos } from "./todo-model.ts";
 
 function list(seq: number): TodoListReply {

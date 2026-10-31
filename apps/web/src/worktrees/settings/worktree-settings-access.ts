@@ -1,4 +1,4 @@
-import type { DeviceList } from "../../contract/device-contract.ts";
+import type { DeviceList } from "../../contract/workspace/device-contract.ts";
 
 export function canEditWorktreeSettings(
   devices: Pick<DeviceList, "can_manage"> | undefined,

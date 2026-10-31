@@ -4,12 +4,12 @@ import {
   readRestoreDone,
   type RestoreDone,
   type RestoreSelection,
-} from "../contract/checkpoint-contract.ts";
+} from "../contract/transfer/checkpoint-contract.ts";
 import {
   readRewindPreview,
   type RewindPreview,
   type RewindRequest,
-} from "../contract/rewind-contract.ts";
+} from "../contract/transfer/rewind-contract.ts";
 import {
   readForkReply,
   readRewindReply,
@@ -20,7 +20,7 @@ import {
   type RewindReply,
   type RewindStateReply,
   type RewindUndone,
-} from "../contract/rewind-reply-contract.ts";
+} from "../contract/transfer/rewind-reply-contract.ts";
 
 export type RewindApi = {
   previewRewind(conversationId: string, blockId: string): Promise<ApiResult<RewindPreview>>;

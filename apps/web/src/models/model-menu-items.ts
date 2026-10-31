@@ -1,5 +1,5 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ModelFavourite } from "../contract/model-favourites-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ModelFavourite } from "../contract/agent/model-favourites-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import type { ModelChoice } from "./model-choices.ts";
 import { canStar, favouritesFirst, isFavourite } from "./model-favourites.ts";

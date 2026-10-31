@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { RewindPreview } from "../contract/transfer/rewind-contract.ts";
 import { canRewindTo } from "../rewind/rewind-choices.ts";
 import { failedRunOf } from "./resend-failed-plan.ts";
 

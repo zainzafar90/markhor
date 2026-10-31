@@ -1,10 +1,10 @@
 import type { QueryClient, QueryFunctionContext } from "@tanstack/react-query";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
-import type { PrDetail, PrPatchReply } from "../contract/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/pull-request-facts-contract.ts";
-import type { PrList } from "../contract/pull-request-list-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
+import type { PrDetail, PrPatchReply } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
+import type { PrList } from "../contract/git/pull-request-list-contract.ts";
 import { prChecksKey, prDetailKey, prListKey, prPatchKey } from "../environments/env-query-keys.ts";
 import { settled, type Failed } from "../git/turn-load.ts";
 import { retryFailedPatches } from "./pr-patch-retry.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { FileImage } from "../contract/file-image-contract.ts";
+import type { FileImage } from "../contract/workspace/file-image-contract.ts";
 import { loadedImage } from "./file-image-loaded.ts";
 
 const SVG_BASE64 = Buffer.from("<svg/>").toString("base64");

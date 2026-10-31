@@ -1,6 +1,6 @@
 import { useId, type ReactElement } from "react";
 
-import type { AgentQuestion } from "../contract/question-contract.ts";
+import type { AgentQuestion } from "../contract/run/question-contract.ts";
 import { acceptsOther, type DraftEntry } from "./question-draft.ts";
 
 const MAX_KEY = 9;

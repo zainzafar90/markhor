@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from "react";
 
-import type { GitCommitBody } from "../contract/git-action-contract.ts";
-import type { GitChangedFile } from "../contract/git-status-contract.ts";
+import type { GitCommitBody } from "../contract/git/git-action-contract.ts";
+import type { GitChangedFile } from "../contract/git/git-status-contract.ts";
 import type { CommitDraft } from "./commit-draft.ts";
 import { commitTemplate, messageToSend } from "./publish-copy.ts";
 

@@ -1,4 +1,4 @@
-import type { ScriptRun, ScriptRunStatus } from "../contract/project-script-contract.ts";
+import type { ScriptRun, ScriptRunStatus } from "../contract/workspace/project-script-contract.ts";
 
 export type RunTone = "neutral" | "good" | "bad" | "warn";
 

@@ -1,5 +1,5 @@
-import type { ErrorCode } from "../contract/reply-contract.ts";
-import type { TerminalEnd } from "../contract/terminal-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
+import type { TerminalEnd } from "../contract/workspace/terminal-contract.ts";
 
 export const GONE_END: TerminalEnd = { reason: "server_stopped", exit_code: null };
 

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
+import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
 import { clearPending, readPending, savePending, type PendingGroup } from "./chat-group-pending.ts";
 import { postChatGroup } from "./chat-group-send.ts";

@@ -7,7 +7,7 @@ import {
   type AttachmentRef,
   type AttachmentStatus,
   type NewAttachment,
-} from "../contract/attachment-contract.ts";
+} from "../contract/workspace/attachment-contract.ts";
 import type { MockJournal, MockUpload } from "./mock-journal.ts";
 import { ok, rejection, type RunAsync } from "./mock-reply.ts";
 import { sniffImage } from "./mock-sniff.ts";

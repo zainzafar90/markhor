@@ -2,7 +2,7 @@ import {
   WARM_CAPS,
   type WarmCap,
   type WarmChatsSettings,
-} from "../contract/warm-chats-contract.ts";
+} from "../contract/conversation/warm-chats-contract.ts";
 
 /* one select covers on/off and the cap */
 export type WarmChoice = "off" | WarmCap;

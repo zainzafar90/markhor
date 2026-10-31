@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { thoughtLine } from "./activity-text.ts";
 import { toolLabel } from "./activity-tool-label.ts";
 

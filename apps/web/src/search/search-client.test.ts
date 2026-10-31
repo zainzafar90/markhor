@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { SearchResults } from "../contract/search-contract.ts";
+import type { SearchResults } from "../contract/conversation/search-contract.ts";
 import { createSearchClient, SEARCH_DEBOUNCE_MS, type SearchClient } from "./search-client.ts";
 
 const ENVIRONMENT = "01920000-0000-7000-8000-00000000e001";

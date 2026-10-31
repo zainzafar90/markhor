@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import { MoveIcon } from "../art/icon.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { chatMoveNote } from "./transfer-chat-state.ts";

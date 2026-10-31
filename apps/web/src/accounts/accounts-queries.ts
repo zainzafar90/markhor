@@ -2,7 +2,7 @@ import type { QueryClient, UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AccountList } from "../contract/account-contract.ts";
+import type { AccountList } from "../contract/agent/account-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
 export function accountsKey(envKey: string): readonly unknown[] {

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import { rerunnableFailing } from "./pr-manage-model.ts";
 import { usePrScope } from "./pr-scope.ts";
 import { usePrWriter } from "./pr-write-state.ts";

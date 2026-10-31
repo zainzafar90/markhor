@@ -1,4 +1,4 @@
-import type { FileSource } from "../contract/folder-files-contract.ts";
+import type { FileSource } from "../contract/workspace/folder-files-contract.ts";
 
 const TAIL_CHARS = 10;
 

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/account-contract.ts";
+import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/agent/account-contract.ts";
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { SelectField } from "../ui/select-field.tsx";

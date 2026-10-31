@@ -4,8 +4,8 @@ import {
   type FoundFolder,
   type AccountHarness,
   type AddAccountRequest,
-} from "../contract/account-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/agent/account-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 export type AddForm = { harness: AccountHarness; label: string; folder: string };
 

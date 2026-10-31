@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { chat } from "../conversations/sidebar-groups-fixture.ts";
 import { isOpeningMessage, originHint } from "./transcript-agent-origin.ts";
 

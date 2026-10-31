@@ -1,19 +1,22 @@
-import type { AgentControls } from "../contract/agent-controls-contract.ts";
-import type { AttachmentRef, UploadState } from "../contract/attachment-contract.ts";
-import type { Subagents } from "../contract/chat-settings-contract.ts";
-import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
-import type { Block } from "../contract/block-contract.ts";
-import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
-import type { ConversationMode, TitleSource } from "../contract/conversation-contract.ts";
-import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
-import type { PendingSwitch } from "../contract/handoff-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ChatMove } from "../contract/transfer-link-contract.ts";
+import type { AgentControls } from "../contract/agent/agent-controls-contract.ts";
+import type { AttachmentRef, UploadState } from "../contract/workspace/attachment-contract.ts";
+import type { Subagents } from "../contract/conversation/chat-settings-contract.ts";
+import type { ApprovalStatus, Decision } from "../contract/run/approval-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { CommandStatus, Receipt } from "../contract/run/command-contract.ts";
+import type {
+  ConversationMode,
+  TitleSource,
+} from "../contract/conversation/conversation-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
 import type {
   AgentQuestion,
   QuestionAnswerBody,
   QuestionStatus,
-} from "../contract/question-contract.ts";
+} from "../contract/run/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
 import { upsertBlocks } from "./mock-block-order.ts";

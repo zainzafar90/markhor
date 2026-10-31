@@ -1,0 +1,96 @@
+import { readEvent } from "../run/event-contract.ts";
+import { readPrDraftList } from "./pull-request-draft-contract.ts";
+import { readPrDetail, readPrPatchReply } from "./pull-request-detail-contract.ts";
+import { readPrList } from "./pull-request-list-contract.ts";
+import { fail, readExact, readTag } from "../contract-reader.ts";
+import {
+  PR_VERDICTS,
+  readPrLineComment,
+  readPrWriteReply,
+  type PrWrite,
+  type PrWriteRequest,
+} from "./pull-request-write-contract.ts";
+
+function readWrite(value: unknown, path: string): PrWrite {
+  const kind = readTag(value, path, "kind");
+  const only = (keys: readonly string[]) => readExact(value, path, ["kind", ...keys]);
+
+  switch (kind) {
+    case "comment": {
+      return { kind, body: only(["body"]).str("body") };
+    }
+    case "reply": {
+      const reply = only(["thread_id", "body"]);
+
+      return { kind, thread_id: reply.str("thread_id"), body: reply.str("body") };
+    }
+    case "resolve": {
+      const resolve = only(["thread_id", "resolved"]);
+
+      return { kind, thread_id: resolve.str("thread_id"), resolved: resolve.bool("resolved") };
+    }
+    case "review": {
+      const review = only(["verdict", "summary", "comments"]);
+
+      return {
+        kind,
+        verdict: review.oneOf("verdict", PR_VERDICTS),
+        summary: review.nullableStr("summary"),
+        comments: review
+          .list("comments")
+          .map((item, index) => readPrLineComment(item, `${path}.comments[${index}]`)),
+      };
+    }
+    case "ready": {
+      return { kind, ready: only(["ready"]).bool("ready") };
+    }
+    case "edit": {
+      const edit = only(["title", "body"]);
+
+      return { kind, title: edit.nullableStr("title"), body: edit.nullableStr("body") };
+    }
+    case "rerun": {
+      only([]);
+
+      return { kind };
+    }
+    case "open": {
+      return { kind, open: only(["open"]).bool("open") };
+    }
+    default: {
+      return fail(`${path}.kind`, `unknown PR write "${kind}"`);
+    }
+  }
+}
+
+/* a client only sends this; tests read the fixtures */
+export function readPrWriteRequest(value: unknown): PrWriteRequest {
+  const request = readExact(value, "pr_write", ["number", "head", "write"], ["draft_revision"]);
+  const revision = request.raw("draft_revision");
+
+  return {
+    number: request.uint("number"),
+    head: request.str("head"),
+    write: readWrite(request.raw("write"), "pr_write.write"),
+    ...(revision !== undefined && { draft_revision: request.uint("draft_revision") }),
+  };
+}
+
+export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> = {
+  "reply-pr-list.json": readPrList,
+  "reply-pr-detail.json": readPrDetail,
+  "reply-pr-detail-degraded.json": readPrDetail,
+  "reply-pr-patch.json": readPrPatchReply,
+  "reply-pr-patch-too-large.json": readPrPatchReply,
+  "pr-write-comment.json": readPrWriteRequest,
+  "pr-write-reply.json": readPrWriteRequest,
+  "pr-write-resolve.json": readPrWriteRequest,
+  "pr-write-review.json": readPrWriteRequest,
+  "pr-write-ready.json": readPrWriteRequest,
+  "pr-write-edit.json": readPrWriteRequest,
+  "pr-write-rerun.json": readPrWriteRequest,
+  "pr-write-open.json": readPrWriteRequest,
+  "reply-pr-write.json": readPrWriteReply,
+  "reply-pr-drafts.json": readPrDraftList,
+  "event-pr-updated.json": readEvent,
+};

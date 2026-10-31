@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
 import { foldComments, sendTooLong } from "../reply-comments/reply-comment-format.ts";
 import {

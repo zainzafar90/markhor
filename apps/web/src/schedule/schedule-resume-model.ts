@@ -2,7 +2,7 @@ import type {
   ResumeOffer,
   ResumeOfferReply,
   ScheduleTaskView,
-} from "../contract/schedule-task-contract.ts";
+} from "../contract/schedule/schedule-task-contract.ts";
 import { formatClock } from "./schedule-describe.ts";
 import type { CommandState } from "./use-schedule-command.ts";
 

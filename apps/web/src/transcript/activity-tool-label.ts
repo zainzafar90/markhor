@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { clampLabel, previewField, shortPath } from "./activity-text.ts";
 import { innerCommand } from "./shell-command-text.ts";
 import { activityOf, type Activity } from "./tool-summary.ts";

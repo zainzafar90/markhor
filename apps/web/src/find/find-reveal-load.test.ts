@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { BlockPage } from "../contract/block-contract.ts";
+import type { BlockPage } from "../contract/run/block-contract.ts";
 import { createTranscriptStore } from "../transcript/transcript-store.ts";
 import { createFindStore } from "./find-store.ts";
 import { loadFindTarget } from "./find-reveal-load.ts";

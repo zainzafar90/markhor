@@ -4,11 +4,11 @@ import {
   readTransferView,
   type TransferState,
   type TransferView,
-} from "../contract/transfer-contract.ts";
+} from "../contract/transfer/transfer-contract.ts";
 import {
   readTransferPreview,
   type TransferPreview,
-} from "../contract/transfer-preview-contract.ts";
+} from "../contract/transfer/transfer-preview-contract.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

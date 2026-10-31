@@ -1,4 +1,4 @@
-import type { BookmarkEntry } from "../contract/bookmark-contract.ts";
+import type { BookmarkEntry } from "../contract/conversation/bookmark-contract.ts";
 import type { BookmarkApi } from "../timeline/bookmark-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

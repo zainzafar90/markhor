@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 
-import type { PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrWrite } from "../contract/git/pull-request-write-contract.ts";
 import { manageActions, type ManageAction } from "./pr-manage-model.ts";
 import { usePrScope } from "./pr-scope.ts";
 import type { PrWriter } from "./pr-write-state.ts";

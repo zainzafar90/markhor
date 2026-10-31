@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { AttachmentRef } from "../contract/attachment-contract.ts";
+import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 
 type Full =

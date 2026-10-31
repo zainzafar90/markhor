@@ -1,5 +1,5 @@
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
-import type { ReusableWorktree } from "../../contract/worktree-edit-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
+import type { ReusableWorktree } from "../../contract/git/worktree-edit-contract.ts";
 
 export type ReuseRow = {
   id: string;

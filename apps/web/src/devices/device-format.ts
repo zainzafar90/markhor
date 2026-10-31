@@ -1,4 +1,4 @@
-import type { DeviceKind } from "../contract/device-contract.ts";
+import type { DeviceKind } from "../contract/workspace/device-contract.ts";
 
 export const KIND_LABEL: Record<DeviceKind, string> = {
   phone: "Phone",

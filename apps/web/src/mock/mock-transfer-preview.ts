@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { PreviewTransferRequest } from "../contract/transfer-contract.ts";
-import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
-import { sameMachine } from "../contract/transfer-machine-contract.ts";
+import type { PreviewTransferRequest } from "../contract/transfer/transfer-contract.ts";
+import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
+import { sameMachine } from "../contract/transfer/transfer-machine-contract.ts";
 import { chatRefusals, folderFacts, moveCounts, type FolderFacts } from "./mock-transfer-facts.ts";
 import { journalOf, nameOf, targetOffline, type MockHub } from "./mock-transfer-hub.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";

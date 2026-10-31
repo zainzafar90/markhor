@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import type { SummaryRange } from "../contract/usage-summary-contract.ts";
+import type { SummaryRange } from "../contract/agent/usage-summary-contract.ts";
 import { sameServerPlaceholder, usageSummaryKey } from "./usage-queries.ts";
 
 function options(envKey: string, range: SummaryRange, answer: Promise<string>) {

@@ -1,4 +1,4 @@
-import type { Project } from "../contract/project-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { pendingRows, summaryRows, type ChatRow, type EnvSnapshot } from "./sidebar-chat-rows.ts";
 import { isSettled } from "./sidebar-rows.ts";

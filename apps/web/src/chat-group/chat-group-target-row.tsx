@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
 import { effortLabel } from "../controls/agent-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";

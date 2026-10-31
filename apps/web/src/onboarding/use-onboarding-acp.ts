@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { antigravityQuery } from "../antigravity/use-antigravity.ts";
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import type { AntigravityView } from "../contract/antigravity-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import type { AntigravityView } from "../contract/agent/antigravity-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 import { acpEntries, type AcpEntry } from "./onboarding-acp-model.ts";
 

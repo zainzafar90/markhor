@@ -3,8 +3,8 @@ import type {
   ProjectReply,
   ReferenceDir,
   UpdateProject,
-} from "../../contract/project-contract.ts";
-import type { OkReply } from "../../contract/reply-contract.ts";
+} from "../../contract/workspace/project-contract.ts";
+import type { OkReply } from "../../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../../api/markhor-api.ts";
 import {
   cloneFolderName,

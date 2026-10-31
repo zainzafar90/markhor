@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { SelectField } from "../ui/select-field.tsx";
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import {
   chatSpan,
   laterTurns,

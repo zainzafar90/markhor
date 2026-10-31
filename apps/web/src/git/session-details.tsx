@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { ArrowIcon } from "../art/arrow-icons.tsx";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { ENV_STATUS_LABEL, type EnvStatus } from "../environments/environment-status.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { ChatUsageRow } from "../usage/chat-usage-row.tsx";

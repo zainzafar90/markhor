@@ -1,4 +1,4 @@
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { FileRef } from "../file-links/file-link-scan.ts";
 
 export type HitRange = { first: number; last: number };

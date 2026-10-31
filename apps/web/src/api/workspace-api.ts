@@ -1,16 +1,16 @@
 import type {
   ArchiveConversation,
   ArchiveReply,
-} from "../contract/conversation-archive-contract.ts";
-import type { ConversationList } from "../contract/conversation-contract.ts";
-import type { BrowsePage } from "../contract/browse-contract.ts";
+} from "../contract/conversation/conversation-archive-contract.ts";
+import type { ConversationList } from "../contract/conversation/conversation-contract.ts";
+import type { BrowsePage } from "../contract/workspace/browse-contract.ts";
 import type {
   GitActionReply,
   GitActionRequest,
   GitMergeOptions,
-} from "../contract/git-action-contract.ts";
-import type { DiffReply, PublishBody, PublishReply } from "../contract/git-contract.ts";
-import type { GitBranchList, GitStatusReply } from "../contract/git-status-contract.ts";
+} from "../contract/git/git-action-contract.ts";
+import type { DiffReply, PublishBody, PublishReply } from "../contract/git/git-contract.ts";
+import type { GitBranchList, GitStatusReply } from "../contract/git/git-status-contract.ts";
 import type {
   CloneProject,
   CreateProject,
@@ -18,11 +18,11 @@ import type {
   ProjectList,
   ProjectReply,
   UpdateProject,
-} from "../contract/project-contract.ts";
-import type { OkReply } from "../contract/reply-contract.ts";
-import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/turn-diff-contract.ts";
-import type { TurnPatchReply } from "../contract/turn-patch-contract.ts";
-import type { RemoveWorktreeReply, WorktreeList } from "../contract/worktree-contract.ts";
+} from "../contract/workspace/project-contract.ts";
+import type { OkReply } from "../contract/conversation/reply-contract.ts";
+import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/git/turn-diff-contract.ts";
+import type { TurnPatchReply } from "../contract/git/turn-patch-contract.ts";
+import type { RemoveWorktreeReply, WorktreeList } from "../contract/git/worktree-contract.ts";
 import type { ApiResult } from "./markhor-api.ts";
 
 export type ProjectQuery = { q: string; cursor: string | null };

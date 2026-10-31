@@ -1,5 +1,5 @@
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
 
 export const HARNESS_LABEL: Record<Harness, string> = {
   claude: "Claude Code",

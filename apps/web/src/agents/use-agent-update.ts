@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AgentCliView, AgentUpdateView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView, AgentUpdateView } from "../contract/agent/agent-cli-contract.ts";
 import { agentUpdateKey, agentUpdateQuery, invalidateAgents } from "./agents-queries.ts";
 
 export type AgentUpdateControl = {

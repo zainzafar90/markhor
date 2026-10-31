@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { GroupPlacement } from "../contract/chat-group-request-contract.ts";
+import type { GroupPlacement } from "../contract/conversation/chat-group-request-contract.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { projectScriptsQuery } from "../scripts/script-queries.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";

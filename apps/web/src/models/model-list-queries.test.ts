@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import { readModelsReply, type AgentModels } from "../contract/model-list-contract.ts";
+import { readModelsReply, type AgentModels } from "../contract/agent/model-list-contract.ts";
 import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";
 
 const KEY = modelListKey("vps", "codex");

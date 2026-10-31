@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
 
 /* only steers reach these two statuses */
 export function isSteerStatus(status: CommandStatus): boolean {

@@ -1,6 +1,6 @@
 import { chatPath, json, projectPath, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readBaseList, type BaseList } from "../contract/worktree-base-contract.ts";
+import { readBaseList, type BaseList } from "../contract/git/worktree-base-contract.ts";
 import {
   readBranchRenamedReply,
   readForceRemoveReply,
@@ -13,7 +13,7 @@ import {
   type MovedFolderReply,
   type ReusableList,
   type WorktreeSetup,
-} from "../contract/worktree-edit-contract.ts";
+} from "../contract/git/worktree-edit-contract.ts";
 import {
   readProjectEnvCopy,
   readProjectNewChats,
@@ -24,12 +24,12 @@ import {
   type SetProjectNewChats,
   type SetWorktreeSettings,
   type WorktreeSettings,
-} from "../contract/worktree-settings-contract.ts";
+} from "../contract/git/worktree-settings-contract.ts";
 import {
   readCleanupReport,
   type CleanupReport,
   type CleanupRequest,
-} from "../contract/worktree-cleanup-contract.ts";
+} from "../contract/git/worktree-cleanup-contract.ts";
 
 /* git runs on the server: wait past its timeouts */
 const GIT_MS = 60_000;

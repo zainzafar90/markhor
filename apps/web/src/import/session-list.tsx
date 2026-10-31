@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { SessionRow } from "../contract/session-import-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { SessionRowButton } from "./session-row.tsx";

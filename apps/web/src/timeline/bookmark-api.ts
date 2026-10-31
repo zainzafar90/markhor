@@ -6,7 +6,7 @@ import {
   type BookmarkChange,
   type BookmarkList,
   type BookmarkReply,
-} from "../contract/bookmark-contract.ts";
+} from "../contract/conversation/bookmark-contract.ts";
 
 export type BookmarkApi = {
   setBookmark(conversationId: string, change: BookmarkChange): Promise<ApiResult<BookmarkReply>>;

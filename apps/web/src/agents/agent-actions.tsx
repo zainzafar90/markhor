@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { canUpdate, isUpdating, type LinePlan } from "./agent-card-model.ts";
 import { useAgentTerminal } from "./use-agent-terminal.ts";
 import type { AgentUpdateControl } from "./use-agent-update.ts";

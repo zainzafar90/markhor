@@ -1,4 +1,4 @@
-import type { TodoStatus } from "../contract/todo-contract.ts";
+import type { TodoStatus } from "../contract/run/todo-contract.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import type { RingProgress } from "../status/status-ring.tsx";
 import { formatRunClock } from "../deck/deck-run-clock.ts";

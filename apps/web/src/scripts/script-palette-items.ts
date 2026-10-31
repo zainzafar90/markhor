@@ -1,4 +1,4 @@
-import type { ProjectScript } from "../contract/project-script-contract.ts";
+import type { ProjectScript } from "../contract/workspace/project-script-contract.ts";
 import { paletteItem, type PaletteItem } from "../palette/palette-item.ts";
 
 /* one action per project script */

@@ -1,5 +1,5 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ImportedRole, SessionRow } from "../contract/session-import-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ImportedRole, SessionRow } from "../contract/transfer/session-import-contract.ts";
 
 export type DemoSession = { row: SessionRow; total: number };
 

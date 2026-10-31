@@ -1,4 +1,4 @@
-import type { TransferView } from "../contract/transfer-contract.ts";
+import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 
 export type ProgressAction = "open" | "try-again" | "cancel";
 

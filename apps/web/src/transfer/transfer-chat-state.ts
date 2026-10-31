@@ -1,4 +1,4 @@
-import type { ChatMove } from "../contract/transfer-link-contract.ts";
+import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
 
 export type ChatMoveNote =
   | { kind: "moving"; machine: string; transferId: string }

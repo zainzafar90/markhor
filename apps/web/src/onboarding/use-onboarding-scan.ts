@@ -2,7 +2,7 @@ import { useQueries, useQueryClient, type UseQueryResult } from "@tanstack/react
 import { useEffect, useMemo, useState } from "react";
 
 import { agentsQuery, refreshAgents } from "../agents/agents-queries.ts";
-import type { AgentCliList } from "../contract/agent-cli-contract.ts";
+import type { AgentCliList } from "../contract/agent/agent-cli-contract.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import type { Machine } from "./onboarding-agents-model.ts";
 import { planOf, type MachineInfo } from "./onboarding-machines-model.ts";

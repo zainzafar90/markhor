@@ -2,7 +2,7 @@ import { useEffect, type ReactElement } from "react";
 
 import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type { CleanupRequest } from "../../contract/worktree-cleanup-contract.ts";
+import type { CleanupRequest } from "../../contract/git/worktree-cleanup-contract.ts";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { CLEANUP_REASON_LABEL, planCleanup, type CleanupPlan } from "./worktree-cleanup-groups.ts";
 import { useWorktreeAction } from "../actions/use-worktree-action.ts";

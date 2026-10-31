@@ -1,4 +1,4 @@
-import { DEFAULT_EFFORT, type AgentControls } from "../contract/agent-controls-contract.ts";
+import { DEFAULT_EFFORT, type AgentControls } from "../contract/agent/agent-controls-contract.ts";
 import { useChatSetting, type ChatSetting } from "../models/use-chat-setting.ts";
 
 export type ChatControls = { effort: ChatSetting; mode: ChatSetting; plan: ChatSetting };

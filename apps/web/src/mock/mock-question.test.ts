@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
-import type { Block } from "../contract/block-contract.ts";
-import type { QuestionAnswerBody } from "../contract/question-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { QuestionAnswerBody } from "../contract/run/question-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { sendQuestionAnswer } from "../questions/question-answer.ts";
 import { questionCardView } from "../questions/question-card-state.ts";

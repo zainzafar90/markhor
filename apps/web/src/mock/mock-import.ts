@@ -1,7 +1,10 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ImportInfo, SessionImportedReply } from "../contract/session-import-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type {
+  ImportInfo,
+  SessionImportedReply,
+} from "../contract/transfer/session-import-contract.ts";
 import type { ImportApi } from "../import/import-api.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { demoMessages, demoSessions, type DemoSession } from "./mock-import-sessions.ts";

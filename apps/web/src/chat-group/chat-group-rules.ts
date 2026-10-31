@@ -1,10 +1,10 @@
-import type { PermissionMode } from "../contract/agent-controls-contract.ts";
+import type { PermissionMode } from "../contract/agent/agent-controls-contract.ts";
 import {
   MAX_GROUP_TARGETS,
   MIN_GROUP_TARGETS,
   type GroupPlacement,
-} from "../contract/chat-group-request-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/conversation/chat-group-request-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";

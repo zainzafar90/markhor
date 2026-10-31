@@ -1,5 +1,5 @@
-import type { DiffFile, DiffPatch } from "../contract/git-contract.ts";
-import type { TurnFile } from "../contract/turn-patch-contract.ts";
+import type { DiffFile, DiffPatch } from "../contract/git/git-contract.ts";
+import type { TurnFile } from "../contract/git/turn-patch-contract.ts";
 import { DIFF_FILE_PATCH_CAP_BYTES, formatBytes } from "./diff-summary.ts";
 
 /* a file asks for its patch only when it is open and near the screen */

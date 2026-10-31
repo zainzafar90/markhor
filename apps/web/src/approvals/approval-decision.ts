@@ -2,8 +2,8 @@ import type {
   ApprovalReply,
   Decision,
   ResolvedApprovalStatus,
-} from "../contract/approval-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+} from "../contract/run/approval-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 

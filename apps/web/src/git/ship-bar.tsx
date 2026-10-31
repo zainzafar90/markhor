@@ -2,9 +2,9 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { BranchMenu } from "./branch-menu.tsx";
-import type { MergeMethod } from "../contract/git-action-contract.ts";
+import type { MergeMethod } from "../contract/git/git-action-contract.ts";
 import { useCommitDraft } from "./commit-draft.ts";
 import { CommitBox } from "./commit-box.tsx";
 import { MergeSplitButton } from "./merge-split-button.tsx";

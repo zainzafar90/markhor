@@ -1,6 +1,6 @@
 import type { WindowCapture } from "../attachments/use-window-capture.ts";
 import { AGENT_SUPPORT, MODE_HINT, MODE_LABEL } from "../controls/agent-controls.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatSetting } from "../models/use-chat-setting.ts";
 import type { SteerMode } from "../steer/steer-gate.ts";
 import { steerModeItems } from "../steer/steer-mode-items.ts";

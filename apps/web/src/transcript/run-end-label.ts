@@ -1,4 +1,4 @@
-import type { EndReason, RunEnded } from "../contract/run-end-contract.ts";
+import type { EndReason, RunEnded } from "../contract/run/run-end-contract.ts";
 
 const REASON_LABELS: Record<EndReason, string> = {
   rate_limit: "rate limited",

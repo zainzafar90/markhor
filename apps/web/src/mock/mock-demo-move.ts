@@ -1,6 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { AttachmentRef } from "../contract/attachment-contract.ts";
-import { userBlockId } from "../contract/block-ids.ts";
+import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
 import type { MockApi } from "./mock-api.ts";
 import { nowIso } from "./mock-journal.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";

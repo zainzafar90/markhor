@@ -3,7 +3,7 @@ import type {
   BranchRenamedReply,
   ForceRemove,
   ForceRemoveReply,
-} from "../../contract/worktree-edit-contract.ts";
+} from "../../contract/git/worktree-edit-contract.ts";
 import type {
   CleanupKept,
   CleanupReason,
@@ -11,7 +11,7 @@ import type {
   CleanupReport,
   CleanupRequest,
   CleanupSkipped,
-} from "../../contract/worktree-cleanup-contract.ts";
+} from "../../contract/git/worktree-cleanup-contract.ts";
 import { branchProblem } from "../../worktrees/new-chat/branch-name.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

@@ -1,4 +1,4 @@
-import type { Schedule } from "../contract/schedule-plan-contract.ts";
+import type { Schedule } from "../contract/schedule/schedule-plan-contract.ts";
 import { describeWeekdays } from "./schedule-weekdays.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

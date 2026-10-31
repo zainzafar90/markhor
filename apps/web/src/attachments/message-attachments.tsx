@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import { FileIcon } from "../art/icon.tsx";
-import type { AttachmentRef } from "../contract/attachment-contract.ts";
+import type { AttachmentRef } from "../contract/workspace/attachment-contract.ts";
 import { formatBytes } from "./attachment-limits.ts";
 import { useAttachmentThumbnail } from "./use-attachment-thumbnail.ts";
 import "../styles/message-attachments.css";

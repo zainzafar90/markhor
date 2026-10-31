@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Schedule } from "../contract/schedule-plan-contract.ts";
+import type { Schedule } from "../contract/schedule/schedule-plan-contract.ts";
 import { nextDueAt } from "./mock-schedule-due.ts";
 
 const WEEKDAYS = [1, 2, 3, 4, 5];

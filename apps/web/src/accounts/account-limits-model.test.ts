@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AccountView } from "../contract/account-contract.ts";
-import type { AccountLimits, LimitsReply } from "../contract/usage-limits-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { AccountLimits, LimitsReply } from "../contract/agent/usage-limits-contract.ts";
 import { limitChipLines, limitEndView } from "./account-limits-model.ts";
 
 const WORK = "01920000-0000-7000-8000-00000000a001";

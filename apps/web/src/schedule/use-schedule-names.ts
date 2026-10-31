@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { projectsQuery } from "../projects/use-projects.ts";
 import type { TargetNames } from "./schedule-run-text.ts";

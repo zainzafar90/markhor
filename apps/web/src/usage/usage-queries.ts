@@ -2,12 +2,12 @@ import type { Query, UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { LimitsReply } from "../contract/usage-limits-contract.ts";
+import type { LimitsReply } from "../contract/agent/usage-limits-contract.ts";
 import type {
   ChatUsageReply,
   SummaryRange,
   UsageSummaryReply,
-} from "../contract/usage-summary-contract.ts";
+} from "../contract/agent/usage-summary-contract.ts";
 import { chatUsageKey, envRootKey } from "../environments/env-query-keys.ts";
 
 /* the server re-probes agents every 5 minutes */

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { AccountView } from "../contract/account-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
 import { describeServerFailure } from "../api/markhor-api.ts";
 import { labelProblem } from "./accounts-form.ts";
 import { invalidateAccounts } from "./accounts-queries.ts";

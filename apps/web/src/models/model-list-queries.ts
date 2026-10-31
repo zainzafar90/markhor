@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
 /* the server holds lists for 10 minutes */

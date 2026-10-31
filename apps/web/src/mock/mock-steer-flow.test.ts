@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { steerCommand } from "../steer/steer-submit.ts";
 import { createMockApi } from "./mock-api.ts";
 

@@ -1,4 +1,4 @@
-import { readOptionalFlag, readOptionalIds } from "../contract/attachment-contract.ts";
+import { readOptionalFlag, readOptionalIds } from "../contract/workspace/attachment-contract.ts";
 import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
 import { createKeyedRecords, keyOrThrow } from "./keyed-record-store.ts";
 

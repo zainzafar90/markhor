@@ -1,4 +1,4 @@
-import type { TransferView } from "../contract/transfer-contract.ts";
+import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import { isSettled } from "./transfer-progress.ts";
 
 export const POLL_MS = 1_000;

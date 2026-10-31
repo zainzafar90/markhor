@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";

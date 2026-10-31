@@ -1,5 +1,5 @@
-import type { DiffFile, DiffPatch } from "../contract/git-contract.ts";
-import type { PrFile } from "../contract/pull-request-detail-contract.ts";
+import type { DiffFile, DiffPatch } from "../contract/git/git-contract.ts";
+import type { PrFile } from "../contract/git/pull-request-detail-contract.ts";
 
 export function prPatchWanted(view: { open: boolean; visible: boolean }, file: PrFile): boolean {
   return view.open && view.visible && !file.binary && !file.too_large;

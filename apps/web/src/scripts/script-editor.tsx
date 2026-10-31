@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { SETUP_SCRIPT } from "../contract/project-script-contract.ts";
+import { SETUP_SCRIPT } from "../contract/workspace/project-script-contract.ts";
 import type { ScriptDraft } from "./script-rules.ts";
 import { useScriptEditor, type SaveState } from "./use-script-editor.ts";
 import "../styles/scripts.css";

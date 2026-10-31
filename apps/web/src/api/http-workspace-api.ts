@@ -1,14 +1,18 @@
-import { readArchiveReply } from "../contract/conversation-archive-contract.ts";
-import { readConversationList } from "../contract/conversation-contract.ts";
-import { readBrowsePage } from "../contract/browse-contract.ts";
-import { readGitActionReply, readGitMergeOptions } from "../contract/git-action-contract.ts";
-import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
-import { readGitBranchList, readGitStatusReply } from "../contract/git-status-contract.ts";
-import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
-import { readOkReply } from "../contract/reply-contract.ts";
-import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
-import { readTurnPatchReply } from "../contract/turn-patch-contract.ts";
-import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
+import { readArchiveReply } from "../contract/conversation/conversation-archive-contract.ts";
+import { readConversationList } from "../contract/conversation/conversation-contract.ts";
+import { readBrowsePage } from "../contract/workspace/browse-contract.ts";
+import { readGitActionReply, readGitMergeOptions } from "../contract/git/git-action-contract.ts";
+import { readDiffReply, readPublishReply } from "../contract/git/git-contract.ts";
+import { readGitBranchList, readGitStatusReply } from "../contract/git/git-status-contract.ts";
+import { readProjectList, readProjectReply } from "../contract/workspace/project-contract.ts";
+import { readOkReply } from "../contract/conversation/reply-contract.ts";
+import {
+  readTurnDiffReply,
+  readTurnList,
+  type TurnUntil,
+} from "../contract/git/turn-diff-contract.ts";
+import { readTurnPatchReply } from "../contract/git/turn-patch-contract.ts";
+import { readRemoveWorktreeReply, readWorktreeList } from "../contract/git/worktree-contract.ts";
 import { chatPath, json, projectPath, type HttpCall } from "./http-call.ts";
 import {
   BROWSE_PAGE_LIMIT,

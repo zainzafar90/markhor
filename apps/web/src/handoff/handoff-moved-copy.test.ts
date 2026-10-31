@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlock } from "../contract/block-contract.ts";
-import type { PendingSwitch } from "../contract/handoff-contract.ts";
-import type { HandoffFacts } from "../contract/handoff-event-contract.ts";
+import { readBlock } from "../contract/run/block-contract.ts";
+import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
+import type { HandoffFacts } from "../contract/transfer/handoff-event-contract.ts";
 import { chipView } from "./handoff-chip-view.ts";
 import { dividerText } from "./handoff-divider-text.ts";
 

@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
-import { isRecoveredText } from "../contract/block-ids.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import { isRecoveredText } from "../contract/run/block-ids.ts";
 import { LimitEnd } from "../accounts/limit-end.tsx";
 import { CompactionDivider } from "../context/compaction-divider.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";

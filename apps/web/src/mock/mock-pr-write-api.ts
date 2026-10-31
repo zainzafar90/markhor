@@ -1,7 +1,7 @@
-import type { PrComment, PrThread } from "../contract/pull-request-conversation-contract.ts";
-import type { PrDraftList } from "../contract/pull-request-draft-contract.ts";
-import type { PrPart } from "../contract/pull-request-facts-contract.ts";
-import type { PrLineComment, PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrComment, PrThread } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrDraftList } from "../contract/git/pull-request-draft-contract.ts";
+import type { PrPart } from "../contract/git/pull-request-facts-contract.ts";
+import type { PrLineComment, PrWrite } from "../contract/git/pull-request-write-contract.ts";
 import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { sceneFor } from "./mock-pr-api.ts";

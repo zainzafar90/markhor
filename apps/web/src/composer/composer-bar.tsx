@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT, inNativeMode } from "../controls/agent-controls.ts";
 import { ComposerControls, ModePicker } from "../controls/composer-controls.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";

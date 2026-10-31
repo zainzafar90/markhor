@@ -1,4 +1,4 @@
-import type { RewindRequest } from "../contract/rewind-contract.ts";
+import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { createSubscribers, type Subscribers } from "../state/store-subscribers.ts";
 import { LEGACY_ID, upgradeLegacy } from "./resend-unsent-legacy.ts";

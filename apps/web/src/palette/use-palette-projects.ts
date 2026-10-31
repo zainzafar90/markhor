@@ -1,7 +1,7 @@
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import type { Project } from "../contract/project-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { projectsQuery, type ProjectPages } from "../projects/use-projects.ts";
 import { projectsLoad, type ProjectsLoad } from "./palette-note.ts";

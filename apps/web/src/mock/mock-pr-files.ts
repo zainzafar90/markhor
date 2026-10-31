@@ -1,6 +1,6 @@
-import type { DiffPatch } from "../contract/git-contract.ts";
-import type { PrFile } from "../contract/pull-request-detail-contract.ts";
-import type { PrCut } from "../contract/pull-request-facts-contract.ts";
+import type { DiffPatch } from "../contract/git/git-contract.ts";
+import type { PrFile } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrCut } from "../contract/git/pull-request-facts-contract.ts";
 
 export const BIG_PR = 5;
 export const BIG_TOTAL = 600;

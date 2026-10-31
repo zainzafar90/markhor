@@ -2,8 +2,8 @@ import type {
   ConversationMarks,
   MarkChange,
   MarksReply,
-} from "../contract/conversation-marks-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+} from "../contract/conversation/conversation-marks-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { applyMark } from "../conversations/chat-marks.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";

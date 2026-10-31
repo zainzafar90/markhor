@@ -1,5 +1,5 @@
 import type { AntigravityApi } from "../antigravity/antigravity-api.ts";
-import type { AntigravityStatus, AntigravityView } from "../contract/antigravity-contract.ts";
+import type { AntigravityStatus, AntigravityView } from "../contract/agent/antigravity-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 

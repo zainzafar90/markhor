@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/run/event-contract.ts";
 import { createRunClock, formatElapsed } from "./transcript-run-clock.ts";
 
 function event(runId: string | null, at: string, body: EventBody): MarkhorEvent {

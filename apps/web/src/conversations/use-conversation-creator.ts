@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { finishCreate } from "../worktrees/new-chat/worktree-after-create.ts";

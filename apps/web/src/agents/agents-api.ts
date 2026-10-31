@@ -7,8 +7,8 @@ import {
   type AgentCliList,
   type AgentUpdateReply,
   type AgentUpdateView,
-} from "../contract/agent-cli-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/agent/agent-cli-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 export type AgentsApi = {
   listAgents(refresh: boolean): Promise<ApiResult<AgentCliList>>;

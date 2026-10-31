@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { ImportInfo, ImportStatusReply } from "../contract/session-import-contract.ts";
+import type {
+  ImportInfo,
+  ImportStatusReply,
+} from "../contract/transfer/session-import-contract.ts";
 import { importStatusKey } from "../environments/env-query-keys.ts";
 
 /* the terminal check is advice; a fresh look each little while */

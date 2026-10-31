@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
 import { agentName } from "./handoff-agent-label.ts";
 import { dividerText } from "./handoff-divider-text.ts";
 import { formatTokens } from "./handoff-format.ts";

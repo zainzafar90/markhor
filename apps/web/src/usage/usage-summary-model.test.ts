@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TokenCounts } from "../contract/usage-contract.ts";
+import type { TokenCounts } from "../contract/agent/usage-contract.ts";
 import {
   chatUsageCell,
   completeness,

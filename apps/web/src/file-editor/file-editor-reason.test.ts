@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { READ_ONLY_REASONS } from "../contract/folder-files-contract.ts";
+import { READ_ONLY_REASONS } from "../contract/workspace/folder-files-contract.ts";
 import { editNote, canEdit } from "./file-editor-reason.ts";
 
 test("every read-only reason has its own plain words", () => {

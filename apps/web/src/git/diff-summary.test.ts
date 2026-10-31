@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { DiffFile, DiffPatch } from "../contract/git-contract.ts";
+import type { DiffFile, DiffPatch } from "../contract/git/git-contract.ts";
 import { patchLines } from "./diff-patch.ts";
 import { diffNotices, diffTotals, formatBytes, openAtFirst, patchNote } from "./diff-summary.ts";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { scanOf, type QueryFacts } from "./onboarding-scan-model.ts";
 
 const AGENTS: readonly AgentCliView[] = [];

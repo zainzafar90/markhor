@@ -1,6 +1,6 @@
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import type { SwitchKind } from "../contract/handoff-contract.ts";
-import type { HandoffFacts } from "../contract/handoff-event-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import type { SwitchKind } from "../contract/transfer/handoff-contract.ts";
+import type { HandoffFacts } from "../contract/transfer/handoff-event-contract.ts";
 import { agentName } from "./handoff-agent-label.ts";
 import { formatTokens } from "./handoff-format.ts";
 

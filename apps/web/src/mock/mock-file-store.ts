@@ -1,4 +1,4 @@
-import type { FileExact, LineEnding } from "../contract/folder-files-contract.ts";
+import type { FileExact, LineEnding } from "../contract/workspace/folder-files-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 type Held = { texts: Map<string, string>; editsEnabled: boolean };

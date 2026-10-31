@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { DiffReply } from "../contract/git-contract.ts";
+import type { DiffReply } from "../contract/git/git-contract.ts";
 import { diffTotals } from "./diff-summary.ts";
 
 export function DiffCounts(props: { diff: Pick<DiffReply, "files"> }): ReactElement {

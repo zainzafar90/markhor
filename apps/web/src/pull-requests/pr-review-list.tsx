@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
-import type { PrLineComment } from "../contract/pull-request-write-contract.ts";
+import type { PrLineComment } from "../contract/git/pull-request-write-contract.ts";
 import { placeOf } from "./pr-review-gate.ts";
 
 const NOT_HERE = "Open the Files tab to see it.";

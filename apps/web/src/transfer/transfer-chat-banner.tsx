@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactElement } from "react";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { MovedAwayActions } from "./moved-away-actions.tsx";
 import { chatMoveNote } from "./transfer-chat-state.ts";
 import "../styles/transfer.css";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MAX_COLS, MAX_ROWS } from "../contract/terminal-contract.ts";
+import { MAX_COLS, MAX_ROWS } from "../contract/workspace/terminal-contract.ts";
 import {
   clampFont,
   DEFAULT_FONT,

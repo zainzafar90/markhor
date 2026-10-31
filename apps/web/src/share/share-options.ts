@@ -1,4 +1,8 @@
-import type { ShareFormat, ShareInclude, ShareRequest } from "../contract/share-contract.ts";
+import type {
+  ShareFormat,
+  ShareInclude,
+  ShareRequest,
+} from "../contract/transfer/share-contract.ts";
 
 export type ShareRange = { from: number | null; to: number | null };
 

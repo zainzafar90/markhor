@@ -7,7 +7,7 @@ import {
   type FileEditsSettings,
   type FileWriteReply,
   type FileWriteRequest,
-} from "../contract/file-write-contract.ts";
+} from "../contract/workspace/file-write-contract.ts";
 
 const EDITS_PATH = "/v1/settings/file-edits";
 

@@ -1,6 +1,6 @@
-import type { GitActionRequest, MergeMethod } from "../contract/git-action-contract.ts";
-import type { PrSummary } from "../contract/git-status-contract.ts";
-import type { PublishBody } from "../contract/git-contract.ts";
+import type { GitActionRequest, MergeMethod } from "../contract/git/git-action-contract.ts";
+import type { PrSummary } from "../contract/git/git-status-contract.ts";
+import type { PublishBody } from "../contract/git/git-contract.ts";
 
 /* publish keeps its own route and reply */
 export type ShipRequest = GitActionRequest | { action: "publish"; body: PublishBody };

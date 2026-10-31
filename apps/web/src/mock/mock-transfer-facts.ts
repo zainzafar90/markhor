@@ -1,4 +1,8 @@
-import type { FolderPlan, MoveCounts, Refusal } from "../contract/transfer-preview-contract.ts";
+import type {
+  FolderPlan,
+  MoveCounts,
+  Refusal,
+} from "../contract/transfer/transfer-preview-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { liveProject, liveWorktreeOf } from "./workspace/mock-workspace-state.ts";

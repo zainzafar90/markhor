@@ -1,5 +1,5 @@
 import { parseJsonText, readExact, readUuid } from "../../contract/contract-reader.ts";
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { keysWithPrefix } from "../../send/keys-with-prefix.ts";
 import type { StorageLike } from "../../send/send-record.ts";
 

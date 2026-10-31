@@ -1,4 +1,4 @@
-import { readBlockPage, type BlockPage } from "../contract/block-contract.ts";
+import { readBlockPage, type BlockPage } from "../contract/run/block-contract.ts";
 import { parseWith } from "../contract/contract-reader.ts";
 import { contentHash } from "../markdown/parse/markdown-cache.ts";
 import type { TranscriptSnapshots } from "../transcript/transcript-store-types.ts";

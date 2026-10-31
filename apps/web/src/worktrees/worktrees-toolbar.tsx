@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { Segmented } from "../ui/segmented.tsx";
 import { WORKTREE_SORTS, type WorktreeSort } from "./worktree-sort.ts";
 import { totalSizeLabel } from "./worktree-size.ts";

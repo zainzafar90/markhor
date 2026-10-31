@@ -3,7 +3,7 @@ import type {
   AntigravityProblem,
   AntigravityStatus,
   AntigravityView,
-} from "../contract/antigravity-contract.ts";
+} from "../contract/agent/antigravity-contract.ts";
 
 export type AntigravityAction = "install" | "sign-in" | "cancel" | "check" | "none";
 

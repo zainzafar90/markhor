@@ -1,10 +1,10 @@
-import type { PrState } from "../contract/git-status-contract.ts";
+import type { PrState } from "../contract/git/git-status-contract.ts";
 import type {
   Mergeable,
   PrCut,
   PrReason,
   ReviewDecision,
-} from "../contract/pull-request-facts-contract.ts";
+} from "../contract/git/pull-request-facts-contract.ts";
 
 export const UNKNOWN = "unknown";
 

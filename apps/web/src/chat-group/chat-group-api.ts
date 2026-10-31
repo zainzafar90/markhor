@@ -8,8 +8,11 @@ import {
   type ChatGroupList,
   type ChatGroupReply,
   type KeepGroupReply,
-} from "../contract/chat-group-contract.ts";
-import type { CreateChatGroup, KeepGroupChat } from "../contract/chat-group-request-contract.ts";
+} from "../contract/conversation/chat-group-contract.ts";
+import type {
+  CreateChatGroup,
+  KeepGroupChat,
+} from "../contract/conversation/chat-group-request-contract.ts";
 
 export type ChatGroupApi = {
   createChatGroup(body: CreateChatGroup): Promise<ApiResult<ChatGroupReply>>;

@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { PreviewSlot } from "../contract/preview-contract.ts";
+import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import { parseAddress } from "./preview-address.ts";
 import { copyAddress, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
 import { previewScanQuery } from "./preview-queries.ts";

@@ -1,5 +1,5 @@
-import type { PrListRow } from "../contract/pull-request-list-contract.ts";
-import { PR_GROUPS, type PrGroup } from "../contract/pull-request-facts-contract.ts";
+import type { PrListRow } from "../contract/git/pull-request-list-contract.ts";
+import { PR_GROUPS, type PrGroup } from "../contract/git/pull-request-facts-contract.ts";
 
 export const GROUP_LABELS: Record<PrGroup, string> = {
   needs_you: "Needs you",

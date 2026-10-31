@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { RewindPreview } from "../contract/transfer/rewind-contract.ts";
 import { canForkFrom, canRewindTo, rewindChoices } from "./rewind-choices.ts";
 
 function preview(patch: Partial<RewindPreview> = {}): RewindPreview {

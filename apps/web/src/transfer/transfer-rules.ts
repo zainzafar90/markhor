@@ -1,4 +1,7 @@
-import type { RefusalReason, TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type {
+  RefusalReason,
+  TransferPreview,
+} from "../contract/transfer/transfer-preview-contract.ts";
 import type { PreviewState } from "./use-move-preview.ts";
 
 export type RefusalAction = "push" | "add-project";

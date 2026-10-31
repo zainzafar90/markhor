@@ -1,7 +1,7 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import type { WorktreeState, WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
+import type { WorktreeState, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { askFromSummary, type ChatAsk } from "../status/chat-ask.ts";

@@ -1,4 +1,4 @@
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 
 /* the server passes no model flag for this */
 export const DEFAULT_MODEL = "default";

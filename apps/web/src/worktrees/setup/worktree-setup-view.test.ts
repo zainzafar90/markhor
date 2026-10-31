@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SetupStep } from "../../contract/worktree-edit-contract.ts";
+import type { SetupStep } from "../../contract/git/worktree-edit-contract.ts";
 import { setupVisible } from "./worktree-setup-view.ts";
 
 test("setup read errors stay visible without steps or a create notice", () => {

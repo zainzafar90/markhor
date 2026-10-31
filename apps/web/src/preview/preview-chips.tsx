@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { PreviewServer } from "../contract/preview-contract.ts";
+import type { PreviewServer } from "../contract/workspace/preview-contract.ts";
 import { chipText } from "./preview-outcome.ts";
 
 export function PreviewChips(props: {

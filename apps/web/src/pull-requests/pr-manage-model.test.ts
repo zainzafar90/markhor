@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrCheck } from "../contract/pull-request-checks-contract.ts";
+import type { PrCheck } from "../contract/git/pull-request-checks-contract.ts";
 import {
   editChanges,
   editConflict,

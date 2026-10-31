@@ -1,4 +1,4 @@
-import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
+import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
 import { refLabel } from "../file-links/file-link-scan.ts";
 import type { SearchView } from "./project-search-store.ts";
 

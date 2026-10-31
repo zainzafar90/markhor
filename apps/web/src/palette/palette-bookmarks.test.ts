@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { BookmarkEntry } from "../contract/bookmark-contract.ts";
+import type { BookmarkEntry } from "../contract/conversation/bookmark-contract.ts";
 import { actionItems } from "./palette-actions.ts";
 import { bookmarkItems } from "./palette-bookmarks.ts";
 import { paletteSections, type PaletteSources } from "./palette-model.ts";

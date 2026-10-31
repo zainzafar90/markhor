@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ConversationMarks } from "../contract/conversation-marks-contract.ts";
+import type { ConversationMarks } from "../contract/conversation/conversation-marks-contract.ts";
 import { applyMark, isSnoozed, isUnread, seenTarget, snoozeUntil } from "./chat-marks.ts";
 
 const NOW = new Date(2026, 9, 25, 15, 30).getTime();

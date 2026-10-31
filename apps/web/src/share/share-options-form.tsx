@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ShareFormat, ShareInclude } from "../contract/share-contract.ts";
+import type { ShareFormat, ShareInclude } from "../contract/transfer/share-contract.ts";
 import { Segmented } from "../ui/segmented.tsx";
 import { rangeProblem, setInclude, type ShareOptions } from "./share-options.ts";
 import { ShareTurnSelect } from "./share-turn-select.tsx";

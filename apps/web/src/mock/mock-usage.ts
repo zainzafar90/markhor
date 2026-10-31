@@ -1,12 +1,12 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { TokenCounts } from "../contract/usage-contract.ts";
-import type { AgentLimits, LimitsReply } from "../contract/usage-limits-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { TokenCounts } from "../contract/agent/usage-contract.ts";
+import type { AgentLimits, LimitsReply } from "../contract/agent/usage-limits-contract.ts";
 import type {
   AgentUsageSummary,
   ChatUsageReply,
   SummaryRange,
   UsageSummaryReply,
-} from "../contract/usage-summary-contract.ts";
+} from "../contract/agent/usage-summary-contract.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import { mockAccountLimits } from "./mock-accounts.ts";
 import { mockChatContext, mockStartedRuns } from "./mock-context.ts";

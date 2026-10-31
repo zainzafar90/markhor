@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
-import type { CreateScheduleTask } from "../contract/schedule-request-contract.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { CreateScheduleTask } from "../contract/schedule/schedule-request-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedConversation } from "./mock-seed.ts";
 

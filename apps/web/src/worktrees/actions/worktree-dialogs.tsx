@@ -1,7 +1,7 @@
 import { Suspense, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
 import type { MoveDirection } from "./move-folder-dialog.tsx";
 import { lazyPane } from "../../ui/lazy-pane.tsx";
 

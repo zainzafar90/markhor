@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { archivedQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";

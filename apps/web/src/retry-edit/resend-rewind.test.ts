@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { RewindRequest } from "../contract/rewind-contract.ts";
-import type { RewindReply } from "../contract/rewind-reply-contract.ts";
+import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";
+import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import { resendRewind } from "./resend-rewind.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";

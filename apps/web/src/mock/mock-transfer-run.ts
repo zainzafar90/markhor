@@ -3,8 +3,8 @@ import type {
   StartTransferRequest,
   TransferState,
   TransferView,
-} from "../contract/transfer-contract.ts";
-import { sameMachine } from "../contract/transfer-machine-contract.ts";
+} from "../contract/transfer/transfer-contract.ts";
+import { sameMachine } from "../contract/transfer/transfer-machine-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

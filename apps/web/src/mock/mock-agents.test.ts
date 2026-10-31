@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mock as fake, test } from "node:test";
 
-import { readAgentCliList } from "../contract/agent-cli-contract.ts";
+import { readAgentCliList } from "../contract/agent/agent-cli-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 
 function mock() {

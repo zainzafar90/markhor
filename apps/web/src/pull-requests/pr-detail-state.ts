@@ -2,9 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
-import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/pull-request-facts-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
+import type { PrDetail } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { seenHeadMoved } from "./pr-poll.ts";
 import {

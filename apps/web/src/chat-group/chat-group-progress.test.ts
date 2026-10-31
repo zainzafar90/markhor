@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ChatGroupView, GroupMemberView } from "../contract/chat-group-contract.ts";
+import type {
+  ChatGroupView,
+  GroupMemberView,
+} from "../contract/conversation/chat-group-contract.ts";
 import { memoryStorage } from "../send/send-record.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import { clearPending, readPending, savePending } from "./chat-group-pending.ts";

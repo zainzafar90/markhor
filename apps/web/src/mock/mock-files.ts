@@ -2,7 +2,7 @@ import type { ApiResult } from "../api/markhor-api.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import type { FileEdit } from "../contract/folder-files-contract.ts";
+import type { FileEdit } from "../contract/workspace/folder-files-contract.ts";
 import { heroPng } from "./mock-demo-images.ts";
 import { fileStore, mockExact, storeKey } from "./mock-file-store.ts";
 import { REFERENCE_FILES } from "./mock-reference-files.ts";

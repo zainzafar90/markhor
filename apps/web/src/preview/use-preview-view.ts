@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { PreviewSlot } from "../contract/preview-contract.ts";
-import type { OkReply } from "../contract/reply-contract.ts";
+import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
+import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { mockFrameUrl } from "../mock/mock-preview-frame.ts";
 import { openOutcome } from "./preview-outcome.ts";
 import { previewFrameUrl } from "./preview-frame-url.ts";

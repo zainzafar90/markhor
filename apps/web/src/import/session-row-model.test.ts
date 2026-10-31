@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SessionRow } from "../contract/session-import-contract.ts";
+import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 import {
   formatSize,
   importableHarnesses,

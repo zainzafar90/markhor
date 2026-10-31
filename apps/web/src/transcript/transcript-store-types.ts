@@ -1,5 +1,5 @@
-import type { BlockPage } from "../contract/block-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { BlockPage } from "../contract/run/block-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import type { JumpTarget, LoadAroundResult, TranscriptPhase } from "./transcript-phase.ts";

@@ -3,7 +3,11 @@ import { useMemo } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { FileSource, FolderFiles, RootId } from "../contract/folder-files-contract.ts";
+import type {
+  FileSource,
+  FolderFiles,
+  RootId,
+} from "../contract/workspace/folder-files-contract.ts";
 import type { PaletteItem } from "../palette/palette-item.ts";
 import { fileItems } from "./file-items.ts";
 import { listingKey, listRequest } from "./folder-listing-key.ts";

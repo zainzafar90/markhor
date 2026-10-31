@@ -1,5 +1,5 @@
-import type { EventBody } from "../contract/event-contract.ts";
-import type { TodoItem, TodoStatus } from "../contract/todo-contract.ts";
+import type { EventBody } from "../contract/run/event-contract.ts";
+import type { TodoItem, TodoStatus } from "../contract/run/todo-contract.ts";
 
 const STEPS = [
   "Read the failing test",

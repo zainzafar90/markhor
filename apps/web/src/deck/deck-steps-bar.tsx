@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { TodoItem } from "../contract/todo-contract.ts";
+import type { TodoItem } from "../contract/run/todo-contract.ts";
 
 /* one segment per to-do; nothing when there is no plan */
 export function DeckStepsBar(props: { items: readonly TodoItem[] }): ReactElement | null {

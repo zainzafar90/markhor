@@ -1,5 +1,5 @@
-import type { TransferView } from "../contract/transfer-contract.ts";
-import type { Machine } from "../contract/transfer-machine-contract.ts";
+import type { TransferView } from "../contract/transfer/transfer-contract.ts";
+import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 /* the title picks the path, the way "/fail" does for a run */

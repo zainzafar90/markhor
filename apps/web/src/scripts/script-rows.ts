@@ -1,4 +1,4 @@
-import type { ProjectScript, ScriptRun } from "../contract/project-script-contract.ts";
+import type { ProjectScript, ScriptRun } from "../contract/workspace/project-script-contract.ts";
 
 export type ScriptRow = { script: ProjectScript | null; run: ScriptRun | undefined };
 

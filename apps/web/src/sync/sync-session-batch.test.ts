@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { StreamHandlers } from "../api/markhor-api.ts";
-import { readEvent } from "../contract/event-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
 import { parseJsonText } from "../contract/contract-reader.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { fillerTurns, seedConversation } from "../mock/mock-seed.ts";

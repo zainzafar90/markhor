@@ -1,4 +1,7 @@
-import type { ChatGroupView, GroupMemberView } from "../contract/chat-group-contract.ts";
+import type {
+  ChatGroupView,
+  GroupMemberView,
+} from "../contract/conversation/chat-group-contract.ts";
 
 export function failedMembers(group: ChatGroupView): GroupMemberView[] {
   return group.members.filter((member) => member.state === "failed");

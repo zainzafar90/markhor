@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { sendApprovalDecision } from "../approvals/approval-decision.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { apiValue } from "../api/api-value.ts";
-import type { Decision } from "../contract/approval-contract.ts";
+import type { Decision } from "../contract/run/approval-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey, conversationsKey } from "../environments/env-query-keys.ts";
 import { canDecide, resolveAsk } from "../status/chat-ask.ts";

@@ -1,7 +1,7 @@
-import { recoveredTextBlockId } from "../contract/block-ids.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
-import type { EventBody } from "../contract/event-contract.ts";
-import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";
+import { recoveredTextBlockId } from "../contract/run/block-ids.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
+import type { EventBody } from "../contract/run/event-contract.ts";
+import type { ReconcileOutcome } from "../contract/conversation/reconcile-contract.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { textStep } from "./mock-run-script.ts";
 

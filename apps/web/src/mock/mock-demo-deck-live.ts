@@ -1,6 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { TodoStatus } from "../contract/todo-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { TodoStatus } from "../contract/run/todo-contract.ts";
 import type { MockApi } from "./mock-api.ts";
 import { emit, type MockConversation } from "./mock-journal.ts";
 import { seedConversation, type SeedTurn } from "./mock-seed.ts";

@@ -1,4 +1,4 @@
-import type { TurnGroup } from "../contract/timeline-contract.ts";
+import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import type { MatchList } from "../find/find-matches.ts";
 
 /* B15: one mark per 6 px at most */

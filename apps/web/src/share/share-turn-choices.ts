@@ -1,4 +1,4 @@
-import type { TimelineTurns } from "../contract/timeline-contract.ts";
+import type { TimelineTurns } from "../contract/conversation/timeline-contract.ts";
 
 export type TurnChoice = { ordinal: number; label: string; grouped: boolean };
 

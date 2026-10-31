@@ -1,4 +1,4 @@
-import { MAX_IMAGE_BYTES } from "../contract/attachment-contract.ts";
+import { MAX_IMAGE_BYTES } from "../contract/workspace/attachment-contract.ts";
 
 export type CaptureEncoding = "image/png" | "image/jpeg";
 

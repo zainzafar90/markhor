@@ -1,5 +1,5 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
 import { nativeControls } from "../controls/agent-controls.ts";
 import type { EnvSnapshot } from "./sidebar-chat-rows.ts";
 import { SETTLED_AFTER_MS } from "./sidebar-rows.ts";

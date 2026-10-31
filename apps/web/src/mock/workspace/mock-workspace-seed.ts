@@ -1,5 +1,5 @@
-import type { DiffFile } from "../../contract/git-contract.ts";
-import type { Harness } from "../../contract/harness-contract.ts";
+import type { DiffFile } from "../../contract/git/git-contract.ts";
+import type { Harness } from "../../contract/agent/harness-contract.ts";
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import type { MockApi } from "../mock-api.ts";
 import type { MockConversation } from "../mock-journal.ts";

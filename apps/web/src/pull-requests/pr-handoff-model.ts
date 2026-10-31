@@ -1,5 +1,5 @@
-import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/pull-request-facts-contract.ts";
+import type { PrDetail } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { buildAddressReview, unresolvedThreads } from "./pr-handoff-address-review.ts";
 import type { HandoffKind } from "./pr-handoff-block.ts";
 import { buildFixChecks, failingChecks } from "./pr-handoff-fix-checks.ts";

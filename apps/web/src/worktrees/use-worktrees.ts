@@ -1,4 +1,4 @@
-import type { WorktreeList } from "../contract/worktree-contract.ts";
+import type { WorktreeList } from "../contract/git/worktree-contract.ts";
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { worktreesKey } from "../environments/env-query-keys.ts";

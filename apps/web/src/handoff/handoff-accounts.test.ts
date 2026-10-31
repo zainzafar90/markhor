@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AccountView } from "../contract/account-contract.ts";
-import type { PendingSwitch } from "../contract/handoff-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
 import { accountName } from "./handoff-agent-label.ts";
 import { agentChoices } from "./handoff-choices.ts";
 import { chipView } from "./handoff-chip-view.ts";

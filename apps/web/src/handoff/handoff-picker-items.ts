@@ -1,5 +1,5 @@
-import type { AgentRef, SwitchAgentRequest } from "../contract/handoff-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AgentRef, SwitchAgentRequest } from "../contract/transfer/handoff-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 
 export type PickTarget = Pick<

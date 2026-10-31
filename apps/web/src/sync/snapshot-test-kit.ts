@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { readBlockPage, type BlockPage } from "../contract/block-contract.ts";
+import { readBlockPage, type BlockPage } from "../contract/run/block-contract.ts";
 import {
   createSnapshotCache,
   snapshotScope,

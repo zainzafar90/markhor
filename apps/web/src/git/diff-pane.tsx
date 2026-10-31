@@ -5,7 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { RefreshIcon } from "../art/arrow-icons.tsx";
 import { CloseIcon } from "../art/icon.tsx";
 import { StateArt } from "../art/state-art.tsx";
-import type { DiffReply } from "../contract/git-contract.ts";
+import type { DiffReply } from "../contract/git/git-contract.ts";
 import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { DiffCounts } from "./diff-counts.tsx";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import type { ComposerText } from "../use-composer-text.ts";
 import { persistDraft } from "../composer-draft.ts";
 import { oldestIfFull, restoredText } from "./stash-rules.ts";

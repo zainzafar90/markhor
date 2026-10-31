@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SubmitCommand } from "../contract/command-contract.ts";
-import type { AcceptedReply } from "../contract/reply-contract.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
+import type { AcceptedReply } from "../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { createOutbox } from "./send-outbox.ts";
 import {

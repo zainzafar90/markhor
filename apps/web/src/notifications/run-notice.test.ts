@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/run/event-contract.ts";
 import { runNotice, type NoticeContext } from "./run-notice.ts";
 
 const CHAT = "01920000-0000-7000-8000-00000000c001";

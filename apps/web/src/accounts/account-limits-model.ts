@@ -1,13 +1,13 @@
 import { formatClock } from "../schedule/schedule-describe.ts";
-import type { AccountView } from "../contract/account-contract.ts";
-import type { EndReason } from "../contract/run-end-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { EndReason } from "../contract/run/run-end-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type {
   AccountLimits,
   LimitWindow,
   LimitsReply,
   UsageLimits,
-} from "../contract/usage-limits-contract.ts";
+} from "../contract/agent/usage-limits-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountLabel } from "./accounts-model.ts";
 

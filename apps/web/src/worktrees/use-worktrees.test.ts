@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { createAppSession } from "../app/app-session.ts";
-import { readWorktreeList } from "../contract/worktree-contract.ts";
+import { readWorktreeList } from "../contract/git/worktree-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { manualClock, memoryStorage } from "../send/send-test-kit.ts";
 import { worktreesQuery } from "./use-worktrees.ts";

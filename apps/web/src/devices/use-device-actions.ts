@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiValue } from "../api/api-value.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { DeviceInfo, DeviceList } from "../contract/device-contract.ts";
+import type { DeviceInfo, DeviceList } from "../contract/workspace/device-contract.ts";
 import { devicesKey } from "../environments/env-query-keys.ts";
 import { createGate } from "./device-gate.ts";
 

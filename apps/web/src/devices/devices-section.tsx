@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { DeviceList } from "../contract/device-contract.ts";
+import type { DeviceList } from "../contract/workspace/device-contract.ts";
 import { SettingsList } from "../settings/page/settings-item.tsx";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { READ_ONLY_REASON } from "./device-format.ts";

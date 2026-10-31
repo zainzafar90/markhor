@@ -1,28 +1,37 @@
 import { serverTextCopy, workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
-import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
-import type { BlockPage } from "../contract/block-contract.ts";
-import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
-import type { SubmitCommand } from "../contract/command-contract.ts";
-import type { ConversationList, CreateConversation } from "../contract/conversation-contract.ts";
-import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
+import type { ApprovalDecision, ApprovalReply } from "../contract/run/approval-contract.ts";
+import type { BlockPage } from "../contract/run/block-contract.ts";
+import type {
+  ChatSettings,
+  ChatSettingsReply,
+} from "../contract/conversation/chat-settings-contract.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
+import type {
+  ConversationList,
+  CreateConversation,
+} from "../contract/conversation/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation/conversation-created-contract.ts";
 import type {
   ConversationRenamedReply,
   RenameConversation,
-} from "../contract/conversation-rename-contract.ts";
-import type { MarkChange, MarksReply } from "../contract/conversation-marks-contract.ts";
-import type { EnvironmentInfo } from "../contract/environment-info-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ModelsReply } from "../contract/model-list-contract.ts";
-import type { QuestionAnswerBody, QuestionReply } from "../contract/question-contract.ts";
+} from "../contract/conversation/conversation-rename-contract.ts";
+import type {
+  MarkChange,
+  MarksReply,
+} from "../contract/conversation/conversation-marks-contract.ts";
+import type { EnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ModelsReply } from "../contract/agent/model-list-contract.ts";
+import type { QuestionAnswerBody, QuestionReply } from "../contract/run/question-contract.ts";
 import type {
   AcceptedReply,
   ErrorReply,
   OkReply,
   SendAgainReply,
   ResolveCommand,
-} from "../contract/reply-contract.ts";
-import type { SearchResults } from "../contract/search-contract.ts";
+} from "../contract/conversation/reply-contract.ts";
+import type { SearchResults } from "../contract/conversation/search-contract.ts";
 import type { AttachmentApi } from "../attachments/attachment-api.ts";
 import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import type { StashApi } from "../composer/stash/stash-api.ts";

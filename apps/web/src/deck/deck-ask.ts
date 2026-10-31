@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import type { ChatAsk } from "../status/chat-ask.ts";
 
 export type DeckAsk = ChatAsk;

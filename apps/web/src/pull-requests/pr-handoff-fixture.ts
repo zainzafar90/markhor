@@ -1,6 +1,6 @@
-import type { PrCheck } from "../contract/pull-request-checks-contract.ts";
-import type { PrComment, PrThread } from "../contract/pull-request-conversation-contract.ts";
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import type { PrCheck } from "../contract/git/pull-request-checks-contract.ts";
+import type { PrComment, PrThread } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
 
 export const PR_URL = "https://github.com/zain/site/pull/7";
 export const HEAD = "a".repeat(40);

@@ -1,8 +1,8 @@
-import type { PrCheck, PrChecks } from "../contract/pull-request-checks-contract.ts";
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
-import type { PrConversation } from "../contract/pull-request-conversation-contract.ts";
-import type { PrListRow } from "../contract/pull-request-list-contract.ts";
-import type { PrFailure, PrSection } from "../contract/pull-request-facts-contract.ts";
+import type { PrCheck, PrChecks } from "../contract/git/pull-request-checks-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrConversation } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrListRow } from "../contract/git/pull-request-list-contract.ts";
+import type { PrFailure, PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { BIG_PR, BIG_TOTAL, filesOf } from "./mock-pr-files.ts";
 import { busyConversation, quietConversation } from "./mock-pr-talk.ts";
 

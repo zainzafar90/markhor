@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import "../styles/rewind.css";
 

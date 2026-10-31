@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 

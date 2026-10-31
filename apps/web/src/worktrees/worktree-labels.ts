@@ -1,4 +1,8 @@
-import type { KeepReason, WorktreeState, WorktreeStatus } from "../contract/worktree-contract.ts";
+import type {
+  KeepReason,
+  WorktreeState,
+  WorktreeStatus,
+} from "../contract/git/worktree-contract.ts";
 
 export const WORKTREE_STATE_LABEL: Record<WorktreeState, string> = {
   active: "Active",

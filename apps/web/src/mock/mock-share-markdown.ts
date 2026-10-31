@@ -1,4 +1,4 @@
-import type { ShareItem } from "../contract/share-contract.ts";
+import type { ShareItem } from "../contract/transfer/share-contract.ts";
 
 function quote(text: string): string {
   return text

@@ -4,7 +4,7 @@ import {
   readModelFavourites,
   type ModelFavourites,
   type SetModelFavourite,
-} from "../contract/model-favourites-contract.ts";
+} from "../contract/agent/model-favourites-contract.ts";
 
 export type FavouritesApi = {
   listFavourites(): Promise<ApiResult<ModelFavourites>>;

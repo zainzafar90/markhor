@@ -5,7 +5,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import { approvalCardView } from "../approvals/approval-card-state.ts";
 import { sendApprovalDecision } from "../approvals/approval-decision.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";

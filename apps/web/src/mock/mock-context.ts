@@ -1,5 +1,5 @@
-import type { ContextFill } from "../contract/context-contract.ts";
-import type { EventBody } from "../contract/event-contract.ts";
+import type { ContextFill } from "../contract/conversation/context-contract.ts";
+import type { EventBody } from "../contract/run/event-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 const MOCK_WINDOW = 200_000;

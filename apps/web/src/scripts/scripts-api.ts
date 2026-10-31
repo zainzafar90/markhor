@@ -9,7 +9,7 @@ import {
   type ScriptRunReply,
   type SetProjectScripts,
   type StartScriptRun,
-} from "../contract/project-script-contract.ts";
+} from "../contract/workspace/project-script-contract.ts";
 
 export type ScriptsApi = {
   getProjectScripts(projectId: string): Promise<ApiResult<ProjectScripts>>;

@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { isRecord } from "../contract/contract-reader.ts";
-import type { PrPart, PrUpdated } from "../contract/pull-request-facts-contract.ts";
+import type { PrPart, PrUpdated } from "../contract/git/pull-request-facts-contract.ts";
 
 const FAMILY = "pr";
 const PROJECT_AT = 3;

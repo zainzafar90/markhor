@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 
-import type { FileText } from "../contract/folder-files-contract.ts";
+import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 import { CodeLines } from "../markdown/code/markdown-code-view.tsx";
 import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 import { highlightLines } from "../markdown/code/markdown-highlight.ts";

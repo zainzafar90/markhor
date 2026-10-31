@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { BaseList } from "../contract/worktree-base-contract.ts";
+import type { BaseList } from "../contract/git/worktree-base-contract.ts";
 import { initialBase } from "../worktrees/new-chat/base-picker-model.ts";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { basesQuery } from "../worktrees/worktree-queries.ts";

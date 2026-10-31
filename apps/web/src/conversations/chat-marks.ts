@@ -1,5 +1,8 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { ConversationMarks, MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type {
+  ConversationMarks,
+  MarkChange,
+} from "../contract/conversation/conversation-marks-contract.ts";
 
 type MarkedChat = Pick<ConversationSummary, "output_seq" | "marks">;
 

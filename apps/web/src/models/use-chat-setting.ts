@@ -2,8 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { PERMISSION_MODES, PLAN_MODES } from "../contract/agent-controls-contract.ts";
-import type { ChatSettings } from "../contract/chat-settings-contract.ts";
+import { PERMISSION_MODES, PLAN_MODES } from "../contract/agent/agent-controls-contract.ts";
+import type { ChatSettings } from "../contract/conversation/chat-settings-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
 import { shownModel, type ModelChange } from "./model-change.ts";
 import type { SettingField } from "./model-saver-list.ts";

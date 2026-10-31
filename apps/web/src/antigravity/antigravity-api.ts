@@ -1,6 +1,6 @@
 import { json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readAntigravity, type AntigravityView } from "../contract/antigravity-contract.ts";
+import { readAntigravity, type AntigravityView } from "../contract/agent/antigravity-contract.ts";
 
 export type AntigravityApi = {
   getAntigravity(): Promise<ApiResult<AntigravityView>>;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { scheduleOutcome } from "./schedule-outcome.ts";
 
 function rejected(error: ErrorCode, status: number, message = "no"): ApiResult<string> {

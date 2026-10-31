@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
 import { MessageCopyButton } from "./message-copy-button.tsx";
 import { MessageMore } from "./message-more.tsx";

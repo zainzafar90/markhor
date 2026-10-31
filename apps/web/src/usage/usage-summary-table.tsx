@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { AgentUsageSummary } from "../contract/usage-summary-contract.ts";
+import type { AgentUsageSummary } from "../contract/agent/usage-summary-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import {
   COUNT_COLUMNS,

@@ -1,5 +1,5 @@
-import type { RestoreFile } from "../contract/checkpoint-contract.ts";
-import type { FilesChoice, RewindPreview } from "../contract/rewind-contract.ts";
+import type { RestoreFile } from "../contract/transfer/checkpoint-contract.ts";
+import type { FilesChoice, RewindPreview } from "../contract/transfer/rewind-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

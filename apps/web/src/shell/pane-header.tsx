@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";

@@ -4,7 +4,7 @@ import type {
   CleanupRemoved,
   CleanupReport,
   CleanupSkipped,
-} from "../../contract/worktree-cleanup-contract.ts";
+} from "../../contract/git/worktree-cleanup-contract.ts";
 
 export const CLEANUP_REASON_LABEL: Record<CleanupReason, string> = {
   merged: "Merged",

@@ -1,7 +1,7 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { readExact, readOptionalUuid, readUuid } from "../contract/contract-reader.ts";
 import { createKeyedRecords } from "../send/keyed-record-store.ts";
-import { readRewindRequest, type RewindRequest } from "../contract/rewind-contract.ts";
+import { readRewindRequest, type RewindRequest } from "../contract/transfer/rewind-contract.ts";
 
 /* what survives a crash between a rewind and its send; one record per operation */
 export type UnsentRecord = {

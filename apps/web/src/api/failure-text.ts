@@ -1,4 +1,4 @@
-import type { ErrorCode, ErrorReply } from "../contract/reply-contract.ts";
+import type { ErrorCode, ErrorReply } from "../contract/conversation/reply-contract.ts";
 
 /* codes whose server message is internal wording; persistence_failed's is not */
 const FIXED: Partial<Record<ErrorCode, string>> = {

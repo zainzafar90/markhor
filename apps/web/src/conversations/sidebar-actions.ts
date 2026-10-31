@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
-import type { ConversationMode } from "../contract/conversation-contract.ts";
-import type { MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
+import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MainView } from "../shell/use-main-view.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";

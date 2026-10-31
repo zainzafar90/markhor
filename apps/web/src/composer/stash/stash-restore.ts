@@ -1,7 +1,7 @@
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { apiValue } from "../../api/api-value.ts";
 import { failureMessage } from "../../api/markhor-api.ts";
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import type { StorageLike } from "../../send/send-record.ts";
 import type { StashApi } from "./stash-api.ts";
 import { restoreStorageKey, storedRestore } from "./stash-restore-storage.ts";

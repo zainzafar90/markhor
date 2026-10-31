@@ -1,6 +1,6 @@
 import { chatPath, json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import {
   readImportStatusReply,
   readSessionImportedReply,
@@ -9,8 +9,8 @@ import {
   type ImportStatusReply,
   type SessionImportedReply,
   type SessionList,
-} from "../contract/session-import-contract.ts";
-import { readTodoListReply, type TodoListReply } from "../contract/todo-contract.ts";
+} from "../contract/transfer/session-import-contract.ts";
+import { readTodoListReply, type TodoListReply } from "../contract/run/todo-contract.ts";
 
 export type ImportApi = {
   listSessions(

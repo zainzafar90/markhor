@@ -1,4 +1,4 @@
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
 import { assemble, branchLine, prLines, readFullPr } from "./pr-handoff-common.ts";
 
 export function buildResolveConflicts(header: PrHeader): string {

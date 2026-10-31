@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { GitProgress } from "../contract/git-action-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { GitProgress } from "../contract/git/git-action-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { gitProgressKey } from "../environments/env-query-keys.ts";
 
 export type ProgressNote = { progress: GitProgress; seq: number; atMs: number };

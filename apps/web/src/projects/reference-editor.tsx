@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { ReferenceDir } from "../contract/project-contract.ts";
+import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import { FolderBrowser } from "./folder-browser.tsx";
 import { hintProblem, MAX_HINT_CHARS, MAX_REFERENCES } from "./project-rules.ts";
 

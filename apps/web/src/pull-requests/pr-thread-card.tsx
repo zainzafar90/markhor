@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { PHONE_MAX_PX } from "../shell/use-shell-width.ts";
-import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
+import type { PrThread } from "../contract/git/pull-request-conversation-contract.ts";
 import { PrAuthorLine, PrBody } from "./pr-comment-view.tsx";
 import { PrThreadActions } from "./pr-thread-actions.tsx";
 

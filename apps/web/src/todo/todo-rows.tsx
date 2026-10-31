@@ -1,6 +1,6 @@
 import { memo, type ReactElement } from "react";
 
-import type { TodoItem, TodoStatus } from "../contract/todo-contract.ts";
+import type { TodoItem, TodoStatus } from "../contract/run/todo-contract.ts";
 import { StatusRing } from "../status/status-ring.tsx";
 import { stepRing } from "./plan-card-model.ts";
 import type { FoldSide, TodoRow } from "./todo-model.ts";

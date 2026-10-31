@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { DotsIcon } from "../art/icon.tsx";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import type { WorktreeDialog } from "./actions/worktree-dialogs.tsx";

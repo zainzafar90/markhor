@@ -1,9 +1,9 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
-import type { CreateConversation } from "../../contract/conversation-contract.ts";
+import type { CreateConversation } from "../../contract/conversation/conversation-contract.ts";
 import type {
   ProjectNewChats,
   SetProjectNewChats,
-} from "../../contract/worktree-settings-contract.ts";
+} from "../../contract/git/worktree-settings-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { liveProject } from "./mock-workspace-state.ts";

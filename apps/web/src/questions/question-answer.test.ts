@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { QuestionAnswerBody, QuestionReply } from "../contract/question-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { QuestionAnswerBody, QuestionReply } from "../contract/run/question-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { sendQuestionAnswer } from "./question-answer.ts";
 

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { TodoItem } from "../contract/todo-contract.ts";
+import type { TodoItem } from "../contract/run/todo-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import { DeckChanges, useDeckChanges } from "./deck-changes.tsx";

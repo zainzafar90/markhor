@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { staleKeys } from "./env-invalidation.ts";
 
 const SAVED: MarkhorEvent = {

@@ -7,8 +7,8 @@ import {
   readBlockPage,
   type Block,
   type BlockPage,
-} from "../contract/block-contract.ts";
-import { readEvent, type MarkhorEvent } from "../contract/event-contract.ts";
+} from "../contract/run/block-contract.ts";
+import { readEvent, type MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 import { fixture, FIXTURES, withoutOrdinal } from "./transcript-fold-fixture.ts";

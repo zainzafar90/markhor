@@ -1,6 +1,6 @@
 import { createContext, use } from "react";
 
-import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
+import type { PrDetail } from "../contract/git/pull-request-detail-contract.ts";
 
 /* what every write form needs; head is the one the user is looking at */
 export type PrScope = {

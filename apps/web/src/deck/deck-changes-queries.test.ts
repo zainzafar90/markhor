@@ -3,8 +3,8 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { deckChangesQuery, latestTurnTotals } from "./deck-changes-queries.ts";
 

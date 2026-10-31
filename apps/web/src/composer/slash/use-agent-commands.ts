@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiValue } from "../../api/api-value.ts";
 import { useAppSession } from "../../app/app-context.tsx";
-import type { AgentCommandsReply } from "../../contract/agent-commands-contract.ts";
+import type { AgentCommandsReply } from "../../contract/agent/agent-commands-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
 import { agentCommandList, type AgentCommandList } from "./agent-command-list.ts";
 

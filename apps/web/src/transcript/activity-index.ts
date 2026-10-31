@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { activityItems, remembered, type ActivityItem } from "./activity-items.ts";
 import type { ActivityBlock } from "./activity-wording.ts";
 import { activityLabel } from "./activity-label.ts";

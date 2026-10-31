@@ -1,7 +1,7 @@
 import { useRef, type ReactElement, type RefObject } from "react";
 
 import { CloseIcon } from "../../art/icon.tsx";
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 import { oldestIfFull, savedAgo, shortPreview } from "./stash-rules.ts";

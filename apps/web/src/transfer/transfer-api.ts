@@ -5,11 +5,11 @@ import {
   type PreviewTransferRequest,
   type StartTransferRequest,
   type TransferView,
-} from "../contract/transfer-contract.ts";
+} from "../contract/transfer/transfer-contract.ts";
 import {
   readTransferPreview,
   type TransferPreview,
-} from "../contract/transfer-preview-contract.ts";
+} from "../contract/transfer/transfer-preview-contract.ts";
 
 /* the hub peers can be slow to answer a dry run */
 const PREVIEW_TIMEOUT_MS = 30_000;

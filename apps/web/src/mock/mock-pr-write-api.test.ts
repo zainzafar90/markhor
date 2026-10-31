@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
+import type { PrDraftBody } from "../contract/git/pull-request-draft-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 
 const PROJECT = "01920000-0000-7000-8000-000000001001";

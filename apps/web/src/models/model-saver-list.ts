@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ChatSettingsReply } from "../contract/chat-settings-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ChatSettingsReply } from "../contract/conversation/chat-settings-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 
 export type SaveFailure = Exclude<ApiResult<ChatSettingsReply>, { kind: "ok" }>;
 

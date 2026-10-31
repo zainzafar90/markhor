@@ -4,7 +4,7 @@ import {
   readProjectAgentToolsReply,
   type ProjectAgentTools,
   type ProjectAgentToolsReply,
-} from "../contract/agent-tools-contract.ts";
+} from "../contract/agent/agent-tools-contract.ts";
 
 export type AgentToolsApi = {
   getAgentTools(projectId: string): Promise<ApiResult<ProjectAgentToolsReply>>;

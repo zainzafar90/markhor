@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import type { BrowsePage } from "../contract/browse-contract.ts";
+import type { BrowsePage } from "../contract/workspace/browse-contract.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 

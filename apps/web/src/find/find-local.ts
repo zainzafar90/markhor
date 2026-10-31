@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
 import { countMatches, isBroad } from "./find-match.ts";
 

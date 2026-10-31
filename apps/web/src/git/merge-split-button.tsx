@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
-import type { MergeMethod } from "../contract/git-action-contract.ts";
+import type { MergeMethod } from "../contract/git/git-action-contract.ts";
 import { gitMergeOptionsQuery } from "./git-queries.ts";
 import { mergeLabel, shownMethod } from "./merge-method.ts";
 

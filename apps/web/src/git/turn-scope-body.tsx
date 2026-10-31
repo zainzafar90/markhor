@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { TurnSummary, TurnUntil } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary, TurnUntil } from "../contract/git/turn-diff-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { useDiffChat } from "./diff-chat-context.ts";
 import type { ChatSpan } from "./diff-scope.ts";

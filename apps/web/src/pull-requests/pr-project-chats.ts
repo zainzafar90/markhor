@@ -1,4 +1,4 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 
 type ProjectChat = Pick<
   ConversationSummary,

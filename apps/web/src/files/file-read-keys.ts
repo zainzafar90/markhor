@@ -1,4 +1,4 @@
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
 
 const textFamily = chatKey("file");

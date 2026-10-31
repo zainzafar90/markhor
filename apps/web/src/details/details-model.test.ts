@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { DiffFile } from "../contract/git-contract.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
 import { splitPath, todoRingStatus, topChanges } from "./details-model.ts";
 
 function file(path: string, additions: number | null, deletions: number | null): DiffFile {

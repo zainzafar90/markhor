@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
+import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
 import { EMPTY_INPUT } from "./project-search-queries.ts";
 import {
   flatHits,

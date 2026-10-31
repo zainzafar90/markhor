@@ -1,6 +1,6 @@
 import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
-import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
-import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
+import type { ChatGroupReply } from "../contract/conversation/chat-group-contract.ts";
+import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import type { Failure } from "../errors/workspace-error-copy.ts";
 import type { ChatGroupApi } from "./chat-group-api.ts";
 

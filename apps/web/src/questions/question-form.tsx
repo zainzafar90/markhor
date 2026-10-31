@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactElement } from "react";
 
-import type { AgentQuestion, QuestionAnswerBody } from "../contract/question-contract.ts";
+import type { AgentQuestion, QuestionAnswerBody } from "../contract/run/question-contract.ts";
 import type { QuestionCardView } from "./question-card-state.ts";
 import {
   answerBody,

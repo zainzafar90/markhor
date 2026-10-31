@@ -1,4 +1,4 @@
-import type { CompactionCounts, ContextFill } from "../contract/context-contract.ts";
+import type { CompactionCounts, ContextFill } from "../contract/conversation/context-contract.ts";
 
 export type ContextLevel = "ok" | "high" | "full";
 

@@ -1,6 +1,6 @@
 import { statusFacts } from "../agents/agent-card-model.ts";
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { AcpEntry } from "./onboarding-acp-model.ts";
 import { NO_AGENT_REASON } from "./onboarding-copy.ts";

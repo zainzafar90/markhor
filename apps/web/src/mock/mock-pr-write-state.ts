@@ -1,11 +1,11 @@
-import type { PrState } from "../contract/git-status-contract.ts";
+import type { PrState } from "../contract/git/git-status-contract.ts";
 import type {
   PrComment,
   PrConversation,
   PrReview,
   PrThread,
-} from "../contract/pull-request-conversation-contract.ts";
-import type { PrDraft } from "../contract/pull-request-draft-contract.ts";
+} from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrDraft } from "../contract/git/pull-request-draft-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { Scene } from "./mock-pr-scenes.ts";
 

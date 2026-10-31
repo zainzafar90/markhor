@@ -1,6 +1,6 @@
-import type { ConversationMode } from "../contract/conversation-contract.ts";
-import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation/conversation-created-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
 import { describeFailure, type MarkhorApi } from "../api/markhor-api.ts";
 

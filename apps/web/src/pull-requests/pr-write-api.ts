@@ -5,12 +5,12 @@ import {
   type PrDraftBody,
   type PrDraftKind,
   type PrDraftList,
-} from "../contract/pull-request-draft-contract.ts";
+} from "../contract/git/pull-request-draft-contract.ts";
 import {
   readPrWriteReply,
   type PrWriteReply,
   type PrWriteRequest,
-} from "../contract/pull-request-write-contract.ts";
+} from "../contract/git/pull-request-write-contract.ts";
 
 /* a review is one host call with a 30 s step */
 const WRITE_MS = 40_000;

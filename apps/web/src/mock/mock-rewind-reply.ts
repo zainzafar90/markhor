@@ -1,4 +1,4 @@
-import type { RewindState } from "../contract/rewind-reply-contract.ts";
+import type { RewindState } from "../contract/transfer/rewind-reply-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
 export type MockRewind = {

@@ -1,5 +1,5 @@
-import type { ErrorCode } from "../contract/reply-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { mockAccountViews } from "./mock-accounts.ts";
 import type { MockJournal } from "./mock-journal.ts";
 

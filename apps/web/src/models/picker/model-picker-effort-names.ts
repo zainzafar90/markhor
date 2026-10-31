@@ -1,4 +1,4 @@
-import { DEFAULT_EFFORT } from "../../contract/agent-controls-contract.ts";
+import { DEFAULT_EFFORT } from "../../contract/agent/agent-controls-contract.ts";
 
 const NAMES: Record<string, string> = { xhigh: "Extra High" };
 

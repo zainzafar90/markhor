@@ -2,8 +2,8 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
-import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { TodoItem, TodoListReply } from "../contract/run/todo-contract.ts";
 import { todosKey } from "../environments/env-query-keys.ts";
 import { newerTodos } from "./todo-model.ts";
 

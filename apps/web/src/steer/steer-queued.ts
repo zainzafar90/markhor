@@ -1,6 +1,6 @@
 import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
-import type { SteerQueued } from "../contract/queue-edit-contract.ts";
-import type { OkReply } from "../contract/reply-contract.ts";
+import type { SteerQueued } from "../contract/run/queue-edit-contract.ts";
+import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
 import { retrySteer, type RetryDeps } from "./steer-submit.ts";
 

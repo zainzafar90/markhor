@@ -2,9 +2,9 @@ import { useDeferredValue, useMemo, useRef, useState, type ReactElement } from "
 
 import { BackIcon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
-import type { ReferenceDir } from "../contract/project-contract.ts";
+import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";

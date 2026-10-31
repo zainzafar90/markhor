@@ -1,6 +1,6 @@
-import type { PrState } from "../contract/git-status-contract.ts";
-import type { PrCheck } from "../contract/pull-request-checks-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { PrState } from "../contract/git/git-status-contract.ts";
+import type { PrCheck } from "../contract/git/pull-request-checks-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 
 export type ManageAction = "ready" | "draft" | "close" | "reopen";
 

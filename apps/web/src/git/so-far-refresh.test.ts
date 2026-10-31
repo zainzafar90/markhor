@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { createSoFarRefresher } from "./so-far-refresh.ts";
 
 function toolResult(

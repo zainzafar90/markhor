@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
-import type { PrFile, PrFiles } from "../contract/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/pull-request-facts-contract.ts";
+import type { PrThread } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrFile, PrFiles } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { prPatchesKey } from "../environments/env-query-keys.ts";
 import { DiffFileList } from "../git/diff-file-list.tsx";
 import { openAtFirstCounts } from "../git/diff-summary.ts";

@@ -1,4 +1,4 @@
-import type { ChatUsageReply } from "../contract/usage-summary-contract.ts";
+import type { ChatUsageReply } from "../contract/agent/usage-summary-contract.ts";
 import { refreshLine, type RefreshLine, type RefreshState } from "./usage-refresh-model.ts";
 import { chatUsageCell, type Cell } from "./usage-summary-model.ts";
 

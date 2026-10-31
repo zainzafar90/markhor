@@ -1,7 +1,7 @@
-import type { AccountView } from "../contract/account-contract.ts";
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import type { AgentRef, PendingSwitch } from "../contract/handoff-contract.ts";
-import type { HandoffPreview } from "../contract/handoff-preview-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import type { AgentRef, PendingSwitch } from "../contract/transfer/handoff-contract.ts";
+import type { HandoffPreview } from "../contract/transfer/handoff-preview-contract.ts";
 import { accountName } from "./handoff-agent-label.ts";
 import { formatTokens } from "./handoff-format.ts";
 

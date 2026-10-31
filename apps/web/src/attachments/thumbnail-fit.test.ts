@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MAX_THUMBNAIL_BYTES } from "../contract/attachment-contract.ts";
+import { MAX_THUMBNAIL_BYTES } from "../contract/workspace/attachment-contract.ts";
 import { fitThumbnail, thumbnailSize } from "./thumbnail-fit.ts";
 
 test("thumbnails keep the aspect ratio with the longest side at most 320 px", () => {

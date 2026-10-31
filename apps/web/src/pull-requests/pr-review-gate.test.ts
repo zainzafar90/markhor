@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
-import type { PrLineComment } from "../contract/pull-request-write-contract.ts";
+import type { PrDraftBody } from "../contract/git/pull-request-draft-contract.ts";
+import type { PrLineComment } from "../contract/git/pull-request-write-contract.ts";
 import { emptyDraft } from "./pr-draft-model.ts";
 import { gateReason, movedComments, reviewWrite } from "./pr-review-gate.ts";
 

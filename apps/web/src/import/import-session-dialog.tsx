@@ -1,9 +1,9 @@
 import { useId, useState, useSyncExternalStore, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import type { SessionRow } from "../contract/session-import-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
+import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";

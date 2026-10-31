@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
+import type { BaseCandidate, BaseList } from "../../contract/git/worktree-base-contract.ts";
 import { baseNote, baseSections, initialBase } from "./base-picker-model.ts";
 
 function base(name: string, kind: "local" | "remote", flags: Partial<BaseCandidate> = {}) {

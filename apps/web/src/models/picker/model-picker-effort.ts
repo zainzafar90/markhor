@@ -1,4 +1,4 @@
-import { DEFAULT_EFFORT } from "../../contract/agent-controls-contract.ts";
+import { DEFAULT_EFFORT } from "../../contract/agent/agent-controls-contract.ts";
 import { effortOptions, type EffortChoices } from "../../controls/effort-choices.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 

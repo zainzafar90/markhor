@@ -2,21 +2,24 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readApprovalDecision, readApprovalReply } from "./approval-contract.ts";
-import { readBlock, readBlockPage } from "./block-contract.ts";
-import { readSubmitCommand } from "./command-contract.ts";
+import { readApprovalDecision, readApprovalReply } from "./run/approval-contract.ts";
+import { readBlock, readBlockPage } from "./run/block-contract.ts";
+import { readSubmitCommand } from "./run/command-contract.ts";
 import { KIT_READERS, OPTIONAL_FIELDS } from "./contract-fixture-kit.ts";
 import { mutations } from "./contract-fixture-mutations.ts";
 import { isRecord, parseWith } from "./contract-reader.ts";
-import { readConversationList, readCreateConversation } from "./conversation-contract.ts";
-import { readConversationCreatedReply } from "./conversation-created-contract.ts";
+import {
+  readConversationList,
+  readCreateConversation,
+} from "./conversation/conversation-contract.ts";
+import { readConversationCreatedReply } from "./conversation/conversation-created-contract.ts";
 import {
   readConversationRenamedReply,
   readRenameConversation,
-} from "./conversation-rename-contract.ts";
-import { readEvent } from "./event-contract.ts";
-import { readResyncRequired } from "./resync-contract.ts";
-import { readFingerprintVector } from "./fingerprint-contract.ts";
+} from "./conversation/conversation-rename-contract.ts";
+import { readEvent } from "./run/event-contract.ts";
+import { readResyncRequired } from "./conversation/resync-contract.ts";
+import { readFingerprintVector } from "./run/fingerprint-contract.ts";
 import {
   readAcceptedReply,
   readErrorReply,
@@ -24,11 +27,11 @@ import {
   readOkReply,
   readSendAgainReply,
   readResolveCommand,
-} from "./reply-contract.ts";
-import { readEnvironmentInfo } from "./environment-info-contract.ts";
-import { readQuestionAnswerBody, readQuestionReply } from "./question-contract.ts";
-import { readSearchResults } from "./search-contract.ts";
-import { TRANSFER_SERVER_ONLY } from "./transfer-fixture-kit.ts";
+} from "./conversation/reply-contract.ts";
+import { readEnvironmentInfo } from "./workspace/environment-info-contract.ts";
+import { readQuestionAnswerBody, readQuestionReply } from "./run/question-contract.ts";
+import { readSearchResults } from "./conversation/search-contract.ts";
+import { TRANSFER_SERVER_ONLY } from "./transfer/transfer-fixture-kit.ts";
 
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

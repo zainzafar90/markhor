@@ -1,5 +1,9 @@
-import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
-import type { PrLineComment, PrVerdict, PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrDraftBody } from "../contract/git/pull-request-draft-contract.ts";
+import type {
+  PrLineComment,
+  PrVerdict,
+  PrWrite,
+} from "../contract/git/pull-request-write-contract.ts";
 
 export const VERDICT_LABELS: Record<PrVerdict, string> = {
   comment: "Comment",

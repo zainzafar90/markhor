@@ -4,7 +4,7 @@ import {
   readWarmChatsReply,
   type WarmChatsReply,
   type WarmChatsSettings,
-} from "../contract/warm-chats-contract.ts";
+} from "../contract/conversation/warm-chats-contract.ts";
 
 const WARM_PATH = "/v1/settings/warm-chats";
 

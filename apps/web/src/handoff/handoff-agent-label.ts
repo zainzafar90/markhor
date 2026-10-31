@@ -1,7 +1,7 @@
 import { accountLabel } from "../accounts/accounts-model.ts";
-import type { AccountView } from "../contract/account-contract.ts";
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { acpKey, HARNESS_LABEL, optionLabel } from "../harness/harness-choice.ts";
 
 const SHORT_LABEL: Record<Harness, string> = { ...HARNESS_LABEL, claude: "Claude" };

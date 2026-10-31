@@ -4,7 +4,7 @@ import type {
   GitBranchList,
   GitStatusReply,
   PrState,
-} from "../../contract/git-status-contract.ts";
+} from "../../contract/git/git-status-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok } from "../mock-reply.ts";
 import { gitTarget, type GitTarget } from "./mock-git.ts";

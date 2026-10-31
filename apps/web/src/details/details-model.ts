@@ -1,6 +1,6 @@
-import type { DiffFile } from "../contract/git-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { TodoStatus } from "../contract/todo-contract.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { TodoStatus } from "../contract/run/todo-contract.ts";
 import { isUnread } from "../conversations/chat-marks.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import { chatStatus } from "../status/chat-status.ts";

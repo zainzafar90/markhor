@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { describeFailure } from "./markhor-api.ts";
 
 function rejected(error: ErrorCode, message: string): Parameters<typeof describeFailure>[0] {

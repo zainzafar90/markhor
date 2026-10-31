@@ -1,6 +1,6 @@
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
-import type { TurnGroup } from "../contract/timeline-contract.ts";
+import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import { CLOSED, type FindStore, type FindView } from "../find/find-types.ts";
 import { groupAt, hitGroups } from "./timeline-groups.ts";
 

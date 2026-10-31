@@ -11,8 +11,8 @@ import {
   type PreviewSlots,
   type PreviewTicket,
   type PreviewTicketRequest,
-} from "../contract/preview-contract.ts";
-import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
+} from "../contract/workspace/preview-contract.ts";
+import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 
 export type PreviewApi = {
   listPreviewServers(conversationId: string): Promise<ApiResult<PreviewServers>>;

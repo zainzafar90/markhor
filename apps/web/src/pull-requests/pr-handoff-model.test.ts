@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
-import type { PrConversation } from "../contract/pull-request-conversation-contract.ts";
-import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
+import type { PrChecks } from "../contract/git/pull-request-checks-contract.ts";
+import type { PrConversation } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrDetail } from "../contract/git/pull-request-detail-contract.ts";
 import { check, comment, header, HEAD, thread } from "./pr-handoff-fixture.ts";
 import { handoffOffers, signedOutNote } from "./pr-handoff-model.ts";
 

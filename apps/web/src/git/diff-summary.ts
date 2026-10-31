@@ -1,4 +1,4 @@
-import type { DiffFile, DiffPatch, DiffReply } from "../contract/git-contract.ts";
+import type { DiffFile, DiffPatch, DiffReply } from "../contract/git/git-contract.ts";
 
 /* mirrors markhor_contract::git caps */
 export const DIFF_FILE_PATCH_CAP_BYTES = 256 * 1024;

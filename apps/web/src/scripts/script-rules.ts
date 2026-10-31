@@ -1,4 +1,4 @@
-import type { ProjectScript } from "../contract/project-script-contract.ts";
+import type { ProjectScript } from "../contract/workspace/project-script-contract.ts";
 
 /* mirrors the server; the server still decides */
 export const MAX_SCRIPTS = 20;

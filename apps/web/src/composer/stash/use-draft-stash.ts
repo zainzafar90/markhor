@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { failureMessage, type ApiResult } from "../../api/markhor-api.ts";
 import { useAppSession } from "../../app/app-context.tsx";
-import type { StashList, StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashList, StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
 import { oldestIfFull, shortPreview, stashRefusal } from "./stash-rules.ts";
 import { useStashRestore } from "./use-stash-restore.ts";

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 
 export const FIXTURES: URL = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

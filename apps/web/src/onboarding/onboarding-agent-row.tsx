@@ -5,7 +5,7 @@ import { signInPlan, type TerminalAnswer } from "../agents/agent-card-model.ts";
 import { useAgentTerminal, type TerminalLine } from "../agents/use-agent-terminal.ts";
 import { useAgentUpdate } from "../agents/use-agent-update.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { StatusRing } from "../status/status-ring.tsx";

@@ -1,4 +1,4 @@
-import type { AttachmentKind, AttachmentRef } from "../contract/attachment-contract.ts";
+import type { AttachmentKind, AttachmentRef } from "../contract/workspace/attachment-contract.ts";
 import type { Prepared } from "./attachment-prepare.ts";
 
 export type TileState =

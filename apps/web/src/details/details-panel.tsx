@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { SessionDetails } from "../git/session-details.tsx";
 import { ShipBar } from "../git/ship-bar.tsx";

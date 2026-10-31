@@ -1,4 +1,4 @@
-import type { ChatGroupView } from "../contract/chat-group-contract.ts";
+import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup, SectionRows, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
 

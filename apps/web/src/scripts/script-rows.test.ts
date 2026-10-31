@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ScriptRun } from "../contract/project-script-contract.ts";
+import type { ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { scriptRows } from "./script-rows.ts";
 
 const run: ScriptRun = {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { SETUP_SCRIPT, type ScriptRun } from "../contract/project-script-contract.ts";
+import { SETUP_SCRIPT, type ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { scriptRunsQuery } from "./script-queries.ts";
 
 /* a setup script that ended badly; success and running stay quiet */

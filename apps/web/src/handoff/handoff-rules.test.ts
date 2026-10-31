@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PendingSwitch } from "../contract/handoff-contract.ts";
-import type { HandoffPreview } from "../contract/handoff-preview-contract.ts";
+import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
+import type { HandoffPreview } from "../contract/transfer/handoff-preview-contract.ts";
 import { chipRefusal, chipView, type ChipPreview } from "./handoff-chip-view.ts";
 import { WAIT_FOR_TURN, switchBlockedReason } from "./handoff-pick-reason.ts";
 import { switchItems, type AgentChoice, type PickTarget } from "./handoff-picker-items.ts";

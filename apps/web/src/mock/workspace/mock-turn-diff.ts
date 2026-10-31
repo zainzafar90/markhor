@@ -1,5 +1,5 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
-import type { DiffFile } from "../../contract/git-contract.ts";
+import type { DiffFile } from "../../contract/git/git-contract.ts";
 import type {
   HeadMove,
   TurnDiffReply,
@@ -7,7 +7,7 @@ import type {
   TurnState,
   TurnSummary,
   TurnUntil,
-} from "../../contract/turn-diff-contract.ts";
+} from "../../contract/git/turn-diff-contract.ts";
 import { diffTotals } from "../../git/diff-summary.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

@@ -1,4 +1,4 @@
-import type { DiffFile } from "../contract/git-contract.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
 
 /* T3's single button; no remote means a new repo */
 export function publishLabel(hasRemote: boolean): string {

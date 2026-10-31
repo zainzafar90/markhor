@@ -1,4 +1,4 @@
-import type { TurnState, TurnSummary, TurnUntil } from "../contract/turn-diff-contract.ts";
+import type { TurnState, TurnSummary, TurnUntil } from "../contract/git/turn-diff-contract.ts";
 
 /* where a turn diff stops; "same" follows the turn: its end, or now while it runs */
 export type Through = { kind: "same" } | { kind: "run"; runId: string } | { kind: "now" };

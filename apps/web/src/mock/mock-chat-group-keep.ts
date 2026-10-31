@@ -1,6 +1,9 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { DiscardedGroupChat, KeepGroupReply } from "../contract/chat-group-contract.ts";
-import type { KeepGroupChat } from "../contract/chat-group-request-contract.ts";
+import type {
+  DiscardedGroupChat,
+  KeepGroupReply,
+} from "../contract/conversation/chat-group-contract.ts";
+import type { KeepGroupChat } from "../contract/conversation/chat-group-request-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { groupStateOf, type MockGroup } from "./mock-chat-group-state.ts";
 import { ok, rejection } from "./mock-reply.ts";

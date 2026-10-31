@@ -1,4 +1,4 @@
-import { MAX_FILE_BYTES } from "../contract/attachment-contract.ts";
+import { MAX_FILE_BYTES } from "../contract/workspace/attachment-contract.ts";
 import { classifyFile, imageOnlyName } from "./attachment-kind.ts";
 
 /* longer pastes become a file; measured, not tuned */

@@ -1,7 +1,7 @@
-import type { Block, BlockBody } from "../contract/block-contract.ts";
-import { userBlockId } from "../contract/block-ids.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { Block, BlockBody } from "../contract/run/block-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";

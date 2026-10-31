@@ -1,8 +1,8 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import type { PreviewTransferRequest } from "../contract/transfer-contract.ts";
-import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type { PreviewTransferRequest } from "../contract/transfer/transfer-contract.ts";
+import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import type { TransferApi } from "./transfer-api.ts";
 import { failureText } from "./transfer-start-outcome.ts";
 

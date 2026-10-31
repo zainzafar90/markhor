@@ -1,4 +1,4 @@
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { formatInstant } from "./schedule-describe.ts";
 
 export const WAITING_FOR_OK = "waiting for your OK";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentLimits } from "../contract/usage-limits-contract.ts";
+import type { AgentLimits } from "../contract/agent/usage-limits-contract.ts";
 import { islandView, resetShort, updatedText } from "./usage-island-model.ts";
 
 const NOW = Date.parse("2026-10-29T12:00:00Z");

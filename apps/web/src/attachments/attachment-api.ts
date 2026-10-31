@@ -4,8 +4,8 @@ import {
   readAttachmentStatus,
   type AttachmentStatus,
   type NewAttachment,
-} from "../contract/attachment-contract.ts";
-import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
+} from "../contract/workspace/attachment-contract.ts";
+import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import type { TileState } from "./attachment-tile.ts";
 
 export type AttachmentBytes = "content" | "thumbnail";

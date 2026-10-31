@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { EventBody, MarkhorEvent } from "../contract/event-contract.ts";
-import { readWarmChatsReply } from "../contract/warm-chats-contract.ts";
+import type { EventBody, MarkhorEvent } from "../contract/run/event-contract.ts";
+import { readWarmChatsReply } from "../contract/conversation/warm-chats-contract.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { mockWarmIds } from "../mock/mock-warm.ts";
 import { asWarmChoice, settingsFor, warmChoice } from "./warm-choice.ts";

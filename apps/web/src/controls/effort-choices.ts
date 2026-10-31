@@ -1,5 +1,5 @@
-import { DEFAULT_EFFORT } from "../contract/agent-controls-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import { DEFAULT_EFFORT } from "../contract/agent/agent-controls-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { DEFAULT_MODEL, type ModelList } from "../models/model-choices.ts";
 import { AGENT_SUPPORT } from "./agent-controls.ts";
 

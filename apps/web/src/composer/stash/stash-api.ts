@@ -8,7 +8,7 @@ import {
   type StashList,
   type StashSaved,
   type StashTaken,
-} from "../../contract/draft-stash-contract.ts";
+} from "../../contract/conversation/draft-stash-contract.ts";
 
 export type StashApi = {
   listStash(): Promise<ApiResult<StashList>>;

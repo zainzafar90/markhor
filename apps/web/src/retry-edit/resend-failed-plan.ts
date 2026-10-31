@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import { userBlockId } from "../contract/block-ids.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
 import { retryFailedId } from "./resend-retry-id.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;

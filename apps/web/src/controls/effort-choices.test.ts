@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ModelInfo } from "../contract/model-list-contract.ts";
+import type { ModelInfo } from "../contract/agent/model-list-contract.ts";
 import type { ModelList } from "../models/model-choices.ts";
 import { AGENT_SUPPORT } from "./agent-controls.ts";
 import { effortChoices, effortOptions } from "./effort-choices.ts";

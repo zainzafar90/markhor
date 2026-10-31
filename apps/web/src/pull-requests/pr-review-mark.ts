@@ -1,4 +1,4 @@
-import type { PrLineComment } from "../contract/pull-request-write-contract.ts";
+import type { PrLineComment } from "../contract/git/pull-request-write-contract.ts";
 import type { PatchLine } from "../git/diff-patch.ts";
 
 /* left comments sit on deleted lines; right ones on added and context lines */

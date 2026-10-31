@@ -1,7 +1,7 @@
 import { use, useMemo, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { FileText, RootId } from "../contract/folder-files-contract.ts";
+import type { FileText, RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { FileRef } from "../file-links/file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "../file-links/file-links-context.ts";
 import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";

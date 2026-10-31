@@ -5,7 +5,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
-import type { ScriptRun, ScriptRunReply } from "../contract/project-script-contract.ts";
+import type { ScriptRun, ScriptRunReply } from "../contract/workspace/project-script-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { launchError, setLaunchError, subscribeLaunchErrors } from "./script-launch-errors.ts";
 import { scriptRunsKey, withRun } from "./script-queries.ts";

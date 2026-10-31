@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { AgentUpdateView } from "../contract/agent-cli-contract.ts";
+import type { AgentUpdateView } from "../contract/agent/agent-cli-contract.ts";
 import { updateLine } from "./agent-card-model.ts";
 
 export function AgentUpdatePanel(props: { update: AgentUpdateView }): ReactElement {

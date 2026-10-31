@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { formatBytes } from "../attachments/attachment-limits.ts";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import type { LoadedImage } from "./file-image-loaded.ts";
 import { fileImageQuery } from "./files-queries.ts";
 import { useImageSource } from "./use-image-source.ts";

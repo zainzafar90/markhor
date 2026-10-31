@@ -1,6 +1,12 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ChatGroupReply, GroupMemberView } from "../contract/chat-group-contract.ts";
-import type { CreateChatGroup, GroupTarget } from "../contract/chat-group-request-contract.ts";
+import type {
+  ChatGroupReply,
+  GroupMemberView,
+} from "../contract/conversation/chat-group-contract.ts";
+import type {
+  CreateChatGroup,
+  GroupTarget,
+} from "../contract/conversation/chat-group-request-contract.ts";
 import { shareMockUploads } from "./mock-chat-group-share.ts";
 import { groupReply, type MockGroup, type MockGroupState } from "./mock-chat-group-state.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";

@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { machineSelectChoices } from "../environments/machine-select-choices.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";

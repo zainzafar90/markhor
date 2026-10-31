@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ScheduleRunView } from "../contract/schedule-run-contract.ts";
+import type { ScheduleRunView } from "../contract/schedule/schedule-run-contract.ts";
 import { runChip, targetText } from "./schedule-run-text.ts";
 
 function run(patch: Partial<ScheduleRunView>): ScheduleRunView {

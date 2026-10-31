@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { TerminalAccess, TerminalInfo } from "../contract/terminal-contract.ts";
+import type { TerminalAccess, TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import { GONE_END, openRefusal } from "./terminal-copy.ts";
 import {
   terminalAccessKey,

@@ -3,7 +3,7 @@ import { useCallback } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { offerFor, resumeView, type ResumeView } from "./schedule-resume-model.ts";
 import {
   invalidateSchedule,

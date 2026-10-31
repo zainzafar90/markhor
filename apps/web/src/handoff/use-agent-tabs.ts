@@ -1,4 +1,4 @@
-import type { AgentRef } from "../contract/handoff-contract.ts";
+import type { AgentRef } from "../contract/transfer/handoff-contract.ts";
 import { agentTabs, type AgentTab } from "./handoff-agent-tabs.ts";
 import { modeBlockReason } from "./handoff-mode-block.ts";
 import { useAgentChoices } from "./use-agent-choices.ts";

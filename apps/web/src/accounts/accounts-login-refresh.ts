@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { TerminalInfo } from "../contract/terminal-contract.ts";
+import type { TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import { terminalListKey } from "../terminal/terminal-queries.ts";
 

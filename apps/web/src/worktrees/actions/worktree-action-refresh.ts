@@ -1,8 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { ConversationSummary } from "../../contract/conversation-contract.ts";
-import type { WorktreeList } from "../../contract/worktree-contract.ts";
-import type { CleanupReport } from "../../contract/worktree-cleanup-contract.ts";
+import type { ConversationSummary } from "../../contract/conversation/conversation-contract.ts";
+import type { WorktreeList } from "../../contract/git/worktree-contract.ts";
+import type { CleanupReport } from "../../contract/git/worktree-cleanup-contract.ts";
 import { conversationsKey, familyKey } from "../../environments/env-query-keys.ts";
 
 export type ActionRefresh = {

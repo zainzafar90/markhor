@@ -2,8 +2,8 @@ import { useId, useState, type ReactElement } from "react";
 
 import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
-import type { ForceRemove } from "../../contract/worktree-edit-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
+import type { ForceRemove } from "../../contract/git/worktree-edit-contract.ts";
 import { ModalDialog } from "../../shell/modal-dialog.tsx";
 import { forceRemoveBody } from "./worktree-typed-confirm.ts";
 import { useWorktreeAction } from "./use-worktree-action.ts";

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
-import type { TerminalInfo } from "../contract/terminal-contract.ts";
+import type { TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 import { terminalListKey } from "../terminal/terminal-queries.ts";
 import { watchAccountLogin } from "./accounts-login-refresh.ts";
 

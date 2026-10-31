@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
-import { MAX_ENABLED_TASKS } from "../contract/schedule-task-contract.ts";
+import { MAX_ENABLED_TASKS } from "../contract/schedule/schedule-task-contract.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
 import { ScheduleEditor } from "./schedule-editor.tsx";
 import { scheduleListQuery } from "./schedule-queries.ts";

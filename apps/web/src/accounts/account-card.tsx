@@ -2,7 +2,7 @@ import { useId, useState, type ReactElement } from "react";
 
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AccountView } from "../contract/account-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountSignInPlan, chatsLine, signInLabel, signInTone } from "./accounts-model.ts";
 import { useAccountCard } from "./use-account-card.ts";

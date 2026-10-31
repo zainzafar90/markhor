@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type ReactElement } from "react";
 
 import { BranchIcon, CaretIcon } from "../../art/icon.tsx";
-import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
+import type { BaseCandidate, BaseList } from "../../contract/git/worktree-base-contract.ts";
 import { arrowFocus } from "./base-picker-keys.ts";
 import { baseNote, baseSections } from "./base-picker-model.ts";
 import "./worktree-new-chat.css";

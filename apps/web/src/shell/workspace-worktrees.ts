@@ -1,4 +1,4 @@
-import type { WorktreeList, WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeList, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 
 export type WorktreeLookup = (envKey: string, worktreeId: string) => WorktreeStatus | null;
 

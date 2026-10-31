@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { BranchIcon } from "../art/icon.tsx";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { baseName } from "../projects/project-rules.ts";
 import { worktreeBadge, type WorktreeBadge } from "./worktree-badge.ts";

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentCliView } from "../contract/agent-cli-contract.ts";
-import type { AntigravityView } from "../contract/antigravity-contract.ts";
+import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
+import type { AntigravityView } from "../contract/agent/antigravity-contract.ts";
 import { acpEntries, antigravityLamp, plainAcp } from "./onboarding-acp-model.ts";
 import { agentsLine, foundCount, type Machine } from "./onboarding-agents-model.ts";
 

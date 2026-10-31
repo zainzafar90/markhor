@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 
 import { createHttpCall, json } from "../api/http-call.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
-import { readPeerList } from "../contract/hub-contract.ts";
+import { readPeerList } from "../contract/conversation/hub-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { hubPeerSpec, type EnvironmentSpec } from "./environment-spec.ts";
 import { HUB_PEERS_KEY } from "./hub-peers-key.ts";

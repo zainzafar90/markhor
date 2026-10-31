@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { MarkChange } from "../contract/conversation/conversation-marks-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { snoozeUntil, type SnoozePreset } from "./chat-marks.ts";
 import { ConversationRow } from "./conversation-row.tsx";

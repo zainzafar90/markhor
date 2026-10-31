@@ -3,9 +3,9 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { apiValue } from "../api/api-value.ts";
 import { useAccounts } from "../accounts/use-accounts.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { handoffKey } from "../environments/env-query-keys.ts";
-import type { HandoffPreview } from "../contract/handoff-preview-contract.ts";
+import type { HandoffPreview } from "../contract/transfer/handoff-preview-contract.ts";
 import { chipView, type ChipPreview, type ChipView } from "./handoff-chip-view.ts";
 
 export type HandoffChipState = {

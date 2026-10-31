@@ -4,9 +4,9 @@ import {
   type Tone,
   type TerminalAnswer,
 } from "../agents/agent-card-model.ts";
-import type { SignInState } from "../contract/agent-cli-contract.ts";
-import type { AccountView, FoundFolder } from "../contract/account-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { SignInState } from "../contract/agent/agent-cli-contract.ts";
+import type { AccountView, FoundFolder } from "../contract/agent/account-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 export function signInLabel(account: AccountView): string {
   switch (account.sign_in) {

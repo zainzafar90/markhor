@@ -1,14 +1,14 @@
 import { json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readChecks, type PrChecks } from "../contract/pull-request-checks-contract.ts";
+import { readChecks, type PrChecks } from "../contract/git/pull-request-checks-contract.ts";
 import {
   readPrDetail,
   readPrPatchReply,
   type PrDetail,
   type PrPatchReply,
-} from "../contract/pull-request-detail-contract.ts";
-import { readSection, type PrSection } from "../contract/pull-request-facts-contract.ts";
-import { readPrList, type PrList } from "../contract/pull-request-list-contract.ts";
+} from "../contract/git/pull-request-detail-contract.ts";
+import { readSection, type PrSection } from "../contract/git/pull-request-facts-contract.ts";
+import { readPrList, type PrList } from "../contract/git/pull-request-list-contract.ts";
 
 const DETAIL_MS = 25_000;
 

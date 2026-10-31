@@ -1,4 +1,4 @@
-import type { AgentCommand } from "../../contract/agent-commands-contract.ts";
+import type { AgentCommand } from "../../contract/agent/agent-commands-contract.ts";
 import { fieldMatch } from "../../palette/palette-rank.ts";
 
 export type MarkhorCommandId = "model" | "stash";

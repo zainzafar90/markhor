@@ -1,4 +1,4 @@
-import type { TerminalInputReply } from "../contract/terminal-contract.ts";
+import type { TerminalInputReply } from "../contract/workspace/terminal-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 
 export const MAX_WRITE_BYTES = 64 * 1024;

@@ -1,0 +1,102 @@
+import { readExact, readUuid } from "../contract-reader.ts";
+import { readGitProgress, type GitProgress } from "../git/git-action-contract.ts";
+import { readFolderChanged, type FolderChanged } from "../git/worktree-edit-contract.ts";
+import { readProjectFacts, type ProjectFacts } from "./project-contract.ts";
+import {
+  WORKTREE_STATES,
+  readWorktreeFacts,
+  type WorktreeFacts,
+  type WorktreeState,
+} from "../git/worktree-contract.ts";
+
+export type WorktreePublished = {
+  worktree_id: string;
+  commit: string;
+  pr_url: string | null;
+  pr_number: number | null;
+};
+
+/* project.* events carry a null conversation_id */
+export type WorkspaceEventBody =
+  | { type: "conversation.archived" | "conversation.unarchived"; data: Record<string, never> }
+  | { type: "project.created" | "project.updated"; data: ProjectFacts }
+  | { type: "project.removed"; data: { project_id: string } }
+  | { type: "worktree.created"; data: WorktreeFacts }
+  | { type: "worktree.state_changed"; data: { worktree_id: string; state: WorktreeState } }
+  | { type: "worktree.published"; data: WorktreePublished }
+  | { type: "conversation.folder_changed"; data: FolderChanged }
+  | { type: "git.progress"; data: GitProgress };
+
+const WORKSPACE_EVENT_TYPES = [
+  "conversation.archived",
+  "conversation.unarchived",
+  "project.created",
+  "project.updated",
+  "project.removed",
+  "worktree.created",
+  "worktree.state_changed",
+  "worktree.published",
+  "conversation.folder_changed",
+  "git.progress",
+] as const satisfies readonly WorkspaceEventBody["type"][];
+
+export function workspaceEventType(type: string): WorkspaceEventBody["type"] | undefined {
+  return WORKSPACE_EVENT_TYPES.find((candidate) => candidate === type);
+}
+
+function readPublished(value: unknown, path: string): WorktreePublished {
+  const data = readExact(value, path, ["worktree_id", "commit", "pr_url", "pr_number"]);
+
+  return {
+    worktree_id: readUuid(data, "worktree_id"),
+    commit: data.str("commit"),
+    pr_url: data.nullableStr("pr_url"),
+    pr_number: data.nullableUint("pr_number"),
+  };
+}
+
+export function readWorkspaceEvent(
+  type: WorkspaceEventBody["type"],
+  value: unknown,
+  path: string,
+): WorkspaceEventBody {
+  switch (type) {
+    case "conversation.archived":
+    case "conversation.unarchived": {
+      readExact(value, path, []);
+      return { type, data: {} };
+    }
+    case "project.created":
+    case "project.updated": {
+      return { type, data: readProjectFacts(value, path) };
+    }
+    case "project.removed": {
+      return {
+        type,
+        data: { project_id: readUuid(readExact(value, path, ["project_id"]), "project_id") },
+      };
+    }
+    case "worktree.created": {
+      return { type, data: readWorktreeFacts(value, path) };
+    }
+    case "worktree.state_changed": {
+      const data = readExact(value, path, ["worktree_id", "state"]);
+      return {
+        type,
+        data: {
+          worktree_id: readUuid(data, "worktree_id"),
+          state: data.oneOf("state", WORKTREE_STATES),
+        },
+      };
+    }
+    case "worktree.published": {
+      return { type, data: readPublished(value, path) };
+    }
+    case "conversation.folder_changed": {
+      return { type, data: readFolderChanged(value, path) };
+    }
+    case "git.progress": {
+      return { type, data: readGitProgress(value, path) };
+    }
+  }
+}

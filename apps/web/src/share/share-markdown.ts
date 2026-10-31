@@ -1,4 +1,4 @@
-import type { ShareItem } from "../contract/share-contract.ts";
+import type { ShareItem } from "../contract/transfer/share-contract.ts";
 import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
 import { markdownClient } from "../markdown/blocks/use-parsed-markdown.ts";
 

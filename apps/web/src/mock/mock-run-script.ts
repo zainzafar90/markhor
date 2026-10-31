@@ -1,6 +1,6 @@
-import { reasoningBlockId, textBlockId } from "../contract/block-ids.ts";
-import type { EventBody } from "../contract/event-contract.ts";
-import type { EndReason } from "../contract/run-end-contract.ts";
+import { reasoningBlockId, textBlockId } from "../contract/run/block-ids.ts";
+import type { EventBody } from "../contract/run/event-contract.ts";
+import type { EndReason } from "../contract/run/run-end-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { todoSteps } from "./mock-todo-script.ts";
 import { workSteps } from "./mock-work-script.ts";

@@ -1,4 +1,4 @@
-import type { ChatGroupView } from "../contract/chat-group-contract.ts";
+import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
 import { chatRowKey, type SidebarItem } from "../conversations/sidebar-items.ts";
 
 export type GroupsByEnv = ReadonlyMap<string, readonly ChatGroupView[]>;

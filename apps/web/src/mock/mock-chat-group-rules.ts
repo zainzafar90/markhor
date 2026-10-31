@@ -1,9 +1,9 @@
-import type { GroupMemberView } from "../contract/chat-group-contract.ts";
+import type { GroupMemberView } from "../contract/conversation/chat-group-contract.ts";
 import {
   MAX_GROUP_TARGETS,
   MIN_GROUP_TARGETS,
   type CreateChatGroup,
-} from "../contract/chat-group-request-contract.ts";
+} from "../contract/conversation/chat-group-request-contract.ts";
 import { targetLabels } from "../chat-group/chat-group-labels.ts";
 import { IN_FOLDER_BLOCKED } from "../chat-group/chat-group-rules.ts";
 import type { MockGroup } from "./mock-chat-group-state.ts";

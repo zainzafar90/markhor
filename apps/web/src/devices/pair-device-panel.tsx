@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { PairingLink } from "../contract/device-contract.ts";
+import type { PairingLink } from "../contract/workspace/device-contract.ts";
 import { PairingLinkCard } from "./pairing-link-card.tsx";
 import { pairingAddressProblem } from "./pairing-link-url.ts";
 

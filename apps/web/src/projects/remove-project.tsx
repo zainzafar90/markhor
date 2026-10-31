@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Project } from "../contract/project-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 

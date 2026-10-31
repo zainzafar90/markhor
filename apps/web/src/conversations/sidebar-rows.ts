@@ -1,4 +1,7 @@
-import type { AttentionKind, ConversationStatus } from "../contract/conversation-contract.ts";
+import type {
+  AttentionKind,
+  ConversationStatus,
+} from "../contract/conversation/conversation-contract.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
 export type RowStatus = ConversationStatus | CreationState["kind"];

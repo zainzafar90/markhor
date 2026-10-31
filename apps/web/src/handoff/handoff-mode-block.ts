@@ -1,6 +1,9 @@
-import { PERMISSION_MODES, type PermissionMode } from "../contract/agent-controls-contract.ts";
+import {
+  PERMISSION_MODES,
+  type PermissionMode,
+} from "../contract/agent/agent-controls-contract.ts";
 import { AGENT_SUPPORT, MODE_LABEL } from "../controls/agent-controls.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 function safeEnough(supported: readonly PermissionMode[], picked: PermissionMode): boolean {
   const limit = PERMISSION_MODES.indexOf(picked);

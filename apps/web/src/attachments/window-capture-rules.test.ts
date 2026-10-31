@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MAX_IMAGE_BYTES } from "../contract/attachment-contract.ts";
+import { MAX_IMAGE_BYTES } from "../contract/workspace/attachment-contract.ts";
 import {
   canCaptureWindow,
   captureEncoding,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../../app/app-context.tsx";
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { pendingRestores } from "./stash-restore-storage.ts";
 import { restoreStashedDraft } from "./stash-restore.ts";
 

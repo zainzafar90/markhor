@@ -1,5 +1,5 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
-import type { GitMergeOptions, MergeMethod } from "../../contract/git-action-contract.ts";
+import type { GitMergeOptions, MergeMethod } from "../../contract/git/git-action-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { gitTarget } from "./mock-git.ts";

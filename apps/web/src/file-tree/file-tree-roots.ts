@@ -1,5 +1,5 @@
-import type { RootId } from "../contract/folder-files-contract.ts";
-import type { ReferenceDir } from "../contract/project-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
+import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 
 export type TreeRoot = { id: RootId; label: string; readOnly: boolean };
 

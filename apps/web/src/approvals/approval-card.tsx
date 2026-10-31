@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { Decision } from "../contract/approval-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { Decision } from "../contract/run/approval-contract.ts";
 import "../styles/agent-card.css";
 import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";

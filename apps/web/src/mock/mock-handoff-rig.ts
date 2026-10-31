@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
-import type { Block } from "../contract/block-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { SwitchAgentReply, SwitchAgentRequest } from "../contract/handoff-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type {
+  SwitchAgentReply,
+  SwitchAgentRequest,
+} from "../contract/transfer/handoff-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import type { OutboxClock } from "../send/send-attempt.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";

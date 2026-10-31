@@ -1,4 +1,4 @@
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { failureMessage } from "../api/markhor-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { applyTranscriptEvent, canFold } from "./transcript-event-apply.ts";

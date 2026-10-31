@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readEvent } from "../contract/event-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
 import { staleKeys } from "./env-invalidation.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

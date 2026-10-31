@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createSseParser } from "./sse-parser.ts";
 import type { ConnectionState } from "./markhor-api.ts";

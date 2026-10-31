@@ -1,5 +1,5 @@
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
-import type { ForceRemove } from "../../contract/worktree-edit-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
+import type { ForceRemove } from "../../contract/git/worktree-edit-contract.ts";
 
 /* exact, case-sensitive: the branch is what is at stake */
 export function confirmationMatches(typed: string, branch: string): boolean {

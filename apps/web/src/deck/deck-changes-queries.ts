@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import { turnDiffsKey } from "../environments/env-query-keys.ts";
 import type { DiffTotals } from "../git/diff-summary.ts";
 import { settled } from "../git/turn-load.ts";

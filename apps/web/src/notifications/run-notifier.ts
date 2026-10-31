@@ -1,4 +1,4 @@
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { openChatId, selectConversation } from "../conversations/use-selected-conversation.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { browserPermission, readNotifyEnabled } from "./notify-setting.ts";

@@ -1,7 +1,7 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 
 export async function fetchAgentModels(
   session: Pick<AppSession, "api" | "reportUnauthorized">,

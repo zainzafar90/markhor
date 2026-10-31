@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { PERMISSION_MODES } from "../contract/agent-controls-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import { PERMISSION_MODES } from "../contract/agent/agent-controls-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
 import type { AgentRailSource } from "../handoff/use-agent-tabs.ts";

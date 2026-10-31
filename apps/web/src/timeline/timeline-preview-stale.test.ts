@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { TurnPreview } from "../contract/timeline-contract.ts";
+import type { TurnPreview } from "../contract/conversation/timeline-contract.ts";
 import { previewStaleMs } from "./timeline-preview-stale.ts";
 
 const answered: TurnPreview = { environment_id: "e", ordinal: 1, prompt: "p", reply: "r" };

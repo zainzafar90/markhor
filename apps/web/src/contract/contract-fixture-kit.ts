@@ -1,22 +1,25 @@
-import { ACCOUNT_OPTIONAL, ACCOUNT_READERS } from "./account-fixture-kit.ts";
-import { ACP_OPTIONAL, ACP_READERS } from "./acp-fixture-kit.ts";
-import { AGENT_TOOLS_READERS } from "./agent-tools-fixture-kit.ts";
-import { AGENT_CLI_READERS } from "./agent-cli-fixture-kit.ts";
-import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
-import { readBlock } from "./block-contract.ts";
-import { CHAT_GROUP_OPTIONAL, CHAT_GROUP_READERS } from "./chat-group-fixture-kit.ts";
-import { BOOKMARK_OPTIONAL, BOOKMARK_READERS } from "./bookmark-fixture-kit.ts";
-import { CHECKPOINT_READERS } from "./checkpoint-fixture-kit.ts";
-import { readBrowsePage } from "./browse-contract.ts";
-import { readChatFindResults } from "./chat-find-contract.ts";
-import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
-import { COMPOSER_READERS } from "./composer-fixture-kit.ts";
-import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
-import { readCreateConversation } from "./conversation-contract.ts";
-import { FILE_OPTIONAL, FILE_READERS } from "./file-fixture-kit.ts";
-import { HANDOFF_OPTIONAL, HANDOFF_READERS } from "./handoff-fixture-kit.ts";
-import { IMPORT_READERS } from "./import-fixture-kit.ts";
-import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
+import { ACCOUNT_OPTIONAL, ACCOUNT_READERS } from "./agent/account-fixture-kit.ts";
+import { ACP_OPTIONAL, ACP_READERS } from "./agent/acp-fixture-kit.ts";
+import { AGENT_TOOLS_READERS } from "./agent/agent-tools-fixture-kit.ts";
+import { AGENT_CLI_READERS } from "./agent/agent-cli-fixture-kit.ts";
+import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./workspace/attachment-fixture-kit.ts";
+import { readBlock } from "./run/block-contract.ts";
+import { CHAT_GROUP_OPTIONAL, CHAT_GROUP_READERS } from "./conversation/chat-group-fixture-kit.ts";
+import { BOOKMARK_OPTIONAL, BOOKMARK_READERS } from "./conversation/bookmark-fixture-kit.ts";
+import { CHECKPOINT_READERS } from "./transfer/checkpoint-fixture-kit.ts";
+import { readBrowsePage } from "./workspace/browse-contract.ts";
+import { readChatFindResults } from "./conversation/chat-find-contract.ts";
+import { readChatSettings, readChatSettingsReply } from "./conversation/chat-settings-contract.ts";
+import { COMPOSER_READERS } from "./run/composer-fixture-kit.ts";
+import {
+  readArchiveConversation,
+  readArchiveReply,
+} from "./conversation/conversation-archive-contract.ts";
+import { readCreateConversation } from "./conversation/conversation-contract.ts";
+import { FILE_OPTIONAL, FILE_READERS } from "./workspace/file-fixture-kit.ts";
+import { HANDOFF_OPTIONAL, HANDOFF_READERS } from "./transfer/handoff-fixture-kit.ts";
+import { IMPORT_READERS } from "./transfer/import-fixture-kit.ts";
+import { readMarkChange, readMarksReply } from "./conversation/conversation-marks-contract.ts";
 import {
   readGitActionReply,
   readGitBranchBody,
@@ -25,15 +28,15 @@ import {
   readGitMergeOptions,
   readGitPrBody,
   readGitPushBody,
-} from "./git-action-contract.ts";
-import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
-import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
-import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
-import { CONVERSATION_OPTIONAL } from "./conversation-fixture-kit.ts";
-import { readModelsReply } from "./model-list-contract.ts";
-import { PROJECT_SEARCH_READERS } from "./project-search-fixture-kit.ts";
-import { PULL_REQUEST_READERS } from "./pull-request-fixture-kit.ts";
-import { readEditCommand, readMoveCommand, readSteerQueued } from "./queue-edit-contract.ts";
+} from "./git/git-action-contract.ts";
+import { readDiffReply, readPublishBody, readPublishReply } from "./git/git-contract.ts";
+import { readGitBranchList, readGitStatusReply } from "./git/git-status-contract.ts";
+import { readPairClaim, readPairedDevice, readPeerList } from "./conversation/hub-contract.ts";
+import { CONVERSATION_OPTIONAL } from "./conversation/conversation-fixture-kit.ts";
+import { readModelsReply } from "./agent/model-list-contract.ts";
+import { PROJECT_SEARCH_READERS } from "./workspace/project-search-fixture-kit.ts";
+import { PULL_REQUEST_READERS } from "./git/pull-request-fixture-kit.ts";
+import { readEditCommand, readMoveCommand, readSteerQueued } from "./run/queue-edit-contract.ts";
 import {
   readCloneProject,
   readCreateProject,
@@ -41,20 +44,20 @@ import {
   readProjectList,
   readProjectReply,
   readUpdateProject,
-} from "./project-contract.ts";
-import { REWIND_OPTIONAL, REWIND_READERS } from "./rewind-fixture-kit.ts";
-import { SHARE_OPTIONAL, SHARE_READERS } from "./share-fixture-kit.ts";
-import { PREVIEW_READERS } from "./preview-fixture-kit.ts";
-import { DEVICE_OPTIONAL, DEVICE_READERS } from "./device-fixture-kit.ts";
-import { TERMINAL_READERS } from "./terminal-fixture-kit.ts";
-import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
-import { SCHEDULE_READERS } from "./schedule-fixture-kit.ts";
-import { TOOL_READERS } from "./tool-fixture-kit.ts";
-import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer-fixture-kit.ts";
-import { readLimitsReply } from "./usage-limits-contract.ts";
-import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
-import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
-import { WORKTREE_OPTIONAL, WORKTREE_READERS } from "./worktree-fixture-kit.ts";
+} from "./workspace/project-contract.ts";
+import { REWIND_OPTIONAL, REWIND_READERS } from "./transfer/rewind-fixture-kit.ts";
+import { SHARE_OPTIONAL, SHARE_READERS } from "./transfer/share-fixture-kit.ts";
+import { PREVIEW_READERS } from "./workspace/preview-fixture-kit.ts";
+import { DEVICE_OPTIONAL, DEVICE_READERS } from "./workspace/device-fixture-kit.ts";
+import { TERMINAL_READERS } from "./workspace/terminal-fixture-kit.ts";
+import { readTimelineTurns, readTurnPreview } from "./conversation/timeline-contract.ts";
+import { SCHEDULE_READERS } from "./schedule/schedule-fixture-kit.ts";
+import { TOOL_READERS } from "./run/tool-fixture-kit.ts";
+import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer/transfer-fixture-kit.ts";
+import { readLimitsReply } from "./agent/usage-limits-contract.ts";
+import { readChatUsageReply, readUsageSummaryReply } from "./agent/usage-summary-contract.ts";
+import { readRemoveWorktreeReply, readWorktreeList } from "./git/worktree-contract.ts";
+import { WORKTREE_OPTIONAL, WORKTREE_READERS } from "./git/worktree-fixture-kit.ts";
 
 const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "browse-page.json": readBrowsePage,

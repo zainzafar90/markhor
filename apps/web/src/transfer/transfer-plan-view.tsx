@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import {
   agentLine,
   branchLine,

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { FileText, RootId } from "../contract/folder-files-contract.ts";
+import type { FileText, RootId } from "../contract/workspace/folder-files-contract.ts";
 import { canEdit, editNote } from "../file-editor/file-editor-reason.ts";
 import { useEditorLaunch } from "../file-editor/use-editor-launch.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";

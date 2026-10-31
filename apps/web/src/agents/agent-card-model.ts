@@ -2,8 +2,8 @@ import type {
   AgentCliStatus,
   AgentCliView,
   AgentUpdateView,
-} from "../contract/agent-cli-contract.ts";
-import type { TerminalPermission } from "../contract/terminal-contract.ts";
+} from "../contract/agent/agent-cli-contract.ts";
+import type { TerminalPermission } from "../contract/workspace/terminal-contract.ts";
 
 export type Tone = "ok" | "warn" | "bad" | "muted";
 

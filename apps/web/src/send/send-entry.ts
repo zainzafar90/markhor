@@ -1,5 +1,5 @@
-import type { CommandStatus, SubmitCommand } from "../contract/command-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { CommandStatus, SubmitCommand } from "../contract/run/command-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import type { SendDecision } from "./send-decision.ts";
 import type { SendRecord } from "./send-record.ts";
 

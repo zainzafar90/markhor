@@ -1,4 +1,4 @@
-import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
+import { MAX_GROUP_TARGETS } from "../contract/conversation/chat-group-request-contract.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 
 export type ChatGroupPlan = { on: false } | { on: true; others: ChatGroupTarget[] };

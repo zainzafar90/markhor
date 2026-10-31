@@ -3,8 +3,8 @@ import {
   createAttachmentStaging,
   type AttachmentStaging,
 } from "../attachments/attachment-staging.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
-import type { Machine } from "../contract/transfer-machine-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { settleSteerRecord } from "../steer/steer-record.ts";

@@ -2,8 +2,8 @@ import { useId, useSyncExternalStore, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { FolderIcon } from "../art/icon.tsx";
-import type { ConversationMode } from "../contract/conversation-contract.ts";
-import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
+import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
+import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
 import { SelectField } from "../ui/select-field.tsx";

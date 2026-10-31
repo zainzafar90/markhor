@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrFile } from "../contract/pull-request-detail-contract.ts";
+import type { PrFile } from "../contract/git/pull-request-detail-contract.ts";
 import { prFileAsDiff, prPatchWanted } from "./pr-files-model.ts";
 
 function file(over: Partial<PrFile> = {}): PrFile {

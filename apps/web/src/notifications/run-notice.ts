@@ -1,4 +1,4 @@
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 
 /* allowed: switched on and permitted by the browser */
 export type NoticeContext = {

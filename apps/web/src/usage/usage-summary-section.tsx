@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
-import type { SummaryRange, UsageSummaryReply } from "../contract/usage-summary-contract.ts";
+import type { SummaryRange, UsageSummaryReply } from "../contract/agent/usage-summary-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";

@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactElement } from "react";
 
 import { useNow } from "../conversations/use-now.ts";
-import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
-import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
+import type { PrThread } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrDetail } from "../contract/git/pull-request-detail-contract.ts";
 import { Segmented } from "../ui/segmented.tsx";
 import { PrChecksTab } from "./pr-checks-tab.tsx";
 import { usePrDetail, type PrDetailState } from "./pr-detail-state.ts";

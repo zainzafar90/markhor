@@ -1,4 +1,4 @@
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { publishLabel } from "./publish-copy.ts";
 
 export type ShipActionId = "commit" | "push" | "pr" | "merge" | "publish";

@@ -1,4 +1,4 @@
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { emptyForm, type ScheduleForm } from "./schedule-form.ts";
 
 export const TASK_ID = "01920000-0000-7000-8000-00000000d001";

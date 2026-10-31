@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { emptyForm, formFromTask, type ScheduleForm } from "./schedule-form.ts";
 import {
   parseForm,

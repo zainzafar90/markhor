@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
+import { MAX_GROUP_TARGETS } from "../contract/conversation/chat-group-request-contract.ts";
 import { ChatGroupBaseField } from "./chat-group-base.tsx";
 import { targetLabels } from "./chat-group-labels.ts";
 import { runAtOnceText } from "./chat-group-spend.ts";

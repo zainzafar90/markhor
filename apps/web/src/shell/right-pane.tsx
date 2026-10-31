@@ -5,7 +5,7 @@ import { ShellResizeHandle } from "./shell-resize-handle.tsx";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { PanelTabsContext, type PanelTabId } from "./panel-tabs.tsx";
 import { usePaneFocus } from "./use-pane-focus.ts";
-import type { ReferenceDir } from "../contract/project-contract.ts";
+import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
 

@@ -1,5 +1,5 @@
 import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
-import type { PreviewSlot, PreviewSlotReply } from "../contract/preview-contract.ts";
+import type { PreviewSlot, PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
 
 export type OpenOutcome =
   | { kind: "open"; slot: PreviewSlot }

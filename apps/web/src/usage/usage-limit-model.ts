@@ -1,5 +1,9 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentLimits, LimitWindow, LimitsSource } from "../contract/usage-limits-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type {
+  AgentLimits,
+  LimitWindow,
+  LimitsSource,
+} from "../contract/agent/usage-limits-contract.ts";
 
 export type LimitLevel = "ok" | "warning" | "critical";
 

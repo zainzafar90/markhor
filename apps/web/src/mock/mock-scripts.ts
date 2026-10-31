@@ -4,7 +4,7 @@ import {
   type ProjectScript,
   type ScriptRun,
   type ScriptRunReply,
-} from "../contract/project-script-contract.ts";
+} from "../contract/workspace/project-script-contract.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

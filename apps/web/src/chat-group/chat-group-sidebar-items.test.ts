@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ChatGroupView } from "../contract/chat-group-contract.ts";
+import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
 import {
   ago,
   chat,

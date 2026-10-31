@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlock, readBlockPage, type BlockPage } from "../contract/block-contract.ts";
-import { readEvent, type MarkhorEvent } from "../contract/event-contract.ts";
+import { readBlock, readBlockPage, type BlockPage } from "../contract/run/block-contract.ts";
+import { readEvent, type MarkhorEvent } from "../contract/run/event-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

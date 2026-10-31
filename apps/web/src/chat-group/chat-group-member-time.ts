@@ -1,4 +1,4 @@
-import type { ConversationStatus } from "../contract/conversation-contract.ts";
+import type { ConversationStatus } from "../contract/conversation/conversation-contract.ts";
 import { formatElapsed } from "../transcript/transcript-run-clock.ts";
 
 const ACTIVE: readonly ConversationStatus[] = ["running", "queued"];

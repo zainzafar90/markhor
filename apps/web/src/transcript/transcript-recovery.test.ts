@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlock, readBlockPage, type Block } from "../contract/block-contract.ts";
+import { readBlock, readBlockPage, type Block } from "../contract/run/block-contract.ts";
 import {
   isRecoveredText,
   recoveredTextBlockId,
   runStatusBlockId,
   textBlockId,
-} from "../contract/block-ids.ts";
-import { readEvent, type EventBody, type MarkhorEvent } from "../contract/event-contract.ts";
-import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
+} from "../contract/run/block-ids.ts";
+import { readEvent, type EventBody, type MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { Reconciled, ReconcileOutcome } from "../contract/conversation/reconcile-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

@@ -1,4 +1,4 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { chatStatus } from "../status/chat-status.ts";
 
 type ReplySummary = Pick<ConversationSummary, "output_seq" | "status" | "attention"> &

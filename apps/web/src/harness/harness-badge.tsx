@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { HARNESS_LABEL } from "./harness-choice.ts";
 
 export function HarnessBadge(props: { harness: Harness | null }): ReactElement | null {

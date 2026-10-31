@@ -6,7 +6,7 @@ import type {
   PrConversation,
   PrReview,
   PrThread,
-} from "../contract/pull-request-conversation-contract.ts";
+} from "../contract/git/pull-request-conversation-contract.ts";
 import { buildTimeline } from "./pr-timeline.ts";
 
 function comment(id: string, at: string, over: Partial<PrComment> = {}): PrComment {

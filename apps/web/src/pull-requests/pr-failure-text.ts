@@ -1,4 +1,4 @@
-import type { PrFailure, PrFailureClass } from "../contract/pull-request-facts-contract.ts";
+import type { PrFailure, PrFailureClass } from "../contract/git/pull-request-facts-contract.ts";
 import { workspaceErrorCopy, type Failure } from "../errors/workspace-error-copy.ts";
 
 export type FailureContext = { envLabel: string; now: number };

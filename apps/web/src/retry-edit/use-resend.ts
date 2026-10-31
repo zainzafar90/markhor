@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { Block } from "../contract/block-contract.ts";
-import type { RewindReply } from "../contract/rewind-reply-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { RewindReply } from "../contract/transfer/rewind-reply-contract.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import { clearEditDraft, editDraftKey } from "../transcript/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";

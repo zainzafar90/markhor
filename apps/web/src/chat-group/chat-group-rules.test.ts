@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PERMISSION_MODES } from "../contract/agent-controls-contract.ts";
-import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
+import { PERMISSION_MODES } from "../contract/agent/agent-controls-contract.ts";
+import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { checkChatGroup, IN_FOLDER_BLOCKED, permissionFor } from "./chat-group-rules.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";

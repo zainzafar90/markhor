@@ -1,4 +1,4 @@
-import type { AgentCliView } from "../../../contract/agent-cli-contract.ts";
+import type { AgentCliView } from "../../../contract/agent/agent-cli-contract.ts";
 import { acpKey, HARNESS_LABEL } from "../../../harness/harness-choice.ts";
 import type { Machine } from "../../onboarding-agents-model.ts";
 

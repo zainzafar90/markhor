@@ -1,4 +1,4 @@
-import type { Block } from "../../contract/block-contract.ts";
+import type { Block } from "../../contract/run/block-contract.ts";
 
 /* newest block of a run of repeats: stable when older pages load */
 export type SentPrompt = { id: string; text: string };

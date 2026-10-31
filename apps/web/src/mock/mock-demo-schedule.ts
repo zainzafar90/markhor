@@ -1,6 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { CreateScheduleTask } from "../contract/schedule-request-contract.ts";
-import type { ScheduleRunView } from "../contract/schedule-run-contract.ts";
+import type { CreateScheduleTask } from "../contract/schedule/schedule-request-contract.ts";
+import type { ScheduleRunView } from "../contract/schedule/schedule-run-contract.ts";
 import { WAITING_FOR_OK } from "../schedule/schedule-task-status.ts";
 import type { MockApi } from "./mock-api.ts";
 import { seedConversation } from "./mock-seed.ts";

@@ -1,6 +1,6 @@
 import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
-import type { AgentCommand } from "../contract/agent-commands-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AgentCommand } from "../contract/agent/agent-commands-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 

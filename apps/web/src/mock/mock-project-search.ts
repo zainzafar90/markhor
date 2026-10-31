@@ -1,4 +1,4 @@
-import type { ProjectSearchFile } from "../contract/project-search-contract.ts";
+import type { ProjectSearchFile } from "../contract/workspace/project-search-contract.ts";
 import { splitMatches } from "../project-search/project-search-highlight.ts";
 import type { ProjectSearchApi } from "../project-search/project-search-api.ts";
 import {

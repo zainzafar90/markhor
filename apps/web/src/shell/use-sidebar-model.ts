@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { PROJECT_PAGE_LIMIT } from "../api/workspace-api.ts";
 import { nestAgentChats } from "../conversations/sidebar-agent-children.ts";
 import { sidebarGroups, type SidebarGroups } from "../conversations/sidebar-groups.ts";

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { TransferView } from "../contract/transfer-contract.ts";
+import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import { progressView } from "./transfer-progress.ts";
 
 /* where the move stands; closing the sheet does not stop it */

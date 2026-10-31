@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { TransferState, TransferView } from "../contract/transfer-contract.ts";
+import type { TransferState, TransferView } from "../contract/transfer/transfer-contract.ts";
 import { POLL_MS, RESOLVE_MS, pollStep } from "./transfer-poll.ts";
 import { progressView } from "./transfer-progress.ts";
 import { startOutcome } from "./transfer-start-outcome.ts";

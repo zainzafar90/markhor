@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { Decision } from "../contract/approval-contract.ts";
+import type { Decision } from "../contract/run/approval-contract.ts";
 import { haptic } from "../shell/haptic.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { LocalDecision } from "./approval-card-state.ts";

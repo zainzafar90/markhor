@@ -2,7 +2,7 @@ import type {
   AgentQuestion,
   AnswerItem,
   QuestionAnswerBody,
-} from "../contract/question-contract.ts";
+} from "../contract/run/question-contract.ts";
 
 export type DraftEntry = { labels: readonly string[]; other: string };
 

@@ -2,7 +2,7 @@ import type {
   PrComment,
   PrConversation,
   PrThread,
-} from "../contract/pull-request-conversation-contract.ts";
+} from "../contract/git/pull-request-conversation-contract.ts";
 
 const AT = "2026-10-26T08:30:00Z";
 

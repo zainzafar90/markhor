@@ -1,6 +1,9 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
-import type { WarmChatsReply, WarmChatsSettings } from "../contract/warm-chats-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
+import type {
+  WarmChatsReply,
+  WarmChatsSettings,
+} from "../contract/conversation/warm-chats-contract.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, type Run } from "./mock-reply.ts";

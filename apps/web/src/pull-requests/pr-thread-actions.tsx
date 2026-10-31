@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
+import type { PrThread } from "../contract/git/pull-request-conversation-contract.ts";
 import { findDraft } from "./pr-draft-model.ts";
 import { prDraftsQuery } from "./pr-draft-queries.ts";
 import { usePrScope } from "./pr-scope.ts";

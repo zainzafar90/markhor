@@ -1,4 +1,4 @@
-import type { HeadMove, TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { HeadMove, TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import type { ChatSpan } from "./diff-scope.ts";
 
 /* the folder, not the agent, is what a checkpoint sees */

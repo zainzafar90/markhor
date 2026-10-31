@@ -9,7 +9,7 @@ import {
   type RenameDevice,
   type RevokeDevice,
   type SetDeviceSwitch,
-} from "../contract/device-contract.ts";
+} from "../contract/workspace/device-contract.ts";
 
 /* every change returns the list as it now stands */
 export type DevicesApi = {

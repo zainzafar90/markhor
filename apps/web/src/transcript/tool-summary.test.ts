@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { summarizeTools } from "./tool-summary.ts";
 import { summarySource } from "./tool-summary-source.ts";

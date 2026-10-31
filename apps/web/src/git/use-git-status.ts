@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
-import type { GitStatusReply } from "../contract/git-status-contract.ts";
+import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { gitRefreshKey, gitStatusKey } from "../environments/env-query-keys.ts";
 
 /* the fetch repeats this often while the bar is visible */

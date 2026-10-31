@@ -1,4 +1,4 @@
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 const PREFIX = "markhor.model.ran.";
 

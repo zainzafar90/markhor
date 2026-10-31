@@ -1,5 +1,5 @@
-import type { TokenCounts } from "../contract/usage-contract.ts";
-import type { ModelUsageSummary } from "../contract/usage-summary-contract.ts";
+import type { TokenCounts } from "../contract/agent/usage-contract.ts";
+import type { ModelUsageSummary } from "../contract/agent/usage-summary-contract.ts";
 
 export type CountKey = Exclude<keyof TokenCounts, "reported_cost_usd">;
 

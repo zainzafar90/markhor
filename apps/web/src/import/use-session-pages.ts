@@ -2,8 +2,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { SessionList, SessionRow } from "../contract/session-import-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { SessionList, SessionRow } from "../contract/transfer/session-import-contract.ts";
 import { sessionsKey } from "../environments/env-query-keys.ts";
 
 export type SessionPages =

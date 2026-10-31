@@ -1,4 +1,4 @@
-import type { ModelFavourite } from "../contract/model-favourites-contract.ts";
+import type { ModelFavourite } from "../contract/agent/model-favourites-contract.ts";
 import type { FavouritesApi } from "../models/favourites-api.ts";
 import { withFavourite } from "../models/model-favourites.ts";
 import type { MockJournal } from "./mock-journal.ts";

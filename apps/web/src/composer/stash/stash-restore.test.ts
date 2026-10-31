@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { uuidV7 } from "../../api/uuid-v7.ts";
-import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { createMockApi } from "../../mock/mock-api.ts";
 import { memoryStorage } from "../../send/send-record.ts";
 import { restoreStashedDraft } from "./stash-restore.ts";

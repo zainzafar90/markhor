@@ -1,6 +1,6 @@
 import { Fragment, use, useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 
-import type { DiffFile } from "../contract/git-contract.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
 import { CaretIcon } from "../art/icon.tsx";
 import { FileLink } from "../file-links/file-link.tsx";
 import { resolveFileRef, type FileRef } from "../file-links/file-link-scan.ts";

@@ -1,8 +1,12 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { Project, ReferenceDir, UpdateProject } from "../contract/project-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type {
+  Project,
+  ReferenceDir,
+  UpdateProject,
+} from "../contract/workspace/project-contract.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";

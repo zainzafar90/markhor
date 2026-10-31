@@ -1,5 +1,5 @@
-import type { AcpAgent } from "../contract/acp-agent-contract.ts";
-import { ANTIGRAVITY_ID, type AntigravityView } from "../contract/antigravity-contract.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import { ANTIGRAVITY_ID, type AntigravityView } from "../contract/agent/antigravity-contract.ts";
 
 /* idle: set up, status unchecked */
 export type LampState = "ready" | "update" | "signed-out" | "idle" | "off";

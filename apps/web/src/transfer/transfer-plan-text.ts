@@ -1,5 +1,5 @@
-import type { AgentCliStatus } from "../contract/agent-cli-contract.ts";
-import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type { AgentCliStatus } from "../contract/agent/agent-cli-contract.ts";
+import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import { MODE_LABEL } from "../controls/agent-controls.ts";
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";

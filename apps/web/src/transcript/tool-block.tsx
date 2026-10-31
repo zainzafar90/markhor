@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { LinkedText } from "../file-links/linked-text.tsx";

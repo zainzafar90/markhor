@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 import { Icon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useFlash } from "../markdown/blocks/use-flash.ts";
 import { resendCopy } from "../rewind/rewind-copy.ts";
 import { LazyRewindDialog } from "../rewind/rewind-dialog-lazy.tsx";

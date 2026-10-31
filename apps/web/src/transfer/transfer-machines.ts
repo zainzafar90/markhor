@@ -1,5 +1,5 @@
 import type { EnvironmentRef } from "../app/app-session.ts";
-import { sameMachine, type Machine } from "../contract/transfer-machine-contract.ts";
+import { sameMachine, type Machine } from "../contract/transfer/transfer-machine-contract.ts";
 
 /* an environment the hub reaches, so a chat can live there */
 export type MoveEnv = { key: string; label: string; machine: Machine };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CleanupReport } from "../../contract/worktree-cleanup-contract.ts";
+import type { CleanupReport } from "../../contract/git/worktree-cleanup-contract.ts";
 import { createJournal, type MockJournal } from "../mock-journal.ts";
 import { cleanupMock } from "./mock-worktree-edit.ts";
 import type { MockWorktree } from "./mock-workspace-state.ts";

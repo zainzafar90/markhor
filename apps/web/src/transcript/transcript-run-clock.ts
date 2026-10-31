@@ -1,5 +1,5 @@
-import type { ActiveRun } from "../contract/active-run-contract.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { ActiveRun } from "../contract/conversation/active-run-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 
 export type RunTiming = { startedAt: number; endedAt: number | null };
 

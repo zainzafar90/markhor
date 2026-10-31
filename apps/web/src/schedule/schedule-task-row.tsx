@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { describeSchedule, formatInstant } from "./schedule-describe.ts";
 import { ScheduleDeleteDialog } from "./schedule-delete-dialog.tsx";
 import { ScheduleRunChip } from "./schedule-run-chip.tsx";

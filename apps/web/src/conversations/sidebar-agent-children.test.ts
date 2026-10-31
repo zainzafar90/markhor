@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { ago, chat, env, NONE, NOW, OPEN, project } from "./sidebar-groups-fixture.ts";
 import { sidebarGroups } from "./sidebar-groups.ts";
 import { agentChildHint, nestAgentChats } from "./sidebar-agent-children.ts";

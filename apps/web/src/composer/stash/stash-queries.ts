@@ -2,7 +2,7 @@ import type { UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../../api/api-value.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type { StashList } from "../../contract/draft-stash-contract.ts";
+import type { StashList } from "../../contract/conversation/draft-stash-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
 
 export function stashQuery(session: AppSession, wanted: boolean): UseQueryOptions<StashList> {

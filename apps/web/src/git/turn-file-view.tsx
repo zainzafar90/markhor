@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { TurnFile } from "../contract/turn-patch-contract.ts";
+import type { TurnFile } from "../contract/git/turn-patch-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { useDiffChat } from "./diff-chat-context.ts";
 import { DiffFileView } from "./diff-file-view.tsx";

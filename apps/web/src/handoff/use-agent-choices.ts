@@ -2,8 +2,8 @@ import { useQueries } from "@tanstack/react-query";
 
 import { useAccounts } from "../accounts/use-accounts.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import { fetchAgentModels } from "../models/model-list-fetch.ts";
 import { LIST_FRESH_MS, modelListKey } from "../models/model-list-queries.ts";
 import { agentChoices } from "./handoff-choices.ts";

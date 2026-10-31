@@ -2,7 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
-import type { SetWorktreeSettings } from "../../contract/worktree-settings-contract.ts";
+import type { SetWorktreeSettings } from "../../contract/git/worktree-settings-contract.ts";
 import { refreshWorktreeAction } from "../actions/worktree-action-refresh.ts";
 import { refusalText } from "../actions/worktree-refusal-text.ts";
 import {

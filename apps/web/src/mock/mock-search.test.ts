@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readSearchResults } from "../contract/search-contract.ts";
+import { readSearchResults } from "../contract/conversation/search-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 import { seedConversation } from "./mock-seed.ts";
 

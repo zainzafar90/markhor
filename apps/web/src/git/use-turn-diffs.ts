@@ -7,7 +7,7 @@ import type {
   TurnList,
   TurnSummary,
   TurnUntil,
-} from "../contract/turn-diff-contract.ts";
+} from "../contract/git/turn-diff-contract.ts";
 import { turnDiffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
 import { settled, type Failed } from "./turn-load.ts";

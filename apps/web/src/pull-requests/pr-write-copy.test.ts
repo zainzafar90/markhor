@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import type { Failure } from "../errors/workspace-error-copy.ts";
 import { UNKNOWN_OUTCOME, writeFailure } from "./pr-write-copy.ts";
 

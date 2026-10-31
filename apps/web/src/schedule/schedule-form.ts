@@ -1,6 +1,6 @@
-import type { ConversationMode } from "../contract/conversation-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ConversationMode } from "../contract/conversation/conversation-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 
 export type ScheduleKind = "once" | "at_time" | "every";
 

@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement } from "react";
 
 import { formatBytes } from "../attachments/attachment-limits.ts";
-import type { ShareExport, ShareFormat } from "../contract/share-contract.ts";
+import type { ShareExport, ShareFormat } from "../contract/transfer/share-contract.ts";
 import { buildShareFile, type HtmlRenderer } from "./share-file.ts";
 import type { ShareTheme } from "./share-html-style.ts";
 import type { RendererState } from "./use-html-renderer.ts";

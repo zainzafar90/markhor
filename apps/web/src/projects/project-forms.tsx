@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
 import { cloneFolderName, cloneUrlProblem, folderNameProblem } from "./project-rules.ts";
 import type { SubmitState } from "./use-project-submit.ts";

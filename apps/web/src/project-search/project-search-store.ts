@@ -1,5 +1,5 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
+import type { ProjectSearchResults } from "../contract/workspace/project-search-contract.ts";
 import type { ProjectSearchApi } from "./project-search-api.ts";
 import {
   EMPTY_INPUT,

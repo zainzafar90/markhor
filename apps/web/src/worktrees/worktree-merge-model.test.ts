@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readGitStatusReply } from "../contract/git-status-contract.ts";
-import { readWorktreeList } from "../contract/worktree-contract.ts";
+import { readGitStatusReply } from "../contract/git/git-status-contract.ts";
+import { readWorktreeList } from "../contract/git/worktree-contract.ts";
 import { worktreeMergeReason } from "./worktree-merge-model.ts";
 
 const fixtures = new URL("../../../../crates/contract/fixtures/", import.meta.url);

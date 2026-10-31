@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { DeviceInfo } from "../contract/device-contract.ts";
+import type { DeviceInfo } from "../contract/workspace/device-contract.ts";
 
 /* the device being used signs itself out, so it says so */
 export function revokeWarning(device: DeviceInfo): string {

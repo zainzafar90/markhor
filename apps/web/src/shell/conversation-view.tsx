@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
 import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";

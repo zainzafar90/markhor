@@ -1,4 +1,4 @@
-import type { DiffFile } from "../contract/git-contract.ts";
+import type { DiffFile } from "../contract/git/git-contract.ts";
 import type { MockApi } from "./mock-api.ts";
 import { seedConversation, type SeedTurn } from "./mock-seed.ts";
 import {

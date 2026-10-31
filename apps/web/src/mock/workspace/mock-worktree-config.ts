@@ -1,12 +1,12 @@
 import type { ApiResult } from "../../api/markhor-api.ts";
-import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
-import type { ReusableList } from "../../contract/worktree-edit-contract.ts";
+import type { BaseCandidate, BaseList } from "../../contract/git/worktree-base-contract.ts";
+import type { ReusableList } from "../../contract/git/worktree-edit-contract.ts";
 import type {
   ProjectEnvCopy,
   SetProjectEnvCopy,
   SetWorktreeSettings,
   WorktreeSettings,
-} from "../../contract/worktree-settings-contract.ts";
+} from "../../contract/git/worktree-settings-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { liveProject } from "./mock-workspace-state.ts";

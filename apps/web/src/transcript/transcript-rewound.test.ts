@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { groupSlots } from "./tool-groups.ts";
 import { rewoundSpans } from "./transcript-rewound.ts";
 import { transcriptRows } from "./transcript-rows.ts";

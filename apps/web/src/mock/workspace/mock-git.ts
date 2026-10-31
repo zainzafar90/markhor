@@ -1,4 +1,4 @@
-import type { DiffReply, PublishBody, PublishReply } from "../../contract/git-contract.ts";
+import type { DiffReply, PublishBody, PublishReply } from "../../contract/git/git-contract.ts";
 import type { ApiResult } from "../../api/markhor-api.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

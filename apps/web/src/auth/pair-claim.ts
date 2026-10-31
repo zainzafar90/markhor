@@ -1,5 +1,5 @@
 import { createHttpCall, json } from "../api/http-call.ts";
-import { readPairedDevice } from "../contract/hub-contract.ts";
+import { readPairedDevice } from "../contract/conversation/hub-contract.ts";
 import { describeError } from "../api/failure-text.ts";
 import { lostReplyLead } from "../errors/workspace-error-copy.ts";
 

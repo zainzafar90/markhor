@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useFlash } from "../markdown/blocks/use-flash.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";

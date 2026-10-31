@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { SwitchKind } from "../contract/handoff-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { SwitchKind } from "../contract/transfer/handoff-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { ChipView } from "./handoff-chip-view.ts";
 

@@ -1,4 +1,4 @@
-import type { WorktreeStatus } from "../../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
 import type { MenuItem } from "../../ui/menu.tsx";
 import type { WorktreeDialog } from "../actions/worktree-dialogs.tsx";
 

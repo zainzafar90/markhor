@@ -1,6 +1,6 @@
-import type { AccountView } from "../contract/account-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { LimitWindow } from "../contract/usage-limits-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { LimitWindow } from "../contract/agent/usage-limits-contract.ts";
 
 export const WORK_ID = "01920000-0000-7000-8000-00000000a001";
 export const PERSONAL_ID = "01920000-0000-7000-8000-00000000a002";

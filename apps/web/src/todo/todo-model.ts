@@ -1,4 +1,4 @@
-import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
+import type { TodoItem, TodoListReply } from "../contract/run/todo-contract.ts";
 
 /* longer lists fold around the current item */
 export const FOLD_ABOVE = 6;

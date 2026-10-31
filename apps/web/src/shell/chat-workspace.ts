@@ -1,6 +1,6 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 

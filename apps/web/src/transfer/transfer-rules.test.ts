@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { RefusalReason, TransferPreview } from "../contract/transfer-preview-contract.ts";
+import type {
+  RefusalReason,
+  TransferPreview,
+} from "../contract/transfer/transfer-preview-contract.ts";
 import { readyPreview, refusedPreview } from "./transfer-test-kit.ts";
 import {
   agentLine,

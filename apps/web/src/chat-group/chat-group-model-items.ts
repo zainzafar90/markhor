@@ -1,4 +1,4 @@
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import { menuItemModel } from "../models/model-menu-items.ts";
 import type { MenuItem } from "../ui/menu.tsx";

@@ -1,5 +1,5 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentLimits } from "../contract/usage-limits-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentLimits } from "../contract/agent/usage-limits-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { agentLimitsView, type LimitLevel, type ResetState } from "./usage-limit-model.ts";

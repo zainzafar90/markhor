@@ -1,8 +1,8 @@
-import { textBlockId } from "../contract/block-ids.ts";
-import type { SubmitCommand } from "../contract/command-contract.ts";
-import { COMPACT_COMMAND } from "../contract/context-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import { textBlockId } from "../contract/run/block-ids.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
+import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import type { MockStep } from "./mock-run-script.ts";
 

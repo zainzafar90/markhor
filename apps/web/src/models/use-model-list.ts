@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels } from "../contract/model-list-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 import type { ModelList } from "./model-choices.ts";
 import { fetchAgentModels } from "./model-list-fetch.ts";
 import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";

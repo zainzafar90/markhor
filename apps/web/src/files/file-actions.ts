@@ -1,6 +1,6 @@
 import type { AppSession } from "../app/app-session.ts";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
 import { refLabel, type FileRef } from "../file-links/file-link-scan.ts";
 import { deviceStorage } from "../settings/device-storage.ts";

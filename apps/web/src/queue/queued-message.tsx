@@ -3,7 +3,7 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactElement } from 
 import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { MessageAttachments } from "../attachments/message-attachments.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { isSendNowEvent } from "../steer/queued-send-now.ts";
 import { sendNowHold } from "../steer/send-now-hold.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
+import type { PrThread } from "../contract/git/pull-request-conversation-contract.ts";
 import { patchLines } from "../git/diff-patch.ts";
 import { placeThreads } from "./pr-thread-place.ts";
 

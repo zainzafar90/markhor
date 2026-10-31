@@ -1,4 +1,4 @@
-import type { PreviewServers, PreviewSlots } from "../contract/preview-contract.ts";
+import type { PreviewServers, PreviewSlots } from "../contract/workspace/preview-contract.ts";
 
 export type PreviewScan = { servers: PreviewServers; slots: PreviewSlots };
 

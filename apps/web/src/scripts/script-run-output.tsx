@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import type { ScriptRun } from "../contract/project-script-contract.ts";
+import type { ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { findLoopbackUrl } from "../preview/preview-address.ts";
 import { runLabel, runTone } from "./script-status.ts";
 import "../styles/scripts.css";

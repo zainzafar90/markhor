@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ScheduleRunView } from "../contract/schedule-run-contract.ts";
+import type { ScheduleRunView } from "../contract/schedule/schedule-run-contract.ts";
 import { runChip } from "./schedule-run-text.ts";
 
 export function ScheduleRunChip(props: { run: ScheduleRunView }): ReactElement {

@@ -1,4 +1,4 @@
-import type { TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import { folderChain } from "./file-tree-rows.ts";
 
 /* files opened since the turn named by runId */

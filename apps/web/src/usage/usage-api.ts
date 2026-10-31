@@ -1,13 +1,13 @@
 import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
-import { readLimitsReply, type LimitsReply } from "../contract/usage-limits-contract.ts";
+import { readLimitsReply, type LimitsReply } from "../contract/agent/usage-limits-contract.ts";
 import {
   readChatUsageReply,
   readUsageSummaryReply,
   type ChatUsageReply,
   type SummaryRange,
   type UsageSummaryReply,
-} from "../contract/usage-summary-contract.ts";
+} from "../contract/agent/usage-summary-contract.ts";
 
 export type UsageApi = {
   getUsageLimits(): Promise<ApiResult<LimitsReply>>;

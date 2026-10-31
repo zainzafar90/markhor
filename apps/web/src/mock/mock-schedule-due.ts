@@ -1,4 +1,4 @@
-import type { Schedule } from "../contract/schedule-plan-contract.ts";
+import type { Schedule } from "../contract/schedule/schedule-plan-contract.ts";
 
 const MINUTE_MS = 60_000;
 const LOOKAHEAD_DAYS = 8;

@@ -2,8 +2,8 @@ import {
   DEFAULT_EFFORT,
   type AgentControls,
   type PermissionMode,
-} from "../contract/agent-controls-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/agent/agent-controls-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { AGENT_SUPPORT, MODE_LABEL } from "../controls/agent-controls.ts";
 
 const STEP_DOWN: readonly PermissionMode[] = ["full_access", "auto", "auto_accept_edits", "ask"];

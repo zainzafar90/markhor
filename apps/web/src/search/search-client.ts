@@ -1,4 +1,4 @@
-import type { SearchHit } from "../contract/search-contract.ts";
+import type { SearchHit } from "../contract/conversation/search-contract.ts";
 import { describeFailure, type MarkhorApi } from "../api/markhor-api.ts";
 
 export type SearchState =

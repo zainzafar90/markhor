@@ -1,7 +1,7 @@
 import { useId, useSyncExternalStore, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
+import { HARNESSES, type Harness } from "../contract/agent/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import type { SelectChoice } from "../ui/select-choices.ts";

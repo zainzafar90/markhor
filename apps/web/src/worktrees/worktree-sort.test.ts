@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { sortWorktrees } from "./worktree-sort.ts";
 
 function entry(branch: string, created: string, size: number | null): WorktreeStatus {

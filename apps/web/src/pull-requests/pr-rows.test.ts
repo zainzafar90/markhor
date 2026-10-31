@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrListRow } from "../contract/pull-request-list-contract.ts";
+import type { PrListRow } from "../contract/git/pull-request-list-contract.ts";
 import { filterRows, groupRows } from "./pr-rows.ts";
 
 function row(number: number, over: Partial<PrListRow> = {}): PrListRow {

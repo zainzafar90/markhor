@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { BrowsePage } from "../contract/browse-contract.ts";
+import type { BrowsePage } from "../contract/workspace/browse-contract.ts";
 import { absolutePath, childPath, crumbs, mergedEntries } from "./browse-paging.ts";
 
 function page(names: string[], next: string | null): BrowsePage {

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import type { ChatUsageReply } from "../contract/usage-summary-contract.ts";
+import type { ChatUsageReply } from "../contract/agent/usage-summary-contract.ts";
 import { chatUsageView } from "./chat-usage-row-model.ts";
 
 const REPLY: ChatUsageReply = {

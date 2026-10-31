@@ -1,4 +1,4 @@
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 
 export type WorktreeBadge = { kind: "merged" | "stale" | "idle"; label: string };
 

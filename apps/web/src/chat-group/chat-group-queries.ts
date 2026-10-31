@@ -3,7 +3,7 @@ import { useQueries, type UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { ChatGroupView } from "../contract/chat-group-contract.ts";
+import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
 import { chatGroupsKey } from "../environments/env-query-keys.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import type { GroupsByEnv } from "./chat-group-sidebar-items.ts";

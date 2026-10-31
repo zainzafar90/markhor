@@ -1,4 +1,4 @@
-import type { StashList, StashSummary } from "../../contract/draft-stash-contract.ts";
+import type { StashList, StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 
 /* the server refuses more; checked here to skip the trip */
 export const STASH_MAX_BYTES = 1024 * 1024;

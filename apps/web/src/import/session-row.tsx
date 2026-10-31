@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { SessionRow } from "../contract/session-import-contract.ts";
+import type { SessionRow } from "../contract/transfer/session-import-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
 import { formatSize, rowState } from "./session-row-model.ts";
 

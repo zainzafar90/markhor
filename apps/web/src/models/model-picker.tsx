@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "
 
 import { CaretIcon } from "../art/icon.tsx";
 import { effortChoices } from "../controls/effort-choices.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { useChatGroupContext } from "../chat-group/chat-group-context.tsx";
 import { compareMenuItems } from "../chat-group/chat-group-model-items.ts";
 import { useAgentTabs, type AgentRailSource } from "../handoff/use-agent-tabs.ts";

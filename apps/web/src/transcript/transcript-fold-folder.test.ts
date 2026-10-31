@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readEvent } from "../contract/event-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { fixture } from "./transcript-fold-fixture.ts";

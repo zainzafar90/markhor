@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readBlock } from "../contract/block-contract.ts";
-import { readEvent } from "../contract/event-contract.ts";
+import { readBlock } from "../contract/run/block-contract.ts";
+import { readEvent } from "../contract/run/event-contract.ts";
 import { runEndLabel } from "./run-end-label.ts";
 
 const RUN = "0190f0a0-0000-7000-8000-000000000001";

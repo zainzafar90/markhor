@@ -1,6 +1,6 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { fileImageKey, fileTextKey } from "./file-read-keys.ts";
 
 export function fileTextQuery(

@@ -1,8 +1,8 @@
 import { useReducer } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import { useBlockOrder, useTranscriptPhase } from "../transcript/transcript-hooks.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SetupStep } from "../../contract/worktree-edit-contract.ts";
+import type { SetupStep } from "../../contract/git/worktree-edit-contract.ts";
 import {
   copyFailureLine,
   setupFailed,

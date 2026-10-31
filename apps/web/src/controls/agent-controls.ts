@@ -3,8 +3,8 @@ import {
   PERMISSION_MODES,
   type AgentControls,
   type PermissionMode,
-} from "../contract/agent-controls-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/agent/agent-controls-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 
 /* mirrors the server table in agent-controls.rs */
 type AgentSupport = {

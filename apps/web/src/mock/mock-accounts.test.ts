@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { readAccountList } from "../contract/account-contract.ts";
-import { readLimitsReply } from "../contract/usage-limits-contract.ts";
+import { readAccountList } from "../contract/agent/account-contract.ts";
+import { readLimitsReply } from "../contract/agent/usage-limits-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 import { okValue, rejectionOf } from "./mock-assert.ts";
 import { startChat } from "./mock-handoff-rig.ts";

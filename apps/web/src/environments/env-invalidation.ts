@@ -1,4 +1,4 @@
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import {
   archivedKey,
   bookmarksKey,

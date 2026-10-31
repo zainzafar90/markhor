@@ -1,7 +1,7 @@
 import {
   readCreateChatGroup,
   type CreateChatGroup,
-} from "../contract/chat-group-request-contract.ts";
+} from "../contract/conversation/chat-group-request-contract.ts";
 import { createKeyedRecords, throwIfFailed, type SaveResult } from "../send/keyed-record-store.ts";
 import type { StorageLike } from "../send/send-record.ts";
 

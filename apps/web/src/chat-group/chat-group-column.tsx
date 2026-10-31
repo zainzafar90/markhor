@@ -1,8 +1,11 @@
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { GroupMemberView } from "../contract/chat-group-contract.ts";
-import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
+import type { GroupMemberView } from "../contract/conversation/chat-group-contract.ts";
+import type {
+  ConversationStatus,
+  ConversationSummary,
+} from "../contract/conversation/conversation-contract.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { ChatGroupColumnFacts } from "./chat-group-column-facts.tsx";
 import { ChatGroupColumnReply } from "./chat-group-column-reply.tsx";

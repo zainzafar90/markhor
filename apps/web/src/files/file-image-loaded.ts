@@ -1,4 +1,4 @@
-import type { FileImage, ImageType } from "../contract/file-image-contract.ts";
+import type { FileImage, ImageType } from "../contract/workspace/file-image-contract.ts";
 
 const MEDIA_TYPES: Record<ImageType, string> = {
   png: "image/png",

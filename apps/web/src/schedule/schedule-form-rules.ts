@@ -1,4 +1,7 @@
-import { MAX_EVERY_MINUTES, MIN_EVERY_MINUTES } from "../contract/schedule-plan-contract.ts";
+import {
+  MAX_EVERY_MINUTES,
+  MIN_EVERY_MINUTES,
+} from "../contract/schedule/schedule-plan-contract.ts";
 import type { EveryUnit } from "./schedule-form.ts";
 
 export const NAME_MAX = 80;

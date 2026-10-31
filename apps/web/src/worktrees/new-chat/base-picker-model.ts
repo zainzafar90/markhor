@@ -1,4 +1,4 @@
-import type { BaseCandidate, BaseList } from "../../contract/worktree-base-contract.ts";
+import type { BaseCandidate, BaseList } from "../../contract/git/worktree-base-contract.ts";
 
 export type BaseSection = {
   id: "shortcut" | "local" | "remote";

@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { isTurnPrompt } from "../steer/steer-status.ts";
 import type { MockConversation } from "./mock-journal.ts";
 

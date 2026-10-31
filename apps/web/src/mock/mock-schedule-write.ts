@@ -1,11 +1,11 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { OkReply } from "../contract/reply-contract.ts";
+import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import type {
   CreateScheduleTask,
   SetScheduleEnabled,
   UpdateScheduleTask,
-} from "../contract/schedule-request-contract.ts";
-import type { ScheduleTaskReply } from "../contract/schedule-task-contract.ts";
+} from "../contract/schedule/schedule-request-contract.ts";
+import type { ScheduleTaskReply } from "../contract/schedule/schedule-task-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { capProblem, planProblem } from "./mock-schedule-rules.ts";

@@ -1,5 +1,8 @@
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ModelFavourite, SetModelFavourite } from "../contract/model-favourites-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type {
+  ModelFavourite,
+  SetModelFavourite,
+} from "../contract/agent/model-favourites-contract.ts";
 import { DEFAULT_MODEL, type ModelChoice } from "./model-choices.ts";
 
 function same(one: ModelFavourite, two: ModelFavourite): boolean {

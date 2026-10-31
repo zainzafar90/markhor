@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { steerGate, type SteerGate } from "./steer-gate.ts";
 import { findSteerRecord, type SteerRecord } from "./steer-record.ts";

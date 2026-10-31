@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { wording, type ActivityBlock } from "./activity-wording.ts";
 
 export const MAX_ITEMS = 5;

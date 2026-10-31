@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { MAX_CHUNK_BYTES } from "../contract/attachment-contract.ts";
+import { MAX_CHUNK_BYTES } from "../contract/workspace/attachment-contract.ts";
 import { CONVERSATION, manualClock, settle } from "../send/send-test-kit.ts";
 import { fakeUploads, type Fault } from "./attachment-upload-kit.ts";
 import { uploadAttachment, type UploadEnd } from "./attachment-upload.ts";

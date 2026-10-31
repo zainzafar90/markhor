@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 
 import { useNow } from "../conversations/use-now.ts";
-import type { PrConversation } from "../contract/pull-request-conversation-contract.ts";
-import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
-import type { PrSection } from "../contract/pull-request-facts-contract.ts";
+import type { PrConversation } from "../contract/git/pull-request-conversation-contract.ts";
+import type { PrHeader } from "../contract/git/pull-request-detail-contract.ts";
+import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { PrBody } from "./pr-comment-view.tsx";
 import { PrCommentForm } from "./pr-comment-form.tsx";
 import { SectionFailure } from "./pr-notices.tsx";

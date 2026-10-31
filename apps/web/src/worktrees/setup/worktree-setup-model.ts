@@ -1,4 +1,4 @@
-import type { SetupStep, StageStatus } from "../../contract/worktree-edit-contract.ts";
+import type { SetupStep, StageStatus } from "../../contract/git/worktree-edit-contract.ts";
 import type { ChatStatus } from "../../status/chat-status.ts";
 
 const RING: Record<StageStatus, ChatStatus> = {

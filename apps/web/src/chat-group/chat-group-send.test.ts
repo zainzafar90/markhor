@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
-import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
+import type { ChatGroupReply } from "../contract/conversation/chat-group-contract.ts";
+import type { CreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { buildGroupRequest, newChatGroupIds } from "./chat-group-request.ts";
 import { postChatGroup } from "./chat-group-send.ts";

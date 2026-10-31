@@ -1,4 +1,4 @@
-import type { ErrorCode, ErrorReply } from "../contract/reply-contract.ts";
+import type { ErrorCode, ErrorReply } from "../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 

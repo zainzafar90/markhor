@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { TERMINAL_WARNING } from "./import-copy.ts";
 import type { ImportState } from "./use-session-import.ts";

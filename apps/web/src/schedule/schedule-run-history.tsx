@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import { formatInstant } from "./schedule-describe.ts";
 import { ScheduleRunChip } from "./schedule-run-chip.tsx";
 import { scheduleRunsQuery } from "./schedule-queries.ts";

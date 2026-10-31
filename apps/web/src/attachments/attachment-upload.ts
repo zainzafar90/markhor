@@ -4,7 +4,7 @@ import {
   MAX_CHUNK_BYTES,
   type AttachmentStatus,
   type NewAttachment,
-} from "../contract/attachment-contract.ts";
+} from "../contract/workspace/attachment-contract.ts";
 import type { OutboxClock } from "../send/send-outbox.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 

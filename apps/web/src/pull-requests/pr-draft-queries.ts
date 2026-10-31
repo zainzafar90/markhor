@@ -1,4 +1,4 @@
-import type { PrDraftKind, PrDraftList } from "../contract/pull-request-draft-contract.ts";
+import type { PrDraftKind, PrDraftList } from "../contract/git/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { settled, type Failed } from "../git/turn-load.ts";
 import type { PrSession } from "./pr-queries.ts";

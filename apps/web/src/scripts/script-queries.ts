@@ -1,6 +1,6 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { ProjectScript, ScriptRun } from "../contract/project-script-contract.ts";
+import type { ProjectScript, ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
 export const RUN_POLL_MS = 1_000;

@@ -1,4 +1,4 @@
-import type { PrCheck, PrCheckState } from "../contract/pull-request-checks-contract.ts";
+import type { PrCheck, PrCheckState } from "../contract/git/pull-request-checks-contract.ts";
 
 const RANK: Record<PrCheckState, number> = {
   failing: 0,

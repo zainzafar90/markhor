@@ -2,7 +2,7 @@ import type {
   ApprovalStatus,
   Decision,
   ResolvedApprovalStatus,
-} from "../contract/approval-contract.ts";
+} from "../contract/run/approval-contract.ts";
 
 export type LocalDecision =
   | { kind: "idle" }

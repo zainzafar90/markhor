@@ -1,6 +1,10 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { SubmitCommand } from "../contract/command-contract.ts";
-import type { AcceptedReply, OkReply, SendAgainReply } from "../contract/reply-contract.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
+import type {
+  AcceptedReply,
+  OkReply,
+  SendAgainReply,
+} from "../contract/conversation/reply-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

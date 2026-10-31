@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type {
   PrConversation,
   PrReviewVerdict,
-} from "../contract/pull-request-conversation-contract.ts";
+} from "../contract/git/pull-request-conversation-contract.ts";
 import { PrAuthorLine, PrBody } from "./pr-comment-view.tsx";
 import { CutNote } from "./pr-notices.tsx";
 import { PrThreadCard } from "./pr-thread-card.tsx";

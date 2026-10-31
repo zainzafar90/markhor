@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AccountView } from "../contract/account-contract.ts";
+import type { AccountView } from "../contract/agent/account-contract.ts";
 import {
   accountSignInPlan,
   accountsOf,

@@ -1,4 +1,4 @@
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { ANTIGRAVITY_SHAPE } from "./harness-mark-antigravity.ts";
 import { CLAUDE_SHAPE } from "./harness-mark-claude.ts";
 import { CODEX_SHAPE } from "./harness-mark-codex.ts";

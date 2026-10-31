@@ -2,7 +2,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
-import type { BaseList } from "../../contract/worktree-base-contract.ts";
+import type { BaseList } from "../../contract/git/worktree-base-contract.ts";
 import { conversationsQuery } from "../../conversations/use-conversations.ts";
 import { DEFAULT_PREFIX } from "./branch-name.ts";
 import { reuseRows, type ReuseRow } from "./worktree-reuse-model.ts";

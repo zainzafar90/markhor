@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 
 export const PEEK_OPEN_MS = 400;
 export const PEEK_CLOSE_MS = 300;

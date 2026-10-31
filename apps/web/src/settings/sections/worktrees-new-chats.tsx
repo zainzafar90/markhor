@@ -3,8 +3,8 @@ import { useState, type ReactElement } from "react";
 
 import { failureMessage } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type { ConversationMode } from "../../contract/conversation-contract.ts";
-import type { ProjectNewChats } from "../../contract/worktree-settings-contract.ts";
+import type { ConversationMode } from "../../contract/conversation/conversation-contract.ts";
+import type { ProjectNewChats } from "../../contract/git/worktree-settings-contract.ts";
 import { basesQuery, newChatsQuery } from "../../worktrees/worktree-queries.ts";
 import { SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";

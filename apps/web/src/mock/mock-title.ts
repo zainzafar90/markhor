@@ -1,8 +1,8 @@
-import type { SubmitCommand } from "../contract/command-contract.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import type {
   ConversationRenamedReply,
   RenameConversation,
-} from "../contract/conversation-rename-contract.ts";
+} from "../contract/conversation/conversation-rename-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { titleProblem } from "../conversations/conversation-title.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";

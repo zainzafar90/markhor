@@ -1,4 +1,4 @@
-import type { GitMergeOptions, MergeMethod } from "../contract/git-action-contract.ts";
+import type { GitMergeOptions, MergeMethod } from "../contract/git/git-action-contract.ts";
 
 const LABELS: Record<MergeMethod, string> = {
   merge: "Create merge commit",

@@ -1,4 +1,4 @@
-import type { RootId } from "../contract/folder-files-contract.ts";
+import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { fromFolder } from "./file-link-folder.ts";
 
 /* a file in the chat folder, with an optional position */

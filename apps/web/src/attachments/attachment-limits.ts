@@ -4,7 +4,7 @@ import {
   MAX_IMAGE_BYTES,
   MAX_MESSAGE_BYTES,
   type AttachmentKind,
-} from "../contract/attachment-contract.ts";
+} from "../contract/workspace/attachment-contract.ts";
 
 export type LimitCheck = { ok: true } | { ok: false; reason: string };
 

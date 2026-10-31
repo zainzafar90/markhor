@@ -1,6 +1,9 @@
-import type { CreateScheduleTask } from "../contract/schedule-request-contract.ts";
-import type { ScheduleRunView } from "../contract/schedule-run-contract.ts";
-import type { ScheduleCreator, ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { CreateScheduleTask } from "../contract/schedule/schedule-request-contract.ts";
+import type { ScheduleRunView } from "../contract/schedule/schedule-run-contract.ts";
+import type {
+  ScheduleCreator,
+  ScheduleTaskView,
+} from "../contract/schedule/schedule-task-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { nextDueAt } from "./mock-schedule-due.ts";
 

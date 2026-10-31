@@ -5,7 +5,7 @@ import { QueryClient } from "@tanstack/react-query";
 
 import type { ApiResult } from "../api/markhor-api.ts";
 import { createAppSession } from "../app/app-session.ts";
-import type { AccountList } from "../contract/account-contract.ts";
+import type { AccountList } from "../contract/agent/account-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";
 import { manualClock, memoryStorage } from "../send/send-test-kit.ts";
 import { accountsQuery, refreshAccounts } from "./accounts-queries.ts";

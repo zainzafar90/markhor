@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { useAgentSwitch } from "../handoff/use-agent-switch.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";

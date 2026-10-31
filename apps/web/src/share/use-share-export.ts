@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import type { ShareExport } from "../contract/share-contract.ts";
+import type { ShareExport } from "../contract/transfer/share-contract.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import {

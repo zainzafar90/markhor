@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentQuestion } from "../contract/question-contract.ts";
+import type { AgentQuestion } from "../contract/run/question-contract.ts";
 import { questionCardView } from "./question-card-state.ts";
 import {
   answerBody,

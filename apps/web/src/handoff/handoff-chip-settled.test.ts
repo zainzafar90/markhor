@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { SwitchKind } from "../contract/handoff-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { SwitchKind } from "../contract/transfer/handoff-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import {
   dividerMatches,
   newestDivider,

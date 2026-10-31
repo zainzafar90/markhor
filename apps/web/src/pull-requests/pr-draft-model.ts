@@ -1,4 +1,8 @@
-import type { PrDraft, PrDraftBody, PrDraftKind } from "../contract/pull-request-draft-contract.ts";
+import type {
+  PrDraft,
+  PrDraftBody,
+  PrDraftKind,
+} from "../contract/git/pull-request-draft-contract.ts";
 
 /* a draft is saved at most once per this long while typing */
 export const DRAFT_SAVE_MS = 2_000;

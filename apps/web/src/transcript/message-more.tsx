@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { DotsIcon } from "../art/icon.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { useRewindFork } from "../rewind/rewind-fork-items.tsx";
 import { useShareStart } from "../share/share-open.ts";
 import { BookmarkMark } from "../timeline/bookmark-button.tsx";

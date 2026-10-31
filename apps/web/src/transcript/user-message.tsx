@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
 
-import type { Block } from "../contract/block-contract.ts";
-import type { CommandStatus } from "../contract/command-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { CommandStatus } from "../contract/run/command-contract.ts";
 import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import { QueuedMessage } from "../queue/queued-message.tsx";
 import { ResendButtons } from "../retry-edit/resend-buttons.tsx";

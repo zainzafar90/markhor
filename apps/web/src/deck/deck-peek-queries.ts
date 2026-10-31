@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { MarkhorApi } from "../api/markhor-api.ts";
-import type { Block, BlockPage } from "../contract/block-contract.ts";
+import type { Block, BlockPage } from "../contract/run/block-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
 import { pendingAsk, type DeckAsk } from "./deck-ask.ts";

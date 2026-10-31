@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type { AppSession } from "../app/app-session.ts";
-import type { ChatGroupView } from "../contract/chat-group-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { ChatGroupView } from "../contract/conversation/chat-group-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { chatGroupsQuery } from "./chat-group-queries.ts";
 

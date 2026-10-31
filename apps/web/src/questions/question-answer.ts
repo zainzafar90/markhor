@@ -2,8 +2,8 @@ import type {
   QuestionAnswerBody,
   QuestionReply,
   ResolvedQuestionStatus,
-} from "../contract/question-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+} from "../contract/run/question-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { parseWith } from "../contract/contract-reader.ts";
-import { readCreateChatGroup } from "../contract/chat-group-request-contract.ts";
+import { readCreateChatGroup } from "../contract/conversation/chat-group-request-contract.ts";
 import { buildGroupRequest, newChatGroupIds, type ChatGroupDraft } from "./chat-group-request.ts";
 
 const OPEN_CHAT = "01920000-0000-7000-8000-00000000c001";

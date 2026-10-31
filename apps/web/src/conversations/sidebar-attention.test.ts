@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { ConversationMarks } from "../contract/conversation-marks-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
+import type { ConversationMarks } from "../contract/conversation/conversation-marks-contract.ts";
+import type { Project } from "../contract/workspace/project-contract.ts";
+import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { rowMeta, summaryRows, type EnvSnapshot } from "./sidebar-chat-rows.ts";
 import { sidebarGroups } from "./sidebar-groups.ts";
 import { itemChatIds, sidebarItems } from "./sidebar-items.ts";

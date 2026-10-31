@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
 import { loadedTimeline } from "./timeline-loaded.ts";
 
 test("offline minimap groups loaded prompts within the slot budget", () => {

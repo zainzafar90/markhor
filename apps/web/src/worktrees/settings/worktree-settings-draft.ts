@@ -1,7 +1,7 @@
 import type {
   SetWorktreeSettings,
   WorktreeSettings,
-} from "../../contract/worktree-settings-contract.ts";
+} from "../../contract/git/worktree-settings-contract.ts";
 import { branchProblem } from "../new-chat/branch-name.ts";
 
 export type SettingsDraft = {

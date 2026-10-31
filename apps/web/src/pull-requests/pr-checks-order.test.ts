@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrCheck } from "../contract/pull-request-checks-contract.ts";
+import type { PrCheck } from "../contract/git/pull-request-checks-contract.ts";
 import { checkSummaryLine, orderChecks, requiredText } from "./pr-checks-order.ts";
 
 function check(name: string, state: PrCheck["state"]): PrCheck {

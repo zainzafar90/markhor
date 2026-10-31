@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { FileText } from "../contract/folder-files-contract.ts";
-import type { ErrorCode } from "../contract/reply-contract.ts";
+import type { FileText } from "../contract/workspace/folder-files-contract.ts";
+import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { openFileInEditor, type EditorOpenInput } from "./editor-open.ts";
 import type { FileRef } from "./file-link-scan.ts";
 

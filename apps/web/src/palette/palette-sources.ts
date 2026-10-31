@@ -1,4 +1,4 @@
-import type { SearchHit, SearchHitKind } from "../contract/search-contract.ts";
+import type { SearchHit, SearchHitKind } from "../contract/conversation/search-contract.ts";
 import type { EnvSnapshot } from "../conversations/sidebar-chat-rows.ts";
 import { serializeThemeChoice, type ThemeChoice } from "../theme/theme-choice.ts";
 import type { Theme } from "../theme/theme-roles.ts";

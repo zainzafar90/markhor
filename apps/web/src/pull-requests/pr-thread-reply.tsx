@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrWrite } from "../contract/git/pull-request-write-contract.ts";
 import { PrCommentBox } from "./pr-comment-box.tsx";
 import { usePrCompose } from "./pr-compose-state.ts";
 

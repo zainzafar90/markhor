@@ -1,5 +1,5 @@
 import type { StashApi } from "../composer/stash/stash-api.ts";
-import type { StashSummary } from "../contract/draft-stash-contract.ts";
+import type { StashSummary } from "../contract/conversation/draft-stash-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 

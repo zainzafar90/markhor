@@ -3,7 +3,7 @@ import type {
   GitActionKind,
   GitActionReply,
   GitPhase,
-} from "../../contract/git-action-contract.ts";
+} from "../../contract/git/git-action-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok } from "../mock-reply.ts";
 import type { GitTarget } from "./mock-git.ts";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { ShareItem } from "../contract/share-contract.ts";
+import type { ShareItem } from "../contract/transfer/share-contract.ts";
 import type { HtmlRenderer } from "./share-file.ts";
 import { parseShareReplies, parseShareReply } from "./share-markdown.ts";
 

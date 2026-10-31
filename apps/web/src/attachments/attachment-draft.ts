@@ -1,4 +1,7 @@
-import { readAttachmentRef, type AttachmentRef } from "../contract/attachment-contract.ts";
+import {
+  readAttachmentRef,
+  type AttachmentRef,
+} from "../contract/workspace/attachment-contract.ts";
 import { fail, parseJsonText } from "../contract/contract-reader.ts";
 import type { StorageLike } from "../send/send-record.ts";
 

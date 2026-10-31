@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { turnDiffsKey } from "../environments/env-query-keys.ts";
 import { createThrottle, type Throttle } from "../transcript/activity-throttle.ts";
 

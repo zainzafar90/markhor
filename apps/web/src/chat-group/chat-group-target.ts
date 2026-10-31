@@ -1,5 +1,5 @@
-import { DEFAULT_EFFORT } from "../contract/agent-controls-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import { DEFAULT_EFFORT } from "../contract/agent/agent-controls-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 
 export type ChatGroupTarget = { harness: Harness; model: string | null; effort: string | null };

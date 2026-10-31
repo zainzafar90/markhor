@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { StateArt } from "../art/state-art.tsx";
-import type { TurnDiffReply } from "../contract/turn-diff-contract.ts";
+import type { TurnDiffReply } from "../contract/git/turn-diff-contract.ts";
 import { TurnDiffFiles } from "./turn-diff-files.tsx";
 import { headMovedText, STAND_IN_LABEL, changedText } from "./turn-diff-text.ts";
 import { tooLargeNotice } from "./turn-patch-want.ts";

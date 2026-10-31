@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readPreviewServers } from "../contract/preview-contract.ts";
+import { readPreviewServers } from "../contract/workspace/preview-contract.ts";
 import { createMockApi } from "./mock-api.ts";
 
 const CHAT = "01920000-0000-7000-8000-00000000c001";

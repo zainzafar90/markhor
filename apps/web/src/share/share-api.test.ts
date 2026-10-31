@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ShareRequest } from "../contract/share-contract.ts";
+import type { ShareRequest } from "../contract/transfer/share-contract.ts";
 import { shareQuery } from "./share-api.ts";
 
 const REQUEST: ShareRequest = {

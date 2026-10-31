@@ -1,6 +1,6 @@
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentModels, ModelInfo, ModelsReply } from "../contract/model-list-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { AgentModels, ModelInfo, ModelsReply } from "../contract/agent/model-list-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

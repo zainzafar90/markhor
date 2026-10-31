@@ -7,7 +7,7 @@ import {
   readOutputSnapshot,
   readTerminalEnd,
   type TerminalEnd,
-} from "../contract/terminal-contract.ts";
+} from "../contract/workspace/terminal-contract.ts";
 import { decodeBase64 } from "./terminal-base64.ts";
 import { acceptChunk, acceptSnapshot, type StreamTracker } from "./terminal-stream-tracker.ts";
 

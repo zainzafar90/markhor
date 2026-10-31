@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
-import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
+import type { WorktreeSettings } from "../../contract/git/worktree-settings-contract.ts";
 import {
   draftChange,
   draftOf,

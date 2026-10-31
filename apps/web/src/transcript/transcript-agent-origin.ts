@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import { agentChildHint } from "../conversations/sidebar-agent-children.ts";
 
 /* older history may hold an earlier message */

@@ -1,4 +1,4 @@
-import type { KeepGroupReply } from "../contract/chat-group-contract.ts";
+import type { KeepGroupReply } from "../contract/conversation/chat-group-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import type { ChatGroupApi } from "./chat-group-api.ts";
 

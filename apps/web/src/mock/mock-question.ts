@@ -4,7 +4,7 @@ import type {
   QuestionAnswerBody,
   QuestionReply,
   ResolvedQuestionStatus,
-} from "../contract/question-contract.ts";
+} from "../contract/run/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";

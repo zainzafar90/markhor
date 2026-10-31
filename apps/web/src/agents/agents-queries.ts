@@ -2,8 +2,8 @@ import type { QueryClient, UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { AgentCliList, AgentUpdateView } from "../contract/agent-cli-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AgentCliList, AgentUpdateView } from "../contract/agent/agent-cli-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
 /* polls only while an update runs */

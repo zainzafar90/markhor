@@ -1,4 +1,4 @@
-import type { ShareExport, ShareFormat, ShareItem } from "../contract/share-contract.ts";
+import type { ShareExport, ShareFormat, ShareItem } from "../contract/transfer/share-contract.ts";
 import type { ShareTheme } from "./share-html-style.ts";
 
 export type ShareFile = { name: string; mime: string; text: string };

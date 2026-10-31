@@ -1,4 +1,4 @@
-import type { AgentQuestion, QuestionAnswerBody } from "../contract/question-contract.ts";
+import type { AgentQuestion, QuestionAnswerBody } from "../contract/run/question-contract.ts";
 
 const CHOICES: AgentQuestion[] = [
   {

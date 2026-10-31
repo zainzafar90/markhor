@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from "react";
 
-import type { PairingLink } from "../contract/device-contract.ts";
+import type { PairingLink } from "../contract/workspace/device-contract.ts";
 import { countdownText, secondsLeft } from "./pairing-countdown.ts";
 import { buildPairingUrl } from "./pairing-link-url.ts";
 import { QrCode } from "./qr-code.tsx";

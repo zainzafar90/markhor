@@ -3,8 +3,8 @@ import type {
   AgentCliView,
   AgentUpdateReply,
   AgentUpdateView,
-} from "../contract/agent-cli-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
+} from "../contract/agent/agent-cli-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
 import { seedAgents } from "./mock-agents-seed.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

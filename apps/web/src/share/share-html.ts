@@ -1,4 +1,4 @@
-import type { ShareItem } from "../contract/share-contract.ts";
+import type { ShareItem } from "../contract/transfer/share-contract.ts";
 import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
 import { untrustedBlocks } from "../markdown/parse/markdown-untrusted.ts";
 import { escapeHtml, escapeText } from "./share-html-escape.ts";

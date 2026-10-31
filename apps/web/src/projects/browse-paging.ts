@@ -1,4 +1,4 @@
-import type { BrowseEntry, BrowsePage } from "../contract/browse-contract.ts";
+import type { BrowseEntry, BrowsePage } from "../contract/workspace/browse-contract.ts";
 
 export type Crumb = { label: string; path: string };
 

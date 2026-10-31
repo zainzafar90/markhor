@@ -2,8 +2,11 @@ import type { QueryClient, UseQueryOptions } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { ScheduleRunList } from "../contract/schedule-run-contract.ts";
-import type { ResumeOfferReply, ScheduleTaskList } from "../contract/schedule-task-contract.ts";
+import type { ScheduleRunList } from "../contract/schedule/schedule-run-contract.ts";
+import type {
+  ResumeOfferReply,
+  ScheduleTaskList,
+} from "../contract/schedule/schedule-task-contract.ts";
 import { chatKey, familyKey } from "../environments/env-query-keys.ts";
 import { RUN_HISTORY_LIMIT } from "./schedule-api.ts";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AgentModels, ModelInfo } from "../contract/model-list-contract.ts";
+import type { AgentModels, ModelInfo } from "../contract/agent/model-list-contract.ts";
 import { changeFailure, sendModel, shownModel } from "./model-change.ts";
 import {
   chipLabel,

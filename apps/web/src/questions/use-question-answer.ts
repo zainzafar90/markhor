@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { QuestionAnswerBody } from "../contract/question-contract.ts";
+import type { QuestionAnswerBody } from "../contract/run/question-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { LocalAnswer } from "./question-card-state.ts";
 import { sendQuestionAnswer, type AnswerOutcome } from "./question-answer.ts";

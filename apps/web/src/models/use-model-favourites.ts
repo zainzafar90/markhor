@@ -4,8 +4,8 @@ import { useState } from "react";
 import { apiValue } from "../api/api-value.ts";
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
-import type { ModelFavourite } from "../contract/model-favourites-contract.ts";
+import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ModelFavourite } from "../contract/agent/model-favourites-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 import { createInflight, withFavourite } from "./model-favourites.ts";
 

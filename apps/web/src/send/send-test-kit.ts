@@ -1,5 +1,5 @@
-import type { SubmitCommand } from "../contract/command-contract.ts";
-import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
+import type { SubmitCommand } from "../contract/run/command-contract.ts";
+import type { AcceptedReply, ErrorCode } from "../contract/conversation/reply-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { OutboxClock } from "./send-outbox.ts";
 

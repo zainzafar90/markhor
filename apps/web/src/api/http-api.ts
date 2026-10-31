@@ -1,15 +1,19 @@
-import { readApprovalReply } from "../contract/approval-contract.ts";
-import { readBlockPage } from "../contract/block-contract.ts";
-import { readChatSettingsReply } from "../contract/chat-settings-contract.ts";
-import { readModelsReply } from "../contract/model-list-contract.ts";
-import { readMarksReply } from "../contract/conversation-marks-contract.ts";
-import { readConversationList } from "../contract/conversation-contract.ts";
-import { readConversationCreatedReply } from "../contract/conversation-created-contract.ts";
-import { readConversationRenamedReply } from "../contract/conversation-rename-contract.ts";
-import { readAcceptedReply, readOkReply, readSendAgainReply } from "../contract/reply-contract.ts";
-import { readEnvironmentInfo } from "../contract/environment-info-contract.ts";
-import { readQuestionReply } from "../contract/question-contract.ts";
-import { readSearchResults } from "../contract/search-contract.ts";
+import { readApprovalReply } from "../contract/run/approval-contract.ts";
+import { readBlockPage } from "../contract/run/block-contract.ts";
+import { readChatSettingsReply } from "../contract/conversation/chat-settings-contract.ts";
+import { readModelsReply } from "../contract/agent/model-list-contract.ts";
+import { readMarksReply } from "../contract/conversation/conversation-marks-contract.ts";
+import { readConversationList } from "../contract/conversation/conversation-contract.ts";
+import { readConversationCreatedReply } from "../contract/conversation/conversation-created-contract.ts";
+import { readConversationRenamedReply } from "../contract/conversation/conversation-rename-contract.ts";
+import {
+  readAcceptedReply,
+  readOkReply,
+  readSendAgainReply,
+} from "../contract/conversation/reply-contract.ts";
+import { readEnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
+import { readQuestionReply } from "../contract/run/question-contract.ts";
+import { readSearchResults } from "../contract/conversation/search-contract.ts";
 import { createLazyClients } from "./http-api-lazy.ts";
 import { openEventStream } from "./event-stream.ts";
 import {

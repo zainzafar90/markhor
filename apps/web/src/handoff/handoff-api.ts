@@ -4,8 +4,11 @@ import {
   readSwitchAgentReply,
   type SwitchAgentReply,
   type SwitchAgentRequest,
-} from "../contract/handoff-contract.ts";
-import { readHandoffPreview, type HandoffPreview } from "../contract/handoff-preview-contract.ts";
+} from "../contract/transfer/handoff-contract.ts";
+import {
+  readHandoffPreview,
+  type HandoffPreview,
+} from "../contract/transfer/handoff-preview-contract.ts";
 
 export type HandoffApi = {
   switchAgent(

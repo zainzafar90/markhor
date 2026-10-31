@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
-import type { PrUpdated } from "../contract/pull-request-facts-contract.ts";
+import type { PrUpdated } from "../contract/git/pull-request-facts-contract.ts";
 import {
   prChecksKey,
   prDetailKey,

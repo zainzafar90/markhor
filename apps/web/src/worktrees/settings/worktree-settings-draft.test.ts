@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
+import type { WorktreeSettings } from "../../contract/git/worktree-settings-contract.ts";
 import {
   draftChange,
   draftOf,

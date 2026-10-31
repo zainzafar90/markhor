@@ -1,6 +1,6 @@
-import type { Block } from "../contract/block-contract.ts";
-import { userBlockId } from "../contract/block-ids.ts";
-import type { MarkhorEvent } from "../contract/event-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import { userBlockId } from "../contract/run/block-ids.ts";
+import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;

@@ -1,4 +1,4 @@
-import type { Block, BlockPage } from "../contract/block-contract.ts";
+import type { Block, BlockPage } from "../contract/run/block-contract.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 
 function firstAtOrAfter(blocks: readonly Block[], ordinal: number): number {

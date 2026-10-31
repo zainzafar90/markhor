@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readConversationList } from "../contract/conversation-contract.ts";
+import { readConversationList } from "../contract/conversation/conversation-contract.ts";
 import { nextUp } from "../deck/deck-next-up.ts";
 import { chatStatus } from "../status/chat-status.ts";
 import { chat, env, NOW, OLD } from "./sidebar-groups-fixture.ts";

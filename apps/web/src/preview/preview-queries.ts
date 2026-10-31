@@ -2,7 +2,7 @@ import type { Query, QueryClient } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { PreviewServers } from "../contract/preview-contract.ts";
+import type { PreviewServers } from "../contract/workspace/preview-contract.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
 import type { PreviewScan, ScanPace } from "./preview-scan-pace.ts";
 

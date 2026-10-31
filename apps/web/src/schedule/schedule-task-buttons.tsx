@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contract.ts";
 import type { TaskStatus } from "./schedule-task-status.ts";
 import type { ScheduleTaskActions } from "./use-schedule-task-actions.ts";
 

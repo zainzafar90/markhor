@@ -1,5 +1,5 @@
-import type { Block } from "../contract/block-contract.ts";
-import type { SearchHit, SearchResults } from "../contract/search-contract.ts";
+import type { Block } from "../contract/run/block-contract.ts";
+import type { SearchHit, SearchResults } from "../contract/conversation/search-contract.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

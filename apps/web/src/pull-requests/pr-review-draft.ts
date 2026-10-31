@@ -1,5 +1,5 @@
-import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
-import type { PrLineComment } from "../contract/pull-request-write-contract.ts";
+import type { PrDraftBody } from "../contract/git/pull-request-draft-contract.ts";
+import type { PrLineComment } from "../contract/git/pull-request-write-contract.ts";
 
 /* the server refuses more */
 export const MAX_REVIEW_COMMENTS = 50;

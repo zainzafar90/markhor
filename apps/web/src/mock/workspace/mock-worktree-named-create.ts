@@ -1,4 +1,4 @@
-import type { CreateConversation } from "../../contract/conversation-contract.ts";
+import type { CreateConversation } from "../../contract/conversation/conversation-contract.ts";
 import { branchProblem } from "../../worktrees/new-chat/branch-name.ts";
 import type { MockJournal } from "../mock-journal.ts";
 
