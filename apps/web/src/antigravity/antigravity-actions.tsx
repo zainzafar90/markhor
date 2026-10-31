@@ -5,7 +5,6 @@ import type { AntigravityControl } from "./use-antigravity.ts";
 
 const PRIMARY = ["install", "sign-in"];
 
-/* one button for the one next step, plus any failure in words */
 export function AntigravityAction(props: {
   row: AntigravityRow;
   control: AntigravityControl;

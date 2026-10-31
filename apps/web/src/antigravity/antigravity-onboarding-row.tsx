@@ -23,7 +23,6 @@ function ringOf(tone: string): "done" | "needs_you" | "queued" {
   }
 }
 
-/* the same row shape as the other agents in the setup step */
 export function AntigravityOnboardingRow(props: { session: AppSession }): ReactElement | null {
   const control = useAntigravity(props.session);
   const { view } = control;

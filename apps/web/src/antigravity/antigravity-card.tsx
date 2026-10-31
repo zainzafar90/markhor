@@ -8,7 +8,7 @@ import { useAntigravity } from "./use-antigravity.ts";
 
 const NAME = "Antigravity";
 
-/* one entry in the agents list; an older server without the route shows none */
+/* older servers without the route show none */
 export function AntigravityCard(props: { session: AppSession }): ReactElement | null {
   const control = useAntigravity(props.session);
   const { view } = control;
