@@ -9,7 +9,7 @@ import { useCommitDraft } from "./commit-draft.ts";
 import { CommitBox } from "./commit-box.tsx";
 import { MergeSplitButton } from "./merge-split-button.tsx";
 import { progressLabel } from "./git-progress.ts";
-import { setPrTarget } from "../pull-requests/pr-target-store.ts";
+import { setPrTarget } from "../pull-requests/pane/pr-target-store.ts";
 import { ShipResult } from "./ship-result.tsx";
 import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
 import { useGitProgress } from "./use-git-progress.ts";

@@ -14,7 +14,7 @@ const DiffPane = lazy(() =>
 );
 
 const PrPane = lazy(() =>
-  import("../pull-requests/pr-pane.tsx").then((module) => ({ default: module.PrPane })),
+  import("../pull-requests/pane/pr-pane.tsx").then((module) => ({ default: module.PrPane })),
 );
 const FileTreePane = lazy(() =>
   import("../file-tree/file-tree-pane.tsx").then((module) => ({ default: module.FileTreePane })),

@@ -1,7 +1,7 @@
 import { atMost, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
-import { DRAFT_SAVE_MS } from "../../../apps/web/src/pull-requests/pr-draft-model.ts";
+import { DRAFT_SAVE_MS } from "../../../apps/web/src/pull-requests/write/pr-draft-model.ts";
 import type { DraftSaves } from "./scenario-pr-review-client.ts";
 import type { PrReviewResult } from "./scenario-pr-review.ts";
 

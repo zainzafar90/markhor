@@ -6,7 +6,7 @@ import { clearToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
 import { useTokenState } from "../auth/use-token-state.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
-import { invalidatePrUpdate } from "../pull-requests/pr-update-invalidate.ts";
+import { invalidatePrUpdate } from "../pull-requests/pane/pr-update-invalidate.ts";
 import type { EnvironmentSpec } from "../environments/environment-spec.ts";
 import { EnvironmentsContext } from "../environments/environments-context.tsx";
 import { useEnvironmentSessions } from "../environments/use-environment-sessions.ts";

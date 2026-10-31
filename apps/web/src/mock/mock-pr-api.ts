@@ -4,7 +4,7 @@ import type { PrDetail, PrPatchReply } from "../contract/git/pull-request-detail
 import type { PrSection } from "../contract/git/pull-request-facts-contract.ts";
 import { PR_LIST_PAGE } from "../contract/git/pull-request-facts-contract.ts";
 import type { PrList } from "../contract/git/pull-request-list-contract.ts";
-import type { PrApi } from "../pull-requests/pr-api.ts";
+import type { PrApi } from "../pull-requests/pane/pr-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
 import { applyOverlay } from "./mock-pr-write-state.ts";

@@ -18,7 +18,9 @@ const CompareView = lazy(() =>
   })),
 );
 const PrListView = lazy(() =>
-  import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
+  import("../pull-requests/pane/pr-list-view.tsx").then((module) => ({
+    default: module.PrListView,
+  })),
 );
 const SettingsView = lazy(() =>
   import("../settings/page/settings-view.tsx").then((module) => ({

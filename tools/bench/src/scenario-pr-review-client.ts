@@ -7,11 +7,11 @@ import { sleep, timed } from "./bench-stats.ts";
 import {
   createSaveTimer,
   DRAFT_SAVE_MS,
-} from "../../../apps/web/src/pull-requests/pr-draft-model.ts";
+} from "../../../apps/web/src/pull-requests/write/pr-draft-model.ts";
 
 const KEY_MS = 40;
 const HANDOFF_RUNS = 50;
-const FIXTURE = join(REPO_ROOT, "apps/web/src/pull-requests/pr-handoff-bench.ts");
+const FIXTURE = join(REPO_ROOT, "apps/web/src/pull-requests/handoff/pr-handoff-bench.ts");
 
 export type DraftSaves = { saves: number; seconds: number; minGapMs: number };
 

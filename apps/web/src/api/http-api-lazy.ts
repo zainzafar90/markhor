@@ -6,8 +6,8 @@ import type { DevicesApi } from "../devices/devices-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
 import type { ImportApi } from "../import/import-api.ts";
-import type { PrApi } from "../pull-requests/pr-api.ts";
-import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
+import type { PrApi } from "../pull-requests/pane/pr-api.ts";
+import type { PrWriteApi } from "../pull-requests/write/pr-write-api.ts";
 import type { ScheduleApi } from "../schedule/schedule-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { ShareApi } from "../share/share-api.ts";
@@ -80,11 +80,12 @@ export function createLazyClients(call: HttpCall): LazyClients {
     ),
     ...createLazyApi<PrApi>(
       { getPrList: true, getPrDetail: true, getPrChecks: true, getPrPatch: true },
-      () => import("../pull-requests/pr-api.ts").then((m) => m.createHttpPrApi(call)),
+      () => import("../pull-requests/pane/pr-api.ts").then((m) => m.createHttpPrApi(call)),
     ),
     ...createLazyApi<PrWriteApi>(
       { writePr: true, getPrDrafts: true, putPrDraft: true, discardPrDraft: true },
-      () => import("../pull-requests/pr-write-api.ts").then((m) => m.createHttpPrWriteApi(call)),
+      () =>
+        import("../pull-requests/write/pr-write-api.ts").then((m) => m.createHttpPrWriteApi(call)),
     ),
     ...createLazyApi<ScheduleApi>(
       {

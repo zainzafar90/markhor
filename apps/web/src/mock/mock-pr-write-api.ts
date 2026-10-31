@@ -2,7 +2,7 @@ import type { PrComment, PrThread } from "../contract/git/pull-request-conversat
 import type { PrDraftList } from "../contract/git/pull-request-draft-contract.ts";
 import type { PrPart } from "../contract/git/pull-request-facts-contract.ts";
 import type { PrLineComment, PrWrite } from "../contract/git/pull-request-write-contract.ts";
-import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
+import type { PrWriteApi } from "../pull-requests/write/pr-write-api.ts";
 import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { sceneFor } from "./mock-pr-api.ts";
 import { REPO } from "./mock-pr-scenes.ts";
