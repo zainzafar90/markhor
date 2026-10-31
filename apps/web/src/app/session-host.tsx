@@ -33,7 +33,7 @@ const browserClock = {
   clearTimeout: (handle: unknown) => window.clearTimeout(Number(handle)),
 };
 
-/* current comes first; mock extras stand in for paired servers */
+/* current first; mock extras stand in for paired */
 export function SessionHost(props: {
   current: EnvironmentSpec;
   extras: readonly EnvironmentSpec[];

@@ -12,12 +12,12 @@ import { createChatPreloader, type ChatPreloader } from "../sync/chat-preload.ts
 import type { SnapshotCache } from "../sync/snapshot-cache.ts";
 import { createSyncSession, type SyncSession } from "../sync/sync-session.ts";
 
-/* where a session's server runs; current serves this page */
+/* current serves this page */
 export type EnvironmentRef = {
   key: string;
   label: string;
   current: boolean;
-  /* how the hub names it; absent: a direct pairing, which cannot move chats */
+  /* absent: direct pairing, which cannot move chats */
   machine?: Machine;
 };
 
