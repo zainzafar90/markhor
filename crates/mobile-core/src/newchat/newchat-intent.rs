@@ -176,6 +176,7 @@ impl Session {
 
                     sent.create = None;
                     self.show_created(&sent);
+                    self.reload_chat(&sent.conversation_id);
                     self.request_refresh(0);
                 }
 

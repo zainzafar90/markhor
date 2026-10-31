@@ -116,6 +116,9 @@ pub mod chat_live_splice;
 pub mod chat_live_stop;
 #[path = "chat-live-tool.rs"]
 pub mod chat_live_tool;
+#[cfg(test)]
+#[path = "chat-load-retry-tests.rs"]
+mod chat_load_retry_tests;
 #[path = "chat-notifier.rs"]
 pub mod chat_notifier;
 #[path = "chat-notifier-lane.rs"]

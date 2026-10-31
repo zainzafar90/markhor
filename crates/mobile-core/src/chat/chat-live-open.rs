@@ -4,6 +4,7 @@ use crate::cache::cache_outbox::Phase;
 use crate::chat::chat_ctx::ChatCtx;
 use crate::chat::chat_demo_settings::settings_of;
 use crate::chat::chat_live::reproject;
+use crate::chat::chat_live_load::load_with_retry;
 use crate::chat::chat_notifier::ChatChange;
 use crate::chat::chat_state::Pending;
 use crate::ffi::ffi_records_chat::SendState;
@@ -34,9 +35,8 @@ pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
             adopt_summary(&ctx);
         }
 
-        if let Err(error) = ctx.load_tail().await {
-            tracing::debug!(class = error.class(), "chat tail failed");
-        }
+        drop(ctx);
+        load_with_retry(weak).await;
     });
 }
 

@@ -97,7 +97,7 @@ impl Session {
         }
     }
 
-    fn reload_chat(&self, chat: &str) {
+    pub(crate) fn reload_chat(&self, chat: &str) {
         self.live_chats()
             .iter()
             .filter(|ctx| ctx.id == chat)

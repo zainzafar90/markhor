@@ -40,6 +40,14 @@ impl Session {
         self.live_chats().iter().for_each(ChatCtx::reload);
     }
 
+    /* a load lost to a drop or a stale link */
+    pub fn reload_unloaded_chats(&self) {
+        self.live_chats()
+            .iter()
+            .filter(|ctx| ctx.needs_load())
+            .for_each(ChatCtx::reload);
+    }
+
     pub fn chat_list_changed(&self) {
         self.live_chats()
             .iter()

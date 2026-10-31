@@ -164,6 +164,8 @@ impl Session {
 
             if saved.is_none() {
                 self.resync_chats();
+            } else {
+                self.reload_unloaded_chats();
             }
 
             let mut source = HttpSource::new(transport.transport);
