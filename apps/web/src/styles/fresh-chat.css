@@ -31,7 +31,7 @@
   gap: var(--space-1) var(--space-4);
   width: min(100% - 2 * var(--space-4), 740px);
   margin: 0 auto;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-5);
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
@@ -68,4 +68,10 @@
 .fresh-button:focus-visible {
   outline: var(--hairline) solid var(--focus);
   outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .fresh-row {
+    padding-inline: calc(var(--space-3) + var(--hairline));
+  }
 }

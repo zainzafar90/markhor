@@ -43,6 +43,10 @@
   padding: 0;
 }
 
+.composer-bar-desk .composer-attach {
+  margin-left: calc((14px - var(--bar-chip-height)) / 2);
+}
+
 .composer-bar-desk .composer-quiet {
   width: var(--bar-chip-height);
   justify-content: center;
