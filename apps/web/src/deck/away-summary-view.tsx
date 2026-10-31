@@ -59,7 +59,7 @@ export function AwaySummaryView(props: {
         ) : (
           <p className="view-note">All quiet. Nothing changed while you were away.</p>
         )}
-        <AwaySummaryList items={items} now={now} onOpen={props.onOpen} />
+        {items.length > 0 && <AwaySummaryList items={items} now={now} onOpen={props.onOpen} />}
         <div className="away-view-foot">
           {first !== undefined && (
             <button
