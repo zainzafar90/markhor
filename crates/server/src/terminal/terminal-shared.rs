@@ -9,7 +9,7 @@ use tokio::time::Instant;
 use crate::sync::poison_lock::lock;
 use crate::terminal::ring::{OutputRing, Read, Snapshot};
 
-/* what viewers read; it outlives the session while a stream drains */
+/* what viewers read; outlives session while stream drains */
 pub struct Shared {
     ring: Mutex<OutputRing>,
     pub head: watch::Sender<u64>,

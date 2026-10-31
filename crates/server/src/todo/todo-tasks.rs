@@ -10,7 +10,7 @@ fn json(text: &str) -> Option<Value> {
     serde_json::from_str(text).ok()
 }
 
-/* the id comes from the result, not the call */
+/* id comes from the result, not the call */
 pub fn task_created(input: &str, output: &str, current: &[TodoItem]) -> Option<Vec<TodoItem>> {
     let (id, subject) = match json(output) {
         Some(result) => (
@@ -109,7 +109,7 @@ impl Edit<'_> {
     }
 }
 
-/* the whole store: JSON tasks, or "#1 [pending] Subject" lines */
+/* whole store: JSON, or "#1 [pending] Subject" lines */
 pub fn task_listed(output: &str) -> Option<Vec<TodoItem>> {
     if let Some(result) = json(output) {
         let tasks = result.get("tasks")?.as_array()?;

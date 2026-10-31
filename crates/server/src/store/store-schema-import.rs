@@ -1,4 +1,4 @@
-/* v21; one chat per agent session, and agent to-do lists */
+/* one chat per agent session; agent to-dos */
 pub const IMPORT_DDL: &str = "
 CREATE TABLE imported_sessions (
     conversation_id TEXT PRIMARY KEY REFERENCES conversations (conversation_id),

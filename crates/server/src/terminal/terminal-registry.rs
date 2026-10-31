@@ -17,7 +17,6 @@ use crate::terminal::registry_rules::{Started, check_caps, known_terminal};
 use crate::terminal::session::{Session, StartArgs};
 
 pub(super) const CLOSE_WAIT: Duration = Duration::from_secs(15);
-/* a viewer with nobody on it for this long is ended */
 pub const IDLE_LIMIT: Duration = Duration::from_secs(12 * 60 * 60);
 
 pub struct OpenSpec {
@@ -36,7 +35,7 @@ pub struct Opened {
 #[derive(Default)]
 pub(super) struct State {
     pub(super) live: HashMap<TerminalId, Arc<Session>>,
-    /* ended shells stay listed, with no content, until closed */
+    /* ended shells stay listed, contentless, until closed */
     pub(super) ended: HashMap<TerminalId, TerminalInfo>,
 }
 
@@ -48,7 +47,7 @@ pub(super) struct Inner {
     config: TerminalConfig,
 }
 
-/* every live terminal of this server, in memory only */
+/* in memory only */
 #[derive(Clone)]
 pub struct Terminals {
     pub(super) inner: Arc<Inner>,
@@ -71,7 +70,7 @@ impl Terminals {
         &self.inner.config
     }
 
-    /* the shell is reported only once its group is recorded for the crash sweep */
+    /* report shell only after group recorded for sweep */
     pub async fn open(&self, spec: OpenSpec) -> Result<Opened, OpError> {
         let id = spec.id;
         let running = match self.start_shell(spec)? {
@@ -82,7 +81,7 @@ impl Terminals {
         let Some(recorded) = self.remember_group(&session).await else {
             lock(&self.inner.state).live.remove(&id);
 
-            /* dropping the last handles ends the shell and its jobs */
+            /* dropping last handles ends the shell and jobs */
             return Err(OpError::Persistence(
                 "the terminal could not be recorded for cleanup".to_owned(),
             ));
@@ -135,7 +134,7 @@ impl Terminals {
         lock(&self.inner.state).live.get(&id).cloned()
     }
 
-    /* an ended shell answers with its end and no content */
+    /* ended shell answers with its end, no content */
     pub fn ended(&self, id: TerminalId) -> Option<TerminalInfo> {
         lock(&self.inner.state).ended.get(&id).cloned()
     }
@@ -168,7 +167,7 @@ impl Terminals {
         found
     }
 
-    /* a closed tab is gone; an ended one is only dismissed */
+    /* closed tab is gone; ended one is dismissed */
     pub async fn close(&self, id: TerminalId) -> Result<TerminalInfo, OpError> {
         let Some(session) = self.get(id) else {
             return lock(&self.inner.state)

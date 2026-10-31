@@ -3,8 +3,7 @@ use std::path::Path;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::worktree::add::AddedWorktree;
 
-/* undo add_worktree for a call that was refused after it made the folder; best effort.
-A reused folder is someone's work, and git itself refuses to drop a changed one. */
+/* undo add_worktree after refusal; reused folders are kept */
 pub async fn discard_worktree(project: &Path, added: &AddedWorktree) {
     if !added.created {
         return;
@@ -75,7 +74,7 @@ mod tests {
         let chat = ConversationId::new_v7();
         let first = add(project.path(), chat).await;
 
-        /* a crash left it; the person kept working in it */
+        /* crash left it; the person kept working */
         std::fs::write(Path::new(&first.folder).join("edit.txt"), "mine\n").unwrap();
 
         let adopted = add(project.path(), chat).await;

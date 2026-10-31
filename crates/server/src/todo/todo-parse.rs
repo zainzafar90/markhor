@@ -1,7 +1,7 @@
 use markhor_contract::todo_list::{TodoItem, TodoStatus};
 use serde_json::Value;
 
-/* a 1 MB item is clipped, not shown whole */
+/* a 1 MB item is clipped */
 pub const ITEM_CHARS: usize = 500;
 pub const MAX_ITEMS: usize = 500;
 
@@ -67,7 +67,6 @@ pub fn snapshot(input: &str) -> Option<Vec<TodoItem>> {
     Some(items)
 }
 
-/* a JSON field that may be a number or a string */
 pub fn id_text(value: Option<&Value>) -> Option<String> {
     match value? {
         Value::String(text) if !text.is_empty() => Some(text.clone()),

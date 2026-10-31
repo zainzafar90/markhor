@@ -6,7 +6,7 @@ use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
 use crate::access::device_store::list_devices;
 
-/* a public bind refuses even the host; the host token has no device switch */
+/* public bind refuses even the host token */
 pub fn permission(local_only: bool, owner: &DeviceOwner) -> TerminalPermission {
     if !local_only {
         return TerminalPermission::PublicBind;
@@ -22,7 +22,7 @@ pub fn permission(local_only: bool, owner: &DeviceOwner) -> TerminalPermission {
     }
 }
 
-/* read fresh: a revoke or switch-off must stop a write that waited */
+/* read fresh so revoke stops a waiting write */
 pub fn device_may_type(data_dir: &Path, owner: &DeviceOwner) -> bool {
     let Some(id) = owner.id.as_deref() else {
         return false;

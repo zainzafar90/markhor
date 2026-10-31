@@ -12,7 +12,7 @@ const CHUNK: usize = 64 * 1024;
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);
 const REAP_LIMIT: Duration = Duration::from_secs(5);
 
-/* the one task that reads the pty, until the terminal ends */
+/* only reader of the pty */
 pub async fn supervise(running: Running, mut shutdown: watch::Receiver<bool>) -> TerminalEnd {
     let Running {
         session,
@@ -73,7 +73,7 @@ fn idle_wait(session: &Session) -> Option<Duration> {
     }
 }
 
-/* the kernel holds an exiting leader while its output is unread */
+/* kernel holds an exiting leader while output unread */
 async fn finish(session: &Session, child: &mut Child, exit_code: Option<i32>) -> Option<i32> {
     let mut buffer = vec![0; CHUNK];
     let ending = end_terminal(session.group(), session.tty());

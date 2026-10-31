@@ -1,4 +1,4 @@
-/* v37; agent tools stay off until a person turns them on */
+/* agent tools stay off until a person enables */
 pub const AGENT_MCP_DDL: &str = "
 CREATE TABLE project_agent_tools (
     project_id TEXT PRIMARY KEY,

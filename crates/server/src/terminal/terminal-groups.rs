@@ -2,7 +2,7 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* for the boot sweep: a shell group and when its leader started */
+/* for boot sweep: group and leader start time */
 pub fn record_group(conn: &Connection, group: u32, marker: &str) -> Result<(), OpError> {
     conn.execute(
         "INSERT OR REPLACE INTO terminal_groups (process_group, start_marker) VALUES (?1, ?2)",
@@ -21,7 +21,7 @@ pub fn terminal_groups(conn: &Connection) -> Result<Vec<(u32, String)>, OpError>
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/* never a newer server's row for a reused group id */
+/* never delete a newer server's reused-group row */
 pub fn forget_group(conn: &Connection, group: u32, marker: &str) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM terminal_groups WHERE process_group = ?1 AND start_marker = ?2",

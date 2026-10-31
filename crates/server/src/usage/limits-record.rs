@@ -87,7 +87,7 @@ pub fn record_run_limits(
     record_limits(conn, scope.meta, whose, observed).map(|_| ())
 }
 
-/* the Default account's reading lives per agent, an account's per account */
+/* Default reading is per agent; accounts per account */
 pub fn store_limits(conn: &Connection, limits: &UsageLimits) -> Result<(), OpError> {
     let text = serde_json::to_string(limits)?;
 

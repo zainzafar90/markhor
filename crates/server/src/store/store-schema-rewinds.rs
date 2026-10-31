@@ -1,4 +1,4 @@
-/* v29; rewound blocks stay, the pending cut waits on the chat */
+/* rewound blocks stay; the pending cut waits */
 pub const REWINDS_DDL: &str = "
 ALTER TABLE blocks ADD COLUMN rewind_id TEXT;
 ALTER TABLE conversations ADD COLUMN cut TEXT;

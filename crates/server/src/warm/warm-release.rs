@@ -67,7 +67,7 @@ impl WarmChats {
         }
     }
 
-    /* an updater is about to replace this agent's binary */
+    /* updater is about to replace agent's binary */
     pub async fn release_harness(&self, harness: Harness) {
         let parked: Vec<(ConversationId, WarmEntry)> = {
             let mut entries = lock(&self.entries);
@@ -88,7 +88,7 @@ impl WarmChats {
         futures::future::join_all(stops).await;
     }
 
-    /* an account signed out or removed: its parked agents hold the old login */
+    /* signed-out or removed: parked agents hold old login */
     pub async fn release_config_dir(&self, dir: &Path) {
         let parked: Vec<(ConversationId, WarmEntry)> = {
             let mut entries = lock(&self.entries);

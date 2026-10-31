@@ -10,7 +10,7 @@ use crate::run::record::RunScope;
 use crate::todo::parse::{TodoTool, snapshot, todo_tool};
 use crate::todo::tasks::{task_created, task_listed, task_updated};
 
-/* snapshots apply on the call, with the full input */
+/* snapshots apply on the call, full input */
 pub fn todo_on_call(
     conn: &Connection,
     scope: &RunScope,
@@ -62,7 +62,7 @@ pub fn todo_on_result(
     }
 }
 
-/* the stored call; the blob holds input past 4 KiB */
+/* stored call; blob holds input past 4 KiB */
 fn tool_input(
     conn: &Connection,
     scope: &RunScope,

@@ -1,4 +1,4 @@
-/* v42; a send drops the draft revision it was made from; a revision is never reused */
+/* send drops its source revision; revisions never reused */
 pub const PR_DRAFT_REVISION_DDL: &str = "
 ALTER TABLE pr_drafts ADD COLUMN revision INTEGER NOT NULL DEFAULT 1;
 CREATE TABLE pr_draft_clock (

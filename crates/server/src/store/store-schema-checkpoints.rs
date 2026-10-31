@@ -1,4 +1,4 @@
-/* v25; trees live in the private store, rows stay small */
+/* trees live in private store; rows stay small */
 pub const CHECKPOINTS_DDL: &str = "
 CREATE TABLE checkpoints (
     checkpoint_id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -7,7 +7,7 @@ use crate::op_error::OpError;
 use crate::search::read::ensure_conversation;
 use crate::store::handle::Store;
 
-/* 6 px per slot on a very tall screen */
+/* 6 px per slot on tall screens */
 pub const MAX_SLOTS: u32 = 400;
 
 const TURNS_SQL: &str = "SELECT b.ordinal, EXISTS (SELECT 1 FROM message_bookmarks m
@@ -15,7 +15,6 @@ const TURNS_SQL: &str = "SELECT b.ordinal, EXISTS (SELECT 1 FROM message_bookmar
     FROM blocks b WHERE b.conversation_id = ?1 AND b.kind = 'user_text' AND b.rewind_id IS NULL
     ORDER BY b.ordinal";
 
-/* a user message's ordinal and whether it is bookmarked */
 pub type Turn = (u64, bool);
 
 pub fn parse_slots(slots: Option<u32>) -> Result<usize, OpError> {
@@ -25,7 +24,7 @@ pub fn parse_slots(slots: Option<u32>) -> Result<usize, OpError> {
     }
 }
 
-/* consecutive turns share a slot once they outnumber slots */
+/* turns share slots once they outnumber slots */
 pub fn group_turns(turns: &[Turn], slots: usize) -> Vec<TurnGroup> {
     let size = turns.len().div_ceil(slots.max(1)).max(1);
 
@@ -41,7 +40,7 @@ pub fn group_turns(turns: &[Turn], slots: usize) -> Vec<TurnGroup> {
         .collect()
 }
 
-/* one chat's turn list, read from memory when its open view read it before */
+/* from memory when open view read it before */
 pub async fn read_turns(
     store: &Store,
     conversation_id: ConversationId,

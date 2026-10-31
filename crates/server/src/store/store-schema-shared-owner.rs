@@ -1,4 +1,4 @@
-/* v43; one row per server process, so a replaced one keeps its row */
+/* one row per server process, even if replaced */
 pub const SHARED_OWNER_DDL: &str = "
 CREATE TABLE shared_processes_v43 (
     process_group INTEGER NOT NULL CHECK (process_group > 1),

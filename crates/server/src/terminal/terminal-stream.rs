@@ -13,10 +13,10 @@ use crate::terminal::ring::Read;
 use crate::terminal::shared::{Shared, ViewerGuard};
 
 const CHUNK: usize = 32 * 1024;
-/* sends to one viewer are spaced so a flood coalesces */
+/* sends per viewer are spaced so floods coalesce */
 const MIN_GAP: Duration = Duration::from_millis(8);
 const HEARTBEAT: Duration = Duration::from_secs(15);
-/* a viewer that fell behind restarts from this much, not the whole tail */
+/* lagging viewers restart from this much of tail */
 const LAG_TAIL: usize = 128 * 1024;
 
 type Item = Result<Event, Infallible>;
@@ -35,7 +35,7 @@ struct Viewer {
     done: bool,
 }
 
-/* output after `after`, or the kept tail when it is None or too old */
+/* output after `after`, else tail if None/old */
 pub fn output_stream(
     shared: Arc<Shared>,
     after: Option<u64>,
@@ -58,7 +58,6 @@ pub fn output_stream(
         .keep_alive(KeepAlive::new().interval(HEARTBEAT).text("heartbeat"))
 }
 
-/* a shell that already ended: its end and nothing else */
 pub fn ended_stream(end: TerminalEnd) -> Sse<impl Stream<Item = Item>> {
     let event = end_event(end);
 
@@ -107,7 +106,7 @@ async fn next_event(mut viewer: Viewer) -> Option<(Item, Viewer)> {
                     return Some((Ok(end_event(end)?), viewer));
                 }
 
-                /* the end is set after the last bytes: read once more */
+                /* end is set after last bytes; read again */
                 viewer.settled = ended.is_some();
 
                 if ended.is_none() && !wait_for_change(&mut viewer).await {

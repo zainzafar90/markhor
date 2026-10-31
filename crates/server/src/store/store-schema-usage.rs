@@ -8,7 +8,7 @@ CREATE TABLE usage_checkpoints (
 );
 ";
 
-/* old events: one run, main agent only; Codex input held cache */
+/* old events: main agent; Codex input had cache */
 pub const USAGE_JOURNAL: &str = "
 DROP TRIGGER journal_no_update;
 

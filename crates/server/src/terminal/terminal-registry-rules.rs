@@ -6,7 +6,7 @@ use crate::op_error::OpError;
 use crate::terminal::registry::{OpenSpec, Opened, State};
 use crate::terminal::session::Running;
 
-/* a replayed open, or a shell that is running but not yet recorded */
+/* replayed open, or running but unrecorded shell */
 pub(super) enum Started {
     Known(Opened),
     New(Running),
@@ -31,7 +31,7 @@ pub(super) fn known_terminal(
     }
 }
 
-/* refused, never cut: the oldest shell is not ended to make room */
+/* refuse, never end the oldest shell for room */
 pub(super) fn check_caps(state: &State, conversation: ConversationId) -> Result<(), OpError> {
     let in_chat = state
         .live

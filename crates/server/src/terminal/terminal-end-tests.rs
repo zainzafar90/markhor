@@ -46,7 +46,7 @@ async fn job_pid(pty: &Pty, command: &str) -> libc::pid_t {
     panic!("the shell never printed its job: {seen}");
 }
 
-/* the kernel waits on unread output when a session leader exits */
+/* kernel waits on unread output when leader exits */
 async fn end_while_draining(pty: &Pty) {
     let drain = async {
         let mut buffer = vec![0; 4096];

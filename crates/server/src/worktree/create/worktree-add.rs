@@ -22,7 +22,7 @@ pub struct AddedWorktree {
     pub branch: String,
     pub base_branch: String,
     pub base_commit: String,
-    /* false: an earlier attempt made the folder and this call only reused it */
+    /* false: earlier attempt made folder; this call reused */
     pub created: bool,
     pub fetch: Option<BaseFetch>,
     pub copy: Option<CopyReport>,

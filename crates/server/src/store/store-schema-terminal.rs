@@ -1,4 +1,4 @@
-/* shell groups only, for the boot sweep; never terminal content */
+/* shell groups only, for boot sweep; never content */
 pub const TERMINAL_GROUPS_DDL: &str = "
 CREATE TABLE terminal_groups (
     process_group INTEGER NOT NULL CHECK (process_group > 1),

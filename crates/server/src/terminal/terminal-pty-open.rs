@@ -99,7 +99,7 @@ fn open_pair(cols: u16, rows: u16) -> Result<(OwnedFd, OwnedFd, String), String>
     let mut name = [0 as libc::c_char; 128];
     let mut size = winsize(cols, rows);
 
-    /* SAFETY: every pointer is a live local; fds are set on success */
+    /* SAFETY: live local pointers; fds set on success */
     let opened = unsafe {
         libc::openpty(
             &mut master,
@@ -114,7 +114,7 @@ fn open_pair(cols: u16, rows: u16) -> Result<(OwnedFd, OwnedFd, String), String>
         return Err(format!("cannot open a pty: {}", io::Error::last_os_error()));
     }
 
-    /* SAFETY: openpty returned two fresh descriptors we now own */
+    /* SAFETY: openpty returned two fresh descriptors we own */
     let (master, slave) = unsafe { (OwnedFd::from_raw_fd(master), OwnedFd::from_raw_fd(slave)) };
 
     set_flags(&master, true)?;

@@ -5,7 +5,6 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
-/* the current list and the seq it came from */
 pub fn read_todos(
     conn: &Connection,
     conversation_id: ConversationId,

@@ -23,7 +23,7 @@ fn a_failed_upgrade_rolls_back_every_step_and_keeps_the_version() {
 
     let conn = Connection::open(&path).unwrap();
 
-    /* v46 shape plus a table v48 cannot create over */
+    /* v46 shape plus table v48 cannot create over */
     conn.execute_batch(
         "DROP TABLE abandoned_commands;
          DROP INDEX blocks_run_ends;

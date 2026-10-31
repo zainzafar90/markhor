@@ -12,7 +12,7 @@ pub enum Admit {
     TooManyClients,
 }
 
-/* a write the shell took only in part: the whole write and how far it got */
+/* partly taken write: whole payload and progress */
 struct Partial {
     payload: Vec<u8>,
     taken: usize,
@@ -54,7 +54,7 @@ impl InputLog {
         }
     }
 
-    /* what is left of a write the shell took in part; None unless it is the same write */
+    /* rest of partial write; None if different */
     pub fn remainder<'a>(&self, client: &str, bytes: &'a [u8]) -> Option<&'a [u8]> {
         let Some(partial) = self
             .clients
@@ -67,7 +67,7 @@ impl InputLog {
         (partial.payload == bytes).then(|| &bytes[partial.taken..])
     }
 
-    /* `count` bytes of `bytes` reached the shell; a retry skips them */
+    /* `count` bytes reached the shell; retry skips them */
     pub fn took(&mut self, client: &str, bytes: &[u8], count: usize) {
         let log = self.clients.entry(client.to_owned()).or_default();
         let partial = log.partial.get_or_insert_with(|| Partial {

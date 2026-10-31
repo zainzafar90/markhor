@@ -6,7 +6,7 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::timeline::turn_cache::TurnChange;
 
-/* temp triggers see every write path on the writer connection and roll back with it */
+/* temp triggers catch all writes, roll back too */
 const TRIGGERS_DDL: &str = "
 CREATE TEMP TABLE turn_changes (
     id INTEGER PRIMARY KEY,
@@ -45,7 +45,7 @@ pub fn watch_turns(writer: &Connection) -> Result<(), OpError> {
     Ok(())
 }
 
-/* inside the transaction: the rows vanish if it rolls back */
+/* inside the transaction: rows vanish on rollback */
 pub fn take_turn_changes(conn: &Connection) -> Result<Vec<TurnChange>, OpError> {
     let mut statement = conn.prepare_cached(TAKE_SQL)?;
 
@@ -75,7 +75,7 @@ pub fn take_turn_changes(conn: &Connection) -> Result<Vec<TurnChange>, OpError> 
     Ok(changes)
 }
 
-/* a mark whose block has no ordinal cannot be patched in */
+/* mark without block ordinal cannot be patched in */
 fn parse_change(chat: &str, change: &str, ordinal: Option<i64>) -> Result<TurnChange, OpError> {
     let chat = Uuid::parse_str(chat)
         .map(ConversationId)

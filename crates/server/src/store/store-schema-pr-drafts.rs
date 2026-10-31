@@ -1,4 +1,4 @@
-/* thread_id is empty unless the draft is a reply */
+/* thread_id empty unless the draft is a reply */
 pub const PR_DRAFTS_DDL: &str = "
 CREATE TABLE pr_drafts (
     repo TEXT NOT NULL,

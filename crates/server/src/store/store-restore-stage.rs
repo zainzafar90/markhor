@@ -13,7 +13,7 @@ pub struct Staged {
     pub stamp: String,
 }
 
-/* FILE is only read; checks run on the copy */
+/* source only read; checks run on copy */
 pub fn stage_restore(from: &Path, staged: &Path, current: Option<u64>) -> Result<Staged, String> {
     copy_private(from, staged)?;
 

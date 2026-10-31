@@ -1,4 +1,4 @@
-/* v43; a retired session restarts with a brief; unknown lookup indexed */
+/* retired session restarts with brief; unknown lookup indexed */
 pub const FENCE_DDL: &str = "
 ALTER TABLE conversations ADD COLUMN retire_session INTEGER NOT NULL DEFAULT 0;
 

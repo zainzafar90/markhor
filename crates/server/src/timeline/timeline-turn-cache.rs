@@ -4,7 +4,7 @@ use markhor_contract::ids::ConversationId;
 
 use crate::timeline::turns::Turn;
 
-/* chats whose turn list is kept; owner-set cap, 16 B per turn */
+/* owner-set cap; 16 B per cached turn */
 pub const TURN_CACHE_CHATS: usize = 50;
 
 /* a committed change to one chat's user turns */
@@ -15,11 +15,11 @@ pub enum TurnChange {
     Dropped(ConversationId),
 }
 
-/* chats share epochs by stripe; a clash only costs a fill */
+/* stripes share epochs; clashes only cost a fill */
 const STRIPES: usize = 64;
 
 struct Inner {
-    /* bumped by every change to a chat in the stripe; an earlier read must not fill */
+    /* bumped per change; earlier reads must not fill */
     epochs: [u64; STRIPES],
     /* least recently opened first */
     chats: Vec<(ConversationId, Vec<Turn>)>,
@@ -56,7 +56,7 @@ impl TurnCache {
         self.lock().epochs[stripe(chat)]
     }
 
-    /* a hit also marks the chat as the most recently opened */
+    /* a hit marks chat most recently opened */
     pub fn read<R>(&self, chat: ConversationId, view: impl FnOnce(&[Turn]) -> R) -> Option<R> {
         let mut inner = self.lock();
         let index = inner.chats.iter().position(|(id, _)| *id == chat)?;
@@ -68,7 +68,7 @@ impl TurnCache {
         Some(result)
     }
 
-    /* false when a change to this chat landed since `epoch` was read */
+    /* false when a change landed since `epoch` read */
     pub fn fill(&self, chat: ConversationId, mut turns: Vec<Turn>, epoch: u64) -> bool {
         let mut inner = self.lock();
 
@@ -106,7 +106,7 @@ impl TurnCache {
         self.lock().chats.iter().any(|(id, _)| *id == chat)
     }
 
-    /* a panic mid-update leaves the lists unproven, so they go */
+    /* panic mid-update leaves lists unproven; they go */
     fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|poisoned| {
             let mut inner = poisoned.into_inner();
@@ -128,7 +128,7 @@ fn apply_one(chats: &mut Vec<(ConversationId, Vec<Turn>)>, change: &TurnChange) 
     }
 }
 
-/* an ordinal at or below the last one is not an append */
+/* ordinal not above the last is no append */
 fn append(chats: &mut Vec<(ConversationId, Vec<Turn>)>, chat: ConversationId, ordinal: u64) {
     let Some((_, turns)) = chats.iter_mut().find(|(id, _)| *id == chat) else {
         return;
@@ -141,7 +141,7 @@ fn append(chats: &mut Vec<(ConversationId, Vec<Turn>)>, chat: ConversationId, or
     }
 }
 
-/* a mark on a turn the list lacks means the list is wrong */
+/* mark on missing turn: list is wrong */
 fn mark(
     chats: &mut Vec<(ConversationId, Vec<Turn>)>,
     chat: ConversationId,

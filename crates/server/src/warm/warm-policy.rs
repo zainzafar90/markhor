@@ -28,13 +28,13 @@ pub struct WarmFingerprint {
     plan: PlanMode,
     model: Option<String>,
     effort: Option<String>,
-    /* a parked agent holds no token, so tools force a fresh process */
+    /* parked agent holds no token; tools force fresh */
     tools: bool,
     /* another account's folder is another login */
     config_dir: Option<PathBuf>,
     /* another ACP agent is another program */
     acp_agent: Option<AcpAgentId>,
-    /* a fresh session must not continue the parked one */
+    /* fresh session must not continue the parked one */
     session: NativeSessionId,
 }
 

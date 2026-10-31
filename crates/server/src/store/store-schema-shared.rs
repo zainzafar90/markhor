@@ -3,7 +3,7 @@ pub const STEER_RUN_DDL: &str = "
 ALTER TABLE command_states ADD COLUMN steer_run_id TEXT;
 ";
 
-/* v26; a server shared by turns, stopped at boot */
+/* server shared by turns, stopped at boot */
 pub const SHARED_PROCESSES_DDL: &str = "
 CREATE TABLE shared_processes (
     harness TEXT PRIMARY KEY,

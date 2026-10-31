@@ -12,10 +12,10 @@ pub use crate::terminal::pty_open::{Launch, open_pty};
 
 const WRITE_DEADLINE: Duration = Duration::from_secs(2);
 
-/* the shell leads its own session and process group */
+/* shell leads its own session and process group */
 pub struct Pty {
     pub(super) master: AsyncFd<OwnedFd>,
-    /* set once the shell and its jobs are confirmed gone */
+    /* set once shell and jobs are confirmed gone */
     pub(super) ended: AtomicBool,
     pub group: u32,
     /* name as ps -t takes it, without /dev/ */
@@ -29,7 +29,7 @@ pub enum WriteError {
 }
 
 impl Pty {
-    /* Ok(0) or an error means the shell side is closed */
+    /* Ok(0) or an error means shell side closed */
     pub async fn read(&self, buffer: &mut [u8]) -> io::Result<usize> {
         loop {
             let mut ready = self.master.readable().await?;
@@ -52,7 +52,7 @@ impl Pty {
         self.write_counted(bytes, |_| {}).await
     }
 
-    /* partial progress is reported before a cancel can land */
+    /* partial progress reported before a cancel can land */
     pub async fn write_counted(
         &self,
         bytes: &[u8],
@@ -119,7 +119,7 @@ impl Pty {
         Ok(i64::from(foreground) != i64::from(self.group))
     }
 
-    /* the last resort when nothing waits for the grace */
+    /* last resort when nothing awaits the grace */
     pub fn kill_group_now(&self) {
         let Ok(pgid) = libc::pid_t::try_from(self.group) else {
             return;
@@ -137,7 +137,7 @@ impl Pty {
     }
 }
 
-/* the shell is not killed by its Child, so jobs are still listed */
+/* Child doesn't kill the shell; jobs still listed */
 impl Drop for Pty {
     fn drop(&mut self) {
         if self.ended.load(Ordering::Relaxed) {

@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* ponytail: last 20 runs; older readings are stale anyway */
+/* ponytail: last 20 runs; older readings are stale */
 pub const CONTEXT_READINGS_SQL: &str = "
 SELECT j.type, json_extract(j.envelope, '$.data')
 FROM (SELECT c.run_id, b.ordinal FROM blocks b

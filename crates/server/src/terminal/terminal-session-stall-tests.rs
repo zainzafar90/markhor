@@ -21,7 +21,7 @@ async fn wait_until(mut done: impl FnMut() -> bool) {
     panic!("never happened");
 }
 
-/* a foreground job that never reads fills the tty queue; cat then counts the bytes */
+/* unread foreground job fills tty queue; cat counts */
 async fn blocked_shell() -> (Rig, tempfile::TempDir, PathBuf) {
     let rig = start();
     let out = tempfile::tempdir().unwrap();
@@ -43,7 +43,7 @@ async fn blocked_shell() -> (Rig, tempfile::TempDir, PathBuf) {
 }
 
 fn unblock(rig: &Rig) {
-    /* SAFETY: a query on the master we own, then a signal to the sleeping job */
+    /* SAFETY: query our master, signal the sleeping job */
     unsafe {
         let job = libc::tcgetpgrp(rig.session.pty.master.as_raw_fd());
 
@@ -100,7 +100,7 @@ async fn a_write_cut_off_by_a_closed_connection_is_not_typed_again_by_the_retry(
     let (rig, _out, file) = blocked_shell().await;
     let big = vec![b'q'; BIG];
 
-    /* a dropped request future stands in for the client closing before the stall */
+    /* dropped request future stands in for client closing */
     let cut = tokio::time::timeout(
         Duration::from_millis(500),
         rig.session.input("c", 2, &big, || true),

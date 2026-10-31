@@ -1,4 +1,4 @@
-/* v25; keyed by block id, which survives ordinal moves */
+/* keyed by block id, which survives ordinal moves */
 pub const BOOKMARKS_DDL: &str = "
 CREATE TABLE message_bookmarks (
     conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id),

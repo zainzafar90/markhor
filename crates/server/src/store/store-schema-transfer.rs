@@ -1,4 +1,4 @@
-/* v40; a move is one durable transfer on the hub, a lock per chat, an inbox on the target */
+/* durable transfer on hub; chat lock; target inbox */
 pub const TRANSFER_DDL: &str = "
 CREATE TABLE transfers (
     transfer_id TEXT PRIMARY KEY,

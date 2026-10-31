@@ -83,7 +83,7 @@ impl Session {
         &self.pty.tty
     }
 
-    /* the first reason wins; a later one changes nothing */
+    /* first reason wins; a later one changes nothing */
     pub fn request_end(&self, reason: EndReason) {
         self.stop.send_if_modified(|current| {
             if current.is_some() {
@@ -103,7 +103,7 @@ impl Session {
         Ok(())
     }
 
-    /* an unreadable foreground counts as busy, so Close asks */
+    /* unreadable foreground counts as busy, so Close asks */
     fn live_busy(&self) -> bool {
         self.pty.is_busy().unwrap_or_else(|error| {
             tracing::warn!(terminal_id = %self.id, %error, "foreground unreadable");
@@ -112,7 +112,7 @@ impl Session {
         })
     }
 
-    /* a background job counts; the foreground alone misses it */
+    /* background jobs count; foreground alone misses them */
     pub async fn info_now(&self) -> TerminalInfo {
         let mut info = self.info();
 

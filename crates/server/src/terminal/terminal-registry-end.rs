@@ -11,7 +11,7 @@ use crate::terminal::groups::{forget_group, record_group};
 use crate::terminal::registry::{CLOSE_WAIT, Terminals};
 use crate::terminal::session::{Running, Session, supervise};
 
-/* ended shells kept per chat; the oldest is dropped */
+/* ended shells kept per chat; oldest is dropped */
 const MAX_ENDED_PER_CHAT: usize = 8;
 
 type Recorded = Option<(u32, String)>;
@@ -36,7 +36,7 @@ impl Terminals {
         tasks.push(task);
     }
 
-    /* None: crash cleanup cannot find this shell, so it must not run */
+    /* None: crash cleanup can't find shell; don't run */
     pub(super) async fn remember_group(&self, session: &Session) -> Recorded {
         let group = session.group();
         let Ok(Some(marker)) = read_start_marker_async(group).await else {
@@ -92,7 +92,7 @@ impl Terminals {
         );
     }
 
-    /* archiving a chat ends its shells and forgets its ended ones */
+    /* archiving ends shells and forgets ended ones */
     pub async fn end_chat(&self, conversation: ConversationId) -> Result<(), OpError> {
         let waiting = {
             let mut state = lock(&self.inner.state);
@@ -126,7 +126,7 @@ impl Terminals {
         .map_err(|_| OpError::Persistence("terminal end timed out".into()))?
     }
 
-    /* every shell is asked to end; wait until each is gone */
+    /* ask every shell to end; wait for each */
     pub async fn drain(&self) {
         for session in lock(&self.inner.state).live.values() {
             session.request_end(EndReason::ServerStopped);
@@ -148,7 +148,7 @@ impl Terminals {
     }
 }
 
-/* only a shell that ended by itself or idle leaves a tab to read */
+/* only exited or idle shells leave a tab */
 fn keeps_a_tab(reason: EndReason) -> bool {
     matches!(reason, EndReason::Exited | EndReason::Idle)
 }

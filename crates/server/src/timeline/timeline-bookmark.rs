@@ -14,7 +14,7 @@ const IS_USER_MESSAGE_SQL: &str = "SELECT EXISTS (SELECT 1 FROM blocks
 const IS_BOOKMARKED_SQL: &str = "SELECT EXISTS (SELECT 1 FROM message_bookmarks
     WHERE conversation_id = ?1 AND block_id = ?2)";
 
-/* the one write; live changes and rebuild both end here */
+/* one write shared by live changes and rebuild */
 pub fn store_bookmark(
     conn: &Connection,
     conversation_id: ConversationId,
@@ -40,7 +40,7 @@ pub fn store_bookmark(
     Ok(())
 }
 
-/* the same state again journals nothing; activity stays put */
+/* same state again journals nothing; activity stays put */
 pub async fn set_bookmark(
     store: &Store,
     conversation_id: ConversationId,

@@ -23,12 +23,12 @@ pub enum InputError {
     TooLarge,
     Limited { retry_after_ms: u64 },
     TooManyClients,
-    /* a retry of a partly typed write must carry the same bytes */
+    /* partial-write retry must carry the same bytes */
     Changed,
     Ended,
-    /* the caller lost access while this write waited its turn */
+    /* caller lost access while this write waited */
     Revoked,
-    /* the shell is not reading; the outcome is unknown */
+    /* shell not reading; outcome unknown */
     Stalled,
     Io(String),
 }
@@ -49,13 +49,13 @@ impl Session {
             return Err(InputError::TooLarge);
         }
 
-        /* held across the write so numbers and bytes stay in order */
+        /* held across write to keep order */
         let mut state = match self.input.try_lock() {
             Ok(state) => state,
             Err(_) => {
                 let state = self.input.lock().await;
 
-                /* access may have ended while this waited behind another write */
+                /* access may end while behind another write */
                 if !still_allowed() {
                     return Err(InputError::Revoked);
                 }

@@ -3,12 +3,12 @@ use std::path::PathBuf;
 
 use crate::terminal::shell::{Fallback, pick_shell};
 
-/* read once at start; no request can change any of it */
+/* read once at start; no request changes it */
 #[derive(Clone)]
 pub struct TerminalConfig {
     pub shell: PathBuf,
     pub env: Vec<(OsString, OsString)>,
-    /* terminals are refused when the server allows a public bind */
+    /* terminals are refused on a public bind */
     pub public_bind: bool,
 }
 

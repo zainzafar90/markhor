@@ -60,7 +60,7 @@ fn clean_base(base: Option<String>) -> Result<Option<String>, OpError> {
     Ok(Some(base))
 }
 
-/* an explicit mode or base wins over the project's */
+/* explicit mode or base wins over project's */
 pub fn with_defaults(body: CreateConversation, defaults: NewChatDefaults) -> CreateConversation {
     if body.mode.is_some() || body.base.is_some() || body.reuse_worktree.is_some() {
         return body;

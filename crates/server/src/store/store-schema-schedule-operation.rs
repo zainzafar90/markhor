@@ -1,4 +1,4 @@
-/* v42; a Run now click is its own run: it never takes a timer's second */
+/* Run now clicks never take a timer's second */
 pub const SCHEDULE_OPERATION_DDL: &str = "
 ALTER TABLE schedule_runs RENAME TO schedule_runs_before_v42;
 CREATE TABLE schedule_runs (
