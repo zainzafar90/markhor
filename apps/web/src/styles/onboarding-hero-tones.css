@@ -1,0 +1,45 @@
+/* metal tone share of text over the ground; lightest is m4 */
+:root {
+  --hero-m0: 68%;
+  --hero-m1: 50%;
+  --hero-m2: 35%;
+  --hero-m3: 23%;
+  --hero-m4: 9%;
+  --hero-d0: 80%;
+  --hero-d1: 70%;
+  --hero-d2: 60%;
+  --hero-d3: 50%;
+  --hero-d4: 40%;
+  --hero-spec: var(--bg-raised);
+  --hero-halo: var(--backdrop);
+}
+
+:root[data-theme="dark"] {
+  --hero-m0: 1%;
+  --hero-m1: 6%;
+  --hero-m2: 14%;
+  --hero-m3: 24%;
+  --hero-m4: 42%;
+  --hero-d0: 0%;
+  --hero-d1: 2%;
+  --hero-d2: 4%;
+  --hero-d3: 7%;
+  --hero-d4: 11%;
+  --hero-spec: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --hero-m0: 1%;
+    --hero-m1: 6%;
+    --hero-m2: 14%;
+    --hero-m3: 24%;
+    --hero-m4: 42%;
+    --hero-d0: 0%;
+    --hero-d1: 2%;
+    --hero-d2: 4%;
+    --hero-d3: 7%;
+    --hero-d4: 11%;
+    --hero-spec: var(--text);
+  }
+}

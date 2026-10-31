@@ -32,6 +32,8 @@ mod interrupt;
 mod launch;
 #[path = "leader-exit.rs"]
 mod leader_exit;
+#[path = "model-list.rs"]
+mod model_list;
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]

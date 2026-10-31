@@ -6,6 +6,7 @@ use markhor_contract::adapter::{
 };
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::ids::ConversationId;
+use markhor_contract::model_list::ProbedModels;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use markhor_contract::warm::{Parking, WarmActivity, WarmRelease};
 use tokio::sync::{mpsc, oneshot, watch};
@@ -17,6 +18,7 @@ use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
     validate_request,
 };
+use crate::model_list::probe_models;
 use crate::parked_pi::ParkedPi;
 use crate::pi_version::refuse_old_pi;
 use crate::prompt_images::prompt_images;
@@ -144,6 +146,11 @@ impl Adapter for PiAdapter {
             answers: answers_tx,
             process_group: Some(leader),
         })
+    }
+
+    /* the CLI's own list; signed-in providers only */
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        probe_models(&self.binary, cwd)
     }
 
     /* get_commands from a promptless rpc pi */
