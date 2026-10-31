@@ -122,6 +122,8 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
     </button>
   );
 
+  const primaryAction = steerFirst ? steer : sendButton;
+
   return (
     <>
       {props.running && (
@@ -141,7 +143,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       )}
       {queueButton}
       {!steerFirst && desktop && submit.canSend && steer}
-      {nothingToSend ? null : steerFirst ? steer : sendButton}
+      {!nothingToSend && primaryAction}
       {hiddenReason && (
         <span id={reasonId} className="visually-hidden" data-testid="steer-unavailable">
           {hiddenReason}

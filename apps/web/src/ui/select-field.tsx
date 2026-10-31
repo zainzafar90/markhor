@@ -23,6 +23,11 @@ export function SelectField<T extends string>(props: {
   const [open, setOpen] = useState(false);
   const shown = shownLabel(props.choices, props.value);
 
+  function pick(value: T): void {
+    props.onChange(value);
+    trigger.current?.focus();
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -53,10 +58,7 @@ export function SelectField<T extends string>(props: {
       {open && (
         <Menu
           label={props.label}
-          items={choiceItems(props.choices, props.value, (value) => {
-            props.onChange(value);
-            trigger.current?.focus();
-          })}
+          items={choiceItems(props.choices, props.value, pick)}
           anchor={trigger}
           align="start"
           matchAnchor={!props.compact}
