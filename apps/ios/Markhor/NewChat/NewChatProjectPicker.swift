@@ -16,14 +16,19 @@ struct NewChatProjectPicker: View {
             }
             .foregroundStyle(Color.r4(\.text))
             ScrollView {
-                VStack(spacing: 0) {
-                    row(id: nil, name: "No project", path: "A scratch folder")
-                    ForEach(viewModel.projects, id: \.id) { project in
-                        RowDivider()
-                        row(id: project.id, name: project.name, path: project.pathLabel)
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(spacing: 0) {
+                        row(id: nil, name: "No project", path: "A scratch folder")
+                        ForEach(viewModel.projects, id: \.id) { project in
+                            RowDivider()
+                            row(id: project.id, name: project.name, path: project.pathLabel)
+                        }
+                    }
+                    .r4Panel()
+                    if viewModel.projects.isEmpty {
+                        Text("No projects yet. Add one on another device.").font(.r4(14)).foregroundStyle(Color.r4(\.muted))
                     }
                 }
-                .r4Panel()
             }
         }
         .padding(.horizontal, 12)

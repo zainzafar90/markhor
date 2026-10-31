@@ -31,6 +31,10 @@ fun NewChatProjectPicker(state: NewChatState) {
             PickerRow(state, null, "No project", "A scratch folder")
             state.projects.forEach { PickerRow(state, it.id, it.name, it.pathLabel) }
         }
+
+        if (state.projects.isEmpty()) {
+            ZText("No projects yet. Add one on another device.", TextKind.Meta, Design.colors.muted, Modifier.padding(top = 12.dp))
+        }
     }
 }
 
