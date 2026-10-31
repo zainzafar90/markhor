@@ -65,6 +65,7 @@ export function DeckFilterButton(props: {
       run: () => props.onPick(option),
     })),
     ...projectActions(props.target, actions),
+    { id: "add-project", label: "Add project…", run: actions.newProject },
   ];
 
   return (

@@ -44,6 +44,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           onOpenTab={props.panel.openTab}
           onRetryCreate={props.creator.retry}
           onCreate={props.onCreate}
+          onAddProject={props.onAddProject}
           onOpenDrawer={props.onOpenDrawer}
           onSearchProject={props.onSearchProject}
           onOpenProject={props.onOpenProject}

@@ -139,6 +139,7 @@ export function AppShell(props: {
         inert={drawer.open}
         awayRows={deck?.rows ?? []}
         onCreate={createChat}
+        onAddProject={() => setDialog({ kind: "new-project" })}
         onOpen={open}
         onOpenView={actions.openView}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}

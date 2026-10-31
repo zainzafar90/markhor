@@ -46,6 +46,7 @@ export type PaneProps = {
   onOpenTab(tab: PanelTab): void;
   onRetryCreate(conversationId: string): void;
   onCreate(): void;
+  onAddProject(): void;
   onOpenDrawer: (() => void) | null;
   onSearchProject: (() => void) | null;
   onOpenProject(envKey: string, projectId: string): void;
@@ -161,7 +162,13 @@ export function ConversationPane(props: PaneProps): ReactElement {
   const { conversationId, creation, workspace } = props;
 
   if (conversationId === null || workspace === null) {
-    return <EmptyPane onCreate={props.onCreate} onOpenDrawer={props.onOpenDrawer} />;
+    return (
+      <EmptyPane
+        onCreate={props.onCreate}
+        onAddProject={props.onAddProject}
+        onOpenDrawer={props.onOpenDrawer}
+      />
+    );
   }
 
   if (creation) {

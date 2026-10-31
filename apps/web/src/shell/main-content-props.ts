@@ -15,6 +15,7 @@ export type MainContentProps = {
   /* the deck's chats, for the away summary */
   awayRows: readonly ChatRow[];
   onCreate(): void;
+  onAddProject(): void;
   onOpen(id: string): void;
   onOpenView(view: MainView): void;
   onOpenDrawer: (() => void) | null;

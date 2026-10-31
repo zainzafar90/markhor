@@ -6,16 +6,22 @@ import { PaneHeader } from "./pane-header.tsx";
 
 export function EmptyPane(props: {
   onCreate(): void;
+  onAddProject(): void;
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   return (
     <>
       <PaneHeader title="Markhor" onOpenDrawer={props.onOpenDrawer} />
       <StateArt title="No chat open" className="pane-empty">
-        <p>Start one with a local coding agent, or pick a project on the left.</p>
-        <button type="button" className="button primary" onClick={props.onCreate}>
-          New chat
-        </button>
+        <p>Start one with a local coding agent, or add a project.</p>
+        <div className="empty-actions">
+          <button type="button" className="button primary" onClick={props.onCreate}>
+            New chat
+          </button>
+          <button type="button" className="button" onClick={props.onAddProject}>
+            Add project
+          </button>
+        </div>
       </StateArt>
     </>
   );
