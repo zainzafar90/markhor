@@ -30,7 +30,7 @@ function SpeedButton(): ReactElement {
   );
 }
 
-/* next paragraph, stop and speed; pause lives on the main button */
+/* pause lives on the main button */
 export function ReadControls(props: { index: number; total: number }): ReactElement {
   return (
     <>

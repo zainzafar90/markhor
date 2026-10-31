@@ -4,7 +4,7 @@ export type VoiceInfo = { id: string; lang: string; localService: boolean; isDef
 
 export type SpeakRequest = { text: string; rate: number; lang: string | null; voiceId: string };
 
-/* the browser's speech API, narrowed; voice-synth-browser-api.ts adapts the real one */
+/* voice-synth-browser-api.ts adapts the real API */
 export type BrowserSpeech = {
   voices(): readonly VoiceInfo[];
   onVoicesChanged(listener: () => void): () => void;
@@ -31,7 +31,7 @@ function forLanguage(voices: readonly VoiceInfo[], tag: string): VoiceInfo | und
   );
 }
 
-/* only on-device voices are ever candidates: text must not leave */
+/* only on-device voices: text must not leave */
 export function pickVoice(
   voices: readonly VoiceInfo[],
   language: string | null,

@@ -12,7 +12,7 @@ import { pickSynthesizer } from "./voice-synth-source.ts";
 import { createReplyRequest } from "./voice-reply-request.ts";
 import { completeReplyBlocks } from "./voice-reply-pages.ts";
 
-/* one reader per device: one reading at a time */
+/* one reader per device, so one reading */
 export const reader = createReader({ synth: pickSynthesizer, rate: currentSpeed });
 
 reader.subscribe(() => {

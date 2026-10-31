@@ -7,7 +7,7 @@ const PARSE_TIMEOUT_MS = 8_000;
 
 export const PREPARE_FAILED = "Could not prepare this reply for reading";
 
-/* the tree the screen already shows, from the cache, else the parse worker */
+/* screen's tree: cache first, else parse worker */
 export function settledDocument(slot: string, text: string): Promise<MdDocument> {
   const client = markdownClient();
   const singleDollar = singleDollarFlag.get();

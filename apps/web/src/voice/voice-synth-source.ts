@@ -31,7 +31,6 @@ function browserOne(): Synthesizer | null {
   return browser;
 }
 
-/* the app's own voice first, then an on-device browser voice */
 export function pickSynthesizer(): Synthesizer | null {
   if (injected) {
     return injected;

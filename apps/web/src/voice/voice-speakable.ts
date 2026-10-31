@@ -2,7 +2,7 @@ import { withoutSecrets } from "../errors/error-secrets.ts";
 import { codeText, type MdBlock, type MdDocument } from "../markdown/parse/markdown-tree.ts";
 import { inlineSpeech } from "./voice-speakable-text.ts";
 
-/* blockIndex is the top level block, for the highlight; -1 marks no block */
+/* blockIndex: top-level block for highlight; -1 none */
 export type Segment = { blockId: string; blockIndex: number; text: string };
 
 export type SpeakableBlock = { segments: Segment[]; proseChars: number; codeChars: number };
@@ -11,7 +11,7 @@ export const MOSTLY_CODE = "This reply is mostly code; it's on screen.";
 
 export const REST_ON_SCREEN = "The rest of this reply is on screen.";
 
-/* prose under this share of the reply counts as mostly code */
+/* prose under this share counts as mostly code */
 const PROSE_SHARE = 0.25;
 
 type Walk = { blockId: string; blockIndex: number; out: SpeakableBlock };
@@ -102,7 +102,6 @@ function walkBlock(block: MdBlock, walk: Walk): void {
   }
 }
 
-/* one markdown block of a reply as pieces to say; pure */
 export function speakableBlock(doc: MdDocument, blockId: string): SpeakableBlock {
   const out: SpeakableBlock = { segments: [], proseChars: 0, codeChars: 0 };
 
@@ -115,7 +114,7 @@ export function speakableBlock(doc: MdDocument, blockId: string): SpeakableBlock
   return out;
 }
 
-/* the whole reply: mostly code is one line, never a code dump */
+/* mostly code reads as one line, never dumped */
 export function speakableReply(blocks: readonly SpeakableBlock[]): Segment[] {
   const prose = blocks.reduce((sum, block) => sum + block.proseChars, 0);
   const code = blocks.reduce((sum, block) => sum + block.codeChars, 0);

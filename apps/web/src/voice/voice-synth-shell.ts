@@ -1,7 +1,6 @@
 import { shellPart } from "../shell/shell-bridge.ts";
 import type { Synthesizer } from "./voice-synth-types.ts";
 
-/* what the desktop app's page bridge offers for speaking */
 export type ShellSpeech = {
   speak(text: string, rate: number): Promise<void>;
   pause(): Promise<void>;

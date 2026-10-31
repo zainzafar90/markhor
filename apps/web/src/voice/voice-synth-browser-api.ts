@@ -9,7 +9,7 @@ function infoOf(voice: SpeechSynthesisVoice): VoiceInfo {
   };
 }
 
-/* held so the browser cannot collect it before the end event */
+/* held so GC cannot drop it before end */
 let speaking: SpeechSynthesisUtterance | null = null;
 
 function adapt(synthesis: SpeechSynthesis): BrowserSpeech {

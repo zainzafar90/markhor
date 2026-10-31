@@ -23,7 +23,6 @@ function mainAction(phase: "speaking" | "paused" | null): Main {
   return { label: "Read aloud", description: "Read this reply aloud", icon: <SpeakerIcon /> };
 }
 
-/* "Read aloud" on a finished reply; the same button pauses and resumes */
 export function ReadAloudButton(props: {
   store: TranscriptStore;
   runId: string;

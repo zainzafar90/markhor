@@ -1,7 +1,6 @@
 import type { Segment } from "./voice-speakable.ts";
 import type { Synthesizer } from "./voice-synth-types.ts";
 
-/* the reply being read: one run of one chat */
 export type ReadOwner = { conversationId: string; runId: string };
 
 export type ReadState =
@@ -27,7 +26,6 @@ export type Reader = {
   subscribe(listener: () => void): () => void;
   waitFor(closed: Promise<boolean>): void;
   start(owner: ReadOwner, segments: readonly Segment[]): void;
-  /* the reply could not be made ready to read */
   fail(owner: ReadOwner, message: string): void;
   pause(): void;
   resume(): void;

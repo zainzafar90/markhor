@@ -8,7 +8,7 @@ const EXTENSION = /\.[A-Za-z0-9]+$/;
 
 const ROOTED = /^(?:\/|\.{1,2}\/|~\/)/;
 
-/* a slash alone is not a path: and/or, 10/26 */
+/* a lone slash is not a path: and/or */
 function isPath(core: string): boolean {
   return core.includes("/") && !ADDRESS.test(core) && (ROOTED.test(core) || EXTENSION.test(core));
 }

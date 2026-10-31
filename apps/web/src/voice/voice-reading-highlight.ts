@@ -6,7 +6,7 @@ function clear(root: ParentNode): void {
   root.querySelectorAll(`[${MARK}]`).forEach((element) => element.removeAttribute(MARK));
 }
 
-/* the paragraph being read; not on screen means nothing to mark */
+/* off-screen paragraph means nothing to mark */
 export function highlightReading(state: ReadState, root: ParentNode = document): void {
   if (state.kind !== "reading" || state.segment.blockIndex < 0) {
     clear(root);

@@ -3,7 +3,7 @@ import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 
 export type AssistantBlock = Extract<Block, { kind: "assistant_text" }>;
 
-/* only the run's own reply text: never thinking, tools or folded blocks */
+/* reply text only: never thinking, tools or folded */
 export function replyBlocks(
   blocks: Pick<BlockIndex, "get" | "order">,
   runId: string,

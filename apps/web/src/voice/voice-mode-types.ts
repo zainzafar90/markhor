@@ -67,7 +67,7 @@ export type VoiceController = {
   edit(): void;
   interrupt(): void;
   listenAgain(): void;
-  /* ends the session when its recognizer is no longer allowed */
+  /* recheck ends session if recognizer disallowed */
   recheck(): void;
   end(reason: EndReason): void;
   dismiss(): void;

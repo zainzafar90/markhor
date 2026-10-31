@@ -4,7 +4,7 @@ import { createDeviceStore } from "../settings/device-setting-store.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { loadSpeed, saveSpeed, type LoadedSpeed } from "./voice-speed.ts";
 
-/* a blocked store still changes the speed for this session */
+/* blocked store still changes speed this session */
 let unsaved: number | null = null;
 
 const store = createDeviceStore<LoadedSpeed>(() => {

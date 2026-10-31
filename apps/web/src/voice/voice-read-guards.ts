@@ -37,7 +37,7 @@ function isEscape(event: Event): boolean {
   );
 }
 
-/* Esc, leaving the chat or sending ends a reading; returns the unwatch */
+/* Esc, leaving chat or sending ends a reading */
 export function watchReading(input: WatchInput): () => void {
   const { owner, blocks, target } = input;
   const sentBefore = blocks.newestUserOrdinal();

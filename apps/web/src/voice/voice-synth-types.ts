@@ -8,13 +8,13 @@ export type SpeakEvents = {
 export type SpeakHandle = {
   pause(): void;
   resume(): void;
-  /* a cancelled piece never reports an end or an error */
+  /* cancelled pieces never report end or error */
   cancel(): void;
 };
 
 export type Availability = { kind: "ready" } | { kind: "none"; message: string };
 
-/* on-device speech only: the app's macOS voice, or a local browser voice */
+/* on-device speech only */
 export type Synthesizer = {
   kind: "desktop" | "browser" | "mock";
   availability(): Availability;
