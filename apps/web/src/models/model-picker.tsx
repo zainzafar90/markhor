@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { effortChoices } from "../controls/effort-choices.ts";
@@ -8,7 +8,8 @@ import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { useAgentTabs, type AgentRailSource } from "../handoff/use-agent-tabs.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
-import { chipLabel, modelChoices } from "./model-choices.ts";
+import { rememberDefault, rememberedDefault } from "./default-model-memory.ts";
+import { chipLabel, DEFAULT_MODEL, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
 import { EffortGauge } from "./model-effort-gauge.tsx";
 import { effortLevel, effortLevels, effortOnTrigger } from "./picker/model-picker-effort.ts";
@@ -78,11 +79,20 @@ export function ModelPicker(props: {
   const tabs = useAgentTabs(props.agentRail, railWanted);
   const { list, refresh } = useModelList(harness, wanted);
   const choices = modelChoices(list, chat.shown);
-  const label = chipLabel(list, choices, chat.shown);
+  const onDefault = chat.shown === DEFAULT_MODEL;
+  const ran = onDefault ? (props.lastRun ?? rememberedDefault(harness)) : null;
+  const label = chipLabel(list, choices, chat.shown, ran);
   const favourites = useModelFavourites(railWanted);
   const compare = useFanOutContext();
   const levels = effortLevels(effortChoices(list, harness, chat.shown), props.effort.shown);
   const effortText = effortOnTrigger(props.effort.shown);
+
+  useEffect(() => {
+    if (onDefault && props.lastRun !== null) {
+      rememberDefault(harness, props.lastRun);
+    }
+  }, [harness, onDefault, props.lastRun]);
+
   const saving = chat.change.kind === "saving" || props.effort.change.kind === "saving";
 
   const items = open
@@ -133,7 +143,7 @@ export function ModelPicker(props: {
           label=""
         />
         <span className="model-picker-name">{label}</span>
-        {effortText && <EffortGauge level={effortLevel(props.effort.shown, levels ?? [])} />}
+        <EffortGauge level={effortText ? effortLevel(props.effort.shown, levels ?? []) : 0} />
         <CaretIcon size={10} />
       </button>
       {open && (

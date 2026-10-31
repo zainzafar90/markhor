@@ -60,11 +60,26 @@ export function modelLabel(choices: readonly ModelChoice[], current: string): st
   return choices.find((choice) => choice.id === current)?.label ?? current;
 }
 
-/* the chip names the model Default runs, else says so */
+/* "claude-opus-5-5-20261001" reads "Opus 5.5" */
+export function runModelName(id: string): string {
+  const words = id
+    .replace(/^claude-/, "")
+    .replace(/-\d{8}$/, "")
+    .split("-");
+  const name = words.filter((word) => !/^\d+$/.test(word));
+  const version = words.filter((word) => /^\d+$/.test(word)).join(".");
+
+  return [...name.map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`), version]
+    .filter((part) => part !== "")
+    .join(" ");
+}
+
+/* the agent's list names Default, else the model it last ran */
 export function chipLabel(
   list: ModelList,
   choices: readonly ModelChoice[],
   current: string,
+  ran: string | null = null,
 ): string {
   if (current !== DEFAULT_MODEL) {
     return modelLabel(choices, current);
@@ -73,7 +88,7 @@ export function chipLabel(
   const models = list.kind === "listed" ? (list.agent.models ?? []) : [];
   const pick = models.find((model) => model.is_default && model.id !== DEFAULT_MODEL);
 
-  return pick?.label ?? "Default model";
+  return pick?.label ?? (ran === null ? "Default" : runModelName(ran));
 }
 
 /* why the list is short; null: complete */

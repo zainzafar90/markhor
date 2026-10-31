@@ -5,6 +5,7 @@ import type { AgentModels, ModelInfo } from "../contract/model-list-contract.ts"
 import { changeFailure, sendModel, shownModel } from "./model-change.ts";
 import {
   chipLabel,
+  runModelName,
   idAddsInfo,
   listNote,
   modelChoices,
@@ -121,13 +122,23 @@ test("an unknown outcome says the change may have landed", () => {
   assert.deepEqual(rejected, { kind: "failed", message: "Model not changed: Bad model." });
 });
 
-test("the chip names the model Default runs, else says Default model", () => {
+test("the chip names the model Default runs, else what it last ran", () => {
   const named = listed([model("default", "Default", false), model("opus", "Opus 5.5", true)]);
   const bare = listed([model("default", "Default", false)]);
 
   assert.equal(chipLabel(named, modelChoices(named, "default"), "default"), "Opus 5.5");
-  assert.equal(chipLabel(bare, modelChoices(bare, "default"), "default"), "Default model");
+  assert.equal(chipLabel(bare, modelChoices(bare, "default"), "default"), "Default");
+  assert.equal(
+    chipLabel(bare, modelChoices(bare, "default"), "default", "claude-opus-5-5"),
+    "Opus 5.5",
+  );
   assert.equal(chipLabel(named, modelChoices(named, "opus"), "opus"), "Opus 5.5");
+});
+
+test("a run's model id reads as a name", () => {
+  assert.equal(runModelName("claude-opus-5-5"), "Opus 5.5");
+  assert.equal(runModelName("claude-sonnet-4-5-20250929"), "Sonnet 4.5");
+  assert.equal(runModelName("claude-fable-5-1"), "Fable 5.1");
 });
 
 test("an id shows only when the label does not already spell it", () => {
