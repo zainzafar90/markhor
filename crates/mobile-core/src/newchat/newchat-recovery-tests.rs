@@ -59,6 +59,44 @@ async fn a_send_that_fails_after_the_chat_exists_waits_for_the_user_and_retries_
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_held_chat_reads_its_page_once_it_exists() {
+    let up = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&up);
+    let rig = rig(
+        move |request, _| match request.path.ends_with("/commands") {
+            true => accepted(),
+            false if flag.load(Ordering::SeqCst) => created(),
+            false => down(),
+        },
+    );
+
+    let _ = rig.session.create_chat(input()).await;
+
+    let held = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
+    let ctx = open(Arc::clone(&rig.session), &held.conversation_id).unwrap();
+
+    exhaust().await;
+
+    let reads = || {
+        rig.seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|r| r.path.contains("/blocks"))
+            .count()
+    };
+    let before = reads();
+
+    up.store(true, Ordering::SeqCst);
+    ctx.resolve_real(&held.id(), SendResolution::Retry)
+        .await
+        .unwrap();
+    settle().await;
+
+    assert!(reads() > before);
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_demo_makes_a_chat_that_lists_and_streams_a_reply() {
     use tokio::runtime::Handle;
 

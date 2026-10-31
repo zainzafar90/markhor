@@ -164,36 +164,6 @@ async fn retry_on_the_held_chat_creates_it_and_discard_asks_nobody() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_held_chat_reads_its_page_once_it_exists() {
-    let (up, rig) = switched();
-
-    let _ = rig.session.create_chat(input()).await;
-
-    let held = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
-    let ctx = open(Arc::clone(&rig.session), &held.conversation_id).unwrap();
-
-    exhaust().await;
-
-    let reads = || {
-        rig.seen
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|r| r.path.contains("/blocks"))
-            .count()
-    };
-    let before = reads();
-
-    up.store(true, Ordering::SeqCst);
-    ctx.resolve_real(&held.id(), SendResolution::Retry)
-        .await
-        .unwrap();
-    settle().await;
-
-    assert!(reads() > before);
-}
-
-#[tokio::test(start_paused = true)]
 async fn a_refused_create_leaves_nothing_behind() {
     let rig = rig(|_, _| {
         Ok(Reply {

@@ -1,4 +1,4 @@
-use std::io::ErrorKind;
+use std::io::{ErrorKind, Write};
 use std::path::Path;
 
 use serde::Serialize;
@@ -35,12 +35,27 @@ pub fn write_json<T: Serialize>(dir: &str, file: &str, value: &T) -> Result<(), 
     let temp = Path::new(dir).join(format!("{file}.tmp"));
 
     std::fs::create_dir_all(dir).map_err(|error| storage(file, &error))?;
-    std::fs::write(&temp, text).map_err(|error| storage(file, &error))?;
+    synced_write(&temp, text.as_bytes()).map_err(|error| storage(file, &error))?;
     std::fs::rename(&temp, Path::new(dir).join(file)).map_err(|error| {
         let _ = std::fs::remove_file(&temp);
 
         storage(file, &error)
-    })
+    })?;
+
+    sync_folder(dir).map_err(|error| storage(file, &error))
+}
+
+/* bytes on disk before the rename can expose them */
+fn synced_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut file = std::fs::File::create(path)?;
+
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+
+/* the rename itself survives a power loss */
+pub fn sync_folder(dir: &str) -> std::io::Result<()> {
+    std::fs::File::open(dir)?.sync_all()
 }
 
 /* the temp file goes too: a failed write can leave one behind */
@@ -59,6 +74,18 @@ pub fn remove(dir: &str, file: &str) -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_write_replaces_the_file_and_leaves_no_temp() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().to_str().unwrap();
+
+        write_json(path, "a.json", &vec![1u8]).unwrap();
+        write_json(path, "a.json", &vec![2u8]).unwrap();
+
+        assert_eq!(read_json::<Vec<u8>>(path, "a.json").unwrap(), Some(vec![2]));
+        assert!(!dir.path().join("a.json.tmp").exists());
+    }
 
     #[test]
     fn missing_is_none_but_a_corrupt_file_is_an_error_and_is_kept() {
