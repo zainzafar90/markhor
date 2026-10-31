@@ -113,6 +113,10 @@ mod move_data_tests;
 #[path = "worktree-move-recovery-tests.rs"]
 mod move_recovery_tests;
 
+#[cfg(test)]
+#[path = "worktree-move-schema-tests.rs"]
+mod move_schema_tests;
+
 #[path = "worktree-env-write.rs"]
 pub mod env_write;
 
