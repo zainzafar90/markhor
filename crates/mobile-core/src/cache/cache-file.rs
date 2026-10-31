@@ -13,7 +13,7 @@ fn storage(what: &str, error: &std::io::Error) -> CoreError {
     }
 }
 
-/* only a missing file is "nothing saved"; anything else keeps the file */
+/* only a missing file means nothing saved */
 pub fn read_json<T: DeserializeOwned>(dir: &str, file: &str) -> Result<Option<T>, CoreError> {
     let text = match std::fs::read_to_string(Path::new(dir).join(file)) {
         Ok(text) => text,
@@ -45,7 +45,7 @@ pub fn write_json<T: Serialize>(dir: &str, file: &str, value: &T) -> Result<(), 
     sync_folder(dir).map_err(|error| storage(file, &error))
 }
 
-/* bytes on disk before the rename can expose them */
+/* sync bytes before the rename exposes them */
 fn synced_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut file = std::fs::File::create(path)?;
 
@@ -68,7 +68,7 @@ pub fn set_aside(dir: &str, file: &str, aside: &str) -> Result<(), CoreError> {
     sync_folder(dir).map_err(|error| storage(file, &error))
 }
 
-/* the temp file goes too: a failed write can leave one behind */
+/* temp file goes too; failed writes leave one */
 pub fn remove(dir: &str, file: &str) -> Result<(), CoreError> {
     for name in [file.to_owned(), format!("{file}.tmp")] {
         match std::fs::remove_file(Path::new(dir).join(&name)) {

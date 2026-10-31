@@ -17,7 +17,7 @@ use crate::wire::wire_backoff::backoff_delay_ms;
 const MAX_PROMPT_PAGES: usize = 4;
 pub const LOAD_TRIES: u32 = 5;
 
-/* holds no chat while waiting, so closing ends it */
+/* holds no chat while waiting; closing ends it */
 pub(crate) async fn load_with_retry(chat: Weak<ChatCtx>) {
     for attempt in 0..LOAD_TRIES {
         let Some(ctx) = chat.upgrade() else {
@@ -47,7 +47,7 @@ impl ChatCtx {
         self.identity().map(|(pinned, _)| pinned)
     }
 
-    /* generation, transport and token are read as one value */
+    /* generation, transport and token are read together */
     pub fn identity(&self) -> Result<(Pinned, String), CoreError> {
         let state = self.session.lock();
 
@@ -113,7 +113,7 @@ impl ChatCtx {
         }
     }
 
-    /* the active turn's prompt may sit before the tail; look a few pages back */
+    /* the prompt may precede the tail; look back */
     async fn find_prompt(self: &Arc<Self>) {
         for _ in 0..MAX_PROMPT_PAGES {
             let lost = {
@@ -146,7 +146,7 @@ impl ChatCtx {
         self.spawn(load_with_retry(Arc::downgrade(self)));
     }
 
-    /* an older page comes by cursor; a restored journal means start over */
+    /* older pages use a cursor; restored journal restarts */
     pub async fn load_older_real(self: &Arc<Self>) -> Result<(), CoreError> {
         let (transport, id) = (self.pinned()?, self.chat_id()?);
         let Some(before) = self.lock().live.next_before else {

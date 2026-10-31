@@ -6,7 +6,7 @@ use crate::ffi::ffi_error::CoreError;
 pub struct Pairing {
     pub origin: String,
     pub token: Option<String>,
-    /* random per claim; a same-origin re-pair keeps the earlier one */
+    /* random per claim; same-origin re-pair keeps it */
     pub pairing_id: String,
     /* random per vault save */
     pub credential_id: String,

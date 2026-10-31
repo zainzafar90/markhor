@@ -96,7 +96,7 @@ impl ChatHandle {
         .await
     }
 
-    /* streams a full file to disk; the caller owns dest_path */
+    /* the caller owns dest_path */
     pub async fn attachment_to_file(
         &self,
         attachment_id: String,

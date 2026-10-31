@@ -15,7 +15,7 @@ use crate::session::session_unpair_tests::fresh_pairing;
 use crate::wire::wire_stub::Stub;
 use crate::wire::wire_transport::Transport;
 
-/* the vault save runs after the wipe and before the new pairing is live */
+/* vault save runs between wipe and going live */
 struct Racing {
     during: Mutex<Option<Box<dyn Fn() + Send>>>,
 }
@@ -61,7 +61,7 @@ fn claim_session(vault: Arc<Racing>, dir: &tempfile::TempDir) -> Arc<Session> {
     session
 }
 
-/* a chat opened inside the claim sees the new generation, so only the outbox can refuse it */
+/* only the outbox refuses chats opened mid-claim */
 #[tokio::test(start_paused = true)]
 async fn a_chat_opened_during_the_claim_cannot_save_under_the_old_pairing() {
     let dir = tempfile::tempdir().unwrap();

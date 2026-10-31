@@ -20,7 +20,7 @@ pub(crate) fn unwiped(error: CoreError) -> CoreError {
     }
 }
 
-/* kept sends were written under this id, so the new pairing takes it */
+/* the new pairing takes the kept sends' id */
 fn kept_id(pairing: &Pairing, kept: Option<&str>) -> Pairing {
     Pairing {
         pairing_id: kept.map_or_else(|| pairing.pairing_id.clone(), str::to_owned),
@@ -65,7 +65,7 @@ impl Session {
             .ok_or_else(|| CoreError::internal("no vault"))?;
         let _pairing = self.pairing_lock();
 
-        /* every claim starts clean, even over a live pairing; the fence closes first */
+        /* every claim starts clean; the fence closes first */
         let keep = self.keeps_sends_for(pairing);
         let earlier = self
             .lock()

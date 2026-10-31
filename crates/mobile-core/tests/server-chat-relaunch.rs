@@ -22,7 +22,6 @@ async fn drafts_outbox_and_unpair_across_a_relaunch() {
     chat.set_draft("half a thought".into()).unwrap();
     client.suspend();
 
-    /* a send saved before a kill goes again with the same command id */
     let command_id = markhor_contract::ids::CommandId::new_v7().to_string();
     let saved =
         serde_json::from_str::<serde_json::Value>(vault.0.lock().unwrap().as_deref().unwrap())
@@ -60,7 +59,6 @@ async fn drafts_outbox_and_unpair_across_a_relaunch() {
     })
     .await;
 
-    /* a revoked pairing wipes drafts and fences the open handle */
     let devices = owner.get("/v1/devices").await;
     let phone = devices["devices"]
         .as_array()

@@ -57,7 +57,7 @@ async fn a_long_chat_pages_older_blocks_without_duplicates() {
     assert_eq!(unique.len(), keys.len());
     let delta = chat.rows_since(seen);
 
-    /* new turns may still be arriving, so judge the delta against its own total */
+    /* judge the delta against its own total */
     assert!(
         delta.reset
             || delta

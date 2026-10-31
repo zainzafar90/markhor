@@ -4,7 +4,7 @@ use crate::wire::wire_request::{Reply, Request};
 
 type Script = dyn Fn(&Request, usize) -> Result<Reply, String> + Send + Sync;
 
-/* a scripted server for tests: no sockets, no real clock */
+/* no sockets, no real clock */
 pub struct Stub {
     script: Arc<Script>,
     pub seen: Arc<Mutex<Vec<Request>>>,
@@ -30,7 +30,7 @@ impl Stub {
         self
     }
 
-    /* runs once the download starts, before any byte is delivered */
+    /* runs before any byte is delivered */
     pub fn on_fetch(mut self, hook: impl Fn() + Send + Sync + 'static) -> Self {
         self.before_fetch = Some(Arc::new(hook));
 

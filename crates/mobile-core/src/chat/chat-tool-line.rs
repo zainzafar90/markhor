@@ -26,7 +26,6 @@ fn clip(text: &str) -> String {
     line.trim().chars().take(MAX_CHARS).collect()
 }
 
-/* the one thing a tool call is about, for its single line */
 pub fn line_summary(input_preview: &str) -> String {
     if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(input_preview) {
         for key in KEYS {

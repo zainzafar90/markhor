@@ -54,7 +54,6 @@ fn launch(dir: &Path, disk: &Arc<Disk>) -> Arc<Session> {
     Session::new(Handle::current(), notifier, disk.clone(), options).unwrap()
 }
 
-/* a phone paired once, holding one send that the server has not answered */
 fn holding_a_send(dir: &Path, disk: &Arc<Disk>) -> (Arc<Session>, Pairing) {
     let session = launch(dir, disk);
     let pairing = Pairing::new(ORIGIN.into(), Some("old".into()));

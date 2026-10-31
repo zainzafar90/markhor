@@ -8,7 +8,7 @@ fn cannot_write() -> CoreError {
     CoreError::invalid("the file could not be written")
 }
 
-/* a download in progress; dropped unfinished, it deletes itself */
+/* dropped unfinished, it deletes itself */
 pub struct PartFile {
     path: PathBuf,
     file: Option<File>,
@@ -21,7 +21,7 @@ impl PartFile {
             return Err(CoreError::invalid("no destination"));
         }
 
-        /* short and independent: dest + suffix can pass the name limit */
+        /* short name; dest plus suffix may exceed limit */
         let name = format!(
             ".markhor-{}.part",
             markhor_contract::ids::AttachmentId::new_v7()

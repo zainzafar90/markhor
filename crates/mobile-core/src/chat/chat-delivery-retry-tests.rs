@@ -97,7 +97,7 @@ async fn a_wake_cannot_land_between_the_wake_check_and_the_hold() {
     let seen = Arc::clone(&blocked);
 
     crate::chat::chat_delivery_probe::on_gap(move |session| {
-        /* a wake needs this lock: it must wait for the hold to finish */
+        /* wake needs this lock, so it waits */
         seen.store(session.deliveries.try_lock().is_err(), Ordering::SeqCst);
     });
 

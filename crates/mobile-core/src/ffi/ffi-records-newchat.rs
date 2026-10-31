@@ -14,7 +14,6 @@ pub struct AgentOption {
     pub is_default: bool,
 }
 
-/* a first message whose create is still under way */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ResumedNewChat {
     pub chat_id: String,

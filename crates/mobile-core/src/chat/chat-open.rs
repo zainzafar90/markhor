@@ -39,7 +39,7 @@ fn resolve(session: &Session, id: &str) -> Result<(Option<ConversationSummary>, 
 
     let summary = session.lock().chat(id).cloned();
 
-    /* a live chat may not be in the list yet; the list is fetched below */
+    /* live chats may be unlisted; list fetched below */
     if summary.is_none() && session.demo {
         return Err(CoreError::invalid("this chat is not in the list"));
     }

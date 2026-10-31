@@ -32,7 +32,7 @@ struct State {
     book: Option<Book>,
 }
 
-/* the last 100 blocks of the 30 most recent chats; fenced by epoch */
+/* 100 blocks of 30 recent chats; epoch-fenced */
 pub struct ChatCache {
     dir: String,
     state: Mutex<State>,
@@ -54,7 +54,7 @@ impl ChatCache {
     }
 
     fn book<'a>(&self, state: &'a mut State, origin: &str) -> Result<&'a mut Book, CoreError> {
-        /* a book loaded for another server is never reused */
+        /* a book from another server is never reused */
         if state
             .book
             .as_ref()

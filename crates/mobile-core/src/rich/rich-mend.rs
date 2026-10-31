@@ -33,7 +33,7 @@ fn uniform(text: &str, set: &[char]) -> Option<(char, usize)> {
         .then(|| (first, text.chars().count()))
 }
 
-/* list and quote markers in front of a line, as the web strips them */
+/* strips list and quote markers like the web */
 fn without_container(line: &str) -> &str {
     let mut rest = indent_stripped(line);
 
@@ -68,7 +68,7 @@ fn mend_fence(source: &str) -> Option<String> {
     (open >= 3 && size < open).then(|| source[..newline.unwrap_or(0)].to_owned())
 }
 
-/* one or two backticks may be opening a fence */
+/* one or two backticks may open a fence */
 fn mend_fence_start(source: &str) -> Option<String> {
     let (newline, last) = last_line(source);
     let marks = uniform(without_container(last), &['`', '~'])?;

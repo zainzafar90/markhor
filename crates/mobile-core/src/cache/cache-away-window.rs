@@ -16,7 +16,7 @@ struct Saved {
 
 pub type Window = (i64, i64, Vec<ConversationSummary>);
 
-/* the away window stays on disk until the user dismisses it */
+/* stays on disk until the user dismisses it */
 pub fn save(
     dir: &str,
     pairing_id: &str,

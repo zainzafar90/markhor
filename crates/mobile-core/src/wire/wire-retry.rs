@@ -37,7 +37,7 @@ where
         .unwrap_or_else(|| RetryOutcome::Exhausted(Failure::unknown("stopped")))
 }
 
-/* gate runs before every attempt; None stops without another request */
+/* gate runs before every attempt; None stops */
 pub async fn retry_while<C, T, G, S, SFut, W, WFut>(
     mut gate: G,
     mut send: S,

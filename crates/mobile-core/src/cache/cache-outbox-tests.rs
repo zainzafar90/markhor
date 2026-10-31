@@ -69,7 +69,7 @@ fn a_corrupt_outbox_is_an_error_not_an_empty_list() {
     assert!(dir.path().join(FILE).exists());
 }
 
-/* a directory named like the temp file makes every write fail */
+/* dir named like the temp file fails writes */
 fn break_writes(dir: &std::path::Path) {
     std::fs::create_dir(dir.join(format!("{FILE}.tmp"))).unwrap();
 }

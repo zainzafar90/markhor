@@ -1,13 +1,12 @@
-/* at most one delivery worker runs, for one pairing generation */
+/* at most one worker per pairing generation */
 #[derive(Default)]
 pub struct Deliveries {
     worker: Option<u64>,
-    /* a wake that arrived while the worker was busy */
     rewake: bool,
 }
 
 impl Deliveries {
-    /* true: the caller starts a worker for this generation */
+    /* true: the caller starts the worker */
     pub fn claim(&mut self, pairing_gen: u64) -> bool {
         if self.worker == Some(pairing_gen) {
             return false;
@@ -18,7 +17,7 @@ impl Deliveries {
         true
     }
 
-    /* true: the worker ends. The idle check shares the lock with claim, so no wake is missed. */
+    /* idle check shares claim's lock; no wake missed */
     pub fn release_if(&mut self, pairing_gen: u64, idle: impl FnOnce() -> bool) -> bool {
         if self.worker != Some(pairing_gen) {
             return true;

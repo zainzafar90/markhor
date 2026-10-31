@@ -91,7 +91,7 @@ async fn a_401_overwrites_the_token_when_the_marker_and_the_clear_both_fail() {
     let epoch = session.lock().epoch;
 
     vault.clear_fails.store(true, Ordering::SeqCst);
-    /* no marker can be written in a read-only folder */
+    /* a read-only folder blocks writing the marker */
     std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o555)).unwrap();
 
     assert!(session.unpaired_if(epoch));
@@ -132,7 +132,7 @@ async fn a_restart_never_adopts_a_token_whose_wipe_is_still_owed() {
     assert!(!dir.path().join("wipe-owed.json").exists());
 }
 
-/* nothing can be written: the record reloads after a kill, and the next 401 wipes it again */
+/* reload after kill; next 401 wipes again */
 #[tokio::test(flavor = "multi_thread")]
 async fn a_401_when_every_write_fails_is_repeated_by_the_next_401_after_a_restart() {
     let dir = tempfile::tempdir().unwrap();

@@ -45,7 +45,7 @@ pub struct Session {
     pub(crate) options: Options,
     pub(crate) refresh_armed: AtomicBool,
     pub(crate) pairing_lock: Arc<Mutex<()>>,
-    /* a wipe is owed but its marker could not be written */
+    /* wipe owed but marker unwritable */
     pub(crate) owed_in_memory: AtomicBool,
     pub(crate) demo: bool,
     pub(crate) client: Option<reqwest::Client>,

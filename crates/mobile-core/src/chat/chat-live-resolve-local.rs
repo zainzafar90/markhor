@@ -12,7 +12,6 @@ use crate::ffi::ffi_records_chat::SendState;
 use crate::ffi::ffi_records_composer::SendResolution;
 
 impl ChatCtx {
-    /* a send the server has not acknowledged: stop it, send it again, or let it go */
     pub async fn resolve_local(
         self: &Arc<Self>,
         id: &str,
@@ -22,7 +21,7 @@ impl ChatCtx {
         match (state, action) {
             (SendState::Sending, SendResolution::Stop) => self.stop_delivery(id),
             (SendState::Unconfirmed, SendResolution::Retry) => self.retry_delivery(id),
-            /* a second tap while the first is already sending */
+            /* a second tap while already sending */
             (SendState::Sending, SendResolution::Retry) => Ok(()),
             (SendState::Unconfirmed, SendResolution::Discard) => self.discard_held(id).await,
             _ => Err(invalid()),
@@ -96,7 +95,7 @@ impl ChatCtx {
         self.move_pending(command_id, None, next);
     }
 
-    /* from: only a send still in that state moves */
+    /* only a send still in from moves */
     pub fn move_pending(&self, command_id: &str, from: Option<SendState>, next: SendState) {
         let mut state = self.lock();
         let Some(pending) = state

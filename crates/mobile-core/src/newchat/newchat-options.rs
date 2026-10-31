@@ -8,7 +8,6 @@ use crate::inbox::inbox_agent::agent_kind;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_reads as api;
 
-/* the last two folders say enough on a phone */
 pub fn path_label(path: &str) -> String {
     let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
     let from = parts.len().saturating_sub(2);
@@ -33,7 +32,7 @@ pub fn project_options(projects: &[Project]) -> Vec<ProjectOption> {
         .collect()
 }
 
-/* the first offered agent is the default, as on the web; ACP agents need a name the phone lacks */
+/* first agent is default; ACP agents excluded */
 pub fn agent_options(harnesses: &[Harness]) -> Vec<AgentOption> {
     harnesses
         .iter()

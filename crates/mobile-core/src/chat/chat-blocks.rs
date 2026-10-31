@@ -23,7 +23,7 @@ impl BlockIndex {
         self.by_id.len()
     }
 
-    /* an ordinal that moved frees its old slot; returns that slot */
+    /* moved ordinal frees and returns its old slot */
     pub fn upsert(&mut self, block: Block) -> Option<u64> {
         let old = self.by_id.get(&block.block_id.0).map(|each| each.ordinal);
 
@@ -32,7 +32,7 @@ impl BlockIndex {
         old
     }
 
-    /* every old slot is freed before any new one is taken, so a swap keeps both */
+    /* free old slots first so swaps keep both */
     pub fn upsert_batch(&mut self, blocks: Vec<Block>) -> Option<u64> {
         let mut low: Option<u64> = None;
 

@@ -94,7 +94,7 @@ async fn a_reconnect_during_the_attempts_earns_one_more_round_before_held() {
     rig.ctx.queue_pending(sent).unwrap();
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
-    /* the network returns while the first round of attempts is running */
+    /* network returns during the first round of attempts */
     rig.session.wake_delivery();
     exhaust().await;
     exhaust().await;
@@ -125,7 +125,7 @@ async fn a_result_for_an_old_identity_is_not_applied() {
     let rig = rig(|_, _| down());
     let pinned = rig.ctx.pinned().unwrap();
 
-    /* the pairing generation moves on while the request is out */
+    /* pairing generation moves while the request is out */
     rig.session.install(None);
 
     assert!(rig.ctx.settle(&pinned, Ok(1)).is_err());

@@ -18,7 +18,7 @@ impl Session {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /* a new send, a launch or a reconnect: the pairing's one worker looks again */
+    /* the pairing's one worker looks again */
     pub fn wake_delivery(self: &Arc<Self>) {
         let pairing_gen = self.lock().pairing_gen;
 
@@ -74,7 +74,7 @@ impl Session {
         }
     }
 
-    /* false: the outbox could not be written, so the loop waits before it looks again */
+    /* false: outbox unwritable, so the loop waits */
     async fn deliver(self: &Arc<Self>, record: StoredSend, pairing_gen: u64) -> bool {
         let Ok(chat) = conversation_id(&record.conversation_id) else {
             return self.give_up(&record);

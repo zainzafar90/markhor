@@ -39,7 +39,7 @@ impl Session {
         }
     }
 
-    /* call inside the pairing lock; only a proven match counts */
+    /* call inside the pairing lock */
     pub(crate) fn pairing_is_current(&self, id: &str) -> bool {
         self.saved_pairing_id().is_some_and(|saved| saved == id)
     }

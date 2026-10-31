@@ -109,7 +109,7 @@ impl SseParser {
     pub fn feed(&mut self, chunk: &str) -> Result<Vec<SseRecord>, Overflow> {
         self.buffer.push_str(chunk);
 
-        /* a trailing \r may pair with the next \n */
+        /* a trailing \r may pair with next \n */
         let hold = self.buffer.ends_with('\r');
         let text = if hold {
             &self.buffer[..self.buffer.len() - 1]

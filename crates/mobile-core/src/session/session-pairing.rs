@@ -22,7 +22,7 @@ pub(crate) fn storage(error: VaultError) -> CoreError {
 }
 
 impl Session {
-    /* Err: an explicit unpair whose owed wipe cannot be recorded keeps the pairing */
+    /* Err: unrecordable owed wipe keeps the pairing */
     fn drop_pairing(&self, only_epoch: Option<u64>) -> Option<Result<(), CoreError>> {
         let mut state = self.lock();
 
@@ -35,7 +35,7 @@ impl Session {
                 return Some(Err(error));
             }
 
-            /* a 401 must still drop the token; the claim wipes first anyway */
+            /* a 401 must still drop the token */
             tracing::warn!(class = error.class(), "could not record the owed wipe");
             self.owed_in_memory.store(true, Ordering::SeqCst);
         }
@@ -117,7 +117,7 @@ impl Session {
             return Ok(None);
         };
 
-        /* a token whose pairing ended is never adopted while its wipe is owed */
+        /* no token adoption while the wipe is owed */
         if self.wipe_owed() {
             self.settle_owed_locked()
                 .map_err(crate::session::session_claim::unwiped)?;

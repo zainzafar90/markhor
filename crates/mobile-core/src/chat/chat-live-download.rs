@@ -30,7 +30,7 @@ impl ChatCtx {
         Ok(bytes)
     }
 
-    /* streams to a part file beside dest; dest is replaced only on success */
+    /* part file beside dest; replaced only on success */
     pub async fn file_real(self: &Arc<Self>, id: &str, dest: &str) -> Result<(), CoreError> {
         let transport = self.pinned()?;
         let mut part = PartFile::beside(dest)?;
@@ -40,7 +40,7 @@ impl ChatCtx {
                 &format!("/v1/attachments/{id}/content"),
                 MAX_FILE_BYTES,
                 &mut |chunk| {
-                    /* a wipe or a new pairing stops the stream at the next chunk */
+                    /* a wipe or new pairing stops the stream */
                     if self.require_current(&transport).is_err() {
                         return Err("pairing changed".to_owned());
                     }

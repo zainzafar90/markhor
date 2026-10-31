@@ -37,7 +37,7 @@ fn pairing_of(origin: &str) -> Pairing {
     Pairing::new(origin.to_owned(), Some("t".into()))
 }
 
-/* delivery reads the transport and the origin; they must never disagree */
+/* transport and origin must never disagree */
 #[test]
 fn the_transport_and_the_origin_change_in_one_step() {
     let runtime = tokio::runtime::Runtime::new().unwrap();

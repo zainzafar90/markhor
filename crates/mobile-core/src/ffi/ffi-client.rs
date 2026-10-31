@@ -125,7 +125,7 @@ impl MarkhorClient {
         self.session.network_changed();
     }
 
-    /* ends delivery to the listener; the client keeps working without it */
+    /* the client keeps working without a listener */
     pub fn release_listener(&self) {
         self.session.notifier.release();
     }

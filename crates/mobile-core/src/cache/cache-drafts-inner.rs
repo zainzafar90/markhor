@@ -71,7 +71,7 @@ impl Inner {
             return Ok(());
         }
 
-        /* a file that could not be read is never overwritten */
+        /* an unreadable file is never overwritten */
         if state.problem.is_some() {
             return Err(CoreError::Storage {
                 transient: false,

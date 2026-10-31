@@ -174,7 +174,7 @@ fn a_closing_fence_inside_a_quote_or_list_is_dropped_like_the_web_does() {
 
 #[test]
 fn supplementary_letters_are_not_word_characters_as_in_the_web() {
-    /* cross-checked against the web closeInline on the same inputs */
+    /* mirrors web closeInline on the same inputs */
     mends("\u{10400}_\u{10400}", "\u{10400}_\u{10400}_");
     stays("a_b");
     mends("x \u{10400}*y", "x \u{10400}*y*");

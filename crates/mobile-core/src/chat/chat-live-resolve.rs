@@ -17,7 +17,6 @@ use crate::session::session_core::{Pinned, stale_pairing};
 use crate::wire::wire_api_chat as api;
 use crate::wire::wire_result::ApiResult;
 
-/* the queued messages the server holds, in queue order */
 pub fn queued_items(state: &crate::chat::chat_state::ChatState) -> Vec<Queued> {
     let mut items: Vec<Queued> = state.queued.iter().map(clone_queued).collect();
 
@@ -79,7 +78,7 @@ impl ChatCtx {
         self.settle(&transport, result).map(|_| ())
     }
 
-    /* a queued message leaves the queue; the event removes its row */
+    /* the event removes its row */
     pub fn remove_queued_real(self: &Arc<Self>, command_id: &str) -> Result<(), CoreError> {
         self.fence()?;
 

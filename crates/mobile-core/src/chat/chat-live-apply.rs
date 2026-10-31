@@ -11,7 +11,6 @@ pub fn percent(used: u64, window: Option<u64>) -> Option<u8> {
     u8::try_from((used.saturating_mul(100) / window).min(100)).ok()
 }
 
-/* folds one event into the blocks; returns the lowest ordinal it touched */
 pub fn apply(state: &mut ChatState, env: &EventEnvelope) -> Option<u64> {
     let run = env.run_id.map(|run| run.to_string());
 
@@ -52,7 +51,7 @@ pub fn turn_text(state: &ChatState, env: &EventEnvelope) -> Option<String> {
     }
 }
 
-/* a restored run's prompt: its own message, else the last running one */
+/* its own message, else the last running one */
 pub fn restored_turn_text(state: &ChatState) -> Option<String> {
     let run = state.run_id.as_deref();
     let running = |block: &&Block| match &block.kind {
@@ -78,14 +77,14 @@ pub fn restored_turn_text(state: &ChatState) -> Option<String> {
     }
 }
 
-/* a prompt that arrives or loads after the run began still settles it */
+/* a late-arriving prompt still settles it */
 pub fn learn_turn(state: &mut ChatState) {
     if state.running && state.turn_text.is_none() {
         state.turn_text = restored_turn_text(state);
     }
 }
 
-/* the server has the message now, so the local copy retires */
+/* the server has it; the local copy retires */
 pub fn settle(state: &mut ChatState, block: &Block) {
     if matches!(block.kind, BlockKind::UserText { .. })
         && let Some(command) = block.command_id

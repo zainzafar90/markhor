@@ -3,7 +3,7 @@ use crate::wire::wire_http::{HttpTransport, REQUEST_TIMEOUT, network_reason};
 const FETCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
 
 impl HttpTransport {
-    /* streams a GET body to the sink; 401 and errors never reach it */
+    /* 401 and errors never reach the sink */
     pub async fn fetch(
         &self,
         path: &str,

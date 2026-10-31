@@ -13,7 +13,7 @@ struct Left {
     chats: Vec<ConversationSummary>,
 }
 
-/* departure time and the chats as they were; survives the process being killed */
+/* survives the process being killed */
 pub fn save(
     dir: &str,
     pairing_id: &str,

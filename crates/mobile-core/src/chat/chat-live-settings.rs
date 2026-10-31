@@ -52,7 +52,7 @@ fn option(model: &markhor_contract::model_list::ModelInfo) -> ModelOption {
     }
 }
 
-/* the alias row never shows: the real model it resolves to is marked default */
+/* alias hidden; its real model is marked default */
 fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
     let found = reply
         .agents

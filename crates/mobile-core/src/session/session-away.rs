@@ -71,7 +71,7 @@ impl Session {
         }
     }
 
-    /* disk follows memory: written when a window opens, gone when it is dismissed */
+    /* disk mirrors the window: written open, gone dismissed */
     fn keep_window(&self, opened: bool) {
         let dir = &self.options.cache_dir;
 
@@ -154,7 +154,6 @@ impl Session {
         self.touch();
     }
 
-    /* demo only: pretend the phone was put down for a while */
     pub fn fake_away(&self, minutes: u32) {
         if !self.demo {
             return;

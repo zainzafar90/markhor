@@ -14,7 +14,6 @@ fn reply_words() -> Vec<&'static str> {
         .collect()
 }
 
-/* a chat made on the phone opens with its first message already sent */
 pub fn seed_first(state: &mut ChatState, text: &str) {
     let (key, body) = user(1, text);
 

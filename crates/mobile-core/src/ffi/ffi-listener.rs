@@ -104,7 +104,7 @@ impl Notifier {
         })
     }
 
-    /* drops the listener: the worker ends and later changes are ignored */
+    /* the worker ends; later changes are ignored */
     pub fn release(&self) {
         self.shared.queue().closed = true;
         self.shared.queue().scopes.clear();

@@ -64,7 +64,7 @@ impl Session {
 
         let id = item.id();
 
-        /* owned from the first write, so the worker cannot also create it */
+        /* owned from first write; worker cannot also create */
         item.in_flight = true;
         item.admitted = facts.generation;
 
@@ -97,7 +97,7 @@ impl Session {
         })
     }
 
-    /* one create for a saved intent; every attempt and the result check its pairing */
+    /* every attempt and the result check the pairing */
     pub(crate) async fn run_create(
         self: &Arc<Self>,
         record: &StoredSend,
@@ -140,7 +140,6 @@ impl Session {
         }
     }
 
-    /* the saved first message appears in every chat already open on it */
     pub(crate) fn show_created(&self, record: &StoredSend) {
         self.live_chats()
             .iter()
@@ -148,7 +147,7 @@ impl Session {
             .for_each(|ctx| ctx.show_saved(record));
     }
 
-    /* the worker's turn on a create left by a kill; false: the outbox could not be written */
+    /* false: the outbox could not be written */
     pub(crate) async fn drive_create(
         self: &Arc<Self>,
         record: StoredSend,

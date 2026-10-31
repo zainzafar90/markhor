@@ -46,7 +46,7 @@ impl Session {
         saved
     }
 
-    /* a first message that never reached the server must stay visible */
+    /* unsent first messages must stay visible */
     pub fn inbox_snapshot(&self) -> InboxSnapshot {
         let mut snapshot = self.lock().snapshot(now_ms());
         let saved = self.saved_sends();
@@ -68,7 +68,7 @@ impl Session {
         self.notifier.notify(ChangeScope::Inbox);
     }
 
-    /* the same request typed again reuses the saved ids, even after a restart */
+    /* same request reuses saved ids, even after restart */
     pub(crate) fn saved_ids(
         &self,
         facts: &Facts,
@@ -89,7 +89,7 @@ impl Session {
     pub(crate) fn settle_failed_create(self: &Arc<Self>, record: &StoredSend, fail: &CreateFail) {
         match fail {
             CreateFail::Failed(_) => self.drop_intent(record),
-            /* the sheet showed the failure; only the user resends */
+            /* only the user resends after the failure */
             CreateFail::Exhausted(_) => {
                 self.outbox.end_attempt(&record.id());
                 self.give_up(record);
@@ -118,7 +118,7 @@ impl Session {
         }
     }
 
-    /* a reconnect or a launch: creates the user never saw fail */
+    /* reopens creates the user never saw fail */
     pub(crate) fn reopen_stalled(&self) {
         let Some(pairing_id) = self
             .lock()

@@ -14,7 +14,7 @@ use crate::ffi::ffi_records_chat::RowBody;
 const ALL: [ChatChange; 3] = [ChatChange::Rows, ChatChange::Header, ChatChange::Composer];
 const BUFFER_CAP: usize = 4_000;
 
-/* rows for the changed tail only; everything before stays untouched */
+/* changed tail only; everything before stays untouched */
 pub fn reproject(chat: &str, state: &mut ChatState, from: Option<u64>) {
     let streaming = state
         .live
@@ -117,7 +117,7 @@ impl ChatCtx {
         }
     }
 
-    /* the page is the truth at its seq; buffered newer events follow it */
+    /* page is truth at its seq */
     pub fn install_page(self: &Arc<Self>, page: markhor_contract::block::BlockPage) {
         if self.fence().is_err() {
             return;

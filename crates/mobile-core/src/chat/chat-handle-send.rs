@@ -13,7 +13,7 @@ impl ChatHandle {
         self.ctx.session.set_aside_saved_sends()
     }
 
-    /* expected_run_id: the run the user saw; a mismatch is RunChanged */
+    /* expected_run_id mismatch is RunChanged */
     pub async fn send(
         &self,
         text: String,
@@ -36,7 +36,7 @@ impl ChatHandle {
         .await
     }
 
-    /* Retry, MarkDone or Cancel, as the contract allows for the state */
+    /* Retry, MarkDone or Cancel, as the state allows */
     pub async fn resolve_send(
         &self,
         command_id: String,
@@ -54,7 +54,7 @@ impl ChatHandle {
         .await
     }
 
-    /* kept from the first freeze; same as resolve_send with Retry */
+    /* same as resolve_send with Retry */
     pub async fn retry_send(&self, command_id: String) -> Result<SendReceipt, CoreError> {
         let ctx = Arc::clone(&self.ctx);
 

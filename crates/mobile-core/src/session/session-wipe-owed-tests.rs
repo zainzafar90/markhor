@@ -119,7 +119,7 @@ async fn a_401_wipe_failure_blocks_the_next_claim_until_the_wipe_succeeds() {
     assert_eq!(*vault.saved.lock().unwrap(), 1);
     assert!(session.lock().pairing.is_some());
 
-    /* the new pairing is never wiped by the old obligation */
+    /* the old obligation never wipes the new pairing */
     let cleared = *vault.cleared.lock().unwrap();
 
     session.settle_owed_wipe().unwrap();

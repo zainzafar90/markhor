@@ -1,9 +1,9 @@
 use crate::cache::cache_outbox::{OutboxStore, Phase, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
-/* each change is one step under the lock, so admission and Stop cannot interleave */
+/* each change is atomic; Stop cannot interleave */
 impl OutboxStore {
-    /* the oldest Deliver record `fits` accepts; nothing is marked */
+    /* nothing is marked */
     pub fn next_deliver(&self, mut fits: impl FnMut(&StoredSend) -> bool) -> Option<StoredSend> {
         let mut state = self.lock();
 
@@ -14,7 +14,7 @@ impl OutboxStore {
             .cloned()
     }
 
-    /* the record is still Deliver under this attempt token: a request may go out */
+    /* still Deliver under this token; request may go */
     pub fn admit(
         &self,
         id: &str,
@@ -54,7 +54,7 @@ impl OutboxStore {
         found.phase == Phase::Deliver
     }
 
-    /* the guarded delete: only the phase and attempt that were seen */
+    /* deletes only the phase and attempt seen */
     pub fn remove_if(&self, id: &str, phase: Phase, attempt: u64) -> Result<bool, CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
@@ -71,7 +71,6 @@ impl OutboxStore {
         Ok(true)
     }
 
-    /* the server holds these now, so the phone stops keeping them */
     pub fn remove_seen(&self, seen: &[String]) -> Result<(), CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
@@ -86,12 +85,12 @@ impl OutboxStore {
         self.publish(&mut state, next)
     }
 
-    /* Deliver to Held, for the attempt that gave up or for the user's Stop */
+    /* Deliver to Held, after giving up or Stop */
     pub fn hold(&self, id: &str, attempt: Option<u64>) -> Result<bool, CoreError> {
         self.move_phase(id, Phase::Deliver, attempt, Phase::Held)
     }
 
-    /* Held to Deliver under a new token; a record already delivering stays so */
+    /* Held to Deliver under a new token */
     pub fn retry(&self, id: &str) -> Result<bool, CoreError> {
         if self.is_discarding(id) {
             return Err(CoreError::invalid("It is being discarded. Try again soon."));
@@ -109,7 +108,7 @@ impl OutboxStore {
             .any(|each| each.id() == id && each.phase == Phase::Deliver))
     }
 
-    /* the token to discard under; a request still out means the sync would be too early */
+    /* a request still out means syncing too early */
     pub fn begin_discard(&self, id: &str) -> Result<u64, CoreError> {
         let mut state = self.lock();
         let found = self

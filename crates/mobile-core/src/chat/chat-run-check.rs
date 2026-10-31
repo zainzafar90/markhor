@@ -11,7 +11,7 @@ pub fn check_run(state: &ChatState, expected: Option<&str>) -> Result<(), CoreEr
 }
 
 pub fn require_run(state: &ChatState, expected: Option<&str>) -> Result<(), CoreError> {
-    /* steer and Send now always name the run the user saw */
+    /* steer and Send now must name a run */
     if expected.is_none() {
         return Err(CoreError::RunChanged);
     }

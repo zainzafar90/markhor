@@ -13,7 +13,6 @@ pub struct Leafy {
 
 pub struct Parsed {
     pub blocks: Vec<RichBlock>,
-    /* start offset and block index of each top-level block */
     pub tops: Vec<(usize, usize)>,
     pub leaf: Option<Leafy>,
 }

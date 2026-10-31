@@ -102,7 +102,7 @@ impl RowStore {
         true
     }
 
-    /* older pages arrive oldest first and land before every row */
+    /* older pages arrive oldest first, landing before rows */
     pub fn prepend(&mut self, older: Vec<(String, RowBody)>) {
         let mut head = Vec::with_capacity(older.len());
 

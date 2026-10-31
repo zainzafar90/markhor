@@ -21,7 +21,7 @@ fn user_row(command_id: &str, text: &str, state: SendState) -> (String, RowBody)
     )
 }
 
-/* the row keeps its text, attachments and time; only its state moves */
+/* the row keeps everything; only its state moves */
 fn move_state(ctx: &ChatCtx, command_id: &str, next: SendState) {
     let mut state = ctx.lock();
     let key = format!("u:{command_id}");
@@ -54,7 +54,7 @@ fn failed_at(ctx: &ChatCtx, command_id: &str) -> Option<usize> {
         .position(|item| item.command_id == command_id)
 }
 
-/* the old row stays as a record; the text goes again under a fresh id */
+/* old row stays; text resends as fresh id */
 fn resend_unknown(ctx: &ChatCtx, command_id: &str) -> String {
     let text = match ctx
         .lock()
@@ -81,7 +81,7 @@ fn on_row(
     action: SendResolution,
 ) -> Result<(), CoreError> {
     match (sent, action) {
-        /* the same id: the server replays its receipt if it had it */
+        /* same id: the server replays its receipt */
         (SendState::Unconfirmed, SendResolution::Retry) => {
             move_state(ctx, command_id, SendState::Sent)
         }
@@ -120,7 +120,7 @@ pub fn demo_resolve(
         let item = ctx.lock().failed.remove(at);
 
         match action {
-            /* a failed run's message goes again as a new command */
+            /* failed messages resend as a new command */
             SendResolution::Retry | SendResolution::SendAsNew => {
                 used = CommandId::new_v7().to_string();
 

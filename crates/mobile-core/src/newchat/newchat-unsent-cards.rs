@@ -16,7 +16,6 @@ fn title_of(text: &str) -> String {
     )
 }
 
-/* a chat that exists, holding a send it never confirmed */
 pub(crate) fn note_held(cards: &mut [InboxCard], saved: &[StoredSend]) {
     let held = |card: &InboxCard| {
         saved.iter().any(|each| {

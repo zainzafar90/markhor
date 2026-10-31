@@ -127,7 +127,7 @@ pub fn shown_id(id: &str) -> String {
     }
 }
 
-/* "default" resolves to the label of the model marked default */
+/* default resolves to the default model's label */
 pub fn label_of(models: &ModelsView, id: &str) -> String {
     let found = models.models.iter().find(|option| {
         if id == "default" {

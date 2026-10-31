@@ -38,7 +38,7 @@ pub struct ChatSettingsView {
     pub agent: AgentKind,
     /* the id; "default" means the agent's own default */
     pub model: String,
-    /* the name to show: "default" resolved to the default model's label */
+    /* default resolved to the default model's label */
     pub model_label: String,
     pub effort: String,
     pub permission: PermissionKind,

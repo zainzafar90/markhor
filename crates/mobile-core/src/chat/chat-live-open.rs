@@ -11,7 +11,6 @@ use crate::ffi::ffi_records_chat::SendState;
 
 pub const UNREADABLE: &str = "Saved messages could not be read. Sending is paused.";
 
-/* a live chat paints its cache, learns its summary if needed, then reads the tail */
 pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
     ctx.session.register_chat(ctx);
     ctx.paint_cache();
@@ -41,7 +40,7 @@ pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
 }
 
 impl ChatCtx {
-    /* the saved sends read again after a blocked read */
+    /* re-read saved sends after a blocked read */
     pub fn reseed_saved(&self) {
         if self.lock().live.outbox_error.is_some() {
             seed_pending(self);
@@ -50,7 +49,7 @@ impl ChatCtx {
     }
 }
 
-/* settings come from the list entry once it is known */
+/* settings come from the list entry once known */
 fn adopt_summary(ctx: &ChatCtx) {
     let Some(summary) = ctx.summary() else {
         return;
@@ -64,7 +63,7 @@ fn adopt_summary(ctx: &ChatCtx) {
     ]);
 }
 
-/* sends the server has not acknowledged: delivering, or held for the user */
+/* unacknowledged sends: delivering, or held for user */
 fn seed_pending(ctx: &ChatCtx) {
     let Some(origin) = ctx.origin() else {
         return;

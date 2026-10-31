@@ -28,7 +28,7 @@ pub struct ChatCtx {
     pub draft_gen: u64,
 }
 
-/* the lab chat has no list entry, so its own run state decides */
+/* unlisted lab chat: its own run state decides */
 fn header_status(summary: &ConversationSummary, running: bool, listed: bool) -> CardStatus {
     if running && !listed {
         return CardStatus::Working;
@@ -92,7 +92,7 @@ impl ChatCtx {
             .push(task);
     }
 
-    /* keeps the list's summary in step so every status reads the same */
+    /* keeps the summary in step; every status agrees */
     pub fn settle_summary(&self, outcome: Option<RunEndStatus>) {
         let mut session = self.session.lock();
         let Some(chat) = session
@@ -123,7 +123,7 @@ impl ChatCtx {
         self.changed(&[ChatChange::Header]);
     }
 
-    /* a chat just made, before the list has it: it opens and shows as updating */
+    /* just made, not yet listed: opens as updating */
     fn unlisted_header(&self) -> Option<ChatHeader> {
         if !self.live() {
             return None;

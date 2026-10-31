@@ -12,7 +12,7 @@ pub(crate) struct State {
     pub(crate) items: Option<Vec<StoredSend>>,
     pub(crate) generation: u64,
     pub(crate) attempts: u64,
-    /* sends are admitted only for this pairing; none while a claim runs */
+    /* admit only this pairing; none during a claim */
     pub(crate) open_for: Option<String>,
 }
 
@@ -59,7 +59,7 @@ impl OutboxStore {
         write_json(&self.dir, FILE, &items)
     }
 
-    /* disk first: a failed write leaves memory as it was */
+    /* disk first; failures leave memory unchanged */
     pub(crate) fn publish(
         &self,
         state: &mut State,
@@ -71,7 +71,6 @@ impl OutboxStore {
         Ok(())
     }
 
-    /* tests only: read the file again on the next use */
     #[cfg(test)]
     pub(crate) fn forget_cache(&self) {
         self.lock().items = None;
@@ -81,7 +80,7 @@ impl OutboxStore {
         self.lock().generation
     }
 
-    /* the admission generation and the pairing it admits, read as one value */
+    /* generation and pairing are read as one value */
     pub fn admission(&self) -> Result<(u64, String), CoreError> {
         let state = self.lock();
 
@@ -92,7 +91,7 @@ impl OutboxStore {
             .ok_or(CoreError::Unpaired)
     }
 
-    /* a claim, unpair or wipe: sends already read an admission are refused */
+    /* claim, unpair or wipe refuses already-admitted sends */
     pub fn close(&self) {
         let mut state = self.lock();
 
@@ -107,7 +106,7 @@ impl OutboxStore {
         state.open_for = Some(pairing_id.to_owned());
     }
 
-    /* false: the id is already held, so nothing changed */
+    /* false: id already held, nothing changed */
     pub fn add(&self, mut item: StoredSend, generation: u64) -> Result<bool, CoreError> {
         let mut state = self.lock();
 
@@ -167,7 +166,7 @@ impl OutboxStore {
             .collect())
     }
 
-    /* a same-origin re-pair: every record waits for the user, under the same pairing id */
+    /* same-origin re-pair: every record waits for the user */
     pub fn hold_all(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();

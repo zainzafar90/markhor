@@ -9,7 +9,7 @@ use crate::wire::wire_api_writes as writes;
 
 const TITLE_CHARS: usize = 48;
 
-/* the first line of the message, cut to fit a card */
+/* first line, cut to fit a card */
 pub fn title_of(text: &str) -> String {
     let line = text.lines().next().unwrap_or_default().trim();
 
@@ -23,7 +23,6 @@ pub fn title_of(text: &str) -> String {
 }
 
 impl Session {
-    /* the demo server makes the chat; opening it streams a canned reply */
     pub async fn create_demo_chat(self: &Arc<Self>, input: &NewChat) -> Result<String, CoreError> {
         let transport = self.transport()?;
         let chat = ConversationId::new_v7();

@@ -33,7 +33,6 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     })
     .await;
 
-    /* send: tools group, reasoning and markdown become rows; the local row keeps its key */
     let receipt = chat
         .send("show me".into(), vec![], SendMode::Queue, None)
         .await
@@ -75,7 +74,6 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     assert_eq!(detail.name, "Bash");
     assert!(detail.input.contains("ls -la"));
 
-    /* stop and queue on the chat that waits for an approval */
     let busy = open(&client, &waiting).await;
 
     until("the running turn", || {
@@ -142,7 +140,6 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     })
     .await;
 
-    /* resume after a drop: what happened while suspended arrives on resume */
     client.suspend();
 
     owner

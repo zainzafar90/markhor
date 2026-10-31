@@ -9,7 +9,6 @@ use std::time::Duration;
 const POLL: Duration = Duration::from_millis(250);
 
 impl Session {
-    /* the first message still being created, for a sheet that lost its state */
     pub fn resumed_new_chat(&self) -> Option<ResumedNewChat> {
         let record = self
             .uncreated()
@@ -30,7 +29,6 @@ impl Session {
         })
     }
 
-    /* waits for the create of a saved intent: the chat id, or why it did not happen */
     pub async fn await_new_chat(&self, chat_id: &str) -> Result<String, CoreError> {
         let generation = self.outbox.generation();
         let mut seen = false;
@@ -59,7 +57,7 @@ impl Session {
         }
     }
 
-    /* created: the record lost its create, so the send is under way */
+    /* created: the record lost its create */
     fn sent_record(&self, chat_id: &str) -> bool {
         let Some(origin) = self.lock().pairing.as_ref().map(|each| each.origin.clone()) else {
             return false;

@@ -32,7 +32,6 @@ pub fn pending_row(state: &ChatState, id: &str, index: usize) -> (String, RowBod
     )
 }
 
-/* where the rows for blocks from this ordinal start */
 pub fn splice_start(state: &ChatState, from: u64) -> (u64, usize) {
     let live = &state.live;
     let mut start = from;

@@ -7,7 +7,7 @@ use crate::ffi::ffi_records_inbox::{AttentionAlert, CardStatus};
 use crate::inbox::inbox_card::status_of;
 use crate::inbox::inbox_marks::{activity_ms, is_snoozed};
 
-/* the ask's own id, else the output seq it raised; never a timestamp */
+/* ask id, else output seq; never a timestamp */
 fn identity_of(chat: &ConversationSummary) -> String {
     match &chat.pending_ask {
         Some(PendingAsk::Approval { approval_id, .. }) => approval_id.to_string(),
@@ -16,7 +16,7 @@ fn identity_of(chat: &ConversationSummary) -> String {
     }
 }
 
-/* a chat is told about once per ask or failure */
+/* told once per ask or failure */
 fn key_of(chat: &ConversationSummary, now: i64) -> Option<(String, bool)> {
     if is_snoozed(&chat.marks, chat.output_seq, now) {
         return None;
@@ -39,7 +39,7 @@ fn key_of(chat: &ConversationSummary, now: i64) -> Option<(String, bool)> {
     Some((key, failed))
 }
 
-/* new alerts, needs-you first then newest; and every key now in force */
+/* needs-you first, then newest; plus all keys */
 pub fn attention_alerts(
     chats: &[ConversationSummary],
     seen: &HashSet<String>,

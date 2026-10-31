@@ -1,6 +1,6 @@
 use markhor_contract::ids::{CommandId, ConversationId};
 
-/* a retry of the same request keeps both ids, so nothing is made twice */
+/* a retry keeps both ids, so nothing repeats */
 #[derive(Default)]
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,

@@ -114,7 +114,7 @@ fn count(tally: &mut Tally, files: &mut HashSet<String>, name: &str, input: &str
     files.extend(paths);
 }
 
-/* Zeron's wording: "Ran 3 commands · edited 2 files" */
+/* wording must match Zeron's */
 pub fn summarize_tools(blocks: &[&Block]) -> String {
     let (mut tally, mut files) = (Tally::default(), HashSet::new());
     let mut thoughts = 0;

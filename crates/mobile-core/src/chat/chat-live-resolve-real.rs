@@ -13,7 +13,6 @@ use crate::ffi::ffi_records_composer::SendResolution;
 use crate::wire::wire_api_writes as writes;
 
 impl ChatCtx {
-    /* returns the id of the message the action left behind */
     pub async fn resolve_real(
         self: &Arc<Self>,
         command_id: &str,
@@ -48,7 +47,7 @@ impl ChatCtx {
         Ok(command_id.to_owned())
     }
 
-    /* the server makes the new command; its row comes back from the server */
+    /* the server makes the new command and row */
     async fn send_again(self: &Arc<Self>, original: CommandId) -> Result<String, CoreError> {
         let transport = self.pinned()?;
         let result = writes::send_again(&transport, original).await;
@@ -59,7 +58,7 @@ impl ChatCtx {
         Ok(reply.command_id.to_string())
     }
 
-    /* a send the server has not answered yet: only the outbox knows it */
+    /* only the outbox knows unanswered sends */
     fn unacknowledged(&self, command_id: &str) -> Option<SendState> {
         self.pending_state_of(command_id).filter(|state| {
             matches!(
@@ -78,7 +77,7 @@ impl ChatCtx {
             .map(|each| each.state)
     }
 
-    /* the server's row, or the receipt's status while that row has not arrived */
+    /* server row, else the receipt's status */
     pub fn known_status(&self, command_id: &str) -> Option<CommandStatus> {
         let from_row = {
             let state = self.lock();

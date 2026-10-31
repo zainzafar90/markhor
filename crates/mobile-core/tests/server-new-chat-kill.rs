@@ -10,7 +10,6 @@ use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
 use markhor_mobile::{ClientConfig, MarkhorClient, RowBody};
 use serde_json::json;
 
-/* the intent a killed process left on disk: ids chosen, create owed */
 fn write_intent(cache: &std::path::Path, vault: &MemoryVault, chat: &str, command: &str) {
     let saved =
         serde_json::from_str::<serde_json::Value>(vault.0.lock().unwrap().as_deref().unwrap())

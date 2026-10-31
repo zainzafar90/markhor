@@ -44,7 +44,7 @@ pub const NONE: ChatChangeSet = ChatChangeSet {
     settings: false,
 };
 
-/* held back until the 16 ms window closes, then until delivered */
+/* held until the 16 ms window closes */
 pub struct Lane {
     pub pending: ChatChangeSet,
     pub ready: ChatChangeSet,
@@ -85,7 +85,7 @@ impl Sub {
             lane = self.wake.wait(lane).unwrap_or_else(PoisonError::into_inner);
         }
 
-        /* at least one window after the last callback returned */
+        /* one window after the last callback returned */
         while let Some(wait) = lane
             .last
             .and_then(|last| WINDOW.checked_sub(last.elapsed()))

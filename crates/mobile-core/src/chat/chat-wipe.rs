@@ -5,7 +5,7 @@ use crate::chat::chat_state::Live;
 use crate::ffi::ffi_error::CoreError;
 use crate::session::session_core::Session;
 
-/* a failed delete is tried once more before it is reported */
+/* a failed delete retries once before reporting */
 pub fn retry_once(what: &str, wipe: impl Fn() -> Result<(), CoreError>) -> Result<(), CoreError> {
     wipe().or_else(|error| {
         tracing::warn!(class = error.class(), what, "wipe failed; trying again");
@@ -15,7 +15,7 @@ pub fn retry_once(what: &str, wipe: impl Fn() -> Result<(), CoreError>) -> Resul
 }
 
 impl ChatCtx {
-    /* the pairing ended: nothing of the old chat stays readable */
+    /* nothing of the old chat stays readable */
     pub fn forget(&self) {
         let mut state = self.lock();
 
@@ -35,7 +35,7 @@ impl ChatCtx {
 }
 
 impl Session {
-    /* unpair or 401: nothing typed or queued stays behind */
+    /* unpair or 401: nothing typed or queued remains */
     pub fn wipe_user_data(&self) -> Result<(), CoreError> {
         self.deliveries().clear();
         self.live_chats().iter().for_each(|ctx| ctx.forget());

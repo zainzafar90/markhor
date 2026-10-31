@@ -31,13 +31,13 @@ pub struct RowInsert {
     pub index: u32,
 }
 
-/* apply removed, then inserted by ascending index; updated keys keep place */
+/* apply removed, then inserted by ascending index */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct RowDelta {
     pub revision: u64,
     pub reset: bool,
     pub total: u32,
-    /* the full ordered keys; filled only when reset is true */
+    /* filled only when reset is true */
     pub keys: Vec<String>,
     pub inserted: Vec<RowInsert>,
     pub updated: Vec<String>,
@@ -51,15 +51,15 @@ pub enum SendState {
     Steering,
     Sent,
     Failed,
-    /* no answer yet and not being sent; retry reuses the command id */
+    /* not being sent; retry reuses the command id */
     Unconfirmed,
-    /* a discard is reading the server's side before it lets go */
+    /* discard is reading the server's side first */
     Checking,
-    /* the server cannot say if it ran; only mark done or cancel */
+    /* ran unknown: only mark done or cancel */
     DispatchUnknown,
-    /* resolved by the user; the row stays as a record */
+    /* row stays as a record */
     Cancelled,
-    /* the run ended without finishing; retry asks the server */
+    /* run ended unfinished; retry asks the server */
     Interrupted,
 }
 

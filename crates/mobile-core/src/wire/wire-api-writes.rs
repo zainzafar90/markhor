@@ -46,7 +46,7 @@ pub async fn mark(
     post_json(transport, chat_path(id, "marks"), change).await
 }
 
-/* the server refuses this id from now on, or says it already holds it */
+/* server refuses this id from now on */
 pub async fn abandon_command(
     transport: &Transport,
     chat: ConversationId,
@@ -57,14 +57,14 @@ pub async fn abandon_command(
     post_json(transport, path, &serde_json::json!({})).await
 }
 
-/* one transaction on the server; every repeat returns the same new id */
+/* one transaction; repeats return the same new id */
 pub async fn send_again(transport: &Transport, id: CommandId) -> ApiResult<SendAgainReply> {
     let path = format!("/v1/commands/{id}/send-again");
 
     post_json(transport, path, &serde_json::json!({})).await
 }
 
-/* idempotent by conversation id, so a retry replays the same chat */
+/* idempotent by conversation id; retries replay the chat */
 pub async fn create_conversation(
     transport: &Transport,
     body: &CreateConversation,

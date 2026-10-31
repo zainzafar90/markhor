@@ -37,17 +37,16 @@ pub struct State {
     pub revision: u64,
     pub updating: bool,
     pub server_newer: bool,
-    /* harnesses whose agent can steer a live turn, from the server */
+    /* harnesses whose agent can steer a live turn */
     pub steer: Vec<markhor_contract::harness::Harness>,
     /* harnesses the server environment offers, in its order */
     pub harnesses: Vec<markhor_contract::harness::Harness>,
-    /* demo only: first message of each chat made here */
     pub demo_firsts: HashMap<String, String>,
     pub environment_id: Option<markhor_contract::ids::EnvironmentId>,
-    /* changes only when a pairing starts or ends, not on reconnects */
+    /* changes on pairing start or end, not reconnects */
     pub pairing_gen: u64,
     pub away: AwayState,
-    /* the list came from the server, not the cache */
+    /* from the server, not the cache */
     pub list_loaded: bool,
 }
 
@@ -129,7 +128,7 @@ impl State {
         }
     }
 
-    /* transport, origin and generation change together or not at all */
+    /* transport, origin and generation change together */
     pub fn begin_pairing(
         &mut self,
         transport: Arc<Transport>,

@@ -13,7 +13,7 @@ use crate::session::session_restore::{Restored, Restoring};
 use crate::wire::wire_api_reads as api;
 
 impl Session {
-    /* one list request; nothing but the told file is written */
+    /* writes nothing but the told file */
     pub async fn check_attention(self: &Arc<Self>) -> Result<Vec<AttentionAlert>, CoreError> {
         self.ensure_transport()?;
 
@@ -24,7 +24,7 @@ impl Session {
         self.settle_check(&transport, &id, &list.conversations)
     }
 
-    /* the platform accepted these; false: the pairing changed, take them back */
+    /* false: the pairing changed, take them back */
     pub fn confirm_told(&self, pairing_id: &str, keys: &[String]) -> bool {
         let _pairing = self.pairing_lock();
 
@@ -40,7 +40,7 @@ impl Session {
         true
     }
 
-    /* what is on screen as the app leaves counts as told; only from a loaded list */
+    /* on-screen alerts count as told; loaded lists only */
     pub fn remember_attention(&self) {
         let (chats, id, loaded) = {
             let state = self.lock();
@@ -120,7 +120,7 @@ impl Session {
             .ok_or(CoreError::Unpaired)
     }
 
-    /* none: nothing recorded yet; no store at all (demo) tells everything */
+    /* none: nothing recorded; demo (no store) tells everything */
     fn told(&self, id: &str) -> Option<HashSet<String>> {
         let dir = &self.options.cache_dir;
 

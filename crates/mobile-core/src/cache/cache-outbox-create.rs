@@ -1,9 +1,9 @@
 use crate::cache::cache_outbox::{OutboxStore, Phase, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
-/* an uncreated first message: Deliver and idle, or Held after unconfirmed tries */
+/* uncreated: Deliver and idle, or Held after tries */
 impl OutboxStore {
-    /* a new chat still to create, not being created now; nothing is marked */
+    /* not being created now; nothing is marked */
     pub fn wants_create(&self, mut fits: impl FnMut(&StoredSend) -> bool) -> bool {
         let mut state = self.lock();
 
@@ -11,7 +11,7 @@ impl OutboxStore {
             .is_ok_and(|items| items.iter().any(|each| createable(each) && fits(each)))
     }
 
-    /* the create attempt starts: this caller alone may run it until end_attempt */
+    /* this caller alone runs it until end_attempt */
     pub fn claim_create(
         &self,
         id: Option<&str>,
@@ -30,7 +30,7 @@ impl OutboxStore {
         Some(found.clone())
     }
 
-    /* the user starts the same chat again: a Held intent is taken back with a new token */
+    /* Held intent is retaken with a new token */
     pub fn reclaim_create(
         &self,
         id: &str,
@@ -88,7 +88,7 @@ impl OutboxStore {
         Ok(true)
     }
 
-    /* unconfirmed after every try: held, and a reconnect may reopen a create */
+    /* held after unconfirmed tries; reconnect may reopen */
     pub fn hold_unconfirmed(&self, id: &str, attempt: u64) -> Result<bool, CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();
@@ -106,7 +106,7 @@ impl OutboxStore {
         Ok(true)
     }
 
-    /* a reconnect: stalled creates of this pairing deliver again; true if any moved */
+    /* stalled creates deliver again; true if any moved */
     pub fn reopen_stalled(&self, pairing_id: &str) -> Result<bool, CoreError> {
         let mut state = self.lock();
         let mut next = self.items(&mut state)?.clone();

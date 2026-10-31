@@ -8,7 +8,6 @@ use crate::demo::demo_ids::at;
 use crate::demo::demo_state::DemoState;
 use crate::session::session_clock::now_ms;
 
-/* the new chat starts running so the demo streams a reply into it */
 pub fn create(
     state: &mut DemoState,
     body: &CreateConversation,

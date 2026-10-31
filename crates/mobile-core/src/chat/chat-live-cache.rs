@@ -8,7 +8,7 @@ use crate::chat::chat_live::reproject;
 use crate::chat::chat_notifier::ChatChange;
 
 impl ChatCtx {
-    /* cached blocks paint at once, marked updating until the page lands */
+    /* cached blocks paint at once, marked updating */
     pub fn paint_cache(&self) {
         let Some(origin) = self.origin().filter(|_| self.fence().is_ok()) else {
             return;
@@ -33,7 +33,7 @@ impl ChatCtx {
         }
     }
 
-    /* identity and cache epoch are read together, before the snapshot */
+    /* identity and epoch are read together, before snapshot */
     fn cache_identity(&self) -> Option<(String, u64)> {
         let state = self.session.lock();
 

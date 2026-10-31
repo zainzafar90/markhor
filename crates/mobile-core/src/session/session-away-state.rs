@@ -16,7 +16,6 @@ struct Window {
     found: Vec<AwayEntry>,
 }
 
-/* the chats as they were when the app went quiet */
 pub struct Left {
     pub at: i64,
     pub chats: Vec<ConversationSummary>,
@@ -51,7 +50,7 @@ impl AwayState {
         summary_of(&window.found, window.since, window.until)
     }
 
-    /* a chat first seen off the shelf keeps that time; web does the same */
+    /* first seen off the shelf keeps that time */
     fn note_returns(&mut self, chats: &[ConversationSummary], now: i64) {
         let mut shelved = HashSet::new();
 
@@ -95,7 +94,7 @@ impl AwayState {
         }
     }
 
-    /* input after 30 quiet minutes ends an away, as on the web */
+    /* 30 quiet minutes then input ends an away */
     pub fn input(&mut self, now: i64, revision: u64, chats: &[ConversationSummary]) -> bool {
         let quiet = self.left.is_none() && self.last_input > 0 && was_away(self.last_input, now);
 
@@ -131,7 +130,7 @@ impl AwayState {
         Some((window.since, window.until, &window.before))
     }
 
-    /* a window from before a kill, unless a newer one is open */
+    /* unless a newer window is open */
     pub fn restore_window(&mut self, (since, until, before): (i64, i64, Vec<ConversationSummary>)) {
         if self.window.is_none() {
             self.open(since, until, before);

@@ -35,7 +35,7 @@ pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
 
-/* the script answers chat creation, command posts and projects; other routes are 404 */
+/* script answers creation, posts and projects; rest 404 */
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {

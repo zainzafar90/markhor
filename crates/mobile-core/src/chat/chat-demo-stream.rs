@@ -14,7 +14,7 @@ const TOKEN_GAP: Duration = Duration::from_millis(40);
 fn step(ctx: &Arc<ChatCtx>, key: &str, run: &str, blocks: Vec<RichBlock>, last: bool) -> bool {
     let mut state = ctx.lock();
 
-    /* a stopped run's task must never touch the next run */
+    /* stopped tasks never touch the next run */
     if !state.running || state.run_id.as_deref() != Some(run) {
         return false;
     }

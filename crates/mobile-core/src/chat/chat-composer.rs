@@ -28,7 +28,7 @@ pub fn resolutions_for(state: SendState) -> Vec<SendResolution> {
     }
 }
 
-/* Send now is a steer: the whole steer gate must pass for that message */
+/* Send now is a steer; whole gate applies */
 pub fn steer_item_gate(state: &ChatState, facts: &Facts, item: &Queued) -> SteerAvailability {
     steer_gate(&SteerInput {
         run_id: state.run_id.as_deref().filter(|_| state.running),

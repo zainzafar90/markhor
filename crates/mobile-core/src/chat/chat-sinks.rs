@@ -35,7 +35,7 @@ impl Session {
         }
     }
 
-    /* a new journal or a cold start: every open chat re-reads its tail */
+    /* new journal or cold start: chats re-read tails */
     pub fn resync_chats(&self) {
         self.live_chats().iter().for_each(ChatCtx::reload);
     }
@@ -51,7 +51,6 @@ impl Session {
         Ok(moved)
     }
 
-    /* a load lost to a drop or a stale link */
     pub fn reload_unloaded_chats(&self) {
         self.live_chats()
             .iter()
@@ -92,7 +91,7 @@ impl Session {
     }
 }
 
-/* the server named another run than the one the user saw */
+/* the server named a different run */
 pub fn run_guard(failure: &Failure) -> Option<CoreError> {
     (failure.code() == Some(ErrorCode::RunMismatch)).then_some(CoreError::RunChanged)
 }

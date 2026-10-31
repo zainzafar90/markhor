@@ -14,7 +14,6 @@ use crate::wire::wire_request::Request;
 use crate::wire::wire_stub::{Stub, gone, ok};
 use crate::wire::wire_transport::Transport;
 
-/* one vault shared by every client, like the keychain */
 #[derive(Default)]
 pub struct MemVault(pub Mutex<Option<String>>);
 
@@ -60,7 +59,7 @@ pub fn asking_chats() -> Vec<ConversationSummary> {
     vec![waiting(3), waiting(9), unread(5)]
 }
 
-/* answers the list with `body`, or 401 when none; counts what it saw */
+/* list body, or 401 when none */
 pub fn stub(body: Option<String>) -> (Stub, Arc<Mutex<Vec<Request>>>) {
     let stub = Stub::new(move |request, _| match (&body, request.path.as_str()) {
         (Some(body), "/v1/conversations") => ok(body),
@@ -72,7 +71,6 @@ pub fn stub(body: Option<String>) -> (Stub, Arc<Mutex<Vec<Request>>>) {
     (stub, seen)
 }
 
-/* a client over `dir` that already holds `pairing` and a scripted transport */
 pub fn client(dir: &Path, vault: &Arc<MemVault>, pairing: &Pairing, stub: Stub) -> Arc<Session> {
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
     let options = Options {

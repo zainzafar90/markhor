@@ -8,7 +8,7 @@ use crate::ffi::ffi_records_chat::SendState;
 use crate::session::session_core::Session;
 
 impl Session {
-    /* only the delivery that still owns the record may delete it */
+    /* only the record's owning delivery may delete it */
     pub(crate) fn acknowledged(
         self: &Arc<Self>,
         record: &StoredSend,
@@ -43,7 +43,7 @@ impl Session {
         self.show_held(record, held)
     }
 
-    /* a reconnect during the attempts earns one more round; the check and the hold share a lock */
+    /* check and hold share one lock */
     pub(crate) fn give_up_unless_woken(&self, record: &StoredSend) -> bool {
         let mut deliveries = self.deliveries();
 
@@ -83,7 +83,6 @@ impl Session {
         }
     }
 
-    /* a sync shows the server holds these, so the phone stops keeping them */
     pub fn release_seen(&self, seen: &[String]) {
         if seen.is_empty() {
             return;

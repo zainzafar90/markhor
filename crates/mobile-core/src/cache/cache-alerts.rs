@@ -13,7 +13,7 @@ struct Seen {
     keys: Vec<String>,
 }
 
-/* none: no baseline yet, which is not the same as an empty one */
+/* none: no baseline, which differs from empty */
 pub fn load(dir: &str, pairing_id: &str) -> Result<Option<HashSet<String>>, CoreError> {
     Ok(read_json::<Seen>(dir, FILE)?
         .filter(|seen| seen.pairing_id == pairing_id)

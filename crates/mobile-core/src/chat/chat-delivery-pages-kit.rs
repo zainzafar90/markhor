@@ -5,7 +5,6 @@ use markhor_contract::ids::{BlockId, CommandId};
 use crate::chat::chat_delivery_kit::Rig;
 use crate::ffi::ffi_records_chat::{RowBody, SendState};
 
-/* the server's row for a command, as a page of blocks would carry it */
 pub fn user_block(id: CommandId, text: &str, status: CommandStatus) -> Block {
     Block {
         block_id: BlockId(format!("cmd:{id}")),
@@ -33,13 +32,11 @@ pub fn page_of(blocks: &[Block]) -> BlockPage {
     .unwrap()
 }
 
-/* the server holds the command, shown the way a synced page shows it */
 pub fn server_has(rig: &Rig, id: CommandId, text: &str, status: CommandStatus) {
     rig.ctx
         .install_page(page_of(&[user_block(id, text, status)]));
 }
 
-/* the state of the user row the screen would show for this command */
 pub fn row_state(rig: &Rig, id: &CommandId) -> Option<SendState> {
     match rig
         .ctx

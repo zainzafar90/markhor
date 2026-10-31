@@ -36,16 +36,15 @@ pub struct Live {
     pub loaded: bool,
     pub loading: bool,
     pub buffer: Vec<EventEnvelope>,
-    /* events were dropped while the page loaded; that page is stale */
+    /* events dropped while loading; that page is stale */
     pub overflowed: bool,
     pub pending: Vec<Pending>,
-    /* commands whose rows the server sent, until the outbox lets go */
+    /* server-sent commands held until the outbox lets go */
     pub held_by_server: Vec<String>,
     pub streaming: Option<String>,
     pub failure: Option<String>,
-    /* files uploaded for the next send, by attachment id */
     pub staged: HashMap<String, StoredFile>,
-    /* set when saved sends cannot be read: sending waits */
+    /* set when saved sends are unreadable: sending waits */
     pub outbox_error: Option<String>,
 }
 
@@ -55,7 +54,7 @@ pub struct ChatState {
     pub running: bool,
     pub run_id: Option<String>,
     pub stopping: bool,
-    /* None: the active turn's prompt is not known yet */
+    /* None: the active prompt is not known yet */
     pub turn_text: Option<String>,
     pub context: Option<u8>,
     pub queued: Vec<Queued>,

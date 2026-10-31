@@ -60,7 +60,7 @@ impl NewChat {
         })
     }
 
-    /* the same request, typed again, maps to the same ids */
+    /* the same request maps to the same ids */
     pub(crate) fn key(&self, pairing_id: &str) -> String {
         let project = self.project.map(|id| id.to_string()).unwrap_or_default();
         let files: Vec<String> = self.attachments.iter().map(ToString::to_string).collect();
@@ -101,7 +101,7 @@ impl Session {
         }
     }
 
-    /* the intent is saved before the create, so a kill never loses the message */
+    /* intent saved first, so a kill loses nothing */
     pub async fn create_chat(self: &Arc<Self>, input: NewChat) -> Result<String, CoreError> {
         if self.demo {
             return self.create_demo_chat(&input).await;

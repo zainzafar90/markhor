@@ -19,7 +19,7 @@ fn storage(error: &std::io::Error) -> CoreError {
     }
 }
 
-/* the marker is on disk, directory entry included, before it is trusted */
+/* marker is on disk, directory entry included */
 fn write_durable(dir: &str) -> Result<(), CoreError> {
     std::fs::create_dir_all(dir).map_err(|error| storage(&error))?;
 
@@ -34,14 +34,14 @@ fn write_durable(dir: &str) -> Result<(), CoreError> {
 }
 
 impl Session {
-    /* unpair, 401 and claim all run inside this one lock */
+    /* unpair, 401 and claim share this lock */
     pub(crate) fn pairing_lock(&self) -> MutexGuard<'_, ()> {
         self.pairing_lock
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /* a marker that cannot be read counts as owed */
+    /* an unreadable marker counts as owed */
     pub fn wipe_owed(&self) -> bool {
         let dir = &self.options.cache_dir;
 
@@ -56,11 +56,11 @@ impl Session {
         }
     }
 
-    /* the marker goes only after every wipe step worked */
+    /* the marker goes after every wipe step works */
     pub(crate) fn pay_wipe(&self) -> Result<(), CoreError> {
         let epoch = self.lock().epoch;
 
-        /* the vault goes first: the token must not outlive any other step */
+        /* vault first: the token must not outlive steps */
         retry_once("owed", || {
             let storage = self.wipe_storage(epoch);
             let user = self.wipe_user_data();
@@ -80,7 +80,7 @@ impl Session {
         removed
     }
 
-    /* a vault that will not clear is overwritten, so the token is gone either way */
+    /* uncleared vault is overwritten; token gone either way */
     pub(crate) fn wipe_storage(&self, epoch: u64) -> Result<(), CoreError> {
         let _gate = self
             .vault_gate
@@ -112,7 +112,7 @@ impl Session {
         cache
     }
 
-    /* the error reaches whoever tries next: resume or a new pairing */
+    /* the error reaches whoever tries next */
     pub(crate) fn settle_owed_wipe(&self) -> Result<(), CoreError> {
         let _pairing = self.pairing_lock();
 

@@ -60,7 +60,7 @@ pub fn save(dir: &str, snapshot: &Snapshot, temp_name: &str) -> Result<(), CoreE
     })
 }
 
-/* numbered temp files from interrupted writes go with the cache */
+/* interrupted-write temp files go with the cache */
 pub fn clear(dir: &str) -> Result<(), CoreError> {
     match std::fs::remove_file(path_of(dir)) {
         Ok(()) => {}

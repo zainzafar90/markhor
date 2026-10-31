@@ -9,7 +9,6 @@ use kit::{Calls, pair, rows_of, start, until};
 use markhor_mobile::{ClientConfig, MarkhorClient, RowBody, SendResolution, SendState};
 use serde_json::json;
 
-/* a phone that was killed with one unacknowledged send saved */
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
     let dir = tempfile::tempdir().unwrap();
@@ -68,7 +67,6 @@ async fn discarding_a_held_send_fences_its_id_on_the_real_server() {
     })
     .await;
 
-    /* a late copy of the discarded send is refused and creates nothing */
     let late = owner
         .http
         .post(format!("{}/v1/conversations/{target}/commands", owner.base))

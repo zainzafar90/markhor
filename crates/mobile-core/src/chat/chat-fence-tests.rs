@@ -6,7 +6,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::wire::wire_stub::{Stub, gone};
 use crate::wire::wire_transport::Transport;
 
-/* the test holds the state lock so the worker waits inside the fence */
+/* test holds the state lock; worker waits inside */
 #[tokio::test(flavor = "multi_thread")]
 async fn a_wipe_after_the_fence_rejects_the_write() {
     let rig = rig(|_, _| down());

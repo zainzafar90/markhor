@@ -5,7 +5,7 @@ type Locks = HashMap<(String, &'static str), Arc<Mutex<()>>>;
 
 static LOCKS: Mutex<Option<Locks>> = Mutex::new(None);
 
-/* every client over one cache folder shares one lock per kind */
+/* one lock per kind per cache folder */
 pub fn shared_lock(dir: &str, kind: &'static str) -> Arc<Mutex<()>> {
     if dir.is_empty() {
         return Arc::default();

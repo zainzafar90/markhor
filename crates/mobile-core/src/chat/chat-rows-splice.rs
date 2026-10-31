@@ -51,7 +51,7 @@ impl RowStore {
         }
     }
 
-    /* the rows from pos on become exactly these, changing only what differs */
+    /* rows from pos become these; only differences change */
     pub fn replace_from(&mut self, pos: usize, wanted: Vec<(String, RowBody)>) {
         let keep: HashSet<&str> = wanted.iter().map(|(key, _)| key.as_str()).collect();
         let doomed: HashSet<String> = self

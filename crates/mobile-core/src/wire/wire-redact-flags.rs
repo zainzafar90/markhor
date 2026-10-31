@@ -17,7 +17,7 @@ fn run_end(chars: &[char], from: usize, keep: impl Fn(char) -> bool) -> usize {
         .map_or(chars.len(), |offset| from + offset)
 }
 
-/* end of a value, or None when it looks like a flag */
+/* None when it looks like a flag */
 fn flag_value_end(chars: &[char], start: usize) -> Option<usize> {
     let first = *chars.get(start)?;
 

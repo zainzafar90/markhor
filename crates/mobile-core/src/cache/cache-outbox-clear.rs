@@ -20,7 +20,7 @@ impl OutboxStore {
         remove(&self.dir, ASIDE)
     }
 
-    /* only a file that cannot parse; a read error may pass */
+    /* only unparseable files; read errors may pass */
     pub fn set_aside_unreadable(&self) -> Result<bool, CoreError> {
         let state = self.lock();
 

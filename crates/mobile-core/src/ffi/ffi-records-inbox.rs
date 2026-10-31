@@ -71,7 +71,7 @@ pub struct AwaySummary {
     pub stops: Vec<AwayStop>,
 }
 
-/* no chat text at all: the notice says only which chat and how */
+/* no chat text: only which chat and how */
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct AttentionAlert {
     pub id: String,

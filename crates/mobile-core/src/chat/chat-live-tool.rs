@@ -13,7 +13,7 @@ use crate::wire::wire_scrub::clean;
 const BLOB_CAP: usize = 256 * 1024;
 
 impl ChatCtx {
-    /* the call's input and output; the full output comes from its blob */
+    /* full output comes from its blob */
     pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
         let (transport, token) = self.identity()?;
         let found = self.lock().live.blocks.get(key).cloned();
@@ -91,7 +91,7 @@ impl ChatCtx {
     }
 }
 
-/* X1/X6: the pairing token and secret-looking values never reach native */
+/* token and secret-looking values never reach native */
 fn hide(text: String, token: &str) -> String {
     clean(text, &[token])
 }

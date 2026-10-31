@@ -6,7 +6,7 @@ use crate::ffi::ffi_error::CoreError;
 
 pub const MAX_DRAFT_BYTES: usize = 64 * 1024;
 
-/* writes happen on a coalescing background thread, or at flush */
+/* writes coalesce in the background or at flush */
 pub struct DraftStore {
     inner: Arc<Inner>,
 }
@@ -35,7 +35,7 @@ impl DraftStore {
         Self { inner }
     }
 
-    /* runs on the writer thread when saving starts failing or recovers */
+    /* runs on writer thread on failure or recovery */
     pub fn on_problem_change(&self, told: Announce) {
         *self
             .inner
@@ -66,7 +66,7 @@ impl DraftStore {
             .unwrap_or_default()
     }
 
-    /* an empty draft deletes its entry; generation fences old handles */
+    /* empty draft deletes its entry; generation fences handles */
     pub fn set(&self, chat: &str, text: &str, generation: u64) -> Result<(), CoreError> {
         if text.len() > MAX_DRAFT_BYTES {
             return Err(CoreError::invalid("the draft is too long"));
@@ -108,7 +108,7 @@ impl DraftStore {
         self.inner.write_now(&mut state)
     }
 
-    /* unpair or 401: drafts of the old pairing go, and old handles are fenced */
+    /* unpair or 401: old drafts go, handles fenced */
     pub fn wipe(&self) -> Result<(), CoreError> {
         let mut state = self.inner.state();
 

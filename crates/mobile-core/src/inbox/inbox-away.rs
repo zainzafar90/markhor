@@ -72,7 +72,7 @@ fn sort_entries(entries: &mut [AwayEntry]) {
     });
 }
 
-/* found entries stay until the walk ends; a newer reading of one replaces it */
+/* entries stay through the walk; newer reading replaces */
 pub fn merge_found(found: &mut Vec<AwayEntry>, fresh: Vec<AwayEntry>) {
     for entry in fresh {
         match found.iter_mut().find(|each| each.id == entry.id) {
@@ -116,7 +116,7 @@ pub fn changed_chats(
     entries
 }
 
-/* a timed wake is known exactly, whenever it was seen; a manual one only when seen */
+/* timed wake exact; manual wake only when seen */
 fn returned_at(old: &ConversationSummary, seen: Option<i64>) -> Option<i64> {
     let timed = old
         .marks

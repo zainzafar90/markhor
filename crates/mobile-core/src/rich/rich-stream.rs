@@ -4,7 +4,7 @@ use crate::rich::rich_parse::{Parsed, parse};
 
 const GUARD_BYTES: usize = 64;
 
-/* a blank line after the leaf means it is finished */
+/* a blank line after the leaf finishes it */
 fn finished(rest: &str) -> bool {
     let lines: Vec<&str> = rest.split('\n').collect();
 
@@ -30,7 +30,7 @@ fn mended(source: &str, parsed: &Parsed) -> Option<Vec<RichBlock>> {
     Some(parse(&text).blocks)
 }
 
-/* the blocks from the last top-level one on: mended while streaming */
+/* from the last top-level block; mended while streaming */
 fn tail_of(source: &str, parsed: &Parsed, streaming: bool) -> (usize, Vec<RichBlock>) {
     let Some(&(_, keep)) = parsed.tops.last() else {
         return (0, parsed.blocks.clone());
@@ -48,7 +48,7 @@ fn tail_of(source: &str, parsed: &Parsed, streaming: bool) -> (usize, Vec<RichBl
     )
 }
 
-/* a link reference can be defined after the text that uses it */
+/* definitions can follow the text that uses them */
 fn has_definition(text: &str) -> bool {
     text.lines().any(|line| {
         let line = line.trim_start();
@@ -57,7 +57,6 @@ fn has_definition(text: &str) -> bool {
     })
 }
 
-/* blocks of a finished or streaming text, mended while streaming */
 pub fn render(source: &str, streaming: bool) -> Vec<RichBlock> {
     let parsed = parse(source);
     let (keep, tail) = tail_of(source, &parsed, streaming);
@@ -69,17 +68,17 @@ pub fn render(source: &str, streaming: bool) -> Vec<RichBlock> {
     blocks
 }
 
-/* settled blocks are kept; only the last top-level block reparses */
+/* settled blocks are kept; only the last reparses */
 #[derive(Default)]
 pub struct RichStream {
     settled: Vec<RichBlock>,
     from: usize,
     guard: String,
-    /* a definition anywhere means every block can change: parse it all */
+    /* a definition anywhere can change every block */
     defined: bool,
 }
 
-/* the last bytes before an offset, starting on a char boundary */
+/* starts on a char boundary */
 fn guard_of(head: &str) -> &str {
     let mut start = head.len().saturating_sub(GUARD_BYTES);
 
@@ -113,7 +112,7 @@ impl RichStream {
         let rest = &text[self.from..];
         let mut parsed = parse(rest);
         let (keep, tail) = tail_of(rest, &parsed, streaming);
-        /* a table can still gain rows from the block after it */
+        /* tables can gain rows from the next block */
         let open_table = matches!(
             parsed.blocks.get(keep.wrapping_sub(1)),
             Some(RichBlock::Table { .. })

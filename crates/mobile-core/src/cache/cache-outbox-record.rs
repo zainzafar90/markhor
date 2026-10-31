@@ -2,7 +2,7 @@ use markhor_contract::command::SubmitCommand;
 use markhor_contract::write::CreateConversation;
 use serde::{Deserialize, Serialize};
 
-/* Deliver is retried by the worker; Held waits for the user */
+/* Deliver retries; Held waits for the user */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Phase {
@@ -33,13 +33,13 @@ impl StoredFile {
     }
 }
 
-/* a send the server has not acknowledged, kept under its command id */
+/* kept under its command id */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StoredSend {
     pub origin: String,
     pub conversation_id: String,
     pub command: SubmitCommand,
-    /* the pairing that wrote it; only that pairing may send it */
+    /* only the writing pairing may send it */
     pub pairing_id: String,
     #[serde(default)]
     pub phase: Phase,
@@ -47,7 +47,7 @@ pub struct StoredSend {
     pub attempt: u64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<StoredFile>,
-    /* a new chat whose create is not confirmed; the send waits for it */
+    /* unconfirmed create; the send waits for it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub create: Option<CreateConversation>,
     /* held after unconfirmed retries: a reconnect tries again */

@@ -102,7 +102,7 @@ impl Session {
     }
 }
 
-/* a fresh attempt proves nothing; only an open clears Offline */
+/* only an open clears Offline */
 fn keeps_offline(current: ConnectionState, next: ConnectionState) -> bool {
     current == ConnectionState::Offline && next == ConnectionState::Reconnecting
 }

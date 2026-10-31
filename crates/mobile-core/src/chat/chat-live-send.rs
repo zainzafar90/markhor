@@ -32,7 +32,7 @@ pub fn run_id(text: &str) -> Result<RunId, CoreError> {
 }
 
 impl ChatCtx {
-    /* the pairing and the admission generation are read as one value */
+    /* pairing and generation are read as one value */
     pub fn stored(&self, command: SubmitCommand) -> Result<(StoredSend, u64), CoreError> {
         let files = self.files_of(&command);
         let (generation, pairing_id) = self.session.outbox.admission()?;
@@ -50,7 +50,7 @@ impl ChatCtx {
         Ok((item, generation))
     }
 
-    /* names from the uploads of this session; a relaunch has none */
+    /* names come from this session's uploads */
     fn files_of(&self, command: &SubmitCommand) -> Vec<StoredFile> {
         let state = self.lock();
 
@@ -68,14 +68,14 @@ impl ChatCtx {
             .collect()
     }
 
-    /* disk first, so a send the user was told about survives a kill; false: already held */
+    /* disk first, so told sends survive a kill */
     pub fn persist_send(&self, item: &StoredSend, generation: u64) -> Result<bool, CoreError> {
         self.fence()?;
 
         self.session.outbox.add(item.clone(), generation)
     }
 
-    /* a saved send that cannot be read must not be overtaken */
+    /* unreadable saved sends must not be overtaken */
     fn require_outbox(&self) -> Result<(), CoreError> {
         match self.lock().live.outbox_error.clone() {
             Some(reason) => Err(CoreError::Storage {
@@ -96,7 +96,6 @@ impl ChatCtx {
         Ok(())
     }
 
-    /* the saved send gets its row and its delivery */
     pub fn start_pending(self: &Arc<Self>, item: &StoredSend) {
         self.show_saved(item);
         self.session.wake_delivery();

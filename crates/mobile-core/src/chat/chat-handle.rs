@@ -37,7 +37,7 @@ impl ChatHandle {
             .map_err(|error| CoreError::internal(format!("task: {error}")))?
     }
 
-    /* a chat the list lacks yet: nothing to steer or answer */
+    /* chat not listed yet: nothing to steer */
     fn unlisted_facts(&self) -> Facts {
         let connection = self.ctx.session.lock().connection;
 
@@ -158,7 +158,6 @@ impl ChatHandle {
         self.ctx.draft()
     }
 
-    /* why saved drafts could not be read, if they could not */
     pub fn draft_problem(&self) -> Option<String> {
         self.ctx.session.drafts.problem()
     }

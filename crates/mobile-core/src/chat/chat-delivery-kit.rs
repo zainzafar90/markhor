@@ -39,14 +39,14 @@ pub fn down() -> Result<Reply, String> {
     Err("network error".to_owned())
 }
 
-/* the script answers command posts and blob reads; other routes are 404 */
+/* script answers posts and blob reads; rest 404 */
 pub fn rig(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {
     build(script, false)
 }
 
-/* the same, and block pages are the script's too */
+/* also serves block pages from the script */
 pub fn rig_with_pages(
     script: impl Fn(&Request, usize) -> Result<Reply, String> + Send + Sync + 'static,
 ) -> Rig {

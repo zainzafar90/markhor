@@ -116,7 +116,7 @@ pub fn mask_keyed(text: &str) -> String {
     out
 }
 
-/* a quoted value runs to its closing quote, spaces included */
+/* quoted values run to the closing quote */
 fn value_end(chars: &[char], start: usize, quote: Option<char>, whole_line: bool) -> usize {
     let mut at = start;
 
@@ -136,7 +136,7 @@ fn value_end(chars: &[char], start: usize, quote: Option<char>, whole_line: bool
     at.min(chars.len())
 }
 
-/* a header value never starts on the next line */
+/* header values never start on the next line */
 fn skips(c: char, header: bool) -> bool {
     c == ' ' || c == '\t' || (!header && c.is_whitespace())
 }
