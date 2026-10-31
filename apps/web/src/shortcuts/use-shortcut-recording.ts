@@ -13,7 +13,6 @@ import {
 
 export type Message = { kind: "error" | "warn"; text: string };
 
-/* the refused key, and the action that holds it */
 export type Conflict = { by: ActionId; text: string };
 
 export type ShortcutRecording = {
@@ -37,7 +36,7 @@ function messageOf(result: SaveResult): Message | null {
   return result.warning ? { kind: "warn", text: result.warning } : null;
 }
 
-/* one chip's recording: Esc cancels, Backspace clears, Tab moves on */
+/* Esc cancels, Backspace clears, Tab moves on */
 export function useShortcutRecording(id: ActionId): ShortcutRecording {
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);

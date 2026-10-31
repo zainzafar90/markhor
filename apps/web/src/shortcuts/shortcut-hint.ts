@@ -2,7 +2,7 @@ import type { ActionId, Bindings } from "./shortcut-actions.ts";
 import type { Combo, Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 
-/* cap is what the eye reads, aria what aria-keyshortcuts reads */
+/* cap is visual; aria is for aria-keyshortcuts */
 export type Hint = { cap: string; aria: string };
 
 const ARIA_KEYS: Record<string, string> = {

@@ -53,7 +53,7 @@ test("keys pressed while an input method composes never match", () => {
   assert.equal(matchesCombo(composing, combo("Mod+K")), false);
 });
 
-/* a browser's key fields are getters on the prototype, not own properties */
+/* browser key fields are prototype getters, not own */
 class BrowserKeyEvent {
   get key(): string {
     return "k";

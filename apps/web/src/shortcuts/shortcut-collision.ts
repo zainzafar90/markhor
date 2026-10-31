@@ -22,7 +22,7 @@ function shapeReason(platform: Platform): string {
     : "Use Ctrl or Alt with a key (F1 to F19 can stand alone)";
 }
 
-/* the composer owns it; boxes elsewhere send with it */
+/* composer owns it; other boxes send with it */
 function sendKeyReason(combo: Combo, id: ActionId, platform: Platform): string | null {
   const parsed = parseCombo("Mod+Enter", platform);
   const taken = parsed.ok && sameCombo(parsed.combo, combo);

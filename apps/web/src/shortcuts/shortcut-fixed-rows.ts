@@ -2,7 +2,7 @@ import type { CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 
-/* keys is combo text; shown is what the page prints */
+/* keys is combo text; shown is printed */
 export type FixedRow = { label: string; keys: string; shown: string };
 
 type Entry = { label: string; keys: string; only?: "mac" | "app" };
@@ -41,7 +41,7 @@ function appliesTo(entry: Entry, env: CollisionEnv): boolean {
   return entry.only === "app" ? env.desktopApp : true;
 }
 
-/* keys that cannot be rebound; they count as taken */
+/* unrebindable keys count as taken */
 export function fixedRows(env: CollisionEnv): FixedRow[] {
   return ENTRIES.filter((entry) => appliesTo(entry, env)).map((entry) => ({
     label: entry.label,

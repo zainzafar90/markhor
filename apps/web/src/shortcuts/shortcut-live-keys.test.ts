@@ -7,7 +7,7 @@ import { defaultBindings, type ActionId } from "./shortcut-actions.ts";
 import { matchesAction } from "./shortcut-match.ts";
 import type { Combo, KeyEventLike, Platform } from "./shortcut-combo.ts";
 
-/* the registry's defaults must stay what the hard-coded handlers answer to */
+/* registry defaults must match the hard-coded handlers */
 const KEY_NAMES: Record<string, string> = { Space: " " };
 
 function codeOf(key: string): string {

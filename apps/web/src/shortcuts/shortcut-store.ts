@@ -18,7 +18,7 @@ export type Problem = { id: string; reason: string };
 
 export type Loaded = { bindings: Bindings; problems: Problem[] };
 
-/* by names the action that holds a refused key */
+/* by names the action holding the key */
 export type SaveResult =
   | { ok: true; warning?: string }
   | { ok: false; reason: string; by?: ActionId };
@@ -77,7 +77,7 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
   return { ...loaded, problems: [...unread, ...loaded.problems] };
 }
 
-/* the first action a write would push back to default */
+/* first action a write would reset to default */
 export function brokenBy(before: Saved, after: Saved, env: CollisionEnv): Problem | null {
   const was = settleSaved(before, env).problems;
 
@@ -86,7 +86,6 @@ export function brokenBy(before: Saved, after: Saved, env: CollisionEnv): Proble
   );
 }
 
-/* puts one action back to its default, leaving the rest */
 export function resetBinding(
   storage: ShortcutStorage | null,
   id: ActionId,

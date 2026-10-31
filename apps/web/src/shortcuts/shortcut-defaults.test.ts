@@ -5,7 +5,7 @@ import { ACTIONS, defaultBindings, scopesOverlap, type ActionId } from "./shortc
 import { sameCombo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 
-/* the keys the hard-coded handlers answered to before the registry */
+/* keys hard-coded handlers answered before the registry */
 const TODAY: ReadonlyArray<readonly [ActionId, string, string]> = [
   ["chat.new", "⌘N", "Ctrl+N"],
   ["palette.open", "⌘K", "Ctrl+K"],

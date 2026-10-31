@@ -36,7 +36,7 @@ function isChanged(combo: Combo | null, fallback: Combo | null): boolean {
   return combo === null || fallback === null ? combo !== fallback : !sameCombo(combo, fallback);
 }
 
-/* a browser tab may take the key before the page sees it */
+/* browser tabs may take the key first */
 export function isAppOnly(combo: Combo | null, env: CollisionEnv): boolean {
   return combo !== null && reservedKey(combo, env)?.kind === "browser";
 }
@@ -93,7 +93,7 @@ function matchesToken(row: ShortcutRow, token: string): boolean {
   return haystack.join(" ").toLowerCase().includes(token);
 }
 
-/* every word must match: label, group, keys or modifier names */
+/* each word matches label, group, keys or modifiers */
 export function filterRows(rows: readonly ShortcutRow[], query: string): ShortcutRow[] {
   const tokens = query
     .toLowerCase()

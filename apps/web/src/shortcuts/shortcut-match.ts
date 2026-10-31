@@ -48,7 +48,7 @@ export function matchesAction(event: MatchEvent, id: ActionId, bindings: Binding
   return matchesCombo(event, bindings.get(id) ?? null);
 }
 
-/* the event's combo is read once for the whole scan */
+/* event combo is read once per scan */
 export function findAction<Id extends string>(
   event: MatchEvent,
   bindings: ReadonlyMap<Id, Combo | null>,

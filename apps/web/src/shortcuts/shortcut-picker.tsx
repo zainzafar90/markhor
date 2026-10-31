@@ -27,7 +27,6 @@ function isChanged(combo: Combo | null, action: Action, platform: Platform): boo
   return !sameCombo(combo, fallback);
 }
 
-/* one chip: click, press keys, checked before it saves */
 export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
   const labelId = useId();
   const { bindings, problems } = useShortcutBindings();

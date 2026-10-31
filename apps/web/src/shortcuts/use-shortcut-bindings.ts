@@ -16,7 +16,7 @@ import {
 import { swapBinding } from "./shortcut-swap.ts";
 import { shellGlobal } from "../shell/shell-global.ts";
 
-/* the app injects __markhorShell; a tab never has it */
+/* app injects __markhorShell; tabs never have it */
 export function currentShortcutEnv(): CollisionEnv {
   return {
     platform: IS_MAC ? "mac" : "other",

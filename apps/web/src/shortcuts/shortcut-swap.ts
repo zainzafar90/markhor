@@ -5,7 +5,7 @@ import { readSaved, writeSaved, type ShortcutStorage } from "./shortcut-storage.
 import { brokenBy, loadBindings, type SaveResult } from "./shortcut-store.ts";
 import { carryUnassigned } from "./shortcut-new-defaults.ts";
 
-/* the owner of text moves to this action's previous key, in one write */
+/* owner moves to this action's previous key, atomically */
 export function swapBinding(
   storage: ShortcutStorage | null,
   id: ActionId,
