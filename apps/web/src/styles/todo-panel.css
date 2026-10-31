@@ -161,10 +161,6 @@
 }
 
 @media (max-width: 640px) {
-  .todo-panel {
-    width: calc(100% - 2 * var(--space-3));
-  }
-
   .todo-toggle {
     min-height: 40px;
   }
