@@ -146,10 +146,12 @@
   background: var(--syntax-deletion-bg);
 }
 
-.diff-line-add .diff-text::before,
-.diff-line-del .diff-text::before {
+.diff-text::before {
+  display: inline-block;
+  width: 1ch;
   margin-right: var(--space-1);
   color: var(--text-faint);
+  content: "";
 }
 
 .diff-line-add .diff-text::before {
@@ -168,6 +170,12 @@
 .diff-line-hunk .diff-text,
 .diff-line-meta .diff-text {
   font-style: italic;
+}
+
+@media (max-width: 640px), (any-pointer: coarse) {
+  .diff-files-link {
+    line-height: calc(var(--tap-height) - 4px);
+  }
 }
 
 .diff-empty {

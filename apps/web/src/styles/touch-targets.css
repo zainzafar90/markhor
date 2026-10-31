@@ -18,7 +18,6 @@
   .ship-actions .button,
   .commit-box .button,
   .project-more > summary,
-  .diff-comment-add,
   .composer-controls .control-trigger,
   .composer-controls .model-picker-trigger {
     min-width: var(--tap-height);
