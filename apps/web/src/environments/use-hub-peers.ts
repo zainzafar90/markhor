@@ -28,7 +28,6 @@ async function fetchPeerIds(): Promise<string[]> {
   throw new Error(workspaceErrorCopy(result, THIS_SERVER));
 }
 
-/* each peer of this page's server becomes an environment */
 export function useHubPeers(enabled: boolean): EnvironmentSpec[] {
   const query = useQuery({
     queryKey: HUB_PEERS_KEY,

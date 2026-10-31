@@ -7,7 +7,6 @@ export function envRootKey(envKey: string): readonly unknown[] {
   return ["env", envKey];
 }
 
-/* every key of one family, whatever its chat or arguments */
 export function familyKey(envKey: string, name: string): readonly unknown[] {
   return ["env", envKey, name];
 }
@@ -23,7 +22,7 @@ export function chatKey(name: string): ChatKeyBuilder {
 
 export const conversationsKey = envFamilyKey("conversations");
 
-/* under the list key, so a list refresh refreshes groups */
+/* under the list key so refresh covers groups */
 export function chatGroupsKey(envKey: string): readonly unknown[] {
   return [...conversationsKey(envKey), "groups"];
 }
@@ -46,7 +45,7 @@ export const chatUsageKey = chatKey("chat-usage");
 
 export const diffKey = chatKey("diff");
 
-/* one chat's turn rows; its turn diffs sit under the same prefix */
+/* turn diffs sit under the same prefix */
 export const turnDiffsKey = chatKey("turn-diffs");
 
 export function turnDiffKey(
@@ -58,7 +57,7 @@ export function turnDiffKey(
   return [...turnDiffsKey(key, conversationId), "diff", runId, until];
 }
 
-/* kept apart from the lists: a patch never changes for its tree, so lists refreshing leave it be */
+/* kept apart: patches never change per tree */
 export const turnPatchesKey = chatKey("turn-patches");
 
 export function turnPatchKey(
@@ -112,7 +111,7 @@ export function sessionsKey(key: string, projectId: string, harness: string): re
   return [...familyKey(key, "sessions"), projectId, harness];
 }
 
-/* list, detail and checks of one project's PRs; a refresh event drops them together */
+/* a refresh event drops them together */
 export function prFamilyKey(key: string): readonly unknown[] {
   return familyKey(key, "pr");
 }
@@ -133,7 +132,7 @@ export function prDraftsKey(key: string, projectId: string, number: number): rea
   return [...prFamilyKey(key), projectId, number, "drafts"];
 }
 
-/* kept apart: a patch never changes for its head, so refresh events leave it be */
+/* kept apart: patches never change per head */
 export function prPatchesKey(key: string, projectId: string, number: number): readonly unknown[] {
   return [...familyKey(key, "pr-patches"), projectId, number];
 }

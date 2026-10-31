@@ -11,7 +11,7 @@ import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 /* name and off exist only in v2 */
 export type Pairing = { url: string; token: string; name?: string; off?: boolean };
 
-/* claim: a one-use code still to trade for a token */
+/* claim: one-use code still to trade for token */
 export type PairingParse =
   | { kind: "ok"; pairing: Pairing }
   | { kind: "claim"; url: string; code: string }

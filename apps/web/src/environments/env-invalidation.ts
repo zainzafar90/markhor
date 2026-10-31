@@ -27,7 +27,7 @@ const GIT_EVENTS = new Set<MarkhorEvent["type"]>([
   "git.progress",
 ]);
 
-/* these events leave the chat list as it is */
+/* these events leave the chat list alone */
 const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "checkpoint.captured",
   "file.saved",
@@ -58,7 +58,7 @@ const HANDOFF_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.handoff",
 ]);
 
-/* history arrives or leaves; the archive gains the source */
+/* history moves; the archive gains the source */
 const TRANSFER_EVENTS = new Set<MarkhorEvent["type"]>([
   "conversation.moved_in",
   "conversation.blocks_moved",
@@ -73,7 +73,7 @@ const WARM_EVENTS = new Set<MarkhorEvent["type"]>([
   "conversation.settings_changed",
 ]);
 
-/* every chat's git data, and what the archive view shows */
+/* includes data the archive view shows */
 function gitKeys(envKey: string): (readonly unknown[])[] {
   return [
     familyKey(envKey, "worktrees"),
@@ -83,7 +83,7 @@ function gitKeys(envKey: string): (readonly unknown[])[] {
   ];
 }
 
-/* after a git action, which also asks the slow read again */
+/* after a git action: also rereads slow data */
 export function gitActionStaleKeys(envKey: string): (readonly unknown[])[] {
   return [...gitKeys(envKey), familyKey(envKey, "git-refresh")];
 }

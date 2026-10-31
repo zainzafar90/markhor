@@ -5,7 +5,7 @@ import type { Pairing } from "./environment-pairing.ts";
 import { subscribeAll } from "./environments-context.tsx";
 import { machineLabeled, parseMachineNames } from "./machine-label.ts";
 
-/* labels start as the address and settle when each server answers */
+/* labels start as address; settle when server answers */
 export function useMachineLabels(
   sessions: readonly AppSession[],
   pairings: readonly Pairing[],
