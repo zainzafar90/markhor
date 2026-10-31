@@ -188,3 +188,33 @@
 .model-pop-slider[data-max] .model-pop-stop::after {
   opacity: 0;
 }
+
+/* max shakes the panel; it stops as the panel closes */
+@media (prefers-reduced-motion: no-preference) {
+  .model-pop:not([data-closing]):has(.model-pop-slider[data-max]) {
+    animation:
+      effort-kick var(--motion-enter) ease-out var(--motion-pane),
+      effort-rumble var(--motion-rumble) linear calc(var(--motion-pane) + var(--motion-enter))
+        infinite alternate;
+  }
+}
+
+@keyframes effort-kick {
+  30% {
+    translate: 3px 0;
+  }
+
+  60% {
+    translate: -2px 0;
+  }
+}
+
+@keyframes effort-rumble {
+  from {
+    translate: -0.8px -0.4px;
+  }
+
+  to {
+    translate: 0.8px 0.4px;
+  }
+}

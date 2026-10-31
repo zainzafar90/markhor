@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-import { clearHeat, drawHeat, measureStage, rumblePanel } from "./model-picker-effort-canvas.ts";
+import { prefersReducedMotion } from "../../ui/use-reduced-motion.ts";
+import { clearHeat, drawHeat, measureStage } from "./model-picker-effort-canvas.ts";
 import {
   EFFORT_TRAVEL_MS,
   heatFor,
@@ -11,10 +12,6 @@ import {
 const FRAME_MS = 16;
 
 type HeatTarget = { intensity: number; boostStartMs: number };
-
-function reducedMotion(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /* burns until cold and the last flame is out */
 function runHeat(
@@ -70,7 +67,6 @@ export function useEffortHeat(
   const intensity = heatFor(effort);
   const target = useRef<HeatTarget>({ intensity, boostStartMs: 0 });
   const stop = useRef<(() => void) | null>(null);
-  const maxed = intensity >= 1;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -78,7 +74,7 @@ export function useEffortHeat(
 
     target.current = { intensity, boostStartMs: performance.now() + EFFORT_TRAVEL_MS };
 
-    if (!canvas || !ctx || intensity === 0 || stop.current !== null || reducedMotion()) {
+    if (!canvas || !ctx || intensity === 0 || stop.current !== null || prefersReducedMotion()) {
       return;
     }
 
@@ -88,22 +84,4 @@ export function useEffortHeat(
   }, [canvasRef, intensity]);
 
   useEffect(() => () => stop.current?.(), []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-
-    if (!maxed || !canvas || reducedMotion()) {
-      return;
-    }
-
-    let rumble: Animation | null = null;
-    const kick = window.setTimeout(() => {
-      rumble = rumblePanel(canvas);
-    }, EFFORT_TRAVEL_MS);
-
-    return () => {
-      window.clearTimeout(kick);
-      rumble?.cancel();
-    };
-  }, [canvasRef, maxed]);
 }

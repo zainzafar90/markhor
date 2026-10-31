@@ -89,30 +89,3 @@ export function clearHeat(ctx: CanvasRenderingContext2D): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 }
-
-const KICK: Keyframe[] = [
-  { translate: "0 0" },
-  { translate: "3px 0", offset: 0.3 },
-  { translate: "-2px 0", offset: 0.6 },
-  { translate: "0 0" },
-];
-
-const RUMBLE: Keyframe[] = [
-  { translate: "0 0" },
-  { translate: "0.8px 0.4px", offset: 0.3 },
-  { translate: "-0.8px -0.4px", offset: 0.6 },
-  { translate: "0 0" },
-];
-
-/* web animations leave the popover's placement alone */
-export function rumblePanel(from: Element): Animation | null {
-  const panel = from.closest(".model-pop");
-
-  if (panel === null) {
-    return null;
-  }
-
-  panel.animate(KICK, { duration: 350, easing: "ease-out" });
-
-  return panel.animate(RUMBLE, { duration: 180, delay: 350, iterations: Infinity });
-}

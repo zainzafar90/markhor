@@ -5,6 +5,13 @@ export type MenuExit = {
   closing: RefObject<boolean>;
 };
 
+/* an endless animation would never let a menu close */
+export function finiteExits(motions: readonly Animation[]): Promise<Animation>[] {
+  return motions
+    .filter((motion) => motion.effect?.getComputedTiming().iterations !== Infinity)
+    .map((motion) => motion.finished);
+}
+
 /* the exit fade finishes before unmounting */
 export function useMenuExit(
   menu: RefObject<HTMLElement | null>,
@@ -45,9 +52,7 @@ export function useMenuExit(
       };
 
       /* reduced motion: no animations, closes at once */
-      const exits = element.getAnimations().map((motion) => motion.finished);
-
-      void Promise.allSettled(exits).then(finish);
+      void Promise.allSettled(finiteExits(element.getAnimations())).then(finish);
     },
     [menu, onClose],
   );
