@@ -103,8 +103,12 @@
 }
 
 .hero-dock {
-  /* 0.9px per view unit keeps each key one size */
-  width: min(calc(var(--dock-w) * 0.9px), 100%);
-  margin-inline: 0;
+  /* the art's padding bleeds; the chassis meets the column edges */
+  --dock-bleed: 1.131;
+
+  flex: none;
+  width: calc(100% * var(--dock-bleed));
+  max-width: none;
+  margin-inline: calc(50% - 50% * var(--dock-bleed));
   margin-bottom: var(--space-3);
 }

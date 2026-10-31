@@ -6,6 +6,7 @@ import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { AntigravityOnboardingRow } from "../antigravity/antigravity-onboarding-row.tsx";
+import { AgentDock } from "./hero/dock/dock-figure.tsx";
 import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
 import { plainAcp } from "./onboarding-acp-model.ts";
 import { OnboardingAcpRow } from "./onboarding-acp-row.tsx";
@@ -99,6 +100,7 @@ export function OnboardingAgents(props: {
 
   return (
     <>
+      <AgentDock machines={props.scan.machines} />
       {props.scan.machines.map((machine) => {
         const session = sessionFor(environments, machine.key);
 
