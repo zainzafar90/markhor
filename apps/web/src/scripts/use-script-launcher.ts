@@ -28,7 +28,7 @@ async function settle(
   client.setQueryData<ScriptRun[]>(key, (runs) => withRun(runs, result.value.run));
 }
 
-/* one run id per click; a retry would reuse it */
+/* one run id per click; retries reuse it */
 export function useOwnedScriptLauncher(): (
   session: AppSession,
   conversationId: string,

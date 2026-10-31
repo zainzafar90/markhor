@@ -42,7 +42,6 @@ export function scriptRunsQuery(session: AppSession, conversationId: string) {
   };
 }
 
-/* the newest run per name replaces its older one */
 export function withRun(runs: readonly ScriptRun[] | undefined, run: ScriptRun): ScriptRun[] {
   return [...(runs ?? []).filter((each) => each.name !== run.name), run];
 }

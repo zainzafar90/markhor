@@ -1,4 +1,3 @@
-/* why the last start or stop failed, per chat */
 const errors = new Map<string, string>();
 const listeners = new Set<() => void>();
 const MAX_ERRORS = 100;

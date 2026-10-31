@@ -4,7 +4,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { SETUP_SCRIPT, type ScriptRun } from "../contract/workspace/project-script-contract.ts";
 import { scriptRunsQuery } from "./script-queries.ts";
 
-/* a setup script that ended badly; success and running stay quiet */
+/* failed setup only; success and running stay quiet */
 export function useFailedSetupRun(conversationId: string): ScriptRun | null {
   const session = useAppSession();
   const runs = useQuery(scriptRunsQuery(session, conversationId));
