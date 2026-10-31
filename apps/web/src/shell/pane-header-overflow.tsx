@@ -42,8 +42,16 @@ export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
         setPicked(false);
       }}
       onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest(".header-action-list button")) {
+        if (!(event.target instanceof Element)) {
+          return;
+        }
+
+        if (event.target.closest(".header-action-list button")) {
           setPicked(true);
+        } else if (picked && event.target.closest("summary")) {
+          /* still open but hidden: the next press shows it again */
+          event.preventDefault();
+          setPicked(false);
         }
       }}
       onKeyDown={(event) => {

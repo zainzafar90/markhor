@@ -15,7 +15,6 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
   not_found: (_, { envLabel }) => `Not found on ${envLabel}; it may have been removed.`,
   unsupported: (message, { envLabel }) => `${envLabel} can't do that: ${message}.`,
   rate_limited: () => "Too many requests at once. Wait a moment, then try again.",
-  persistence_failed: () => "The server couldn't save that. Try again.",
   path_outside_home: (_, { envLabel }) => `That folder is outside the home folder on ${envLabel}.`,
   path_not_found: (_, { envLabel }) => `That folder doesn't exist on ${envLabel}.`,
   path_exists: () => "A folder with that name is already in the projects folder.",

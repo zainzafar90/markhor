@@ -4,6 +4,7 @@ import { useState, type ReactElement } from "react";
 import type { Block } from "../contract/block-contract.ts";
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { withoutSecrets } from "../errors/error-secrets.ts";
 import { LinkedText } from "../file-links/linked-text.tsx";
 import { useFindStepsOnto } from "../find/find-context.ts";
 import { toolRowTitle } from "./tool-row-title.ts";
@@ -78,7 +79,7 @@ export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
         <div className="tool-body">
           <p className="tool-label">Input</p>
           <pre className="tool-pre" data-find-text="">
-            <LinkedText text={block.input_preview} />
+            <LinkedText text={withoutSecrets(block.input_preview)} />
           </pre>
           {block.output_preview !== null && (
             <>

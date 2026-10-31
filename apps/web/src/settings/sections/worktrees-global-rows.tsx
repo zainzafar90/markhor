@@ -1,24 +1,25 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import type { MarkhorApi } from "../../api/markhor-api.ts";
 import type { AppSession } from "../../app/app-session.ts";
-import type {
-  SetWorktreeSettings,
-  WorktreeSettings,
-} from "../../contract/worktree-settings-contract.ts";
-import { useWorktreeAction } from "../../worktrees/actions/use-worktree-action.ts";
+import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
 import {
+  draftChange,
   draftOf,
   draftProblem,
   hasChange,
-  settingsChange,
+  withChange,
   type SettingsDraft,
 } from "../../worktrees/settings/worktree-settings-draft.ts";
+import {
+  sendSettings,
+  settingsSaveKey,
+  settingsSaves,
+  useSaveSlot,
+} from "../../worktrees/settings/worktree-saves.ts";
 import { SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { SettingsTextField } from "../page/settings-text-field.tsx";
-
-const save = (api: MarkhorApi, body: SetWorktreeSettings) => api.setWorktreeSettings(body);
 
 function PreviousFolders(props: { roots: readonly string[] }): ReactElement | null {
   if (props.roots.length === 0) {
@@ -50,17 +51,21 @@ export function WorktreeGlobalRows(props: {
 }): ReactElement {
   const { settings, readOnly } = props;
   const [problem, setProblem] = useState<string | null>(null);
-  const { state, run } = useWorktreeAction(props.session, save, undefined, { settings: true });
-  const draft = draftOf(settings);
+  const client = useQueryClient();
+  const key = settingsSaveKey(props.session);
+  const slot = useSaveSlot(settingsSaves, key);
+  const draft = withChange(withChange(draftOf(settings), slot.inflight ?? {}), slot.queued ?? {});
 
+  /* edits diff against what is already on its way, not the stale server copy */
   function commit(patch: Partial<SettingsDraft>): void {
     const next = { ...draft, ...patch };
     const refused = draftProblem(next);
+    const change = draftChange(draft, next);
 
     setProblem(refused);
 
-    if (refused === null && hasChange(settingsChange(settings, next))) {
-      run(settingsChange(settings, next));
+    if (refused === null && hasChange(change)) {
+      settingsSaves.save(key, change, sendSettings(props.session, client));
     }
   }
 
@@ -130,7 +135,7 @@ export function WorktreeGlobalRows(props: {
         <span className="settings-unit">days</span>
       </SettingsRow>
       {problem !== null && <SettingsProblem>{problem}</SettingsProblem>}
-      {state.kind === "failed" && <SettingsProblem>{state.message}</SettingsProblem>}
+      {slot.error !== null && <SettingsProblem>{slot.error}</SettingsProblem>}
     </>
   );
 }

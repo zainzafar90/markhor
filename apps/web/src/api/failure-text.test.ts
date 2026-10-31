@@ -23,8 +23,15 @@ test("a rejection reads as a sentence with no code prefix", () => {
 
 test("internal codes use a fixed sentence", () => {
   assert.equal(
-    describeFailure(rejected("persistence_failed", "stored json is invalid: eof")),
-    "The server couldn't save that. Try again.",
+    describeFailure(rejected("rate_limited", "bucket 7 empty")),
+    "Too many requests. Wait a moment and try again.",
+  );
+});
+
+test("an unknown outcome keeps the server's retry guidance", () => {
+  assert.equal(
+    describeFailure(rejected("persistence_failed", "not confirmed; retry with the same id")),
+    "Not confirmed; retry with the same id.",
   );
 });
 

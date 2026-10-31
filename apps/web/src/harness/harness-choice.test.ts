@@ -8,6 +8,7 @@ import {
   pickerFor,
   readRememberedHarness,
   rememberHarness,
+  sessionHarnessChoice,
 } from "./harness-choice.ts";
 import { MARK_ART } from "./harness-mark-paths.ts";
 
@@ -104,4 +105,11 @@ test("an agent shows its own label, and its id while the label is unknown", () =
   assert.equal(optionLabel("acp:hermes", AGENTS), "Hermes");
   assert.equal(optionLabel("acp:other", AGENTS), "other");
   assert.equal(optionLabel("codex", AGENTS), "Codex");
+});
+
+test("a choice made while storage is blocked still holds, and says it was not saved", () => {
+  const choice = sessionHarnessChoice(blocked);
+
+  assert.equal(choice.choose("codex"), false);
+  assert.equal(choice.read(), "codex");
 });

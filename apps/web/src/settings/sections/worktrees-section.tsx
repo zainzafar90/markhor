@@ -9,6 +9,7 @@ import { worktreeSettingsQuery } from "../../worktrees/worktree-queries.ts";
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
 import type { SettingsScope } from "../page/settings-scope.ts";
+import { pickServer } from "../page/settings-target.ts";
 import { WorktreeGlobalRows } from "./worktrees-global-rows.tsx";
 import { WorktreeProjectBlock } from "./worktrees-project-block.tsx";
 
@@ -71,12 +72,21 @@ function ServerBody(props: { session: AppSession; projectId: string | null }): R
 export function WorktreesSection(props: { scope: SettingsScope }): ReactElement {
   const { sessions } = useEnvironments();
   const [picked, setPicked] = useState<string | null>(null);
-  const key = picked ?? props.scope.envKey;
-  const session = sessions.find((each) => each.environment.key === key) ?? sessions[0];
+  const found = pickServer(
+    sessions.map((session) => ({ key: session.environment.key, session })),
+    picked,
+    props.scope.envKey,
+  );
 
-  if (session === undefined) {
+  if (found.kind === "none") {
     return <p className="settings-note">No server is paired.</p>;
   }
+
+  if (found.kind === "unavailable") {
+    return <p className="settings-note">That server isn't available. It may be switched off.</p>;
+  }
+
+  const { session } = found.server;
 
   return (
     <>

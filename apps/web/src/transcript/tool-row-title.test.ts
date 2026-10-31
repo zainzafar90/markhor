@@ -43,6 +43,10 @@ const FINISHED: readonly [string, string, string][] = [
   ["Task", '{"description":"Find callers"}', "Ran a sub-agent: Find callers"],
   ["mcpToolCall", '{"server":"db","tool":"query"}', "Used query"],
   ["Bash", "{}", "Ran a command"],
+  ["mcpToolCall", '{"server":"db","tool":"find","arguments":{"tool":"shovel"}}', "Used find"],
+  ["mcpToolCall", '{"arguments":{"tool":"shovel"},"server":"db","tool":"find"}', "Used find"],
+  ["mcpToolCall", '{"server":"db","tool":"find","arguments":{"to', "Used find"],
+  ["mcpToolCall", '{"server":"db","arguments":{"tool":"shovel"}}', "Used mcpToolCall"],
 ];
 
 test("a finished call reads as a past-tense sentence for every agent", () => {

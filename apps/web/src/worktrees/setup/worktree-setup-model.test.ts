@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { SetupStep } from "../../contract/worktree-edit-contract.ts";
 import {
+  copyFailureLine,
   setupFailed,
   setupRunning,
   setupSettled,
@@ -28,6 +29,16 @@ test("failure and cancellation are not settled", () => {
   assert.equal(setupSettled(steps("succeeded", "skipped")), true);
   assert.equal(setupSettled(steps("succeeded", "cancelled")), false);
   assert.equal(setupFailed(steps("succeeded", "failed")), true);
+});
+
+test("a copy failure keeps its line beside a script failure", () => {
+  const both: SetupStep[] = [
+    { stage: "copy_files", status: "failed", detail: "skipped two files" },
+    { stage: "script", status: "failed", detail: null },
+  ];
+
+  assert.equal(copyFailureLine(both), "Setup failed · skipped two files");
+  assert.equal(copyFailureLine(steps("succeeded", "failed")), null);
 });
 
 test("a succeeded setup leaves no strip; running and failed keep one line", () => {

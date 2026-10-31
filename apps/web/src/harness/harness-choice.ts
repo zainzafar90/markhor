@@ -141,10 +141,30 @@ export function readRememberedHarness(storage: StorageGetter<"getItem">): string
   }
 }
 
-export function rememberHarness(storage: StorageGetter<"setItem">, key: string): void {
+/* false when storage refused the write */
+export function rememberHarness(storage: StorageGetter<"setItem">, key: string): boolean {
   try {
     storage().setItem(STORAGE_KEY, key);
+
+    return true;
   } catch {
-    return;
+    return false;
   }
+}
+
+/* the choice holds for this session even when storage refuses it */
+export function sessionHarnessChoice(storage: StorageGetter<"getItem" | "setItem">): {
+  read(): string | null;
+  choose(key: string): boolean;
+} {
+  let chosen: string | null = null;
+
+  return {
+    read: () => chosen ?? readRememberedHarness(storage),
+    choose(key) {
+      chosen = key;
+
+      return rememberHarness(storage, key);
+    },
+  };
 }

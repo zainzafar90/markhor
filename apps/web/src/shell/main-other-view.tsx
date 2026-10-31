@@ -83,7 +83,10 @@ export function OtherView(
             scope={{
               envKey: view.envKey,
               projectId: view.projectId,
-              chatId: null,
+              chat:
+                props.selected !== null && props.workspace
+                  ? { id: props.selected, envKey: props.workspace.envKey }
+                  : null,
               showView: props.onOpenView,
               goTo: (section) => props.onOpenView(settingsView(section, view)),
               showTerminal: (id) => {

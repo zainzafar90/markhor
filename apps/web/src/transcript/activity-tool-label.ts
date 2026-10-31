@@ -92,10 +92,22 @@ function subagentLabel(preview: string, tense: Tense): string {
   return description === null ? head : `${head}: ${description}`;
 }
 
+/* a whole preview has one top-level tool; a cut one is searched */
+function mcpToolName(preview: string): string | null {
+  try {
+    const parsed: unknown = JSON.parse(preview);
+    const name = typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "tool") : null;
+
+    return typeof name === "string" && name !== "" ? name : null;
+  } catch {
+    return previewField(preview, ["tool"]);
+  }
+}
+
 /* Codex wraps MCP calls in one tool name */
 function unknownName(tool: Tool): string {
   return tool.name === "mcpToolCall"
-    ? (previewField(tool.input_preview, ["tool"]) ?? tool.name)
+    ? (mcpToolName(tool.input_preview) ?? tool.name)
     : tool.name || "a tool";
 }
 

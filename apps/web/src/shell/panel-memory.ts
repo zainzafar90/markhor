@@ -69,7 +69,7 @@ function showing(state: PanelState, width: PanelWidth, tab: PanelTab | null): Pa
 }
 
 function leaving(state: PanelState, width: PanelWidth, tab: PanelTab): PanelState {
-  return momentAt(state, width).tab === tab ? showing(state, width, null) : state;
+  return momentAt(state, width).tab === tab ? withPanel(state, width, true) : state;
 }
 
 export function nextPanelState(
