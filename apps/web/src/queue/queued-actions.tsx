@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ArrowIcon } from "../art/arrow-icons.tsx";
 
-/* a queued row's buttons; null: that move is not possible */
+/* null: that move is not possible */
 export function QueuedActions(props: {
   busy: boolean;
   onEdit(): void;

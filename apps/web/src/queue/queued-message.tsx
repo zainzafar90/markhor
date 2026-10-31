@@ -55,7 +55,7 @@ export function QueuedMessage(props: {
     onDone?.();
   }
 
-  /* the row leaves only once the steer is stored */
+  /* row leaves only once the steer is stored */
   async function steer(): Promise<void> {
     const text = draft ?? props.block.text;
 
@@ -66,7 +66,7 @@ export function QueuedMessage(props: {
 
     sendNowHold.settle(props.commandId, text, outcome);
 
-    /* a row still here shows its own failure; a gone one leaves the note */
+    /* mounted rows show failure; gone ones leave note */
     if (!outcome.ok && mounted.current) {
       sendNowHold.dismiss(props.commandId);
       sendNowHold.track(props.commandId, text === props.block.text ? null : text);
