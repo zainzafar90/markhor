@@ -30,12 +30,13 @@ function Columns(props: {
   return (
     <>
       <div className="fan-out-columns" role="list">
-        {group.members.map((member) => (
+        {group.members.map((member, index) => (
           <div key={member.command_id} role="listitem" className="fan-out-page">
             <FanOutColumn
               member={member}
               chat={chats.get(member.conversation_id) ?? null}
               startedAt={group.created_at}
+              position={`${index + 1} of ${group.members.length}`}
               onOpen={props.onOpenChat}
               onKeep={keep.ask}
             />

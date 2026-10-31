@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { GroupMemberView } from "../contract/chat-group-contract.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
-import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { FanOutColumnFacts } from "./fan-out-column-facts.tsx";
 import { FanOutColumnReply } from "./fan-out-column-reply.tsx";
 import { useMemberStore } from "./use-member-store.ts";
@@ -37,15 +37,17 @@ function LiveColumn(props: {
   return (
     <>
       <FanOutColumnReply store={store} onOpen={props.onOpen} />
-      <FanOutColumnFacts chat={props.chat} startedAt={props.startedAt} />
-      <div className="fan-out-actions">
-        <button type="button" className="button" onClick={props.onOpen}>
-          Open
-        </button>
-        <button type="button" className="button primary" onClick={props.onKeep}>
-          Keep this one
-        </button>
-      </div>
+      <footer className="fan-out-foot">
+        <FanOutColumnFacts chat={props.chat} startedAt={props.startedAt} />
+        <div className="fan-out-actions">
+          <button type="button" className="button" onClick={props.onOpen}>
+            Open
+          </button>
+          <button type="button" className="button primary" onClick={props.onKeep}>
+            Keep this one
+          </button>
+        </div>
+      </footer>
     </>
   );
 }
@@ -54,6 +56,8 @@ export function FanOutColumn(props: {
   member: GroupMemberView;
   chat: ConversationSummary | null;
   startedAt: string;
+  /* "1 of 3": phones show one column at a time */
+  position: string;
   onOpen(id: string): void;
   onKeep(id: string, label: string): void;
 }): ReactElement {
@@ -62,13 +66,10 @@ export function FanOutColumn(props: {
   return (
     <section className="fan-out-column" aria-label={member.label}>
       <header className="fan-out-column-head">
+        <HarnessMark harness={member.harness} label="" size={15} />
         <h2 className="fan-out-column-title">{member.label}</h2>
-        <HarnessBadge harness={member.harness} />
-        {chat !== null && (
-          <span className="badge" data-status={chat.status}>
-            {STATUS_TEXT[chat.status]}
-          </span>
-        )}
+        {chat !== null && <span className="fan-out-status-text">{STATUS_TEXT[chat.status]}</span>}
+        <span className="fan-out-page-count">{props.position}</span>
       </header>
       {chat === null ? (
         <StartFailed member={member} />

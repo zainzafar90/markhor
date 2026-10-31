@@ -4,6 +4,7 @@ import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
 import { lazyPane } from "../ui/lazy-pane.tsx";
 import { useFanOutContext } from "./fan-out-context.tsx";
 import { targetLabels } from "./fan-out-labels.ts";
+import { runAtOnceText } from "./fan-out-spend.ts";
 import { FanOutSpendLine } from "./fan-out-spend-line.tsx";
 import { FanOutStatus } from "./fan-out-status.tsx";
 import { FanOutTargetRow } from "./fan-out-target-row.tsx";
@@ -27,8 +28,9 @@ function Editor(props: { fanOut: FanOut }): ReactElement | null {
   return (
     <section className="fan-out-strip" aria-label="Compare agents">
       <header className="fan-out-head">
-        <h2 className="fan-out-heading">Compare · {fanOut.targets.length} agents</h2>
-        <button type="button" className="button small quiet" onClick={fanOut.stop}>
+        <h2 className="fan-out-heading">Compare</h2>
+        <span className="fan-out-count">{runAtOnceText(fanOut.targets.length)}</span>
+        <button type="button" className="fan-out-link fan-out-stop" onClick={fanOut.stop}>
           Use one model
         </button>
       </header>
@@ -59,7 +61,7 @@ function Editor(props: { fanOut: FanOut }): ReactElement | null {
       </ul>
       <button
         type="button"
-        className="button small"
+        className="fan-out-link"
         disabled={fanOut.targets.length >= MAX_GROUP_TARGETS}
         onClick={fanOut.addPartner}
       >

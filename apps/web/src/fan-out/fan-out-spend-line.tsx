@@ -6,7 +6,7 @@ import type { GroupPlacement } from "../contract/chat-group-request-contract.ts"
 import { useNow } from "../conversations/use-now.ts";
 import { projectScriptsQuery } from "../scripts/script-queries.ts";
 import { usageLimitsQuery } from "../usage/usage-queries.ts";
-import { runAtOnceText, setupRunsText, spendLines } from "./fan-out-spend.ts";
+import { setupRunsText, spendLines } from "./fan-out-spend.ts";
 import type { FanOutTarget } from "./fan-out-target.ts";
 
 export function FanOutSpendLine(props: {
@@ -27,7 +27,6 @@ export function FanOutSpendLine(props: {
 
   return (
     <div className="fan-out-spend" aria-live="polite">
-      <p className="fan-out-spend-line">{runAtOnceText(props.targets.length)}</p>
       {setup !== null && <p className="fan-out-spend-line">{setup}</p>}
       {hasWorktrees && scripts.isPending && (
         <p className="fan-out-spend-line">Checking setup runs…</p>

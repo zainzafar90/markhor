@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
+import { CloseIcon } from "../art/icon.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
 import { effortLabel } from "../controls/agent-controls.ts";
@@ -54,9 +55,12 @@ export function FanOutTargetRow(props: RowProps): ReactElement {
 
   return (
     <li className="fan-out-row">
-      <span className="fan-out-row-name">{props.label}</span>
       {props.onHarness === null ? (
-        <span className="fan-out-agent">{HARNESS_LABEL[target.harness]}</span>
+        <span className="fan-out-row-name">
+          <HarnessMark harness={target.harness} label="" size={13} />
+          {HARNESS_LABEL[target.harness]}
+          <span className="fan-out-row-note">this chat</span>
+        </span>
       ) : (
         <Select
           label={`${props.label} agent`}
@@ -90,11 +94,11 @@ export function FanOutTargetRow(props: RowProps): ReactElement {
       {props.onRemove !== null && (
         <button
           type="button"
-          className="icon-button small"
+          className="fan-out-remove"
           aria-label={`Remove ${props.label}`}
           onClick={props.onRemove}
         >
-          ×
+          <CloseIcon size={12} />
         </button>
       )}
     </li>
