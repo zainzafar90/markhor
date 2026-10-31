@@ -97,6 +97,7 @@ impl ChatCtx {
             let Some(ctx) = weak.upgrade() else {
                 return;
             };
+
             let sent = ctx.call_resolve(id, ResolveAction::Cancel).await;
 
             if let Err(error) = sent {
@@ -133,11 +134,13 @@ impl ChatCtx {
                 SteerAvailability::Hidden { .. } => return Err(CoreError::RunChanged),
             }
         };
+
         let body = SteerQueued {
             expected_run_id: parse_run(&run)?,
             expected_environment_id: self.session.lock().environment_id,
             text,
         };
+
         let id = parse(command_id)?;
 
         {

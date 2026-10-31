@@ -89,6 +89,7 @@ impl StoredSend {
 
     pub fn with_create(mut self, body: CreateConversation) -> Self {
         self.create = Some(body);
+
         self
     }
 

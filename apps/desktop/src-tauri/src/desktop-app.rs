@@ -72,12 +72,14 @@ fn setup(app: &AppHandle) -> Result<(), String> {
         .path()
         .app_config_dir()
         .map_err(|error| format!("no config folder: {error}"))?;
+
     let client = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(3))
         /* a pooled socket may be dead after sleep */
         .pool_max_idle_per_host(0)
         .build()
         .map_err(|error| format!("cannot build the HTTP client: {error}"))?;
+
     let tracker = Tracker::start(client.clone(), tracker_publish(app.clone()));
     let path = settings_path(&config_dir);
 
@@ -111,6 +113,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
 
     tauri::async_runtime::spawn(connect(app.clone()));
     run_probe_actions(app);
+
     Ok(())
 }
 

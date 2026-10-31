@@ -10,14 +10,17 @@ async fn a_read_of_a_chat_another_agent_started_is_refused_as_not_yours() {
     let (world, lead) = start_with_lead().await;
     let other = world.caller("[fake:hang] other").await;
     let theirs = child_of(&other, "k1", "private work").await;
+
     let read = lead
         .mcp
         .call("read_chat", json!({ "chat_id": theirs }))
         .await;
+
     let stop = lead
         .mcp
         .call("stop_chat", json!({ "chat_id": theirs }))
         .await;
+
     let send = lead
         .mcp
         .call(
@@ -25,10 +28,12 @@ async fn a_read_of_a_chat_another_agent_started_is_refused_as_not_yours() {
             json!({ "key": "k", "chat_id": theirs, "text": "hi" }),
         )
         .await;
+
     let wait = lead
         .mcp
         .call("wait_for_turn", json!({ "chat_id": theirs }))
         .await;
+
     let mine = lead
         .mcp
         .call("read_chat", json!({ "chat_id": other.chat }))
@@ -36,6 +41,7 @@ async fn a_read_of_a_chat_another_agent_started_is_refused_as_not_yours() {
 
     for refused in [read, stop, send, wait, mine] {
         assert!(refused.is_error);
+
         assert!(
             refused.text.contains("not a chat you started"),
             "{}",

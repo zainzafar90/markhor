@@ -72,6 +72,7 @@ fn read_fixture(name: &str) -> Value {
 
 fn assert_round_trip<T: Serialize + DeserializeOwned>(name: &str) {
     let original = read_fixture(name);
+
     let parsed: T = serde_json::from_value(original.clone())
         .unwrap_or_else(|error| panic!("{name} does not parse: {error}"));
 
@@ -146,6 +147,7 @@ fn every_fixture_file_is_checked() {
         .map(|(name, _)| name.to_string())
         .chain(VECTORS.iter().map(|name| name.to_string()))
         .collect();
+
     let unchecked: Vec<String> = fixture_names()
         .into_iter()
         .filter(|name| !name.starts_with("event-") && !name.starts_with("reply-error-"))
@@ -162,11 +164,15 @@ fn every_fixture_file_is_checked() {
 fn fingerprints_match_vectors() {
     for name in VECTORS {
         let vector = read_fixture(name);
+
         let conversation_id: ConversationId =
             serde_json::from_value(vector["conversation_id"].clone()).unwrap();
+
         let kind: CommandKind = serde_json::from_value(vector["kind"].clone()).unwrap();
+
         let run_id: Option<RunId> =
             serde_json::from_value(vector["expected_run_id"].clone()).unwrap();
+
         let actual = fingerprint(
             conversation_id,
             kind,
@@ -186,6 +192,7 @@ fn fixture_names() -> Vec<String> {
         .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
         .map(|path| path.file_stem().unwrap().to_string_lossy().into_owned())
         .collect();
+
     names.sort();
 
     names

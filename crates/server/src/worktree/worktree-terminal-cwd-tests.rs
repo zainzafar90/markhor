@@ -16,6 +16,7 @@ use crate::worktree::row::find_worktree;
 async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
     let world = world().await;
     let id = world.id;
+
     let record = world
         .ctx
         .store
@@ -23,6 +24,7 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
         .await
         .unwrap()
         .unwrap();
+
     let terminal = TerminalId::new_v7();
     let elsewhere = tempfile::tempdir().unwrap();
 
@@ -56,6 +58,7 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
         )
         .await
         .unwrap();
+
     tokio::time::timeout(Duration::from_secs(5), async {
         loop {
             let cwd = crate::terminal::process_cwd::process_cwd(session.group()).unwrap();
@@ -76,11 +79,13 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
             .unwrap()
             .contains(&KeepReason::TerminalOpen)
     );
+
     assert!(
         crate::worktree::guards::require_idle(&world.ctx, &record)
             .await
             .is_err()
     );
+
     assert!(
         crate::worktree::force::force_remove(
             &world.ctx,
@@ -94,11 +99,13 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
         .await
         .is_err()
     );
+
     assert!(
         crate::worktree::move_local::move_to_local(&world.ctx, world.chat)
             .await
             .is_err()
     );
+
     assert!(
         crate::worktree::rename::rename_branch(
             &world.ctx,
@@ -110,12 +117,15 @@ async fn shell_cd_from_another_chat_blocks_move_rename_reuse_and_force() {
         .await
         .is_err()
     );
+
     crate::worktree::reuse_tests::abandon(&world).await;
+
     assert!(
         crate::worktree::reuse::admit_reuse(&world.ctx, Some(id), record.project_id)
             .await
             .is_err()
     );
+
     assert!(world.folder.exists());
 
     world.ctx.terminals.close(terminal).await.unwrap();

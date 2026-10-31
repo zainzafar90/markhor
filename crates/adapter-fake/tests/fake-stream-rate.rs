@@ -11,6 +11,7 @@ use markhor_contract::ids::{NativeSessionId, RunId};
 #[tokio::test]
 async fn a_stream_directive_holds_its_token_rate() {
     let adapter = FakeAdapter::new(Barriers::new());
+
     let request = TurnRequest {
         run_id: RunId::new_v7(),
         conversation_id: markhor_contract::ids::ConversationId::new_v7(),
@@ -31,6 +32,7 @@ async fn a_stream_directive_holds_its_token_rate() {
             effort: None,
         },
     };
+
     let started = Instant::now();
     let mut handle = adapter.start_turn(request).unwrap();
     let mut deltas = 0;

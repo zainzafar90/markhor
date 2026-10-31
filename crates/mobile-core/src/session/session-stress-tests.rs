@@ -39,6 +39,7 @@ fn resumes(session: &Arc<Session>, rounds: usize) {
 fn unpairs(session: &Arc<Session>, rounds: usize) {
     for _ in 0..rounds {
         let _ = session.forget();
+
         claims(session, 1);
     }
 }
@@ -47,6 +48,7 @@ fn save_one(session: &Arc<Session>, saved: &Saved) -> bool {
     let Ok(ctx) = open(session.clone(), CHAT) else {
         return false;
     };
+
     let Ok((record, generation)) = ctx.stored(command("kept")) else {
         return false;
     };
@@ -59,6 +61,7 @@ fn save_one(session: &Arc<Session>, saved: &Saved) -> bool {
         .lock()
         .unwrap()
         .push((record.command.command_id, record.pairing_id));
+
     session.wake_delivery();
 
     true
@@ -93,6 +96,7 @@ fn fresh_chats(session: &Arc<Session>, saved: &Saved, rounds: usize) {
         let (Ok(input), Ok(facts)) = (input, session.pairing_facts()) else {
             continue;
         };
+
         let ids = (ConversationId::new_v7(), CommandId::new_v7());
 
         if let Ok(record) = session.save_intent(&input, ids, &facts) {
@@ -100,6 +104,7 @@ fn fresh_chats(session: &Arc<Session>, saved: &Saved, rounds: usize) {
                 .lock()
                 .unwrap()
                 .push((record.command.command_id, record.pairing_id.clone()));
+
             session.settle_failed_create(&record, &CreateFail::Stale);
         }
     }
@@ -111,6 +116,7 @@ fn assert_none_lost(session: &Session, saved: &Saved) {
         .pairing
         .as_ref()
         .map(|each| each.pairing_id.clone());
+
     let held = session.outbox.pending(ORIGIN).unwrap();
 
     assert!(!saved.lock().unwrap().is_empty(), "the run saved nothing");

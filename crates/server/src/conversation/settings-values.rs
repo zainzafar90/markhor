@@ -93,6 +93,7 @@ pub fn values_at(
         0 => "conversation.created",
         _ => "conversation.settings_changed",
     };
+
     let envelope: Option<String> = conn
         .query_row(
             "SELECT envelope FROM journal WHERE conversation_id = ?1 AND type = ?2

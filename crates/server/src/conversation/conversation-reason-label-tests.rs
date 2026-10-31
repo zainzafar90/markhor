@@ -8,27 +8,34 @@ fn a_reason_is_a_fixed_label_by_end_reason_or_error_class() {
         reason_label(failed, None, Some("rate_limit")),
         Some("Rate limited")
     );
+
     assert_eq!(
         reason_label(failed, None, Some("signed_out")),
         Some("Signed out")
     );
+
     assert_eq!(
         reason_label(failed, Some("request timed out"), None),
         Some("Timed out")
     );
+
     assert_eq!(
         reason_label(failed, Some("agent exited with code 1"), None),
         Some("Agent exited")
     );
+
     assert_eq!(
         reason_label(failed, Some("boom"), None),
         Some("Agent error")
     );
+
     assert_eq!(reason_label(failed, None, None), Some("Agent error"));
+
     assert_eq!(
         reason_label(RunEndStatus::Interrupted, None, None),
         Some("Stopped")
     );
+
     assert_eq!(
         reason_label(RunEndStatus::Completed, Some("noise"), None),
         None

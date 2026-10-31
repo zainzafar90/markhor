@@ -102,6 +102,7 @@ impl Session {
         session
             .handle
             .spawn(settle_loop(Arc::downgrade(&session), bumps));
+
         session.watch_drafts();
 
         session
@@ -130,6 +131,7 @@ impl Session {
             cache_dir: String::new(),
             allow_loopback_http: false,
         };
+
         let session = Self::build(handle, notifier, None, options, None);
 
         session.enter_demo()?;
@@ -146,10 +148,12 @@ impl Session {
 
         state.pairing = Some(Pairing::new(DEMO_ORIGIN.to_owned(), None));
         state.connection = ConnectionState::Connected;
+
         state.steer = vec![
             markhor_contract::harness::Harness::Claude,
             markhor_contract::harness::Harness::Codex,
         ];
+
         state.harnesses = vec![
             markhor_contract::harness::Harness::Claude,
             markhor_contract::harness::Harness::Codex,

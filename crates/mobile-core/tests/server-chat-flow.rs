@@ -48,6 +48,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     .await;
 
     let rows = rows_of(&chat);
+
     let group = rows.iter().find_map(|row| match &row.body {
         RowBody::ToolGroup { title, tools, .. } => Some((title.clone(), tools.len())),
         _ => None,
@@ -58,6 +59,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
     assert!(rows.iter().any(|row| matches!(&row.body, RowBody::Assistant { blocks, .. } if blocks.iter().any(|b| matches!(b, RichBlock::List { .. })))));
     assert!(chat.row(format!("cmd:{}", receipt.command_id)).is_some());
     assert_eq!(chat.rows_since(0).keys, chat.row_keys());
+
     until("the context ring", || {
         (chat.header().unwrap().context_percent == Some(50)).then_some(())
     })
@@ -67,6 +69,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
         RowBody::ToolGroup { tools, .. } => tools.first().map(|each| each.key.clone()),
         _ => None,
     });
+
     let detail = chat.tool_detail(tool.unwrap()).await.unwrap();
 
     assert_eq!(detail.name, "Bash");
@@ -90,6 +93,7 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
         busy.stop("not-the-run".into()).await,
         Err(CoreError::RunChanged)
     ));
+
     assert!(matches!(
         busy.send("x".into(), vec![], SendMode::Steer, None).await,
         Err(CoreError::RunChanged)
@@ -114,7 +118,9 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
             .then_some(())
     })
     .await;
+
     busy.remove_queued(queued.command_id.clone()).unwrap();
+
     until("the queue to empty", || {
         busy.composer_state(String::new(), 0)
             .unwrap()
@@ -123,11 +129,14 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
             .then_some(())
     })
     .await;
+
     busy.stop(run).await.unwrap();
+
     until("the run to stop", || {
         (!busy.composer_state(String::new(), 0).unwrap().running).then_some(())
     })
     .await;
+
     until("the header to leave Working", || {
         (busy.header().unwrap().status != markhor_mobile::CardStatus::Working).then_some(())
     })
@@ -135,13 +144,16 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
 
     /* resume after a drop: what happened while suspended arrives on resume */
     client.suspend();
+
     owner
         .post(
             &format!("/v1/conversations/{done}/commands"),
             command("while away"),
         )
         .await;
+
     client.resume();
+
     until("the message sent while away", || {
         rows_of(&chat)
             .iter()
@@ -149,5 +161,6 @@ async fn open_send_tools_stop_queue_and_resume_against_the_fake_agent() {
             .then_some(())
     })
     .await;
+
     assert_eq!(client.connection_state(), ConnectionState::Connected);
 }

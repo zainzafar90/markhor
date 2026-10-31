@@ -14,9 +14,11 @@ use crate::conversation::create::{Stored, insert};
 
 pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
     let root = tempfile::tempdir().unwrap();
+
     let store = Store::open(&root.path().join("markhor.sqlite3"))
         .await
         .unwrap();
+
     let adapter = FakeAdapter::new(Barriers::new());
 
     for _ in 0..8 {
@@ -25,12 +27,15 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
 
     let adapters = Arc::new(Adapters::new(vec![(Harness::Fake, adapter)]).unwrap());
     let scheduler = Arc::new(Notify::new());
+
     let warm = WarmChats::load(store.clone(), adapters.clone())
         .await
         .unwrap();
+
     let folder_locks = FolderLocks::new(scheduler.clone());
     let checkpoints = Checkpoints::open(root.path(), store.clone(), folder_locks.clone()).unwrap();
     let config = AgentCliConfig::from_process();
+
     let agent_cli = AgentCli::new(
         config.clone(),
         store.clone(),
@@ -38,7 +43,9 @@ pub async fn rig() -> (tempfile::TempDir, Arc<Dispatcher>) {
         warm.clone(),
         scheduler.clone(),
     );
+
     let accounts = Accounts::new(&store, root.path(), &config, &warm);
+
     let context = Arc::new(Dispatcher {
         store,
         adapters,
@@ -75,11 +82,14 @@ pub async fn queued(ctx: &Dispatcher, root: &std::path::Path) -> ConversationId 
         acp_agent: None,
         account_id: None,
     };
+
     let body = serde_json::from_value(json!({ "conversation_id": chat })).unwrap();
+
     let command = serde_json::from_value(json!({
         "command_id": CommandId::new_v7(), "kind": "queue_next", "text": "hello",
     }))
     .unwrap();
+
     let meta = ctx.store.meta();
     let adapters = ctx.adapters.clone();
 
@@ -148,6 +158,7 @@ pub async fn grouped_pair(
         .read(|conn| ready_conversations(conn))
         .await
         .unwrap();
+
     let (first, second) = (ready[0].id, ready[1].id);
 
     group(ctx, vec![first, second], "compare").await;

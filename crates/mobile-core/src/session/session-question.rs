@@ -24,10 +24,12 @@ fn clean(input: AnswerInput) -> Result<AnswerItem, CoreError> {
         .map(|label| label.trim().to_owned())
         .filter(|label| !label.is_empty())
         .collect();
+
     let other = input
         .other
         .map(|text| text.trim().to_owned())
         .filter(|text| !text.is_empty());
+
     let too_long = other
         .as_ref()
         .is_some_and(|text| text.chars().count() > MAX_OTHER_CHARS)
@@ -54,11 +56,13 @@ impl Session {
         let id = conversation_id(chat)?;
         let transport = self.transport()?;
         let page = self.guard(&transport, reads::blocks(&transport, id, PAGE_LIMIT).await)?;
+
         let Some(block) = pending_question(&page.blocks) else {
             self.request_refresh(0);
 
             return Err(CoreError::NotPending);
         };
+
         let BlockKind::Question {
             question_id,
             questions,
@@ -67,6 +71,7 @@ impl Session {
         else {
             return Err(CoreError::internal("a pending question was not a question"));
         };
+
         let state = self.lock();
         let known = state.chat(chat);
 

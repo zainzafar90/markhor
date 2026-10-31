@@ -79,6 +79,7 @@ async fn an_acp_chat_runs_through_the_server_streams_its_blocks_and_resumes_its_
 
     assert_eq!(loads.len(), 1, "the second turn loads, the first creates");
     assert_eq!(loads[0]["params"]["sessionId"], "agent-session-1");
+
     assert_eq!(
         world
             .methods()
@@ -94,6 +95,7 @@ async fn the_chat_list_says_which_acp_agent_a_chat_runs() {
     let world = AcpWorld::start(scenario()).await;
     let chat = world.chat(json!({})).await;
     let list: ConversationList = world.client().get("/v1/conversations").await.json();
+
     let summary = list
         .conversations
         .iter()
@@ -101,6 +103,7 @@ async fn the_chat_list_says_which_acp_agent_a_chat_runs() {
         .unwrap();
 
     assert_eq!(summary.harness, Harness::Acp);
+
     assert_eq!(
         summary.acp_agent.as_ref().map(|id| id.as_str()),
         Some("hermes")
@@ -111,6 +114,7 @@ async fn the_chat_list_says_which_acp_agent_a_chat_runs() {
 async fn an_acp_chat_must_name_a_configured_agent_and_no_other_chat_may() {
     let world = AcpWorld::start(scenario()).await;
     let client = world.client();
+
     let create = |extra: serde_json::Value| {
         let mut body =
             json!({ "conversation_id": markhor_contract::ids::ConversationId::new_v7() });
@@ -125,24 +129,28 @@ async fn an_acp_chat_must_name_a_configured_agent_and_no_other_chat_may() {
     };
 
     assert_eq!(create(json!({ "harness": "acp" })).await.status, 400);
+
     assert_eq!(
         create(json!({ "harness": "acp", "acp_agent": "gemini" }))
             .await
             .status,
         400
     );
+
     assert_eq!(
         create(json!({ "harness": "fake", "acp_agent": "hermes" }))
             .await
             .status,
         400
     );
+
     assert_eq!(
         create(json!({ "harness": "acp", "acp_agent": "../fake" }))
             .await
             .status,
         400
     );
+
     assert_eq!(
         create(json!({ "harness": "acp", "acp_agent": "hermes" }))
             .await
@@ -159,10 +167,12 @@ async fn the_agents_command_list_is_served_for_its_chat() {
 
     let world = AcpWorld::start(scenario).await;
     let chat = world.chat(json!({})).await;
+
     let reply = world
         .client()
         .get(&format!("/v1/conversations/{chat}/agent-commands"))
         .await;
+
     let body: serde_json::Value = reply.value();
 
     assert_eq!(reply.status, 200, "{}", reply.body);

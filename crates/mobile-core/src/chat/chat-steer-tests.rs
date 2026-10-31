@@ -123,28 +123,34 @@ fn a_pending_ask_makes_send_steer() {
 #[test]
 fn queue_mode_always_queues_and_steer_follows_the_gate() {
     let ready = steer_gate(&input());
+
     let off = steer_gate(&SteerInput {
         staged: 1,
         ..input()
     });
+
     let hidden = SteerAvailability::Hidden { reason: None };
 
     assert!(matches!(
         choose_send(&ready, SendMode::Queue),
         SendChoice::Queue
     ));
+
     assert!(matches!(
         choose_send(&ready, SendMode::Steer),
         SendChoice::Steer
     ));
+
     assert!(matches!(
         choose_send(&off, SendMode::Steer),
         SendChoice::Blocked(_)
     ));
+
     assert!(matches!(
         choose_send(&hidden, SendMode::Steer),
         SendChoice::Blocked(_)
     ));
+
     assert!(matches!(
         choose_send(&hidden, SendMode::Queue),
         SendChoice::Queue

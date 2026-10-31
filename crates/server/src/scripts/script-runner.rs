@@ -76,6 +76,7 @@ impl ScriptRunner {
     async fn run(self, job: ScriptJob, stopped: watch::Receiver<bool>) {
         let run_id = job.run_id;
         let mut tail = OutputTail::default();
+
         let ending = if *self.shutdown.borrow() {
             Ending::Stopped
         } else {
@@ -87,9 +88,11 @@ impl ScriptRunner {
                 }
             }
         };
+
         let (status, exit_code) = status_of(ending);
         let output = tail.text();
         let truncated = tail.truncated();
+
         let saved = self
             .store
             .write(move |tx| {

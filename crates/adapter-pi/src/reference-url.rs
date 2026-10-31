@@ -4,6 +4,7 @@ pub fn file_url_path(url: &str) -> Option<String> {
         .chars()
         .filter(|c| !matches!(c, '\t' | '\n' | '\r'))
         .collect();
+
     let trimmed = cleaned.trim_end_matches(|c: char| c <= ' ');
     let rest = trimmed.strip_prefix("file://")?;
     let (host, path) = rest.split_at(rest.find('/')?);
@@ -73,6 +74,7 @@ mod tests {
             file_url_path("file:///r/%72efs").as_deref(),
             Some("/r/refs")
         );
+
         assert_eq!(file_url_path("file://localhost/a").as_deref(), Some("/a"));
         assert_eq!(file_url_path("file:///a%20b ").as_deref(), Some("/a b"));
         assert_eq!(file_url_path("file:///a\tb").as_deref(), Some("/ab"));

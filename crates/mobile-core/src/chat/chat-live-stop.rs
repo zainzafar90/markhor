@@ -44,11 +44,13 @@ impl ChatCtx {
             images_as_files: false,
             retry_of: None,
         };
+
         let outcome = retry_idempotent(
             || writes::submit_command(&transport, chat, &command),
             |ms| tokio::time::sleep(Duration::from_millis(ms)),
         )
         .await;
+
         let result = match outcome {
             RetryOutcome::Ok(_) => Ok(()),
             RetryOutcome::Unauthorized => self.session.guard(

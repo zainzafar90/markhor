@@ -12,11 +12,13 @@ pub fn apply_switched(
     switched: &AgentSwitched,
 ) -> Result<(), OpError> {
     let pending = switched.pending.clone().map(StoredPending::new);
+
     let acp = switched
         .agent
         .acp_agent
         .as_ref()
         .map(|id| id.as_str().to_owned());
+
     let changed = conn.execute(
         "UPDATE conversations SET harness = ?2, acp_agent = ?3, default_model = ?4,
              permission_mode = ?5, plan = ?6, effort = ?7, native_session_id = ?8,

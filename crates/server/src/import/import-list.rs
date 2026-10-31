@@ -33,29 +33,37 @@ pub fn now_ms() -> u64 {
 
 pub async fn list_sessions(app: &App, request: ListRequest) -> Result<SessionList, OpError> {
     let project_id = request.project_id;
+
     let project = app
         .store
         .read(move |conn| live_project(conn, project_id))
         .await?;
+
     let adapter = session_adapter(&app.submit.adapters, request.harness)?;
+
     let after = request
         .cursor
         .as_deref()
         .map(|cursor| SessionCursor::decode(cursor).ok_or_else(|| OpError::invalid("bad cursor")))
         .transpose()?;
+
     let query = SessionQuery {
         folders: project_folders(&project.path),
         limit: request.limit.clamp(1, PAGE_LIMIT),
         after,
         now_ms: now_ms(),
     };
+
     let mut page = with_sessions(adapter, move |store| store.list(&query)).await?;
+
     let ids: Vec<String> = page
         .sessions
         .iter()
         .map(|row| row.native_session_id.0.clone())
         .collect();
+
     let harness = request.harness;
+
     let chats = app
         .store
         .read(move |conn| chats_for(conn, harness, &ids))
@@ -89,11 +97,14 @@ pub fn chats_for(
         .map(|at| format!("?{at}"))
         .collect::<Vec<_>>()
         .join(", ");
+
     let mut statement = conn.prepare(&format!(
         "SELECT conversation_id, resume_session_id, native_session_id FROM conversations
          WHERE harness = ?1 AND (resume_session_id IN ({marks}) OR native_session_id IN ({marks}))"
     ))?;
+
     let args = std::iter::once(harness.as_str()).chain(ids.iter().map(String::as_str));
+
     let rows = statement.query_map(params_from_iter(args), |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -101,6 +112,7 @@ pub fn chats_for(
             row.get::<_, String>(2)?,
         ))
     })?;
+
     let mut owners: HashMap<String, String> = HashMap::new();
 
     for row in rows {

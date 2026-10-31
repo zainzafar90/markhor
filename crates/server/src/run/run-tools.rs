@@ -45,6 +45,7 @@ pub fn record_tool_call(
 
     if !block_exists(conn, &block_id)? {
         input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
+
         let row = BlockRow {
             block_id: block_id.0,
             command_id: Some(scope.command_id),
@@ -84,6 +85,7 @@ pub fn record_tool_result(
     let output_preview = output_preview.to_owned();
     let blob_id = store_blob_if(conn, scope, overflow, &output)?;
     let block_id: BlockId = tool_block_id(scope.run_id, &tool_id);
+
     let row = BlockRow {
         block_id: block_id.0,
         command_id: Some(scope.command_id),
@@ -93,6 +95,7 @@ pub fn record_tool_result(
         name: Some(String::new()),
         ..BlockRow::default()
     };
+
     let tool_output = ToolOutput {
         is_error,
         output_preview: output_preview.clone(),

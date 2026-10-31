@@ -24,6 +24,7 @@ pub fn load_range(
     run: RunId,
 ) -> Result<TurnRange, OpError> {
     let chat_text = chat.to_string();
+
     let start: Option<(i64, Option<String>, String)> = conn
         .query_row(
             "SELECT checkpoint_id, tree_id, status FROM checkpoints
@@ -32,9 +33,11 @@ pub fn load_range(
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
+
     let Some((first, tree, status)) = start else {
         return Err(OpError::not_found("no checkpoint for that turn"));
     };
+
     let Some(target_tree) = tree else {
         let why = if status == "dropped" {
             "Files for this turn are no longer kept"
@@ -44,14 +47,17 @@ pub fn load_range(
 
         return Err(checkpoint_unavailable(why));
     };
+
     let mut runs = conn.prepare_cached(
         "SELECT run_id FROM checkpoints
          WHERE conversation_id = ?1 AND kind = 'start' AND checkpoint_id >= ?2
          ORDER BY checkpoint_id",
     )?;
+
     let runs: Vec<String> = runs
         .query_map(params![chat_text, first], |row| row.get(0))?
         .collect::<Result<_, _>>()?;
+
     let mut paths = Vec::new();
     let mut skipped = Vec::new();
     let mut last_end_tree = String::new();
@@ -66,6 +72,7 @@ pub fn load_range(
     skipped.dedup();
 
     let cwd = chat_cwd(conn, &chat_text)?;
+
     let (moved, legacy): (bool, bool) = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM checkpoints WHERE conversation_id = ?1 AND checkpoint_id >= ?2
              AND scope_cwd IS NOT NULL AND scope_cwd <> ?3),
@@ -106,16 +113,19 @@ fn turn_files(
             Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?
         .collect::<Result<_, _>>()?;
+
     let saved = |kind: &str| {
         sides
             .iter()
             .find(|side| side.0 == kind && side.1.is_some() && side.2 != "dropped")
     };
+
     let (Some(_), Some(end)) = (saved("start"), saved("end")) else {
         return Err(checkpoint_unavailable(
             "a later turn did not save its files, so this cannot be restored safely",
         ));
     };
+
     let kept: i64 = conn.query_row(
         "SELECT COUNT(*) FROM checkpoint_files WHERE run_id = ?1",
         [run],

@@ -34,6 +34,7 @@ fn login_path() -> Option<String> {
             .stdin(Stdio::null())
             .stderr(Stdio::null())
             .output();
+
         let _ = sender.send(output);
     });
 
@@ -84,6 +85,7 @@ fn command(local: &LocalServer, log: &Path) -> Result<Command, String> {
         .append(true)
         .open(log)
         .map_err(|error| format!("cannot open {}: {error}", log.display()))?;
+
     let mut command = Command::new(&local.binary);
 
     command
@@ -149,9 +151,11 @@ fn log_tail(log: &Path) -> String {
 
 pub fn start(local: &LocalServer) -> Result<Spawned, String> {
     let log = server_log()?;
+
     let mut child = command(local, &log)?
         .spawn()
         .map_err(|error| format!("cannot start {}: {error}", local.binary.display()))?;
+
     let stdout = child.stdout.take().ok_or("server stdout is missing")?;
 
     match read_pair_url(stdout).recv_timeout(START_TIMEOUT) {

@@ -18,19 +18,24 @@ use crate::worktree::row::find_worktree;
 async fn failed_folder_admission_removes_the_just_created_worktree() {
     let world = world().await;
     let id = world.id;
+
     let project = world
         .ctx
         .store
         .read(move |conn| Ok(find_worktree(conn, id)?.unwrap().project_id))
         .await
         .unwrap();
+
     let chat = ConversationId::new_v7();
+
     let body: CreateConversation = serde_json::from_value(
         serde_json::json!({"conversation_id": chat, "project_id": project, "mode": "worktree"}),
     )
     .unwrap();
+
     let adapters = Adapters::new(vec![(Harness::Fake, FakeAdapter::new(Barriers::new()))]).unwrap();
     let runner = ScriptRunner::new(world.ctx.store.clone(), world._stop.subscribe());
+
     let context = CreateContext {
         store: &world.ctx.store,
         data_dir: world._dir.path(),
@@ -39,6 +44,7 @@ async fn failed_folder_admission_removes_the_just_created_worktree() {
         scripts: &runner,
         worktrees: &world.ctx,
     };
+
     let folder = crate::worktree::add::folder_for(&world.project, chat);
 
     world.ctx.barriers.arm(Point::AfterWorktreeAdd);
@@ -66,6 +72,7 @@ async fn failed_folder_admission_removes_the_just_created_worktree() {
         created.err().unwrap().code(),
         markhor_contract::reply::ErrorCode::GitBusy
     );
+
     assert!(!folder.exists());
     assert!(world.folder.exists());
 }

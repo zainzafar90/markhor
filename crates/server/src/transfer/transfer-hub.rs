@@ -18,6 +18,7 @@ pub fn spawn_drive(app: &Arc<App>, tid: TransferId) {
     let Some(guard) = app.transfers.claim(tid) else {
         return;
     };
+
     let app = app.clone();
 
     tokio::spawn(async move {
@@ -61,6 +62,7 @@ pub async fn start_transfer(
     endpoint_of(app, &request.target)?;
 
     let tid = request.transfer_id;
+
     let fresh = Transfer {
         transfer_id: tid,
         conversation_id: request.conversation_id,
@@ -74,6 +76,7 @@ pub async fn start_transfer(
         releasing: false,
         updated_at: String::new(),
     };
+
     let replayed = app
         .store
         .write(move |tx| match find_transfer(tx, tid)? {
@@ -120,6 +123,7 @@ pub async fn cancel_transfer(app: &Arc<App>, tid: TransferId) -> Result<Transfer
     app.store
         .write(move |tx| begin_release(tx, tid, "the move was cancelled"))
         .await?;
+
     spawn_drive(app, tid);
 
     read_view(app, tid, false).await

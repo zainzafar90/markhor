@@ -98,6 +98,7 @@ impl<'a> Prompt<'a> {
     async fn drive(&mut self) -> PromptResult {
         loop {
             let deadline = self.next_deadline();
+
             let step = tokio::select! {
                 changed = self.channels.interrupt.changed(), if self.interrupt_open => {
                     self.interrupt_open = changed.is_ok();
@@ -138,6 +139,7 @@ impl<'a> Prompt<'a> {
     pub(crate) async fn cancel(&mut self) {
         self.conn
             .notify("session/cancel", &json!({ "sessionId": self.session_id }));
+
         self.cancel_by = Some(Instant::now() + self.timeouts.cancel_grace);
         self.cancel_pending();
     }

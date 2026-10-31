@@ -58,6 +58,7 @@ pub async fn oversized<H: Send + Sync + 'static>(
 ) -> Result<Bounded, OpError> {
     let cancel = Arc::new(AtomicBool::new(false));
     let _stop = CancelOnDrop(cancel.clone());
+
     let work = async {
         let listed = match mode {
             Mode::Repo => match list_repo_bytes(root, within.and_then(Path::to_str)).await {
@@ -74,7 +75,9 @@ pub async fn oversized<H: Send + Sync + 'static>(
             },
             Mode::NoIndex => None,
         };
+
         let (root, within) = (root.to_path_buf(), within.map(Path::to_path_buf));
+
         let scanned = tokio::task::spawn_blocking(move || {
             let _hold = hold;
 
@@ -111,10 +114,12 @@ fn scan(
     cancel: &AtomicBool,
 ) -> Result<Vec<String>, Stop> {
     let scope = within.and_then(Path::to_str);
+
     let names = match listed {
         Some(paths) => paths,
         None => walk(root, within, cancel)?,
     };
+
     let mut skipped = Vec::new();
 
     for (seen, name) in names.iter().enumerate() {
@@ -127,6 +132,7 @@ fn scan(
         }
 
         let path = root.join(OsStr::from_bytes(name));
+
         let unsafe_to_read = std::fs::symlink_metadata(&path)
             .map_or(true, |meta| meta.is_file() && meta.len() > limits.cap);
 

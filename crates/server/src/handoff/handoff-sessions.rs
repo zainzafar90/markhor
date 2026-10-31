@@ -122,6 +122,7 @@ pub fn mark_stale(
            AND NOT (harness = ?3 AND acp_agent = ?4 AND account_id = ?5)
          RETURNING harness, acp_agent, account_id",
     )?;
+
     let rows = statement.query_map(
         params![
             chat.to_string(),
@@ -138,6 +139,7 @@ pub fn mark_stale(
             ))
         },
     )?;
+
     let mut marked = Vec::new();
 
     for row in rows {

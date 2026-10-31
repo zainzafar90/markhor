@@ -17,6 +17,7 @@ impl ChatCtx {
     pub async fn tool_detail_real(self: &Arc<Self>, key: &str) -> Result<ToolDetail, CoreError> {
         let (transport, token) = self.identity()?;
         let found = self.lock().live.blocks.get(key).cloned();
+
         let Some(Block {
             kind:
                 BlockKind::Tool {
@@ -33,9 +34,11 @@ impl ChatCtx {
         else {
             return Err(CoreError::invalid("no such tool call"));
         };
+
         let input = self
             .read_blob(&transport, &token, input_blob_id.as_ref(), input_preview)
             .await;
+
         let (output, truncated) = match &blob_id {
             Some(blob) => {
                 let text = self

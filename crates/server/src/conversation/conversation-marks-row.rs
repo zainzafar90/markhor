@@ -20,6 +20,7 @@ pub fn read_mark_columns(row: &Row, start: usize) -> rusqlite::Result<MarkColumn
 
 pub fn marks_from_columns(columns: MarkColumns) -> Result<ConversationMarks, OpError> {
     let (seen_seq, pinned, after_seq, until) = columns;
+
     let snooze = match (after_seq, until) {
         (Some(after_seq), until) => Some(Snooze {
             after_seq: to_u64(after_seq)?,
@@ -51,10 +52,12 @@ pub fn save_marks(
         .as_ref()
         .map(|snooze| to_i64(snooze.after_seq))
         .transpose()?;
+
     let until = marks
         .snooze
         .as_ref()
         .and_then(|snooze| snooze.until.clone());
+
     let changed = conn.execute(
         "UPDATE conversations SET seen_seq = ?2, pinned = ?3, snooze_after_seq = ?4,
             snooze_until = ?5

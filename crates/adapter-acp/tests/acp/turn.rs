@@ -22,6 +22,7 @@ async fn a_scripted_turn_streams_thinking_text_a_tool_a_plan_and_completes() {
         chunk("agent_message_chunk", "world"),
         { "update": { "sessionUpdate": "usage_update", "used": 900, "size": 200000 } },
     ] }));
+
     let (_adapter, mut handle) = start(&fake, fake.request("hi"));
     let events = run_to_end(&mut handle).await;
 
@@ -30,25 +31,32 @@ async fn a_scripted_turn_streams_thinking_text_a_tool_a_plan_and_completes() {
         AdapterEvent::SessionStarted { native_session_id, model }
             if native_session_id.0 == "agent-session-1" && model == "default"
     ));
+
     assert_eq!(events[1], AdapterEvent::ReasoningDelta("hmm".to_owned()));
     assert_eq!(text_of(&events), "Hello world");
+
     assert!(events.iter().any(|event| matches!(
         event,
         AdapterEvent::ToolCall { name, input, .. } if name == "Bash" && input == r#"{"command":"ls"}"#
     )));
+
     assert!(events.iter().any(|event| matches!(
         event,
         AdapterEvent::ToolResult { output, is_error: false, .. } if output == "a b"
     )));
+
     assert!(events.iter().any(|event| matches!(
         event,
         AdapterEvent::ToolCall { name, .. } if name == "TodoWrite"
     )));
+
     assert!(events.contains(&AdapterEvent::Context(ContextFill {
         used_tokens: 900,
         window_tokens: Some(200_000)
     })));
+
     assert_eq!(ended(&events), (TurnEndStatus::Completed, None));
+
     assert_eq!(
         fake.methods(),
         ["initialize", "session/new", "session/prompt"]
@@ -93,6 +101,7 @@ async fn an_error_answer_to_the_prompt_fails_the_turn_with_the_agents_words() {
     let fake = FakeAcp::new(
         json!({ "prompt": [{ "error": { "code": -32603, "message": "model overloaded" } }] }),
     );
+
     let (_adapter, mut handle) = start(&fake, fake.request("hi"));
     let (status, error) = ended(&run_to_end(&mut handle).await);
 
@@ -106,6 +115,7 @@ async fn an_update_kind_markhor_does_not_know_is_ignored_and_the_turn_still_comp
         { "update": { "sessionUpdate": "from_the_future", "x": 1 } },
         chunk("agent_message_chunk", "ok"),
     ] }));
+
     let (_adapter, mut handle) = start(&fake, fake.request("hi"));
     let events = run_to_end(&mut handle).await;
 

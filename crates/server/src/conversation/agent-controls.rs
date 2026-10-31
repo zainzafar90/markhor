@@ -80,6 +80,7 @@ pub fn check_controls(
 /* an argv value: no leading dash */
 pub fn valid_effort(effort: &str) -> Result<String, OpError> {
     let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || "_-".contains(c);
+
     let valid = !effort.is_empty()
         && effort.len() <= MAX_EFFORT_LEN
         && !effort.starts_with('-')

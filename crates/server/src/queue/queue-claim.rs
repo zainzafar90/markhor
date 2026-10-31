@@ -68,6 +68,7 @@ pub fn claim_next(
          WHERE q.conversation_id = ?1 AND {READY}
          ORDER BY q.queue_position LIMIT 1"
     );
+
     let next = conn
         .query_row(&sql, params![conversation_id.to_string()], |row| {
             Ok((
@@ -116,8 +117,10 @@ pub fn claim_next(
     }
 
     let controls = parse_controls(controls)?;
+
     let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
+
     let generated = unspent_id(conn, conversation_id, generated, reported.as_ref())?;
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
     let refusal = refusal.or_else(|| is_unbounded(cut.as_ref()).then_some(UNBOUNDED_FORK));

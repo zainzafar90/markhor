@@ -17,6 +17,7 @@ fn question_set() -> Vec<AgentQuestion> {
         label: label.to_owned(),
         description: String::new(),
     };
+
     let mut set = sample_questions();
 
     set.push(AgentQuestion {
@@ -57,6 +58,7 @@ async fn answers_that_break_the_question_rules_are_rejected() {
     let command = send_new(&client, conversation, "validate").await;
     let question_id = wait_question(&client, conversation).await;
     let q2 = || item("q2", &["src", "tests"], None);
+
     let cases = [
         (
             "unknown label",
@@ -110,6 +112,7 @@ async fn answers_that_break_the_question_rules_are_rejected() {
         question_status(&client, conversation).await,
         QuestionStatus::Pending
     );
+
     assert!(adapter.answers().is_empty());
 
     let valid = body(vec![item("q1", &[], Some("Bun test")), q2()]);

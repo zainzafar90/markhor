@@ -96,6 +96,7 @@ fn fields_markhor_cannot_show_are_unsupported() {
 #[test]
 fn answers_become_option_values() {
     let fields = form_fields("Setup", &sample()).unwrap();
+
     let answers = [
         item("db", &["Postgres"], None),
         item("langs", &["Rust", "TS"], None),
@@ -122,6 +123,7 @@ fn other_text_and_empty_answers() {
 #[test]
 fn answers_that_do_not_fit_are_errors() {
     let fields = form_fields("Setup", &sample()).unwrap();
+
     let wrong = [
         item("nope", &["Postgres"], None),
         item("db", &["MySQL"], None),

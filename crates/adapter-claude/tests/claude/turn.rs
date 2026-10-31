@@ -23,6 +23,7 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
         .collect();
 
     assert_eq!(text, "Hello there!");
+
     assert_eq!(
         events,
         vec![
@@ -92,7 +93,9 @@ async fn tool_turn_reports_calls_and_results() {
             },
         ]
     );
+
     assert_eq!(events[5], AdapterEvent::TextDelta("Two files.".into()));
+
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {
@@ -116,6 +119,7 @@ async fn a_usage_limit_error_result_fails_with_its_reason_and_old_style_reset() 
             error: Some("Claude usage limit reached. It resets at 2025-10-09T08:53:20Z.".into()),
         }
     );
+
     assert!(events.contains(&AdapterEvent::EndReason(EndReason::UsageLimit)));
 }
 
@@ -134,6 +138,7 @@ async fn session_id_mismatch_fails_before_any_output() {
 
     assert_eq!(events.len(), 1, "no events after the mismatch: {events:?}");
     assert_eq!(*status, TurnEndStatus::Failed);
+
     assert_eq!(
         error.as_deref(),
         Some(
@@ -180,6 +185,7 @@ async fn a_non_utf8_byte_in_one_line_does_not_end_the_turn() {
     let events = collect(&mut handle).await;
 
     assert!(events.contains(&AdapterEvent::TextDelta("Hello".into())));
+
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {

@@ -20,16 +20,19 @@ pub struct Window {
 pub fn window(conn: &Connection, chat: ConversationId) -> Result<Window, OpError> {
     let shown = shown_blocks();
     let chat = chat.to_string();
+
     let counted: i64 = conn.query_row(
         &format!("SELECT COUNT(*) FROM blocks WHERE {shown}"),
         params![chat, i64::MAX],
         |row| row.get(0),
     )?;
+
     let first_user: Option<i64> = conn.query_row(
         &format!("SELECT MIN(ordinal) FROM blocks WHERE {shown} AND kind = 'user_text'"),
         params![chat, i64::MAX],
         |row| row.get(0),
     )?;
+
     let from = match to_u64(counted)? > MAX_MOVED_BLOCKS {
         true => conn
             .query_row(
@@ -101,7 +104,9 @@ pub fn read_page(conn: &Connection, window: &Window, after: u64) -> Result<Block
          ORDER BY ordinal LIMIT ?6",
         shown_blocks()
     );
+
     let mut statement = conn.prepare_cached(&sql)?;
+
     let rows = statement.query_map(
         params![
             window.chat,
@@ -113,6 +118,7 @@ pub fn read_page(conn: &Connection, window: &Window, after: u64) -> Result<Block
         ],
         moved,
     )?;
+
     let mut blocks = Vec::new();
     let mut last = None;
     let mut bytes = 0;
@@ -150,10 +156,12 @@ mod tests {
     fn the_count_is_what_the_pages_serve_past_the_cap() {
         assert_eq!(kept_blocks(500, 0, Some(3)), 500);
         assert_eq!(kept_blocks(20_000, 11_000, Some(3)), MAX_MOVED_BLOCKS);
+
         assert_eq!(
             kept_blocks(20_000, 11_000, Some(12_000)),
             MAX_MOVED_BLOCKS - 1
         );
+
         assert_eq!(kept_blocks(20_000, 11_000, None), MAX_MOVED_BLOCKS - 1);
     }
 }

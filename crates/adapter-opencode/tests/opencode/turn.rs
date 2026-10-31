@@ -65,15 +65,19 @@ async fn turn_starts_a_protected_server_and_queues_the_prompt() {
     assert_eq!(args[0], "serve");
     assert_eq!(args[1..], ["--port", "0", "--hostname", "127.0.0.1"]);
     assert_eq!(env, json!({"set": true, "same": true, "client": "markhor"}));
+
     assert_eq!(
         created[0]["body"],
         json!({"location": {"directory": cwd}, "permissions": ask_rules()})
     );
+
     assert_eq!(prompts.len(), 1);
+
     assert_eq!(
         prompts[0]["body"],
         json!({"id": id, "text": "Say hello", "delivery": "queue"})
     );
+
     assert_eq!(prompts[0]["directory"], json!(cwd));
 }
 
@@ -96,16 +100,20 @@ async fn resume_uses_the_existing_session_and_sets_the_model() {
             model: "opencode/big".into(),
         }
     );
+
     assert!(fake.calls("POST", "/api/session").is_empty());
+
     assert_eq!(
         fake.calls("POST", "/api/session/ses_existing7/model")[0]["body"],
         json!({"model": {"providerID": "opencode", "id": "big"}})
     );
+
     assert_eq!(
         fake.calls("POST", "/api/session/ses_existing7/prompt")
             .len(),
         1
     );
+
     assert_eq!(text_of(&events), "Hello there!");
 }
 
@@ -142,7 +150,9 @@ async fn tool_parts_become_calls_and_results() {
             },
         ]
     );
+
     assert_eq!(text_of(&events), "Done.");
+
     assert!(matches!(
         ended(&events),
         AdapterEvent::Ended {
@@ -160,6 +170,7 @@ async fn error_event_fails_the_turn_and_keeps_the_provider_message() {
     let events = collect(&mut handle).await;
 
     assert_eq!(session_of(&events), "ses_fake1");
+
     assert!(matches!(
         ended(&events),
         AdapterEvent::Ended {

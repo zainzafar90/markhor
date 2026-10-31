@@ -114,6 +114,7 @@ fn list(data_dir: &Path) -> Result<String, String> {
 pub fn plan_add(args: &AcpAddArgs, path: Option<OsString>) -> Result<AcpAgentSpec, String> {
     let id = AcpAgentId::parse(&args.id).map_err(|error| error.to_string())?;
     let suggested = preset(id.as_str());
+
     let (label, command, fixed) = match (&args.command, suggested) {
         (Some(command), _) => (
             args.label.clone().unwrap_or_else(|| id.to_string()),

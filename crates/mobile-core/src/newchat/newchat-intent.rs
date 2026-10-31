@@ -46,11 +46,13 @@ impl Session {
             images_as_files: false,
             retry_of: None,
         };
+
         let files = input
             .attachments
             .iter()
             .map(|id| StoredFile::unnamed(id.to_string()))
             .collect();
+
         let mut item = StoredSend::new(
             facts.origin.clone(),
             facts.pairing_id.clone(),
@@ -59,6 +61,7 @@ impl Session {
             files,
         )
         .with_create(input.body(chat));
+
         let id = item.id();
 
         /* owned from the first write, so the worker cannot also create it */
@@ -80,6 +83,7 @@ impl Session {
         let (generation, pairing_id) = self.outbox.admission()?;
         let state = self.lock();
         let pairing = state.pairing.as_ref().ok_or(CoreError::Unpaired)?;
+
         let environment = state.environment_id.ok_or_else(|| CoreError::Offline {
             reason: "the server has not answered yet".to_owned(),
         })?;
@@ -102,7 +106,9 @@ impl Session {
         let Some(body) = record.create.clone() else {
             return Err(CreateFail::Stale);
         };
+
         let epoch = AtomicU64::new(0);
+
         let outcome = retry_while(
             || self.pinned_for(record, pairing_gen),
             |pinned: Pinned| {

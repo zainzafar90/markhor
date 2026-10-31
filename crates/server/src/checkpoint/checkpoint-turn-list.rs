@@ -57,18 +57,22 @@ fn read_raw(row: &Row<'_>) -> Result<Result<Raw, OpError>, rusqlite::Error> {
         row.get("start_reason")?,
         row.get::<_, Option<String>>("start_tree")?,
     );
+
     let end_status: Option<String> = row.get("end_status")?;
+
     let end = (
         end_status,
         row.get("end_reason")?,
         row.get::<_, Option<String>>("end_tree")?,
         row.get::<_, Option<bool>>("end_standin")?.unwrap_or(false),
     );
+
     let (run, start_head, end_head) = (
         row.get("run")?,
         row.get("start_head")?,
         row.get("end_head")?,
     );
+
     let counts = Counts {
         files: count(row, "end_files")?,
         added: count(row, "end_added")?,
@@ -76,6 +80,7 @@ fn read_raw(row: &Row<'_>) -> Result<Result<Raw, OpError>, rusqlite::Error> {
         end_skipped: count(row, "end_skipped")?,
         start_skipped: count(row, "start_skipped")?,
     };
+
     let prompt = row.get("prompt")?;
 
     Ok(side(start.0, start.1, start.2, false).and_then(|start| {
@@ -137,11 +142,13 @@ pub fn list_turns(
         let raw = row??;
         let run_id = RunId(parse_uuid(&raw.run)?);
         let end = raw.end.as_ref();
+
         let (state, reason) = turn_state(
             raw.start,
             end.map(|(side, _)| *side),
             running.contains(&run_id),
         );
+
         let counts = &raw.counts;
 
         turns.push(TurnSummary {

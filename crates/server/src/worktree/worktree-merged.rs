@@ -26,6 +26,7 @@ fn pr_covers_worktree(pr: &PrFacts, local_head: &str, base_branch: &str) -> bool
 /* base ancestor or pr merged this head */
 pub async fn is_merged(worktree: &Worktree) -> Result<bool, OpError> {
     let dir = Path::new(&worktree.path);
+
     let local = merged_into_base(
         dir,
         &worktree.branch,
@@ -45,7 +46,9 @@ async fn pr_merged(dir: &Path, worktree: &Worktree) -> Result<bool, OpError> {
     let Some(number) = worktree.pr_number else {
         return Ok(false);
     };
+
     let number = number.to_string();
+
     let args = [
         "pr",
         "view",
@@ -53,6 +56,7 @@ async fn pr_merged(dir: &Path, worktree: &Worktree) -> Result<bool, OpError> {
         "--json",
         "state,headRefOid,baseRefName",
     ];
+
     let output = run(Tool::Gh, dir, &args, READ_STEP).await?;
 
     if !output.success {
@@ -84,21 +88,25 @@ mod tests {
             "abc",
             "main"
         ));
+
         assert!(pr_covers_worktree(
             &pr("MERGED", "abc", "main"),
             "abc",
             "origin/main"
         ));
+
         assert!(!pr_covers_worktree(
             &pr("MERGED", "abc", "main"),
             "def",
             "main"
         ));
+
         assert!(!pr_covers_worktree(
             &pr("OPEN", "abc", "main"),
             "abc",
             "main"
         ));
+
         assert!(!pr_covers_worktree(
             &pr("MERGED", "abc", "dev"),
             "abc",

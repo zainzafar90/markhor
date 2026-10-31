@@ -49,20 +49,24 @@ impl Checkpoints {
         until: TurnUntil,
     ) -> Result<TurnDiffReply, OpError> {
         let running = self.running();
+
         let span = self
             .inner
             .store
             .read(move |conn| load_span(conn, chat, from, until, &running))
             .await?;
+
         let store = ProjectStore::new(&self.inner.root, span.project);
         let _store = self.store_lock(&store).read_owned().await;
         let deadline = Deadline::after(TURN_DIFF_BUDGET);
         let mut stop = self.stop_of(chat, &span, &store, deadline).await?;
         let live = stop.live.take();
+
         let env = live.as_ref().map_or_else(
             || GitEnv::bare(store.dir()),
             |live| GitEnv::bare(store.dir()).with_objects(live.objects()),
         );
+
         let summary = summarize(&env, &span.from_tree, &stop.tree, deadline).await?;
         let files = turn_files(&env, &span.from_tree, &stop.tree, &summary, deadline).await?;
         let additions = summary.changes.iter().map(|change| change.added).sum();
@@ -136,14 +140,17 @@ impl Checkpoints {
 
         let lock = self.chat_lock(chat);
         let _held = lock.lock().await;
+
         let made = {
             let store = store.clone();
 
             tokio::task::spawn_blocking(move || Scratch::create(&store, chat)).await
         };
+
         let scratch = made
             .map_err(|error| OpError::Persistence(format!("scratch setup failed: {error}")))?
             .map_err(|error| OpError::Persistence(format!("scratch setup failed: {error}")))?;
+
         let taken = capture_in(store, chat, Path::new(cwd), deadline, Some(&scratch))
             .await
             .map_err(capture_error)?;

@@ -82,6 +82,7 @@ pub fn parse_frame(event: &Value) -> Option<Frame> {
 fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
     let tool = || tool_id(&data.message, &data.id);
     let counted = || tokens(&data.tokens, data.cost.as_ref());
+
     let delta = |kind| BusEvent::Delta {
         message: data.message.clone(),
         kind,

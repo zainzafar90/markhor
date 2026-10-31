@@ -13,6 +13,7 @@ use crate::window::quit::request_quit;
 
 fn open_settings(app: &AppHandle) {
     let path = app.state::<Shell>().settings_path.clone();
+
     let opened = std::process::Command::new("/usr/bin/open")
         .arg("-t")
         .arg(&path)

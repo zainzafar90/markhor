@@ -67,6 +67,7 @@ pub fn build_card(chat: &ConversationSummary, facts: &CardFacts) -> InboxCard {
     let status = status_of(chat);
     let project_id = chat.project_id.map(|project| project.to_string());
     let steps = facts.steps.get(&id).copied().unwrap_or_default();
+
     let waiting = (status == CardStatus::NeedsYou)
         .then(|| waiting_since(chat, &id, facts))
         .flatten();

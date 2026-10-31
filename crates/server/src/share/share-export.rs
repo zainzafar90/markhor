@@ -47,11 +47,14 @@ pub fn compose(
     let turns = count_turns(&items);
     let full = render_markdown(&title, &items);
     let bytes = full.len() as u64;
+
     let shown_len = match request.preview {
         true => first_turns(&items, PREVIEW_TURNS).len(),
         false => items.len(),
     };
+
     let shown_turns = count_turns(&items[..shown_len]);
+
     let body = match request.format {
         ShareFormat::Markdown if shown_len == items.len() => ShareBody::Markdown { text: full },
         ShareFormat::Markdown => ShareBody::Markdown {

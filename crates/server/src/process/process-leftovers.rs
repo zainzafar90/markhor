@@ -32,6 +32,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let shared = store.read(|conn| shared_groups(conn)).await?;
     let terminals = store.read(|conn| terminal_groups(conn)).await?;
     let script_groups = groups_to_confirm(&scripts, &shared);
+
     let owned: Vec<Owned> = running
         .into_iter()
         .map(|owned| Owned {
@@ -85,10 +86,12 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
                 confirmed
                     .iter()
                     .try_for_each(|process| forget_warm(tx, process))?;
+
                 cleared.iter().try_for_each(|(group, marker)| {
                     forget_process(tx, *group, marker)?;
                     forget_group(tx, *group, marker)?;
                     forget_terminal(tx, *group, marker)?;
+
                     forget_shared(tx, *group, marker)
                 })
             })

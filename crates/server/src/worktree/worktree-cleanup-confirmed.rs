@@ -28,6 +28,7 @@ pub(super) async fn run_confirmed(
         kept: Vec::new(),
         skipped: Vec::new(),
     };
+
     let mut seen = HashSet::new();
 
     for id in ids {
@@ -81,10 +82,12 @@ async fn inspect_confirmed(
     dry_run: bool,
 ) -> Result<Decision, OpError> {
     let found = find_for_removal(ctx, id).await?;
+
     let _folder = ctx
         .folders
         .acquire_or_busy(&found.worktree.path, Duration::ZERO)
         .await?;
+
     let record = find_for_removal(ctx, id).await?.worktree;
 
     if project.is_some_and(|project| project != record.project_id) {
@@ -98,6 +101,7 @@ async fn inspect_confirmed(
     }
 
     let settings = ctx.store.read(|conn| load_rules(conn)).await?;
+
     let Some(reason) = reason_for(&record, &settings).await? else {
         return Ok(Decision::Skipped(
             "Worktree no longer qualifies for cleanup",
@@ -116,6 +120,7 @@ async fn inspect_confirmed(
         CleanupReason::Merged => Rules::Automatic,
         CleanupReason::Idle => Rules::Idle,
     };
+
     let outcome = if dry_run {
         let reasons = keep_reasons(ctx, &record, rules).await?;
 

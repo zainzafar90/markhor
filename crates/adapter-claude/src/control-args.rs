@@ -103,6 +103,7 @@ mod tests {
             validate_controls(&flag),
             Err(AdapterError::InvalidRequest(_))
         ));
+
         assert!(validate_controls(&empty).is_err());
         assert!(validate_controls(&level).is_ok());
     }

@@ -34,12 +34,15 @@ impl Rpc {
         let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             return Err("agent pipes unavailable".to_owned());
         };
+
         let mut lines = BufReader::new(stdout).lines();
 
         send(&mut stdin, &initialize_line()).await?;
+
         response(&mut lines, INITIALIZE_ID)
             .await?
             .map_err(|error| format!("codex initialize failed: {error}"))?;
+
         send(&mut stdin, &initialized_line()).await?;
 
         Ok(Self {
@@ -54,6 +57,7 @@ impl Rpc {
 
         self.next_id += 1;
         send(&mut self.stdin, &request_line(id, method, params)).await?;
+
         response(&mut self.lines, id)
             .await?
             .map_err(|error| format!("codex {method} failed: {error}"))
@@ -73,22 +77,28 @@ where
     Fut: Future<Output = Result<T, String>> + Send + 'static,
 {
     let failed = |reason: &str| probe_answer(Err(ProbeError::Failed(reason.to_owned())));
+
     let Some(cwd) = cwd.to_str() else {
         return failed("probe folder is not UTF-8");
     };
+
     let Ok(runtime) = tokio::runtime::Handle::try_current() else {
         return failed("no tokio runtime");
     };
+
     let account = TurnSpawn {
         config_dir: config_dir.map(Path::to_path_buf),
         ..TurnSpawn::default()
     };
+
     let spawned = resolve_binary(binary, std::env::var_os("PATH"))
         .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &account));
+
     let (child, group, _) = match spawned {
         Ok(spawned) => spawned,
         Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
     };
+
     let (reply, receiver) = oneshot::channel();
 
     runtime.spawn(run_probe(child, group, work, reply));
@@ -116,6 +126,7 @@ async fn run_probe<T, F, Fut>(
 
         work(rpc).await
     };
+
     let answer = match timeout(PROBE_LIMIT, exchange).await {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(reason)) => Err(ProbeError::Failed(reason)),
@@ -139,6 +150,7 @@ async fn run_probe<T, F, Fut>(
 
 pub async fn read_limits(mut rpc: Rpc) -> Result<ObservedLimits, String> {
     let account = rpc.call("account/read", json!({})).await?;
+
     let read = rpc
         .call(
             "account/rateLimits/read",

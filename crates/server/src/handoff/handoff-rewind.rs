@@ -61,12 +61,15 @@ pub fn agent_of_run(
             },
         )
         .optional()?;
+
     let Some((harness, acp, account, receipt_harness, model)) = found else {
         return Err(OpError::Persistence(format!(
             "run {run} has no dispatch record"
         )));
     };
+
     let harness = harness.unwrap_or(receipt_harness);
+
     let acp = acp.or_else(|| {
         (harness == "acp")
             .then(|| {
@@ -118,6 +121,7 @@ pub fn back_to(
     let Some(previous) = previous else {
         return Ok(Back::Stay);
     };
+
     let current = read_agent(conn, chat)?;
     let turn = agent_of_run(conn, previous.run_id, &current)?;
 

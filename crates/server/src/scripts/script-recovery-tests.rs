@@ -25,6 +25,7 @@ async fn marking_a_crashed_run_unknown_keeps_unresolved_process_ownership_for_la
                 ScriptTrigger::Manual,
                 "now",
             )?;
+
             record_group(tx, id, 34567, "original start marker")?;
             mark_unknown(tx)?;
 
@@ -58,7 +59,9 @@ async fn uncertain_cleanup_keeps_process_ownership_even_when_the_run_is_terminal
                 ScriptTrigger::Manual,
                 "now",
             )?;
+
             record_group(tx, id, 34567, "original start marker")?;
+
             finish_run(
                 tx,
                 id,

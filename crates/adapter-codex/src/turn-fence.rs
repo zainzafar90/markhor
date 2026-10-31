@@ -49,12 +49,16 @@ mod tests {
             gate(None, Some("t2"), "item/agentMessage/delta", &item),
             Gate::Pass
         );
+
         assert_eq!(gate(None, Some("t2"), "turn/completed", &ended), Gate::Drop);
+
         assert_eq!(
             gate(None, None, "item/agentMessage/delta", &item),
             Gate::Hold
         );
+
         assert_eq!(gate(None, None, "turn/started", &ended), Gate::Pass);
+
         assert_eq!(
             gate(
                 Some("a"),
@@ -65,6 +69,7 @@ mod tests {
             Gate::Pass,
             "another thread is the normalizer's to note"
         );
+
         assert_eq!(
             gate(None, Some("t2"), "account/rateLimits/updated", &limits),
             Gate::Pass

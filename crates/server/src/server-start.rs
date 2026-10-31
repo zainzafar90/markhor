@@ -41,13 +41,17 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
+
     let attachments = AttachmentDir::open(&config.data_dir)
         .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
+
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
     let scheduler = Arc::new(Notify::new());
     let folder_locks = FolderLocks::new(scheduler.clone());
+
     let checkpoints = Checkpoints::open(&config.data_dir, store.clone(), folder_locks.clone())
         .map_err(|error| StartError::DataDir(format!("checkpoints: {error}")))?;
+
     let recovered = checkpoints.recover(&config.barriers).await?;
 
     config.adapters.attach_store(store.clone())?;
@@ -58,6 +62,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     listen_notes(&store, &adapters);
 
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
+
     let agent_cli = AgentCli::new(
         config.agent_cli.clone(),
         store.clone(),
@@ -65,25 +70,31 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
+
     agent_cli.note_cut(&boot).await?;
     let accounts = Accounts::new(&store, &config.data_dir, &config.agent_cli, &warm);
+
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
+
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let file_edits = load_file_edits(&config.data_dir)?;
     let local_only = !config.terminal.public_bind;
+
     let previews = crate::server_start_background::start_previews(
         local_only,
         config.bind,
         &config.data_dir,
         shutdown_rx.clone(),
     );
+
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
     let mcp = McpSessions::default();
+
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -146,10 +157,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             barriers: config.barriers.clone(),
         },
     });
+
     crate::worktree::move_recover::recover_pending(&app.worktrees).await?;
 
     let schedule_loop = spawn_background(&app, shutdown_rx.clone());
     let listeners = listen(app.clone(), listen_settings, shutdown_rx.clone()).await?;
+
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -165,6 +178,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         checkpoints,
         mcp,
     });
+
     let workers = spawn_workers(
         dispatcher,
         app.worktrees.clone(),

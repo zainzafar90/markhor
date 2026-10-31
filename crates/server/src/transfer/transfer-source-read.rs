@@ -61,7 +61,9 @@ pub fn read_chat(
         )
         .optional()?
         .ok_or_else(|| OpError::not_found("conversation not found"))?;
+
     let stored = stored_settings(conn, chat)?;
+
     let turns: i64 = conn.query_row(
         &format!(
             "SELECT COUNT(*) FROM blocks WHERE {} AND kind = 'user_text'",

@@ -73,6 +73,7 @@ mod tests {
     #[test]
     fn every_kind_of_text_is_redacted_and_the_values_counted() {
         let secret = "sk-ant-api03-abcdefghijklmnopqrstuvwx";
+
         let items = vec![
             ShareItem::User {
                 time: None,
@@ -94,6 +95,7 @@ mod tests {
                 text: format!("see /Users/zain/x {secret}"),
             },
         ];
+
         let (found, hidden) = redact_items(items, "/Users/zain");
         let text = format!("{found:?}");
 

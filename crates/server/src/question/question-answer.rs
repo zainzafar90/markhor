@@ -38,6 +38,7 @@ pub async fn answer_question(
     let settlement = Arc::new(Settlement::default());
     let owned = settlement.clone();
     let runs = active_runs.clone();
+
     let resolution = store
         .write_then(
             move |tx| resolve(tx, meta, question_id, &body),
@@ -61,6 +62,7 @@ pub async fn answer_question(
             },
         )
         .await?;
+
     let status = match resolution {
         Resolution::Replayed(status) => status,
         Resolution::Answered(scope, status) => {
@@ -84,8 +86,10 @@ fn resolve(
     let Some((questions, stored, stored_answers)) = read_question(conn, question_id)? else {
         return Err(OpError::not_found("question not found"));
     };
+
     let status = validated_status(&questions, body)?;
     let at = now(conn)?;
+
     let won = conn
         .query_row(
             &format!(
@@ -126,6 +130,7 @@ fn read_question(
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
+
     let Some((questions, status, answers)) = raw else {
         return Ok(None);
     };

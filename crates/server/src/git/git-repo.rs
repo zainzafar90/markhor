@@ -108,6 +108,7 @@ pub async fn uncommitted(dir: &Path) -> Result<u32, ToolError> {
 /* not on upstream, else not on base */
 pub async fn unpushed(dir: &Path, branch: &str, base_branch: &str) -> Result<u32, ToolError> {
     let upstream = format!("{branch}@{{upstream}}");
+
     let tracked = run(
         Tool::Git,
         dir,
@@ -120,11 +121,13 @@ pub async fn unpushed(dir: &Path, branch: &str, base_branch: &str) -> Result<u32
         READ_STEP,
     )
     .await?;
+
     let against = if tracked.success {
         tracked.stdout.trim().to_owned()
     } else {
         base_branch.to_owned()
     };
+
     let text = git(
         dir,
         &["rev-list", "--count", &format!("{against}..{branch}")],
@@ -166,6 +169,7 @@ pub async fn merged_into_base(
 
 pub async fn branch_exists(dir: &Path, branch: &str) -> Result<bool, ToolError> {
     let reference = format!("refs/heads/{branch}");
+
     let output = run(
         Tool::Git,
         dir,

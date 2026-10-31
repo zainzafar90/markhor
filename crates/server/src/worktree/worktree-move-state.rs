@@ -59,15 +59,19 @@ pub fn finish(
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
+
     let Some((id, previous_cwd, cwd)) = pending else {
         return Err(OpError::invalid(
             "the folder move has no completed transfer",
         ));
     };
+
     let id = markhor_contract::ids::WorktreeId(crate::command::receipt::parse_uuid(&id)?);
+
     let Some(worktree) = find_worktree(conn, id)? else {
         return Err(OpError::not_found("the moving worktree is missing"));
     };
+
     let current: String = conn.query_row(
         "SELECT cwd FROM conversations WHERE conversation_id = ?1",
         params![chat.to_string()],

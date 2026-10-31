@@ -25,11 +25,13 @@ async fn a_v28_server_gains_the_rewind_tables_and_keeps_its_chats() {
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let conn = database(dir.path());
+
     let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
+
     let tables: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM sqlite_schema WHERE name IN
@@ -38,6 +40,7 @@ async fn a_v28_server_gains_the_rewind_tables_and_keeps_its_chats() {
             |row| row.get(0),
         )
         .unwrap();
+
     let columns: i64 = conn
         .query_row(
             "SELECT (SELECT COUNT(*) FROM pragma_table_info('blocks') WHERE name = 'rewind_id')
@@ -46,6 +49,7 @@ async fn a_v28_server_gains_the_rewind_tables_and_keeps_its_chats() {
             |row| row.get(0),
         )
         .unwrap();
+
     let hidden: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM blocks WHERE rewind_id IS NOT NULL",
@@ -58,6 +62,7 @@ async fn a_v28_server_gains_the_rewind_tables_and_keeps_its_chats() {
         (version, tables, columns, hidden),
         (SCHEMA_VERSION, 4, 2, 0)
     );
+
     wait_status(&server.client(), chat, command, CommandStatus::Completed).await;
     server.stop();
 }

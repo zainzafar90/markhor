@@ -49,12 +49,15 @@ pub fn carry(
 ) -> Result<Carried, OpError> {
     let support = agent_controls(target.harness);
     let plan_lost = from.plan == PlanMode::On && !support.plan;
+
     let wanted = if plan_lost {
         PermissionMode::Ask
     } else {
         from.permission_mode
     };
+
     let mode = step_down(wanted, support.modes).ok_or_else(|| refusal(target, support.modes))?;
+
     let note = if plan_lost {
         Some(format!(
             "{} (no plan mode on {})",
@@ -71,6 +74,7 @@ pub fn carry(
     } else {
         None
     };
+
     let kept = if agent_changes {
         DEFAULT_EFFORT
     } else {

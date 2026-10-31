@@ -21,6 +21,7 @@ pub fn record_approval(
     let approval_id = ApprovalId::new_v7();
     let (summary, _) = preview(&summary);
     let summary = summary.to_owned();
+
     let inserted = conn.execute(
         "INSERT INTO approvals (approval_id, conversation_id, command_id, run_id, native_id,
              tool_name, summary, status, requested_at)

@@ -63,7 +63,9 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
         ),
         ("content-type", "text/html"),
     ]);
+
     let policy = frame_policy(Some("http://100.64.0.9:7420")).unwrap();
+
     let sent = response_headers(
         &upstream,
         &Returning {
@@ -73,6 +75,7 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
             upgrade: false,
         },
     );
+
     let policies: Vec<&str> = sent
         .get_all("content-security-policy")
         .iter()
@@ -80,6 +83,7 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
         .collect();
 
     assert!(sent.get("x-frame-options").is_none());
+
     assert_eq!(
         policies,
         [
@@ -87,6 +91,7 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
             "frame-ancestors http://100.64.0.9:7420"
         ]
     );
+
     assert_eq!(text(&sent, "content-type").as_deref(), Some("text/html"));
 }
 
@@ -96,7 +101,9 @@ fn every_page_is_denied_capture_whatever_the_dev_server_says() {
         ("permissions-policy", "geolocation=(), microphone=*"),
         ("feature-policy", "geolocation 'none'"),
     ]);
+
     let policy = frame_policy(None).unwrap();
+
     let sent = response_headers(
         &upstream,
         &Returning {
@@ -106,6 +113,7 @@ fn every_page_is_denied_capture_whatever_the_dev_server_says() {
             upgrade: false,
         },
     );
+
     let policies: Vec<&str> = sent
         .get_all("permissions-policy")
         .iter()
@@ -116,6 +124,7 @@ fn every_page_is_denied_capture_whatever_the_dev_server_says() {
         policies,
         ["geolocation=(), camera=(), microphone=(), display-capture=()"]
     );
+
     assert_eq!(
         text(&sent, "feature-policy").as_deref(),
         Some("geolocation 'none'")
@@ -136,7 +145,9 @@ fn upstream_cookies_named_for_markhor_are_dropped_and_others_pass() {
         ("set-cookie", "__markhor_pv_41233=forged; Path=/"),
         ("set-cookie", "session=abc; Path=/; HttpOnly"),
     ]);
+
     let policy = frame_policy(None).unwrap();
+
     let sent = response_headers(
         &upstream,
         &Returning {
@@ -146,6 +157,7 @@ fn upstream_cookies_named_for_markhor_are_dropped_and_others_pass() {
             upgrade: false,
         },
     );
+
     let cookies: Vec<&str> = sent
         .get_all("set-cookie")
         .iter()
@@ -162,7 +174,9 @@ fn a_switching_protocols_reply_keeps_its_upgrade_headers() {
         ("upgrade", "websocket"),
         ("sec-websocket-accept", "x"),
     ]);
+
     let policy = frame_policy(None).unwrap();
+
     let sent = response_headers(
         &upstream,
         &Returning {

@@ -63,7 +63,9 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
     else {
         return Ok(None);
     };
+
     let (request_title, request_cwd, title, cwd, default_model) = texts;
+
     let mode = if folder {
         ConversationMode::Worktree
     } else {
@@ -103,6 +105,7 @@ pub fn replay(
     let Some(existing) = find_existing(conn, body.conversation_id)? else {
         return Ok(None);
     };
+
     let (created_harness, created_acp): (String, Option<String>) = conn.query_row(
         "SELECT json_extract(envelope, '$.data.harness'),
                 json_extract(envelope, '$.data.acp_agent') FROM journal
@@ -110,7 +113,9 @@ pub fn replay(
         [body.conversation_id.to_string()],
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
+
     let created_harness = parse_harness(&created_harness)?;
+
     let same = existing.request_title == body.title
         && existing.request_cwd == body.cwd
         && created_harness == body.harness.unwrap_or(harness)

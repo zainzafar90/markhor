@@ -110,6 +110,7 @@ fn load_end(
             "Changes not saved for this turn: the turn never finished",
         ));
     };
+
     let (tree, head, stands_in) = tree_of(end, "end")?;
 
     Ok(SpanEnd::Tree {
@@ -131,7 +132,9 @@ fn skips(
         to.unwrap_or(from).to_string(),
         to.is_some(),
     );
+
     let args = params![chat, start, ends, has_end];
+
     let wanted = "conversation_id = ?1 AND ((run_id = ?2 AND kind = 'start')
                   OR (?4 AND run_id = ?3 AND kind = 'end'))";
     let total: i64 = conn.query_row(
@@ -139,9 +142,11 @@ fn skips(
         args,
         |row| row.get(0),
     )?;
+
     let mut list = conn.prepare_cached(&format!(
         "SELECT DISTINCT path FROM checkpoint_skips WHERE {wanted} ORDER BY path LIMIT {SKIP_PATHS_KEPT}"
     ))?;
+
     let paths = list
         .query_map(args, |row| row.get(0))?
         .collect::<Result<_, _>>()?;
@@ -157,15 +162,19 @@ pub fn load_span(
     running: &HashSet<RunId>,
 ) -> Result<Span, OpError> {
     let chat_text = chat.to_string();
+
     let start = stored(conn, &chat_text, from, "start")?
         .ok_or_else(|| OpError::not_found("no checkpoint for that turn"))?;
+
     let start_id = start.id;
     let (from_tree, from_head, _) = tree_of(start, "start")?;
     let to = end_run(from, until);
+
     let end = match to {
         Some(run) => load_end(conn, &chat_text, start_id, run, running)?,
         None => SpanEnd::Now,
     };
+
     let (skipped, skipped_total) = skips(conn, &chat_text, from, to)?;
 
     Ok(Span {

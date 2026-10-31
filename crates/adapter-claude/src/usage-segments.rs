@@ -4,10 +4,12 @@ use markhor_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness}
 pub fn joined(earlier: Usage, later: Usage) -> Usage {
     let complete = earlier.completeness == UsageCompleteness::Complete
         && later.completeness == UsageCompleteness::Complete;
+
     let completeness = match complete {
         true => UsageCompleteness::Complete,
         false => UsageCompleteness::ChildrenUnknown,
     };
+
     let mut models: Vec<ModelUsage> = later
         .models
         .into_iter()
@@ -21,6 +23,7 @@ pub fn joined(earlier: Usage, later: Usage) -> Usage {
             },
         )
         .collect();
+
     let only_earlier: Vec<ModelUsage> = earlier
         .models
         .iter()
@@ -80,6 +83,7 @@ mod tests {
             session: Some(counts(60, 20)),
             ..usage(Some(counts(3, 1)), vec![("opus", 3), ("haiku", 2)])
         };
+
         let both = joined(earlier, usage(Some(counts(40, 20)), vec![("opus", 40)]));
 
         assert_eq!(both.run, Some(counts(43, 21)));

@@ -64,6 +64,7 @@ fn unreconciled_runs(conn: &Connection, meta: EnvironmentMeta) -> Result<Vec<Run
              SELECT 1 FROM receipts r WHERE r.command_id = c.command_id AND r.kind = 'steer')))
          ORDER BY c.queue_position",
     )?;
+
     let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
     let mut scopes = Vec::new();
 
@@ -111,9 +112,11 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
     let Some((harness, cwd, prompt, session, dispatched_at, resume, account, started)) = row else {
         return Ok(Loaded::NoDispatch);
     };
+
     let Some(session) = session else {
         return Ok(Loaded::SessionUnknown);
     };
+
     let config_dir = config_dir(conn, stored_account(account)?)?;
 
     /* a missing folder reads as no history, which would prove never started */
@@ -147,10 +150,12 @@ fn steers_of_run(conn: &Connection, scope: &RunScope) -> Result<Vec<CommandId>, 
            AND (q.steer_run_id IS NOT NULL OR r.kind = 'steer')
          ORDER BY r.seq",
     )?;
+
     let rows = statement.query_map(
         params![scope.run_id.to_string(), scope.command_id.to_string()],
         |row| row.get::<_, String>(0),
     )?;
+
     let mut steers = Vec::new();
 
     for row in rows {

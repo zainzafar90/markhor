@@ -47,11 +47,14 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
             "The folder is on a detached HEAD; check out a branch first",
         ));
     };
+
     let url = match remote_url(cwd, &branch).await? {
         Ok(url) => url,
         Err(message) => return Ok(refused(RefusalReason::NoRemote, &message)),
     };
+
     let head_commit = commit_of(cwd, "HEAD").await?;
+
     let (patch_bytes, uncommitted_files) =
         match build_patch(cwd, request.scratch, request.patch_out).await? {
             Patch::Built { bytes, files } => (bytes, files),
@@ -62,6 +65,7 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
                 ));
             }
         };
+
     let base = request.base.unwrap_or_else(|| Base {
         branch: branch.clone(),
         commit: head_commit.clone(),
@@ -91,6 +95,7 @@ async fn remote_url(cwd: &Path, branch: &str) -> Result<Result<String, String>, 
         Err(OpError::Rejected { message, .. }) => return Ok(Err(message)),
         Err(other) => return Err(other),
     };
+
     let url = git(cwd, &["remote", "get-url", &name]).await?;
 
     Ok(Ok(shareable_url(&url)))
@@ -120,6 +125,7 @@ mod tests {
             shareable_url("https://u:p@host.io/a/b.git?access_token=abc#frag"),
             "https://host.io/a/b.git"
         );
+
         assert_eq!(shareable_url("git@host.io:a/b.git"), "git@host.io:a/b.git");
         assert_eq!(shareable_url("/srv/repos/a?b"), "/srv/repos/a?b");
     }

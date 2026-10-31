@@ -30,26 +30,32 @@ mod tests {
         let path = |rest: &str| format!("/transfers/{ID}/{rest}");
 
         assert_eq!(step_body_limit(&Method::GET, &path("target/status")), None);
+
         assert_eq!(
             step_body_limit(&Method::GET, &path("source-file/patch")),
             None
         );
+
         assert_eq!(
             step_body_limit(&Method::PUT, &path("target-file/patch")),
             Some(FILE_CHUNK_BYTES as usize)
         );
+
         assert_eq!(
             step_body_limit(&Method::POST, &path("target/begin")),
             Some(TRANSFER_JSON_BYTES)
         );
+
         assert_eq!(
             step_body_limit(&Method::POST, &path("target/blocks")),
             Some(TRANSFER_JSON_BYTES)
         );
+
         assert_eq!(
             step_body_limit(&Method::POST, &path(&format!("source/{ID}/lock"))),
             Some(DEFAULT_BODY_BYTES)
         );
+
         assert_eq!(
             step_body_limit(&Method::POST, "/transfers/target-plan"),
             Some(DEFAULT_BODY_BYTES)

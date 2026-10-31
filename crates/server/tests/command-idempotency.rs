@@ -40,6 +40,7 @@ async fn same_id_same_body_replays_and_different_text_conflicts() {
     let conflict = send(&client, conversation, command, "hello!").await;
 
     assert_eq!(conflict.status, 409);
+
     assert_eq!(
         conflict.json::<ErrorReply>().error,
         markhor_contract::reply::ErrorCode::CommandIdConflict
@@ -64,6 +65,7 @@ async fn lost_reply_retry_proves_the_first_attempt_committed() {
     let mut events = SseStream::open(&client, &format!("/v1/events?after={start}"), None).await;
     let command = CommandId::new_v7();
     let path = format!("/v1/conversations/{conversation}/commands");
+
     let raw = client.raw_request(
         "POST",
         &path,
@@ -92,10 +94,12 @@ async fn lost_reply_retry_proves_the_first_attempt_committed() {
     assert_eq!(retry.receipt.seq, accepted[0].seq);
 
     wait_status(&client, conversation, command, CommandStatus::Completed).await;
+
     assert_eq!(
         for_command(&journal(&client).await, "command.accepted", command),
         1
     );
+
     assert_eq!(adapter.starts().len(), 1);
 }
 
@@ -108,6 +112,7 @@ async fn conversation_create_is_idempotent_by_id() {
     let body = json!({ "conversation_id": id, "title": "Plan" });
     let first = client.post("/v1/conversations", &body).await;
     let again = client.post("/v1/conversations", &body).await;
+
     let changed = client
         .post(
             "/v1/conversations",
@@ -141,6 +146,7 @@ async fn rejected_commands_store_nothing() {
     let path = format!("/v1/conversations/{conversation}/commands");
     let mut steer = queue_next(CommandId::new_v7(), "steer it");
     let mut foreign = queue_next(CommandId::new_v7(), "x");
+
     let interrupt = json!({
         "command_id": CommandId::new_v7(),
         "kind": "interrupt",

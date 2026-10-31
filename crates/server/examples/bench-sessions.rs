@@ -40,6 +40,7 @@ struct Args {
 fn adapters(fixture: &Fixture) -> Result<Adapters, String> {
     let claude =
         ClaudeAdapter::new(None, Timeouts::default()).with_config_root(fixture.claude_root.clone());
+
     let codex = CodexAdapter::from_env().with_codex_home(fixture.codex_root.clone());
 
     Adapters::new(vec![
@@ -89,6 +90,7 @@ async fn run(args: Args) -> Result<serde_json::Value, String> {
     let fixture = write_fixture(&dir, args.sessions, args.big_mb)?;
     let seed_ms = seeded.elapsed().as_millis();
     let barriers = Barriers::new();
+
     let config = ServerConfig {
         bind: "127.0.0.1:0"
             .parse()
@@ -103,19 +105,25 @@ async fn run(args: Args) -> Result<serde_json::Value, String> {
         terminal: TerminalConfig::from_process(false),
         agent_cli: markhor_server::AgentCliConfig::from_process(),
     };
+
     let server = start_server(config)
         .await
         .map_err(|error| format!("start: {error}"))?;
+
     let (addr, token) = (server.addr, server.token().to_owned());
     let project = open(addr, &token, &fixture.project).await?;
     let empty = open(addr, &token, &fixture.elsewhere).await?;
     let list = |id: &str, harness: &str| format!("/v1/projects/{id}/sessions?harness={harness}");
+
     let (claude, claude_rows) =
         timed_list(addr, &token, &list(&project, "claude"), args.runs).await?;
+
     let (codex, codex_rows) = timed_list(addr, &token, &list(&project, "codex"), args.runs).await?;
     let (codex_none, _) = timed_list(addr, &token, &list(&empty, "codex"), args.runs).await?;
+
     let body = serde_json::json!({ "conversation_id": uuid::Uuid::now_v7(), "harness": "claude",
                                    "native_session_id": fixture.big_id });
+
     let sampler = RssSampler::start();
     let started = Instant::now();
     let path = format!("/v1/projects/{project}/sessions/import");

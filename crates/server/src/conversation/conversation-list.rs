@@ -57,12 +57,15 @@ pub async fn list_conversations(
     store
         .read(move |conn| {
             let mut asks = pending_asks(conn)?;
+
             let mut outcomes = if with_outcome {
                 last_outcomes(conn, archived)?
             } else {
                 HashMap::new()
             };
+
             let mut statement = conn.prepare_cached(&list_sql())?;
+
             let rows = statement.query_map([archived], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -89,6 +92,7 @@ pub async fn list_conversations(
                     ),
                 ))
             })?;
+
             let mut conversations = Vec::new();
 
             for row in rows {
@@ -103,12 +107,15 @@ pub async fn list_conversations(
                     [mode, plan, effort],
                     (output_seq, marks, started_by, acp_agent, pending, account, chat_move),
                 ) = row?;
+
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
                 let ask = asks.remove(&id);
+
                 let attention = attention_for(
                     attention_kind(status, status_columns.approval, status_columns.question),
                     ask.as_ref(),
                 );
+
                 let ask = ask.filter(|_| {
                     with_outcome
                         && matches!(

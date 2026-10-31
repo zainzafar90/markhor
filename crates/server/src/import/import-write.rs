@@ -27,6 +27,7 @@ pub fn write_import(
 ) -> Result<(), OpError> {
     let project = live_project(conn, project_id)?;
     let at = now(conn)?;
+
     let create = CreateConversation {
         conversation_id: body.conversation_id,
         title: None,
@@ -40,6 +41,7 @@ pub fn write_import(
         reuse_worktree: None,
         branch: None,
     };
+
     let stored = Stored {
         title: tail.title.clone(),
         cwd: project.path,
@@ -64,6 +66,7 @@ pub fn write_import(
     };
 
     record_import(conn, body.conversation_id, &imported, &at)?;
+
     append(
         conn,
         meta,
@@ -79,6 +82,7 @@ pub fn write_import(
         };
 
         insert_imported_block(conn, body.conversation_id, &block)?;
+
         append(
             conn,
             meta,
@@ -141,6 +145,7 @@ pub fn insert_imported_block(
         ImportedRole::User => "user_text",
         ImportedRole::Assistant => "assistant_text",
     };
+
     let row = BlockRow {
         block_id: block.block_id.0.clone(),
         kind,

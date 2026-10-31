@@ -23,6 +23,7 @@ pub fn allowed_origins(dev: &[String], peer: &[String]) -> Result<Vec<HeaderValu
     let dev = dev
         .iter()
         .map(|origin| parse_origin("--dev-origin", origin));
+
     let peer = peer
         .iter()
         .map(|origin| parse_origin("--peer-origin", origin));
@@ -37,12 +38,15 @@ pub fn parse_origin(flag: &str, origin: &str) -> Result<HeaderValue, String> {
             "{flag} {origin} must be http(s)://host[:port]: lowercase, no path, no default port"
         )
     };
+
     let (scheme, rest) = origin.split_once("://").ok_or_else(invalid)?;
+
     let default_port = match scheme {
         "http" => "80",
         "https" => "443",
         _ => return Err(invalid()),
     };
+
     let (host, port) = split_host_port(rest).ok_or_else(invalid)?;
 
     if !is_valid_host(host) {
@@ -64,6 +68,7 @@ fn split_host_port(rest: &str) -> Option<(&str, Option<&str>)> {
     } else {
         rest.find(':').unwrap_or(rest.len())
     };
+
     let (host, after) = rest.split_at(host_end);
 
     match after {

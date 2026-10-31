@@ -66,6 +66,7 @@ pub async fn read_login(dir: &Path) -> Result<String, PrFailure> {
 
 pub async fn read_rows(scope: Scope<'_>, limit: usize) -> Result<Vec<Value>, PrFailure> {
     let limit_text = limit.to_string();
+
     let args = [
         "pr",
         "list",
@@ -78,6 +79,7 @@ pub async fn read_rows(scope: Scope<'_>, limit: usize) -> Result<Vec<Value>, PrF
         "--repo",
         scope.repo,
     ];
+
     let text = read_text(scope.dir, &args, JSON_CAP).await?;
 
     serde_json::from_str(&text).map_err(|error| unreadable("pr list", error))
@@ -91,9 +93,11 @@ pub fn page_of(
 ) -> Result<(Vec<PrListRow>, Option<String>), PrFailure> {
     let size = PR_LIST_PAGE as usize;
     let window = listed.iter().skip(cursor).take(size);
+
     let mut rows = window
         .map(|value| row_of(value, login))
         .collect::<Result<Vec<_>, _>>()?;
+
     let next = (listed.len() > cursor + size).then(|| (cursor + size).to_string());
 
     rows.sort_by_key(|row| (group_rank(row.group), Reverse(row.updated_at.clone())));
@@ -119,14 +123,17 @@ fn group_rank(group: PrGroup) -> u8 {
 fn row_of(value: &Value, login: &str) -> Result<PrListRow, PrFailure> {
     let raw = Raw::deserialize(value).map_err(|error| unreadable("pr list", error))?;
     let checks = raw.rollup.as_ref().map(summarize_checks);
+
     let mine = raw
         .author
         .as_ref()
         .is_some_and(|author| author.login == login);
+
     let asked = raw
         .requests
         .iter()
         .any(|request| request.login.as_deref() == Some(login));
+
     let facts = Facts {
         open: true,
         draft: raw.draft,
@@ -138,6 +145,7 @@ fn row_of(value: &Value, login: &str) -> Result<PrListRow, PrFailure> {
             requested: Some(asked),
         },
     };
+
     let group = group(&facts);
     let why = (group != PrGroup::Others).then(|| reason(&facts)).flatten();
 

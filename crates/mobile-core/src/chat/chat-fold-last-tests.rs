@@ -30,6 +30,7 @@ fn a_rewind_folds_later_blocks_but_keeps_queued_messages_and_undo_restores() {
     let rewind = "01920000-0000-7000-8000-0000000000e1";
 
     apply(&mut index, &accepted(1, CMD, "queue_next", "a"));
+
     apply(
         &mut index,
         &envelope(
@@ -39,6 +40,7 @@ fn a_rewind_folds_later_blocks_but_keeps_queued_messages_and_undo_restores() {
             json!({"native_session_id": "s", "model": "m"}),
         ),
     );
+
     apply(&mut index, &accepted(3, CMD2, "queue_next", "queued"));
 
     let from = index.get(&format!("cmd:{CMD}")).unwrap().ordinal;
@@ -47,6 +49,7 @@ fn a_rewind_folds_later_blocks_but_keeps_queued_messages_and_undo_restores() {
     apply(&mut index, &envelope(4, None, "conversation.rewound", data));
     assert!(index.get(&format!("cmd:{CMD}")).unwrap().rewound.is_some());
     assert!(index.get(&format!("cmd:{CMD2}")).unwrap().rewound.is_none());
+
     apply(
         &mut index,
         &envelope(
@@ -56,6 +59,7 @@ fn a_rewind_folds_later_blocks_but_keeps_queued_messages_and_undo_restores() {
             json!({"rewind_id": rewind}),
         ),
     );
+
     assert!(index.ordered().all(|block| block.rewound.is_none()));
 }
 
@@ -64,6 +68,7 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
     let mut index = BlockIndex::default();
 
     apply(&mut index, &accepted(1, CMD, "queue_next", "a"));
+
     assert_eq!(
         apply(
             &mut index,
@@ -77,6 +82,7 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
         .len(),
         1
     );
+
     assert!(
         apply(
             &mut index,
@@ -99,6 +105,7 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
 
     assert_eq!(apply(&mut index, &compact).len(), 1);
     assert!(apply(&mut index, &compact).is_empty());
+
     apply(
         &mut index,
         &envelope(
@@ -108,6 +115,7 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
             json!({"previous_cwd": "/a", "cwd": "/b", "worktree_id": null}),
         ),
     );
+
     apply(
         &mut index,
         &envelope(
@@ -117,6 +125,7 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
             json!({"block_id": "imp:1", "role": "user", "text": "old"}),
         ),
     );
+
     apply(
         &mut index,
         &envelope(
@@ -130,10 +139,12 @@ fn bookmarks_compaction_folder_import_and_parked_reply() {
     assert!(
         matches!(&index.get("folder:5").unwrap().kind, BlockKind::Notice { text } if text == "Moved from /a to /b")
     );
+
     assert!(matches!(
         index.get("imp:1").unwrap().kind,
         BlockKind::UserText { .. }
     ));
+
     assert!(matches!(
         index.get("wake:1").unwrap().kind,
         BlockKind::AssistantText { .. }

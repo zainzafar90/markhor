@@ -22,6 +22,7 @@ fn old_git_and_existing_pr_probes_use_isolated_tools() {
         "git",
         "#!/bin/sh\nif [ \"$1\" = --version ]; then\n echo version >> \"$MARKHOR_REVIEW_PROBE/versions\"\n echo 'git version 2.40.4'\n exit 0\nfi\ncase \"$*\" in *ahead-behind*) echo unsupported >&2; exit 99;; esac\nexec /usr/bin/git \"$@\"\n",
     );
+
     install(
         dir.path(),
         "gh",
@@ -72,6 +73,7 @@ async fn older_git_probe() {
 
     let world = world().await;
     let id = world.id;
+
     let record = world
         .ctx
         .store
@@ -117,6 +119,7 @@ async fn existing_pr_probe() {
             "https://github.com/test/site.git",
         ],
     );
+
     world
         .ctx
         .store
@@ -134,14 +137,17 @@ async fn existing_pr_probe() {
     let adapters = std::sync::Arc::new(
         Adapters::new(vec![(Harness::Fake, FakeAdapter::new(Barriers::new()))]).unwrap(),
     );
+
     let warm = crate::warm::chats::WarmChats::load(world.ctx.store.clone(), adapters)
         .await
         .unwrap();
+
     let ctx = crate::git::chat::GitCtx {
         store: &world.ctx.store,
         locks: &world.ctx.folders,
         warm: &warm,
     };
+
     let result = crate::git::pr::pr_action(
         ctx,
         world.chat,
@@ -152,6 +158,7 @@ async fn existing_pr_probe() {
     )
     .await
     .unwrap();
+
     let recorded = world
         .ctx
         .store
@@ -162,6 +169,7 @@ async fn existing_pr_probe() {
 
     assert!(!result.done);
     assert_eq!(recorded.pr_number, Some(7));
+
     assert_eq!(
         recorded.pr_url.as_deref(),
         Some("https://github.com/test/site/pull/7")

@@ -160,6 +160,7 @@ impl DemoServer {
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         let path = request.path.split('?').next().unwrap_or_default();
         let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+
         let outcome = match request.method {
             Method::Get => read(&state, &parts),
             Method::Post => write(&mut state, request, &parts),

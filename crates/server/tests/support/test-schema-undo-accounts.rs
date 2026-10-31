@@ -3,6 +3,7 @@ use rusqlite::Connection;
 /* v39: no accounts; sessions keyed by agent only */
 pub fn undo_v40(conn: &Connection) {
     crate::support::schema_undo_transfer::undo_v41(conn);
+
     conn.execute_batch(
         "DROP TABLE account_limits;
          DROP INDEX accounts_label;

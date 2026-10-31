@@ -15,14 +15,17 @@ use crate::worktree::rename::rename_branch;
 #[tokio::test]
 async fn script_and_terminal_cannot_start_while_a_move_holds_the_folder() {
     let world = world().await;
+
     let runner =
         crate::scripts::runner::ScriptRunner::new(world.ctx.store.clone(), world._stop.subscribe());
+
     let guard = world
         .ctx
         .folders
         .acquire_or_busy(world.folder.to_str().unwrap(), Duration::ZERO)
         .await
         .unwrap();
+
     let script = start_run(
         &world.ctx.store,
         &runner,
@@ -34,6 +37,7 @@ async fn script_and_terminal_cannot_start_while_a_move_holds_the_folder() {
         },
     )
     .await;
+
     let terminal = open_terminal(
         &world.ctx.terminals,
         &world.ctx.store,
@@ -69,6 +73,7 @@ async fn a_running_script_blocks_move_and_rename_before_filesystem_changes() {
         move_to_local(&world.ctx, chat).await.err().unwrap().code(),
         ErrorCode::RunActive
     );
+
     assert_eq!(
         rename_branch(
             &world.ctx,
@@ -83,5 +88,6 @@ async fn a_running_script_blocks_move_and_rename_before_filesystem_changes() {
         .code(),
         ErrorCode::RunActive
     );
+
     assert!(world.folder.is_dir());
 }

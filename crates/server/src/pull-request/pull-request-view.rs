@@ -45,6 +45,7 @@ struct Raw {
 
 pub async fn read_header(scope: Scope<'_>, number: u64) -> Result<PrHeader, PrFailure> {
     let number_text = number.to_string();
+
     let args = [
         "pr",
         "view",
@@ -54,6 +55,7 @@ pub async fn read_header(scope: Scope<'_>, number: u64) -> Result<PrHeader, PrFa
         "--repo",
         scope.repo,
     ];
+
     let text = read_text(scope.dir, &args, JSON_CAP).await?;
     let header = parse_header(&text, number)?;
 
@@ -78,6 +80,7 @@ pub fn parse_header(text: &str, asked: u64) -> Result<PrHeader, PrFailure> {
 
     let repo =
         repo_of_url(&raw.url).ok_or_else(|| unreadable("pr view", "not a github.com url"))?;
+
     let state = state_of(&raw.state, raw.draft)?;
     let (body, body_cut) = clean(raw.body.as_deref().unwrap_or_default(), BODY_CAP);
 

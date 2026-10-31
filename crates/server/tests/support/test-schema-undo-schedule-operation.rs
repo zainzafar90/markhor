@@ -10,6 +10,7 @@ pub fn undo_v42(conn: &Connection) {
     assert!(!duplicates, "v41 cannot represent same-second runs");
 
     crate::support::schema_undo_shared_owner::undo_v43(conn);
+
     conn.execute_batch(
         "DROP TABLE pr_draft_clock;
          ALTER TABLE pr_drafts DROP COLUMN revision;

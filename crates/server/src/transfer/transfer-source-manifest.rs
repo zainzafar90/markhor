@@ -29,6 +29,7 @@ fn queued_messages(conn: &Connection, chat: &str) -> Result<Vec<MovedQueued>, Op
          FROM command_states q JOIN receipts r ON r.command_id = q.command_id
          WHERE q.conversation_id = ?1 AND q.status = 'queued' ORDER BY q.queue_position",
     )?;
+
     let rows = statement.query_map(params![chat], |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -36,6 +37,7 @@ fn queued_messages(conn: &Connection, chat: &str) -> Result<Vec<MovedQueued>, Op
             row.get::<_, Option<String>>(2)?,
         ))
     })?;
+
     let mut queued = Vec::new();
 
     for row in rows {
@@ -70,6 +72,7 @@ fn referenced(
         "SELECT attachments FROM blocks WHERE {} AND attachments IS NOT NULL",
         shown_blocks()
     );
+
     let mut statement = conn.prepare_cached(&sql)?;
     let rows = statement.query_map(params![chat, i64::MAX], |row| row.get::<_, String>(0))?;
     let mut refs = Vec::new();
@@ -126,6 +129,7 @@ fn moved_attachments(
         .into_iter()
         .map(|reference| (reference.attachment_id, reference))
         .collect();
+
     let mut moved = Vec::new();
 
     for (id, reference) in unique {
@@ -147,21 +151,26 @@ fn moved_attachments(
 
 pub fn read_manifest(conn: &Connection, chat: ConversationId) -> Result<Manifest, OpError> {
     let id = chat.to_string();
+
     let (pinned, snoozed, until): (bool, bool, Option<String>) = conn.query_row(
         "SELECT pinned, snooze_after_seq IS NOT NULL, snooze_until FROM conversations
          WHERE conversation_id = ?1",
         params![id],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     )?;
+
     let mut bookmarks_statement = conn.prepare_cached(
         "SELECT block_id FROM message_bookmarks WHERE conversation_id = ?1
          ORDER BY bookmarked_at, block_id",
     )?;
+
     let bookmarks = bookmarks_statement
         .query_map(params![id], |row| row.get::<_, String>(0))?
         .collect::<Result<Vec<_>, _>>()?;
+
     let queued = queued_messages(conn, &id)?;
     let refs = referenced(conn, &id, &queued)?;
+
     let todos = read_todos(conn, chat)?
         .1
         .into_iter()

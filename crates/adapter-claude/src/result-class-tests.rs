@@ -5,6 +5,7 @@ fn end(line: &str, code: Option<&str>) -> TurnEnd {
     let Ok(Frame::Result(result)) = parse_frame(line) else {
         panic!("not a result: {line}");
     };
+
     let signals = Signals {
         assistant_code: code,
         rejected_reset: None,

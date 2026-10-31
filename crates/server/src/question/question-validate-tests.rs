@@ -54,6 +54,7 @@ fn a_complete_answer_and_a_bare_skip_are_valid() {
         item("one", &[], Some("C")),
         item("many", &["A", "B"], None),
     ]);
+
     let skip = QuestionAnswerBody {
         action: QuestionAction::Skip,
         answers: Vec::new(),
@@ -63,6 +64,7 @@ fn a_complete_answer_and_a_bare_skip_are_valid() {
         validated_status(&set(), &body).ok(),
         Some(QuestionStatus::Answered)
     );
+
     assert_eq!(
         validated_status(&set(), &skip).ok(),
         Some(QuestionStatus::Skipped)
@@ -73,6 +75,7 @@ fn a_complete_answer_and_a_bare_skip_are_valid() {
 fn every_broken_rule_is_invalid() {
     let many = || item("many", &["A"], None);
     let long = "x".repeat(OTHER_MAX_CHARS + 1);
+
     let cases = [
         answer(vec![item("one", &["Z"], None), many()]),
         answer(vec![item("one", &["A"], None)]),
@@ -110,6 +113,7 @@ fn every_broken_rule_is_invalid() {
 #[test]
 fn other_at_the_limit_is_valid() {
     let limit = "é".repeat(OTHER_MAX_CHARS);
+
     let body = answer(vec![
         item("one", &[], Some(&limit)),
         item("many", &["B"], None),

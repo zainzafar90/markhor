@@ -46,12 +46,15 @@ pub fn copy_capped(
 ) -> Result<Copied, OpError> {
     let (src, up_to_i) = (source.to_string(), to_i64(up_to)?);
     let shown = shown_blocks();
+
     let total: i64 = conn.query_row(
         &format!("SELECT COUNT(*) FROM blocks WHERE {shown}"),
         params![src, up_to_i],
         |row| row.get(0),
     )?;
+
     let truncated = to_u64(total)? > cap;
+
     let picked = match truncated {
         true => format!(
             "ordinal IN (SELECT ordinal FROM blocks WHERE {shown} ORDER BY ordinal DESC LIMIT {})
@@ -60,7 +63,9 @@ pub fn copy_capped(
         ),
         false => "1".to_owned(),
     };
+
     let new_id = new_chat.to_string();
+
     let copied = conn.execute(
         &format!(
             "INSERT INTO blocks (conversation_id, ordinal, block_id, {COPY_COLUMNS})
@@ -75,6 +80,7 @@ pub fn copy_capped(
         "UPDATE conversations SET next_ordinal = ?2 WHERE conversation_id = ?1",
         params![new_id, copied as i64 + 1],
     )?;
+
     insert_block(
         conn,
         new_chat,

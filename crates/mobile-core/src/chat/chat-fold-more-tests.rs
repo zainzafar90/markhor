@@ -17,6 +17,7 @@ fn deltas_append_and_tool_results_merge_into_their_call() {
             json!({"block_id": "txt:a", "text": "Hel"}),
         ),
     );
+
     apply(
         &mut index,
         &envelope(
@@ -26,6 +27,7 @@ fn deltas_append_and_tool_results_merge_into_their_call() {
             json!({"block_id": "txt:a", "text": "lo"}),
         ),
     );
+
     apply(
         &mut index,
         &envelope(
@@ -35,6 +37,7 @@ fn deltas_append_and_tool_results_merge_into_their_call() {
             json!({"tool_id": "t1", "name": "Bash", "input_preview": "ls", "input_blob_id": null}),
         ),
     );
+
     apply(
         &mut index,
         &envelope(
@@ -48,6 +51,7 @@ fn deltas_append_and_tool_results_merge_into_their_call() {
     let BlockKind::AssistantText { text } = &index.get("txt:a").unwrap().kind else {
         panic!("text");
     };
+
     let BlockKind::Tool {
         name,
         is_error,
@@ -59,16 +63,19 @@ fn deltas_append_and_tool_results_merge_into_their_call() {
     };
 
     assert_eq!(text, "Hello");
+
     assert_eq!(
         (name.as_str(), *is_error, output_preview.as_deref()),
         ("Bash", Some(true), Some("boom"))
     );
+
     assert_eq!(index.len(), 2);
 }
 
 #[test]
 fn a_run_end_sets_the_status_and_adds_one_run_block() {
     let mut index = BlockIndex::default();
+
     let end = envelope(
         2,
         Some(CMD),
@@ -79,6 +86,7 @@ fn a_run_end_sets_the_status_and_adds_one_run_block() {
     apply(&mut index, &accepted(1, CMD, "queue_next", "x"));
     apply(&mut index, &end);
     assert!(apply(&mut index, &end).is_empty());
+
     assert!(matches!(
         index.get(&format!("run:{RUN}")).unwrap().kind,
         BlockKind::RunStatus { .. }
@@ -99,6 +107,7 @@ fn an_approval_request_adds_a_pending_block_its_resolution_updates() {
             json!({"approval_id": id, "tool_name": "Bash", "summary": "ls"}),
         ),
     );
+
     assert!(
         apply(
             &mut index,
@@ -112,6 +121,7 @@ fn an_approval_request_adds_a_pending_block_its_resolution_updates() {
         .len()
             == 1
     );
+
     assert!(
         apply(
             &mut index,

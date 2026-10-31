@@ -60,9 +60,11 @@ use crate::server_app::App;
 
 pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[HeaderValue]) -> Router {
     let env = app.environment_id();
+
     let open = Router::new()
         .route("/pair", post(post_pair))
         .with_state(app.clone());
+
     let api = Router::new()
         .route("/environment", get(get_environment))
         .route(

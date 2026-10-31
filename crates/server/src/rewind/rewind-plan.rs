@@ -49,14 +49,17 @@ pub fn read_facts(
 ) -> Result<Facts, OpError> {
     let turn = turn_at(conn, chat, block)?;
     let previous = previous_turn(conn, chat, turn.ordinal)?;
+
     let previous_ref = previous
         .as_ref()
         .map(|turn| native_turn_ref(conn, turn.run_id))
         .transpose()?
         .flatten();
+
     let first_turn = previous.is_none() && !carries_history(conn, chat)?;
     let floor = divider_floor(conn, chat, turn.run_id, turn.ordinal)?;
     let back = back_to(conn, chat, previous.as_ref(), floor)?;
+
     let (harness, cwd, resume, account): (String, String, Option<String>, Option<String>) = conn
         .query_row(
             "SELECT harness, cwd, resume_session_id, account_id FROM conversations
@@ -64,6 +67,7 @@ pub fn read_facts(
             params![chat.to_string()],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         )?;
+
     let (harness, resume, account) = match &back {
         Back::To { switched, .. } => (
             switched.agent.harness,
@@ -159,6 +163,7 @@ pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
     let Some(source) = source_session(facts) else {
         return CutPlan::Unavailable("this chat has no agent session yet".to_owned());
     };
+
     let query = CutQuery {
         cwd: facts.cwd.clone(),
         native_session_id: source.clone(),
@@ -166,6 +171,7 @@ pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
         kept_ref: facts.previous_ref.clone(),
         config_dir: facts.config_dir.clone(),
     };
+
     let resolved = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;
 
     match resolved {

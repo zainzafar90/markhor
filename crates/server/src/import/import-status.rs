@@ -28,7 +28,9 @@ pub fn terminal_active(activity: &Activity) -> bool {
     let Some(file_ms) = activity.file_ms else {
         return false;
     };
+
     let recent = activity.now_ms.saturating_sub(file_ms) < OPEN_WINDOW_MS;
+
     let after_markhor = activity
         .markhor_ms
         .is_none_or(|markhor| file_ms > markhor + OWN_WRITE_SLACK_MS);
@@ -67,9 +69,11 @@ pub async fn import_status(
             Ok(row.optional()?)
         })
         .await?;
+
     let Some((harness, native, [shown, total, last], [at, path], run_active)) = stored else {
         return Err(OpError::not_found("conversation not found"));
     };
+
     let import = match (harness, native, shown, total, at, path) {
         (Some(harness), Some(native), Some(shown), Some(total), Some(at), Some(path)) => {
             let shown = to_u64(shown)?;

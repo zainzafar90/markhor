@@ -8,6 +8,7 @@ async fn end_of(error: Value) -> (Option<EndReason>, TurnEndStatus, String) {
     let fake = fake_with("provider-error-turn", json!({ "error": error }));
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
     let events = collect(&mut handle).await;
+
     let reasons: Vec<EndReason> = events
         .iter()
         .filter_map(|event| match event {
@@ -15,11 +16,13 @@ async fn end_of(error: Value) -> (Option<EndReason>, TurnEndStatus, String) {
             _ => None,
         })
         .collect();
+
     let AdapterEvent::Ended { status, error } = ended(&events).clone() else {
         unreachable!("ended returns Ended");
     };
 
     assert!(reasons.len() <= 1, "{events:?}");
+
     assert!(
         matches!(events.iter().rev().nth(1), Some(AdapterEvent::EndReason(_)))
             || reasons.is_empty(),

@@ -24,6 +24,7 @@ async fn unresolved_move_fences_queue_acceptance_scripts_and_terminals() {
     let world = world().await;
     let (chat, id, meta) = (world.chat, world.id, world.ctx.store.meta());
     let target = world.project.to_str().unwrap().to_owned();
+
     let adapters =
         Arc::new(Adapters::new(vec![(Harness::Fake, FakeAdapter::new(Barriers::new()))]).unwrap());
 
@@ -53,6 +54,7 @@ async fn unresolved_move_fences_queue_acceptance_scripts_and_terminals() {
                     .code(),
                 ErrorCode::GitBusy
             );
+
             assert!(ready_conversations(tx)?.is_empty());
 
             Ok(())
@@ -61,6 +63,7 @@ async fn unresolved_move_fences_queue_acceptance_scripts_and_terminals() {
         .unwrap();
 
     let runner = ScriptRunner::new(world.ctx.store.clone(), world._stop.subscribe());
+
     let script = start_run(
         &world.ctx.store,
         &runner,
@@ -72,6 +75,7 @@ async fn unresolved_move_fences_queue_acceptance_scripts_and_terminals() {
         },
     )
     .await;
+
     let terminal = open_terminal(
         &world.ctx.terminals,
         &world.ctx.store,

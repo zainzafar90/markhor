@@ -46,9 +46,11 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
     let env = app.environment_id();
     let marker = format!("/peers/{peer_id}/v1/");
     let path = request.uri().path().to_owned();
+
     let rule = path
         .split_once(&marker)
         .and_then(|(_, rest)| forward_rule(rest).map(|rule| (rest, rule)));
+
     let Some((rest, rule)) = rule else {
         return Err(ApiError::new(
             Some(env),
@@ -56,19 +58,25 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
             "this route is not forwarded to peers",
         ));
     };
+
     let peer = find_peer(&app.data_dir, peer_id)
         .map_err(|error| {
             tracing::error!(%error, "cannot read peers");
+
             ApiError::persistence(env, "cannot read peers")
         })?
         .ok_or_else(|| ApiError::new(Some(env), ErrorCode::NotFound, "no such peer"))?;
+
     let target = match request.uri().query() {
         Some(query) => format!("{}/v1/{rest}?{query}", peer.url),
         None => format!("{}/v1/{rest}", peer.url),
     };
+
     let upstream = upstream_request(request, &target, &peer.token)
         .map_err(|message| ApiError::invalid(env, message))?;
+
     let deadline = rule.deadline();
+
     let reply = match rule {
         Forward::Stream(_) => app
             .peer_client
@@ -104,6 +112,7 @@ fn upstream_request(
     token: &str,
 ) -> Result<axum::http::Request<Body>, String> {
     let (parts, body) = request.into_parts();
+
     let mut builder = axum::http::Request::builder()
         .method(parts.method)
         .uri(target);

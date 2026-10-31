@@ -84,6 +84,7 @@ pub async fn plan_source(
         .store
         .read(move |conn| read_chat(conn, chat, own))
         .await?;
+
     let held = match &first.project_name {
         Some(_) => Some(
             app.folder_locks
@@ -92,6 +93,7 @@ pub async fn plan_source(
         ),
         None => None,
     };
+
     /* read again under the lock: an undo that held it has finished */
     let read = match held {
         Some(_) => {
@@ -101,8 +103,10 @@ pub async fn plan_source(
         }
         None => first,
     };
+
     let moves = counts(&read);
     let mut refusals = chat_refusals(&read, &moves);
+
     let folder = match &read.project_name {
         None => None,
         Some(name) => {

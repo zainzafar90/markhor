@@ -34,6 +34,7 @@ async fn a_now_patch_reads_the_snapshot_the_list_named_not_the_folder_after_it()
     let reply = patch(&rig, second, "now", &format!("path=README.md&tree={tree}")).await;
 
     assert_eq!(reply.status, 200, "{}", reply.body);
+
     assert!(
         reply.body.contains("seen by the list") && !reply.body.contains("after the list"),
         "{}",
@@ -49,6 +50,7 @@ async fn a_patch_request_that_cannot_be_trusted_is_refused() {
     let now = diff_ok(&rig, first, "now").await;
     let tree = now["tree"].as_str().unwrap();
     let zeros = "0".repeat(40);
+
     let cases = [
         ("end", "path=nope.txt".to_owned(), "not_found", 404),
         ("end", "path=*.md".to_owned(), "not_found", 404),
@@ -84,10 +86,12 @@ async fn a_patch_request_that_cannot_be_trusted_is_refused() {
 async fn a_renamed_file_patch_needs_the_old_path_to_read_as_a_rename() {
     let dir = tempfile::tempdir().unwrap();
     let rig = rig(dir.path()).await;
+
     let run = turn(&rig, |repo| {
         std::fs::rename(repo.join("README.md"), repo.join("MOVED.md")).unwrap();
     })
     .await;
+
     let diff = diff_ok(&rig, run, "end").await;
     let reply = patch(&rig, run, "end", "path=MOVED.md&old_path=README.md").await;
 

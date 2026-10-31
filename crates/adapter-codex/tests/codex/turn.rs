@@ -15,6 +15,7 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
     let events = collect(&mut handle).await;
 
     assert_eq!(handle.process_group, Some(fake.logged_pid("pid") as u32));
+
     assert_eq!(
         events,
         vec![
@@ -60,6 +61,7 @@ async fn first_turn_starts_a_thread_then_the_turn_in_order() {
     collect(&mut handle).await;
 
     let sent = fake.sent();
+
     let methods: Vec<&str> = sent
         .iter()
         .map(|line| line["method"].as_str().unwrap())
@@ -69,6 +71,7 @@ async fn first_turn_starts_a_thread_then_the_turn_in_order() {
         methods,
         ["initialize", "initialized", "thread/start", "turn/start"]
     );
+
     assert_eq!(sent[2]["params"], json!({ "cwd": cwd }));
     assert_eq!(sent[3]["params"]["threadId"], FAKE_THREAD);
     assert_eq!(sent[3]["params"]["input"][0]["text"], "Say hello");
@@ -91,6 +94,7 @@ async fn resume_sends_thread_resume_with_the_given_id() {
     assert_eq!(sent[2]["method"], "thread/resume");
     assert_eq!(sent[2]["params"]["threadId"], session.0.as_str());
     assert_eq!(sent[3]["params"]["threadId"], session.0.as_str());
+
     assert!(matches!(
         &events[0],
         AdapterEvent::SessionStarted { native_session_id, .. } if *native_session_id == session
@@ -131,6 +135,7 @@ async fn tool_items_report_calls_and_results() {
         name: name.into(),
         input: input.into(),
     };
+
     let result = |id: &str, is_error: bool, output: &str| AdapterEvent::ToolResult {
         tool_id: id.into(),
         is_error,
@@ -160,7 +165,9 @@ async fn tool_items_report_calls_and_results() {
             result("call_3", false, "2 issues"),
         ]
     );
+
     assert_eq!(events[8], AdapterEvent::TextDelta("Two files.".into()));
+
     assert!(matches!(
         ended(&events),
         AdapterEvent::Ended {

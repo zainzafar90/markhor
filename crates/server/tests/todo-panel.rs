@@ -62,6 +62,7 @@ async fn a_newer_snapshot_replaces_the_list_and_an_empty_one_clears_it() {
     let client = server.client();
     let chat = create_conversation(&client).await;
     let first = json!([{ "content": "Read", "status": "in_progress", "activeForm": "Reading" }]);
+
     let second = json!([
         { "content": "Read", "status": "completed" },
         { "content": "Fix", "status": "in_progress" },
@@ -88,6 +89,7 @@ async fn an_input_past_the_preview_still_gives_the_full_list() {
     let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
     let chat = create_conversation(&client).await;
+
     let items: Vec<Value> = (0..100)
         .map(|index| json!({ "content": format!("Step {index} {}", "x".repeat(80)), "status": "pending" }))
         .collect();
@@ -106,12 +108,15 @@ async fn codex_plans_opencode_todos_and_claude_tasks_all_land_in_one_list() {
     let chat = create_conversation(&client).await;
     let plan = json!({ "explanation": null, "plan": [{ "step": "Plan", "status": "inProgress" }] });
     let open = json!({ "todos": [{ "content": "Old", "status": "cancelled", "priority": "low", "id": "a" }] });
+
     let codex = Script::new()
         .session()
         .tool_call("p1", "update_plan", &plan.to_string());
+
     let opencode = Script::new()
         .session()
         .tool_call("o1", "todowrite", &open.to_string());
+
     let tasks = Script::new()
         .session()
         .tool_call("c1", "TaskCreate", r#"{"subject":"Ship it"}"#)
@@ -124,6 +129,7 @@ async fn codex_plans_opencode_todos_and_claude_tasks_all_land_in_one_list() {
         .tool_result("u1", false, "Updated task #1 status");
 
     run(&client, &adapter, chat, codex).await;
+
     assert_eq!(
         texts(&todos(&client, chat).await),
         [pair("Plan", "in_progress")]
@@ -134,6 +140,7 @@ async fn codex_plans_opencode_todos_and_claude_tasks_all_land_in_one_list() {
 
     run(&client, &adapter, chat, todo_write("t0", &json!([]))).await;
     run(&client, &adapter, chat, tasks).await;
+
     assert_eq!(
         texts(&todos(&client, chat).await),
         [pair("Ship it", "in_progress")]

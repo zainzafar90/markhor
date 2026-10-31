@@ -108,9 +108,11 @@ pub fn prepare(
     home: &str,
 ) -> Result<Option<Prepared>, OpError> {
     let agent = read_agent(conn, chat)?;
+
     let Some(pending) = agent.pending.clone() else {
         return Ok(None);
     };
+
     let seen = match pending.switch.resumes {
         true => {
             find_entry(conn, chat, &agent.key)?
@@ -121,19 +123,23 @@ pub fn prepare(
         }
         false => 0,
     };
+
     let cwd: String = conn.query_row(
         "SELECT cwd FROM conversations WHERE conversation_id = ?1",
         params![chat.to_string()],
         |row| row.get(0),
     )?;
+
     let turns = turn_texts(
         &recent_blocks(conn, chat, seen)?,
         &Scrub { cwd: &cwd, home },
         sending,
         seen,
     );
+
     let todos = todo_text(&read_todos(conn, chat)?.1, home);
     let budget = budget_tokens(None);
+
     let built = scrubbed(
         build_brief(
             &header(&pending, pending.switch.resumes),

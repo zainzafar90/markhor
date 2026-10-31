@@ -32,6 +32,7 @@ async fn the_intent_is_on_disk_before_the_create_goes_out() {
     let path = dir.path().join("outbox.json");
     let at_create = Arc::new(Mutex::new(None));
     let seen = Arc::clone(&at_create);
+
     let rig = rig_in(dir, move |request, _| {
         if !request.path.ends_with("/commands") {
             *seen.lock().unwrap_or_else(PoisonError::into_inner) =
@@ -43,7 +44,9 @@ async fn the_intent_is_on_disk_before_the_create_goes_out() {
             false => created(),
         }
     });
+
     let chat = rig.session.create_chat(input()).await.unwrap();
+
     let saved = at_create
         .lock()
         .unwrap()
@@ -60,6 +63,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
     let pairing = pairing_id(&first);
     let chat = ConversationId::new_v7();
     let command = CommandId::new_v7();
+
     let send = SubmitCommand {
         command_id: command,
         kind: CommandKind::QueueNext,
@@ -71,6 +75,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
         images_as_files: false,
         retry_of: None,
     };
+
     let item = StoredSend::new(
         ORIGIN.into(),
         pairing.clone(),
@@ -79,6 +84,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
         Vec::new(),
     )
     .with_create(input().body(chat));
+
     let generation = first.session.outbox.generation();
 
     first.session.outbox.add(item, generation).unwrap();
@@ -101,6 +107,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
         .as_mut()
         .unwrap()
         .pairing_id = pairing;
+
     relaunched.session.wake_delivery();
     settle().await;
 
@@ -111,6 +118,7 @@ async fn a_kill_before_the_create_is_confirmed_creates_and_sends_once_on_relaunc
     assert_eq!(creates[0]["conversation_id"], chat.to_string());
     assert_eq!(sent.len(), 1, "sent once");
     assert_eq!(sent[0]["command_id"], command.to_string());
+
     assert!(
         relaunched
             .session
@@ -161,6 +169,7 @@ async fn a_chat_already_open_shows_the_saved_first_message() {
         true => down(),
         false => created(),
     });
+
     let new_chat = input();
     let key = new_chat.key(&pairing_id(&rig));
     let (chat, command) = rig.session.new_chat.lock().unwrap().ids_for(&key);

@@ -59,16 +59,19 @@ fn build(
     pages: bool,
 ) -> Rig {
     let dir = tempfile::tempdir().unwrap();
+
     let options = Options {
         user_agent: "test".into(),
         cache_dir: dir.path().to_str().unwrap().into(),
         allow_loopback_http: false,
     };
+
     let notifier = Notifier::new(Arc::new(Quiet), Handle::current()).unwrap();
     let pairing = Pairing::new(ORIGIN.into(), Some("tok".into()));
     let vault = Gate::holding(&pairing);
     let session = Session::new(Handle::current(), notifier, vault, options).unwrap();
     let posts = AtomicUsize::new(0);
+
     let stub = Stub::new(move |request, _| {
         if request.path.ends_with("/commands")
             || request.path.ends_with("/resolve")
@@ -82,6 +85,7 @@ fn build(
 
         gone(404)
     });
+
     let seen = Arc::clone(&stub.seen);
 
     session.install(Some(Arc::new(Transport::Stub(stub))));

@@ -62,6 +62,7 @@ async fn every_workspace_reply_matches_its_golden_shape() {
         &client.post(&update, &json!({ "name": "Site" })).await,
         "reply-project",
     );
+
     check::<ProjectList>(&client.get("/v1/projects").await, "project-list");
     check::<BrowsePage>(&client.get("/v1/browse").await, "browse-page");
     serde_json::from_value::<PublishReply>(flow.published.clone()).unwrap();
@@ -73,6 +74,7 @@ async fn every_workspace_reply_matches_its_golden_shape() {
     assert_shape(&created, &fixture("conversation-created-reply"), "created");
     std::fs::write(folder.join("README.md"), "changed\n").unwrap();
     std::fs::create_dir_all(flow.repo.join(".markhor-worktrees/old-experiment")).unwrap();
+
     check::<DiffReply>(
         &client.get(&format!("/v1/conversations/{chat}/diff")).await,
         "reply-diff",
@@ -88,6 +90,7 @@ async fn every_workspace_reply_matches_its_golden_shape() {
         .as_str()
         .unwrap()
         .to_owned();
+
     let remove = format!("/v1/worktrees/{worktree_id}/remove");
 
     check::<RemoveWorktreeReply>(
@@ -103,17 +106,21 @@ async fn every_workspace_reply_matches_its_golden_shape() {
             .await,
         "reply-archive",
     );
+
     check::<ArchiveReply>(
         &client
             .post(&format!("/v1/conversations/{chat}/unarchive"), &json!({}))
             .await,
         "reply-unarchive",
     );
+
     std::fs::write(folder.join("README.md"), "hello\n").unwrap();
+
     check::<RemoveWorktreeReply>(
         &client.post(&remove, &json!({})).await,
         "reply-worktree-removed",
     );
+
     check::<ConversationCreatedReply>(
         &client
             .post(
@@ -123,20 +130,25 @@ async fn every_workspace_reply_matches_its_golden_shape() {
             .await,
         "conversation-created-reply",
     );
+
     check::<markhor_contract::block::ConversationList>(
         &client.get("/v1/conversations").await,
         "conversation-list",
     );
 
     let outside = tempfile::tempdir().unwrap();
+
     let refused = client
         .post("/v1/projects/open", &json!({ "project_id": markhor_contract::ids::ProjectId::new_v7(), "path": outside.path() }))
         .await;
+
     let mut refused_value = refused.value();
 
     refused.json::<ErrorReply>();
+
     refused_value["environment_id"] =
         fixture("reply-error-path-outside-home")["environment_id"].clone();
+
     assert_eq!(refused_value, fixture("reply-error-path-outside-home"));
 
     let plain = home.join("plain");

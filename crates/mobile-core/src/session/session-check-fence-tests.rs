@@ -24,6 +24,7 @@ async fn a_late_401_for_the_old_pairing_leaves_the_new_pairings_data_alone() {
     let late = check.check_attention().await;
 
     assert!(matches!(late, Err(CoreError::Offline { .. })));
+
     assert!(
         vault
             .0
@@ -33,16 +34,21 @@ async fn a_late_401_for_the_old_pairing_leaves_the_new_pairings_data_alone() {
             .unwrap()
             .contains(&new.pairing_id)
     );
+
     assert!(cache_alerts::load(path, &new.pairing_id).unwrap().is_some());
+
     assert_eq!(
         std::fs::read(dir.path().join("drafts.json")).unwrap(),
         b"b-drafts"
     );
+
     assert_eq!(
         std::fs::read(dir.path().join("outbox.json")).unwrap(),
         b"b-outbox"
     );
+
     assert!(!check.wipe_owed());
+
     assert_eq!(
         app.lock().pairing.as_ref().unwrap().pairing_id,
         new.pairing_id
@@ -63,6 +69,7 @@ async fn a_401_for_the_current_pairing_still_wipes_it() {
         check.check_attention().await,
         Err(CoreError::Unpaired)
     ));
+
     assert!(
         vault
             .0
@@ -71,6 +78,7 @@ async fn a_401_for_the_current_pairing_still_wipes_it() {
             .as_deref()
             .is_none_or(|text| text == "null")
     );
+
     assert_eq!(check.lock().connection, ConnectionState::Unpaired);
 }
 

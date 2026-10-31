@@ -30,12 +30,15 @@ pub fn insert_project_chat(
     added: Option<AddedWorktree>,
 ) -> Result<(ConversationCreatedReply, Option<ScriptJob>), OpError> {
     let at = now(tx)?;
+
     let reused = match body.reuse_worktree {
         Some(id) => Some(require_free(tx, id, project.project_id)?),
         None => None,
     };
+
     let fetch = added.as_ref().and_then(|added| added.fetch.clone());
     let copy = added.as_ref().and_then(|added| added.copy.clone());
+
     let facts = added.map(|added| WorktreeFacts {
         worktree_id: WorktreeId::new_v7(),
         project_id: project.project_id,
@@ -45,11 +48,13 @@ pub fn insert_project_chat(
         base_branch: added.base_branch,
         base_commit: added.base_commit,
     });
+
     let cwd = match (&facts, &reused) {
         (Some(facts), _) => facts.path.clone(),
         (None, Some(old)) => old.path.clone(),
         (None, None) => project.path.clone(),
     };
+
     let mut stored = Stored {
         title,
         cwd,
@@ -68,12 +73,14 @@ pub fn insert_project_chat(
 
     if let Some(facts) = facts {
         insert_worktree(tx, body.conversation_id, &facts, &at)?;
+
         append(
             tx,
             meta,
             &at,
             chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
         )?;
+
         save_copy(tx, body.conversation_id, copy.as_ref())?;
         setup = begin_setup(tx, body.conversation_id)?;
     }

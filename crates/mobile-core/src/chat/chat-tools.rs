@@ -141,6 +141,7 @@ pub fn summarize_tools(blocks: &[&Block]) -> String {
     }
 
     let n = |activity| tally.counts[slot(activity)];
+
     let phrases = [
         match thoughts {
             0 => None,
@@ -166,11 +167,13 @@ pub fn summarize_tools(blocks: &[&Block]) -> String {
             .then(|| format!("called {}", plural(n(Activity::Other), "tool", "tools"))),
         (tally.failed > 0).then(|| format!("{} failed", tally.failed)),
     ];
+
     let text = phrases
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
         .join(" · ");
+
     let mut chars = text.chars();
 
     chars

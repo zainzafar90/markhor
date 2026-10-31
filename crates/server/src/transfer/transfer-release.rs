@@ -12,16 +12,19 @@ use crate::transfer::step_error::StepError;
 /* the move is being undone: the target's copy goes first, then the source unlocks */
 pub async fn release(app: &App, transfer: &Transfer) -> Result<(), OpError> {
     let tid = transfer.transfer_id;
+
     let reason = transfer
         .reason
         .clone()
         .unwrap_or_else(|| "the move was cancelled".to_owned());
+
     let waiting = |name: &str, error: StepError| {
         format!(
             "Waiting for {name} to finish undoing the move: {}",
             error.message()
         )
     };
+
     let pair = match machines(app, transfer) {
         Ok(pair) => pair,
         Err(error) => {

@@ -22,6 +22,7 @@ pub struct ChecksRead {
 pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
     let envelope: Envelope =
         serde_json::from_str(text).map_err(|error| unreadable("checks", error))?;
+
     let pull = envelope
         .data
         .and_then(|data| data.repository)
@@ -36,6 +37,7 @@ pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
         authored: pull.authored,
         requested: pull.requested.map(|asked| asked.is_some()),
     };
+
     let contexts = pull
         .commits
         .nodes
@@ -43,6 +45,7 @@ pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
         .next()
         .and_then(|node| node.commit.rollup)
         .map(|rollup| rollup.contexts);
+
     let (total, nodes) = contexts.map_or((0, Vec::new()), |each| (each.total, each.nodes));
     let mut checks: Vec<PrCheck> = nodes.into_iter().map(check_of).collect();
     let states: Vec<PrCheckState> = checks.iter().map(|check| check.state).collect();

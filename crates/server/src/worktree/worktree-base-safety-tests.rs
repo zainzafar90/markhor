@@ -39,15 +39,19 @@ fn repository(root: &Path) -> PathBuf {
     git(&repo, &["commit", "-q", "--allow-empty", "-m", "initial"]);
     git(&repo, &["branch", "feature"]);
     git(&repo, &["checkout", "-q", "-b", "stale-tip"]);
+
     git(
         &repo,
         &["commit", "-q", "--allow-empty", "-m", "tracking tip"],
     );
+
     git(
         &repo,
         &["update-ref", "refs/remotes/origin/feature", "HEAD"],
     );
+
     git(&repo, &["checkout", "-q", "main"]);
+
     git(
         &repo,
         &[
@@ -90,6 +94,7 @@ async fn a_failed_remote_fetch_without_a_local_branch_is_refused() {
 async fn a_missing_recorded_pr_base_never_falls_back_to_main() {
     let root = tempfile::tempdir().unwrap();
     let repo = repository(root.path());
+
     let chat = Chat {
         id: ConversationId::new_v7(),
         title: "feature".to_owned(),
@@ -127,6 +132,7 @@ async fn standalone_pr_facts_are_persisted_and_retries_emit_no_duplicate() {
             .await
             .unwrap()
             .unwrap();
+
         let pr = PrSummary {
             number,
             url: format!("https://github.com/zain/site/pull/{number}"),
@@ -145,6 +151,7 @@ async fn standalone_pr_facts_are_persisted_and_retries_emit_no_duplicate() {
         .await
         .unwrap()
         .unwrap();
+
     let count: i64 = store
         .read(|conn| {
             Ok(conn.query_row(
@@ -157,9 +164,11 @@ async fn standalone_pr_facts_are_persisted_and_retries_emit_no_duplicate() {
         .unwrap();
 
     assert_eq!(recorded.pr_number, Some(8));
+
     assert_eq!(
         recorded.pr_url.as_deref(),
         Some("https://github.com/zain/site/pull/8")
     );
+
     assert_eq!(count, 2);
 }

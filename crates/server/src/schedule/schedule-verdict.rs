@@ -25,11 +25,14 @@ pub fn insert_run(
         Verdict::Send => (ScheduleRunState::Pending, None, None),
         Verdict::End(state, reason) => (*state, Some(reason.as_str()), Some(now)),
     };
+
     let chat = match &task.target {
         ScheduleTarget::Chat { conversation_id } => Some(conversation_id.to_string()),
         ScheduleTarget::NewChat { .. } => None,
     };
+
     let run_id = Uuid::now_v7();
+
     let inserted = conn.execute(
         "INSERT INTO schedule_runs (run_id, task_id, due_at, state, reason, conversation_id,
              created_at, ended_at, operation_id)

@@ -135,10 +135,12 @@ mod tests {
             enabled_harnesses(Vec::new(), true),
             vec![Harness::Claude, Harness::Acp]
         );
+
         assert_eq!(
             enabled_harnesses(vec![Harness::Codex], true),
             vec![Harness::Codex, Harness::Acp]
         );
+
         assert_eq!(
             enabled_harnesses(vec![Harness::Acp, Harness::Codex], true),
             vec![Harness::Acp, Harness::Codex]

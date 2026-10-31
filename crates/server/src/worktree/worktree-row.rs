@@ -69,6 +69,7 @@ pub fn select_worktrees(
     let sql = format!(
         "SELECT {WORKTREE_COLUMNS} FROM worktrees WHERE {filter} ORDER BY created_at DESC, worktree_id DESC"
     );
+
     let mut statement = conn.prepare_cached(&sql)?;
     let rows = statement.query_map(params![value], worktree_from_row)?;
 
@@ -77,6 +78,7 @@ pub fn select_worktrees(
 
 pub fn find_worktree(conn: &Connection, id: WorktreeId) -> Result<Option<Worktree>, OpError> {
     let sql = format!("SELECT {WORKTREE_COLUMNS} FROM worktrees WHERE worktree_id = ?1");
+
     let row = conn
         .query_row(&sql, params![id.to_string()], worktree_from_row)
         .optional()?;
@@ -120,6 +122,7 @@ pub fn insert_worktree(
             at,
         ],
     )?;
+
     conn.execute(
         "UPDATE conversations SET worktree_id = ?2 WHERE conversation_id = ?1",
         params![conversation_id.to_string(), facts.worktree_id.to_string()],

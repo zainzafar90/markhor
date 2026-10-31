@@ -24,6 +24,7 @@ async fn a_turn_streams_text_and_reasoning_then_completes() {
             AdapterEvent::TextDelta("lo".into()),
         ]
     );
+
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {
@@ -38,10 +39,12 @@ async fn a_turn_streams_text_and_reasoning_then_completes() {
         args[..4],
         ["--mode", "rpc", "--session-id", session.0.as_str()]
     );
+
     assert!(
         !args.iter().any(|arg| arg == "--extension"),
         "no references, no guard"
     );
+
     assert_eq!(
         fake.logged("cwd").trim(),
         fake.cwd.canonicalize().unwrap().to_str().unwrap()
@@ -76,6 +79,7 @@ async fn usage_maps_pi_counts_and_keeps_unknown_unknown() {
 
     assert_eq!(usage.scope, UsageScope::SelfOnly);
     assert_eq!(usage.completeness, UsageCompleteness::Complete);
+
     assert_eq!(
         usage.run,
         Some(TokenCounts {
@@ -88,6 +92,7 @@ async fn usage_maps_pi_counts_and_keeps_unknown_unknown() {
             reported_cost_usd: Some(0.01),
         })
     );
+
     assert_eq!(
         usage.session,
         Some(TokenCounts {
@@ -100,14 +105,17 @@ async fn usage_maps_pi_counts_and_keeps_unknown_unknown() {
             reported_cost_usd: Some(0.03),
         })
     );
+
     assert_eq!(usage.models[0].model, "anthropic/claude-fake");
     assert_eq!(usage.models[0].session, None);
     assert!(matches!(&events[0], AdapterEvent::SessionStarted { model, .. } if model == "opus"));
+
     assert!(
         fake.args()
             .windows(2)
             .any(|pair| pair == ["--model", "opus"])
     );
+
     assert!(
         fake.args()
             .windows(2)
@@ -148,6 +156,7 @@ async fn a_refused_prompt_fails_and_a_handled_one_completes() {
             error: Some("pi refused the prompt: No API key for anthropic".into()),
         }
     );
+
     assert_eq!(
         handled_events,
         [AdapterEvent::Ended {

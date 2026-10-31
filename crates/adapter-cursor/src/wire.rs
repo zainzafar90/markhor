@@ -49,6 +49,7 @@ pub fn text_at<'a>(value: &'a Value, pointer: &str) -> &'a str {
 pub fn parse_frame(line: &str) -> Option<Frame> {
     let body = parse_lenient(line).ok().filter(Value::is_object)?;
     let session = text_at(&body, "/session_id").to_owned();
+
     let kind = match (text_at(&body, "/type"), text_at(&body, "/subtype")) {
         ("system", "init") => Kind::Init {
             model: text_at(&body, "/model").to_owned(),

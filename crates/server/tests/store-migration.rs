@@ -36,11 +36,13 @@ fn envelope(seq: u64, run: bool, kind: &str, data: serde_json::Value) -> String 
 fn write_v1_database(path: &std::path::Path) {
     let conn = Connection::open(path).unwrap();
     let snapshot = json!({ "harness": "fake", "model": "default", "cwd": "/tmp" });
+
     let accepted = json!({
         "command_id": COMMAND, "conversation_id": CONVERSATION, "kind": "queue_next",
         "fingerprint": "f", "queue_position": 1, "seq": 2, "revision": 2, "accepted_at": AT,
         "settings_snapshot": snapshot, "text": "hello from version one",
     });
+
     let events = [
         envelope(
             1,
@@ -65,8 +67,10 @@ fn write_v1_database(path: &std::path::Path) {
 
     conn.execute_batch("PRAGMA journal_mode = WAL;").unwrap();
     conn.execute_batch(V1_SCHEMA).unwrap();
+
     conn.execute("INSERT INTO environment VALUES (1, ?1, 1, 1)", [ENV])
         .unwrap();
+
     conn.execute(
         "INSERT INTO conversations (conversation_id, title, cwd, default_model, native_session_id,
              session_started, revision, next_queue_position, next_ordinal, last_activity_at)
@@ -147,6 +151,7 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
     let start = adapter.starts().pop().unwrap();
 
     assert!(start.resume);
+
     assert_eq!(
         start.native_session_id,
         NativeSessionId("old-session".into())
@@ -158,11 +163,13 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
     server.stop();
 
     let conn = Connection::open(dir.path().join("markhor.sqlite3")).unwrap();
+
     let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
+
     let old_column: bool = conn
         .query_row(
             "SELECT EXISTS (SELECT 1 FROM pragma_table_info('conversations') WHERE name = 'session_started')",
@@ -173,6 +180,7 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
 
     assert_eq!(version, SCHEMA_VERSION);
     assert!(!old_column);
+
     assert!(
         conn.execute("UPDATE journal SET type = 'x'", []).is_err(),
         "journal is append-only again"

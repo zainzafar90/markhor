@@ -35,6 +35,7 @@ pub async fn send_claimed(app: Arc<App>, claim: Claim) {
     app.barriers.reach(Point::AfterScheduleClaim).await;
 
     let run_id = claim.run.run_id;
+
     let delivered = crate::schedule::send_retry::retry_send(&app.shutdown, RETRY_PAUSE, || {
         deliver_retryable(&app, &claim)
     })
@@ -55,6 +56,7 @@ pub async fn send_claimed(app: Arc<App>, claim: Claim) {
 async fn fail(app: &App, claim: &Claim, message: &str) {
     let run_id: ScheduleRunId = claim.run.run_id;
     let reason = message.to_owned();
+
     let failed = app
         .store
         .write(move |tx| fail_run(tx, run_id, &reason))
@@ -70,14 +72,17 @@ async fn fail(app: &App, claim: &Claim, message: &str) {
 /* every step repeats safely: ids are derived */
 async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let task = &claim.task;
+
     let conversation = match &task.target {
         ScheduleTarget::Chat { conversation_id } => *conversation_id,
         ScheduleTarget::NewChat { .. } => make_chat(app, claim).await?,
     };
+
     let command_id = match claim.run.operation {
         Some(operation) => click_command_id(task.task_id, operation),
         None => run_command_id(task.task_id, claim.run.due_at),
     };
+
     let body = text_command(command_id, CommandKind::QueueNext, task.prompt.clone());
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
@@ -117,6 +122,7 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
 
 async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpError> {
     let task = &claim.task;
+
     let ScheduleTarget::NewChat {
         project_id,
         mode,
@@ -127,10 +133,12 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
     else {
         return Err(OpError::Persistence("task has no chat to make".to_owned()));
     };
+
     let id = match claim.run.operation {
         Some(operation) => click_conversation_id(task.task_id, operation),
         None => run_conversation_id(task.task_id, claim.run.due_at),
     };
+
     let ctx = CreateContext {
         store: &app.store,
         data_dir: &app.data_dir,
@@ -139,6 +147,7 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
         scripts: &app.scripts,
         worktrees: &app.worktrees,
     };
+
     let body = CreateConversation {
         conversation_id: id,
         title: Some(task.name.clone()),

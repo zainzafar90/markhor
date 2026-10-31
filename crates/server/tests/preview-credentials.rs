@@ -24,10 +24,12 @@ async fn a_preview_cookie_is_not_a_markhor_credential_and_the_api_ignores_it() {
     wait_listed(&client, chat, dev.port).await;
 
     let (slot, cookie) = sign_in(&client, chat, dev.port).await;
+
     let bare = Client {
         token: None,
         ..server.client()
     };
+
     let with_cookie = bare
         .send(
             "GET",
@@ -36,6 +38,7 @@ async fn a_preview_cookie_is_not_a_markhor_credential_and_the_api_ignores_it() {
             None,
         )
         .await;
+
     let on_gateway = gateway(slot.slot.gateway_port)
         .send(
             "GET",
@@ -52,12 +55,14 @@ async fn a_preview_cookie_is_not_a_markhor_credential_and_the_api_ignores_it() {
 #[tokio::test]
 async fn a_preview_origin_is_never_allowed_to_call_the_api_cross_origin() {
     let root = tempfile::tempdir().unwrap();
+
     let server = TestServer::start_with(
         root.path(),
         FakeAdapter::new(Barriers::new()),
         vec!["http://localhost:5173"],
         None,
     );
+
     let client = server.client();
     let (chat, _) = chat(&client, &server, "site").await;
     let dev = Dev::start(root.path(), Some(&chat.to_string()));
@@ -66,6 +71,7 @@ async fn a_preview_origin_is_never_allowed_to_call_the_api_cross_origin() {
 
     let (slot, _) = sign_in(&client, chat, dev.port).await;
     let origin = format!("http://127.0.0.1:{}", slot.slot.gateway_port);
+
     let preflight = client
         .send(
             "OPTIONS",
@@ -78,6 +84,7 @@ async fn a_preview_origin_is_never_allowed_to_call_the_api_cross_origin() {
             None,
         )
         .await;
+
     let simple = client
         .send(
             "GET",
@@ -86,6 +93,7 @@ async fn a_preview_origin_is_never_allowed_to_call_the_api_cross_origin() {
             None,
         )
         .await;
+
     let ui = client
         .send(
             "GET",
@@ -97,6 +105,7 @@ async fn a_preview_origin_is_never_allowed_to_call_the_api_cross_origin() {
 
     assert_eq!(preflight.header("access-control-allow-origin"), None);
     assert_eq!(simple.header("access-control-allow-origin"), None);
+
     assert_eq!(
         ui.header("access-control-allow-origin"),
         Some("http://localhost:5173")
@@ -128,6 +137,7 @@ async fn revoking_a_device_ends_its_preview_cookie_within_five_seconds() {
     .unwrap();
 
     let revoked_at = Instant::now();
+
     let after = loop {
         let reply = get_with_cookie(port, "/", &cookie).await;
 
@@ -140,6 +150,7 @@ async fn revoking_a_device_ends_its_preview_cookie_within_five_seconds() {
 
     assert_eq!(before.status, 200);
     assert_eq!(after.status, 401);
+
     assert!(
         revoked_at.elapsed() <= Duration::from_secs(5),
         "{:?}",

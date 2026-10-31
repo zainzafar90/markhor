@@ -19,6 +19,7 @@ impl CallError {
         let Self::Rpc(error) = self else {
             return false;
         };
+
         let message = error.message.to_ascii_lowercase();
 
         error.code == AUTH_REQUIRED

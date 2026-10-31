@@ -63,6 +63,7 @@ impl Normalizer {
     fn summary_break(&mut self, params: &Value) -> &'static str {
         let item = text_at(params, "/itemId").to_owned();
         let part = params["summaryIndex"].as_u64().unwrap_or(0);
+
         let later = self
             .summary_part
             .as_ref()
@@ -89,6 +90,7 @@ impl Normalizer {
 
         if thread.is_some_and(|ours| !from.is_empty() && from != ours) {
             self.usage.saw_child();
+
             tracing::debug!(
                 method,
                 from,

@@ -52,6 +52,7 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
     git(dir.path(), &["update-ref", "refs/heads/main", &commit]);
 
     let (store, _) = prepared(dir.path()).await;
+
     let project: String = store
         .write(|tx| {
             tx.execute("UPDATE project_scripts SET name = 'setup'", [])?;
@@ -60,11 +61,13 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
         })
         .await
         .unwrap();
+
     let barriers = Barriers::new();
     let fake: Arc<dyn Adapter> = FakeAdapter::new(barriers.clone());
     let adapters = Adapters::new(vec![(Harness::Fake, fake)]).unwrap();
     let (_shutdown, closing) = watch::channel(false);
     let runner = ScriptRunner::new(store.clone(), closing.clone());
+
     let worktrees = crate::worktree::ctx::WorktreeCtx {
         store: store.clone(),
         barriers: barriers.clone(),
@@ -79,6 +82,7 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
         sizes: crate::worktree::size::SizeCache::default(),
         statuses: Default::default(),
     };
+
     let context = CreateContext {
         store: &store,
         data_dir: dir.path(),
@@ -87,7 +91,9 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
         scripts: &runner,
         worktrees: &worktrees,
     };
+
     let chat = ConversationId::new_v7();
+
     let body = serde_json::from_value(serde_json::json!({
         "conversation_id": chat, "project_id": project, "mode": "worktree",
     }))
@@ -105,6 +111,7 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
     let (locked, locking) = oneshot::channel();
     let (release, released) = std::sync::mpsc::channel();
     let blocker_store = store.clone();
+
     let blocker = tokio::spawn(async move {
         blocker_store
             .write(move |_| {
@@ -119,12 +126,14 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
 
     locking.await.unwrap();
     barriers.release(Point::AfterWorktreeAdd);
+
     std::future::poll_fn(|cx| {
         assert!(request.as_mut().poll(cx).is_pending());
 
         Poll::Ready(())
     })
     .await;
+
     drop(request);
     release.send(()).unwrap();
     blocker.await.unwrap();
@@ -147,5 +156,6 @@ async fn cancelling_chat_creation_cannot_strand_its_committed_automatic_setup() 
             .as_deref(),
         Some("launched\n")
     );
+
     runner.drain().await;
 }

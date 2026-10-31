@@ -21,6 +21,7 @@ pub async fn recover_pending(ctx: &WorktreeCtx) -> Result<(), OpError> {
         .read(|conn| {
             let mut query = conn
                 .prepare("SELECT conversation_id, previous_cwd, cwd FROM pending_worktree_moves")?;
+
             let rows = query.query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -28,6 +29,7 @@ pub async fn recover_pending(ctx: &WorktreeCtx) -> Result<(), OpError> {
                     row.get::<_, String>(2)?,
                 ))
             })?;
+
             let mut pending = Vec::new();
 
             for row in rows {
@@ -54,6 +56,7 @@ pub async fn recover_pending(ctx: &WorktreeCtx) -> Result<(), OpError> {
 async fn recover_one(ctx: &WorktreeCtx, pending: Pending) -> Result<(), OpError> {
     let wait = Duration::from_secs(30);
     let _project = ctx.folders.acquire_or_busy(&pending.cwd, wait).await?;
+
     let _source = if Path::new(&pending.previous_cwd).starts_with(&pending.cwd) {
         None
     } else {
@@ -63,11 +66,13 @@ async fn recover_one(ctx: &WorktreeCtx, pending: Pending) -> Result<(), OpError>
                 .await?,
         )
     };
+
     let (chat, previous_cwd, cwd) = (
         pending.chat,
         pending.previous_cwd.clone(),
         pending.cwd.clone(),
     );
+
     let current = ctx
         .store
         .read(move |conn| {
@@ -81,12 +86,15 @@ async fn recover_one(ctx: &WorktreeCtx, pending: Pending) -> Result<(), OpError>
                 .optional()?)
         })
         .await?;
+
     let Some(transferred) = current else {
         return Ok(());
     };
+
     let exists = Path::new(&pending.previous_cwd)
         .try_exists()
         .map_err(|error| OpError::Persistence(format!("inspect pending move folder: {error}")))?;
+
     let meta = ctx.store.meta();
 
     if exists && !transferred {

@@ -15,6 +15,7 @@ const RECEIPT_COLUMNS: &str = "command_id, conversation_id, kind, fingerprint, q
 
 pub fn find_receipt(conn: &Connection, command_id: CommandId) -> Result<Option<Receipt>, OpError> {
     let sql = format!("SELECT {RECEIPT_COLUMNS} FROM receipts WHERE command_id = ?1");
+
     let row = conn
         .query_row(&sql, params![command_id.to_string()], read_row)
         .optional()?;

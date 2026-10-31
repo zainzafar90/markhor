@@ -60,6 +60,7 @@ async fn get_servers(
     let env = app.environment_id();
     let chat = ConversationId(parse_id(env, &chat)?);
     let gateway = app.previews.gateway();
+
     let servers = match gateway {
         GatewayState::PublicBind => Vec::new(),
         GatewayState::Ready => app
@@ -138,6 +139,7 @@ async fn post_slot(
         .locate(chat, body.port, body.confirmed)
         .await
         .map_err(|error| scan_failed(env, &error))?;
+
     let found = match located {
         Located::Found(found) => found,
         Located::NotListening => {
@@ -155,6 +157,7 @@ async fn post_slot(
             ));
         }
     };
+
     let opened = app
         .previews
         .open(chat, found)

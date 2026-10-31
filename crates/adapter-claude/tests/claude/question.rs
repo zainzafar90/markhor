@@ -60,6 +60,7 @@ fn asked_input() -> Value {
     let frames =
         std::fs::read_to_string(crate::fake_claude::fixtures().join("frames/question-ask.jsonl"))
             .unwrap();
+
     let request: Value = serde_json::from_str(frames.lines().nth(1).unwrap()).unwrap();
 
     request["request"]["input"].clone()
@@ -107,6 +108,7 @@ async fn answers_go_back_keyed_by_question_text() {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
 
     wait_for_question(&mut handle).await;
+
     reply(
         &handle,
         vec![
@@ -121,6 +123,7 @@ async fn answers_go_back_keyed_by_question_text() {
     let events = collect(&mut handle).await;
 
     let mut input = asked_input();
+
     input["answers"] = json!({
         "Which database?": "Postgres",
         "Which checks?": "fmt, test, bench",
@@ -129,6 +132,7 @@ async fn answers_go_back_keyed_by_question_text() {
 
     assert!(events.contains(&tool_result(false, "ran")), "{events:?}");
     assert_eq!(*ended(&events), completed());
+
     assert_eq!(
         controls(&fake),
         [response(

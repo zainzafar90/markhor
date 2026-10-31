@@ -20,19 +20,23 @@ async fn concurrent_reuse_retries_replay_the_same_created_chat() {
     abandon(&world).await;
 
     let id = world.id;
+
     let project = world
         .ctx
         .store
         .read(move |conn| Ok(find_worktree(conn, id)?.unwrap().project_id))
         .await
         .unwrap();
+
     let body: CreateConversation = serde_json::from_value(serde_json::json!({
         "conversation_id": ConversationId::new_v7(), "project_id": project,
         "mode": "worktree", "reuse_worktree": id,
     }))
     .unwrap();
+
     let adapters = Adapters::new(vec![(Harness::Fake, FakeAdapter::new(Barriers::new()))]).unwrap();
     let runner = ScriptRunner::new(world.ctx.store.clone(), world._stop.subscribe());
+
     let context = CreateContext {
         store: &world.ctx.store,
         data_dir: world._dir.path(),
@@ -41,12 +45,14 @@ async fn concurrent_reuse_retries_replay_the_same_created_chat() {
         scripts: &runner,
         worktrees: &world.ctx,
     };
+
     let held = world
         .ctx
         .folders
         .acquire_or_busy(world.folder.to_str().unwrap(), Duration::ZERO)
         .await
         .unwrap();
+
     let mut requests = Box::pin(futures::future::join(
         create_project_chat(&context, body.clone(), "continued".into()),
         create_project_chat(&context, body, "continued".into()),
@@ -57,6 +63,7 @@ async fn concurrent_reuse_retries_replay_the_same_created_chat() {
             .await
             .is_err()
     );
+
     drop(held);
 
     let (first, retry) = requests.await;

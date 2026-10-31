@@ -66,6 +66,7 @@ mod tests {
             message: "bad code pc-777 and token tk-888".into(),
             retry_after_ms: None,
         };
+
         let shown = scrub(rejected, &["pc-777", "tk-888"]).to_string();
 
         assert!(!shown.contains("pc-777") && !shown.contains("tk-888"));

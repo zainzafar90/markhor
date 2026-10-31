@@ -28,6 +28,7 @@ pub fn later_runs_of(
            AND COALESCE(d.account_id, '') = ?5
          ORDER BY b.ordinal LIMIT 2",
     )?;
+
     let rows = statement.query_map(
         params![
             chat.to_string(),
@@ -38,6 +39,7 @@ pub fn later_runs_of(
         ],
         |row| row.get::<_, String>(0),
     )?;
+
     let mut runs = Vec::new();
 
     for row in rows {

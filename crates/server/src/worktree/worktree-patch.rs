@@ -56,6 +56,7 @@ pub async fn changes_since(dir: &Path, base: &str) -> Result<Changes, OpError> {
         PUBLISH_STEP,
     )
     .await?;
+
     let tracked = run(
         Tool::Git,
         dir,
@@ -63,6 +64,7 @@ pub async fn changes_since(dir: &Path, base: &str) -> Result<Changes, OpError> {
         PUBLISH_STEP,
     )
     .await?;
+
     let untracked = run(
         Tool::Git,
         dir,

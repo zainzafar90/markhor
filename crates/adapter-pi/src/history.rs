@@ -97,6 +97,7 @@ mod tests {
                 kind: EntryKind::User { text: "Hi".into() }
             })
         );
+
         assert_eq!(
             parse_entry(reply).map(|entry| (entry.at, entry.kind)),
             Some((
@@ -108,14 +109,17 @@ mod tests {
                 }
             ))
         );
+
         assert!(matches!(
             parse_entry(result).map(|entry| entry.kind),
             Some(EntryKind::ToolResult { call_id }) if call_id == "c1"
         ));
+
         assert_eq!(
             parse_entry(r#"{"type":"session","id":"s"}"#).map(|e| e.kind),
             Some(EntryKind::Other)
         );
+
         assert_eq!(parse_entry("{"), None);
     }
 }

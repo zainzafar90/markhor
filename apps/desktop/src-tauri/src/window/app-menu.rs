@@ -37,10 +37,12 @@ fn build_menu_with<R: Runtime>(
     servers: &[MenuEntry],
 ) -> tauri::Result<Menu<R>> {
     let separator = || PredefinedMenuItem::separator(app);
+
     let about = AboutMetadata {
         name: Some("Markhor".to_owned()),
         ..AboutMetadata::default()
     };
+
     let app_menu = Submenu::with_items(
         app,
         "Markhor",
@@ -58,6 +60,7 @@ fn build_menu_with<R: Runtime>(
             &item(app, QUIT, "Quit Markhor", "CmdOrCtrl+Q")?,
         ],
     )?;
+
     let edit = Submenu::with_items(
         app,
         "Edit",
@@ -72,6 +75,7 @@ fn build_menu_with<R: Runtime>(
             &PredefinedMenuItem::select_all(app, None)?,
         ],
     )?;
+
     let view = Submenu::with_items(
         app,
         "View",
@@ -86,6 +90,7 @@ fn build_menu_with<R: Runtime>(
             &PredefinedMenuItem::fullscreen(app, None)?,
         ],
     )?;
+
     let go = Submenu::with_items(
         app,
         "Go",
@@ -97,6 +102,7 @@ fn build_menu_with<R: Runtime>(
             &MenuItem::with_id(app, GO_NEW_CHAT, "New Chat", true, None::<&str>)?,
         ],
     )?;
+
     let window = Submenu::with_items(
         app,
         "Window",
@@ -129,6 +135,7 @@ pub fn refresh_app_menu(app: &AppHandle) {
     tauri::async_runtime::spawn_blocking(move || {
         let known = known_list(&app);
         let main = app.clone();
+
         let queued = app.run_on_main_thread(move || {
             if REFRESHES.load(Ordering::SeqCst) != ticket {
                 return;

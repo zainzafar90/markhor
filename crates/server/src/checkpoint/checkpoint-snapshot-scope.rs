@@ -11,10 +11,12 @@ pub async fn scope(
     deadline: Deadline,
 ) -> Result<Taken, CaptureFail> {
     let cwd = cwd.canonicalize().map_err(failed)?;
+
     taken.cwd = cwd
         .to_str()
         .ok_or_else(|| failed("checkpoint folder is not utf-8"))?
         .to_owned();
+
     let top = top.canonicalize().map_err(failed)?;
     let relative = cwd.strip_prefix(top).map_err(failed)?;
 
@@ -25,6 +27,7 @@ pub async fn scope(
     let prefix = relative
         .to_str()
         .ok_or_else(|| failed("checkpoint folder is not utf-8"))?;
+
     let out = env
         .ok(
             &[
@@ -39,10 +42,12 @@ pub async fn scope(
             deadline,
         )
         .await?;
+
     let tree = if out.is_empty() {
         env.ok(&["mktree"], Some(Vec::new()), deadline).await?
     } else {
         let text = std::str::from_utf8(&out).map_err(failed)?;
+
         let oid = text
             .split_once('\t')
             .and_then(|(meta, _)| meta.strip_prefix("040000 tree "))

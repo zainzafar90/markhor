@@ -11,9 +11,11 @@ const RUNS_CAP: usize = 20;
 /* only the PR's own repo and host; digits, then the end of the id */
 pub fn run_id_of(details_url: &str, header_url: &str, number: u64) -> Option<u64> {
     let base = header_url.strip_suffix(&format!("/pull/{number}"))?;
+
     let rest = details_url
         .strip_prefix(base)?
         .strip_prefix("/actions/runs/")?;
+
     let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
     let (id, tail) = rest.split_at(digits);
 
@@ -61,6 +63,7 @@ pub async fn rerun_all(scope: Scope<'_>, ids: &[u64]) -> (usize, Result<(), PrFa
 
     for id in ids {
         let id = id.to_string();
+
         let args = [
             "run",
             "rerun",
@@ -94,22 +97,27 @@ mod tests {
             at("https://github.com/zain/site/actions/runs/9001"),
             Some(9001)
         );
+
         assert_eq!(
             at("https://github.com/zain/site/actions/runs/9001/job/7"),
             Some(9001)
         );
+
         assert_eq!(
             at("https://github.com/zain/site/actions/runs/9001?x=1"),
             Some(9001)
         );
+
         assert_eq!(
             at("https://evil.example.com/zain/site/actions/runs/9001"),
             None
         );
+
         assert_eq!(at("https://github.com/zain/other/actions/runs/9001"), None);
         assert_eq!(at("https://github.com/zain/site/actions/runs/90a1"), None);
         assert_eq!(at("https://github.com/zain/site/actions/runs/"), None);
         assert_eq!(at("https://github.com/zain/site/actions/runs/0"), None);
+
         assert_eq!(
             run_id_of("https://github.com/zain/site/actions/runs/1", HEADER, 13),
             None

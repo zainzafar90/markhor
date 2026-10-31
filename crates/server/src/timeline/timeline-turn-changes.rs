@@ -48,6 +48,7 @@ pub fn watch_turns(writer: &Connection) -> Result<(), OpError> {
 /* inside the transaction: the rows vanish if it rolls back */
 pub fn take_turn_changes(conn: &Connection) -> Result<Vec<TurnChange>, OpError> {
     let mut statement = conn.prepare_cached(TAKE_SQL)?;
+
     let rows = statement.query_map([], |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -55,6 +56,7 @@ pub fn take_turn_changes(conn: &Connection) -> Result<Vec<TurnChange>, OpError> 
             row.get::<_, Option<i64>>(2)?,
         ))
     })?;
+
     let mut changes = Vec::new();
 
     for row in rows {
@@ -78,6 +80,7 @@ fn parse_change(chat: &str, change: &str, ordinal: Option<i64>) -> Result<TurnCh
     let chat = Uuid::parse_str(chat)
         .map(ConversationId)
         .map_err(|_| OpError::Persistence(format!("turn change for bad chat id {chat}")))?;
+
     let ordinal = ordinal.map(to_u64).transpose()?;
 
     match (change, ordinal) {

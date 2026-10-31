@@ -52,6 +52,7 @@ async fn paused_chat(
 
 async fn lock(client: &Client, chat: ConversationId) -> TransferId {
     let id = TransferId::new_v7();
+
     let locked = client
         .post(
             &format!("/v1/transfers/{id}/source/{chat}/lock"),
@@ -82,6 +83,7 @@ async fn every_change_to_a_chat_that_is_leaving_is_refused_until_it_is_unlocked(
 
     let c = format!("/v1/conversations/{chat}");
     let upload = new_body(AttachmentId::new_v7(), "a.txt", "file", "text/plain", 1);
+
     let mut replies = vec![
         post(
             &client,
@@ -125,7 +127,9 @@ async fn every_change_to_a_chat_that_is_leaving_is_refused_until_it_is_unlocked(
         post(&client, format!("{c}/unarchive"), json!({})).await,
         post(&client, format!("{c}/attachments"), upload).await,
     ];
+
     let switch = pick(&client, chat, "codex").await;
+
     let rewound = rewind(
         &client,
         chat,

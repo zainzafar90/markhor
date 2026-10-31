@@ -46,6 +46,7 @@ async fn a_turn_streams_text_and_tools_then_completes() {
             COMPLETED,
         ]
     );
+
     assert!(group_gone(fake.logged_pid("pid")).await);
 }
 
@@ -67,7 +68,9 @@ async fn the_first_turn_prints_forced_and_hands_over_the_prompt_on_stdin() {
             "gpt-5"
         ]
     );
+
     assert_eq!(fake.logged("prompt"), "Say hello");
+
     assert_eq!(
         fake.logged("cwd").trim(),
         fake.cwd.canonicalize().unwrap().to_str().unwrap()

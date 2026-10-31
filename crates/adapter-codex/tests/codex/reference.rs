@@ -11,6 +11,7 @@ fn with_references(fake: &FakeCodex, names: &[&str]) -> TurnRequest {
         let dir = fake.cwd.join("..").join(name);
 
         std::fs::create_dir_all(&dir).unwrap();
+
         request.references.push(ReferenceDir {
             path: dir.display().to_string(),
             hint: None,
@@ -39,6 +40,7 @@ async fn references_never_reach_the_sandbox_or_writable_roots() {
 
         assert_eq!(fake.logged("args").trim(), "app-server", "{names:?}");
         assert_eq!(sent[2]["params"], json!({ "cwd": cwd }), "{names:?}");
+
         assert_eq!(
             keys,
             [
@@ -53,6 +55,7 @@ async fn references_never_reach_the_sandbox_or_writable_roots() {
             ],
             "{names:?}"
         );
+
         assert_eq!(
             turn["sandboxPolicy"],
             json!({ "type": "readOnly" }),
@@ -69,6 +72,7 @@ async fn a_file_change_into_a_reference_is_declined_without_asking() {
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
     let events = collect(&mut handle).await;
+
     let message = format!(
         "Denied in Markhor: ../refs/b.rs is inside the read-only reference folder {}",
         root.display()
@@ -80,6 +84,7 @@ async fn a_file_change_into_a_reference_is_declined_without_asking() {
             .any(|event| matches!(event, AdapterEvent::ApprovalRequested { .. })),
         "{events:?}"
     );
+
     assert!(
         events.contains(&AdapterEvent::ToolResult {
             tool_id: "call-2".into(),
@@ -88,10 +93,12 @@ async fn a_file_change_into_a_reference_is_declined_without_asking() {
         }),
         "{events:?}"
     );
+
     assert!(
         fake.sent()
             .contains(&json!({ "id": 101, "result": { "decision": "decline" } }))
     );
+
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {

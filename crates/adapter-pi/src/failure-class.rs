@@ -30,6 +30,7 @@ const SIGNED_OUT: [&str; 6] = [
 pub fn classify(error: &str) -> Option<EndReason> {
     let text = error.to_ascii_lowercase();
     let says = |words: &[&str]| words.iter().any(|word| text.contains(word));
+
     let code = |wanted: &str| {
         text.split(|c: char| !c.is_ascii_alphanumeric())
             .any(|word| word == wanted)

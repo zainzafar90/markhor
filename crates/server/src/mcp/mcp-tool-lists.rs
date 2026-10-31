@@ -40,6 +40,7 @@ pub async fn list_chats(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
 
 fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError> {
     let mut statement = conn.prepare_cached(&chats_sql())?;
+
     let rows = statement.query_map(rusqlite::params![project.to_string(), MAX_CHATS], |row| {
         Ok((
             row.get::<_, String>(0)?,
@@ -50,6 +51,7 @@ fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError
             row.get::<_, Option<String>>(9)?,
         ))
     })?;
+
     let mut chats = Vec::new();
 
     for row in rows {
@@ -69,10 +71,12 @@ fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError
 
 pub async fn list_agents(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
     let views = app.agent_cli.list(false).await?;
+
     let ready: Vec<_> = views
         .into_iter()
         .filter(|view| view.enabled && view.status == AgentCliStatus::Ready)
         .collect();
+
     let entries = ready
         .iter()
         .filter_map(|view| {
@@ -82,19 +86,24 @@ pub async fn list_agents(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
                 .map(|adapter| (view.harness, adapter.clone()))
         })
         .collect();
+
     let project = scope.project_id;
+
     let cwd = app
         .store
         .read(move |conn| crate::project::row::live_project(conn, project))
         .await?;
+
     let models = app
         .models
         .list(entries, std::path::Path::new(&cwd.path))
         .await;
+
     let agents: Vec<Value> = ready
         .iter()
         .map(|view| {
             let listed = models.iter().find(|found| found.harness == view.harness);
+
             let names: Vec<&str> = listed
                 .and_then(|found| found.models.as_ref())
                 .map(|found| {

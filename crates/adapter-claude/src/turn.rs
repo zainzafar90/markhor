@@ -68,6 +68,7 @@ pub async fn run_turn(setup: TurnSetup) {
         process_owner,
         notes,
     } = setup;
+
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
     /* a cut never falls back to a fresh session */
@@ -88,11 +89,14 @@ pub async fn run_turn(setup: TurnSetup) {
         }
 
         let warm = matches!(agent, Agent::Warm(_));
+
         let mut process = match agent.open(&timeouts).await {
             Ok(process) => process,
             Err(end) => return send_end(&events, Some(end)).await,
         };
+
         let prompt = (&content, inbox);
+
         let (driver, outcome) = drive_prompt(
             &request,
             prompt,
@@ -105,6 +109,7 @@ pub async fn run_turn(setup: TurnSetup) {
 
         let idle_drift = matches!(outcome, Outcome::ModeDrift) && !driver.carry.busy();
         let lost = may_restart && !warm && lost_session(&outcome, &driver, &mut process).await;
+
         let replacement = match (idle_drift, lost) {
             (true, _) => Replacement::ModeDrift,
             (false, true) => Replacement::LostSession,
@@ -117,12 +122,14 @@ pub async fn run_turn(setup: TurnSetup) {
 
         may_restart = false;
         inbox = driver.steering.inbox;
+
         channels = (
             driver.interrupt,
             driver.decisions,
             driver.answers,
             driver.shutdown,
         );
+
         retire(process, &timeouts).await;
 
         if let Some(end) = cancelled(&channels) {

@@ -80,9 +80,11 @@ fn judge_compact(entries: &[Entry], uuid: &str, window_start: i64) -> Reconciled
         })
         .map(|(index, _)| index)
         .collect();
+
     let [index] = commands.as_slice() else {
         return unknown("no unique compact command recorded after dispatch");
     };
+
     let compacted = entries[index + 1..]
         .iter()
         .take_while(|entry| {
@@ -159,6 +161,7 @@ mod tests {
             shown: "",
             steers: &[],
         };
+
         let long = judge_turn(&finished("a".repeat(MAX_TEXT_BYTES + 1)), &turn);
         let short = judge_turn(&finished("a".repeat(MAX_TEXT_BYTES)), &turn);
 
