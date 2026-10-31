@@ -115,6 +115,12 @@ export function ModelPickerEffort(props: {
             tabIndex={index === saved ? 0 : -1}
             disabled={option.disabled}
             data-lit={index <= current || undefined}
+            /* detail 0: Space or assistive tech, not a pointer */
+            onClick={(event) => {
+              if (event.detail === 0) {
+                pick(index);
+              }
+            }}
             style={{ "--stop-at": index } as CSSProperties}
           />
         ))}
