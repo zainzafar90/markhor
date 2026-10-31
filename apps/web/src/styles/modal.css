@@ -106,7 +106,6 @@ dialog::backdrop {
   min-width: 0;
 }
 
-.tab-panel,
 .project-more > summary {
   width: fit-content;
   color: var(--text-muted);
@@ -130,6 +129,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
   font-size: var(--text-sm);
 }
 

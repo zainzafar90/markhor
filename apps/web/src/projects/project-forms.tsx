@@ -48,7 +48,6 @@ export function CreateProjectForm(props: FormProps): ReactElement {
           value={name}
           autoComplete="off"
           spellCheck={false}
-          autoFocus
           placeholder="my-site"
           onChange={(event) => setName(event.target.value)}
         />
@@ -101,7 +100,6 @@ export function CloneProjectForm(props: FormProps): ReactElement {
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          autoFocus
           placeholder="git@github.com:you/repo.git"
           onChange={(event) => setUrl(event.target.value)}
         />
