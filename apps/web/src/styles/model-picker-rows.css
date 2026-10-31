@@ -1,0 +1,89 @@
+.model-pop-row,
+.model-pop-action,
+.model-pop-skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--pop-row);
+  padding: 0 var(--space-1) 0 var(--space-2);
+  border-radius: var(--pop-radius);
+}
+
+.model-pop-row {
+  cursor: default;
+}
+
+.model-pop-row[data-active] {
+  background: var(--bg-active);
+}
+
+.model-pop-row[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.model-pop-check {
+  display: grid;
+  flex: none;
+  width: 14px;
+  place-items: center;
+  color: var(--text);
+}
+
+.model-pop-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-pop-hint {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-pop-star {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+
+.model-pop-star[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.model-pop-star:hover {
+  color: var(--text);
+}
+
+/* a star shows on hover, on the highlighted row, on touch, or once set */
+@media (hover: hover) {
+  .model-pop-star:not([aria-pressed="true"]) {
+    opacity: 0;
+  }
+
+  .model-pop-row:is(:hover, [data-active]) .model-pop-star {
+    opacity: 1;
+  }
+}
+
+.model-pop-skeleton span {
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+}

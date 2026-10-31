@@ -26,8 +26,7 @@
   color: var(--text-muted);
 }
 
-.control-trigger,
-.composer-controls .model-trigger {
+.control-trigger {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -91,8 +90,7 @@
     display: none;
   }
 
-  .control-trigger,
-  .composer-controls .model-trigger {
+  .control-trigger {
     max-width: 110px;
     padding: 0 4px;
   }

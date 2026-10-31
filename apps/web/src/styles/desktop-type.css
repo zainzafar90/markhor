@@ -6,7 +6,6 @@
       .badge,
       .control-static,
       .control-trigger,
-      .model-trigger,
       .steer-marker,
       .reasoning-label,
       .menu-hint,
@@ -31,7 +30,7 @@
     font-size: 12px;
   }
 
-  :root :is(.menu-item, .button, .icon-button, .control-trigger, .model-trigger, .chat-chip) {
+  :root :is(.menu-item, .button, .icon-button, .control-trigger, .chat-chip) {
     transition:
       background-color var(--motion-quick) var(--ease-standard),
       border-color var(--motion-quick) var(--ease-standard),
@@ -39,7 +38,7 @@
   }
 
   @starting-style {
-    :is(.menu, .model-custom):popover-open {
+    :is(.menu, .model-pop):popover-open {
       opacity: 0;
     }
   }

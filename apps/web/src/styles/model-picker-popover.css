@@ -1,0 +1,178 @@
+.model-pop {
+  --pop-row: 30px;
+  --pop-radius: calc(var(--radius-lg) - var(--space-1));
+
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: min(560px, 78dvh);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.model-pop:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.model-pop-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--hairline) solid var(--border);
+  color: var(--text-faint);
+}
+
+.model-pop-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.model-pop-input:focus-visible {
+  outline: none;
+}
+
+.model-pop-input::placeholder {
+  color: var(--text-faint);
+}
+
+.model-pop-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.model-pop-label {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.model-pop-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.model-pop-retry {
+  flex: none;
+  padding: 2px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.model-pop-retry:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.model-pop-effort {
+  flex: none;
+  padding: 0 var(--space-3) var(--space-3);
+  border-top: var(--hairline) solid var(--border);
+}
+
+.model-pop-effort .model-pop-label {
+  padding-left: 0;
+}
+
+.model-pop-effort .segment {
+  padding: 0 2px;
+  font-size: var(--text-xs);
+}
+
+.model-pop-effort .segment[aria-checked="true"] {
+  background: var(--bg-active);
+  box-shadow: none;
+}
+
+.model-pop-effort .segmented {
+  border-color: transparent;
+}
+
+.model-pop-foot {
+  flex: none;
+  padding: var(--space-1);
+  border-top: var(--hairline) solid var(--border);
+}
+
+.model-pop-action {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-pop-action .model-pop-check {
+  color: var(--text-muted);
+}
+
+.model-pop-action:is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+  color: var(--text);
+  outline: none;
+}
+
+.model-pop-action:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: -1px;
+}
+
+.model-pop-star:focus-visible,
+.model-pop-retry:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+}
+
+/* a sheet: full width, tap-height rows, 16px input so iOS does not zoom */
+@media (max-width: 640px) {
+  .model-pop {
+    --pop-row: var(--tap-height);
+
+    width: calc(100vw - 16px);
+    font-size: var(--text-md);
+  }
+
+  .model-pop-search {
+    height: 48px;
+  }
+
+  .model-pop-input {
+    font-size: var(--text-input-min);
+  }
+
+  .model-pop-star {
+    width: var(--tap-height);
+    height: var(--tap-height);
+  }
+}
