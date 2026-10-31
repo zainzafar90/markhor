@@ -3,20 +3,20 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B100000000000000000000F2 /* markhor_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000F1 /* markhor_core.swift */; };
+		B100000000000000000000F2 /* Markhor/Generated/markhor_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000000000000000000F1 /* Markhor/Generated/markhor_core.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		B100000000000000000000F1 /* markhor_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markhor/Generated/markhor_core.swift; sourceTree = "<group>"; };
 		B100000000000000000000A1 /* Markhor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Markhor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B100000000000000000000F1 /* Markhor/Generated/markhor_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markhor/Generated/markhor_core.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		B100000000000000000000F3 /* Exceptions for "Markhor" folder in "Markhor" target */ = {
+		B100000000000000000000F3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Generated/markhor_core.swift,
@@ -27,14 +27,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		B100000000000000000000A2 /* Markhor */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				B100000000000000000000F3 /* Exceptions for "Markhor" folder in "Markhor" target */,
-			);
-			path = Markhor;
-			sourceTree = "<group>";
-		};
+		B100000000000000000000A2 /* Markhor */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (B100000000000000000000F3 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Markhor; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,7 +45,7 @@
 			isa = PBXGroup;
 			children = (
 				B100000000000000000000A2 /* Markhor */,
-				B100000000000000000000F1 /* markhor_core.swift */,
+				B100000000000000000000F1 /* Markhor/Generated/markhor_core.swift */,
 				B100000000000000000000A5 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -134,6 +127,8 @@
 			buildActionMask = 2147483647;
 			files = (
 			);
+			inputPaths = (
+			);
 			name = "Rust core";
 			outputPaths = (
 				"$(SRCROOT)/Markhor/Generated/markhor_core.swift",
@@ -150,7 +145,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B100000000000000000000F2 /* markhor_core.swift in Sources */,
+				B100000000000000000000F2 /* Markhor/Generated/markhor_core.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,6 +189,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D485U2W2N7;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Markhor/Info.plist;
@@ -209,15 +205,13 @@
 				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/ios-core/iphoneos";
 				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator";
 				MARKETING_VERSION = 0.1;
-				OTHER_LDFLAGS = (
-					"-lmarkhor_mobile",
-				);
+				OTHER_LDFLAGS = "-lmarkhor_mobile";
 				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_VERSION = 5.0;
 				"SWIFT_INCLUDE_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/ios-core/iphoneos/include";
 				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator/include";
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -228,6 +222,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D485U2W2N7;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Markhor/Info.plist;
@@ -243,15 +238,13 @@
 				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/ios-core/iphoneos";
 				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator";
 				MARKETING_VERSION = 0.1;
-				OTHER_LDFLAGS = (
-					"-lmarkhor_mobile",
-				);
+				OTHER_LDFLAGS = "-lmarkhor_mobile";
 				PRODUCT_BUNDLE_IDENTIFIER = local.markhor.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_VERSION = 5.0;
 				"SWIFT_INCLUDE_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/ios-core/iphoneos/include";
 				"SWIFT_INCLUDE_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/ios-core/iphonesimulator/include";
+				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
