@@ -72,6 +72,25 @@
   }
 }
 
+/* hidden actions reserve no width */
+@media (hover: hover) {
+  .worktree-actions {
+    position: relative;
+  }
+
+  .worktree-actions-hover {
+    position: absolute;
+    right: 100%;
+    padding: 0 var(--space-1);
+    background: var(--bg);
+    pointer-events: none;
+  }
+
+  .worktree-item:is(:hover, :focus-within) .worktree-actions-hover {
+    pointer-events: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .wt-total {
     flex-basis: 100%;
