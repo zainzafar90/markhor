@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
 import { CopyButton } from "./details-copy-button.tsx";
 import {
   WorktreeDialogs,
@@ -14,6 +15,7 @@ import {
   canOpenFolder,
   openFolder,
 } from "../worktrees/actions/worktree-folder.ts";
+import { useWorktreeAction } from "../worktrees/actions/use-worktree-action.ts";
 import { aheadBehind } from "../worktrees/worktree-labels.ts";
 import { sizeLabel } from "../worktrees/worktree-size.ts";
 import "./details-worktree.css";
@@ -68,9 +70,12 @@ function WorktreeRows(props: {
   );
 }
 
+const rerun = (api: MarkhorApi, conversationId: string) => api.rerunWorktreeSetup(conversationId);
+
 function menuItems(
   worktree: WorktreeStatus | null,
   setDialog: (dialog: WorktreeDialog) => void,
+  setup: { busy: boolean; run(): void },
 ): MenuItem[] {
   if (worktree?.kind !== "folder") {
     return [
@@ -92,6 +97,7 @@ function menuItems(
       disabled: !openable,
       run: () => openFolder(worktree.path),
     },
+    { id: "setup", label: "Re-run setup", disabled: setup.busy, run: setup.run },
     {
       id: "rename",
       label: "Rename branch",
@@ -118,6 +124,9 @@ export function DetailsWorktree(props: {
   const session = useAppSession();
   const [dialog, setDialog] = useWorktreeDialog();
   const { worktree } = props;
+  const setup = useWorktreeAction(session, rerun, undefined, {
+    conversationId: props.conversationId,
+  });
   const inFolder = worktree?.kind === "folder";
 
   if (!inFolder && !props.inProject) {
@@ -130,11 +139,22 @@ export function DetailsWorktree(props: {
       aside={
         <>
           {inFolder ? worktree.state : "local checkout"}
-          <DetailsMenu label="Worktree actions" items={menuItems(worktree, setDialog)} />
+          <DetailsMenu
+            label="Worktree actions"
+            items={menuItems(worktree, setDialog, {
+              busy: setup.state.kind === "busy",
+              run: () => setup.run(props.conversationId),
+            })}
+          />
         </>
       }
     >
       {inFolder && <WorktreeRows worktree={worktree} status={props.status} />}
+      {setup.state.kind === "failed" && (
+        <p className="form-error" role="alert">
+          {setup.state.message}
+        </p>
+      )}
       <WorktreeDialogs
         dialog={dialog}
         session={session}
