@@ -7,7 +7,7 @@ export const MENU_LABELS: Record<MenuAction, string> = {
   editor: "Open in editor",
 };
 
-/* the editor opens files, never folders; phones have none */
+/* editor opens files, never folders; phones lack one */
 export function menuActions(kind: "dir" | "file", device: { touch: boolean }): MenuAction[] {
   const actions: MenuAction[] = ["copy-path", "copy-relative", "insert"];
 

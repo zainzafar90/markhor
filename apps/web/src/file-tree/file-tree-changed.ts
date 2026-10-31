@@ -35,7 +35,6 @@ export function dotPaths(
   return dots;
 }
 
-/* the newest turn, if its files are saved and readable */
 export function lastTurnRun(turns: readonly TurnSummary[]): string | null {
   let last: TurnSummary | null = null;
 

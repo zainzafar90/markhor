@@ -7,7 +7,7 @@ export type FilterResult = { paths: string[]; more: boolean };
 
 type Hit = { index: number; score: number };
 
-/* the listing array is the key: lowercased once per listing */
+/* listing array is the key; lowercase once */
 const lowered = new WeakMap<readonly string[], string[]>();
 
 function lowerPaths(paths: readonly string[]): string[] {
@@ -74,7 +74,7 @@ function insertHit(best: Hit[], hit: Hit): void {
   }
 }
 
-/* null: no query, so no filter. Best match first */
+/* null: no query, so no filter */
 export function filterPaths(paths: readonly string[], raw: string): FilterResult | null {
   const query = raw.slice(0, MAX_QUERY).replace(/\s+/g, "").toLowerCase();
 

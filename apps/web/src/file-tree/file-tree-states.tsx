@@ -55,7 +55,6 @@ function Footer(props: {
   );
 }
 
-/* every state of the list, with the tree inside when there is one */
 export function FileTreeStates(props: {
   listing: FolderListing;
   hasRows: boolean;

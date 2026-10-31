@@ -3,7 +3,7 @@ import { readKey, writeKey } from "../settings/device-setting-store.ts";
 import type { FileTree } from "./file-tree-build.ts";
 import { remapExpanded } from "./file-tree-expansion.ts";
 
-/* open folders kept per chat; the rest are forgotten */
+/* open folders kept per chat; rest forgotten */
 export const MAX_STORED = 2_000;
 
 const KEY_PREFIX = "markhor.file-tree.";

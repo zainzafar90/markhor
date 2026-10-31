@@ -16,7 +16,7 @@ export function FileTreeContextMenu(props: {
   envKey: string;
   conversationId: string;
   rootId: RootId;
-  /* the folder's absolute path; null until the list loads */
+  /* null until the list loads */
   root: string | null;
   onNote(note: string | null): void;
   onClose(): void;

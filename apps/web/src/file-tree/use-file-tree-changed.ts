@@ -15,7 +15,7 @@ export type ChangedFiles = {
 
 const NO_FILES: readonly string[] = [];
 
-/* the chat folder only: the last turn's files, and a re-read of the open one */
+/* chat folder only; last turn's files */
 export function useChangedFiles(
   conversationId: string,
   openPath: string | null,
@@ -37,7 +37,7 @@ export function useChangedFiles(
 
   const open = useLatest(openPath);
 
-  /* only a new turn's list re-reads the open file */
+  /* only a new turn's list rereads open file */
   useEffect(() => {
     const path = open.current;
 

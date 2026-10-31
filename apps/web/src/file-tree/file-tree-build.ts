@@ -74,7 +74,7 @@ function sortChildren(node: TreeNode): void {
   }
 }
 
-/* one pass over the listed paths; no per-folder requests */
+/* no per-folder requests */
 export function buildFileTree(paths: readonly string[]): FileTree {
   const root: TreeNode = { name: "", path: "", depth: -1, kind: "dir", children: [] };
   const folders = new Map<string, TreeNode>();

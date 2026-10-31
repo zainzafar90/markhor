@@ -24,7 +24,7 @@ export type FileTreeState = {
   reveal(path: string): void;
 };
 
-/* open folders are per chat and root, kept on this device */
+/* open folders: per chat and root, per device */
 export function useFileTreeState(
   chatKey: string,
   files: readonly string[] | null,

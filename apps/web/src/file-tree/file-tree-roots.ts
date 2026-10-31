@@ -9,7 +9,7 @@ function folderName(path: string): string {
   return parts[parts.length - 1] ?? path;
 }
 
-/* the chat folder first; reference folders are keyed by path */
+/* chat folder first; references keyed by path */
 export function treeRoots(references: readonly ReferenceDir[]): TreeRoot[] {
   const roots: TreeRoot[] = [{ id: null, label: "This chat", readOnly: false }];
 

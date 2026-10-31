@@ -4,7 +4,7 @@ const TAIL_CHARS = 10;
 
 const WHOLE_BELOW = 18;
 
-/* the tail stays visible when the head is cut with an ellipsis */
+/* tail stays visible when the head is cut */
 export function splitName(name: string): { head: string; tail: string } {
   if (name.length <= WHOLE_BELOW) {
     return { head: name, tail: "" };
@@ -40,7 +40,7 @@ export function treeNotes(input: {
   truncated: boolean;
   count: number;
   source: FileSource | null;
-  /* ms since the epoch; 0 before the first load */
+  /* ms since epoch; 0 before first load */
   updatedAt: number;
   timeZone?: string;
 }): TreeNotes {
