@@ -94,6 +94,13 @@
   border-radius: var(--radius-button);
 }
 
+.composer-stop-round {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 .stop-square {
   width: 8px;
   height: 8px;

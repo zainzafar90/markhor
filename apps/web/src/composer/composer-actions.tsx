@@ -125,15 +125,16 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       {props.running && (
         <button
           type="button"
-          className={desktop ? "button composer-stop" : "button"}
+          className={desktop ? "button composer-stop" : "button composer-stop composer-stop-round"}
+          aria-label={desktop ? undefined : "Stop"}
           aria-keyshortcuts={desktop ? "Escape" : undefined}
           onClick={() => {
             haptic("stop");
             submit.stop();
           }}
         >
-          {desktop && <span className="stop-square" aria-hidden="true" />}
-          Stop
+          <span className="stop-square" aria-hidden="true" />
+          {desktop && "Stop"}
           {desktop && (
             <kbd className="kbd" aria-hidden="true">
               esc
