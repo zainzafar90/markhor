@@ -112,7 +112,6 @@ async function putChunk(journal: MockJournal, id: string, offset: number, chunk:
   return statusOf(journal, upload);
 }
 
-/* a send claims ready uploads of its own chat */
 export function claimMockAttachments(
   journal: MockJournal,
   conversationId: string,

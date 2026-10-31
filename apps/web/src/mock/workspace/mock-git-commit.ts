@@ -5,7 +5,7 @@ import { progress, reply, type Scene } from "./mock-git-scene.ts";
 import { dirtyCount, setDirty } from "./mock-git-status.ts";
 import { shortChatId } from "./mock-worktrees.ts";
 
-/* the default branch asks first unless the user answered */
+/* default branch asks first unless answered */
 export function commitOrPush(
   scene: Scene,
   kind: "commit" | "push",

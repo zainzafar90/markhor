@@ -107,7 +107,6 @@ function seedPicker(api: MockApi): void {
   stamp(chat, 44);
 }
 
-/* the current environment's live chats, newest first on the Deck */
 export function seedDeckDemoVps(api: MockApi, projects: VpsProjects): void {
   seedConnections(api, projects.markhor);
   seedUsage(api, projects.markhor);
@@ -156,7 +155,7 @@ export function seedDeckDemoMac(api: MockApi): void {
   ask(api, health, "Restart caddy? Connections drop about 2 s.");
   stamp(health, 6);
   ended(api, retry, "failed");
-  /* a failed run pauses the queue, shown as Stopped */
+  /* failed run pauses queue; shown as Stopped */
   retry.pausedReason = "run failed";
   stamp(retry, 18);
 }
@@ -171,7 +170,6 @@ const DEMO_TITLES: ReadonlySet<string> = new Set([
   "Retry and backoff",
 ]);
 
-/* chats outside the demo leave the Deck: idle ones sink, the rest are shelved */
 export function quietBackground(api: MockApi): void {
   const { journal } = api.server;
   const sunk = Date.now() - QUIET_MS;

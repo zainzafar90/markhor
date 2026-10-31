@@ -9,7 +9,6 @@ import type { PrDraft } from "../contract/git/pull-request-draft-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { Scene } from "./mock-pr-scenes.ts";
 
-/* what writes changed on top of the fixed scenes */
 export type PrOverlay = {
   comments: PrComment[];
   replies: Map<string, PrComment[]>;

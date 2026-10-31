@@ -114,7 +114,7 @@ function removedRow(worktree: MockWorktree, reason: CleanupReason): CleanupRemov
   };
 }
 
-/* idle worktrees need no merge; every other guard holds */
+/* idle needs no merge; other guards still hold */
 export function cleanupMock(journal: MockJournal, body: CleanupRequest): ApiResult<CleanupReport> {
   const removed: CleanupRemoved[] = [];
   const kept: CleanupKept[] = [];

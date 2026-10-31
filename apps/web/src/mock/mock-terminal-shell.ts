@@ -35,7 +35,6 @@ function runCommand(line: string): { output: string; exited: boolean } {
   }
 }
 
-/* a scripted shell good enough to see the pane work */
 export function stepMockShell(shell: MockShell, text: string): MockShellStep {
   let line = shell.line;
   let output = "";

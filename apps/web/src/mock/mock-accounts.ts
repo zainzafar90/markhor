@@ -35,7 +35,7 @@ export function mockAccountViews(journal: MockJournal): AccountView[] {
   }));
 }
 
-/* a row per account; none reported yet reads null */
+/* none reported yet reads null */
 export function mockAccountLimits(journal: MockJournal): AccountLimits[] {
   return accountsOf(journal).map((account) => {
     const windows = seedAccountWindows(account.account_id);

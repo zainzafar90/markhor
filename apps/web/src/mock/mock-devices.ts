@@ -9,7 +9,7 @@ const LINK_BURST = 5;
 const NAME_MAX = 64;
 
 export type MockDevicesOptions = {
-  /* false: the asker is a device paired by link */
+  /* false: asker is a link-paired device */
   owner: boolean;
 };
 
@@ -87,7 +87,7 @@ function validName(name: string): boolean {
   return trimmed.length > 0 && trimmed.length <= NAME_MAX;
 }
 
-/* the same rules the server holds, for the mock to answer with */
+/* same rules the server holds */
 export function mockDevicesApi(
   journal: MockJournal,
   read: Run,

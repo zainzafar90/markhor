@@ -8,7 +8,6 @@ export type SpokenLog = { text: string; rate: number }[];
 type Options = {
   later?(fn: () => void, ms: number): () => void;
   now?(): number;
-  /* what was asked of the voice, for the page to show or a test to read */
   log?: SpokenLog;
 };
 
@@ -24,7 +23,7 @@ function browserLater(fn: () => void, ms: number): () => void {
   return () => clearTimeout(id);
 }
 
-/* mock mode only: no speaker is touched, time stands in for speech */
+/* no speaker touched; time stands in for speech */
 export function mockSynthesizer(options: Options = {}): Synthesizer {
   const later = options.later ?? browserLater;
   const now = options.now ?? Date.now;

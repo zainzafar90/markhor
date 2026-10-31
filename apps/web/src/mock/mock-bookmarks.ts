@@ -5,7 +5,7 @@ import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const LIST_LIMIT = 200;
 
-/* when each message was bookmarked; the server keeps it in a table */
+/* server keeps bookmark times in a table */
 const MARKED_AT = new WeakMap<MockJournal, Map<string, string>>();
 
 function markedAt(journal: MockJournal): Map<string, string> {

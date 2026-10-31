@@ -46,12 +46,11 @@ export function seedLive(api: MockApi, live: Live): MockConversation {
   return chat;
 }
 
-/* a run that never ends, so the card keeps working */
 export function runForever(chat: MockConversation, minutesIn = 1): void {
   const runId = uuidV7();
   const prompt = chat.blocks.findLast((block) => block.kind === "user_text");
 
-  /* the composer finds a run through its running prompt block */
+  /* composer finds runs via running prompt block */
   if (prompt?.kind === "user_text") {
     prompt.status = "running";
     prompt.run_id = runId;

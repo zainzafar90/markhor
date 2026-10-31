@@ -3,7 +3,6 @@ import { seedConversation } from "./mock-seed.ts";
 
 type Placement = { projectId: string; mode: "in_folder" };
 
-/* a chat an agent started, shown under its parent */
 export function seedAgentChildDemo(api: MockApi, parentId: string, placement: Placement): string {
   const childId = seedConversation(
     api,

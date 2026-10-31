@@ -4,7 +4,6 @@ import { seedDemoMarks } from "./mock-demo-marks.ts";
 import { seedMoveDemo } from "./mock-demo-move.ts";
 import { seedMacDemo } from "./mock-demo-workspace.ts";
 
-/* the second environment, and the hub peer "mac" that reaches it */
 export function createDemoMac(vps: MockApi): MockApi {
   const mac = createMockApi({
     stepDelayMs: 50,

@@ -15,7 +15,7 @@ const COPIED: ReadonlySet<Block["kind"]> = new Set([
   "run_status",
 ]);
 
-/* read-only copies: no command, run or blob links back */
+/* copies are read-only: no links back */
 function copies(source: MockConversation, copy: string, upTo: number): Block[] {
   return source.blocks
     .filter((block) => block.ordinal <= upTo && block.rewound === undefined)

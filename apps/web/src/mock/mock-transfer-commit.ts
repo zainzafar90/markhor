@@ -22,7 +22,7 @@ const HISTORY_KINDS: ReadonlySet<Block["kind"]> = new Set([
 
 export type CommitResult = { kind: "committed" } | { kind: "failed"; reason: string };
 
-/* read-only history: no command, run or blob links back */
+/* history is read-only: no links back */
 function historyCopies(chat: MockConversation, copyId: string): Block[] {
   return chat.blocks
     .filter((block) => block.rewound === undefined && HISTORY_KINDS.has(block.kind))
@@ -136,7 +136,7 @@ function archiveSource(ends: FoundEnds, transfer: MockTransfer): void {
   );
 }
 
-/* the target chat appears only here, then the source is archived */
+/* target appears only here; then source archives */
 export function commitMockMove(ends: FoundEnds, transfer: MockTransfer): CommitResult {
   const { chat, target, source } = ends;
   const targetId = transfer.view.target_conversation_id;

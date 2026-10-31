@@ -24,7 +24,7 @@ const browserTimers: Timers = {
   },
 };
 
-/* mock mode only: speaks a script, no microphone is touched */
+/* mock mode: scripted words, never touches microphone */
 export function mockRecognizer(
   options: { words?: readonly string[] } & Partial<Timers> = {},
 ): Recognizer {

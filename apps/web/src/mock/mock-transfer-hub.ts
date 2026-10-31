@@ -2,7 +2,7 @@ import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import type { Machine } from "../contract/transfer/transfer-machine-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 
-/* the title picks the path, the way "/fail" does for a run */
+/* title picks path, as "/fail" does for runs */
 export type MoveOutcome = "commit" | "fail" | "unknown" | "unknown_then_commit";
 
 export type MockTransfer = {
@@ -13,7 +13,6 @@ export type MockTransfer = {
   timers: Set<ReturnType<typeof setTimeout>>;
 };
 
-/* the page's own mock server is the hub; peers are other mock servers */
 export type MockHub = {
   localName: string;
   stepMs: number;

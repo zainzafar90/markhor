@@ -14,7 +14,7 @@ export const MAC: Machine = { kind: "peer", peer_id: "mac" };
 
 export type MoveRig = { vps: MockApi; mac: MockApi; chat: string; projectName: string };
 
-/* two mock servers; the first is the hub and reaches the second as "mac" */
+/* first server is hub; reaches second as "mac" */
 export function startRig(title = "Fix the parser", remote = true, stepMs = 1): MoveRig {
   const vps = createMockApi({ stepDelayMs: 1, harnesses: ["claude", "codex"], moveStepMs: stepMs });
   const mac = createMockApi({ stepDelayMs: 1, harnesses: ["claude"], moveStepMs: 1 });

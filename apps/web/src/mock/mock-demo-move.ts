@@ -82,7 +82,6 @@ function attachScreenshot(api: MockApi, chatId: string): void {
   }
 }
 
-/* a chat ready to move (3 files, 2 queued, 1 attachment) and one that needs a push first */
 export function seedMoveDemo(vps: MockApi, mac: MockApi): void {
   seedProject(mac, { folder: "code/markhor", isGitRepo: true, remote: true, daysAgo: 2 });
 

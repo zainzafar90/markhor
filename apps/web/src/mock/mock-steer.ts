@@ -11,7 +11,6 @@ export function mockSteerHarnesses(harnesses: readonly Harness[]): Harness[] {
   return harnesses.filter((harness) => harness !== "opencode");
 }
 
-/* the agent takes a steer at its next step */
 const DELIVER_AFTER_MS = 700;
 
 export function rejectSteer(
@@ -45,7 +44,6 @@ export function rejectSteer(
   return null;
 }
 
-/* delivered into the run, or requeued once it ended */
 export function scheduleMockSteer(
   journal: MockJournal,
   conversation: MockConversation,
@@ -77,7 +75,6 @@ export function scheduleMockSteer(
   }, DELIVER_AFTER_MS);
 }
 
-/* later text lands in a new block under the steer */
 export function steerSteps(
   steps: MockStep[],
   from: number,

@@ -143,7 +143,7 @@ export function endingFor(text: string): RunEnd {
   return text.includes("/fail") || text.includes(USAGE_LIMIT_FLAG) ? "failed" : "completed";
 }
 
-/* the usage-limit end carries the reason the resume offer needs */
+/* resume offer needs the usage_limit reason */
 export function endReasonFor(text: string): { reason?: EndReason } {
   return text.includes(USAGE_LIMIT_FLAG) ? { reason: "usage_limit" } : {};
 }

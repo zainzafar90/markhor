@@ -38,7 +38,6 @@ function whileRunning(runId: string, index: number, text: string): EventBody[] {
   return pieces.filter((piece) => piece.length > 0).map((piece) => thought(runId, index, piece));
 }
 
-/* slow tools and headed thoughts, to watch the activity line */
 export function workSteps(runId: string): EventBody[] {
   const [plan = "", svg = "", more = "", tests = ""] = THOUGHTS;
   const first = whileRunning(runId, 2, svg + more);

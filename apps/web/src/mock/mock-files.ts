@@ -94,7 +94,6 @@ function imageFor(path: string): LoadedImage | null {
 
 type MockRoot = { root: string; files: readonly string[] };
 
-/* null: no such chat, or a root the project does not list */
 function rootOf(journal: MockJournal, chatId: string, rootId: string | null): MockRoot | null {
   const chat = journal.conversations.get(chatId);
 

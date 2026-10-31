@@ -27,7 +27,6 @@ function sizeKnown(api: MockApi): void {
   }
 }
 
-/* a clean, archived worktree the new-chat sheet can continue in */
 function seedReusable(api: MockApi, place: SeedPlacement): void {
   const chat = seedConversation(api, "Login rate limiting", [], null, place);
   const worktree = worktreeOf(api, chat);
@@ -41,7 +40,6 @@ function seedReusable(api: MockApi, place: SeedPlacement): void {
   });
 }
 
-/* clean and untouched for a month: the idle rule's catch */
 function seedStale(api: MockApi, place: SeedPlacement): void {
   const chat = seedConversation(api, "Old refactor of the parser", [], null, place);
 

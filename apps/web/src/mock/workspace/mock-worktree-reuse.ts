@@ -6,7 +6,6 @@ import { ok, rejection } from "../mock-reply.ts";
 import { listMockReusable } from "./mock-worktree-config.ts";
 import type { MockWorktree } from "./mock-workspace-state.ts";
 
-/* a worktree this chat may continue in; null: no reuse asked */
 export function reusableFor(
   journal: MockJournal,
   body: CreateConversation,
@@ -34,7 +33,6 @@ export function continueInWorktree(conversation: MockConversation, worktree: Moc
   conversation.cwd = worktree.path;
 }
 
-/* demo outcomes: a remote tip fetches, one ref is offline */
 export function mockBaseFetch(base: string | undefined): BaseFetch {
   if (base === "origin/release-2.4") {
     return { outcome: "fell_back", reason: "could not reach origin (offline)" };

@@ -23,7 +23,7 @@ export type SeedTurn = {
   tools?: readonly SeedTool[];
 };
 
-/* seeded history is spread back from now, so the row shows real times */
+/* history spread back from now for real times */
 const SEED_TURN_GAP_MS = 7 * 60_000;
 
 const GLOB: SeedTool = {

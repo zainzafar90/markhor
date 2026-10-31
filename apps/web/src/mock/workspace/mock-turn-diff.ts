@@ -14,7 +14,6 @@ import { ok, rejection } from "../mock-reply.ts";
 import { listed, treeOf } from "./mock-turn-files.ts";
 import { mockSpan, runsOf, type Run } from "./mock-turn-span.ts";
 
-/* what one seeded turn changed, in the order the chat ran them */
 export type MockTurnDiff = {
   files: DiffFile[];
   state?: TurnState;

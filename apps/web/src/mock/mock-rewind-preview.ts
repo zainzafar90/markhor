@@ -12,7 +12,7 @@ const DEMO_FILES: readonly RestoreFile[] = [
   { path: "docs/old-notes.md", identity: "demo-gone", action: "write", state: "unavailable" },
 ];
 
-/* a project chat has saved files, except its newest turn, which changed none */
+/* newest turn changed no files */
 function filesOf(chat: MockConversation, turns: number): FilesChoice {
   if (chat.projectId === null) {
     return { state: "unavailable", reason: "This chat isn't in a project" };

@@ -47,7 +47,7 @@ function resolve(hub: MockHub, local: MockJournal, transfer: MockTransfer): Tran
   return transfer.view;
 }
 
-/* cancel unlocks the source; a settled move stays as it is */
+/* cancel unlocks source; settled moves stay settled */
 function cancel(hub: MockHub, local: MockJournal, transfer: MockTransfer): TransferView {
   if (transfer.view.state === "committed" || transfer.view.state === "failed") {
     return transfer.view;

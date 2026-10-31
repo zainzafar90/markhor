@@ -7,7 +7,7 @@ import { ok, rejection } from "../mock-reply.ts";
 import { mockSpan } from "./mock-turn-span.ts";
 import { treeOf } from "./mock-turn-files.ts";
 
-/* one file of the span; a now scope must name the tree its list had */
+/* now scope must name its list's tree */
 export function mockTurnPatch(
   journal: MockJournal,
   conversationId: string,

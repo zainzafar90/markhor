@@ -1,7 +1,7 @@
 import type { MockApi } from "./mock-api.ts";
 import { markMockConversation } from "./mock-marks.ts";
 
-/* seeds skip events, so unread comes from live runs */
+/* seeds skip events; unread comes from live runs */
 export function seedDemoMarks(api: MockApi): void {
   const { journal } = api.server;
   const chats = api.server.listConversations().conversations;

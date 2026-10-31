@@ -103,7 +103,6 @@ export function isMockDir(workspace: MockWorkspace, path: string): boolean {
   return relative !== null && workspace.dirs.has(relative);
 }
 
-/* adds a folder and its parents to the fake tree */
 export function addMockDir(workspace: MockWorkspace, relative: string, isGitRepo: boolean): void {
   const parts = relative.split("/");
 

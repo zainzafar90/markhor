@@ -49,7 +49,6 @@ function ref(
   };
 }
 
-/* one chat with files; one whose agent cannot steer */
 export function seedAttachmentDemo(api: MockApi): void {
   const journal = api.server.journal;
   const chatId = seedConversation(api, "Screenshot review", fillerTurns(1));

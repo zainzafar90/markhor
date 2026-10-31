@@ -4,7 +4,6 @@ import type { MockServer } from "./mock-server.ts";
 
 export type StreamControl = { onNetwork(): void; onRestore(): void };
 
-/* the live event stream and the set of streams the network switch tells */
 export function createMockStreams(server: MockServer, network: () => MockNetwork) {
   const streams = new Set<StreamControl>();
 

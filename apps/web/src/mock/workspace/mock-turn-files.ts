@@ -1,7 +1,6 @@
 import type { DiffFile } from "../../contract/git/git-contract.ts";
 import type { TurnFile } from "../../contract/git/turn-patch-contract.ts";
 
-/* the list entry: the seeded file without its patch */
 export function listed(file: DiffFile): TurnFile {
   return {
     path: file.path,
@@ -14,7 +13,7 @@ export function listed(file: DiffFile): TurnFile {
   };
 }
 
-/* stands in for the end tree: changes when the files do */
+/* stands in for end tree; changes with files */
 export function treeOf(files: readonly DiffFile[]): string {
   let hash = 0;
 

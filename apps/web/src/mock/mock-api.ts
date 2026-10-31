@@ -40,7 +40,6 @@ export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
 
 export type MockApi = MarkhorApi & {
   server: MockServer;
-  /* peers this server reaches as a hub, and its moves */
   hub: MockHub;
   network(): MockNetwork;
   setNetwork(patch: Partial<MockNetwork>): void;

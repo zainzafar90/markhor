@@ -12,7 +12,7 @@ export type MockRewind = {
   undone: boolean;
 };
 
-/* a started turn since seals the undo, like the server */
+/* later started turn seals the undo, like server */
 export function sealed(journal: MockJournal, rewind: MockRewind): boolean {
   return journal.events.some(
     (event) =>

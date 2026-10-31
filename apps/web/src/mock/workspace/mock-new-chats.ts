@@ -36,7 +36,7 @@ export function setMockNewChats(
   return getMockNewChats(journal, projectId);
 }
 
-/* an explicit mode or base wins over the project's */
+/* explicit mode or base beats project's */
 export function withMockNewChats(
   journal: MockJournal,
   body: CreateConversation,

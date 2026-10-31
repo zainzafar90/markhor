@@ -24,7 +24,7 @@ export function runsOf(conversation: MockConversation): Run[] {
   return runs;
 }
 
-/* later turns win; the folder now sits on top */
+/* later turns win; current folder on top */
 function mergedFiles(parts: readonly DiffFile[][]): DiffFile[] {
   const byPath = new Map<string, DiffFile>();
 
@@ -61,7 +61,6 @@ function filesFor(
 
 export type MockSpan = { files: DiffFile[]; standsIn: boolean; headMoved: HeadMove | null };
 
-/* the span's files, or the refusal the server would give */
 export function mockSpan(
   journal: MockJournal,
   conversationId: string,

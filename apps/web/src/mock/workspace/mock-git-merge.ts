@@ -4,7 +4,7 @@ import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";
 import { gitTarget } from "./mock-git.ts";
 
-/* the mock repo forbids merge commits, like many squash-only repos */
+/* repo forbids merge commits, like squash-only repos */
 const ALLOWED: MergeMethod[] = ["squash", "rebase"];
 
 const lastUsed = new WeakMap<MockJournal, MergeMethod>();

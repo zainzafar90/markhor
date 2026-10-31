@@ -18,7 +18,7 @@ function put(journal: MockJournal, view: AntigravityView): AntigravityView {
   return view;
 }
 
-/* the job ends on its own, like the server's */
+/* job ends on its own, like the server's */
 function settle(journal: MockJournal, from: AntigravityStatus, to: AntigravityView): void {
   setTimeout(() => {
     if (current(journal).status === from) {

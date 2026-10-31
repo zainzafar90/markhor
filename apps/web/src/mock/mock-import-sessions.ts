@@ -28,7 +28,6 @@ function id(harness: Harness, index: number): string {
   return `0195d1c6-3b3a-7c12-9f00-${tail.toString(16).padStart(12, "0")}`;
 }
 
-/* a few realistic rows per agent, plus one bad file */
 export function demoSessions(harness: Harness, now: number): DemoSession[] {
   const source = SOURCES[harness] ?? [];
   const rows = source.map(([title, preview, minutes, total], index): DemoSession => {
@@ -79,7 +78,7 @@ function demoMessage(title: string, index: number): DemoMessage {
   return { role: "assistant", text: `Done with step ${(index + 1) / 2}. The tests pass.` };
 }
 
-/* the last 200 plus the first, as the server keeps them */
+/* last 200 plus the first, like the server */
 export function demoMessages(title: string, total: number): DemoMessage[] {
   const all = Array.from({ length: total }, (_, index) => demoMessage(title, index));
 
