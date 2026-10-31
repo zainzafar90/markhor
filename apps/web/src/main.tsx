@@ -19,6 +19,7 @@ import "./styles/ui-controls.css";
 import "./styles/ui-menu.css";
 import "./styles/shell.css";
 import "./styles/sidebar.css";
+import "./styles/sidebar-row-marks.css";
 import "./styles/sidebar-rail.css";
 import "./styles/sidebar-drawer.css";
 import "./styles/sidebar-sections.css";
