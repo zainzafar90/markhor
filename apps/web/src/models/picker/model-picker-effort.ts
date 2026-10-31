@@ -28,7 +28,7 @@ export function stopAt(x: number, width: number, stops: number): number {
   return Math.min(stops - 1, Math.max(0, stop));
 }
 
-/* gauge level out of five; above max fills it, unknown sits mid */
+/* above max fills the gauge; unknown sits mid */
 export function effortLevel(effort: string, levels: readonly string[] = []): number {
   const rank = RANKS.indexOf(effort);
 

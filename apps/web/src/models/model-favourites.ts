@@ -32,12 +32,12 @@ export function isFavourite(
   return list.some((each) => same(each, { harness, model }));
 }
 
-/* the default alias is not a model to star */
+/* default alias cannot be starred */
 export function canStar(model: string): boolean {
   return model !== DEFAULT_MODEL;
 }
 
-/* this agent's favourites first, unlisted ones included; order otherwise kept */
+/* favourites first, unlisted included; order otherwise kept */
 export function favouritesFirst(
   choices: readonly ModelChoice[],
   list: readonly ModelFavourite[],

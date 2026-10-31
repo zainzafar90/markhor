@@ -37,7 +37,7 @@ const DUST_FLAMES = 2;
 const DUST_WEIGHT = 2.2;
 const SURGE_SECONDS = 0.5;
 
-/* above high climbs to the agent's top stop, whatever its name */
+/* above high climbs to the agent's top stop */
 export function heatFor(effort: string, levels: readonly string[]): number {
   const from = levels.indexOf("high");
   const at = levels.indexOf(effort);

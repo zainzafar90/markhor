@@ -2,7 +2,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 
 const PREFIX = "markhor.model.ran.";
 
-/* what Default last ran; agents only say so in a run */
+/* agents only name Default's model during a run */
 export function rememberedDefault(harness: Harness): string | null {
   try {
     return localStorage.getItem(`${PREFIX}${harness}`);

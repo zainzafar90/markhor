@@ -67,13 +67,13 @@ export function ModelPicker(props: {
   effort: ChatSetting;
   lastRun: string | null;
   agentRail: AgentRailSource;
-  /* desktop: the agent trigger is folded into this chip */
+  /* desktop: agent trigger is folded into this chip */
   onSwitchAgent?(): void;
 }): ReactElement {
   const { chat, harness } = props;
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  /* the desktop chip names its model, so it needs the list */
+  /* desktop chip names its model, so needs list */
   const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
   const [railWanted, setRailWanted] = useState(false);
   const tabs = useAgentTabs(props.agentRail, railWanted);

@@ -15,7 +15,7 @@ export type ChatSetting = {
   choose(value: string): void;
 };
 
-/* an unknown mode or plan sends nothing: the server rejects */
+/* unknown mode or plan sends nothing; server rejects */
 export function settingsBody(field: SettingField, value: string, expected: number): ChatSettings {
   return {
     subagents: null,

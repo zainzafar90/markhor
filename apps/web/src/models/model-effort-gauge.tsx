@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 const SWEEP = 240;
 const START = -120;
 
-/* level of five; needle sweeps with arc; 0: the agent's default, unknown */
+/* level of five; 0: agent default, unknown */
 export function EffortGauge(props: { level: number }): ReactElement {
   const share = props.level / 5;
 

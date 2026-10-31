@@ -29,7 +29,7 @@ function defaultLabel(listed: AgentModels["models"]): string {
 
 const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/* an alias the label already spells out is not worth a second line */
+/* skip ids the label already spells out */
 export function idAddsInfo(label: string, id: string): boolean {
   return !squash(label).startsWith(squash(id));
 }
@@ -74,7 +74,7 @@ export function runModelName(id: string): string {
     .join(" ");
 }
 
-/* the agent's list names Default, else the model it last ran */
+/* list names Default, else last-run model */
 export function chipLabel(
   list: ModelList,
   choices: readonly ModelChoice[],
