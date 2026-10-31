@@ -19,7 +19,7 @@
 }
 
 .deck-card[data-current="true"] {
-  border-color: var(--accent-tint);
+  background: var(--bg-active);
 }
 
 .deck-card-open {

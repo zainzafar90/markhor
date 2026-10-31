@@ -18,7 +18,7 @@
 .fan-out-group-failure {
   padding: var(--space-3);
   overflow-wrap: anywhere;
-  border: var(--hairline) solid var(--tone-amber);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);

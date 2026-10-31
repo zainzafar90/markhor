@@ -19,7 +19,7 @@
 }
 
 .agent-card.agent-card:is(.question-pending, .approval-pending) {
-  border-color: color-mix(in srgb, var(--tone-amber) 45%, var(--border-strong));
+  background: var(--tone-amber-bg);
 }
 
 .agent-card-enter {
