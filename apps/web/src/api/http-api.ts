@@ -42,7 +42,7 @@ import { createHttpWarmApi } from "../warm/warm-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type MarkhorApi } from "./markhor-api.ts";
 
-/* the server may start an ACP agent to ask */
+/* server may start an ACP agent to ask */
 const ACP_MODELS_MS = 20_000;
 
 /* blobs are opaque text, not contract JSON */

@@ -74,7 +74,7 @@ export type ConnectionState = "connected" | "reconnecting" | "offline";
 
 export type StreamHandlers = {
   onEvent(event: MarkhorEvent): void;
-  /* events of one network chunk, so readers update once */
+  /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;
   onConnection(state: ConnectionState): void;
@@ -151,7 +151,7 @@ export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok"
   return workspaceErrorCopy(result, THIS_SERVER);
 }
 
-/* the server's own sentence for a refusal, shared wording for the rest */
+/* server's own sentence for refusals; shared wording otherwise */
 export function describeServerFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
   return serverTextCopy(result, THIS_SERVER);
 }

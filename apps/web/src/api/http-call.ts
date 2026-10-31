@@ -39,7 +39,6 @@ export function projectPath(projectId: string, tail: string): string {
   return `/v1/projects/${encodeURIComponent(projectId)}/${tail}`;
 }
 
-/* "?a=b" for the set entries, "" when none are */
 export function queryString(entries: Record<string, string | null>): string {
   const params = new URLSearchParams();
 
@@ -60,7 +59,7 @@ function retryAfterMs(response: Response): number | null {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1_000 : null;
 }
 
-/* the screen shows plain words; this detail goes to the console */
+/* screen shows plain words; detail goes to console */
 function unknownReply(reason: string, unreadable: boolean): ApiResult<never> {
   const safe = withoutSecrets(reason);
 

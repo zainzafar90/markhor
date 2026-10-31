@@ -15,7 +15,6 @@ export type SseLoop = {
   headers(): Headers;
   /* a non-null outcome ends this connection */
   onRecord(record: SseRecord): SseOutcome | null;
-  /* wraps the records of one chunk when there are several */
   batch?(apply: () => SseOutcome | null): SseOutcome | null;
   /* non-null ends attempt before body */
   onStatus(status: number): SseOutcome | null;

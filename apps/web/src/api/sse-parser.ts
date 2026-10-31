@@ -63,7 +63,7 @@ export function createSseParser(): SseParser {
     feed(chunk) {
       buffer += chunk;
 
-      /* a trailing \r may pair with the next \n */
+      /* trailing \r may pair with the next \n */
       const holdCarriage = buffer.endsWith("\r");
       const text = holdCarriage ? buffer.slice(0, -1) : buffer;
       const lines = text.split(/\r\n|\r|\n/);

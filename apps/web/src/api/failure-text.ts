@@ -1,6 +1,6 @@
 import type { ErrorCode, ErrorReply } from "../contract/conversation/reply-contract.ts";
 
-/* codes whose server message is internal wording; persistence_failed's is not */
+/* codes whose server message is internal wording */
 const FIXED: Partial<Record<ErrorCode, string>> = {
   command_id_conflict: "That request was already used. Try again.",
   conversation_id_conflict: "That chat id is already taken. Try again.",

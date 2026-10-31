@@ -30,7 +30,7 @@ export type ProjectQuery = { q: string; cursor: string | null };
 /* path is relative to the environment's home */
 export type BrowseQuery = { path: string; q: string; cursor: string | null };
 
-/* a now scope names the tree its list was made from */
+/* now scope names the tree its list used */
 export type TurnPatchRequest = {
   path: string;
   oldPath: string | null;
@@ -61,7 +61,7 @@ export type WorkspaceApi = {
     runId: string,
     until: TurnUntil,
   ): Promise<ApiResult<TurnDiffReply>>;
-  /* one file's patch for a scope; abortable when the file scrolls away */
+  /* abortable when the file scrolls away */
   getTurnPatch(
     conversationId: string,
     runId: string,
