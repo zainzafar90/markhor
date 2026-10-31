@@ -34,6 +34,8 @@
 
 .pr-review-summary {
   width: 100%;
+  height: auto;
+  padding: var(--space-2);
   resize: vertical;
   /* 16px stops iOS zooming on focus */
   font-size: max(16px, var(--text-sm));

@@ -57,6 +57,10 @@
   .file-tree-row {
     padding-inline-end: var(--space-4);
   }
+
+  .file-tree-filter {
+    height: var(--tap-height);
+  }
 }
 
 /* wide enough: the viewer sits beside the tree */
