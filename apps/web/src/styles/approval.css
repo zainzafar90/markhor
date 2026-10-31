@@ -118,6 +118,7 @@
   }
 
   .approval-button {
+    flex: none;
     width: 100%;
     height: var(--tap-height);
     font-size: var(--text-md);
