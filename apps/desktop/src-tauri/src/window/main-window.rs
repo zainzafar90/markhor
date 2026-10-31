@@ -52,7 +52,8 @@ fn unified_title_bar(builder: Builder<'_>) -> Builder<'_> {
     builder
         .title_bar_style(TitleBarStyle::Overlay)
         .hidden_title(true)
-        .traffic_light_position(LogicalPosition::new(16.0, 15.0))
+        /* y sets bar height, so lights centre */
+        .traffic_light_position(LogicalPosition::new(16.0, 23.5))
 }
 
 #[cfg(not(target_os = "macos"))]
