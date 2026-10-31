@@ -59,6 +59,7 @@ import "./styles/desktop-panels.css";
 import "./styles/desktop-type.css";
 import "./styles/desktop-chat.css";
 import "./styles/modal.css";
+import "./styles/form-fields.css";
 import "./styles/theme.css";
 import "./styles/palette.css";
 import "./styles/folder-browser.css";

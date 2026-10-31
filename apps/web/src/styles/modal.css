@@ -119,63 +119,6 @@ dialog::backdrop {
   gap: var(--space-4);
 }
 
-.project-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  font-size: var(--text-sm);
-}
-
-.form-field label,
-.pair-form label,
-.reference-editor legend {
-  color: var(--text-faint);
-  font-size: var(--text-xs);
-  font-weight: 500;
-}
-
-.form-inline {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.form-inline > label {
-  flex: none;
-  white-space: nowrap;
-}
-
-.form-field input,
-.pair-form input,
-.reference-item input {
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  font-size: var(--text-sm);
-}
-
-.form-hint,
-.sidebar-hint {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.form-error {
-  margin: 0;
-  color: var(--tone-red);
-  font-size: var(--text-sm);
-}
-
 .button.danger {
   color: var(--tone-red);
 }
