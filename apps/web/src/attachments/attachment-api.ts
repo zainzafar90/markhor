@@ -22,7 +22,7 @@ export type AttachmentApi = {
     chunk: Blob,
   ): Promise<ApiResult<AttachmentStatus>>;
   removeAttachment(attachmentId: string): Promise<ApiResult<OkReply>>;
-  /* needs the bearer header, so never a bare URL */
+  /* needs the bearer header; never a bare URL */
   attachmentBytes(attachmentId: string, which: AttachmentBytes): Promise<ApiResult<Blob>>;
 };
 

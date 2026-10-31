@@ -61,7 +61,7 @@ export function pendingTile(id: string, file: File): Tile {
   };
 }
 
-/* the preview URL is revoked when the tile goes */
+/* preview URL is revoked with the tile */
 export function preparedPatch(prepared: Prepared, preview: string | null): Partial<Tile> {
   const { body } = prepared;
 

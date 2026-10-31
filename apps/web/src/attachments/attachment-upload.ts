@@ -31,7 +31,7 @@ type Failure = Exclude<ApiResult<AttachmentStatus>, { kind: "ok" }>;
 
 type Step = "create" | "put" | "status";
 
-/* unknown outcomes and server blips retry; the rest is final */
+/* unknown outcomes and server blips retry */
 function isTransient(failure: Failure): boolean {
   if (failure.kind === "unknown") {
     return true;

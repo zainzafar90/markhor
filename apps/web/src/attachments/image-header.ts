@@ -2,10 +2,10 @@ import type { ImageMime } from "./attachment-kind.ts";
 
 export type ImageSize = { width: number; height: number };
 
-/* decoding more than this can crash a phone tab */
+/* decoding more can crash a phone tab */
 export const MAX_DECODE_PIXELS = 64_000_000;
 
-/* headers and HEIC metadata sit in the first MiB */
+/* headers and HEIC metadata fit in first MiB */
 export const HEADER_BYTES = 1024 * 1024;
 
 export function tooManyPixels(size: ImageSize): boolean {

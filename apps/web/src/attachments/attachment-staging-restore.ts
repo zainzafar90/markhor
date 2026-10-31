@@ -51,7 +51,7 @@ async function serverHas(deps: Deps, id: string): Promise<boolean> {
   }
 }
 
-/* the outbox waits here: never sends a lost file */
+/* outbox waits; never sends a lost file */
 export async function checkUploads(
   deps: Deps,
   live: ReadonlyMap<string, Live>,
@@ -85,7 +85,7 @@ async function verify(deps: Deps, hooks: Hooks, id: string): Promise<void> {
   hooks.finish(id, false, { kind: "lost" });
 }
 
-/* finished uploads from the draft; checked with the server */
+/* finished uploads checked with the server */
 export function restoreTiles(deps: Deps, conversationId: string, hooks: Hooks): void {
   const refs = readStagedDraft(deps.storage, deps.scope, conversationId);
 

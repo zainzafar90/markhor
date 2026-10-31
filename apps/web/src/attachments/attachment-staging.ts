@@ -21,7 +21,6 @@ export type AttachmentStaging = ReturnType<typeof createAttachmentStaging>;
 
 const EMPTY: readonly Tile[] = [];
 
-/* staged tiles per chat; uploads one at a time */
 export function createAttachmentStaging(options: StagingOptions) {
   const entries = new Map<string, Entry>();
   const settle = new Map<string, (ok: boolean) => void>();
@@ -125,7 +124,6 @@ export function createAttachmentStaging(options: StagingOptions) {
     void entry?.done.then(() => entries.delete(id));
   }
 
-  /* the draft loads on first use of a chat */
   function ensure(conversationId: string): void {
     if (!order.has(conversationId)) {
       order.set(conversationId, []);

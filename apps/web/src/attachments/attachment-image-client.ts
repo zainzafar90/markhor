@@ -1,6 +1,6 @@
 import type { ImageJob, ImageResult } from "./attachment-image-protocol.ts";
 
-/* a 12 MP HEIC can take seconds on a phone */
+/* 12 MP HEIC can take seconds on phones */
 const JOB_TIMEOUT_MS = 30_000;
 
 type Waiting = { resolve(result: ImageResult): void; timer: ReturnType<typeof setTimeout> };

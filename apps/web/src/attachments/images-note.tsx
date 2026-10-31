@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { isSendable, type Tile } from "./attachment-tile.ts";
 
-/* B14: no agent lists image input yet, so unknown */
+/* no agent lists image input, so unknown */
 export function ImagesNote(props: {
   tiles: readonly Tile[];
   asFiles: boolean;

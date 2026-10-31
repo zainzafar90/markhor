@@ -66,7 +66,7 @@ function encode(canvas: HTMLCanvasElement, type: CaptureEncoding): Promise<Blob>
   });
 }
 
-/* runs on the user's machine; tracks stop at once */
+/* tracks stop at once, never left running */
 export async function captureWindow(now: number): Promise<File> {
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: { displaySurface: "window" },
