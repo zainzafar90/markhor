@@ -5,10 +5,13 @@ import { useEffortItems } from "../controls/use-effort-items.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
 import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
+import { useAgentTabs, type AgentRailSource } from "../handoff/use-agent-tabs.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { chipLabel, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
-import { effortChoices, effortOnTrigger } from "./picker/model-picker-effort.ts";
+import { EffortBars } from "./model-effort-bars.tsx";
+import { effortBarsLit, effortChoices, effortOnTrigger } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
@@ -39,6 +42,7 @@ export function ModelPicker(props: {
   chat: ChatModel;
   effort: ChatSetting;
   lastRun: string | null;
+  agentRail: AgentRailSource;
   /* desktop: the agent trigger is folded into this chip */
   onSwitchAgent?(): void;
 }): ReactElement {
@@ -47,6 +51,8 @@ export function ModelPicker(props: {
   const [open, setOpen] = useState(false);
   /* the desktop chip names its model, so it needs the list */
   const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
+  const [railWanted, setRailWanted] = useState(false);
+  const tabs = useAgentTabs(props.agentRail, railWanted);
   const { list, refresh } = useModelList(harness, wanted);
   const choices = modelChoices(list, chat.shown);
   const label = chipLabel(list, choices, chat.shown);
@@ -72,7 +78,13 @@ export function ModelPicker(props: {
   const compareItem = items.find((item) => item.id === "compare");
   const actions: FootAction[] = [];
 
-  if (props.onSwitchAgent) {
+  if (tabs.length > 1) {
+    const fresh = tabs.find((tab) => tab.current)?.fresh;
+
+    if (fresh) {
+      actions.push({ id: "fresh", label: "Fresh session", run: fresh.run });
+    }
+  } else if (props.onSwitchAgent) {
     actions.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
   }
 
@@ -82,6 +94,7 @@ export function ModelPicker(props: {
 
   function want(): void {
     setWanted(true);
+    setRailWanted(true);
     void loadPopover();
   }
 
@@ -106,8 +119,13 @@ export function ModelPicker(props: {
           setOpen(true);
         }}
       >
+        <HarnessMark
+          harness={harness}
+          acpAgent={props.agentRail.current.acp_agent ?? null}
+          label=""
+        />
         <span className="model-picker-name">{label}</span>
-        {effortText && <span className="model-picker-effort">{effortText}</span>}
+        {effortText && <EffortBars lit={effortBarsLit(props.effort.shown)} />}
         <CaretIcon size={10} />
       </button>
       {open && (
@@ -117,6 +135,7 @@ export function ModelPicker(props: {
             anchor={trigger}
             agent={HARNESS_LABEL[harness]}
             rows={rowsFromItems(items)}
+            tabs={tabs}
             loading={list.kind === "loading"}
             notes={pickerNotes(list, favourites.problem)}
             effort={

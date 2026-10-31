@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import {
   pickerView,
   startKey,
+  type MoreRows,
   type PickerEntry,
   type PickerRow,
   type PickerView,
@@ -19,10 +20,14 @@ export type PickerNav = {
 };
 
 /* the query and the highlighted row; the highlight follows its key */
-export function useModelPickerNav(rows: readonly PickerRow[], agent: string): PickerNav {
+export function useModelPickerNav(
+  rows: readonly PickerRow[],
+  agent: string,
+  more: readonly MoreRows[],
+): PickerNav {
   const [query, setQueryState] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const view = useMemo(() => pickerView(rows, agent, query), [rows, agent, query]);
+  const view = useMemo(() => pickerView(rows, agent, query, more), [rows, agent, query, more]);
   const { flat } = view;
   const key = flat.some((entry) => entry.key === picked) ? picked : startKey(flat, query);
   const activeIndex = flat.findIndex((entry) => entry.key === key);

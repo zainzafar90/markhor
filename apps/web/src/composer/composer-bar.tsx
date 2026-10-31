@@ -47,27 +47,31 @@ export function ComposerBar(props: {
   const recall = canRecall ? () => history.step("back", draft.restoreText) : null;
   const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
 
+  const agentRail =
+    harness !== null && props.defaultModel !== null
+      ? {
+          current: {
+            harness,
+            ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
+            ...(accountId === undefined ? {} : { account: accountId }),
+            model: props.defaultModel,
+          },
+          pendingFrom: props.workspace.summary?.pending_switch?.from ?? null,
+          agentSwitch: props.handoff.agent,
+          chat: { mode: props.controls.mode.shown, plan: props.controls.plan.shown },
+        }
+      : null;
+
   const controls =
-    harness !== null && props.defaultModel !== null ? (
+    harness !== null && agentRail !== null ? (
       <ComposerControls
         harness={harness}
         chat={props.chat}
         controls={props.controls}
         lastRun={lastRun}
         desk
-        agent={
-          <HandoffAgentMenu
-            current={{
-              harness,
-              ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
-              ...(accountId === undefined ? {} : { account: accountId }),
-              model: props.defaultModel,
-            }}
-            pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}
-            agentSwitch={props.handoff.agent}
-            chat={{ mode: props.controls.mode.shown, plan: props.controls.plan.shown }}
-          />
-        }
+        agentRail={agentRail}
+        agent={<HandoffAgentMenu {...agentRail} />}
       />
     ) : (
       <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>

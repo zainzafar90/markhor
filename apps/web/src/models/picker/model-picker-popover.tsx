@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useId,
   useRef,
   type KeyboardEvent,
@@ -12,14 +11,27 @@ import type { SegmentOption } from "../../ui/segmented.tsx";
 import { useFollowAnchor } from "../../ui/menu-follow-anchor.ts";
 import { useLatest } from "../../ui/use-latest.ts";
 import { useMenuExit } from "../../ui/use-menu-exit.ts";
-import { keyedIndex } from "./model-picker-keys.ts";
-import { ModelPickerEffort, ModelPickerFoot, type FootAction } from "./model-picker-foot.tsx";
-import { SearchGlyph } from "./model-picker-icons.tsx";
+import { ModelPickerEffort } from "./model-picker-effort-meter.tsx";
+import { ModelPickerFoot, type FootAction } from "./model-picker-foot.tsx";
 import { ModelPickerList } from "./model-picker-list.tsx";
-import type { PickerEntry, PickerNote, PickerRow } from "./model-picker-sections.ts";
+import { ModelPickerRail } from "./model-picker-rail.tsx";
+import { onPickerSearchKey } from "./model-picker-search-key.ts";
+import { ModelPickerSearchField } from "./model-picker-search.tsx";
+import {
+  pickerEntryDisabled,
+  type PickerEntry,
+  type PickerNote,
+  type PickerRow,
+} from "./model-picker-sections.ts";
 import { useModelPickerNav } from "./use-model-picker-nav.ts";
+import { usePickerAgents } from "./use-picker-agents.ts";
+import { useScrollToActive } from "./use-scroll-to-active.ts";
 import { usePickerPlacement } from "./use-picker-placement.ts";
+import type { AgentTab } from "../../handoff/handoff-agent-tabs.ts";
 import "../../styles/model-picker-popover.css";
+import "../../styles/model-picker-rail.css";
+
+const NO_ROWS: readonly PickerRow[] = [];
 
 export type PickerEffort = {
   options: readonly SegmentOption<string>[];
@@ -33,6 +45,7 @@ export function ModelPickerPopover(props: {
   anchor: RefObject<HTMLElement | null>;
   agent: string;
   rows: readonly PickerRow[];
+  tabs: readonly AgentTab[];
   loading: boolean;
   notes: readonly PickerNote[];
   effort: PickerEffort | null;
@@ -45,11 +58,17 @@ export function ModelPickerPopover(props: {
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const nav = useModelPickerNav(props.rows, props.agent);
+  const agents = usePickerAgents(props.tabs);
+  const { other } = agents;
+  const nav = useModelPickerNav(
+    other ? NO_ROWS : props.rows,
+    other?.label ?? props.agent,
+    agents.more,
+  );
   const { close, closing } = useMenuExit(root, props.onClose);
   const latest = useLatest({ close, onUseId: props.onUseId });
-  const scrollToActive = useRef(true);
   const activeId = nav.active ? `${listId}-${nav.active.key}` : undefined;
+  const moved = useScrollToActive(activeId, nav.activeIndex);
 
   useFollowAnchor(root, anchor, "end", close, "above");
 
@@ -61,30 +80,14 @@ export function ModelPickerPopover(props: {
     props.actions,
   ]);
 
-  useEffect(() => {
-    const active = activeId ? document.getElementById(activeId) : null;
-
-    if (!scrollToActive.current || !active) {
-      return;
-    }
-
-    scrollToActive.current = false;
-
-    if (nav.activeIndex === 0) {
-      active.closest(".model-pop-list")?.scrollTo({ top: 0 });
-    } else {
-      active.scrollIntoView({ block: "nearest" });
-    }
-  }, [activeId, nav.activeIndex]);
-
   const pick = useCallback((entry: PickerEntry, shift: boolean) => {
     const { close: exit, onUseId } = latest.current;
 
-    if (entry.kind === "use") {
-      if (entry.use.problem !== null) {
-        return;
-      }
+    if (pickerEntryDisabled(entry)) {
+      return;
+    }
 
+    if (entry.kind === "use") {
       onUseId(entry.use.id);
     } else {
       entry.row.pick(shift);
@@ -93,31 +96,21 @@ export function ModelPickerPopover(props: {
     exit(true);
   }, []);
 
+  function view(key: string): void {
+    agents.view(key);
+    nav.setQuery("");
+    moved();
+  }
+
   function onSearchKey(event: KeyboardEvent<HTMLInputElement>): void {
-    if (closing.current || event.nativeEvent.isComposing) {
-      return;
-    }
-
-    if (event.key === "Enter") {
-      /* inside the composer form: Enter must not send */
-      event.preventDefault();
-      event.stopPropagation();
-
-      if (nav.active?.kind === "row" && nav.active.row.star && (event.metaKey || event.ctrlKey)) {
-        nav.active.row.star.run();
-      } else if (nav.active) {
-        pick(nav.active, event.shiftKey);
-      }
-
-      return;
-    }
-
-    const next = keyedIndex(event.key, nav.activeIndex, nav.view.flat.length);
-
-    if (next !== null) {
-      event.preventDefault();
-      scrollToActive.current = true;
-      nav.moveTo(next);
+    if (!closing.current && !event.nativeEvent.isComposing) {
+      onPickerSearchKey(event, {
+        nav,
+        agents,
+        pick,
+        view,
+        moved,
+      });
     }
   }
 
@@ -133,6 +126,7 @@ export function ModelPickerPopover(props: {
     <div
       ref={root}
       className="model-pop"
+      data-rail={agents.groups.length > 1 || undefined}
       role="dialog"
       aria-label={props.label}
       popover="manual"
@@ -148,52 +142,45 @@ export function ModelPickerPopover(props: {
         }
       }}
     >
-      <div className="model-pop-search">
-        <SearchGlyph />
-        <input
-          ref={input}
-          type="text"
-          role="combobox"
-          className="model-pop-input"
-          placeholder="Search models"
-          aria-label="Search models"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={activeId}
-          aria-autocomplete="list"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          enterKeyHint="go"
-          maxLength={200}
+      <ModelPickerRail groups={agents.groups} shown={agents.shownKey} onView={view} />
+      <div className="model-pop-main">
+        <ModelPickerSearchField
+          inputRef={input}
+          listId={listId}
+          activeId={activeId}
           value={nav.query}
-          onChange={(event) => {
-            scrollToActive.current = true;
-            nav.setQuery(event.target.value);
+          onChange={(value) => {
+            moved();
+            nav.setQuery(value);
           }}
           onKeyDown={onSearchKey}
         />
+        <ModelPickerList
+          view={nav.view}
+          listId={listId}
+          activeKey={nav.active?.key ?? null}
+          loading={other === null && props.loading && nav.query === ""}
+          notes={other === null ? props.notes : []}
+          onPick={pick}
+          onHover={nav.select}
+          onRetry={props.onRetry}
+        />
+        {other === null && props.effort && <ModelPickerEffort {...props.effort} />}
+        {other === null ? (
+          <ModelPickerFoot
+            actions={props.actions}
+            onRun={(action) => {
+              action.run();
+              /* the next menu keeps focus */
+              close(false);
+            }}
+          />
+        ) : (
+          <p className="model-pop-move">
+            {agents.blocked ?? `Picking a model moves this chat to ${other.label}.`}
+          </p>
+        )}
       </div>
-      <ModelPickerList
-        view={nav.view}
-        listId={listId}
-        activeKey={nav.active?.key ?? null}
-        loading={props.loading && nav.query === ""}
-        notes={props.notes}
-        onPick={pick}
-        onHover={nav.select}
-        onRetry={props.onRetry}
-      />
-      {props.effort && <ModelPickerEffort {...props.effort} />}
-      <ModelPickerFoot
-        actions={props.actions}
-        onRun={(action) => {
-          action.run();
-          /* the next menu keeps focus */
-          close(false);
-        }}
-      />
     </div>
   );
 }

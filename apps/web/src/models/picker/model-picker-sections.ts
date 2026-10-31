@@ -10,6 +10,7 @@ export type PickerRow = {
   hint: string | null;
   current: boolean;
   star: NonNullable<MenuItem["toggle"]> | null;
+  disabled?: boolean;
   pick(shift: boolean): void;
 };
 
@@ -39,6 +40,24 @@ export function rowsFromItems(items: readonly MenuItem[]): PickerRow[] {
     }));
 }
 
+/* another agent's rows; picking one moves the chat */
+export function rowsFromSwitchItems(items: readonly MenuItem[]): PickerRow[] {
+  return items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    /* a blocked row's reason shows once, in the foot */
+    hint: item.disabled === true ? null : (item.hint ?? null),
+    current: false,
+    star: null,
+    disabled: item.disabled === true,
+    pick: item.run,
+  }));
+}
+
+export function pickerEntryDisabled(entry: PickerEntry): boolean {
+  return entry.kind === "use" ? entry.use.problem !== null : entry.row.disabled === true;
+}
+
 /* a typed id that is not listed; an invalid one shows only when nothing matched */
 export function unlistedIdRow(
   query: string,
@@ -66,16 +85,24 @@ function section(key: string, label: string, rows: PickerRow[], query: string): 
   return { key, label, entries };
 }
 
-/* favourites, then the agent; default leads its own section */
-export function pickerView(rows: readonly PickerRow[], agent: string, query: string): PickerView {
+export type MoreRows = { key: string; label: string; rows: PickerRow[] };
+
+/* favourites, the agent, then its other accounts */
+export function pickerView(
+  rows: readonly PickerRow[],
+  agent: string,
+  query: string,
+  more: readonly MoreRows[] = [],
+): PickerView {
   const starred = rows.filter((row) => row.star?.pressed === true);
   const rest = rows.filter((row) => row.star?.pressed !== true);
   const sections = [
     section("favourites", "Favourites", starred, query),
     section("agent", agent, rest, query),
+    ...more.map((each) => section(each.key, each.label, each.rows, query)),
   ].filter((each) => each.entries.length > 0);
   const flat: PickerEntry[] = sections.flatMap((each) => each.entries);
-  const use = unlistedIdRow(query, rows, flat.length);
+  const use = rows.length === 0 ? null : unlistedIdRow(query, rows, flat.length);
 
   if (use !== null) {
     flat.push({ kind: "use", key: "use-id", use });

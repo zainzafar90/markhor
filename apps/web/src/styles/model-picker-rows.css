@@ -22,10 +22,15 @@
   opacity: 0.55;
 }
 
+.model-pop-row[aria-current="true"] .model-pop-name {
+  font-weight: 500;
+}
+
 .model-pop-check {
   display: grid;
   flex: none;
   width: 14px;
+  margin-left: auto;
   place-items: center;
   color: var(--text);
 }
@@ -61,6 +66,10 @@
   background: transparent;
   color: var(--text-faint);
   cursor: pointer;
+}
+
+.model-pop-star + .model-pop-check {
+  margin-left: 0;
 }
 
 .model-pop-star[aria-pressed="true"] {

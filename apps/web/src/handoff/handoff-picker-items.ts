@@ -39,7 +39,7 @@ function targetOf(agent: Agent, model: string | null, fresh: boolean): PickTarge
   };
 }
 
-type Input = {
+export type SwitchInput = {
   current: AgentRef;
   pendingFrom: AgentRef | null;
   agents: readonly AgentChoice[];
@@ -48,11 +48,11 @@ type Input = {
   pick(target: PickTarget): void;
 };
 
-function row(input: Input, item: MenuItem): MenuItem {
+function row(input: SwitchInput, item: MenuItem): MenuItem {
   return input.reason === null ? item : { ...item, disabled: true, hint: input.reason };
 }
 
-function currentRows(input: Input, agent: AgentChoice): MenuItem[] {
+function currentRows(input: SwitchInput, agent: AgentChoice): MenuItem[] {
   return [
     row(input, {
       id: `agent:${agentKey(agent)}`,
@@ -68,7 +68,7 @@ function currentRows(input: Input, agent: AgentChoice): MenuItem[] {
   ];
 }
 
-function otherRows(input: Input, agent: AgentChoice): MenuItem[] {
+function otherRows(input: SwitchInput, agent: AgentChoice): MenuItem[] {
   const key = agentKey(agent);
   const back = input.pendingFrom !== null && sameAgent(input.pendingFrom, agent);
   const first: MenuItem = back
@@ -99,7 +99,7 @@ function otherRows(input: Input, agent: AgentChoice): MenuItem[] {
   );
 }
 
-export function switchItems(input: Input): MenuItem[] {
+export function switchItems(input: SwitchInput): MenuItem[] {
   return input.agents.flatMap((agent) =>
     sameAgent(agent, input.current) ? currentRows(input, agent) : otherRows(input, agent),
   );

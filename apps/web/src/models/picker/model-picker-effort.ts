@@ -25,6 +25,15 @@ export function effortOnTrigger(current: string): string | null {
   return current === DEFAULT_EFFORT ? null : effortName(current);
 }
 
+const RANKS = ["minimal", "low", "medium", "high", "xhigh", "max"];
+
+/* bars lit on the trigger, out of five; unknown levels sit mid */
+export function effortBarsLit(effort: string): number {
+  const rank = RANKS.indexOf(effort);
+
+  return rank < 0 ? 3 : Math.max(1, rank);
+}
+
 /* an unlisted model still shows a saved level, so it can be reset */
 export function effortChoices(
   items: readonly MenuItem[],

@@ -2,7 +2,7 @@ import { memo, type ReactElement } from "react";
 
 import "../../styles/model-picker-rows.css";
 import { CheckGlyph, StarGlyph } from "./model-picker-icons.tsx";
-import type { PickerEntry, PickerRow } from "./model-picker-sections.ts";
+import { pickerEntryDisabled, type PickerEntry, type PickerRow } from "./model-picker-sections.ts";
 
 function StarButton(props: { star: NonNullable<PickerRow["star"]> }): ReactElement {
   const { star } = props;
@@ -28,7 +28,6 @@ function StarButton(props: { star: NonNullable<PickerRow["star"]> }): ReactEleme
 function UseBody(props: { id: string; problem: string | null }): ReactElement {
   return (
     <>
-      <span className="model-pop-check" aria-hidden="true" />
       <span className="model-pop-name">Use “{props.id}”</span>
       {props.problem !== null && <span className="model-pop-hint">{props.problem}</span>}
     </>
@@ -40,12 +39,12 @@ function RowBody(props: { row: PickerRow }): ReactElement {
 
   return (
     <>
-      <span className="model-pop-check" aria-hidden="true">
-        {row.current && <CheckGlyph />}
-      </span>
       <span className="model-pop-name">{row.label}</span>
       {row.hint !== null && <span className="model-pop-hint">{row.hint}</span>}
       {row.star !== null && <StarButton star={row.star} />}
+      <span className="model-pop-check" aria-hidden="true">
+        {row.current && <CheckGlyph />}
+      </span>
     </>
   );
 }
@@ -59,7 +58,7 @@ export const ModelPickerRow = memo(function ModelPickerRow(props: {
   onHover(key: string): void;
 }): ReactElement {
   const { entry } = props;
-  const disabled = entry.kind === "use" && entry.use.problem !== null;
+  const disabled = pickerEntryDisabled(entry);
 
   return (
     <div

@@ -4,6 +4,7 @@ import { PERMISSION_MODES } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
+import type { AgentRailSource } from "../handoff/use-agent-tabs.ts";
 import { ModelPicker } from "../models/model-picker.tsx";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatSetting } from "../models/use-chat-setting.ts";
@@ -74,6 +75,7 @@ export function ComposerControls(props: {
   controls: ChatControls;
   lastRun: string | null;
   agent: ReactElement;
+  agentRail: AgentRailSource;
   /* desktop: one model chip, plan toggle lives in the "…" menu */
   desk?: boolean;
 }): ReactElement {
@@ -90,6 +92,7 @@ export function ComposerControls(props: {
             chat={chat}
             effort={controls.effort}
             lastRun={props.lastRun}
+            agentRail={props.agentRail}
             onSwitchAgent={openAgentPicker}
           />
         </span>
@@ -101,6 +104,7 @@ export function ComposerControls(props: {
             chat={chat}
             effort={controls.effort}
             lastRun={props.lastRun}
+            agentRail={props.agentRail}
           />
         </>
       )}
