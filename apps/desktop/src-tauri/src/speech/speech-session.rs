@@ -16,18 +16,18 @@ pub struct Speech {
 struct Inner {
     next: u64,
     active: Option<Active>,
-    /* bumped whenever a window's page is replaced or gone */
+    /* bumped when a window's page changes or goes */
     pages: HashMap<String, u64>,
     backstop: Option<JoinHandle<()>>,
 }
 
-/* the window that asked; its label ends the take */
+/* owner window; its label ends the take */
 struct Active {
     id: u64,
     owner: String,
 }
 
-/* what a take is tied to: its id and the page it started in */
+/* a take's id and its starting page */
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Lease {
     pub id: u64,
@@ -68,7 +68,7 @@ impl Speech {
         })
     }
 
-    /* false once the window's page was replaced or closed */
+    /* false once the window's page changed or closed */
     pub fn in_page(&self, owner: &str, page: u64) -> bool {
         self.lock().page_of(owner) == page
     }
@@ -78,7 +78,7 @@ impl Speech {
         self.lock().holds(id)
     }
 
-    /* a page can only touch the take it started */
+    /* a page can only touch its own take */
     pub fn current_for(&self, owner: &str) -> Option<u64> {
         let inner = self.lock();
 
@@ -89,7 +89,7 @@ impl Speech {
             .map(|held| held.id)
     }
 
-    /* the window closed, left its page or lost its renderer */
+    /* window closed, left its page, or lost renderer */
     pub fn end_for(&self, owner: &str) -> Option<u64> {
         *self.lock().pages.entry(owner.to_owned()).or_default() += 1;
 

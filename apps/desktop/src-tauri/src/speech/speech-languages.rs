@@ -7,7 +7,7 @@ use crate::speech::locale::page_tag;
 use crate::speech::objc::{class, text_of};
 use crate::speech::recognition::on_device_recognizer;
 
-/* tags this Mac can recognise on the device; main thread */
+/* on-device tags only; main thread */
 pub fn on_device_languages() -> Result<Vec<String>, Failure> {
     let recognizers = class(c"SFSpeechRecognizer")?;
     /* SAFETY: class getter, then NSSet and NSArray reads */
@@ -39,7 +39,7 @@ mod tests {
     use super::*;
     use crate::speech::locale::valid_tag;
 
-    /* touches the real Speech framework, with no mic and no permission */
+    /* real Speech framework; no mic, no permission */
     #[test]
     fn this_mac_lists_its_on_device_languages_as_plain_tags() {
         let tags = on_device_languages();

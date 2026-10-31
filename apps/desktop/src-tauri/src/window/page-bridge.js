@@ -91,7 +91,7 @@
     }
   };
 
-  /* read aloud: the macOS voice; results arrive as speechEvent */
+  /* results arrive as speechEvent */
   const speechListeners = new Set();
 
   shell.speech = {
@@ -113,7 +113,7 @@
   /* a reload must not leave the voice talking */
   addEventListener("pagehide", () => void invoke("speech_stop"));
 
-  /* a preview opens in its own window; only a sign-in address is accepted there */
+  /* preview window accepts only sign-in addresses */
   shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
 
   Object.defineProperty(window, "__markhorShell", { value: shell });

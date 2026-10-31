@@ -20,7 +20,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         .build()
 }
 
-/* a link from outside must be confirmed before it re-pairs the app */
+/* outside links need confirmation before re-pairing */
 fn confirm_link(app: &AppHandle, link: &str) {
     let target = match parse_pair_target(link) {
         Ok(target) => target,
@@ -66,7 +66,6 @@ fn start_page(app: &AppHandle) -> Result<WebviewUrl, String> {
     Ok(WebviewUrl::External(url))
 }
 
-/* debug builds only: pair without typing, for simulator checks */
 #[cfg(debug_assertions)]
 fn pair_from_env(app: &AppHandle) {
     let Ok(link) = markhor_contract::env_names::var("MARKHOR_PAIR_LINK") else {

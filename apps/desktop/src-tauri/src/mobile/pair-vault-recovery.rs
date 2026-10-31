@@ -10,7 +10,7 @@ pub fn is_corrupt(error: &str) -> bool {
 
 const TRY_AGAIN: &str = "Secure storage is busy. Try again.";
 
-/* one writer at a time: saves wait for a wipe */
+/* one writer; saves wait for wipes */
 pub fn guarded<T>(gate: &Mutex<()>, operation: impl FnOnce() -> T) -> T {
     let _held = gate.lock().unwrap_or_else(PoisonError::into_inner);
 

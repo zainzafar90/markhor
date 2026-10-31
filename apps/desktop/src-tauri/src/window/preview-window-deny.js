@@ -1,7 +1,7 @@
 /* previewed pages get no capture or notifications */
 (() => {
   const refuse = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
-  /* locked so the page cannot put the native method back */
+  /* locked so pages cannot restore the native method */
   const lock = (target, name, value) =>
     Object.defineProperty(target, name, { value, writable: false, configurable: false });
 

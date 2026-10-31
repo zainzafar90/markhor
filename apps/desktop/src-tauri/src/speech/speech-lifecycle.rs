@@ -3,7 +3,7 @@ use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
 use crate::speech::bridge::{drop_take, on_main};
 use crate::speech::session::Speech;
 
-/* a take never outlives the page that started it */
+/* a take never outlives its page */
 pub fn end_for_window(app: &AppHandle, label: &str) {
     let Some(id) = app.state::<Speech>().end_for(label) else {
         return;

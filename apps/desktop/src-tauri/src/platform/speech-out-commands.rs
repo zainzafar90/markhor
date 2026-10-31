@@ -11,7 +11,7 @@ fn refuse(error: &SpeechError) -> Failure {
     Failure::new(Reason::Unavailable, error.message())
 }
 
-/* the text is JSON, so it cannot break out of the call */
+/* JSON text cannot break out of the call */
 pub fn speech_page_call(ended: &Ended) -> String {
     let event = match ended {
         Ended::Finished => json!({ "kind": "ended" }),
@@ -27,7 +27,7 @@ fn deliver(webview: &Webview, ended: &Ended) {
     }
 }
 
-/* the reply text reaches the macOS voice and goes nowhere else */
+/* reply text reaches only the macOS voice */
 #[tauri::command]
 pub fn speech_speak(
     webview: Webview,

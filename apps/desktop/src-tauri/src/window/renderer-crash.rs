@@ -24,7 +24,7 @@ pub fn may_reload(recent: &mut Vec<Instant>, now: Instant) -> bool {
 
 /* a dead WebContent leaves a blank window */
 pub fn on_renderer_crash(webview: &Webview<Wry>) {
-    /* the dead page's mic must close whether or not it reloads */
+    /* a dead page's mic must close regardless */
     end_for_window(webview.app_handle(), webview.label());
 
     let allowed = {

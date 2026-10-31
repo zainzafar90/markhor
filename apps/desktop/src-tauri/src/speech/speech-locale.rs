@@ -1,4 +1,4 @@
-/* a plain BCP 47 tag; it reaches the system speech API */
+/* plain BCP 47 tag only; reaches system API */
 pub fn valid_tag(tag: &str) -> bool {
     let mut parts = tag.split('-');
     let language = parts.next().unwrap_or_default();
@@ -12,7 +12,7 @@ pub fn valid_tag(tag: &str) -> bool {
         })
 }
 
-/* the system's identifiers use `_`; the page uses `-` */
+/* system ids use _; the page uses - */
 pub fn page_tag(identifier: &str) -> String {
     identifier.replace('_', "-")
 }

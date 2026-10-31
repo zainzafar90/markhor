@@ -19,7 +19,7 @@ struct Inner {
 }
 
 impl Inner {
-    /* kills and reaps, so no zombie and no late report */
+    /* kills and reaps: no zombie, no late report */
     fn end_active(&mut self) {
         if let Some(active) = self.active.take() {
             end_child(active.child);
@@ -37,7 +37,7 @@ fn end_child(mut child: Child) {
     }
 }
 
-/* one reading at a time; the voice is a child process */
+/* one reading at a time */
 #[derive(Default, Clone)]
 pub struct SpeechOut {
     inner: Arc<Mutex<Inner>>,
@@ -91,7 +91,7 @@ fn watch(
 }
 
 impl SpeechOut {
-    /* replaces any reading; on_end runs once, and not after a stop */
+    /* on_end runs once, never after a stop */
     pub fn speak(
         &self,
         mut command: Command,
@@ -158,7 +158,7 @@ impl SpeechOut {
         let pid = i32::try_from(active.child.id())
             .map_err(|error| SpeechError::Signal(error.to_string()))?;
 
-        /* SAFETY: reaped only under this lock, so the pid is still ours */
+        /* SAFETY: reaped only under this lock */
         if unsafe { libc::kill(pid, signal) } != 0 {
             return Err(SpeechError::Signal(
                 std::io::Error::last_os_error().to_string(),

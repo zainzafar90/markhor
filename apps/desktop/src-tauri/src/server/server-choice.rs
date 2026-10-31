@@ -58,7 +58,7 @@ pub fn candidates(
     list
 }
 
-/* probes run together; first Markhor in list order wins */
+/* probes run together; list order picks the winner */
 pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, Vec<Tried>> {
     let probes: Vec<_> = list
         .iter()

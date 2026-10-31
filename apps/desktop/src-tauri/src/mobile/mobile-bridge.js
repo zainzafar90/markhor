@@ -1,4 +1,4 @@
-/* mobile shell bridge; the token lives in the Keychain, not the web view */
+/* token lives in Keychain, not the web view */
 (() => {
   if (window.top !== window || window.__markhorShell || location.protocol === "tauri:") {
     return;

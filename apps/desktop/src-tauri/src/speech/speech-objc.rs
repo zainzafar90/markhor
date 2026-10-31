@@ -12,7 +12,7 @@ unsafe extern "C" {}
 #[link(name = "AVFoundation", kind = "framework")]
 unsafe extern "C" {}
 
-/* looked up by name so no framework crate is needed */
+/* looked up by name; no framework crate */
 pub fn class(name: &'static CStr) -> Result<&'static AnyClass, Failure> {
     AnyClass::get(name).ok_or_else(|| {
         Failure::new(
@@ -30,7 +30,7 @@ pub fn text_of(object: &AnyObject) -> String {
         .unwrap_or_default()
 }
 
-/* an unbundled binary is asked for as its terminal, and killed */
+/* unbundled runs prompt as the terminal; killed */
 pub fn is_bundled() -> bool {
     NSBundle::mainBundle()
         .bundlePath()
@@ -38,7 +38,7 @@ pub fn is_bundled() -> bool {
         .ends_with(".app")
 }
 
-/* the system kills the app on a prompt without its usage text */
+/* the system kills a prompt without usage text */
 pub fn has_usage_text(key: &str) -> bool {
     NSBundle::mainBundle()
         .objectForInfoDictionaryKey(&NSString::from_str(key))

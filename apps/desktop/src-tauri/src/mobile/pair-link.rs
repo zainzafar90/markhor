@@ -3,7 +3,6 @@ use tauri::Url;
 use crate::mobile::policy::require_secure_server;
 use crate::server::origin::{chat_url, has_pair_token, origin_of};
 
-/* where a pasted or deep link sends the app */
 #[derive(Debug, PartialEq, Eq)]
 pub struct PairTarget {
     pub origin: String,

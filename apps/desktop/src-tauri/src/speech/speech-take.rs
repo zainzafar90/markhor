@@ -15,7 +15,7 @@ use crate::speech::recognition::{
 
 pub type Sink = Arc<dyn Fn(Event) + Send + Sync>;
 
-/* the open mic and recognition task; used on the main thread only */
+/* used on the main thread only */
 pub struct Take {
     engine: Retained<AnyObject>,
     request: Retained<AnyObject>,
@@ -23,7 +23,7 @@ pub struct Take {
     flags: Arc<Flags>,
 }
 
-/* opens the mic and starts recognising; call on the main thread */
+/* call on the main thread */
 pub fn open(language: Option<&str>, sink: Sink) -> Result<Take, Failure> {
     let locale = locale_for(language)?;
     let recognizer = on_device_recognizer(&locale, language.unwrap_or("the system language"))?;
@@ -61,7 +61,7 @@ pub fn open(language: Option<&str>, sink: Sink) -> Result<Take, Failure> {
 
 impl Take {
     fn close_input(&self) {
-        /* SAFETY: stops the engine and removes the one tap */
+        /* SAFETY: engine stays retained by self */
         unsafe {
             let input: Retained<AnyObject> = msg_send![&*self.engine, inputNode];
 
@@ -91,7 +91,7 @@ impl Take {
 mod tests {
     use super::*;
 
-    /* builds the engine and taps without starting the mic */
+    /* builds engine and taps; never starts the mic */
     #[test]
     fn the_tap_and_request_selectors_fit_the_real_audio_classes() {
         let engines = class(c"AVAudioEngine");
@@ -110,7 +110,7 @@ mod tests {
 
         let tapped = request.and_then(|request| install_tap(&input, &request, sink));
 
-        /* a Mac with no input device refuses before tapping */
+        /* no input device refuses before tapping */
         assert!(
             tapped.is_ok()
                 || tapped.as_ref().err().map(|failure| failure.reason) == Some(Reason::Busy),

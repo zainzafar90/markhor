@@ -26,7 +26,6 @@ impl Failure {
     }
 }
 
-/* one message to the page; the page reads `kind` */
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Event {
@@ -44,7 +43,7 @@ impl Event {
     }
 }
 
-/* the text is JSON, so it cannot break out of the call; `take` lets the page drop strays */
+/* JSON text cannot break out of the call */
 pub fn page_call(event: &Event, take: u64) -> Result<String, serde_json::Error> {
     let mut message = serde_json::to_value(event)?;
 

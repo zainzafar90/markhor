@@ -23,7 +23,7 @@ pub fn on_main(app: &AppHandle, job: impl FnOnce() + Send + 'static) -> Result<(
     })
 }
 
-/* only the page the take started in may hear it */
+/* only the page the take started in hears */
 fn deliver(app: &AppHandle, label: &str, lease: Lease, event: &Event) {
     if !app.state::<Speech>().in_page(label, lease.page) {
         log::info!("dropped a dictation message for a page that is gone");
@@ -45,7 +45,7 @@ fn deliver(app: &AppHandle, label: &str, lease: Lease, event: &Event) {
     }
 }
 
-/* the page hears only the current take, and one ending */
+/* only the current take, and one ending */
 pub fn sink_for(app: &AppHandle, label: String, lease: Lease) -> Sink {
     let app = app.clone();
 
@@ -71,7 +71,7 @@ pub fn sink_for(app: &AppHandle, label: String, lease: Lease) -> Sink {
     })
 }
 
-/* the deadline: neither the mic nor the lease outlives it */
+/* neither the mic nor the lease outlives it */
 pub fn force_end(app: &AppHandle, label: &str, lease: Lease) {
     if !app.state::<Speech>().finish(lease.id) {
         return;
@@ -88,7 +88,7 @@ pub fn force_end(app: &AppHandle, label: &str, lease: Lease) {
     }
 }
 
-/* main thread: closes the mic of this take, if it is still held */
+/* main thread; closes this take's mic if held */
 pub fn drop_take(id: u64) {
     TAKE.with(|slot| {
         let mut slot = slot.borrow_mut();
@@ -101,7 +101,7 @@ pub fn drop_take(id: u64) {
     });
 }
 
-/* false: nothing is open yet, e.g. permission is still pending */
+/* false: nothing open yet, e.g. permission pending */
 pub fn stop_take(id: u64) -> bool {
     TAKE.with(|slot| {
         if let Some((held, take)) = slot.borrow().as_ref()
@@ -115,7 +115,7 @@ pub fn stop_take(id: u64) -> bool {
     })
 }
 
-/* main thread: a cancel or denial may have ended this take already */
+/* main thread; a cancel may have ended it */
 pub fn open_take(app: &AppHandle, id: u64, language: Option<String>, sink: Sink) {
     if !app.state::<Speech>().is_current(id) {
         return;

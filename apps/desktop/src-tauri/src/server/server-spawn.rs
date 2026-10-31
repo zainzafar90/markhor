@@ -23,7 +23,7 @@ pub fn server_log() -> Result<PathBuf, String> {
     Ok(home()?.join("Library/Logs/markhor/desktop-server.log"))
 }
 
-/* Finder apps get launchd's PATH; agents need the user's */
+/* Finder apps get launchd's PATH; agents need user's */
 fn login_path() -> Option<String> {
     let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_owned());
     let (sender, receiver) = mpsc::channel();

@@ -43,7 +43,6 @@ pub fn check_preview_url(server_origin: &str, text: &str) -> Result<Url, String>
     Ok(url)
 }
 
-/* the native answer to every capture, location or notification request */
 fn refuse_permission(_kind: PermissionKind) -> PermissionResponse {
     PermissionResponse::Deny
 }

@@ -23,7 +23,7 @@ fn denied() -> Failure {
     )
 }
 
-/* a block can run once only, so it holds the callback in a slot */
+/* the block runs once; callback held in slot */
 fn once(done: Done) -> Arc<Mutex<Option<Done>>> {
     Arc::new(Mutex::new(Some(done)))
 }

@@ -1,6 +1,6 @@
 use tauri::Url;
 
-/* editor URLs Markhor builds: scheme and host must both match */
+/* scheme and host must both match */
 const EDITOR_HOSTS: [(&str, [&str; 2]); 3] = [
     ("vscode", ["file", "vscode-remote"]),
     ("cursor", ["file", "vscode-remote"]),

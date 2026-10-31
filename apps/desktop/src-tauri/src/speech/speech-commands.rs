@@ -16,10 +16,10 @@ use crate::speech::locale::valid_tag;
 use crate::speech::permission::ensure;
 use crate::speech::session::{Lease, Speech};
 
-/* the page also caps a take; this is the backstop */
+/* the page also caps takes; this backstops */
 const BACKSTOP: Duration = Duration::from_secs(125);
 
-/* after the stop, a take that never finalizes is cut off */
+/* a take that never finalizes is cut off */
 const GRACE: Duration = Duration::from_secs(5);
 
 /* only the chosen server's own page may listen */
@@ -32,7 +32,6 @@ pub fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
     shell.server_origin().is_some() && shell.server_origin() == page
 }
 
-/* ends a take that outlived the page's own limit */
 fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()> {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(BACKSTOP).await;
@@ -45,7 +44,7 @@ fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()>
         let ender = app.clone();
         let owner = label.clone();
         let stopping = on_main(&main, move || {
-            /* no open mic yet: end the lease so a late grant opens nothing */
+            /* ending the lease stops a late grant */
             if !stop_take(lease.id) {
                 force_end(&ender, &owner, lease);
             }
@@ -60,7 +59,7 @@ fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()>
     })
 }
 
-/* results arrive as page events; the call itself only validates and starts */
+/* results arrive as page events, not returns */
 #[tauri::command]
 pub fn dictation_start(
     app: AppHandle,

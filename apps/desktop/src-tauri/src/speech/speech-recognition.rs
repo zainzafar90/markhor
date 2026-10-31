@@ -16,14 +16,14 @@ use crate::sync::poison_lock::lock;
 /* Apple's code for "no speech detected" */
 const NO_SPEECH_CODE: isize = 1110;
 
-/* set from the main thread, read by the result handler */
+/* set on main thread, read by result handler */
 #[derive(Default)]
 pub struct Flags {
     pub stopped: AtomicBool,
     pub cancelled: AtomicBool,
 }
 
-/* the recognizer for a language, only if it works on the device */
+/* only if it works on the device */
 pub fn on_device_recognizer(locale: &AnyObject, tag: &str) -> Result<Retained<AnyObject>, Failure> {
     let unsupported = || {
         Failure::new(
@@ -104,7 +104,7 @@ fn failure_of(error: &AnyObject) -> Event {
     Event::Failed(Failure::new(Reason::Unavailable, text_of(&described)))
 }
 
-/* results arrive on any thread; the sink drops late ones */
+/* any thread; the sink drops late results */
 pub fn start_task(
     recognizer: &AnyObject,
     request: &AnyObject,
@@ -113,7 +113,7 @@ pub fn start_task(
 ) -> Retained<AnyObject> {
     let last = Mutex::new(String::new());
     let handler = RcBlock::new(move |result: *mut AnyObject, error: *mut AnyObject| {
-        /* SAFETY: pointers are null or live for this call */
+        /* SAFETY: pointers are null or live */
         let (result, error) = unsafe { (result.as_ref(), error.as_ref()) };
 
         if flags.cancelled.load(Ordering::SeqCst) {
@@ -137,7 +137,7 @@ pub fn start_task(
                 Event::Partial { text }
             });
         } else if let Some(error) = error {
-            /* a stop that ends in an error still keeps the words */
+            /* a stop ending in error keeps the words */
             sink(if flags.stopped.load(Ordering::SeqCst) {
                 Event::Final { text: held.clone() }
             } else {
@@ -154,7 +154,7 @@ pub fn start_task(
 mod tests {
     use super::*;
 
-    /* touches the real Speech framework, with no mic and no permission */
+    /* real Speech framework; no mic, no permission */
     #[test]
     fn an_unknown_language_is_refused_before_any_audio_starts() {
         let refused =

@@ -29,7 +29,7 @@ pub fn server_url(origin: &str) -> Result<Url, String> {
     Ok(url)
 }
 
-/* navigations to the paired server stay; the rest leave for Safari */
+/* other navigations leave for Safari */
 fn decide(app: &AppHandle, url: &Url) -> bool {
     if has_credential_fragment(url) {
         return false;
@@ -76,7 +76,7 @@ pub fn open_main(app: &AppHandle, start: WebviewUrl) -> Result<WebviewWindow, St
         .map_err(|error| format!("cannot open the app window: {error}"))
 }
 
-/* only this exact origin may call the page commands */
+/* only this exact origin may call commands */
 fn server_capability(grant: &Grant) -> CapabilityBuilder {
     let origin = &grant.origin;
 

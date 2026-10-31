@@ -13,7 +13,6 @@ use crate::sync::poison_lock::lock;
 
 const LEVEL_EVERY: Duration = Duration::from_millis(100);
 
-/* mono samples of the first channel, if the buffer has float data */
 fn first_channel(buffer: &AnyObject) -> Option<&[f32]> {
     let frames: u32 = unsafe { msg_send![buffer, frameLength] };
     let channels: *const *const f32 = unsafe { msg_send![buffer, floatChannelData] };
@@ -28,7 +27,7 @@ fn first_channel(buffer: &AnyObject) -> Option<&[f32]> {
     (!first.is_null()).then(|| unsafe { std::slice::from_raw_parts(first, frames as usize) })
 }
 
-/* feeds the request and reports a level about ten times a second */
+/* reports a level about ten times a second */
 pub fn install_tap(
     input: &AnyObject,
     request: &Retained<AnyObject>,
@@ -39,7 +38,7 @@ pub fn install_tap(
     let rate: f64 = unsafe { msg_send![&*format, sampleRate] };
     let channels: u32 = unsafe { msg_send![&*format, channelCount] };
 
-    /* a tap on a dead input raises an Objective-C exception */
+    /* a dead input's tap raises an Objective-C exception */
     if rate <= 0.0 || channels == 0 {
         return Err(Failure::new(
             Reason::Busy,

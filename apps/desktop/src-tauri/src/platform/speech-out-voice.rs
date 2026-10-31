@@ -1,6 +1,6 @@
 use std::process::Command;
 
-/* macOS voice speed at 1x; the page asks for 0.8x to 2x */
+/* BASE_WPM is 1x; the page asks 0.8x-2x */
 const BASE_WPM: f32 = 180.0;
 const MIN_RATE: f32 = 0.8;
 const MAX_RATE: f32 = 2.0;
@@ -29,7 +29,7 @@ impl SpeechError {
     }
 }
 
-/* how a reading ended on its own; a stop reports nothing */
+/* a stop reports nothing */
 #[derive(Debug, PartialEq, Eq)]
 pub enum Ended {
     Finished,
@@ -44,7 +44,7 @@ pub fn words_per_minute(rate: f32) -> Result<u32, SpeechError> {
     Ok((BASE_WPM * rate).round() as u32)
 }
 
-/* the text goes over stdin so it never shows in the process list */
+/* text goes over stdin, never the process list */
 pub fn say_command(wpm: u32) -> Command {
     let mut command = Command::new("/usr/bin/say");
 
