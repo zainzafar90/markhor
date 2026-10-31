@@ -12,7 +12,7 @@ import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 import { useMenuExit } from "./use-menu-exit.ts";
 
-/* id: stable across label changes; checked set: a radio row */
+/* id stable across labels; checked makes a radio */
 export type MenuItem = MenuRowItem;
 
 function focused(each: HTMLButtonElement | null): boolean {
@@ -109,7 +109,7 @@ export function Menu(props: {
       return;
     }
 
-    /* left and right move between a row and its toggle */
+    /* left/right move between a row and its toggle */
     if (side || (onToggle >= 0 && event.key === "ArrowLeft")) {
       event.preventDefault();
       (side ?? buttons.current[current])?.focus();

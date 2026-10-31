@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from "react";
 
 import { CheckIcon } from "../art/icon.tsx";
 
-/* a side control: a star, or a glyph action */
 export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: ReactNode };
 
 export type MenuRowItem = {
@@ -14,7 +13,7 @@ export type MenuRowItem = {
   danger?: boolean;
   disabled?: boolean;
   checked?: boolean;
-  /* with checked: an on or off row, not a radio */
+  /* with checked: on/off row, not a radio */
   checkbox?: boolean;
   /* runs instead of run on a shift-click */
   shiftRun?(): void;

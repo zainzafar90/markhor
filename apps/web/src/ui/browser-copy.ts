@@ -4,7 +4,7 @@ import {
   type CopyResult,
 } from "../markdown/blocks/markdown-copy.ts";
 
-/* the page's clipboard; select is the fallback when it is blocked */
+/* select is the fallback when clipboard is blocked */
 export function browserCopyEnvironment(select: () => boolean = () => false): CopyEnvironment {
   const clipboard: Clipboard | undefined = navigator.clipboard;
 

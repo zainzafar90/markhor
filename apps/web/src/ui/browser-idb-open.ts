@@ -8,11 +8,11 @@ export type IdbOpen<P> = {
   version: number;
   upgrade(db: IDBDatabase): void;
   portFor(db: IDBDatabase): P;
-  /* logs why, so the caller can name what is lost */
+  /* logs why, so caller can name the loss */
   unavailable(reason: unknown): null;
 };
 
-/* null when missing, refused or slow; never throws or hangs */
+/* null when missing, refused or slow; never throws */
 export function openIdb<P>(options: IdbOpen<P>): Promise<P | null> {
   const { factory, unavailable } = options;
 
