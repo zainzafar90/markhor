@@ -87,7 +87,7 @@
   }
 }
 
-/* the path stays in the row's menu and tooltip */
+/* copy path stays in the row menu */
 .worktree-item .panel-path {
   display: none;
 }

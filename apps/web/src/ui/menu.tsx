@@ -25,12 +25,14 @@ export function Menu(props: {
   items: readonly MenuItem[];
   anchor: RefObject<HTMLElement | null>;
   align?: Align;
+  /* a form field's menu is as wide as the field */
+  matchAnchor?: boolean;
   onClose(refocus: boolean): void;
 }): ReactElement {
   const menu = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const toggles = useRef<(HTMLButtonElement | null)[]>([]);
-  const { items, anchor, align = "end", onClose } = props;
+  const { items, anchor, align = "end", matchAnchor = false, onClose } = props;
   const { close, closing } = useMenuExit(menu, onClose);
 
   useFollowAnchor(menu, anchor, align, close);
@@ -52,11 +54,19 @@ export function Menu(props: {
       element.showPopover();
     }
 
+    if (matchAnchor) {
+      element.style.minWidth = `${anchor.current.offsetWidth}px`;
+    }
+
     placeElement(element, anchor.current, { align });
-    buttons.current
-      .find((button) => button?.getAttribute("aria-disabled") !== "true")
-      ?.focus({ preventScroll: true });
-  }, [anchor, align]);
+
+    const enabled = buttons.current.filter(
+      (button) => button?.getAttribute("aria-disabled") !== "true",
+    );
+    const checked = enabled.find((button) => button?.getAttribute("aria-checked") === "true");
+
+    (checked ?? enabled[0])?.focus({ preventScroll: true });
+  }, [anchor, align, matchAnchor]);
 
   /* late rows: re-place, and refocus a replaced row */
   useLayoutEffect(() => {

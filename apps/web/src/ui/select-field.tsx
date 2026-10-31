@@ -59,6 +59,7 @@ export function SelectField<T extends string>(props: {
           })}
           anchor={trigger}
           align="start"
+          matchAnchor={!props.compact}
           onClose={(refocus) => {
             setOpen(false);
 
