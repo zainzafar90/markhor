@@ -4,7 +4,7 @@ import type { TerminalApi, TerminalConnection } from "./terminal-api.ts";
 
 const NO_STOP: StopStream = () => undefined;
 
-/* keeps the terminal client out of the main bundle */
+/* keeps terminal client out of main bundle */
 export function createLazyTerminalApi(call: HttpCall, connection: TerminalConnection): TerminalApi {
   let loading: Promise<TerminalApi> | null = null;
 

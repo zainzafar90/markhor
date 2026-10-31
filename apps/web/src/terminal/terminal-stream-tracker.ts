@@ -1,4 +1,4 @@
-/* offset of the next output byte this viewer needs; null before any */
+/* next output byte offset needed; null before any */
 export type StreamTracker = { next: number | null };
 
 export type ChunkAction =

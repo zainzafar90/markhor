@@ -14,7 +14,7 @@ export type TerminalFind = {
   step(direction: 1 | -1): void;
 };
 
-/* searches the kept lines on demand; nothing runs while closed */
+/* nothing runs while closed */
 export function useTerminalFind(screenRef: RefObject<TerminalScreen | null>): TerminalFind {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");

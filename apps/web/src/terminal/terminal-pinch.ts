@@ -6,7 +6,7 @@ function distance(touches: TouchList): number {
   return a && b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
 }
 
-/* two fingers resize the font; the caller saves the final size */
+/* caller saves the final size */
 export function watchPinch(
   host: HTMLElement,
   current: () => number,

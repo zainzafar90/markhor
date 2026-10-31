@@ -9,7 +9,7 @@ export type LinkHandlers = {
   open(link: TerminalLink): void;
 };
 
-/* stable callbacks that always read the chat's current file list */
+/* stable callbacks reading current file list */
 export function useTerminalLinks(onLoopback: (url: string) => void): LinkHandlers {
   const fileLinks = useContext(FileLinksContext);
   const latest = useLatest({ fileLinks, onLoopback });

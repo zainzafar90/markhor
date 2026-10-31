@@ -12,7 +12,7 @@ import { useTerminalFind } from "./use-terminal-find.ts";
 import { useTerminalLinks } from "./use-terminal-links.ts";
 import { useTerminalScreen } from "./use-terminal-screen.ts";
 
-/* one live shell: output goes straight to xterm, never through React */
+/* output goes straight to xterm, never React */
 export function TerminalSurface(props: {
   terminalId: string;
   onGone(): void;

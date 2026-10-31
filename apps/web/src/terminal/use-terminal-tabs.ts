@@ -24,14 +24,14 @@ export type TerminalTabs = {
   opening: boolean;
   select(terminalId: string): void;
   open(): void;
-  /* fresh server state, so a busy shell is not missed */
+  /* fresh server state so busy shells aren't missed */
   isBusy(terminalId: string): Promise<boolean>;
   close(terminalId: string): void;
   markGone(info: TerminalInfo): void;
   refreshAccess(): void;
 };
 
-/* a terminal the server forgot stays as an ended tab until closed */
+/* forgotten terminals stay as ended tabs */
 function withGone(live: readonly TerminalInfo[], gone: Record<string, TerminalInfo>) {
   const known = new Set(live.map((each) => each.terminal_id));
 

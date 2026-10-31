@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 import { CloseIcon } from "../art/icon.tsx";
 import { MAX_PER_CHAT, type TerminalInfo } from "../contract/workspace/terminal-contract.ts";
 
-/* Close asks only when a program besides the shell is running */
+/* Close asks only if a non-shell program runs */
 export function TerminalTabStrip(props: {
   tabs: readonly TerminalInfo[];
   activeId: string | null;

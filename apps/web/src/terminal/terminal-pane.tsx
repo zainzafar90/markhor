@@ -16,7 +16,7 @@ function Notice(props: { children: string; alert?: boolean }): ReactElement {
   );
 }
 
-/* a shell that ended while watched keeps its last output on screen */
+/* ended shells keep their last output on screen */
 function Body(props: {
   tabs: TerminalTabs;
   kept: ReadonlySet<string>;
@@ -77,7 +77,6 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
   return props.children;
 }
 
-/* a login shell per chat, in the chat's folder */
 export function TerminalPane(props: {
   conversationId: string;
   onOpenPreview(url: string): void;

@@ -8,7 +8,7 @@ import { devicesQuery } from "../devices/devices-queries.ts";
 import { terminalSwitchesLocked } from "./terminal-devices-policy.ts";
 import { terminalAccessKey } from "./terminal-queries.ts";
 
-/* a device with terminal access can grant it to another */
+/* terminal access lets a device grant others */
 export function TerminalDevices(props: { access: TerminalAccess }): ReactElement {
   const session = useAppSession();
   const client = useQueryClient();

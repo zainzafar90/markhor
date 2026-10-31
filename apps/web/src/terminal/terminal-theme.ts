@@ -16,7 +16,6 @@ export type XtermColors = {
   brightBlack: string;
 };
 
-/* resolve maps a theme token such as "bg" to a computed colour */
 export function buildXtermTheme(resolve: (token: string) => string): XtermColors {
   return {
     background: resolve("bg"),

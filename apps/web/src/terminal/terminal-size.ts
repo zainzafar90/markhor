@@ -21,7 +21,7 @@ export function pinchFont(startSize: number, startDistance: number, distance: nu
   return clampFont((startSize * distance) / startDistance);
 }
 
-/* null: storage blocked or nothing saved; the default applies */
+/* null: storage blocked or nothing saved */
 export function loadFont(storage: FontStorage | null): number {
   const saved = Number(storage?.getItem(FONT_KEY));
 

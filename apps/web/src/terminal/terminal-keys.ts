@@ -26,7 +26,7 @@ function isArrow(key: BarKey): key is keyof typeof ARROW_FINAL {
   return key in ARROW_FINAL;
 }
 
-/* xterm modifier parameter: 1 + shift 1, alt 2, ctrl 4 */
+/* xterm modifier parameter: 1 plus flags */
 function modifierCode(mods: Mods): number {
   return 1 + (mods.alt ? 2 : 0) + (mods.ctrl ? 4 : 0);
 }

@@ -55,7 +55,7 @@ function overlaps(link: TerminalLink, others: readonly TerminalLink[]): boolean 
   return others.some((other) => link.start < other.end && other.start < link.end);
 }
 
-/* a url wins over a path found inside it */
+/* a url wins over a path inside it */
 export function detectLinks(line: string, index: FileIndex | null): TerminalLink[] {
   const urls = urlLinks(line);
   const files = index === null ? [] : fileLinks(line, index).filter((one) => !overlaps(one, urls));

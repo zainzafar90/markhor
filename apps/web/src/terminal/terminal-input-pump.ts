@@ -12,7 +12,7 @@ import {
 
 export type InputPumpOptions = {
   clientId?: string;
-  /* a remount of this terminal resumes the same server-side client */
+  /* remount resumes the same server-side client */
   terminalId?: string;
   send(body: TerminalInput): Promise<ApiResult<TerminalInputReply>>;
   sleep?(ms: number): Promise<void>;
@@ -22,12 +22,12 @@ export type InputPumpOptions = {
 
 export type InputPump = {
   write(bytes: Uint8Array): void;
-  /* resolves when everything queued was acknowledged or the pump stopped */
+  /* resolves once acknowledged or the pump stops */
   idle(): Promise<void>;
   dispose(): void;
 };
 
-/* the server keeps 16 clients per terminal for its lifetime */
+/* server keeps 16 clients per terminal lifetime */
 const resumable = new Map<string, { clientId: string; nextSeq: number }>();
 
 function takeResumable(terminalId: string | undefined): InputQueue | undefined {
