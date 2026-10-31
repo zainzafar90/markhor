@@ -3,7 +3,6 @@ import { useRef, useState, type ReactElement } from "react";
 import { CaretIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 
-/* a small footer trigger that opens a radio menu */
 export function ControlMenu(props: {
   id?: string;
   label: string;

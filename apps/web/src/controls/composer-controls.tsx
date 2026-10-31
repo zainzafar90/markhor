@@ -76,7 +76,7 @@ export function ComposerControls(props: {
   lastRun: string | null;
   agent: ReactElement;
   agentRail: AgentRailSource;
-  /* desktop: one model chip, plan toggle lives in the "…" menu */
+  /* desktop: plan toggle lives in "…" menu */
   desk?: boolean;
 }): ReactElement {
   const { harness, chat, controls } = props;
