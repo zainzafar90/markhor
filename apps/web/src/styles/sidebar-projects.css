@@ -15,17 +15,18 @@
   font: inherit;
 }
 
-.sidebar-heading h2 + .sidebar-count {
+.sidebar-heading h2 {
   flex: 1;
-  margin-left: var(--space-2);
 }
 
-.sidebar-count {
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-  letter-spacing: 0;
+@media (hover: hover) {
+  .sidebar-heading .icon-button {
+    opacity: 0;
+  }
+
+  .sidebar-heading:is(:hover, :focus-within) .icon-button {
+    opacity: 1;
+  }
 }
 
 .sidebar-line-heading:first-child .sidebar-heading {
@@ -66,9 +67,30 @@
   background: transparent;
   color: var(--text);
   font-size: var(--text-md);
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.project-toggle svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.project-toggle .env-tag,
+.project-caret {
+  display: none;
+}
+
+@media (hover: hover) {
+  .project-head:is(:hover, :focus-within) .project-toggle .env-tag {
+    display: block;
+  }
+
+  .project-head:is(:hover, :focus-within) .project-caret {
+    display: inline-grid;
+  }
 }
 
 .project-toggle:focus-visible {
@@ -76,8 +98,6 @@
 }
 
 .project-caret {
-  display: inline-grid;
-  margin: 0 -4px 0 -2px;
   color: var(--text-faint);
   transform: rotate(90deg);
   transition: transform var(--motion-pane) var(--ease-float);

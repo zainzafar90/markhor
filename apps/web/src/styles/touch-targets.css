@@ -27,10 +27,6 @@
     width: var(--tap-height);
     height: var(--tap-height);
   }
-
-  .conversation-item .conversation-row {
-    padding-right: var(--tap-height);
-  }
 }
 
 /* small inputs trigger Safari's automatic focus zoom */

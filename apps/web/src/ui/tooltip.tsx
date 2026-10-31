@@ -35,6 +35,12 @@ export function Tooltip(props: {
 
   function show(): void {
     clear();
+
+    /* a tap must not leave a tip behind */
+    if (window.matchMedia("(hover: none)").matches) {
+      return;
+    }
+
     setArmed(true);
     timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
   }

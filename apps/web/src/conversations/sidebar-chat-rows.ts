@@ -129,9 +129,16 @@ export function pendingRows(
     }));
 }
 
+const GENERATED_BRANCH = /\/[0-9a-f]{8,}$/;
+
+/* a generated worktree name tells nobody anything */
+function readableBranch(branch: string | null): string | null {
+  return branch !== null && GENERATED_BRANCH.test(branch) ? null : branch;
+}
+
 /* project only outside its group; long branches last */
 export function rowMeta(row: ChatRow, showProject: boolean): string[] {
-  const place = row.pr === null ? row.branch : `#${row.pr}`;
+  const place = row.pr === null ? readableBranch(row.branch) : `#${row.pr}`;
   const parts = [
     showProject ? row.projectName : null,
     row.harness === null ? null : (row.acpAgent ?? HARNESS_LABEL[row.harness]),

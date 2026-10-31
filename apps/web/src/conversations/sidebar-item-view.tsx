@@ -37,15 +37,13 @@ function FoldLine(props: {
   );
 }
 
-function Heading(props: { section: "pinned" | "projects" | "chats"; count: number }): ReactElement {
+function Heading(props: { section: "pinned" | "projects" | "chats" }): ReactElement {
   const actions = useSidebarActions();
-  const count = <span className="sidebar-count tabular">{props.count}</span>;
 
   if (props.section !== "projects") {
     return (
       <div className="sidebar-heading">
         <h2>{props.section === "chats" ? "Chats" : "Pinned"}</h2>
-        {count}
       </div>
     );
   }
@@ -53,7 +51,6 @@ function Heading(props: { section: "pinned" | "projects" | "chats"; count: numbe
   return (
     <div className="sidebar-heading">
       <h2>Projects</h2>
-      {count}
       <button
         type="button"
         className="icon-button small"
@@ -92,7 +89,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
 
   switch (item.kind) {
     case "heading": {
-      return <Heading section={item.section} count={item.count} />;
+      return <Heading section={item.section} />;
     }
     case "project": {
       return <ProjectHeading group={item.group} collapsed={item.collapsed} />;

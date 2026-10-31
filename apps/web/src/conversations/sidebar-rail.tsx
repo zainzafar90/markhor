@@ -72,17 +72,25 @@ function RailButton(props: {
 }
 
 /* the rail on desktop; the drawer header on phones */
-export function SidebarRail(props: RailProps & { className: string }): ReactElement {
+export function SidebarRail(props: RailProps & { className: string; compact?: boolean }): ReactElement {
   const palette = useShortcutHint("palette.open");
 
   return (
     <div className={props.className} role="toolbar" aria-label="Sidebar modes">
-      <RailButton label="Chats" pressed={!props.settingsOpen} onClick={props.onChats}>
-        <ChatIcon />
-      </RailButton>
-      <RailButton label="Search and commands" keys={palette ?? undefined} onClick={props.onSearch}>
-        <SearchIcon />
-      </RailButton>
+      {!props.compact && (
+        <>
+          <RailButton label="Chats" pressed={!props.settingsOpen} onClick={props.onChats}>
+            <ChatIcon />
+          </RailButton>
+          <RailButton
+            label="Search and commands"
+            keys={palette ?? undefined}
+            onClick={props.onSearch}
+          >
+            <SearchIcon />
+          </RailButton>
+        </>
+      )}
       <span className="rail-spacer" />
       <RailButton label="Archived chats" pressed={props.archivedOpen} onClick={props.onArchived}>
         <ArchiveIcon />

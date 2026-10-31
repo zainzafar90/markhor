@@ -152,4 +152,5 @@ test("the second line names the project outside its group, the agent, and the PR
   assert.deepEqual(rowMeta(row, true), ["markhor", "Codex", "markhor/fix-queue"]);
   assert.deepEqual(rowMeta(row, false), ["Codex", "markhor/fix-queue"]);
   assert.deepEqual(rowMeta(withPr, false), ["Codex", "#42"]);
+  assert.deepEqual(rowMeta({ ...row, branch: "markhor/836637c2e1" }, false), ["Codex"]);
 });

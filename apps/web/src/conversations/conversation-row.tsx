@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 
 import { DotsIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
+import { useLongPress } from "../ui/use-long-press.ts";
 import { TitleEditor } from "./title-editor.tsx";
 
 type RowMode = "view" | "menu" | "edit";
@@ -9,6 +10,8 @@ type RowMode = "view" | "menu" | "edit";
 export type ConversationRowProps = {
   id: string;
   title: string;
+  /* the details a one-line row leaves out */
+  hint: string;
   current: boolean;
   /* null while the server has no such conversation */
   onRename: ((title: string) => Promise<string | null>) | null;
@@ -27,6 +30,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
   const returnFocus = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
   const { onRename, onArchive } = props;
+  const hold = useLongPress(() => setMode("menu"));
 
   useEffect(() => {
     if (mode === "view" && returnFocus.current) {
@@ -70,8 +74,10 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         type="button"
         className="conversation-row"
         data-conversation-id={props.id}
+        title={props.hint}
         aria-current={props.current ? "page" : undefined}
         aria-keyshortcuts={onRename ? "F2" : undefined}
+        {...hold}
         onClick={props.onSelect}
         onDoubleClick={() => {
           if (onRename) {

@@ -41,14 +41,17 @@ test("each row shows one signal, attention says what it waits on, idle shows non
   assert.deepEqual(signal({ status: "needs_attention", attention: "question" }), {
     kind: "attention",
     label: "Needs answer",
+    short: "Answer",
   });
   assert.deepEqual(signal({ status: "needs_attention", attention: "approval" }), {
     kind: "attention",
     label: "Needs approval",
+    short: "Approve",
   });
   assert.deepEqual(signal({ status: "needs_attention", attention: "recovery" }), {
     kind: "attention",
     label: "Needs recovery",
+    short: "Recover",
   });
   assert.deepEqual(signal({ status: "running" }), { kind: "running" });
   assert.deepEqual(signal({ status: "failed" }), {

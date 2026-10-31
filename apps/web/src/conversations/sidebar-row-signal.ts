@@ -4,7 +4,7 @@ import type { SidebarRow } from "./sidebar-rows.ts";
 /* at most one quiet signal per row */
 export type RowSignal =
   | { kind: "running" }
-  | { kind: "attention"; label: string }
+  | { kind: "attention"; label: string; short: string }
   | { kind: "note"; label: string; tone: "muted" | "danger" }
   | { kind: "none" };
 
@@ -14,15 +14,24 @@ const ATTENTION_LABEL: Record<AttentionKind, string> = {
   recovery: "Needs recovery",
 };
 
+const ATTENTION_SHORT: Record<AttentionKind, string> = {
+  question: "Answer",
+  approval: "Approve",
+  recovery: "Recover",
+};
+
 export function attentionLabel(attention: AttentionKind | null): string {
   return attention === null ? "Needs attention" : ATTENTION_LABEL[attention];
 }
 
-/* age sits on the second line, so idle shows none */
 export function rowSignal(row: Pick<SidebarRow, "status" | "attention">): RowSignal {
   switch (row.status) {
     case "needs_attention": {
-      return { kind: "attention", label: attentionLabel(row.attention) };
+      return {
+        kind: "attention",
+        label: attentionLabel(row.attention),
+        short: row.attention === null ? "Waiting" : ATTENTION_SHORT[row.attention],
+      };
     }
     case "running": {
       return { kind: "running" };

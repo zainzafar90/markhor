@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-import { BranchIcon } from "../art/icon.tsx";
 import type { MarkChange } from "../contract/conversation-marks-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import { snoozeUntil, type SnoozePreset } from "./chat-marks.ts";
@@ -69,13 +68,29 @@ function RowAge(props: { at: string | null; now: number }): ReactElement | null 
   );
 }
 
-function metaParts(row: ChatRow, nested: boolean, agentChild: AgentChild | undefined): string[] {
+function metaText(row: ChatRow, nested: boolean, agentChild: AgentChild | undefined): string {
   const parts = rowMeta(row, !nested);
+  const worktree = row.worktree === null ? [] : [WORKTREE_TITLE[row.worktree]];
+  const parent = agentChild === undefined ? [] : [agentChildHint(agentChild.parentTitle)];
 
-  return agentChild === undefined ? parts : [agentChildHint(agentChild.parentTitle), ...parts];
+  return [...parent, ...parts, ...worktree].join(" · ");
 }
 
-/* fixed two lines so the list never jumps */
+function RowSignal(props: { row: ChatRow; current: boolean }): ReactElement | null {
+  const signal = rowSignal(props.row);
+
+  if (signal.kind !== "none") {
+    return <ConversationRowSignal signal={signal} />;
+  }
+
+  return props.row.unread && !props.current ? (
+    <span className="row-unread" title="New output">
+      <span className="visually-hidden">, new output</span>
+    </span>
+  ) : null;
+}
+
+/* a fixed two-line card, as on the Deck */
 export function ChatRowLine(props: {
   row: ChatRow;
   nested: boolean;
@@ -84,11 +99,13 @@ export function ChatRowLine(props: {
   const actions = useSidebarActions();
   const { row } = props;
   const current = row.id === actions.selected;
+  const meta = metaText(row, props.nested, props.agentChild);
 
   return (
     <ConversationRow
       id={row.id}
       title={row.title}
+      hint={meta}
       current={current}
       onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
       onArchive={row.known ? () => actions.archive(row) : null}
@@ -98,28 +115,11 @@ export function ChatRowLine(props: {
       onLeave={() => actions.leave(row)}
     >
       <span className="row-line">
-        {row.worktree !== null && (
-          <span
-            className="row-worktree"
-            data-state={row.worktree}
-            title={WORKTREE_TITLE[row.worktree]}
-          >
-            <BranchIcon size={13} />
-            <span className="visually-hidden">{WORKTREE_TITLE[row.worktree]}, </span>
-          </span>
-        )}
         <span className="conversation-title">{row.title}</span>
-        <ConversationRowSignal signal={rowSignal(row)} />
-        {row.unread && !current && (
-          <span className="row-unread" title="New output">
-            <span className="visually-hidden">, new output</span>
-          </span>
-        )}
+        <RowSignal row={row} current={current} />
       </span>
       <span className="row-line row-meta">
-        <span className="row-meta-text">
-          {metaParts(row, props.nested, props.agentChild).join(" · ")}
-        </span>
+        <span className="row-meta-text">{meta}</span>
         <RowAge at={row.lastActivityAt} now={actions.now} />
       </span>
     </ConversationRow>

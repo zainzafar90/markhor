@@ -14,11 +14,16 @@ export function ConversationRowSignal(props: { signal: RowSignal }): ReactElemen
       );
     }
     case "attention": {
-      return <span className="badge badge-amber">{signal.label}</span>;
+      return (
+        <span className="row-word row-word-attention" title={signal.label}>
+          <span aria-hidden="true">{signal.short}</span>
+          <span className="visually-hidden">, {signal.label}</span>
+        </span>
+      );
     }
     case "note": {
       return (
-        <span className={signal.tone === "danger" ? "badge badge-red" : "badge"}>
+        <span className={signal.tone === "danger" ? "row-word row-word-danger" : "row-word"}>
           {signal.label}
         </span>
       );

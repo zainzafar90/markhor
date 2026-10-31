@@ -20,34 +20,16 @@
   transform: translateY(-50%);
 }
 
-.conversation-item:is(:hover, :focus-within) .conversation-row {
-  padding-right: 30px;
-}
-
-.conversation-item.nested .conversation-row,
-.conversation-item.nested .row-editor {
-  padding-left: calc(var(--space-2) + var(--nest-indent));
+@media (hover: hover) {
+  .conversation-item:is(:hover, :focus-within) .row-time {
+    visibility: hidden;
+  }
 }
 
 .sidebar-line-settled .settled-toggle,
 .sidebar-line-snoozed .settled-toggle,
 .sidebar-line-elsewhere .settled-toggle {
   padding-left: calc(var(--space-2) + var(--nest-indent));
-}
-
-.row-worktree {
-  display: inline-grid;
-  flex: none;
-  margin-right: -2px;
-  color: var(--text-faint);
-}
-
-.row-worktree[data-state="merged"] {
-  color: var(--tone-green);
-}
-
-.row-worktree[data-state="abandoned"] {
-  color: var(--tone-amber);
 }
 
 .env-tag {
@@ -61,27 +43,15 @@
   white-space: nowrap;
 }
 
-.conversation-row .badge {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 55%;
-  overflow: hidden;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: normal;
-  text-overflow: ellipsis;
-  text-transform: none;
-  white-space: nowrap;
-}
-
+/* touch: hold a row; screen readers keep the buttons */
 @media (hover: none) {
   .project-action,
   .row-more {
-    opacity: 1;
-  }
-
-  .conversation-item .conversation-row {
-    padding-right: 34px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    clip-path: inset(50%);
   }
 }

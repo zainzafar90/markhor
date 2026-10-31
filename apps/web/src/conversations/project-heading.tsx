@@ -2,17 +2,20 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon, DotsIcon, FolderIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
+import { useLongPress } from "../ui/use-long-press.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
 
-type OpenMenu = "none" | "new" | "more";
+type OpenMenu = "none" | "new" | "more" | "all";
 
 export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean }): ReactElement {
   const actions = useSidebarActions();
   const [menu, setMenu] = useState<OpenMenu>("none");
+  const toggle = useRef<HTMLButtonElement>(null);
   const newButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
+  const hold = useLongPress(() => setMenu("all"));
   const { group } = props;
   const name = group.project.name;
   const newItems: MenuItem[] = [
@@ -64,27 +67,28 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
     },
   ];
 
+  const anchors = { new: newButton, more: moreButton, all: toggle };
+  const itemsFor = { new: newItems, more: moreItems, all: [...newItems, ...moreItems] };
+  const place = [group.envLabel, group.project.path].filter(Boolean).join(" · ");
+
   return (
     <div className="project-head" data-offline={group.offline ? "true" : undefined}>
       <button
+        ref={toggle}
         type="button"
         className="project-toggle"
         aria-expanded={!props.collapsed}
-        title={group.project.path}
+        title={place}
+        {...hold}
         onClick={() => actions.setCollapsed(group.key, !props.collapsed)}
       >
+        <FolderIcon size={15} />
+        <span className="project-name">{name}</span>
+        {group.envLabel && <span className="env-tag">{group.envLabel}</span>}
+        {group.offline && <span className="row-word">Offline</span>}
         <span className="project-caret">
           <CaretIcon />
         </span>
-        <FolderIcon size={15} />
-        <span className="project-name">{name}</span>
-        {props.collapsed && group.active.length + group.settled.length > 0 && (
-          <span className="sidebar-count tabular">
-            {group.active.length + group.settled.length}
-          </span>
-        )}
-        {group.envLabel && <span className="env-tag">{group.envLabel}</span>}
-        {group.offline && <span className="badge">Offline</span>}
       </button>
       <button
         ref={newButton}
@@ -113,13 +117,13 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
         <Menu
           key={menu}
           label={menu === "new" ? `New chat in ${name}` : `Actions for ${name}`}
-          items={menu === "new" ? newItems : moreItems}
-          anchor={menu === "new" ? newButton : moreButton}
+          items={itemsFor[menu]}
+          anchor={anchors[menu]}
           onClose={(refocus) => {
             setMenu("none");
 
             if (refocus) {
-              (menu === "new" ? newButton : moreButton).current?.focus();
+              anchors[menu].current?.focus();
             }
           }}
         />
