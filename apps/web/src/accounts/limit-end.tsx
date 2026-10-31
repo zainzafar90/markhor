@@ -70,7 +70,7 @@ function LimitEndBody(props: { store: TranscriptStore; block: RunStatus }): Reac
   );
 }
 
-/* the cheap check first: most run-status rows are not limit ends */
+/* cheap check first; most rows aren't limit ends */
 export function LimitEnd(props: { store: TranscriptStore; block: RunStatus }): ReactElement | null {
   const { reason } = props.block;
 

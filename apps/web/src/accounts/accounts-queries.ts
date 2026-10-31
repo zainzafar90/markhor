@@ -9,7 +9,7 @@ export function accountsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "accounts");
 }
 
-/* probes are cached on the server; the list is cheap */
+/* server caches probes; the list is cheap */
 export function accountsQuery(session: AppSession): UseQueryOptions<AccountList> {
   return {
     queryKey: [...accountsKey(session.environment.key), "list"],

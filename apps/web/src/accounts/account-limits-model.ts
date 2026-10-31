@@ -15,7 +15,7 @@ export type LimitEndOption = { account: string; text: string };
 
 export type LimitEndView = { head: string; options: LimitEndOption[] };
 
-/* the window nearest its cap is the one that blocks */
+/* the window nearest its cap blocks */
 function tightest(limits: UsageLimits | null): LimitWindow | null {
   const reported = (limits?.windows ?? []).filter((window) => window.used_fraction !== null);
 
@@ -26,7 +26,7 @@ function tightest(limits: UsageLimits | null): LimitWindow | null {
   }, null);
 }
 
-/* a reset in the past is a stale reading: left out */
+/* past resets are stale readings: left out */
 function resetText(window: LimitWindow | null, now: number, timeZone?: string): string {
   const at = window?.resets_at ?? null;
 
