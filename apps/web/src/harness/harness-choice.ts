@@ -152,7 +152,7 @@ export function rememberHarness(storage: StorageGetter<"setItem">, key: string):
   }
 }
 
-/* the choice holds for this session even when storage refuses it */
+/* choice holds this session even if storage refuses */
 export function sessionHarnessChoice(storage: StorageGetter<"getItem" | "setItem">): {
   read(): string | null;
   choose(key: string): boolean;

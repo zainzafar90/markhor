@@ -33,7 +33,7 @@ const ACP_ART: ReadonlyMap<string, MarkArt> = new Map([
   ["hermes", { kind: "brand", shape: HERMES_SHAPE, color: INK }],
 ]);
 
-/* an ACP agent with its own brand mark keeps it */
+/* ACP agents with their own mark keep it */
 export function markArt(harness: Harness, acpAgent?: string | null): MarkArt {
   if (harness === "acp" && typeof acpAgent === "string") {
     return ACP_ART.get(acpAgent) ?? MARK_ART.acp;
