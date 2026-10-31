@@ -47,24 +47,24 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
     choice.kind === "named"
       ? [...named, ...state.custom].find((theme) => theme.name === choice.name)
       : null;
-  const options =
-    choice.kind === "named"
-      ? [...BASE_OPTIONS, { value, label: chosen?.label ?? "Custom" }]
-      : BASE_OPTIONS;
 
   return (
     <>
-      <SettingsRow title="Theme" note="System follows your device's light or dark setting.">
+      <SettingsRow title="Appearance" note="System follows your device's light or dark setting.">
         <Segmented
           label="Theme"
-          options={options}
+          options={BASE_OPTIONS}
           value={value}
           onChange={(next) => themeStore.choose(parseThemeChoice(next))}
         />
       </SettingsRow>
       <SettingsRow
-        title="More themes"
-        note={`${named.length + state.custom.length} to pick from, with search.`}
+        title="Colour theme"
+        note={
+          chosen
+            ? `${chosen.label}. ${named.length + state.custom.length} to pick from.`
+            : `${named.length + state.custom.length} to pick from, with search.`
+        }
       >
         <button type="button" className="button small" onClick={() => props.onDialog("more")}>
           Choose…

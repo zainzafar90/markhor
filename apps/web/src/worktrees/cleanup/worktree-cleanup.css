@@ -39,7 +39,8 @@
 
 .cleanup-size {
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
 }
 

@@ -2,7 +2,8 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
   font-weight: 500;
   letter-spacing: 0;
@@ -20,10 +21,9 @@
 .publish-error {
   margin: 0;
   padding: var(--space-2);
-  border: var(--hairline) solid color-mix(in srgb, var(--tone-red) 35%, transparent);
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-md);
   background: var(--tone-red-bg);
-  box-shadow: inset 2px 0 0 var(--tone-red);
   color: var(--text);
   font-size: var(--text-sm);
   line-height: var(--leading-tight);

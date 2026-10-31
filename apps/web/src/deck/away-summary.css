@@ -115,7 +115,8 @@
   padding: 4px var(--space-4);
   margin: 0;
   color: var(--accent-tint);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
 }
 
@@ -128,7 +129,8 @@
 
 .away-view-start kbd,
 .away-view-dismiss kbd {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   opacity: 0.7;
 }

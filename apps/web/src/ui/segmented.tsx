@@ -60,7 +60,7 @@ export function Segmented<T extends string>(props: {
           type="button"
           role="radio"
           className="segment"
-          aria-checked={index === current}
+          aria-checked={option.value === props.value}
           tabIndex={index === current ? 0 : -1}
           disabled={option.disabled}
           onClick={() => props.onChange(option.value)}

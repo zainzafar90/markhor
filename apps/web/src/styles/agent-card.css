@@ -18,10 +18,8 @@
   font-size: var(--text-sm);
 }
 
-/* waiting on you: an amber rule on the left */
 .agent-card.agent-card:is(.question-pending, .approval-pending) {
-  border-color: color-mix(in srgb, var(--tone-amber) 45%, var(--border-strong));
-  border-left: 2px solid var(--tone-amber);
+  background: var(--tone-amber-bg);
 }
 
 .agent-card-enter {
@@ -86,7 +84,8 @@
   border: var(--hairline) solid currentColor;
   border-radius: var(--radius-xs);
   color: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
   line-height: 1;
   opacity: 0.7;

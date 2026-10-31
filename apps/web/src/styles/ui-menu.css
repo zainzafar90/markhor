@@ -66,7 +66,8 @@
 }
 
 .menu-item:focus-visible {
-  box-shadow: inset 2px 0 0 var(--focus);
+  outline: none;
+  background: var(--bg-active);
 }
 
 .menu-item-danger {
