@@ -16,12 +16,12 @@ export function ComposerQuick(props: {
   model: string | null;
   /* nothing to say to while a handoff or fan-out holds the send */
   blocked: boolean;
-  replied: boolean;
+  offered: boolean;
 }): ReactElement | null {
   const session = useAppSession();
   const [error, setError] = useState<string | null>(null);
   const desktop = useDrawerScope() === null;
-  const { draft, replied } = props;
+  const { draft, offered } = props;
 
   if (!desktop) {
     return null;
@@ -43,7 +43,7 @@ export function ComposerQuick(props: {
 
   return (
     <div className="composer-quick">
-      {replied && (
+      {offered && (
         <>
           <button type="button" className="quick-chip" onClick={startYes}>
             Yes
