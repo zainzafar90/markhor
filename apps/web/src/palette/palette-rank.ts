@@ -71,7 +71,7 @@ export function frecencyBoost(table: FrecencyTable, key: string, now: number): n
   return Math.min(MAX_BOOST, Math.round(frecencyScore(table.get(key), now) * 10));
 }
 
-/* the whole query is the title, so it leads the list */
+/* whole-query title match leads the list */
 function isExactTitle(item: PaletteItem, tokens: readonly string[]): boolean {
   return item.search[0] === tokens.join(" ");
 }

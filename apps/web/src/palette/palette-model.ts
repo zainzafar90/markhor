@@ -13,7 +13,7 @@ export type PaletteSources = {
   readonly hits: readonly PaletteItem[];
   /* the open chat's folder; empty until asked */
   readonly files: readonly PaletteItem[];
-  /* the open chat's bookmarks, newest first; empty until asked */
+  /* newest first; empty until asked */
   readonly bookmarks: readonly PaletteItem[];
 };
 
