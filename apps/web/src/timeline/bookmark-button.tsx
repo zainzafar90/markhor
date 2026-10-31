@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { Icon } from "../art/icon.tsx";
 import type { BookmarkToggle } from "./use-bookmark-toggle.ts";
 
-/* the mark stays on a bookmarked prompt; a tap removes it */
+/* mark stays on bookmarked prompts; tap removes */
 export function BookmarkMark(props: { bookmark: BookmarkToggle }): ReactElement {
   const { action, blocked, toggle } = props.bookmark;
 

@@ -5,7 +5,7 @@ import { topRowOrdinal } from "../transcript/store/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { groupAt } from "./timeline-groups.ts";
 
-/* the group at the viewport top; same value never re-renders */
+/* same value never re-renders */
 export function useTimelineActive(
   viewport: RefObject<HTMLDivElement | null>,
   store: TranscriptStore,

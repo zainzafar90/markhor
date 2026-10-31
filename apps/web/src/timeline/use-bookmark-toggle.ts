@@ -14,12 +14,12 @@ export type BookmarkToggle = {
   action: BookmarkAction;
   /* why the button is off, or null */
   blocked: string | null;
-  /* said for a moment after a tap on an off button */
+  /* shown briefly after tapping a disabled button */
   note: string | null;
   toggle(): void;
 };
 
-/* the server owns the mark; the change arrives back as an event */
+/* server owns the mark; change returns as event */
 export function useBookmarkToggle(
   conversationId: string,
   blockId: string,

@@ -4,7 +4,7 @@ import { isRovingKey, rovingIndex } from "../ui/roving-keys.ts";
 
 const LINE_PX = 16;
 
-/* one tab stop; arrows, Home and End move between marks */
+/* one tab stop; arrows, Home, End move between */
 export function moveMarkFocus(event: KeyboardEvent<HTMLElement>): void {
   if (!isRovingKey(event.key)) {
     return;
@@ -24,7 +24,7 @@ export function moveMarkFocus(event: KeyboardEvent<HTMLElement>): void {
   }
 }
 
-/* the strip sits beside the scroller; its wheel scrolls the chat */
+/* strip sits beside scroller; its wheel scrolls chat */
 export function forwardWheel(event: WheelEvent<HTMLElement>, viewport: HTMLElement | null): void {
   if (viewport === null || event.ctrlKey) {
     return;

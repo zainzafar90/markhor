@@ -11,7 +11,7 @@ export function slotsFor(heightPx: number): number {
   return Math.min(MAX_SLOTS, Math.floor(heightPx / SLOT_PX));
 }
 
-/* the group holding ordinal; before the first turn is group 0 */
+/* before the first turn is group 0 */
 export function groupAt(groups: readonly TurnGroup[], ordinal: number): number {
   let low = 0;
   let high = groups.length - 1;
@@ -29,7 +29,6 @@ export function groupAt(groups: readonly TurnGroup[], ordinal: number): number {
   return Math.max(0, low);
 }
 
-/* "Prompt 3", "Prompts 4 to 9", ", bookmarked" when any is marked */
 export function markLabels(groups: readonly TurnGroup[]): string[] {
   let first = 1;
 
