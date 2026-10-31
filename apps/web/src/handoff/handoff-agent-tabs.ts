@@ -1,6 +1,11 @@
 import type { Harness } from "../contract/harness-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
-import { switchItems, type AgentChoice, type SwitchInput } from "./handoff-picker-items.ts";
+import {
+  isUndoTarget,
+  switchItems,
+  type AgentChoice,
+  type SwitchInput,
+} from "./handoff-picker-items.ts";
 
 export type AgentTab = {
   key: string;
@@ -13,12 +18,16 @@ export type AgentTab = {
   fresh: MenuItem | null;
 };
 
-function modelRows(agent: AgentChoice, items: readonly MenuItem[]): MenuItem[] {
+const UNDO_LABEL = "Undo the switch";
+
+function modelRows(agent: AgentChoice, items: readonly MenuItem[], undo: boolean): MenuItem[] {
   const prefix = `${agent.label} · `;
+  const firstLabel = undo ? UNDO_LABEL : "Default";
 
   return items.map((item, index) => ({
     ...item,
-    label: index === 0 ? "Default" : item.label.replace(prefix, ""),
+    label: index === 0 ? firstLabel : item.label.replace(prefix, ""),
+    hint: item.hint === UNDO_LABEL ? undefined : item.hint,
   }));
 }
 
@@ -39,7 +48,7 @@ function agentTab(input: SwitchInput, agent: AgentChoice): AgentTab | null {
     acpAgent: agent.acp_agent ?? null,
     label: agent.label,
     current,
-    rows: current ? [] : modelRows(agent, items),
+    rows: current ? [] : modelRows(agent, items, isUndoTarget(input, agent)),
     fresh: fresh === undefined || fresh.disabled === true ? null : fresh,
   };
 }

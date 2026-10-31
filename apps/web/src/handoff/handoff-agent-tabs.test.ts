@@ -80,3 +80,26 @@ test("accounts of one agent share a group", () => {
     ],
   );
 });
+
+test("the undo row says so, and Default stays a real default", () => {
+  const picks: PickTarget[] = [];
+  const [undo, fallback] =
+    agentTabs({
+      current: { harness: "codex", model: "gpt" },
+      pendingFrom: { harness: "claude", model: "opus" },
+      agents: [claude, codex],
+      reason: null,
+      modeBlock: () => null,
+      pick: (target) => picks.push(target),
+    })[0]?.rows ?? [];
+
+  assert.equal(undo?.label, "Undo the switch");
+  assert.equal(undo?.hint, undefined);
+  assert.equal(fallback?.label, "Default");
+  undo?.run();
+  fallback?.run();
+  assert.deepEqual(picks, [
+    { harness: "claude", model: "opus", fresh: false },
+    { harness: "claude", fresh: false },
+  ]);
+});

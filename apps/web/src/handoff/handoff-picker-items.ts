@@ -68,9 +68,13 @@ function currentRows(input: SwitchInput, agent: AgentChoice): MenuItem[] {
   ];
 }
 
+export function isUndoTarget(input: SwitchInput, agent: AgentChoice): boolean {
+  return input.pendingFrom !== null && sameAgent(input.pendingFrom, agent);
+}
+
 function otherRows(input: SwitchInput, agent: AgentChoice): MenuItem[] {
   const key = agentKey(agent);
-  const back = input.pendingFrom !== null && sameAgent(input.pendingFrom, agent);
+  const back = isUndoTarget(input, agent);
   const first: MenuItem = back
     ? {
         id: `agent:${key}`,
@@ -91,10 +95,16 @@ function otherRows(input: SwitchInput, agent: AgentChoice): MenuItem[] {
     checked: false,
     run: () => input.pick(targetOf(agent, model.id, false)),
   }));
+  const fallback: MenuItem = {
+    id: `agent:${key}:default`,
+    label: `${agent.label} · Default`,
+    checked: false,
+    run: () => input.pick(targetOf(agent, null, false)),
+  };
 
   const blocked = input.modeBlock(agent);
 
-  return [first, ...models].map((item) =>
+  return [first, ...(back ? [fallback] : []), ...models].map((item) =>
     blocked === null ? row(input, item) : { ...item, disabled: true, hint: blocked },
   );
 }
