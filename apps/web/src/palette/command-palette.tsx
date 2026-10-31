@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { parseThemeChoice, serializeThemeChoice } from "../theme/theme-choice.ts";
 import { themeStore } from "../theme/theme-store.ts";
@@ -11,17 +12,10 @@ import { PaletteHead } from "./palette-head.tsx";
 import { PaletteList } from "./palette-list.tsx";
 import { flatItems, highlightQuery, rememberSections } from "./palette-model.ts";
 import { escapeFrom, goBack, moveActive, openMenu, START_NAV, typeQuery } from "./palette-nav.ts";
+import { PLACEHOLDER, placeholderFor } from "./palette-placeholder.ts";
 import { frecencyKey, runTarget } from "./palette-run.ts";
 import { PaletteStatus } from "./palette-status.tsx";
 import { usePaletteSources } from "./use-palette-sources.ts";
-
-const PLACEHOLDER = {
-  root: "Search chats, projects and actions, or > for actions",
-  "new-chat-in": "New chat in which project?",
-  theme: "Pick a theme",
-  files: "Go to a file in this chat's folder",
-  bookmarks: "Jump to a bookmarked message",
-} as const;
 
 export type CommandPaletteProps = {
   index: WorkspaceIndex;
@@ -40,6 +34,7 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
   }));
   const [sectionsFor] = useState(rememberSections);
   const listId = useId();
+  const phone = useDrawerScope() === "phone";
   const data = usePaletteSources(props.index, props.actions, nav.menu, nav.query);
   const sections = sectionsFor(nav.menu, nav.query, data.sources, context);
   const items = flatItems(sections);
@@ -149,6 +144,7 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
     >
       <PaletteHead
         label={PLACEHOLDER[nav.menu]}
+        placeholder={placeholderFor(nav.menu, phone)}
         listId={listId}
         activeId={current ? optionId(active) : undefined}
         query={nav.query}

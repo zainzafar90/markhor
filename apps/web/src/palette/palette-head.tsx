@@ -4,6 +4,7 @@ import { BackIcon, CloseIcon } from "../art/icon.tsx";
 
 export type PaletteHeadProps = {
   label: string;
+  placeholder: string;
   listId: string;
   activeId: string | undefined;
   query: string;
@@ -44,7 +45,7 @@ export function PaletteHead(props: PaletteHeadProps): ReactElement {
         aria-controls={props.listId}
         aria-autocomplete="list"
         aria-activedescendant={props.activeId}
-        placeholder={props.label}
+        placeholder={props.placeholder}
         autoComplete="off"
         spellCheck={false}
         autoFocus
