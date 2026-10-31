@@ -117,7 +117,7 @@
     flex-direction: column;
   }
 
-  .approval-button {
+  .approval-actions .approval-button {
     flex: none;
     width: 100%;
     height: var(--tap-height);
