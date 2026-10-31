@@ -46,6 +46,7 @@ struct ChatSettingsSheet: View {
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
                 .background(Color.r4(\.raised), in: Capsule())
+                .r4TapArea()
         }
         .buttonStyle(.plain)
     }

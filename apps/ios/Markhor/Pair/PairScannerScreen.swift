@@ -18,6 +18,7 @@ struct PairScannerScreen: View {
                     .foregroundStyle(Color.white)
                     .background(Color.black.opacity(0.6))
                     .clipShape(Circle())
+                    .r4TapArea()
             }
             .padding(16)
             .accessibilityLabel("Close scanner")

@@ -38,6 +38,7 @@ struct NewChatAgentChips: View {
                 RoundedRectangle(cornerRadius: R4Theme.radii.button)
                     .stroke(on ? Color.r4(\.strongLine) : Color.r4(\.line), lineWidth: 1)
             )
+            .r4TapArea()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(agent.displayName)

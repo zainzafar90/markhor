@@ -78,6 +78,10 @@ final class ChatHeaderView: UIView {
         accessibilityLabel = "\(header.title), \(status.word)"
     }
 
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        TapArea.hit(super.hitTest(point, with: event), at: point, in: self, among: TapArea.controls(in: self))
+    }
+
     private func recolor() {
         back.tintColor = .r4(\.text)
         title.textColor = .r4(\.text)

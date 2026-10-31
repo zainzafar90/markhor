@@ -9,6 +9,10 @@ final class ChatMarkerCell: UICollectionViewCell {
     private var fork: ((String) -> Void)?
     private var sourceId: String?
 
+    var forks: Bool {
+        sourceId != nil
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         label.font = R4Font.ui(12, .medium, style: .caption1)

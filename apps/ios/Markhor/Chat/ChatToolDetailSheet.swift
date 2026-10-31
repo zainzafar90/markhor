@@ -13,7 +13,7 @@ struct ChatToolDetailSheet: View {
                         Text("Failed").font(.r4(13, .medium)).foregroundStyle(Color.r4(\.failed))
                     }
                     Spacer()
-                    Button("Done", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+                    R4HeaderButton(title: "Done", action: close)
                 }
                 .padding(.top, 12)
                 block("Input", detail.input)

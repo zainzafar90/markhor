@@ -62,7 +62,7 @@ struct SettingsSheet: View {
         HStack {
             Text("Settings").font(.r4(24, .semibold)).foregroundStyle(Color.r4(\.text))
             Spacer()
-            Button("Done", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+            R4HeaderButton(title: "Done", action: close)
         }
         .padding(.top, 12)
     }

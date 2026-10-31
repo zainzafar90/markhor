@@ -14,7 +14,7 @@ struct PairSheet: View {
                     Text("Pair this phone").font(.r4(28, .semibold)).foregroundStyle(Color.r4(\.text))
                     Spacer()
                     if let close {
-                        Button("Close", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+                        R4HeaderButton(title: "Close", action: close)
                     }
                 }
                 if model.unpairedNotice {

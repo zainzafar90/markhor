@@ -36,7 +36,7 @@ struct NewChatSheet: View {
         HStack {
             Text("New chat").font(.r4(24, .semibold)).foregroundStyle(Color.r4(\.text))
             Spacer()
-            Button("Cancel", action: close).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
+            R4HeaderButton(title: "Cancel", action: close)
         }
     }
 

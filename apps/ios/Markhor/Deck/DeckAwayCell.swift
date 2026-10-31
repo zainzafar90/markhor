@@ -50,6 +50,10 @@ final class DeckAwayCell: UICollectionViewCell {
         fatalError("init(coder:) is not used")
     }
 
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        TapArea.hit(super.hitTest(point, with: event), at: point, in: self, among: TapArea.controls(in: self))
+    }
+
     /* layer colours do not follow dynamic colours by themselves */
     private func paint() {
         panel.backgroundColor = .r4(\.panel)
