@@ -12,7 +12,7 @@ type CompactState =
   | { kind: "queued"; runsBefore: number | null }
   | { kind: "failed"; message: string };
 
-/* ponytail: one bar; the agent reports no system/files/chat split */
+/* ponytail: one bar; agent reports no category split */
 export function DetailsContext(props: { conversationId: string; listed: boolean }): ReactElement {
   const session = useAppSession();
   const context = useChatContext(props.conversationId, props.listed);

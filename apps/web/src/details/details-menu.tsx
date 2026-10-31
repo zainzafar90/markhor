@@ -3,7 +3,6 @@ import { useRef, useState, type ReactElement } from "react";
 import { DotsIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 
-/* a section's actions behind one "..." in its heading */
 export function DetailsMenu(props: { label: string; items: readonly MenuItem[] }): ReactElement {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);

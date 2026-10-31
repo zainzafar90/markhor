@@ -39,7 +39,7 @@ export type DetailsPanelProps = {
   onClose(): void;
 };
 
-/* commit and push sit in reach, on a phone too */
+/* commit and push stay in reach on phones */
 function ShipSection(props: DetailsPanelProps): ReactElement {
   const { workspace } = props;
 
@@ -82,7 +82,6 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
   );
 }
 
-/* desktop session panel: context, agents, to-dos, changes, dev server */
 export function DetailsPanel(props: DetailsPanelProps): ReactElement {
   const { conversationId, workspace, projectId } = props;
 

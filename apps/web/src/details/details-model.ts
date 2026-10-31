@@ -11,7 +11,6 @@ function changeSize(file: DiffFile): number {
   return (file.additions ?? 0) + (file.deletions ?? 0);
 }
 
-/* the top files by size, then a count of the rest */
 export function topChanges(files: readonly DiffFile[]): { shown: DiffFile[]; more: number } {
   const shown = files
     .toSorted((left, right) => changeSize(right) - changeSize(left))
@@ -49,7 +48,6 @@ export function todoRingStatus(status: TodoStatus): ChatStatus {
   return TODO_STATUS[status];
 }
 
-/* the file's folder is faint, its name is not */
 export function splitPath(path: string): { dir: string; name: string } {
   const cut = path.lastIndexOf("/");
 

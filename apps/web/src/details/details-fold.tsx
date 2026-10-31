@@ -4,7 +4,7 @@ import "./details.css";
 
 const STORAGE_KEY = "markhor.details.session-open";
 
-/* storage can throw in private windows; it's a convenience */
+/* storage can throw in private windows */
 function readOpen(): boolean {
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "open";

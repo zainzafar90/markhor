@@ -32,7 +32,6 @@
   animation: fade-in 180ms ease-out;
 }
 
-/* the old session cards read as plain sections here */
 .details-fold .panel-card {
   border: 0;
   border-radius: 0;

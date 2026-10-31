@@ -115,7 +115,6 @@ function menuItems(
   ];
 }
 
-/* in a worktree: facts and actions; in the checkout: one way out */
 export function DetailsWorktree(props: {
   conversationId: string;
   worktree: WorktreeStatus | null;
