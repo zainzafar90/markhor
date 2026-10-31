@@ -1,6 +1,6 @@
 import { readCreateConversation } from "./conversation-contract.ts";
 import { readConversationCreatedReply } from "./conversation-created-contract.ts";
-import { readEnvironmentInfo } from "./reply-contract.ts";
+import { readEnvironmentInfo } from "./environment-info-contract.ts";
 
 export const ACP_READERS: Record<string, (value: unknown) => unknown> = {
   "conversation-create-acp.json": readCreateConversation,

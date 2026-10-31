@@ -11,7 +11,7 @@ import type {
   CleanupReport,
   CleanupRequest,
   CleanupSkipped,
-} from "../../contract/worktree-settings-contract.ts";
+} from "../../contract/worktree-cleanup-contract.ts";
 import { branchProblem } from "../../worktrees/new-chat/branch-name.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

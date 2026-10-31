@@ -10,13 +10,13 @@ import type {
   RenameConversation,
 } from "../contract/conversation-rename-contract.ts";
 import type { MarkChange, MarksReply } from "../contract/conversation-marks-contract.ts";
+import type { EnvironmentInfo } from "../contract/environment-info-contract.ts";
 import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ModelsReply } from "../contract/model-list-contract.ts";
 import type { QuestionAnswerBody, QuestionReply } from "../contract/question-contract.ts";
 import type {
   AcceptedReply,
-  EnvironmentInfo,
   ErrorReply,
   OkReply,
   SendAgainReply,

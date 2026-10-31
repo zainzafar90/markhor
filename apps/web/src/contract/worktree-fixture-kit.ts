@@ -12,8 +12,6 @@ import {
   readWorktreeSetup,
 } from "./worktree-edit-contract.ts";
 import {
-  readCleanupReport,
-  readCleanupRequest,
   readProjectEnvCopy,
   readProjectNewChats,
   readSetProjectEnvCopy,
@@ -21,6 +19,7 @@ import {
   readSetWorktreeSettings,
   readWorktreeSettings,
 } from "./worktree-settings-contract.ts";
+import { readCleanupReport, readCleanupRequest } from "./worktree-cleanup-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
 
 export const WORKTREE_READERS: Record<string, (value: unknown) => unknown> = {

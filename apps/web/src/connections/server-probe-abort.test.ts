@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ApiResult } from "../api/markhor-api.ts";
-import type { EnvironmentInfo } from "../contract/reply-contract.ts";
+import type { EnvironmentInfo } from "../contract/environment-info-contract.ts";
 import { startProbing } from "./server-probe.ts";
 
 const INFO: EnvironmentInfo = {

@@ -7,6 +7,7 @@ const files = [
   "apps/web/src/contract/conversation-contract.ts",
   "apps/web/src/contract/conversation-created-contract.ts",
   "apps/web/src/contract/worktree-base-contract.ts",
+  "apps/web/src/contract/worktree-cleanup-contract.ts",
   "apps/web/src/contract/worktree-contract.ts",
   "apps/web/src/contract/worktree-edit-contract.ts",
   "apps/web/src/contract/worktree-settings-contract.ts",

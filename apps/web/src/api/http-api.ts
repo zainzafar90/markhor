@@ -6,12 +6,8 @@ import { readMarksReply } from "../contract/conversation-marks-contract.ts";
 import { readConversationList } from "../contract/conversation-contract.ts";
 import { readConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import { readConversationRenamedReply } from "../contract/conversation-rename-contract.ts";
-import {
-  readAcceptedReply,
-  readEnvironmentInfo,
-  readOkReply,
-  readSendAgainReply,
-} from "../contract/reply-contract.ts";
+import { readAcceptedReply, readOkReply, readSendAgainReply } from "../contract/reply-contract.ts";
+import { readEnvironmentInfo } from "../contract/environment-info-contract.ts";
 import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { createLazyClients } from "./http-api-lazy.ts";

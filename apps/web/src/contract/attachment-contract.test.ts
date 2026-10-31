@@ -7,7 +7,7 @@ import { readSubmitCommand } from "./command-contract.ts";
 import { parseWith } from "./contract-reader.ts";
 import { readEvent } from "./event-contract.ts";
 import { commandFingerprint } from "./fingerprint-contract.ts";
-import { readEnvironmentInfo } from "./reply-contract.ts";
+import { readEnvironmentInfo } from "./environment-info-contract.ts";
 
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

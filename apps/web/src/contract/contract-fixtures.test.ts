@@ -6,7 +6,8 @@ import { readApprovalDecision, readApprovalReply } from "./approval-contract.ts"
 import { readBlock, readBlockPage } from "./block-contract.ts";
 import { readSubmitCommand } from "./command-contract.ts";
 import { KIT_READERS, OPTIONAL_FIELDS } from "./contract-fixture-kit.ts";
-import { parseWith } from "./contract-reader.ts";
+import { mutations } from "./contract-fixture-mutations.ts";
+import { isRecord, parseWith } from "./contract-reader.ts";
 import { readConversationList, readCreateConversation } from "./conversation-contract.ts";
 import { readConversationCreatedReply } from "./conversation-created-contract.ts";
 import {
@@ -18,13 +19,13 @@ import { readResyncRequired } from "./resync-contract.ts";
 import { readFingerprintVector } from "./fingerprint-contract.ts";
 import {
   readAcceptedReply,
-  readEnvironmentInfo,
   readErrorReply,
   readAbandonReply,
   readOkReply,
   readSendAgainReply,
   readResolveCommand,
 } from "./reply-contract.ts";
+import { readEnvironmentInfo } from "./environment-info-contract.ts";
 import { readQuestionAnswerBody, readQuestionReply } from "./question-contract.ts";
 import { readSearchResults } from "./search-contract.ts";
 import { TRANSFER_SERVER_ONLY } from "./transfer-fixture-kit.ts";
@@ -83,57 +84,6 @@ function loadFixture(file: string): unknown {
   return JSON.parse(readFileSync(new URL(file, FIXTURE_DIR), "utf8"));
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/* yields every nested object of a cloned tree */
-function* objectNodes(value: unknown): Generator<Record<string, unknown>> {
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      yield* objectNodes(item);
-    }
-  }
-
-  if (isObject(value)) {
-    yield value;
-
-    for (const item of Object.values(value)) {
-      yield* objectNodes(item);
-    }
-  }
-}
-
-function mutations(
-  fixture: unknown,
-  optional: readonly string[],
-): Array<{ label: string; value: unknown }> {
-  const count = [...objectNodes(fixture)].length;
-  const result: Array<{ label: string; value: unknown }> = [];
-
-  for (let index = 0; index < count; index += 1) {
-    const extra = structuredClone(fixture);
-    const node = [...objectNodes(extra)][index];
-    assert.ok(node);
-    node["zz_unknown"] = 1;
-    result.push({ label: `unknown field in node ${index}`, value: extra });
-
-    const required = Object.keys(node).filter(
-      (name) => name !== "zz_unknown" && !optional.includes(name),
-    );
-
-    for (const key of required) {
-      const missing = structuredClone(fixture);
-      const target = [...objectNodes(missing)][index];
-      assert.ok(target);
-      delete target[key];
-      result.push({ label: `missing "${key}" in node ${index}`, value: missing });
-    }
-  }
-
-  return result;
-}
-
 const files = readdirSync(FIXTURE_DIR).filter(
   (file) => file.endsWith(".json") && !TRANSFER_SERVER_ONLY.includes(file),
 );
@@ -163,7 +113,7 @@ for (const file of files) {
 
 test("create without harness reads as the server default", () => {
   const fixture = loadFixture("conversation-create-with-harness.json");
-  assert.ok(isObject(fixture));
+  assert.ok(isRecord(fixture));
   delete fixture["harness"];
 
   assert.equal(readCreateConversation(fixture).harness, null);
@@ -173,7 +123,7 @@ test("create without harness reads as the server default", () => {
 
 test("environment needs at least one known harness", () => {
   const fixture = loadFixture("environment.json");
-  assert.ok(isObject(fixture));
+  assert.ok(isRecord(fixture));
 
   assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex", "pi", "cursor"]);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: [] }).ok, false);
@@ -187,7 +137,7 @@ test("titled events carry only known sources", () => {
     return event.type === "conversation.titled" ? event.data.source : null;
   });
   const fixture = loadFixture("event-conversation-titled.json");
-  assert.ok(isObject(fixture) && isObject(fixture["data"]));
+  assert.ok(isRecord(fixture) && isRecord(fixture["data"]));
 
   assert.deepEqual(sources, ["auto", "user"]);
   const agent = { ...fixture, data: { ...fixture["data"], source: "agent" } };
@@ -196,7 +146,7 @@ test("titled events carry only known sources", () => {
 
 test("approval readers reject values outside the contract", () => {
   const fixture = loadFixture("event-run-approval-resolved.json");
-  assert.ok(isObject(fixture) && isObject(fixture["data"]));
+  assert.ok(isRecord(fixture) && isRecord(fixture["data"]));
 
   const pending = { ...fixture, data: { ...fixture["data"], status: "pending" } };
   assert.equal(parseWith(readEvent, pending).ok, false);

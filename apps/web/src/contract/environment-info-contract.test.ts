@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { parseWith } from "./contract-reader.ts";
-import { readEnvironmentInfo } from "./reply-contract.ts";
+import { readEnvironmentInfo } from "./environment-info-contract.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

@@ -15,12 +15,9 @@ import {
   type WorktreeSetup,
 } from "../contract/worktree-edit-contract.ts";
 import {
-  readCleanupReport,
   readProjectEnvCopy,
   readProjectNewChats,
   readWorktreeSettings,
-  type CleanupReport,
-  type CleanupRequest,
   type ProjectEnvCopy,
   type ProjectNewChats,
   type SetProjectEnvCopy,
@@ -28,6 +25,11 @@ import {
   type SetWorktreeSettings,
   type WorktreeSettings,
 } from "../contract/worktree-settings-contract.ts";
+import {
+  readCleanupReport,
+  type CleanupReport,
+  type CleanupRequest,
+} from "../contract/worktree-cleanup-contract.ts";
 
 /* git runs on the server: wait past its timeouts */
 const GIT_MS = 60_000;
