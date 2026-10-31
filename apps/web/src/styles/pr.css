@@ -10,6 +10,11 @@
   gap: var(--space-1);
 }
 
+.pr-header > a {
+  align-self: flex-start;
+  color: var(--accent-tint);
+}
+
 .pr-title {
   margin: 0;
   font-size: var(--text-md);
