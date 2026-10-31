@@ -32,6 +32,7 @@ final class ChatCore: @unchecked Sendable {
     func draft() -> String { handle.draft() }
     func draftProblem() -> String? { handle.draftProblem() }
     func setDraft(_ text: String) throws { try handle.setDraft(text: text) }
+    func setAsideSavedMessages() throws -> Bool { try handle.setAsideSavedMessages() }
 
     func rowsSince(_ revision: UInt64) -> RowDelta { handle.rowsSince(revision: revision) }
     func rows(_ keys: [String]) -> [ChatRow] { handle.rows(keys: keys) }

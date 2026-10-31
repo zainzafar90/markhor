@@ -40,6 +40,17 @@ impl Session {
         self.live_chats().iter().for_each(ChatCtx::reload);
     }
 
+    /* true: an unreadable outbox moved aside */
+    pub fn set_aside_saved_sends(self: &Arc<Self>) -> Result<bool, CoreError> {
+        let moved = self.outbox.set_aside_unreadable()?;
+
+        self.live_chats().iter().for_each(|ctx| ctx.reseed_saved());
+        self.notify_unsent();
+        self.wake_delivery();
+
+        Ok(moved)
+    }
+
     /* a load lost to a drop or a stale link */
     pub fn reload_unloaded_chats(&self) {
         self.live_chats()

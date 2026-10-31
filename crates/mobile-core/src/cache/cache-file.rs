@@ -54,8 +54,18 @@ fn synced_write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /* the rename itself survives a power loss */
-pub fn sync_folder(dir: &str) -> std::io::Result<()> {
+fn sync_folder(dir: &str) -> std::io::Result<()> {
     std::fs::File::open(dir)?.sync_all()
+}
+
+/* kept beside the original name, never deleted here */
+pub fn set_aside(dir: &str, file: &str, aside: &str) -> Result<(), CoreError> {
+    let folder = Path::new(dir);
+
+    std::fs::rename(folder.join(file), folder.join(aside))
+        .map_err(|error| storage(file, &error))?;
+
+    sync_folder(dir).map_err(|error| storage(file, &error))
 }
 
 /* the temp file goes too: a failed write can leave one behind */

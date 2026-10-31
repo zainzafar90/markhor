@@ -1,10 +1,10 @@
 use std::sync::{Mutex, PoisonError};
 
-use crate::cache::cache_file::{read_json, remove, write_json};
+use crate::cache::cache_file::{read_json, write_json};
 pub use crate::cache::cache_outbox_record::{Phase, StoredFile, StoredSend};
 use crate::ffi::ffi_error::CoreError;
 
-const FILE: &str = "outbox.json";
+pub(crate) const FILE: &str = "outbox.json";
 const MAX_UNACKED: usize = 200;
 
 #[derive(Default)]
@@ -17,7 +17,7 @@ pub(crate) struct State {
 }
 
 pub struct OutboxStore {
-    dir: String,
+    pub(crate) dir: String,
     pub(crate) state: Mutex<State>,
 }
 
@@ -178,20 +178,6 @@ impl OutboxStore {
         });
 
         self.publish(&mut state, next)
-    }
-
-    pub fn wipe(&self) -> Result<(), CoreError> {
-        let mut state = self.lock();
-
-        state.generation += 1;
-        state.open_for = None;
-        state.items = Some(Vec::new());
-
-        if self.dir.is_empty() {
-            return Ok(());
-        }
-
-        remove(&self.dir, FILE)
     }
 }
 

@@ -40,6 +40,16 @@ pub fn start(ctx: &Arc<ChatCtx>, needs_summary: bool) {
     });
 }
 
+impl ChatCtx {
+    /* the saved sends read again after a blocked read */
+    pub fn reseed_saved(&self) {
+        if self.lock().live.outbox_error.is_some() {
+            seed_pending(self);
+            self.changed(&[ChatChange::Composer, ChatChange::Rows]);
+        }
+    }
+}
+
 /* settings come from the list entry once it is known */
 fn adopt_summary(ctx: &ChatCtx) {
     let Some(summary) = ctx.summary() else {

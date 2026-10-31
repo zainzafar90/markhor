@@ -24,8 +24,17 @@ extension ChatViewController {
             removeStaged: { [weak self] in self?.viewModel.unstage($0) },
             resolve: { [weak self] in self?.viewModel.resolve($0, $1) },
             sendNow: { [weak self] in self?.viewModel.sendQueuedNow($0) },
-            openSettings: { [weak self] in self?.showSettings() }
+            openSettings: { [weak self] in self?.showSettings() },
+            setAside: { [weak self] in self?.setAsideSaved() }
         )
+    }
+
+    func setAsideSaved() {
+        do {
+            _ = try viewModel.core.setAsideSavedMessages()
+        } catch {
+            toast("Saved messages could not be moved.")
+        }
     }
 
     func confirmStop() {

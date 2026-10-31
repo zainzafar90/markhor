@@ -1,6 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 package local.markhor.mobile.composer
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import local.markhor.mobile.chat.ChatActions
@@ -52,6 +54,15 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
         state?.let { ComposerQueued(it.queued, { id, action -> model.resolve(id, action) }, { id -> model.sendNow(id, expectedRunId(it, SendMode.QUEUE)) }) }
 
         state?.blockedReason?.let { ZText(it, TextKind.Meta, colors.needsYou, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
+
+        if (state?.savedUnreadable == true) {
+            ZText(
+                "Set them aside and keep sending",
+                TextKind.Meta,
+                colors.accent,
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { model.setAsideSaved() }.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
+        }
 
         draftProblem?.let { ZText("Drafts are not being saved on this phone.", TextKind.Meta, colors.faint, Modifier.fillMaxWidth().padding(horizontal = 20.dp)) }
 

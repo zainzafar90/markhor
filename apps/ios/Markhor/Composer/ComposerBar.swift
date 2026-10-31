@@ -7,6 +7,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
     let field = ComposerTextView()
     let queue = ComposerQueueView()
     let noticeLabel = UILabel()
+    let setAside = UIButton(type: .system)
     let strip = ComposerStagedStrip()
     let quick = ComposerQuickRow()
     let surface = UIView()
@@ -50,6 +51,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
         queue.show(next.queued)
         noticeLabel.text = notice
         noticeLabel.isHidden = notice == nil
+        setAside.isHidden = !next.savedUnreadable
         strip.show(staged)
         model.show(agent: settings.agent, title: settings.modelLabel, enabled: settings.canChange)
         pickMode(next)
@@ -170,6 +172,7 @@ final class ComposerBar: UIView, UITextViewDelegate {
             self?.mode = picked
             self?.state.map { self?.pickMode($0) }
         }
+        setAside.addAction(UIAction { [weak self] _ in self?.actions.setAside() }, for: .touchUpInside)
         send.addAction(UIAction { [weak self] _ in self?.sendTapped() }, for: .touchUpInside)
     }
 

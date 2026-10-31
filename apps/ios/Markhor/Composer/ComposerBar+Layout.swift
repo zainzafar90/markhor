@@ -24,7 +24,7 @@ extension ComposerBar {
         inner.spacing = 4
         inner.pin(to: surface, top: 8, bottom: 8, side: 8)
 
-        let column = UIStackView(arrangedSubviews: [noticeLabel, queue, surface])
+        let column = UIStackView(arrangedSubviews: [noticeLabel, setAside, queue, surface])
 
         column.axis = .vertical
         column.spacing = 8
@@ -36,6 +36,11 @@ extension ComposerBar {
         noticeLabel.textColor = .r4(\.needsYou)
         noticeLabel.numberOfLines = 2
         noticeLabel.isHidden = true
+        setAside.setTitle("Set them aside and keep sending", for: .normal)
+        setAside.setTitleColor(.r4(\.accent), for: .normal)
+        setAside.titleLabel?.font = R4Font.ui(13, .regular, style: .footnote)
+        setAside.contentHorizontalAlignment = .leading
+        setAside.isHidden = true
         arrange(card: false)
     }
 }

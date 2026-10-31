@@ -9,4 +9,5 @@ struct ComposerActions {
     var resolve: (String, SendResolution) -> Void
     var sendNow: (String) -> Void
     var openSettings: () -> Void
+    var setAside: () -> Void
 }

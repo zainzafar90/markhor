@@ -8,6 +8,11 @@ use crate::ffi::ffi_records_composer::{SendMode, SendReceipt, SendResolution};
 
 #[uniffi::export]
 impl ChatHandle {
+    /* true: an unreadable file moved aside, sending resumes */
+    pub fn set_aside_saved_messages(&self) -> Result<bool, CoreError> {
+        self.ctx.session.set_aside_saved_sends()
+    }
+
     /* expected_run_id: the run the user saw; a mismatch is RunChanged */
     pub async fn send(
         &self,

@@ -41,6 +41,8 @@ pub struct QueuedMessage {
 pub struct ComposerState {
     pub can_send: bool,
     pub blocked_reason: Option<String>,
+    /* offer set_aside_saved_messages beside the reason */
+    pub saved_unreadable: bool,
     pub running: bool,
     pub offline: bool,
     pub default_mode: SendMode,

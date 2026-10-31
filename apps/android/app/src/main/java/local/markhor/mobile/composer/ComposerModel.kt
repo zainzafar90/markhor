@@ -48,6 +48,11 @@ class ComposerModel(
     fun state(): ComposerState? =
         runCatching { chat.handle.composerState(text, readyIds.size.toUInt()) }.getOrNull()
 
+    fun setAsideSaved() {
+        error = null
+        runCatching { chat.handle.setAsideSavedMessages() }.onFailure { error = failureMessage(it) }
+    }
+
     fun prefill(start: String) {
         text = start
     }

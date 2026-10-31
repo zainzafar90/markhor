@@ -63,6 +63,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
         text,
     });
     let has_input = !text.trim().is_empty() || staged > 0;
+    let saved_unreadable = state.live.outbox_error.is_some();
     let blocked_reason = state.live.outbox_error.clone().or_else(|| {
         facts
             .offline
@@ -108,6 +109,7 @@ pub fn compose(state: &ChatState, facts: &Facts, text: &str, staged: u32) -> Com
     ComposerState {
         can_send: has_input && blocked_reason.is_none(),
         blocked_reason,
+        saved_unreadable,
         running: state.running,
         offline: facts.offline,
         default_mode: default_mode(state.preferred, facts.awaiting_user && state.running),

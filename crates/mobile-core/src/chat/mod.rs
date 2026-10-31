@@ -158,6 +158,9 @@ pub mod chat_rows_splice;
 #[path = "chat-run-check.rs"]
 pub mod chat_run_check;
 #[cfg(test)]
+#[path = "chat-saved-aside-tests.rs"]
+mod chat_saved_aside_tests;
+#[cfg(test)]
 #[path = "chat-send-again-tests.rs"]
 mod chat_send_again_tests;
 #[path = "chat-sinks.rs"]
