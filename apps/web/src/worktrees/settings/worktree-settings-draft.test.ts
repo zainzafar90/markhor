@@ -3,12 +3,14 @@ import { test } from "node:test";
 
 import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
 import {
+  draftChange,
   draftOf,
   draftProblem,
   envListProblem,
   hasChange,
   parseEnvList,
   settingsChange,
+  withChange,
 } from "./worktree-settings-draft.ts";
 
 const settings: WorktreeSettings = {
@@ -19,6 +21,14 @@ const settings: WorktreeSettings = {
   cleanup_after_merge: true,
   idle_days: null,
 };
+
+test("a pending change shows in the draft and a revert is a change", () => {
+  const pending = withChange(draftOf(settings), { worktree_branch_prefix: "wt/", idle_days: 0 });
+
+  assert.equal(pending.prefix, "wt/");
+  assert.equal(pending.idle, "");
+  assert.deepEqual(draftChange(pending, draftOf(settings)), { worktree_branch_prefix: "markhor/" });
+});
 
 test("an untouched draft changes nothing", () => {
   assert.equal(hasChange(settingsChange(settings, draftOf(settings))), false);
