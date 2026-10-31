@@ -1,6 +1,6 @@
 import type { WatchedHandlers, WatchedPort } from "./watched-worker-link.ts";
 
-/* the page side of a module worker: replies, errors and unreadable messages */
+/* page side of a module worker */
 export function watchedPort<Req, Res>(
   worker: Worker,
   handlers: WatchedHandlers<Res>,

@@ -12,18 +12,17 @@ export type WatchedOptions<Req, Res, Entry> = {
   timeoutMs: number;
   stallReason: string;
   onAnswer(entry: Entry, response: Res): void;
-  /* oldest first; the worker is already terminated and a new one starts on the next submit */
+  /* oldest first; worker is already terminated */
   onLost(lost: readonly LostEntry<Entry>[], reason: string, cause: "crashed" | "stalled"): void;
 };
 
 export type WatchedWorker<Req, Entry> = {
-  /* throws when the worker cannot start or take the request; nothing stays registered */
+  /* throws if worker cannot take it; nothing registered */
   submit(entry: Entry, build: (id: number) => Req): void;
-  /* a lost entry sent again under its own id */
   resubmit(id: number, entry: Entry, request: Req): void;
 };
 
-/* one worker, answered in order; the oldest request owns the deadline */
+/* answered in order; oldest request owns the deadline */
 export function createWatchedWorker<Req, Res extends { id: number }, Entry>(
   options: WatchedOptions<Req, Res, Entry>,
 ): WatchedWorker<Req, Entry> {
@@ -71,7 +70,7 @@ export function createWatchedWorker<Req, Res extends { id: number }, Entry>(
     options.onAnswer(entry, response);
   }
 
-  /* a late message from a worker already replaced is ignored */
+  /* late messages from a replaced worker are ignored */
   function connect(): WatchedPort<Req> {
     const spawned: WatchedPort<Req> = options.spawn({
       onResponse: (response) => {
