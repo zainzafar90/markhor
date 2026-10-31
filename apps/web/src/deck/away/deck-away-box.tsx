@@ -8,7 +8,6 @@ import { dismissAway, useAway } from "./away-store.ts";
 import { catchUp } from "../state/use-deck-state.ts";
 import "./deck-away.css";
 
-/* above the cards while you have been away 30 minutes or more */
 export function DeckAwayBox(props: {
   selected: string | null;
   onOpen(id: string): void;

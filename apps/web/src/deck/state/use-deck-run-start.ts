@@ -7,7 +7,7 @@ import { chatKey } from "../../environments/env-query-keys.ts";
 
 const runStartKey = chatKey("deck-run-start");
 
-/* when the running turn began; null until the server says */
+/* null until the server says */
 export function useDeckRunStart(row: ChatRow, working: boolean): number | null {
   const session = useAppSession();
   const query = useQuery({

@@ -21,7 +21,7 @@ function typing(target: EventTarget | null): boolean {
   );
 }
 
-/* Y and N work only with focus in the peek */
+/* Y and N need focus in the peek */
 export function usePeekKeys(
   root: RefObject<HTMLElement | null>,
   card: RefObject<HTMLElement | null>,

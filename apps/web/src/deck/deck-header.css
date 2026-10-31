@@ -4,7 +4,6 @@
   --ease-flip: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* desktop: the deck takes the rail and the list's place */
 @media (width >= 1024px) {
   .app:has(.deck) {
     grid-template-columns: var(--deck-width) minmax(0, 1fr);
@@ -19,7 +18,7 @@
   height: 100%;
 }
 
-/* native title bar sits above the page; no inset here */
+/* native title bar sits above; no inset */
 .deck-header {
   display: flex;
   flex: none;

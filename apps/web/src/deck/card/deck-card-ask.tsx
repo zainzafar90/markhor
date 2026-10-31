@@ -79,7 +79,7 @@ export function asksYou(row: ChatRow): boolean {
   return row.attention === "approval" || row.attention === "question";
 }
 
-/* approval: Yes and No here; question: answer in the chat */
+/* approvals decide here; questions answer in chat */
 export function DeckCardAsk(props: {
   row: ChatRow;
   status: ReactNode;

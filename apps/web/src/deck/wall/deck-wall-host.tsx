@@ -9,7 +9,7 @@ const DeckWall = lazyPane(
   (module) => module.DeckWall,
 );
 
-/* ⇧⌘D toggles the wall; null deck: not shown, so the key is left alone */
+/* null deck: hidden, so leave the key alone */
 export function DeckWallHost(props: {
   deck: DeckState | null;
   openId: string | null;

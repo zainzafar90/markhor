@@ -40,7 +40,6 @@ export type DeckCardProps = DeckCardHandlers & {
   now: number;
   /* set when the chat lives on another machine */
   remote: string | null;
-  /* why it changed while you were away; null: it did not */
   away: AwayReason | null;
   /* the ⌘1–⌘6 number; null past the sixth card */
   slot: number | null;

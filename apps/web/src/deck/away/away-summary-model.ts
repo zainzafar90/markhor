@@ -11,7 +11,6 @@ export function awayRowText(ask: DeckAsk | null, agent: string | null): string {
   return ask?.summary ?? changeLine(agent) ?? "No new words yet.";
 }
 
-/* the agent's last words as one trimmed line; null: it said nothing */
 export function changeLine(text: string | null): string | null {
   const line = text
     ?.split("\n")
@@ -58,7 +57,6 @@ export function awayListOptions(
   };
 }
 
-/* entries whose chat is still known, in the walk order */
 export function awayItems(entries: readonly AwayEntry[], rows: readonly ChatRow[]): AwayItem[] {
   const byKey = new Map(rows.map((row) => [slotKey(row), row]));
 

@@ -11,7 +11,7 @@ import { deckReorder } from "./state/use-deck-reorder.ts";
 
 const HOTKEY_SLOTS = 6;
 
-/* ⌘1–⌘6 walk the whole deck, not the filtered view */
+/* slots index the whole deck, not the filter */
 function slotOf(all: readonly ChatRow[], row: ChatRow): number | null {
   const index = all.indexOf(row);
 
@@ -19,7 +19,7 @@ function slotOf(all: readonly ChatRow[], row: ChatRow): number | null {
 }
 
 export function DeckList(props: {
-  /* every card, so a filtered view still saves the whole order */
+  /* all cards, so filtered views save full order */
   all: readonly ChatRow[];
   shown: readonly ChatRow[];
   selected: string | null;

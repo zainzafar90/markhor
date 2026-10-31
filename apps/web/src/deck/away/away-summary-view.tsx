@@ -26,7 +26,6 @@ function useEscape(onEscape: () => void): void {
   }, [onEscape]);
 }
 
-/* "While you were away": one row per changed chat, acted on in place */
 export function AwaySummaryView(props: {
   rows: readonly ChatRow[];
   onOpenDrawer: (() => void) | null;

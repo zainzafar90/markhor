@@ -20,7 +20,6 @@ function refocus(key: string): void {
   });
 }
 
-/* the saved order is every card's key, in the order shown */
 export function deckReorder(cards: readonly ChatRow[]): DeckReorder {
   const keys = cards.map(slotKey);
 

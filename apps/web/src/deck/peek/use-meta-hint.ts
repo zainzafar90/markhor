@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 const HOLD_MS = 300;
 
-/* true once ⌘ has been held alone for 300 ms */
 export function useMetaHint(): boolean {
   const [held, setHeld] = useState(false);
 

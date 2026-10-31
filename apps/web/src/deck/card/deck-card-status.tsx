@@ -7,7 +7,6 @@ import { DeckChanges, useDeckChanges } from "../deck-changes.tsx";
 import { DeckFailReason } from "./deck-fail-reason.tsx";
 import { DeckStepsBar } from "./deck-steps-bar.tsx";
 
-/* plan, changes or failure reason: the meta line's tail */
 export function DeckStatusExtras(props: {
   row: ChatRow;
   status: ChatStatus;

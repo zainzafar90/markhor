@@ -7,7 +7,7 @@ export const PROJECT_COLORS: readonly string[] = [
   "#e8b04e",
 ];
 
-/* stable per project id, so a colour never moves */
+/* stable per project id; colour never moves */
 export function projectColor(projectId: string | null): string {
   const id = projectId ?? "";
   let hash = 0;
@@ -19,7 +19,6 @@ export function projectColor(projectId: string | null): string {
   return PROJECT_COLORS[hash % PROJECT_COLORS.length] ?? PROJECT_COLORS[0] ?? "#a48af5";
 }
 
-/* two letters: first of two words, else the first two */
 export function monogram(name: string | null): string {
   const words = (name ?? "").split(/[^\p{L}\p{N}]+/u).filter((word) => word !== "");
   const [first, second] = words;

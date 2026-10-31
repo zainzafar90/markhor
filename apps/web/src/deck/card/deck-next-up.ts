@@ -35,7 +35,7 @@ function waitingSince(row: ChatRow, waits?: ReadonlyMap<string, number>): number
   return row.lastActivityAt === null ? 0 : Date.parse(row.lastActivityAt) || 0;
 }
 
-/* needs you (oldest wait first), then failed, then done and unread */
+/* order: needs you (oldest), failed, unread done */
 export function nextUp(
   rows: readonly ChatRow[],
   openId: string | null,

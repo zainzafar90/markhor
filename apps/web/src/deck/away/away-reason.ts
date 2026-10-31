@@ -14,7 +14,6 @@ export const REASON_TAG: Record<AwayReason, string> = {
   back: "back from shelf",
 };
 
-/* the summary's count line: "1 needs you, 3 finished" */
 export const REASON_COUNT: Record<AwayReason, string> = {
   asked: "needs you",
   failed: "failed",

@@ -99,7 +99,7 @@ function PeekCard(props: {
 
   usePeekKeys(root, controls.card, {
     onOpen: props.actions.onOpen,
-    /* ponytail: no split view yet, so beside opens the chat */
+    /* ponytail: no split view; beside opens the chat */
     onBeside: props.actions.onOpen,
     onShelve: props.actions.onShelve,
     onClose: controls.close,

@@ -6,7 +6,6 @@ import { reorderSlots } from "./deck-slot-order.ts";
 
 const KEY = "markhor.deck-slots";
 
-/* anything that is not a list of strings reads as no order */
 export function parseSlots(raw: string | null): string[] {
   if (raw === null) {
     return [];

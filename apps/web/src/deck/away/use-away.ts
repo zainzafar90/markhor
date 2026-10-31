@@ -11,7 +11,7 @@ import { createAwayBoundaryReader } from "./away-boundary-reader.ts";
 
 const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
 
-/* ?away=134 fakes a break of that many minutes; mock mode only */
+/* ?away=N fakes N minutes away; mock mode only */
 function fakeAwayMinutes(): number | null {
   if (readAppMode(window.location.search).kind !== "mock") {
     return null;
@@ -45,7 +45,7 @@ function wake(
   return true;
 }
 
-/* watches input and visibility; shown false leaves the page alone */
+/* shown false leaves the page alone */
 export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
   const latest = useLatest(rows);
   const sessions = useEnvironments().sessions;

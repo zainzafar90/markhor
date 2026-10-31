@@ -79,7 +79,7 @@ export function dismissAway(): void {
   }
 }
 
-/* the next changed chat, skipping the open one; past the last, the box ends */
+/* skips open chat; past the last, box ends */
 export function walkAway(openId: string | null): AwayEntry | null {
   if (state.kind === "none") {
     return null;

@@ -25,7 +25,6 @@ function move(root: HTMLElement, handlers: WallKeyHandlers, key: WallKey): void 
   root.querySelectorAll<HTMLElement>(".wall-tile:not([data-empty])")[index]?.focus();
 }
 
-/* arrows move, ↵ reaches the reply, ⌘O opens, Esc leaves */
 export function useWallKeys(root: RefObject<HTMLElement | null>, handlers: WallKeyHandlers): void {
   const latest = useLatest(handlers);
 

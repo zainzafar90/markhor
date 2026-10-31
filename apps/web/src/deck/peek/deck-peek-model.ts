@@ -23,7 +23,7 @@ export type PeekEvent =
   | { type: "retain"; focused?: boolean; draft?: boolean }
   | { type: "timer" };
 
-/* timer: ms until a "timer" event; null: cancel any */
+/* ms until "timer" event; null cancels any */
 export type PeekStep = { state: PeekState; timer: number | null };
 
 const CLOSED: PeekStep = { state: { kind: "closed" }, timer: null };

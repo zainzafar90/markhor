@@ -14,7 +14,7 @@ export function startClock(now: number): AwayClock {
   return { lastInputAt: now, hiddenAt: null, interval: null };
 }
 
-/* the earliest start that ran 30 minutes or more; null: not away */
+/* earliest start idle 30+ minutes; null: not away */
 export function awaySince(clock: AwayClock, now: number): number | null {
   const starts = [clock.lastInputAt, clock.hiddenAt].filter(
     (start): start is number => start !== null && now - start >= AWAY_AFTER_MS,
@@ -23,7 +23,6 @@ export function awaySince(clock: AwayClock, now: number): number | null {
   return starts.length === 0 ? null : Math.min(...starts);
 }
 
-/* input or the page showing again ends the away */
 export function comeBack(clock: AwayClock, now: number): AwayReturn {
   const since = awaySince(clock, now);
   const interval = since === null ? clock.interval : { since, until: now };
@@ -59,7 +58,6 @@ export function sinceLabel(since: number): string {
   return `${twoDigits(at.getHours())}:${twoDigits(at.getMinutes())}`;
 }
 
-/* "1h 52m ago"; under a minute reads just now */
 export function agoLabel(at: number, now: number): string {
   const label = awayLabel(at, now);
 

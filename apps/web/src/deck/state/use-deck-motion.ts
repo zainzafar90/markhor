@@ -10,7 +10,7 @@ function reduced(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/* top of each card, relative to the list so scrolling does not count */
+/* tops relative to list; scrolling must not count */
 function measure(list: HTMLElement): Map<string, number> {
   const origin = list.getBoundingClientRect().top;
   const tops = new Map<string, number>();
@@ -53,7 +53,7 @@ function play(list: HTMLElement, before: Tops, after: Tops): void {
   }
 }
 
-/* a reorder glides; a card that was not there fades in; the first paint is still */
+/* reorder glides; new cards fade; first paint still */
 export function useDeckMotion(list: RefObject<HTMLElement | null>, order: string): void {
   const last = useRef<{ order: string; tops: Tops } | null>(null);
 

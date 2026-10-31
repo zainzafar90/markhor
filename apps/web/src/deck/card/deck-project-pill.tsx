@@ -12,7 +12,6 @@ function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
 
 type Actions = ReturnType<typeof useSidebarActions>;
 
-/* acts on the target project; with none it asks for a pick */
 function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[] {
   const hint = target === null ? "Pick a project" : undefined;
 
@@ -39,7 +38,6 @@ function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[
 export function DeckFilterButton(props: {
   options: readonly ProjectPick[];
   pick: ProjectPick | null;
-  /* what Project settings and New worktree chat act on */
   target: ProjectPick | null;
   onPick(pick: ProjectPick | null): void;
 }): ReactElement | null {

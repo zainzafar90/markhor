@@ -34,7 +34,6 @@ export function CommitAndPush(props: { row: ChatRow }): ReactElement | null {
   );
 }
 
-/* in place: decide, ship or open without leaving the summary */
 export function AwayRowActions(props: {
   row: ChatRow;
   reason: AwayReason;

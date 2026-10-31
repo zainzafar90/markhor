@@ -6,7 +6,7 @@ import { chatStatus } from "../../status/chat-status.ts";
 import { formatRunClock } from "../state/deck-run-clock.ts";
 import { useDeckRunStart } from "../state/use-deck-run-start.ts";
 
-/* ticks by writing the text node; no render per second */
+/* writes text node; no render per second */
 function RunClock(props: { since: number }): ReactElement {
   const node = useRef<HTMLTimeElement>(null);
   const [first] = useState(() => formatRunClock(Date.now() - props.since));

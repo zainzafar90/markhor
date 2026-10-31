@@ -7,7 +7,7 @@ import {
   useEnvironmentStatuses,
 } from "../../environments/environments-context.tsx";
 
-/* one dot per environment; the title carries its status */
+/* title carries each dot's status */
 export function DeckEnvDots(): ReactElement {
   const { sessions } = useEnvironments();
   const statuses = useEnvironmentStatuses();

@@ -103,7 +103,6 @@
   display: none;
 }
 
-/* the last 20px fade out instead of an ellipsis */
 .deck-title {
   display: block;
   flex: 1;

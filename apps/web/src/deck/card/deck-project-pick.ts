@@ -18,7 +18,6 @@ export function projectOptions(rows: readonly ChatRow[]): ProjectPick[] {
   return [...seen.values()].toSorted((left, right) => left.name.localeCompare(right.name));
 }
 
-/* the picked project, else the open chat's, else the only one there is */
 export function projectTarget(
   options: readonly ProjectPick[],
   pick: ProjectPick | null,

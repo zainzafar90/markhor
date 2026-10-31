@@ -24,7 +24,7 @@ export function useDeckState(sidebar: SidebarModel, shown: boolean): DeckState |
 
   useAwayWatch(state?.rows ?? [], shown);
 
-  /* the first order waits for every machine, not whichever answers first */
+  /* first order waits for every machine */
   const loaded = index.envs.every((env) => env.chats !== null);
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export function catchUp(selected: string | null, open: (id: string) => void): bo
   return true;
 }
 
-/* null deck: not shown, so the key is left alone */
+/* null deck: hidden, so leave the key alone */
 export function useNextUpHotkey(
   deck: DeckState | null,
   selected: string | null,

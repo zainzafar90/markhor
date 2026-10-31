@@ -16,14 +16,13 @@ export type AwayEntry = {
   fromOrdinal?: number;
 };
 
-/* key to the time its snooze was seen lifting, ms */
+/* chat key to snooze-lift sighting time, ms */
 export type BackTimes = ReadonlyMap<string, number>;
 
 function activityOf(row: ChatRow): number {
   return row.lastActivityAt === null ? 0 : Date.parse(row.lastActivityAt) || 0;
 }
 
-/* Deck and Shelf chats that moved since you left, most urgent first */
 export function changedChats(
   rows: readonly ChatRow[],
   since: number,
@@ -55,7 +54,6 @@ export function countByReason(entries: readonly AwayEntry[], reason: AwayReason)
   return entries.filter((entry) => entry.reason === reason).length;
 }
 
-/* "1 needs you, 1 failed, 3 finished, 1 still working" */
 export function summaryLine(entries: readonly AwayEntry[]): string {
   return AWAY_REASONS.flatMap((reason) => {
     const count = countByReason(entries, reason);
@@ -74,7 +72,7 @@ export function boxLine(entries: readonly AwayEntry[]): string {
   return `${entries.length} ${noun} changed. ${need} ${needs} you, ${failed} failed.`;
 }
 
-/* rows seen leaving the shelf keep their first sighting after `since` */
+/* first sighting after since is kept */
 export function noteReturns(
   previouslyShelved: ReadonlySet<string>,
   rows: readonly ChatRow[],

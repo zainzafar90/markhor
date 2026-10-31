@@ -7,7 +7,6 @@ import { slotKey } from "../state/deck-model.ts";
 import { useWallKeys } from "./use-wall-keys.ts";
 import "./deck-wall.css";
 
-/* every Deck card as a large tile; only the selected one takes a reply */
 export function DeckWall(props: {
   cards: readonly ChatRow[];
   /* the open chat starts selected */

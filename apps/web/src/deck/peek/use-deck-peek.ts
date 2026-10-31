@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 
 import { peekStep, type PeekEvent, type PeekState } from "./deck-peek-model.ts";
 
-/* where the card sits; left edge is the deck's right edge */
 export type PeekAnchor = { top: number; left: number };
 
 export type DeckPeekControls = {
   state: PeekState;
   anchor: PeekAnchor | null;
   card: RefObject<HTMLElement | null>;
-  /* no card: the pointer is on the peek itself */
+  /* no card means pointer is on the peek */
   enter(id: string, card?: HTMLElement): void;
   leave(): void;
   keyOpen(id: string, card: HTMLElement): void;

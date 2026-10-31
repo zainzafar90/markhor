@@ -77,7 +77,6 @@ export function selectWall(order: readonly string[], previous: WallSelection): W
   return { key: order[0] ?? null, order };
 }
 
-/* a move onto an empty slot or off the grid stays put */
 export function moveWall(index: number, key: WallKey, cards: number): number {
   const next = index + STEP[key];
   const sideways = key === "ArrowLeft" || key === "ArrowRight";
@@ -98,7 +97,6 @@ export function wallSlots(cards: number, cap: number = DEFAULT_DECK_CAP): number
   return Math.ceil(wanted / WALL_COLUMNS) * WALL_COLUMNS;
 }
 
-/* "6 chats · 1 need you · 1 failed" */
 export function wallCounts(cards: readonly ChatRow[]): string {
   const statuses = cards.map(chatStatus);
   const need = statuses.filter((status) => status === "needs_you").length;

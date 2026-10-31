@@ -25,7 +25,6 @@ function returnDue(row: ChatRow, now: number): boolean {
   return row.returnAt != null && Date.parse(row.returnAt) <= now;
 }
 
-/* a read, idle chat quiet for over two hours */
 function wentQuiet(row: ChatRow, now: number): boolean {
   if (row.pinned || row.unread || row.status !== "idle" || row.attention !== null) {
     return false;
@@ -43,7 +42,7 @@ function isLive(row: ChatRow, now: number): boolean {
     return true;
   }
 
-  /* an agent's helper lives under its parent until it needs you */
+  /* helpers hide under parent until they need you */
   if (row.startedBy !== undefined && row.attention === null) {
     return false;
   }

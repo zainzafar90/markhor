@@ -5,7 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { DiffTotals } from "../git/diff-summary.ts";
 import { deckChangesQuery, latestTurnTotals } from "./deck-changes-queries.ts";
 
-/* what a finished chat changed; null: unknown or nothing */
+/* null: unknown or nothing changed */
 export function useDeckChanges(conversationId: string, enabled: boolean): DiffTotals | null {
   const session = useAppSession();
   const query = useQuery({
