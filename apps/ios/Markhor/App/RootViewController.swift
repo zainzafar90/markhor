@@ -99,6 +99,7 @@ final class RootViewController: UISplitViewController {
         if model.options.selftest {
             ChatRowStoreSelfTest.run()
             AttentionSelfTest.run()
+            CoreFolderSelfTest.run()
             NewChatSelfTest.run()
         }
 
