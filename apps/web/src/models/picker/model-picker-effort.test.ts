@@ -33,8 +33,6 @@ test("a model with no levels, or levels still loading, has no segments", () => {
 });
 
 test("the trigger names a set level and stays quiet for default", () => {
-  const items = [level("default"), level("high"), level("xhigh")];
-
   assert.equal(effortOnTrigger("xhigh"), "Extra High");
   assert.equal(effortOnTrigger("default"), null);
   assert.equal(effortChoices([level("default"), NOTE], "default"), null);
