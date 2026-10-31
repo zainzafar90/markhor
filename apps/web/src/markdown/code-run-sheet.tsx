@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { saveAsksBeforeRun } from "./code-run-setting.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import type { RunCommand } from "./code-run.ts";
@@ -60,12 +61,12 @@ export function CodeRunSheet(props: {
         </p>
         <pre className="code-run-command">{props.code}</pre>
         <label className="code-run-ask">
-          <input
-            type="checkbox"
-            checked={dontAsk}
-            onChange={(event) => setDontAsk(event.target.checked)}
-          />
           Don't ask again on this device
+          <SettingsSwitch
+            label="Don't ask again on this device"
+            checked={dontAsk}
+            onChange={setDontAsk}
+          />
         </label>
         {error && (
           <p className="code-run-error" role="alert">

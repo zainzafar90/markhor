@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { showsNote } from "./notify-setting.ts";
 import { NOTIFY_NOTE, useNotifySetting } from "./use-notify-setting.ts";
 
@@ -19,17 +20,15 @@ export function NotifyToggle(props: { quiet?: boolean }): ReactElement | null {
 
   return (
     <div className="notify-setting">
-      <label htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
+      <div className="notify-row">
+        <span>Desktop notifications</span>
+        <SettingsSwitch
+          label="Desktop notifications"
           checked={state === "on"}
           disabled={state !== "on" && state !== "off"}
-          aria-describedby={noted ? `${id}-note` : undefined}
-          onChange={(event) => void change(event.target.checked)}
+          onChange={(next) => void change(next)}
         />
-        Desktop notifications
-      </label>
+      </div>
       {noted && (
         <p id={`${id}-note`} className="sidebar-note">
           {NOTIFY_NOTE[state]}

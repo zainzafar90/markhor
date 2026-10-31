@@ -6,11 +6,8 @@
   border: var(--hairline) solid var(--accent-tint);
   border-radius: var(--radius-sm);
   color: var(--accent-tint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 .status-chip.chip-steering {
@@ -36,17 +33,6 @@
 
 .composer-attach {
   padding: 0 4px;
-}
-
-.composer-steer-mode {
-  display: contents;
-}
-
-/* phones show both buttons; no Mod+Enter there */
-@container (max-width: 520px) {
-  .composer-steer-mode {
-    display: none;
-  }
 }
 
 @media (max-width: 640px) {

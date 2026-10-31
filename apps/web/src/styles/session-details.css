@@ -66,12 +66,9 @@
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: var(--text-xs);
+  font-weight: 500;
   line-height: var(--badge-line);
-  text-transform: uppercase;
   white-space: nowrap;
 }
 

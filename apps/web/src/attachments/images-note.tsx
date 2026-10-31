@@ -1,5 +1,6 @@
-import { useId, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { isSendable, type Tile } from "./attachment-tile.ts";
 
 /* B14: no agent lists image input yet, so unknown */
@@ -8,8 +9,6 @@ export function ImagesNote(props: {
   asFiles: boolean;
   onAsFiles(next: boolean): void;
 }): ReactElement | null {
-  const id = useId();
-
   if (!props.tiles.some((tile) => tile.kind === "image" && isSendable(tile))) {
     return null;
   }
@@ -17,14 +16,13 @@ export function ImagesNote(props: {
   return (
     <p className="composer-images-note" data-testid="images-note">
       <span>Image support for this model is not known; images go as images.</span>
-      <label htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
-          checked={props.asFiles}
-          onChange={(event) => props.onAsFiles(event.target.checked)}
-        />
+      <label>
         Send as saved paths
+        <SettingsSwitch
+          label="Send as saved paths"
+          checked={props.asFiles}
+          onChange={props.onAsFiles}
+        />
       </label>
     </p>
   );

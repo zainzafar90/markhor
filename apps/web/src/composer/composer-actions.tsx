@@ -7,45 +7,6 @@ import type { SteerGate } from "../steer/steer-gate.ts";
 import type { ComposerSubmit } from "./use-composer-submit.ts";
 import "../styles/steer.css";
 
-function SteerButton(props: {
-  gate: SteerGate;
-  primary: boolean;
-  busy: boolean;
-  onSteer(): void;
-}): ReactElement {
-  const reasonId = useId();
-  const reason = props.gate.kind === "off" ? props.gate.reason : null;
-  const flip = useShortcutHint("composer.flip");
-
-  return (
-    <>
-      <button
-        type={props.primary ? "submit" : "button"}
-        className={props.primary ? "button primary composer-steer" : "button composer-steer"}
-        data-testid="steer-button"
-        disabled={props.gate.kind !== "ready" || props.busy}
-        aria-busy={props.busy || undefined}
-        aria-describedby={reason ? reasonId : undefined}
-        aria-keyshortcuts={props.primary ? "Enter" : flip?.aria}
-        title={reason ?? "Send this into the running turn"}
-        onClick={props.primary ? undefined : props.onSteer}
-      >
-        {props.busy ? "Steering…" : "Steer"}
-        {props.primary && (
-          <kbd className="kbd" aria-hidden="true">
-            ↵
-          </kbd>
-        )}
-      </button>
-      {reason && (
-        <span id={reasonId} className="visually-hidden">
-          {reason}
-        </span>
-      )}
-    </>
-  );
-}
-
 function SendArrow(): ReactElement {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -61,7 +22,60 @@ function SendArrow(): ReactElement {
   );
 }
 
-/* Stop, then the other action, then the default */
+function steerClass(primary: boolean, round: boolean): string {
+  if (round) {
+    return "button primary composer-send-round";
+  }
+
+  return primary ? "button primary composer-steer" : "button composer-steer";
+}
+
+function steerLabel(busy: boolean): string {
+  return busy ? "Steering…" : "Steer";
+}
+
+function SteerButton(props: {
+  gate: SteerGate;
+  primary: boolean;
+  busy: boolean;
+  round: boolean;
+  onSteer(): void;
+}): ReactElement {
+  const reasonId = useId();
+  const reason = props.gate.kind === "off" ? props.gate.reason : null;
+  const flip = useShortcutHint("composer.flip");
+
+  return (
+    <>
+      <button
+        type={props.primary ? "submit" : "button"}
+        className={steerClass(props.primary, props.round)}
+        data-testid="steer-button"
+        aria-label={props.round ? "Steer" : undefined}
+        disabled={props.gate.kind !== "ready" || props.busy}
+        aria-busy={props.busy || undefined}
+        aria-describedby={reason ? reasonId : undefined}
+        aria-keyshortcuts={props.primary ? "Enter" : flip?.aria}
+        title={reason ?? "Send this into the running turn"}
+        onClick={props.primary ? undefined : props.onSteer}
+      >
+        {props.round ? <SendArrow /> : steerLabel(props.busy)}
+        {props.primary && !props.round && (
+          <kbd className="kbd" aria-hidden="true">
+            ↵
+          </kbd>
+        )}
+      </button>
+      {reason && (
+        <span id={reasonId} className="visually-hidden">
+          {reason}
+        </span>
+      )}
+    </>
+  );
+}
+
+/* Stop, then the other action, then the default; phones drop the other */
 export function ComposerActions(props: { submit: ComposerSubmit; running: boolean }): ReactElement {
   const { submit } = props;
   const { gate, state } = submit.steer;
@@ -76,8 +90,34 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       gate={gate}
       primary={steerFirst}
       busy={state.kind === "sending"}
+      round={!desktop}
       onSteer={submit.steerNow}
     />
+  );
+  const queueButton = steerFirst && desktop && (
+    <button
+      type="button"
+      className="button"
+      disabled={!submit.canSend}
+      aria-keyshortcuts={flip?.aria}
+      onClick={() => submit.submit(true)}
+    >
+      Queue
+    </button>
+  );
+  const sendButton = (
+    <button
+      type="submit"
+      className="button primary composer-send-round"
+      data-testid="send-button"
+      onClick={() => haptic("send")}
+      disabled={!submit.canSend}
+      title={submit.waiting ?? hiddenReason ?? undefined}
+      aria-label={sendLabel}
+      aria-describedby={hiddenReason ? reasonId : undefined}
+    >
+      <SendArrow />
+    </button>
   );
 
   return (
@@ -101,44 +141,9 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
           )}
         </button>
       )}
-      {steerFirst ? (
-        <button
-          type="button"
-          className="button"
-          disabled={!submit.canSend}
-          aria-keyshortcuts={flip?.aria}
-          onClick={() => submit.submit(true)}
-        >
-          Queue
-        </button>
-      ) : (
-        steer
-      )}
-      {steerFirst ? (
-        steer
-      ) : (
-        <button
-          type="submit"
-          className={desktop ? "button primary composer-send-round" : "button primary"}
-          data-testid="send-button"
-          onClick={() => haptic("send")}
-          disabled={!submit.canSend}
-          title={submit.waiting ?? hiddenReason ?? undefined}
-          aria-label={desktop ? sendLabel : undefined}
-          aria-describedby={hiddenReason ? reasonId : undefined}
-        >
-          {desktop ? (
-            <SendArrow />
-          ) : (
-            <>
-              {sendLabel}
-              <kbd className="kbd" aria-hidden="true">
-                ↵
-              </kbd>
-            </>
-          )}
-        </button>
-      )}
+      {queueButton}
+      {!steerFirst && desktop && steer}
+      {steerFirst ? steer : sendButton}
       {hiddenReason && (
         <span id={reasonId} className="visually-hidden" data-testid="steer-unavailable">
           {hiddenReason}

@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { usePushSetting } from "./use-push-setting.ts";
 
 /* quiet: the ready note shows only when something is wrong */
@@ -10,17 +11,16 @@ export function PushToggle(props: { quiet?: boolean }): ReactElement {
 
   return (
     <div className="notify-setting">
-      <label htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
+      <div className="notify-row">
+        <span>Phone notifications</span>
+        <SettingsSwitch
+          label="Phone notifications"
+          describedBy={hidden ? undefined : `${id}-note`}
           checked={push.on}
           disabled={push.disabled}
-          aria-describedby={hidden ? undefined : `${id}-note`}
-          onChange={(event) => void push.change(event.target.checked)}
+          onChange={(next) => void push.change(next)}
         />
-        Phone notifications
-      </label>
+      </div>
       {!hidden && (
         <p id={`${id}-note`} className="sidebar-note">
           {push.note}

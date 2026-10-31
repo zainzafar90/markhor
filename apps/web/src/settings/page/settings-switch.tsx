@@ -7,6 +7,7 @@ export function SettingsSwitch(props: {
   label: string;
   checked: boolean;
   disabled?: boolean;
+  describedBy?: string;
   onChange(next: boolean): void;
 }): ReactElement {
   return (
@@ -17,6 +18,7 @@ export function SettingsSwitch(props: {
       aria-label={props.label}
       aria-checked={props.checked}
       disabled={props.disabled}
+      aria-describedby={props.describedBy}
       onClick={() => props.onChange(!props.checked)}
     >
       <span className="settings-switch-thumb" />

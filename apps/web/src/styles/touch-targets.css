@@ -17,7 +17,6 @@
   .panel-card-head,
   .ship-actions .button,
   .commit-box .button,
-  .changed-files,
   .composer-controls .control-trigger,
   .composer-controls .model-trigger {
     min-width: var(--tap-height);

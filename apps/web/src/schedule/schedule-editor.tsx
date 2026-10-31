@@ -1,6 +1,7 @@
 import { useId, type FormEvent, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { invalidProps, ScheduleField } from "./schedule-field.tsx";
 import { ScheduleHostNote } from "./schedule-host-note.tsx";
@@ -21,7 +22,6 @@ export function ScheduleEditor(props: {
   const { form, errors, command } = editor;
   const nameId = useId();
   const promptId = useId();
-  const enabledId = useId();
   const busy = command.state.kind === "pending";
   const editing = target.kind === "edit";
 
@@ -72,14 +72,13 @@ export function ScheduleEditor(props: {
           names={props.names}
         />
         {!editing && (
-          <label className="modal-check" htmlFor={enabledId}>
-            <input
-              id={enabledId}
-              type="checkbox"
-              checked={form.enabled}
-              onChange={(event) => editor.change({ enabled: event.target.checked })}
-            />
+          <label className="modal-check">
             Start running as soon as it is saved
+            <SettingsSwitch
+              label="Start running as soon as it is saved"
+              checked={form.enabled}
+              onChange={(next) => editor.change({ enabled: next })}
+            />
           </label>
         )}
         <ScheduleHostNote envLabel={session.environment.label} />
