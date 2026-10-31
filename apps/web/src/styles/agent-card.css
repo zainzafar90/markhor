@@ -101,7 +101,7 @@
   gap: var(--space-2);
   height: 20px;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-button);
   background: var(--tone-amber-bg);
   color: var(--tone-amber);
   font-size: var(--text-xs);

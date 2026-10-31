@@ -104,9 +104,6 @@ export function OnboardingAgentRow(props: Props): ReactElement {
       <span className="onboarding-row-name">
         <HarnessMark harness={props.view.harness} size={14} />
         {HARNESS_LABEL[props.view.harness]}
-        {props.view.version !== null && (
-          <span className="onboarding-version">{props.view.version}</span>
-        )}
       </span>
       <span className="onboarding-row-status">
         <StatusRing status={agentRing(props.view)} decorative />

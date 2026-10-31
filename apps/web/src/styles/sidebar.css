@@ -116,7 +116,7 @@
 }
 
 .conversation-item {
-  padding-bottom: var(--deck-card-gap);
+  padding-bottom: var(--deck-list-gap);
 }
 
 .conversation-row[aria-current="page"] {

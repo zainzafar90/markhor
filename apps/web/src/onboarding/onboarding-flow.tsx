@@ -1,9 +1,10 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
-import { OnboardingColumn } from "./onboarding-column.tsx";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
+import { OnboardingPage } from "./onboarding-page.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import { startSetup } from "./onboarding-start.ts";
+import { nextStep, previousStep, stepsFor, type Step } from "./onboarding-steps.ts";
 import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
 import { onboardingStore } from "./use-onboarding-record.ts";
@@ -34,7 +35,6 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
     const element = dialog.current;
 
     element?.showModal();
-    element?.querySelector<HTMLElement>("#onboarding-title")?.focus({ preventScroll: true });
     return () => element?.close();
   }, []);
 
@@ -47,6 +47,14 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const kind = useFlowKind();
   const infos = useMachineInfos();
   const scan = useOnboardingScan(infos, kind === "desktop");
+  const steps = stepsFor(kind);
+  const [step, setStep] = useState<Step>("welcome");
+
+  useEffect(() => {
+    dialog.current
+      ?.querySelector<HTMLElement>("#onboarding-title")
+      ?.focus({ preventScroll: true });
+  }, [dialog, step]);
 
   function start(): void {
     startSetup({
@@ -71,7 +79,12 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
 
     if (action === "start") {
       event.preventDefault();
-      start();
+
+      if (step === "done") {
+        start();
+      } else {
+        setStep(nextStep(steps, step));
+      }
     }
   }
 
@@ -83,7 +96,9 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       onKeyDown={onKeyDown}
       onCancel={(event) => event.preventDefault()}
     >
-      <OnboardingColumn
+      <OnboardingPage
+        step={step}
+        steps={steps}
         kind={kind}
         canNotify={canShowNotifications()}
         infos={infos}
@@ -91,7 +106,9 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
         chatIds={props.chatIds}
         projects={props.projects}
         onShowTerminal={props.onShowTerminal}
-        onStart={start}
+        onNext={() => setStep(nextStep(steps, step))}
+        onBack={() => setStep(previousStep(steps, step))}
+        onFinish={start}
       />
     </dialog>
   );

@@ -1,6 +1,4 @@
-export const WELCOME_TITLE = "Your AI coding workspace.";
-
-export const WELCOME_LINE = "Your agents, on your machines, in one place.";
+export const WELCOME_LINE = "Run your coding agents side by side, on any machine.";
 
 export const NOTIFY_LINE_NATIVE = "Hear when a chat needs you.";
 
