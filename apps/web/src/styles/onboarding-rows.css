@@ -136,12 +136,12 @@
   align-self: flex-start;
 }
 
-.setup-toggle .notify-setting label,
+.setup-toggle .notify-row,
 .setup-toggle .notify-setting .sidebar-note {
   padding-inline: 0;
 }
 
-.setup-toggle .notify-setting label {
+.setup-toggle .notify-row {
   justify-content: flex-end;
 }
 

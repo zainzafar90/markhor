@@ -59,9 +59,8 @@
   cursor: pointer;
 }
 
-.code-run-ask input {
-  margin: 0;
-  accent-color: var(--tone-blue);
+.code-run-ask .settings-switch {
+  margin-left: auto;
 }
 
 .code-run-error {

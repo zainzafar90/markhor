@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { staleKeys } from "../environments/env-invalidation.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
+import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { keptBecause } from "../worktrees/worktree-labels.ts";
 
@@ -22,7 +23,6 @@ export function ArchiveDialog(props: {
 }): ReactElement {
   const environments = useEnvironments();
   const queryClient = useQueryClient();
-  const checkId = useId();
   const [removeWorktree, setRemoveWorktree] = useState(props.hasWorktree);
   const [state, setState] = useState<ArchiveState>({ kind: "idle" });
   const session = sessionFor(environments, props.envKey);
@@ -82,13 +82,7 @@ export function ArchiveDialog(props: {
         “{props.title}” leaves the sidebar. Runs keep going, and you can unarchive it anytime.
       </p>
       {props.hasWorktree && (
-        <label className="modal-check" htmlFor={checkId}>
-          <input
-            id={checkId}
-            type="checkbox"
-            checked={removeWorktree}
-            onChange={(event) => setRemoveWorktree(event.target.checked)}
-          />
+        <label className="modal-check">
           <span>
             Also remove its worktree
             <span className="muted">
@@ -96,6 +90,11 @@ export function ArchiveDialog(props: {
               — only if it's merged with nothing uncommitted or unpushed
             </span>
           </span>
+          <SettingsSwitch
+            label="Also remove its worktree"
+            checked={removeWorktree}
+            onChange={setRemoveWorktree}
+          />
         </label>
       )}
       {state.kind === "failed" && (

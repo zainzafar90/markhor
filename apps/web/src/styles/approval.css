@@ -26,12 +26,9 @@
   border-radius: var(--radius-sm);
   background: var(--bg-active);
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: var(--text-xs);
+  font-weight: 500;
   line-height: var(--badge-line);
-  text-transform: uppercase;
 }
 
 .approval-state-pending {
@@ -110,11 +107,8 @@
   background: var(--tone-amber-bg);
   box-shadow: var(--shadow-raised);
   color: var(--tone-amber);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: 500;
   cursor: pointer;
 }
 

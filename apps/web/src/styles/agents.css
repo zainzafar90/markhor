@@ -82,10 +82,7 @@
 
 .agents-facts dt {
   color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
 }
 
 .agents-facts dd {

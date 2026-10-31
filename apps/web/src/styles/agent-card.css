@@ -105,11 +105,8 @@
   border-radius: var(--radius-sm);
   background: var(--tone-amber-bg);
   color: var(--tone-amber);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 .attention-pill::before {
