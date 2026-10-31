@@ -25,7 +25,12 @@ export function ProjectAgentSelect(props: {
   const first = enabled[0];
   const choices: SelectChoice<string>[] = [
     ...(props.allowDefault
-      ? [{ value: "", label: first ? `Server default (${HARNESS_LABEL[first]})` : "Server default" }]
+      ? [
+          {
+            value: "",
+            label: first ? `Server default (${HARNESS_LABEL[first]})` : "Server default",
+          },
+        ]
       : []),
     ...enabled.map((harness) => ({ value: harness, label: HARNESS_LABEL[harness] })),
   ];

@@ -2,7 +2,10 @@ import type { MenuItem } from "./menu.tsx";
 
 export type SelectChoice<T extends string> = { value: T; label: string; disabled?: boolean };
 
-export function shownLabel<T extends string>(choices: readonly SelectChoice<T>[], value: T): string {
+export function shownLabel<T extends string>(
+  choices: readonly SelectChoice<T>[],
+  value: T,
+): string {
   return choices.find((choice) => choice.value === value)?.label ?? "";
 }
 

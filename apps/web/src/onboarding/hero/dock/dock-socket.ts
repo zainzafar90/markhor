@@ -81,7 +81,9 @@ function markNode(agent: string, x: number, lift: number, P: Projection): HeroNo
     }),
   );
 
-  return group({ transform: place, "data-agent": agent }, [group({ transform: mark.transform }, parts)]);
+  return group({ transform: place, "data-agent": agent }, [
+    group({ transform: mark.transform }, parts),
+  ]);
 }
 
 function token(

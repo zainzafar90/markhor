@@ -180,7 +180,10 @@ test("a fresh device boots Markhor, and a saved system choice stays system", () 
   const colors = Object.entries(namedThemes()[0]?.colors ?? {});
 
   assert.equal(fresh.attrs.get("data-theme"), "dark");
-  assert.deepEqual([...fresh.props], colors.map(([role, hex]) => [`--${role}`, hex]));
+  assert.deepEqual(
+    [...fresh.props],
+    colors.map(([role, hex]) => [`--${role}`, hex]),
+  );
   assert.deepEqual(readThemeChoice(storage), { kind: "named", name: "markhor" });
 
   createThemeStore({ storage, root: fakeRoot() }).choose({ kind: "system" });

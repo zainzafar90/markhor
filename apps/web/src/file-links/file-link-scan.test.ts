@@ -56,7 +56,10 @@ test("trailing punctuation and unbalanced brackets are trimmed", () => {
 test("an absolute path under the chat folder becomes relative", () => {
   assert.equal(at(`${ROOT}/src/a.ts:3`)?.path, "src/a.ts");
   assert.equal(at("./src/a.ts")?.path, "src/a.ts");
-  assert.equal(at(`${ROOT}/.markhor-worktrees/w1/src/a.ts`)?.path, ".markhor-worktrees/w1/src/a.ts");
+  assert.equal(
+    at(`${ROOT}/.markhor-worktrees/w1/src/a.ts`)?.path,
+    ".markhor-worktrees/w1/src/a.ts",
+  );
 });
 
 test("paths outside the chat folder never link", () => {

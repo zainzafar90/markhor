@@ -32,10 +32,7 @@ export function LookPage(): ReactElement {
 
   return (
     <>
-      <PageHead
-        title="Make it yours"
-        line="Pick a look. You can change it any time in Settings."
-      />
+      <PageHead title="Make it yours" line="Pick a look. You can change it any time in Settings." />
       <LookTiles
         options={options}
         chosen={chosen}
@@ -71,15 +68,10 @@ export function AgentsPage(props: {
   );
 }
 
-export function ProjectPage(props: {
-  projects: readonly OnboardingProjectItem[];
-}): ReactElement {
+export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] }): ReactElement {
   return (
     <>
-      <PageHead
-        title="Your first project"
-        line="A project is a folder on one of your machines."
-      />
+      <PageHead title="Your first project" line="A project is a folder on one of your machines." />
       {props.projects.length > 0 && (
         <ul className="setup-rows">
           {props.projects.map((project) => (
@@ -112,10 +104,15 @@ export function DonePage(props: {
         {props.kind === "desktop" && (
           <SetupRow label="Agents">{agentsSummary(props.scan.machines).value}</SetupRow>
         )}
-        {props.kind === "desktop" && <SetupRow label="Project">{first?.name ?? "None yet"}</SetupRow>}
+        {props.kind === "desktop" && (
+          <SetupRow label="Project">{first?.name ?? "None yet"}</SetupRow>
+        )}
         {props.canNotify && <OnboardingNotifyRow kind={props.kind} />}
       </ul>
-      <WideButton label={first ? "Start using Markhor" : "Add a project"} onClick={props.onFinish} />
+      <WideButton
+        label={first ? "Start using Markhor" : "Add a project"}
+        onClick={props.onFinish}
+      />
     </CentredPage>
   );
 }

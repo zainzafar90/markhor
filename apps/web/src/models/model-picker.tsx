@@ -112,34 +112,34 @@ export function ModelPicker(props: {
       </button>
       {open && (
         <Suspense fallback={null}>
-        <ModelPickerPopover
-          label={`${HARNESS_LABEL[harness]} model`}
-          anchor={trigger}
-          agent={HARNESS_LABEL[harness]}
-          rows={rowsFromItems(items)}
-          loading={list.kind === "loading"}
-          notes={pickerNotes(list, favourites.problem)}
-          effort={
-            levels && {
-              options: levels,
-              value: props.effort.shown,
-              onChange: props.effort.choose,
+          <ModelPickerPopover
+            label={`${HARNESS_LABEL[harness]} model`}
+            anchor={trigger}
+            agent={HARNESS_LABEL[harness]}
+            rows={rowsFromItems(items)}
+            loading={list.kind === "loading"}
+            notes={pickerNotes(list, favourites.problem)}
+            effort={
+              levels && {
+                options: levels,
+                value: props.effort.shown,
+                onChange: props.effort.choose,
+              }
             }
-          }
-          actions={actions}
-          onRetry={() => {
-            refresh();
-            favourites.refresh();
-          }}
-          onUseId={chat.choose}
-          onClose={(refocus) => {
-            setOpen(false);
+            actions={actions}
+            onRetry={() => {
+              refresh();
+              favourites.refresh();
+            }}
+            onUseId={chat.choose}
+            onClose={(refocus) => {
+              setOpen(false);
 
-            if (refocus) {
-              trigger.current?.focus();
-            }
-          }}
-        />
+              if (refocus) {
+                trigger.current?.focus();
+              }
+            }}
+          />
         </Suspense>
       )}
     </>

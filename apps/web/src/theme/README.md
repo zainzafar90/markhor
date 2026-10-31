@@ -6,19 +6,19 @@ comes from one of the role variables below (a test, `theme-tokens.test.ts`, fail
 
 ## Files
 
-| File                                                            | What it holds                                                                                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `theme-roles.ts`                                                | `THEME_ROLES`, the role list, and the `Theme` type (`name`, `label`, `scheme`, `colors`).                      |
-| `theme-builtins.ts`                                             | `LIGHT_THEME` and `DARK_THEME`. Mirrored in `styles/tokens.css` as `light-dark(light, dark)`.                  |
+| File                                                            | What it holds                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme-roles.ts`                                                | `THEME_ROLES`, the role list, and the `Theme` type (`name`, `label`, `scheme`, `colors`).                                                   |
+| `theme-builtins.ts`                                             | `LIGHT_THEME` and `DARK_THEME`. Mirrored in `styles/tokens.css` as `light-dark(light, dark)`.                                               |
 | `theme-named.ts`                                                | Fourteen core palettes, derived on first use. `loadMoreThemes()` adds the T3 and Zeron palettes (`theme-seeds-*.ts`) from a separate chunk. |
-| `theme-derive.ts`                                               | Seed (ground, ink, accent, tones, syntax) to all 42 roles; raises any failing foreground.                      |
-| `theme-mix.ts`                                                  | Hex normalising, mixing, alpha flattening and `raiseContrast`.                                                 |
-| `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["markhor.theme"]`, and `applyThemeChoice`. |
-| `theme-store.ts`                                                | The app-lifetime owner of the choice and custom themes; storage only persists it.                              |
-| `theme-contrast.ts`                                             | WCAG ratios; text pairs ≥ 4.5:1, focus and selection indicators ≥ 3:1.                                         |
-| `theme-custom.ts`                                               | Imported themes under `localStorage["markhor.custom-themes"]`, at most 24, validated on read.                  |
-| `theme-jsonc.ts`, `theme-vscode*.ts`                            | VS Code theme import: JSONC, key map, nearest built-in fallback, warnings.                                     |
-| `theme-picker.tsx`, `theme-list.tsx`, `theme-import-dialog.tsx` | Settings: mode, named list, import.                                                                            |
+| `theme-derive.ts`                                               | Seed (ground, ink, accent, tones, syntax) to all 42 roles; raises any failing foreground.                                                   |
+| `theme-mix.ts`                                                  | Hex normalising, mixing, alpha flattening and `raiseContrast`.                                                                              |
+| `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["markhor.theme"]`, and `applyThemeChoice`.                              |
+| `theme-store.ts`                                                | The app-lifetime owner of the choice and custom themes; storage only persists it.                                                           |
+| `theme-contrast.ts`                                             | WCAG ratios; text pairs ≥ 4.5:1, focus and selection indicators ≥ 3:1.                                                                      |
+| `theme-custom.ts`                                               | Imported themes under `localStorage["markhor.custom-themes"]`, at most 24, validated on read.                                               |
+| `theme-jsonc.ts`, `theme-vscode*.ts`                            | VS Code theme import: JSONC, key map, nearest built-in fallback, warnings.                                                                  |
+| `theme-picker.tsx`, `theme-list.tsx`, `theme-import-dialog.tsx` | Settings: mode, named list, import.                                                                                                         |
 
 ## How a theme is applied
 

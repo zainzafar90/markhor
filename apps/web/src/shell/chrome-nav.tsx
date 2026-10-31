@@ -44,12 +44,7 @@ export function ChromeNav(): ReactElement {
 
   return (
     <div className="chrome-nav" role="toolbar" aria-label="Navigation">
-      <NavButton
-        label="Back"
-        action="nav.back"
-        disabled={!canGoBack(position)}
-        onClick={goBack}
-      >
+      <NavButton label="Back" action="nav.back" disabled={!canGoBack(position)} onClick={goBack}>
         <Icon size={16}>
           <path d="M15 5l-7 7 7 7" />
         </Icon>

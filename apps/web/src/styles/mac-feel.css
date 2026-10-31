@@ -16,7 +16,17 @@
   }
 
   /* one rule beats the many single-class pointers */
-  :is(button, label, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .button, .icon-button) {
+  :is(
+    button,
+    label,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    .button,
+    .icon-button
+  ) {
     cursor: default !important;
   }
 

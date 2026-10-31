@@ -41,7 +41,12 @@ export function encodeRecord(record: UnsentRecord): string {
 }
 
 function readRecord(value: unknown): UnsentRecord {
-  const record = readExact(value, "unsent_resend", ["id", "text", "send_id", "rewind"], ["retry_of"]);
+  const record = readExact(
+    value,
+    "unsent_resend",
+    ["id", "text", "send_id", "rewind"],
+    ["retry_of"],
+  );
   const rewind = record.raw("rewind");
 
   return {

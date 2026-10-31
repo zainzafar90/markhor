@@ -17,7 +17,11 @@ export type HeroArt = {
 
 const GLINT_W = 70;
 
-export function HeroFigure(props: { art: HeroArt; className?: string; style?: CSSProperties }): ReactElement {
+export function HeroFigure(props: {
+  art: HeroArt;
+  className?: string;
+  style?: CSSProperties;
+}): ReactElement {
   const { art } = props;
   const { view } = art;
   const clip = `hero-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;

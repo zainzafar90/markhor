@@ -59,7 +59,9 @@ function MachinePick(props: { value: string; onChange(key: string): void }): Rea
         value={props.value}
         choices={sessions.map((each) => ({
           value: each.environment.key,
-          label: each.environment.label + (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
+          label:
+            each.environment.label +
+            (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
           disabled: statuses.get(each.environment.key) !== "online",
         }))}
         onChange={props.onChange}

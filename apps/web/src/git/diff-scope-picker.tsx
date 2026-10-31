@@ -44,7 +44,10 @@ function ThroughSelect(props: {
         value={throughValue(scope.through)}
         choices={[
           { value: "same", label: "This turn only" },
-          ...later.map((turn) => ({ value: `${RUN_PREFIX}${turn.run_id}`, label: turnOptionLabel(turn) })),
+          ...later.map((turn) => ({
+            value: `${RUN_PREFIX}${turn.run_id}`,
+            label: turnOptionLabel(turn),
+          })),
           { value: "now", label: "Now" },
         ]}
         onChange={(value) => props.onChange({ ...scope, through: parseThrough(value) })}

@@ -1,12 +1,6 @@
 import type { ReactElement } from "react";
 
-import {
-  AgentsPage,
-  DonePage,
-  LookPage,
-  ProjectPage,
-  WelcomePage,
-} from "./onboarding-pages.tsx";
+import { AgentsPage, DonePage, LookPage, ProjectPage, WelcomePage } from "./onboarding-pages.tsx";
 import { OnboardingProgress } from "./onboarding-progress.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import { stepNumber, type Step } from "./onboarding-steps.ts";

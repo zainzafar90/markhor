@@ -51,9 +51,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const [step, setStep] = useState<Step>("welcome");
 
   useEffect(() => {
-    dialog.current
-      ?.querySelector<HTMLElement>("#onboarding-title")
-      ?.focus({ preventScroll: true });
+    dialog.current?.querySelector<HTMLElement>("#onboarding-title")?.focus({ preventScroll: true });
   }, [dialog, step]);
 
   function start(): void {

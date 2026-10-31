@@ -13,7 +13,12 @@ function view(harness: AgentCliView["harness"], installed = true): AgentCliView 
 function machine(harnesses: AgentCliView["harness"][], acp: Machine["acp"]): Machine {
   const agents = harnesses.map((harness) => view(harness));
 
-  return { key: "m", label: "MacBook-Pro-ZZ", scan: { kind: "found", agents, rescanning: false }, acp };
+  return {
+    key: "m",
+    label: "MacBook-Pro-ZZ",
+    scan: { kind: "found", agents, rescanning: false },
+    acp,
+  };
 }
 
 const ACP = [
@@ -29,11 +34,14 @@ function antigravity(status: AntigravityView["status"]): AntigravityView {
 test("ACP agents the server lists become configured entries, with a dark lamp", () => {
   const entries = acpEntries(ACP, undefined);
 
-  assert.deepEqual(entries.map((entry) => [entry.id, entry.lamp]), [
-    ["hermes", "idle"],
-    ["grok", "idle"],
-    ["devin", "idle"],
-  ]);
+  assert.deepEqual(
+    entries.map((entry) => [entry.id, entry.lamp]),
+    [
+      ["hermes", "idle"],
+      ["grok", "idle"],
+      ["devin", "idle"],
+    ],
+  );
 });
 
 test("Antigravity joins once, with its own state, and is not a plain row", () => {
@@ -42,7 +50,10 @@ test("Antigravity joins once, with its own state, and is not a plain row", () =>
 
   assert.equal(entries.filter((entry) => entry.id === "antigravity").length, 1);
   assert.equal(entries.at(-1)?.lamp, "signed-out");
-  assert.deepEqual(plainAcp(entries).map((entry) => entry.id), ["hermes", "grok", "devin"]);
+  assert.deepEqual(
+    plainAcp(entries).map((entry) => entry.id),
+    ["hermes", "grok", "devin"],
+  );
 });
 
 test("Antigravity maps to the dock lamp by its status", () => {

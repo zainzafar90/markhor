@@ -55,8 +55,13 @@ export function ShareTurnSelect(props: {
         value={props.value === null ? "" : String(props.value)}
         choices={[
           { value: "", label: props.open },
-          ...(props.value !== null && !known ? [{ value: String(props.value), label: "This turn" }] : []),
-          ...props.choices.map((choice) => ({ value: String(choice.ordinal), label: choice.label })),
+          ...(props.value !== null && !known
+            ? [{ value: String(props.value), label: "This turn" }]
+            : []),
+          ...props.choices.map((choice) => ({
+            value: String(choice.ordinal),
+            label: choice.label,
+          })),
         ]}
         onChange={(value) => props.onPick(value === "" ? null : Number(value))}
       />
