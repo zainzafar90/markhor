@@ -5,7 +5,7 @@ import { readAgentSwitched, type AgentSwitched } from "./handoff-contract.ts";
 export type SessionCut = {
   /* first dropped turn; null: nothing is dropped */
   drops_run: string | null;
-  /* the agent's last kept point; null: keep all, or find it at fork */
+  /* null: keep all, or find it at fork */
   keep_until: string | null;
   new_session_id: string;
   /* exactly that one turn goes */

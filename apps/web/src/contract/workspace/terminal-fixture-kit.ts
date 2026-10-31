@@ -13,7 +13,7 @@ import {
   type TerminalInput,
 } from "./terminal-contract.ts";
 
-/* a client only sends these; tests read the fixtures */
+/* client only sends this; tests read fixtures */
 export function readOpenTerminal(value: unknown): OpenTerminal {
   const body = readExact(value, "open_terminal", ["terminal_id", "cols", "rows"]);
 

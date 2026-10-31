@@ -8,7 +8,7 @@ export const MOVE_STAGES = ["moving", "moved"] as const;
 
 export type MoveStage = (typeof MOVE_STAGES)[number];
 
-/* set while moving, once moved away, and on a chat that arrived by a move */
+/* set while moving, after moving, and on arrival */
 export type ChatMove = {
   transfer_id: string;
   direction: MoveDirection;

@@ -4,7 +4,7 @@ export const RUN_END_STATUSES = ["completed", "failed", "interrupted"] as const;
 
 export type RunEndStatus = (typeof RUN_END_STATUSES)[number];
 
-/* why a run failed or stopped; absent when unknown */
+/* absent when the reason is unknown */
 export const END_REASONS = [
   "rate_limit",
   "usage_limit",

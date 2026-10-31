@@ -36,7 +36,7 @@ export type TurnDiffReply = {
   until: TurnUntil;
   stands_in: boolean;
   head_moved: HeadMove | null;
-  /* the end tree; a now diff's patches are read against it */
+  /* end tree; now-diff patches read against it */
   tree: string;
   files: TurnFile[];
   total_files: number;

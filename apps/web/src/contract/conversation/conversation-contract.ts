@@ -64,15 +64,15 @@ export type ConversationSummary = AgentControls &
     project_id: string | null;
     worktree_id: string | null;
     archived: boolean;
-    /* seq of the last finished or needs-you output; 0: none */
+    /* last finished or needs-you output seq; 0: none */
     output_seq: number;
     marks: ConversationMarks;
-    /* the chat whose agent started this one; absent: a person did */
+    /* parent chat whose agent started this; absent: person */
     started_by?: string;
     pending_switch?: PendingSwitch;
     /* absent: the Default account */
     account_id?: string;
-    /* set while moving, once moved away, and on a chat that arrived by a move */
+    /* set while moving, after moving, and on arrival */
     chat_move?: ChatMove;
   };
 

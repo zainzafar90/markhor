@@ -18,7 +18,7 @@ export type DeviceInfo = {
   current: boolean;
 };
 
-/* can_manage: the asker is an owner; others read only */
+/* can_manage: asker is owner; others read only */
 export type DeviceList = { environment_id: string; can_manage: boolean; devices: DeviceInfo[] };
 
 export type RenameDevice = { name: string };

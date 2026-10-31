@@ -8,7 +8,7 @@ export const BOOKMARK_READERS: Record<string, (value: unknown) => unknown> = {
   "block-user-bookmarked.json": (value) => readBlock(value, "block"),
 };
 
-/* absent unless the message has a send time or a bookmark */
+/* absent unless message has send time or bookmark */
 export const BOOKMARK_OPTIONAL: Record<string, readonly string[]> = {
   "block-user-bookmarked.json": ["sent_at", "bookmarked", "attachments"],
   "block-page.json": ["sent_at", "bookmarked"],

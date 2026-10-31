@@ -28,7 +28,7 @@ export type AntigravityProblem = (typeof ANTIGRAVITY_PROBLEMS)[number];
 export type AntigravityView = {
   status: AntigravityStatus;
   version: string | null;
-  /* the server lists it as an ACP agent; else a restart is due */
+  /* listed as ACP agent, else restart is due */
   loaded: boolean;
   problem: AntigravityProblem | null;
 };

@@ -1,9 +1,9 @@
 import { fail, readExact, readUuid } from "../contract-reader.ts";
 
-/* text is one line, cut around the first match */
+/* text is one line, cut at first match */
 export type ProjectSearchHit = { line: number; text: string };
 
-/* more: matches in this file that are not listed; more_capped: it is a floor, not a count */
+/* more: unlisted matches; more_capped: a floor, not count */
 export type ProjectSearchFile = {
   path: string;
   hits: ProjectSearchHit[];
@@ -18,9 +18,8 @@ export type ProjectSearchResults = {
   files: ProjectSearchFile[];
   /* the listed-match cap stopped the search */
   capped: boolean;
-  /* the time or byte cap cut the search short */
   partial: boolean;
-  /* the folder's index was still building and a scan answered */
+  /* index still building; a scan answered */
   indexing: boolean;
 };
 

@@ -8,7 +8,7 @@ import {
   type SetDeviceSwitch,
 } from "./device-contract.ts";
 
-/* a client only sends these; tests read the fixtures */
+/* client only sends these; tests read fixtures */
 function readRenameDevice(value: unknown): RenameDevice {
   return { name: readExact(value, "rename_device", ["name"]).str("name") };
 }

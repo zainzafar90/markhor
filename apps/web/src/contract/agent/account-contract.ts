@@ -9,7 +9,7 @@ export const ACCOUNT_HARNESSES = ["claude", "codex", "pi"] as const;
 
 export type AccountHarness = (typeof ACCOUNT_HARNESSES)[number];
 
-/* never a credential; the folder is a path only */
+/* never a credential; folder is path only */
 export type AccountView = {
   account_id: string;
   harness: Harness;

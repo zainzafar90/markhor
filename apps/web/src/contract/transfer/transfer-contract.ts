@@ -7,7 +7,7 @@ export type PreviewTransferRequest = {
   target: Machine;
 };
 
-/* the transfer id is the request key; a resend returns the first result */
+/* transfer id is request key; resend returns first */
 export type StartTransferRequest = PreviewTransferRequest & { transfer_id: string };
 
 export const TRANSFER_STATES = [
@@ -25,7 +25,7 @@ export type TransferView = {
   environment_id: string;
   transfer_id: string;
   conversation_id: string;
-  /* the chat that appears on the target at committed */
+  /* appears on the target at committed */
   target_conversation_id: string;
   source: Machine;
   target: Machine;

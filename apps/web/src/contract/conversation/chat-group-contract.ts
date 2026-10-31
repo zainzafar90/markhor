@@ -15,7 +15,7 @@ export type GroupMemberView = {
   model: string | null;
   effort: string | null;
   state: MemberState;
-  /* failed only; a retry with the same ids starts it */
+  /* failed only; retry with same ids starts it */
   failure: string | null;
   worktree_id: string | null;
 };

@@ -17,7 +17,7 @@ export const GROUP_PLACEMENTS = ["worktree", "in_folder"] as const;
 
 export type GroupPlacement = (typeof GROUP_PLACEMENTS)[number];
 
-/* ids are the client's; a retry with them replays */
+/* client-owned ids; a retry replays */
 export type GroupTarget = {
   conversation_id: string;
   command_id: string;

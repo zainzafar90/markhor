@@ -38,7 +38,7 @@ export type Worktree = WorktreeFacts & {
   created_at: string;
 };
 
-/* git counts are null when git could not tell */
+/* git counts null when git cannot tell */
 export type WorktreeStatus = Worktree & {
   uncommitted: number | null;
   unpushed: number | null;
@@ -146,7 +146,7 @@ export function readKeepReason(value: unknown, path: string): KeepReason {
   return found ?? fail(path, `expected one of ${KEEP_REASONS.join(", ")}`);
 }
 
-/* keys: the fields sharing the object with the outcome */
+/* keys: fields sharing the outcome's object */
 export function readRemoval(
   value: unknown,
   path: string,

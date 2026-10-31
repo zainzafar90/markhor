@@ -9,7 +9,7 @@ import {
 } from "./file-write-contract.ts";
 import { readFileHash, readFileText, readFolderFiles } from "./folder-files-contract.ts";
 
-/* a client only sends these; tests read the fixtures */
+/* client only sends these; tests read fixtures */
 export function readFileWriteRequest(value: unknown): FileWriteRequest {
   const request = readExact(
     value,

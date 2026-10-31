@@ -63,7 +63,7 @@ function readWrite(value: unknown, path: string): PrWrite {
   }
 }
 
-/* a client only sends this; tests read the fixtures */
+/* client only sends this; tests read fixtures */
 export function readPrWriteRequest(value: unknown): PrWriteRequest {
   const request = readExact(value, "pr_write", ["number", "head", "write"], ["draft_revision"]);
   const revision = request.raw("draft_revision");

@@ -20,7 +20,7 @@ export type Block = {
   ordinal: number;
   command_id: string | null;
   run_id: string | null;
-  /* the rewind that folded it away; absent unless so */
+  /* rewind that folded it; absent unless folded */
   rewound?: string;
 } & BlockBody;
 

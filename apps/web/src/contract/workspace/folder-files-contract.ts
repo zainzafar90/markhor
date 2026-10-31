@@ -150,7 +150,7 @@ export function readFileText(value: unknown): FileText {
 /* the edit cap; bigger files open read-only */
 export const MAX_EDIT_BYTES = 1024 * 1024;
 
-/* editable only when nothing says the bytes cannot round-trip */
+/* editable only when bytes can round-trip */
 function checkEditable(file: FileText): FileText {
   if (file.exact === null) {
     return fail("file.edit", "an editable file needs its exact facts");

@@ -38,7 +38,7 @@ export type ForkReply = {
   created: ConversationCreatedReply;
   source_conversation_id: string;
   copied: number;
-  /* only the last blocks were copied; the seam links back */
+  /* only last blocks copied; seam links back */
   truncated: boolean;
 };
 

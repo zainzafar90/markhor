@@ -9,7 +9,7 @@ export type TodoItem = { id: string | null; text: string; status: TodoStatus };
 export type TodoListReply = {
   environment_id: string;
   conversation_id: string;
-  /* seq of the run.todos it came from; 0: none */
+  /* seq of source run.todos; 0: none */
   seq: number;
   items: TodoItem[];
 };

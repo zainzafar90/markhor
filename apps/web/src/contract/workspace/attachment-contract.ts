@@ -64,7 +64,7 @@ export function readAttachmentRef(value: unknown, path: string): AttachmentRef {
   };
 }
 
-/* the key is omitted when the list is empty */
+/* key omitted when the list is empty */
 export function readOptionalRefs(reader: Reader, key: string): AttachmentRef[] {
   if (reader.raw(key) === undefined) {
     return [];

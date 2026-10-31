@@ -17,7 +17,7 @@ export const FETCH_STATES = ["not_run", "done", "auth_failed", "failed"] as cons
 
 export type FetchState = (typeof FETCH_STATES)[number];
 
-/* state, checks and head are null until a refresh asked the host */
+/* null until a refresh has asked the host */
 export type PrSummary = {
   number: number;
   url: string;

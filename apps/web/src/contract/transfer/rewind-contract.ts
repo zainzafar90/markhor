@@ -26,7 +26,7 @@ export type RewindPreview = {
 export type RewindRequest = {
   command_id: string;
   block_id: string;
-  /* ordinal of the newest user message the client shows */
+  /* newest user message ordinal the client shows */
   expected: number;
   /* ticked paths to put back; absent: chat only */
   files?: RestoreSelection[];

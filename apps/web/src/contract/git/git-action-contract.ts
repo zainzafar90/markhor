@@ -30,7 +30,7 @@ export type GitPhaseState = (typeof GIT_PHASE_STATES)[number];
 /* journaled so every device sees the phase */
 export type GitProgress = { action: GitActionKind; phase: GitPhase; state: GitPhaseState };
 
-/* confirmed answers a confirm_required; branch_off makes a branch first */
+/* confirmed answers confirm_required; branch_off branches first */
 export type GitCommitBody = {
   message: string | null;
   files: string[] | null;
@@ -54,7 +54,7 @@ export type GitMergeBody = {
   head: string;
 };
 
-/* what the repo allows now, and the method a plain press uses */
+/* repo's allowed methods; default is a plain press */
 export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
 
 export type GitBranchBody = { name: string };

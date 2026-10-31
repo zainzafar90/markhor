@@ -66,7 +66,7 @@ export function readBookmarkList(value: unknown): BookmarkList {
   };
 }
 
-/* the event body: the server stores it as the change */
+/* event body: server stores it as the change */
 export function readBookmarkedEvent(value: unknown, path: string): BookmarkChange {
   const data = readExact(value, path, ["block_id", "bookmarked"]);
 

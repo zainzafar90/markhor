@@ -15,7 +15,7 @@ export type PeerList = { environment_id: string; peers: PeerInfo[] };
 
 export type PairClaim = { code: string };
 
-/* token is shown once; the server keeps a hash */
+/* token shown once; server keeps only a hash */
 export type PairedDevice = { environment_id: string; device_id: string; token: string };
 
 function readPeer(value: unknown, path: string): PeerInfo {

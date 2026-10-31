@@ -30,7 +30,7 @@ export const REWIND_READERS: Record<string, (value: unknown) => unknown> = {
   "block-fork-seam.json": (value) => readBlock(value, "block"),
 };
 
-/* fields the contract lets a client or the server omit */
+/* fields a client or server may omit */
 export const REWIND_OPTIONAL: Record<string, readonly string[]> = {
   "rewind-request.json": ["files"],
   "rewind-request-chat-only.json": ["files"],

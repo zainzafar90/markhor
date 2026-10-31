@@ -1,7 +1,7 @@
 import { readOptionalFlag } from "../workspace/attachment-contract.ts";
 import { readExact, readUuid } from "../contract-reader.ts";
 
-/* ordinal: the group's first user message; bookmarked: any turn in it */
+/* ordinal: first user message; bookmarked: any turn */
 export type TurnGroup = { ordinal: number; turns: number; bookmarked?: boolean };
 
 export type TimelineTurns = {
