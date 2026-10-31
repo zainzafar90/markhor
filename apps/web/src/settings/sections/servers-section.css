@@ -59,7 +59,16 @@
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg);
-  font-size: var(--text-input-min);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .server-rename input,
+  .device-edit input,
+  .pair-new input,
+  .pair-link input {
+    height: var(--tap-height);
+  }
 }
 
 .server-rename-actions,
