@@ -4,10 +4,13 @@ import { useMemo, useState } from "react";
 import { createHttpCall, json } from "../api/http-call.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
 import { readPeerList } from "../contract/hub-contract.ts";
+import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { hubPeerSpec, type EnvironmentSpec } from "./environment-spec.ts";
 import { HUB_PEERS_KEY } from "./hub-peers-key.ts";
 
 const REFRESH_MS = 60_000;
+
+const THIS_SERVER = { envLabel: "this server" };
 
 /* not_found: a server without the hub routes */
 async function fetchPeerIds(): Promise<string[]> {
@@ -22,7 +25,7 @@ async function fetchPeerIds(): Promise<string[]> {
     return [];
   }
 
-  throw new Error(result.kind === "rejected" ? result.error.message : result.reason);
+  throw new Error(workspaceErrorCopy(result, THIS_SERVER));
 }
 
 /* each peer of this page's server becomes an environment */

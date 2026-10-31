@@ -96,7 +96,10 @@ test("preview scan errors break the empty streak and stay errors", async () => {
     await client.fetchQuery({ ...options, staleTime: 0 });
     await client.fetchQuery({ ...options, staleTime: 0 });
     fail(true);
-    await assert.rejects(client.fetchQuery({ ...options, staleTime: 0 }), /offline/);
+    await assert.rejects(
+      client.fetchQuery({ ...options, staleTime: 0 }),
+      /No reply from this server/,
+    );
 
     const query = client
       .getQueryCache()

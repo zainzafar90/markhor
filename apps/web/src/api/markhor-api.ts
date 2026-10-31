@@ -1,4 +1,4 @@
-import { describeError } from "./failure-text.ts";
+import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
@@ -58,7 +58,8 @@ import type { WorkspaceApi } from "./workspace-api.ts";
 export type ApiResult<T> =
   | { kind: "ok"; status: number; value: T }
   | { kind: "rejected"; status: number; error: ErrorReply; retryAfterMs: number | null }
-  | { kind: "unknown"; reason: string };
+  /* reason is for logs only */
+  | { kind: "unknown"; reason: string; unreadable?: true };
 
 export type ConnectionState = "connected" | "reconnecting" | "offline";
 
@@ -135,12 +136,10 @@ export type MarkhorApi = WorkspaceApi &
 
 export const PAGE_LIMIT = 100;
 
-export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
-  if (result.kind === "unknown") {
-    return result.reason;
-  }
+const THIS_SERVER = { envLabel: "this server" };
 
-  return describeError(result.error);
+export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
+  return workspaceErrorCopy(result, THIS_SERVER);
 }
 
 /* a 401 also ends the session */

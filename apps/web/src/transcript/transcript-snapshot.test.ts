@@ -64,7 +64,10 @@ test("a failed server load keeps the snapshot visible with the error", async () 
   server.resolve({ kind: "unknown", reason: "offline" });
   await loading;
 
-  assert.deepEqual(store.phase(), { kind: "error", message: "offline" });
+  assert.deepEqual(store.phase(), {
+    kind: "error",
+    message: "No reply from this server. It may have gone through; check before trying again.",
+  });
   assert.equal(store.blocks.order().length, cached.blocks.length);
 });
 

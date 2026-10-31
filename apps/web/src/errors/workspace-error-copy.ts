@@ -1,4 +1,4 @@
-import { describeError } from "../api/failure-text.ts";
+import { describeError, upperFirst } from "../api/failure-text.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 
@@ -62,13 +62,22 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `${envLabel} didn't answer in time, so the outcome is unknown. Trying again is safe.`,
 };
 
+export type LostReply = Extract<Failure, { kind: "unknown" }>;
+
+/* the lead for a reply that never came or made no sense */
+export function lostReplyLead(failure: LostReply, envLabel: string): string {
+  return failure.unreadable
+    ? `${upperFirst(envLabel)} sent a reply this app couldn't read`
+    : `No reply from ${envLabel}`;
+}
+
 /* plain words for a typed refusal or a lost reply */
 export function workspaceErrorCopy(failure: Failure, context: CopyContext): string {
   if (failure.kind === "unknown") {
-    return `No reply from ${context.envLabel} (${failure.reason}). It may have gone through; check before trying again.`;
+    return `${lostReplyLead(failure, context.envLabel)}. It may have gone through; check before trying again.`;
   }
 
   const copy = COPY[failure.error.error];
 
-  return copy ? copy(failure.error.message, context) : describeError(failure.error);
+  return upperFirst(copy ? copy(failure.error.message, context) : describeError(failure.error));
 }

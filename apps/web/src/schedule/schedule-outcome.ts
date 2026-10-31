@@ -21,7 +21,7 @@ export function scheduleOutcome<T>(
   }
 
   if (result.kind === "unknown") {
-    return { kind: "failed", message: `${result.reason}; the change ${UNSENT_TEXT}.` };
+    return { kind: "failed", message: `No clear reply, so the change ${UNSENT_TEXT}.` };
   }
 
   if (result.status === 401) {

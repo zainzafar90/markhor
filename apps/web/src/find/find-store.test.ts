@@ -129,7 +129,7 @@ test("a rejected query says so and matches nothing", async () => {
 
   assert.deepEqual(find.view().status, {
     kind: "rejected",
-    message: "Q must be 1 to 200 characters.",
+    message: "That wasn't accepted: q must be 1 to 200 characters.",
   });
   assert.equal(find.view().list.total, 0);
 });

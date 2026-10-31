@@ -1,13 +1,12 @@
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { TransferView } from "../contract/transfer-contract.ts";
+import { lostReplyLead, workspaceErrorCopy, type Failure } from "../errors/workspace-error-copy.ts";
 
-type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;
+const HUB = { envLabel: "the hub" };
 
-/* the hub's own words for a refusal; a lost reply says so */
+/* plain words for a refusal or a lost reply */
 export function failureText(result: Failure): string {
-  return result.kind === "unknown"
-    ? `No reply from the hub (${result.reason}).`
-    : result.error.message;
+  return workspaceErrorCopy(result, HUB);
 }
 
 export type StartOutcome =
@@ -24,7 +23,7 @@ export function startOutcome(result: ApiResult<TransferView>): StartOutcome {
   if (result.kind === "unknown") {
     return {
       kind: "failed",
-      message: `${failureText(result)} Trying again is safe.`,
+      message: `${lostReplyLead(result, "the hub")}. The move may have started; trying again is safe.`,
       keepId: true,
     };
   }

@@ -88,7 +88,7 @@ function failure(result: ApiResult<TransferView>): { message: string; keepId: bo
 
 test("a rejected start gives up the transfer id, and says why", () => {
   assert.deepEqual(failure(rejected("move_refused", "Add this repo on mac first")), {
-    message: "Add this repo on mac first",
+    message: "Add this repo on mac first.",
     keepId: false,
   });
   assert.deepEqual(failure(rejected("transfer_id_conflict", "used")), {
@@ -102,5 +102,8 @@ test("a lost reply keeps the transfer id so the retry is the same move", () => {
   const lost = failure({ kind: "unknown", reason: "request timed out" });
 
   assert.equal(lost.keepId, true);
-  assert.ok(lost.message.includes("Trying again is safe"));
+  assert.equal(
+    lost.message,
+    "No reply from the hub. The move may have started; trying again is safe.",
+  );
 });

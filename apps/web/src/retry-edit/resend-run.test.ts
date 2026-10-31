@@ -79,7 +79,10 @@ test("a preview that cannot load fails without rewinding", async () => {
   const { deps, calls } = rig({ preview: { kind: "unknown", reason: "network down" } });
   const started = await startResend(deps, "cmd:a", null);
 
-  assert.deepEqual(started, { kind: "failed", message: "network down" });
+  assert.deepEqual(started, {
+    kind: "failed",
+    message: "No reply from this server. It may have gone through; check before trying again.",
+  });
   assert.deepEqual(calls, ["preview"]);
 });
 

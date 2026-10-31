@@ -103,6 +103,9 @@ test("a failed target fallback reports failure instead of absence", async () => 
 
   assert.equal(await store.loadAround(10), "failed");
   assert.equal(calls, 2);
-  assert.deepEqual(store.phase(), { kind: "error", message: "offline" });
+  assert.deepEqual(store.phase(), {
+    kind: "error",
+    message: "No reply from this server. It may have gone through; check before trying again.",
+  });
   store.dispose();
 });

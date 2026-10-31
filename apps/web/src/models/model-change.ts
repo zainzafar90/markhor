@@ -25,7 +25,11 @@ const SUBJECT: Record<SettingField, string> = {
 };
 
 function failureCopy(result: Exclude<ApiResult<unknown>, { kind: "ok" }>, subject: string): string {
-  if (result.kind === "unknown" || result.error.error === "persistence_failed") {
+  if (result.kind === "unknown") {
+    return `${subject} may not have changed. ${describeFailure(result)}`;
+  }
+
+  if (result.error.error === "persistence_failed") {
     return `${subject} may not have changed (${describeFailure(result)}). Try again.`;
   }
 

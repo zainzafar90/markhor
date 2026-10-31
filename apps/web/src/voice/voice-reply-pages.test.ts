@@ -104,7 +104,7 @@ test("a failed older page refuses to speak a truncated reply", async () => {
       "chat",
       "run",
     ),
-    /connect|offline|network|reach/i,
+    /No reply from this server/,
   );
 });
 

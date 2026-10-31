@@ -11,7 +11,10 @@ test("a refused action reports why", async () => {
     Promise.resolve({ kind: "unknown", reason: "offline" }),
   );
 
-  assert.deepEqual(outcome, { kind: "failed", message: "offline" });
+  assert.deepEqual(outcome, {
+    kind: "failed",
+    message: "No reply from this server. It may have gone through; check before trying again.",
+  });
 });
 
 test("an accepted action is done and runs once", async () => {

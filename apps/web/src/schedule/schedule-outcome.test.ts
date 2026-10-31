@@ -50,5 +50,8 @@ test("a lost connection is a failure that says the write may not have landed", (
   const outcome = scheduleOutcome({ kind: "unknown", reason: "request timed out" }, () => {});
 
   assert.equal(outcome.kind, "failed");
-  assert.match(outcome.kind === "failed" ? outcome.message : "", /request timed out/);
+  assert.match(
+    outcome.kind === "failed" ? outcome.message : "",
+    /^No clear reply, so the change may not have reached the server/,
+  );
 });

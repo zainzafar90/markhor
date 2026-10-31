@@ -24,5 +24,7 @@ test("a refusal shows the server's own sentence, so the chat count is not lost",
 test("an unknown outcome is described, never shown as a refusal", () => {
   const text = accountFailure({ kind: "unknown", reason: "request timed out" });
 
-  assert.match(text, /request timed out/);
+  assert.match(text, /^No reply from this server\./);
+  assert.match(text, /may have gone through/);
+  assert.doesNotMatch(text, /request timed out/);
 });

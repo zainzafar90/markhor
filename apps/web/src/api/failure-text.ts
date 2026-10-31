@@ -2,14 +2,16 @@ import type { ErrorCode, ErrorReply } from "../contract/reply-contract.ts";
 
 /* codes whose server message is internal wording; persistence_failed's is not */
 const FIXED: Partial<Record<ErrorCode, string>> = {
-  unauthorized: "You're signed out of this server. Sign in again.",
-  rate_limited: "Too many requests. Wait a moment and try again.",
   command_id_conflict: "That request was already used. Try again.",
   conversation_id_conflict: "That chat id is already taken. Try again.",
   environment_mismatch: "That belongs to a different server.",
 };
 
 const FALLBACK = "That didn't work. Try again.";
+
+export function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 function sentence(text: string): string {
   const trimmed = text.trim();
@@ -18,7 +20,7 @@ function sentence(text: string): string {
     return FALLBACK;
   }
 
-  const capital = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  const capital = upperFirst(trimmed);
 
   return /[.!?]$/.test(capital) ? capital : `${capital}.`;
 }

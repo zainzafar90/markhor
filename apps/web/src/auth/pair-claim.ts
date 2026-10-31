@@ -1,5 +1,6 @@
 import { createHttpCall, json } from "../api/http-call.ts";
 import { readPairedDevice } from "../contract/hub-contract.ts";
+import { lostReplyLead } from "../errors/workspace-error-copy.ts";
 
 export type ClaimResult = { kind: "paired"; token: string } | { kind: "refused"; reason: string };
 
@@ -32,7 +33,10 @@ export async function claimPairing(
       return { kind: "refused", reason: result.error.message };
     }
     case "unknown": {
-      return { kind: "refused", reason: `No reply (${result.reason}). Open the link again.` };
+      return {
+        kind: "refused",
+        reason: `${lostReplyLead(result, "that server")}. Open the link again.`,
+      };
     }
   }
 }

@@ -42,8 +42,21 @@ test("server detail shows only where it helps", () => {
 test("a lost reply is unknown, not a failure", () => {
   const copy = workspaceErrorCopy({ kind: "unknown", reason: "request timed out" }, MAC);
 
-  assert.match(copy, /No reply from mac \(request timed out\)/);
-  assert.match(copy, /may have gone through/);
+  assert.equal(copy, "No reply from mac. It may have gone through; check before trying again.");
+  assert.doesNotMatch(copy, /timed out/);
+});
+
+test("a reply that made no sense says so, and may still have gone through", () => {
+  const copy = workspaceErrorCopy(
+    { kind: "unknown", reason: "HTTP 200 with invalid body (id: not a string)", unreadable: true },
+    MAC,
+  );
+
+  assert.equal(
+    copy,
+    "Mac sent a reply this app couldn't read. It may have gone through; check before trying again.",
+  );
+  assert.doesNotMatch(copy, /HTTP|invalid body|not a string/);
 });
 
 const copy = (code: ErrorCode, text = "x") => workspaceErrorCopy(rejected(code, text), MAC);

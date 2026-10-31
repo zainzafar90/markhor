@@ -106,6 +106,8 @@ test("every send carries the shown model once the saved one is known", () => {
   assert.equal(sendModel(null, { kind: "idle" }), null, "not loaded: the server decides");
 });
 
+const NO_REPLY = "No reply from this server. It may have gone through; check before trying again.";
+
 test("an unknown outcome says the change may have landed", () => {
   const unknown = changeFailure({ kind: "unknown", reason: "timeout" });
   const rejected = changeFailure({
@@ -117,9 +119,12 @@ test("an unknown outcome says the change may have landed", () => {
 
   assert.deepEqual(unknown, {
     kind: "failed",
-    message: "Model may not have changed (timeout). Try again.",
+    message: `Model may not have changed. ${NO_REPLY}`,
   });
-  assert.deepEqual(rejected, { kind: "failed", message: "Model not changed: Bad model." });
+  assert.deepEqual(rejected, {
+    kind: "failed",
+    message: "Model not changed: That wasn't accepted: bad model.",
+  });
 });
 
 test("the chip names the model Default runs, else what it last ran", () => {

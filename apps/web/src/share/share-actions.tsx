@@ -71,10 +71,8 @@ export function ShareActions(props: {
         html = await loadHtmlRenderer(full.result.body.items);
       }
     } catch (error) {
-      setStatus({
-        kind: "failed",
-        message: error instanceof Error ? error.message : String(error),
-      });
+      console.warn("markhor: the share renderer failed to load", error);
+      setStatus({ kind: "failed", message: "Couldn't prepare the HTML file. Try again." });
       return;
     }
 

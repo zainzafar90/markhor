@@ -13,18 +13,18 @@ function rejected(error: ErrorCode, message: string): Parameters<typeof describe
   };
 }
 
-test("a rejection reads as a sentence with no code prefix", () => {
+test("a rejection reads as plain words with no code prefix", () => {
   const text = describeFailure(
-    rejected("not_found", "that message is not a turn that can be rewound to"),
+    rejected("invalid", "that message is not a turn that can be rewound to"),
   );
 
-  assert.equal(text, "That message is not a turn that can be rewound to.");
+  assert.equal(text, "That wasn't accepted: that message is not a turn that can be rewound to.");
 });
 
 test("internal codes use a fixed sentence", () => {
   assert.equal(
     describeFailure(rejected("rate_limited", "bucket 7 empty")),
-    "Too many requests. Wait a moment and try again.",
+    "Too many requests at once. Wait a moment, then try again.",
   );
 });
 

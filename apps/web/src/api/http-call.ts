@@ -60,6 +60,17 @@ function retryAfterMs(response: Response): number | null {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1_000 : null;
 }
 
+/* the screen shows plain words; this detail goes to the console */
+function unknownReply(reason: string, unreadable: boolean): ApiResult<never> {
+  const safe = withoutSecrets(reason);
+
+  console.warn("markhor: no usable reply", safe);
+
+  return unreadable
+    ? { kind: "unknown", reason: safe, unreadable: true }
+    : { kind: "unknown", reason: safe };
+}
+
 async function toResult<T>(response: Response, decode: Decode<T>): Promise<ApiResult<T>> {
   const text = await response.text();
 
@@ -68,7 +79,7 @@ async function toResult<T>(response: Response, decode: Decode<T>): Promise<ApiRe
 
     return parsed.ok
       ? { kind: "ok", status: response.status, value: parsed.value }
-      : { kind: "unknown", reason: `HTTP ${response.status} with invalid body (${parsed.error})` };
+      : unknownReply(`HTTP ${response.status} with invalid body (${parsed.error})`, true);
   }
 
   return toRejection(response, text);
@@ -78,7 +89,7 @@ function toRejection(response: Response, text: string): ApiResult<never> {
   const error = parseJsonText(readErrorReply, text);
 
   if (!error.ok) {
-    return { kind: "unknown", reason: `HTTP ${response.status} without a contract error body` };
+    return unknownReply(`HTTP ${response.status} without a contract error body`, true);
   }
 
   return {
@@ -94,9 +105,7 @@ function networkReason(error: unknown): string {
     return "request timed out";
   }
 
-  return error instanceof Error
-    ? `network error: ${withoutSecrets(error.message)}`
-    : "network error";
+  return error instanceof Error ? `network error: ${error.message}` : "network error";
 }
 
 /* a Blob goes raw: attachment chunks */
@@ -143,7 +152,7 @@ export function createBlobCall(options: HttpApiOptions, fetcher: typeof fetch): 
 
       return { kind: "ok", status: response.status, value: await response.blob() };
     } catch (error) {
-      return { kind: "unknown", reason: networkReason(error) };
+      return unknownReply(networkReason(error), false);
     }
   };
 }
@@ -160,13 +169,13 @@ export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): 
         signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]),
       });
     } catch (error) {
-      return { kind: "unknown", reason: networkReason(error) };
+      return unknownReply(networkReason(error), false);
     }
 
     try {
       return await toResult(response, decode);
     } catch (error) {
-      return { kind: "unknown", reason: networkReason(error) };
+      return unknownReply(networkReason(error), false);
     }
   };
 }

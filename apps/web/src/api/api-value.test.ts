@@ -30,7 +30,7 @@ test("a rejection throws its message and does not end the session", async () => 
     Promise.resolve({ kind: "rejected", status: 404, error: NOT_FOUND, retryAfterMs: null }),
   );
 
-  await assert.rejects(call, /Gone/);
+  await assert.rejects(call, /Not found on this server/);
   assert.equal(ended, 0);
 });
 
@@ -50,11 +50,11 @@ test("a 401 ends the session once", async () => {
   assert.equal(ended, 1);
 });
 
-test("a transport failure throws its reason", async () => {
+test("a transport failure throws plain words, not its reason", async () => {
   const call = apiValue(
     { reportUnauthorized: () => {} },
     Promise.resolve({ kind: "unknown", reason: "offline" }),
   );
 
-  await assert.rejects(call, /offline/);
+  await assert.rejects(call, /No reply from this server.*may have gone through/);
 });
