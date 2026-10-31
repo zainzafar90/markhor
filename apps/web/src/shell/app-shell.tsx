@@ -17,6 +17,7 @@ import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { DevPanels } from "./dev-panels.tsx";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
+import { useChromeCommands } from "./use-chrome-commands.ts";
 import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
 import { chooseChats } from "./sidebar-chats-navigation.ts";
@@ -78,6 +79,7 @@ export function AppShell(props: {
 
   /* browsers may keep ⌘N for a new window */
   useActionHotkey("chat.new", createChat);
+  const sidebarHidden = useChromeCommands(drawer, drawerScope, createChat);
   useChatShortcuts(deck?.chatIds ?? sidebar.chatIds, selected, open);
   useNextUpHotkey(deck, selected, open);
 
@@ -103,6 +105,7 @@ export function AppShell(props: {
     <div
       className="app"
       data-drawer={drawer.open ? "open" : "closed"}
+      data-sidebar={sidebarHidden ? "hidden" : "shown"}
       data-pane={view.kind === "chat" && selected ? panel.pane : "closed"}
     >
       <ShellSidebar

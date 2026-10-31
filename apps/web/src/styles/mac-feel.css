@@ -1,0 +1,27 @@
+/* a Mac app does not select its chrome, point at its controls or bounce */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+
+  :is(.sidebar-wrap, .pane-header),
+  :is(button, label, summary, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :is(.sidebar-wrap, .pane-header) :is(input, textarea, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* one rule beats the many single-class pointers */
+  :is(button, label, summary, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .button, .icon-button) {
+    cursor: default !important;
+  }
+
+  /* hover shows the row actions in space the row already holds */
+  .conversation-item .conversation-row {
+    padding-right: 30px;
+  }
+}

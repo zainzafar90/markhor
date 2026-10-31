@@ -1,0 +1,81 @@
+/* Mac app: the page runs under the window controls */
+:root {
+  --chrome-row: 44px;
+  --lights-width: 82px;
+}
+
+.chrome-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.chrome-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.chrome-button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.chrome-button:disabled {
+  opacity: 0.35;
+}
+
+/* the sidebar column's top row; the lights sit at its left */
+.chrome-row {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--chrome-row);
+  padding-left: var(--lights-width);
+}
+
+.sidebar-wrap:has(> .chrome-row) {
+  position: relative;
+  padding-top: var(--chrome-row);
+}
+
+/* collapsed by choice: the chat takes the whole window */
+@media (width >= 1024px) {
+  .app.app.app[data-sidebar="hidden"] {
+    --rail-width: 0px;
+    --sidebar-width: 0px;
+    --deck-width: 0px;
+  }
+
+  .app[data-sidebar="hidden"] .sidebar-wrap {
+    display: none;
+  }
+}
+
+/* sidebar hidden: the header holds the lights and the buttons */
+html[data-shell="mac"] .app[data-sidebar="hidden"] .pane-header {
+  padding-left: var(--lights-width);
+}
+
+html[data-shell="mac"] .app[data-sidebar="hidden"] .sidebar-wrap > :is(.sidebar, .deck) {
+  padding-top: var(--chrome-row);
+}
+
+@media (width > 640px) and (width < 1024px) {
+  html[data-shell="mac"] .app[data-sidebar="hidden"] .pane-header {
+    padding-left: calc(var(--lights-width) - var(--rail-width));
+  }
+
+  html[data-shell="mac"] .sidebar-rail {
+    padding-top: var(--chrome-row);
+  }
+}

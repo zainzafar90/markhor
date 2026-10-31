@@ -5,6 +5,9 @@ import { SidebarActionsContext, type SidebarActions } from "../conversations/sid
 import { FanOutGroupFailures } from "../fan-out/fan-out-group-failures.tsx";
 import { Deck } from "../deck/deck.tsx";
 import type { DeckState } from "../deck/use-deck-state.ts";
+import { ChromeNav } from "./chrome-nav.tsx";
+import { inMacApp } from "./shell-bridge.ts";
+import { useSidebarHidden } from "./sidebar-collapse.ts";
 import { ShellResizeHandle } from "./shell-resize-handle.tsx";
 import { sidebarFocusTarget } from "./shell-focus.ts";
 import type { useDrawer } from "./use-drawer.ts";
@@ -89,12 +92,18 @@ export function ShellSidebar(props: {
 }): ReactElement {
   const { drawer, scope } = props;
   const wrap = useRef<HTMLDivElement>(null);
+  const hidden = useSidebarHidden();
 
   useDrawerFocus(wrap, drawer.open, scope);
 
   return (
     <>
       <div ref={wrap} className="sidebar-wrap" inert={scope === "phone" && !drawer.open}>
+        {inMacApp() && !hidden && (
+          <div className="chrome-row" data-tauri-drag-region="deep">
+            <ChromeNav />
+          </div>
+        )}
         <SidebarActionsContext.Provider value={props.actions}>
           <FanOutGroupFailures />
           {props.deck === null ? (
