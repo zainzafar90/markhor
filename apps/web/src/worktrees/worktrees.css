@@ -14,6 +14,10 @@
   font-size: var(--text-sm);
 }
 
+.wt-toolbar .button {
+  height: var(--control-height);
+}
+
 /* rows are hairlines, not boxes */
 .worktree-list {
   display: flex;
@@ -98,13 +102,24 @@
     flex-basis: 100%;
   }
 
+  .worktree-item {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 2px var(--space-2);
+  }
+
   .worktree-main {
-    flex-wrap: wrap;
+    display: contents;
+  }
+
+  .worktree-item > :not(.worktree-main) {
+    flex-basis: 100%;
   }
 
   .worktree-actions {
     flex-basis: 100%;
     justify-content: flex-end;
+    order: 1;
   }
 }
 
