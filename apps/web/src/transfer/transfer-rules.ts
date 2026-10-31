@@ -33,6 +33,11 @@ export function previewButton(preview: TransferPreview): MoveButton {
   return { enabled: false, reason: `${first.message}${more}` };
 }
 
+/* a ready preview lists its refusals, so the reason is not repeated */
+export function whyIsRepeated(state: PreviewState): boolean {
+  return state.kind === "ready";
+}
+
 /* no dry run, no Move */
 export function moveButton(state: PreviewState): MoveButton {
   switch (state.kind) {

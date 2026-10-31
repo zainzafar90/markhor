@@ -11,7 +11,7 @@ import {
   staysLines,
   withMachineLabels,
 } from "./transfer-plan-text.ts";
-import { needsAction, previewButton, refusalAction } from "./transfer-rules.ts";
+import { needsAction, previewButton, refusalAction, whyIsRepeated } from "./transfer-rules.ts";
 
 function refusing(reason: RefusalReason, message: string): TransferPreview {
   return { ...readyPreview(), refusals: [{ reason, message }] };
@@ -146,4 +146,10 @@ test("machine ids are swapped for their labels", () => {
 
   assert.equal(lines[2], "The folder on VPS and its worktree");
   assert.equal(labelled.target_name, "Mac");
+});
+
+test("the reason is hidden only when the refusal list already shows it", () => {
+  assert.equal(whyIsRepeated({ kind: "ready", preview: refusedPreview() }), true);
+  assert.equal(whyIsRepeated({ kind: "loading" }), false);
+  assert.equal(whyIsRepeated({ kind: "failed", message: "x" }), false);
 });

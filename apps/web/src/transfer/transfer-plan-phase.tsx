@@ -4,7 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { TransferPlanView } from "./transfer-plan-view.tsx";
 import { TransferRefusals } from "./transfer-refusals.tsx";
 import type { MoveEnv } from "./transfer-machines.ts";
-import { moveButton } from "./transfer-rules.ts";
+import { moveButton, whyIsRepeated } from "./transfer-rules.ts";
 import { TransferTargetSelect } from "./transfer-target-select.tsx";
 import type { PreviewState } from "./use-move-preview.ts";
 
@@ -84,7 +84,10 @@ export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
       )}
       <div className="modal-actions">
         {!button.enabled && (
-          <p id={whyId} className="transfer-why">
+          <p
+            id={whyId}
+            className={whyIsRepeated(props.preview) ? "visually-hidden" : "transfer-why"}
+          >
             {button.reason}
           </p>
         )}
