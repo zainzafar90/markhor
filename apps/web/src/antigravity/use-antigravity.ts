@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-
 import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
-import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeServerFailure, type ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AntigravityView } from "../contract/antigravity-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
@@ -54,7 +54,7 @@ export function useAntigravity(session: AppSession): AntigravityControl {
     setWorking(false);
 
     if (result.kind !== "ok") {
-      setProblem(result.kind === "rejected" ? result.error.message : describeFailure(result));
+      setProblem(describeServerFailure(result));
       return;
     }
 

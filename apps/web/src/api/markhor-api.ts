@@ -1,4 +1,4 @@
-import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
+import { serverTextCopy, workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
@@ -140,6 +140,11 @@ const THIS_SERVER = { envLabel: "this server" };
 
 export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
   return workspaceErrorCopy(result, THIS_SERVER);
+}
+
+/* the server's own sentence for a refusal, shared wording for the rest */
+export function describeServerFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
+  return serverTextCopy(result, THIS_SERVER);
 }
 
 /* a 401 also ends the session */

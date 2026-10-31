@@ -20,12 +20,16 @@ test("a pairing code becomes this device's own token", async () => {
 });
 
 test("a used or expired link is refused with the server's words", async () => {
-  const body = { environment_id: ENV, error: "unauthorized", message: "used or expired" };
+  const message = "this pairing link was used or has expired; run markhor pair again";
+  const body = { environment_id: ENV, error: "unauthorized", message };
   const result = await claimPairing(
     "",
     "c0de",
     async () => new Response(JSON.stringify(body), { status: 401 }),
   );
 
-  assert.deepEqual(result, { kind: "refused", reason: "used or expired" });
+  assert.deepEqual(result, {
+    kind: "refused",
+    reason: "This pairing link was used or has expired; run markhor pair again.",
+  });
 });

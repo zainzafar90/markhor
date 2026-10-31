@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AccountView } from "../contract/account-contract.ts";
-import { accountFailure } from "./accounts-failure.ts";
+import { describeServerFailure } from "../api/markhor-api.ts";
 import { labelProblem } from "./accounts-form.ts";
 import { invalidateAccounts } from "./accounts-queries.ts";
 
@@ -40,7 +40,7 @@ export function useAccountCard(
     setBusy(false);
 
     if (result.kind !== "ok") {
-      setProblem(accountFailure(result));
+      setProblem(describeServerFailure(result));
       return false;
     }
 
@@ -57,7 +57,7 @@ export function useAccountCard(
     setBusy(false);
 
     if (result.kind !== "ok") {
-      setProblem(accountFailure(result));
+      setProblem(describeServerFailure(result));
       return;
     }
 

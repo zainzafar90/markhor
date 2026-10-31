@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { describeFailure } from "../api/markhor-api.ts";
+import { describeServerFailure } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { createInputPump } from "../terminal/terminal-input-pump.ts";
 import { terminalListKey } from "../terminal/terminal-queries.ts";
@@ -43,7 +43,7 @@ export function useAgentTerminal(
 
     if (opened.kind !== "ok") {
       setBusy(false);
-      setProblem(opened.kind === "rejected" ? opened.error.message : describeFailure(opened));
+      setProblem(describeServerFailure(opened));
       return;
     }
 

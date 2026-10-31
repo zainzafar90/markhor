@@ -81,3 +81,15 @@ export function workspaceErrorCopy(failure: Failure, context: CopyContext): stri
 
   return upperFirst(copy ? copy(failure.error.message, context) : describeError(failure.error));
 }
+
+/* generic refusals; their server text names no detail to act on */
+const GENERIC: ReadonlySet<ErrorCode> = new Set(["unauthorized", "rate_limited", "owner_only"]);
+
+/* for calls whose server messages are written for the person using the app */
+export function serverTextCopy(failure: Failure, context: CopyContext): string {
+  if (failure.kind === "rejected" && !GENERIC.has(failure.error.error)) {
+    return describeError(failure.error);
+  }
+
+  return workspaceErrorCopy(failure, context);
+}

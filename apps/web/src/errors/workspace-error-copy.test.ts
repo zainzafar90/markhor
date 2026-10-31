@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ErrorCode } from "../contract/reply-contract.ts";
-import { workspaceErrorCopy, type Failure } from "./workspace-error-copy.ts";
+import { serverTextCopy, workspaceErrorCopy, type Failure } from "./workspace-error-copy.ts";
 
 function rejected(error: ErrorCode, message = "server text"): Failure {
   return {
@@ -69,4 +69,18 @@ test("the new git classes read as fixed sentences, never raw output", () => {
   assert.equal(copy("detached_head"), "HEAD is detached. Switch to a branch first.");
   assert.match(copy("behind_upstream"), /Pull or rebase first/);
   assert.equal(copy("confirm_required", "Continue?"), "Continue?");
+});
+
+test("a server-text call keeps the server's sentence and fixes generic refusals", () => {
+  const run = rejected("run_active", "2 chats are running Claude; wait for them");
+  const inUse = rejected("account_in_use", "4 chats use Work; archive them first");
+
+  assert.equal(serverTextCopy(run, MAC), "2 chats are running Claude; wait for them.");
+  assert.equal(serverTextCopy(inUse, MAC), "4 chats use Work; archive them first.");
+  assert.match(serverTextCopy(rejected("unauthorized", "x"), MAC), /Pair it again/);
+  assert.match(serverTextCopy(rejected("rate_limited", "x"), MAC), /Too many requests/);
+  assert.match(
+    serverTextCopy({ kind: "unknown", reason: "timed out" }, MAC),
+    /^No reply from mac\./,
+  );
 });

@@ -6,7 +6,7 @@ import { ACCOUNT_HARNESSES, type AccountHarness } from "../contract/account-cont
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { SelectField } from "../ui/select-field.tsx";
-import { accountFailure } from "./accounts-failure.ts";
+import { describeServerFailure } from "../api/markhor-api.ts";
 import {
   addRequest,
   folderProblem,
@@ -50,7 +50,7 @@ export function AccountAddDialog(props: {
     setBusy(false);
 
     if (result.kind !== "ok") {
-      setProblem(accountFailure(result));
+      setProblem(describeServerFailure(result));
       return;
     }
 
