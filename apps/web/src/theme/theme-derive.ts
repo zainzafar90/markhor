@@ -34,7 +34,7 @@ function surfaces(seed: ThemeSeed, dark: boolean) {
   return {
     bg,
     "bg-sidebar": sidebar,
-    "bg-rail": mixHex(sidebar, "#000000", dark ? 0.25 : 0.04),
+    "bg-rail": sidebar === bg ? bg : mixHex(sidebar, "#000000", dark ? 0.25 : 0.04),
     "bg-raised": raised,
     "bg-subtle": tint(dark ? 0.07 : 0.05),
     "bg-hover": tint(dark ? 0.08 : 0.06),
