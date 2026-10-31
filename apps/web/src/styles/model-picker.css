@@ -5,9 +5,8 @@
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
-  width: 232px;
   min-width: 0;
-  max-width: 100%;
+  max-width: min(232px, 100%);
   height: var(--bar-chip-height, 28px);
   padding: 0 8px;
   border: 0;
