@@ -1,11 +1,18 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+import { RIDGE_SUMMIT_X } from "./onboarding-ridge-crest.ts";
 import { easeInOut, RIDGE_HEIGHT, RIDGE_WIDTH, ridgeY } from "./onboarding-ridge-model.ts";
 
 const CLIMB_MS = 1100;
+/* enough to light the whole range from the summit */
+const SUMMIT_LIGHT = 34;
 
 function percent(part: number, whole: number): string {
   return `${(part / whole) * 100}%`;
+}
+
+function lightAt(x: number): number {
+  return (x / RIDGE_WIDTH) * 100 + SUMMIT_LIGHT * (x / RIDGE_SUMMIT_X) ** 6;
 }
 
 /* walks the climber along the ridge; rests on target */
@@ -23,6 +30,7 @@ export function useRidgeClimb(root: RefObject<HTMLElement | null>, target: numbe
       at.current = x;
       element.style.setProperty("--climb-x", percent(x, RIDGE_WIDTH));
       element.style.setProperty("--climb-y", percent(ridgeY(x), RIDGE_HEIGHT));
+      element.style.setProperty("--light-x", `${lightAt(x)}%`);
     };
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -1,24 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { RIDGE_CREST, RIDGE_SUMMIT_X } from "./onboarding-ridge-crest.ts";
 import { easeInOut, ledgesFor, ridgeY } from "./onboarding-ridge-model.ts";
 
-test("the ridge height follows its points and interpolates between them", () => {
-  assert.equal(ridgeY(0), 178);
-  assert.equal(ridgeY(1180), 14);
-  assert.equal(ridgeY(48), 172);
+const ALL_STEPS = ["welcome", "look", "agents", "project", "done"] as const;
+
+test("the crest height interpolates between rendered points", () => {
+  const [first = 0, second = 0] = RIDGE_CREST;
+
+  assert.equal(ridgeY(0), first);
+  assert.equal(ridgeY(5), (first + second) / 2);
 });
 
 test("every setup starts low and ends on the summit", () => {
-  assert.deepEqual(
-    ledgesFor(["welcome", "look", "agents", "project", "done"]),
-    [210, 420, 640, 860, 1180],
-  );
-  assert.deepEqual(ledgesFor(["welcome", "look", "done"]), [210, 640, 1180]);
+  assert.equal(ledgesFor(ALL_STEPS).at(-1), RIDGE_SUMMIT_X);
+  assert.equal(ledgesFor(["welcome", "look", "done"]).at(-1), RIDGE_SUMMIT_X);
+  assert.equal(ledgesFor(ALL_STEPS)[0], ledgesFor(["welcome", "look", "done"])[0]);
 });
 
-test("the summit is the highest point on the climb", () => {
-  const heights = ledgesFor(["welcome", "look", "agents", "project", "done"]).map(ridgeY);
+test("each ledge sits higher than the last", () => {
+  const heights = ledgesFor(ALL_STEPS).map(ridgeY);
 
   assert.deepEqual(
     heights,

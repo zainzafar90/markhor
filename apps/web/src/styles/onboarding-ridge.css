@@ -1,54 +1,57 @@
 .setup-ridge {
-  --ridge-height: min(24vh, 200px);
   --climb-x: 0%;
   --climb-y: 89%;
+  --light-x: 0%;
 
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  height: var(--ridge-height);
+  aspect-ratio: 3;
   pointer-events: none;
+  /* short windows sink the foot of the art */
+  transform: translateY(max(0px, calc(33.33vw - 62dvh)));
 }
 
-.setup-ridge-land {
-  animation: setup-land-in var(--motion-wipe) var(--ease-pane) both;
-}
-
-.setup-ridge-line {
-  animation: setup-line-in var(--motion-wipe) var(--ease-pane) both;
-}
-
-.setup-ridge > svg {
+.setup-art,
+.setup-sky {
   position: absolute;
+  background: var(--accent-tint);
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.setup-art {
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  mask-image: url("../onboarding/art/ridge-night.webp");
+  animation: setup-art-in var(--motion-wipe) var(--ease-pane) both;
 }
 
-.setup-ridge-land path {
-  fill: color-mix(in srgb, var(--text) 3%, var(--bg));
+/* light reaches as far as the climb has */
+.setup-art-lit {
+  mask-image:
+    url("../onboarding/art/ridge-lit.webp"),
+    linear-gradient(90deg, black calc(var(--light-x) - 14%), transparent calc(var(--light-x) + 4%));
+  mask-composite: intersect;
+  animation: none;
 }
 
-.setup-ridge-line path,
-.setup-ridge-trail path {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-width: 1.25px;
+.setup-sky {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  aspect-ratio: 1.6;
+  mask-image: url("../onboarding/art/ridge-sky.webp");
+  opacity: 0;
+  transform: translateY(1.5%);
+  transition:
+    opacity var(--motion-dawn) var(--ease-pane) var(--motion-arrive),
+    transform var(--motion-dawn) var(--ease-pane) var(--motion-arrive);
 }
 
-.setup-ridge-line path {
-  stroke: var(--border-strong);
-}
-
-.setup-ridge-trail {
-  clip-path: inset(-8px calc(100% - var(--climb-x)) -8px 0);
-}
-
-.setup-ridge-trail path {
-  stroke: var(--accent-tint);
-  stroke-width: 1.5px;
+.setup-ridge[data-summit] .setup-sky {
+  opacity: 1;
+  transform: none;
 }
 
 .setup-ledge,
@@ -62,7 +65,7 @@
   width: 5px;
   height: 5px;
   background: var(--bg);
-  box-shadow: inset 0 0 0 1.25px var(--border-strong);
+  box-shadow: inset 0 0 0 1.25px var(--text-faint);
 }
 
 .setup-ledge[data-passed] {
@@ -72,36 +75,12 @@
 .setup-climber {
   top: var(--climb-y);
   left: var(--climb-x);
-  width: 11px;
-  height: 11px;
-  background: var(--accent-tint);
+  width: 9px;
+  height: 9px;
+  background: var(--text);
   box-shadow:
     0 0 0 3px var(--bg),
-    0 0 0 4px color-mix(in srgb, var(--accent-tint) 45%, transparent);
-}
-
-/* dawn: the sky behind the summit warms once */
-.setup-dawn {
-  position: absolute;
-  top: 7%;
-  left: 82%;
-  width: 1100px;
-  height: 1100px;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--accent-tint) 16%, transparent),
-    transparent
-  );
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  transition:
-    opacity var(--motion-wipe) var(--ease-pane) var(--motion-arrive),
-    transform var(--motion-dawn) var(--ease-pane) var(--motion-arrive);
-}
-
-.setup-ridge[data-summit] .setup-dawn {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
+    0 0 0 4px color-mix(in srgb, var(--accent-tint) 60%, transparent);
 }
 
 .setup-ridge[data-summit] .setup-climber::after {
@@ -113,19 +92,9 @@
   animation: setup-summit-ring var(--motion-wipe) var(--ease-pane) var(--motion-arrive) both;
 }
 
-@keyframes setup-land-in {
+@keyframes setup-art-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes setup-line-in {
-  from {
-    clip-path: inset(-8px 100% -8px 0);
-  }
-
-  to {
-    clip-path: inset(-8px 0 -8px 0);
   }
 }
 
@@ -141,38 +110,39 @@
   }
 }
 
-@media (max-height: 780px) {
-  .setup-ridge {
-    --ridge-height: 96px;
+/* the content takes the left, the mountain the right */
+@media (min-width: 900px) {
+  .onboarding[open] {
+    justify-items: start;
+  }
+
+  .setup-column,
+  .setup-centred {
+    margin-left: clamp(24px, 6.5vw, 140px);
+  }
+
+  .setup-centred {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .setup-centred .setup-rows {
+    width: min(420px, 100%);
+  }
+
+  .setup-title {
+    font-size: 34px;
   }
 }
 
-/* phones: the ridge runs along the top, a line only */
+.setup-foot .button.quiet {
+  margin-left: calc(-1 * var(--space-3));
+}
+
+/* phones: the art sits under the buttons */
 @media (max-width: 640px) {
-  .setup-ridge {
-    top: calc(env(safe-area-inset-top) + 8px);
-    bottom: auto;
-    height: 64px;
-  }
-
-  .setup-ridge-land {
-    display: none;
-  }
-
   .setup-column {
-    padding-top: calc(var(--space-8) + 72px + env(safe-area-inset-top));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .setup-ridge-land,
-  .setup-ridge-line,
-  .setup-ridge[data-summit] .setup-climber::after {
-    animation: none;
-  }
-
-  .setup-dawn {
-    transition: none;
+    padding-bottom: calc(33.33vw + var(--space-3) + env(safe-area-inset-bottom));
   }
 }
 
@@ -202,6 +172,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .setup-art,
+  .setup-ridge[data-summit] .setup-climber::after {
+    animation: none;
+  }
+
+  .setup-sky {
+    transition: none;
+  }
+
   .setup-horns[data-draw] path {
     fill-opacity: 1;
     stroke: none;

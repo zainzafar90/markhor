@@ -72,21 +72,3 @@
 .deck-env[data-status="unauthorized"] .deck-env-dot {
   background: var(--tone-red);
 }
-
-/* the setup ridge, waiting at its first ledge */
-.deck-empty-ridge {
-  width: 100%;
-  max-width: 200px;
-  overflow: visible;
-}
-
-.deck-empty-ridge path {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-linejoin: round;
-  stroke-width: 1.25;
-}
-
-.deck-empty-ridge circle {
-  fill: var(--accent-tint);
-}

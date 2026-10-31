@@ -1,4 +1,7 @@
 .onboarding {
+  /* dark looks sit on the brand's near-black */
+  --bg: var(--setup-ground);
+
   /* font swap is one line: weight and tracking live here */
   --onb-head-font: "Outfit Variable", var(--font-sans);
   --onb-head-weight: 500;

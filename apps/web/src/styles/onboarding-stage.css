@@ -74,6 +74,7 @@
 }
 
 .setup-look-art {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -83,6 +84,34 @@
   outline: 2px solid transparent;
   outline-offset: 2px;
   transition: outline-color var(--motion-quick) var(--ease-standard);
+}
+
+.setup-look-scene {
+  position: absolute;
+  inset: 0;
+  background: var(--look-sky);
+}
+
+.setup-look-scene::after {
+  position: absolute;
+  inset: 0;
+  background: var(--look-ink);
+  content: "";
+  mask: url("../onboarding/art/ridge-lit.webp") no-repeat 100% 100% / 255% auto;
+}
+
+.setup-look-scene[data-tone="night"] {
+  --look-sky: var(--brand-night);
+  --look-ink: var(--brand-teal);
+}
+
+.setup-look-scene[data-tone="day"] {
+  --look-sky: var(--brand-paper);
+  --look-ink: var(--brand-pine);
+}
+
+.setup-look-art[data-look="system"] .setup-look-scene + .setup-look-scene {
+  clip-path: inset(0 0 0 50%);
 }
 
 .setup-look[aria-pressed="true"] .setup-look-art {

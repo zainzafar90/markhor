@@ -1,17 +1,8 @@
 import { useRef, type CSSProperties, type ReactElement } from "react";
 
-import {
-  ledgesFor,
-  RIDGE_HEIGHT,
-  RIDGE_LAND,
-  RIDGE_LINE,
-  RIDGE_WIDTH,
-  ridgeY,
-} from "./onboarding-ridge-model.ts";
+import { ledgesFor, RIDGE_HEIGHT, RIDGE_WIDTH, ridgeY } from "./onboarding-ridge-model.ts";
 import type { Step } from "./onboarding-steps.ts";
 import { useRidgeClimb } from "./use-ridge-climb.ts";
-
-const VIEW = `0 0 ${RIDGE_WIDTH} ${RIDGE_HEIGHT}`;
 
 function ledgeStyle(x: number): CSSProperties {
   return {
@@ -20,15 +11,7 @@ function ledgeStyle(x: number): CSSProperties {
   };
 }
 
-function Line(props: { className: string }): ReactElement {
-  return (
-    <svg className={props.className} viewBox={VIEW} preserveAspectRatio="none" aria-hidden="true">
-      <path d={RIDGE_LINE} vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
-/* the progress bar: one ledge per step, the summit last */
+/* the progress bar: light follows the climb to the summit */
 export function OnboardingRidge(props: { steps: readonly Step[]; step: Step }): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   const ledges = ledgesFor(props.steps);
@@ -45,17 +28,9 @@ export function OnboardingRidge(props: { steps: readonly Step[]; step: Step }): 
       aria-label={`Step ${index + 1} of ${props.steps.length}`}
       data-summit={props.step === "done" || undefined}
     >
-      <span className="setup-dawn" />
-      <svg
-        className="setup-ridge-land"
-        viewBox={VIEW}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d={RIDGE_LAND} />
-      </svg>
-      <Line className="setup-ridge-line" />
-      <Line className="setup-ridge-trail" />
+      <span className="setup-sky" />
+      <span className="setup-art" />
+      <span className="setup-art setup-art-lit" />
       {ledges.map((x, ledge) => (
         <span
           key={x}

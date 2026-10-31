@@ -1,46 +1,22 @@
+import { RIDGE_CREST, RIDGE_SUMMIT_X } from "./onboarding-ridge-crest.ts";
 import type { Step } from "./onboarding-steps.ts";
 
-export const RIDGE_WIDTH = 1440;
-export const RIDGE_HEIGHT = 200;
+export const RIDGE_WIDTH = 2400;
+export const RIDGE_HEIGHT = 800;
 
-type Point = readonly [x: number, y: number];
+const CREST_STEP = RIDGE_WIDTH / (RIDGE_CREST.length - 1);
 
-const RIDGE: readonly Point[] = [
-  [0, 178],
-  [96, 166],
-  [210, 184],
-  [318, 130],
-  [420, 150],
-  [530, 92],
-  [640, 116],
-  [752, 62],
-  [860, 92],
-  [1004, 44],
-  [1086, 72],
-  [1180, 14],
-  [1288, 82],
-  [1362, 66],
-  [1440, 122],
-];
+/* where a climber rests; the last is the summit */
+const LEDGES = [220, 820, 1320, 1660, RIDGE_SUMMIT_X];
 
-/* the dips a climber rests in; the last is the summit */
-const LEDGES = [210, 420, 640, 860, 1180];
-
-export const RIDGE_LINE = `M${RIDGE.map(([x, y]) => `${x} ${y}`).join("L")}`;
-export const RIDGE_LAND = `${RIDGE_LINE}V${RIDGE_HEIGHT}H0Z`;
-
-/* height of the ridge at x */
+/* height of the crest at x */
 export function ridgeY(x: number): number {
-  const right = RIDGE.findIndex((point) => point[0] >= x);
+  const at = Math.min(RIDGE_CREST.length - 1.001, Math.max(0, x / CREST_STEP));
+  const left = Math.floor(at);
+  const a = RIDGE_CREST[left] ?? 0;
+  const b = RIDGE_CREST[left + 1] ?? a;
 
-  if (right <= 0) {
-    return RIDGE[0]?.[1] ?? 0;
-  }
-
-  const [x0, y0] = RIDGE[right - 1] ?? [0, 0];
-  const [x1, y1] = RIDGE[right] ?? [0, 0];
-
-  return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  return a + (b - a) * (at - left);
 }
 
 /* a shorter setup still starts low and ends on top */
