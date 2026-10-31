@@ -10,7 +10,6 @@ import "../../styles/agents.css";
 import "../../styles/usage-summary.css";
 import "./agents-section.css";
 
-/* the agent CLIs on one server: status, sign in, update, install */
 export function AgentsSection(props: { scope: SettingsScope }): ReactElement {
   const { sessions } = useEnvironments();
   const [picked, setPicked] = useState<string | null>(null);

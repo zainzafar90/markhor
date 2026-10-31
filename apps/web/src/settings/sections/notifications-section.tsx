@@ -8,7 +8,6 @@ import { SettingsSwitch } from "../page/settings-switch.tsx";
 function DesktopRow(): ReactElement {
   const { state, change } = useNotifySetting();
 
-  /* the desktop app shows its own; nothing to switch */
   if (state === "native") {
     return <SettingsRow title="Desktop notifications" note={NOTIFY_NOTE.native} />;
   }

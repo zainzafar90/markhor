@@ -14,7 +14,7 @@ export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/* empty or unknown: none chosen, a phone shows the list */
+/* empty or unknown: none chosen; phone lists */
 export function parseSection(value: string): SettingsSectionId | null {
   return SETTINGS_SECTIONS.find((section) => section.id === value)?.id ?? null;
 }

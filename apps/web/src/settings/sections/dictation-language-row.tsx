@@ -8,7 +8,7 @@ const SYSTEM = "";
 
 let listing: Promise<string[]> | null = null;
 
-/* one listing for every mount; a failure may retry */
+/* one listing shared by mounts; failures retry */
 function listLanguages(shell: ShellDictation): Promise<string[]> {
   listing ??= shell.languages().catch((error: unknown) => {
     listing = null;
@@ -18,7 +18,7 @@ function listLanguages(shell: ShellDictation): Promise<string[]> {
   return listing;
 }
 
-/* only languages this Mac can recognise on the device */
+/* only on-device recognisable languages */
 export function LanguageRow(props: {
   value: string | null;
   onChange(language: string | null): void;
@@ -31,7 +31,7 @@ export function LanguageRow(props: {
     return null;
   }
 
-  /* listing makes recognizers, so wait for the first look */
+  /* listing creates recognizers; wait for first look */
   const load = (): void => {
     if (languages !== null) {
       return;

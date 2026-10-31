@@ -3,7 +3,6 @@ import { useId, type ReactElement, type ReactNode } from "react";
 import "./settings-row.css";
 import "./settings-controls.css";
 
-/* a titled run of rows; one hairline between them */
 export function SettingsGroup(props: {
   title?: string;
   note?: string;
@@ -28,7 +27,7 @@ export function SettingsGroup(props: {
 export function SettingsRow(props: {
   title: string;
   note?: ReactNode;
-  /* ties the title to a field inside the control */
+  /* ties title to a field inside the control */
   htmlFor?: string;
   stacked?: boolean;
   children?: ReactNode;

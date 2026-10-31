@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import "./settings-controls.css";
 
-/* the app's own switch; a button, so no OS-blue box */
+/* a button, so no OS-blue box */
 export function SettingsSwitch(props: {
   label: string;
   checked: boolean;

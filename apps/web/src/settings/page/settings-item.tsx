@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from "react";
 
 import "./settings-item.css";
 
-/* a list entry: main text left, actions on hover, forms below */
 export function SettingsItem(props: {
   main: ReactNode;
   actions?: ReactNode;

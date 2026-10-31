@@ -2,7 +2,7 @@ import type { StorageLike } from "../send/send-record.ts";
 
 export type SettingStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/* null when storage is blocked; the whole surface, for stores that list keys */
+/* null when storage is blocked */
 export function deviceStorageLike(): StorageLike | null {
   try {
     return window.localStorage;

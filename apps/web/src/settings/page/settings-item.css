@@ -58,7 +58,7 @@
   gap: var(--space-1);
 }
 
-/* quiet until the row is hovered or holds focus; touch always shows */
+/* touch always shows; else hover or focus */
 .settings-hover {
   opacity: 0;
   transition: opacity var(--motion-quick) var(--ease-standard);

@@ -14,7 +14,7 @@
   font-size: var(--settings-note-size);
 }
 
-/* the shared script editor, without its dialog box look */
+/* script editor without its dialog look */
 .settings-script {
   padding: var(--space-3) 0;
   border-bottom: var(--hairline) solid var(--border);

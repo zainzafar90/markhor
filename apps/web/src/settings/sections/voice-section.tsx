@@ -19,7 +19,7 @@ import { BrowserSpeechRow, DictationRows } from "./dictation-rows.tsx";
 
 const PAUSES = SILENCE_CHOICES.map((ms) => ({ value: String(ms), label: `${ms / 1000} s` }));
 
-/* a phone has no recogniser of its own, so it opts in here */
+/* phones have no recogniser, so they opt in */
 function PhoneSpeechRow(): ReactElement | null {
   const { settings } = useDictationSettings();
   const [failed, setFailed] = useState(false);

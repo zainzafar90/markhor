@@ -15,7 +15,6 @@ import { SettingsGroup, SettingsProblem } from "../page/settings-row.tsx";
 import type { SettingsScope } from "../page/settings-scope.ts";
 import "./servers-section.css";
 
-/* today's Connections page: servers first, then who is paired to this one */
 export function ServersSection(props: { scope: SettingsScope }): ReactElement {
   const environments = useEnvironments();
   const current = useAppSession();

@@ -2,7 +2,7 @@ import { useState, type ReactElement } from "react";
 
 import "./settings-controls.css";
 
-/* saves on blur or Enter, only when the text changed */
+/* saves on blur or Enter, only if changed */
 export function SettingsTextField(props: {
   label: string;
   value: string;
@@ -17,7 +17,7 @@ export function SettingsTextField(props: {
   const [text, setText] = useState(value);
   const [seen, setSeen] = useState(value);
 
-  /* a saved change puts the field back in step */
+  /* saved changes resync the field */
   if (seen !== value) {
     setSeen(value);
     setText(value);

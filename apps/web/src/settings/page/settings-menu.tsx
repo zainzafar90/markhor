@@ -3,7 +3,6 @@ import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import { DotsIcon } from "../../art/icon.tsx";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 
-/* a button that opens the app's menu; the label is a word or the dots */
 export function SettingsMenu(props: {
   label: string;
   items: readonly MenuItem[];

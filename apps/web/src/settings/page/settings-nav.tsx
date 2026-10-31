@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { BackIcon, CaretIcon } from "../../art/icon.tsx";
 import { SETTINGS_SECTIONS, type SettingsSectionId } from "./settings-sections.ts";
 
-/* a list down the left; on a phone it is the first screen */
+/* on a phone it is the first screen */
 export function SettingsNav(props: {
   current: SettingsSectionId | null;
   onPick(id: SettingsSectionId): void;

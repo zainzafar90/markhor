@@ -28,7 +28,7 @@ function CopyEditor(props: {
   const [text, setText] = useState(saved.join("\n"));
   const [problem, setProblem] = useState<string | null>(null);
 
-  /* saves when you leave the box, and only if the list changed */
+  /* saves on blur, only if list changed */
   function commit(): void {
     const paths = parseEnvList(text);
     const refused = envListProblem(paths);

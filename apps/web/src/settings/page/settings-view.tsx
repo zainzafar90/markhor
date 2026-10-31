@@ -19,7 +19,6 @@ type Props = {
   onClose(): void;
 };
 
-/* replaces the chat area; a phone shows the list, then one page */
 export function SettingsView(props: Props): ReactElement {
   const { section, scope } = props;
   const phone = useDrawerScope() === "phone";

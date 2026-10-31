@@ -10,7 +10,6 @@
   height: 32px;
 }
 
-/* the picker is its own row: label, key, reset, then its note */
 .settings-rows .shortcut-picker {
   min-height: 52px;
   padding: var(--space-2) 0;

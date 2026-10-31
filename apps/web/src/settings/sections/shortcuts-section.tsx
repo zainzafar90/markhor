@@ -10,7 +10,7 @@ import { currentShortcutEnv, useShortcutBindings } from "../../shortcuts/use-sho
 import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-row.tsx";
 import "./shortcuts-section.css";
 
-/* every Markhor key in one list; saved at once, on this device only */
+/* saved at once, on this device only */
 export function ShortcutsSection(): ReactElement {
   const searchId = useId();
   const { bindings, problems } = useShortcutBindings();
@@ -19,7 +19,7 @@ export function ShortcutsSection(): ReactElement {
   const groups = groupRows(filterRows(shortcutRows(bindings, env), query));
   const unusable = problems.filter((problem) => !actionById(problem.id));
 
-  /* a phone has no keyboard; an iPad with one still gets the list */
+  /* iPad with a keyboard still gets the list */
   if (isTouchOnly()) {
     return (
       <SettingsGroup>

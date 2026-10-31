@@ -14,7 +14,6 @@ import { SettingsGroup, SettingsProblem, SettingsRow } from "../page/settings-ro
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { LanguageRow } from "./dictation-language-row.tsx";
 
-/* the browser's own recogniser, on a phone or a desktop browser */
 export function BrowserSpeechRow(props: {
   settings: DictationSettings;
   change(patch: Partial<DictationSettings>): void;
@@ -55,7 +54,7 @@ function SpeechNote(props: { desktop: boolean; browser: boolean }): ReactElement
   );
 }
 
-/* per device; a phone uses its keyboard mic instead */
+/* per device; phones use keyboard mic */
 export function DictationRows(): ReactElement | null {
   const { settings, problems } = useDictationSettings();
   const [failed, setFailed] = useState(false);

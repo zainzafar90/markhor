@@ -43,7 +43,7 @@ function PreviousFolders(props: { roots: readonly string[] }): ReactElement | nu
   );
 }
 
-/* every row saves the moment it changes; owners only, and the server checks too */
+/* saves per row; owners only, server checks */
 export function WorktreeGlobalRows(props: {
   session: AppSession;
   settings: WorktreeSettings;
@@ -56,7 +56,7 @@ export function WorktreeGlobalRows(props: {
   const slot = useSaveSlot(settingsSaves, key);
   const draft = withChange(withChange(draftOf(settings), slot.inflight ?? {}), slot.queued ?? {});
 
-  /* edits diff against what is already on its way, not the stale server copy */
+  /* diff against in-flight edits, not stale server copy */
   function commit(patch: Partial<SettingsDraft>): void {
     const next = { ...draft, ...patch };
     const refused = draftProblem(next);

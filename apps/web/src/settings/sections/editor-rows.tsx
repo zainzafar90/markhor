@@ -25,7 +25,6 @@ function isChoice(value: string): value is EditorChoice {
   return CHOICES.some((choice) => choice.value === value);
 }
 
-/* the field appears on click; one row per machine */
 function SshHostRow(props: { envKey: string; label: string }): ReactElement {
   const suggested = suggestedSshHost(props.envKey);
   const [host, setHost] = useState(() => readSshHost(deviceStorage(), props.envKey) ?? suggested);

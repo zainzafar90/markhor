@@ -11,7 +11,6 @@ import { WorktreeCopyRow } from "./worktrees-copy-row.tsx";
 import { WorktreeNewChatsRows } from "./worktrees-new-chats.tsx";
 import "./worktrees-section.css";
 
-/* per project: which files a new worktree gets, and what runs when it starts */
 export function WorktreeProjectBlock(props: {
   session: AppSession;
   projectId: string | null;

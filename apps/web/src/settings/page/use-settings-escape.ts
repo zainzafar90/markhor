@@ -10,7 +10,7 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-/* an open menu or dialog takes its own Escape first */
+/* open menu or dialog takes Escape first */
 function overlayOpen(): boolean {
   return document.querySelector("dialog[open], [popover]:popover-open") !== null;
 }

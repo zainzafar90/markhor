@@ -6,7 +6,7 @@ export type SettingsScope = {
   /* the server and project the section opens on */
   envKey: string | null;
   projectId: string | null;
-  /* the open chat, for a terminal sign-in on its own server */
+  /* open chat; terminal sign-in runs on its server */
   chat: { id: string; envKey: string } | null;
   showView(view: MainView): void;
   goTo(section: SettingsSectionId): void;

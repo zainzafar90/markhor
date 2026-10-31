@@ -3,7 +3,7 @@ export type ServerPick<S> =
   | { kind: "unavailable" }
   | { kind: "none" };
 
-/* a named server never falls back to another one */
+/* named server never falls back to another */
 export function pickServer<S extends { key: string }>(
   servers: readonly S[],
   picked: string | null,
@@ -25,7 +25,7 @@ export type ProjectPick<P> =
   | { kind: "unavailable" }
   | { kind: "none" };
 
-/* a named project is looked for page by page, never swapped */
+/* named project searched page by page, never swapped */
 export function pickProject<P extends { project_id: string }>(
   projects: readonly P[],
   more: boolean,
