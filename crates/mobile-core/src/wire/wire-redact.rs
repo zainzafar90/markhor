@@ -1,3 +1,4 @@
+use crate::wire::wire_redact_flags::mask_flags;
 use crate::wire::wire_redact_keyed::mask_keyed;
 
 const HIDDEN: &str = "[hidden]";
@@ -117,7 +118,13 @@ fn mask_prefixed(text: &str) -> String {
 }
 
 pub fn without_secrets(raw: &str) -> String {
-    let steps = [mask_urls, mask_bearer, mask_keyed, mask_prefixed];
+    let steps = [
+        mask_urls,
+        mask_bearer,
+        mask_keyed,
+        mask_flags,
+        mask_prefixed,
+    ];
 
     steps.iter().fold(raw.to_owned(), |text, step| step(&text))
 }

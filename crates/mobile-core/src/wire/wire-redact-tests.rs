@@ -134,3 +134,38 @@ fn a_quoted_secret_with_spaces_is_fully_masked() {
         assert!(shown.contains(tail), "{shown}");
     }
 }
+
+#[test]
+fn a_space_separated_credential_flag_is_hidden() {
+    hides(
+        "markhor pair --token 3f9a1c7e5b2d4a60",
+        "3f9a1c7e5b2d4a60",
+        Some("markhor pair --token [hidden]"),
+    );
+    hides(
+        "login --password hunter2 now",
+        "hunter2",
+        Some("login --password [hidden] now"),
+    );
+    hides(
+        "login --password \"two words\" now",
+        "two words",
+        Some("login --password [hidden] now"),
+    );
+    hides("login --password 'two words'", "two words", None);
+    hides("login --password \"cut off by a clip", "cut off", None);
+    hides("run --api-key=abc123xyz", "abc123xyz", None);
+}
+
+#[test]
+fn other_flags_stay_readable() {
+    for line in [
+        "run --max-tokens 100 --verbose",
+        "git commit --author zain",
+        "login --password --verbose",
+        "cut a--token value",
+        "login --password",
+    ] {
+        assert_eq!(without_secrets(line), line);
+    }
+}

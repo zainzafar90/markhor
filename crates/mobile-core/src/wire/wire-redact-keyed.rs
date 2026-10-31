@@ -67,7 +67,7 @@ fn is_token_count(key: &str) -> bool {
     counted && words.iter().all(|w| COUNT_WORDS.contains(&w.as_str()))
 }
 
-fn is_credential(key: &str) -> bool {
+pub(crate) fn is_credential(key: &str) -> bool {
     let lower = key.to_lowercase();
     let named =
         SECRET_WORDS.iter().any(|word| lower.contains(word)) || lower.contains("authorization");

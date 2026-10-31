@@ -15,13 +15,15 @@ const KEYS: [&str; 8] = [
 ];
 const MAX_CHARS: usize = 120;
 
+/* masked before cutting: a cut secret stops matching */
 fn clip(text: &str) -> String {
-    let line = text
+    let masked = without_secrets(text);
+    let line = masked
         .lines()
         .find(|line| !line.trim().is_empty())
         .unwrap_or_default();
 
-    without_secrets(&line.trim().chars().take(MAX_CHARS).collect::<String>())
+    line.trim().chars().take(MAX_CHARS).collect()
 }
 
 /* the one thing a tool call is about, for its single line */
@@ -50,6 +52,15 @@ mod tests {
         assert_eq!(line_summary(r#"{"file_path":"/w/a.rs","x":1}"#), "/w/a.rs");
         assert_eq!(line_summary("plain text\nsecond"), "plain text");
         assert_eq!(line_summary(""), "");
+    }
+
+    #[test]
+    fn a_secret_across_the_cut_is_still_hidden() {
+        let pad = "x".repeat(MAX_CHARS - 20);
+        let secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789";
+        let line = line_summary(&format!(r#"{{"command":"{pad} {secret}"}}"#));
+
+        assert!(!line.contains("ghp_abcdefghijklmn"), "{line}");
     }
 
     #[test]

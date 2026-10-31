@@ -12,6 +12,8 @@ pub mod wire_http;
 pub mod wire_http_fetch;
 #[path = "wire-redact.rs"]
 pub mod wire_redact;
+#[path = "wire-redact-flags.rs"]
+pub mod wire_redact_flags;
 #[path = "wire-redact-keyed.rs"]
 pub mod wire_redact_keyed;
 #[path = "wire-request.rs"]
