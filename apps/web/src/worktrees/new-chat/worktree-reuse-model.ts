@@ -16,7 +16,7 @@ function busyReason(worktree: WorktreeStatus, titles: ReadonlyMap<string, string
   return title === undefined ? "In use by an open chat" : `In use by “${title}”`;
 }
 
-/* free ones the server offers, then active folders with an open chat */
+/* server's free ones, then active folders with chats */
 export function reuseRows(
   reusable: readonly ReusableWorktree[],
   worktrees: readonly WorktreeStatus[],

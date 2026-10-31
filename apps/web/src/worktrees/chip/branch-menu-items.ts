@@ -6,7 +6,6 @@ export type BranchMenuInputs = {
   branch: string;
   /* null: the chat works in the project checkout */
   worktree: WorktreeStatus | null;
-  /* a git project the chat could move out of */
   inProject: boolean;
   folderOpenable: boolean;
   onCopy(): void;
@@ -39,7 +38,6 @@ function worktreeItems(inputs: BranchMenuInputs, worktree: WorktreeStatus): Menu
   ];
 }
 
-/* worktree chats rename, move home or remove; local ones move out */
 export function branchMenuItems(inputs: BranchMenuInputs): MenuItem[] {
   const { worktree } = inputs;
   const folder: MenuItem = {

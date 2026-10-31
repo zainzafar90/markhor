@@ -15,7 +15,6 @@ import "../../styles/desktop-header.css";
 import "./worktree-chip.css";
 import { ArrowIcon } from "../../art/arrow-icons.tsx";
 
-/* click for the menu: copy, rename, open folder, move */
 export function BranchChip(props: {
   conversationId: string;
   status: GitStatusReply | null;

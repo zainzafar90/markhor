@@ -49,7 +49,7 @@ export function worktreeCounts(worktree: Pick<WorktreeStatus, "uncommitted" | "u
   return `${uncommitted} · ${unpushed}`;
 }
 
-/* what force removal costs, in the counts the server will check */
+/* counts match what the server will check */
 export function lossSummary(
   worktree: Pick<WorktreeStatus, "worktree_id" | "uncommitted" | "unpushed">,
 ): string {

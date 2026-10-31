@@ -1,6 +1,6 @@
 export type SaveSlot<P> = { inflight: P | null; queued: P | null; error: string | null };
 
-/* resolves to the failure text, or null once saved */
+/* resolves to failure text, or null once saved */
 export type SendSave<P> = (patch: P) => Promise<string | null>;
 
 export type SaveQueue<P> = {
@@ -11,7 +11,7 @@ export type SaveQueue<P> = {
 
 const IDLE = { inflight: null, queued: null, error: null } as const;
 
-/* saves per key run one at a time; slots outlive the screen that made them */
+/* per-key saves run serially; slots outlive screens */
 export function createSaveQueue<P>(merge: (older: P, newer: P) => P): SaveQueue<P> {
   const slots = new Map<string, SaveSlot<P>>();
   const listeners = new Set<() => void>();

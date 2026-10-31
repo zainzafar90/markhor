@@ -16,7 +16,7 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(digits)} ${UNITS[unit]}`;
 }
 
-/* "~" marks a size the five-second cap cut short */
+/* "~" marks a size cut by the cap */
 export function sizeLabel(worktree: Pick<WorktreeStatus, "size_bytes" | "size_approx">): string {
   if (worktree.size_bytes === null) {
     return "size unknown";

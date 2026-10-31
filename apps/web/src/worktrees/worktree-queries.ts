@@ -6,7 +6,7 @@ export function worktreeSettingsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "worktree-settings");
 }
 
-/* cached 30 s; opening the picker refreshes in the background */
+/* cached 30 s; picker open refreshes in background */
 export function basesQuery(session: AppSession, projectId: string) {
   return {
     queryKey: [...familyKey(session.environment.key, "worktree-bases"), projectId],

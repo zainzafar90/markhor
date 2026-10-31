@@ -50,7 +50,7 @@ export function draftProblem(draft: SettingsDraft): string | null {
   return null;
 }
 
-/* only what changed; absent keeps, empty resets, zero turns idle off */
+/* absent keeps, empty resets, zero turns idle off */
 export function settingsChange(
   settings: WorktreeSettings,
   draft: SettingsDraft,
@@ -67,7 +67,7 @@ export function draftChange(before: SettingsDraft, draft: SettingsDraft): SetWor
   };
 }
 
-/* the draft as it will read once a not-yet-confirmed change lands */
+/* draft as it reads once pending change lands */
 export function withChange(draft: SettingsDraft, change: SetWorktreeSettings): SettingsDraft {
   return {
     prefix: change.worktree_branch_prefix ?? draft.prefix,

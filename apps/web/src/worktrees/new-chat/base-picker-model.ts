@@ -6,7 +6,6 @@ export type BaseSection = {
   rows: BaseCandidate[];
 };
 
-/* the current branch; on a detached head, the default branch */
 export function initialBase(list: BaseList): string | null {
   return list.current ?? list.default_branch ?? list.bases[0]?.name ?? null;
 }

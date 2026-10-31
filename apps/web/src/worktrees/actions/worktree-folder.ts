@@ -6,7 +6,7 @@ function folderPart(): ShellFolder | null {
   return shellPart<ShellFolder>("folder", ["reveal"]);
 }
 
-/* only the desktop app can show a folder in the OS */
+/* only the desktop app can show folders */
 export function canOpenFolder(): boolean {
   return folderPart() !== null;
 }

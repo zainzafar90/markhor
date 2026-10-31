@@ -141,7 +141,7 @@ function AskForm(props: {
   );
 }
 
-/* remove asks git first; force is typed, and only after a refusal or on request */
+/* force is typed, only after refusal or request */
 export function RemoveWorktreeDialog(props: {
   session: AppSession;
   worktree: WorktreeStatus;

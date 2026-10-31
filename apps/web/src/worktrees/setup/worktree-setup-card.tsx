@@ -23,7 +23,7 @@ const cancel = (api: MarkhorApi, conversationId: string) => api.cancelWorktreeSe
 
 const rerun = (api: MarkhorApi, conversationId: string) => api.rerunWorktreeSetup(conversationId);
 
-/* one line while running or failed; gone once setup succeeded */
+/* gone once setup succeeded */
 export function WorktreeSetupCard(props: {
   conversationId: string;
   failedRun: ScriptRun | null;

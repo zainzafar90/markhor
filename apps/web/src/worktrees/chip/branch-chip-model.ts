@@ -9,7 +9,7 @@ export type BranchChipParts = {
   pr: number | null;
 };
 
-/* git status wins; the worktree row fills in before it loads */
+/* git status wins; worktree row fills in earlier */
 export function branchChipParts(
   status: GitStatusReply | null,
   worktree: WorktreeStatus | null,
@@ -29,7 +29,6 @@ export function branchChipParts(
   };
 }
 
-/* the spoken form of every part the chip draws */
 export function branchChipLabel(parts: BranchChipParts): string {
   const notes = [
     parts.ahead > 0 ? `${parts.ahead} ahead` : null,

@@ -56,7 +56,7 @@
   color: var(--text-muted);
 }
 
-/* Open chat stays; the rest wait for hover or focus, and always show on touch */
+/* Open chat stays; rest await hover/focus; touch shows */
 .worktree-actions-hover {
   display: inline-flex;
   align-items: center;

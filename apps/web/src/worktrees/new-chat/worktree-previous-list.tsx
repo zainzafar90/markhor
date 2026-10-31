@@ -35,7 +35,7 @@ function ReuseOption(props: {
   );
 }
 
-/* picking one continues in it; picking it again starts fresh */
+/* picking the same one again starts fresh */
 export function PreviousWorktrees(props: {
   rows: readonly ReuseRow[];
   value: string | null;

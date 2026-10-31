@@ -77,7 +77,7 @@ function summary(plan: CleanupPlan, done: boolean): string {
   return done ? `Removed ${count}${size}.` : `This will remove ${count}${size}.`;
 }
 
-/* a dry run first; nothing goes until it is confirmed */
+/* dry run first; nothing goes until confirmed */
 export function CleanupDialog(props: {
   session: AppSession;
   projectId: string | null;

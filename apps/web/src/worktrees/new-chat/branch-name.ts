@@ -54,7 +54,7 @@ export function sanitizeBranchName(raw: string): string {
   return joined.replace(/^[-.]+/, "").replace(/[/.]+$/, "");
 }
 
-/* only the prefix left means: let the server name it */
+/* only the prefix left: server names it */
 export function typedBranch(raw: string, prefix: string): string | null {
   const name = sanitizeBranchName(raw);
 

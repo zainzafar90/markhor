@@ -31,7 +31,7 @@ import {
   type CleanupRequest,
 } from "../contract/git/worktree-cleanup-contract.ts";
 
-/* git runs on the server: wait past its timeouts */
+/* git runs on the server; outwait its timeouts */
 const GIT_MS = 60_000;
 
 export type WorktreeApi = {

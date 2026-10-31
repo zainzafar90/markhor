@@ -12,7 +12,7 @@ function previewText(value: string, prefix: string): string {
   return typed === value ? "Created with this name." : `Created as ${typed}`;
 }
 
-/* starts at the prefix; typing past it names the branch */
+/* starts at the prefix; typing past names branch */
 export function BranchNameField(props: {
   prefix: string;
   value: string;

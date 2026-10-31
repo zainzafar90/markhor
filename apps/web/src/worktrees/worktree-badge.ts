@@ -6,7 +6,7 @@ const DAY_MS = 86_400_000;
 
 export const DEFAULT_IDLE_DAYS = 14;
 
-/* stale: idle and nothing to lose; idle: idle with work */
+/* stale: idle, nothing to lose; idle: has work */
 export function worktreeBadge(
   worktree: Pick<WorktreeStatus, "state" | "uncommitted" | "unpushed" | "created_at">,
   lastActivity: string | null,

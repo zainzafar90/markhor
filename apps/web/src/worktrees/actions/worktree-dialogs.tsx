@@ -75,7 +75,6 @@ function DialogSwitch(props: {
   ) : null;
 }
 
-/* one place for the dialogs the chip, Details and the list open */
 export function WorktreeDialogs(props: Parameters<typeof DialogSwitch>[0]): ReactElement | null {
   if (props.dialog.kind === "none") {
     return null;

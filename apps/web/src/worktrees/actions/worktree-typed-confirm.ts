@@ -1,12 +1,12 @@
 import type { WorktreeStatus } from "../../contract/git/worktree-contract.ts";
 import type { ForceRemove } from "../../contract/git/worktree-edit-contract.ts";
 
-/* exact, case-sensitive: the branch is what is at stake */
+/* exact and case-sensitive */
 export function confirmationMatches(typed: string, branch: string): boolean {
   return typed === branch;
 }
 
-/* null: counts unknown, so what would be lost is unknown */
+/* null counts: unknown, so loss is unknown */
 export function forceRemoveBody(
   worktree: Pick<WorktreeStatus, "branch" | "uncommitted" | "unpushed">,
   typed: string,

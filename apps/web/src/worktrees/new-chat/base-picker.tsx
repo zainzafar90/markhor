@@ -71,7 +71,6 @@ function BaseOptions(props: {
   );
 }
 
-/* a closed row shows the pick; open adds search and the lists */
 export function BasePicker(props: {
   list: BaseList;
   value: string | null;
