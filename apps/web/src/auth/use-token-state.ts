@@ -8,7 +8,7 @@ export type TokenState =
   | { kind: "claiming"; code: string }
   | { kind: "missing"; reason: string | null };
 
-/* a code works once, so dev reruns share it */
+/* codes work once, so dev reruns share it */
 const claims = new Map<string, Promise<ClaimResult>>();
 let linkCode: string | null | undefined;
 

@@ -17,7 +17,6 @@ export function takePairCode(location: Location, history: History): string | nul
   return code;
 }
 
-/* trades a one-use code for this device's own token */
 export async function claimPairing(
   baseUrl: string,
   code: string,
