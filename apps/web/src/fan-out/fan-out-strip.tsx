@@ -1,14 +1,19 @@
 import type { ReactElement } from "react";
 
 import { MAX_GROUP_TARGETS } from "../contract/chat-group-request-contract.ts";
+import { lazyPane } from "../ui/lazy-pane.tsx";
 import { useFanOutContext } from "./fan-out-context.tsx";
 import { targetLabels } from "./fan-out-labels.ts";
-import { FanOutBaseField } from "./fan-out-base.tsx";
 import { FanOutSpendLine } from "./fan-out-spend-line.tsx";
 import { FanOutStatus } from "./fan-out-status.tsx";
 import { FanOutTargetRow } from "./fan-out-target-row.tsx";
 import type { FanOut } from "./use-fan-out.ts";
 import "../styles/fan-out-composer.css";
+
+const FanOutBaseField = lazyPane(
+  () => import("./fan-out-base.tsx"),
+  (module) => module.FanOutBaseField,
+);
 
 function Editor(props: { fanOut: FanOut }): ReactElement | null {
   const { fanOut } = props;

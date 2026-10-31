@@ -43,6 +43,11 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     throw new Error("no message row or bench probe");
   }
 
+  /* a closing menu ignores picks; its row would match */
+  while (document.querySelector(".menu[data-closing]")) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
   row.querySelector<HTMLButtonElement>("[aria-label='More message actions']")?.click();
 
   const wanted = marked ? "Bookmark" : "Remove bookmark";
@@ -53,7 +58,8 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     button =
       [...document.querySelectorAll<HTMLButtonElement>("[role^='menuitem']")].find(
-        (item) => item.textContent?.trim() === wanted,
+        (item) =>
+          item.textContent?.trim() === wanted && item.getAttribute("aria-disabled") !== "true",
       ) ?? null;
   }
 
@@ -79,12 +85,5 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  const ms = (await bench.afterPaint()) - started;
-
-  /* the button ignores taps until its request settles */
-  while (button.hasAttribute("aria-busy")) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-
-  return ms;
+  return (await bench.afterPaint()) - started;
 }
