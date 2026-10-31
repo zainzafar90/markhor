@@ -23,7 +23,7 @@ pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     lstart(info.pbi_start_tvsec).map(Some)
 }
 
-/* off the async workers; a stopped read is an error */
+/* off async workers; a stopped read is error */
 pub async fn read_start_marker_async(pid: u32) -> Result<Option<String>, String> {
     tokio::task::spawn_blocking(move || read_start_marker(pid))
         .await

@@ -26,7 +26,7 @@ use crate::server_app::App;
 
 const DEFAULT_RUNS: u32 = 100;
 
-/* one id per click, kept across its retries; absent: a tab from before this release */
+/* per-click id kept across retries; absent: old tab */
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RunNowBody {

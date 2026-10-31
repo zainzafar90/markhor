@@ -1,6 +1,6 @@
 const MAX_CHARS: usize = 40;
 
-/* the OS hostname, cleaned for display; None when unreadable */
+/* OS hostname cleaned for display; None when unreadable */
 pub fn machine_name() -> Option<String> {
     let mut buffer = [0u8; 256];
     /* SAFETY: the buffer outlives the call */

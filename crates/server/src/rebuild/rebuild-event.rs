@@ -169,7 +169,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)?;
 
-            /* a steer's unknown delivery has no run of its own */
+            /* unknown-delivery steer has no run of its own */
             let Some(run) = row.run_id else {
                 return Ok(());
             };

@@ -24,7 +24,7 @@ use crate::transfer::hub::{cancel_transfer, get_transfer, resolve_transfer, star
 use crate::transfer::preview::preview;
 use crate::transfer::step_error::StepError;
 
-/* a machine's answer, worded for the person who asked */
+/* machine's answer, worded for the asker */
 pub fn api_of(env: EnvironmentId, error: StepError) -> ApiError {
     match error {
         StepError::Refused { code, message } => ApiError::new(Some(env), code, message),

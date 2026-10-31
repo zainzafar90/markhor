@@ -83,7 +83,7 @@ pub async fn list_sessions(app: &App, request: ListRequest) -> Result<SessionLis
     })
 }
 
-/* one pass for a whole page, in the order asked */
+/* one pass per page, in the order asked */
 pub fn chats_for(
     conn: &Connection,
     harness: Harness,

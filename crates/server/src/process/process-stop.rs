@@ -13,7 +13,7 @@ pub enum Leftover {
     Reused,
     Terminated,
     Killed,
-    /* members live after the leader is gone or SIGKILL: keep ownership */
+    /* members outlive leader or SIGKILL: keep ownership */
     Orphaned,
 }
 
@@ -65,7 +65,7 @@ fn stop_owned(
         match leader()? {
             Leader::Ours => {}
             Leader::Other => return Ok(Leftover::Terminated),
-            /* members may outlive the leader: the group id stays theirs */
+            /* members may outlive leader: group id stays theirs */
             Leader::Gone if !group_alive(pgid)? => return Ok(Leftover::Terminated),
             Leader::Gone => {}
         }

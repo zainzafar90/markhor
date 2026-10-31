@@ -15,7 +15,7 @@ use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::server_app::App;
 
-/* the device that claims it is never an owner */
+/* claiming device is never an owner */
 pub async fn post_pairing_link(
     State(app): State<Arc<App>>,
     Extension(asker): Extension<DeviceOwner>,

@@ -10,10 +10,9 @@ use markhor_contract::session_store::{SessionError, SessionStore};
 use crate::adapter_select::Adapters;
 use crate::op_error::OpError;
 
-/* local disk; a stuck mount must not hang the request */
+/* stuck mount must not hang the request */
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
 
-/* the real folder first, then the project's own path */
 pub fn project_folders(path: &str) -> Vec<PathBuf> {
     let stored = PathBuf::from(path);
     let mut folders: Vec<PathBuf> = std::fs::canonicalize(&stored).into_iter().collect();

@@ -23,7 +23,6 @@ impl Forward {
     }
 }
 
-/* rest is the raw path after the peer's /v1/ */
 pub fn forward_rule(rest: &str) -> Option<Forward> {
     let segments: Vec<&str> = rest.split('/').collect();
 

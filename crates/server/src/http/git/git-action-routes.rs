@@ -44,7 +44,6 @@ fn chat_id(env: EnvironmentId, text: &str) -> Result<ConversationId, ApiError> {
     Ok(ConversationId(parse_id(env, text)?))
 }
 
-/* one log line per action, then the typed reply or error */
 fn finish<T>(
     env: EnvironmentId,
     id: ConversationId,

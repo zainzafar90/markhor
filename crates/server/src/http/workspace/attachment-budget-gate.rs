@@ -13,7 +13,7 @@ use crate::attachment::budget::UploadBudget;
 use crate::http::error::ApiError;
 
 const RETRY_AFTER_SECS: u64 = 1;
-/* a 4 MiB chunk on a slow link still moves; a silent socket does not */
+/* slow 4 MiB chunks move; silent sockets don't */
 const BODY_IDLE: Duration = Duration::from_secs(30);
 const BODY_TOTAL: Duration = Duration::from_secs(120);
 
@@ -43,7 +43,7 @@ enum Intake {
     Broken,
 }
 
-/* a chunk without a length is held at the most it can be */
+/* chunk without length is held at its maximum */
 pub fn declared_bytes(headers: &HeaderMap) -> u32 {
     let declared = headers
         .get(header::CONTENT_LENGTH)
@@ -89,7 +89,7 @@ fn refused_intake(intake: Intake, bytes: u32) -> Response {
     .into_response()
 }
 
-/* the reservation rides in the request, so the chunk carries it to its write */
+/* reservation rides the request to the chunk's write */
 pub async fn reserve_upload(
     State(gate): State<UploadGate>,
     request: Request,

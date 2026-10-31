@@ -10,7 +10,7 @@ use crate::access::private_file::{lock_private, read_private_json, write_private
 const PEERS_FILE: &str = "peers.json";
 const NAME_MAX: usize = 32;
 
-/* token was minted by the peer for this hub */
+/* peer minted this token for this hub */
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Peer {
@@ -70,7 +70,7 @@ pub fn remove_peer(data_dir: &Path, name: &str) -> Result<bool, String> {
     })
 }
 
-/* lands in a URL path; lowercase letters, digits, dashes */
+/* lands in a URL path: lowercase, digits, dashes */
 pub fn peer_name(text: &str) -> Result<String, String> {
     let allowed = |byte: u8| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-';
     let valid = !text.is_empty()
@@ -98,7 +98,7 @@ pub fn peer_url(text: &str) -> Result<String, String> {
     parse_pair_host(host).map(|host| format!("http://{host}"))
 }
 
-/* the shape `markhor device add` prints; anything else is stray output */
+/* shape `markhor device add` prints; else stray output */
 fn peer_token(text: &str) -> Result<String, String> {
     let token = text.trim();
 

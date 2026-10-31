@@ -5,7 +5,7 @@ use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* unknown steer fences until resolved; +run_id keeps the partial index */
+/* unknown steer fences; +run_id keeps partial index */
 pub const READY: &str = concat!(
     "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id

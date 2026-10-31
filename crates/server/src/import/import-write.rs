@@ -97,7 +97,7 @@ pub fn write_import(
     Ok(())
 }
 
-/* the first send resumes this id, never a new one */
+/* first send resumes this id, never a new */
 pub fn adopt_native_id(
     conn: &Connection,
     conversation_id: ConversationId,

@@ -20,7 +20,7 @@ pub fn owner_only(app: &App, asker: &DeviceOwner, what: &str) -> ApiError {
     )
 }
 
-/* owner first, so a guest never spends the owner's bucket; the write checks again */
+/* owner check first; guests never spend owner's bucket */
 pub fn admit_owner(app: &App, asker: &DeviceOwner, what: &str) -> Result<(), ApiError> {
     if !asker.is_owner {
         return Err(owner_only(app, asker, what));

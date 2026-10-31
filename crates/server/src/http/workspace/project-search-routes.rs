@@ -13,7 +13,7 @@ use crate::project_search::request::SearchParams;
 use crate::project_search::run::search;
 use crate::server_app::App;
 
-/* a read; the client aborting the fetch drops this future and stops the scan */
+/* client abort drops this future, stopping the scan */
 pub async fn get_project_search(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
@@ -40,7 +40,7 @@ pub async fn get_project_search(
     }))
 }
 
-/* a focused chat asks for its folder's index; this never waits for it */
+/* never waits for the index to warm */
 pub async fn post_project_search_warm(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,

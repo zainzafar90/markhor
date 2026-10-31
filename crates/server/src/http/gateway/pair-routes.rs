@@ -14,7 +14,7 @@ use crate::access::rate_limit::Admission;
 use crate::http::error::ApiError;
 use crate::server_app::App;
 
-/* no bearer here: the one-use code is the credential */
+/* no bearer: the one-use code is the credential */
 pub async fn post_pair(
     State(app): State<Arc<App>>,
     headers: HeaderMap,

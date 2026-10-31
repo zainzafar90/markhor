@@ -26,7 +26,7 @@ enum Resolution {
     Replayed(QuestionStatus),
 }
 
-/* commit first; the answer queues in commit order, behind earlier steers */
+/* commit first; answer queues behind earlier steers */
 pub async fn answer_question(
     store: &Store,
     active_runs: &Arc<ActiveRuns>,

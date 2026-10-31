@@ -15,7 +15,7 @@ use crate::http::transfer_step_limits::step_body_limit;
 use crate::server_app::App;
 use markhor_contract::reply::ErrorCode;
 
-/* only a paired device marked as the hub; read live, never from the sign-in */
+/* paired hub only; read live, never from sign-in */
 pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
     let env = app.environment_id();
     let Some(id) = owner.id.as_deref() else {
@@ -45,10 +45,9 @@ pub fn check_hub(app: &App, owner: &DeviceOwner) -> Result<(), ApiError> {
     }
 }
 
-/* the longest a move step may take to send its body */
 const BODY_DEADLINE: Duration = Duration::from_secs(120);
 
-/* runs inside the hub gate: reads the body, then asks again before any work */
+/* reads body, then re-asks before any work */
 pub async fn recheck_hub_after_body(
     State(app): State<Arc<App>>,
     request: Request,

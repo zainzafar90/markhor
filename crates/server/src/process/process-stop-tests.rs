@@ -104,7 +104,7 @@ fn a_stubborn_group_still_ours_is_killed_after_the_grace() {
 
 #[test]
 fn a_child_that_outlives_its_leader_after_term_is_still_ended() {
-    /* the leader quits on TERM; its child and the child's tools ignore it */
+    /* leader quits on TERM; its descendants ignore it */
     let mut leader_process = std::process::Command::new("sh")
         .args([
             "-c",

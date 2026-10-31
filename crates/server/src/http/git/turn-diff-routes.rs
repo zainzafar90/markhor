@@ -16,7 +16,7 @@ use crate::server_app::App;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TurnDiffQuery {
-    /* "end" (default), "now", or a later turn's run id */
+    /* "end" (default), "now", or later run id */
     to: Option<String>,
 }
 
@@ -40,7 +40,7 @@ fn until_of(env: EnvironmentId, to: Option<&str>) -> Result<TurnUntil, ApiError>
     }
 }
 
-/* one row per turn from stored rows; no git runs */
+/* rows only from storage; no git runs */
 pub async fn get_turns(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
@@ -77,7 +77,7 @@ pub async fn get_turn_diff(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
-/* one file of the same scope; the list carries none */
+/* one file of the same scope */
 pub async fn get_turn_patch(
     State(app): State<Arc<App>>,
     Path((conversation_id, run_id)): Path<(String, String)>,

@@ -33,7 +33,7 @@ struct Held {
 
 type Slot = Arc<Mutex<Held>>;
 
-/* one list per ACP agent; the rest per harness */
+/* one list per ACP agent; others per harness */
 type Key = (Harness, Option<String>);
 
 pub type AgentEntry = (Harness, Arc<dyn Adapter>);
@@ -68,7 +68,7 @@ impl ModelCatalog {
         .await
     }
 
-    /* it has to start the agent and open a session */
+    /* starts the agent and opens a session */
     pub async fn acp_agent(&self, id: &str, adapter: Arc<dyn Adapter>, cwd: &Path) -> AgentModels {
         let key = (Harness::Acp, Some(id.to_owned()));
 

@@ -58,7 +58,7 @@ pub fn require_queued(command: &QueuedCommand) -> Result<(), OpError> {
     Ok(())
 }
 
-/* another tab's different text must not read as success */
+/* another tab's different text must not succeed */
 pub fn require_same_text(command: &QueuedCommand, text: &str) -> Result<(), OpError> {
     if command.text != text {
         return Err(OpError::rejected(
@@ -70,7 +70,7 @@ pub fn require_same_text(command: &QueuedCommand, text: &str) -> Result<(), OpEr
     Ok(())
 }
 
-/* the turn sends this text, the block shows it */
+/* the turn sends this text; block shows it */
 pub fn apply_edit(conn: &Connection, command_id: CommandId, text: &str) -> Result<(), OpError> {
     conn.execute(
         "UPDATE command_states SET edited_text = ?2 WHERE command_id = ?1",

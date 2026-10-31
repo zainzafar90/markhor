@@ -150,7 +150,7 @@ async fn get_status(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
-/* the machine that receives the chat answers these; the hub drives them */
+/* target machine answers these; hub drives them */
 pub fn target_router() -> Router<Arc<App>> {
     Router::new()
         .route("/transfers/target-plan", post(post_plan))

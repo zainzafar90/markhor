@@ -78,7 +78,7 @@ pub fn run_peer(command: PeerCommand) -> Result<String, String> {
     }
 }
 
-/* the token is the only line; extra output is not a mint */
+/* token must be the only line */
 fn read_token(file: Option<PathBuf>) -> Result<String, String> {
     let text = match file {
         Some(path) => std::fs::read_to_string(&path)
@@ -105,7 +105,7 @@ fn read_token(file: Option<PathBuf>) -> Result<String, String> {
     }
 }
 
-/* a refused add leaves the minted device live on the other machine */
+/* refused add leaves minted device live remotely */
 fn naming_unused_device(error: String, token: &str) -> String {
     match device_id_of(token) {
         Some(id) => format!(

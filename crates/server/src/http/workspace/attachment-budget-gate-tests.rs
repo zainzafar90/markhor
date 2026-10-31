@@ -16,7 +16,7 @@ async fn ok_length(Extension(_hold): Extension<Reserved>, body: Bytes) -> String
     body.len().to_string()
 }
 
-/* idle and total are short; the budget holds one 100-byte upload */
+/* short timeouts; budget holds one 100-byte upload */
 async fn serve(idle: Duration, total: Duration) -> (std::net::SocketAddr, UploadBudget) {
     let budget = UploadBudget::with_limits(TOTAL, Duration::from_millis(50));
     let gate = UploadGate {

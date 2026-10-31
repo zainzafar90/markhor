@@ -3,7 +3,7 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* OpenCode keeps a stranded steer in its session; the next turn gets a new one */
+/* OpenCode keeps stranded steers; next turn starts new */
 pub fn retire_for_unknown_steer(
     conn: &Connection,
     conversation_id: ConversationId,

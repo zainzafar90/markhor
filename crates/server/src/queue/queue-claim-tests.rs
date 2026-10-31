@@ -118,7 +118,7 @@ async fn a_crash_before_the_session_was_recorded_never_reuses_the_attempted_id()
     let first = queue_and_claim(&store, &adapters, chat).await;
     let attempted = first.native_session_id.clone();
 
-    /* the run died before run.started: no resume_session_id was stored */
+    /* run died before run.started: no resume_session_id stored */
     store
         .write(move |tx| {
             tx.execute(

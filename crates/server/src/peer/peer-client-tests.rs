@@ -8,7 +8,7 @@ use tokio::sync::oneshot;
 
 use super::*;
 
-/* answers once, keeps the connection open, reports when the client closes it */
+/* answers once, holds connection, reports when client closes */
 async fn keep_alive_server() -> (String, oneshot::Receiver<()>) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}/", listener.local_addr().unwrap());

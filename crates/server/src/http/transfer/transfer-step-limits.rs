@@ -1,10 +1,10 @@
 use axum::http::Method;
 use markhor_contract::transfer_steps::{FILE_CHUNK_BYTES, TRANSFER_JSON_BYTES};
 
-/* axum's default for a JSON body; the step routes without their own cap */
+/* axum's JSON default; step routes without own cap */
 const DEFAULT_BODY_BYTES: usize = 2 * 1024 * 1024;
 
-/* None: the route reads no body, so none is collected; mirrors transfer-target-routes.rs */
+/* None: route reads no body; mirrors transfer-target-routes.rs */
 pub fn step_body_limit(method: &Method, path: &str) -> Option<usize> {
     if method == Method::GET || method == Method::HEAD {
         return None;

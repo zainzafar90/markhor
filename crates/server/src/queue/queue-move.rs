@@ -39,7 +39,7 @@ pub fn reordered(
     Some(order)
 }
 
-/* the old slots, handed out in the new order */
+/* old slots, handed out in the new order */
 pub fn planned_moves(places: &[Place], order: &[CommandId]) -> Vec<QueueMove> {
     let mut positions: Vec<u64> = places.iter().map(|place| place.queue_position).collect();
     let mut ordinals: Vec<u64> = places.iter().map(|place| place.ordinal).collect();

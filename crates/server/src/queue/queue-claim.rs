@@ -45,7 +45,7 @@ pub struct Claim {
     pub refusal: Option<&'static str>,
 }
 
-/* step 1: claim; held agents, read with the chat, are skipped */
+/* step 1: claim; held agents are skipped */
 pub fn claim_next(
     conn: &Connection,
     conversation_id: ConversationId,

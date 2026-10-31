@@ -13,7 +13,7 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* the agent writes a moment after Markhor's last event */
+/* agent writes shortly after Markhor's last event */
 const OWN_WRITE_SLACK_MS: u64 = 5_000;
 
 pub struct Activity {

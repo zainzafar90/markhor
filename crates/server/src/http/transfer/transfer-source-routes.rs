@@ -147,7 +147,7 @@ async fn post_finish(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
-/* the machine that holds the chat answers these; the hub drives them */
+/* source machine answers these; hub drives them */
 pub fn source_router() -> Router<Arc<App>> {
     Router::new()
         .route("/transfers/{id}/source/{chat}/plan", post(post_plan))

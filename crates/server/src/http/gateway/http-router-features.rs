@@ -26,7 +26,6 @@ use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::worktree_router::worktree_router;
 use crate::server_app::App;
 
-/* a new feature lane adds one merge line here */
 pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
     Router::new()
         .merge(git_router())

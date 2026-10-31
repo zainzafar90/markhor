@@ -73,7 +73,7 @@ pub async fn get_project_scripts(
     scripts_reply(&app, project_id, result)
 }
 
-/* scripts run as the server user, so only an owner may change them */
+/* scripts run as server user; only owners change */
 pub async fn post_project_scripts(
     State(app): State<Arc<App>>,
     Extension(asker): Extension<DeviceOwner>,

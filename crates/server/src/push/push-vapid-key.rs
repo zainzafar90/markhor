@@ -66,7 +66,7 @@ pub fn load_or_create_vapid_key(data_dir: &Path) -> Result<LoadedKey, String> {
     })
 }
 
-/* temp then rename: a crash never leaves a partial key that blocks boot */
+/* temp then rename: crash never leaves partial key */
 fn write_new_key(path: &Path, encoded: &str) -> Result<(), String> {
     let temp = path.with_extension("tmp");
     let mut file = OpenOptions::new()

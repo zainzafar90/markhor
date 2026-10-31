@@ -79,7 +79,7 @@ pub fn clear_process(conn: &Connection, run_id: RunId) -> Result<(), OpError> {
     Ok(())
 }
 
-/* settled runs too: a row outlives its run until the group is gone */
+/* includes settled runs; row outlives its run */
 pub fn recorded_processes(conn: &Connection) -> Result<Vec<OwnedProcess>, OpError> {
     let mut statement = conn
         .prepare("SELECT run_id, process_group, start_marker FROM run_processes ORDER BY run_id")?;

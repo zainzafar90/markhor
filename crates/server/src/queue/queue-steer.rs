@@ -141,7 +141,7 @@ fn already_steering(
     Ok(steer_run == Some(expected))
 }
 
-/* the same rules as a steer sent from the composer */
+/* same rules as a composer-sent steer */
 fn validate_row(
     conn: &Connection,
     adapters: &Adapters,

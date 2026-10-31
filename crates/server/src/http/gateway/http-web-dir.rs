@@ -3,7 +3,7 @@ use std::path::Path;
 use axum::Router;
 use tower_http::services::{ServeDir, ServeFile};
 
-/* the built web app, with index.html for unknown paths */
+/* built web app; unknown paths get index.html */
 pub fn serve_web_dir(router: Router, web_dir: Option<&Path>) -> Router {
     match web_dir {
         Some(dir) => {

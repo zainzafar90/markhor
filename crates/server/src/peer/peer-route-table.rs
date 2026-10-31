@@ -1,4 +1,4 @@
-/* reachable through the hub; browse and add-from-disk stay local */
+/* hub-reachable; browse and add-from-disk stay local */
 pub const FORWARDED: &[&str] = &[
     "environment",
     "conversations",
@@ -23,7 +23,7 @@ pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
 /* shells and previews stay off the hub */
 pub const SHELL_SEGMENTS: &[&str] = &["terminals", "preview"];
 
-/* the hub drives a move's steps itself; a browser must not reach them */
+/* hub drives move steps; browsers cannot reach */
 pub fn is_transfer_step(segments: &[&str]) -> bool {
     matches!(
         segments,

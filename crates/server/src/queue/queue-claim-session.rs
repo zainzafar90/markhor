@@ -7,7 +7,7 @@ use crate::op_error::OpError;
 
 pub const UNBOUNDED_FORK: &str = "This fork has no recorded start point and would copy later messages. Fork again from the message you want.";
 
-/* a stored cut decides the session: a fresh start, or a fork of the old one */
+/* stored cut picks fresh start or fork */
 pub fn session_for(
     generated: String,
     reported: Option<String>,
@@ -32,7 +32,7 @@ pub fn session_for(
     })
 }
 
-/* an id a dispatch already tried but never recorded may be taken; mint another */
+/* dispatch-tried unrecorded id may be taken; mint another */
 pub fn unspent_id(
     conn: &Connection,
     conversation_id: ConversationId,
