@@ -62,7 +62,7 @@ export function matchesTheme(theme: Theme, query: string): boolean {
   );
 }
 
-/* the query narrows both lists; empty shows every theme */
+/* query narrows both lists */
 export function ThemeList(props: { state: ThemeState; query: string }): ReactElement {
   const { choice, custom } = props.state;
   const named = useNamedThemes();

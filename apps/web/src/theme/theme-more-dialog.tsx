@@ -5,14 +5,14 @@ import { ThemeList } from "./theme-list.tsx";
 import "../settings/page/settings-controls.css";
 import { useThemeState } from "./use-theme-choice.ts";
 
-/* picks apply at once; Close keeps the one you are on */
+/* picks apply at once; Close keeps current */
 export function ThemeMoreDialog(props: { onClose(): void }): ReactElement {
   const searchId = useId();
   const state = useThemeState();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
 
-  /* the dialog opens after this mounts, so focus waits a frame */
+  /* dialog opens after mount; focus waits a frame */
   useEffect(() => {
     const frame = requestAnimationFrame(() => search.current?.focus());
 

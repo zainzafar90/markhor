@@ -86,7 +86,7 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
       return;
     }
 
-    /* the saved theme may be in the extra chunk */
+    /* saved theme may be in the extra chunk */
     loadMoreThemes()
       .catch((error: unknown) => console.warn("theme: extra palettes failed to load", error))
       .then(() => apply(current().choice));
