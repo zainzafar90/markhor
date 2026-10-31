@@ -4,14 +4,13 @@
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
 # busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
-# pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
+# pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py. Event stream: fake_stream.py.
 import base64
 import json
 import os
 import signal as sig
 import subprocess
 import sys
-import threading
 import time
 from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
@@ -21,6 +20,7 @@ from fake_asks import answer_ask, held, hold, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler, fork_session, interrupt_reply, prompt_reply  # noqa: E402
 from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
+from fake_stream import drop, emit, lock, stall, subscribers  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -55,21 +55,8 @@ if conf.get("grandchild"):
 scenario = json.load(open(conf["scenario"]))
 expected = "Basic " + base64.b64encode(f"opencode:{password}".encode()).decode()
 port = int(sys.argv[sys.argv.index("--port") + 1])
-lock = threading.Lock()
-subscribers = []
 sessions = {}
 prompted = {}
-
-
-def emit(kind, data):
-    if kind == "permission.asked":
-        hold("permission", data)
-    elif kind == "form.created":
-        hold("form", data["form"])
-    frame = json.dumps({"id": f"evt_{time.time_ns()}", "type": kind, "data": data})
-    with lock:
-        for subscriber in subscribers:
-            subscriber.put(f"data: {frame}\n\n")
 
 
 def busy(spec):
@@ -80,21 +67,6 @@ def busy(spec):
     for event in conf.get("busy_events", []):
         emit(event["type"], event["data"])
     return {spec["session"]: {"type": "busy"}}
-
-
-def drop():
-    with lock:
-        for subscriber in subscribers:
-            subscriber.put(None)
-        subscribers.clear()
-
-
-def stall():
-    # the stream stays open but carries nothing, not even heartbeats
-    with lock:
-        for subscriber in subscribers:
-            subscriber.put(False)
-        subscribers.clear()
 
 
 def run(session):
