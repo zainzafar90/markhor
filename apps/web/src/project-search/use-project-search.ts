@@ -11,7 +11,7 @@ export type ProjectSearch = {
   retry(): void;
 };
 
-/* one live search per open panel; closing aborts it and keeps the query */
+/* closing aborts the search, keeps the query */
 export function useProjectSearch(envKey: string, conversationId: string): ProjectSearch {
   const session = useAppSession();
   const key = savedKey(envKey, conversationId);
@@ -25,7 +25,7 @@ export function useProjectSearch(envKey: string, conversationId: string): Projec
     [session, conversationId, key],
   );
 
-  /* work starts on subscribe and stops on unsubscribe, so StrictMode is safe */
+  /* start on subscribe, stop on unsubscribe: StrictMode-safe */
   const subscribe = useCallback(
     (listener: () => void) => {
       const stopView = store.subscribe(listener);

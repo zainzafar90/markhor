@@ -23,7 +23,7 @@ export type SearchStatus =
   | { kind: "rejected"; message: string }
   | { kind: "offline"; message: string };
 
-/* results: the last answer, kept while the next search runs */
+/* results: last answer, kept during next search */
 export type SearchView = {
   input: SearchInput;
   status: SearchStatus;
@@ -43,9 +43,8 @@ export type ProjectSearchStore = {
   view(): SearchView;
   subscribe(listener: () => void): () => void;
   setInput(input: SearchInput): void;
-  /* sends a restored query; safe to call again after stop */
+  /* safe to call again after stop */
   start(): void;
-  /* sends the same query again, after an offline answer */
   retry(): void;
   /* aborts what is in flight; the view stays */
   stop(): void;
@@ -83,9 +82,8 @@ export function createProjectSearchStore(
   let controller: AbortController | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let slowTimer: ReturnType<typeof setTimeout> | undefined;
-  /* the key waiting to be sent or in flight */
   let pendingKey: string | null = null;
-  /* the last answer or refusal, kept so typing back restores it */
+  /* kept so typing back restores it */
   let settled: { key: string; status: SearchStatus } | null = null;
 
   function publish(next: Partial<SearchView>): void {

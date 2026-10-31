@@ -8,7 +8,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/* null: nothing to mark, or a pattern JavaScript cannot read */
+/* null: nothing to mark, or unreadable pattern */
 function matcher(query: ParsedQuery): RegExp | null {
   if (query.text === "") {
     return null;
@@ -35,7 +35,7 @@ function matcherFor(query: ParsedQuery): RegExp | null {
   return compiled.get(query) ?? null;
 }
 
-/* the server sends text only, so ranges come from the line itself */
+/* server sends text only; ranges come from line */
 export function splitMatches(line: string, query: ParsedQuery): Span[] {
   const pattern = matcherFor(query);
 

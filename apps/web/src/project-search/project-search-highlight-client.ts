@@ -14,7 +14,7 @@ export type HighlightHandlers = {
 export type HighlightLink = { send(request: HighlightRequest): void; terminate(): void };
 
 export type HighlightClient = {
-  /* null: no marks; the pattern hung, or no worker */
+  /* null: no marks; pattern hung or no worker */
   spans(text: string, query: ParsedQuery): Promise<Span[] | null>;
 };
 
@@ -29,7 +29,7 @@ function keyOf(query: ParsedQuery): string {
   return JSON.stringify([query.regex, query.caseSensitive, query.wholeWord, query.text]);
 }
 
-/* a user regex can backtrack forever; only a worker can be stopped */
+/* user regex can backtrack forever; workers can stop */
 export function createHighlightClient(options: {
   spawn(handlers: HighlightHandlers): HighlightLink;
   timeoutMs: number;
@@ -50,7 +50,7 @@ export function createHighlightClient(options: {
         return;
       }
 
-      /* queued requests did nothing wrong; they restart on a new worker */
+      /* queued requests restart on a new worker */
       const [running, ...queued] = lost;
 
       if (running !== undefined) {

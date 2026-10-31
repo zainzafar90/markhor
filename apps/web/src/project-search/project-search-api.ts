@@ -14,7 +14,7 @@ export type ProjectSearchApi = {
     query: ParsedQuery,
     signal?: AbortSignal,
   ): Promise<ApiResult<ProjectSearchResults>>;
-  /* starts the folder's search index; the reply never waits for it */
+  /* index builds in background; reply never waits */
   warmProjectSearch(conversationId: string): Promise<ApiResult<ProjectSearchWarm>>;
 };
 

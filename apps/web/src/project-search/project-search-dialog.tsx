@@ -130,7 +130,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
       className="palette project-search"
       aria-label="Search the project"
       onClose={(event) => {
-        /* swapping to the file viewer closes this one; that is not a dismiss */
+        /* viewer swap closes this; not a dismiss */
         if (!unmounting.current && !event.currentTarget.open) {
           props.onClose();
         }

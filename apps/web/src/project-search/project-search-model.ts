@@ -4,10 +4,10 @@ import type { SearchView } from "./project-search-store.ts";
 
 export type FlatHit = { key: string; path: string; line: number; text: string };
 
-/* error: a refusal the user can fix by editing the query */
+/* error: refusal fixable by editing the query */
 export type Note = { text: string; retry: boolean; error: boolean };
 
-/* the arrow keys walk this list; file headings are not in it */
+/* arrow keys walk this list; headings excluded */
 export function flatHits(results: ProjectSearchResults | null): FlatHit[] {
   return (results?.files ?? []).flatMap((file) =>
     file.hits.map((hit) => ({
@@ -19,20 +19,18 @@ export function flatHits(results: ProjectSearchResults | null): FlatHit[] {
   );
 }
 
-/* code ticks keep the composer from reading the colon as markup */
+/* code ticks stop the colon reading as markup */
 export function insertSnippet(hit: FlatHit): string {
   return `\`${refLabel({ path: hit.path, line: hit.line, endLine: null, column: null })}\``;
 }
 
-/* "markhor on vps": the folder and the machine that answered */
 export function folderLabel(root: string, machine: string): string {
   const name = root.split("/").filter(Boolean).at(-1) ?? "/";
 
   return `${name} on ${machine}`;
 }
 
-/* atLeast: a file hit its per-file count, so the total is a floor */
-/* a quiet hint while the folder is still being indexed */
+/* atLeast: per-file cap hit; total is a floor */
 export function whereLabel(results: ProjectSearchResults | null, machine: string): string {
   if (results === null) {
     return machine;

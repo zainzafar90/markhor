@@ -5,11 +5,10 @@ import { insertSnippet, type FlatHit } from "./project-search-model.ts";
 export type OpenContext = {
   openFile(path: string, line: number): void;
   insert(snippet: string): void;
-  /* a message to show, or null once the editor was asked to open */
+  /* message to show; null once editor was asked */
   openInEditor(ref: FileRef): Promise<string | null>;
 };
 
-/* a message to show under the list, or null */
 export async function runOpen(
   how: OpenHow,
   hit: FlatHit,

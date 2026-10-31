@@ -6,7 +6,7 @@ import type { ParsedQuery } from "./project-search-queries.ts";
 
 type Done = { text: string; query: ParsedQuery; spans: Span[] };
 
-/* plain text and literals are linear; a regex runs in the worker */
+/* regex runs in worker; literals are linear */
 export function useSearchSpans(text: string, query: ParsedQuery): Span[] {
   const [done, setDone] = useState<Done | null>(null);
 

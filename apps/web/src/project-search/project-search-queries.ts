@@ -4,7 +4,7 @@ const SETTLE_MS = 150;
 const SHORT_SETTLE_MS = 300;
 const SHORT_QUERY_CHARS = 2;
 
-/* raw: the line as typed, including a leading in: filter */
+/* raw: line as typed, including in: filter */
 export type SearchInput = {
   raw: string;
   caseSensitive: boolean;
@@ -29,7 +29,7 @@ export const EMPTY_INPUT: SearchInput = {
 
 const IN_FILTER = /^\s*in:\s*(\S+)(?:\s+([\s\S]*))?$/;
 
-/* only a leading in:path token filters; anywhere else it is text */
+/* only a leading in:path filters; else text */
 export function parseInput(input: SearchInput): ParsedQuery {
   const { raw, ...options } = input;
   const filter = IN_FILTER.exec(raw);
@@ -58,7 +58,7 @@ export function isSearchable(query: ParsedQuery): boolean {
   return query.text.trim() !== "" && queryProblem(query) === null;
 }
 
-/* short queries match almost everything, so they wait longer */
+/* short queries match nearly everything; wait longer */
 export function settleMs(text: string): number {
   return [...text.trim()].length <= SHORT_QUERY_CHARS ? SHORT_SETTLE_MS : SETTLE_MS;
 }

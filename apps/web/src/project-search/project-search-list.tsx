@@ -75,7 +75,6 @@ const Row = memo(function Row(props: RowProps): ReactElement {
   );
 });
 
-/* index of each file's first hit in the flat list */
 function fileStarts(results: ProjectSearchResults): number[] {
   let total = 0;
 
@@ -93,7 +92,7 @@ export function ProjectSearchList(props: ProjectSearchListProps): ReactElement {
   const query = useMemo(() => parseInput(props.input), [props.input]);
   const latest = useRef(props);
 
-  /* rows keep stable handlers that call the newest ones */
+  /* stable row handlers call the newest ones */
   useEffect(() => {
     latest.current = props;
   });

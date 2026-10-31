@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { ParsedQuery } from "./project-search-queries.ts";
 import { useSearchSpans } from "./use-project-search-spans.ts";
 
-/* the query that found the line marks it, not the one being typed */
+/* the query that found it marks the line */
 export function ProjectSearchLine(props: { text: string; query: ParsedQuery }): ReactElement {
   return (
     <>
