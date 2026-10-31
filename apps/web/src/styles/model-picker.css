@@ -61,6 +61,7 @@
 
 @media (max-width: 640px) {
   .model-picker-trigger {
+    flex: none;
     max-width: 150px;
     padding: 0 4px;
   }

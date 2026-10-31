@@ -60,8 +60,8 @@ export function DeviceRow(props: {
           <span className="settings-item-title">
             {device.name}
             <span className="badge">{kindLabel(device.kind)}</span>
-            {device.owner && <span className="badge badge-blue">Owner</span>}
-            {device.current && <span className="badge badge-green">This device</span>}
+            {device.owner && <span className="badge">Owner</span>}
+            {device.current && <span className="badge">This device</span>}
           </span>
           <p className="settings-item-meta">
             {lastSeenText(device.last_seen_unix, props.nowSecs)} ·{" "}

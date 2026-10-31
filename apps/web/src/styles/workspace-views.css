@@ -95,6 +95,15 @@ a.button {
 .archived-title {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .archived-item .env-tag {
+    display: none;
+  }
 }
 
 .archived-item .form-error {

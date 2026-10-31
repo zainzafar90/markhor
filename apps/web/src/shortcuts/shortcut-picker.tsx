@@ -49,11 +49,7 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
       <span id={labelId} className="shortcut-label">
         {action.label}
         {action.hold && <span className="shortcut-tag">Hold</span>}
-        {isAppOnly(combo, env) && (
-          <span className="shortcut-tag" title={BROWSER_NOTE}>
-            app only
-          </span>
-        )}
+        {isAppOnly(combo, env) && <span className="visually-hidden">, {BROWSER_NOTE}</span>}
       </span>
       <button
         type="button"

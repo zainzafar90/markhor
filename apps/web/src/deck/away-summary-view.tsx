@@ -57,7 +57,7 @@ export function AwaySummaryView(props: {
             {summaryLine(entries)}.
           </p>
         ) : (
-          <p className="view-note">Nothing changed while you were away.</p>
+          <p className="view-note">All quiet. Nothing changed while you were away.</p>
         )}
         <AwaySummaryList items={items} now={now} onOpen={props.onOpen} />
         <div className="away-view-foot">

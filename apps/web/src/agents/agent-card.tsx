@@ -64,7 +64,10 @@ export function AgentCard(props: {
         <span className={`status-chip agents-chip agents-chip-${status.tone}`}>{status.label}</span>
       </div>
       {view.fix !== null && <p className="agents-fix">{view.fix}</p>}
-      <Facts view={view} />
+      <details className="agents-more">
+        <summary>Details</summary>
+        <Facts view={view} />
+      </details>
       {view.install_command !== null && (
         <p className="agents-install">
           Install: <code>{view.install_command}</code>

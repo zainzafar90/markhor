@@ -17,10 +17,9 @@ const TAB_LABEL: Record<Tab, string> = { create: "Create", open: "Open folder", 
 
 function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }): ReactElement {
   const [tab, setTab] = useState<Tab>(props.tab);
-  const [more, setMore] = useState(false);
   const { session } = props;
   const { state, submit } = useProjectSubmit(session, props.onClose);
-  const tabs: Tab[] = more ? ["create", "open", "clone"] : ["create", "open"];
+  const tabs: Tab[] = ["create", "open", "clone"];
   const forms = {
     session,
     state,
@@ -36,20 +35,13 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
 
   return (
     <>
-      <div className="tabs">
-        <Segmented<Tab>
-          label="How to add the project"
-          options={tabs.map((each) => ({ value: each, label: TAB_LABEL[each] }))}
-          value={tab}
-          stretch
-          onChange={setTab}
-        />
-        {!more && (
-          <button type="button" className="button quiet" onClick={() => setMore(true)}>
-            More…
-          </button>
-        )}
-      </div>
+      <Segmented<Tab>
+        label="How to add the project"
+        options={tabs.map((each) => ({ value: each, label: TAB_LABEL[each] }))}
+        value={tab}
+        stretch
+        onChange={setTab}
+      />
       <div className="tab-panel">
         {tab === "create" && <CreateProjectForm {...forms} />}
         {tab === "clone" && <CloneProjectForm {...forms} />}

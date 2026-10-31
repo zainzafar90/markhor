@@ -95,7 +95,7 @@ export function ArchivedView(props: {
       <PaneHeader title="Archived chats" onOpenDrawer={props.onOpenDrawer} />
       <div className="view-body">
         <p className="view-note">
-          Archived chats are hidden from the sidebar. Unarchive one to bring it back.
+          Archived chats wait here until you bring them back.
         </p>
         {queries.some((query) => query.isPending) && <p className="view-note">Loading…</p>}
         {failed.length > 0 && (

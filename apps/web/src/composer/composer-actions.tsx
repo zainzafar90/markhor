@@ -105,6 +105,8 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       Queue
     </button>
   );
+  /* while it runs, an empty box needs only Stop */
+  const nothingToSend = props.running && !submit.canSend;
   const sendButton = (
     <button
       type="submit"
@@ -125,8 +127,9 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
       {props.running && (
         <button
           type="button"
-          className={desktop ? "button composer-stop" : "button composer-stop composer-stop-round"}
-          aria-label={desktop ? undefined : "Stop"}
+          className="button composer-stop composer-stop-round"
+          aria-label="Stop"
+          title="Stop (Esc)"
           aria-keyshortcuts={desktop ? "Escape" : undefined}
           onClick={() => {
             haptic("stop");
@@ -134,17 +137,11 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
           }}
         >
           <span className="stop-square" aria-hidden="true" />
-          {desktop && "Stop"}
-          {desktop && (
-            <kbd className="kbd" aria-hidden="true">
-              esc
-            </kbd>
-          )}
         </button>
       )}
       {queueButton}
-      {!steerFirst && desktop && steer}
-      {steerFirst ? steer : sendButton}
+      {!steerFirst && desktop && submit.canSend && steer}
+      {nothingToSend ? null : steerFirst ? steer : sendButton}
       {hiddenReason && (
         <span id={reasonId} className="visually-hidden" data-testid="steer-unavailable">
           {hiddenReason}

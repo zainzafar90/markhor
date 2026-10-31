@@ -44,17 +44,20 @@
 }
 
 .agents-chip-ok {
-  background: var(--tone-green-bg);
+  padding: 0;
+  background: none;
   color: var(--tone-green);
 }
 
 .agents-chip-warn {
-  background: var(--tone-amber-bg);
+  padding: 0;
+  background: none;
   color: var(--tone-amber);
 }
 
 .agents-chip-bad {
-  background: var(--tone-red-bg);
+  padding: 0;
+  background: none;
   color: var(--tone-red);
 }
 
@@ -146,4 +149,15 @@
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.agents-more > summary {
+  width: fit-content;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.agents-more[open] > summary {
+  margin-bottom: var(--space-2);
 }

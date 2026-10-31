@@ -54,7 +54,7 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
         <Segmented
           label="Theme"
           options={BASE_OPTIONS}
-          value={value}
+          value={chosen?.scheme ?? value}
           onChange={(next) => themeStore.choose(parseThemeChoice(next))}
         />
       </SettingsRow>
@@ -111,10 +111,8 @@ export function AppearanceSection(): ReactElement {
 
   return (
     <>
-      <SettingsGroup title="Theme">
+      <SettingsGroup>
         <ThemeRows onDialog={setDialog} />
-      </SettingsGroup>
-      <SettingsGroup title="Shape">
         <RoundnessRow />
       </SettingsGroup>
       <Suspense fallback={null}>

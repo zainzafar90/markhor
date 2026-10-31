@@ -33,7 +33,7 @@ type UserBlock = Extract<Block, { kind: "user_text" }>;
 export const STATUS_TEXT: Record<CommandStatus, string | null> = {
   queued: "Queued",
   dispatching: "Starting",
-  running: "Running",
+  running: null,
   completed: null,
   failed: "Failed",
   interrupted: "Run interrupted",
