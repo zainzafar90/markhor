@@ -48,7 +48,7 @@ pub fn closed_outcome(saw_anything: bool) -> RunOutcome {
     RunOutcome::Unknown { reason }
 }
 
-/* fixed class only: error text can hold anything the agent said */
+/* fixed class only; error text holds agent words */
 pub fn log_run_end(run_id: RunId, outcome: &RunOutcome) {
     match outcome {
         RunOutcome::Ended {

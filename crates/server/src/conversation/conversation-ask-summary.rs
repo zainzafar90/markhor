@@ -1,6 +1,6 @@
 pub const QUESTION_LABEL: &str = "Answer a question";
 
-/* fixed text only; tool input never reaches a summary */
+/* fixed text only; tool input never reaches summary */
 pub fn approval_label(tool_name: &str) -> &'static str {
     match tool_name.to_lowercase().as_str() {
         "bash" | "shell" | "exec" | "execute" | "command" => "Run a command",

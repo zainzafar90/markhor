@@ -108,7 +108,7 @@ async fn drive(
     /* a parked agent would outlive its token */
     request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
 
-    /* the parent's mode is read and the agent started under one gate: lowering waits */
+    /* one gate: mode read, agent start; lowering waits */
     let gate = ctx.mcp.launching().await;
     let breach = match claim_parent {
         Some(parent) => {

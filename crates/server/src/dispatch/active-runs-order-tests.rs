@@ -31,7 +31,7 @@ async fn an_ordinary_decision_queued_before_a_steer_is_handed_over_before_it() {
     let (answers, _answers_rx) = mpsc::channel::<QuestionAnswer>(1);
     let (steers, mut steers_rx) = mpsc::channel::<SteerInput>(1);
 
-    /* the agent has not read its one slot yet */
+    /* agent has not read its one slot yet */
     decisions.send(decision("filler")).await.unwrap();
     runs.attach_replies(run_id, decisions, answers, steers);
 
@@ -58,7 +58,7 @@ async fn an_ordinary_decision_queued_before_a_steer_is_handed_over_before_it() {
     assert_eq!(steers_rx.recv().await.unwrap().text, "later");
 }
 
-/* a slow earlier steer holds the worker while a later decision times out */
+/* slow steer holds worker; later decision times out */
 #[tokio::test]
 async fn a_decision_the_caller_expired_is_never_sent_when_the_worker_reaches_it() {
     let runs = ActiveRuns::default();

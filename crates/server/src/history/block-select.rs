@@ -46,7 +46,7 @@ pub const QUEUED_BLOCKS_SQL: &str = concat!(
     ORDER BY b.ordinal DESC"
 );
 
-/* `filter` follows BLOCK_SELECT; fixed text, values go in params */
+/* fixed text only; values go in params */
 pub fn read_blocks(
     conn: &Connection,
     filter: &str,

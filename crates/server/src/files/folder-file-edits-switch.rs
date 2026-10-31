@@ -38,7 +38,7 @@ impl FileEdits {
         self.enabled.load(Ordering::Acquire)
     }
 
-    /* saved first: a failed write keeps the old setting */
+    /* saved first: a failed write keeps old setting */
     pub fn set(&self, enabled: bool) -> Result<(), OpError> {
         let _turn = lock(&self.writing);
 

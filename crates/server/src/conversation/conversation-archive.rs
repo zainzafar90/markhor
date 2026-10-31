@@ -15,7 +15,7 @@ use crate::worktree::guards::Rules;
 use crate::worktree::remove::remove_worktree;
 use crate::worktree::row::{change_state, live_worktree_of};
 
-/* the archive row is committed; the worktree cleanup after it may fail */
+/* archive row committed; worktree cleanup after may fail */
 pub struct Archived {
     reply: ArchiveReply,
     worktree: Option<Worktree>,

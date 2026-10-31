@@ -9,7 +9,7 @@ pub const DEFAULT_EFFORT: &str = "default";
 
 const MAX_EFFORT_LEN: usize = 32;
 
-/* what each agent does natively; the web mirrors it */
+/* native agent behavior; the web mirrors it */
 pub struct AgentControls {
     pub modes: &'static [PermissionMode],
     pub native_mode: PermissionMode,
@@ -38,7 +38,7 @@ pub fn agent_controls(harness: Harness) -> AgentControls {
             native_mode: FullAccess,
             plan: false,
         },
-        /* print mode cannot answer approvals; plan is --mode plan */
+        /* print mode cannot approve; plan is --mode plan */
         Harness::Cursor => AgentControls {
             modes: &[FullAccess],
             native_mode: FullAccess,

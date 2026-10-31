@@ -106,7 +106,7 @@ async fn dispatch_ready(
         let claimed = match ctx.folder_locks.claim_unless_held(&folder, claim).await {
             Ok(Some(claimed)) => claimed,
             Ok(None) => {
-                /* a git action holds the folder; its release wakes us */
+                /* git action holds folder; its release wakes us */
                 ctx.active_runs.remove(run_id);
 
                 continue;

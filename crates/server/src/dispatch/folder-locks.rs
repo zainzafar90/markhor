@@ -13,9 +13,9 @@ use crate::dispatch::folder_send_policy::{SendAdmission, refuses_send};
 use crate::op_error::OpError;
 use crate::sync::poison_lock::lock;
 
-/* folders where a git action runs; the queue skips them */
+/* folders under a git action; queue skips them */
 pub struct FolderLocks {
-    /* claims and acquires take turns, so a claim never straddles one */
+    /* claims and acquires take turns; no claim straddles */
     gate: AsyncMutex<()>,
     held: Mutex<HashMap<String, SendAdmission>>,
     freed: Notify,
@@ -43,7 +43,7 @@ impl FolderLocks {
         })
     }
 
-    /* waits for the holder; None when it outlasts `wait` */
+    /* None when holder outlasts `wait` */
     pub async fn acquire(
         self: &Arc<Self>,
         folder: &str,
@@ -55,7 +55,7 @@ impl FolderLocks {
             .and_then(|mut guards| guards.pop()))
     }
 
-    /* the caller names the error when the holder outlasts `wait` */
+    /* caller names the error when holder outlasts `wait` */
     pub async fn acquire_or(
         self: &Arc<Self>,
         folder: &str,
@@ -76,7 +76,7 @@ impl FolderLocks {
         .await
     }
 
-    /* runs `claim` only while no action holds the folder */
+    /* claim runs only while no action holds folder */
     pub async fn claim_unless_held<T>(
         &self,
         folder: &str,

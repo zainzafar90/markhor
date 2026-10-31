@@ -14,7 +14,7 @@ fn version(tag: u8) -> Vec<u8> {
     vec![tag; SIZE]
 }
 
-/* the child: save the two versions in turn until it is killed */
+/* child: alternate the two versions until killed */
 #[test]
 fn crash_loop_writer() {
     let Ok(dir) = std::env::var(DIR_VAR) else {

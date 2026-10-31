@@ -76,7 +76,7 @@ pub fn duplicate(dir: &Dir) -> io::Result<Dir> {
     })
 }
 
-/* a persisted root is canonical: a link in its place is refused */
+/* persisted roots are canonical; links are refused */
 pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<Located> {
     locate_in(&Dir::open_pinned(root)?, relative, create_parents)
 }

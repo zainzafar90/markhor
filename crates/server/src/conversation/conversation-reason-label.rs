@@ -1,6 +1,6 @@
 use markhor_contract::event::RunEndStatus;
 
-/* the stored text only picks a class and is never shown */
+/* stored text only picks a class, never shown */
 fn error_class(error: &str) -> &'static str {
     let text = error.to_lowercase();
 

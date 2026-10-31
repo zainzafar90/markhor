@@ -24,7 +24,7 @@ impl Purpose {
         }
     }
 
-    /* a restore flushes its folders once, after the batch */
+    /* restore flushes folders once, after the batch */
     const fn batched(self) -> bool {
         matches!(self, Self::Restore)
     }

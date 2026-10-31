@@ -179,7 +179,6 @@ pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, 
     value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
 }
 
-/* a stored snake_case enum: run status or end reason */
 fn parse_stored<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
         .map_err(|_| OpError::Persistence(format!("unknown stored run value {text}")))

@@ -1,6 +1,6 @@
 use markhor_contract::file_image::ImageType;
 
-/* svg prolog must fit here; deeper is not sniffed */
+/* svg prolog must fit here; deeper unsniffed */
 const SVG_WINDOW: usize = 4096;
 const PNG: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
@@ -53,7 +53,7 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
         .position(|window| window == needle)
 }
 
-/* offset past a doctype's closing bracket, inside any subset */
+/* offset past doctype's closing bracket, inside any subset */
 fn doctype_end(rest: &[u8]) -> Option<usize> {
     let mut depth = 0usize;
 

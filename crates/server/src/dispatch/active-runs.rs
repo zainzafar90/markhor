@@ -59,7 +59,7 @@ impl ActiveRuns {
         }
     }
 
-    /* never blocks; a job the agent never took is dropped with its ack */
+    /* never blocks; untaken jobs drop with their ack */
     pub fn deliver(&self, run_id: RunId, job: Job) {
         let runs = self.lock();
         let Some(run) = runs.get(&run_id) else {

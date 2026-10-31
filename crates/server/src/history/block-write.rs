@@ -147,7 +147,7 @@ fn allocate_ordinal(conn: &Connection, conversation: &str) -> Result<i64, OpErro
     )?)
 }
 
-/* a queued message takes its place when it runs */
+/* queued message takes its place when it runs */
 pub fn move_block_to_end(
     conn: &Connection,
     conversation_id: ConversationId,

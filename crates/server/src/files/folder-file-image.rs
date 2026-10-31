@@ -35,7 +35,7 @@ fn read_capped(reader: impl Read, cap: u64) -> Result<Vec<u8>, OpError> {
     Ok(bytes)
 }
 
-/* same path rules as the text read; over the cap is refused */
+/* text-read path rules; over-cap files refused */
 pub fn read_image(root: &Path, pin: Pin, relative: &Path) -> Result<ReadImage, OpError> {
     let opened = open_regular(root, pin, relative)?;
 

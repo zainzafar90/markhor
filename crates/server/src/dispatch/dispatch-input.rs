@@ -20,7 +20,6 @@ fn failed(reason: String) -> Input {
     Input::Stop(ended(RunEndStatus::Failed, reason))
 }
 
-/* the text the agent sees: brief on a switch's first turn, files, references */
 pub async fn prepare_input(
     ctx: &Dispatcher,
     scope: &RunScope,

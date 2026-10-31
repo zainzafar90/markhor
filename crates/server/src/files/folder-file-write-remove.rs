@@ -19,7 +19,7 @@ pub fn is_scratch_path(path: &str) -> bool {
     path.rsplit('/').next().is_some_and(is_scratch_name)
 }
 
-/* a folder already pruned is a deletion already done */
+/* already-pruned folder means deletion already done */
 pub fn remove_file(root: &Path, relative: &str) -> io::Result<()> {
     let root = Dir::open_pinned(root)?;
     let target = match locate_in(&root, relative, false) {

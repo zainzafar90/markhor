@@ -46,7 +46,6 @@ pub fn git_listing(stdout: &str) -> Listing {
     }
 }
 
-/* git when it is a repo, else a bounded walk */
 pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
     if !root.is_dir() {
         return Err(path_not_found());

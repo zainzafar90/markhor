@@ -78,7 +78,7 @@ fn read_marks(conn: &Connection, id: ConversationId) -> Result<(ConversationMark
     Ok((marks_from_columns(columns)?, to_u64(output_seq)?))
 }
 
-/* the journal's own time format, so times compare as text */
+/* journal time format, so times compare as text */
 fn normalized(conn: &Connection, change: MarkChange) -> Result<MarkChange, OpError> {
     let MarkChange::Snooze { until: Some(until) } = change else {
         return Ok(change);

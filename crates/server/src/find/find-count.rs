@@ -1,4 +1,4 @@
-/* whole words in order, the last one a prefix */
+/* whole words in order, last one a prefix */
 pub fn count_matches(text: &str, words: &[String]) -> u32 {
     let Some((first, rest)) = words.split_first() else {
         return 0;

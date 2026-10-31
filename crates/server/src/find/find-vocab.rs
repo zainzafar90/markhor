@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* per connection; reads the FTS index, not the text */
+/* per connection; reads FTS index, not text */
 const VOCAB_DDL: &str = "CREATE VIRTUAL TABLE IF NOT EXISTS temp.block_find_vocab
     USING fts5vocab(main, block_search, instance)";
 
@@ -20,7 +20,7 @@ pub fn index_counts_words(words: &[String]) -> bool {
     !words.is_empty() && words.iter().all(|word| word.is_ascii())
 }
 
-/* token offsets per chat block; the last word is a prefix */
+/* last word is a prefix */
 fn offsets(
     conn: &Connection,
     word: &str,

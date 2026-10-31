@@ -21,7 +21,7 @@ pub async fn claim_command(
         return Ok(None);
     }
 
-    /* read inside the admission turn, where the claim runs */
+    /* read inside admission turn, where claim runs */
     let held = ctx.agent_cli.updating_harnesses();
 
     let meta = ctx.store.meta();

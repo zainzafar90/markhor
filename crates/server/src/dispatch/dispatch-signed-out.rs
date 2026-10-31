@@ -6,7 +6,7 @@ use markhor_contract::run_end::EndReason;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::run::record::RunOutcome;
 
-/* a signed-out run stales the agent's status and its own account's */
+/* signed-out run stales agent and account status */
 pub async fn note_signed_out(
     ctx: &Dispatcher,
     harness: Harness,

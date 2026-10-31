@@ -13,7 +13,7 @@ fn gone() -> Result<PathBuf, OpError> {
     ))
 }
 
-/* the id must equal a listed path byte for byte */
+/* id must equal a listed path exactly */
 pub fn pick_root(
     chat_cwd: &Path,
     references: &[ReferenceDir],

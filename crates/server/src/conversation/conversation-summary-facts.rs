@@ -11,7 +11,7 @@ use crate::conversation::ask_summary::{QUESTION_LABEL, approval_label};
 use crate::conversation::reason_label::reason_label;
 use crate::op_error::OpError;
 
-/* rewound ends never count; cross join keeps chats outer */
+/* rewound ends never count; cross join keeps chats */
 const OUTCOMES_SQL: &str = "SELECT c.conversation_id, e.run_status, e.error, e.end_reason
     FROM conversations c CROSS JOIN blocks e ON e.conversation_id = c.conversation_id
         AND e.ordinal = (SELECT MAX(b.ordinal) FROM blocks b
@@ -19,7 +19,7 @@ const OUTCOMES_SQL: &str = "SELECT c.conversation_id, e.run_status, e.error, e.e
                 AND b.rewind_id IS NULL)
     WHERE (c.archived_at IS NOT NULL) = ?1";
 
-/* the item's block ordinal orders items; timestamps can tie */
+/* block ordinal orders items; timestamps can tie */
 const PENDING_SQL: &str = "SELECT a.conversation_id, 0, a.approval_id, a.tool_name, b.ordinal
         FROM approvals a JOIN blocks b ON b.block_id = 'apr:' || a.approval_id
         WHERE a.status = 'pending'
@@ -101,7 +101,7 @@ fn pending_row(row: &rusqlite::Row<'_>) -> Result<PendingRow, OpError> {
     })
 }
 
-/* highest block ordinal per chat; ordinals never tie within a chat */
+/* highest ordinal wins; ordinals never tie per chat */
 fn newest_per_chat(rows: Vec<PendingRow>) -> HashMap<String, PendingAsk> {
     let mut newest: HashMap<String, (i64, PendingAsk)> = HashMap::new();
 

@@ -31,7 +31,7 @@ pub fn find_words(text: &str) -> Vec<String> {
         .collect()
 }
 
-/* one FTS5 phrase, last word a prefix; words hold no quotes */
+/* one FTS5 phrase; words hold no quotes */
 pub fn phrase_expression(words: &[String]) -> String {
     format!("\"{}\"*", words.join(" "))
 }

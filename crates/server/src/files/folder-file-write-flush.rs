@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::files::write_path::locate;
 
-/* plain fsync; macOS full flush costs ~5 ms per call */
+/* plain fsync; macOS full flush costs ~5 ms */
 pub fn fsync(file: &File) -> io::Result<()> {
     match unsafe { libc::fsync(file.as_raw_fd()) } {
         0.. => Ok(()),
@@ -30,7 +30,7 @@ fn one_per_folder<'a>(paths: &[&'a str]) -> Vec<&'a str> {
     firsts
 }
 
-/* one full flush per folder makes a whole batch of renames durable */
+/* one full flush per folder makes batch durable */
 pub fn sync_folders(root: &Path, paths: &[&str]) -> io::Result<()> {
     for path in one_per_folder(paths) {
         locate(root, path, false)?.dir.sync()?;

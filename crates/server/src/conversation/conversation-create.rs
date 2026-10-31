@@ -65,7 +65,7 @@ pub async fn create_conversation(
 
     let harness = body.harness.unwrap_or(ctx.adapters.default_harness());
     let enabled = ctx.adapters.get(harness).is_some();
-    /* judged after the replay: a removed agent still replays */
+    /* judged after replay: a removed agent still replays */
     let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters);
     let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();

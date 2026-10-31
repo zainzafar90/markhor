@@ -110,7 +110,7 @@ pub fn apply_resolve(
     Ok(())
 }
 
-/* a replacement exists, so cancel is not a repeat */
+/* a replacement exists, so cancel is no repeat */
 fn refuse_cancel_after_send_again(
     tx: &Transaction<'_>,
     command_id: CommandId,

@@ -14,7 +14,7 @@ enum Attempt {
     ChangesMode,
 }
 
-/* any mode change waits for launches, as a launch reads the parent's mode */
+/* mode changes wait for launches reading parent mode */
 pub async fn change_settings_gated(
     store: &Store,
     mcp: &McpSessions,

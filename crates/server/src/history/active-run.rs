@@ -6,7 +6,7 @@ use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* the journal holds the start time; no run row exists */
+/* journal holds start time; no run row exists */
 const ACTIVE_RUN_SQL: &str = concat!(
     "
 SELECT s.run_id, json_extract(j.envelope, '$.at')

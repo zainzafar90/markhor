@@ -6,12 +6,12 @@ use crate::command::active::active_statuses;
 use crate::dispatch::folder_identity::folder_identity;
 use crate::op_error::OpError;
 
-/* same folder, a parent or a child; whole path parts only */
+/* same folder, parent or child; whole path parts */
 pub fn run_active_sharing_folder(conn: &Connection, folder: &Path) -> Result<bool, OpError> {
     sharing_folder(conn, RUNNING_CWDS, &folder_identity(folder)?)
 }
 
-/* a running command or a recorded warm process; parking alone is no run */
+/* running or warm; parking alone is no run */
 pub fn run_or_warm_sharing_identity(conn: &Connection, identity: &Path) -> Result<bool, OpError> {
     Ok(sharing_folder(conn, RUNNING_CWDS, identity)? || sharing_folder(conn, WARM_CWDS, identity)?)
 }
@@ -22,12 +22,12 @@ fn sharing_folder(conn: &Connection, sql: &str, identity: &Path) -> Result<bool,
     })
 }
 
-/* the folder itself or a child; never a parent */
+/* folder itself or child; never a parent */
 pub fn run_active_within(conn: &Connection, folder: &Path) -> Result<bool, OpError> {
     cwds_match(conn, RUNNING_CWDS, |cwd| Ok(cwd.starts_with(folder)))
 }
 
-/* by whole path parts, so /a/app never matches /a/app-two */
+/* whole path parts: /a/app never matches /a/app-two */
 pub fn shares_folder(left: &Path, right: &Path) -> bool {
     left.starts_with(right) || right.starts_with(left)
 }

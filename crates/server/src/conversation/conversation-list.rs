@@ -19,7 +19,6 @@ use crate::store::handle::Store;
 use crate::store::schema_marks::OUTPUT_SEQ;
 use crate::transfer::moves::{MOVE_COLUMNS, Raw as MoveRaw, parse_move, read_raw as read_move_raw};
 
-/* a chat with no move row reads as none */
 fn move_of(row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Option<MoveRaw>> {
     let transfer: Option<String> = row.get(start)?;
 

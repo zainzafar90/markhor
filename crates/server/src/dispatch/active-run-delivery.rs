@@ -8,7 +8,6 @@ use tokio::sync::{Notify, mpsc, oneshot};
 
 use crate::command::decline::Declined;
 
-/* how long a committed decision waits for the agent to take it */
 pub const DELIVERY_TIMEOUT: Duration = Duration::from_secs(5);
 
 const PENDING: u8 = 0;
@@ -16,7 +15,7 @@ const CLAIMED: u8 = 1;
 const EXPIRED: u8 = 2;
 const FAILED: u8 = 3;
 
-/* who owns a decision: the worker that sends it, or the caller that expires it */
+/* ownership: sending worker or expiring caller */
 #[derive(Default)]
 pub struct Settlement {
     state: AtomicU8,
@@ -24,7 +23,7 @@ pub struct Settlement {
 }
 
 impl Settlement {
-    /* the worker, just before it sends; false: the caller already expired it */
+    /* worker, just before sending; false: caller expired it */
     pub fn claim(&self) -> bool {
         let won = self
             .state
@@ -42,12 +41,12 @@ impl Settlement {
         self.state.store(FAILED, Ordering::SeqCst);
     }
 
-    /* true: the agent took it, or the worker holds it and will send it; false: expired here */
+    /* true: taken or worker sends; false: expired here */
     pub async fn delivered_within(&self, acked: oneshot::Receiver<()>) -> bool {
         self.delivered_within_for(DELIVERY_TIMEOUT, acked).await
     }
 
-    /* the clock starts when the worker claims it, not while it queues */
+    /* clock starts at worker claim, not while queued */
     async fn delivered_within_for(
         &self,
         limit: Duration,
@@ -64,7 +63,7 @@ impl Settlement {
         taken || !self.expire()
     }
 
-    /* the caller; false: the worker owns it and will send it */
+    /* caller; false: worker owns it and will send */
     pub fn expire(&self) -> bool {
         [PENDING, FAILED].into_iter().any(|from| {
             self.state
@@ -74,7 +73,7 @@ impl Settlement {
     }
 }
 
-/* the caller waits on the ack, then expires the row unless the worker holds it */
+/* caller waits on ack, then expires unless claimed */
 pub struct Acked<T> {
     pub message: T,
     pub ack: oneshot::Sender<()>,
@@ -91,7 +90,7 @@ pub enum Job {
     Answer(Acked<QuestionAnswer>),
 }
 
-/* the adapter's channels, owned by the one delivery task */
+/* adapter channels, owned by the one delivery task */
 pub struct ReplyChannels {
     pub decisions: mpsc::Sender<ApprovalDecision>,
     pub answers: mpsc::Sender<QuestionAnswer>,
@@ -106,7 +105,7 @@ enum Failure {
     RunEnded,
 }
 
-/* ends with the run; a send waits for room, it is never dropped */
+/* ends with run; sends wait, never dropped */
 pub fn spawn_delivery(
     run_id: RunId,
     channels: ReplyChannels,
@@ -164,7 +163,7 @@ async fn hand_over<T>(
     }
 }
 
-/* once claimed it is sent even if the caller left: the decision is committed */
+/* claimed means sent even if caller left: committed */
 async fn acked<T>(
     channel: &mpsc::Sender<T>,
     Acked {

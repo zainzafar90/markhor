@@ -1,4 +1,4 @@
-/* roots are canonical in production; a temp folder may sit behind a link */
+/* tests canonicalize: temp roots may sit behind links */
 pub fn real_tempdir() -> tempfile::TempDir {
     let base = std::fs::canonicalize(std::env::temp_dir()).unwrap();
 

@@ -19,7 +19,7 @@ pub const MAX_LISTED_BLOCKS: usize = 50_000;
 const CHAT_ROWS_SQL: &str =
     "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1 AND rewind_id IS NULL";
 
-/* hidden blocks still count: the client holds them too */
+/* hidden blocks still count: client holds them too */
 const NEWEST_SQL: &str = "SELECT COALESCE(MAX(ordinal), 0) FROM blocks WHERE conversation_id = ?1";
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -62,7 +62,6 @@ pub async fn find_in_chat(
         .await
 }
 
-/* rowid to ordinal for every block of the chat */
 fn chat_rows(conn: &Connection, chat: &str) -> Result<HashMap<i64, u64>, OpError> {
     let mut statement = conn.prepare_cached(CHAT_ROWS_SQL)?;
     let mut rows = statement.query(params![chat])?;
@@ -100,7 +99,7 @@ fn list_matches(
     Ok(newest(found))
 }
 
-/* oldest first; past the cap, the newest blocks stay */
+/* oldest first; past cap, newest blocks stay */
 pub fn newest(found: Vec<(u64, u32)>) -> Listed {
     let truncated = found.len() > MAX_LISTED_BLOCKS;
     let kept = &found[found.len().saturating_sub(MAX_LISTED_BLOCKS)..];

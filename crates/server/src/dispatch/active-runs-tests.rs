@@ -23,7 +23,7 @@ fn steer_input(text: &str) -> SteerInput {
     }
 }
 
-/* one-slot channels, a slow decision reader, one shared arrival log */
+/* one-slot channels, slow reader, shared arrival log */
 fn agent(runs: &ActiveRuns, run_id: RunId, decisions_open: bool) -> Log {
     let log: Log = Arc::default();
     let (decisions, mut decisions_rx) = mpsc::channel::<ApprovalDecision>(1);
@@ -84,7 +84,7 @@ async fn declines_reach_the_agent_in_order_before_the_steer_despite_a_full_chann
     let steer_at = seen.iter().position(|text| text == "steer").unwrap();
 
     assert_eq!(decisions, ["a", "b", "c"]);
-    /* the last decision only fits once "b" was read */
+    /* last decision fits only once b was read */
     assert!(steer_at >= 2, "{seen:?}");
 }
 
@@ -106,7 +106,7 @@ async fn a_failed_decline_holds_that_steer_and_every_later_one() {
     assert!(log.lock().unwrap().is_empty());
 }
 
-/* the reader starts late: nothing may time out into a drop */
+/* reader starts late; timeouts must not drop */
 #[tokio::test]
 async fn a_reader_slower_than_any_timeout_still_gets_every_decline() {
     let runs = ActiveRuns::default();

@@ -4,7 +4,7 @@ use rusqlite::{Connection, OptionalExtension};
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* the statuses of a command whose agent is live; matches the one_active_run index */
+/* live-agent statuses; matches the one_active_run index */
 macro_rules! active_statuses {
     () => {
         "('dispatching', 'running')"

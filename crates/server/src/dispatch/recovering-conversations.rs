@@ -16,7 +16,7 @@ impl Recovering {
         self.lock().insert(conversation_id);
     }
 
-    /* false: already held, by a reconcile or another command */
+    /* false: already held by reconcile or another command */
     pub fn try_hold(&self, conversation_id: ConversationId) -> bool {
         self.lock().insert(conversation_id)
     }

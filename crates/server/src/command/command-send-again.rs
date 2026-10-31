@@ -98,7 +98,7 @@ fn send_again_in(
             ));
         }
 
-        /* a retry submitted elsewhere may still wait behind the pause */
+        /* retry elsewhere may still wait behind the pause */
         if original.status != CommandStatus::DispatchUnknown {
             resume_run_end_of(tx, meta, original.conversation_id, command_id)?;
         }
