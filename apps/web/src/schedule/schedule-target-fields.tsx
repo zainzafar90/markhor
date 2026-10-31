@@ -5,7 +5,8 @@ import type { ConversationMode } from "../contract/conversation-contract.ts";
 import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
-import { invalidProps, ScheduleField, type FieldProps } from "./schedule-field.tsx";
+import { SelectField } from "../ui/select-field.tsx";
+import { ScheduleField, type FieldProps } from "./schedule-field.tsx";
 import type { TargetKind } from "./schedule-form.ts";
 import type { LoadedList, ScheduleNames } from "./use-schedule-names.ts";
 
@@ -44,20 +45,21 @@ function ChatPicker(props: TargetProps): ReactElement {
 
   return (
     <ScheduleField id={id} label="Chat" error={error ?? note ?? undefined}>
-      <select
+      <SelectField
         id={id}
+        label="Chat"
         value={props.form.conversationId}
-        onChange={(event) => props.onChange({ conversationId: event.target.value })}
-        {...invalidProps(error, id)}
-      >
-        <option value="">Choose a chat…</option>
-        {missing && <option value={props.form.conversationId}>A chat that isn't loaded</option>}
-        {items.map((chat) => (
-          <option key={chat.conversation_id} value={chat.conversation_id}>
-            {chat.title}
-          </option>
-        ))}
-      </select>
+        choices={[
+          { value: "", label: "Choose a chat…" },
+          ...(missing
+            ? [{ value: props.form.conversationId, label: "A chat that isn't loaded" }]
+            : []),
+          ...items.map((chat) => ({ value: chat.conversation_id, label: chat.title })),
+        ]}
+        onChange={(value) => props.onChange({ conversationId: value })}
+        invalid={Boolean(error)}
+        describedBy={error ? `${id}-error` : undefined}
+      />
     </ScheduleField>
   );
 }
@@ -77,19 +79,17 @@ function HarnessPicker(props: TargetProps): ReactElement {
 
   return (
     <ScheduleField id={id} label="Agent">
-      <select
+      <SelectField
         id={id}
+        label="Agent"
         value={chosen ?? ""}
-        onChange={(event) => props.onChange({ harness: asHarness(event.target.value) })}
-      >
-        <option value="">Server default</option>
-        {kept && <option value={chosen}>{HARNESS_LABEL[chosen]}</option>}
-        {enabled.map((harness) => (
-          <option key={harness} value={harness}>
-            {HARNESS_LABEL[harness]}
-          </option>
-        ))}
-      </select>
+        choices={[
+          { value: "", label: "Server default" },
+          ...(kept && chosen ? [{ value: chosen, label: HARNESS_LABEL[chosen] }] : []),
+          ...enabled.map((harness) => ({ value: harness, label: HARNESS_LABEL[harness] })),
+        ]}
+        onChange={(value) => props.onChange({ harness: asHarness(value) })}
+      />
     </ScheduleField>
   );
 }
@@ -127,20 +127,21 @@ function NewChatFields(props: TargetProps): ReactElement {
   return (
     <>
       <ScheduleField id={id} label="Project" error={error ?? note ?? undefined}>
-        <select
+        <SelectField
           id={id}
+          label="Project"
           value={props.form.projectId}
-          onChange={(event) => props.onChange({ projectId: event.target.value })}
-          {...invalidProps(error, id)}
-        >
-          <option value="">Choose a project…</option>
-          {missing && <option value={props.form.projectId}>A project that isn't loaded</option>}
-          {items.map((project) => (
-            <option key={project.project_id} value={project.project_id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
+          choices={[
+            { value: "", label: "Choose a project…" },
+            ...(missing
+              ? [{ value: props.form.projectId, label: "A project that isn't loaded" }]
+              : []),
+            ...items.map((project) => ({ value: project.project_id, label: project.name })),
+          ]}
+          onChange={(value) => props.onChange({ projectId: value })}
+          invalid={Boolean(error)}
+          describedBy={error ? `${id}-error` : undefined}
+        />
       </ScheduleField>
       <Segmented
         label="Where each chat works"

@@ -5,7 +5,7 @@
   }
 
   :is(.sidebar-wrap, .pane-header),
-  :is(button, label, summary, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
+  :is(button, label, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) {
     -webkit-user-select: none;
     user-select: none;
   }
@@ -16,7 +16,7 @@
   }
 
   /* one rule beats the many single-class pointers */
-  :is(button, label, summary, select, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .button, .icon-button) {
+  :is(button, label, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .button, .icon-button) {
     cursor: default !important;
   }
 

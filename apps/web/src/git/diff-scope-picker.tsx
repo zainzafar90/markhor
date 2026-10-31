@@ -1,5 +1,6 @@
-import type { ChangeEvent, ReactElement } from "react";
+import type { ReactElement } from "react";
 
+import { SelectField } from "../ui/select-field.tsx";
 import type { TurnSummary } from "../contract/turn-diff-contract.ts";
 import {
   chatSpan,
@@ -34,23 +35,21 @@ function ThroughSelect(props: {
     return null;
   }
 
-  function change(event: ChangeEvent<HTMLSelectElement>): void {
-    props.onChange({ ...scope, through: parseThrough(event.target.value) });
-  }
-
   return (
-    <label className="diff-scope-row">
+    <div className="diff-scope-row">
       <span>Through</span>
-      <select value={throughValue(scope.through)} onChange={change}>
-        <option value="same">This turn only</option>
-        {later.map((turn) => (
-          <option key={turn.run_id} value={`${RUN_PREFIX}${turn.run_id}`}>
-            {turnOptionLabel(turn)}
-          </option>
-        ))}
-        <option value="now">Now</option>
-      </select>
-    </label>
+      <SelectField
+        compact
+        label="Through"
+        value={throughValue(scope.through)}
+        choices={[
+          { value: "same", label: "This turn only" },
+          ...later.map((turn) => ({ value: `${RUN_PREFIX}${turn.run_id}`, label: turnOptionLabel(turn) })),
+          { value: "now", label: "Now" },
+        ]}
+        onChange={(value) => props.onChange({ ...scope, through: parseThrough(value) })}
+      />
+    </div>
   );
 }
 
@@ -64,24 +63,26 @@ export function DiffScopePicker(props: {
 
   return (
     <div className="diff-scope">
-      <label className="diff-scope-row">
+      <div className="diff-scope-row">
         <span>Scope</span>
-        <select
+        <SelectField
+          compact
+          label="Scope"
           value={scopeValue(scope)}
-          onChange={(event) => props.onChange(parseScope(event.target.value))}
-        >
-          <option value="all">All changes (whole folder vs base)</option>
-          {chatSpan(turns) !== null && (
-            <option value="chat">This chat (from its first turn)</option>
-          )}
-          {turns.length > 0 && <option value="latest">{latestLabel(turns)}</option>}
-          {newestFirst(turns).map((turn) => (
-            <option key={turn.run_id} value={`${TURN_PREFIX}${turn.run_id}`}>
-              {turnOptionLabel(turn)}
-            </option>
-          ))}
-        </select>
-      </label>
+          choices={[
+            { value: "all", label: "All changes (whole folder vs base)" },
+            ...(chatSpan(turns) !== null
+              ? [{ value: "chat", label: "This chat (from its first turn)" }]
+              : []),
+            ...(turns.length > 0 ? [{ value: "latest", label: latestLabel(turns) }] : []),
+            ...newestFirst(turns).map((turn) => ({
+              value: `${TURN_PREFIX}${turn.run_id}`,
+              label: turnOptionLabel(turn),
+            })),
+          ]}
+          onChange={(value) => props.onChange(parseScope(value))}
+        />
+      </div>
       {scope.kind === "turn" && (
         <ThroughSelect turns={turns} scope={scope} onChange={props.onChange} />
       )}

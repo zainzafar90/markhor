@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 
+import { SelectField } from "../ui/select-field.tsx";
 import type { MoveEnv } from "./transfer-machines.ts";
 
 /* one target reads as text; several make a choice */
@@ -23,13 +24,13 @@ export function TransferTargetSelect(props: {
   return (
     <div className="form-field form-inline">
       <label htmlFor={id}>Move to</label>
-      <select id={id} value={props.value} onChange={(event) => props.onChange(event.target.value)}>
-        {props.targets.map((target) => (
-          <option key={target.key} value={target.key}>
-            {target.label}
-          </option>
-        ))}
-      </select>
+      <SelectField
+        id={id}
+        label="Move to"
+        value={props.value}
+        choices={props.targets.map((target) => ({ value: target.key, label: target.label }))}
+        onChange={props.onChange}
+      />
     </div>
   );
 }

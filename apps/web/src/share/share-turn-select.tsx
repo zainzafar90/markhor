@@ -5,6 +5,7 @@ import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { turnPreviewKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { SelectField } from "../ui/select-field.tsx";
 import type { TurnChoice } from "./share-turn-choices.ts";
 
 function TurnPrompt(props: {
@@ -47,22 +48,18 @@ export function ShareTurnSelect(props: {
   return (
     <div className="form-field">
       <label htmlFor={id}>{props.label}</label>
-      <select
+      <SelectField
         id={id}
-        aria-describedby={showPreview ? previewId : undefined}
+        label={props.label}
+        describedBy={showPreview ? previewId : undefined}
         value={props.value === null ? "" : String(props.value)}
-        onChange={(event) =>
-          props.onPick(event.target.value === "" ? null : Number(event.target.value))
-        }
-      >
-        <option value="">{props.open}</option>
-        {props.value !== null && !known && <option value={props.value}>This turn</option>}
-        {props.choices.map((choice) => (
-          <option key={choice.ordinal} value={choice.ordinal}>
-            {choice.label}
-          </option>
-        ))}
-      </select>
+        choices={[
+          { value: "", label: props.open },
+          ...(props.value !== null && !known ? [{ value: String(props.value), label: "This turn" }] : []),
+          ...props.choices.map((choice) => ({ value: String(choice.ordinal), label: choice.label })),
+        ]}
+        onChange={(value) => props.onPick(value === "" ? null : Number(value))}
+      />
       {props.value !== null && session !== null && (
         <TurnPrompt
           session={session}

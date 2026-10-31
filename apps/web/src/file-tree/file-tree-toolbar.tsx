@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactElement } from "react";
 
 import type { RootId } from "../contract/folder-files-contract.ts";
+import { SelectField } from "../ui/select-field.tsx";
 import { FILTER_LIMIT, MAX_QUERY, type FilterResult } from "./file-tree-filter.ts";
 import type { TreeRoot } from "./file-tree-roots.ts";
 
@@ -43,20 +44,13 @@ export function FileTreeToolbar(props: {
   return (
     <div className="file-tree-toolbar">
       {props.roots.length > 1 && (
-        <select
-          className="file-tree-root"
-          aria-label="Folder"
+        <SelectField
+          compact
+          label="Folder"
           value={props.rootId ?? CHAT_VALUE}
-          onChange={(event) =>
-            props.onRoot(event.target.value === CHAT_VALUE ? null : event.target.value)
-          }
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          choices={options}
+          onChange={(value) => props.onRoot(value === CHAT_VALUE ? null : value)}
+        />
       )}
       <input
         type="search"

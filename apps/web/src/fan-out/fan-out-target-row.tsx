@@ -6,6 +6,7 @@ import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
 import { effortLabel } from "../controls/agent-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { modelChoices } from "../models/model-choices.ts";
+import { SelectField } from "../ui/select-field.tsx";
 import { useModelList } from "../models/use-model-list.ts";
 import { shownEffort, shownModel, type FanOutTarget } from "./fan-out-target.ts";
 
@@ -26,18 +27,15 @@ function Select(props: {
   onChange(value: string): void;
 }): ReactElement {
   return (
-    <select
-      className="fan-out-select"
-      aria-label={props.label}
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value)}
-    >
-      {props.options.map((option) => (
-        <option key={option.id} value={option.id}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <div className="fan-out-select">
+      <SelectField
+        compact
+        label={props.label}
+        value={props.value}
+        choices={props.options.map((option) => ({ value: option.id, label: option.label }))}
+        onChange={props.onChange}
+      />
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
+import { SelectField } from "../ui/select-field.tsx";
 import { PrDetailView } from "./pr-detail-view.tsx";
 import { projectPrChats } from "./pr-project-chats.ts";
 
@@ -24,21 +25,18 @@ export function PrProjectDetail(props: {
         ← Back to the list
       </button>
       <div className="pr-toolbar">
-        <label>
-          Chat for agent actions{" "}
-          <select
-            className="input"
+        <div className="pr-field">
+          <span>Chat for agent actions</span>
+          <SelectField
+            label="Chat for agent actions"
             value={conversationId ?? ""}
-            onChange={(event) => setChosen(event.target.value)}
-          >
-            <option value="">Choose a project chat</option>
-            {chats.map((chat) => (
-              <option key={chat.conversation_id} value={chat.conversation_id}>
-                {chat.title}
-              </option>
-            ))}
-          </select>
-        </label>
+            choices={[
+              { value: "", label: "Choose a project chat" },
+              ...chats.map((chat) => ({ value: chat.conversation_id, label: chat.title })),
+            ]}
+            onChange={setChosen}
+          />
+        </div>
         {conversationId && (
           <button
             type="button"

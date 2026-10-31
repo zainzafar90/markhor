@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { FolderBrowser } from "../projects/folder-browser.tsx";
 import { useProjectSubmit } from "../projects/use-project-submit.ts";
+import { SelectField } from "../ui/select-field.tsx";
 
 export type OnboardingProjectItem = {
   envKey: string;
@@ -52,18 +53,17 @@ function MachinePick(props: { value: string; onChange(key: string): void }): Rea
   return (
     <div className="form-field form-inline">
       <label htmlFor={id}>Runs on</label>
-      <select id={id} value={props.value} onChange={(event) => props.onChange(event.target.value)}>
-        {sessions.map((each) => {
-          const online = statuses.get(each.environment.key) === "online";
-
-          return (
-            <option key={each.environment.key} value={each.environment.key} disabled={!online}>
-              {each.environment.label}
-              {online ? "" : " (offline)"}
-            </option>
-          );
-        })}
-      </select>
+      <SelectField
+        id={id}
+        label="Runs on"
+        value={props.value}
+        choices={sessions.map((each) => ({
+          value: each.environment.key,
+          label: each.environment.label + (statuses.get(each.environment.key) === "online" ? "" : " (offline)"),
+          disabled: statuses.get(each.environment.key) !== "online",
+        }))}
+        onChange={props.onChange}
+      />
     </div>
   );
 }
