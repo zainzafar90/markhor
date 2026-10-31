@@ -125,3 +125,8 @@
   color: var(--text-faint);
   font-size: var(--text-xs);
 }
+
+/* the top of the scale earns the accent */
+.model-pop-meter[data-peak] .model-pop-step:last-child > span {
+  background: var(--accent-tint);
+}

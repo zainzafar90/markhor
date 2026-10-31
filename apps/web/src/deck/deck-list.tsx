@@ -47,6 +47,10 @@ export function DeckList(props: {
   if (props.shown.length === 0) {
     return (
       <div className="deck-empty">
+        <svg className="deck-empty-ridge" viewBox="0 0 200 48" aria-hidden="true">
+          <path d="M0 42L28 34L52 40L84 18L104 28L134 6L170 30L200 24" />
+          <circle cx="52" cy="40" r="3" />
+        </svg>
         <p className="sidebar-note">
           Nothing on the ledge. Start a chat, or bring one back from the shelf.
         </p>

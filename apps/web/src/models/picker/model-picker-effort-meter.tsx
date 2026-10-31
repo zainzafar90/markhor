@@ -42,6 +42,7 @@ export function ModelPickerEffort(props: {
       <span className="model-pop-effort-label">Effort</span>
       <div
         className="model-pop-meter"
+        data-peak={current === options.length - 1 || undefined}
         role="radiogroup"
         aria-label="Effort"
         onKeyDown={onKeyDown}
