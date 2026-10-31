@@ -1,5 +1,5 @@
 import type { MatchSpan } from "./find-match.ts";
-import { openDetailsAround } from "../markdown/rich-details-open.ts";
+import { openDetailsAround } from "../markdown/rich/rich-details-open.ts";
 import { appendAll } from "./find-append.ts";
 import { rowMatchesAbove } from "./find-above.ts";
 import { revealCodeFences } from "./find-code-reveal.ts";

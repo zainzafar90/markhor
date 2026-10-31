@@ -1,4 +1,4 @@
-import { parseMarkdown } from "../../../apps/web/src/markdown/markdown-parse.ts";
+import { parseMarkdown } from "../../../apps/web/src/markdown/parse/markdown-parse.ts";
 import { speakableBlock, speakableReply } from "../../../apps/web/src/voice/voice-speakable.ts";
 import { percentile } from "./bench-stats.ts";
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseMarkdown } from "../markdown/markdown-parse.ts";
+import { parseMarkdown } from "../markdown/parse/markdown-parse.ts";
 import { speakableBlock, speakableReply } from "./voice-speakable.ts";
 
 function spoken(source: string): string[] {

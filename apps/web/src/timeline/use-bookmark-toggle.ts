@@ -3,7 +3,7 @@ import { useState } from "react";
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
-import { useFlash } from "../markdown/use-flash.ts";
+import { useFlash } from "../markdown/blocks/use-flash.ts";
 
 export type BookmarkAction =
   | { kind: "idle" }

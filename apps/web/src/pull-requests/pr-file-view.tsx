@@ -11,7 +11,7 @@ import type { FileView } from "../git/diff-file-list.tsx";
 import { DiffFileView } from "../git/diff-file-view.tsx";
 import { patchLines } from "../git/diff-patch.ts";
 import { useInView } from "../git/use-in-view.ts";
-import { safeWebHref } from "../markdown/markdown-href.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { prFileAsDiff, prPatchWanted } from "./pr-files-model.ts";
 import { prPatchQuery } from "./pr-queries.ts";
 import { PrThreadCard } from "./pr-thread-card.tsx";

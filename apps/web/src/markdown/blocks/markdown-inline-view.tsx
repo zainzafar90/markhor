@@ -1,0 +1,121 @@
+import type { ReactElement, ReactNode } from "react";
+
+import { FilePathLink, InlineCode } from "../../file-links/linked-text.tsx";
+import { safeLinkHref, safeWebHref } from "../parse/markdown-href.ts";
+import type { MdInline } from "../parse/markdown-tree.ts";
+import {
+  LazyDataImage,
+  LazyFootnoteRef,
+  LazyLocalImage,
+  LazyMathInline,
+  LazyRemoteImage,
+} from "../rich/rich-lazy-views.tsx";
+
+function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
+  return (
+    <a className="md-link" href={props.href} target="_blank" rel="noopener noreferrer">
+      {props.children}
+    </a>
+  );
+}
+
+/* http and unknown images are only linked */
+function ImageLink(props: { href: string | null; alt: string }): ReactElement {
+  const label = `Image: ${props.alt || "untitled"}`;
+  const href = safeWebHref(props.href);
+
+  if (href === null) {
+    return <span className="md-image">{label}</span>;
+  }
+
+  return (
+    <ExternalLink href={href}>
+      <span className="md-image">{label}</span>
+    </ExternalLink>
+  );
+}
+
+function InlineNode(props: { node: MdInline }): ReactNode {
+  const { node } = props;
+
+  switch (node.kind) {
+    case "text": {
+      return node.text;
+    }
+    case "emphasis": {
+      return (
+        <em>
+          <Inlines nodes={node.children} />
+        </em>
+      );
+    }
+    case "strong": {
+      return (
+        <strong>
+          <Inlines nodes={node.children} />
+        </strong>
+      );
+    }
+    case "delete": {
+      return (
+        <del>
+          <Inlines nodes={node.children} />
+        </del>
+      );
+    }
+    case "inline_code": {
+      return <InlineCode text={node.text} />;
+    }
+    case "link": {
+      const href = safeLinkHref(node.href);
+      const children = <Inlines nodes={node.children} />;
+
+      if (href === null) {
+        return <FilePathLink href={node.href}>{children}</FilePathLink>;
+      }
+
+      return <ExternalLink href={href}>{children}</ExternalLink>;
+    }
+    case "image": {
+      if (node.href !== null && node.href.startsWith("https:")) {
+        return <LazyRemoteImage href={node.href} alt={node.alt} />;
+      }
+
+      return <ImageLink href={node.href} alt={node.alt} />;
+    }
+    case "break": {
+      return <br />;
+    }
+    case "html_tag": {
+      const Tag = node.tag;
+
+      return (
+        <Tag>
+          <Inlines nodes={node.children} />
+        </Tag>
+      );
+    }
+    case "footnote_ref": {
+      return <LazyFootnoteRef number={node.number} />;
+    }
+    case "math": {
+      return <LazyMathInline tex={node.tex} display={node.display} />;
+    }
+    case "local_image": {
+      return <LazyLocalImage path={node.path} alt={node.alt} />;
+    }
+    case "data_image": {
+      return <LazyDataImage href={node.href} alt={node.alt} />;
+    }
+  }
+}
+
+export function Inlines(props: { nodes: readonly MdInline[] }): ReactElement {
+  return (
+    <>
+      {props.nodes.map((node, index) => (
+        <InlineNode key={index} node={node} />
+      ))}
+    </>
+  );
+}

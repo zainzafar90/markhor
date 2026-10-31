@@ -4,7 +4,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { FileText, RootId } from "../contract/folder-files-contract.ts";
 import type { FileRef } from "../file-links/file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "../file-links/file-links-context.ts";
-import { MarkdownText } from "../markdown/markdown-text.tsx";
+import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";
 import { fileDir } from "./file-items.ts";
 import { TruncationNote } from "./file-viewer-body.tsx";
 import { folderIndex } from "./file-viewer-kind.ts";

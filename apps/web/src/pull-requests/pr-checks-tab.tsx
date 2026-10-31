@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { ExternalIcon } from "../art/arrow-icons.tsx";
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
-import { safeWebHref } from "../markdown/markdown-href.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { checkSummaryLine, orderChecks, requiredText } from "./pr-checks-order.ts";
 import { durationText } from "./pr-format.ts";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";

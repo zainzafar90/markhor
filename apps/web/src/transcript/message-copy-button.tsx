@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 
-import { CheckIcon, CopyIcon } from "../markdown/code-icons.tsx";
-import { copyCode, copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
-import { useFlash } from "../markdown/use-flash.ts";
+import { CheckIcon, CopyIcon } from "../markdown/code/code-icons.tsx";
+import { copyCode, copyLabel, type CopyResult } from "../markdown/blocks/markdown-copy.ts";
+import { useFlash } from "../markdown/blocks/use-flash.ts";
 import { browserCopyEnvironment } from "../ui/browser-copy.ts";
 
 /* the raw text, exactly as sent */

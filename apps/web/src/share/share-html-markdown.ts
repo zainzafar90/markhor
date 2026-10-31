@@ -1,10 +1,10 @@
-import { safeLinkHref } from "../markdown/markdown-href.ts";
+import { safeLinkHref } from "../markdown/parse/markdown-href.ts";
 import {
   codeText,
   type MdBlock,
   type MdInline,
   type MdListItem,
-} from "../markdown/markdown-tree.ts";
+} from "../markdown/parse/markdown-tree.ts";
 import { escapeHtml, escapeText } from "./share-html-escape.ts";
 
 /* only this table writes markup */

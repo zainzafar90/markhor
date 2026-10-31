@@ -1,5 +1,5 @@
 import { withoutSecrets } from "../errors/error-secrets.ts";
-import { codeText, type MdBlock, type MdDocument } from "../markdown/markdown-tree.ts";
+import { codeText, type MdBlock, type MdDocument } from "../markdown/parse/markdown-tree.ts";
 import { inlineSpeech } from "./voice-speakable-text.ts";
 
 /* blockIndex is the top level block, for the highlight; -1 marks no block */

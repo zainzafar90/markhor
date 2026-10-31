@@ -1,4 +1,4 @@
-import type { CodeLine } from "../markdown/markdown-tree.ts";
+import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 
 /* equal colours for a line need no redraw */
 export function sameSpans(left: CodeLine | null, right: CodeLine | null): boolean {

@@ -1,6 +1,6 @@
 import type { ShareItem } from "../contract/share-contract.ts";
-import type { MdDocument } from "../markdown/markdown-tree.ts";
-import { markdownClient } from "../markdown/use-parsed-markdown.ts";
+import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
+import { markdownClient } from "../markdown/blocks/use-parsed-markdown.ts";
 
 export async function parseShareReplies(
   items: readonly ShareItem[],

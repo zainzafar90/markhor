@@ -8,7 +8,7 @@ import { PendingSends } from "../send/pending-sends.tsx";
 import type { FindStore } from "../find/find-types.ts";
 import { LazyFindBar } from "../find/find-bar-lazy.tsx";
 import { useTranscriptFind } from "../find/use-transcript-find.ts";
-import { CodeRunContext } from "../markdown/code-run.ts";
+import { CodeRunContext } from "../markdown/code/code-run.ts";
 import { TimelineStrip } from "../timeline/timeline-strip.tsx";
 import {
   useActiveRunId,

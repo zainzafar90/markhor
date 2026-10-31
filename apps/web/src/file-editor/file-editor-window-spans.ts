@@ -1,5 +1,5 @@
-import { highlightLines } from "../markdown/markdown-highlight.ts";
-import type { CodeLine, CodeSpan } from "../markdown/markdown-tree.ts";
+import { highlightLines } from "../markdown/code/markdown-highlight.ts";
+import type { CodeLine, CodeSpan } from "../markdown/parse/markdown-tree.ts";
 
 type PositionedSpan = CodeSpan & { start: number; end: number };
 

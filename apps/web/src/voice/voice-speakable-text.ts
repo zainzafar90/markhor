@@ -1,4 +1,4 @@
-import type { MdInline } from "../markdown/markdown-tree.ts";
+import type { MdInline } from "../markdown/parse/markdown-tree.ts";
 
 const ADDRESS = /^[a-z][a-z0-9+.-]*:\/\//i;
 

@@ -1,7 +1,7 @@
 import { use, useState, type HTMLAttributes, type ReactElement } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { ReplyCommentBox } from "../markdown/reply-comment-box.tsx";
+import { ReplyCommentBox } from "../markdown/reply-comment/reply-comment-box.tsx";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { capQuote } from "../reply-comments/reply-comment-format.ts";
 import { rangeComment } from "../reply-comments/reply-comment-range.ts";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { HIGHLIGHT_LIMIT_CHARS, plainLines } from "../markdown/markdown-highlight.ts";
+import { HIGHLIGHT_LIMIT_CHARS, plainLines } from "../markdown/code/markdown-highlight.ts";
 import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";
 
 const SAMPLES = ["", "one", "a\nb", "a\nb\n", "\n\n", "x\n\ny\nz\n"];

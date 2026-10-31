@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ShareItem } from "../contract/share-contract.ts";
-import { parseMarkdown } from "../markdown/markdown-parse.ts";
+import { parseMarkdown } from "../markdown/parse/markdown-parse.ts";
 import { renderShareHtml, type ShareTheme } from "./share-html.ts";
 
 const THEME: ShareTheme = {

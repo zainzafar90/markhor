@@ -9,9 +9,9 @@ import {
 } from "react";
 
 import type { FileText } from "../contract/folder-files-contract.ts";
-import { CodeLines } from "../markdown/markdown-code-view.tsx";
-import type { CodeLine } from "../markdown/markdown-tree.ts";
-import { highlightLines } from "../markdown/markdown-highlight.ts";
+import { CodeLines } from "../markdown/code/markdown-code-view.tsx";
+import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
+import { highlightLines } from "../markdown/code/markdown-highlight.ts";
 import { fileLanguage } from "./file-items.ts";
 import { hitRange, hitSeparators, lineNote, type HitRange } from "./file-viewer-lines.ts";
 import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";

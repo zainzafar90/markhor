@@ -1,7 +1,7 @@
-import { markdownClient } from "../markdown/use-parsed-markdown.ts";
-import type { ParseInput } from "../markdown/markdown-protocol.ts";
-import { singleDollarFlag } from "../markdown/rich-flag-store.ts";
-import type { MdDocument } from "../markdown/markdown-tree.ts";
+import { markdownClient } from "../markdown/blocks/use-parsed-markdown.ts";
+import type { ParseInput } from "../markdown/parse/markdown-protocol.ts";
+import { singleDollarFlag } from "../markdown/rich/rich-flag-store.ts";
+import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
 
 const PARSE_TIMEOUT_MS = 8_000;
 

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import { currentOriginSpec, type EnvironmentSpec } from "../environments/environment-spec.ts";
 import type { MockApi } from "../mock/mock-api.ts";
-import { RichChunkNotice } from "../markdown/rich-chunk-notice.tsx";
+import { RichChunkNotice } from "../markdown/rich/rich-chunk-notice.tsx";
 import { memoryStorage } from "../send/send-record.ts";
 import { readAppMode } from "./app-mode.ts";
 import { SessionHost } from "./session-host.tsx";

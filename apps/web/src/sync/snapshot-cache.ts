@@ -1,6 +1,6 @@
 import { readBlockPage, type BlockPage } from "../contract/block-contract.ts";
 import { parseWith } from "../contract/contract-reader.ts";
-import { contentHash } from "../markdown/markdown-cache.ts";
+import { contentHash } from "../markdown/parse/markdown-cache.ts";
 import type { TranscriptSnapshots } from "../transcript/transcript-store-types.ts";
 
 export const SNAPSHOT_LIMIT = 5;

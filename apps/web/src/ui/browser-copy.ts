@@ -1,4 +1,8 @@
-import { copyCode, type CopyEnvironment, type CopyResult } from "../markdown/markdown-copy.ts";
+import {
+  copyCode,
+  type CopyEnvironment,
+  type CopyResult,
+} from "../markdown/blocks/markdown-copy.ts";
 
 /* the page's clipboard; select is the fallback when it is blocked */
 export function browserCopyEnvironment(select: () => boolean = () => false): CopyEnvironment {

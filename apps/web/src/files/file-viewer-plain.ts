@@ -1,4 +1,4 @@
-import { HIGHLIGHT_LIMIT_CHARS, knownLanguage } from "../markdown/markdown-highlight.ts";
+import { HIGHLIGHT_LIMIT_CHARS, knownLanguage } from "../markdown/code/markdown-highlight.ts";
 import type { HitRange } from "./file-viewer-lines.ts";
 
 /* no tones to draw, so no span per line is needed */

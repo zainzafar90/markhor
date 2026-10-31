@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState, type ReactElement } from "react";
 
-import { highlightLines } from "../markdown/markdown-highlight.ts";
-import type { CodeLine } from "../markdown/markdown-tree.ts";
+import { highlightLines } from "../markdown/code/markdown-highlight.ts";
+import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 import { sameSpans } from "./file-editor-spans.ts";
 
 /* colours past this size lag keys */

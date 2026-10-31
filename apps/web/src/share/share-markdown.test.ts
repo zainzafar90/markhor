@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { MdDocument } from "../markdown/markdown-tree.ts";
+import type { MdDocument } from "../markdown/parse/markdown-tree.ts";
 import { parseShareReplies } from "./share-markdown.ts";
 
 const DOCUMENT: MdDocument = { blocks: [], omitted: 0, fence: null };

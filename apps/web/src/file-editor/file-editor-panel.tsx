@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { fileLanguage } from "../files/file-items.ts";
-import { FLASH_MS, useFlash } from "../markdown/use-flash.ts";
+import { FLASH_MS, useFlash } from "../markdown/blocks/use-flash.ts";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import "../styles/file-editor.css";
 import { FileEditorBar } from "./file-editor-bar.tsx";

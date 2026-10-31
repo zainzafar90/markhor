@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import type { ShareFormat } from "../contract/share-contract.ts";
-import { copyLabel } from "../markdown/markdown-copy.ts";
+import { copyLabel } from "../markdown/blocks/markdown-copy.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { buildShareFile, type ShareFile } from "./share-file.ts";
 import type { ShareTheme } from "./share-html-style.ts";

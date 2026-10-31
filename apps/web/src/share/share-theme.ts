@@ -1,4 +1,4 @@
-import { toHex } from "../markdown/rich-diagram-theme.ts";
+import { toHex } from "../markdown/diagram/rich-diagram-theme.ts";
 import type { ShareTheme } from "./share-html-style.ts";
 
 export type ThemeRead = { kind: "ok"; theme: ShareTheme } | { kind: "failed"; reason: string };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
-import { MarkdownText } from "../markdown/markdown-text.tsx";
+import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";
 import { Segmented } from "../ui/segmented.tsx";
 import { prBoxKeyAction } from "./pr-comment-keys.ts";
 import type { WriteFailure } from "./pr-write-copy.ts";

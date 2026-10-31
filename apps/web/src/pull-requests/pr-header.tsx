@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { ArrowIcon, ExternalIcon } from "../art/arrow-icons.tsx";
 import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
-import { safeWebHref } from "../markdown/markdown-href.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import {
   ageText,
   countsText,

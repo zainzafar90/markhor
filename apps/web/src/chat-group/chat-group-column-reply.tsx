@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type ReactElement } from "react";
 
-import { MarkdownText } from "../markdown/markdown-text.tsx";
+import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";
 import { useTranscriptPhase } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { newestAssistantText, previewText, PREVIEW_CHARS } from "./chat-group-reply-preview.ts";

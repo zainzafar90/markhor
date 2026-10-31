@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { MarkdownText } from "../markdown/markdown-text.tsx";
-import { safeWebHref } from "../markdown/markdown-href.ts";
+import { MarkdownText } from "../markdown/blocks/markdown-text.tsx";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { ageText } from "./pr-format.ts";
 
 export function PrBody(props: { slot: string; text: string; cut: boolean }): ReactElement {

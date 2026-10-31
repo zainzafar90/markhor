@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { acpKey, optionLabel } from "../../harness/harness-choice.ts";
 import { useHarnessPicker } from "../../harness/use-harness-picker.ts";
-import { singleDollarFlag, useFlag } from "../../markdown/rich-flag-store.ts";
+import { singleDollarFlag, useFlag } from "../../markdown/rich/rich-flag-store.ts";
 import { deviceStorage } from "../device-storage.ts";
 import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";

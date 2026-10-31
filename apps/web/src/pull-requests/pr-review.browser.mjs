@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
-import { quoteBrowserTest } from "../markdown/reply-comment-range.browser.mjs";
+import { quoteBrowserTest } from "../markdown/reply-comment/reply-comment-range.browser.mjs";
 import { selectionBrowserTest } from "./pr-selection.browser.mjs";
 
 export async function reviewBrowserTests(page) {
@@ -25,7 +25,7 @@ export async function reviewBrowserTests(page) {
           }
 
           return `import { holdHandlers } from "${root}/src/pull-requests/pr-line-press.ts";
-import { quoteFromRange } from "${root}/src/markdown/reply-comment-quote.ts";
+import { quoteFromRange } from "${root}/src/markdown/reply-comment/reply-comment-quote.ts";
 import temml from "${root}/node_modules/temml/dist/temml.mjs";
 globalThis.reviewFixture = { holdHandlers, quoteFromRange, temml };`;
         },
