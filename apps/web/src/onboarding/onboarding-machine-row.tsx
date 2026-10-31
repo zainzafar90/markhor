@@ -12,9 +12,9 @@ import {
   statusText,
   type MachineInfo,
 } from "./onboarding-machines-model.ts";
-import { ExpandRow } from "./onboarding-row.tsx";
+import { ExpandRow, SetupRow } from "./onboarding-row.tsx";
 
-function MachineSummary(props: { info: MachineInfo }): ReactElement {
+function MachineStatus(props: { info: MachineInfo }): ReactElement {
   const { info } = props;
   const ring = machineRing(info);
 
@@ -25,9 +25,6 @@ function MachineSummary(props: { info: MachineInfo }): ReactElement {
         shelved={ring === "shelved"}
         decorative
       />
-      <span className="setup-machine-name" title={info.label}>
-        {info.label}
-      </span>
       <span className="setup-muted">{statusText(info)}</span>
     </span>
   );
@@ -53,33 +50,31 @@ function AddMachine(): ReactElement {
   );
 }
 
-/* a machine that cannot answer says why in its row */
-function noteOf(infos: readonly MachineInfo[]): string | null {
-  const stuck = infos.find((info) => planOf(info) !== "scan");
-
-  return stuck === undefined ? null : machineNote(stuck);
+function noteOf(info: MachineInfo): string | undefined {
+  return planOf(info) === "scan" ? undefined : machineNote(info);
 }
 
-export function OnboardingMachineRow(props: { infos: readonly MachineInfo[] }): ReactElement {
+export function OnboardingMachineRows(props: { infos: readonly MachineInfo[] }): ReactElement {
   const id = useId();
   const [open, setOpen] = useState(false);
 
   return (
-    <ExpandRow
-      id={id}
-      label={props.infos.length === 1 ? "Machine" : "Machines"}
-      note={noteOf(props.infos)}
-      open={open}
-      onToggle={() => setOpen(!open)}
-      summary={
-        <span className="setup-stack">
-          {props.infos.map((info) => (
-            <MachineSummary key={info.key} info={info} />
-          ))}
-        </span>
-      }
-    >
-      <AddMachine />
-    </ExpandRow>
+    <ul className="setup-rows">
+      {props.infos.map((info) => (
+        <SetupRow key={info.key} label={info.label} note={noteOf(info)}>
+          <MachineStatus info={info} />
+        </SetupRow>
+      ))}
+      <ExpandRow
+        id={id}
+        label="Add a machine"
+        note={null}
+        open={open}
+        onToggle={() => setOpen(!open)}
+        summary={null}
+      >
+        <AddMachine />
+      </ExpandRow>
+    </ul>
   );
 }

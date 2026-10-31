@@ -9,7 +9,8 @@ test("setup walks forward and back through its steps", () => {
   assert.equal(nextStep(steps, "welcome"), "look");
   assert.equal(nextStep(steps, "project"), "done");
   assert.equal(nextStep(steps, "done"), "done");
-  assert.equal(previousStep(steps, "agents"), "look");
+  assert.equal(nextStep(steps, "look"), "machines");
+  assert.equal(previousStep(steps, "agents"), "machines");
   assert.equal(previousStep(steps, "welcome"), "welcome");
 });
 

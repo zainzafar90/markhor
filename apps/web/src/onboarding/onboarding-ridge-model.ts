@@ -7,7 +7,7 @@ export const RIDGE_HEIGHT = 800;
 const CREST_STEP = RIDGE_WIDTH / (RIDGE_CREST.length - 1);
 
 /* climber rest points; the last is summit */
-const LEDGES = [220, 820, 1320, 1660, RIDGE_SUMMIT_X];
+const LEDGES = [220, 820, 1320, 1490, 1660, RIDGE_SUMMIT_X];
 
 export function ridgeY(x: number): number {
   const at = Math.min(RIDGE_CREST.length - 1.001, Math.max(0, x / CREST_STEP));

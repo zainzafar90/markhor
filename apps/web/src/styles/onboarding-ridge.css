@@ -7,10 +7,8 @@
   right: 0;
   bottom: 0;
   left: 0;
-  aspect-ratio: 3;
+  height: var(--setup-ridge);
   pointer-events: none;
-  /* short windows sink it below the content */
-  transform: translateY(max(0px, calc(332px - 50dvh + 9.33vw)));
 }
 
 .setup-art,
@@ -40,7 +38,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  aspect-ratio: 1.6;
+  height: 187.5%;
   mask-image: url("../onboarding/art/ridge-sky.webp");
   opacity: 0;
   transform: translateY(1.5%);
@@ -112,6 +110,11 @@
 
 /* content takes left, mountain the right */
 @media (min-width: 900px) {
+  .onboarding {
+    /* the peak stands clear of the left column */
+    --setup-rise: 0.27;
+  }
+
   .onboarding[open] {
     justify-items: start;
   }
@@ -139,14 +142,10 @@
   margin-left: calc(-1 * var(--space-3));
 }
 
-/* phones: the art sits under the buttons */
-@media (max-width: 640px) {
-  .setup-ridge {
-    transform: none;
-  }
-
+/* one column: the art sits under the buttons */
+@media (max-width: 760px) {
   .setup-column {
-    padding-bottom: calc(33.33vw + var(--space-3) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--setup-ridge) + var(--space-3) + env(safe-area-inset-bottom));
   }
 }
 

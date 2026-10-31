@@ -7,6 +7,14 @@
   --onb-head-weight: 500;
   --onb-head-tracking: -0.035em;
 
+  /* the ridge strip always gets this much */
+  --setup-strip: clamp(72px, 14dvh, 120px);
+  --setup-room: max(var(--setup-strip), calc(50dvh - 320px));
+  /* share of the art's height under the column */
+  --setup-rise: 0.92;
+  /* short windows flatten it, never hide it */
+  --setup-ridge: min(33.33vw, calc(var(--setup-room) / var(--setup-rise)));
+
   position: fixed;
   inset: 0;
   width: 100%;
@@ -26,6 +34,16 @@
   place-items: center;
 }
 
+@media (max-height: 880px) {
+  .onboarding {
+    --setup-room: max(var(--setup-strip), calc(100dvh - 640px));
+  }
+
+  .setup-column {
+    align-self: start;
+  }
+}
+
 .onboarding::backdrop {
   background: var(--bg);
 }
@@ -36,7 +54,7 @@
   display: flex;
   flex-direction: column;
   width: min(520px, 100%);
-  height: min(640px, 100dvh);
+  height: min(640px, calc(100dvh - var(--setup-strip)));
   min-height: 0;
   padding: var(--space-8) var(--space-5);
 }

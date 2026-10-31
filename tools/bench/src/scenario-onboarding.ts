@@ -84,6 +84,7 @@ async function scanSample(
     await page.getByRole("button", { name: "Get started" }).click();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
     await page.locator(`${MACHINE_SECTION}:has(${AGENT_ROW})`).nth(1).waitFor({ timeout: WAIT_MS });
 
     const ms = await page.evaluate(scanPaintMs);
@@ -104,6 +105,7 @@ async function arrivalSample(
     await page.getByRole("button", { name: "Get started" }).click();
     await page.keyboard.press("Enter");
     await page.waitForTimeout(ARRIVAL_DWELL_MS);
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
     await page.locator(AGENTS_TITLE).waitFor({ timeout: WAIT_MS });
 

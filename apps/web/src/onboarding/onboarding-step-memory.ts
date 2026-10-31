@@ -1,7 +1,7 @@
 import type { Step } from "./onboarding-steps.ts";
 
 const KEY = "markhor.onboarding.step";
-const STEPS: readonly Step[] = ["welcome", "look", "agents", "project", "done"];
+const STEPS: readonly Step[] = ["welcome", "look", "machines", "agents", "project", "done"];
 
 export function parseStep(text: string | null): Step {
   return STEPS.find((step) => step === text) ?? "welcome";

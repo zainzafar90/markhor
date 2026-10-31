@@ -1,6 +1,13 @@
 import type { MouseEvent, ReactElement } from "react";
 
-import { AgentsPage, DonePage, LookPage, ProjectPage, WelcomePage } from "./onboarding-pages.tsx";
+import {
+  AgentsPage,
+  DonePage,
+  LookPage,
+  MachinesPage,
+  ProjectPage,
+  WelcomePage,
+} from "./onboarding-pages.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import type { Step } from "./onboarding-steps.ts";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
@@ -25,11 +32,12 @@ function StepBody(props: PageProps): ReactElement | null {
   switch (props.step) {
     case "look":
       return <LookPage />;
+    case "machines":
+      return <MachinesPage infos={props.infos} />;
     case "agents":
       return (
         <AgentsPage
           scan={props.scan}
-          infos={props.infos}
           chatIds={props.chatIds}
           onShowTerminal={props.onShowTerminal}
         />

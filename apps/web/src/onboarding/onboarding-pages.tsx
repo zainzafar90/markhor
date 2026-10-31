@@ -11,7 +11,7 @@ import { OnboardingAgents } from "./onboarding-agents.tsx";
 import { WELCOME_LINE } from "./onboarding-copy.ts";
 import { choiceKey, lookOptions } from "./onboarding-look-model.ts";
 import { LookTiles } from "./onboarding-look-tiles.tsx";
-import { OnboardingMachineRow } from "./onboarding-machine-row.tsx";
+import { OnboardingMachineRows } from "./onboarding-machine-row.tsx";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 import { OnboardingNotifyRow } from "./onboarding-notify-row.tsx";
 import { CentredPage, PageHead, WideButton } from "./onboarding-page-parts.tsx";
@@ -50,9 +50,17 @@ export function LookPage(): ReactElement {
   );
 }
 
+export function MachinesPage(props: { infos: readonly MachineInfo[] }): ReactElement {
+  return (
+    <>
+      <PageHead title="Your machines" line="Agents run here, and each one keeps its own chats." />
+      <OnboardingMachineRows infos={props.infos} />
+    </>
+  );
+}
+
 export function AgentsPage(props: {
   scan: OnboardingScan;
-  infos: readonly MachineInfo[];
   chatIds: ReadonlyMap<string, string>;
   onShowTerminal(chatId: string): void;
 }): ReactElement {
@@ -66,9 +74,6 @@ export function AgentsPage(props: {
         chatIds={props.chatIds}
         onShowTerminal={props.onShowTerminal}
       />
-      <ul className="setup-rows">
-        <OnboardingMachineRow infos={props.infos} />
-      </ul>
     </>
   );
 }
