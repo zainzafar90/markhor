@@ -139,6 +139,20 @@ test("closing the PR or Files tab goes back to the panel it came from", () => {
   assert.equal(paneAt(files, "wide"), "panel");
 });
 
+test("leaving a tab opened from a closed panel lands on the panel", () => {
+  const wide = run(FRESH, [
+    ["wide", { open: "files" }],
+    ["wide", { close: "files" }],
+  ]);
+  const phone = run(FRESH, [
+    ["phone", { open: "diff" }],
+    ["phone", { close: "diff" }],
+  ]);
+
+  assert.equal(paneAt(wide, "wide"), "panel");
+  assert.equal(paneAt(phone, "phone"), "panel");
+});
+
 test("toggle from the PR tab shows the panel, as the header button promises", () => {
   const state = run(OPEN, [
     ["wide", { open: "pr" }],
