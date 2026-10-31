@@ -18,7 +18,7 @@ function choose(mode: SteerMode): void {
   }
 }
 
-/* flip: the shortcut's real key names, null when unbound */
+/* flip: real shortcut key names; null if unbound */
 export function steerModeItems(
   current: SteerMode,
   flip: string | null,

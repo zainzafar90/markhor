@@ -16,7 +16,7 @@ export type QueuedSteerAction = {
   steer(): Promise<{ ok: true } | { ok: false; message: string }>;
 };
 
-/* B2: Send now moves a queued row into the turn */
+/* Send now moves a queued row into turn */
 export function useQueuedSteer(
   store: TranscriptStore,
   block: UserBlock,

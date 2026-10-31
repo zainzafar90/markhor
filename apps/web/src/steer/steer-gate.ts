@@ -69,7 +69,7 @@ export function steerGate(input: SteerGateInput): SteerGate {
   return { kind: "ready", runId: turn.runId };
 }
 
-/* B10: a pending approval or question makes Send steer */
+/* pending approval or question makes Send steer */
 export function defaultMode(setting: SteerMode, awaitingUser: boolean): SteerMode {
   return awaitingUser ? "steer" : setting;
 }

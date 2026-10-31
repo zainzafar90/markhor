@@ -5,7 +5,7 @@ import "../styles/queued-message.css";
 
 const SENT_ELSEWHERE = "This message went out from another tab before you saved your edit.";
 
-/* an edit the row lost when it left the queue: shown until dismissed */
+/* shown until dismissed once the row left queue */
 export function HeldEditNote(props: { commandId: string }): ReactElement | null {
   const held = useSyncExternalStore(sendNowHold.subscribe, () => sendNowHold.read(props.commandId));
 

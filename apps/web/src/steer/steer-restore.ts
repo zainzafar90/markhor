@@ -1,6 +1,6 @@
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
-/* carried: ids of the tray comments the steer already holds */
+/* carried: tray comment ids the steer holds */
 export type RestorePlan = { draft: string; carried: readonly string[] };
 
 export type RestoreIo = {
@@ -20,7 +20,7 @@ function trayBlock(tray: readonly ReplyComment[]): string {
   return foldComments("x", tray).slice(1);
 }
 
-/* comments added after the send stay out: the steer holds a leading run */
+/* comments added after send stay out */
 function carriedBy(tray: readonly ReplyComment[], steer: string): string[] {
   for (let count = tray.length; count > 0; count -= 1) {
     const sent = tray.slice(0, count);
@@ -33,7 +33,7 @@ function carriedBy(tray: readonly ReplyComment[], steer: string): string[] {
   return [];
 }
 
-/* both texts survive: the box can show text that never reached storage */
+/* both texts survive; box may show unstored text */
 export function reconcileDrafts(visible: string, saved: string): string {
   if (visible === saved || saved === "" || visible.includes(saved)) {
     return visible;
@@ -58,7 +58,7 @@ export function planRestore(
   };
 }
 
-/* true: put back and saved; throws when it could not be saved */
+/* true: saved; throws when it could not save */
 export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
   const plan = planRestore(reconcileDrafts(io.visible(), io.readPersisted()), io.tray(), steer);
 

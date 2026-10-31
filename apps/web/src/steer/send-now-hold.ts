@@ -1,6 +1,6 @@
 import { createSubscribers } from "../state/store-subscribers.ts";
 
-/* an edit typed into a queued row, kept outside the row: another tab can unmount the row */
+/* kept outside row; another tab can unmount it */
 export type HeldEdit =
   | { kind: "unsent"; text: string }
   | { kind: "sending"; text: string }
@@ -11,7 +11,7 @@ export type SendNowOutcome = { ok: true } | { ok: false; message: string };
 export type SendNowHold = {
   read(commandId: string): HeldEdit | undefined;
   subscribe(listener: () => void): () => void;
-  /* the row's open edit box; null: closed or saved */
+  /* open edit box; null: closed or saved */
   track(commandId: string, edit: string | null): void;
   sending(commandId: string, text: string): void;
   settle(commandId: string, text: string, outcome: SendNowOutcome): void;
@@ -38,7 +38,7 @@ export function createSendNowHold(): SendNowHold {
     track(commandId, edit) {
       const current = held.get(commandId);
 
-      /* a send in flight or a refusal is not the box's to change */
+      /* in-flight sends and refusals are not changeable */
       if (current !== undefined && current.kind !== "unsent") {
         return;
       }

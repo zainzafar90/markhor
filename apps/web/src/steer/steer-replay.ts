@@ -12,7 +12,7 @@ export type ComposerSteerResult =
 
 export type ComposerSteerDeps = SteerDeps & {
   storage: StorageLike;
-  /* true: put back and saved; false: the box held it; throws: not saved */
+  /* true: saved; false: box held it; throws: unsaved */
   restore(text: string): boolean;
 };
 
@@ -52,7 +52,7 @@ function pick(
   return { kind: "send", key: saveSteerRecord(storage, environmentId, fresh), record: fresh };
 }
 
-/* the saved record goes only after its text is safe in the box */
+/* saved record goes only after text is safe */
 function putBack(
   deps: ComposerSteerDeps,
   key: string,

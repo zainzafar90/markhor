@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { sendNowHold } from "./send-now-hold.ts";
 
-/* another tab can move the row out of the queue; its open edit must outlive it */
+/* another tab can dequeue; open edit must outlive */
 export function useHeldEdit(
   commandId: string,
   draft: string | null,
