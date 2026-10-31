@@ -15,7 +15,7 @@ function note(file: RestoreFile): string | null {
   return file.state === "unavailable" ? "No longer saved" : null;
 }
 
-/* every saved file starts ticked; the agent's work is the default to undo */
+/* saved files start ticked; undo is the default */
 export function RewindFilesList(props: {
   files: readonly RestoreFile[];
   skipped: readonly string[];

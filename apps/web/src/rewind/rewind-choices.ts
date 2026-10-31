@@ -8,7 +8,7 @@ export type Choice = { enabled: true } | { enabled: false; reason: string };
 export type RewindChoices = {
   chatOnly: Choice;
   chatAndFiles: Choice;
-  /* offered only when the agent cannot cut the chat */
+  /* offered only when agent cannot cut chat */
   filesOnly: Choice | null;
   /* the paths a files choice would put back */
   ticked: string[];
@@ -20,7 +20,7 @@ export function turnCount(turns: number): string {
   return turns === 1 ? "1 turn" : `${turns} turns`;
 }
 
-/* a message that began a finished run; steers and queued ones did not */
+/* began a finished run; not steers or queued */
 export function canRewindTo(block: Block): boolean {
   if (!isTurnPrompt(block) || block.rewound !== undefined || block.command_id === null) {
     return false;
@@ -37,7 +37,7 @@ export function canForkFrom(block: Block): boolean {
   );
 }
 
-/* lost content cannot come back, so it is never ticked */
+/* lost content cannot return, so never ticked */
 export function selectable(files: readonly RestoreFile[]): RestoreFile[] {
   return files.filter((file) => file.state !== "unavailable");
 }

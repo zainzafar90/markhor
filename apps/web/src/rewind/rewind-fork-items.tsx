@@ -15,11 +15,11 @@ type UserBlock = Extract<Block, { kind: "user_text" }>;
 
 export type RewindFork = {
   items: MenuItem[];
-  /* the open dialog and failure text, rendered beside the row */
+  /* dialog and failure text render beside the row */
   extra: ReactElement;
 };
 
-/* rewind and fork as menu rows; a gated row says why when picked */
+/* a gated row says why when picked */
 export function useRewindFork(store: TranscriptStore, block: UserBlock): RewindFork {
   const [open, setOpen] = useState(false);
   const [note, say] = useFlash<string>();

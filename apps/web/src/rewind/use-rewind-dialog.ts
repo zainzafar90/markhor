@@ -28,7 +28,6 @@ export type RewindDialogState = {
   choices: RewindChoices | null;
   unticked: ReadonlySet<string>;
   submit: RewindSubmit;
-  /* why nothing can be sent right now, or null */
   blocked: string | null;
   toggle(path: string): void;
   retry(): void;
@@ -36,15 +35,15 @@ export type RewindDialogState = {
 };
 
 export type RewindDialogOptions = {
-  /* a preview the caller already read: no second fetch */
+  /* preview already read: no second fetch */
   prepared?: PreparedRewind | undefined;
   /* instead of filling the composer */
   onRewound?: ((reply: RewindReply) => void) | undefined;
-  /* instead of calling the api, so the caller can keep the request first */
+  /* replaces api call; caller keeps request first */
   rewind?: ((request: RewindRequest) => Promise<ApiResult<RewindReply>>) | undefined;
 };
 
-/* the preview decides what is offered; the server decides what happens */
+/* preview decides what is offered; server decides outcome */
 export function useRewindDialog(
   store: TranscriptStore,
   blockId: string,

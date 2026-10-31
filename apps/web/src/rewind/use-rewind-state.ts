@@ -9,7 +9,7 @@ import type { RewindState } from "../contract/transfer/rewind-reply-contract.ts"
 import { rewindStateKey } from "../environments/env-query-keys.ts";
 import type { ChatActionState } from "./chat-action-state.ts";
 
-/* the newest rewind that can still be undone; events refresh it */
+/* newest undoable rewind; events refresh it */
 export function useRewindState(conversationId: string): RewindState | null {
   const session = useAppSession();
   const query = useQuery({

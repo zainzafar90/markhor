@@ -6,7 +6,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import type { ChatActionState } from "./chat-action-state.ts";
 
-/* the reply holds the new chat, so every device can open it at once */
+/* reply holds the new chat for every device */
 export function useForkChat(
   conversationId: string,
   blockId: string,

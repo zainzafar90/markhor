@@ -6,7 +6,7 @@ import "../styles/rewind.css";
 
 type Seam = Extract<Block, { kind: "fork_seam" }>;
 
-/* the copied history above is read-only; the source keeps the original */
+/* copied history is read-only; source keeps original */
 export function ForkSeam(props: { block: Seam }): ReactElement {
   const { block } = props;
 

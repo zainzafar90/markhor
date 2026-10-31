@@ -38,7 +38,6 @@ function ChoiceButton(props: {
   );
 }
 
-/* why a choice is off, said where the reader looks */
 function Reasons(props: { reasons: readonly string[] }): ReactElement | null {
   const unique = [...new Set(props.reasons)];
 
@@ -59,7 +58,7 @@ export function RewindDialog(props: {
   store: TranscriptStore;
   blockId: string;
   onClose(): void;
-  /* retry and edit: their own words, a preview already read, and a send */
+  /* retry/edit: own words, read preview, own send */
   copy?: RewindCopy;
   prepared?: PreparedRewind;
   onRewound?(reply: RewindReply): void;

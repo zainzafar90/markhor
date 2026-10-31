@@ -6,7 +6,7 @@ import { turnCount } from "./rewind-choices.ts";
 import { useRewindState, useUndoRewind } from "./use-rewind-state.ts";
 import "../styles/rewind.css";
 
-/* one row where the folded turns were; Show reads them again */
+/* one row replaces folded turns; Show reads them */
 export function RewoundRow(props: {
   store: TranscriptStore;
   span: RewoundSpan;
