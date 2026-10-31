@@ -145,7 +145,10 @@
 .deck-card-shelve {
   position: absolute;
   right: 8px;
-  bottom: 6px;
+  bottom: var(--deck-card-pad);
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
   padding: 0 6px;
   border: 0;
   border-radius: 999px;
@@ -168,6 +171,6 @@
 
 /* answer buttons own the bottom corner */
 .deck-card:has(.deck-ask-button) .deck-card-shelve {
-  top: 6px;
+  top: var(--deck-card-pad);
   bottom: auto;
 }
