@@ -11,7 +11,7 @@ use markhor_contract::usage_limits::rfc3339_from_unix;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
 
-use crate::probe_deadline::answer_within;
+use crate::probe_deadline::{ACP_PROBE_DEADLINE, PROBE_DEADLINE, answer_in};
 use crate::sync::poison_lock::lock;
 
 pub const MODELS_TTL: Duration = Duration::from_secs(600);
@@ -33,12 +33,15 @@ struct Held {
 
 type Slot = Arc<Mutex<Held>>;
 
+/* one list per ACP agent; the rest per harness */
+type Key = (Harness, Option<String>);
+
 pub type AgentEntry = (Harness, Arc<dyn Adapter>);
 
 /* last good list per agent, in memory only */
 pub struct ModelCatalog {
     ttl: Duration,
-    slots: std::sync::Mutex<HashMap<Harness, Slot>>,
+    slots: std::sync::Mutex<HashMap<Key, Slot>>,
 }
 
 impl Default for ModelCatalog {
@@ -60,14 +63,28 @@ impl ModelCatalog {
         join_all(
             agents
                 .into_iter()
-                .map(|(harness, adapter)| self.one(harness, adapter, cwd)),
+                .map(|(harness, adapter)| self.one((harness, None), adapter, cwd, PROBE_DEADLINE)),
         )
         .await
     }
 
+    /* it has to start the agent and open a session */
+    pub async fn acp_agent(&self, id: &str, adapter: Arc<dyn Adapter>, cwd: &Path) -> AgentModels {
+        let key = (Harness::Acp, Some(id.to_owned()));
+
+        self.one(key, adapter, cwd, ACP_PROBE_DEADLINE).await
+    }
+
     /* slot lock held while probing: single flight */
-    async fn one(&self, harness: Harness, adapter: Arc<dyn Adapter>, cwd: &Path) -> AgentModels {
-        let slot = self.slot(harness);
+    async fn one(
+        &self,
+        key: Key,
+        adapter: Arc<dyn Adapter>,
+        cwd: &Path,
+        limit: Duration,
+    ) -> AgentModels {
+        let harness = key.0;
+        let slot = self.slot(key);
         let mut cached = slot.lock().await;
         let now = Instant::now();
 
@@ -85,7 +102,7 @@ impl ModelCatalog {
             return served(harness, fresh, fresh.source, None);
         }
 
-        match answer_within(adapter.probe_models(cwd), "model list").await {
+        match answer_in(limit, adapter.probe_models(cwd), "model list").await {
             Ok(probed) => {
                 let entry = entry(probed, now);
                 let reply = served(harness, &entry, entry.source, None);
@@ -104,10 +121,10 @@ impl ModelCatalog {
         }
     }
 
-    fn slot(&self, harness: Harness) -> Slot {
+    fn slot(&self, key: Key) -> Slot {
         let mut slots = lock(&self.slots);
 
-        slots.entry(harness).or_default().clone()
+        slots.entry(key).or_default().clone()
     }
 }
 

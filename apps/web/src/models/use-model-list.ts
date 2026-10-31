@@ -22,13 +22,17 @@ function listOf(data: AgentModels | undefined, error: Error | null, asking: bool
 }
 
 /* asks only once wanted: probes can take seconds */
-export function useModelList(harness: Harness, wanted: boolean): ModelListQuery {
+export function useModelList(
+  harness: Harness,
+  wanted: boolean,
+  acpAgent: string | null = null,
+): ModelListQuery {
   const session = useAppSession();
   const client = useQueryClient();
-  const queryKey = modelListKey(session.environment.key, harness);
+  const queryKey = modelListKey(session.environment.key, harness, acpAgent);
   const query = useQuery({
     queryKey,
-    queryFn: () => fetchAgentModels(session, harness),
+    queryFn: () => fetchAgentModels(session, harness, acpAgent),
     enabled: wanted,
     staleTime: LIST_FRESH_MS,
   });

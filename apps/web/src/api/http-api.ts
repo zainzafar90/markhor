@@ -42,6 +42,9 @@ import { createHttpWarmApi } from "../warm/warm-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type MarkhorApi } from "./markhor-api.ts";
 
+/* the server may start an ACP agent to ask */
+const ACP_MODELS_MS = 20_000;
+
 /* blobs are opaque text, not contract JSON */
 const plainText: Decode<string> = (text) => ({ ok: true, value: text });
 
@@ -83,8 +86,11 @@ export function createHttpApi(options: HttpApiOptions): MarkhorApi {
       call("POST", chatPath(conversationId, "settings"), json(readChatSettingsReply), body),
     markConversation: (conversationId, change) =>
       call("POST", chatPath(conversationId, "marks"), json(readMarksReply), change),
-    listModels: (harness) =>
-      call("GET", `/v1/models?${new URLSearchParams({ harness })}`, json(readModelsReply)),
+    listModels: (harness, acpAgent) => {
+      const query = new URLSearchParams({ harness, ...(acpAgent ? { acp_agent: acpAgent } : {}) });
+
+      return call("GET", `/v1/models?${query}`, json(readModelsReply), undefined, ACP_MODELS_MS);
+    },
     submitCommand: (conversationId, body) =>
       call("POST", chatPath(conversationId, "commands"), json(readAcceptedReply), body),
     resumeQueue: (conversationId) =>

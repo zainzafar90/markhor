@@ -26,6 +26,8 @@ mod acp_launch;
 mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
+#[path = "acp-model-list.rs"]
+mod acp_model_list;
 #[path = "acp-permission.rs"]
 mod acp_permission;
 #[path = "acp-process.rs"]

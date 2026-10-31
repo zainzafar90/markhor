@@ -4,10 +4,12 @@ use markhor_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
 use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::model_list::ProbedModels;
 use tokio::sync::{mpsc, watch};
 
 use crate::acp_commands::probe_commands;
 use crate::acp_launch::spawn_agent;
+use crate::acp_model_list::probe_models;
 use crate::acp_prompt::Channels;
 use crate::acp_spec::{AcpAgentSpec, SpecError};
 use crate::acp_timeouts::Timeouts;
@@ -119,5 +121,9 @@ impl Adapter for AcpAdapter {
 
     fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
         probe_commands(self.spec.clone(), cwd, self.timeouts)
+    }
+
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        probe_models(self.spec.clone(), cwd, self.timeouts)
     }
 }

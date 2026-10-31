@@ -6,8 +6,9 @@ import type { AgentModels } from "../contract/model-list-contract.ts";
 export async function fetchAgentModels(
   session: Pick<AppSession, "api" | "reportUnauthorized">,
   harness: Harness,
+  acpAgent: string | null = null,
 ): Promise<AgentModels> {
-  const result = await session.api.listModels(harness);
+  const result = await session.api.listModels(harness, acpAgent);
 
   if (result.kind !== "ok") {
     throw new Error(failureMessage(result, session.reportUnauthorized));

@@ -77,7 +77,8 @@ export function ModelPicker(props: {
   const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
   const [railWanted, setRailWanted] = useState(false);
   const tabs = useAgentTabs(props.agentRail, railWanted);
-  const { list, refresh } = useModelList(harness, wanted);
+  const acpAgent = props.agentRail.current.acp_agent ?? null;
+  const { list, refresh } = useModelList(harness, wanted, acpAgent);
   const choices = modelChoices(list, chat.shown);
   const onDefault = chat.shown === DEFAULT_MODEL;
   const ran = onDefault ? (props.lastRun ?? rememberedDefault(harness)) : null;
@@ -137,11 +138,7 @@ export function ModelPicker(props: {
           setOpen(true);
         }}
       >
-        <HarnessMark
-          harness={harness}
-          acpAgent={props.agentRail.current.acp_agent ?? null}
-          label=""
-        />
+        <HarnessMark harness={harness} acpAgent={acpAgent} label="" />
         <span className="model-picker-name">{label}</span>
         <EffortGauge level={effortText ? effortLevel(props.effort.shown, levels ?? []) : 0} />
         <CaretIcon size={10} />

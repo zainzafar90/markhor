@@ -14,24 +14,33 @@ export function useAgentChoices(wanted: boolean): AgentChoice[] {
   const accounts = useAccounts(wanted);
   const { environment } = useSyncSnapshot();
   const harnesses = environment?.harnesses ?? [];
-  const listed = harnesses.filter((harness) => harness !== "acp");
+  const acpAgents = environment?.acp_agents ?? [];
+  const sources = [
+    ...harnesses.filter((harness) => harness !== "acp").map((harness) => ({ harness, id: null })),
+    ...(harnesses.includes("acp")
+      ? acpAgents.map((agent) => ({ harness: "acp" as const, id: agent.id }))
+      : []),
+  ];
   const lists = useQueries({
-    queries: listed.map((harness) => ({
-      queryKey: modelListKey(session.environment.key, harness),
-      queryFn: () => fetchAgentModels(session, harness),
+    queries: sources.map(({ harness, id }) => ({
+      queryKey: modelListKey(session.environment.key, harness, id),
+      queryFn: () => fetchAgentModels(session, harness, id),
       enabled: wanted,
       staleTime: LIST_FRESH_MS,
     })),
   });
   const models: Partial<Record<Harness, AgentModels>> = {};
+  const acpModels: Record<string, AgentModels> = {};
 
-  listed.forEach((harness, index) => {
+  sources.forEach(({ harness, id }, index) => {
     const data = lists[index]?.data;
 
-    if (data) {
+    if (data && id !== null) {
+      acpModels[id] = data;
+    } else if (data) {
       models[harness] = data;
     }
   });
 
-  return agentChoices({ harnesses, acpAgents: environment?.acp_agents ?? [], models, accounts });
+  return agentChoices({ harnesses, acpAgents, models, acpModels, accounts });
 }

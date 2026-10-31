@@ -3,6 +3,8 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
+use markhor_contract::acp_agent::AcpAgentId;
+use markhor_contract::adapter::Adapter;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::model_list::ModelsReply;
@@ -35,6 +37,9 @@ const HARNESSES: [Harness; 6] = [
 pub struct ModelsQuery {
     #[serde(default)]
     pub harness: Option<String>,
+    /* one ACP agent's own list */
+    #[serde(default)]
+    pub acp_agent: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -67,12 +72,32 @@ fn chosen_agents(adapters: &Adapters, harness: Option<&str>) -> Result<Vec<Agent
     }
 }
 
+fn chosen_acp_agent(adapters: &Adapters, id: &str) -> Result<Arc<dyn Adapter>, OpError> {
+    let id = AcpAgentId::parse(id).map_err(|error| OpError::invalid(error.to_string()))?;
+
+    adapters
+        .acp_agent(&id)
+        .ok_or_else(|| OpError::not_found("no such ACP agent is configured"))
+}
+
 pub async fn get_models(
     State(app): State<Arc<App>>,
     query: Result<Query<ModelsQuery>, QueryRejection>,
 ) -> Result<Json<ModelsReply>, ApiError> {
     let env = app.environment_id();
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    if let Some(id) = query.acp_agent.as_deref() {
+        let adapter = chosen_acp_agent(&app.submit.adapters, id)
+            .map_err(|error| ApiError::from_op(env, error))?;
+        let agent = app.models.acp_agent(id, adapter, &app.roots.home).await;
+
+        return Ok(Json(ModelsReply {
+            environment_id: env,
+            agents: vec![agent],
+        }));
+    }
+
     let agents = chosen_agents(&app.submit.adapters, query.harness.as_deref())
         .map_err(|error| ApiError::from_op(env, error))?;
     let agents = app.models.list(agents, &app.roots.home).await;

@@ -16,6 +16,7 @@ export function agentChoices(input: {
   harnesses: readonly Harness[];
   acpAgents: readonly AcpAgent[];
   models: Partial<Record<Harness, AgentModels>>;
+  acpModels?: Readonly<Record<string, AgentModels>>;
   /* absent: no accounts, every agent is just itself */
   accounts?: readonly AccountView[];
 }): AgentChoice[] {
@@ -25,7 +26,7 @@ export function agentChoices(input: {
         harness,
         acp_agent: agent.id,
         label: agent.label,
-        models: [],
+        models: modelsOf(input.acpModels?.[agent.id]),
       }));
     }
 
