@@ -38,15 +38,47 @@
   }
 }
 
-/* inline controls keep size; tap area grows */
-@media (pointer: coarse) {
-  :is(.copy-button, .diff-comment-add, .details-link, .details-quiet, .details-accent) {
+/* inline controls keep size; tap area grows to 44 px */
+@media (max-width: 767px), (pointer: coarse) {
+  :is(
+    .copy-button,
+    .diff-comment-add,
+    .details-link,
+    .details-quiet,
+    .details-accent,
+    .details-fold-head,
+    .fresh-button,
+    .todo-fold,
+    :is(.schedule-history, .agents-more, .server-settings) summary
+  ) {
     position: relative;
   }
 
-  :is(.copy-button, .diff-comment-add, .details-link, .details-quiet, .details-accent)::after {
+  :is(
+    .copy-button,
+    .diff-comment-add,
+    .details-link,
+    .details-quiet,
+    .details-accent,
+    .details-fold-head,
+    .fresh-button,
+    .todo-fold,
+    :is(.schedule-history, .agents-more, .server-settings) summary
+  )::after {
     position: absolute;
-    inset: -13px -8px;
+    inset: 50% -8px auto;
+    height: var(--tap-height);
+    transform: translateY(-50%);
     content: "";
+  }
+
+  /* its row clips overflow, which would cut the hit area */
+  .fresh-item.fresh-button {
+    overflow: visible;
+  }
+
+  /* the first fold sits under the scroll edge */
+  .todo-fold-row:first-child .todo-fold::after {
+    transform: translateY(-36%);
   }
 }
