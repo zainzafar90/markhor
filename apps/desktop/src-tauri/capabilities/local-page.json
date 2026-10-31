@@ -9,6 +9,8 @@
     "allow-local-state",
     "allow-local-retry",
     "allow-local-start",
-    "allow-local-connect"
+    "allow-local-connect",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
   ]
 }

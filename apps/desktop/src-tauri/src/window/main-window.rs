@@ -1,5 +1,7 @@
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+#[cfg(target_os = "macos")]
+use tauri::{LogicalPosition, TitleBarStyle};
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
@@ -42,6 +44,22 @@ pub fn open_outside(url: &Url) {
     }
 }
 
+type Builder<'a> = WebviewWindowBuilder<'a, tauri::Wry, AppHandle>;
+
+/* content runs under the bar; the page reserves room */
+#[cfg(target_os = "macos")]
+fn unified_title_bar(builder: Builder<'_>) -> Builder<'_> {
+    builder
+        .title_bar_style(TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(LogicalPosition::new(16.0, 15.0))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn unified_title_bar(builder: Builder<'_>) -> Builder<'_> {
+    builder
+}
+
 pub fn local_page() -> WebviewUrl {
     WebviewUrl::App(LOCAL_PAGE.into())
 }
@@ -56,7 +74,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     };
     let navigation_app = app.clone();
     let page_app = app.clone();
-    let mut builder = WebviewWindowBuilder::new(app, label, url)
+    let builder = WebviewWindowBuilder::new(app, label, url)
         .title("Markhor")
         .inner_size(1200.0, 800.0)
         .min_inner_size(480.0, 360.0)
@@ -79,6 +97,8 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
             open_outside(&url);
             NewWindowResponse::Deny
         });
+
+    let mut builder = unified_title_bar(builder);
 
     if markhor_contract::env_names::var_os(PROBE_ENV).is_some() {
         builder = builder.initialization_script(FIRST_ROWS_PROBE);

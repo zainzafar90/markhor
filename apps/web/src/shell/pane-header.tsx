@@ -7,6 +7,9 @@ import { HarnessBadge } from "../harness/harness-badge.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { DeckProjectIcon } from "../deck/deck-project-icon.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
+import { ChromeNav } from "./chrome-nav.tsx";
+import { inMacApp } from "./shell-bridge.ts";
+import { useSidebarHidden } from "./sidebar-collapse.ts";
 import { HeaderActions } from "./pane-header-actions.tsx";
 import { DeskHeaderTools } from "./pane-header-desk.tsx";
 import type { PanelTab } from "./panel-memory.ts";
@@ -92,9 +95,17 @@ export function PaneHeader(props: {
   /* small status controls, before the actions */
   children?: ReactNode;
 }): ReactElement {
+  const mac = inMacApp();
+  const sidebarHidden = useSidebarHidden();
+
   return (
-    <header className="pane-header" data-desk={props.desk === undefined ? undefined : "true"}>
-      {props.onOpenDrawer && (
+    <header
+      className="pane-header"
+      data-desk={props.desk === undefined ? undefined : "true"}
+      data-tauri-drag-region="deep"
+    >
+      {mac && sidebarHidden && <ChromeNav />}
+      {props.onOpenDrawer && !mac && (
         <button
           type="button"
           className="icon-button"

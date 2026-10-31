@@ -152,6 +152,21 @@ Developer ID.
 - **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `cd tools/bench && pnpm bench:desktop` re-measures it
   (needs the release app, `target/release/markhor`, `seed-history` and `apps/web/dist`).
 
+## Window and navigation
+
+- **Title bar:** the window has no title bar strip. The page runs under it and the traffic lights sit in the
+  sidebar's top row, with Back, Forward and Toggle Sidebar to their right. With the sidebar hidden, the pane header
+  holds the lights and the same three buttons. Only the Mac app does this; browsers and phones are unchanged.
+- **Dragging:** the pane header, the sidebar top row and the connect page drag the window; double click zooms it.
+  Tauri's own `data-tauri-drag-region="deep"` handler does this, so the server's page and the connect page get only
+  `core:window:allow-start-dragging` and `core:window:allow-internal-toggle-maximize`.
+- **Keys:** ⌘[ Back, ⌘] Forward, ⌃⌘S Toggle Sidebar (all rebindable in Settings > Shortcuts). The Go menu (Back,
+  Forward, New Chat) and View > Toggle Sidebar carry no accelerator, so the web app owns every key and nothing
+  fires twice; the items reach the page as a `markhor:command` event. ⌘N, ⌘K and ⌘, stay with the web app.
+- **Not done:** the two-finger swipe back. wry has `with_back_forward_navigation_gestures`, but Tauri 2.12 does not
+  expose it on the window builder.
+- **Full screen:** the space left for the traffic lights stays when they hide.
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

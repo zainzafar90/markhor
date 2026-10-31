@@ -43,7 +43,9 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .permission("allow-speech-pause")
         .permission("allow-speech-resume")
         .permission("allow-speech-stop")
-        .permission("allow-preview-pop-out");
+        .permission("allow-preview-pop-out")
+        .permission("core:window:allow-start-dragging")
+        .permission("core:window:allow-internal-toggle-maximize");
 
     app.add_capability(capability)
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;

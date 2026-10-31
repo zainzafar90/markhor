@@ -63,6 +63,8 @@ const BROWSER: readonly string[] = [
   "Mod+Shift+N",
   "Mod+Shift+W",
   "Mod+Shift+R",
+  "Mod+BracketLeft",
+  "Mod+BracketRight",
   "Mod+Shift+BracketLeft",
   "Mod+Shift+BracketRight",
   "Mod+1",

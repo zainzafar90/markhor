@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, Runtime};
 use crate::server::list::{MenuEntry, menu_entries};
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
-use crate::window::actions::{Zoom, new_window, open_chat, zoom};
+use crate::window::actions::{Zoom, new_window, open_chat, page_command, zoom};
 use crate::window::main::focus_or_open;
 use crate::window::quit::request_quit;
 use crate::window::server_menu::{known_list, switch_submenu};
@@ -16,6 +16,10 @@ const SETTINGS: &str = "app-settings";
 const ZOOM_IN: &str = "zoom-in";
 const ZOOM_OUT: &str = "zoom-out";
 const ZOOM_RESET: &str = "zoom-reset";
+const GO_BACK: &str = "go-back";
+const GO_FORWARD: &str = "go-forward";
+const GO_NEW_CHAT: &str = "go-new-chat";
+const TOGGLE_SIDEBAR: &str = "toggle-sidebar";
 
 fn item<R: Runtime>(
     app: &AppHandle<R>,
@@ -28,7 +32,7 @@ fn item<R: Runtime>(
 
 static REFRESHES: AtomicU64 = AtomicU64::new(0);
 
-/* web app owns ⌘N ⌘K ⌘F ⌘, ⌘digits */
+/* web app owns ⌘N ⌘K ⌘F ⌘, ⌘[ ⌘] ⌃⌘S ⌘digits; those items carry no key */
 pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     build_menu_with(app, &[])
 }
@@ -78,11 +82,24 @@ fn build_menu_with<R: Runtime>(
         "View",
         true,
         &[
+            &MenuItem::with_id(app, TOGGLE_SIDEBAR, "Toggle Sidebar", true, None::<&str>)?,
+            &separator()?,
             &item(app, ZOOM_RESET, "Actual Size", "CmdOrCtrl+0")?,
             &item(app, ZOOM_IN, "Zoom In", "CmdOrCtrl+=")?,
             &item(app, ZOOM_OUT, "Zoom Out", "CmdOrCtrl+-")?,
             &separator()?,
             &PredefinedMenuItem::fullscreen(app, None)?,
+        ],
+    )?;
+    let go = Submenu::with_items(
+        app,
+        "Go",
+        true,
+        &[
+            &MenuItem::with_id(app, GO_BACK, "Back", true, None::<&str>)?,
+            &MenuItem::with_id(app, GO_FORWARD, "Forward", true, None::<&str>)?,
+            &separator()?,
+            &MenuItem::with_id(app, GO_NEW_CHAT, "New Chat", true, None::<&str>)?,
         ],
     )?;
     let window = Submenu::with_items(
@@ -98,7 +115,7 @@ fn build_menu_with<R: Runtime>(
         ],
     )?;
 
-    Menu::with_items(app, &[&app_menu, &edit, &view, &window])
+    Menu::with_items(app, &[&app_menu, &edit, &view, &go, &window])
 }
 
 fn apply_menu(app: &AppHandle, entries: &[MenuEntry]) {
@@ -176,6 +193,10 @@ pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
         ZOOM_IN => zoom(app, Zoom::In),
         ZOOM_OUT => zoom(app, Zoom::Out),
         ZOOM_RESET => zoom(app, Zoom::Reset),
+        GO_BACK => page_command(app, "back"),
+        GO_FORWARD => page_command(app, "forward"),
+        GO_NEW_CHAT => page_command(app, "new-chat"),
+        TOGGLE_SIDEBAR => page_command(app, "toggle-sidebar"),
         _ => {}
     }
 }

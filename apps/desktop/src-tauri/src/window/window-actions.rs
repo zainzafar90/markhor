@@ -88,6 +88,19 @@ pub fn zoom(app: &AppHandle, change: Zoom) {
     }
 }
 
+/* a menu item the page owns; only fixed names */
+pub fn page_command(app: &AppHandle, name: &str) {
+    let focused = windows(app)
+        .into_iter()
+        .find(|window| window.is_focused().unwrap_or(false));
+
+    if let Some(window) = focused {
+        let sent = window.eval(format!("window.__markhorShell?.command({name:?})"));
+
+        report(&window, "run a menu command", sent);
+    }
+}
+
 pub fn wake_pages(app: &AppHandle) {
     for window in windows(app) {
         report(

@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 
 import { initializeMobileToken } from "./auth/auth-token.ts";
 import { AppRoot } from "./app/app-root.tsx";
+import { trackHistory } from "./shell/history-position.ts";
+import { inMacApp } from "./shell/shell-bridge.ts";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
 import { applySavedRoundness } from "./theme/roundness-store.ts";
 import { applySavedTheme } from "./theme/use-theme-choice.ts";
@@ -60,7 +62,15 @@ import "./styles/palette.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
 import "./styles/touch-targets.css";
+import "./styles/chrome-nav.css";
+import "./styles/mac-feel.css";
 import "./styles/dev.css";
+
+trackHistory();
+
+if (inMacApp()) {
+  document.documentElement.dataset.shell = "mac";
+}
 
 applySavedTheme();
 applySavedRoundness();

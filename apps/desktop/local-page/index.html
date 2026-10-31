@@ -89,12 +89,18 @@
         color: #d4453b;
         white-space: pre-wrap;
       }
+      .drag {
+        position: fixed;
+        inset: 0 0 auto;
+        height: 44px;
+      }
       [hidden] {
         display: none !important;
       }
     </style>
   </head>
   <body>
+    <div class="drag" data-tauri-drag-region></div>
     <main aria-live="polite">
       <h1 id="title">Looking for your Markhor server…</h1>
       <p id="detail"></p>
