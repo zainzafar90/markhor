@@ -29,6 +29,15 @@ export function selectConversation(id: string): void {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
+/* no history entry; Back would land on this again */
+export function autoSelectConversation(id: string): void {
+  const params = new URLSearchParams(window.location.search);
+
+  params.set(PARAM, id);
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params}`);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
 /* the open conversation lives in the URL */
 export function useSelectedConversation(): [string | null, (id: string) => void] {
   return [useSyncExternalStore(subscribe, readSelected), selectConversation];
