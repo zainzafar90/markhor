@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-/* names a login store would have; built so this file never matches itself */
+/* built so this file never matches itself */
 fn credential_names() -> Vec<String> {
     vec![
         format!(".credentials{}", ".json"),
@@ -20,7 +20,7 @@ fn crates_dir() -> PathBuf {
         .to_path_buf()
 }
 
-/* shipped code only: tests and fixtures may print CLI output */
+/* shipped code only; tests may print CLI output */
 fn is_shipped_source(path: &Path) -> bool {
     let name = path.file_name().unwrap().to_string_lossy();
     let in_src = path.components().any(|part| part.as_os_str() == "src");

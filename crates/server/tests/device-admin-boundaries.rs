@@ -54,7 +54,7 @@ async fn only_an_owner_or_the_host_may_replace_project_scripts() {
     );
 }
 
-/* sends the head and half a body, so the handler is waiting on the rest */
+/* head and half a body; handler awaits rest */
 async fn held_rename(server: &support::server::TestServer, token: &str, target: &str) -> TcpStream {
     let body = r#"{"name":"taken-over"}"#;
     let head = format!(

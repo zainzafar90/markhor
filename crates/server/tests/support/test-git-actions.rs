@@ -52,7 +52,6 @@ pub async fn git_status(client: &Client, chat: ConversationId) -> GitStatusReply
     reply.json()
 }
 
-/* a project with a local bare remote named `name` */
 pub fn repo_with_remote(server: &TestServer, name: &str) -> (PathBuf, PathBuf) {
     let home = home(server);
     let bare = home.join("remote.git");
@@ -75,7 +74,7 @@ pub fn write_hook(repo: &Path, name: &str, script: &str) {
     std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-/* answers every request 401, so git reports a credential refusal */
+/* answers 401 to everything: credential refusal */
 pub fn refusing_remote() -> String {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -108,12 +107,12 @@ pub async fn serve_with_gh(data: &Path, root: &Path) -> GhWorld {
     serve_with_config(data, root, IDENTITY).await
 }
 
-/* a binary with a fake gh and a GitHub-looking origin that pushes to a local bare repo */
+/* fake gh; GitHub-looking origin pushes to local bare */
 pub async fn serve_with_config(data: &Path, root: &Path, gitconfig: &str) -> GhWorld {
     serve_with_env(data, root, gitconfig, &[]).await
 }
 
-/* extra variables reach the server process, as a user's shell would pass them */
+/* extra variables reach the server, like a shell's */
 pub async fn serve_with_env(
     data: &Path,
     root: &Path,

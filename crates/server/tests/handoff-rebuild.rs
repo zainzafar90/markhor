@@ -14,7 +14,7 @@ use support::recovery::database;
 use support::rewind::{rewind, shown};
 use support::snapshot::snapshot;
 
-/* proves the rebuild derives the agent, sessions and dividers, not keeps them */
+/* proves rebuild derives agent, sessions, dividers; keeps none */
 const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;

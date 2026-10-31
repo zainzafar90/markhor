@@ -7,7 +7,7 @@ use serde_json::json;
 use support::pr_writes::write_body;
 use support::pull_requests::{HEAD, PrWorld};
 
-/* the gh calls made after the log held `from` lines */
+/* gh calls made past `from` log lines */
 fn since(world: &PrWorld, from: usize) -> Vec<String> {
     world
         .gh()

@@ -50,7 +50,7 @@ async fn a_settings_change_that_keeps_the_mode_does_not_wait_for_a_launch() {
         .wait_reached(Point::AfterCeilingCheck)
         .await;
 
-    /* a launch is mid-start; changes that keep the mode must not queue behind it */
+    /* launch mid-start; mode-keeping changes must not queue */
     let path = format!("/v1/conversations/{}/settings", lead.chat);
     let keep = json!({ "permission_mode": "full_access" });
     let raise = json!({ "effort": "high" });

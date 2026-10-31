@@ -38,7 +38,7 @@ async fn an_old_agents_late_answer_neither_advances_nor_spends_the_newer_switch(
     wait_status(&client, chat, old, CommandStatus::DispatchUnknown).await;
     assert_eq!(pick(&client, chat, "codex").await.status, 200);
 
-    /* Claude's answer arrives after the person already moved to Codex */
+    /* Claude's answer arrives after person moved to Codex */
     agents.claude.answer_hanging(Reconciled::Completed {
         evidence: "late".to_owned(),
         text: Some("the old answer".to_owned()),
@@ -60,7 +60,7 @@ async fn an_old_agents_late_answer_neither_advances_nor_spends_the_newer_switch(
 
     send_new(&client, chat, "carry on").await;
 
-    /* the brief quotes the old hanging prompt, so the fake never finishes this turn */
+    /* brief quotes old hanging prompt; fake never finishes */
     assert!(wait_starts(&agents.codex, 1).await);
 
     let sent = agents.codex.starts();

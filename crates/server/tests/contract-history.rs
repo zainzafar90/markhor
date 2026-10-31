@@ -55,14 +55,14 @@ async fn block_page_and_run_events_match_golden_fixtures() {
     reply.json::<BlockPage>();
     page_value["environment_id"] = expected["environment_id"].clone();
 
-    /* the bookmark event is one past the run's last event */
+    /* bookmark event is one past run's last event */
     assert_eq!(
         page_value["seq"],
         json!(expected["seq"].as_u64().unwrap() + 1)
     );
     page_value["seq"] = expected["seq"].clone();
 
-    /* the send time is the server's clock; the fixture pins it */
+    /* send time is the server's clock; fixture pins */
     for block in page_value["blocks"].as_array_mut().unwrap() {
         if block["kind"] == "user_text" {
             block["sent_at"] = json!("2026-10-24T03:00:00Z");

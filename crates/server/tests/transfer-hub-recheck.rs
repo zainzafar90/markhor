@@ -15,7 +15,7 @@ use support::transfer_world::move_world;
 
 const LOCK_BODY: &str = r#"{"target_name":"mac"}"#;
 
-/* headers and half the body are in; the rest waits for the caller */
+/* headers and half the body in; rest waits */
 async fn paused_lock(server: &TestServer, token: &str, chat: ConversationId) -> TcpStream {
     let id = TransferId::new_v7();
     let head = format!(

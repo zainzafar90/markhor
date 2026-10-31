@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-/* v43: the user-turn index holds no block or rewind id */
+/* v43: user-turn index lacks block and rewind id */
 pub fn undo_v44(conn: &Connection) {
     crate::support::schema_undo_worktree_settings::undo_v45(conn);
     conn.execute_batch(

@@ -17,7 +17,7 @@ use support::snapshot::snapshot;
 use support::transfer_moves::{local, peer, start_move, wait_move};
 use support::transfer_world::move_world;
 
-/* proves the rebuild derives the moved blocks, links and pending seed, not keeps them */
+/* proves rebuild derives blocks, links, pending seed */
 const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;

@@ -13,7 +13,7 @@ use support::mcp_chats::{child_of, create_in, lead_in, start_with_lead};
 use support::until::until;
 use support::workspace::home;
 
-/* git runs this while it makes the worktree, so the test can act in that gap */
+/* git runs this mid-worktree; test acts in gap */
 fn hold_worktree_add(repo: &Path, marks: &Path) {
     let hook = repo.join(".git/hooks/post-checkout");
     let script = format!(
@@ -40,7 +40,7 @@ fn hook_runs(marks: &Path) -> usize {
     std::fs::read_to_string(marks.join("calls")).map_or(0, |text| text.lines().count())
 }
 
-/* what a refused create must not leave behind: a folder or a branch */
+/* refused create must leave no folder or branch */
 fn leftovers(repo: &Path) -> Vec<String> {
     let folders = repo.join(".markhor-worktrees");
     let mut found: Vec<String> = std::fs::read_dir(&folders)
@@ -131,7 +131,7 @@ async fn a_create_that_waited_its_turn_across_a_switch_off_makes_no_worktree() {
 
     hold_worktree_add(&home(&world.server).join("site"), marks.path());
 
-    /* two creates in flight: one holds the create lock in the worktree step, one waits behind it */
+    /* two creates: one holds the lock, one waits */
     let first = lead
         .mcp
         .call("create_chat", create_in("k1", "opencode", "worktree"));

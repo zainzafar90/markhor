@@ -24,7 +24,7 @@ impl PrWorld {
         self.world.binary.client.post(&path, body).await
     }
 
-    /* the patient client: a write may run to its deadline */
+    /* write may run to its deadline */
     pub async fn send_write_patient(&self, body: &Value) -> HttpReply {
         let path = self.prs("/write");
 
@@ -39,7 +39,7 @@ impl PrWorld {
             .collect()
     }
 
-    /* the body of the nth write, counting from 1 */
+    /* body of the nth write, counting from 1 */
     pub fn stdin(&self, nth: usize) -> String {
         std::fs::read_to_string(self.gh().state.join(format!("stdin-{nth}.txt"))).unwrap()
     }
@@ -68,7 +68,6 @@ impl PrWorld {
         self.world.binary.client.post(&path, body).await
     }
 
-    /* a new server process on the same data directory */
     pub async fn restart(&mut self) {
         let home = std::fs::canonicalize(self.dirs.1.path()).unwrap();
         let envs = [

@@ -8,7 +8,7 @@ use markhor_server::{Cli, CliCommand, run_admin};
 use crate::support::client::Client;
 use crate::support::server::TestServer;
 
-/* a hub server forwarding to one peer, the mac */
+/* hub server forwarding to one peer, the mac */
 pub struct Hub {
     pub hub: TestServer,
     pub mac: TestServer,
@@ -19,7 +19,7 @@ impl Hub {
         Self::start_with(root, FakeAdapter::new(Barriers::new()), mac_adapter)
     }
 
-    /* both agents are the caller's, so a test can script either machine */
+    /* caller owns both agents to script either machine */
     pub fn start_with(
         root: &Path,
         hub_adapter: Arc<FakeAdapter>,
@@ -33,7 +33,7 @@ impl Hub {
         Self { hub, mac }
     }
 
-    /* every path goes to the mac through the hub */
+    /* every path reaches the mac via the hub */
     pub fn through(&self, peer: &str) -> Client {
         Client {
             prefix: format!("/v1/peers/{peer}"),
@@ -62,7 +62,7 @@ pub fn mint(server: &TestServer, name: &str, extra: &[&str]) -> String {
     markhor(&args).unwrap()
 }
 
-/* a client holding a fresh hub-marked device token, as a hub's calls do */
+/* fresh hub-marked device token, as hub calls use */
 pub fn hub_client(server: &TestServer, name: &str) -> Client {
     let args = [
         "device",
@@ -79,7 +79,7 @@ pub fn hub_client(server: &TestServer, name: &str) -> Client {
     }
 }
 
-/* teaches the hub a machine's address and a fresh token, e.g. after a restart */
+/* teaches hub a machine's address and fresh token */
 pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
     let args = [
         "device",

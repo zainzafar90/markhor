@@ -84,7 +84,6 @@ pub async fn agent_project(client: &Client, home: &Path, harness: &str) -> (Proj
     (id, repo)
 }
 
-/* an imported chat that then keeps a to-do list */
 pub async fn import_flow(client: &Client, adapter: &Arc<FakeAdapter>, home: &Path) {
     let (project, repo) = project_at(client, home, "imported").await;
     let chat = ConversationId::new_v7();

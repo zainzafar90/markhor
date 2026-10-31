@@ -22,7 +22,6 @@ pub struct McpWorld {
     _dir: TempDir,
 }
 
-/* a chat with a live run, and the way back in its token gives */
 pub struct Caller {
     pub chat: ConversationId,
     pub command: CommandId,
@@ -38,7 +37,7 @@ impl McpWorld {
         Self::finish(dir, fake, server).await
     }
 
-    /* each extra harness is a fake standing in for that agent */
+    /* each extra harness is a fake standing in */
     pub async fn start_with(extra: &[Harness]) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let fake = FakeAdapter::new(Barriers::new());
@@ -75,7 +74,7 @@ impl McpWorld {
             .await
     }
 
-    /* the first prompt decides the fake's behaviour: [fake:hang] keeps it live */
+    /* first prompt decides fake's behaviour; [fake:hang] stays live */
     pub async fn caller(&self, prompt: &str) -> Caller {
         self.caller_in(prompt, "in_folder").await
     }

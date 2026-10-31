@@ -23,7 +23,7 @@ async fn a_chat_on_a_work_account_is_judged_against_the_targets_default_account(
 
     assert!(chat_of(&client, chat).await.unwrap()["account_id"].is_string());
 
-    /* the mac's Default account is signed out here, whatever the work account is */
+    /* mac's Default is signed out, whatever work account */
     let shown = preview(&client, chat, local(), peer("mac")).await;
 
     assert_eq!(

@@ -24,7 +24,7 @@ async fn a_moved_chat_moves_back_as_a_new_chat_in_a_new_worktree_not_an_undo() {
     let (there, _) = start_move(&hub, chat, local(), peer("mac")).await;
     let on_mac = target_chat(&wait_move(&hub, there, &["committed", "failed", "unknown"]).await);
 
-    /* the branch is still checked out by the archived source on the hub */
+    /* branch still checked out by the archived source */
     let worktree = world
         .mac_repo
         .join(".markhor-worktrees")

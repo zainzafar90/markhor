@@ -65,7 +65,7 @@ async fn crashed(rig: &Rig) -> AgentCrash {
     crash_agent(&rig.run(), || {}).await
 }
 
-/* cursor keeps no history this adapter can read, so the outcome stays unknown */
+/* no readable cursor history, so outcome stays unknown */
 #[tokio::test]
 async fn cursor_kill_9_mid_turn_stops_the_group_and_leaves_the_outcome_unknown() {
     let rig = Rig::new();

@@ -36,7 +36,7 @@ async fn an_old_session_settling_late_does_not_move_a_fresh_sessions_watermark()
     say(&client, chat, "[fake:reconcile=hang] first, on session A").await;
     assert_eq!(pick_fresh(&client, chat, "claude").await.status, 200);
 
-    /* session B starts, then the agent rejects its first prompt */
+    /* session B starts, then agent rejects first prompt */
     agents.claude.push_script(
         Script::new()
             .session()

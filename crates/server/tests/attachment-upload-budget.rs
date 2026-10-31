@@ -17,7 +17,7 @@ use support::server::TestServer;
 /* 512 MiB across four-MiB chunks */
 const IN_FLIGHT: usize = 128;
 
-/* sends the headers of a full chunk and never the body, so its bytes stay held */
+/* sends headers, never the body; bytes stay held */
 async fn start_stalled_chunk(client: &Client, id: AttachmentId) -> TcpStream {
     let token = client.token.clone().unwrap();
     let head = format!(

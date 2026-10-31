@@ -47,7 +47,7 @@ pub async fn rig(dir: &Path) -> Rig {
     }
 }
 
-/* one turn; the edit runs while the agent is mid-stream */
+/* edit runs while the agent is mid-stream */
 pub async fn turn(rig: &Rig, edit: impl FnOnce(&Path)) -> RunId {
     turn_ending(
         rig,
@@ -77,7 +77,7 @@ pub async fn turn_ending(
 
     reached(&rig.barriers, Point::MidStream).await;
 
-    /* the start row exists before the agent does; the journal may lag */
+    /* start row exists before agent; journal may lag */
     let run = latest_start(&rig.server.data_dir);
 
     edit(&rig.repo);
@@ -87,7 +87,6 @@ pub async fn turn_ending(
     run
 }
 
-/* the rewind preview's file list, shaped as a reply of its own */
 pub async fn preview(rig: &Rig, run: RunId) -> HttpReply {
     let block = user_block_of(&rig.server.data_dir, run);
     let path = format!("/v1/conversations/{}/rewind-preview", rig.chat);
@@ -174,7 +173,7 @@ pub fn files(reply: &HttpReply) -> Vec<(String, String, String)> {
         .collect()
 }
 
-/* turn 1 edits README and adds new.txt; turn 2 edits README again */
+/* turn 1: README, new.txt; turn 2: README */
 pub async fn two_turns(rig: &Rig) -> (RunId, RunId) {
     let first = turn(rig, |repo| {
         write(repo, "README.md", "turn one\n");

@@ -17,7 +17,7 @@ use support::recovery::{database, hanging_prompt};
 use support::rewind::{rewind, shown, undo};
 use support::server::TestServer;
 
-/* the lock a move takes, written the way the move writes it */
+/* move's lock, written exactly as the move writes */
 fn lock_for_move(dir: &std::path::Path, chat: ConversationId) {
     database(dir)
         .execute(

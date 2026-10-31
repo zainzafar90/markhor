@@ -46,7 +46,7 @@ impl Client {
         self.send("GET", path, &[], None).await
     }
 
-    /* for reads that may run to a tool deadline */
+    /* reads that may run to a tool deadline */
     pub async fn get_patient(&self, path: &str) -> HttpReply {
         let raw = self.raw_request("GET", path, &[], None);
 
@@ -55,7 +55,7 @@ impl Client {
             .expect("request timed out")
     }
 
-    /* for writes that may run to a tool deadline */
+    /* writes that may run to a tool deadline */
     pub async fn post_patient(&self, path: &str, body: &Value) -> HttpReply {
         let raw = self.raw_request("POST", path, &[], Some(&body.to_string()));
 

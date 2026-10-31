@@ -30,7 +30,7 @@ async fn a_group_with_a_live_child_keeps_its_owner_record_after_the_run_is_marke
     wait_status(&client, conversation, command, CommandStatus::Running).await;
     server.crash();
 
-    /* the leader is gone and reaped; its child still runs in the group */
+    /* leader reaped; its child still runs in group */
     let mut leader = std::process::Command::new("sh")
         .args(["-c", "sleep 300 & exit 0"])
         .process_group(0)
@@ -64,7 +64,7 @@ async fn a_group_with_a_live_child_keeps_its_owner_record_after_the_run_is_marke
         "ownership dropped while a child lives"
     );
 
-    /* once the child is gone, the next boot forgets the record */
+    /* child gone: the next boot forgets the record */
     /* SAFETY: the group this test made */
     unsafe { libc::killpg(group as libc::pid_t, libc::SIGKILL) };
     server.crash();

@@ -9,7 +9,7 @@ use crate::support::flow::{send_new, wait_status};
 use crate::support::mcp_client::McpClient;
 use crate::support::workspace::{make_repo, new_chat, open_project};
 
-/* one agent tool call in a live run, so the journal holds mcp.tool_called */
+/* one live tool call; journal holds mcp.tool_called */
 pub async fn mcp_flow(client: &Client, adapter: &FakeAdapter, home: &Path) {
     let repo = make_repo(&home.join("mcp-site"));
     let project = open_project(client, &repo).await;

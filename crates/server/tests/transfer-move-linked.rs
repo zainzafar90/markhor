@@ -17,7 +17,7 @@ fn target_chat(view: &Value) -> ConversationId {
     serde_json::from_value(view["target_conversation_id"].clone()).unwrap()
 }
 
-/* the file belongs to the first chat; the second only links to it */
+/* file belongs to first chat; second only links */
 #[tokio::test]
 async fn a_file_a_chat_group_chat_only_links_to_still_moves_with_its_message() {
     let world = move_world().await;

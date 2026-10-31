@@ -15,8 +15,7 @@ use support::handoff::{pick, restart_unknown, start};
 use support::transfer_moves::wait_starts;
 use support::until::{until, until_async};
 
-/* the first Claude turn, a Codex turn, and a switch back; then the first turn is
-put back to unknown, which is where a late recovery answer would find it */
+/* first turn reset to unknown for late answer */
 #[tokio::test]
 async fn an_old_run_settled_after_switching_away_and_back_neither_spends_the_new_brief_nor_skips_turns()
  {

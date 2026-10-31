@@ -27,7 +27,7 @@ const SCRIPTS: [(&str, &str); 3] = [
     ("git", include_str!("fake-git.sh")),
 ];
 
-/* macOS vets each new executable once, one at a time */
+/* macOS vets each new executable once, serially */
 fn shared_scripts() -> std::io::Result<&'static Path> {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     static BUSY: Mutex<()> = Mutex::new(());
@@ -49,7 +49,7 @@ fn shared_scripts() -> std::io::Result<&'static Path> {
     Ok(DIR.get_or_init(|| dir))
 }
 
-/* rewritten only on change, so the vetting is kept */
+/* rewritten only on change, so vetting is kept */
 fn publish(script: &Path, source: &str) -> std::io::Result<()> {
     if std::fs::read_to_string(script).is_ok_and(|have| have == source) {
         return Ok(());

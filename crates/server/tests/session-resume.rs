@@ -44,7 +44,7 @@ async fn native_session_is_stable_and_resume_starts_after_session_started() {
 
     assert_eq!(resumes, vec![false, false, true]);
     assert!(uuid::Uuid::parse_str(&starts[0].native_session_id.0).is_ok());
-    /* the crashed attempt's id is spent; the next one then stays stable */
+    /* crashed attempt's id is spent; next stays stable */
     assert_ne!(starts[0].native_session_id, starts[1].native_session_id);
     assert_eq!(starts[1].native_session_id, starts[2].native_session_id);
     assert!(

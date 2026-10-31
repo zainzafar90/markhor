@@ -35,7 +35,7 @@ fn truth(dir: &Path, chat: ConversationId) -> Turns {
         .collect()
 }
 
-/* one slot per turn while a chat has at most 400 */
+/* one slot per turn up to 400 */
 async fn served(client: &Client, chat: ConversationId) -> Turns {
     let reply = turns(client, chat, 400).await;
 
@@ -64,7 +64,7 @@ async fn a_repeat_read_comes_from_memory() {
     let (chat, _) = chat_with_turns(&client, 2).await;
     let first = served(&client, chat).await;
 
-    /* this connection has no watcher, so only a cached read misses it */
+    /* no watcher here; only cached reads miss it */
     database(dir.path())
         .execute(
             "INSERT INTO blocks (conversation_id, ordinal, block_id, kind, text)

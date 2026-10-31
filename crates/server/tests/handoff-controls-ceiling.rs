@@ -25,7 +25,7 @@ async fn set_mode(client: &Client, chat: ConversationId, mode: &str) {
     assert_eq!(reply.status, 200, "{}", reply.body);
 }
 
-/* Claude on full access, handed to Codex, then lowered by hand */
+/* full-access Claude, handed to Codex, lowered by hand */
 async fn lowered_after_a_pick(client: &Client) -> ConversationId {
     let chat = create_conversation(client).await;
 
@@ -80,7 +80,7 @@ async fn a_final_choice_equal_to_the_automatic_carry_still_caps_the_original_mod
     set_mode(&client, chat, "auto").await;
     say(&client, chat, "hello").await;
 
-    /* OpenCode has no Auto, so the carry steps down to auto-accept edits */
+    /* OpenCode lacks Auto; carry drops to auto-accept edits */
     let to_opencode = pick(&client, chat, "opencode").await;
 
     assert_eq!(

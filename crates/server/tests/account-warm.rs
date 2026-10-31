@@ -116,7 +116,7 @@ async fn a_run_that_comes_back_signed_out_marks_its_own_account_signed_out() {
 
     wait_status(&client, chat, command, CommandStatus::Failed).await;
 
-    /* no refresh: the cached view must already say so */
+    /* no refresh: cached view must already say so */
     assert_eq!(
         accounts(&client, false).await.accounts[0].sign_in,
         SignInState::SignedOut

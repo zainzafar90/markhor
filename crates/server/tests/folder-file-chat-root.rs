@@ -21,7 +21,7 @@ async fn get(client: &Client, chat: ConversationId, route: &str, query: &str) ->
         .await
 }
 
-/* a chat in a repo whose project lists one reference folder */
+/* repo chat whose project lists one reference folder */
 async fn with_reference(server: &TestServer) -> (PathBuf, PathBuf, ConversationId, Client) {
     let client = server.client();
     let home = home(server);

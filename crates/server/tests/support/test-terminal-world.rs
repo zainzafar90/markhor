@@ -44,7 +44,7 @@ pub fn device(server: &TestServer, name: &str) -> Device {
     }
 }
 
-/* a device with its terminal switch on; the host token has none */
+/* device with terminal switch on; host has none */
 pub fn terminal_client(server: &TestServer) -> Client {
     let allowed = device(server, "terminal");
 
@@ -89,7 +89,7 @@ pub async fn start_job(client: &Client, shell: &mut Shell, watch: &mut Watch) ->
             "the shell never printed its job: {seen}"
         );
 
-        /* the typed echo matched first; wait for the real line */
+        /* typed echo matched first; wait for real line */
         watch.frame(Duration::from_secs(2)).await;
     }
 }
@@ -118,7 +118,7 @@ pub fn files_under(dir: &Path, found: &mut Vec<Vec<u8>>) {
     }
 }
 
-/* true when the stream closes by itself within the limit */
+/* true if stream closes itself within the limit */
 pub async fn stream_ends_within(watch: &mut Watch, limit: Duration) -> bool {
     let started = Instant::now();
 
@@ -135,7 +135,7 @@ pub async fn stream_ends_within(watch: &mut Watch, limit: Duration) -> bool {
     false
 }
 
-/* a fixed shell and env, so the user's rc files never matter */
+/* fixed shell and env; rc files never matter */
 pub fn test_terminal(home: &Path, public_bind: bool) -> TerminalConfig {
     TerminalConfig {
         shell: PathBuf::from("/bin/sh"),

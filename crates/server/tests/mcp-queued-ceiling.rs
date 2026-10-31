@@ -18,7 +18,7 @@ async fn work_queued_before_the_parent_was_lowered_does_not_run_above_the_new_ce
     let world = McpWorld::start().await;
     let lead = lead_in(&world, "full_access").await;
 
-    /* the child's first turn stops half way, so the next message waits in its queue */
+    /* child's first turn stops midway; next waits queued */
     world.fake.push_script(
         Script::new()
             .session()
@@ -94,7 +94,7 @@ async fn lowering_both_chats_after_the_claim_does_not_launch_the_claimed_full_ac
         .await;
     let command = CommandId(Uuid::from_str(queued["command_id"].as_str().unwrap()).unwrap());
 
-    /* the claim reads the child's mode, then waits here while both chats are lowered */
+    /* claim reads child's mode, waits while both lowered */
     world.fake.barriers().arm(Point::AfterClaim);
     world.fake.barriers().release(Point::MidStream);
     world.fake.barriers().wait_reached(Point::AfterClaim).await;
@@ -143,7 +143,7 @@ async fn lowering_the_parent_waits_while_a_checked_claim_is_being_launched() {
         .wait_reached(Point::AfterCeilingCheck)
         .await;
 
-    /* the check passed against full_access; lowering now must not slip in before the launch */
+    /* passed on full_access; lowering must not slip in */
     let lowering = tokio::spawn({
         let client = world.client.clone();
         let path = format!("/v1/conversations/{}/settings", lead.chat);

@@ -7,7 +7,7 @@ use crate::support::bookmark::{block_id, chat_with_turns, turns};
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::page;
 
-/* the client's own view of the newest shown user message */
+/* client's view of newest shown user message */
 pub async fn shown(client: &Client, chat: ConversationId) -> u64 {
     turns(client, chat, 400).await.last_ordinal
 }
@@ -84,7 +84,7 @@ pub async fn fork(
         .await
 }
 
-/* user messages oldest first, with whether a rewind folded them */
+/* user messages oldest first, flagged if rewound */
 pub async fn user_rows(client: &Client, chat: ConversationId) -> Vec<(String, bool)> {
     let mut rows: Vec<(u64, String, bool)> = page(client, chat)
         .await
@@ -104,7 +104,7 @@ pub async fn user_rows(client: &Client, chat: ConversationId) -> Vec<(String, bo
         .collect()
 }
 
-/* one rewind, its undo and a fork, for the event goldens */
+/* rewind, undo and fork, for event goldens */
 pub async fn rewind_flow(client: &Client, adapter: &FakeAdapter) {
     adapter.track_native_turns();
     let (chat, commands) = chat_with_turns(client, 2).await;

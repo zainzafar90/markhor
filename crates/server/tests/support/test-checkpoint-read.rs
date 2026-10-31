@@ -89,7 +89,7 @@ pub fn summary_of(dir: &Path, run: RunId) -> Vec<(String, String, i64, i64)> {
         .collect()
 }
 
-/* every byte under a folder, so any write shows */
+/* every byte, so any write shows */
 pub fn digest(dir: &Path) -> String {
     let mut hasher = Sha256::new();
 

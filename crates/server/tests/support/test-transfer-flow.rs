@@ -10,7 +10,7 @@ use crate::support::hub::pair_peer;
 use crate::support::server::TestServer;
 use crate::support::transfer_moves::{local, peer, start_move, wait_move};
 
-/* a chat goes to a second machine and comes back: every move event, through the routes */
+/* round trip to second machine; every move event */
 pub async fn transfer_flow(client: &Client, hub: &TestServer, root: &Path) {
     let mac = TestServer::start(&root.join("move-mac"), FakeAdapter::new(Barriers::new()));
 

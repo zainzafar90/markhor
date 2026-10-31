@@ -11,7 +11,7 @@ use support::recovery::{database, hanging_prompt, wait_reconciled};
 use support::schema_undo_inputs::undo_v20;
 use support::server::TestServer;
 
-/* older runs have no sent text; the receipt stands in */
+/* older runs lack sent text; receipt stands in */
 #[tokio::test]
 async fn a_v19_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text() {
     let dir = tempfile::tempdir().unwrap();

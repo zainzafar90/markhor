@@ -10,7 +10,7 @@ use support::recovery::database;
 use support::snapshot::snapshot;
 use support::usage_flow::{limits, limits_turn, window};
 
-/* proves the rebuild derives the account of a chat, its sessions and its limits */
+/* proves rebuild derives chat account, sessions, limits */
 const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;

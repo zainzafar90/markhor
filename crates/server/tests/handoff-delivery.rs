@@ -35,7 +35,7 @@ async fn a_session_that_started_but_never_got_the_prompt_is_briefed_again_on_the
     say(&client, chat, "the earlier question").await;
     assert_eq!(pick(&client, chat, "codex").await.status, 200);
 
-    /* the session exists, then the run fails with nothing from the agent */
+    /* session exists, then run fails silently */
     agents.codex.push_script(
         Script::new()
             .session()

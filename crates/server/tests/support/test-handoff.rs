@@ -14,7 +14,7 @@ use crate::support::recovery::database;
 use crate::support::rewind::shown;
 use crate::support::server::TestServer;
 
-/* a chat starts on Claude; Codex and OpenCode stand beside it */
+/* chat starts on Claude; Codex, OpenCode alongside */
 pub struct Agents {
     pub claude: Arc<FakeAdapter>,
     pub codex: Arc<FakeAdapter>,
@@ -45,7 +45,7 @@ pub async fn switch_to(client: &Client, chat: ConversationId, body: Value) -> Ht
         .await
 }
 
-/* the client's own view of the newest user message, like the rewind dialog */
+/* client's view of newest user message */
 pub async fn pick(client: &Client, chat: ConversationId, harness: &str) -> HttpReply {
     let last = shown(client, chat).await;
 
@@ -136,7 +136,7 @@ pub fn scripted_reply(text: &str) -> Script {
     Script::new().session().text(text).completed()
 }
 
-/* a fresh-session pick and its first turn, for the event goldens */
+/* fresh-session pick and first turn, for event goldens */
 pub async fn handoff_flow(client: &Client) {
     let chat = create_conversation(client).await;
 
@@ -145,7 +145,7 @@ pub async fn handoff_flow(client: &Client) {
     say(client, chat, "second").await;
 }
 
-/* the stopped server's runs matching `unknown` go back to unknown, then it starts again */
+/* stopped server's runs matching `unknown` revert, then restart */
 pub fn restart_unknown(dir: &Path, agents: &Agents, unknown: &str, unseen: &str) -> TestServer {
     let db = database(dir);
 

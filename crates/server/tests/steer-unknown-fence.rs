@@ -73,7 +73,7 @@ async fn an_unknown_steer_fences_the_session_until_the_user_resolves_it() {
     );
     assert_eq!(adapter.starts().len(), 1);
 
-    /* an explicit resume cannot wake the stranded steer either */
+    /* explicit resume cannot wake the stranded steer either */
     assert_eq!(resume(&client, chat).await, 200);
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert_eq!(adapter.starts().len(), 1);
@@ -81,14 +81,14 @@ async fn an_unknown_steer_fences_the_session_until_the_user_resolves_it() {
     assert_eq!(resolve(&client, id, "cancel").await.0, 200);
     wait_status(&client, chat, behind, CommandStatus::Completed).await;
 
-    /* the stranded steer may sit in the first session: the next turn gets a new one */
+    /* stranded steer may be in the first session */
     let starts = adapter.starts();
 
     assert_eq!(starts.len(), 2);
     assert!(!starts[1].resume);
     assert_ne!(starts[1].native_session_id, starts[0].native_session_id);
 
-    /* the new session is told what happened before, and the user sees the restart */
+    /* new session gets earlier history; user sees restart */
     assert!(
         starts[1].text.contains("Earlier conversation in this chat"),
         "{}",

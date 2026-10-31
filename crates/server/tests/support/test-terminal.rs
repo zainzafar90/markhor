@@ -13,7 +13,7 @@ use crate::support::workspace::{home, make_repo, new_chat, open_project};
 
 const WAIT: Duration = Duration::from_secs(20);
 
-/* a chat in a fresh repo; the folder is where its shell must start */
+/* folder is where the shell must start */
 pub async fn chat(client: &Client, server: &TestServer, name: &str) -> (ConversationId, PathBuf) {
     let folder = make_repo(&home(server).join(name));
     let project = open_project(client, &folder).await;

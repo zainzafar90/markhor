@@ -23,7 +23,7 @@ pub async fn turn_diff(rig: &Rig, run: RunId, to: &str) -> HttpReply {
     rig.client.get(&path).await
 }
 
-/* one file's patch for the same scope; `tree` pins a now diff */
+/* one file's patch; `tree` pins a now diff */
 pub async fn patch(rig: &Rig, run: RunId, to: &str, query: &str) -> HttpReply {
     let path = format!(
         "/v1/conversations/{}/turn-diffs/{run}/patch?to={to}&{query}",

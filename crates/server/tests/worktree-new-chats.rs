@@ -51,7 +51,7 @@ async fn a_project_default_places_chats_that_name_no_mode() {
     assert_eq!(folder.value()["cwd"], repo.to_str().unwrap());
 }
 
-/* the phone and web retry with the mode they first sent: none */
+/* retries resend the first mode: none */
 #[tokio::test]
 async fn a_retry_with_no_mode_replays_a_defaulted_worktree_chat() {
     let dir = tempfile::tempdir().unwrap();

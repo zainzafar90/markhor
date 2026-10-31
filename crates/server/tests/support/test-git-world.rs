@@ -10,7 +10,6 @@ use crate::support::git_actions::{git_post, repo_with_remote};
 use crate::support::server::TestServer;
 use crate::support::workspace::{open_project, worktree_chat};
 
-/* a project with a local bare origin named origin */
 pub struct World {
     pub _dir: tempfile::TempDir,
     pub server: TestServer,

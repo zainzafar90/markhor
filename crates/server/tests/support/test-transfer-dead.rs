@@ -12,7 +12,7 @@ use crate::support::transfer_moves::{local, peer, start_move, wait_move};
 use crate::support::transfer_world::{dirty, move_world, pushed_chat};
 use crate::support::workspace::git;
 
-/* the mac holds the begin reply back, so the move is mid-copy when it dies */
+/* mac holds begin reply: move dies mid-copy */
 async fn staged_on(mac: &Client, transfer: TransferId) {
     let started = Instant::now();
 
@@ -45,7 +45,7 @@ pub struct Dead {
     pub status: String,
 }
 
-/* start a move, kill the mac while it holds a staged copy, and wait for unknown */
+/* kill the mac mid-copy and wait for unknown */
 pub async fn killed_mid_copy() -> Dead {
     let world = move_world().await;
     let (chat, folder) = pushed_chat(&world, 2).await;

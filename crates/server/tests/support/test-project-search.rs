@@ -46,7 +46,7 @@ pub async fn repo_chat(
     (chat, repo)
 }
 
-/* warm until the folder's index is built; searches then run from memory */
+/* warm until index built; searches then use memory */
 pub async fn warmed(client: &Client, chat: ConversationId) {
     for _ in 0..200 {
         let reply = client

@@ -33,14 +33,14 @@ pub async fn claim(server: &TestServer, code: &str, agent: &str) -> PairedDevice
     reply.json()
 }
 
-/* paired from the machine with markhor pair: an owner */
+/* paired by markhor pair: an owner */
 pub async fn owner_device(server: &TestServer, name: &str) -> PairedDevice {
     let link = markhor(&["pair", "--name", name, "--data-dir", dir(&server.data_dir)]).unwrap();
 
     claim(server, link.split_once("#pair=").unwrap().1, "").await
 }
 
-/* paired from an owner's link over HTTP: not an owner */
+/* paired from owner's link over HTTP: not owner */
 pub async fn guest_device(server: &TestServer, by: &Client, agent: &str) -> PairedDevice {
     let reply = by
         .post("/v1/devices/pairing-links", &json!({ "name": "guest" }))

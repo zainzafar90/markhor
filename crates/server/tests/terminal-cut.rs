@@ -35,7 +35,7 @@ async fn the_hub_does_not_forward_terminal_routes_to_the_mac() {
     let listed = markhor(&["device", "list", "--data-dir", dir(&hub.mac.data_dir)]).unwrap();
     let hub_device = listed.split('\t').next().unwrap();
 
-    /* even a Mac that trusts the hub device is not reached */
+    /* even a Mac trusting the hub isn't reached */
     markhor(&[
         "device",
         "terminal",

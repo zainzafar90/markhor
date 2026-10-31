@@ -27,7 +27,7 @@ impl Rig {
         self.root.path().join(name)
     }
 
-    /* pi reads it from the turn cwd at each spawn */
+    /* pi reads it from turn cwd per spawn */
     fn script(&self, mode: &str, frames: &str) {
         let env = format!(
             "FAKE_PI_LOG_DIR='{}'\nFAKE_PI_MODE='{mode}'\nFAKE_PI_FRAMES='{}'\nFAKE_PI_SESSION_FILE='{}'\n",

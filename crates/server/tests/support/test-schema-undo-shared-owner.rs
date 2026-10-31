@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-/* v42: one shared server row per harness, no retired sessions */
+/* v42: one shared row per harness, no retirements */
 pub fn undo_v43(conn: &Connection) {
     crate::support::schema_undo_turns_covering::undo_v44(conn);
     conn.execute_batch(

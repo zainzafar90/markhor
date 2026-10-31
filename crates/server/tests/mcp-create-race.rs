@@ -12,7 +12,7 @@ use support::mcp_chats::{create_in, lead_in, summary};
 use support::until::until;
 use support::workspace::home;
 
-/* git runs this while it makes the worktree, so the test can act in that gap */
+/* git runs this mid-worktree; test acts in gap */
 fn hold_worktree_add(repo: &Path, marks: &Path) {
     let hook = repo.join(".git/hooks/post-checkout");
     let script = format!(

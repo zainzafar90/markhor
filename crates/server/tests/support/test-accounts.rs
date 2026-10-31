@@ -14,7 +14,7 @@ use crate::support::handoff::switch_to;
 use crate::support::rewind::shown;
 use crate::support::server::TestServer;
 
-/* signed in exactly where the folder holds the marker file */
+/* signed in only where folder holds marker */
 const CLAUDE_BODY: &str = r#"case "$1" in
 --version) echo '2.1.310 (Claude Code)';;
 auth) if [ -e "$CLAUDE_CONFIG_DIR/signed-in" ]; then echo '{"loggedIn":true,"email":"work@example.com"}'; else echo '{"loggedIn":false}'; fi;;
@@ -27,7 +27,7 @@ pub struct World {
     pub cli: Fakes,
 }
 
-/* fake agents and fake CLIs only; nothing real is ever run */
+/* fake agents and CLIs only; nothing real runs */
 pub fn start(dir: &Path) -> World {
     let claude = FakeAdapter::new(Barriers::new());
     let codex = FakeAdapter::new(Barriers::new());
@@ -126,7 +126,6 @@ pub async fn chat_on(client: &Client, harness: &str, account: &str) -> Conversat
     chat
 }
 
-/* forks the chat at its first turn; the copy's id */
 pub async fn fork_first_turn(client: &Client, chat: ConversationId) -> ConversationId {
     let copy = ConversationId::new_v7();
     let first = crate::support::flow::page(client, chat)

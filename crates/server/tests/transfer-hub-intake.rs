@@ -13,7 +13,7 @@ use support::hub::mint;
 use support::server::TestServer;
 use support::transfer_world::move_world;
 
-/* declares a body of `declared` bytes and sends none of it */
+/* declares `declared` bytes and sends none */
 async fn stalled_request(
     server: &TestServer,
     token: &str,

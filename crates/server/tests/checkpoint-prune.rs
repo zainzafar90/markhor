@@ -144,7 +144,7 @@ async fn a_pin_ref_left_by_a_crashed_sweep_does_not_protect_dropped_content_fore
         )
         .unwrap();
 
-    /* the second turn's start holds the first turn's files too */
+    /* second start holds the first turn's files too */
     database(dir.path())
         .execute(
             "UPDATE checkpoints SET status = 'dropped', tree_id = NULL
@@ -153,7 +153,7 @@ async fn a_pin_ref_left_by_a_crashed_sweep_does_not_protect_dropped_content_fore
         )
         .unwrap();
 
-    /* the sweep that wrote this died before it could delete it */
+    /* sweep that wrote this died before deleting it */
     let stale = Command::new("git")
         .arg(format!("--git-dir={}", store.display()))
         .args(["update-ref", "refs/keep/57", &first_tree])

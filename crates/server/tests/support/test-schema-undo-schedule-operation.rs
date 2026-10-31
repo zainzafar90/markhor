@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-/* v41: runs have no operation id and one run per task second */
+/* v41: no operation id, one run per second */
 pub fn undo_v42(conn: &Connection) {
     let duplicates: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM schedule_runs GROUP BY task_id, due_at HAVING COUNT(*) > 1)",

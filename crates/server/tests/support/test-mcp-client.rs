@@ -77,7 +77,7 @@ impl McpClient {
         reply.json()
     }
 
-    /* the Host header is the caller's, as a rebinding page would send it */
+    /* Host is the caller's, like a rebinding page */
     pub async fn raw_with_host(&self, host: &str, body: &Value) -> HttpReply {
         let text = body.to_string();
         let request = format!(
@@ -100,7 +100,7 @@ impl McpClient {
             .status
     }
 
-    /* a revoke lands just after the run is recorded */
+    /* revoke lands just after the run is recorded */
     pub async fn wait_until_refused(&self) {
         let deadline = Instant::now() + Duration::from_secs(5);
 

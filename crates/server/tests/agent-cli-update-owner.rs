@@ -24,7 +24,7 @@ fn pid_file(version_file: &Path) -> PathBuf {
     version_file.with_file_name("updater-child.pid")
 }
 
-/* the helper outlives the updater's shell if nothing ends the group */
+/* helper outlives updater's shell unless group is ended */
 fn lingering(version_file: &Path) -> String {
     format!(
         "sleep 120 & echo $! > '{}'; wait",

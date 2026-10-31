@@ -23,7 +23,7 @@ async fn texts(world: &PrWorld) -> Vec<String> {
         .collect()
 }
 
-/* a send of "text", made from the draft revision the page held, while another save lands */
+/* send from page's draft revision while another saves */
 async fn send_while_saving(first: &str, other_save: &str) -> (PrWorld, u16) {
     let world = PrWorld::start().await;
 

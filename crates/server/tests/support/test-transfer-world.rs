@@ -10,7 +10,7 @@ use crate::support::hub::{Hub, pair_peer};
 use crate::support::server::TestServer;
 use crate::support::workspace::{git, home, make_repo, open_project, worktree_chat};
 
-/* a hub (the VPS) and its peer mac, both with a clone of one local bare remote */
+/* hub and mac peer clone one bare remote */
 pub struct MoveWorld {
     pub root: tempfile::TempDir,
     pub hub: Hub,
@@ -70,7 +70,7 @@ pub async fn move_world() -> MoveWorld {
     }
 }
 
-/* a worktree chat on the hub with `turns` finished turns and its branch pushed */
+/* hub worktree chat with `turns` turns, branch pushed */
 pub async fn pushed_chat(world: &MoveWorld, turns: usize) -> (ConversationId, PathBuf) {
     let client = world.hub.hub.client();
     let (chat, created) = worktree_chat(&client, world.hub_project).await;
@@ -93,13 +93,13 @@ pub async fn pushed_chat(world: &MoveWorld, turns: usize) -> (ConversationId, Pa
     (chat, folder)
 }
 
-/* a tracked edit and a new file: the changes a move carries as a patch */
+/* tracked edit plus new file: the move's patch */
 pub fn dirty(folder: &Path) {
     std::fs::write(folder.join("README.md"), "hello\nedited on the vps\n").unwrap();
     std::fs::write(folder.join("fresh.txt"), "untracked\n").unwrap();
 }
 
-/* another machine the hub can reach, to prove the hub relays between two peers */
+/* second peer to prove the hub relays */
 pub fn add_peer_server(world: &MoveWorld, name: &str) -> TestServer {
     let server = TestServer::start(
         &world.root.path().join(name),

@@ -13,7 +13,7 @@ use support::server::TestServer;
 
 const BUDGET: Duration = Duration::from_millis(500);
 
-/* filler blocks, a run end every 1000, then a final one */
+/* filler blocks; run end every 1000, then final */
 fn seed(chats: u32, blocks: u32) -> String {
     format!(
         "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < {chats})

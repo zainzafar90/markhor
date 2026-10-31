@@ -4,7 +4,7 @@ mod support;
 
 use support::fake_gh::install_fake_gh;
 
-/* a new executable per world costs a serial macOS vetting each */
+/* macOS vets each new executable serially */
 #[test]
 fn every_world_runs_the_same_vetted_fake_tools() {
     let (first, second) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());

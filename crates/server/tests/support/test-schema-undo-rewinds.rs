@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-/* v28: no hidden blocks, cut, rewinds or fork links */
+/* v28: no hidden blocks, cuts, rewinds, fork links */
 const BACK_TO_V28: &str = "
 DROP TABLE forks;
 DROP TABLE run_native_turns;

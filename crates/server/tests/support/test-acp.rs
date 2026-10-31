@@ -28,7 +28,7 @@ impl AcpWorld {
         let work = root.path().join("work");
 
         std::fs::create_dir(&work).unwrap();
-        /* named hermes with its own modes, the one agent whose modes are verified */
+        /* named hermes: the only agent with verified modes */
         if scenario.get("modes").is_none() {
             scenario["modes"] = json!({
                 "current": "default",

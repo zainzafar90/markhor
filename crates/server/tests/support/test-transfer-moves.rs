@@ -40,7 +40,6 @@ pub async fn start_move(
     (transfer, reply.value())
 }
 
-/* polls the hub until the move reaches one of the states */
 pub async fn wait_move(client: &Client, transfer: TransferId, states: &[&str]) -> Value {
     let started = Instant::now();
 
@@ -85,7 +84,6 @@ pub async fn chat_of(client: &Client, chat: ConversationId) -> Option<Value> {
     None
 }
 
-/* true once the agent has been started this many times */
 pub async fn wait_starts(adapter: &FakeAdapter, count: usize) -> bool {
     let started = Instant::now();
 

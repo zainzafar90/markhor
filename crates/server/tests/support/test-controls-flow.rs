@@ -30,7 +30,6 @@ pub async fn set_controls(client: &Client, chat: ConversationId, body: serde_jso
     client.post(&path, &body).await.status
 }
 
-/* edits and moves a held queue, then lets it run */
 pub async fn controls_flow(client: &Client, adapter: &Arc<FakeAdapter>) -> ConversationId {
     let chat = create_conversation(client).await;
     let controls = json!({ "permission_mode": "full_access", "plan": "on", "effort": "high" });

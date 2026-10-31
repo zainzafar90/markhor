@@ -16,7 +16,7 @@ async fn a_parked_warm_agent_never_makes_a_restore_look_like_a_live_run() {
 
     assert_eq!(rig.adapter.warm_chats(), vec![rig.chat]);
 
-    /* real harnesses record the parked process; the fake does not */
+    /* real harnesses record the parked process; fake doesn't */
     database(dir.path())
         .execute(
             "INSERT INTO warm_processes (conversation_id, process_group, start_marker) VALUES (?1, 42, 'parked')",

@@ -37,7 +37,7 @@ fn slow_snapshot(dir: &std::path::Path) {
 
     paths.extend(std::env::split_paths(&previous));
 
-    /* SAFETY: the only test in this process, set before any thread reads it */
+    /* SAFETY: sole test here, set before threads read */
     unsafe {
         std::env::set_var("PATH", std::env::join_paths(paths).unwrap());
     }
@@ -82,6 +82,6 @@ async fn a_three_second_snapshot_never_holds_the_turn_past_two_seconds_and_reads
         "the agent started after {waited:?}, behind the 3 s snapshot"
     );
 
-    /* the slow capture finished in the background and filled the index */
+    /* slow capture finished later and filled index */
     assert_eq!(row_of(dir.path(), run, "end").status, "ready");
 }

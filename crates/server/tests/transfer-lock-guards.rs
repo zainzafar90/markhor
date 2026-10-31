@@ -16,7 +16,7 @@ use support::handoff::{pick, start};
 use support::hub::hub_client;
 use support::rewind::{rewind, shown};
 
-/* a chat with a failed turn, so its queue is paused with two messages waiting */
+/* failed turn: queue paused, two messages waiting */
 async fn paused_chat(
     client: &Client,
     claude: &markhor_adapter_fake::FakeAdapter,

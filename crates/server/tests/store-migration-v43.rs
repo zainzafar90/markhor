@@ -77,7 +77,7 @@ async fn upgrading_v42_keeps_the_recorded_server_and_keys_rows_by_process() {
 
     assert_eq!((version, chats), (SCHEMA_VERSION, 1));
     assert_eq!(key_columns(&conn), ["process_group", "start_marker"]);
-    /* only a row that survived the rebuild lets boot stop it */
+    /* only rebuild-surviving rows let boot stop it */
     let deadline = Instant::now() + Duration::from_secs(10);
 
     while shared.try_wait().unwrap().is_none() {
