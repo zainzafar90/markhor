@@ -35,14 +35,28 @@ export function watchRowsInPage(): void {
 /* in page: toggle the newest row's bookmark; ms until the strip mark follows, painted */
 export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
   /* the page function must carry its own selector */
-  const buttons = document.querySelectorAll<HTMLButtonElement>(
-    ".message-row [aria-label='Bookmark'], .message-row [aria-label='Remove bookmark']",
-  );
-  const button = buttons[buttons.length - 1];
+  const rows = document.querySelectorAll<HTMLElement>(".message-row");
+  const row = rows[rows.length - 1];
   const bench = window.markhorBench;
 
-  if (!button || !bench) {
-    throw new Error("no bookmark button or bench probe");
+  if (!row || !bench) {
+    throw new Error("no message row or bench probe");
+  }
+
+  let button = row.querySelector<HTMLButtonElement>("[aria-label='Remove bookmark']");
+
+  if (!button) {
+    row.querySelector<HTMLButtonElement>("[aria-label='More message actions']")?.click();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    button =
+      [...document.querySelectorAll<HTMLButtonElement>("[role='menuitem']")].find(
+        (item) => item.textContent?.trim() === "Bookmark",
+      ) ?? null;
+  }
+
+  if (!button) {
+    throw new Error("no bookmark control");
   }
 
   await new Promise((resolve) => requestAnimationFrame(resolve));

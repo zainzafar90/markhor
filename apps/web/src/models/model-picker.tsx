@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from "react";
+import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { useEffortItems } from "../controls/use-effort-items.ts";
@@ -11,7 +11,6 @@ import { modelMenuItems } from "./model-menu-items.ts";
 import { effortOnTrigger, effortSegments } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
-import { ModelPickerPopover } from "./picker/model-picker-popover.tsx";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
 import { useModelFavourites } from "./use-model-favourites.ts";
 import type { ChatModel } from "./use-chat-model.ts";
@@ -20,6 +19,11 @@ import { useModelList } from "./use-model-list.ts";
 import "../styles/model-picker.css";
 
 const PICKER_ID = "composer-model-picker";
+
+const loadPopover = () => import("./picker/model-picker-popover.tsx");
+const ModelPickerPopover = lazy(() =>
+  loadPopover().then((module) => ({ default: module.ModelPickerPopover })),
+);
 
 /* after the palette dialog closes and refocuses */
 export function openModelPicker(): void {
@@ -76,6 +80,11 @@ export function ModelPicker(props: {
     actions.push({ ...compareItem, checked: compareItem.checked === true });
   }
 
+  function want(): void {
+    setWanted(true);
+    void loadPopover();
+  }
+
   return (
     <>
       <button
@@ -88,10 +97,10 @@ export function ModelPicker(props: {
         aria-busy={saving || undefined}
         aria-label={`${HARNESS_LABEL[harness]} model: ${label}${effortText ? `, ${effortText}` : ""}. Change model`}
         title={triggerTitle(label, props.lastRun)}
-        onPointerEnter={() => setWanted(true)}
-        onFocus={() => setWanted(true)}
+        onPointerEnter={want}
+        onFocus={want}
         onClick={() => {
-          setWanted(true);
+          want();
           refresh();
           favourites.refresh();
           setOpen(true);
@@ -102,6 +111,7 @@ export function ModelPicker(props: {
         <CaretIcon size={10} />
       </button>
       {open && (
+        <Suspense fallback={null}>
         <ModelPickerPopover
           label={`${HARNESS_LABEL[harness]} model`}
           anchor={trigger}
@@ -130,6 +140,7 @@ export function ModelPicker(props: {
             }
           }}
         />
+        </Suspense>
       )}
     </>
   );
