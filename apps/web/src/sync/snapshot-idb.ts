@@ -73,7 +73,7 @@ function upgrade(db: IDBDatabase): void {
   db.createObjectStore(META);
 }
 
-/* null when IndexedDB is missing or refused (private mode) */
+/* null when IndexedDB is missing or refused */
 export function openSnapshotPort(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): Promise<SnapshotPort | null> {

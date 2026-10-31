@@ -16,7 +16,7 @@ export type SyncSnapshot = { connection: SyncConnection; environment: Environmen
 export type SyncOptions = {
   api: MarkhorApi;
   onCommandAccepted(commandId: string): void;
-  /* null after a reconnect, when anything may have changed */
+  /* null after reconnect, when anything may change */
   onConversationsChanged(event: MarkhorEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
@@ -146,7 +146,6 @@ export function createSyncSession(options: SyncOptions) {
     });
   }
 
-  /* the store, and its first load when it was cold */
   function warm(conversationId: string): [TranscriptStore, Promise<void>] {
     const touched = touchWarm(recent, conversationId, viewed);
     let store = stores.get(conversationId);

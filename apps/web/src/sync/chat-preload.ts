@@ -19,7 +19,7 @@ export type PreloaderOptions = {
   concurrency?: number;
 };
 
-/* hover or focus a row a moment to start its load */
+/* hover or focus dwell starts the load */
 export function createChatPreloader(options: PreloaderOptions): ChatPreloader {
   const { clock } = options;
   const delayMs = options.delayMs ?? PRELOAD_DELAY_MS;

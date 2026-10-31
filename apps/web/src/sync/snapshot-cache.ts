@@ -38,7 +38,7 @@ export type SnapshotCacheOptions = {
   limit?: number;
 };
 
-/* per server and token; the token itself is never stored */
+/* per server and token; token never stored */
 export function snapshotScope(origin: string, token: string): string {
   return `${origin}|${contentHash(token)}`;
 }
@@ -83,7 +83,7 @@ export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCach
   let writes: Promise<void> = Promise.resolve();
   let closed = false;
 
-  /* writes run one at a time; failures only log */
+  /* writes run serially; failures only log */
   function enqueue(what: string, write: (port: SnapshotPort) => Promise<void>): Promise<void> {
     if (closed) {
       return writes;
