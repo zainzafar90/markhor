@@ -8,7 +8,7 @@ import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { chipLabel, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
-import { effortOnTrigger, effortSegments } from "./picker/model-picker-effort.ts";
+import { effortChoices, effortOnTrigger } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
@@ -53,8 +53,8 @@ export function ModelPicker(props: {
   const favourites = useModelFavourites(wanted);
   const compare = useFanOutContext();
   const effortItems = useEffortItems(harness, chat.shown, props.effort, wanted);
-  const levels = effortSegments(effortItems);
-  const effortText = effortOnTrigger(effortItems, props.effort.shown);
+  const levels = effortChoices(effortItems, props.effort.shown);
+  const effortText = effortOnTrigger(props.effort.shown);
   const saving = chat.change.kind === "saving" || props.effort.change.kind === "saving";
 
   const items = compareMenuItems(

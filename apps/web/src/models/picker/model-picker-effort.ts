@@ -20,11 +20,24 @@ export function effortSegments(items: readonly MenuItem[]): SegmentOption<string
   return null;
 }
 
-/* the trigger names a level only when one is set and the model has levels */
-export function effortOnTrigger(items: readonly MenuItem[], current: string): string | null {
-  if (current === DEFAULT_EFFORT || effortSegments(items) === null) {
-    return null;
+/* the trigger names a level whenever one is saved */
+export function effortOnTrigger(current: string): string | null {
+  return current === DEFAULT_EFFORT ? null : effortName(current);
+}
+
+/* an unlisted model still shows a saved level, so it can be reset */
+export function effortChoices(
+  items: readonly MenuItem[],
+  current: string,
+): SegmentOption<string>[] | null {
+  const levels = effortSegments(items);
+
+  if (levels !== null || current === DEFAULT_EFFORT) {
+    return levels;
   }
 
-  return effortName(current);
+  return [
+    { value: DEFAULT_EFFORT, label: effortName(DEFAULT_EFFORT, true) },
+    { value: current, label: effortName(current, true) },
+  ];
 }

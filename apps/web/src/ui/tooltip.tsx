@@ -35,12 +35,6 @@ export function Tooltip(props: {
 
   function show(): void {
     clear();
-
-    /* a tap must not leave a tip behind */
-    if (window.matchMedia("(hover: none)").matches) {
-      return;
-    }
-
     setArmed(true);
     timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
   }
@@ -92,10 +86,19 @@ export function Tooltip(props: {
     <span
       ref={host}
       className="tip-host"
-      onPointerEnter={show}
+      onPointerEnter={(event) => {
+        /* a tap must not leave a tip behind */
+        if (event.pointerType !== "touch") {
+          show();
+        }
+      }}
       onPointerLeave={hide}
       onPointerDown={hide}
-      onFocus={show}
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) {
+          show();
+        }
+      }}
       onBlur={hide}
     >
       {props.children}

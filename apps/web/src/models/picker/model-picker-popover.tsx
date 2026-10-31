@@ -190,7 +190,8 @@ export function ModelPickerPopover(props: {
         actions={props.actions}
         onRun={(action) => {
           action.run();
-          close(true);
+          /* the next menu keeps focus */
+          close(false);
         }}
       />
     </div>

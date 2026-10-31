@@ -12,6 +12,7 @@ import type { ConversationCreator } from "../conversations/use-conversation-crea
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { gateDecision } from "./onboarding-gate.ts";
 import { isAutomatic } from "./onboarding-record.ts";
+import type { Step } from "./onboarding-steps.ts";
 import { projectsOf, firstChatIds } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 import { useOnboardingChats } from "./use-onboarding-chats.ts";
@@ -36,6 +37,7 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   const { index, force } = props;
   const record = useOnboardingRecord();
   const [away, setAway] = useState(false);
+  const [step, setStep] = useState<Step>("welcome");
   const unsaved = useSyncExternalStore(onboardingStore.subscribe, onboardingStore.unsaved);
   const chats = useOnboardingChats(index, record.kind === "none" || record.kind === "running");
   const decision = gateDecision({
@@ -90,6 +92,8 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   return (
     <Suspense fallback={null}>
       <OnboardingFlow
+        step={step}
+        onStep={setStep}
         projects={projects}
         chatIds={chatIds}
         onShowTerminal={(chatId) => {

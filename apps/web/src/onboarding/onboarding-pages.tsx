@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 
 import { featuredThemes } from "../theme/theme-named.ts";
 import { themeStore } from "../theme/theme-store.ts";
@@ -68,6 +68,12 @@ export function AgentsPage(props: {
   );
 }
 
+function AddFolderAgain(): ReactElement {
+  const [round, setRound] = useState(0);
+
+  return <OnboardingAddFolder key={round} onDone={() => setRound(round + 1)} />;
+}
+
 export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] }): ReactElement {
   return (
     <>
@@ -81,7 +87,7 @@ export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] 
           ))}
         </ul>
       )}
-      <OnboardingAddFolder onDone={() => undefined} />
+      <AddFolderAgain />
     </>
   );
 }

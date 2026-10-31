@@ -43,15 +43,17 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
     throw new Error("no message row or bench probe");
   }
 
-  let button = row.querySelector<HTMLButtonElement>("[aria-label='Remove bookmark']");
+  row.querySelector<HTMLButtonElement>("[aria-label='More message actions']")?.click();
 
-  if (!button) {
-    row.querySelector<HTMLButtonElement>("[aria-label='More message actions']")?.click();
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+  const wanted = marked ? "Bookmark" : "Remove bookmark";
+  const asked = performance.now();
+  let button: HTMLButtonElement | null = null;
+
+  while (!button && performance.now() - asked < 2_000) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     button =
-      [...document.querySelectorAll<HTMLButtonElement>("[role='menuitem']")].find(
-        (item) => item.textContent?.trim() === "Bookmark",
+      [...document.querySelectorAll<HTMLButtonElement>("[role^='menuitem']")].find(
+        (item) => item.textContent?.trim() === wanted,
       ) ?? null;
   }
 

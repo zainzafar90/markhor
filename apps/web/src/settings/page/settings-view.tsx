@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 
 import { BackIcon } from "../../art/icon.tsx";
+import { ChromeNav } from "../../shell/chrome-nav.tsx";
+import { inMacApp } from "../../shell/shell-bridge.ts";
+import { useSidebarHidden } from "../../shell/sidebar-collapse.ts";
 import { useDrawerScope } from "../../shell/use-shell-width.ts";
 import { settingsView } from "../../shell/use-main-view.ts";
 import type { SettingsScope } from "./settings-scope.ts";
@@ -22,11 +25,17 @@ export function SettingsView(props: Props): ReactElement {
   const phone = useDrawerScope() === "phone";
   const shown = phone && section === null ? "list" : "page";
   const active = sectionOf(section);
+  const hidden = useSidebarHidden();
 
   useSettingsEscape(props.onClose);
 
   return (
     <div className="settings-page" data-shown={shown}>
+      {inMacApp() && hidden && (
+        <div className="settings-chrome" data-tauri-drag-region="deep">
+          <ChromeNav />
+        </div>
+      )}
       <SettingsNav
         current={phone ? section : active.id}
         onPick={(id) => scope.showView(settingsView(id, scope))}

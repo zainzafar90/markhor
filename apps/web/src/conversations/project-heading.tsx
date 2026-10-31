@@ -23,12 +23,14 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
       id: "new-chat",
       label: "New chat",
       hint: "In folder",
+      disabled: group.offline,
       run: () => actions.newChat(group, "in_folder"),
     },
     {
       id: "new-worktree-chat",
       label: "New worktree chat",
       hint: "Worktree",
+      disabled: group.offline,
       run: () => actions.newChat(group, "worktree"),
     },
   ];

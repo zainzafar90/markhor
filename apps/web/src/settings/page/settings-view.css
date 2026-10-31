@@ -166,3 +166,18 @@
     font-size: var(--text-xl);
   }
 }
+
+.settings-chrome {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: var(--chrome-row);
+  padding-left: var(--lights-width);
+}
+
+.settings-page:has(> .settings-chrome) {
+  position: relative;
+  padding-top: var(--chrome-row);
+}

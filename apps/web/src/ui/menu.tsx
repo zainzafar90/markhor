@@ -65,7 +65,10 @@ export function Menu(props: {
     );
     const checked = enabled.find((button) => button?.getAttribute("aria-checked") === "true");
 
-    (checked ?? enabled[0])?.focus({ preventScroll: true });
+    const start = checked ?? enabled[0];
+
+    start?.focus({ preventScroll: true });
+    start?.scrollIntoView({ block: "nearest" });
   }, [anchor, align, matchAnchor]);
 
   /* late rows: re-place, and refocus a replaced row */

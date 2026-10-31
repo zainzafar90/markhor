@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
 
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { OnboardingPage } from "./onboarding-page.tsx";
@@ -26,6 +26,9 @@ export type OnboardingFlowProps = {
   onShowTerminal(chatId: string): void;
   onStartChat(project: OnboardingProjectItem): void;
   onAddProject(): void;
+  /* the host keeps it across a trip to the terminal */
+  step: Step;
+  onStep(step: Step): void;
 };
 
 function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
@@ -48,7 +51,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const infos = useMachineInfos();
   const scan = useOnboardingScan(infos, kind === "desktop");
   const steps = stepsFor(kind);
-  const [step, setStep] = useState<Step>("welcome");
+  const { step, onStep: setStep } = props;
 
   useEffect(() => {
     dialog.current?.querySelector<HTMLElement>("#onboarding-title")?.focus({ preventScroll: true });

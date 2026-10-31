@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { MenuItem } from "../../ui/menu.tsx";
-import { effortOnTrigger, effortSegments } from "./model-picker-effort.ts";
+import { effortChoices, effortOnTrigger, effortSegments } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { pickerNotes } from "./model-picker-notes.ts";
 
@@ -35,9 +35,10 @@ test("a model with no levels, or levels still loading, has no segments", () => {
 test("the trigger names a set level and stays quiet for default", () => {
   const items = [level("default"), level("high"), level("xhigh")];
 
-  assert.equal(effortOnTrigger(items, "xhigh"), "Extra High");
-  assert.equal(effortOnTrigger(items, "default"), null);
-  assert.equal(effortOnTrigger([level("default"), NOTE], "high"), null);
+  assert.equal(effortOnTrigger("xhigh"), "Extra High");
+  assert.equal(effortOnTrigger("default"), null);
+  assert.equal(effortChoices([level("default"), NOTE], "default"), null);
+  assert.equal(effortChoices([level("default"), NOTE], "high")?.length, 2);
   assert.equal(effortName("medium"), "Medium");
 });
 

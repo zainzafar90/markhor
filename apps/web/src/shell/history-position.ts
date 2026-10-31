@@ -47,10 +47,29 @@ function move(next: Position): void {
   }
 
   position = next;
+  saveLast(next.last);
   listeners.forEach((listener) => listener());
 }
 
-/* a reload keeps the index in the entry but forgets how far forward goes */
+const LAST_KEY = "markhor.history.last";
+
+function readLast(): number {
+  try {
+    return Number(sessionStorage.getItem(LAST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLast(last: number): void {
+  try {
+    sessionStorage.setItem(LAST_KEY, String(last));
+  } catch (error) {
+    console.warn("history: cannot keep the forward position", error);
+  }
+}
+
+/* a reload keeps the index in the entry; the tab keeps how far forward goes */
 export function trackHistory(): void {
   if (installed) {
     return;
@@ -61,7 +80,7 @@ export function trackHistory(): void {
   const index = indexOfState(window.history.state);
   const push = window.history.pushState.bind(window.history);
 
-  position = { index, last: index };
+  position = { index, last: Math.max(index, readLast()) };
   window.history.pushState = (state, title, url) => {
     const next = afterPush(position);
 
