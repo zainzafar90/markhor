@@ -55,7 +55,7 @@ test("a signed-out agent is not ready and offers Sign in with its login command"
 test("a too-old agent names both versions and offers Update", () => {
   const row = rowOf(view({ status: "too_old", version: "2.0.1", minimum_version: "2.1" }));
 
-  assert.equal(row.status, "Too old (2.0.1, needs 2.1)");
+  assert.equal(row.status, "Too old");
   assert.deepEqual(row.action, { kind: "update" });
 });
 

@@ -31,7 +31,7 @@ const NONE: RowAction = { kind: "none" };
 
 function statusOf(view: AgentCliView): string {
   if (view.status === "too_old") {
-    return `Too old (${view.version ?? "unknown"}, needs ${view.minimum_version})`;
+    return "Too old";
   }
 
   if (view.status === "ready" && !view.enabled) {
