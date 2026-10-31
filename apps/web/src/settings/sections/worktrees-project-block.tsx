@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../../app/app-session.ts";
 import { projectsQuery } from "../../projects/use-projects.ts";
 import { ScriptEditor } from "../../scripts/script-editor.tsx";
 import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
+import { pickProject } from "../page/settings-target.ts";
 import { WorktreeCopyRow } from "./worktrees-copy-row.tsx";
 import "./worktrees-section.css";
 
@@ -15,13 +16,36 @@ export function WorktreeProjectBlock(props: {
   projectId: string | null;
   readOnly: boolean;
 }): ReactElement {
-  const projects = useQuery(projectsQuery(props.session, "", 1));
+  const [pages, setPages] = useState(1);
+  const projects = useQuery(projectsQuery(props.session, "", pages));
   const [picked, setPicked] = useState<string | null>(null);
   const list = projects.data?.projects ?? [];
-  const wanted = picked ?? props.projectId;
-  const project = list.find((each) => each.project_id === wanted) ?? list[0];
+  const found = pickProject(list, projects.data?.more ?? false, picked ?? props.projectId);
+  const searching = found.kind === "more" && !projects.isFetching;
 
-  if (project === undefined) {
+  useEffect(() => {
+    if (searching) {
+      setPages((count) => count + 1);
+    }
+  }, [searching]);
+
+  if (found.kind === "more") {
+    return (
+      <SettingsGroup title="Per project">
+        <SettingsRow title="Project" note="Looking for the project…" />
+      </SettingsGroup>
+    );
+  }
+
+  if (found.kind === "unavailable") {
+    return (
+      <SettingsGroup title="Per project">
+        <SettingsRow title="Project" note="That project isn't available on this server." />
+      </SettingsGroup>
+    );
+  }
+
+  if (found.kind === "none") {
     return (
       <SettingsGroup title="Per project">
         <SettingsRow
@@ -31,6 +55,8 @@ export function WorktreeProjectBlock(props: {
       </SettingsGroup>
     );
   }
+
+  const { project } = found;
 
   return (
     <SettingsGroup title="Per project">
