@@ -22,7 +22,7 @@ function canAsk(harness: Harness): boolean {
   return AGENT_SUPPORT[harness].modes.includes("ask");
 }
 
-/* worktrees keep each agent's own start mode; a shared folder asks */
+/* worktrees keep own start mode; shared folder asks */
 export function permissionFor(harness: Harness, placement: GroupPlacement): PermissionMode | null {
   return placement === "in_folder" && canAsk(harness) ? "ask" : null;
 }

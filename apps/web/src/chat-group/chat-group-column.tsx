@@ -59,7 +59,7 @@ export function ChatGroupColumn(props: {
   member: GroupMemberView;
   chat: ConversationSummary | null;
   startedAt: string;
-  /* "1 of 3": phones show one column at a time */
+  /* phones show one column at a time */
   position: string;
   onOpen(id: string): void;
   onKeep(id: string, label: string): void;

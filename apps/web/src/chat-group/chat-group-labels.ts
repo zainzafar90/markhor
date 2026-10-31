@@ -9,7 +9,7 @@ function baseLabel(target: Labelled): string {
   return target.model === null ? name : `${name} ${target.model}`;
 }
 
-/* the server's rule: repeats get #1, #2 in order */
+/* server's rule: repeats get #1, #2 in order */
 export function targetLabels(targets: readonly Labelled[]): string[] {
   const bases = targets.map(baseLabel);
   const seen = new Map<string, number>();

@@ -15,7 +15,7 @@ import { OFF, planReducer } from "./chat-group-targets.ts";
 import { useChatGroupBase, type ChatGroupBase } from "./use-chat-group-base.ts";
 import { useChatGroupSend, type ChatGroupSendControls } from "./use-chat-group-send.ts";
 
-/* target 0 is the open chat; its model and effort stay editable */
+/* target 0 is open chat; model/effort editable */
 export type ChatGroupFirst = {
   target: ChatGroupTarget;
   chooseModel(model: string): void;

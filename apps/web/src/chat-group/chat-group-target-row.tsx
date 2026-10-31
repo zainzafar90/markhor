@@ -15,7 +15,7 @@ import { shownEffort, shownModel, type ChatGroupTarget } from "./chat-group-targ
 type RowProps = {
   label: string;
   target: ChatGroupTarget;
-  /* null: the agent is fixed, as for the open chat */
+  /* null: agent is fixed, as for open chat */
   onHarness: ((harness: Harness) => void) | null;
   onModel(model: string): void;
   onEffort(effort: string): void;

@@ -9,7 +9,7 @@ function useNewestReply(store: TranscriptStore): string | null {
   return useSyncExternalStore(store.blocks.subscribeAny, () => newestAssistantText(store.blocks));
 }
 
-/* only the first part is parsed, so long replies still paint fast */
+/* only first part parsed, keeping long replies fast */
 export function ChatGroupColumnReply(props: {
   store: TranscriptStore | null;
   onOpen(): void;

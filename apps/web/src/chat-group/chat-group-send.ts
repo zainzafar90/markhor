@@ -9,7 +9,7 @@ export type GroupSendOutcome =
   | { kind: "failed"; failure: Failure }
   | { kind: "unauthorized" };
 
-/* idempotent by ids; every attempt posts the same body */
+/* idempotent by ids; retries post the same body */
 export async function postChatGroup(
   api: Pick<ChatGroupApi, "createChatGroup">,
   request: CreateChatGroup,

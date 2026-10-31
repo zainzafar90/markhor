@@ -14,7 +14,6 @@ export type BaseView = {
   notice: string | null;
 };
 
-/* null while compare is closed or not a worktree */
 export function baseScope(projectId: string | null, active: boolean): string | null {
   return active && projectId !== null ? `${projectId}:worktree` : null;
 }
