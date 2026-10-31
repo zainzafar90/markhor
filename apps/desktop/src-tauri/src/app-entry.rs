@@ -3,6 +3,7 @@
 mod desktop_app;
 
 #[cfg(any(mobile, test))]
+#[path = "mobile/mobile-module.rs"]
 mod mobile;
 
 #[cfg(mobile)]

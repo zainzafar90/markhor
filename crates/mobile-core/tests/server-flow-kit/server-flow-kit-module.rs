@@ -189,6 +189,7 @@ pub async fn start_with(
     (server, owner)
 }
 
+#[path = "chat.rs"]
 pub mod chat;
 #[allow(unused_imports)]
 pub use chat::{assistant_texts, open, pair, rows_of, wait_for_approval};

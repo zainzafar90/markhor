@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-#[path = "server-flow-kit/mod.rs"]
+#[path = "server-flow-kit/server-flow-kit-module.rs"]
 mod kit;
 
 use kit::{assistant_texts, open, pair, rows_of, start, until, wait_for_approval};

@@ -1,17 +1,29 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 uniffi::setup_scaffolding!("markhor_core");
 
+#[path = "cache/cache-module.rs"]
 mod cache;
+#[path = "chat/chat-module.rs"]
 mod chat;
+#[path = "demo/demo-module.rs"]
 mod demo;
+#[path = "ffi/ffi-module.rs"]
 mod ffi;
+#[path = "inbox/inbox-module.rs"]
 mod inbox;
+#[path = "newchat/newchat-module.rs"]
 mod newchat;
+#[path = "pair/pair-module.rs"]
 mod pair;
+#[path = "rich/rich-module.rs"]
 mod rich;
+#[path = "session/session-module.rs"]
 mod session;
+#[path = "stream/stream-module.rs"]
 mod stream;
+#[path = "usage/usage-module.rs"]
 mod usage;
+#[path = "wire/wire-module.rs"]
 mod wire;
 
 pub use chat::chat_handle::ChatHandle;
