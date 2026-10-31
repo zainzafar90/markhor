@@ -25,7 +25,3 @@ export function cylinder(
 
   return extrude(ring, z, height, projection, { convex: true, bevel });
 }
-
-export function haloOf(plan: Plan, z: number, height: number, projection: Projection): string {
-  return slabOf(plan, z, height, projection).fill;
-}

@@ -47,8 +47,6 @@ const SPECS: readonly VersionSpec[] = [
   },
 ];
 
-export const MAX_VERSION = 10;
-
 export function specFor(version: number): VersionSpec {
   return at(SPECS, version - 1);
 }

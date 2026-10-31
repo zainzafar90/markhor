@@ -33,11 +33,6 @@ export function toneNode(d: string, tone: number): HeroNode {
   return pathNode(d, "hero-tone", { "data-t": tone });
 }
 
-/* smooth fade between the darkest and lightest tone, 0..7 */
-export function rampNode(d: string, level: number): HeroNode {
-  return pathNode(d, "hero-ramp", { "data-r": level });
-}
-
 export function circleNode(
   at: Vec2,
   r: number,

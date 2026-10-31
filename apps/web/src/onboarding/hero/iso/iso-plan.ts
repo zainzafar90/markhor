@@ -1,5 +1,4 @@
-import { iso } from "./iso-projection.ts";
-import type { Plan, Projection, Vec2, Vec3 } from "./iso-types.ts";
+import type { Plan, Vec2, Vec3 } from "./iso-types.ts";
 
 const RADIANS = Math.PI / 180;
 
@@ -58,21 +57,4 @@ export function boxCorners({ x, y, w, d }: Plan, z0: number, z1: number): Vec3[]
   }
 
   return out;
-}
-
-export function dotGrid(
-  origin: Vec2,
-  grid: { columns: number; rows: number; gap: number },
-  z: number,
-  projection: Projection,
-): Vec2[] {
-  const dots: Vec2[] = [];
-
-  for (let row = 0; row < grid.rows; row++) {
-    for (let column = 0; column < grid.columns; column++) {
-      dots.push(iso([origin[0] + column * grid.gap, origin[1] + row * grid.gap, z], projection));
-    }
-  }
-
-  return dots;
 }

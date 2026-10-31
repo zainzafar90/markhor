@@ -56,7 +56,3 @@ export type Theme = {
   readonly scheme: ThemeScheme;
   readonly colors: ThemeColors;
 };
-
-export function isThemeRole(value: string): value is ThemeRole {
-  return THEME_ROLES.some((role) => role === value);
-}

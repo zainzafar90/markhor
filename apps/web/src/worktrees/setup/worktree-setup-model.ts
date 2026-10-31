@@ -1,10 +1,5 @@
-import type { SetupStage, SetupStep, StageStatus } from "../../contract/worktree-edit-contract.ts";
+import type { SetupStep, StageStatus } from "../../contract/worktree-edit-contract.ts";
 import type { ChatStatus } from "../../status/chat-status.ts";
-
-export const STAGE_LABEL: Record<SetupStage, string> = {
-  copy_files: "Copy env files",
-  script: "Setup script",
-};
 
 const RING: Record<StageStatus, ChatStatus> = {
   pending: "queued",

@@ -29,10 +29,6 @@ export type BrokenSend = { kind: "broken"; storageKey: string; raw: string; reas
 
 export type OutboxEntry = PendingSend | BrokenSend;
 
-export function entryKey(entry: OutboxEntry): string {
-  return entry.kind === "pending" ? entry.command.command_id : entry.storageKey;
-}
-
 export function isVisibleSend(entry: OutboxEntry): entry is PendingSend {
   return entry.kind === "pending" && entry.command.kind === "queue_next";
 }
