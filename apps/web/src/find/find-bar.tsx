@@ -37,7 +37,7 @@ function notes(view: FindView): string[] {
   return shown;
 }
 
-/* "12+": at least this many, the server is still counting */
+/* "12+": server still counting */
 function searchingText(status: Extract<FindStatus, { kind: "searching" }>): string {
   return status.loaded > 0 ? `${status.loaded}+` : "…";
 }

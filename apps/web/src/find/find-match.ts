@@ -18,7 +18,6 @@ export function settleMs(query: string, debounceMs: number): number {
   return isBroad(query) ? debounceMs * 4 : debounceMs;
 }
 
-/* a longer paste is cut, and the bar says so */
 export function clipQuery(raw: string): { query: string; cut: boolean } {
   const chars = [...raw];
   const clipped = chars.slice(0, MAX_FIND_CHARS).join("");

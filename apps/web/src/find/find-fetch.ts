@@ -14,7 +14,7 @@ export type ServerMatches = { list: MatchList; floor: number; truncated: boolean
 
 export const NO_SERVER: ServerMatches = { list: NO_MATCHES, floor: 0, truncated: false };
 
-/* a failure lists nothing, so local counts cover all */
+/* failure lists nothing; local counts cover all */
 export function serverOf(outcome: FindOutcome): ServerMatches {
   if (outcome.kind !== "ok") {
     return NO_SERVER;
@@ -50,7 +50,7 @@ export type FindSource = {
   retryMs: number;
 };
 
-/* a restart, a lost reply, or an older server */
+/* restart, lost reply, or older server */
 function isTransient(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): boolean {
   return result.kind === "unknown" || result.status >= 500 || result.status === 404;
 }

@@ -13,7 +13,6 @@ export function findKeyAllowed(target: EventTarget | null): boolean {
   return !editable || target.id === FIND_INPUT_ID || target.classList.contains("composer-input");
 }
 
-/* a fresh bar focuses itself; a second ⌘F selects the query */
 export function openFind(find: FindStore): void {
   if (!find.view().open) {
     find.open();

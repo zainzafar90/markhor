@@ -83,7 +83,6 @@ export function sameCounts(
   return true;
 }
 
-/* matches in every loaded row, before the server has answered */
 export function loadedTotal(blocks: BlockIndex, pattern: RegExp | null, query: string): number {
   let total = 0;
 

@@ -55,7 +55,6 @@ function setup(answers: ApiResult<ChatFindResults>[]) {
   return { blocks, find, asked };
 }
 
-/* enough task turns for debounce, fetch, retry and recount */
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 20; turn += 1) {
     await new Promise((resolve) => setTimeout(resolve, 0));

@@ -11,7 +11,7 @@ export function isComposingKey(event: { isComposing: boolean; keyCode: number })
   return event.isComposing || event.keyCode === IME_KEY_CODE;
 }
 
-/* anywhere in the bar; a handled Escape stays handled */
+/* anywhere in the bar; handled Escape stays handled */
 export function closesFind(event: {
   key: string;
   isComposing: boolean;

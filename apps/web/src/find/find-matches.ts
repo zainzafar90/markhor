@@ -1,4 +1,4 @@
-/* matches by block, oldest first; starts are running totals */
+/* oldest first; starts are running totals */
 export type MatchList = {
   ordinals: readonly number[];
   counts: readonly number[];
@@ -53,7 +53,7 @@ export function refAt(list: MatchList, index: number): MatchRef | null {
   return ordinal === undefined || start === undefined ? null : { ordinal, k: index - start };
 }
 
-/* a vanished match lands on the next one, else the last */
+/* vanished match lands on next, else last */
 export function indexOf(list: MatchList, ref: MatchRef): number | null {
   if (list.total === 0) {
     return null;
@@ -74,12 +74,11 @@ export function indexOf(list: MatchList, ref: MatchRef): number | null {
   return start + Math.min(ref.k, count - 1);
 }
 
-/* skip: matches of the top block already above it */
+/* skip: top block matches already above */
 export type ViewportStart = { ordinal: number; skip: number };
 
 export const NO_VIEWPORT = (): ViewportStart | null => null;
 
-/* first match at or below the viewport top, wrapping */
 export function firstFrom(list: MatchList, start: ViewportStart | null): number | null {
   if (list.total === 0) {
     return null;
@@ -103,7 +102,7 @@ export function stepIndex(index: number, total: number, delta: 1 | -1): number {
   return (((index + delta) % total) + total) % total;
 }
 
-/* server blocks below floor, plus local counts at or above it */
+/* server below floor, local counts at or above */
 export function withLocal(
   server: MatchList,
   floor: number,

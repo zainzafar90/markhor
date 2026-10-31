@@ -50,7 +50,7 @@ export function useFindReveal(
 
     reveal(blockId);
 
-    /* a folded member waits for its group to open */
+    /* folded members wait for their group to open */
     const index = rows.findIndex((row) => ownBlockId(row) === blockId);
 
     if (index < 0 || scrolled.current === target.token) {

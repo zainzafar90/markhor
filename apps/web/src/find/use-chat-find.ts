@@ -11,7 +11,7 @@ const DEBOUNCE_MS = 60;
 /* one retry, past a quick server restart */
 const RETRY_MS = 400;
 
-/* one per open chat; a switch starts fresh (B10) */
+/* one per open chat; switching starts fresh */
 export function useChatFind(store: TranscriptStore): FindStore {
   const session = useAppSession();
   const find = useMemo(

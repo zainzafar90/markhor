@@ -96,7 +96,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     }
 
     virtualizer.scrollToOffset(viewport.scrollTop + delta);
-    /* mounts the new rows now, not in the frame */
+    /* mount new rows now, not next frame */
     viewport.dispatchEvent(new Event("scroll"));
     schedule();
   }
@@ -128,7 +128,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     }
 
     if (stepped) {
-      /* a step paints in the key's own frame, not the next */
+      /* step paints in the key's own frame */
       cancelAnimationFrame(frame);
       paint();
       return;

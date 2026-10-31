@@ -5,7 +5,7 @@ export function noteFindOpener(): void {
   opener = document.activeElement;
 }
 
-/* false once focus moved on while the chunk loaded */
+/* false once focus moved during chunk load */
 export function focusStillWithOpener(): boolean {
   const active = document.activeElement;
   const noted = opener;

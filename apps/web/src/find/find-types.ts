@@ -1,6 +1,6 @@
 import { NO_MATCHES, type MatchList, type MatchRef, type ViewportStart } from "./find-matches.ts";
 
-/* searching: loaded is the count in loaded rows while the server counts */
+/* searching: loaded counts loaded rows only */
 /* loaded-only: the server is unreachable, loaded rows only */
 export type FindStatus =
   | { kind: "empty" }
@@ -23,7 +23,7 @@ export type FindView = {
   shown: boolean;
 };
 
-/* token changes on every step, so a repeat still reveals */
+/* token changes each step so repeats reveal */
 export type FindTarget = MatchRef & { token: number };
 
 export type FindStore = {
@@ -53,7 +53,7 @@ export const CLOSED: FindView = {
   shown: false,
 };
 
-/* a new query shows no old matches while the server counts */
+/* new query hides old matches while counting */
 export const SEARCHING: Partial<FindView> = {
   status: { kind: "searching", loaded: 0 },
   list: NO_MATCHES,
