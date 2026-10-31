@@ -14,7 +14,6 @@
   border: var(--hairline) solid color-mix(in srgb, var(--tone-amber) 40%, transparent);
   border-radius: var(--radius-md);
   background: var(--tone-amber-bg);
-  box-shadow: inset 2px 0 0 var(--tone-amber);
   color: var(--text);
   font-size: var(--text-sm);
 }

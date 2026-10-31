@@ -76,8 +76,7 @@
 
 .base-row[aria-selected="true"],
 .reuse-row[aria-checked="true"] {
-  background: var(--bg-hover);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--bg-active);
 }
 
 .base-row-name,

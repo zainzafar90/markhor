@@ -23,7 +23,6 @@
   border: var(--hairline) solid color-mix(in srgb, var(--tone-red) 35%, transparent);
   border-radius: var(--radius-md);
   background: var(--tone-red-bg);
-  box-shadow: inset 2px 0 0 var(--tone-red);
   color: var(--text);
   font-size: var(--text-sm);
   line-height: var(--leading-tight);

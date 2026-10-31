@@ -28,7 +28,6 @@
   padding: var(--space-2) var(--space-4);
   border-bottom: var(--hairline) solid var(--border);
   background: var(--tone-amber-bg);
-  box-shadow: inset 2px 0 0 var(--tone-amber);
   font-size: var(--text-sm);
 }
 
@@ -45,7 +44,6 @@
 
 .broken-send {
   background: var(--tone-red-bg);
-  box-shadow: inset 2px 0 0 var(--tone-red);
 }
 
 .broken-raw {

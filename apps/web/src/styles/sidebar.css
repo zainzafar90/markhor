@@ -114,7 +114,6 @@
 
 .conversation-row[aria-current="page"] {
   background: var(--bg-active);
-  box-shadow: inset 2px 0 0 var(--accent-tint);
   color: var(--text);
 }
 

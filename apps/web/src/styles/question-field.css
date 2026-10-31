@@ -55,8 +55,7 @@ legend.question-band + * {
 }
 
 .question-option:has(input:checked) {
-  background: var(--bg-hover);
-  box-shadow: inset 2px 0 0 var(--accent-tint);
+  background: var(--bg-active);
 }
 
 .question-option input {

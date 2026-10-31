@@ -37,7 +37,6 @@
 
 .theme-option[aria-pressed="true"] {
   background: var(--bg-active);
-  box-shadow: inset 2px 0 0 var(--accent-tint);
   color: var(--text);
 }
 
@@ -106,7 +105,6 @@
   margin: 0;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   overflow-y: auto;
-  border-left: 2px solid var(--tone-amber);
   background: var(--tone-amber-bg);
   color: var(--text);
   font-size: var(--text-xs);
