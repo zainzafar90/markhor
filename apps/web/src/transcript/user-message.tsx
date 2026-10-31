@@ -69,7 +69,14 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       data-status={block.status}
     >
       <AgentOriginTag store={store} blockId={block.block_id} />
-      {files.length > 0 && <MessageAttachments refs={files} />}
+      {files.length > 0 && (
+        <div
+          style={{ display: "contents" }}
+          onPointerUp={block.text === "" ? reveal.onBubblePointerUp : undefined}
+        >
+          <MessageAttachments refs={files} />
+        </div>
+      )}
       {editing && (
         <MessageEditBox
           initial={readEditDraft(draftKey) ?? block.text}
