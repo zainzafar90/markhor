@@ -4,11 +4,11 @@ import type { ApiResult } from "../api/markhor-api.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
-/* null outside an open chat: paths stay plain text */
+/* null outside an open chat: plain text */
 export type FileLinks = {
   /* null until the chat's file list has loaded */
   index: FileIndex | null;
-  /* asks for the file list once something could link */
+  /* loads the file list once something could link */
   want(): void;
   /* env and chat: keys anything cached per chat */
   scope: string;

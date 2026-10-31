@@ -1,7 +1,6 @@
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { fromFolder } from "./file-link-folder.ts";
 
-/* a file in the chat folder, with an optional position */
 export type FileRef = {
   /* absent or null: the chat folder */
   rootId?: RootId;
@@ -11,7 +10,7 @@ export type FileRef = {
   column: number | null;
 };
 
-/* paths are relative to root; folder is where typed names start */
+/* paths relative to root; folder anchors typed names */
 export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string>; folder?: string };
 
 export type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
@@ -50,7 +49,6 @@ function unbalanced(text: string, closer: string): boolean {
   return balance < 0;
 }
 
-/* the span of a token that can be a path */
 function trimmedSpan(token: string): { start: number; end: number } {
   let start = 0;
   let end = token.length;
@@ -172,7 +170,7 @@ export function scanFileRefs(text: string, index: FileIndex): ScanPart[] {
     const found = candidateOf(match, index);
 
     if (found === null) {
-      /* a stray quote must not hide the paths after it */
+      /* stray quote must not hide later paths */
       TOKEN.lastIndex =
         match[1] !== undefined || match[2] !== undefined ? match.index + 1 : TOKEN.lastIndex;
       continue;

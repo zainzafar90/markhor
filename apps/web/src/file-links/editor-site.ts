@@ -4,7 +4,7 @@ function parsed(envKey: string): URL | null {
   return URL.canParse(envKey) ? new URL(envKey) : null;
 }
 
-/* a hub peer is another machine behind this origin */
+/* hub peers are other machines behind this origin */
 function isPeer(url: URL): boolean {
   return url.pathname.startsWith(PEER_PATH);
 }
@@ -25,7 +25,7 @@ export function isLocalEnvironment(envKey: string): boolean {
   return url !== null && !isPeer(url) && isLoopback(url.hostname);
 }
 
-/* the pair url's host, offered until the user types one */
+/* pair url host, offered until user types one */
 export function suggestedSshHost(envKey: string): string {
   const url = parsed(envKey);
 

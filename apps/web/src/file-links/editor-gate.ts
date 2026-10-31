@@ -7,7 +7,7 @@ function refused(message: string): FolderVerdict {
   return { kind: "refused", message };
 }
 
-/* the file read refuses `..` and symlinks that leave the folder */
+/* file read refuses `..` and escaping symlinks */
 export function checkInsideFolder(read: ApiResult<FileText>): FolderVerdict {
   if (read.kind === "ok") {
     return { kind: "inside" };

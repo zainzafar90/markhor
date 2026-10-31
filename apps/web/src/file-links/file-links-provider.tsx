@@ -27,7 +27,6 @@ const FileViewerDialog = lazy(() =>
 
 const NOTICE_MS = 4_000;
 
-/* one chat's file links, shared by the transcript and the diff */
 export function FileLinksProvider(props: {
   envKey: string;
   conversationId: string;
@@ -43,7 +42,7 @@ export function FileLinksProvider(props: {
   const { files, root } = useFolderListing(conversationId, wanted);
   const index = useMemo(() => (files && root ? fileIndex(root, files) : null), [files, root]);
 
-  /* another chat starts clean: no stale viewer or list request */
+  /* new chat starts clean: no stale requests */
   if (scoped !== scope) {
     setScoped(scope);
     setWanted(false);

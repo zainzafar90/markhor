@@ -4,12 +4,12 @@ export const EDITORS = ["vscode", "cursor", "zed"] as const;
 
 export type EditorId = (typeof EDITORS)[number];
 
-/* local: this device runs the server; remote: reached over ssh */
+/* local: this device runs the server; remote: ssh */
 export type EditorSite = { kind: "local" } | { kind: "remote"; host: string };
 
 export type EditorUrlResult = { kind: "ok"; url: string } | { kind: "refused"; reason: string };
 
-/* no leading dash, no port, no path or query */
+/* no leading dash, port, path or query */
 const SSH_HOST = /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/;
 
 function refused(reason: string): EditorUrlResult {
@@ -33,7 +33,7 @@ function position(ref: FileRef): string {
   return `:${ref.line}${ref.column === null ? "" : `:${ref.column}`}`;
 }
 
-/* built only from the chat folder plus a listed relative path */
+/* built only from chat folder plus listed path */
 export function editorUrl(input: {
   editor: EditorId;
   site: EditorSite;

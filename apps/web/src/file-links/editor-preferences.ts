@@ -3,7 +3,7 @@ import { readKey, writeKey } from "../settings/device-setting-store.ts";
 import { EDITORS, type EditorId, type EditorSite } from "./editor-url.ts";
 import { isLocalEnvironment, suggestedSshHost } from "./editor-site.ts";
 
-/* none: no editor, so a click copies the path */
+/* none: no editor, so click copies path */
 export type EditorChoice = EditorId | "none";
 
 export type EditorSiteChoice = EditorSite | { kind: "needs-host" };
@@ -36,7 +36,7 @@ export function readSshHost(storage: SettingStorage | null, envKey: string): str
   return readKey(storage, hostKey(envKey));
 }
 
-/* empty clears, so the pair url host applies again */
+/* empty clears; pair url host applies again */
 export function saveSshHost(storage: SettingStorage | null, envKey: string, host: string): boolean {
   const trimmed = host.trim();
 

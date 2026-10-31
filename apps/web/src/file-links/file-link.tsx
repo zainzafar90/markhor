@@ -14,7 +14,6 @@ function hint(ref: FileRef): string {
   return isTouchOnly() ? `Open ${where}` : `Open ${where} (${modifierName()}-click: editor)`;
 }
 
-/* click opens the viewer; cmd or ctrl opens the editor */
 export function FileLink(props: {
   fileRef: FileRef;
   className?: string;

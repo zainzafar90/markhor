@@ -126,7 +126,7 @@ test("text with nothing to link comes back as one part", () => {
   assert.deepEqual(scanFileRefs("", index), []);
 });
 
-/* 1 ms target; the minimum run is the true cost */
+/* minimum run is the true cost */
 const SCAN_BUDGET_MS = 5;
 
 test("a 4 KiB tool preview scans well inside the budget", () => {

@@ -9,7 +9,7 @@ import { refLabel, type FileRef } from "./file-link-scan.ts";
 
 export type EditorOpenInput = {
   envKey: string;
-  /* the chat's absolute folder; null until the file list loads */
+  /* null until the file list loads */
   root: string | null;
   ref: FileRef;
   storage: SettingStorage | null;
@@ -24,7 +24,7 @@ async function copyPath(input: EditorOpenInput, root: string, lead: string): Pro
   return copied.kind === "copied" ? `${lead}Copied the path.` : `${lead}Could not copy the path.`;
 }
 
-/* a message to show, or null once the editor was asked to open */
+/* message to show; null once editor was asked */
 export async function openFileInEditor(input: EditorOpenInput): Promise<string | null> {
   const { root, ref, storage } = input;
 

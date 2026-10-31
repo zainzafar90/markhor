@@ -1,4 +1,4 @@
-/* climbs with ".." from the folder; null when it leaves the root */
+/* climbs ".."; null when it leaves the root */
 export function fromFolder(folder: string, name: string): string | null {
   const parts = folder.split("/");
 
