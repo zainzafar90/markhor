@@ -7,7 +7,7 @@ import { contextMeter, type ContextMeter } from "./context-meter-model.ts";
 /* runs null: not loaded, failed, or unlisted */
 export type ChatContext = { meter: ContextMeter; runs: number | null; failed: boolean };
 
-/* shares the chat usage cache; run events refresh it */
+/* shares the usage cache; run events refresh it */
 export function useChatContext(conversationId: string, listed: boolean): ChatContext {
   const query = useQuery({
     ...chatUsageQuery(useAppSession(), conversationId),

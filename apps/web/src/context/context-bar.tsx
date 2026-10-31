@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { ContextMeter } from "./context-meter-model.ts";
 import "../styles/context.css";
 
-/* decorative; the text next to it carries the value */
+/* decorative; adjacent text carries the value */
 export function ContextBar(props: { meter: ContextMeter }): ReactElement {
   const { meter } = props;
   const percent = meter.kind === "filled" ? meter.percent : 0;

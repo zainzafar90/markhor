@@ -4,7 +4,7 @@ import type { ContextMeter } from "./context-meter-model.ts";
 
 const CIRCUMFERENCE = 39.27;
 
-/* decorative; the text next to it carries the value */
+/* decorative; adjacent text carries the value */
 export function ContextRing(props: { meter: ContextMeter }): ReactElement {
   const { meter } = props;
   const percent = meter.kind === "filled" ? meter.percent : 0;
