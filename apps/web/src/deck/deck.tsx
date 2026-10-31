@@ -41,7 +41,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   const peek = useDeckPeek();
   const keys = useMetaHint();
   const peekedId = peek.state.kind === "closed" ? null : peek.state.id;
-  const peeked = cards.find((card) => card.id === peekedId);
+  const peeked = cards.find((card) => card.id === peekedId && card.id !== actions.selected);
 
   function shelve(row: ChatRow): void {
     actions.mark(row, { mark: "snooze", until: null });
