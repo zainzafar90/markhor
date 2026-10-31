@@ -2,7 +2,7 @@ type RenderScope = { markhorRenders?: Record<string, number> };
 
 declare global {
   interface Window {
-    /* installed by the bench probe; absent in normal use */
+    /* installed by bench probe; absent otherwise */
     markhorRenders?: Record<string, number>;
   }
 }
