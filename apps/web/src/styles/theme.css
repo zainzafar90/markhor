@@ -103,6 +103,11 @@
   font-size: var(--text-xs);
 }
 
+/* clicks pass through to the live page */
+::view-transition {
+  pointer-events: none;
+}
+
 /* the reveal is a clip, not a crossfade */
 ::view-transition-old(root),
 ::view-transition-new(root) {

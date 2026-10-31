@@ -9,8 +9,8 @@
   left: 0;
   aspect-ratio: 3;
   pointer-events: none;
-  /* short windows sink the foot of the art */
-  transform: translateY(max(0px, calc(33.33vw - 62dvh)));
+  /* short windows sink it below the content */
+  transform: translateY(max(0px, calc(332px - 50dvh + 9.33vw)));
 }
 
 .setup-art,
@@ -141,6 +141,10 @@
 
 /* phones: the art sits under the buttons */
 @media (max-width: 640px) {
+  .setup-ridge {
+    transform: none;
+  }
+
   .setup-column {
     padding-bottom: calc(33.33vw + var(--space-3) + env(safe-area-inset-bottom));
   }

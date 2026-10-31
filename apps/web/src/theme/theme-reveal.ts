@@ -47,13 +47,18 @@ function grow(point: RevealPoint): void {
   );
 }
 
+let running = false;
+
+/* the theme opens outward from the control */
 export function revealTheme(change: () => void, at: RevealPoint | null = null): void {
   const root = document.documentElement;
 
-  if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
+  if (running || typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
     change();
     return;
   }
+
+  running = true;
 
   const point = at ?? focusPoint();
 
@@ -67,6 +72,7 @@ export function revealTheme(change: () => void, at: RevealPoint | null = null): 
     () => undefined,
   );
   void transition.finished.finally(() => {
+    running = false;
     delete root.dataset["themeReveal"];
   });
 }

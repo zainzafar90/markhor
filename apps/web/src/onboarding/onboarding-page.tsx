@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { MouseEvent, ReactElement } from "react";
 
 import { AgentsPage, DonePage, LookPage, ProjectPage, WelcomePage } from "./onboarding-pages.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
@@ -41,6 +41,13 @@ function StepBody(props: PageProps): ReactElement | null {
   }
 }
 
+/* the next step's button sits under a double click */
+function once(event: MouseEvent, run: () => void): void {
+  if (event.detail < 2) {
+    run();
+  }
+}
+
 function SteppedPage(props: PageProps): ReactElement {
   const skippable = props.step === "project" && props.projects.length === 0;
 
@@ -50,13 +57,17 @@ function SteppedPage(props: PageProps): ReactElement {
         <StepBody {...props} />
       </div>
       <div className="setup-foot">
-        <button type="button" className="button quiet" onClick={props.onBack}>
+        <button
+          type="button"
+          className="button quiet"
+          onClick={(event) => once(event, props.onBack)}
+        >
           Back
         </button>
         <button
           type="button"
           className={skippable ? "button" : "button primary"}
-          onClick={props.onNext}
+          onClick={(event) => once(event, props.onNext)}
         >
           {skippable ? "Skip for now" : "Continue"}
         </button>

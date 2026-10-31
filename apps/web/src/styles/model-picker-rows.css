@@ -96,3 +96,20 @@
   border-radius: var(--radius-xs);
   background: var(--bg-active);
 }
+
+/* a typed id can be long; its reason must show */
+.model-pop-row[data-use] {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--pop-row);
+  padding-block: var(--space-1);
+}
+
+.model-pop-row[data-use] .model-pop-name {
+  flex-basis: 100%;
+}
+
+.model-pop-row[data-use] .model-pop-hint {
+  flex-basis: 100%;
+  white-space: normal;
+}

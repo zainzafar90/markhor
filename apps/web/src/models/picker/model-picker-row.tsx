@@ -66,6 +66,7 @@ export const ModelPickerRow = memo(function ModelPickerRow(props: {
       id={props.id}
       role="option"
       className="model-pop-row"
+      data-use={entry.kind === "use" || undefined}
       aria-selected={props.active}
       aria-current={entry.kind === "row" && entry.row.current ? "true" : undefined}
       aria-disabled={disabled || undefined}

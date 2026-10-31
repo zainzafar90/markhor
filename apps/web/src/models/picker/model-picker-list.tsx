@@ -72,6 +72,9 @@ export function ModelPickerList(props: {
         {use && rowFor(use)}
       </div>
       {props.loading && <Skeleton />}
+      {!props.loading && view.flat.length === 0 && (
+        <p className="model-pop-note">No matching models</p>
+      )}
       {props.notes.map((note) => (
         <Note key={note.text} note={note} onRetry={props.onRetry} />
       ))}

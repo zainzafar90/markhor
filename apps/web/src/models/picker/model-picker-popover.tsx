@@ -157,6 +157,9 @@ export function ModelPickerPopover(props: {
           onHover={nav.select}
           onRetry={props.onRetry}
         />
+        {other === null && agents.blocked !== null && (
+          <p className="model-pop-move">{agents.blocked}</p>
+        )}
         {other === null && props.effort && <ModelPickerEffort {...props.effort} />}
         {other === null ? (
           <ModelPickerFoot

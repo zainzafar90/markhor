@@ -114,11 +114,6 @@
   font-size: var(--settings-row-size);
 }
 
-/* room for the menu tick, which sits at the row start */
-.settings-page .menu-item[aria-checked] {
-  padding-left: 24px;
-}
-
 .settings-select .control-trigger:hover,
 .settings-select .control-trigger[aria-expanded="true"] {
   border-color: var(--text-faint);

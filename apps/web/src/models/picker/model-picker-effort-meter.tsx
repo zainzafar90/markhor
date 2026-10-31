@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -11,6 +12,7 @@ import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
 import { MAX_EFFORT, stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { useEffortHeat } from "./use-effort-heat.ts";
+import "../../styles/model-picker-effort.css";
 
 /* a drag previews; the level saves on release */
 export type PickerEffort = {
@@ -28,7 +30,28 @@ export function ModelPickerEffort(props: PickerEffort): ReactElement {
   const shown = options[current] ?? props.value;
   const canvas = useRef<HTMLCanvasElement>(null);
 
+  const dragging = drag !== null;
+
   useEffortHeat(canvas, shown);
+
+  useEffect(() => {
+    if (!dragging) {
+      return;
+    }
+
+    /* escape cancels the drag, not the picker */
+    const onEscape = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setDrag(null);
+      }
+    };
+
+    window.addEventListener("keydown", onEscape, true);
+
+    return () => window.removeEventListener("keydown", onEscape, true);
+  }, [dragging]);
 
   function pick(index: number): void {
     const option = options[index];

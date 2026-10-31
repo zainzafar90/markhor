@@ -66,8 +66,10 @@
   opacity: 1;
 }
 
+/* open chat keeps the row's right edge */
 @media (hover: none) {
   .worktree-actions-hover {
+    order: -1;
     opacity: 1;
   }
 }

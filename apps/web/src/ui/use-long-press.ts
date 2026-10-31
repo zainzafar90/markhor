@@ -43,6 +43,12 @@ export function useLongPress(onHold: () => void) {
     },
     onPointerUp: clear,
     onPointerCancel: clear,
+    /* lifting after a hold must not take focus */
+    onMouseDownCapture(event: MouseEvent): void {
+      if (held.current) {
+        event.preventDefault();
+      }
+    },
     onClickCapture(event: MouseEvent): void {
       if (held.current) {
         held.current = false;
