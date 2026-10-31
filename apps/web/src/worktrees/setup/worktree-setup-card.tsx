@@ -7,7 +7,13 @@ import type { ScriptRun } from "../../contract/project-script-contract.ts";
 import { ScriptRunOutput } from "../../scripts/script-run-output.tsx";
 import { StatusRing } from "../../status/status-ring.tsx";
 import { useCreateNotice } from "../new-chat/worktree-create-notices.ts";
-import { setupLine, setupNeedsStrip, setupRunning, stageRing } from "./worktree-setup-model.ts";
+import {
+  copyFailureLine,
+  setupLine,
+  setupNeedsStrip,
+  setupRunning,
+  stageRing,
+} from "./worktree-setup-model.ts";
 import { useWorktreeAction } from "../actions/use-worktree-action.ts";
 import { setupQuery } from "../worktree-queries.ts";
 import { setupVisible } from "./worktree-setup-view.ts";
@@ -32,6 +38,7 @@ export function WorktreeSetupCard(props: {
   const running = setupRunning(steps);
   const failure = [stop.state, again.state].find((state) => state.kind === "failed");
   const strip = setupNeedsStrip(steps);
+  const copyFailure = props.failedRun === null ? null : copyFailureLine(steps);
   const action = running ? stop : again;
 
   if (!setupVisible(steps, notice, query.error) || (!strip && !query.isError && !notice)) {
@@ -47,6 +54,11 @@ export function WorktreeSetupCard(props: {
             {setupLine(steps)}
           </p>
         </>
+      )}
+      {strip && copyFailure !== null && (
+        <p className="wt-setup-line" role="status">
+          {copyFailure}
+        </p>
       )}
       {strip && props.failedRun !== null && <ScriptRunOutput run={props.failedRun} open={false} />}
       {query.isError && (
