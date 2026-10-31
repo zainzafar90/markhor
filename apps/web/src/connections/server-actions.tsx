@@ -26,7 +26,7 @@ function manageItems(row: ServerRow, onToggleOff: () => void, onRemove: () => vo
   ];
 }
 
-/* Open lists the server's views; the dots hold what changes it */
+/* dots hold what changes the server */
 export function ServerActions(props: {
   row: ServerRow;
   /* a switched-off server has no session to open */

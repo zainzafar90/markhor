@@ -3,7 +3,6 @@ import { useId, useState, type FormEvent, type ReactElement } from "react";
 import { inMobileApp, MOBILE_PAIRING_DISABLED } from "../shell/mobile-shell.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 
-/* a button until asked; the link field opens in place */
 export function AddServerForm(): ReactElement {
   const { pairing } = useEnvironments();
   const id = useId();
