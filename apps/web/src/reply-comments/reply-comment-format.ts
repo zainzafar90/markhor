@@ -50,7 +50,7 @@ function isSame(a: ReplyComment, b: ReplyComment): boolean {
   );
 }
 
-/* an identical entry adds nothing the agent has not been told */
+/* identical entries add nothing the agent lacks */
 export function addComment(list: readonly ReplyComment[], next: ReplyComment): AddResult {
   if (list.some((item) => isSame(item, next))) {
     return { kind: "added", list };
@@ -71,12 +71,12 @@ function quoteLines(quote: string): string[] {
   return quote.split("\n").map((line) => (line === "" ? `${INDENT}>` : `${INDENT}> ${line}`));
 }
 
-/* a leading > or \ would read back as a quote */
+/* leading > or \ reads back as quote */
 function commentLines(text: string): string[] {
   return text.split("\n").map((line) => `${INDENT}${/^[>\\]/.test(line) ? "\\" : ""}${line}`);
 }
 
-/* a repo path is untrusted; JSON escapes keep it on one line */
+/* repo paths untrusted; JSON escapes keep one line */
 function escapedPath(path: string): string {
   return JSON.stringify(path).replace(
     /[\u007f-\u009f\u2028\u2029]/g,

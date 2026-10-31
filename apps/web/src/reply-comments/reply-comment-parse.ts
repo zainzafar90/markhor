@@ -88,7 +88,7 @@ function splitItems(lines: string[]): string[][] | null {
   return groups.length > 0 ? groups : null;
 }
 
-/* null: not our block, so the bubble shows plain text */
+/* null: not our block; bubble shows plain */
 export function parseComments(text: string): ParsedComments | null {
   const at = text.lastIndexOf(`\n\n${HEADER}\n`);
 

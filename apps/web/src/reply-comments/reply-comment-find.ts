@@ -1,6 +1,6 @@
 export type ReplyRef = { blockId: string; ordinal: number; text: string };
 
-/* letters and digits only: Markdown marks drop out of both sides */
+/* letters and digits only; Markdown marks drop out */
 const MARKS = /[^\p{L}\p{N}]+/gu;
 const START_CHARS = 60;
 
@@ -8,7 +8,7 @@ function squash(text: string): string {
   return text.replace(MARKS, "").toLowerCase();
 }
 
-/* replies oldest first; the newest holding the quote's start wins */
+/* oldest first; newest holding the quote's start wins */
 export function findQuotedReply(
   replies: readonly ReplyRef[],
   quote: string,

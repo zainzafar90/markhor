@@ -21,7 +21,7 @@ export function useReplyComments(conversationId: string): readonly ReplyComment[
 
 type Sender = () => void;
 
-/* the mounted composer per chat, for Save and send */
+/* mounted composer per chat, for Save and send */
 const senders = new Map<string, Sender>();
 
 export function registerCommentSender(conversationId: string, send: Sender): () => void {

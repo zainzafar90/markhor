@@ -56,7 +56,7 @@ function CommentItem(props: {
   );
 }
 
-/* a sent message with our fixed block shows as a list; else plain text */
+/* our fixed block renders as list; else plain */
 export function UserBubbleText(props: {
   store: TranscriptStore;
   blockId: string;
