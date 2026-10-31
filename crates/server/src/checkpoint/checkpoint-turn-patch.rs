@@ -16,7 +16,6 @@ use crate::op_error::OpError;
 const PATCH_BUDGET: Duration = Duration::from_secs(10);
 const PATH_BYTES: usize = 4096;
 
-/* which file, and for a now diff the tree its list named */
 #[derive(Debug)]
 pub struct PatchAsk {
     pub tree: Option<String>,
@@ -32,7 +31,7 @@ fn clean_path(path: &str) -> Result<(), OpError> {
     Ok(())
 }
 
-/* hex only, so it can never read as a git option */
+/* hex only, so never read as git option */
 fn clean_tree(tree: &str) -> Result<(), OpError> {
     let sized = tree.len() == 40 || tree.len() == 64;
 
@@ -55,7 +54,7 @@ impl PatchAsk {
     }
 }
 
-/* a now diff reads the snapshot its list was made from, never the folder again */
+/* now diff reads its list's snapshot, not folder */
 async fn end_tree(
     store: &ProjectStore,
     chat: ConversationId,
@@ -86,7 +85,7 @@ async fn end_tree(
     }
 }
 
-/* literal pathspecs: a name is never a glob or a magic prefix */
+/* literal pathspecs: names are never globs or magic */
 async fn file_section(
     env: &GitEnv,
     from: &str,
@@ -121,7 +120,7 @@ async fn file_section(
 }
 
 impl Checkpoints {
-    /* one file of a turn diff, from the private store; the checkout is never touched */
+    /* from private store; the checkout is never touched */
     pub async fn turn_patch(
         &self,
         chat: ConversationId,

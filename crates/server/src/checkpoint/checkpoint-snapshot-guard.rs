@@ -5,10 +5,10 @@ use std::path::Path;
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::snapshot::CaptureFail;
 
-/* tracked changes one "so far" read may write into its scratch store */
+/* cap on tracked changes written to scratch */
 pub const MAX_TRACKED_BYTES: u64 = 1024 * 1024 * 1024;
 
-/* git writes every changed file before any budget can look; size them first */
+/* git writes before budgets check; size them first */
 pub async fn guard_tracked(
     env: &GitEnv,
     root: &Path,

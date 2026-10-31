@@ -20,7 +20,7 @@ const MAX_KEPT: usize = 8;
 /* all chats of a project together */
 pub const LIVE_BUDGET: u64 = 256 * 1024 * 1024;
 
-/* one "so far" read's objects and index; removed unless kept */
+/* one read's objects and index; removed unless kept */
 pub struct Scratch {
     dir: PathBuf,
     kept: bool,
@@ -28,7 +28,7 @@ pub struct Scratch {
 }
 
 impl Scratch {
-    /* its objects read the durable store, so old trees resolve */
+    /* reads durable store objects so old trees resolve */
     pub fn create(store: &ProjectStore, chat: ConversationId) -> io::Result<Self> {
         let chat_dir = store.live_dir(chat);
         let nanos = SystemTime::now()
@@ -60,7 +60,7 @@ impl Scratch {
         self.dir.join("index")
     }
 
-    /* room for it in the project's budget, evicting old unpinned ones */
+    /* room within project budget, evicting old unpinned ones */
     pub fn admit(&self, store: &ProjectStore, budget: u64) -> bool {
         let mut all: Vec<PathBuf> = fs::read_dir(store.live_root())
             .map(|chats| {
@@ -138,7 +138,7 @@ pub fn trim_all(store: &ProjectStore, grace: Duration) {
     }
 }
 
-/* the newest few stay; others go once old, or past the cap; pinned never */
+/* newest stay; old or over-cap go; pinned never */
 fn trim(chat_dir: &Path, newest: usize, grace: Duration) {
     let (doomed, mut found): (Vec<PathBuf>, Vec<PathBuf>) = entries(chat_dir)
         .into_iter()

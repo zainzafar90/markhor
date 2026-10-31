@@ -11,7 +11,7 @@ use crate::sync::poison_lock::lock;
 /* stores with an expiry timer running */
 pub(super) static WATCHED: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(Mutex::default);
 
-/* snapshots go once old; a timer ends the lifetime when reads stop */
+/* timer expires snapshots once reads stop */
 pub fn expire_later(store: &ProjectStore) {
     watch(store, GRACE, GRACE);
 }
@@ -42,7 +42,7 @@ pub(super) fn watch(store: &ProjectStore, every: Duration, grace: Duration) {
     });
 }
 
-/* a snapshot over budget is dropped; off the async workers */
+/* over-budget snapshot dropped; off the async workers */
 pub async fn keep_if_within_budget(live: Scratch, store: &ProjectStore) {
     let held = store.clone();
     let kept = tokio::task::spawn_blocking(move || {

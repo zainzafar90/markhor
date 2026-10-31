@@ -21,7 +21,6 @@ pub enum SpanEnd {
     Now,
 }
 
-/* the two trees a turn diff compares, read from stored rows */
 pub struct Span {
     pub project: ProjectId,
     pub cwd: String,
@@ -66,7 +65,7 @@ fn stored(
         .optional()?)
 }
 
-/* a side with no tree says why, in the words the pane shows */
+/* side without tree says why, in pane's words */
 fn tree_of(side: Stored, what: &str) -> Result<(String, Option<String>, bool), OpError> {
     let dropped = parse_enum::<CheckpointStatus>(&side.status)? == CheckpointStatus::Dropped;
 
@@ -120,7 +119,7 @@ fn load_end(
     })
 }
 
-/* paths checkpoints skipped on either side; counted past the kept list */
+/* skipped paths counted past the kept list */
 fn skips(
     conn: &Connection,
     chat: &str,

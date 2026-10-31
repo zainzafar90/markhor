@@ -3,7 +3,7 @@ use std::path::Path;
 pub const MAX_FILE_BYTES: u64 = 8 * 1024 * 1024;
 pub const MAX_FILES: usize = 10_000;
 pub const MAX_TOTAL_BYTES: u64 = 256 * 1024 * 1024;
-/* skips are counted past this, but paths are not kept */
+/* skips are counted past this, paths not kept */
 pub const SKIP_PATHS_KEPT: usize = 200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,11 +38,10 @@ pub struct UntrackedPlan {
     pub skipped_total: u64,
 }
 
-/* what git calls untracked: a loose file, or a wholly untracked folder */
 #[derive(Debug)]
 pub enum Unit {
     File(Vec<u8>),
-    /* files is None when the folder held more than the budget */
+    /* files None means folder exceeded the budget */
     Dir {
         path: Vec<u8>,
         files: Option<Vec<Vec<u8>>>,
@@ -57,7 +56,7 @@ struct Costed {
 
 type SizeOf<'a> = &'a dyn Fn(&str) -> Option<u64>;
 
-/* what fits the budgets; the biggest units go first, so source keeps showing */
+/* biggest units first, so source keeps showing */
 pub fn plan_untracked(units: Vec<Unit>, size_of: SizeOf) -> UntrackedPlan {
     let mut plan = UntrackedPlan::default();
     let mut costed = Vec::new();
@@ -172,7 +171,7 @@ fn skip(plan: &mut UntrackedPlan, path: String, why: SkipWhy) {
     }
 }
 
-/* a symlink counts as its own length; it is never followed */
+/* symlink counts as own length; never followed */
 pub fn size_on_disk(root: &Path, relative: &str) -> Option<u64> {
     std::fs::symlink_metadata(root.join(relative))
         .ok()

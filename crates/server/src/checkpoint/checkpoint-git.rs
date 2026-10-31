@@ -19,7 +19,7 @@ pub struct GitEnv {
     pub objects: Option<PathBuf>,
 }
 
-/* one budget shared by every step of a capture */
+/* one budget shared across capture steps */
 #[derive(Debug, Clone, Copy)]
 pub struct Deadline(Instant);
 
@@ -56,7 +56,7 @@ impl GitEnv {
         }
     }
 
-    /* new objects land there; the store's stay readable through its alternates */
+    /* new objects here; store's readable through alternates */
     pub fn with_objects(mut self, objects: PathBuf) -> Self {
         self.objects = Some(objects);
 
@@ -74,7 +74,7 @@ impl GitEnv {
             .unwrap_or_else(|| self.git_dir.join("objects"))
     }
 
-    /* aimed at the store and the user's files; stdout is a pipe */
+    /* aimed at store and user's files; stdout piped */
     pub fn spawn(&self, args: &[&str], piped_stdin: bool) -> Result<Child, ToolError> {
         let step = args.first().copied().unwrap_or("git");
         let mut git = isolated(&self.work_tree, args);
@@ -92,7 +92,7 @@ impl GitEnv {
             .map_err(|error| ToolError::Failed(format!("cannot start git {step}: {error}")))
     }
 
-    /* output even on a nonzero exit; the caller decides */
+    /* output even on nonzero exit; caller decides */
     pub async fn run(
         &self,
         args: &[&str],

@@ -6,7 +6,7 @@ use crate::op_error::OpError;
 /* each chat keeps this many turns of files */
 pub const KEEP_TURNS: usize = 200;
 
-/* turns past the cap lose their trees; summaries stay for the diff */
+/* turns past cap lose trees; summaries stay */
 pub fn drop_old_turns(
     conn: &Connection,
     chat: ConversationId,
@@ -21,7 +21,6 @@ pub fn drop_old_turns(
     )?)
 }
 
-/* the oldest kept turns of a whole project, oldest first */
 pub fn drop_oldest(conn: &Connection, project: ProjectId, turns: usize) -> Result<usize, OpError> {
     Ok(conn.execute(
         "UPDATE checkpoints SET status = 'dropped', tree_id = NULL
@@ -34,7 +33,7 @@ pub fn drop_oldest(conn: &Connection, project: ProjectId, turns: usize) -> Resul
     )?)
 }
 
-/* every tree that must survive a sweep: kept turns, open restores, and the undo still offered */
+/* sweep keeps: kept turns, open restores, offered undo */
 pub fn trees_to_keep(conn: &Connection, project: ProjectId) -> Result<Vec<String>, OpError> {
     let mut statement = conn.prepare_cached(
         "SELECT k.tree_id FROM checkpoints k

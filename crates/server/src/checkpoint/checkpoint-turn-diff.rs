@@ -20,14 +20,14 @@ use crate::op_error::OpError;
 
 const TURN_DIFF_BUDGET: Duration = Duration::from_secs(15);
 
-/* where the diff stops: a saved tree, or the folder now */
+/* stops at a saved tree or current folder */
 struct Stop {
     tree: String,
     head: Option<String>,
     stands_in: bool,
     skipped: Vec<String>,
     skipped_total: u64,
-    /* a now tree lives here, not in the durable store */
+    /* now tree lives here, not durable store */
     live: Option<Scratch>,
 }
 
@@ -72,7 +72,7 @@ impl Checkpoints {
         let additions = summary.changes.iter().map(|change| change.added).sum();
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
 
-        /* kept only once the list is whole; its patches read the tree */
+        /* keep only after list completes; patches read it */
         if let Some(live) = live {
             keep_if_within_budget(live, &store).await;
         }
@@ -123,7 +123,7 @@ impl Checkpoints {
         }
     }
 
-    /* the folder read-only: a tree in a scratch store, nothing written to the checkout */
+    /* read-only: tree goes to scratch, checkout untouched */
     async fn read_now(
         &self,
         chat: ConversationId,

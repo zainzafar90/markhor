@@ -13,7 +13,7 @@ use crate::checkpoint::store::ProjectStore;
 use crate::op_error::OpError;
 
 impl Checkpoints {
-    /* boot: a restore that never finished goes back to how it was */
+    /* boot: unfinished restores revert to their prior state */
     pub async fn recover(&self, barriers: &Barriers) -> Result<usize, OpError> {
         let open = self
             .inner

@@ -13,7 +13,7 @@ use crate::checkpoint::store::ProjectStore;
 use crate::files::write_facts::Kind;
 use crate::git::command::ToolError;
 
-/* hashes run side by side; a few files are held in memory at a time */
+/* bounds files held in memory at once */
 const HASH_AT_ONCE: usize = 8;
 
 pub struct Safety {

@@ -18,11 +18,10 @@ use crate::run::record::RunScope;
 use crate::store::handle::Store;
 use crate::sync::poison_lock::lock;
 
-/* the turn waits this long; the capture itself may run on */
+/* turn waits this long; capture may continue */
 pub const START_WAIT: Duration = Duration::from_secs(2);
 pub const END_WAIT: Duration = Duration::from_secs(30);
 
-/* what the start of a live turn left behind */
 #[derive(Clone)]
 pub(super) struct Live {
     pub store: ProjectStore,
@@ -65,7 +64,7 @@ impl Checkpoints {
         })
     }
 
-    /* never fails the turn: a failed capture is a row that says so */
+    /* never fails the turn; failure becomes a row */
     pub async fn capture_start(&self, scope: &RunScope, cwd: &str) {
         let chat = scope.conversation_id;
         let project = self
@@ -104,7 +103,7 @@ impl Checkpoints {
         self.settle_unfinished(scope, live);
     }
 
-    /* every outcome; a run with no start saved nothing to compare */
+    /* every outcome; no start means nothing to compare */
     pub async fn capture_end(&self, scope: &RunScope) {
         let Some(live) = self.runs().remove(&scope.run_id) else {
             return;
@@ -153,7 +152,6 @@ impl Checkpoints {
         }
     }
 
-    /* turns whose start is saved and whose end is not yet */
     pub(super) fn running(&self) -> HashSet<RunId> {
         self.runs().keys().copied().collect()
     }

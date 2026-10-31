@@ -4,7 +4,6 @@ use crate::checkpoint::git::Deadline;
 use crate::checkpoint::git_command::discover;
 use crate::checkpoint::snapshot::CaptureFail;
 
-/* where the checkout keeps its work tree, objects and index */
 #[derive(Debug, Clone)]
 pub struct Located {
     pub toplevel: PathBuf,

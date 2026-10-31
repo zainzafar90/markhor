@@ -20,7 +20,7 @@ use crate::transfer::moves::refuse_if_leaving;
 const SAFETY_BUDGET: std::time::Duration = std::time::Duration::from_secs(30);
 
 impl Checkpoints {
-    /* a safety snapshot first; any failure puts the files back */
+    /* safety snapshot first; any failure restores the files */
     pub async fn restore(
         &self,
         chat: ConversationId,

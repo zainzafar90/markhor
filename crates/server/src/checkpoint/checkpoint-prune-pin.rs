@@ -10,7 +10,7 @@ pub const SWEEP_BUDGET: Duration = Duration::from_secs(600);
 const PRUNE_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 const MARKER: &str = "pruned-at";
 
-/* each chat index, as a tree; one that cannot be read is dropped and reseeded */
+/* unreadable chat index is dropped and reseeded */
 pub async fn index_trees(store: &ProjectStore) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(store.dir().join("index")) else {
         return Vec::new();
@@ -60,7 +60,7 @@ pub async fn pin_refs(
     .map(|_| ())
 }
 
-/* pins a crashed sweep left behind would hold dropped objects forever */
+/* crashed sweep's pins would hold dropped objects forever */
 pub async fn clear_pins(env: &GitEnv, deadline: Deadline) -> Result<(), ToolError> {
     let args = ["for-each-ref", "--format=%(refname)", "refs/keep/"];
     let listed = env.ok(&args, None, deadline).await?;
@@ -87,7 +87,7 @@ pub fn unreachable(error: ToolError) -> OpError {
     OpError::Persistence(format!("checkpoint sweep: {error}"))
 }
 
-/* a store with no marker is new; start its day now */
+/* no marker: new store, start its day now */
 pub fn due(store: &ProjectStore) -> bool {
     let marker = marker(store);
 

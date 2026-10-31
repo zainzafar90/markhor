@@ -5,7 +5,7 @@ use markhor_contract::checkpoint::{ChangeKind, FileChange};
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::git::command::ToolError;
 
-/* restore needs every path, so past this the turn reads partial */
+/* restore needs every path; past this, partial */
 pub const MAX_SUMMARY_FILES: usize = 10_000;
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -13,11 +13,11 @@ pub struct Summary {
     pub changes: Vec<FileChange>,
     /* every changed path, kept or not */
     pub total: u64,
-    /* new paths git read as binary; their counts stay 0/0 */
+    /* binary new paths; their counts stay 0/0 */
     pub binary: HashSet<String>,
 }
 
-/* start tree to end tree; renames are detected, binaries count 0/0 */
+/* renames detected; binaries count 0/0 */
 pub async fn summarize(
     store: &GitEnv,
     from: &str,

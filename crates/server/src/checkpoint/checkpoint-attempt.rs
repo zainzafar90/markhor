@@ -13,7 +13,7 @@ use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::summary::{Summary, summarize};
 use crate::run::record::RunScope;
 
-/* a capture keeps going this long after the turn stopped waiting */
+/* capture continues this long after turn gives up */
 const BACKGROUND_BUDGET: Duration = Duration::from_secs(30);
 
 pub struct Job {
@@ -46,7 +46,7 @@ impl Job {
 }
 
 impl Checkpoints {
-    /* the capture is its own task, so a timeout never kills the index fill */
+    /* own task, so timeout never kills index fill */
     pub(super) async fn attempt(&self, job: Job, wait: Duration) -> Result<Done, CaptureFail> {
         let lock = self.chat_lock(job.chat);
         let store_lock = self.store_lock(&job.store);
@@ -72,7 +72,7 @@ impl Checkpoints {
         result
     }
 
-    /* a crashed turn has no end; the next start stands in for it */
+    /* crashed turns lack an end; next start substitutes */
     pub(super) fn settle_unfinished(&self, scope: &RunScope, live: Live) {
         let Ok(tree) = live.start.clone() else {
             return;

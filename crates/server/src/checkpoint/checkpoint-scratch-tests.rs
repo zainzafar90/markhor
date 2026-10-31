@@ -56,7 +56,7 @@ fn old_snapshots_go_but_the_newest_and_young_ones_stay() {
     let chat = ConversationId::new_v7();
     let dirs: Vec<PathBuf> = (0..4).map(|_| made(&store, chat)).collect();
 
-    /* generations are named oldest first, so the first two are the oldest */
+    /* names sort oldest first */
     for dir in &dirs[..2] {
         age(dir, GRACE * 2);
     }
@@ -170,7 +170,7 @@ fn a_snapshot_is_claimed_atomically_so_a_reader_never_pins_one_being_removed() {
 
     let doomed = claim(&dir).expect("an unpinned snapshot is claimed");
 
-    /* its files may still be going; no reader may list it */
+    /* files may still go; no reader lists it */
     assert!(!dir.exists() && doomed.exists());
     assert!(kept_objects(&store, chat).is_empty());
 }

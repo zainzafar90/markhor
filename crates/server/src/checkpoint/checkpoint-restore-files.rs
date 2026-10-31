@@ -29,7 +29,7 @@ pub fn existing(root: &Path, relative: &str) -> io::Result<Option<(Located, Fact
         .map(|facts| (located, facts)))
 }
 
-/* each saved blob, streamed from one git process, then moved into place */
+/* blobs streamed from one git process, then moved */
 pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)]) -> io::Result<()> {
     if items.is_empty() {
         return Ok(());

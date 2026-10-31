@@ -4,7 +4,7 @@ use crate::checkpoint::locate::Located;
 use crate::checkpoint::snapshot::CaptureFail;
 use crate::checkpoint::store::ProjectStore;
 
-/* store files, and the index; true when it was just borrowed from the checkout */
+/* true when index was just borrowed from checkout */
 pub async fn prepare(
     store: &ProjectStore,
     index: &Path,
@@ -23,7 +23,7 @@ pub async fn prepare(
             return Ok::<bool, std::io::Error>(false);
         }
 
-        /* the chat's own index keeps the stat cache warm */
+        /* chat's own index keeps stat cache warm */
         if let Some(chat_index) = warm.filter(|path| path.is_file()) {
             seed(&chat_index, &seeded)?;
 

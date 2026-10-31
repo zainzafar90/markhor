@@ -4,9 +4,9 @@ use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::untracked::{MAX_FILES, Unit};
 use crate::git::command::{ToolError, kill_group};
 
-/* the folder-level listing; past this, no untracked file is saved */
+/* folder-level listing cap; beyond it, untracked files unsaved */
 const TOP_LISTING_CAP: usize = 50_000;
-/* every folder together; past this, the rest are skipped whole */
+/* past cap, remaining folders are skipped whole */
 const FOLDER_LISTING_CAP: usize = 3 * MAX_FILES;
 const CHUNK: usize = 64 * 1024;
 const UNTRACKED: [&str; 4] = ["ls-files", "-o", "--exclude-standard", "-z"];
@@ -16,7 +16,7 @@ pub enum Listed {
     TooMany,
 }
 
-/* git's output as it arrives; git is stopped once past the cap */
+/* stream git output; stop git once past cap */
 pub async fn list_capped(
     env: &GitEnv,
     args: &[&str],
@@ -54,7 +54,7 @@ pub async fn list_capped(
     })
     .await;
 
-    /* a finished git needs no kill; a cut-off or late one does */
+    /* kill git unless it finished cleanly */
     if !matches!(read, Ok(Ok(Some(_)))) {
         kill_group(group);
     }
@@ -80,7 +80,6 @@ fn split(bytes: &[u8]) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/* untracked units: loose files, and each wholly untracked folder listed */
 pub async fn gather(env: &GitEnv, deadline: Deadline) -> Result<Vec<Unit>, ToolError> {
     let mut top_args = UNTRACKED.to_vec();
 

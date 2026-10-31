@@ -19,7 +19,6 @@ use crate::op_error::OpError;
 
 const PLAN_BUDGET: Duration = Duration::from_secs(20);
 
-/* one file the restore would write or delete, with the saved source */
 #[derive(Debug, Clone)]
 pub struct PlanItem {
     pub file: RestoreFile,
@@ -170,7 +169,6 @@ fn unreadable(error: ToolError) -> OpError {
 }
 
 impl Checkpoints {
-    /* the files a rewind would change, and what saving left out */
     pub async fn preview(
         &self,
         chat: ConversationId,

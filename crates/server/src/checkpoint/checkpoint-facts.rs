@@ -6,7 +6,6 @@ use crate::checkpoint::snapshot::{CaptureFail, Taken};
 use crate::checkpoint::summary::Summary;
 use crate::checkpoint::untracked::Skipped;
 
-/* what a capture becomes in the database and the journal */
 pub struct Built {
     pub scope_cwd: Option<String>,
     pub facts: CheckpointFacts,
@@ -85,7 +84,7 @@ fn mark(facts: &mut CheckpointFacts, status: CheckpointStatus, reason: Checkpoin
     facts.reason = Some(reason);
 }
 
-/* totals count every path; rows keep only the first MAX */
+/* totals count every path; rows keep first MAX */
 fn fold_summary(facts: &mut CheckpointFacts, summary: Option<Summary>) -> Vec<FileChange> {
     let Some(summary) = summary else {
         return Vec::new();

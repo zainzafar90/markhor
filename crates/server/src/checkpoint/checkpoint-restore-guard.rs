@@ -33,7 +33,7 @@ impl Checkpoints {
             .await
     }
 
-    /* a run is active here, or in a parent or child */
+    /* active run here, in a parent, or child */
     pub(super) async fn folder_busy(&self, root: &Path) -> Result<bool, OpError> {
         let folder = root.to_path_buf();
 
@@ -52,7 +52,7 @@ pub fn replayed(row: &RestoreRow) -> Result<u64, OpError> {
     Err(OpError::invalid(format!("this restore is {}", row.state)))
 }
 
-/* only the ticked paths, and none the store has lost */
+/* only ticked paths, none the store has lost */
 pub fn pick(plan: &Plan, paths: &[RestoreSelection]) -> Result<Wanted, OpError> {
     if paths.is_empty() {
         return Err(OpError::invalid("no files were chosen"));

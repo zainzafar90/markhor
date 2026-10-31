@@ -14,7 +14,7 @@ pub fn aged(dir: &Path, grace: Duration) -> bool {
         .is_none_or(|age| age >= grace)
 }
 
-/* removes an unpinned snapshot; false while a reader holds it */
+/* false while a reader pins the snapshot */
 pub fn discard(dir: &Path) -> bool {
     let Some(doomed) = claim(dir) else {
         return false;

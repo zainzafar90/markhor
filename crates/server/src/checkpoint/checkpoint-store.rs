@@ -21,7 +21,7 @@ const CONFIG: &str = "[core]
 /* always last, so a user's un-ignore cannot win */
 const WORKTREES_EXCLUDE: &str = ".markhor-worktrees/\n";
 
-/* one bare store per project; reads the checkout's objects as an alternate */
+/* bare store per project; checkout objects as alternate */
 #[derive(Debug, Clone)]
 pub struct ProjectStore {
     dir: PathBuf,
@@ -50,7 +50,7 @@ impl ProjectStore {
         self.live_root().join(chat.to_string())
     }
 
-    /* no process: a bare repo is a few files */
+    /* no process: bare repo is a few files */
     pub fn prepare(&self, objects: &Path, user_exclude: &Path) -> io::Result<()> {
         for sub in [
             "objects/info",
@@ -76,13 +76,12 @@ impl ProjectStore {
         write_if_changed(&self.dir.join("info/exclude"), &exclude)
     }
 
-    /* the store's bytes on disk, objects and indexes alike */
     pub fn size(&self) -> u64 {
         tree_size(&self.dir)
     }
 }
 
-/* a crash mid-write leaves the old file, never half of one */
+/* crash mid-write leaves old file, never half */
 fn write_if_changed(path: &Path, content: &str) -> io::Result<()> {
     if fs::read_to_string(path).is_ok_and(|current| current == content) {
         return Ok(());
@@ -109,7 +108,7 @@ pub fn tree_size(dir: &Path) -> u64 {
         .sum()
 }
 
-/* boot: scratch files and stale index locks from a crash */
+/* boot: crash-left scratch files and stale index locks */
 pub fn sweep_leftovers(root: &Path) {
     let Ok(projects) = fs::read_dir(root) else {
         return;

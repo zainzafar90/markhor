@@ -1,7 +1,6 @@
 use markhor_contract::checkpoint::{CheckpointReason, CheckpointStatus};
 use markhor_contract::turn_diff::TurnState;
 
-/* what one saved side of a turn says about itself */
 #[derive(Debug, Clone, Copy)]
 pub struct Side {
     pub status: CheckpointStatus,
@@ -10,7 +9,7 @@ pub struct Side {
     pub standin: bool,
 }
 
-/* the one rule for what a turn can show; the reason explains NotSaved */
+/* one rule for what a turn shows */
 pub fn turn_state(
     start: Side,
     end: Option<Side>,

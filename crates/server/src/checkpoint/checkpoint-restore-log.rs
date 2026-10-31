@@ -9,7 +9,6 @@ use crate::checkpoint::rows::chat_project;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
-/* where a chat's files live, and which project store holds them */
 pub fn chat_place(conn: &Connection, chat: ConversationId) -> Result<(String, ProjectId), OpError> {
     let project = chat_project(conn, chat)?
         .ok_or_else(|| checkpoint_unavailable("this chat has no project"))?;
@@ -81,7 +80,7 @@ pub fn settle_restore(
     Ok(())
 }
 
-/* restores in these states: pass None for every chat */
+/* None restore_id matches every restore */
 pub fn restores_in(
     conn: &Connection,
     state: &str,
@@ -128,7 +127,7 @@ pub fn restores_in(
     Ok(rows)
 }
 
-/* any state: the row a resend or an undo names */
+/* any state: row a resend or undo names */
 pub fn find_restore(conn: &Connection, restore_id: &str) -> Result<Option<RestoreRow>, OpError> {
     let state: Option<String> = conn
         .query_row(

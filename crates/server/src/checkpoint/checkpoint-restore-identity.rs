@@ -54,7 +54,7 @@ fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, T
     Ok(format!("{:x}", hash.finalize()))
 }
 
-/* streamed, so a large file is never held whole */
+/* streamed: large files never held whole */
 fn hash_file(hash: &mut Sha256, mut file: File) -> io::Result<()> {
     let mut chunk = vec![0_u8; 64 * 1024];
 
@@ -69,7 +69,7 @@ fn hash_file(hash: &mut Sha256, mut file: File) -> io::Result<()> {
     }
 }
 
-/* hashes off the runtime; each file is read from disk */
+/* hash off the runtime; files read from disk */
 pub async fn identify_all(
     root: &Path,
     mut items: Vec<PlanItem>,

@@ -4,7 +4,7 @@ use std::sync::{LazyLock, Mutex};
 
 use crate::sync::poison_lock::lock;
 
-/* snapshots a diff or patch is reading; trimming leaves them */
+/* trimming skips snapshots a diff is reading */
 static PINS: LazyLock<Mutex<HashMap<PathBuf, usize>>> = LazyLock::new(Mutex::default);
 
 pub struct Pin(PathBuf);
@@ -42,7 +42,7 @@ pub fn is_doomed(path: &Path) -> bool {
     path.extension().is_some_and(|ext| ext == DOOMED)
 }
 
-/* the pin check and the rename share the lock, so no pin lands between */
+/* pin check and rename share one lock */
 pub fn claim(generation: &Path) -> Option<PathBuf> {
     let pins = lock(&PINS);
 

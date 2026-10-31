@@ -23,7 +23,7 @@ use crate::transfer::moves::refuse_if_leaving;
 
 pub(super) const PUT_BACK_BUDGET: Duration = Duration::from_secs(30);
 
-/* deletes first, so a crash between the two halves is a real mid-state */
+/* deletes first; a crash between is a mid-state */
 pub async fn apply(
     store: &ProjectStore,
     root: &Path,
@@ -51,7 +51,7 @@ pub async fn apply(
 }
 
 impl Checkpoints {
-    /* offered until the next turn starts in that chat */
+    /* offered until next turn starts in that chat */
     pub async fn undo(
         &self,
         chat: ConversationId,

@@ -5,7 +5,6 @@ use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::git::command::ToolError;
 
 const CHUNK: usize = 100;
-/* the content that stands for "not a plain file" in a comparison */
 pub const NOT_PLAIN: &str = "not-a-plain-file";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,7 +14,7 @@ pub struct Entry {
     pub oid: String,
 }
 
-/* what each path was in a saved tree; absent paths are left out */
+/* absent paths are left out */
 pub async fn entries(
     store: &GitEnv,
     tree: &str,
@@ -61,7 +60,6 @@ pub async fn entries(
     Ok(found)
 }
 
-/* ids the store (or the checkout it borrows from) no longer holds */
 pub async fn missing_objects(
     store: &GitEnv,
     oids: &HashSet<String>,
@@ -94,7 +92,7 @@ pub async fn missing_objects(
         .collect())
 }
 
-/* hashes the way a snapshot would; None when the file is not there */
+/* hashes like a snapshot; None if file absent */
 pub async fn current_oids(
     work: &GitEnv,
     root: &Path,

@@ -19,7 +19,7 @@ pub const STORE_CAP_BYTES: u64 = 1024 * 1024 * 1024;
 const MAX_ROUNDS: usize = 4;
 
 impl Checkpoints {
-    /* the run is recorded as ended, so its own folder reads idle */
+    /* run is ended first, so folder reads idle */
     pub async fn run_settled(&self, scope: &RunScope) {
         let chat = scope.conversation_id;
 
@@ -37,7 +37,7 @@ impl Checkpoints {
         }
     }
 
-    /* at most daily, never while a run is active, only inside the store */
+    /* at most daily, never mid-run, only inside store */
     pub(super) fn schedule_prune(&self, project: ProjectId, store: ProjectStore) {
         if !due(&store) {
             return;
@@ -104,7 +104,7 @@ impl Checkpoints {
         Ok(())
     }
 
-    /* reachable = kept turns, open restores and each chat's live index */
+    /* reachable: kept turns, open restores, live chat indexes */
     async fn sweep(&self, project: ProjectId, store: &ProjectStore) -> Result<(), OpError> {
         let mut keep = self
             .inner

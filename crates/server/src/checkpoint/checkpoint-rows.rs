@@ -12,7 +12,6 @@ use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::store::open::EnvironmentMeta;
 
-/* whose checkpoint it is, and where its event is journaled */
 #[derive(Clone, Copy)]
 pub struct Subject {
     pub meta: EnvironmentMeta,
@@ -40,7 +39,7 @@ pub struct NewCheckpoint {
     pub skips: Vec<Skipped>,
 }
 
-/* one transaction: rows, then the event every device sees */
+/* one transaction: rows, then the device-visible event */
 pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), OpError> {
     let at = now(conn)?;
     let subject = new.subject;
@@ -136,7 +135,6 @@ pub fn chat_project(
         .transpose()
 }
 
-/* the last turn of this chat that saved a start but never an end */
 pub fn unfinished_start(
     conn: &Connection,
     conversation_id: ConversationId,

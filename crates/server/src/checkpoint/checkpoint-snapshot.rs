@@ -43,7 +43,6 @@ struct Refreshed {
     updated: Result<GitOut, ToolError>,
 }
 
-/* tracked files by stat, plus untracked ones inside the budgets */
 pub async fn capture(
     store: &ProjectStore,
     chat: ConversationId,
@@ -53,7 +52,7 @@ pub async fn capture(
     capture_in(store, chat, cwd, deadline, None).await
 }
 
-/* a scratch keeps the objects and the index out of the durable store */
+/* scratch keeps objects, index out of durable store */
 pub async fn capture_in(
     store: &ProjectStore,
     chat: ConversationId,
@@ -77,7 +76,7 @@ pub async fn capture_in(
 
     let mut round = refresh(&env, deadline).await;
 
-    /* a split index points at files only the checkout has */
+    /* split index points at files only checkout has */
     if borrowed && broke(&round.updated) {
         reseed(&env, &index, &at, deadline).await?;
         round = refresh(&env, deadline).await;
@@ -123,7 +122,7 @@ pub async fn capture_in(
     crate::checkpoint::snapshot_scope::scope(&env, &at.toplevel, cwd, taken, deadline).await
 }
 
-/* a borrowed split index may not read yet; reseed once, as the refresh does */
+/* borrowed split index may not read; reseed once */
 async fn guarded(
     env: &GitEnv,
     index: &Path,
@@ -142,7 +141,7 @@ async fn guarded(
     guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, deadline).await
 }
 
-/* both walk the folder, so they run side by side */
+/* both walk the folder; run them together */
 async fn refresh(env: &GitEnv, deadline: Deadline) -> Refreshed {
     let (units, updated) = tokio::join!(
         gather(env, deadline),
@@ -158,7 +157,7 @@ fn broke(updated: &Result<GitOut, ToolError>) -> bool {
         .is_ok_and(|out| !out.success && out.stderr.starts_with("fatal:"))
 }
 
-/* the checkout's own index could not be borrowed; start from HEAD */
+/* checkout's index not borrowable; start from HEAD */
 async fn reseed(
     env: &GitEnv,
     index: &Path,

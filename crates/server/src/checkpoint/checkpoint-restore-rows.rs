@@ -5,7 +5,6 @@ use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
 
-/* what the rewound turns changed, read in one go */
 #[derive(Debug, Clone)]
 pub struct TurnRange {
     pub cwd: String,
@@ -17,7 +16,7 @@ pub struct TurnRange {
     pub legacy: bool,
 }
 
-/* every turn from this one on must have saved both ends */
+/* every later turn must have saved both ends */
 pub fn load_range(
     conn: &Connection,
     chat: ConversationId,
@@ -100,7 +99,6 @@ pub fn load_range(
     })
 }
 
-/* the end tree of one turn; adds its touched and skipped paths */
 fn turn_files(
     conn: &Connection,
     run: &str,

@@ -14,7 +14,7 @@ use crate::timeline::preview::preview_line;
 
 const PROMPT_CHARS: usize = 120;
 
-/* one pass over stored rows; the prompt comes from the turn's user block */
+/* one pass over rows; prompt from user block */
 const TURNS_SQL: &str =
     "SELECT s.run_id AS run, s.status AS start_status, s.reason AS start_reason,
         s.tree_id AS start_tree, s.head AS start_head, s.skipped AS start_skipped,
@@ -46,7 +46,7 @@ struct Raw {
     prompt: Option<String>,
 }
 
-/* columns an absent end leaves NULL read as zero */
+/* absent end leaves NULL columns, read as zero */
 fn count(row: &Row<'_>, column: &str) -> rusqlite::Result<i64> {
     Ok(row.get::<_, Option<i64>>(column)?.unwrap_or(0))
 }
@@ -128,7 +128,7 @@ pub fn head_moved(start: Option<String>, end: Option<String>) -> Option<HeadMove
     }
 }
 
-/* every turn that saved a start, oldest first; no git runs */
+/* oldest first; reads rows only, runs no git */
 pub fn list_turns(
     conn: &Connection,
     chat: ConversationId,

@@ -6,7 +6,6 @@ use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::summary::Summary;
 use crate::git::command::ToolError;
 
-/* the blob a whole-file add or delete shows in full */
 fn whole_file(change: &FileChange, from: &str, to: &str) -> Option<String> {
     let tree = match change.kind {
         ChangeKind::Added => to,
@@ -18,7 +17,7 @@ fn whole_file(change: &FileChange, from: &str, to: &str) -> Option<String> {
     (!change.path.contains('\n')).then(|| format!("{tree}:{}", change.path))
 }
 
-/* object sizes in the order asked; None for a missing blob */
+/* sizes in request order; None for missing blob */
 async fn blob_sizes(
     env: &GitEnv,
     specs: &[String],
@@ -52,7 +51,7 @@ fn lines(count: u64) -> u32 {
     u32::try_from(count).unwrap_or(u32::MAX)
 }
 
-/* the first files by path order, no patches; binary and oversized say so up front */
+/* first files by path; no patches; binary flagged */
 pub async fn turn_files(
     env: &GitEnv,
     from: &str,
