@@ -7,7 +7,7 @@ const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "
 
 const MARKDOWN_EXTENSIONS = new Set(["md", "markdown"]);
 
-/* the name picks the viewer; the server still sniffs the bytes */
+/* name picks viewer; server still sniffs bytes */
 export function viewerKind(path: string): ViewerKind {
   const extension = fileLanguage(path);
 
@@ -22,7 +22,7 @@ export function viewerKind(path: string): ViewerKind {
   return "text";
 }
 
-/* every root file; typed names start at the markdown file's folder */
+/* typed names start at the markdown file's folder */
 export function folderIndex(root: string, files: readonly string[], folder: string): FileIndex {
   const rootPrefix = root.endsWith("/") ? root : `${root}/`;
 

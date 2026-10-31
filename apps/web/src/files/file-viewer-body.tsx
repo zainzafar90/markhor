@@ -16,7 +16,7 @@ import { fileLanguage } from "./file-items.ts";
 import { hitRange, hitSeparators, lineNote, type HitRange } from "./file-viewer-lines.ts";
 import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";
 
-/* centre the hit once the dialog has its size */
+/* centre the hit after dialog sizing */
 function useScrollToHit(hit: boolean): {
   box: RefObject<HTMLElement | null>;
   mark: RefObject<HTMLElement | null>;

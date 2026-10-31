@@ -3,7 +3,7 @@ import type { FileRef } from "../file-links/file-link-scan.ts";
 
 export type HitRange = { first: number; last: number };
 
-/* zero-based and clamped; null when no line is shown */
+/* zero-based and clamped; null if no line */
 export function hitRange(
   total: number,
   line: number | null,

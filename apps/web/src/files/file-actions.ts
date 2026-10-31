@@ -22,7 +22,7 @@ export function insertPathMention(
   );
 }
 
-/* a message to show, or null once the editor was asked to open */
+/* message to show; null once editor was asked */
 export function openInEditor(input: {
   session: Pick<AppSession, "api">;
   envKey: string;

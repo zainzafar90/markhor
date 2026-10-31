@@ -15,7 +15,7 @@ function typeLabel(image: LoadedImage): string {
   return image.type.replace("image/", "").replace("svg+xml", "svg").toUpperCase();
 }
 
-/* shown only through img from a source that is not a page */
+/* shown only via img, from a non-page source */
 export function FileImageView(props: {
   conversationId: string;
   path: string;

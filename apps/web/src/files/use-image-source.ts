@@ -5,7 +5,7 @@ import { imageSource } from "./file-image-source.ts";
 
 type Held = { image: LoadedImage; url: string };
 
-/* the url lives as long as the view; null until it is made */
+/* url lives as long as the view */
 export function useImageSource(image: LoadedImage | undefined): string | null {
   const [held, setHeld] = useState<Held | null>(null);
 

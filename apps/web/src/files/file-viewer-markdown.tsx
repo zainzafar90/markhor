@@ -23,7 +23,7 @@ function useFolderLinks(conversationId: string, path: string, rootId: RootId): F
       return null;
     }
 
-    /* the editor only knows the chat root, so other roots view read-only */
+    /* editor knows only chat root; others read-only */
     const inRoot = (ref: FileRef): FileRef => ({ ...ref, rootId });
 
     return {

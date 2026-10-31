@@ -5,7 +5,7 @@ export type ImageSource = {
   release(): void;
 };
 
-/* a blob url keeps this origin, so an svg there could run as a page */
+/* blob url keeps origin; svg there could run */
 export function imageSource(
   image: LoadedImage,
   makeObjectUrl: (blob: Blob) => string,

@@ -1,7 +1,7 @@
 import { HIGHLIGHT_LIMIT_CHARS, knownLanguage } from "../markdown/code/markdown-highlight.ts";
 import type { HitRange } from "./file-viewer-lines.ts";
 
-/* no tones to draw, so no span per line is needed */
+/* no tones means no span per line */
 export function isPlainText(text: string, language: string | null): boolean {
   return knownLanguage(language) === null || text.length > HIGHLIGHT_LIMIT_CHARS;
 }
@@ -33,7 +33,7 @@ function startOfLine(text: string, line: number): number {
   return start;
 }
 
-/* the lines first..last, cut out of the text with no break after them */
+/* lines first..last, cut with no trailing break */
 export function splitAtLines(
   text: string,
   range: HitRange,

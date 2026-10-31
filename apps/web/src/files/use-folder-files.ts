@@ -24,7 +24,7 @@ export type FolderListing = {
   files: readonly string[] | null;
   root: string | null;
   source: FileSource | null;
-  /* when the shown list arrived, in ms; 0 before any */
+  /* arrival time in ms; 0 before any */
   updatedAt: number;
   refreshing: boolean;
   load: FilesLoad;
@@ -36,7 +36,7 @@ export type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad;
 /* the server keeps listings briefly; reopen reuses */
 const FRESH_MS = 20_000;
 
-/* one cached listing per chat: palette and @ share it */
+/* one listing per chat; palette and @ share */
 export function useFolderListing(
   conversationId: string | null,
   wanted: boolean,

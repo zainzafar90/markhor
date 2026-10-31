@@ -31,7 +31,7 @@ export type FileViewerContentProps = {
   line?: number | null;
   endLine?: number | null;
   column?: number | null;
-  /* the dialog closes after an insert; the pane stays */
+  /* dialog closes after insert; pane stays */
   onInserted?(): void;
   onDirtyChange?(dirty: boolean): void;
 };
@@ -55,7 +55,7 @@ function viewerScroll(box: HTMLElement | null): number {
   return box?.querySelector(".file-viewer-code")?.scrollTop ?? 0;
 }
 
-/* read-only; the dialog and the Files tab both host it */
+/* read-only; hosted by dialog and Files tab */
 export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const session = useAppSession();
   const rootId = props.rootId ?? null;
