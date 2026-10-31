@@ -1,9 +1,3 @@
-.deck-meta .deck-project-icon {
-  width: 14px;
-  height: 14px;
-  font-size: 6.5px;
-}
-
 .deck-steps {
   display: flex;
   flex: 0 0 48px;
@@ -46,5 +40,6 @@
   font-family: var(--font-mono);
   font-size: 7.5px;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.02em;
 }
