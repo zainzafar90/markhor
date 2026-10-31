@@ -182,5 +182,8 @@ impl OutboxStore {
 }
 
 #[cfg(test)]
+#[path = "cache-outbox-cap-tests.rs"]
+mod cap_tests;
+#[cfg(test)]
 #[path = "cache-outbox-tests.rs"]
 mod tests;
