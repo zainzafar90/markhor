@@ -58,7 +58,7 @@ function heardBack(target: OpenTarget, conversationId: string, ms: number): Prom
   }).finally(() => channel.port1.close());
 }
 
-/* a page that never answers is sent to the chat's URL */
+/* unresponsive pages are sent to the chat URL */
 export async function openInWindow(
   target: OpenTarget,
   conversationId: string | null,

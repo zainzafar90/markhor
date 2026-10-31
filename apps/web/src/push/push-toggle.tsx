@@ -3,7 +3,7 @@ import { useId, type ReactElement } from "react";
 import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { usePushSetting } from "./use-push-setting.ts";
 
-/* quiet: the ready note shows only when something is wrong */
+/* quiet: ready note shows only on problems */
 export function PushToggle(props: { quiet?: boolean }): ReactElement {
   const id = useId();
   const push = usePushSetting();

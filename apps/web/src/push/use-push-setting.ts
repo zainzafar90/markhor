@@ -29,7 +29,7 @@ function problemOf(outcome: PushOutcome): string | null {
 
 export type PushSetting = {
   on: boolean;
-  /* off when this browser cannot receive pushes, or one is in flight */
+  /* off if unsupported or request in flight */
   disabled: boolean;
   note: string;
   /* nothing to warn about */
