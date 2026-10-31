@@ -4,7 +4,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::op_error::OpError;
 
-/* the cut waits on the chat until a turn starts from it */
+/* cut persists until a turn starts from it */
 pub fn read_cut(conn: &Connection, chat: ConversationId) -> Result<Option<StoredCut>, OpError> {
     let json: Option<Option<String>> = conn
         .query_row(
@@ -35,7 +35,7 @@ pub fn write_cut(
     Ok(())
 }
 
-/* a turn started from the cut; undo is over */
+/* turn started from the cut; undo is over */
 pub fn settle_on_start(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     write_cut(conn, chat, None)?;
     conn.execute(

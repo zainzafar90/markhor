@@ -7,7 +7,7 @@ use crate::pull_request::json::unreadable;
 use crate::pull_request::repo::Scope;
 use crate::pull_request::threads::{self, parse_conversation};
 
-/* owner and name are raw strings (-f), never typed by gh */
+/* owner and name are raw (-f), never typed */
 async fn graphql(scope: Scope<'_>, query: &str, number: u64) -> Result<String, PrFailure> {
     let (owner, name) = scope
         .repo

@@ -13,7 +13,7 @@ pub struct Matcher {
 }
 
 impl Matcher {
-    /* regex mode is the Rust dialect, not the POSIX one git grep reads */
+    /* regex is Rust dialect, not git grep's POSIX */
     pub fn new(request: &SearchRequest) -> Result<Self, OpError> {
         let body = if request.regex {
             request.text.clone()
@@ -47,7 +47,7 @@ impl Matcher {
         self.regex.search_with(cache, &input).is_some()
     }
 
-    /* up to max lines as (line number, byte column, line bytes) */
+    /* (line, byte column, bytes) tuples, up to max */
     pub fn lines(
         &self,
         cache: &mut Cache,

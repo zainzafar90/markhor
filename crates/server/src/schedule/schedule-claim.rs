@@ -122,7 +122,7 @@ pub fn claim_timer(
     finish_claim(conn, &task, due, now, verdict, None)
 }
 
-/* a retry of the same operation replays; a click never takes a timer's second */
+/* same operation replays; click never takes timer's second */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,

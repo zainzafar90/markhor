@@ -23,7 +23,7 @@ pub fn apply_reconciled(
         return Ok(false);
     }
 
-    /* the answer would add output to a chat that is leaving */
+    /* answer would add output to a leaving chat */
     refuse_if_leaving(conn, scope.conversation_id)?;
 
     let at = now(conn)?;

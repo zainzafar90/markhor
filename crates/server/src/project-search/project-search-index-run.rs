@@ -17,13 +17,13 @@ use crate::project_search::parse::{Collector, Record};
 use crate::project_search::request::SearchRequest;
 use crate::project_search::run::{MAX_BYTES, Searched, TIMEOUT};
 
-/* a first search waits this long for a small folder's build */
+/* first search waits this long for small build */
 pub const INDEX_WAIT: Duration = Duration::from_millis(300);
 
-/* an index this small is refreshed before every search */
+/* indexes this small refresh before every search */
 const SYNC_FILES: usize = 5_000;
 
-/* a larger one refreshes behind the search once this old */
+/* larger ones refresh behind search once this old */
 const REFRESH_AFTER: Duration = Duration::from_secs(5);
 
 pub enum Answer {
@@ -33,7 +33,6 @@ pub enum Answer {
     Unavailable,
 }
 
-/* setting the flag stops the scan; dropping the request does it */
 struct CancelOnDrop(Arc<AtomicBool>);
 
 impl Drop for CancelOnDrop {
@@ -42,7 +41,7 @@ impl Drop for CancelOnDrop {
     }
 }
 
-/* starts the build or a stale refresh and answers at once */
+/* starts build or refresh; answers at once */
 pub fn warm(store: &IndexStore, root: &Path) -> SearchIndexState {
     match store.lookup(root) {
         Lookup::Ready(index) => {
@@ -61,7 +60,7 @@ fn refresh_if_stale(store: &IndexStore, root: &Path, index: &Arc<Index>) {
     }
 }
 
-/* the early answer when no index is ready within `wait` */
+/* early answer when no index ready within `wait` */
 async fn ready_index(
     store: &IndexStore,
     root: &Path,
@@ -151,7 +150,7 @@ pub async fn indexed(
     Ok(Answer::Done(searched))
 }
 
-/* the bytes `git grep -z` would print for this match */
+/* bytes `git grep -z` prints for this match */
 fn git_line_bytes(record: &Record) -> usize {
     let digits = |number: usize| number.to_string().len();
 

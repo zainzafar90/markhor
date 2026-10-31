@@ -10,7 +10,7 @@ const PARAM_NAMES: [&str; 7] = [
     "auth",
     "signature",
 ];
-/* markdown and prose that close a link, never part of what is hidden */
+/* closing markdown and prose, never part of secret */
 const CLOSERS: [char; 8] = [')', ']', '>', '"', '\'', '`', ',', '.'];
 const MIN_SECRET: usize = 12;
 
@@ -18,7 +18,7 @@ fn token_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '/' | '=' | '.')
 }
 
-/* a credential inside Markdown or punctuation, not only a whole word */
+/* credential inside Markdown or punctuation, not whole word */
 fn hide_prefixed(line: &str) -> (String, u32) {
     let mut out = String::with_capacity(line.len());
     let (mut copied, mut at, mut hidden) = (0, 0, 0);
@@ -33,7 +33,7 @@ fn hide_prefixed(line: &str) -> (String, u32) {
         let starts = (at == 0 || !line.as_bytes()[at - 1].is_ascii_alphanumeric())
             && credential_prefix(rest).is_some();
 
-        /* the run is measured only where a prefix starts, so the scan stays linear */
+        /* measure runs at prefix starts only; stays linear */
         let run = match starts {
             true => rest.find(|c: char| !token_char(c)).unwrap_or(rest.len()),
             false => 0,
@@ -59,7 +59,7 @@ fn hex(byte: u8) -> Option<u8> {
     (byte as char).to_digit(16).map(|digit| digit as u8)
 }
 
-/* %74oken is token; a bad escape stays as written */
+/* %74oken is token; bad escapes stay literal */
 fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
@@ -93,7 +93,7 @@ fn names_secret(name: &str) -> bool {
     name == "sig" || name.ends_with("key") || PARAM_NAMES.iter().any(|secret| name.contains(secret))
 }
 
-/* the whole value goes, whatever it holds; only closing punctuation stays */
+/* whole value goes; only closing punctuation stays */
 fn secret_param(body: &str) -> Option<String> {
     let decoded = percent_decode(body);
     let (name, value) = decoded.split_once('=')?;

@@ -51,7 +51,7 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
                     reason: RECOVERY_REASON.to_owned(),
                 };
 
-                /* the boot sweep forgot every group it confirmed gone */
+                /* boot sweep forgot every group confirmed gone */
                 match current_process(tx, scope.run_id)? {
                     Some(_) => {
                         tracing::warn!(run_id = %scope.run_id, "agent group not confirmed gone; ownership kept");

@@ -90,7 +90,7 @@ fn find_script(
 
 pub use crate::scripts::start_manual::start_run;
 
-/* inside chat create: a project setup script, if any */
+/* inside chat create: project setup script, if any */
 pub fn begin_setup(
     conn: &Connection,
     conversation: ConversationId,

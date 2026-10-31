@@ -119,7 +119,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
 
     let config_dir = config_dir(conn, stored_account(account)?)?;
 
-    /* a missing folder reads as no history, which would prove never started */
+    /* missing folder reads as no history, falsely never-started */
     if config_dir.as_ref().is_some_and(|dir| !dir.is_dir()) {
         return Ok(Loaded::AccountFolderGone);
     }
@@ -142,7 +142,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
     })))
 }
 
-/* the steers the run was sent: only these may explain extra user input */
+/* run's steers; only these explain extra user input */
 fn steers_of_run(conn: &Connection, scope: &RunScope) -> Result<Vec<CommandId>, OpError> {
     let mut statement = conn.prepare(
         "SELECT q.command_id FROM command_states q JOIN receipts r ON r.command_id = q.command_id

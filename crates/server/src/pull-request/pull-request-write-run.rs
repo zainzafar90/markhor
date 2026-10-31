@@ -13,7 +13,7 @@ use crate::pull_request::failure::failure;
 use crate::pull_request::gh::refused;
 use crate::pull_request::json::unreadable;
 
-/* one review is one call; it may carry 50 comments */
+/* one review, one call; up to 50 comments */
 pub const REVIEW_DEADLINE: Duration = Duration::from_secs(30);
 const OUTPUT_CAP: usize = usize::MAX / 2;
 const LINE_CAP: usize = 64 * 1024;
@@ -29,7 +29,7 @@ fn feed(pipe: Option<ChildStdin>, body: Option<Vec<u8>>) -> Option<Feeder> {
     }))
 }
 
-/* fixed argv, no shell; the body goes on stdin and nothing retries */
+/* fixed argv, no shell; stdin body; no retries */
 pub async fn gh_write(
     dir: &Path,
     args: &[&str],
@@ -81,7 +81,7 @@ async fn conclude(
     }
 }
 
-/* gh took the call but did not read the whole body */
+/* gh took the call without reading whole body */
 async fn fed(feeder: Option<Feeder>) -> Result<(), PrFailure> {
     let Some(feeder) = feeder else {
         return Ok(());

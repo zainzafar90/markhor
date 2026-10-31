@@ -12,7 +12,7 @@ use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 
-/* rewind, undo and fork; each command owns its transaction */
+/* each command owns its transaction */
 #[derive(Clone)]
 pub struct Rewinds {
     pub store: Store,
@@ -32,7 +32,7 @@ pub struct Hold<'a> {
 }
 
 impl Rewinds {
-    /* the gate alone; blocked folders only stop file restores */
+    /* the gate alone; blocked folders only stop restores */
     pub async fn hold(&self, chat: ConversationId) -> Result<Hold<'_>, OpError> {
         let held = self
             .folders

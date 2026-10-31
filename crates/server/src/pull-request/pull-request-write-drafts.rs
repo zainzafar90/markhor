@@ -45,7 +45,7 @@ pub async fn list_drafts(store: &Store, repo: &str, number: u64) -> Result<Vec<P
     store.read(move |conn| rows(conn, &repo, number)).await
 }
 
-/* one row per kind and thread; saving again replaces it */
+/* one row per kind and thread; resave replaces */
 pub async fn put_draft(
     store: &Store,
     repo: &str,
@@ -87,7 +87,7 @@ pub async fn put_draft(
                 )));
             }
 
-            /* one clock for all drafts: a deleted row's revision is never handed out again */
+            /* one clock: a deleted row's revision never reused */
             tx.execute("UPDATE pr_draft_clock SET value = value + 1", [])?;
 
             let revision: i64 =

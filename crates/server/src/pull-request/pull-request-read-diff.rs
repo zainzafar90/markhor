@@ -34,7 +34,7 @@ impl Reader<'_> {
     /* gh cannot pin a diff by sha */
     async fn pinned_diff(&self, number: u64) -> Result<DiffRead, PrFailure> {
         for attempt in 0..ATTEMPTS {
-            /* a retry follows a push, so the cached head is stale */
+            /* retry follows a push; cached head is stale */
             let before = self.header(number, attempt > 0).await?;
             let mut read = self
                 .caches

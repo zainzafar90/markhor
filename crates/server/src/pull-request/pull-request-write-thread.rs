@@ -11,7 +11,7 @@ fn thread_of(write: &PrWrite) -> Option<&str> {
     }
 }
 
-/* a thread id is global; only this pull request's own threads pass */
+/* thread ids are global; only own PR's pass */
 pub async fn require_own_thread(
     reader: &Reader<'_>,
     number: u64,

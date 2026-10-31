@@ -7,7 +7,6 @@ use crate::command::receipt::parse_uuid;
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 
-/* a user message that started a run and is still shown */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Turn {
     pub block_id: BlockId,
@@ -24,7 +23,7 @@ const TURN_COLUMNS: &str = "SELECT b.block_id, b.ordinal, q.command_id, q.run_id
     JOIN command_states q ON q.command_id = b.command_id
     JOIN receipts r ON r.command_id = q.command_id";
 
-/* steers, queued, cancelled and imported messages are not turns */
+/* steers, queued, cancelled, imported messages are not turns */
 const TURN_FILTER: &str = "b.conversation_id = ?1 AND b.kind = 'user_text'
     AND b.rewind_id IS NULL AND r.kind = 'queue_next' AND q.run_id IS NOT NULL
     AND q.status IN ('completed', 'failed', 'interrupted', 'dispatch_unknown')";
@@ -148,7 +147,7 @@ pub fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), 
     Ok(())
 }
 
-/* imported or forked chats carry history the turns do not show */
+/* imported or forked chats carry unshown history */
 pub fn carries_history(conn: &Connection, chat: ConversationId) -> Result<bool, OpError> {
     let carries = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM imported_sessions WHERE conversation_id = ?1)

@@ -17,7 +17,7 @@ pub enum Lookup {
     Unavailable,
 }
 
-/* one index per searched folder; cloning shares the same set */
+/* one index per folder; clones share the set */
 #[derive(Clone, Default)]
 pub struct IndexStore {
     state: Arc<Mutex<State>>,
@@ -99,7 +99,7 @@ impl IndexStore {
         }
     }
 
-    /* the old index when the refresh fails; the failure is logged */
+    /* old index returned on failure; failure is logged */
     pub async fn refresh(&self, root: &Path, old: Arc<Index>) -> Arc<Index> {
         let rebuilt = build(root, Some(old.clone())).await;
         let mut state = self.state();

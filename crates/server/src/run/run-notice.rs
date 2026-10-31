@@ -62,7 +62,7 @@ fn for_imported_chat(
     })
 }
 
-/* rebuild shares it; a started run keeps its new id */
+/* rebuild shares it; started run keeps its id */
 pub fn forget_lost_session(
     conn: &Connection,
     conversation_id: ConversationId,

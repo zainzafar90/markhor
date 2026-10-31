@@ -6,10 +6,10 @@ use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 use crate::rewind::hide::KEEPS_QUEUED;
 
-/* a fork copies this many blocks in one statement */
+/* blocks a fork copies per statement */
 pub const COPY_CAP: u64 = 10_000;
 
-/* tool output, approvals and questions stay with the source */
+/* tool output, approvals, questions stay with source */
 pub fn shown_blocks() -> String {
     format!(
         "conversation_id = ?1 AND ordinal <= ?2 AND rewind_id IS NULL
@@ -26,7 +26,7 @@ pub struct Copied {
     pub truncated: bool,
 }
 
-/* read-only blocks: no command, run or blob links back to the source */
+/* read-only blocks: no command, run, blob links */
 pub fn copy_blocks(
     conn: &Connection,
     source: ConversationId,

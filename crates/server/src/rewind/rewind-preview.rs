@@ -8,7 +8,6 @@ use crate::rewind::plan::{CutPlan, plan_cut, read_facts};
 use crate::rewind::service::Rewinds;
 use crate::search::read::ensure_conversation;
 
-/* what each choice would do, and why one is off */
 pub async fn preview(
     rewinds: &Rewinds,
     chat: ConversationId,
@@ -67,7 +66,7 @@ async fn files_choice(
     }
 }
 
-/* the start checkpoint says why; the restore error only says no */
+/* start checkpoint says why; restore error says no */
 fn why_not_saved(conn: &mut Connection, run: RunId) -> Result<Option<String>, OpError> {
     let reason: Option<Option<String>> = conn
         .query_row(

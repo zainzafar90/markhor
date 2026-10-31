@@ -21,7 +21,7 @@ pub struct RunRow {
     pub conversation_id: Option<ConversationId>,
     pub command_id: Option<CommandId>,
     pub ended_at: Option<i64>,
-    /* set: a Run now click, not a timer slot */
+    /* set for Run now clicks, not timer slots */
     pub operation: Option<Uuid>,
 }
 
@@ -145,7 +145,7 @@ pub fn list_runs(
     rows.map(|raw| into_row(raw?)).collect()
 }
 
-/* open runs and live worktree owners are never pruned */
+/* open runs and live worktree owners never pruned */
 pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, _now: i64) -> Result<(), OpError> {
     /* retries need their original click receipt */
     conn.execute(

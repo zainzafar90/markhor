@@ -1,6 +1,6 @@
 use crate::process::stop::{Leftover, group_alive, stop_leftover};
 
-/* groups that must be wholly gone before their row is forgotten */
+/* groups wholly gone before their row is forgotten */
 pub fn groups_to_confirm(
     scripts: &[(u32, String)],
     shared: &[(String, u32, String)],
@@ -12,13 +12,13 @@ pub fn groups_to_confirm(
     scripts.iter().cloned().chain(shared).collect()
 }
 
-/* longer than a watchdog's own grace before it kills the group */
+/* longer than a watchdog's own kill grace */
 const MEMBERS_GRACE: std::time::Duration = std::time::Duration::from_secs(6);
 
 pub fn stop_script_group(group: u32, marker: &str) -> Result<Leftover, String> {
     let outcome = stop_leftover(group, marker)?;
 
-    /* a KILL is sent, not yet seen: both ends are confirmed */
+    /* KILL sent, not yet seen: confirm both ends */
     if !matches!(outcome, Leftover::Terminated | Leftover::Killed) {
         return Ok(outcome);
     }

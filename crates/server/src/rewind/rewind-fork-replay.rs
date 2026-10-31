@@ -10,7 +10,7 @@ use crate::op_error::OpError;
 use crate::rewind::service::Rewinds;
 use crate::store::open::EnvironmentMeta;
 
-/* a resend of the same new id returns the first result */
+/* resend of same new id returns first result */
 pub async fn earlier_fork(
     rewinds: &Rewinds,
     chat: ConversationId,

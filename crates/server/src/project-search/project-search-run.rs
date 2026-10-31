@@ -21,7 +21,7 @@ use crate::project_search::request::SearchRequest;
 
 pub const TIMEOUT: Duration = Duration::from_secs(5);
 
-/* what git may print before it is stopped; the index path counts it too */
+/* git output cap; index path counts it too */
 pub const MAX_BYTES: usize = 2 * 1024 * 1024;
 
 const LIMITS: Limits = Limits {
@@ -36,7 +36,7 @@ const BOUNDS: SizeLimits = SizeLimits {
     time: TIMEOUT,
 };
 
-/* a stale search dies on its client drop; one box, one user */
+/* stale searches die on client drop */
 const MAX_RUNNING: usize = 16;
 
 static RUNNING: Semaphore = Semaphore::const_new(MAX_RUNNING);
@@ -54,7 +54,7 @@ enum Pass {
     NotARepo,
 }
 
-/* dropping this future kills git; that is how a superseded search stops */
+/* dropping this future kills git, stopping superseded searches */
 pub async fn search(
     root: &Path,
     request: &SearchRequest,
@@ -96,7 +96,7 @@ async fn git_search<H: Send + Sync + 'static>(
     }
 }
 
-/* a folder filter may not resolve outside the chat folder */
+/* folder filter may not resolve outside chat folder */
 async fn inside_root(root: &Path, request: &SearchRequest) -> Result<(), OpError> {
     let Some(within) = &request.within else {
         return Ok(());
@@ -117,7 +117,7 @@ async fn inside_root(root: &Path, request: &SearchRequest) -> Result<(), OpError
     Ok(())
 }
 
-/* the listing itself ran out of time: nothing was searched */
+/* listing itself timed out: nothing was searched */
 fn unfinished() -> Searched {
     Searched {
         files: Vec::new(),

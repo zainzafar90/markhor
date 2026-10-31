@@ -15,7 +15,7 @@ fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
     )
 }
 
-/* a click has no timer second: its operation names it */
+/* click has no timer second; operation names it */
 fn derive_click(purpose: &str, task_id: ScheduleTaskId, operation: Uuid) -> Uuid {
     uuid_from_digest(
         b"markhor.schedule.click.v1",

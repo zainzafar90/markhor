@@ -10,7 +10,7 @@ use crate::pull_request::cache_bytes::fits;
 
 type Slots<K, V> = HashMap<K, (Instant, Arc<Slot<V>>)>;
 
-/* the last value, and the last failure waiters may share */
+/* last value, and last failure waiters may share */
 struct Held<V> {
     value: Option<(Instant, Arc<V>)>,
     failure: Option<(Instant, PrFailure)>,
@@ -97,7 +97,7 @@ impl<K: Hash + Eq + Clone, V: serde::Serialize> TtlCache<K, V> {
         }
     }
 
-    /* a read in flight finishes into a slot nobody reuses */
+    /* in-flight read fills a slot nobody reuses */
     pub fn forget(&self, key: &K) {
         if let Ok(mut slots) = self.slots.lock() {
             slots.remove(key);

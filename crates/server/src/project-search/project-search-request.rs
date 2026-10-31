@@ -22,7 +22,7 @@ pub struct SearchParams {
     pub within: Option<String>,
 }
 
-/* checked: one line, 256 characters at most, folder filter inside the root */
+/* one line, max 256 chars, filter inside root */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SearchRequest {
     pub text: String,

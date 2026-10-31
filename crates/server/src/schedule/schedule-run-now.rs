@@ -5,7 +5,7 @@ use crate::op_error::OpError;
 use crate::schedule::claim::{Claim, claim_manual};
 use crate::store::handle::Store;
 
-/* the launch runs in the commit's own task, so a dropped request cannot strand the claim */
+/* launch runs in commit's task; drops can't strand */
 pub async fn claim_then_launch(
     store: &Store,
     task_id: ScheduleTaskId,

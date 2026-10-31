@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 
-/* queued messages stay shown and run after the cut */
+/* queued messages stay shown, run after the cut */
 pub const KEEPS_QUEUED: &str = "NOT (kind = 'user_text' AND EXISTS (SELECT 1 FROM command_states q
           WHERE q.command_id = blocks.command_id AND q.status = 'queued'))";
 

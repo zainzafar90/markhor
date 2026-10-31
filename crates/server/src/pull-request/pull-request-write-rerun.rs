@@ -8,7 +8,7 @@ use crate::pull_request::write_run::gh_write;
 
 const RUNS_CAP: usize = 20;
 
-/* only the PR's own repo and host; digits, then the end of the id */
+/* only PR's repo and host; digits end id */
 pub fn run_id_of(details_url: &str, header_url: &str, number: u64) -> Option<u64> {
     let base = header_url.strip_suffix(&format!("/pull/{number}"))?;
 
@@ -26,7 +26,7 @@ pub fn run_id_of(details_url: &str, header_url: &str, number: u64) -> Option<u64
     id.parse::<u64>().ok().filter(|each| *each > 0)
 }
 
-/* failing Actions runs of the shown head, once each */
+/* failing Actions runs of shown head, once each */
 pub fn failing_runs(checks: &PrChecks, header: &PrHeader) -> Result<Vec<u64>, OpError> {
     let mut ids: Vec<u64> = Vec::new();
 
@@ -57,7 +57,7 @@ pub fn failing_runs(checks: &PrChecks, header: &PrHeader) -> Result<Vec<u64>, Op
     Ok(ids)
 }
 
-/* stops at the first refusal; how many started is still reported */
+/* stops at first refusal; started count still reported */
 pub async fn rerun_all(scope: Scope<'_>, ids: &[u64]) -> (usize, Result<(), PrFailure>) {
     let mut started = 0;
 

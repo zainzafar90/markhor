@@ -19,7 +19,7 @@ use crate::rewind::service::Rewinds;
 use crate::rewind::turns::{refuse_if_running, require_fork_turn, turn_at};
 use crate::store::open::EnvironmentMeta;
 
-/* the one write for the copy; live fork and rebuild both end here */
+/* one copy write shared by fork and rebuild */
 pub fn apply_forked(
     conn: &Connection,
     new_chat: ConversationId,
@@ -157,7 +157,7 @@ fn create_fork(
     })
 }
 
-/* same folder, project, agent and model; a title of its own */
+/* same folder, project, agent, model; own title */
 fn fork_stored(conn: &Connection, chat: ConversationId) -> Result<Stored, OpError> {
     let existing =
         find_existing(conn, chat)?.ok_or_else(|| OpError::not_found("conversation not found"))?;

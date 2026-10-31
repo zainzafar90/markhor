@@ -17,7 +17,7 @@ pub struct Target<'a> {
     pub head: &'a str,
 }
 
-/* the repo came from the remote and passed repo_ok */
+/* repo came from the remote and passed repo_ok */
 fn rest_path(target: &Target<'_>, tail: &str) -> String {
     format!("repos/{}/pulls/{}{tail}", target.scope.repo, target.number)
 }
@@ -35,7 +35,7 @@ async fn bare(target: &Target<'_>, args: &[&str]) -> Result<(), WriteStop> {
     Ok(gh_write(target.scope.dir, args, None, GH_DEADLINE).await?)
 }
 
-/* one fixed argv per kind; text goes on stdin */
+/* one fixed argv per kind; text on stdin */
 pub async fn send(target: &Target<'_>, write: &PrWrite) -> Result<(), WriteStop> {
     let number = target.number.to_string();
     let repo = target.scope.repo;

@@ -48,7 +48,7 @@ pub fn replay_forked(
     apply_forked(conn, chat, forked, at).map(|_| ())
 }
 
-/* one arm for every rewind event; rebuild calls it in journal order */
+/* rebuild calls it in journal order */
 pub fn replay_rewind_event(conn: &Connection, row: &EventRow, event: Event) -> Result<(), OpError> {
     let chat = row.conversation_id;
 

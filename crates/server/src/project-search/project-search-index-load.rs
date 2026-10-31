@@ -19,7 +19,7 @@ pub enum LoadFailed {
     Panicked,
 }
 
-/* a path through a symlinked folder may not leave the root */
+/* symlinked folders may not lead outside root */
 pub struct Safe {
     root: PathBuf,
     seen: HashMap<String, bool>,
@@ -64,7 +64,7 @@ pub fn is_binary(bytes: &[u8]) -> bool {
     bytes[..bytes.len().min(BINARY_PROBE)].contains(&0)
 }
 
-/* a regular file, never through a final symlink, text only, under the cap */
+/* regular, non-symlink, text-only, under the cap */
 pub fn read_text(path: &Path) -> Option<Vec<u8>> {
     let file = OpenOptions::new()
         .read(true)
@@ -84,7 +84,7 @@ pub fn read_text(path: &Path) -> Option<Vec<u8>> {
     (bytes.len() as u64 <= MAX_FILE_BYTES && !is_binary(&bytes)).then_some(bytes)
 }
 
-/* a cached entry is still current when its size and mtime agree */
+/* cached entry current when size and mtime agree */
 pub fn unchanged(root: &Path, entry: &Entry) -> bool {
     std::fs::symlink_metadata(root.join(&*entry.path)).is_ok_and(|meta| {
         meta.is_file() && meta.len() == entry.size && meta.modified().ok() == entry.modified
@@ -141,7 +141,7 @@ fn load_one(
     })
 }
 
-/* reads in listing order across a few threads; unreadable files drop out */
+/* listing order, few threads; unreadable files drop out */
 pub fn load_all(
     root: &Path,
     paths: &[String],

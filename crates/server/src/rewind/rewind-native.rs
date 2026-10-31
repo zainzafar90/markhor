@@ -6,7 +6,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 
-/* a later cut at this turn's end reads it back */
+/* a later cut at turn end reads it */
 pub fn store_native_turn(
     conn: &Connection,
     chat: ConversationId,

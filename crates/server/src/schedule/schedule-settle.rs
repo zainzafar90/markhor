@@ -8,7 +8,7 @@ use crate::op_error::OpError;
 
 const NOW_SECONDS: &str = "CAST(strftime('%s', 'now') AS INTEGER)";
 
-/* done only when the turn ends; unknown delivery stays open */
+/* done only when turn ends; unknown delivery open */
 pub fn run_state_of(status: CommandStatus) -> Option<(ScheduleRunState, Option<&'static str>)> {
     match status {
         CommandStatus::Queued | CommandStatus::Dispatching => {

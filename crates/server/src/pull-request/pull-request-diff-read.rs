@@ -8,7 +8,7 @@ use crate::pull_request::repo::Scope;
 const DIFF_STDOUT_CAP: usize = 8 * 1024 * 1024;
 const DIFF_LINE_CAP: usize = 512 * 1024;
 
-/* head stays empty: the caller verifies it around the read */
+/* head stays empty; caller verifies it around read */
 pub async fn read_diff(scope: Scope<'_>, number: u64) -> Result<DiffRead, PrFailure> {
     let number_text = number.to_string();
     let args = [

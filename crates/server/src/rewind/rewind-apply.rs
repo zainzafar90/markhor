@@ -18,7 +18,7 @@ use crate::rewind::turns::refuse_if_running;
 use crate::search::read::ensure_conversation;
 use crate::transfer::moves::refuse_if_leaving;
 
-/* the one write; live commands and rebuild both end here */
+/* one write shared by live commands and rebuild */
 pub fn apply_rewound(
     conn: &Connection,
     chat: ConversationId,

@@ -35,7 +35,7 @@ pub fn reply_of(
     })
 }
 
-/* a resend of the same id returns the first result */
+/* resend of the same id returns first result */
 pub async fn earlier_rewind(
     rewinds: &Rewinds,
     chat: ConversationId,

@@ -24,7 +24,7 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     record_end_keeping_process(conn, scope, outcome)
 }
 
-/* boot only: an agent group not confirmed gone stays owned */
+/* boot only: unconfirmed-gone agent group stays owned */
 pub fn record_end_keeping_process(
     conn: &Connection,
     scope: &RunScope,

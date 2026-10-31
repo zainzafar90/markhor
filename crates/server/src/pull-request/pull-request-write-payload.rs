@@ -10,7 +10,7 @@ const RESOLVE: &str =
 const UNRESOLVE: &str =
     "mutation($thread:ID!){unresolveReviewThread(input:{threadId:$thread}){thread{id}}}";
 
-/* user text lives in JSON values, never in the query */
+/* user text goes in JSON values, not query */
 fn bytes(value: &Value) -> Result<Vec<u8>, OpError> {
     serde_json::to_vec(value).map_err(|error| OpError::invalid(format!("cannot encode: {error}")))
 }
@@ -56,7 +56,7 @@ fn line_comment(comment: &PrLineComment) -> Value {
     each
 }
 
-/* commit_id pins every comment to the head that was reviewed */
+/* commit_id pins every comment to the reviewed head */
 pub fn review(
     head: &str,
     verdict: PrVerdict,

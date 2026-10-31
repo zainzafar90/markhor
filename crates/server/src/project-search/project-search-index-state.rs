@@ -7,7 +7,7 @@ use tokio::sync::watch;
 
 use crate::project_search::index_entry::{INDEX_BYTES, Index};
 
-/* an unused index frees its memory; a VPS cannot hold many large ones */
+/* idle indexes free memory; a VPS holds few */
 pub const IDLE_EVICT: Duration = Duration::from_secs(10 * 60);
 pub const MAX_LIVE: usize = 4;
 pub const TOTAL_BYTES: usize = 2 * INDEX_BYTES;
@@ -52,7 +52,7 @@ impl State {
         Some(live)
     }
 
-    /* memory held or promised: a build may fill its whole budget */
+    /* held or promised memory; builds may fill budget */
     pub fn reserved(&self) -> usize {
         self.live
             .values()
@@ -64,7 +64,7 @@ impl State {
             .sum()
     }
 
-    /* drops least recently used until one more full index fits; false if builds block it */
+    /* LRU eviction until full index fits; false: blocked */
     pub fn make_room(&mut self) -> bool {
         loop {
             if self.live.len() < MAX_LIVE && self.reserved() + INDEX_BYTES <= TOTAL_BYTES {

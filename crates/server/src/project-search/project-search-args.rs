@@ -1,7 +1,7 @@
 use crate::project::paths::WORKTREES_DIR;
 use crate::project_search::request::SearchRequest;
 
-/* -z: NUL after the path; -I: no binaries; caps bound output and workers */
+/* -z: NUL after path; -I: skip binaries */
 const FIXED: &[&str] = &[
     "grep",
     "-I",
@@ -19,7 +19,7 @@ pub enum Mode {
     NoIndex,
 }
 
-/* the query follows -e and every path follows --, so neither is an option */
+/* query after -e, paths after --: never options */
 pub fn grep_args(request: &SearchRequest, mode: Mode, oversized: &[String]) -> Vec<String> {
     let mut args: Vec<String> = FIXED.iter().map(|flag| (*flag).to_owned()).collect();
 

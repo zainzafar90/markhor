@@ -13,7 +13,7 @@ pub const MAX_PATHS: usize = 300_000;
 const MAX_LIST_BYTES: usize = 48 * 1024 * 1024;
 const LIST_LIMIT: Duration = Duration::from_secs(30);
 
-/* an empty pattern lists every non-binary file; no listing command works outside a repo */
+/* empty pattern lists every non-binary file */
 const NO_REPO: &[&str] = &[
     "grep",
     "--no-index",
@@ -47,7 +47,7 @@ struct Listed {
     stderr: String,
 }
 
-/* none: the folder is not a repo; names are raw bytes, as the filesystem has them */
+/* none: not a repo; names are raw bytes */
 pub async fn list_repo_bytes(
     root: &Path,
     scope: Option<&str>,
@@ -138,7 +138,7 @@ fn utf8_sorted(raw: Vec<Vec<u8>>) -> Vec<String> {
     kept
 }
 
-/* only paths inside the scope count toward the limit */
+/* only in-scope paths count toward the limit */
 fn raw_paths(stdout: &[u8], scope: Option<&str>) -> Result<Vec<Vec<u8>>, ListFailed> {
     let mut kept = Vec::new();
 
@@ -159,7 +159,7 @@ fn raw_paths(stdout: &[u8], scope: Option<&str>) -> Result<Vec<Vec<u8>>, ListFai
     Ok(kept)
 }
 
-/* never .git or the worktrees folder; never a path that climbs out */
+/* never .git, worktrees, or paths climbing out */
 pub fn keep(path: &str) -> bool {
     if path.is_empty() || path.starts_with('/') {
         return false;

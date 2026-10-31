@@ -126,7 +126,7 @@ pub fn find_task(conn: &Connection, id: ScheduleTaskId) -> Result<Option<TaskRow
     raw.map(into_task).transpose()
 }
 
-/* one waiting resume per ended turn, whichever device asked */
+/* one waiting resume per ended turn, any device */
 pub fn open_resume(
     conn: &Connection,
     chat: String,

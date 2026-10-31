@@ -8,7 +8,7 @@ use crate::op_error::OpError;
 use crate::rewind::fork_cut::Source;
 use crate::rewind::service::Rewinds;
 
-/* every run after the turn, rewound or not, on any agent */
+/* every later run, rewound or not, any agent */
 pub fn later_run_ids(
     conn: &Connection,
     chat: ConversationId,
@@ -33,7 +33,7 @@ pub fn later_run_ids(
     Ok(runs)
 }
 
-/* the agent's own last point of the selected turn, or why it has none */
+/* agent's last point of turn, or why none */
 pub async fn resolve_tail(
     rewinds: &Rewinds,
     source: &Source,

@@ -43,7 +43,7 @@ impl Skip {
     }
 }
 
-/* only the agent's own start may run unattended in full access */
+/* unattended full access: agent's own start only */
 pub fn over_unattended_cap(harness: Harness, mode: PermissionMode) -> bool {
     mode == PermissionMode::FullAccess
         && agent_controls(harness).native_mode != PermissionMode::FullAccess

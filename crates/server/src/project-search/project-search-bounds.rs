@@ -16,7 +16,7 @@ const CHECK_EVERY: usize = 256;
 
 #[derive(Clone, Copy)]
 pub struct SizeLimits {
-    /* a file over this is never handed to git */
+    /* file over this is never handed to git */
     pub cap: u64,
     /* an argument list this long still starts git */
     pub max_skipped: usize,
@@ -38,7 +38,6 @@ enum Stop {
     Unnameable,
 }
 
-/* setting the flag stops the scan; dropping the request does it */
 struct CancelOnDrop(Arc<AtomicBool>);
 
 impl Drop for CancelOnDrop {
@@ -47,8 +46,7 @@ impl Drop for CancelOnDrop {
     }
 }
 
-/* git grep loads a whole file before it can tell it is binary; `hold` is
-the caller's admission slot, kept until the blocking scan has stopped */
+/* git grep loads whole files; hold outlives scan */
 pub async fn oversized<H: Send + Sync + 'static>(
     root: &Path,
     mode: Mode,
@@ -105,7 +103,7 @@ fn refuse(stop: Stop) -> OpError {
     OpError::rejected(ErrorCode::Unsupported, message)
 }
 
-/* files in scope past the cap, or whose size cannot be read */
+/* files over cap, or with unreadable size */
 fn scan(
     root: &Path,
     listed: Option<Vec<Vec<u8>>>,
@@ -150,7 +148,7 @@ fn scan(
     Ok(skipped)
 }
 
-/* no listing command works outside a repo; links are never followed */
+/* no listing command outside a repo; links unfollowed */
 fn walk(root: &Path, within: Option<&Path>, cancel: &AtomicBool) -> Result<Vec<Vec<u8>>, Stop> {
     let start = within.map_or_else(|| root.to_path_buf(), |within| root.join(within));
     let mut pending: Vec<PathBuf> = vec![start];
@@ -158,7 +156,7 @@ fn walk(root: &Path, within: Option<&Path>, cancel: &AtomicBool) -> Result<Vec<V
 
     while let Some(dir) = pending.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
-            /* a file filter names a file, not a folder */
+            /* file filter names a file, not folder */
             push_relative(root, &dir, &mut files);
             continue;
         };

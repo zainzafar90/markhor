@@ -19,7 +19,6 @@ use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running, requir
 use crate::search::read::ensure_conversation;
 use markhor_contract::rewind::ForkRequest;
 
-/* the source's own facts, plus where its turn ends */
 pub struct Source {
     pub facts: Facts,
     pub agent: Option<TurnAgent>,
@@ -30,7 +29,7 @@ pub struct Source {
     /* the last source block the copy takes */
     pub up_to: u64,
     pub kept_ref: Option<String>,
-    /* every later run of the chat, hidden or not */
+    /* every later run, hidden or not */
     pub later_runs: Vec<RunId>,
 }
 
@@ -90,7 +89,7 @@ fn unsupported(why: impl Into<String>) -> OpError {
     OpError::rejected(ErrorCode::Unsupported, why)
 }
 
-/* an error here means this agent cannot fork natively */
+/* error here means agent cannot fork natively */
 pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, OpError> {
     let facts = &source.facts;
     let adapter = rewinds

@@ -19,7 +19,6 @@ use crate::rewind::turns::{
     Turn, carries_history, last_shown_ordinal, native_turn_ref, previous_turn, turn_at, turns_from,
 };
 
-/* everything a rewind decides from, read in one go */
 pub struct Facts {
     pub turn: Turn,
     pub turns: u64,

@@ -69,7 +69,7 @@ async fn only_large_files_in_scope_count_toward_the_limit() {
     }
 }
 
-/* macOS refuses such a name on disk, so the listing is made up */
+/* macOS refuses that name; listing is faked */
 #[test]
 fn a_file_with_a_name_git_cannot_be_told_to_skip_is_refused_when_it_cannot_be_trusted() {
     let dir = tempfile::tempdir().unwrap();

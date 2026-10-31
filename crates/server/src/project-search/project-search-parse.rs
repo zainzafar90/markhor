@@ -19,10 +19,10 @@ pub struct Record {
     pub text: Vec<u8>,
 }
 
-/* the cut-around column leads the window by this many characters */
+/* window starts this many chars before match */
 const LEAD_CHARS: usize = 60;
 
-/* path, line, column, text split by NUL, as `git grep -z` prints */
+/* NUL-split path, line, column, text (git grep -z) */
 pub fn parse_record(raw: &[u8]) -> Option<Record> {
     let (path, rest) = split_at_byte(raw, 0)?;
     let (line, rest) = split_at_byte(rest, 0)?;
@@ -49,7 +49,7 @@ fn number<T: std::str::FromStr>(digits: &[u8]) -> Option<T> {
     std::str::from_utf8(digits).ok()?.parse().ok()
 }
 
-/* one line cut to LINE_CHARS around the match, CR and indent trimmed */
+/* cut to LINE_CHARS around match; CR, indent trimmed */
 pub fn display_text(raw: &[u8], column: usize) -> String {
     let text = String::from_utf8_lossy(raw);
     let text = text.trim_end_matches('\r');
@@ -83,7 +83,7 @@ pub struct Collector {
 }
 
 impl Collector {
-    /* Stop once one more listed match would break a cap */
+    /* stop before a match would break a cap */
     pub fn accept(&mut self, record: Record) -> Flow {
         let text = display_text(&record.text, record.column);
         let hit = ProjectSearchHit {

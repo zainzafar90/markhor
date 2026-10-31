@@ -2,10 +2,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-/* a bigger file is skipped; one past the memory budget stays on disk */
+/* larger files skipped; over-budget ones stay on disk */
 pub const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
 
-/* one index, paths and text together; two fill the total cap */
+/* index budget; two fill the total cap */
 pub const INDEX_BYTES: usize = 128 * 1024 * 1024;
 
 /* per-file bookkeeping beyond the path and text */
@@ -16,7 +16,7 @@ pub struct Entry {
     pub path: Box<str>,
     pub size: u64,
     pub modified: Option<SystemTime>,
-    /* None: over the memory budget, read from disk when searched */
+    /* None: over budget, read from disk when searched */
     pub text: Option<Arc<[u8]>>,
 }
 

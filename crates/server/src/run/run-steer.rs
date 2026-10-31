@@ -41,7 +41,7 @@ pub fn mark_requeued(
     Ok(())
 }
 
-/* B6: the row moves to where the agent took it */
+/* B6: row moves to where agent took it */
 pub fn record_steer_delivered(
     conn: &Connection,
     scope: &RunScope,
@@ -124,7 +124,7 @@ fn requeue_steers(
 
 pub fn waiting_steers(conn: &Connection, run_id: RunId) -> Result<Vec<CommandId>, OpError> {
     let mut statement = conn.prepare_cached(
-        /* a promotion moves its block to the end: block order is steer order */
+        /* promotion moves block last: order is steer order */
         "SELECT q.command_id FROM command_states q JOIN receipts r ON r.command_id = q.command_id
          LEFT JOIN blocks b ON b.block_id = 'cmd:' || q.command_id
          WHERE q.status = 'steering' AND COALESCE(q.steer_run_id, r.expected_run_id) = ?1

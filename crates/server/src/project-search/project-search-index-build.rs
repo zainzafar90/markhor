@@ -16,7 +16,7 @@ pub enum BuildFailed {
     Task(#[from] tokio::task::JoinError),
 }
 
-/* a fresh listing; files unchanged since `old` keep their cached text */
+/* fresh listing; unchanged files keep cached text */
 pub async fn build(root: &Path, old: Option<Arc<Index>>) -> Result<Index, BuildFailed> {
     let started = Instant::now();
     let paths = list_paths(root).await?;

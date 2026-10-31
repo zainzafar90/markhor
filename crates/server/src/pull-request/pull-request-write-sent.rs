@@ -15,7 +15,7 @@ fn draft_key(write: &PrWrite) -> Option<(PrDraftKind, Option<&str>)> {
     }
 }
 
-/* only the revision the send named; a later save, even of the same words, stays */
+/* only the revision sent; a later save stays */
 pub async fn discard_sent_draft(
     store: &Store,
     repo: &str,

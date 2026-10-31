@@ -10,7 +10,7 @@ use crate::project_search::index_load::{Safe, read_rel, unchanged};
 use crate::project_search::index_match::Matcher;
 use crate::project_search::parse::{MAX_COUNT, Record};
 
-/* clock and cancel flag are read once per this many files */
+/* clock and cancel flag checked per this many */
 const CHECK_EVERY: usize = 256;
 
 pub struct Scan<'a> {
@@ -29,7 +29,7 @@ pub enum Done {
     Cancelled,
 }
 
-/* files in index order; a matching file is re-checked against the disk first */
+/* a matching file is rechecked against disk first */
 pub fn scan(
     index: &Index,
     ctx: &Scan,
@@ -63,7 +63,7 @@ pub fn scan(
     Done::Finished
 }
 
-/* the folder filter names a folder or one file, never a name prefix */
+/* filter names folder or file, never a prefix */
 pub fn in_scope(path: &str, within: Option<&str>) -> bool {
     let Some(within) = within else {
         return true;

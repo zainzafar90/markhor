@@ -1,13 +1,13 @@
 const NAME_CAP: usize = 4096;
 
-/* a file name holding a newline arrives as several lines */
+/* newline in a name arrives as several lines */
 #[derive(Debug, Default)]
 pub struct NameJoiner {
     name: Vec<u8>,
 }
 
 impl NameJoiner {
-    /* a line without NUL starts a name; the first line with NUL ends it */
+    /* NUL-less lines start a name; NUL ends it */
     pub fn push(&mut self, line: &[u8]) -> Option<Vec<u8>> {
         if !line.contains(&0) {
             self.name.extend_from_slice(line);

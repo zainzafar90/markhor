@@ -13,7 +13,7 @@ pub struct Checkpoint {
     pub usage: Option<Usage>,
 }
 
-/* fills run from totals when the agent gave only totals */
+/* fills run from totals when only totals given */
 pub fn record_usage(conn: &Connection, scope: &RunScope, usage: Usage) -> Result<(), OpError> {
     let fresh = fresh_session(conn, scope)?;
     let earlier = checkpoint(conn, scope.conversation_id)?;

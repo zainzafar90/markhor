@@ -16,7 +16,7 @@ use crate::rewind::turns::refuse_if_running;
 use crate::search::read::ensure_conversation;
 use crate::transfer::moves::refuse_if_leaving;
 
-/* the one write; live undo and rebuild both end here */
+/* one write shared by live undo and rebuild */
 pub fn apply_undone(conn: &Connection, row: &RewindRow) -> Result<(), OpError> {
     unhide(conn, &row.rewind_id.to_string())?;
     write_cut(conn, row.conversation_id, row.prior_cut.as_ref())?;
@@ -91,7 +91,7 @@ pub async fn undo(
     Ok(undone(false))
 }
 
-/* sealed by a turn, or buried under a newer rewind */
+/* sealed by a turn, or buried by newer */
 async fn require_latest(
     rewinds: &Rewinds,
     chat: ConversationId,
