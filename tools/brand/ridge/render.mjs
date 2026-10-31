@@ -154,9 +154,9 @@ function sky(summitX, summitY) {
 
       const sy = summitY + SKY_H - OUT_H;
       const horn =
-        arc(x, y, summitX - 40, sy + 720, 800, 120, -Math.PI * 1.02, -Math.PI * 0.1) * 0.82 +
-        arc(x, y, summitX + 280, sy + 470, 540, 80, -Math.PI * 1.08, -Math.PI * 0.3) * 0.5;
-      const glow = Math.exp(-Math.hypot(x - summitX, (y - sy) * 1.2) / 260) * 0.26;
+        arc(x, y, summitX - 40, sy + 720, 800, 46, -Math.PI * 0.86, -Math.PI * 0.16) * 0.5 +
+        arc(x, y, summitX + 280, sy + 470, 540, 30, -Math.PI * 0.94, -Math.PI * 0.36) * 0.28;
+      const glow = Math.exp(-Math.hypot(x - summitX, (y - sy) * 1.2) / 190) * 0.12;
 
       tone[y * SKY_W + x] = horn + glow;
     }
