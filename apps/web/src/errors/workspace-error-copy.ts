@@ -64,14 +64,12 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
 
 export type LostReply = Extract<Failure, { kind: "unknown" }>;
 
-/* the lead for a reply that never came or made no sense */
 export function lostReplyLead(failure: LostReply, envLabel: string): string {
   return failure.unreadable
     ? `${upperFirst(envLabel)} sent a reply this app couldn't read`
     : `No reply from ${envLabel}`;
 }
 
-/* plain words for a typed refusal or a lost reply */
 export function workspaceErrorCopy(failure: Failure, context: CopyContext): string {
   if (failure.kind === "unknown") {
     return `${lostReplyLead(failure, context.envLabel)}. It may have gone through; check before trying again.`;
@@ -82,10 +80,10 @@ export function workspaceErrorCopy(failure: Failure, context: CopyContext): stri
   return upperFirst(copy ? copy(failure.error.message, context) : describeError(failure.error));
 }
 
-/* generic refusals; their server text names no detail to act on */
+/* generic refusals; server text lacks actionable detail */
 const GENERIC: ReadonlySet<ErrorCode> = new Set(["unauthorized", "rate_limited", "owner_only"]);
 
-/* for calls whose server messages are written for the person using the app */
+/* for server messages written for the app user */
 export function serverTextCopy(failure: Failure, context: CopyContext): string {
   if (failure.kind === "rejected" && !GENERIC.has(failure.error.error)) {
     return describeError(failure.error);

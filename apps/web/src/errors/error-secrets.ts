@@ -4,7 +4,7 @@ const URL = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>`]+)/gi;
 
 const URL_TRAILER = /[).,;:!\]]+$/;
 
-/* unquoted name: raw header, value runs to line end */
+/* raw header: value runs to line end */
 const RAW_HEADER =
   /(?<![\w"'-])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[:=][ \t]*)[^\r\n]+/gi;
 
@@ -22,7 +22,7 @@ const TALLY_WORDS: ReadonlySet<string> = new Set([
   "remaining",
 ]);
 
-/* closed vocabulary: any other word may mark a credential */
+/* closed vocabulary: other words may mark credentials */
 const COUNT_WORDS: ReadonlySet<string> = new Set([
   ...TALLY_WORDS,
   "tokens",
