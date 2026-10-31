@@ -68,7 +68,6 @@ export function releasesCycle(key: string, recentKey: Combo | null): boolean {
   return modifier !== undefined && modifier !== "shift" && recentKey[modifier];
 }
 
-/* sidebar targets: nth row, or the row above or below */
 export function sidebarTarget(
   shortcut: Exclude<ChatShortcut, { kind: "recent" }>,
   chats: readonly string[],

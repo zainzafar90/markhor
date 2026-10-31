@@ -6,7 +6,7 @@ import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { titleProblem } from "./conversation-title.ts";
 
-/* resolves to an error message, or null when saved */
+/* resolves to an error message, null if saved */
 export type RenameTitle = (
   envKey: string,
   conversationId: string,

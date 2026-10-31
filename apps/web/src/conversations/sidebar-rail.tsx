@@ -62,7 +62,6 @@ function RailButton(props: {
   );
 }
 
-/* the rail on desktop; the drawer header on phones */
 export function SidebarRail(
   props: RailProps & { className: string; compact?: boolean },
 ): ReactElement {

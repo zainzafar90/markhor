@@ -65,7 +65,7 @@ function isNestable(item: SidebarItem): item is RowItem {
   return item.kind === "row" && item.inGroup !== true;
 }
 
-/* a run is rows with no heading or fold between them */
+/* a run is rows with no heading between */
 export function nestAgentChats(items: readonly SidebarItem[]): SidebarItem[] {
   const out: SidebarItem[] = [];
   let run: RowItem[] = [];

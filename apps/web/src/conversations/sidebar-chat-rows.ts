@@ -21,7 +21,7 @@ export type EnvSnapshot = {
   worktrees: ReadonlyMap<string, WorktreeStatus>;
 };
 
-/* null: not a worktree chat; unknown: state not loaded */
+/* null: not a worktree; unknown: not loaded */
 export type WorktreeMark = WorktreeState | "unknown" | null;
 
 export type ChatRow = SidebarRow & {
@@ -39,7 +39,7 @@ export type ChatRow = SidebarRow & {
   snoozed: boolean;
   returnAt?: string | null;
   outputSeq?: number;
-  /* the chat whose agent started this one; absent: a person did */
+  /* parent chat whose agent started this; absent: person */
   startedBy?: string;
   /* how the last run ended */
   outcome?: RunOutcome;

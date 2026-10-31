@@ -25,7 +25,7 @@ export type SidebarItem =
       row: ChatRow;
       nested: boolean;
       inGroup?: true;
-      /* parentTitle null: parent not listed; under: drawn below it */
+      /* parentTitle null: parent not listed */
       agentChild?: AgentChild;
     }
   | {

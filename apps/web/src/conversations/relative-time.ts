@@ -2,7 +2,6 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/* "now", "2m", "3h", "Tue", "Oct 12"; null when unreadable */
 export function relativeTime(iso: string, now: number): string | null {
   const at = Date.parse(iso);
 

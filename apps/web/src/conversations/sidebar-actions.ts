@@ -7,7 +7,6 @@ import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import type { RenameTitle } from "./use-conversation-rename.ts";
 
-/* what sidebar lines can ask the shell to do */
 export type SidebarActions = {
   selected: string | null;
   now: number;
@@ -21,7 +20,7 @@ export type SidebarActions = {
   setSettledOpen(section: string, open: boolean): void;
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
-  /* the deck has no project headings, so its menu names the project */
+  /* deck lacks headings, so its menu names project */
   openProjectDialog(
     kind: "project-settings" | "new-worktree",
     envKey: string,

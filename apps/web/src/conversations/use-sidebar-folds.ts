@@ -10,7 +10,7 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-/* storage can throw in private windows; folds are a convenience */
+/* storage can throw in private windows */
 function readFolds(): SidebarFolds {
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");

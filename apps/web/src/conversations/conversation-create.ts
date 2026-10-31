@@ -9,7 +9,7 @@ export type CreateOutcome =
   | { kind: "failed"; message: string }
   | { kind: "unauthorized" };
 
-/* where a new chat lives; projectless keeps a scratch folder */
+/* projectless chats keep a scratch folder */
 export type ChatPlacement = {
   projectId: string | null;
   mode: ConversationMode | null;

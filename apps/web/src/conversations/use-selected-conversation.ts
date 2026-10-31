@@ -29,7 +29,7 @@ export function selectConversation(id: string): void {
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
-/* no history entry; Back would land on this again */
+/* no history entry, or Back returns here */
 export function autoSelectConversation(id: string): void {
   const params = new URLSearchParams(window.location.search);
 

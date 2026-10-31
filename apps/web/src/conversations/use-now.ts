@@ -27,7 +27,7 @@ function browserClock(intervalMs: number): NowClock {
   });
 }
 
-/* one shared timer per interval, however many views read it */
+/* one shared timer per interval */
 export function useNow(intervalMs = 60_000): number {
   let clock = clocks.get(intervalMs);
 

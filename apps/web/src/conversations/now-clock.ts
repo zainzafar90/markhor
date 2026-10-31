@@ -11,7 +11,7 @@ export type NowClock = {
   get(): number;
 };
 
-/* ticks only while the page shows, and once when it returns */
+/* ticks only while visible, and once on return */
 export function createNowClock(intervalMs: number, env: ClockEnvironment): NowClock {
   const listeners = new Set<() => void>();
   let value = env.now();

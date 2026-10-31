@@ -1,4 +1,4 @@
-/* past this many lines only the visible ones mount */
+/* only visible rows mount past this */
 export const VIRTUALIZE_AFTER = 150;
 
 export function virtualizeItems(count: number): boolean {
