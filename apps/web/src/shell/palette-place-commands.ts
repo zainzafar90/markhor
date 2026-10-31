@@ -13,7 +13,7 @@ export type PlaceAction = Extract<
   | "new-worktree-chat"
 >;
 
-/* every old route lands on its settings section, or the project's dialog */
+/* old routes map to settings or project dialog */
 export function runPlaceAction(action: PlaceAction, inputs: PaletteInputs): void {
   const { chatEnvKey, chatProjectId } = inputs;
 

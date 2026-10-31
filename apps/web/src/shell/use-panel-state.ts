@@ -19,7 +19,7 @@ const STORAGE_KEYS: Record<keyof PanelMemory, string> = {
   medium: "markhor.session-panel.medium",
 };
 
-/* storage can throw in private windows; it's a convenience */
+/* storage can throw in private windows */
 function readOpen(width: keyof PanelMemory): boolean {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEYS[width]);

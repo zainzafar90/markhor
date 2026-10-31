@@ -28,7 +28,7 @@ const PreviewPane = lazy(() =>
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
 
-/* a column when the chat keeps its floor, else a sheet */
+/* column if chat keeps its floor, else sheet */
 export function RightPane(props: {
   pane: Exclude<Pane, "closed">;
   conversationId: string;

@@ -7,7 +7,6 @@ import {
 } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 
-/* loaded, empty and nothing sent: the chat has not started */
 export function useFreshChat(store: TranscriptStore): boolean {
   const order = useBlockOrder(store);
   const phase = useTranscriptPhase(store);

@@ -6,12 +6,10 @@ import { BranchIcon, FileIcon, FolderIcon } from "../art/icon.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import "../styles/fresh-chat.css";
 
-/* the headline above the box, before the chat has started */
 export function FreshHeadline(): ReactElement {
   return <h2 className="fresh-headline">What should we work on?</h2>;
 }
 
-/* one slim row under the box: project, branch, files */
 export function FreshRow(props: {
   conversationId: string;
   workspace: ChatWorkspace;
@@ -43,7 +41,7 @@ export function FreshRow(props: {
   );
 }
 
-/* keeps the box in one tree slot, so a send never remounts it */
+/* one tree slot so a send never remounts */
 export function ComposerDock(props: { fresh: boolean; children: ReactNode }): ReactElement {
   return (
     <div className="composer-dock" data-fresh={props.fresh ? "true" : undefined}>

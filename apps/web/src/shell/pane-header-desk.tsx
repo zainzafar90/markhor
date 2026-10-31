@@ -16,7 +16,6 @@ const HeaderShip = lazyPane(
   (module) => module.HeaderShip,
 );
 
-/* desktop only: chips and ship buttons before the actions */
 export function DeskHeaderTools(props: {
   conversationId: string;
   workspace: ChatWorkspace;

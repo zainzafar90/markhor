@@ -8,7 +8,6 @@ import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ComposerDock, FreshHeadline, FreshRow } from "./fresh-chat-stage.tsx";
 import type { PanelToggle } from "./pane-header.tsx";
 
-/* centred with a headline until the first send, then at the bottom */
 export function ConversationComposer(props: {
   store: TranscriptStore;
   conversationId: string;

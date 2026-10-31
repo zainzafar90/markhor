@@ -82,7 +82,6 @@ export function PaneHeader(props: {
   crumb?: string | null;
   /* the project name opens its settings */
   onCrumb?: () => void;
-  /* desktop: project icon, chips and ship buttons, none before the chat starts */
   desk?: { conversationId: string; workspace: ChatWorkspace; fresh: boolean };
   title: string;
   harness?: Harness | null;

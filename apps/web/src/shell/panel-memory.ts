@@ -7,14 +7,14 @@ export type RightPane = "panel" | PanelTab | "closed";
 /* saved per width class; phones never remember */
 export type PanelMemory = { wide: boolean; medium: boolean };
 
-/* lives only inside the width class it was set in */
+/* valid only within its width class */
 export type PanelMoment = { width: PanelWidth; phoneOpen: boolean; tab: PanelTab | null };
 
 export type PanelState = { memory: PanelMemory; moment: PanelMoment | null };
 
 export type PanelAction = "toggle" | "close" | { open: PanelTab } | { close: PanelTab };
 
-/* a first run shows no right pane; remembered state wins */
+/* first run shows no right pane */
 export const DEFAULT_MEMORY: PanelMemory = { wide: false, medium: false };
 
 function momentAt(state: PanelState, width: PanelWidth): PanelMoment {

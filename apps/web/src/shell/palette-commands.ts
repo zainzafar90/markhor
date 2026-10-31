@@ -33,7 +33,7 @@ export type PaletteInputs = {
   closeDrawer(): void;
 };
 
-/* derived each render so disabled rows are never stale */
+/* derived each render; disabled rows never stale */
 export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,

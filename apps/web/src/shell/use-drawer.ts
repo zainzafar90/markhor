@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { shellEscape } from "./shell-focus.ts";
 import type { DrawerScope } from "./use-shell-width.ts";
 
-/* the list drawer; Escape or a new width class closes it */
+/* Escape or a new width class closes it */
 export function useDrawer(scope: DrawerScope | null): {
   open: boolean;
   setOpen(open: boolean): void;

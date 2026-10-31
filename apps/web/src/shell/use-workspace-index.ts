@@ -75,7 +75,7 @@ function snapshots(
   }));
 }
 
-/* a filtered list can hide the open chat's project */
+/* filtered lists can hide the open project */
 function cachedProject(
   queryClient: QueryClient,
   envKey: string,

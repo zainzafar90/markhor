@@ -12,7 +12,7 @@ function fetchDeferredChunks(): void {
   ]).catch((error: unknown) => console.warn("markhor: a deferred chunk failed to load", error));
 }
 
-/* off the first paint; fetched once the page idles */
+/* off first paint; fetched when page idles */
 export function prefetchDeferredChunks(): () => void {
   if (typeof window.requestIdleCallback === "function") {
     const handle = window.requestIdleCallback(fetchDeferredChunks, {

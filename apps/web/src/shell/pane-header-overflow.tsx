@@ -7,7 +7,7 @@ export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
   const root = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
-  /* a chosen action hides the menu without unmounting its dialog */
+  /* hide menu without unmounting the chosen dialog */
   const [picked, setPicked] = useState(false);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
       data-picked={picked || undefined}
       open={open}
       onToggle={(event) => {
-        /* a nested dialog's toggle must not reset the menu */
+        /* nested dialog toggles must not reset the menu */
         if (event.target !== event.currentTarget) {
           return;
         }
@@ -49,7 +49,7 @@ export function HeaderOverflow(props: { children: ReactNode }): ReactElement {
         if (event.target.closest(".header-action-list button")) {
           setPicked(true);
         } else if (picked && event.target.closest("summary")) {
-          /* still open but hidden: the next press shows it again */
+          /* open but hidden; next press shows it */
           event.preventDefault();
           setPicked(false);
         }

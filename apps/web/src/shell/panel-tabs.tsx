@@ -17,7 +17,6 @@ const TABS: readonly { id: PanelTabId; label: string }[] = [
   { id: "preview", label: "Preview" },
 ];
 
-/* one strip heads every pane in the right column */
 export function PanelTabStrip(): ReactElement | null {
   const tabs = useContext(PanelTabsContext);
 

@@ -19,7 +19,7 @@ export type PickShell = {
 
 export type ScriptPick = { envKey: string; conversationId: string; name: string };
 
-/* a pick runs on its own server, not the selection's */
+/* picks run on their own server, not selection's */
 export function openOwnedHit<S extends Jumpable>(
   owners: PaletteOwners<S>,
   shell: PickShell,

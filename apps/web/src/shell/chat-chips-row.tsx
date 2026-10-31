@@ -8,7 +8,7 @@ import { diffQuery } from "../git/use-diff.ts";
 import { previewServersQuery } from "../preview/preview-queries.ts";
 import "../styles/desktop-chat-chips.css";
 
-/* desktop: files changed and the dev server, only when they exist */
+/* desktop: chips only when they exist */
 export function ChatChipsRow(props: {
   conversationId: string;
   projectId: string | null;

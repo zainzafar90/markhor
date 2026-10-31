@@ -6,7 +6,6 @@ import type { MainView } from "./use-main-view.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
-/* the open chat's workspace, plus the project search and index warm-up that follow it */
 export function useShellChatWorkspace(inputs: {
   view: MainView;
   selected: string | null;

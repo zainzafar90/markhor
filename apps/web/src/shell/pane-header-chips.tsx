@@ -13,7 +13,7 @@ export function ContextChip(props: {
 }): ReactElement | null {
   const { meter } = useChatContext(props.conversationId, props.listed);
 
-  /* quiet until the window is nearly full; the session panel keeps the meter */
+  /* quiet until window nearly full; panel keeps meter */
   if (meter.kind !== "filled" || meter.level === "ok") {
     return null;
   }

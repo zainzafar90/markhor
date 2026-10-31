@@ -17,7 +17,7 @@ function firstVisibleButton(list: Element): HTMLElement | undefined {
   return [...list.querySelectorAll<HTMLElement>("button")].find((button) => button.offsetWidth > 0);
 }
 
-/* focus goes in on open and back to the opener on close */
+/* focus enters on open; returns on close */
 function useDrawerFocus(
   wrap: RefObject<HTMLDivElement | null>,
   open: boolean,
@@ -81,13 +81,13 @@ function useDrawerFocus(
   }, [wrap, open, scope]);
 }
 
-/* medium keeps the rail live; CSS hides the closed list */
+/* medium keeps rail live; CSS hides closed list */
 export function ShellSidebar(props: {
   scope: DrawerScope | null;
   drawer: ReturnType<typeof useDrawer>;
   actions: SidebarActions;
   sidebar: SidebarProps;
-  /* set where the list is a column: the deck replaces it */
+  /* set only where the deck replaces the list */
   deck: DeckState | null;
 }): ReactElement {
   const { drawer, scope } = props;

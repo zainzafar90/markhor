@@ -15,7 +15,6 @@ export function keyboardVisibleHeightPx(
   return Math.round(visual);
 }
 
-/* sizes the app to what the keyboard leaves visible */
 export function followVisualViewport(): void {
   const viewport = window.visualViewport;
   const root = document.documentElement;

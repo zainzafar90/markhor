@@ -2,7 +2,7 @@ import { shellGlobal } from "./shell-global.ts";
 
 export type HapticKind = "send" | "stop" | "approve";
 
-/* no-op in browsers and on the Mac; the phone app injects haptic */
+/* no-op except where phone app injects haptic */
 export function haptic(kind: HapticKind): void {
   const shell: unknown = shellGlobal();
   const tick: unknown =

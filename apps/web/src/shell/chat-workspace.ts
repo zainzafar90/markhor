@@ -12,7 +12,7 @@ export type ChatWorkspace = {
   summary: ConversationSummary | null;
   project: Project | null;
   worktree: WorktreeStatus | null;
-  /* chats an agent in this chat started that are still running */
+  /* running chats started by an agent here */
   runningAgents: number;
 };
 

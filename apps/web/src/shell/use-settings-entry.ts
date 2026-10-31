@@ -3,7 +3,6 @@ import { useCallback } from "react";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { settingsView, type MainView } from "./use-main-view.ts";
 
-/* the gear, the rail and Cmd+, all open or leave the settings view */
 export function useSettingsEntry(
   view: MainView,
   showView: (view: MainView) => void,

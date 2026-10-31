@@ -24,7 +24,7 @@ function worktree(id: string): WorktreeStatus {
   };
 }
 
-/* counts every row read, to catch a linear scan per lookup */
+/* counts row reads to catch per-lookup scans */
 function counted(rows: WorktreeStatus[]): { rows: WorktreeStatus[]; reads(): number } {
   let reads = 0;
   const proxy = new Proxy(rows, {

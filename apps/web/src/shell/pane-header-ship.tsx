@@ -21,7 +21,6 @@ function actionOf(actions: readonly ShipAction[], id: ShipActionId): ShipAction 
   return actions.find((each) => each.id === id);
 }
 
-/* Commit opens the message box; Push runs at once */
 export function HeaderShip(props: {
   conversationId: string;
   title: string;

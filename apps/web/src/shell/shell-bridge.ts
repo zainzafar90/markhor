@@ -19,7 +19,7 @@ export function inMacApp(): boolean {
   return typeof shell === "object" && shell !== null && Reflect.get(shell, "mac") === true;
 }
 
-/* null in browsers; only the desktop app injects it */
+/* null in browsers; only desktop app injects */
 export function shellPart<T>(name: string, methods: readonly (keyof T & string)[]): T | null {
   const shell: unknown = shellGlobal();
   const part: unknown =
