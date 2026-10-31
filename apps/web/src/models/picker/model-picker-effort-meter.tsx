@@ -11,6 +11,7 @@ import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
 import type { SegmentOption } from "../../ui/segmented.tsx";
 import { MAX_EFFORT, stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
+import { useEffortHeat } from "./use-effort-heat.ts";
 
 /* a drag previews; the level saves on release */
 export function ModelPickerEffort(props: {
@@ -27,6 +28,9 @@ export function ModelPickerEffort(props: {
   );
   const current = drag ?? saved;
   const shown = options[current]?.value ?? props.value;
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffortHeat(canvas, shown);
 
   function pick(index: number): void {
     const option = options[index];
@@ -96,6 +100,7 @@ export function ModelPickerEffort(props: {
         onPointerCancel={() => setDrag(null)}
       >
         <span className="model-pop-slider-fill" />
+        <canvas ref={canvas} className="model-pop-slider-heat" aria-hidden="true" />
         {options.map((option, index) => (
           <button
             key={option.value}

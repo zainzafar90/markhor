@@ -167,97 +167,24 @@
   font-size: var(--text-xs);
 }
 
-/* max: the engine is working hard */
-.model-pop-slider[data-max] {
-  animation: effort-slam var(--motion-step) var(--ease-pane) both;
-}
-
-.model-pop-slider-fill {
-  overflow: hidden;
-}
-
-.model-pop-slider[data-max] .model-pop-slider-fill::after {
+.model-pop-slider-heat {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 42%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--brand-paper) 55%, transparent),
-    transparent
-  );
-  content: "";
-  animation: effort-surge var(--motion-strain) var(--ease-standard) infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent-tint);
+  pointer-events: none;
+}
+
+/* max: a darker fill lets the jet read as neon */
+.model-pop-slider[data-max] {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent-tint) 38%, transparent);
+}
+
+.model-pop-slider[data-max] .model-pop-slider-fill {
+  background: color-mix(in srgb, var(--accent-tint) 38%, var(--brand-night));
 }
 
 .model-pop-slider[data-max] .model-pop-stop::after {
-  animation: effort-wave var(--motion-strain) linear infinite;
-  animation-delay: calc(var(--stop-at) * var(--motion-stagger));
-}
-
-.model-pop-slider[data-max] .model-pop-slider-thumb {
-  animation:
-    effort-rumble var(--motion-rumble) linear infinite alternate,
-    effort-heat var(--motion-strain) ease-in-out infinite;
-}
-
-@keyframes effort-slam {
-  30% {
-    transform: translateX(2px);
-  }
-
-  60% {
-    transform: translateX(-1px);
-  }
-}
-
-@keyframes effort-surge {
-  from {
-    transform: translateX(-110%);
-  }
-
-  to {
-    transform: translateX(260%);
-  }
-}
-
-@keyframes effort-wave {
-  0%,
-  60%,
-  100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-
-  30% {
-    opacity: 1;
-    transform: scale(1.5);
-  }
-}
-
-@keyframes effort-rumble {
-  from {
-    translate: -0.5px 0.4px;
-  }
-
-  to {
-    translate: 0.5px -0.4px;
-  }
-}
-
-@keyframes effort-heat {
-  50% {
-    box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--brand-paper) 28%, transparent),
-      0 0 14px color-mix(in srgb, var(--brand-paper) 60%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .model-pop-slider[data-max],
-  .model-pop-slider[data-max] .model-pop-slider-fill::after,
-  .model-pop-slider[data-max] .model-pop-stop::after,
-  .model-pop-slider[data-max] .model-pop-slider-thumb {
-    animation: none;
-  }
+  opacity: 0;
 }
