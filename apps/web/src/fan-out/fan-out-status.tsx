@@ -4,6 +4,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { useMainView } from "../shell/use-main-view.ts";
 import { failedMembers, startedText } from "./fan-out-progress.ts";
 import type { FanOutSendControls } from "./use-fan-out-send.ts";
+import "../styles/fan-out-status.css";
 
 export function FanOutStatus(props: { send: FanOutSendControls }): ReactElement | null {
   const { state } = props.send;
