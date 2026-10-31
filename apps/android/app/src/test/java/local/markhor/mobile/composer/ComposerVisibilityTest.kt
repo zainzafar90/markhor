@@ -1,5 +1,7 @@
 package local.markhor.mobile.composer
 
+import local.markhor.mobile.core.CardStatus
+import local.markhor.mobile.core.RunEndKind
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,6 +22,15 @@ class ComposerVisibilityTest {
         assertFalse(quickChipsVisible(true, "x", 0, false, true))
         assertFalse(quickChipsVisible(true, "", 0, true, true))
         assertFalse(quickChipsVisible(true, "", 0, false, false))
+    }
+
+    @Test
+    fun quickRepliesHideForAsksAndFailedRuns() {
+        assertTrue(quickReplyOffered(RunEndKind.COMPLETED, CardStatus.DONE))
+        assertTrue(quickReplyOffered(RunEndKind.STOPPED, CardStatus.STOPPED))
+        assertFalse(quickReplyOffered(RunEndKind.FAILED, CardStatus.IDLE))
+        assertFalse(quickReplyOffered(RunEndKind.COMPLETED, CardStatus.NEEDS_YOU))
+        assertFalse(quickReplyOffered(null, CardStatus.DONE))
     }
 
     @Test

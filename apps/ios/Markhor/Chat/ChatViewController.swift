@@ -73,11 +73,11 @@ final class ChatViewController: UIViewController {
     }
 
     private var quickAllowed: Bool {
-        guard let key = viewModel.store.keys.last, case .runEnd? = viewModel.store.row(key)?.body else {
+        guard let key = viewModel.store.keys.last, case .runEnd(let kind, _)? = viewModel.store.row(key)?.body else {
             return false
         }
 
-        return !viewModel.composer.running
+        return !viewModel.composer.running && kind != .failed && viewModel.status != .needsYou
     }
 
     func toast(_ message: String) {

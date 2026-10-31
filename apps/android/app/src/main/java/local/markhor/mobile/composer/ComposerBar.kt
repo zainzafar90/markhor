@@ -41,7 +41,8 @@ fun ComposerBar(chat: ChatModel, model: ComposerModel, actions: ChatActions, onS
     val picked = chosenMode(model, state)
     val hasContent = model.text.isNotBlank() || model.readyIds.isNotEmpty()
     val expanded = composerExpanded(focused, model.text, model.staged.size)
-    val afterRun = chat.keys.lastOrNull()?.let { chat.row(it)?.body is RowBody.RunEnd } == true
+    val lastEnd = (chat.keys.lastOrNull()?.let { chat.row(it)?.body } as? RowBody.RunEnd)?.kind
+    val afterRun = quickReplyOffered(lastEnd, chat.header?.status)
     val stopId = state?.stopRunId
     val onSent = { haptics.play(Haptic.Allow) }
 
