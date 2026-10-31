@@ -160,7 +160,8 @@
 .row-time {
   flex: none;
   color: var(--text-faint);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
   letter-spacing: 0.02em;
 }

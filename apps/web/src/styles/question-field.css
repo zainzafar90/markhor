@@ -90,7 +90,8 @@ legend.question-band + * {
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-xs);
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   line-height: var(--badge-line);
   text-align: center;

@@ -68,7 +68,8 @@
   .todo-panel .todo-count,
   .todo-panel .todo-elapsed {
     color: var(--text-faint);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 400;
   }

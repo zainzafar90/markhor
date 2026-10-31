@@ -28,7 +28,8 @@
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
 }
 
@@ -115,7 +116,8 @@
 
 .file-status {
   color: var(--text-faint);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
 }
 
