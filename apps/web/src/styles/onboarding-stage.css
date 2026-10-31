@@ -1,88 +1,22 @@
-.setup-stage {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-  overflow: hidden;
+.setup-head {
+  padding-bottom: var(--space-5);
 }
 
 .setup-title {
-  position: relative;
-  z-index: 1;
-  max-width: 9em;
-  margin: 0;
-  padding: 0 0 clamp(40px, 9vh, 96px) clamp(32px, 5vw, 80px);
+  margin: var(--space-5) 0 0;
   font-family: var(--onb-head-font);
-  font-size: var(--onb-display);
+  font-size: 28px;
   font-weight: var(--onb-head-weight);
   letter-spacing: var(--onb-head-tracking);
-  line-height: 1.02;
+  line-height: 1.15;
 }
 
 .setup-title:focus {
   outline: none;
 }
 
-.onboarding-accent {
-  color: var(--accent-tint);
-}
-
-.onboarding-accent::after {
-  content: "\A";
-  white-space: pre;
-}
-
-.welcome-art {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.welcome-art img {
-  display: block;
-  width: 100%;
-  height: 80%;
-  object-fit: cover;
-  object-position: 100% 40%;
-  mix-blend-mode: lighten;
-  mask-image:
-    linear-gradient(to right, transparent 0, black 30%),
-    linear-gradient(to top, transparent 0, black 24%);
-  mask-composite: intersect;
-  animation: onboarding-fade var(--motion-dialog) linear both;
-}
-
-@keyframes onboarding-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-art img {
-    animation: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .setup-stage {
-    flex: none;
-    height: 34dvh;
-    min-height: 220px;
-    max-height: 300px;
-  }
-
-  .setup-title {
-    max-width: none;
-    padding: 0 var(--space-5) var(--space-3);
-    font-size: clamp(32px, 9vw, 44px);
-  }
-
-  .welcome-art img {
-    height: 100%;
-    object-position: 85% 40%;
-    mask-image:
-      linear-gradient(to right, transparent 0, black 22%),
-      linear-gradient(to top, transparent 0, black 30%);
-  }
+.setup-line {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-md);
 }

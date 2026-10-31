@@ -3,7 +3,6 @@ import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react"
 import { OnboardingColumn } from "./onboarding-column.tsx";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
-import { OnboardingStage } from "./onboarding-stage.tsx";
 import { startSetup } from "./onboarding-start.ts";
 import { canShowNotifications, useFlowKind } from "./use-onboarding-device.ts";
 import { useMachineInfos } from "./use-onboarding-machines.ts";
@@ -11,7 +10,6 @@ import { onboardingStore } from "./use-onboarding-record.ts";
 import { useOnboardingScan } from "./use-onboarding-scan.ts";
 import "../styles/onboarding.css";
 import "../styles/onboarding-stage.css";
-import "../styles/onboarding-stage-paper.css";
 import "../styles/onboarding-rows.css";
 import "../styles/onboarding-agents.css";
 import "../styles/onboarding-detail.css";
@@ -85,7 +83,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       onKeyDown={onKeyDown}
       onCancel={(event) => event.preventDefault()}
     >
-      <OnboardingStage />
       <OnboardingColumn
         kind={kind}
         canNotify={canShowNotifications()}

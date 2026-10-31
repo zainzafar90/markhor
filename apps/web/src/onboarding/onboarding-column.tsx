@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { HornMark } from "./art/horn-mark.tsx";
 import { OnboardingAgentsRow } from "./onboarding-agents-row.tsx";
+import { WELCOME_LINE, WELCOME_TITLE } from "./onboarding-copy.ts";
 import { OnboardingLookRow } from "./onboarding-look-row.tsx";
 import { OnboardingMachineRow } from "./onboarding-machine-row.tsx";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
@@ -25,10 +26,16 @@ export type ColumnProps = {
 export function OnboardingColumn(props: ColumnProps): ReactElement {
   return (
     <div className="setup-column">
-      <p className="setup-brand">
-        <HornMark />
-        Markhor
-      </p>
+      <header className="setup-head">
+        <p className="setup-brand">
+          <HornMark />
+          Markhor
+        </p>
+        <h1 id="onboarding-title" className="setup-title" tabIndex={-1}>
+          {WELCOME_TITLE}
+        </h1>
+        <p className="setup-line">{WELCOME_LINE}</p>
+      </header>
       <div className="setup-scroll">
         <ul className="setup-rows" aria-label="Setup">
           <OnboardingLookRow />

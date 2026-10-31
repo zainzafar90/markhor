@@ -1,6 +1,6 @@
 export const WELCOME_TITLE = "Your AI coding workspace.";
 
-export const WELCOME_ACCENT = "AI";
+export const WELCOME_LINE = "Your agents, on your machines, in one place.";
 
 export const NOTIFY_LINE_NATIVE = "Hear when a chat needs you.";
 
