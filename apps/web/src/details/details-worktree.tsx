@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { ExternalIcon } from "../art/arrow-icons.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
@@ -53,7 +54,7 @@ function WorktreeRows(props: {
       <Row label="PR">
         {worktree.pr_url ? (
           <a href={worktree.pr_url} target="_blank" rel="noreferrer">
-            #{worktree.pr_number ?? "?"} ↗
+            #{worktree.pr_number ?? "?"} <ExternalIcon />
           </a>
         ) : (
           "none yet"

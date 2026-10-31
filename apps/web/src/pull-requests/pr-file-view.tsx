@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, type ReactElement, type ReactNode } from "react";
 
+import { ExternalIcon } from "../art/arrow-icons.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
 import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
@@ -36,7 +37,7 @@ function TooLarge(props: { url: string }): ReactElement {
       Too large to show here.{" "}
       {href && (
         <a href={href} target="_blank" rel="noreferrer">
-          Open on GitHub ↗
+          Open on GitHub <ExternalIcon />
         </a>
       )}
     </p>

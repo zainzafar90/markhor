@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { ArrowIcon } from "../art/arrow-icons.tsx";
 
 /* a queued row's buttons; null: that move is not possible */
 export function QueuedActions(props: {
@@ -20,7 +21,7 @@ export function QueuedActions(props: {
         disabled={props.busy || props.onUp === null}
         onClick={() => props.onUp?.()}
       >
-        ↑
+        <ArrowIcon to="up" />
       </button>
       <button
         type="button"
@@ -29,7 +30,7 @@ export function QueuedActions(props: {
         disabled={props.busy || props.onDown === null}
         onClick={() => props.onDown?.()}
       >
-        ↓
+        <ArrowIcon to="down" />
       </button>
       <button
         type="button"

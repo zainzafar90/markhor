@@ -11,6 +11,7 @@ import { WORKTREE_STATE_LABEL, worktreeCounts } from "./worktree-labels.ts";
 import { WorktreeMergeDialog } from "./worktree-merge-dialog.tsx";
 import { WorktreeItemMenu } from "./worktree-item-menu.tsx";
 import { sizeLabel } from "./worktree-size.ts";
+import { ExternalIcon } from "../art/arrow-icons.tsx";
 
 export function projectFolderOf(worktree: Pick<WorktreeStatus, "kind" | "path">): string {
   const marker = worktree.path.indexOf("/.markhor-worktrees/");
@@ -62,7 +63,7 @@ export function WorktreeItem(props: {
                 target="_blank"
                 rel="noreferrer"
               >
-                PR{worktree.pr_number ? ` #${worktree.pr_number}` : ""} ↗
+                PR{worktree.pr_number ? ` #${worktree.pr_number}` : ""} <ExternalIcon />
               </a>
             )}
             <button

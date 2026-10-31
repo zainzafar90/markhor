@@ -1,14 +1,15 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { BAR_KEYS, type BarKey, type Mods } from "./terminal-keys.ts";
+import { ArrowIcon } from "../art/arrow-icons.tsx";
 
-const LABELS: Record<BarKey, string> = {
+const LABELS: Record<BarKey, ReactNode> = {
   esc: "Esc",
   tab: "Tab",
-  up: "↑",
-  down: "↓",
-  left: "←",
-  right: "→",
+  up: <ArrowIcon to="up" />,
+  down: <ArrowIcon to="down" />,
+  left: <ArrowIcon to="left" />,
+  right: <ArrowIcon to="right" />,
   "|": "|",
   "~": "~",
   "/": "/",

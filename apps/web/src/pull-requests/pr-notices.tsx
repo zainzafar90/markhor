@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ExternalIcon } from "../art/arrow-icons.tsx";
 import { useNow } from "../conversations/use-now.ts";
 import type { PrCut, PrFailure } from "../contract/pull-request-facts-contract.ts";
 import { safeWebHref } from "../markdown/markdown-href.ts";
@@ -19,7 +20,7 @@ export function CutNote(props: { label: string; cut: PrCut; url: string }): Reac
       {text}.{" "}
       {href && (
         <a href={href} target="_blank" rel="noreferrer">
-          See all on GitHub ↗
+          See all on GitHub <ExternalIcon />
         </a>
       )}
     </p>

@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
+import { ArrowIcon } from "../art/arrow-icons.tsx";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
 import { ENV_STATUS_LABEL, type EnvStatus } from "../environments/environment-status.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -49,7 +50,12 @@ export function SessionDetails(props: {
           <DetailRow label="Branch">
             <span className="panel-mono">
               {branch}
-              {base && base !== branch && <span className="panel-muted"> → {base}</span>}
+              {base && base !== branch && (
+                <span className="panel-muted">
+                  {" "}
+                  <ArrowIcon to="right" size={11} /> {base}
+                </span>
+              )}
             </span>
           </DetailRow>
         )}

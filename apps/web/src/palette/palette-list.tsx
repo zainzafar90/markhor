@@ -1,5 +1,6 @@
 import { useEffect, type ReactElement } from "react";
 
+import { CaretIcon } from "../art/icon.tsx";
 import { HighlightedText } from "../search/highlighted-text.ts";
 import type { PaletteItem, PaletteSection } from "./palette-item.ts";
 
@@ -42,7 +43,7 @@ function Row(props: {
       {item.detail !== "" && <span className="palette-detail">{item.detail}</span>}
       {opens && (
         <span className="palette-more" aria-hidden="true">
-          ›
+          <CaretIcon size={11} />
         </span>
       )}
     </div>

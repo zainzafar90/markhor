@@ -39,5 +39,15 @@
 }
 
 .split-item[aria-pressed="true"]::after {
-  content: " ✓";
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-left: 6px;
+  background: currentColor;
+  mask: var(--check-mask) center / contain no-repeat;
+}
+
+.split-caret svg {
+  rotate: 90deg;
 }

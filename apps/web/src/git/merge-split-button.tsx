@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
+import { CaretIcon } from "../art/icon.tsx";
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { MergeMethod } from "../contract/git-action-contract.ts";
@@ -54,7 +55,7 @@ export function MergeSplitButton(props: {
             setOpen(!open);
           }}
         >
-          ▾
+          <CaretIcon size={11} />
         </button>
       </span>
       {blocked && options.isError && (

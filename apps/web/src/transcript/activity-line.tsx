@@ -10,6 +10,7 @@ import { ActivityPanel } from "./activity-panel.tsx";
 import { ActivitySpinner } from "./activity-spinner.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useActivityFeed } from "./use-activity-feed.ts";
+import { CaretIcon } from "../art/icon.tsx";
 
 /* memo: parent renders per row resize must not reach the line */
 export const ActivityLine = memo(function ActivityLine(props: {
@@ -49,7 +50,7 @@ export const ActivityLine = memo(function ActivityLine(props: {
         </span>
         {props.startedAt !== null && <ActivityElapsed since={props.startedAt} />}
         <span className="activity-caret" aria-hidden="true">
-          ▸
+          <CaretIcon size={11} />
         </span>
       </button>
       {expanded && <ActivityPanel id={panelId} store={store} runId={runId} />}

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ArrowIcon } from "../art/arrow-icons.tsx";
 import type { ChecksSummary } from "../contract/git-status-contract.ts";
 import type { PrListRow } from "../contract/pull-request-list-contract.ts";
 import { ageText, decisionText, reasonText } from "./pr-format.ts";
@@ -40,7 +41,8 @@ export function PrListRowView(props: {
           {row.draft && <span className="pr-tag">draft</span>}
         </span>
         <span className="pr-row-meta panel-muted">
-          {row.author} · <span className="panel-mono">{row.head_branch}</span> → {row.base_branch}
+          {row.author} · <span className="panel-mono">{row.head_branch}</span>{" "}
+          <ArrowIcon to="right" size={11} /> {row.base_branch}
         </span>
         <span className="pr-row-meta panel-muted">
           {row.checks === null ? "checks unknown" : CHECKS[row.checks]} · {decisionText(row.review)}{" "}

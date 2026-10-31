@@ -1,5 +1,6 @@
 import { useRef, type ReactElement, type RefObject } from "react";
 
+import { CloseIcon } from "../../art/icon.tsx";
 import type { StashSummary } from "../../contract/draft-stash-contract.ts";
 import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
@@ -51,7 +52,7 @@ function entryRow(
       : {
           label: "Delete this stashed draft",
           pressed: false,
-          glyph: "×",
+          glyph: <CloseIcon size={12} />,
           run: () => stash.remove(entry),
         },
   };

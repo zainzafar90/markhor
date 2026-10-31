@@ -1,14 +1,15 @@
-import { memo, type ReactElement } from "react";
+import { memo, type ReactElement, type ReactNode } from "react";
 
 import { countRender } from "../perf/render-counts.ts";
 import type { ActivityItem } from "./activity-items.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useActivityView } from "./use-activity-feed.ts";
+import { CheckIcon, CloseIcon } from "../art/icon.tsx";
 
-const MARKS: Record<ActivityItem["state"], string> = {
+const MARKS: Record<ActivityItem["state"], ReactNode> = {
   running: "…",
-  done: "✓",
-  failed: "✕",
+  done: <CheckIcon size={12} />,
+  failed: <CloseIcon size={12} />,
 };
 
 function Items(props: { items: readonly ActivityItem[] }): ReactElement {

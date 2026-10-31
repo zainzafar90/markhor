@@ -118,10 +118,11 @@
 }
 
 .file-tree-chevron {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 14px;
   color: var(--text-faint);
-  text-align: center;
   transition: rotate var(--motion-in) var(--ease-float);
 }
 

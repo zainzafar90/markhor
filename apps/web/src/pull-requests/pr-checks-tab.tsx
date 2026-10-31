@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ExternalIcon } from "../art/arrow-icons.tsx";
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
 import { safeWebHref } from "../markdown/markdown-href.ts";
@@ -23,7 +24,7 @@ function CheckList(props: { checks: PrChecks }): ReactElement {
             <span className="panel-muted tabular">{durationText(check.duration_ms)}</span>
             {href && (
               <a href={href} target="_blank" rel="noreferrer">
-                Details ↗
+                Details <ExternalIcon />
               </a>
             )}
           </li>

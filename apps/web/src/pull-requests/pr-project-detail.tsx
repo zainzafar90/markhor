@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 
+import { BackIcon } from "../art/icon.tsx";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
@@ -22,7 +23,7 @@ export function PrProjectDetail(props: {
   return (
     <section className="pr-list-detail" aria-label="Pull request detail">
       <button type="button" className="button small quiet" onClick={props.onBack}>
-        ← Back to the list
+        <BackIcon size={12} /> Back to the list
       </button>
       <div className="pr-toolbar">
         <div className="pr-field">

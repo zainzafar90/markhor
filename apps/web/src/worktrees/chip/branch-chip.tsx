@@ -13,6 +13,7 @@ import { canOpenFolder, openFolder } from "../actions/worktree-folder.ts";
 import { WorktreeDialogs, useWorktreeDialog } from "../actions/worktree-dialogs.tsx";
 import "../../styles/desktop-header.css";
 import "./worktree-chip.css";
+import { ArrowIcon } from "../../art/arrow-icons.tsx";
 
 /* click for the menu: copy, rename, open folder, move */
 export function BranchChip(props: {
@@ -72,8 +73,18 @@ export function BranchChip(props: {
         <span className="header-chip-name" aria-hidden="true">
           {parts.branch}
         </span>
-        {parts.ahead > 0 && <span aria-hidden="true">↑{parts.ahead}</span>}
-        {parts.behind > 0 && <span aria-hidden="true">↓{parts.behind}</span>}
+        {parts.ahead > 0 && (
+          <span className="branch-count" aria-hidden="true">
+            <ArrowIcon to="up" size={10} />
+            {parts.ahead}
+          </span>
+        )}
+        {parts.behind > 0 && (
+          <span className="branch-count" aria-hidden="true">
+            <ArrowIcon to="down" size={10} />
+            {parts.behind}
+          </span>
+        )}
         {parts.dirty && <span className="branch-dot" aria-hidden="true" />}
         {parts.pr !== null && <span aria-hidden="true">#{parts.pr}</span>}
       </button>

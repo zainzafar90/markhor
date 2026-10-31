@@ -1,5 +1,6 @@
 import { useRef, type ReactElement } from "react";
 
+import { CaretIcon } from "../art/icon.tsx";
 import { useLongPress } from "../ui/use-long-press.ts";
 import type { TreeNode } from "./file-tree-build.ts";
 import { splitName } from "./file-tree-name.ts";
@@ -54,7 +55,7 @@ export function FileTreeRow(props: RowProps): ReactElement {
       {...hold}
     >
       <span className="file-tree-chevron" aria-hidden="true" data-open={props.open}>
-        {node.kind === "dir" ? "›" : ""}
+        {node.kind === "dir" && <CaretIcon size={11} />}
       </span>
       <span className="file-tree-name" title={node.path}>
         <span className="file-tree-name-head">{name.head}</span>

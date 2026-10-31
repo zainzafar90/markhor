@@ -117,3 +117,46 @@ input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--accent);
 }
+
+/* one chevron for every disclosure, never the browser's */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:not(.panel-card-head, .script-run-head)::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  background: currentColor;
+  mask: var(--chevron-mask) center / contain no-repeat;
+  transition: rotate var(--motion-in) var(--ease-float);
+  vertical-align: -1px;
+}
+
+details[open] > summary::before {
+  rotate: 90deg;
+}
+
+:is(
+  .header-overflow > summary,
+  .reasoning summary,
+  .reply-tray-item summary,
+  .pr-thread > summary,
+  .pr-fold > summary
+)::before {
+  display: none;
+}
+
+/* icons inside a line of text */
+p svg,
+span svg,
+a svg,
+button svg {
+  vertical-align: -1.5px;
+}

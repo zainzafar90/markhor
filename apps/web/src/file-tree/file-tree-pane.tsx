@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState, type ReactElement } from "react";
 
+import { BackIcon } from "../art/icon.tsx";
 import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
@@ -156,7 +157,7 @@ export function FileTreePane(props: {
                   className="button small quiet file-tree-back"
                   onClick={() => leaveThen(() => setOpenPath(null))}
                 >
-                  ← Files
+                  <BackIcon size={12} /> Files
                 </button>
                 <span className="file-tree-view-path">
                   {openPath}

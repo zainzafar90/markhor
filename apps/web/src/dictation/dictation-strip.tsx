@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { CloseIcon } from "../art/icon.tsx";
 import type { Notice } from "./dictation-notice.ts";
 import { formatElapsed } from "./dictation-take.ts";
 import type { TakeState, TakeView } from "./dictation-take-types.ts";
@@ -64,7 +65,7 @@ function NoticeLine(props: {
         aria-label="Dismiss"
         onClick={props.onDismiss}
       >
-        ×
+        <CloseIcon size={12} />
       </button>
     </p>
   );

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ArrowIcon, ExternalIcon } from "../art/arrow-icons.tsx";
 import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
 import { safeWebHref } from "../markdown/markdown-href.ts";
 import {
@@ -24,7 +25,7 @@ export function PrHeaderView(props: { header: PrHeader; now: number }): ReactEle
         {header.title} <span className="panel-muted">#{header.number}</span>
       </h3>
       <p className="pr-branches panel-mono">
-        {header.head_branch} → {header.base_branch}
+        {header.head_branch} <ArrowIcon to="right" size={11} /> {header.base_branch}
         <span className="panel-muted"> · {shortSha(header.head_sha)}</span>
       </p>
       <p className="pr-facts">
@@ -46,7 +47,7 @@ export function PrHeaderView(props: { header: PrHeader; now: number }): ReactEle
       )}
       {href && (
         <a href={href} target="_blank" rel="noreferrer">
-          Open on GitHub ↗
+          Open on GitHub <ExternalIcon />
         </a>
       )}
     </header>

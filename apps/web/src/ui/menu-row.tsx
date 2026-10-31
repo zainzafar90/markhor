@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { CheckIcon } from "../art/icon.tsx";
 
 /* a side control: a star, or a glyph action */
-export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: string };
+export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: ReactNode };
 
 export type MenuRowItem = {
   id: string;
