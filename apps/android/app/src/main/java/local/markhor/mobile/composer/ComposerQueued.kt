@@ -21,7 +21,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* buttons come from the core's resolutions, never guessed here */
+/* buttons come from core resolutions */
 @Composable
 fun ComposerQueued(
     queued: List<QueuedMessage>,

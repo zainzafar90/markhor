@@ -24,7 +24,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
-/* Reasoning and Permission open a list; Plan is a toggle */
 @Composable
 fun ChatSettingsOptions(
     draft: SettingsDraft,

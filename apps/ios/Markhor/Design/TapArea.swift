@@ -1,6 +1,6 @@
 import UIKit
 
-/* small targets answer touches up to 44pt wide and high */
+/* small controls answer touches up to 44pt */
 enum TapArea {
     static let minimum: CGFloat = 44
 

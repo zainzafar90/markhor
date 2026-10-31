@@ -82,7 +82,7 @@ final class QuestionViewModel: ObservableObject {
         await load()
     }
 
-    /* skip works from the card's id, even before the detail loads */
+    /* skip uses the card's id before detail loads */
     func skip() async -> Bool {
         var id = questionId
 

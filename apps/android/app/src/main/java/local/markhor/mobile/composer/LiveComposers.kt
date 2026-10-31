@@ -1,6 +1,6 @@
 package local.markhor.mobile.composer
 
-/* a layout switch shows one chat twice for a moment; both share its composer */
+/* layout switch shows one chat twice; shared composer */
 class LiveComposers<T : Any> {
     private class Held<T>(val value: T, var users: Int)
 

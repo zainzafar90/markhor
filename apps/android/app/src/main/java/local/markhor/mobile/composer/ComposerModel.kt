@@ -17,7 +17,6 @@ import local.markhor.mobile.core.SendResolution
 
 data class Staged(val localId: Long, val name: String, val id: String?, val failed: Boolean = false)
 
-/* per chat: the field, staged files and the in-flight send */
 class ComposerModel(
     private var chat: ChatModel,
     private var actions: ChatActions,
@@ -25,7 +24,7 @@ class ComposerModel(
     private val context: Context,
 ) {
     var text by mutableStateOf(runCatching { chat.handle.draft() }.getOrDefault(""))
-    /* a layout switch hands the same composer to the new chat view */
+    /* layout switch shares one composer */
     fun rebind(next: ChatModel, nextActions: ChatActions) {
         chat = next
         actions = nextActions
@@ -79,7 +78,7 @@ class ComposerModel(
         }
     }
 
-    /* a failed cancel or Send again shows under the queue like a failed send */
+    /* failed cancel or resend shows under queue */
     fun resolve(id: String, action: SendResolution) {
         error = null
         appScope.launch { actions.resolve(id, action).onFailure { error = failureMessage(it) } }

@@ -65,7 +65,7 @@ private fun RootContent(model: MarkhorModel, launch: Launch) {
     }
 }
 
-/* one stack: the inbox keeps its scroll while a chat is open */
+/* one stack keeps inbox scroll under a chat */
 @Composable
 private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox: InboxSnapshot, onSheet: (Sheet) -> Unit) {
     val holder = rememberSaveableStateHolder()

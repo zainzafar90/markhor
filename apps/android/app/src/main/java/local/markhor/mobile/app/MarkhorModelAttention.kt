@@ -2,12 +2,12 @@ package local.markhor.mobile.app
 
 import local.markhor.mobile.core.AttentionAlert
 
-/* any touch in the foreground; 30 quiet minutes open an away */
+/* any foreground touch; 30 quiet minutes open away */
 fun MarkhorModel.noteInput() {
     core?.noteInput()
 }
 
-/* demo only: the check the background worker would run */
+/* demo only: the background worker's check */
 suspend fun MarkhorModel.attentionCheck() = call("check") { it.backgroundCheck() }
 
 suspend fun MarkhorModel.tell(alerts: List<AttentionAlert>) {

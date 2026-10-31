@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 
-/* X8: recents shows the window background, not the chat; API 33+ only */
+/* X8: recents shows window background; API 33+ */
 @Composable
 fun ChatRecentsCover() {
     val activity = LocalContext.current as? Activity

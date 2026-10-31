@@ -14,7 +14,7 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.styleOf
 
-/* bare field: the surface around it owns the box */
+/* bare field; surface owns the box */
 @Composable
 fun ComposerField(text: String, hint: String, onText: (String) -> Unit, onFocus: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val colors = Design.colors

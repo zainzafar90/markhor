@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/* run with -selftest; logs one pass or fail line */
+/* run with -selftest */
 enum NewChatSelfTest {
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "selftest")
 
@@ -31,7 +31,7 @@ enum NewChatSelfTest {
         return first && !second && gate.begin()
     }
 
-    /* the closure alone keeps the anchor alive after the caller drops it */
+    /* closure alone keeps the anchor alive */
     private static func anchorHeld() -> Bool {
         weak var weakAnchor: SheetAnchor?
         var done: ((String) -> Void)?
@@ -50,7 +50,7 @@ enum NewChatSelfTest {
         return kept && weakAnchor == nil
     }
 
-    /* no sheet showing: a finish must not open a chat */
+    /* no sheet: a finish opens no chat */
     private static func deadSheet() -> Bool {
         var opened = false
         let anchor = SheetAnchor()

@@ -1,6 +1,6 @@
 import Foundation
 
-/* the composer a layout switch hands to the rebuilt chat */
+/* composer a layout switch carries over */
 struct ComposerCarry {
     let from: ChatViewModel
     let text: String
@@ -23,7 +23,7 @@ extension ChatViewModel {
 }
 
 extension ChatViewModel {
-    /* an upload that outlives a layout switch lands in the rebuilt composer */
+    /* uploads finishing mid-switch land in rebuilt composer */
     var current: ChatViewModel {
         successor?.current ?? self
     }

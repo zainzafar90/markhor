@@ -13,7 +13,7 @@ import java.io.IOException
 
 private var counter = 0L
 
-/* the file is copied to cache, uploaded, then deleted */
+/* copied to cache, uploaded, then deleted */
 fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatActions, scope: CoroutineScope) {
     val resolver = context.contentResolver
     val name = displayName(context, uri)

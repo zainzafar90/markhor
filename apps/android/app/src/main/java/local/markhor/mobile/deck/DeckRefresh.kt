@@ -24,7 +24,7 @@ import local.markhor.mobile.design.StatusRing
 
 private const val RESISTANCE = 0.5f
 
-/* flat pull-to-refresh: a turning ring above the list, no spinner chrome */
+/* flat pull-to-refresh: turning ring, no spinner */
 @Composable
 fun DeckRefresh(refreshing: Boolean, onRefresh: () -> Unit, content: @Composable () -> Unit) {
     val line = with(LocalDensity.current) { 72.dp.toPx() }

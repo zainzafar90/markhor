@@ -1,6 +1,6 @@
 import UIKit
 
-/* reports touches and key presses so the core can tell a quiet half hour from use */
+/* touches and keys tell core idle from use */
 final class ActivityWindow: UIWindow {
     var onInput: (() -> Void)?
     private var last: CFAbsoluteTime = 0

@@ -1,6 +1,5 @@
 import UIKit
 
-/* stopping a run asks first, then calls the core */
 extension DeckViewController {
     func confirmStop(_ card: InboxCard) {
         let alert = UIAlertController(title: "Stop this run?", message: card.title, preferredStyle: .alert)

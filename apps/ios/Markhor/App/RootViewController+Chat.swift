@@ -1,6 +1,5 @@
 import UIKit
 
-/* one open chat, shown in whichever layout is current */
 extension RootViewController {
     func openChat(id: String) {
         if openChatId == id, topViewController is ChatViewController {
@@ -32,7 +31,7 @@ extension RootViewController {
         (phoneStack.viewControllers + chatColumn.viewControllers).compactMap { $0 as? ChatViewController }
     }
 
-    /* a layout switch closes the old chat, then rebuilds it with the same composer */
+    /* layout switch rebuilds chat with same composer */
     func rebuildForLayout() {
         let id = openChatId
         let old = shownChats
@@ -58,7 +57,7 @@ extension RootViewController {
         syncDecks()
     }
 
-    /* only the inbox in view applies updates, and it keeps the other's shelf */
+    /* only the inbox in view applies updates */
     func syncDecks() {
         let (active, idle) = isCollapsed ? (phoneDeck, tabletDeck) : (tabletDeck, phoneDeck)
 

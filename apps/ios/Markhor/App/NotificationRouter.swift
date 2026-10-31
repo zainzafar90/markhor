@@ -19,7 +19,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /* open in the app: the inbox already shows it */
+    /* foreground: inbox already shows it */
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,

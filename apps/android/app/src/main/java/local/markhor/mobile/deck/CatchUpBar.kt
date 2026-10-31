@@ -23,7 +23,6 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* sits above the open chat while Catch up walks the changed chats */
 @Composable
 fun CatchUpBar(catchUp: CatchUp) {
     val walk by catchUp.walk.collectAsState()

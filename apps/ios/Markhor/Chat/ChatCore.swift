@@ -1,6 +1,6 @@
 import Foundation
 
-/* the only file that touches ChatHandle, so FFI changes stay local */
+/* only file touching ChatHandle; FFI changes stay local */
 final class ChatCore: @unchecked Sendable {
     private let handle: ChatHandle
     private let events = ChatEvents()

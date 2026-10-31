@@ -17,7 +17,7 @@ import local.markhor.mobile.core.ChatListener
 import local.markhor.mobile.core.ChatRow
 import local.markhor.mobile.core.ChatSettingsView
 
-/* republishes one chat's core state on main; row deltas apply once per frame */
+/* row deltas apply once per frame */
 class ChatModel(val handle: ChatHandle) : ChatListener {
     private val main = Handler(Looper.getMainLooper())
     private val rows = ChatRowStore()
@@ -53,7 +53,7 @@ class ChatModel(val handle: ChatHandle) : ChatListener {
         }
     }
 
-    /* the core thread calls this; hop to main, then wait for a frame */
+    /* core thread calls; hop to main, wait frame */
     override fun onChatChange(changes: ChatChangeSet) {
         main.post { note(changes) }
     }

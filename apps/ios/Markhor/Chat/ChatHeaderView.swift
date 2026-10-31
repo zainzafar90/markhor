@@ -1,6 +1,6 @@
 import UIKit
 
-/* back, one-line title over "project · agent", rings, Stop only while running */
+/* Stop shows only while running */
 final class ChatHeaderView: UIView {
     let back = UIButton(type: .system)
     let stop = UIButton(type: .system)

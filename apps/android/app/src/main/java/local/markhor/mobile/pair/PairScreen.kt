@@ -88,7 +88,7 @@ private fun scanPair(context: Context, flow: PairFlow) {
         }
 }
 
-/* the clipboard is read only when Paste is tapped */
+/* clipboard read only on Paste tap */
 private fun readClipboard(context: Context): String {
     val clipboard = context.getSystemService(ClipboardManager::class.java)
     val item = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)

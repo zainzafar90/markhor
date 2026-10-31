@@ -5,7 +5,7 @@ enum ChatRowChange: Equatable {
     case delta(prepended: Bool, updated: [String])
 }
 
-/* applies a RowDelta exactly as the core contract orders it */
+/* applies RowDelta in the core's order */
 struct ChatRowStore {
     private(set) var keys: [String] = []
     private(set) var rows: [String: ChatRow] = [:]

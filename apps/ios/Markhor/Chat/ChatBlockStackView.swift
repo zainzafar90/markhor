@@ -1,6 +1,6 @@
 import UIKit
 
-/* reuses views by position, so a streaming tail only rewrites changed text */
+/* reuses views by position; streaming rewrites tail */
 final class ChatBlockStackView: UIStackView {
     var onLink: ((URL) -> Void)?
     var style: ChatRichStyle = .body

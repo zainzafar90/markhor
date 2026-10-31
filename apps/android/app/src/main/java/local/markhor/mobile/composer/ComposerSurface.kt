@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.design.Design
 
-/* one surface, two states; the field keeps one call site so focus survives the switch */
+/* one call site for field keeps focus */
 @Composable
 fun ComposerSurface(
     expanded: Boolean,

@@ -26,7 +26,7 @@ import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 
-/* title and project come from the card, so the sheet frames before detail loads */
+/* frame comes from card before detail loads */
 @Composable
 fun AskApprovalSheet(model: MarkhorModel, chatId: String, title: String, project: String?, approvalId: String?, onClose: () -> Unit) {
     var attempt by remember { mutableIntStateOf(0) }

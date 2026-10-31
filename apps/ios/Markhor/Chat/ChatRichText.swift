@@ -1,6 +1,6 @@
 import UIKit
 
-/* rich blocks become attributed text; links keep only safe schemes (X7) */
+/* links keep only safe schemes (X7) */
 enum ChatRichText {
     static func inline(_ spans: [InlineSpan], style: ChatRichStyle, indent: CGFloat = 0, hanging: CGFloat = 0) -> NSAttributedString {
         let result = NSMutableAttributedString()

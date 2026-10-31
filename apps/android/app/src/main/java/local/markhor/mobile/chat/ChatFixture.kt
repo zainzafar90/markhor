@@ -9,7 +9,7 @@ import local.markhor.mobile.composer.Staged
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendMode
 
-/* demo-only: stage a screenshot state, from `--es screen chat-queue:4` */
+/* demo only: stage screenshot state */
 @Composable
 fun ChatFixture(kind: String?, chat: ChatModel, composer: ComposerModel, list: LazyListState) {
     LaunchedEffect(kind) {

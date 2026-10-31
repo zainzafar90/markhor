@@ -33,7 +33,7 @@ import local.markhor.mobile.design.ZText
 
 private enum class Page { Main, Effort, Permission }
 
-/* one sheet; Cancel discards, Done applies the changed fields in one call */
+/* Cancel discards; Done applies changed fields */
 @Composable
 fun ChatSettingsSheet(chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
     val settings = chat.settings

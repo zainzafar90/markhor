@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 
-/* emulator proxy for S15: logs frame times to logcat tag MarkhorFrames */
+/* emulator proxy for S15 frame times */
 @Composable
 fun ChatFrameProbe(enabled: Boolean) {
     val activity = LocalContext.current as? Activity

@@ -57,7 +57,7 @@ final class ComposerQueueView: UIStackView {
         }
     }
 
-    /* "Remove" while it only waits; "Cancel" once it was tried */
+    /* "Remove" while waiting; "Cancel" once tried */
     private static func title(_ action: SendResolution, _ state: SendState) -> String {
         if action == .cancel, state == .queued {
             return "Remove"

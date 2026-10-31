@@ -17,7 +17,7 @@ import local.markhor.mobile.core.AttentionAlert
 
 private const val CHANNEL = "attention"
 
-/* a notice never names a chat; titles come from the first message */
+/* notices never name a chat */
 const val NOTICE_TITLE = "Markhor"
 
 fun noticeText(alert: AttentionAlert): String = if (alert.failed) "A chat failed" else "A chat needs you"
@@ -26,7 +26,7 @@ fun noticeLink(chatId: String, pairingId: String): String = "markhor://chat/$cha
 
 const val LinkScheme = "markhor"
 
-/* a tagged link opens only for its pairing; a plain link always opens */
+/* tagged links open only for their pairing */
 fun chatIdFor(link: String, currentPairing: String?): String? {
     val rest = link.removePrefix("$LinkScheme://chat/").takeIf { it != link } ?: return null
     val id = rest.substringBefore('?')
@@ -35,7 +35,7 @@ fun chatIdFor(link: String, currentPairing: String?): String? {
     return id.takeIf { it.isNotEmpty() && '/' !in it && currentPairing != null && (tagged == null || tagged == currentPairing) }
 }
 
-/* a blocked channel swallows a notify, so it cannot count as told */
+/* blocked channel swallows notify; not counted told */
 fun channelBlocked(importance: Int?): Boolean = importance == NotificationManager.IMPORTANCE_NONE
 
 private fun canPost(context: Context): Boolean {
@@ -45,7 +45,7 @@ private fun canPost(context: Context): Boolean {
     return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
 }
 
-/* one per chat; a newer notice replaces the old; returns the ones posted */
+/* one per chat; newer replaces older */
 fun postAttention(context: Context, alerts: List<AttentionAlert>): List<AttentionAlert> {
     if (alerts.isEmpty() || !canPost(context)) {
         return emptyList()
@@ -80,7 +80,6 @@ fun removeAttention(context: Context, alerts: List<AttentionAlert>) {
     alerts.forEach { manager.cancel(it.id, 0) }
 }
 
-/* the pairing changed: nothing from the old one stays */
 fun clearAttention(context: Context) {
     context.getSystemService(NotificationManager::class.java).cancelAll()
 }

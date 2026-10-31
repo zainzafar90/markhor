@@ -10,7 +10,7 @@ import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.PairPreview
 
-/* pair state: edit, confirm the host, then claim; the link never outlives that */
+/* link never outlives confirm and claim */
 class PairFlow(private val model: MarkhorModel, private val scope: CoroutineScope) {
     var link by mutableStateOf("")
         private set
@@ -21,7 +21,7 @@ class PairFlow(private val model: MarkhorModel, private val scope: CoroutineScop
     var busy by mutableStateOf(false)
         private set
 
-    /* held only between a good preview and the claim */
+    /* held only between preview and claim */
     private var confirming = ""
 
     fun edit(raw: String) {
@@ -30,7 +30,7 @@ class PairFlow(private val model: MarkhorModel, private val scope: CoroutineScop
         error = null
     }
 
-    /* a deep link goes straight to the confirm step, never to a claim */
+    /* deep link goes to confirm, never claim */
     fun open(raw: String) {
         edit(raw)
         review()

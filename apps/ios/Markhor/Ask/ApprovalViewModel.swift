@@ -40,7 +40,7 @@ final class ApprovalViewModel: ObservableObject {
         await fetch()
     }
 
-    /* deny uses the card's id; fetching is the fallback */
+    /* deny uses the card's id; fetch is fallback */
     func deny() async -> Bool {
         if case .ready(let detail) = phase {
             return await decide(detail, allow: false)

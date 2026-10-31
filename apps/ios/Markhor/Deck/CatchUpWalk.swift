@@ -1,6 +1,6 @@
 import Foundation
 
-/* the stops are frozen when Catch up starts; the list may move under them */
+/* stops freeze when Catch up starts */
 struct CatchUpWalk {
     let stops: [AwayStop]
     private(set) var index = 0

@@ -4,13 +4,13 @@ import local.markhor.mobile.core.ConnectionState
 
 fun ConnectionState.isPaired() = this != ConnectionState.UNPAIRED && this != ConnectionState.CONNECTING
 
-/* a saved pairing that the server rejects, even before it ever connected */
+/* rejected saved pairing counts before first connect */
 fun showUnpairedNotice(next: ConnectionState, hadPairing: Boolean, leftByChoice: Boolean): Boolean =
     next == ConnectionState.UNPAIRED && hadPairing && !leftByChoice
 
 enum class NoticeChange { SHOW, CLEAR, KEEP }
 
-/* a 401 returns to pair; leaving by choice shows no notice */
+/* 401 returns to pair; chosen leave is silent */
 class ConnectionNotice {
     private var leftByChoice = false
     private var last = ConnectionState.CONNECTING

@@ -10,7 +10,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* added and removed lines, only when the server knows them */
+/* only when the server knows them */
 @Composable
 fun DeckCardCounts(card: InboxCard) {
     val changes = card.changes

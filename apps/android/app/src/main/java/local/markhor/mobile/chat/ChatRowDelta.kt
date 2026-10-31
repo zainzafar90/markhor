@@ -1,6 +1,6 @@
 package local.markhor.mobile.chat
 
-/* what a delta asks of the store, in the order the core defines */
+/* applies deltas in the core's order */
 data class DeltaPlan(val keys: List<String>, val fetch: List<String>, val drop: Set<String>)
 
 fun planDelta(

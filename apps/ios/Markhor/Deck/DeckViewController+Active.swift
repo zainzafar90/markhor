@@ -1,7 +1,7 @@
 import UIKit
 
 extension DeckViewController {
-    /* the inbox now in view catches up and keeps the other's shelf state */
+    /* inbox in view catches up, keeps shelf state */
     func activate(inheriting other: DeckViewController?) {
         let offset = other.flatMap { $0.isViewLoaded ? $0.collectionView.contentOffset : nil }
 
@@ -22,7 +22,6 @@ extension DeckViewController {
         }
     }
 
-    /* the same place in the list, as far as this list reaches */
     private func keepScroll(_ offset: CGPoint) {
         guard isViewLoaded else {
             return

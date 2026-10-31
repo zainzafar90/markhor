@@ -6,7 +6,6 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* one line saying why Allow is or is not available */
 @Composable
 fun ApprovalNote(detail: ApprovalDetail, reachedEnd: Boolean, error: String?) {
     val colors = Design.colors

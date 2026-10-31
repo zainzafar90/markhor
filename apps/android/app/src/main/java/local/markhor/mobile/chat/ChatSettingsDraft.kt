@@ -12,7 +12,7 @@ data class SettingsDraft(val model: String, val effort: String, val permission: 
 
 fun draftOf(view: ChatSettingsView) = SettingsDraft(view.model, view.effort, view.permission, view.plan)
 
-/* only changed fields go to the core; null when nothing changed */
+/* only changed fields go to core */
 fun changeOf(view: ChatSettingsView, draft: SettingsDraft): SettingsChange? {
     val change = SettingsChange(
         model = draft.model.takeIf { it != view.model },

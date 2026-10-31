@@ -1,6 +1,6 @@
 import UIKit
 
-/* columns are measured once so rows line up; the grid scrolls sideways */
+/* columns measured once so rows align */
 final class ChatTableBlockView: UIView {
     private let scroll = UIScrollView()
     private let grid = UIStackView()

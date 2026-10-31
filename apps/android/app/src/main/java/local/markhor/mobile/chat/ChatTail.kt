@@ -2,7 +2,7 @@ package local.markhor.mobile.chat
 
 enum class TailMove { Stay, Follow, Pill }
 
-/* the list is reversed, so the tail is item 0 */
+/* reversed list: tail is item 0 */
 fun atTail(firstVisibleIndex: Int, firstVisibleOffset: Int, slackPx: Int = 48): Boolean =
     firstVisibleIndex == 0 && firstVisibleOffset <= slackPx
 

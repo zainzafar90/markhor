@@ -26,7 +26,7 @@ data class Launch(val demo: Boolean, val screen: String?, val lab: Boolean = fal
     }
 }
 
-/* only a markhor://pair link is read from a deep link */
+/* only markhor://pair links are read */
 fun pairLinkOf(intent: Intent?): String? {
     val data = intent?.data ?: return null
 

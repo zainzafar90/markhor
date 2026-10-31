@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.core.ChatRow
 
-/* one state per row key, so only a changed row recomposes */
+/* one state per row key */
 class ChatRowStore {
     private val states = HashMap<String, androidx.compose.runtime.MutableState<ChatRow>>()
     private var order by mutableStateOf<List<String>>(emptyList())

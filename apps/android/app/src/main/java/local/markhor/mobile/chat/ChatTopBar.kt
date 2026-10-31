@@ -23,7 +23,6 @@ import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 
-/* one-line bold title, muted "project · agent" under it */
 @Composable
 fun ChatTopBar(header: ChatHeader?, onBack: () -> Unit, onStop: () -> Unit, showBack: Boolean = true) {
     val colors = Design.colors

@@ -89,7 +89,7 @@ final class PairViewModel: ObservableObject {
         error = message
     }
 
-    /* the core's own reason for a refused link shows as is */
+    /* refused-link reason from core shows as is */
     private static func reason(_ error: Error) -> String {
         guard case .Invalid(let reason)? = error as? CoreError else {
             return userMessage(for: error)

@@ -21,7 +21,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
-/* agent mark, the model's real label, chevron; opens chat settings */
 @Composable
 fun ComposerModelChip(agent: AgentKind, label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = Design.colors
@@ -38,7 +37,7 @@ fun ComposerModelChip(agent: AgentKind, label: String, enabled: Boolean, onClick
     }
 }
 
-/* Queue is the default; Steer only when the core says Ready */
+/* Queue is default; Steer only when Ready */
 @Composable
 fun ComposerModeChip(picked: SendMode, steerReady: Boolean, onToggle: () -> Unit) {
     ComposerChip(if (picked == SendMode.STEER) "Steer" else "Queue", onToggle.takeIf { steerReady }, tone = Design.colors.text)

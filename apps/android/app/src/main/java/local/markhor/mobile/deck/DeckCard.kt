@@ -27,7 +27,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
 
-/* three lines: project and time, title, status and detail */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DeckCard(

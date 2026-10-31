@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.ZButton
 
-/* Skip is always here; Answer needs the loaded detail and a pick */
+/* Skip always; Answer needs detail and a pick */
 @Composable
 fun QuestionButtons(
     sender: QuestionSender,

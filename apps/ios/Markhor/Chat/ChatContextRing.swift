@@ -1,6 +1,5 @@
 import UIKit
 
-/* context window used, as a ring and a number */
 final class ChatContextRing: UIView {
     private let track = CAShapeLayer()
     private let arc = CAShapeLayer()

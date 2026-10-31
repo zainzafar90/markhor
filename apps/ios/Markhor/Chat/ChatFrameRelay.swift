@@ -1,7 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
-/* many core changes collapse into one pull per display frame */
+/* core changes collapse to one pull per frame */
 @MainActor
 final class ChatFrameRelay {
     private var link: CADisplayLink?

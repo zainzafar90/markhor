@@ -25,19 +25,19 @@ const val CHECK_EVERY_MINUTES = 15L
 /* a check only while backgrounded and paired */
 fun shouldScheduleChecks(paired: Boolean, demo: Boolean): Boolean = paired && !demo
 
-/* the first run waits one period instead of firing at once */
+/* first run waits one period */
 fun attentionRequest(): PeriodicWorkRequest =
     PeriodicWorkRequestBuilder<AttentionWorker>(CHECK_EVERY_MINUTES, TimeUnit.MINUTES)
         .setInitialDelay(CHECK_EVERY_MINUTES, TimeUnit.MINUTES)
         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
         .build()
 
-/* S13: Android runs this about every 15 minutes while the app is away */
+/* S13: runs about every 15 minutes away */
 fun scheduleAttentionChecks(context: Context) {
     WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, attentionRequest())
 }
 
-/* the foreground owns the connection; an unpaired phone needs no checks */
+/* foreground owns the connection; unpaired needs none */
 fun cancelAttentionChecks(context: Context) {
     WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
 }
@@ -46,7 +46,7 @@ private object Quiet : ClientListener {
     override fun onChange(scope: ChangeScope) = Unit
 }
 
-/* told only once the platform posted the notice; a moved pairing takes them back */
+/* told only once the platform posted it */
 fun tellAttention(context: Context, client: MarkhorClient, alerts: List<AttentionAlert>) {
     val posted = postAttention(context, alerts)
     val pairing = posted.firstOrNull()?.pairingId ?: return
@@ -56,7 +56,7 @@ fun tellAttention(context: Context, client: MarkhorClient, alerts: List<Attentio
     }
 }
 
-/* its own client: no stream, no cache paint, closed when the run ends */
+/* own client: no stream, no cache paint */
 suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
     val client = try {
         MarkhorClient(clientConfig(context), PairVault(context), Quiet)

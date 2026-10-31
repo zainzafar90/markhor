@@ -58,7 +58,7 @@ final class ChatViewController: UIViewController {
         }
     }
 
-    /* one live chat at a time: a layout switch closes the old one itself */
+    /* one live chat at a time */
     func shutDown() {
         viewModel.stopListening()
     }

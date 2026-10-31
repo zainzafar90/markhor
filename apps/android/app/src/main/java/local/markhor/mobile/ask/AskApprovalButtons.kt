@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.ZButton
 
-/* Deny is always here; Allow only when the detail says it may be */
+/* Deny always; Allow only when detail permits */
 @Composable
 fun ApprovalButtons(
     allowShown: Boolean,

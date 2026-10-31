@@ -1,6 +1,6 @@
 import UIKit
 
-/* S11: the walk lives here so it spans the phone stack and the tablet columns */
+/* walk spans phone stack and tablet columns */
 extension RootViewController {
     func startCatchUp() {
         guard let away = model.snapshot.away, !away.stops.isEmpty else {
@@ -33,7 +33,7 @@ extension RootViewController {
         model.dismissAway()
     }
 
-    /* the pairing changed: the old walk's chats are not ours any more */
+    /* pairing changed: old walk's chats are stale */
     func dropCatchUp() {
         guard catchUp != nil else {
             return

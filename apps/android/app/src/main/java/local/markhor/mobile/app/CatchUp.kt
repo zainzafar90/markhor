@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import local.markhor.mobile.core.AwayStop
 
-/* the stops are frozen when Catch up starts; the list may move under them */
+/* stops freeze when Catch up starts */
 data class AwayWalk(val stops: List<AwayStop>, val index: Int = 0) {
     val current: AwayStop? get() = stops.getOrNull(index)
     val position: String get() = "${minOf(index + 1, stops.size)} of ${stops.size}"
@@ -14,7 +14,7 @@ data class AwayWalk(val stops: List<AwayStop>, val index: Int = 0) {
     fun advance(): AwayWalk = copy(index = index + 1)
 }
 
-/* S11: Catch up opens each stop through the same target the deep link uses */
+/* S11: stops open via the deep-link target */
 class CatchUp(private val target: MutableStateFlow<String?>, private val dismiss: () -> Unit) {
     private val walkState = MutableStateFlow<AwayWalk?>(null)
     val walk: StateFlow<AwayWalk?> = walkState.asStateFlow()
@@ -42,7 +42,7 @@ class CatchUp(private val target: MutableStateFlow<String?>, private val dismiss
         target.value = moved.current?.id
     }
 
-    /* the pairing changed: the old walk's chats are not ours any more */
+    /* pairing changed: old walk's chats are stale */
     fun reset() {
         walkState.value = null
     }

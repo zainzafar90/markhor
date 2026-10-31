@@ -1,7 +1,7 @@
 import BackgroundTasks
 import UIKit
 
-/* S13: iOS decides when this runs, often 15 to 60 minutes after the request */
+/* iOS decides when this runs */
 enum BackgroundRefresh {
     enum Outcome {
         case done
@@ -12,7 +12,7 @@ enum BackgroundRefresh {
     static let identifier = "local.markhor.mobile.refresh"
     static let earliest: TimeInterval = 15 * 60
 
-    /* an unpaired phone asks for no more wakeups, and a foreground app owns the connection */
+    /* unpaired phones request no more wakeups */
     static func shouldReschedule(after outcome: Outcome, foreground: Bool = false) -> Bool {
         outcome != .unpaired && !foreground
     }
@@ -59,7 +59,7 @@ enum BackgroundRefresh {
         task.expirationHandler = { work.cancel() }
     }
 
-    /* its own client: no stream, no cache paint, gone when the run ends */
+    /* own client: no stream, no cache paint */
     private static func check() async -> Outcome {
         do {
             let client = try ClientFactory.make(.current, listener: CoreListener())
@@ -81,7 +81,7 @@ enum BackgroundRefresh {
         }
     }
 
-    /* told only once iOS took the notice; a pairing that moved on takes them back */
+    /* told only once iOS took the notice */
     static func tell(_ alerts: [AttentionAlert], through client: MarkhorClient) async {
         let accepted = await AttentionNotices.post(alerts)
 

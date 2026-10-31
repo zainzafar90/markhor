@@ -54,7 +54,7 @@ final class DeckAwayCell: UICollectionViewCell {
         TapArea.hit(super.hitTest(point, with: event), at: point, in: self, among: TapArea.controls(in: self))
     }
 
-    /* layer colours do not follow dynamic colours by themselves */
+    /* layer colours ignore dynamic colours */
     private func paint() {
         panel.backgroundColor = .r4(\.panel)
         panel.layer.borderColor = UIColor.r4(\.line).resolvedColor(with: traitCollection).cgColor

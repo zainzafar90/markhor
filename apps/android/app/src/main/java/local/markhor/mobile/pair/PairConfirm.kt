@@ -16,7 +16,7 @@ import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
 
-/* a link never claims alone; the host is confirmed first */
+/* link never claims alone; host confirmed first */
 @Composable
 fun PairConfirm(preview: PairPreview, flow: PairFlow, onPaired: () -> Unit) {
     val colors = Design.colors

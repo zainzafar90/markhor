@@ -1,4 +1,4 @@
-/* one Start per sheet: after it succeeds the form can never start again */
+/* one Start per sheet, ever */
 struct NewChatStartGate {
     private(set) var busy = false
 
@@ -12,7 +12,7 @@ struct NewChatStartGate {
         return true
     }
 
-    /* only a failed start frees the form for another try */
+    /* only a failed start frees the form */
     mutating func release() {
         busy = false
     }

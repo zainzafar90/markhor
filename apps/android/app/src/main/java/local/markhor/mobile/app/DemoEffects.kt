@@ -8,7 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import local.markhor.mobile.core.InboxSnapshot
 
-/* demo-only: --es screen away | catch-up | notify, once per launch */
+/* demo only: --es screen away, catch-up, notify */
 @Composable
 fun DemoEffects(model: MarkhorModel, launch: Launch, inbox: InboxSnapshot) {
     var done by rememberSaveable { mutableStateOf(false) }

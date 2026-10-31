@@ -1,6 +1,6 @@
 import SwiftUI
 
-/* edits stay local until Done; Cancel throws them away */
+/* edits stay local until Done */
 @MainActor
 final class ChatSettingsDraft: ObservableObject {
     let initial: ChatSettingsView

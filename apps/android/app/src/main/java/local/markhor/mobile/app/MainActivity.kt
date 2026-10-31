@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
 
-        /* a re-sent demo launch must not be dropped by singleTop */
+        /* singleTop must not drop a re-sent demo launch */
         val launch = Launch.from(intent, firstStart = true)
 
         if (launch.demo) {

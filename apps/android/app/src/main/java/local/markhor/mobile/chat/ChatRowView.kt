@@ -5,7 +5,6 @@ import local.markhor.mobile.core.ChatRow
 import local.markhor.mobile.core.RowBody
 import local.markhor.mobile.core.SendResolution
 
-/* what a row can ask the screen to do */
 class ChatRowActions(
     val tool: (String) -> Unit,
     val copy: (String) -> Unit,

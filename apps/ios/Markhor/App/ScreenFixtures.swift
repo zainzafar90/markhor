@@ -43,7 +43,7 @@ enum ScreenFixtures {
         }
     }
 
-    /* demo only: the 134-minute break; catch-up also starts the walk */
+    /* demo only: 134-minute break */
     private static func awayFixture(_ name: String, _ root: RootViewController) {
         root.model.client.demoAway(minutes: 134)
         root.model.pull(.inbox)
@@ -53,7 +53,7 @@ enum ScreenFixtures {
         }
     }
 
-    /* asks permission, then runs a check and delivers its notice in four seconds */
+    /* demo only: asks permission, then notifies */
     private static func notifyFixture(_ root: RootViewController) {
         let client = root.model.client
 
@@ -67,7 +67,7 @@ enum ScreenFixtures {
         }
     }
 
-    /* "chat:4" opens demo chat 4 by its c004 id suffix */
+    /* "chat:4" opens demo chat c004 */
     static func chat(_ tag: String, _ root: RootViewController) {
         let suffix = "c" + String(repeating: "0", count: max(0, 3 - tag.count)) + tag
         let all = root.model.snapshot.cards + root.model.snapshot.shelf

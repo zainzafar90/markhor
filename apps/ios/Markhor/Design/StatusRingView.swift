@@ -1,7 +1,6 @@
 import UIKit
 
 final class StatusRingView: UIView {
-    private static let pieLength: CGFloat = 15.71
     private let box = CALayer()
     private var status: CardStatus = .idle
     private var progress: Double?

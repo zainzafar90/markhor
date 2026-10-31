@@ -10,10 +10,9 @@ private const val PREFS = "markhor.notices"
 private const val LEFT = "left-while-running"
 private const val ASKED = "asked"
 
-/* asked once, on the first return after leaving with a chat running */
+/* asked once, first return with chat running */
 fun permissionOwed(leftWhileRunning: Boolean, asked: Boolean): Boolean = leftWhileRunning && !asked
 
-/* a running chat on the shelf is still running */
 fun chatRunning(inbox: InboxSnapshot): Boolean =
     (inbox.cards + inbox.shelf).any { it.status == CardStatus.WORKING }
 

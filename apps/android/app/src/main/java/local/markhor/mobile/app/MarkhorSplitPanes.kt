@@ -21,7 +21,7 @@ import local.markhor.mobile.design.ZText
 
 private val LIST_WIDTH = 380.dp
 
-/* inbox at a fixed width, the open chat filling the rest */
+/* inbox fixed width; open chat fills rest */
 @Composable
 fun SplitPanes(
     model: MarkhorModel,

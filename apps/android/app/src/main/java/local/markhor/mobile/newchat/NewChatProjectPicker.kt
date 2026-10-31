@@ -23,7 +23,7 @@ import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
 
-/* recent first, with a scratch option when the server allows it */
+/* recent first; scratch option when allowed */
 @Composable
 fun NewChatProjectPicker(state: NewChatState) {
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {

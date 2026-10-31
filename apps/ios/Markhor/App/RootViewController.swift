@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 import UIKit
 
-/* two columns from 700 pt wide, otherwise the inbox-to-chat stack */
+/* two columns from 700pt wide */
 final class RootViewController: UISplitViewController {
     static let splitWidth: CGFloat = 700
 
@@ -55,7 +55,6 @@ final class RootViewController: UISplitViewController {
         fatalError("init(coder:) is not used")
     }
 
-    /* the current chat or inbox, whichever layout shows it */
     var topViewController: UIViewController? {
         isCollapsed ? phoneStack.topViewController : chatColumn.topViewController
     }
@@ -123,7 +122,7 @@ final class RootViewController: UISplitViewController {
     }
 }
 
-/* the nav bar is hidden, so swipe-back needs this */
+/* hidden nav bar needs this for swipe-back */
 extension RootViewController: UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         phoneStack.viewControllers.count > 1

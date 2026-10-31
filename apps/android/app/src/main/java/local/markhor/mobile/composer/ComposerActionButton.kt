@@ -19,7 +19,7 @@ import local.markhor.mobile.design.ZIcon
 
 enum class ActionKind { Send, Stop }
 
-/* primary is text on ground, never accent; faint when nothing can go */
+/* primary is text on ground, never accent */
 @Composable
 fun ComposerActionButton(kind: ActionKind, enabled: Boolean, onClick: () -> Unit) {
     val colors = Design.colors

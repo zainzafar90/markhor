@@ -9,13 +9,13 @@ import local.markhor.mobile.core.InboxCard
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.LocalHaptics
 
-/* one key per ask, so a re-sent snapshot does not buzz twice */
+/* one key per ask; re-sent snapshots stay quiet */
 fun askKeys(cards: List<InboxCard>): Set<String> =
     cards.filter { it.status == CardStatus.NEEDS_YOU }.map { "${it.id}:${it.waitingSinceMs}" }.toSet()
 
 fun freshAsks(seen: Set<String>, cards: List<InboxCard>): Set<String> = askKeys(cards) - seen
 
-/* warning haptic for an ask that appears while the app is open */
+/* warning haptic for asks appearing while open */
 @Composable
 fun NewAskHaptics(cards: List<InboxCard>) {
     val haptics = LocalHaptics.current

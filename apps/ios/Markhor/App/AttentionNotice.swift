@@ -1,6 +1,6 @@
 import Foundation
 
-/* S13: a notice never names a chat; titles come from the first message */
+/* notices never name a chat */
 enum AttentionNotice {
     static let title = "Markhor"
 
@@ -20,7 +20,7 @@ enum AttentionNotice {
         return scheme == "markhor"
     }
 
-    /* a link tagged with a pairing opens only for that pairing; a plain link always opens */
+    /* tagged links open only for their pairing */
     static func chatId(in url: URL, current pairingId: String?) -> String? {
         guard isAppScheme(url.scheme), url.host == "chat", let current = pairingId,
               let id = url.pathComponents.dropFirst().first

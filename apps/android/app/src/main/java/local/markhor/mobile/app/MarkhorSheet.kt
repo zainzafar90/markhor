@@ -1,6 +1,6 @@
 package local.markhor.mobile.app
 
-/* open sheet, saved as text so rotation keeps it */
+/* saved as text so rotation keeps it */
 sealed interface Sheet {
     data object None : Sheet
     data object Usage : Sheet

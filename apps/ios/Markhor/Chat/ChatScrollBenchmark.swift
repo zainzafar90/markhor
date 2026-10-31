@@ -1,7 +1,7 @@
 import os
 import UIKit
 
-/* simulator proxy for S15: scrolls the whole chat and logs frame gaps */
+/* simulator proxy for S15 frame gaps */
 @MainActor
 final class ChatScrollBenchmark {
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "bench")
@@ -20,7 +20,7 @@ final class ChatScrollBenchmark {
         settle(remaining: 40)
     }
 
-    /* walks to the top until every older page is loaded */
+    /* walks up until every older page loads */
     private func settle(remaining: Int) {
         let list = transcript.collectionView!
 

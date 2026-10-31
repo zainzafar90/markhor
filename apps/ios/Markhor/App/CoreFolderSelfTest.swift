@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/* run with -selftest; logs one pass or fail line */
+/* run with -selftest */
 enum CoreFolderSelfTest {
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "selftest")
 

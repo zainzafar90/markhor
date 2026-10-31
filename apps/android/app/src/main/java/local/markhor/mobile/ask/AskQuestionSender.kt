@@ -12,7 +12,7 @@ import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.Haptics
 
-/* one answer or skip at a time; failures stay on the sheet */
+/* one answer at a time; failures stay */
 class QuestionSender(
     private val haptics: Haptics,
     private val scope: CoroutineScope,

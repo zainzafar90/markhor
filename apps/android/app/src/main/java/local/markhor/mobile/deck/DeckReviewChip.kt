@@ -11,7 +11,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* looks like a button; the whole card is the 48dp target */
+/* whole card is the 48dp target */
 @Composable
 fun ReviewChip() {
     val colors = Design.colors

@@ -113,7 +113,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /* a new or ended pairing leaves nothing of the old one on screen */
+    /* new or ended pairing clears old state */
     private func notePairing() {
         let current = client.pairingId()
 

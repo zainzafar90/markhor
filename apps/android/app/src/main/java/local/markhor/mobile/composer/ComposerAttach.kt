@@ -28,7 +28,6 @@ import local.markhor.mobile.design.ZSheet
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 
-/* photos through the Photo Picker, files through the document picker */
 @Composable
 fun ComposerAttachButton(model: ComposerModel, actions: ChatActions) {
     val context = LocalContext.current

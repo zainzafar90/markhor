@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 
-/* latches true once the whole summary has been on screen */
+/* latches once the whole summary showed */
 class ReachedEnd(val scroll: ScrollState, reached: Boolean) {
     val value: Boolean = reached
 }

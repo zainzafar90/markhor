@@ -14,7 +14,7 @@ import local.markhor.mobile.core.SendReceipt
 import local.markhor.mobile.core.SettingsChange
 import local.markhor.mobile.core.ToolDetail
 
-/* every core call returns a Result so screens show a message, never crash */
+/* core calls return Result; screens never crash */
 class ChatActions(private val handle: ChatHandle) {
     suspend fun loadOlder(): Result<Unit> = guard("load older") { handle.loadOlder() }
 

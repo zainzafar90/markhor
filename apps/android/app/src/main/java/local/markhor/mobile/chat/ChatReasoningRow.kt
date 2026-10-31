@@ -20,7 +20,6 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 
-/* collapsed to one line; tap shows the whole thought */
 @Composable
 fun ChatReasoningRow(key: String, body: RowBody.Reasoning, actions: ChatRowActions) {
     val colors = Design.colors

@@ -6,7 +6,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.platform.UriHandler
 
-/* links open in the browser or in-app; nothing else opens (X7) */
+/* links open in browser or in-app only (X7) */
 class ChatUriHandler(private val context: Context, private val openChat: (String) -> Unit) : UriHandler {
     override fun openUri(uri: String) {
         val decision = decideLink(uri)

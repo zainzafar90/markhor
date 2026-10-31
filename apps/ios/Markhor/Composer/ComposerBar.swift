@@ -1,7 +1,6 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 import UIKit
 
-/* one surface: a capsule at rest, a card while composing */
 final class ComposerBar: UIView, UITextViewDelegate {
     var actions: ComposerActions
     let field = ComposerTextView()

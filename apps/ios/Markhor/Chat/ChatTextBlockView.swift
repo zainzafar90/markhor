@@ -1,6 +1,6 @@
 import UIKit
 
-/* TextKit 2 text; links resolve by tap so long-press stays free for Copy */
+/* links resolve by tap; long-press stays for Copy */
 final class ChatTextBlockView: UITextView {
     var onLink: ((URL) -> Void)?
     private var shown: NSAttributedString?

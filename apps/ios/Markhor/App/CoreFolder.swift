@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/* outbox and drafts must outlive cache purges; never backed up */
+/* outbox and drafts must survive cache purges */
 enum CoreFolder {
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "core-folder")
     private static let files = [
@@ -28,7 +28,7 @@ enum CoreFolder {
         return folder.path
     }
 
-    /* the newer copy stays; a failed move retries next launch */
+    /* newer copy wins; failed move retries */
     static func adopt(_ names: [String], from old: URL, into folder: URL) {
         let manager = FileManager.default
 

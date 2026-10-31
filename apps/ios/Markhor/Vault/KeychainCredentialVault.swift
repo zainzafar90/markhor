@@ -43,7 +43,7 @@ final class KeychainCredentialVault: CredentialVault {
         return record
     }
 
-    /* token item is keyed by the origin the legacy item names */
+    /* token item keyed by legacy item's origin */
     private func removeLegacy() throws {
         if let origin = try legacyOrigin() {
             try delete(origin)

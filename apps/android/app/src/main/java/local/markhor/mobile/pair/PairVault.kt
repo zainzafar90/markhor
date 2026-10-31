@@ -8,7 +8,7 @@ import local.markhor.mobile.core.VaultException
 private const val ACCOUNT = "pairing-v2"
 private const val TAG = "MarkhorVault"
 
-/* the core's vault, backed by the reviewed Keystore store */
+/* backed by the reviewed Keystore store */
 class PairVault(context: Context) : CredentialVault {
     private val secrets = SecretVault(context)
 

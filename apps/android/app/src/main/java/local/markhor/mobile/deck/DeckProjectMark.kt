@@ -13,7 +13,7 @@ import local.markhor.mobile.design.R4
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* the same id always picks the same project colour */
+/* same id, same project colour */
 fun projectColorIndex(projectId: String?): Int {
     if (projectId == null) {
         return 0
@@ -22,7 +22,6 @@ fun projectColorIndex(projectId: String?): Int {
     return Math.floorMod(projectId.hashCode(), R4.projectColors.size)
 }
 
-/* a small rounded square with the project's initial, as the desktop deck draws it */
 @Composable
 fun ProjectMark(projectId: String?, name: String?, modifier: Modifier = Modifier) {
     val rgb = R4.projectColors[projectColorIndex(projectId)]

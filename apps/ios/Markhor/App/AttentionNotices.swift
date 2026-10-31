@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/* S13: local notices; the words of a chat never leave the app */
+/* chat words never leave the app */
 enum AttentionNotices {
     private static let askedKey = "markhor.notices.asked"
     private static let leftKey = "markhor.notices.leftWhileRunning"
@@ -21,7 +21,7 @@ enum AttentionNotices {
         return content
     }
 
-    /* permission is owed after the first leave with a chat running */
+    /* permission owed after first leave while running */
     static func noteLeft(chatRunning: Bool) {
         if chatRunning, !UserDefaults.standard.bool(forKey: askedKey) {
             UserDefaults.standard.set(true, forKey: leftKey)
@@ -45,7 +45,7 @@ enum AttentionNotices {
         }
     }
 
-    /* one per chat; a newer notice replaces the old; returns the ones iOS took */
+    /* one per chat; newer replaces older */
     static func post(_ alerts: [AttentionAlert], after delay: TimeInterval = 0) async -> [AttentionAlert] {
         let center = UNUserNotificationCenter.current()
         let status = await center.notificationSettings().authorizationStatus
@@ -78,7 +78,6 @@ enum AttentionNotices {
         center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
-    /* the pairing changed: nothing from the old one stays */
     static func clearAll() {
         let center = UNUserNotificationCenter.current()
 

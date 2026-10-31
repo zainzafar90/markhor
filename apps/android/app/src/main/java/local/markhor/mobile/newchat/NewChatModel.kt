@@ -29,7 +29,6 @@ sealed interface NewChatLoad {
     data class Failed(val message: String) : NewChatLoad
 }
 
-/* what the sheet shows; the model's calls stay in the functions above */
 class NewChatState {
     var load by mutableStateOf<NewChatLoad>(NewChatLoad.Loading)
     var projects by mutableStateOf<List<ProjectOption>>(emptyList())

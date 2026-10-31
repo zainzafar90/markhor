@@ -8,7 +8,7 @@ import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxSnapshot
 import local.markhor.mobile.core.QuestionDetail
 
-/* demo-only: open a screen straight from an adb extra */
+/* demo only: open a screen from adb extra */
 fun sheetForScreen(screen: String?, inbox: InboxSnapshot): Sheet? {
     val asking = inbox.cards.filter { it.ask != null }
     val approvals = asking.filter { it.ask?.kind == AskKind.APPROVAL }.sortedBy { it.title }
@@ -26,7 +26,7 @@ fun sheetForScreen(screen: String?, inbox: InboxSnapshot): Sheet? {
     }
 }
 
-/* a summary that needs scrolling but stays under the cap */
+/* summary that scrolls but stays under cap */
 fun demoStretch(launch: Launch, detail: ApprovalDetail): ApprovalDetail {
     if (!launch.demo || launch.screen != "approval-scroll") {
         return detail
@@ -38,7 +38,7 @@ fun demoStretch(launch: Launch, detail: ApprovalDetail): ApprovalDetail {
     return detail.copy(summary = summary, summaryBytes = summary.length.toUInt())
 }
 
-/* demo-only: hold or fail the approval detail so its frame can be shown */
+/* demo only: hold or fail approval detail */
 suspend fun demoApprovalGate(launch: Launch): Result<ApprovalDetail>? = when {
     !launch.demo -> null
     launch.screen == "approval-failed" -> Result.failure(CoreException.Offline("demo"))
@@ -46,7 +46,7 @@ suspend fun demoApprovalGate(launch: Launch): Result<ApprovalDetail>? = when {
     else -> null
 }
 
-/* demo-only: fail the question detail so its frame can be shown */
+/* demo only: fail the question detail */
 fun demoQuestionGate(launch: Launch): Result<QuestionDetail>? =
     if (launch.demo && launch.screen == "question-failed") Result.failure(CoreException.Offline("demo")) else null
 
@@ -55,7 +55,7 @@ private val demoTitles = listOf(
     "Migrate the billing job", "Tidy the README", "Old spike on caching",
 )
 
-/* demo-only: "chat-queue:4" is a fixture name and the Nth demo chat */
+/* "chat-queue:4": fixture name, then demo chat number */
 fun fixtureChat(screen: String?, inbox: InboxSnapshot): Pair<String, String>? {
     val (kind, number) = screen?.split(':', limit = 2)?.takeIf { it.size == 2 } ?: return null
     val title = demoTitles.getOrNull((number.toIntOrNull() ?: return null) - 1) ?: return null

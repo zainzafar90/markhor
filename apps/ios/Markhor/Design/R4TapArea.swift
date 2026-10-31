@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-    /* grows the touch area only; the drawn size stays */
+    /* hit area grows; drawn size stays */
     func r4TapArea(alignment: Alignment = .center) -> some View {
         frame(minWidth: TapArea.minimum, minHeight: TapArea.minimum, alignment: alignment)
             .contentShape(Rectangle())

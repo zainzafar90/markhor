@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger
 private const val CHANNEL = "delivery"
 private const val STOP = "stop"
 
-/* A5: keeps the process alive while a send is in flight */
+/* A5: keeps process alive during send */
 class ComposerDeliveryService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -52,7 +52,7 @@ object ComposerDelivery {
     fun end(context: Context) {
         if (active.decrementAndGet() <= 0) {
             active.set(0)
-            /* a stop is a start too, so startForeground always runs first */
+            /* stop is a start; startForeground runs first */
             runCatching { context.startForegroundService(Intent(context, ComposerDeliveryService::class.java).setAction(STOP)) }
         }
     }

@@ -14,7 +14,7 @@ import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.Haptics
 
-/* decides an approval; Deny needs no detail, it fetches the id itself */
+/* Deny needs no detail; it fetches id */
 class ApprovalDecider(
     private val model: MarkhorModel,
     private val chatId: String,
@@ -47,7 +47,7 @@ class ApprovalDecider(
         }
     }
 
-    /* the card's id needs no detail; the fetch is a fallback only */
+    /* card's id needs no detail; fetch is fallback */
     private suspend fun denyId(): String? =
         knownId ?: detail?.approvalId ?: model.approvalDetail(chatId).fold({ it.approvalId }, { fail(it); null })
 

@@ -1,6 +1,6 @@
 import UIKit
 
-/* Queue or Steer while a run is going; Steer only when the core allows it */
+/* Steer only when the core allows it */
 final class ComposerModeChip: UIButton {
     var onPick: (SendMode) -> Void = { _ in }
 

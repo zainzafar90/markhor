@@ -29,7 +29,7 @@ import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 
-/* the frame and Skip come from the card, so they exist before the detail loads */
+/* frame and Skip exist before detail loads */
 @Composable
 fun AskQuestionSheet(model: MarkhorModel, chatId: String, card: InboxCard?, onClose: () -> Unit) {
     var attempt by remember { mutableIntStateOf(0) }

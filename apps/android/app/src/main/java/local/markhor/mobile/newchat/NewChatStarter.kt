@@ -24,7 +24,7 @@ val StartPhase.input: StartInput?
         is StartPhase.Failed -> input
     }
 
-/* outlives the sheet: a rotation cannot forget a start or let a second one begin */
+/* outlives the sheet; rotation cannot double-start */
 class NewChatStarter(private val scope: CoroutineScope, private val openChat: (String) -> Unit) {
     private val state = MutableStateFlow<StartPhase>(StartPhase.Idle)
     private var orphaned = false
@@ -41,7 +41,7 @@ class NewChatStarter(private val scope: CoroutineScope, private val openChat: (S
         scope.launch { finish(input, create(input)) }
     }
 
-    /* the sheet was closed by the user: a created chat opens on its own */
+    /* user closed sheet: created chat opens itself */
     fun orphan() {
         when (state.value) {
             is StartPhase.Running -> orphaned = true

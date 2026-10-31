@@ -1,6 +1,5 @@
 import UIKit
 
-/* agent mark, the model's real label, a chevron; opens chat settings */
 final class ComposerModelChip: UIControl {
     private let mark = AgentMarkView(size: 16)
     private let label = UILabel()

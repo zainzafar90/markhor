@@ -6,7 +6,7 @@ import local.markhor.mobile.app.LinkScheme
 
 const val LinkLimit = 2048
 
-/* pasted links wrap and carry spaces; the core gets one clean line */
+/* pasted links wrap; core gets one clean line */
 fun cleanLink(raw: String): String = raw.filterNot { it.isWhitespace() }.take(LinkLimit)
 
 fun usableScannedLink(raw: String): String? {

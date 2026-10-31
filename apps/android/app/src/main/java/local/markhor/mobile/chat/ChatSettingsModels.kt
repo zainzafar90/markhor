@@ -38,7 +38,7 @@ import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
 import local.markhor.mobile.design.styleOf
 
-/* this chat's agent only; the agent is shown, not switched */
+/* agent is shown, not switched */
 @Composable
 fun ChatSettingsModels(agent: AgentKind, load: Load<ModelsView>, selected: String, onPick: (String) -> Unit) {
     val colors = Design.colors

@@ -1,6 +1,6 @@
 import UIKit
 
-/* reports each layout pass so the tail can stay pinned while rows resize */
+/* tail stays pinned while rows resize */
 final class ChatCollectionView: UICollectionView {
     var didLayout: () -> Void = {}
 

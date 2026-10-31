@@ -39,7 +39,7 @@ fun DeckList(
 
     val state = rememberLazyListState()
 
-    /* a row added above the first card must not push the list down */
+    /* row above first card must not push list */
     LaunchedEffect(inbox.away != null) { state.scrollToItem(0) }
 
     LazyColumn(

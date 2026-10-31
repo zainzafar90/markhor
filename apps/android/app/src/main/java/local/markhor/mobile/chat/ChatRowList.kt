@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/* reversed list: the tail is item 0, so growth and prepends keep their place */
+/* reversed list: tail is item 0 */
 @Composable
 fun ChatRowList(
     chat: ChatModel,

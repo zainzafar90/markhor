@@ -11,7 +11,6 @@ import local.markhor.mobile.composer.ComposerField
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.flatPanel
 
-/* the composer's field on a panel with the composer radius */
 @Composable
 fun NewChatField(state: NewChatState) {
     Box(

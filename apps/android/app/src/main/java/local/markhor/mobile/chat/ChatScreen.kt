@@ -38,7 +38,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* sends outlive the screen, so they run in a scope the screen does not own */
+/* sends outlive the screen; own scope */
 private val appScope = MainScope()
 
 @Composable
@@ -54,7 +54,7 @@ fun ChatScreen(
 ) {
     BackHandler(onBack = onBack)
 
-    /* a new chat id starts every remembered thing over */
+    /* new chat id resets remembered state */
     key(chatId) {
         val opened = remember { model.openChat(chatId) }
 

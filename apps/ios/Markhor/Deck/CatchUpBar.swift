@@ -1,6 +1,5 @@
 import UIKit
 
-/* sits above the open chat while Catch up walks the changed chats */
 final class CatchUpBar: UIView {
     static let height: CGFloat = 44
 

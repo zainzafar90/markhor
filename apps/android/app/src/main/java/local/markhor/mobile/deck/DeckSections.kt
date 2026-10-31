@@ -29,7 +29,7 @@ fun groupOf(card: InboxCard): DeckGroup = when {
     else -> DeckGroup.Earlier
 }
 
-/* cards arrive in triage order; headers mark runs, nothing is re-sorted */
+/* triage order kept; nothing is re-sorted */
 fun deckRows(cards: List<InboxCard>): List<DeckRow> {
     val rows = mutableListOf<DeckRow>()
     val seen = mutableMapOf<DeckGroup, Int>()

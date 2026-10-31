@@ -21,7 +21,7 @@ import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 
-/* peek: what the list knows; the last exchange arrives with chat */
+/* last exchange arrives with chat */
 @Composable
 fun DeckPeekSheet(card: InboxCard, actions: DeckActions, onClose: () -> Unit) {
     val colors = Design.colors

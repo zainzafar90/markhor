@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* flat fill and a 1px line, never a shadow */
+/* flat fill, 1px line, no shadow */
 @Composable
 fun Modifier.flatPanel(
     fill: Color = Design.colors.card,

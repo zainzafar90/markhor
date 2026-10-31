@@ -38,7 +38,7 @@ import kotlin.math.roundToInt
 
 data class SwipeAction(val label: String, val icon: Icon, val run: () -> Unit)
 
-/* left reveals one action, right the other; release past the line fires it */
+/* release past the line fires the action */
 @Composable
 fun DeckSwipe(
     left: SwipeAction,

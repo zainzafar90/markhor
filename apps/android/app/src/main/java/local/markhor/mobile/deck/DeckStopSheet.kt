@@ -22,7 +22,7 @@ import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
 
-/* stopping needs a second tap; failures surface in the inbox banner */
+/* stopping needs a second tap */
 @Composable
 fun DeckStopSheet(model: MarkhorModel, card: InboxCard, flash: (String) -> Unit, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()

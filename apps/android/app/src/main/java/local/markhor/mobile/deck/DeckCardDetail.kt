@@ -5,7 +5,7 @@ import local.markhor.mobile.core.InboxCard
 
 enum class DetailTone { Muted, Failed }
 
-/* the detail beside the status word; Allow never lives here */
+/* Allow never lives here */
 data class CardDetail(val text: String, val tone: DetailTone, val review: Boolean)
 
 const val InlineReasonLimit = 24
@@ -23,6 +23,5 @@ fun cardDetail(card: InboxCard): CardDetail? {
     }
 }
 
-/* a long reason gets its own line under the status line */
 fun reasonOwnsLine(detail: CardDetail): Boolean =
     detail.tone == DetailTone.Failed && detail.text.length > InlineReasonLimit

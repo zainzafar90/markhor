@@ -23,7 +23,6 @@ import local.markhor.mobile.core.UsageIsland
 import local.markhor.mobile.core.MarkhorClient
 import local.markhor.mobile.pair.PairVault
 
-/* owns the Rust client; republishes its snapshots as flows on main */
 class MarkhorModel(internal val app: Application) : ClientListener {
     private val main = Handler(Looper.getMainLooper())
     private val scope = MainScope()
@@ -52,7 +51,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     val pendingLink: StateFlow<String?> = linkState.asStateFlow()
     val startError: StateFlow<String?> = startState.asStateFlow()
 
-    /* one client per process; only a changed demo flag replaces it */
+    /* one client per process; demo flag replaces it */
     fun start(options: Launch) {
         if (client != null && launch.demo == options.demo) {
             return
@@ -84,7 +83,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
     internal val core: MarkhorClient? get() = client
 
-    /* listener thread is the core's, so hop to main before reading */
+    /* listener runs on core thread; hop to main */
     override fun onChange(scope: ChangeScope) {
         main.post { pull(scope) }
     }
@@ -95,7 +94,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         }
     }
 
-    /* a deep link is handed over once and never kept */
+    /* deep link handed over once, never kept */
     fun takeLink(): String? = linkState.value.also { linkState.value = null }
 
     fun pairedHost(): String? = client?.pairedHost()
@@ -171,12 +170,12 @@ class MarkhorModel(internal val app: Application) : ClientListener {
             notePairing(held)
         }
 
-        /* usage rides along with refreshes that only announce the inbox */
+        /* usage rides along with inbox-only refreshes */
         inboxState.value = held.inboxSnapshot()
         usageState.value = held.usageIsland()
     }
 
-    /* a new or ended pairing leaves nothing of the old one on screen */
+    /* new or ended pairing clears old state */
     private fun notePairing(held: MarkhorClient) {
         val current = held.pairingId()
 

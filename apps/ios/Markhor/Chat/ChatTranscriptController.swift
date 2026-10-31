@@ -1,6 +1,6 @@
 import UIKit
 
-/* newest at the bottom; follows the tail until the reader scrolls up */
+/* follows the tail until reader scrolls up */
 final class ChatTranscriptController: UIViewController {
     let viewModel: ChatViewModel
     let actions: ChatRowActions

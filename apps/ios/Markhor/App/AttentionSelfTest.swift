@@ -1,7 +1,7 @@
 import Foundation
 import os
 
-/* run with -selftest; logs one pass or fail line */
+/* run with -selftest */
 enum AttentionSelfTest {
     private static let log = Logger(subsystem: "local.markhor.mobile", category: "selftest")
 

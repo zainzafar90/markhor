@@ -7,7 +7,7 @@ import javax.crypto.AEADBadTagException
 class VaultCorruptException(cause: Throwable?) :
     Exception("vault-corrupt: ${cause?.javaClass?.simpleName ?: "malformed"}")
 
-/* only failures no retry can fix may wipe the vault */
+/* only unfixable failures may wipe the vault */
 fun isPermanentVaultFailure(error: Throwable): Boolean = when (error) {
     is VaultCorruptException,
     is AEADBadTagException,

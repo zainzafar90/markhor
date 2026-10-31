@@ -1,7 +1,6 @@
 import UIKit
 
 extension UIView {
-    /* pins a view to a cell's content with row padding */
     func pin(to host: UIView, top: CGFloat = 6, bottom: CGFloat = 6, side: CGFloat = 16) {
         translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(self)

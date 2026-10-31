@@ -16,7 +16,7 @@ import androidx.compose.foundation.border
 
 enum class ButtonKind { Primary, Secondary }
 
-/* primary is text on ground; accent never colours a button */
+/* primary is text on ground; no accent */
 @Composable
 fun ZButton(
     label: String,
