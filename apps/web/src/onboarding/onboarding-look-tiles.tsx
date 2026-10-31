@@ -14,6 +14,7 @@ function artColours(key: string): CSSProperties {
     "--look-bg": light ? LIGHT : DARK,
     "--look-end": end,
     "--look-line": light ? "#dcdcdc" : "#3a3a3a",
+    "--look-accent": key.startsWith("named:") ? "#5ce0c0" : "var(--look-line)",
   } as CSSProperties;
 }
 

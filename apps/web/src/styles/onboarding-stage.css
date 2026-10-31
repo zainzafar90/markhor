@@ -136,6 +136,10 @@
   background: var(--look-line);
 }
 
+.setup-look-main > span:first-child {
+  background: var(--look-accent);
+}
+
 .setup-look-main > span:last-child {
   width: 60%;
 }

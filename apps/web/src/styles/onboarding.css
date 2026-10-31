@@ -37,7 +37,7 @@
 }
 
 .setup-horns {
-  color: var(--text);
+  color: var(--accent-tint);
 }
 
 /* room for selection rings; scrolling clips sideways */
@@ -112,4 +112,16 @@
   .button.primary.setup-start {
     height: var(--tap-height);
   }
+}
+
+/* the browser fills the step; only its list scrolls */
+.setup-scroll .folder-browser {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.setup-scroll .folder-list {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 120px;
 }
