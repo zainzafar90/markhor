@@ -15,7 +15,7 @@ use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 use crate::worktree::row::select_worktrees;
 
-/* past the 120 s step a holder may need */
+/* exceeds the 120 s step a holder needs */
 const LOCK_WAIT: Duration = Duration::from_secs(130);
 
 /* what every git action needs from the server */
@@ -31,7 +31,7 @@ impl GitCtx<'_> {
         self.store.meta().environment_id
     }
 
-    /* the chat, with its folder held and no run active */
+    /* returns with folder held, no run active */
     pub async fn begin(&self, id: ConversationId) -> Result<(Chat, FolderGuard), OpError> {
         let chat = load_chat(self.store, id).await?;
         let guard = lock_folder(self, &chat).await?;
@@ -63,7 +63,7 @@ pub async fn load_chat(store: &Store, id: ConversationId) -> Result<Chat, OpErro
     store.read(move |conn| read_chat(conn, id)).await
 }
 
-/* holds the folder against the queue, then checks no run is active */
+/* holds folder against queue, then checks no run */
 pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, OpError> {
     let folder = chat.folder().to_string_lossy().into_owned();
     let guard = ctx

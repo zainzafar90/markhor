@@ -9,7 +9,7 @@ use crate::op_error::OpError;
 const COMMIT_HOOKS: &[&str] = &["pre-commit", "commit-msg", "prepare-commit-msg"];
 const PUSH_HOOKS: &[&str] = &["pre-push"];
 
-/* a write step: nonzero exit becomes a classified refusal */
+/* nonzero exit becomes a classified refusal */
 pub async fn step(tool: Tool, dir: &Path, args: &[&str]) -> Result<ToolOutput, OpError> {
     let output = run(tool, dir, args, PUBLISH_STEP).await?;
 

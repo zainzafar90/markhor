@@ -4,7 +4,7 @@ pub enum Flow {
     Stop,
 }
 
-/* newline-split lines; a long line keeps its first max_line bytes */
+/* long lines keep their first max_line bytes */
 pub struct Lines {
     line: Vec<u8>,
     max_line: usize,

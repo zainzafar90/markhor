@@ -40,7 +40,7 @@ pub async fn fetch_remote(
 ) -> Result<Option<String>, OpError> {
     let tracked = config_value(dir, &format!("branch.{branch}.remote")).await?;
 
-    /* "." tracks a local branch; there is nothing to fetch */
+    /* "." tracks a local branch; nothing to fetch */
     if let Some(remote) = tracked.filter(|name| name != ".") {
         return Ok(Some(remote));
     }
@@ -48,7 +48,7 @@ pub async fn fetch_remote(
     Ok(pushed)
 }
 
-/* only GitHub remotes have a PR to ask about */
+/* only GitHub remotes have PRs */
 pub async fn is_github_remote(dir: &Path, remote: &str) -> Result<bool, OpError> {
     let args = ["remote", "get-url", remote];
     let output = run(Tool::Git, dir, &args, READ_STEP).await?;

@@ -46,7 +46,7 @@ fn resumed(entry: &SessionEntry) -> SwitchSession {
     }
 }
 
-/* the same agent on another account keeps its model */
+/* same agent on another account keeps its model */
 fn same_family(a: &AgentKey, b: &AgentKey) -> bool {
     a.harness == b.harness && a.acp_agent == b.acp_agent
 }
@@ -60,7 +60,7 @@ fn agent_of(pick: &Pick, model: String) -> AgentRef {
     }
 }
 
-/* the chat has no turns: nothing to hand over, no divider */
+/* no turns: nothing to hand over, no divider */
 fn plain_change(input: &PlanInput<'_>) -> Result<Plan, OpError> {
     let (chat, pick) = (input.chat, input.pick);
     let changes = pick.target != chat.key;
@@ -90,7 +90,7 @@ fn plain_change(input: &PlanInput<'_>) -> Result<Plan, OpError> {
     })))
 }
 
-/* picking the agent the last turn ran on puts everything back */
+/* picking the last turn's agent restores everything */
 fn undo_pick(input: &PlanInput<'_>) -> Result<Plan, OpError> {
     let (from, from_controls) = input.chat.baseline();
     let model = input.pick.model.clone().unwrap_or(from.model);

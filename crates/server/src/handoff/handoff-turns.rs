@@ -7,7 +7,7 @@ use crate::share::redact::redact_text;
 use crate::share::select::is_visible;
 use crate::share::tool_line::{ToolStep, tool_line};
 
-/* a turn of hundreds of tool calls stays a few lines */
+/* tool-heavy turn stays a few lines */
 const MAX_STEPS: usize = 12;
 
 pub struct Scrub<'a> {
@@ -87,7 +87,7 @@ fn close(open: Open) -> TurnText {
     }
 }
 
-/* visible turns after the ordinal; the command being sent is not a turn yet */
+/* command being sent is not a turn yet */
 pub fn turn_texts(
     blocks: &[Block],
     scrub: &Scrub<'_>,
@@ -102,7 +102,7 @@ pub fn turn_texts(
             text, attachments, ..
         } = &block.kind
         {
-            /* the send itself must not cut off the earlier turn's late reply */
+            /* send must not cut earlier turn's late reply */
             if exclude.is_some() && block.command_id == exclude {
                 continue;
             }

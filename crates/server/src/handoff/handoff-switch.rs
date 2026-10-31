@@ -33,7 +33,7 @@ fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     Ok(())
 }
 
-/* a picked account must be live and belong to the picked agent */
+/* account must be live and belong to agent */
 fn require_account(conn: &Connection, request: &SwitchAgentRequest) -> Result<(), OpError> {
     let Some(id) = request.account else {
         return Ok(());
@@ -80,7 +80,7 @@ fn validated(
     })
 }
 
-/* in the caller's transaction; journals the pick and the settings it changed */
+/* in caller's transaction; journals pick and changed settings */
 pub fn switch_in(
     tx: &Connection,
     meta: EnvironmentMeta,

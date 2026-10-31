@@ -7,7 +7,7 @@ use crate::handoff::dispatch::{TOO_LONG_TEXT, home_dir};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* exactly what the first turn on the new agent would send first */
+/* exactly what the first turn would send */
 pub async fn preview_handoff(
     store: &Store,
     chat: ConversationId,

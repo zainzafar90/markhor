@@ -39,12 +39,12 @@ impl AgentKey {
         })
     }
 
-    /* the primary key part; the Default account is the empty string */
+    /* primary key part; Default account is empty string */
     pub fn account_column(&self) -> String {
         self.account.map(|id| id.to_string()).unwrap_or_default()
     }
 
-    /* the primary key part; no agent is the empty string */
+    /* primary key part; no agent is empty string */
     pub fn acp_column(&self) -> String {
         self.acp_agent
             .as_ref()

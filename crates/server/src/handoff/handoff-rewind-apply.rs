@@ -42,7 +42,7 @@ pub fn keys_from_json(text: Option<&str>) -> Result<Vec<AgentKey>, OpError> {
         .collect()
 }
 
-/* in the rewind's own write: move the agent, mark the sessions that saw hidden turns */
+/* rewind's own write: move agent, mark stale sessions */
 pub fn on_rewound(
     conn: &Connection,
     chat: ConversationId,
@@ -74,7 +74,7 @@ pub fn on_rewound(
     Ok(())
 }
 
-/* undo puts the agent, its session and the stale marks back */
+/* undo restores the agent, its session, stale marks */
 pub fn on_undone(conn: &Connection, row: &RewindRow) -> Result<(), OpError> {
     if let Some(prior) = &row.prior_agent {
         apply_switched(conn, row.conversation_id, prior)?;

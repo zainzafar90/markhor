@@ -20,7 +20,6 @@ fn mode_label(mode: PermissionMode) -> &'static str {
     }
 }
 
-/* the first supported mode at or below the picked one */
 fn step_down(mode: PermissionMode, supported: &[PermissionMode]) -> Option<PermissionMode> {
     PermissionMode::ALL
         .into_iter()
@@ -39,7 +38,6 @@ fn refusal(target: &AgentKey, supported: &[PermissionMode]) -> OpError {
     ))
 }
 
-/* never a less safe mode than the one picked; nothing steps up */
 /* never a less safe mode */
 pub fn carry(
     from: &ControlSet,

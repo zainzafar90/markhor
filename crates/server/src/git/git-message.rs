@@ -4,7 +4,7 @@ use crate::op_error::OpError;
 
 const MAX_MESSAGE_CHARS: usize = 10_000;
 
-/* None stays None; a blank or huge message is refused */
+/* None stays None; blank or huge message refused */
 pub fn checked_message(message: Option<String>) -> Result<Option<String>, OpError> {
     let Some(message) = message else {
         return Ok(None);

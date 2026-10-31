@@ -104,7 +104,7 @@ pub async fn publish_chat(
     })
 }
 
-/* publish may move the project folder's branch; the user says yes first */
+/* publish may switch project folder's branch; user confirms */
 async fn confirm_switch(chat: &Chat, confirmed: bool) -> Result<(), OpError> {
     let own_folder = chat
         .worktree

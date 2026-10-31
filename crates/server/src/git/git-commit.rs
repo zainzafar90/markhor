@@ -50,7 +50,6 @@ pub async fn commit_action(
     ))
 }
 
-/* every change, or only the paths the user ticked */
 fn select(
     changed: &[GitChangedFile],
     wanted: Option<&[String]>,
@@ -104,7 +103,7 @@ async fn commit_files(
     Ok(())
 }
 
-/* a rename needs both ends, or the delete stays behind */
+/* rename needs both ends, or the delete stays */
 fn pathspec(chosen: &[GitChangedFile]) -> Vec<String> {
     chosen
         .iter()

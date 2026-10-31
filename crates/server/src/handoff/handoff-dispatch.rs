@@ -45,7 +45,7 @@ fn facts(
     }
 }
 
-/* a removed account keeps its label for old dividers */
+/* removed account keeps its label for old dividers */
 fn account_label(conn: &Connection, prepared: &Prepared) -> Result<Option<String>, OpError> {
     let Some(id) = prepared.agent.key.account else {
         return Ok(None);
@@ -69,7 +69,7 @@ fn resend(
     }
 }
 
-/* in the first-turn transaction: divider, brief and the text to send */
+/* first-turn transaction: divider, brief, text to send */
 pub fn with_brief(
     conn: &Connection,
     scope: &RunScope,

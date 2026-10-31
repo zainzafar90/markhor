@@ -1,7 +1,7 @@
 use markhor_contract::credential_prefix::credential_prefix;
 use markhor_contract::stderr_redact::CREDENTIAL_PREFIXES;
 
-/* these start ordinary words, so they need a word start and a long run */
+/* ordinary-word prefixes: need word start and long run */
 const WORD_LIKE: [&str; 4] = ["sk-", "eyJ", "xox", "AKIA"];
 const MIN_TOKEN: usize = 12;
 
@@ -13,7 +13,7 @@ pub fn may_hold_credentials(text: &str) -> bool {
             .any(|prefix| text.contains(prefix))
 }
 
-/* drops user:token@ from any URL and bare host tokens */
+/* drops user:token@ from URLs and host tokens */
 pub fn redact(text: &str) -> String {
     redact_tokens(&redact_urls(text))
 }
@@ -40,7 +40,7 @@ fn redact_urls(text: &str) -> String {
     out
 }
 
-/* one pass over the text, so a long line of tokens costs its length */
+/* one pass: cost is linear in length */
 fn redact_tokens(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut at = 0;
@@ -71,7 +71,6 @@ fn redact_tokens(text: &str) -> String {
     out
 }
 
-/* the length of a token that starts here, else 0 */
 fn token_run(rest: &str, after_word: bool) -> usize {
     let Some(prefix) = credential_prefix(rest) else {
         return 0;

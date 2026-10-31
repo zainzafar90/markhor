@@ -49,7 +49,7 @@ pub fn later_runs_of(
     Ok(runs)
 }
 
-/* a divider belongs to its turn: both fold away and come back together */
+/* divider belongs to its turn; folds with it */
 
 pub fn fork_agent(
     conn: &Connection,

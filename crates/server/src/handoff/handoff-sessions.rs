@@ -45,7 +45,7 @@ pub fn find_entry(
     .transpose()
 }
 
-/* the current agent holds this session; what it saw waits for delivery */
+/* agent holds this session; seen turns await delivery */
 pub fn record_started(
     conn: &Connection,
     chat: ConversationId,
@@ -67,7 +67,7 @@ pub fn record_started(
     Ok(())
 }
 
-/* a finished turn: the current agent has seen everything so far */
+/* finished turn: current agent has seen everything */
 pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     conn.execute(
         "UPDATE chat_sessions SET last_ordinal =
@@ -82,8 +82,7 @@ pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpErro
     Ok(())
 }
 
-/* a late run: its own session saw up to its prompt, not the turns after it;
-a fresh session of the same agent is another session and stays put */
+/* late run: session saw only through its prompt */
 pub fn record_seen_through(
     conn: &Connection,
     chat: ConversationId,
@@ -109,7 +108,7 @@ pub fn record_seen_through(
     Ok(())
 }
 
-/* other agents that saw the rewound turns start fresh next time */
+/* other agents that saw rewound turns restart fresh */
 pub fn mark_stale(
     conn: &Connection,
     chat: ConversationId,

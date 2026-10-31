@@ -3,7 +3,6 @@ pub const BYTES_PER_TOKEN: usize = 4;
 
 pub const DEFAULT_BUDGET_TOKENS: u64 = 16_000;
 
-/* kept free for the line that says turns were left out */
 /* reserved so the omitted note still fits */
 const OMITTED_NOTE: &str = " Some older turns are left out.";
 
@@ -26,7 +25,7 @@ pub enum Built {
     /* no turns to hand over */
     Nothing,
     Brief(Brief),
-    /* the first and latest messages alone do not fit */
+    /* first and latest messages alone do not fit */
     TooLong,
 }
 
@@ -69,7 +68,7 @@ fn answer_text(turn: &TurnText) -> Option<&str> {
     turn.answer.as_deref().filter(|text| !text.is_empty())
 }
 
-/* first message, latest message, latest answer, extras, older turns newest first, first answer */
+/* fit priority, not chronology; older turns newest first */
 fn pick(turns: &[TurnText], extras: Option<&str>, mut fit: Fit) -> Option<Picked> {
     let last = turns.len() - 1;
     let mut picked = Picked {

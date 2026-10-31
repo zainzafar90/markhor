@@ -77,7 +77,7 @@ pub async fn pr_action(
     Ok(reply(ctx.env(), &chat, &branch, true, created))
 }
 
-/* a closed PR does not count; a new one may follow */
+/* closed PRs ignored; a new one may follow */
 pub async fn open_one(dir: &std::path::Path, branch: &str) -> Result<Option<PrSummary>, OpError> {
     Ok(find_pr(dir, branch)
         .await?

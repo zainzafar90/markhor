@@ -5,10 +5,10 @@ use markhor_contract::git::{DIFF_FILE_CAP, DiffFile};
 use crate::git::diff_parse::{Changed, PatchBudget};
 use crate::git::diff_stream::Section;
 
-/* a listed change with its counts; None counts mean binary */
+/* None counts mean binary */
 pub type Counted = (Changed, Option<(u32, u32)>);
 
-/* patches belong to files by path, never by list position */
+/* patches belong to files by path, never position */
 pub fn tracked_files(
     changes: Vec<Counted>,
     sections: Vec<Section>,

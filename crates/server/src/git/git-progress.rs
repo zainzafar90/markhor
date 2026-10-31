@@ -8,7 +8,7 @@ use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* a lost progress row never stops the git work behind it */
+/* lost progress row never stops the git work */
 async fn note(
     store: &Store,
     id: ConversationId,

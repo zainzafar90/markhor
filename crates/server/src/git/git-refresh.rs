@@ -13,7 +13,7 @@ use crate::git::repo::current_branch;
 use crate::git::status::{ReplyParts, ResolvedRemote, status_reply};
 use crate::op_error::OpError;
 
-/* fetch and the PR lookup run together, then one local read */
+/* fetch and PR lookup concurrent; local read after */
 pub async fn refresh_reply(
     environment_id: EnvironmentId,
     chat: &Chat,
@@ -67,7 +67,7 @@ async fn fetch_state(dir: &Path, remote: Option<&str>) -> FetchState {
     }
 }
 
-/* only GitHub remotes have a PR to ask about */
+/* only GitHub remotes have PRs */
 async fn pr_state(
     dir: &Path,
     remote: Option<&str>,

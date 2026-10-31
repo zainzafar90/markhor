@@ -12,7 +12,7 @@ use crate::op_error::OpError;
 pub const COMPACT_TEXT: &str =
     "Send a normal message first: the new agent needs the earlier conversation as text";
 
-/* the first send after a pick: refuse what cannot be handed over */
+/* refuses what cannot be handed over */
 pub fn admit_first_send(
     conn: &Connection,
     chat: ConversationId,

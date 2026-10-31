@@ -15,7 +15,7 @@ DELETE FROM chat_sessions;
 UPDATE conversations SET pending_switch = NULL;
 ";
 
-/* the agent a chat was created with; switches move it from there */
+/* creation agent; switches move it from there */
 pub fn reset_agent(
     conn: &Connection,
     chat: ConversationId,
@@ -37,7 +37,7 @@ pub fn reset_agent(
     Ok(())
 }
 
-/* one arm for both handoff events; rebuild calls it in journal order */
+/* rebuild calls it in journal order */
 pub fn replay_handoff_event(
     conn: &Connection,
     row: &EventRow,

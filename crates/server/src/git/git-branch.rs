@@ -35,7 +35,7 @@ pub async fn switch_branch(
         return Ok(reply(ctx, id, GitActionKind::Switch, false, name));
     }
 
-    /* the trailing -- keeps a stale ref from becoming a path checkout */
+    /* trailing -- stops stale ref acting as path */
     let args = ["checkout", name.as_str(), "--"];
     let work = git_step(&dir, &args);
 
@@ -134,7 +134,7 @@ fn project_folder(chat: &Chat) -> Result<std::path::PathBuf, OpError> {
     Ok(chat.project.clone())
 }
 
-/* no option-like names, no @{-1} shorthand, git's own rules last */
+/* reject option-like names and @{-1}; git's rules last */
 async fn valid_name(dir: &Path, name: &str) -> Result<String, OpError> {
     let name = name.trim();
     let bad = name.is_empty()

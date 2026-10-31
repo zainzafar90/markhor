@@ -5,7 +5,6 @@ use crate::op_error::OpError;
 
 const LISTED_FILES: usize = 50;
 
-/* the tip commit's body, else the changed files, else the title */
 pub async fn pr_body(dir: &Path, base: &str, branch: &str, title: &str) -> Result<String, OpError> {
     let commit_body = git(dir, &["log", "-1", "--format=%b", branch]).await?;
     let range = format!("{base}...{branch}");

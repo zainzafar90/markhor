@@ -11,12 +11,12 @@ use crate::git::diff_section::{Accumulator, add};
 
 pub use crate::git::diff_section::Section;
 
-/* the parser reads a/ and b/; user settings must not change them */
+/* parser expects a/ and b/; ignore user settings */
 pub const PREFIXES: [&str; 2] = ["--src-prefix=a/", "--dst-prefix=b/"];
 
 pub const EXCLUDE_WORKTREES: &str = ":(exclude).markhor-worktrees";
 
-/* streams the work tree's diff; memory bounded by file cap */
+/* memory is bounded by file cap */
 pub async fn stream_patches(
     dir: &Path,
     base: &str,
@@ -38,7 +38,7 @@ pub async fn stream_patches(
     collect_patches(spawn(Tool::Git, dir, &args)?, max_files).await
 }
 
-/* reads a spawned diff; stops it once max_files are in */
+/* stops git once max_files are in */
 pub async fn collect_patches(
     mut child: Child,
     max_files: usize,
@@ -85,10 +85,10 @@ pub async fn collect_patches(
     Ok(sections)
 }
 
-/* past the patch cap a line's rest is only counted */
+/* past patch cap, a line's rest is counted */
 const LINE_KEEP: usize = DIFF_FILE_PATCH_CAP_BYTES as usize + 1;
 
-/* text past the shared budget is dropped now, not after every file is held */
+/* over-budget text drops now, not after holding all */
 fn within_total(mut section: Section, kept: &mut u64) -> Section {
     let size = section.text.as_ref().map_or(0, |text| text.len() as u64);
 

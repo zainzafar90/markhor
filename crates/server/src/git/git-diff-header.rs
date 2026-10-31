@@ -1,4 +1,4 @@
-/* the new-side path of a `diff --git` header; None when it cannot be told */
+/* None when the new path cannot be told */
 pub fn header_path(rest: &str, rename_to: Option<&str>) -> Option<String> {
     if let Some(path) = rename_to {
         return Some(unquote(path));
@@ -18,7 +18,7 @@ fn new_side(rest: &str) -> Option<&str> {
         return rest.get(at + 1..);
     }
 
-    /* with no rename both sides carry one name, split at the middle */
+    /* no rename: both sides one name; split middle */
     let space = rest.len().checked_sub(1)? / 2;
     let old = rest.get(2..space)?;
     let new = rest.get(space + 3..)?;
@@ -26,7 +26,6 @@ fn new_side(rest: &str) -> Option<&str> {
     (rest.as_bytes().get(space) == Some(&b' ') && old == new).then(|| &rest[space + 1..])
 }
 
-/* index of the closing quote of a leading quoted token */
 fn quoted_end(text: &str) -> Option<usize> {
     let mut escaped = false;
 
@@ -42,7 +41,7 @@ fn quoted_end(text: &str) -> Option<usize> {
     None
 }
 
-/* git's C-style quoting of names with control or quote characters */
+/* git C-style quoting: control and quote characters */
 pub fn unquote(token: &str) -> String {
     let Some(inner) = token
         .strip_prefix('"')
@@ -71,7 +70,6 @@ pub fn unquote(token: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-/* the byte after a backslash, and how many bytes it took */
 fn escape(rest: &[u8]) -> (u8, usize) {
     match rest.first() {
         Some(b'a') => (7, 1),

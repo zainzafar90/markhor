@@ -24,7 +24,7 @@ const PENDING: &[&str] = &[
     "REQUESTED",
 ];
 
-/* None only when gh says the branch has no PR; any other failure is an error */
+/* None only for gh's no-PR; others error */
 pub async fn find_pr(dir: &Path, branch: &str) -> Result<Option<PrSummary>, OpError> {
     read_pr_text(dir, branch, None)
         .await?
@@ -72,7 +72,7 @@ fn state_of(value: &Value) -> PrState {
     }
 }
 
-/* failing beats pending beats passing; empty is no checks */
+/* failing beats pending beats passing; empty means none */
 pub fn summarize_checks(rollup: &Value) -> ChecksSummary {
     let Some(items) = rollup.as_array().filter(|items| !items.is_empty()) else {
         return ChecksSummary::NoChecks;
@@ -95,7 +95,7 @@ pub fn summarize_checks(rollup: &Value) -> ChecksSummary {
         return ChecksSummary::Failing;
     }
 
-    /* a finished run has a conclusion, so its COMPLETED status is not pending */
+    /* finished run has a conclusion; COMPLETED isn't pending */
     let unfinished = verdicts
         .iter()
         .any(|each| each.iter().any(|word| PENDING.contains(&word.as_str())));

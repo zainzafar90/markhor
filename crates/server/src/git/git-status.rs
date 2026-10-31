@@ -33,7 +33,7 @@ pub async fn read_status(dir: &Path) -> Result<StatusFacts, OpError> {
     Ok(parse_status(&output.stdout))
 }
 
-/* a push remote the caller already resolved for this branch */
+/* caller-resolved push remote for this branch */
 pub struct ResolvedRemote {
     pub branch: Option<String>,
     pub remote: Option<String>,
@@ -46,7 +46,7 @@ pub struct ReplyParts {
     pub resolved: Option<ResolvedRemote>,
 }
 
-/* the bar's data; PR fields come from the caller */
+/* PR fields come from the caller */
 pub async fn status_reply(
     environment_id: EnvironmentId,
     chat: &Chat,
@@ -101,7 +101,7 @@ fn base_of(chat: &Chat, facts: &StatusFacts, default: Option<&str>) -> String {
         .unwrap_or_else(|| "HEAD".to_owned())
 }
 
-/* ahead of upstream, else past the base; null when git cannot tell */
+/* upstream-ahead, else past base; null if unknown */
 async fn unpushed_count(dir: &Path, facts: &StatusFacts, base: &str) -> Option<u32> {
     if facts.no_commits {
         return Some(0);

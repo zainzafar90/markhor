@@ -10,8 +10,7 @@ use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::store::open::EnvironmentMeta;
 
-/* a retired session is replaced by a fresh one that gets the chat as a brief,
-exactly as picking the same agent fresh does; apply_switched clears the flag */
+/* retired session replaced by fresh one with brief */
 pub fn restart_if_retired(
     conn: &Connection,
     meta: EnvironmentMeta,

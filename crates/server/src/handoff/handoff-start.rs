@@ -6,7 +6,7 @@ use crate::handoff::sessions::{record_seen, record_seen_through, record_started}
 use crate::handoff::state::read_agent;
 use crate::op_error::OpError;
 
-/* the agent reported its session: it is the chat's, but holds nothing yet */
+/* reported session is chat's but holds nothing */
 pub fn on_run_started(
     conn: &Connection,
     chat: ConversationId,
@@ -17,7 +17,6 @@ pub fn on_run_started(
     record_started(conn, chat, session)
 }
 
-/* an unspent cut left the old agent's session holding rewound turns */
 /* an unspent cut leaves the old session unusable */
 fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     conn.execute(
@@ -35,7 +34,7 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     Ok(())
 }
 
-/* the agent answered, so it received the prompt and any brief with it */
+/* answer means prompt and brief were received */
 pub fn run_delivered(
     conn: &Connection,
     chat: ConversationId,
@@ -51,7 +50,6 @@ pub fn run_delivered(
     )?)
 }
 
-/* where a run was sent, from its dispatch record */
 struct Dispatched {
     key: AgentKey,
     sessions: Vec<String>,
@@ -115,8 +113,7 @@ fn ordinal_of(
         .optional()?)
 }
 
-/* a delivered run: its own agent has seen its turns up to its prompt; the chat's pick is
-spent only by the run that carried that pick, which is newer than the pick's divider */
+/* pick spent only by the run carrying it */
 pub fn on_run_settled(
     conn: &Connection,
     chat: ConversationId,

@@ -1,6 +1,6 @@
 use tokio::io::AsyncBufReadExt;
 
-/* the first `keep` bytes of a line, and how many more it had; None at the end */
+/* keeps first `keep` bytes; None at the end */
 pub async fn read_capped<R: AsyncBufReadExt + Unpin>(
     reader: &mut R,
     line: &mut Vec<u8>,

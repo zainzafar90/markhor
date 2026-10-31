@@ -30,7 +30,7 @@ pub enum Ended {
     TimedOut,
 }
 
-/* kills the whole group on drop, so a cancelled request stops git */
+/* drop kills the group so cancels stop git */
 struct Running {
     child: Child,
     reaped: bool,
@@ -44,7 +44,7 @@ impl Drop for Running {
     }
 }
 
-/* streams stdout lines to the sink; stops git at a cap or the deadline */
+/* stops git at a cap or the deadline */
 pub async fn run_lines(
     tool: Tool,
     dir: &Path,
@@ -99,7 +99,7 @@ pub async fn run_child(
     }
 }
 
-/* after a kill, stderr is not awaited: a missed grandchild could hold it */
+/* after kill skip stderr; grandchild may hold it */
 async fn both_streams(
     stdout: impl AsyncRead + Unpin,
     stderr: impl AsyncRead + Unpin,

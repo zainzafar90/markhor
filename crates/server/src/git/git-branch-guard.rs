@@ -19,7 +19,7 @@ pub fn require_confirmed(confirmed: bool, question: String) -> Result<(), OpErro
     Err(OpError::rejected(ErrorCode::ConfirmRequired, question))
 }
 
-/* the branch a commit or push lands on; asks before the default one */
+/* asks before landing on the default branch */
 pub async fn settle_branch(
     ctx: GitCtx<'_>,
     chat: &Chat,

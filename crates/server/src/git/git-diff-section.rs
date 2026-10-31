@@ -98,7 +98,7 @@ impl Accumulator {
         }
     }
 
-    /* a line past the cap: only its length is kept */
+    /* over the cap, only length is kept */
     pub fn skipped(&mut self, extra: u64) {
         if extra == 0 || !self.in_hunks {
             return;
@@ -160,7 +160,7 @@ impl Accumulator {
     }
 }
 
-/* only the record's newline goes; a name may end in a space */
+/* strip only newline; names may end in spaces */
 fn record_text(line: &[u8]) -> String {
     let body = line.strip_suffix(b"\n").unwrap_or(line);
 

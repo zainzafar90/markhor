@@ -62,7 +62,7 @@ pub fn classify(verb: &str, text: &str, hook_ran: bool) -> Failure {
     Failure::Other
 }
 
-/* the last lines of stdout then stderr, credentials out */
+/* redacts credentials from the tail */
 pub fn tail(stdout: &str, stderr: &str) -> String {
     let stdout = redact(stdout);
     let stderr = redact(stderr);
@@ -76,7 +76,7 @@ pub fn tail(stdout: &str, stderr: &str) -> String {
         .join("\n")
 }
 
-/* fixed sentences; raw output only ever goes in detail */
+/* fixed sentences; raw output only goes in detail */
 pub fn refusal(tool: &str, verb: &str, failure: Failure, detail: String) -> OpError {
     let error = match failure {
         Failure::Auth => OpError::rejected(

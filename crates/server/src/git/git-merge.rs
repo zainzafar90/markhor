@@ -23,7 +23,7 @@ use crate::pull_request::write_stop::require_head;
 use crate::store::handle::Store;
 use crate::worktree::row::{change_state, find_worktree};
 
-/* read-only: the menu's methods and default, no folder lock */
+/* read-only: menu methods and default, no folder lock */
 pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMergeOptions, OpError> {
     let dir = load_chat(store, id).await?.folder();
 
@@ -34,7 +34,7 @@ pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMerge
     options_for(store, &dir, &repo).await
 }
 
-/* the host merges, with a method the repo allows right now */
+/* uses a method the repo allows right now */
 pub async fn merge_action(
     ctx: GitCtx<'_>,
     id: ConversationId,
@@ -115,7 +115,7 @@ pub async fn merge_action(
     Ok(reply(ctx, &chat, &branch, true, &pr))
 }
 
-/* the merge happened; a lost preference must not undo that */
+/* merge happened; lost preference must not undo it */
 async fn remember_method(ctx: GitCtx<'_>, repo: &str, method: MergeMethod) {
     if let Err(error) = remember(ctx.store, repo, method).await {
         tracing::warn!(%repo, %error, "could not remember the merge method");

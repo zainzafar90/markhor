@@ -12,7 +12,7 @@ pub fn divider_id(scope: &RunScope) -> BlockId {
     BlockId(format!("handoff:{}", scope.command_id))
 }
 
-/* the brief text rides in a blob so the divider stays small */
+/* brief rides in a blob; divider stays small */
 pub fn store_brief(conn: &Connection, chat: ConversationId, text: &str) -> Result<BlobId, OpError> {
     let blob_id = BlobId(uuid::Uuid::now_v7().to_string());
 
@@ -24,7 +24,7 @@ pub fn store_brief(conn: &Connection, chat: ConversationId, text: &str) -> Resul
     Ok(blob_id)
 }
 
-/* the live write and the rebuild both end here */
+/* live write and rebuild share this */
 pub fn write_divider(
     conn: &Connection,
     owner: &DividerOwner,
@@ -60,7 +60,7 @@ impl DividerOwner {
     }
 }
 
-/* a failed first attempt must not write a second divider */
+/* failed first attempt must not write second divider */
 fn remember_divider(
     conn: &Connection,
     chat: ConversationId,

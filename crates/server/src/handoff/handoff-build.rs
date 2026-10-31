@@ -15,7 +15,6 @@ use crate::op_error::OpError;
 use crate::share::redact::redact_text;
 use crate::todo::read::read_todos;
 
-/* what the chat's first turn on the new agent is sent first */
 pub struct Prepared {
     pub agent: ChatAgent,
     pub pending: StoredPending,

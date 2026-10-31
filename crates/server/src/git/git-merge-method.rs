@@ -18,7 +18,6 @@ const ORDER: [(MergeMethod, &str); 3] = [
 ];
 const FIELDS: &str = "nameWithOwner,mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed";
 
-/* the repo's identity and what it allows at this moment */
 pub struct RepoMethods {
     pub repo: String,
     pub allowed: Vec<MergeMethod>,
@@ -72,7 +71,7 @@ pub fn parse_repo(text: &str) -> Result<RepoMethods, OpError> {
     })
 }
 
-/* the last used method if still allowed, else squash, else the first */
+/* last used if allowed, else squash, else first */
 pub fn default_method(allowed: &[MergeMethod], last: Option<MergeMethod>) -> Option<MergeMethod> {
     let remembered = last.filter(|method| allowed.contains(method));
 
@@ -85,7 +84,7 @@ pub fn default_method(allowed: &[MergeMethod], last: Option<MergeMethod>) -> Opt
         .or_else(|| allowed.first().copied())
 }
 
-/* a named method must be allowed now; none means the default */
+/* named method must be allowed; none means default */
 pub fn choose(
     allowed: &[MergeMethod],
     asked: Option<MergeMethod>,

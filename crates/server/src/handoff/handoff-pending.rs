@@ -4,14 +4,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::op_error::OpError;
 
-/* the pick plus the divider a failed first attempt already wrote */
+/* pick plus divider a failed attempt already wrote */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoredPending {
     #[serde(flatten)]
     pub switch: PendingSwitch,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub divider: Option<String>,
-    /* set by hand since the pick; caps what a later pick restores */
+    /* hand-set since the pick; caps later restores */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_mode: Option<PermissionMode>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -28,7 +28,7 @@ impl StoredPending {
         }
     }
 
-    /* the controls the last turn ran with, under what the person lowered since */
+    /* last turn's controls, under what person lowered since */
     pub fn baseline_controls(&self) -> ControlSet {
         let mut controls = self.switch.from_controls.clone();
 

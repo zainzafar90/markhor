@@ -41,7 +41,7 @@ pub fn parse_name_status(text: &str) -> Vec<Changed> {
     changed
 }
 
-/* `git diff --numstat -z`, by new path; None counts mean binary */
+/* by new path; None counts mean binary */
 pub fn parse_numstat(text: &str) -> HashMap<String, Option<(u32, u32)>> {
     let mut parts = text.split('\0');
     let mut counts = HashMap::new();
@@ -81,7 +81,7 @@ impl PatchBudget {
             return DiffPatch::Binary;
         }
 
-        /* decoding invalid bytes can grow the text past what git printed */
+        /* invalid-byte decoding can outgrow git's printed size */
         let size = text
             .as_ref()
             .map_or(bytes, |text| bytes.max(text.len() as u64));

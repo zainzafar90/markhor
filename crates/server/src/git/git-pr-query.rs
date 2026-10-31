@@ -9,7 +9,7 @@ use crate::op_error::OpError;
 
 const FIELDS: &str = "number,url,state,isDraft,statusCheckRollup,headRefName,headRefOid";
 
-/* repo: a merge names it; the status read leaves it to gh */
+/* merges name repo; status leaves it to gh */
 pub async fn read_pr_text(
     dir: &Path,
     branch: &str,

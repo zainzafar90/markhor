@@ -7,7 +7,7 @@ use crate::op_error::OpError;
 
 type Row = (String, String, Option<String>);
 
-/* run before the new values are saved, so the pick's own echo changes nothing */
+/* run before save so pick's echo changes nothing */
 pub fn note_chosen(
     conn: &Connection,
     chat: ConversationId,

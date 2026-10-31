@@ -3,10 +3,10 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 use crate::git::redact::redact;
 
 pub const STDERR_KEPT: usize = 4096;
-/* read past the kept cap so a credential there is redacted first */
+/* read past kept cap so credentials redact first */
 const STDERR_SCANNED: usize = STDERR_KEPT * 2;
 
-/* redacts, then keeps the first bytes; reads on so git never blocks */
+/* reads on so git never blocks */
 pub async fn drain(mut stderr: impl AsyncRead + Unpin) -> String {
     let mut kept = Vec::new();
     let mut buffer = [0u8; 1024];

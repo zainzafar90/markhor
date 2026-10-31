@@ -6,7 +6,7 @@ use markhor_contract::reply::ErrorCode;
 use crate::git::pr_target::find_target;
 use crate::op_error::OpError;
 
-/* the merge was sent; what the host did with it is not known */
+/* merge was sent; host's outcome is unknown */
 fn unconfirmed() -> OpError {
     OpError::rejected(
         ErrorCode::GhTimeout,
@@ -14,7 +14,7 @@ fn unconfirmed() -> OpError {
     )
 }
 
-/* auto-merge and merge queues leave the PR open; a failed read is not "queued" */
+/* auto-merge/queues leave PR open; failed read isn't queued */
 pub async fn host_merged(dir: &Path, branch: &str, repo: &str) -> Result<bool, OpError> {
     match find_target(dir, branch, repo).await {
         Ok(Some(target)) => Ok(target.summary.state == Some(PrState::Merged)),

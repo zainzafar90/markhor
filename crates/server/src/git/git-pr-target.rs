@@ -15,7 +15,7 @@ pub struct PrTarget {
     pub head: String,
 }
 
-/* the answer must come from the repo asked, never gh's default */
+/* answer from the repo asked, never gh's default */
 pub async fn find_target(
     dir: &Path,
     branch: &str,

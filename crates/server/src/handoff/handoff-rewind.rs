@@ -17,11 +17,10 @@ pub struct TurnAgent {
     pub model: String,
 }
 
-/* where the chat's agent goes when turns are rewound */
 #[derive(Debug, Clone)]
 pub enum Back {
     Stay,
-    /* unseen: that session never saw the rewound turns, so it needs no cut */
+    /* unseen: session never saw rewound turns */
     To {
         switched: Box<AgentSwitched>,
         unseen: bool,
@@ -29,7 +28,7 @@ pub enum Back {
     Blocked(String),
 }
 
-/* harness, acp agent, account, then the receipt's harness and model */
+/* harness, acp agent, account, receipt harness, model */
 type DispatchRow = (
     Option<String>,
     Option<String>,
@@ -38,7 +37,7 @@ type DispatchRow = (
     String,
 );
 
-/* older runs have no recorded agent; their receipt has the harness */
+/* older runs record no agent; receipt has harness */
 pub fn agent_of_run(
     conn: &Connection,
     run: RunId,
@@ -111,7 +110,7 @@ fn switched_to(current: &ChatAgent, turn: TurnAgent, session: SwitchSession, uns
     }
 }
 
-/* the last kept turn decides the agent; none kept: it stays */
+/* last kept turn decides agent; none keeps it */
 pub fn back_to(
     conn: &Connection,
     chat: ConversationId,
@@ -148,7 +147,7 @@ pub fn back_to(
     })
 }
 
-/* turns after this one that ran on the agent; two tell "the only one" */
+/* run's first live divider, capped at from_ordinal */
 pub fn divider_floor(
     conn: &Connection,
     chat: ConversationId,

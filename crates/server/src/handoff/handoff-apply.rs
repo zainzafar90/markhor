@@ -5,7 +5,7 @@ use rusqlite::{Connection, params};
 use crate::handoff::pending::{StoredPending, encode};
 use crate::op_error::OpError;
 
-/* the one write; a pick, a rewind, an undo and rebuild all end here */
+/* one write shared by pick, rewind, undo, rebuild */
 pub fn apply_switched(
     conn: &Connection,
     chat: ConversationId,

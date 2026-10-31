@@ -58,7 +58,7 @@ pub fn read_agent(conn: &Connection, chat: ConversationId) -> Result<ChatAgent, 
     })
 }
 
-/* a run, a reported session or a fork gives the chat turns to hand over */
+/* run, session report or fork means turns exist */
 pub fn has_history(conn: &Connection, chat: ConversationId) -> Result<bool, OpError> {
     let found = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
@@ -85,7 +85,6 @@ impl ChatAgent {
         }
     }
 
-    /* the agent and controls the last turn ran with */
     pub fn baseline(&self) -> (AgentRef, ControlSet) {
         match &self.pending {
             Some(pending) => (pending.switch.from.clone(), pending.baseline_controls()),
@@ -93,7 +92,7 @@ impl ChatAgent {
         }
     }
 
-    /* applying it again puts the chat back exactly here */
+    /* applying it again restores the chat exactly here */
     pub fn snapshot(&self) -> AgentSwitched {
         AgentSwitched {
             agent: self.agent_ref(),
