@@ -78,8 +78,11 @@ export function isOnScreen(anchor: Rect, viewport: Size, clip: Rect | null = nul
   return inViewport && (clip === null || overlaps(anchor, clip));
 }
 
+/* the visual viewport shrinks for the phone keyboard */
 export function viewportSize(): Size {
-  return { width: window.innerWidth, height: window.innerHeight };
+  const visual = window.visualViewport;
+
+  return { width: window.innerWidth, height: visual?.height ?? window.innerHeight };
 }
 
 /* measures, then writes once: no layout thrash */
