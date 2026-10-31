@@ -35,17 +35,6 @@
   padding: 0 4px;
 }
 
-.composer-steer-mode {
-  display: contents;
-}
-
-/* phones show both buttons; no Mod+Enter there */
-@container (max-width: 520px) {
-  .composer-steer-mode {
-    display: none;
-  }
-}
-
 @media (max-width: 640px) {
   .composer-bar .button,
   .composer-attach {

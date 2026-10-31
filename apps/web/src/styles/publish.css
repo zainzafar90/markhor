@@ -17,23 +17,6 @@
   color: var(--tone-red);
 }
 
-.changed-files {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  font-size: var(--text-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.changed-files:hover {
-  background: var(--bg-hover);
-}
-
 .publish-error {
   margin: 0;
   padding: var(--space-2);
