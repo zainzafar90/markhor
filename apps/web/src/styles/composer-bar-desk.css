@@ -8,7 +8,7 @@
   }
 }
 
-.composer-bar-desk :is(.control-trigger, .model-trigger, .composer-quiet) {
+.composer-bar-desk :is(.control-trigger, .composer-quiet) {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -25,14 +25,12 @@
   cursor: pointer;
 }
 
-.composer-bar-desk
-  :is(.control-trigger, .model-trigger, .composer-quiet):is(:hover, [aria-expanded="true"]) {
+.composer-bar-desk :is(.control-trigger, .composer-quiet):is(:hover, [aria-expanded="true"]) {
   background: var(--bg-hover);
   color: var(--text);
 }
 
-.composer-bar-desk :is(.control-trigger, .composer-quiet):focus-visible,
-.composer-bar-desk .model-trigger:focus-visible {
+.composer-bar-desk :is(.control-trigger, .composer-quiet):focus-visible {
   outline: var(--hairline) solid var(--focus);
   outline-offset: 1px;
 }
@@ -45,18 +43,10 @@
   padding: 0;
 }
 
-.composer-bar-desk .model-trigger .harness-mark {
-  display: none;
-}
-
 .composer-bar-desk .composer-quiet {
   width: var(--bar-chip-height);
   justify-content: center;
   padding: 0;
-}
-
-.composer-bar-desk .model-trigger > svg {
-  display: none;
 }
 
 .composer-bar-model {

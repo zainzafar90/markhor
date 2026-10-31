@@ -55,7 +55,6 @@ export function ComposerBar(props: {
         controls={props.controls}
         lastRun={lastRun}
         desk
-        effortInMenu={!desktop}
         agent={
           <HandoffAgentMenu
             current={{

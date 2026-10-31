@@ -1,17 +1,21 @@
 import { useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
+import { useEffortItems } from "../controls/use-effort-items.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
 import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
-import { HarnessMark } from "../harness/harness-mark.tsx";
-import { Menu, type MenuItem } from "../ui/menu.tsx";
-import { chipLabel, DEFAULT_MODEL, listNote, modelChoices } from "./model-choices.ts";
-import { ModelCustomInput } from "./model-custom-input.tsx";
+import { chipLabel, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
+import { effortOnTrigger, effortSegments } from "./picker/model-picker-effort.ts";
+import type { FootAction } from "./picker/model-picker-foot.tsx";
+import { pickerNotes } from "./picker/model-picker-notes.ts";
+import { ModelPickerPopover } from "./picker/model-picker-popover.tsx";
+import { rowsFromItems } from "./picker/model-picker-sections.ts";
 import { useModelFavourites } from "./use-model-favourites.ts";
 import type { ChatModel } from "./use-chat-model.ts";
+import type { ChatSetting } from "./use-chat-setting.ts";
 import { useModelList } from "./use-model-list.ts";
 import "../styles/model-picker.css";
 
@@ -29,60 +33,47 @@ function triggerTitle(label: string, lastRun: string | null): string {
 export function ModelPicker(props: {
   harness: Harness;
   chat: ChatModel;
+  effort: ChatSetting;
   lastRun: string | null;
   /* desktop: the agent trigger is folded into this chip */
   onSwitchAgent?(): void;
-  /* rows after the models, such as effort on a phone */
-  extraItems?: readonly MenuItem[];
 }): ReactElement {
-  const { chat } = props;
+  const { chat, harness } = props;
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   /* the desktop chip names its model, so it needs the list */
   const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
-  const [custom, setCustom] = useState(false);
-  const { list, refresh } = useModelList(props.harness, wanted);
+  const { list, refresh } = useModelList(harness, wanted);
   const choices = modelChoices(list, chat.shown);
   const label = chipLabel(list, choices, chat.shown);
-  const note = listNote(list);
-  const saving = chat.change.kind === "saving";
   const favourites = useModelFavourites(wanted);
   const compare = useFanOutContext();
+  const effortItems = useEffortItems(harness, chat.shown, props.effort, wanted);
+  const levels = effortSegments(effortItems);
+  const effortText = effortOnTrigger(effortItems, props.effort.shown);
+  const saving = chat.change.kind === "saving" || props.effort.change.kind === "saving";
 
-  const items: MenuItem[] = modelMenuItems({
-    harness: props.harness,
-    choices,
-    shown: chat.shown,
-    favourites: favourites.list,
-    choose: chat.choose,
-    star: (model, favourite) => favourites.set(props.harness, model, favourite),
-  }).map((item) => ({
-    ...item,
-    run: () => {
-      item.run();
-      trigger.current?.focus();
-    },
-  }));
-
-  for (const problem of [note, favourites.problem]) {
-    if (problem !== null) {
-      items.push({ id: `note:${problem}`, label: problem, disabled: true, run: () => undefined });
-    }
-  }
-
-  items.push({ id: "custom", label: "Custom model id…", run: () => setCustom(true) });
+  const items = compareMenuItems(
+    modelMenuItems({
+      harness,
+      choices,
+      shown: chat.shown,
+      favourites: favourites.list,
+      choose: chat.choose,
+      star: (model, favourite) => favourites.set(harness, model, favourite),
+    }),
+    harness,
+    compare,
+  );
+  const compareItem = items.find((item) => item.id === "compare");
+  const actions: FootAction[] = [];
 
   if (props.onSwitchAgent) {
-    items.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
+    actions.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
   }
 
-  items.push(...(props.extraItems ?? []));
-
-  const menuItems = compareMenuItems(items, props.harness, compare);
-
-  function closeCustom(): void {
-    setCustom(false);
-    requestAnimationFrame(() => trigger.current?.focus());
+  if (compareItem) {
+    actions.push({ ...compareItem, checked: compareItem.checked === true });
   }
 
   return (
@@ -91,11 +82,11 @@ export function ModelPicker(props: {
         ref={trigger}
         id={PICKER_ID}
         type="button"
-        className="model-trigger"
-        aria-haspopup="menu"
+        className="model-picker-trigger"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-busy={saving || undefined}
-        aria-label={`${HARNESS_LABEL[props.harness]} model: ${label}. Change model`}
+        aria-label={`${HARNESS_LABEL[harness]} model: ${label}${effortText ? `, ${effortText}` : ""}. Change model`}
         title={triggerTitle(label, props.lastRun)}
         onPointerEnter={() => setWanted(true)}
         onFocus={() => setWanted(true)}
@@ -103,20 +94,34 @@ export function ModelPicker(props: {
           setWanted(true);
           refresh();
           favourites.refresh();
-          setCustom(false);
           setOpen(true);
         }}
       >
-        <HarnessMark harness={props.harness} />
-        <span className="model-trigger-label">{label}</span>
-        <CaretIcon size={11} />
+        <span className="model-picker-name">{label}</span>
+        {effortText && <span className="model-picker-effort">{effortText}</span>}
+        <CaretIcon size={10} />
       </button>
       {open && (
-        <Menu
-          label={`${HARNESS_LABEL[props.harness]} model`}
-          items={menuItems}
+        <ModelPickerPopover
+          label={`${HARNESS_LABEL[harness]} model`}
           anchor={trigger}
-          align="end"
+          agent={HARNESS_LABEL[harness]}
+          rows={rowsFromItems(items)}
+          loading={list.kind === "loading"}
+          notes={pickerNotes(list, favourites.problem)}
+          effort={
+            levels && {
+              options: levels,
+              value: props.effort.shown,
+              onChange: props.effort.choose,
+            }
+          }
+          actions={actions}
+          onRetry={() => {
+            refresh();
+            favourites.refresh();
+          }}
+          onUseId={chat.choose}
           onClose={(refocus) => {
             setOpen(false);
 
@@ -124,18 +129,6 @@ export function ModelPicker(props: {
               trigger.current?.focus();
             }
           }}
-        />
-      )}
-      {custom && (
-        <ModelCustomInput
-          initial={chat.shown === DEFAULT_MODEL ? "" : chat.shown}
-          anchor={trigger}
-          onSave={(model) => {
-            chat.choose(model);
-            closeCustom();
-          }}
-          onCancel={closeCustom}
-          onDismiss={() => setCustom(false)}
         />
       )}
     </>

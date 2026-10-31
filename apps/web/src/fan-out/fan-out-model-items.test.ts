@@ -21,7 +21,7 @@ function rig(on: boolean, available = true) {
   const items: MenuItem[] = [
     { id: "model:default", label: "Default", run: () => calls.push("choose default") },
     { id: "model:opus", label: "Opus", run: () => calls.push("choose opus") },
-    { id: "custom", label: "Custom model id…", run: () => calls.push("custom") },
+    { id: "switch-agent", label: "Switch agent…", run: () => calls.push("switch") },
   ];
 
   return { calls, added, items: compareMenuItems(items, "claude", compare) };
@@ -81,9 +81,9 @@ test("the Compare row is a checkbox that shows whether compare is on", () => {
 test("rows that are not models keep their own action", () => {
   const { calls, items } = rig(true);
 
-  byId(items, "custom").run();
+  byId(items, "switch-agent").run();
 
-  assert.deepEqual(calls, ["custom"]);
+  assert.deepEqual(calls, ["switch"]);
 });
 
 test("once the chat has messages the menu offers no Compare, so history is never split", () => {
