@@ -27,6 +27,18 @@ pub fn latest_start(dir: &Path) -> RunId {
     RunId(text.parse().unwrap())
 }
 
+pub fn user_block_of(dir: &Path, run: RunId) -> String {
+    database(dir)
+        .query_row(
+            "SELECT b.block_id FROM blocks b
+             JOIN command_states q ON q.command_id = b.command_id
+             WHERE q.run_id = ?1 AND b.kind = 'user_text'",
+            [run.to_string()],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
 pub fn rows(dir: &Path) -> Vec<Row> {
     let conn = database(dir);
     let mut statement = conn

@@ -17,9 +17,7 @@ use markhor_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use markhor_contract::write::{ArchiveConversation, ArchiveReply, CreateConversation};
 
 use super::{FixtureCheck, assert_round_trip};
-use markhor_contract::checkpoint::{
-    RestoreDone, RestorePreview, RestorePreviewRequest, RestoreRequest,
-};
+use markhor_contract::checkpoint::{RestoreDone, RestoreRequest};
 
 pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     (
@@ -68,14 +66,6 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("script-run-start", assert_round_trip::<StartScriptRun>),
     ("reply-script-run", assert_round_trip::<ScriptRunReply>),
     ("script-run-list", assert_round_trip::<ScriptRunList>),
-    (
-        "checkpoint-restore-preview-request",
-        assert_round_trip::<RestorePreviewRequest>,
-    ),
-    (
-        "reply-checkpoint-restore-preview",
-        assert_round_trip::<RestorePreview>,
-    ),
     (
         "checkpoint-restore-request",
         assert_round_trip::<RestoreRequest>,

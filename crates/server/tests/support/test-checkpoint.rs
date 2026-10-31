@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use markhor_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use markhor_contract::adapter::TurnEndStatus;
-use markhor_contract::checkpoint::RestorePreview;
+use markhor_contract::checkpoint::RestoreFile;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::{ConversationId, ProjectId, RunId};
 use serde_json::json;
@@ -87,10 +87,31 @@ pub async fn turn_ending(
     run
 }
 
+/* the rewind preview's file list, shaped as a reply of its own */
 pub async fn preview(rig: &Rig, run: RunId) -> HttpReply {
-    let path = format!("/v1/conversations/{}/restore-preview", rig.chat);
+    let block = user_block_of(&rig.server.data_dir, run);
+    let path = format!("/v1/conversations/{}/rewind-preview", rig.chat);
+    let seen = rig.client.post(&path, &json!({ "block_id": block })).await;
 
-    rig.client.post(&path, &json!({ "run_id": run })).await
+    assert_eq!(seen.status, 200, "{}", seen.body);
+
+    let value = seen.value();
+    let files = &value["files"];
+
+    if files["state"] != "available" {
+        return HttpReply {
+            status: 409,
+            body: files["reason"].to_string(),
+            ..seen
+        };
+    }
+
+    let body = json!({ "files": files["files"], "skipped": files["skipped"] });
+
+    HttpReply {
+        body: body.to_string(),
+        ..seen
+    }
 }
 
 pub async fn restore(rig: &Rig, run: RunId, request: uuid::Uuid, paths: &[&str]) -> HttpReply {
@@ -137,10 +158,9 @@ pub fn read(repo: &Path, path: &str) -> String {
 }
 
 pub fn files(reply: &HttpReply) -> Vec<(String, String, String)> {
-    let preview: RestorePreview = reply.json();
+    let files: Vec<RestoreFile> = serde_json::from_value(reply.value()["files"].clone()).unwrap();
 
-    preview
-        .files
+    files
         .iter()
         .map(|file| {
             let state = serde_json::to_value(file).unwrap();

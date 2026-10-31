@@ -6,9 +6,7 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::post;
-use markhor_contract::checkpoint::{
-    RestoreDone, RestorePreview, RestorePreviewRequest, RestoreRequest,
-};
+use markhor_contract::checkpoint::{RestoreDone, RestoreRequest};
 use markhor_contract::ids::ConversationId;
 use serde::Deserialize;
 
@@ -19,31 +17,6 @@ use crate::server_app::App;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct UndoBody {}
-
-/* dry run: the files a rewind would change, nothing written */
-pub async fn post_restore_preview(
-    State(app): State<Arc<App>>,
-    Path(conversation_id): Path<String>,
-    body: Result<Json<RestorePreviewRequest>, JsonRejection>,
-) -> Reply<RestorePreview> {
-    let env = app.environment_id();
-    let chat = ConversationId(parse_id(env, &conversation_id)?);
-    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let (files, skipped) = app
-        .checkpoints
-        .preview(chat, body.run_id)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
-
-    Ok((
-        StatusCode::OK,
-        Json(RestorePreview {
-            environment_id: env,
-            files,
-            skipped,
-        }),
-    ))
-}
 
 pub async fn post_restore(
     State(app): State<Arc<App>>,
@@ -110,10 +83,6 @@ pub async fn post_restore_undo(
 
 pub fn checkpoint_router() -> Router<Arc<App>> {
     Router::new()
-        .route(
-            "/conversations/{id}/restore-preview",
-            post(post_restore_preview),
-        )
         .route("/conversations/{id}/restore", post(post_restore))
         .route(
             "/conversations/{id}/restore/{restore_id}/undo",

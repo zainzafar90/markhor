@@ -57,19 +57,7 @@ export type RestoreFile = {
 
 export type RestoreSelection = Pick<RestoreFile, "path" | "identity">;
 
-export type RestorePreview = {
-  environment_id: string;
-  files: RestoreFile[];
-  skipped: string[];
-};
-
 export type RestoreDone = { environment_id: string; restore_id: string; restored: number };
-
-export function readRestorePreviewRequest(value: unknown): { run_id: string } {
-  const request = readExact(value, "restore_preview_request", ["run_id"]);
-
-  return { run_id: readUuid(request, "run_id") };
-}
 
 export function readRestoreRequest(value: unknown): {
   request_id: string;
@@ -104,16 +92,6 @@ export function readRestoreSelections(items: unknown[], path: string): RestoreSe
 
     return { path: file.str("path"), identity: file.str("identity") };
   });
-}
-
-export function readRestorePreview(value: unknown): RestorePreview {
-  const reply = readExact(value, "restore_preview", ["environment_id", "files", "skipped"]);
-
-  return {
-    environment_id: readUuid(reply, "environment_id"),
-    files: readRestoreFiles(reply.list("files"), "restore_preview.files"),
-    skipped: readPaths(reply.list("skipped"), "restore_preview.skipped"),
-  };
 }
 
 export function readRestoreDone(value: unknown): RestoreDone {

@@ -69,13 +69,6 @@ pub struct CheckpointFacts {
     pub standin: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct RestorePreviewRequest {
-    /* files go back to the start of this turn */
-    pub run_id: RunId,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RestoreAction {
@@ -106,14 +99,6 @@ pub struct RestoreFile {
 pub struct RestoreSelection {
     pub path: String,
     pub identity: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct RestorePreview {
-    pub environment_id: EnvironmentId,
-    pub files: Vec<RestoreFile>,
-    /* paths saving skipped; restore cannot bring them back */
-    pub skipped: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
