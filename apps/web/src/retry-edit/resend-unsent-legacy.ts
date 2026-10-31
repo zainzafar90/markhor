@@ -10,7 +10,7 @@ import {
 export const LEGACY_ID = "legacy";
 export const LEGACY_PREFIX = UNSENT_PREFIX;
 
-/* an edit saved by an earlier version: kept, moved to its own record */
+/* legacy edits are kept, moved to own record */
 export function upgradeLegacy(
   held: { storage: StorageLike; memory: Map<string, string>; seen: Map<string, UnsentRecord> },
   chat: string,

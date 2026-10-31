@@ -22,7 +22,7 @@ function format(bytes: Uint8Array): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-/* same digest as the server's send-again of a failed run */
+/* same digest as server's send-again */
 export function retryFailedId(original: string): string {
   const input = new Uint8Array(DOMAIN.length + UUID_BYTES);
 

@@ -26,7 +26,7 @@ function keptSendId(
     return earlier.sendId;
   }
 
-  /* a null text was the rewind's own: whoever resolves it sends the same words */
+  /* null text was rewind's own; resend same words */
   if (shown !== null && (shown.text === null || shown.text === text)) {
     return shown.sendId;
   }
@@ -38,7 +38,7 @@ function keyOf(chat: string, id: string): string {
   return unsentRecords.key(chat, id);
 }
 
-/* durable: false when the browser blocks storage and only memory is left */
+/* durable false: storage blocked, memory only */
 export function createUnsentStore(storage: StorageLike, durable: boolean = true) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
@@ -127,7 +127,7 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
 
   return {
     list,
-    /* a new operation: its own record, whatever else is stored */
+    /* new operation gets its own record */
     begin(
       chat: string,
       text: string | null,
@@ -137,19 +137,19 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     ): UnsentHold {
       const record = newRecord({ text, rewind, retryOf }, sendId);
 
-      /* an intent that dies with the page is no intent */
+      /* intents dying with the page are no intent */
       if (!durable && rewind !== null) {
         return { kind: "unsaved", record, message: "This browser blocks storage." };
       }
 
       return write(chat, record);
     },
-    /* the rewind is done, or the text is the thing to send: same record, same send id */
+    /* same record and send id once rewind done */
     settle(chat: string, id: string, text: string, shown: Shown | null = null): UnsentHold {
       const earlier = list(chat).find((each) => each.id === id) ?? null;
       const sendId = keptSendId(earlier, shown, text);
 
-      /* edited words are a new send, not the retry */
+      /* edited words are a new send */
       const retryOf = sendId === earlier?.sendId ? earlier?.retryOf : undefined;
       const kept = { text, rewind: null, retryOf };
 

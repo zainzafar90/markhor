@@ -3,13 +3,12 @@ import { readExact, readOptionalUuid, readUuid } from "../contract/contract-read
 import { createKeyedRecords } from "../send/keyed-record-store.ts";
 import { readRewindRequest, type RewindRequest } from "../contract/transfer/rewind-contract.ts";
 
-/* what survives a crash between a rewind and its send; one record per operation */
+/* survives a crash between rewind and send */
 export type UnsentRecord = {
-  /* the record's own key: the rewind's command id, or the send id */
   id: string;
   /* null: the rewind's own text, not read yet */
   text: string | null;
-  /* one command id for every send attempt of this text */
+  /* one command id for every send attempt */
   sendId: string;
   /* set while the rewind may not have happened */
   rewind: RewindRequest | null;
@@ -60,7 +59,7 @@ function readRecord(value: unknown): UnsentRecord {
 
 export const UNSENT_PREFIX = "markhor.resend-unsent:";
 
-/* one record per key; a value in another shape is broken, not ours */
+/* foreign-shaped values are broken, not ours */
 export const unsentRecords = createKeyedRecords<UnsentRecord>({
   prefix: UNSENT_PREFIX,
   read: readRecord,

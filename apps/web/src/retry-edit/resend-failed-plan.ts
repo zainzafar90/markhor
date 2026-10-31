@@ -11,14 +11,13 @@ export type FailedRetryPlan =
   | { kind: "rewind"; sendId: string; original: string }
   | { kind: "refused"; message: string };
 
-/* the original's command id when its run failed or was interrupted */
 export function failedRunOf(block: UserBlock): string | null {
   const ended = block.status === "failed" || block.status === "interrupted";
 
   return ended ? block.command_id : null;
 }
 
-/* one identity with the phone: whichever retry lands first wins */
+/* shared identity with phone: first retry wins */
 export function planFailedRetry(
   block: UserBlock,
   hasBlock: (blockId: string) => boolean,
@@ -31,7 +30,7 @@ export function planFailedRetry(
 
   const sendId = retryFailedId(original);
 
-  /* a rewind would undo the retry that already ran */
+  /* a rewind would undo the retry already run */
   if (hasBlock(userBlockId(sendId))) {
     return { kind: "refused", message: "This turn was already retried." };
   }

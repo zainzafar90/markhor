@@ -8,7 +8,7 @@ export type ResendRewind = (
   request: RewindRequest,
   /* null: the rewind's own text */
   text: string | null,
-  /* a retry of a failed run sends under the shared derived id */
+  /* retries send under the shared derived id */
   sendId?: string,
   /* kept so a restart still resumes */
   retryOf?: string,
@@ -17,12 +17,12 @@ export type ResendRewind = (
 const NOT_KEPT =
   "This browser could not keep your text safe, so nothing was changed. Free some space and try again.";
 
-/* a server fault or a lost reply may still have run it: keep the record */
+/* 5xx or lost reply may have run it */
 export function surelyNotDone(result: ApiResult<RewindReply>): boolean {
   return result.kind === "rejected" && result.status < 500;
 }
 
-/* the request is stored, in its own record, before it is sent */
+/* request stored in its own record before sending */
 export function resendRewind(
   deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "begin" | "remove"> },
   chat: string,

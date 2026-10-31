@@ -4,7 +4,7 @@ import { NO_EXTRAS } from "../send/send-entry.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { resendUnsent } from "./resend-unsent.ts";
 
-/* the real store and outbox; tests pass their own */
+/* real store and outbox; tests pass their own */
 export function resendSendDeps(
   session: Pick<AppSession, "outbox" | "sync">,
   store: TranscriptStore,

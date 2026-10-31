@@ -39,7 +39,7 @@ function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElem
     finishResend(resendSendDeps(session, store), chat, unsent.id, text, shown);
   }
 
-  /* the same request again: the server replays it if it already ran */
+  /* same request again; server replays if already run */
   async function finishRewind(text: string | null): Promise<void> {
     if (rewind === null) {
       return;

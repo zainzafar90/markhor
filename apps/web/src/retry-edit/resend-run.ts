@@ -14,7 +14,7 @@ export type ResendDeps = {
   onUnauthorized(): void;
   /* Cancel was pressed: stop before any rewind */
   cancelled(): boolean;
-  /* id: the rewind command whose record carries the text */
+  /* id: rewind command whose record holds the text */
   finish(text: string, id: string): ResendOutcome;
 };
 

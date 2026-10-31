@@ -3,7 +3,7 @@ import type { Shown, UnsentStore } from "./resend-unsent-store.ts";
 
 export type ResendOutcome = { kind: "sent" } | { kind: "not_sent"; message: string };
 
-/* hold text before sending, never after; only this operation's record changes */
+/* hold text before sending; touch only this record */
 export function finishResend(
   deps: {
     unsent: Pick<UnsentStore, "settle" | "fail" | "remove">;

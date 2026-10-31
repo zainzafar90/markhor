@@ -25,7 +25,7 @@ export type Resend = {
   start(text: string | null): void;
   close(): void;
   afterRewind(text: string | null): (reply: RewindReply) => void;
-  /* the dialog's own rewind, stored before it is sent */
+  /* stored before it is sent */
   rewind: ResendRewind;
 };
 
