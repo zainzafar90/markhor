@@ -7,7 +7,8 @@ use markhor_contract::worktree_edit::{
 };
 use markhor_contract::worktree_reuse::ReusableList;
 use markhor_contract::worktree_settings::{
-    ProjectEnvCopy, SetProjectEnvCopy, SetWorktreeSettings, WorktreeSettings,
+    ProjectEnvCopy, ProjectNewChats, SetProjectEnvCopy, SetProjectNewChats, SetWorktreeSettings,
+    WorktreeSettings,
 };
 use markhor_contract::worktree_setup::WorktreeSetup;
 use markhor_contract::write::{ConversationCreatedReply, CreateConversation};
@@ -44,6 +45,11 @@ pub const WORKTREE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<SetWorktreeSettings>,
     ),
     ("worktree-env-copy", assert_round_trip::<ProjectEnvCopy>),
+    ("worktree-new-chats", assert_round_trip::<ProjectNewChats>),
+    (
+        "worktree-new-chats-set",
+        assert_round_trip::<SetProjectNewChats>,
+    ),
     (
         "worktree-env-copy-set",
         assert_round_trip::<SetProjectEnvCopy>,

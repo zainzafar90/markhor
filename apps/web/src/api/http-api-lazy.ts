@@ -131,6 +131,8 @@ export function createLazyClients(call: HttpCall): LazyClients {
         setWorktreeSettings: true,
         getEnvCopy: true,
         setEnvCopy: true,
+        getNewChats: true,
+        setNewChats: true,
         renameBranch: true,
         forceRemoveWorktree: true,
         cleanupWorktrees: true,

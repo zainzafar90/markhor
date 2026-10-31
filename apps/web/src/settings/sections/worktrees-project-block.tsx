@@ -8,6 +8,7 @@ import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
 import { pickProject } from "../page/settings-target.ts";
 import { WorktreeCopyRow } from "./worktrees-copy-row.tsx";
+import { WorktreeNewChatsRows } from "./worktrees-new-chats.tsx";
 import "./worktrees-section.css";
 
 /* per project: which files a new worktree gets, and what runs when it starts */
@@ -58,7 +59,7 @@ export function WorktreeProjectBlock(props: {
 
   return (
     <SettingsGroup title="Per project">
-      <SettingsRow title="Project" note="These two apply to this project only.">
+      <SettingsRow title="Project" note="These apply to this project only.">
         <SettingsSelect
           label="Project"
           value={project.project_id}
@@ -66,6 +67,11 @@ export function WorktreeProjectBlock(props: {
           onChange={setPicked}
         />
       </SettingsRow>
+      <WorktreeNewChatsRows
+        session={props.session}
+        projectId={project.project_id}
+        readOnly={props.readOnly}
+      />
       <WorktreeCopyRow
         session={props.session}
         projectId={project.project_id}

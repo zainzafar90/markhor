@@ -15,7 +15,9 @@ import {
   readCleanupReport,
   readCleanupRequest,
   readProjectEnvCopy,
+  readProjectNewChats,
   readSetProjectEnvCopy,
+  readSetProjectNewChats,
   readSetWorktreeSettings,
   readWorktreeSettings,
 } from "./worktree-settings-contract.ts";
@@ -34,6 +36,8 @@ export const WORKTREE_READERS: Record<string, (value: unknown) => unknown> = {
   "worktree-settings-set.json": readSetWorktreeSettings,
   "worktree-env-copy.json": readProjectEnvCopy,
   "worktree-env-copy-set.json": readSetProjectEnvCopy,
+  "worktree-new-chats.json": readProjectNewChats,
+  "worktree-new-chats-set.json": readSetProjectNewChats,
   "worktree-cleanup-request.json": readCleanupRequest,
   "worktree-cleanup-report.json": readCleanupReport,
   "worktree-rename-request.json": readRenameBranch,

@@ -46,6 +46,14 @@ export function envCopyQuery(session: AppSession, projectId: string) {
   };
 }
 
+export function newChatsQuery(session: AppSession, projectId: string) {
+  return {
+    queryKey: [...familyKey(session.environment.key, "new-chats"), projectId],
+    retry: false,
+    queryFn: async () => valueOf(session, await session.api.getNewChats(projectId)),
+  };
+}
+
 const SETUP_POLL_MS = 1_000;
 
 /* polls only while a stage runs */

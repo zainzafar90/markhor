@@ -48,6 +48,8 @@ pub mod move_admission;
 pub mod move_local;
 #[path = "worktree-move-new.rs"]
 pub mod move_new;
+#[path = "worktree-new-chats.rs"]
+pub mod new_chats;
 #[path = "worktree-patch.rs"]
 pub mod patch;
 #[path = "worktree-pr-base.rs"]

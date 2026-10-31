@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{EnvironmentId, ProjectId};
+use crate::write::ConversationMode;
 
 /* idle_days null: the idle rule is off */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,4 +40,21 @@ pub struct ProjectEnvCopy {
 #[serde(deny_unknown_fields)]
 pub struct SetProjectEnvCopy {
     pub paths: Vec<String>,
+}
+
+/* base null: the project's checked-out branch */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectNewChats {
+    pub environment_id: EnvironmentId,
+    pub project_id: ProjectId,
+    pub start_in: ConversationMode,
+    pub base: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetProjectNewChats {
+    pub start_in: ConversationMode,
+    #[serde(default)]
+    pub base: Option<String>,
 }

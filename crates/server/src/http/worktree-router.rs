@@ -4,8 +4,8 @@ use axum::Router;
 use axum::routing::{get, post};
 
 use crate::http::worktree_config_routes::{
-    get_bases, get_env_copy, get_reusable, get_worktree_settings, post_env_copy,
-    post_worktree_settings,
+    get_bases, get_env_copy, get_new_chats, get_reusable, get_worktree_settings, post_env_copy,
+    post_new_chats, post_worktree_settings,
 };
 use crate::http::worktree_edit_routes::{
     get_setup, post_cleanup, post_force_remove, post_move_to_local, post_move_to_worktree,
@@ -22,6 +22,10 @@ pub fn worktree_router() -> Router<Arc<App>> {
         .route(
             "/projects/{project_id}/worktree-env-copy",
             get(get_env_copy).post(post_env_copy),
+        )
+        .route(
+            "/projects/{project_id}/new-chats",
+            get(get_new_chats).post(post_new_chats),
         )
         .route("/projects/{project_id}/bases", get(get_bases))
         .route(

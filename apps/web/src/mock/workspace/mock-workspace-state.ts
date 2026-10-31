@@ -4,7 +4,10 @@ import type { DiffFile } from "../../contract/git-contract.ts";
 import type { Project } from "../../contract/project-contract.ts";
 import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
 import type { WorktreeSetup } from "../../contract/worktree-edit-contract.ts";
-import type { WorktreeSettings } from "../../contract/worktree-settings-contract.ts";
+import type {
+  SetProjectNewChats,
+  WorktreeSettings,
+} from "../../contract/worktree-settings-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import type { MockTurnDiff } from "./mock-turn-diff.ts";
 
@@ -48,6 +51,7 @@ export type MockWorkspace = {
   nextPr: number;
   worktreeSettings: WorktreeSettings;
   envCopy: Map<string, string[]>;
+  newChats: Map<string, SetProjectNewChats>;
   setups: Map<string, WorktreeSetup>;
 };
 
@@ -75,6 +79,7 @@ export function createWorkspace(home: string): MockWorkspace {
       idle_days: null,
     },
     envCopy: new Map(),
+    newChats: new Map(),
     setups: new Map(),
   };
 }

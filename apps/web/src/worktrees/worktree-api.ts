@@ -17,11 +17,14 @@ import {
 import {
   readCleanupReport,
   readProjectEnvCopy,
+  readProjectNewChats,
   readWorktreeSettings,
   type CleanupReport,
   type CleanupRequest,
   type ProjectEnvCopy,
+  type ProjectNewChats,
   type SetProjectEnvCopy,
+  type SetProjectNewChats,
   type SetWorktreeSettings,
   type WorktreeSettings,
 } from "../contract/worktree-settings-contract.ts";
@@ -36,6 +39,8 @@ export type WorktreeApi = {
   setWorktreeSettings(body: SetWorktreeSettings): Promise<ApiResult<WorktreeSettings>>;
   getEnvCopy(projectId: string): Promise<ApiResult<ProjectEnvCopy>>;
   setEnvCopy(projectId: string, body: SetProjectEnvCopy): Promise<ApiResult<ProjectEnvCopy>>;
+  getNewChats(projectId: string): Promise<ApiResult<ProjectNewChats>>;
+  setNewChats(projectId: string, body: SetProjectNewChats): Promise<ApiResult<ProjectNewChats>>;
   renameBranch(worktreeId: string, branch: string): Promise<ApiResult<BranchRenamedReply>>;
   forceRemoveWorktree(worktreeId: string, body: ForceRemove): Promise<ApiResult<ForceRemoveReply>>;
   cleanupWorktrees(body: CleanupRequest): Promise<ApiResult<CleanupReport>>;
@@ -65,6 +70,10 @@ export function createHttpWorktreeApi(call: HttpCall): WorktreeApi {
       call("GET", projectPath(projectId, "worktree-env-copy"), json(readProjectEnvCopy)),
     setEnvCopy: (projectId, body) =>
       call("POST", projectPath(projectId, "worktree-env-copy"), json(readProjectEnvCopy), body),
+    getNewChats: (projectId) =>
+      call("GET", projectPath(projectId, "new-chats"), json(readProjectNewChats)),
+    setNewChats: (projectId, body) =>
+      call("POST", projectPath(projectId, "new-chats"), json(readProjectNewChats), body),
     renameBranch: (worktreeId, branch) =>
       call(
         "POST",

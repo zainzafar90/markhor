@@ -1,4 +1,5 @@
 import { fail, readExact, readNullableUuid, readUuid, readUuidItem } from "./contract-reader.ts";
+import { CONVERSATION_MODES, type ConversationMode } from "./conversation-contract.ts";
 import { readKeepReason, type KeepReason } from "./worktree-contract.ts";
 
 export type WorktreeSettings = {
@@ -22,6 +23,16 @@ export type SetWorktreeSettings = {
 export type ProjectEnvCopy = { environment_id: string; project_id: string; paths: string[] };
 
 export type SetProjectEnvCopy = { paths: string[] };
+
+/* base null: the project's checked-out branch */
+export type ProjectNewChats = {
+  environment_id: string;
+  project_id: string;
+  start_in: ConversationMode;
+  base: string | null;
+};
+
+export type SetProjectNewChats = { start_in: ConversationMode; base: string | null };
 
 export const CLEANUP_REASONS = ["merged", "idle"] as const;
 
@@ -109,6 +120,26 @@ export function readSetProjectEnvCopy(value: unknown): SetProjectEnvCopy {
   const copy = readExact(value, "set_env_copy", ["paths"]);
 
   return { paths: readStrings(copy.list("paths"), "paths") };
+}
+
+export function readProjectNewChats(value: unknown): ProjectNewChats {
+  const chats = readExact(value, "new_chats", ["environment_id", "project_id", "start_in", "base"]);
+
+  return {
+    environment_id: readUuid(chats, "environment_id"),
+    project_id: readUuid(chats, "project_id"),
+    start_in: chats.oneOf("start_in", CONVERSATION_MODES),
+    base: chats.nullableStr("base"),
+  };
+}
+
+export function readSetProjectNewChats(value: unknown): SetProjectNewChats {
+  const chats = readExact(value, "set_new_chats", ["start_in", "base"]);
+
+  return {
+    start_in: chats.oneOf("start_in", CONVERSATION_MODES),
+    base: chats.nullableStr("base"),
+  };
 }
 
 export function readCleanupRequest(value: unknown): CleanupRequest {

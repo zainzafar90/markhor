@@ -14,6 +14,7 @@ import {
   touchMockProject,
   type Placement,
 } from "./workspace/mock-chat-placement.ts";
+import { withMockNewChats } from "./workspace/mock-new-chats.ts";
 
 function cwdFor(body: CreateConversation, placement: Placement): string {
   const { project } = placement;
@@ -90,8 +91,9 @@ function reply(
 /* idempotent by id; a different body conflicts */
 export function createMockConversation(
   journal: MockJournal,
-  body: CreateConversation,
+  request: CreateConversation,
 ): ApiResult<ConversationCreatedReply> {
+  const body = withMockNewChats(journal, request);
   const placement = placeMockChat(journal, body);
 
   if ("kind" in placement) {

@@ -9,6 +9,7 @@ import {
   setMockEnvCopy,
   setMockWorktreeSettings,
 } from "./mock-worktree-config.ts";
+import { getMockNewChats, setMockNewChats } from "./mock-new-chats.ts";
 import { cleanupMock, forceRemoveMock, renameMockBranch } from "./mock-worktree-edit.ts";
 import {
   cancelMockSetup,
@@ -26,6 +27,8 @@ export function mockWorktreeApi(journal: MockJournal, read: Run, write: Run): Wo
     setWorktreeSettings: (body) => write(() => setMockWorktreeSettings(journal, body)),
     getEnvCopy: (projectId) => read(() => getMockEnvCopy(journal, projectId)),
     setEnvCopy: (projectId, body) => write(() => setMockEnvCopy(journal, projectId, body)),
+    getNewChats: (projectId) => read(() => getMockNewChats(journal, projectId)),
+    setNewChats: (projectId, body) => write(() => setMockNewChats(journal, projectId, body)),
     renameBranch: (worktreeId, branch) =>
       write(() => renameMockBranch(journal, worktreeId, branch)),
     forceRemoveWorktree: (worktreeId, body) =>

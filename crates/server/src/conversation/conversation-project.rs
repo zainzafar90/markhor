@@ -11,6 +11,7 @@ use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
 use crate::worktree::add::{AddRequest, add_named_worktree};
 use crate::worktree::config::{env_copy_of, load_config};
+use crate::worktree::new_chats::{new_chats_of, with_defaults};
 
 /* worktree: git first, then one transaction */
 pub async fn create_project_chat(
@@ -32,7 +33,7 @@ pub async fn create_project_chat(
 
     let meta = ctx.store.meta();
     let lookup = body.clone();
-    let (project, harness, earlier, config, copy_paths) = ctx
+    let (project, harness, earlier, config, copy_paths, defaults) = ctx
         .store
         .read(move |conn| {
             let Some(stored) = find_project(conn, project_id)? else {
@@ -51,6 +52,7 @@ pub async fn create_project_chat(
                 earlier,
                 load_config(conn)?,
                 env_copy_of(conn, project_id)?,
+                new_chats_of(conn, project_id)?,
             ))
         })
         .await?;
@@ -62,6 +64,7 @@ pub async fn create_project_chat(
     require_enabled(ctx.adapters.get(harness).is_some(), harness)?;
 
     let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
+    let body = with_defaults(body, defaults);
 
     let mode = body.mode.unwrap_or(ConversationMode::InFolder);
 
