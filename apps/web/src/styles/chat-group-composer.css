@@ -1,4 +1,3 @@
-/* part of the composer, not a box inside it */
 .chat-group-strip {
   display: flex;
   flex-direction: column;
@@ -58,7 +57,7 @@
   list-style: none;
 }
 
-/* the last column is always kept so chips line up */
+/* last column always kept so chips align */
 .chat-group-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto 20px;
@@ -89,7 +88,7 @@
   max-width: 13rem;
 }
 
-/* the agent chip starts where the name above it does */
+/* agent chip aligns with the name above */
 .chat-group-select:first-child {
   justify-self: start;
   margin-inline-start: calc(-1 * var(--space-1));

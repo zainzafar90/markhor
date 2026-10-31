@@ -103,7 +103,7 @@
 }
 
 .hero-dock {
-  /* the art's padding bleeds; the chassis meets the column edges */
+  /* art padding bleeds; chassis meets column edges */
   --dock-bleed: 1.131;
 
   flex: none;

@@ -1,4 +1,4 @@
-/* desktop: chat and panels run edge to edge; one hairline divides columns */
+/* edge to edge; one hairline divides columns */
 @media (width >= 1024px) {
   .app:has(.deck) {
     --rail-width: 0px;
@@ -16,7 +16,7 @@
   }
 }
 
-/* a column pane shares the hairline; a sheet stays an overlay */
+/* column panes share the hairline; sheets overlay */
 @media (width >= 1120px) {
   .app:has(.deck)[data-pane="panel"] .right-pane {
     border-left: var(--hairline) solid var(--border);

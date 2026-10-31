@@ -2,7 +2,7 @@
   /* dark looks sit on the brand's near-black */
   --bg: var(--setup-ground);
 
-  /* font swap is one line: weight and tracking live here */
+  /* font swap: weight and tracking live here */
   --onb-head-font: "Outfit Variable", var(--font-sans);
   --onb-head-weight: 500;
   --onb-head-tracking: -0.035em;
@@ -75,7 +75,7 @@
   animation: onboarding-drop var(--motion-dialog) var(--ease-pane) both;
 }
 
-/* a fixed top keeps rows still when one opens */
+/* fixed top keeps rows still when one opens */
 .setup-rows {
   width: 100%;
   margin: 0;

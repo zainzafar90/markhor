@@ -40,7 +40,7 @@
   }
 }
 
-/* idle read aloud waits for hover or focus; touch keeps it */
+/* idle waits for hover/focus; touch keeps it */
 @media (hover: hover) {
   .run-worked .read-aloud:not(:has(.read-aloud-speed, .read-aloud-failed)) {
     opacity: 0;

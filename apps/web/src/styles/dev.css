@@ -76,7 +76,7 @@
   }
 }
 
-/* the Deck has no room for the pill; it shows on hover */
+/* Deck has no room; pill shows on hover */
 @media (width >= 1024px) {
   body:has(.deck) .mock-controls {
     top: var(--space-2);

@@ -40,7 +40,6 @@
   font-family: var(--font-mono);
 }
 
-/* status links sit under the box, on its right */
 .chat-status-row {
   display: flex;
   justify-content: flex-end;

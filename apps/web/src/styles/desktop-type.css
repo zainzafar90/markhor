@@ -1,5 +1,5 @@
 @media (width >= 1024px) {
-  /* labels and chips read as sans; mono stays for counts, paths, code */
+  /* mono stays for counts, paths, code */
   :root
     :is(
       .label,

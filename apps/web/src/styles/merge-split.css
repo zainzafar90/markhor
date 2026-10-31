@@ -13,7 +13,7 @@
   border-bottom-left-radius: 0;
 }
 
-/* its own row, so a 375px bar never clips it */
+/* own row so a 375px bar never clips */
 .split-menu {
   display: flex;
   flex-basis: 100%;

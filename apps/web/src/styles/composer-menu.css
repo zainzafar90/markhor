@@ -13,7 +13,7 @@
   color: var(--text);
 }
 
-/* a spinner row only when the wait is noticeable */
+/* spinner shows only when the wait is noticeable */
 .composer-menu[data-waiting] {
   animation-name: composer-menu-late;
   animation-delay: var(--motion-quick);
@@ -99,7 +99,7 @@
   display: none;
 }
 
-/* Stop and Send stay right when the bar wraps */
+/* Stop and Send stay right on wrap */
 .composer-bar > .control-trigger + .button {
   margin-left: auto;
 }

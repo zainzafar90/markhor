@@ -35,7 +35,7 @@
     padding-right: 30px;
   }
 
-  /* titles keep the space; marks reach the card edge */
+  /* titles keep space; marks reach card edge */
   .conversation-item .row-line > :last-child:not(:first-child) {
     margin-right: -18px;
   }

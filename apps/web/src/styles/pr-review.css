@@ -103,7 +103,7 @@
   background: color-mix(in srgb, var(--accent-tint) 14%, transparent);
 }
 
-/* a long press must not open the system menu */
+/* long press must not open system menu */
 .pr-pane .diff-line {
   -webkit-touch-callout: none;
 }

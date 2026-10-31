@@ -15,7 +15,7 @@
   color: var(--text-muted, var(--text-faint));
 }
 
-/* read again, but plainly not part of the chat now */
+/* dimmed: readable but not part of the chat */
 .rewound-block {
   opacity: 0.62;
   padding-left: var(--space-3);

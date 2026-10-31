@@ -1,4 +1,4 @@
-/* sits in the gutter, right of the text column */
+/* in the gutter, right of text column */
 .timeline-strip {
   position: absolute;
   top: calc(var(--space-8) * 2);
@@ -51,7 +51,7 @@
   background: var(--accent-tint);
 }
 
-/* after hover and current, so the blue stays; find dots sit apart */
+/* after hover and current so blue stays */
 .timeline-mark[data-bookmark]::before {
   width: 12px;
   height: 3px;

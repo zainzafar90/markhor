@@ -1,4 +1,4 @@
-/* grows with the text, then scrolls at half the view */
+/* grows with text, scrolls at half the view */
 .message-edit {
   display: flex;
   flex-direction: column;

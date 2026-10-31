@@ -1,4 +1,4 @@
-/* space is reserved, so showing the row never moves the reply */
+/* space reserved so showing never moves the reply */
 .message-row {
   display: flex;
   align-items: center;
@@ -9,7 +9,7 @@
   font-size: var(--text-xs);
 }
 
-/* at rest only the time shows; actions wait for hover, focus or a tap */
+/* at rest only time shows; actions await hover/focus/tap */
 .message-row > :not([data-bookmarked]) {
   opacity: 0;
   transition: opacity var(--motion-quick) var(--ease-standard);

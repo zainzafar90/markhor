@@ -1,4 +1,4 @@
-/* medium: the rail stays; the list slides over the chat */
+/* medium: rail stays; list slides over chat */
 @media (width > 640px) and (width < 1024px) {
   .app {
     grid-template-columns: var(--rail-width) minmax(0, 1fr);

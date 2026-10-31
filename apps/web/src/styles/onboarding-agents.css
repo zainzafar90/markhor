@@ -6,7 +6,7 @@
   transition: opacity var(--motion-quick) var(--ease-pane);
 }
 
-/* a rescan dims the rows and never blanks them */
+/* rescans dim rows, never blank them */
 .onboarding-list[data-dim="true"] {
   opacity: var(--stale-opacity);
 }

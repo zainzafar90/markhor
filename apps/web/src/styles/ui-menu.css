@@ -156,7 +156,7 @@
   }
 }
 
-/* a star shows on hover, on focus, on touch, or once set */
+/* star hidden until hover, focus, touch, or set */
 @media (hover: hover) {
   .menu-toggle:not([aria-checked="true"]) {
     opacity: 0;

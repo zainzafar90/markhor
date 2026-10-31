@@ -1,4 +1,4 @@
-/* phones: every shell action is a 44 px target */
+/* every shell action is a 44 px target */
 @media (max-width: 640px), (any-pointer: coarse) {
   .pane-header .icon-button,
   .session-panel-head .icon-button,
@@ -38,7 +38,7 @@
   }
 }
 
-/* inline controls keep size; tap area grows to 44 px */
+/* size stays; tap area grows to 44 px */
 @media (max-width: 767px), (pointer: coarse) {
   :is(
     .copy-button,
@@ -72,7 +72,7 @@
     content: "";
   }
 
-  /* its row clips overflow, which would cut the hit area */
+  /* row clips overflow, cutting the hit area */
   .fresh-item.fresh-button {
     overflow: visible;
   }

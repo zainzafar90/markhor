@@ -97,7 +97,7 @@
   background: var(--bg-active);
 }
 
-/* a typed id can be long; its reason must show */
+/* typed ids can be long; reason must show */
 .model-pop-row[data-use] {
   flex-wrap: wrap;
   height: auto;

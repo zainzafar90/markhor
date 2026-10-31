@@ -16,7 +16,7 @@
   min-width: 0;
 }
 
-/* above phones: a sheet over the chat; chat keeps its width */
+/* above phones: sheet overlays; chat keeps width */
 @media (width > 640px) {
   .right-pane {
     z-index: 25;
@@ -51,7 +51,7 @@
   }
 }
 
-/* a column only where the chat keeps its floor */
+/* column only where chat keeps its floor */
 @media (min-width: 1120px) {
   .app[data-pane="panel"] {
     grid-template-columns:
