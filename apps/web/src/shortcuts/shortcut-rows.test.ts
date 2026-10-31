@@ -53,7 +53,7 @@ test("groups come in the order of the list and hold only their own actions", () 
 
   assert.deepEqual(
     groups.map((group) => group.group),
-    ["Chats", "Composer", "Search", "Panels", "Voice"],
+    ["Chats", "Composer", "Search", "Panels", "Voice", "Desktop app"],
   );
   assert.deepEqual(
     groups.find((group) => group.group === "Voice")?.rows.map((row) => row.action.id),

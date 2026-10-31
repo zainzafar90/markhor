@@ -25,7 +25,10 @@ export type ActionId =
   | "panel.details"
   | "settings.open"
   | "usage.island"
-  | "deck.wall";
+  | "deck.wall"
+  | "nav.back"
+  | "nav.forward"
+  | "sidebar.toggle";
 
 export type Action = {
   id: ActionId;
@@ -36,6 +39,8 @@ export type Action = {
   hold: boolean;
   /* mod is command on a mac */
   fallback: string;
+  /* where the mac key would clash off a mac */
+  fallbackOther?: string;
 };
 
 /* a missing action is unassigned */
@@ -75,6 +80,12 @@ export const ACTIONS: readonly Action[] = [
   press("settings.open", "Settings", "Panels", "global", "Mod+Comma"),
   press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
   press("deck.wall", "Deck wall", "Panels", "global", "Mod+Shift+D"),
+  press("nav.back", "Back", "Desktop app", "global", "Mod+BracketLeft"),
+  press("nav.forward", "Forward", "Desktop app", "global", "Mod+BracketRight"),
+  {
+    ...press("sidebar.toggle", "Toggle sidebar", "Desktop app", "global", "Mod+Ctrl+S"),
+    fallbackOther: "Mod+Alt+B",
+  },
 ];
 
 /* global reaches every scope */
@@ -87,7 +98,8 @@ export function actionById(id: string): Action | undefined {
 }
 
 export function defaultCombo(action: Action, platform: Platform): Combo | null {
-  const parsed = parseCombo(action.fallback, platform);
+  const text = platform === "other" ? (action.fallbackOther ?? action.fallback) : action.fallback;
+  const parsed = parseCombo(text, platform);
 
   return parsed.ok ? parsed.combo : null;
 }
