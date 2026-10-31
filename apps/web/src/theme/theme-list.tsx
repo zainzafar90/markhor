@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import { CheckIcon, CloseIcon } from "../art/icon.tsx";
+import { clickPoint, revealTheme } from "./theme-reveal.ts";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
 import { useNamedThemes } from "./use-named-themes.ts";
@@ -28,7 +29,12 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
         type="button"
         className="theme-option"
         aria-pressed={props.chosen}
-        onClick={() => themeStore.choose({ kind: "named", name: theme.name })}
+        onClick={(event) =>
+          revealTheme(
+            () => themeStore.choose({ kind: "named", name: theme.name }),
+            clickPoint(event),
+          )
+        }
       >
         <ThemeSwatch theme={theme} />
         <span className="theme-option-label">{theme.label}</span>

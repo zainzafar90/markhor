@@ -102,3 +102,14 @@
   color: var(--text);
   font-size: var(--text-xs);
 }
+
+/* the reveal is a clip, not a crossfade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+:root[data-theme-reveal] * {
+  transition: none !important;
+}

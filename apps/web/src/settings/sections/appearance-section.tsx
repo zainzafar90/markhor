@@ -8,6 +8,7 @@ import {
   useRoundnessState,
   type Roundness,
 } from "../../theme/roundness-store.ts";
+import { revealTheme } from "../../theme/theme-reveal.ts";
 import { themeStore } from "../../theme/theme-store.ts";
 import { useNamedThemes } from "../../theme/use-named-themes.ts";
 import { useThemeState } from "../../theme/use-theme-choice.ts";
@@ -55,7 +56,7 @@ function ThemeRows(props: { onDialog(dialog: Dialog): void }): ReactElement {
           label="Theme"
           options={BASE_OPTIONS}
           value={chosen?.scheme ?? value}
-          onChange={(next) => themeStore.choose(parseThemeChoice(next))}
+          onChange={(next) => revealTheme(() => themeStore.choose(parseThemeChoice(next)))}
         />
       </SettingsRow>
       <SettingsRow

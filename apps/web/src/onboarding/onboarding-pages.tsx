@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactElement } from "react";
 import { FolderIcon } from "../art/icon.tsx";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { featuredThemes } from "../theme/theme-named.ts";
+import { clickPoint, revealTheme } from "../theme/theme-reveal.ts";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
 import { agentsSummary, readyHarnesses } from "./onboarding-agents-model.ts";
@@ -38,7 +39,9 @@ export function LookPage(): ReactElement {
       <LookTiles
         options={options}
         chosen={chosen}
-        onPick={(option) => themeStore.choose(option.choice)}
+        onPick={(option, event) =>
+          revealTheme(() => themeStore.choose(option.choice), clickPoint(event))
+        }
       />
       {state.unsaved && (
         <p className="setup-note">This device would not save it; it lasts until reload.</p>
