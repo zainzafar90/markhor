@@ -57,6 +57,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
 
   useEffect(() => {
     dialog.current?.querySelector<HTMLElement>("#onboarding-title")?.focus({ preventScroll: true });
+    /* oxlint-disable-next-line react/exhaustive-effect-dependencies -- refocus the title each step */
   }, [dialog, step]);
 
   function start(): void {

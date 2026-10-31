@@ -24,7 +24,7 @@ test("each ledge sits higher than the last", () => {
 
   assert.deepEqual(
     heights,
-    [...heights].sort((a, b) => b - a),
+    heights.toSorted((a, b) => b - a),
   );
 });
 

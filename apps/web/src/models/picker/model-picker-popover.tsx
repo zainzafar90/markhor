@@ -32,6 +32,24 @@ import "../../styles/model-picker-rail.css";
 
 const NO_ROWS: readonly PickerRow[] = [];
 
+type Handlers = { close(refocus: boolean): void; onUseId(id: string): void };
+
+function pickEntry(handlers: RefObject<Handlers>, entry: PickerEntry, shift: boolean): void {
+  const { close, onUseId } = handlers.current;
+
+  if (pickerEntryDisabled(entry)) {
+    return;
+  }
+
+  if (entry.kind === "use") {
+    onUseId(entry.use.id);
+  } else {
+    entry.row.pick(shift);
+  }
+
+  close(true);
+}
+
 /* combobox over listbox: focus stays in search */
 export function ModelPickerPopover(props: {
   anchor: RefObject<HTMLElement | null>;
@@ -72,21 +90,10 @@ export function ModelPickerPopover(props: {
     props.actions,
   ]);
 
-  const pick = useCallback((entry: PickerEntry, shift: boolean) => {
-    const { close: exit, onUseId } = latest.current;
-
-    if (pickerEntryDisabled(entry)) {
-      return;
-    }
-
-    if (entry.kind === "use") {
-      onUseId(entry.use.id);
-    } else {
-      entry.row.pick(shift);
-    }
-
-    exit(true);
-  }, []);
+  const pick = useCallback(
+    (entry: PickerEntry, shift: boolean) => pickEntry(latest, entry, shift),
+    [latest],
+  );
 
   function view(key: string): void {
     agents.view(key);

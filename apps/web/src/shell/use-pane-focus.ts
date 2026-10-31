@@ -32,6 +32,7 @@ export function usePaneFocus(
         document.querySelector<HTMLElement>(PANEL_TOGGLE)?.focus();
       }
     };
+    /* oxlint-disable-next-line react/exhaustive-effect-dependencies -- rerun on pane or chat change */
   }, [pane, conversationId]);
 
   useEffect(() => {
