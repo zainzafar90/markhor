@@ -20,7 +20,7 @@ export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null
 
 export type AskView = { ask: ChatAsk | null; decidable: boolean };
 
-/* every decision surface reads this; the label alone never decides */
+/* every decision surface reads this; label never decides */
 export function askView(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): AskView {
   return { ask: resolveAsk(fromRow, fetched), decidable: canDecide(fetched) };
 }
