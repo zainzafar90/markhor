@@ -50,6 +50,9 @@ pub mod session_live;
 #[cfg(test)]
 #[path = "session-lock-order-tests.rs"]
 mod session_lock_order_tests;
+#[cfg(test)]
+#[path = "session-network-tests.rs"]
+mod session_network_tests;
 #[path = "session-pairing.rs"]
 pub mod session_pairing;
 #[path = "session-pairing-fence.rs"]

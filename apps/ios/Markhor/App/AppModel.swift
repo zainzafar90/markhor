@@ -18,6 +18,7 @@ final class AppModel: ObservableObject {
     private var unpairedByUser = false
     private var hadPairing = false
     private var pairingId: String?
+    private var network: NetworkWatch?
     var onPairingChange: (() -> Void)?
 
     init(options: LaunchOptions) throws {
@@ -53,6 +54,7 @@ final class AppModel: ObservableObject {
 
     func resume() {
         client.resume()
+        network = network ?? NetworkWatch { [weak self] in self?.client.networkChanged() }
 
         if options.demo {
             Task { _ = await refresh() }
@@ -60,6 +62,7 @@ final class AppModel: ObservableObject {
     }
 
     func suspend() {
+        network = nil
         client.suspend()
     }
 

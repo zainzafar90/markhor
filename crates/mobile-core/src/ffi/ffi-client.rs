@@ -116,6 +116,15 @@ impl MarkhorClient {
         self.session.resume();
     }
 
+    pub fn network_changed(&self) {
+        let Some(runtime) = &self.runtime else {
+            return;
+        };
+        let _guard = runtime.enter();
+
+        self.session.network_changed();
+    }
+
     /* ends delivery to the listener; the client keeps working without it */
     pub fn release_listener(&self) {
         self.session.notifier.release();

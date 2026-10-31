@@ -45,6 +45,16 @@ impl Session {
         self.start_stream_if(warm, epoch);
     }
 
+    /* reopen_stalled stays out: a flap must not resend */
+    pub fn network_changed(self: &Arc<Self>) {
+        if self.demo || self.lock().connection == ConnectionState::Unpaired {
+            return;
+        }
+
+        self.start_stream(true);
+        self.wake_delivery();
+    }
+
     pub fn suspend(&self) {
         if self.lock().connection == ConnectionState::Unpaired {
             return;

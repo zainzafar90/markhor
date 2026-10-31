@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 class MainActivity : ComponentActivity() {
     private val model: MarkhorModel get() = (application as MarkhorApplication).model
     private val notices = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var network: NetworkWatch? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,10 +66,13 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         cancelAttentionChecks(this)
         model.resume()
+        network = NetworkWatch(this) { model.core?.networkChanged() }
         askNoticesIfOwed(this) { notices.launch(it) }
     }
 
     override fun onStop() {
+        network?.stop()
+        network = null
         model.suspend()
 
         if (!model.launch.demo) {
