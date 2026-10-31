@@ -2,6 +2,13 @@ import { useEffect, useId, useRef, type ReactElement, type ReactNode } from "rea
 
 import { CloseIcon } from "../art/icon.tsx";
 
+/* the first field, or quietly the dialog: never the close button */
+function focusFirst(dialog: HTMLDialogElement | null): void {
+  const field = dialog?.querySelector<HTMLElement>("input:not([type='checkbox']), textarea");
+
+  (field ?? dialog)?.focus({ preventScroll: true });
+}
+
 /* native dialog: focus trap, Escape and inert page */
 export function ModalDialog(props: {
   title: string;
@@ -16,6 +23,7 @@ export function ModalDialog(props: {
     const element = dialog.current;
 
     element?.showModal();
+    focusFirst(element);
     return () => element?.close();
   }, []);
 
@@ -24,6 +32,7 @@ export function ModalDialog(props: {
       ref={dialog}
       className={props.wide ? "modal modal-wide" : "modal"}
       aria-labelledby={titleId}
+      tabIndex={-1}
       onCancel={(event) => {
         event.preventDefault();
         props.onClose();

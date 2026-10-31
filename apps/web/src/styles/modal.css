@@ -13,6 +13,10 @@
   width: min(100% - 2 * var(--space-4), 600px);
 }
 
+.modal:focus {
+  outline: none;
+}
+
 .modal[open] {
   animation: dialog-in var(--motion-dialog) var(--ease-float);
 }
@@ -103,6 +107,19 @@ dialog::backdrop {
 }
 
 .tab-panel,
+.project-more > summary {
+  width: fit-content;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.project-more[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .project-form {
   display: flex;
   flex-direction: column;

@@ -131,7 +131,6 @@ export function ApprovalCard(props: {
           </p>
         )}
       </section>
-      {view.kind === "pending" && <span className="attention-pill">Needs your approval</span>}
     </div>
   );
 }

@@ -207,3 +207,8 @@ time {
     scroll-behavior: auto !important;
   }
 }
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}

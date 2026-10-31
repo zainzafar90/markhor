@@ -86,3 +86,8 @@
     justify-content: flex-end;
   }
 }
+
+/* the path stays in the row's menu and tooltip */
+.worktree-item .panel-path {
+  display: none;
+}

@@ -106,14 +106,17 @@ function SettingsForm(props: {
         allowDefault={false}
         onChange={(next) => next && setHarness(next)}
       />
-      <ReferenceEditor
-        session={session}
-        projectPath={project.path}
-        references={references}
-        onChange={setReferences}
-      />
-      <AgentToolsSetting session={session} projectId={project.project_id} />
-      <ScriptEditor session={session} projectId={project.project_id} />
+      <details className="project-more">
+        <summary>More</summary>
+        <ReferenceEditor
+          session={session}
+          projectPath={project.path}
+          references={references}
+          onChange={setReferences}
+        />
+        <AgentToolsSetting session={session} projectId={project.project_id} />
+        <ScriptEditor session={session} projectId={project.project_id} />
+      </details>
       {state.kind === "failed" && (
         <p className="form-error" role="alert">
           {state.message}

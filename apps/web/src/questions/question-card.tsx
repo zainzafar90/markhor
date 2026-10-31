@@ -90,7 +90,6 @@ export function QuestionCard(props: {
           </>
         )}
       </section>
-      {view.kind === "pending" && <span className="attention-pill">Needs your input</span>}
     </div>
   );
 }
