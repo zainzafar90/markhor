@@ -65,7 +65,6 @@
     height: var(--tap-height);
   }
 
-  .conversation-row,
   .sidebar-action {
     height: var(--tap-height);
   }

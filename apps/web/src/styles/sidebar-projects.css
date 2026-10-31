@@ -38,6 +38,10 @@
   height: 24px;
 }
 
+.sidebar-line-project {
+  margin-top: var(--space-1);
+}
+
 .project-head {
   position: relative;
   display: flex;

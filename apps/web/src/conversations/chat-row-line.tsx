@@ -12,12 +12,13 @@ import { agentChildHint } from "./sidebar-agent-children.ts";
 import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
 
-const WORKTREE_TITLE: Record<Exclude<WorktreeMark, null>, string> = {
-  active: "Worktree",
+/* a live worktree is the normal case, so it stays quiet */
+const WORKTREE_NOTE: Record<Exclude<WorktreeMark, null>, string | null> = {
+  active: null,
   merged: "Worktree, merged",
   abandoned: "Worktree, kept",
   removed: "Worktree removed",
-  unknown: "Worktree",
+  unknown: null,
 };
 
 const SNOOZE_LABEL: Record<SnoozePreset, string> = {
@@ -70,7 +71,8 @@ function RowAge(props: { at: string | null; now: number }): ReactElement | null 
 
 function metaText(row: ChatRow, nested: boolean, agentChild: AgentChild | undefined): string {
   const parts = rowMeta(row, !nested);
-  const worktree = row.worktree === null ? [] : [WORKTREE_TITLE[row.worktree]];
+  const note = row.worktree === null ? null : WORKTREE_NOTE[row.worktree];
+  const worktree = note === null ? [] : [note];
   const parent = agentChild === undefined ? [] : [agentChildHint(agentChild.parentTitle)];
 
   return [...parent, ...parts, ...worktree].join(" · ");
