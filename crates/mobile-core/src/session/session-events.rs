@@ -102,11 +102,20 @@ impl Session {
     }
 }
 
+/* a fresh attempt proves nothing; only an open clears Offline */
+fn keeps_offline(current: ConnectionState, next: ConnectionState) -> bool {
+    current == ConnectionState::Offline && next == ConnectionState::Reconnecting
+}
+
 pub struct LiveEvents(pub Arc<Session>, pub u64);
 
 impl StreamEvents for LiveEvents {
     fn on_connection(&self, state: ConnectionState) {
-        self.0.set_connection_if(Some(self.1), state);
+        let current = self.0.lock().connection;
+
+        if !keeps_offline(current, state) {
+            self.0.set_connection_if(Some(self.1), state);
+        }
 
         if state == ConnectionState::Connected && self.0.lock().epoch == self.1 {
             self.0.reopen_stalled();
@@ -136,5 +145,20 @@ impl StreamEvents for LiveEvents {
 
     fn on_unauthorized(&self) {
         self.0.unpaired_if(self.1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_real_connection_clears_offline() {
+        use ConnectionState::{Connected, Offline, Reconnecting};
+
+        assert!(keeps_offline(Offline, Reconnecting));
+        assert!(!keeps_offline(Offline, Connected));
+        assert!(!keeps_offline(Connected, Reconnecting));
+        assert!(!keeps_offline(Reconnecting, Offline));
     }
 }
