@@ -74,6 +74,14 @@ export function CaretIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function CheckIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>

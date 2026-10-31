@@ -19,10 +19,10 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  height: 30px;
-  padding: 0 var(--space-2);
+  height: 34px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -40,6 +40,11 @@
   color: var(--text);
 }
 
+.theme-option > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
 .theme-option:focus-visible {
   outline-offset: -2px;
 }
@@ -51,31 +56,19 @@
   white-space: nowrap;
 }
 
-.theme-option-scheme {
-  color: var(--text-faint);
-  font-size: 12px;
-  text-transform: capitalize;
-}
-
 .theme-search {
   width: 100%;
   height: var(--control-height);
 }
 
 .theme-swatch {
-  display: inline-flex;
+  display: inline-block;
   flex: none;
-  gap: 2px;
-  align-items: center;
-  padding: 3px;
-  border: var(--hairline) solid var(--border-strong);
-  border-radius: var(--radius-xs);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--hairline) var(--border-strong);
   vertical-align: middle;
-}
-
-.theme-swatch > span {
-  width: 6px;
-  height: 10px;
 }
 
 .theme-import-paste {

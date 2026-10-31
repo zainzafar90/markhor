@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { CloseIcon } from "../art/icon.tsx";
+import { CheckIcon, CloseIcon } from "../art/icon.tsx";
 import type { Theme } from "./theme-roles.ts";
 import { themeStore, type ThemeState } from "./theme-store.ts";
 import { useNamedThemes } from "./use-named-themes.ts";
@@ -9,11 +9,13 @@ export function ThemeSwatch(props: { theme: Theme }): ReactElement {
   const { colors } = props.theme;
 
   return (
-    <span className="theme-swatch" aria-hidden="true" style={{ background: colors.bg }}>
-      <span style={{ background: colors["bg-sidebar"] }} />
-      <span style={{ background: colors["accent-tint"] }} />
-      <span style={{ background: colors.text }} />
-    </span>
+    <span
+      className="theme-swatch"
+      aria-hidden="true"
+      style={{
+        background: `linear-gradient(135deg, ${colors.bg} 50%, ${colors["accent-tint"]} 50%)`,
+      }}
+    />
   );
 }
 
@@ -30,7 +32,7 @@ function ThemeRow(props: { theme: Theme; chosen: boolean; custom: boolean }): Re
       >
         <ThemeSwatch theme={theme} />
         <span className="theme-option-label">{theme.label}</span>
-        <span className="theme-option-scheme">{props.custom ? "Imported" : theme.scheme}</span>
+        {props.chosen && <CheckIcon size={16} />}
       </button>
       {props.custom && (
         <button
