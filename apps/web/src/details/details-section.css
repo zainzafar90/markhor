@@ -106,11 +106,6 @@
   filter: brightness(1.15);
 }
 
-.details-panel .session-panel-head {
-  height: 52px;
-  padding: 0 8px 0 10px;
-}
-
 .details-kbd {
   margin-right: auto;
   padding: 0 4px;

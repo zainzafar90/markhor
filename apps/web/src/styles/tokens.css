@@ -166,7 +166,7 @@
   --row-height: 34px;
   --chat-row-height: 58px;
   --column-width: 760px;
-  --header-height: 48px;
+  --header-height: 44px;
   --strip-height: 28px;
   --deck-card-pad: 10px;
   --deck-card-gap: 4px;
@@ -180,4 +180,10 @@
 
   --shadow-raised: 0 1px 2px var(--shadow), 0 8px 24px var(--shadow);
   --stale-opacity: 0.72;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 48px;
+  }
 }
