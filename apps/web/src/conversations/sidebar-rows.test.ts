@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { STATUS_WORD, type RunOutcome } from "../status/chat-status.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
 import { isSettled, SETTLED_AFTER_MS, type SidebarRow } from "./sidebar-rows.ts";
 
@@ -60,4 +61,17 @@ test("each row shows one signal, attention says what it waits on, idle shows non
     tone: "danger",
   });
   assert.deepEqual(signal({}), { kind: "none" });
+});
+
+function pausedWord(outcome: RunOutcome | null): string | undefined {
+  const found = rowSignal({ ...row({ status: "paused" }), outcome });
+
+  return found.kind === "note" ? found.label : undefined;
+}
+
+test("a paused chat reads the same word as the desktop status ring", () => {
+  assert.equal(pausedWord(null), STATUS_WORD.stopped);
+  assert.equal(pausedWord("interrupted"), STATUS_WORD.stopped);
+  assert.equal(pausedWord("completed"), STATUS_WORD.stopped);
+  assert.equal(pausedWord("failed"), STATUS_WORD.failed);
 });

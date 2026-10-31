@@ -1,4 +1,5 @@
 import type { AttentionKind } from "../contract/conversation-contract.ts";
+import { chatStatus, STATUS_WORD, type RunOutcome } from "../status/chat-status.ts";
 import type { SidebarRow } from "./sidebar-rows.ts";
 
 /* at most one quiet signal per row */
@@ -24,7 +25,9 @@ export function attentionLabel(attention: AttentionKind | null): string {
   return attention === null ? "Needs attention" : ATTENTION_LABEL[attention];
 }
 
-export function rowSignal(row: Pick<SidebarRow, "status" | "attention">): RowSignal {
+export function rowSignal(
+  row: Pick<SidebarRow, "status" | "attention"> & { outcome?: RunOutcome | null },
+): RowSignal {
   switch (row.status) {
     case "needs_attention": {
       return {
@@ -40,7 +43,14 @@ export function rowSignal(row: Pick<SidebarRow, "status" | "attention">): RowSig
       return { kind: "note", label: "Queued", tone: "muted" };
     }
     case "paused": {
-      return { kind: "note", label: "Paused", tone: "muted" };
+      const status = chatStatus({
+        status: row.status,
+        attention: row.attention,
+        unread: false,
+        outcome: row.outcome,
+      });
+
+      return { kind: "note", label: STATUS_WORD[status], tone: "muted" };
     }
     case "creating": {
       return { kind: "note", label: "Creating…", tone: "muted" };
