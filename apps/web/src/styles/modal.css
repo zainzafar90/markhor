@@ -127,6 +127,10 @@ dialog::backdrop {
   color: var(--tone-red);
 }
 
+.remove-project .button.quiet {
+  margin-left: calc(-1 * var(--space-3));
+}
+
 .remove-project {
   display: flex;
   flex: 1;
