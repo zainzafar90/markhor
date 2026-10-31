@@ -97,32 +97,6 @@
   transform: rotate(180deg);
 }
 
-.setup-choice {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.setup-chip {
-  height: 28px;
-  padding: 0 var(--space-3);
-  border: var(--hairline) solid transparent;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.setup-chip:hover {
-  color: var(--text);
-}
-
-.setup-chip[aria-pressed="true"] {
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
 .setup-panel {
   display: flex;
   flex-direction: column;

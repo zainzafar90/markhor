@@ -91,7 +91,6 @@
 }
 
 .button.primary.setup-start:focus-visible,
-.setup-chip:focus-visible,
 .setup-row-button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

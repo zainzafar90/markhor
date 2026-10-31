@@ -172,7 +172,7 @@ export function ModelPickerPopover(props: {
             onRun={(action) => {
               action.run();
               /* the next menu keeps focus */
-              close(false);
+              close(action.id !== "switch-agent");
             }}
           />
         ) : (
