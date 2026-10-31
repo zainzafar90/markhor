@@ -17,7 +17,7 @@ export type ComposerStash = {
   restore(entry: StashSummary): void;
 };
 
-/* answers arrive later: read() is the draft by then */
+/* answers arrive later; read() is current draft */
 export function useComposerStash(draft: ComposerText, conversationId: string): ComposerStash {
   const [open, setOpen] = useState(false);
   const stash = useDraftStash(open, conversationId);

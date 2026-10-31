@@ -58,7 +58,7 @@ function entryRow(
   };
 }
 
-/* save first; a full stash names what it drops */
+/* save first; full stash names what it drops */
 export function StashMenu(props: {
   stash: DraftStash;
   draft: string;
@@ -66,7 +66,7 @@ export function StashMenu(props: {
   onOpen(open: boolean): void;
   onSave(): void;
   onRestore(entry: StashSummary): void;
-  /* desktop: opens under this trigger, no button of its own */
+  /* desktop: opens under trigger, no own button */
   anchor?: RefObject<HTMLElement | null>;
 }): ReactElement {
   const { stash } = props;

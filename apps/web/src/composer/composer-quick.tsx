@@ -9,12 +9,11 @@ import "../styles/desktop-composer.css";
 
 const YES = "Yes, ";
 
-/* desktop: up to three reply suggestions above the box */
 export function ComposerQuick(props: {
   store: TranscriptStore;
   draft: ComposerText;
   model: string | null;
-  /* nothing to say to while a handoff or chat-group holds the send */
+  /* blocked while handoff or chat-group holds the send */
   blocked: boolean;
   offered: boolean;
 }): ReactElement | null {

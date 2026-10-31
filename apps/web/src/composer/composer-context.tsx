@@ -8,7 +8,7 @@ import { diffQuery } from "../git/use-diff.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import "../styles/composer-context.css";
 
-/* branch shows once known; the diff fills it in */
+/* branch shows once known; diff fills it in */
 function WorkspaceChips(props: {
   conversationId: string;
   workspace: ChatWorkspace;

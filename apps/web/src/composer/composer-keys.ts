@@ -43,7 +43,7 @@ export type KeyContext = Chords & {
 
 const chordsCache = new WeakMap<Bindings, Chords>();
 
-/* bindings are replaced, never edited, so the object is the key */
+/* bindings replaced, never edited; object is the key */
 export function composerChords(bindings: Bindings): Chords {
   const known = chordsCache.get(bindings);
 

@@ -75,7 +75,7 @@ function SteerButton(props: {
   );
 }
 
-/* Stop, then the other action, then the default; phones drop the other */
+/* order: Stop, other, default; phones drop other */
 export function ComposerActions(props: { submit: ComposerSubmit; running: boolean }): ReactElement {
   const { submit } = props;
   const { gate, state } = submit.steer;

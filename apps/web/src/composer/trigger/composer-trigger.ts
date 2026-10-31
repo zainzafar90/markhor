@@ -3,7 +3,7 @@ export type ComposerTrigger =
   | { kind: "slash"; query: string; start: number; end: number; atStart: boolean }
   | { kind: "mention"; query: string; start: number; end: number };
 
-/* name characters only: "/usr/bin" or a URL never match */
+/* name characters only; "/usr/bin" never matches */
 const SLASH_NAME = /^[\p{L}\p{N}_:.-]*$/u;
 const MENTION_LOOKBACK = 256;
 
@@ -25,7 +25,7 @@ function fenceAfter(open: string | null, line: string): string | null {
   return closes ? null : open;
 }
 
-/* a span closes on a backtick run of the same length */
+/* span closes on equal-length backtick run */
 function inlineOpen(line: string): boolean {
   let open = 0;
 
@@ -40,7 +40,6 @@ function inlineOpen(line: string): boolean {
   return open !== 0;
 }
 
-/* inside a ``` or ~~~ fence or an open `span` */
 export function inCode(text: string, caret: number): boolean {
   const lines = text.slice(0, caret).split("\n");
   const current = lines.pop() ?? "";

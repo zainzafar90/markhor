@@ -91,7 +91,7 @@ function mentionOption(
   };
 }
 
-/* one menu for / and @; the textarea keeps focus */
+/* one menu for / and @; input focused */
 export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const { draft } = inputs;
   const trigger = draft.trigger;
@@ -99,7 +99,7 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const agent = useAgentCommands(inputs.conversationId, inputs.folder);
   const mentionQuery = trigger?.kind === "mention" ? trigger.query : null;
   const mention = useMentionRows(inputs.conversationId, mentionQuery, inputs.offline);
-  /* by row key: rows that arrive late keep it */
+  /* keyed by row so late rows keep it */
   const [highlight, setHighlight] = useState({ key: "", option: "" });
   let options: MenuOption[] = [];
   let note: string | null = null;

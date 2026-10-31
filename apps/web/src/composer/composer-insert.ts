@@ -4,7 +4,7 @@ type Inserter = (snippet: string) => void;
 type Change = (text: string) => string;
 type Updater = (change: Change) => void;
 
-/* the mounted composer per chat, for edits to its whole text */
+/* mounted composers per chat, for whole-text edits */
 const updaters = new Map<string, Updater>();
 
 export function registerUpdater(conversationId: string, update: Updater): () => void {
@@ -17,7 +17,7 @@ export function registerUpdater(conversationId: string, update: Updater): () => 
   };
 }
 
-/* no composer open: the saved draft takes it; a storage failure throws */
+/* no composer: saved draft takes it; storage throws */
 export function updateComposer(conversationId: string, change: Change): void {
   const update = updaters.get(conversationId);
 

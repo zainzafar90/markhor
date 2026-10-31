@@ -1,6 +1,5 @@
 import type { MouseEvent, RefObject } from "react";
 
-/* a click on the box's chrome focuses the text */
 export function focusOnChrome(
   event: MouseEvent<HTMLFormElement>,
   input: RefObject<HTMLTextAreaElement | null>,

@@ -51,7 +51,7 @@ function modeItems(choice: ModeChoice): MenuItem[] {
   }));
 }
 
-/* one flat list: nothing opens from inside it but the stash */
+/* flat list: only the stash opens inside */
 export function composerMoreItems(input: MoreItemInput): MenuItem[] {
   const items: MenuItem[] = [];
 

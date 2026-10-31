@@ -1,9 +1,9 @@
 import type { StashList, StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 
-/* the server refuses more; checked here to skip the trip */
+/* server refuses more; check here to skip trip */
 export const STASH_MAX_BYTES = 1024 * 1024;
 
-/* never overwrites: a blank line, then the stashed text */
+/* never overwrites: blank line, then stashed text */
 export function restoredText(current: string, stashed: string): string {
   if (current.trim() === "") {
     return stashed;

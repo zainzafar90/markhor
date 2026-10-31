@@ -3,7 +3,6 @@ import { fieldMatch } from "../../palette/palette-rank.ts";
 
 export type MarkhorCommandId = "model" | "stash";
 
-/* markhor rows run at once; agent rows insert text */
 export type SlashItem =
   | { kind: "markhor"; id: MarkhorCommandId; name: string; description: string }
   | { kind: "agent"; command: AgentCommand; name: string };
@@ -16,7 +15,7 @@ const MARKHOR_COMMANDS: readonly { id: MarkhorCommandId; description: string }[]
 export const SLASH_LIMIT = 20;
 const NAME_WEIGHT = 10;
 
-/* the agent keeps a clashing name; ours gets a prefix */
+/* agent keeps clashing names; ours gets prefix */
 function markhorItems(agent: readonly AgentCommand[]): SlashItem[] {
   const taken = new Set(agent.map((command) => command.name));
 

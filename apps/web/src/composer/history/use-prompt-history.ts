@@ -14,7 +14,7 @@ export type PromptHistory = {
   step(direction: "back" | "forward", apply: (text: string) => void): void;
 };
 
-/* newest first: the last user block is near the end */
+/* scan newest first; user block is near end */
 function hasUserBlock(store: TranscriptStore): boolean {
   const order = store.blocks.order();
 
@@ -27,14 +27,13 @@ function hasUserBlock(store: TranscriptStore): boolean {
   return false;
 }
 
-/* built from the chat's own sent messages, on demand */
 export function usePromptHistory(store: TranscriptStore, draft: ComposerText): PromptHistory {
   const text = draft.text;
   const [cursor, setCursor] = useState<HistoryCursor | null>(null);
   const loading = useRef(false);
   const live = stillRecalled(cursor, text);
 
-  /* an edit ends history mode for good, even if the text returns */
+  /* an edit ends history mode permanently */
   if (cursor !== live) {
     setCursor(live);
   }

@@ -4,7 +4,7 @@ import { useFollowAnchor } from "../../ui/menu-follow-anchor.ts";
 import { placeElement } from "../../ui/placement.ts";
 import type { ComposerMenu } from "./use-composer-menu.ts";
 
-/* sits above the box at its width; tap keeps focus */
+/* above box at its width; tap keeps focus */
 function place(element: HTMLElement, anchor: HTMLElement): void {
   element.style.width = `${anchor.offsetWidth}px`;
   placeElement(element, anchor, { align: "start", prefer: "above", gap: 6 });

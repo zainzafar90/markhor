@@ -8,10 +8,10 @@ import { agentCommandList, type AgentCommandList } from "./agent-command-list.ts
 
 export type { AgentCommandList } from "./agent-command-list.ts";
 
-/* the server caches as long; a folder change refetches */
+/* server caches as long; folder change refetches */
 const FRESH_MS = 5 * 60_000;
 
-/* read when the chat opens; markhor rows never wait */
+/* markhor rows never wait on this read */
 export function useAgentCommands(conversationId: string, folder: string): AgentCommandList {
   const session = useAppSession();
   const query = useQuery({

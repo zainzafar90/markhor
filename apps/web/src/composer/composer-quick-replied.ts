@@ -8,7 +8,7 @@ export function hasReplied(summary: { output_seq: number } | null): boolean {
   return summary !== null && summary.output_seq > 0;
 }
 
-/* chips answer a finished reply, not an open ask or a failed run */
+/* chips answer finished replies, not asks or failures */
 export function offersQuickReply(summary: ReplySummary | null): boolean {
   if (summary === null || !hasReplied(summary)) {
     return false;

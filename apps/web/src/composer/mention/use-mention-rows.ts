@@ -5,7 +5,7 @@ import { type MentionEntry, type MentionRanked } from "./mention-index.ts";
 import { cutNote, loadNote } from "./mention-notes.ts";
 import { scheduleMentions } from "./mention-search.ts";
 
-/* waiting: the popover fades in after 150 ms (CSS) */
+/* waiting: popover fades in after 150 ms (CSS) */
 export type MentionRows = {
   entries: readonly MentionEntry[];
   note: string | null;
@@ -14,7 +14,7 @@ export type MentionRows = {
 
 const NONE: MentionRanked = { entries: [], more: false };
 
-/* query null: no @ is open; the first @ fetches */
+/* null query: no @ open; first @ fetches */
 export function useMentionRows(
   conversationId: string,
   query: string | null,

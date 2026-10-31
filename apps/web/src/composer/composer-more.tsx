@@ -11,7 +11,6 @@ import { StashMenu } from "./stash/stash-menu.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
-/* desktop: one flat menu for what the bar leaves out */
 export function ComposerMore(props: {
   envLabel: string;
   draft: ComposerText;

@@ -1,9 +1,9 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 
-/* newest block of a run of repeats: stable when older pages load */
+/* newest of repeats: stable when older pages load */
 export type SentPrompt = { id: string; text: string };
 
-/* block id keeps its place when older prompts prepend; shown detects an edit */
+/* block id survives prepends; shown detects an edit */
 export type HistoryCursor = { id: string; shown: string };
 
 export type HistoryStep =
@@ -11,7 +11,7 @@ export type HistoryStep =
   | { kind: "clear" }
   | { kind: "stay" };
 
-/* oldest first; a repeat in a row counts once */
+/* oldest first; consecutive repeats count once */
 export function sentPrompts(blocks: Iterable<Block>): SentPrompt[] {
   const prompts: SentPrompt[] = [];
 
@@ -65,7 +65,7 @@ export function stepForward(
   return at + 1 >= prompts.length ? { kind: "clear" } : show(prompts, at + 1);
 }
 
-/* one gate for keys and the phone button: a pending question blocks recall */
+/* pending question blocks recall, keys and button */
 export function recallStep(
   prompts: readonly SentPrompt[],
   cursor: HistoryCursor | null,

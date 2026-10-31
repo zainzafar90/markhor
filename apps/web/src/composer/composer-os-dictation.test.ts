@@ -5,7 +5,7 @@ import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
 import { composerChords, keyIntent, type KeyContext, type KeyInput } from "./composer-keys.ts";
 import { findTrigger } from "./trigger/composer-trigger.ts";
 
-/* macOS Dictation and phone keyboards compose text like an IME does */
+/* Dictation and phone keyboards compose like an IME */
 const COMPOSING: Omit<KeyInput, "key"> = {
   shift: false,
   alt: false,

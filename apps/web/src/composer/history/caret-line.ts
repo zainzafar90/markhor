@@ -23,7 +23,7 @@ const COPIED = [
 
 export type CaretEdges = { first: boolean; last: boolean };
 
-/* a hidden copy of the box, marker at the caret */
+/* hidden copy of the box, marker at caret */
 function measure(box: HTMLTextAreaElement, caret: number): CaretEdges {
   const style = getComputedStyle(box);
   const mirror = document.createElement("div");

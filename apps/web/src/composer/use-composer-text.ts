@@ -62,7 +62,7 @@ export function useComposerText(conversationId: string): ComposerText {
     setDismissed(null);
   }
 
-  /* after each render: a set() may have moved it */
+  /* each render: set() may have moved it */
   useLayoutEffect(() => {
     const at = placeCaret.current;
 

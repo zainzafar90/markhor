@@ -14,7 +14,6 @@ import type { ComposerText } from "./use-composer-text.ts";
 import "../styles/composer-bar-desk.css";
 import "../styles/composer-quiet.css";
 
-/* desktop: attach and mode left; model, mic and send right */
 export function ComposerBarDesk(props: {
   conversationId: string;
   workspace: ChatWorkspace;
