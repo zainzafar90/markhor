@@ -16,8 +16,3 @@ export function nextStep(steps: readonly Step[], step: Step): Step {
 export function previousStep(steps: readonly Step[], step: Step): Step {
   return steps[steps.indexOf(step) - 1] ?? "welcome";
 }
-
-/* the welcome and the ending are not counted */
-export function stepNumber(steps: readonly Step[], step: Step): { at: number; total: number } {
-  return { at: steps.indexOf(step), total: steps.length - 2 };
-}

@@ -89,3 +89,18 @@
     animation: none;
   }
 }
+
+/* colour means ready, as in the model picker */
+.onboarding-agent:not([data-status="ready"]) .harness-mark {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.onboarding-row-actions:empty {
+  display: none;
+}
+
+.onboarding-row-detail > .onboarding-note:first-child,
+.onboarding-row-detail.onboarding-drop {
+  margin-top: 0;
+}

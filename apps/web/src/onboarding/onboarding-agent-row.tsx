@@ -102,7 +102,7 @@ export function OnboardingAgentRow(props: Props): ReactElement {
   return (
     <li className="onboarding-row onboarding-agent" data-status={props.view.status}>
       <span className="onboarding-row-name">
-        <HarnessMark harness={props.view.harness} size={14} />
+        <HarnessMark harness={props.view.harness} label="" size={16} />
         {HARNESS_LABEL[props.view.harness]}
       </span>
       <span className="onboarding-row-status">

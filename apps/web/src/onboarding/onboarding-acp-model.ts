@@ -1,6 +1,8 @@
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import { ANTIGRAVITY_ID, type AntigravityView } from "../contract/antigravity-contract.ts";
-import type { LampState } from "./hero/dock/dock-lamp.ts";
+
+/* idle: set up, status unchecked */
+export type LampState = "ready" | "update" | "signed-out" | "idle" | "off";
 
 export type AcpEntry = { id: string; label: string; lamp: LampState };
 

@@ -1,9 +1,11 @@
 import { useMemo, useState, type ReactElement } from "react";
 
+import { FolderIcon } from "../art/icon.tsx";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { featuredThemes } from "../theme/theme-named.ts";
 import { themeStore } from "../theme/theme-store.ts";
 import { useThemeState } from "../theme/use-theme-choice.ts";
-import { agentsSummary } from "./onboarding-agents-model.ts";
+import { agentsSummary, readyHarnesses } from "./onboarding-agents-model.ts";
 import { OnboardingAgents } from "./onboarding-agents.tsx";
 import { WELCOME_LINE } from "./onboarding-copy.ts";
 import { choiceKey, lookOptions } from "./onboarding-look-model.ts";
@@ -19,7 +21,7 @@ import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 export function WelcomePage(props: { onStart(): void }): ReactElement {
   return (
-    <CentredPage title="Welcome to Markhor" line={WELCOME_LINE}>
+    <CentredPage title="Welcome to Markhor" line={WELCOME_LINE} drawMark>
       <WideButton label="Get started" onClick={props.onStart} />
     </CentredPage>
   );
@@ -92,6 +94,16 @@ export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] 
   );
 }
 
+function ReadyMarks(props: { scan: OnboardingScan }): ReactElement {
+  return (
+    <>
+      {readyHarnesses(props.scan.machines).map((harness) => (
+        <HarnessMark key={harness} harness={harness} label="" size={15} />
+      ))}
+    </>
+  );
+}
+
 export function DonePage(props: {
   kind: FlowKind;
   canNotify: boolean;
@@ -108,10 +120,16 @@ export function DonePage(props: {
     >
       <ul className="setup-rows">
         {props.kind === "desktop" && (
-          <SetupRow label="Agents">{agentsSummary(props.scan.machines).value}</SetupRow>
+          <SetupRow label="Agents">
+            <ReadyMarks scan={props.scan} />
+            {agentsSummary(props.scan.machines).value}
+          </SetupRow>
         )}
         {props.kind === "desktop" && (
-          <SetupRow label="Project">{first?.name ?? "None yet"}</SetupRow>
+          <SetupRow label="Project">
+            {first && <FolderIcon size={15} />}
+            {first?.name ?? "None yet"}
+          </SetupRow>
         )}
         {props.canNotify && <OnboardingNotifyRow kind={props.kind} />}
       </ul>

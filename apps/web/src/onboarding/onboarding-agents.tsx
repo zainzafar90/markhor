@@ -10,7 +10,6 @@ import { agentsLine, type Machine } from "./onboarding-agents-model.ts";
 import { plainAcp } from "./onboarding-acp-model.ts";
 import { OnboardingAcpRow } from "./onboarding-acp-row.tsx";
 import { OnboardingAgentRow } from "./onboarding-agent-row.tsx";
-import { AgentDock } from "./hero/dock/dock-figure.tsx";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 function answerOf(access: {
@@ -54,7 +53,12 @@ function MachineAgents(props: SectionProps): ReactElement {
       <div className="onboarding-machine-head">
         {props.showLine ? <p className="onboarding-line">{agentsLine(machine)}</p> : <span />}
         {retry && (
-          <button type="button" className="button small" disabled={dim} onClick={props.onRescan}>
+          <button
+            type="button"
+            className="button small quiet"
+            disabled={dim}
+            onClick={props.onRescan}
+          >
             {retryLabel(scan, dim)}
           </button>
         )}
@@ -95,7 +99,6 @@ export function OnboardingAgents(props: {
 
   return (
     <>
-      <AgentDock machines={props.scan.machines} />
       {props.scan.machines.map((machine) => {
         const session = sessionFor(environments, machine.key);
 

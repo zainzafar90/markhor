@@ -1,5 +1,6 @@
 import { statusFacts } from "../agents/agent-card-model.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { AcpEntry } from "./onboarding-acp-model.ts";
 import { NO_AGENT_REASON } from "./onboarding-copy.ts";
@@ -89,6 +90,11 @@ export function readyAgents(machine: Machine): readonly AgentCliView[] {
   return machine.scan.kind === "found"
     ? machine.scan.agents.filter((view) => view.status === "ready" && view.enabled)
     : [];
+}
+
+/* each ready agent once, across machines */
+export function readyHarnesses(machines: readonly Machine[]): Harness[] {
+  return [...new Set(machines.flatMap(readyAgents).map((view) => view.harness))];
 }
 
 export type AgentsSummary = { value: string; reason: string | null };

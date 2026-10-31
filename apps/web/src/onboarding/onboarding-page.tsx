@@ -1,9 +1,8 @@
 import type { ReactElement } from "react";
 
 import { AgentsPage, DonePage, LookPage, ProjectPage, WelcomePage } from "./onboarding-pages.tsx";
-import { OnboardingProgress } from "./onboarding-progress.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
-import { stepNumber, type Step } from "./onboarding-steps.ts";
+import type { Step } from "./onboarding-steps.ts";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 import type { FlowKind } from "./use-onboarding-device.ts";
 import type { OnboardingScan } from "./use-onboarding-scan.ts";
@@ -44,12 +43,10 @@ function StepBody(props: PageProps): ReactElement | null {
 }
 
 function SteppedPage(props: PageProps): ReactElement {
-  const { at, total } = stepNumber(props.steps, props.step);
   const skippable = props.step === "project" && props.projects.length === 0;
 
   return (
     <div className="setup-column">
-      <OnboardingProgress at={at} total={total} />
       <div key={props.step} className="setup-scroll">
         <StepBody {...props} />
       </div>

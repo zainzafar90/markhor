@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactElement } from "react"
 
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { OnboardingPage } from "./onboarding-page.tsx";
+import { OnboardingRidge } from "./onboarding-ridge.tsx";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
 import { startSetup } from "./onboarding-start.ts";
 import { nextStep, previousStep, stepsFor, type Step } from "./onboarding-steps.ts";
@@ -11,12 +12,10 @@ import { onboardingStore } from "./use-onboarding-record.ts";
 import { useOnboardingScan } from "./use-onboarding-scan.ts";
 import "../styles/onboarding.css";
 import "../styles/onboarding-stage.css";
+import "../styles/onboarding-ridge.css";
 import "../styles/onboarding-rows.css";
 import "../styles/onboarding-agents.css";
 import "../styles/onboarding-detail.css";
-import "../styles/onboarding-hero-tones.css";
-import "../styles/onboarding-hero.css";
-import "../styles/onboarding-hero-parts.css";
 import "../styles/onboarding-motion.css";
 import "@fontsource-variable/outfit/wght.css";
 
@@ -97,6 +96,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       onKeyDown={onKeyDown}
       onCancel={(event) => event.preventDefault()}
     >
+      <OnboardingRidge steps={steps} step={step} />
       <OnboardingPage
         step={step}
         steps={steps}

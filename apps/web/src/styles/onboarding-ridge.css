@@ -1,0 +1,210 @@
+.setup-ridge {
+  --ridge-height: min(24vh, 200px);
+  --climb-x: 0%;
+  --climb-y: 89%;
+
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--ridge-height);
+  pointer-events: none;
+}
+
+.setup-ridge-land {
+  animation: setup-land-in var(--motion-wipe) var(--ease-pane) both;
+}
+
+.setup-ridge-line {
+  animation: setup-line-in var(--motion-wipe) var(--ease-pane) both;
+}
+
+.setup-ridge > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.setup-ridge-land path {
+  fill: color-mix(in srgb, var(--text) 3%, var(--bg));
+}
+
+.setup-ridge-line path,
+.setup-ridge-trail path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 1.25px;
+}
+
+.setup-ridge-line path {
+  stroke: var(--border-strong);
+}
+
+.setup-ridge-trail {
+  clip-path: inset(-8px calc(100% - var(--climb-x)) -8px 0);
+}
+
+.setup-ridge-trail path {
+  stroke: var(--accent-tint);
+  stroke-width: 1.5px;
+}
+
+.setup-ledge,
+.setup-climber {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.setup-ledge {
+  width: 5px;
+  height: 5px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.25px var(--border-strong);
+}
+
+.setup-ledge[data-passed] {
+  box-shadow: inset 0 0 0 1.25px var(--accent-tint);
+}
+
+.setup-climber {
+  top: var(--climb-y);
+  left: var(--climb-x);
+  width: 11px;
+  height: 11px;
+  background: var(--accent-tint);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4px color-mix(in srgb, var(--accent-tint) 45%, transparent);
+}
+
+/* dawn: the sky behind the summit warms once */
+.setup-dawn {
+  position: absolute;
+  top: 7%;
+  left: 82%;
+  width: 1100px;
+  height: 1100px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-tint) 16%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition:
+    opacity var(--motion-wipe) var(--ease-pane) var(--motion-arrive),
+    transform var(--motion-dawn) var(--ease-pane) var(--motion-arrive);
+}
+
+.setup-ridge[data-summit] .setup-dawn {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.setup-ridge[data-summit] .setup-climber::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  content: "";
+  animation: setup-summit-ring var(--motion-wipe) var(--ease-pane) var(--motion-arrive) both;
+}
+
+@keyframes setup-land-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes setup-line-in {
+  from {
+    clip-path: inset(-8px 100% -8px 0);
+  }
+
+  to {
+    clip-path: inset(-8px 0 -8px 0);
+  }
+}
+
+@keyframes setup-summit-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@media (max-height: 780px) {
+  .setup-ridge {
+    --ridge-height: 96px;
+  }
+}
+
+/* phones: the ridge runs along the top, a line only */
+@media (max-width: 640px) {
+  .setup-ridge {
+    top: calc(env(safe-area-inset-top) + 8px);
+    bottom: auto;
+    height: 64px;
+  }
+
+  .setup-ridge-land {
+    display: none;
+  }
+
+  .setup-column {
+    padding-top: calc(var(--space-8) + 72px + env(safe-area-inset-top));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-ridge-land,
+  .setup-ridge-line,
+  .setup-ridge[data-summit] .setup-climber::after {
+    animation: none;
+  }
+
+  .setup-dawn {
+    transition: none;
+  }
+}
+
+/* the mark traces its own outline, then fills */
+.setup-horns[data-draw] path {
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-dasharray: 0.34 1;
+  stroke-dashoffset: 0.34;
+  stroke-width: 0.5;
+  animation:
+    setup-horn-trace var(--motion-arrive) var(--ease-pane) var(--motion-quick) forwards,
+    setup-horn-fill var(--motion-step) var(--ease-pane) var(--motion-arrive) forwards;
+}
+
+@keyframes setup-horn-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes setup-horn-fill {
+  to {
+    fill-opacity: 1;
+    stroke-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-horns[data-draw] path {
+    fill-opacity: 1;
+    stroke: none;
+    animation: none;
+  }
+}

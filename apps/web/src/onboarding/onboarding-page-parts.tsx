@@ -17,11 +17,12 @@ export function PageHead(props: { title: string; line: ReactNode }): ReactElemen
 export function CentredPage(props: {
   title: string;
   line: string;
+  drawMark?: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
     <div className="setup-centred">
-      <HornMark />
+      <HornMark draw={props.drawMark} />
       <PageHead title={props.title} line={props.line} />
       {props.children}
     </div>
