@@ -1,4 +1,4 @@
-/* host and path only, so https and ssh forms of one repo match */
+/* host and path only: https matches ssh */
 pub fn remote_key(url: &str) -> Option<String> {
     let url = url.trim();
     let (authority, path) = split_url(url)?;

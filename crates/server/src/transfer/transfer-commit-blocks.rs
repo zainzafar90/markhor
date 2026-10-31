@@ -21,7 +21,6 @@ use crate::transfer::validate::validate_block;
 
 pub struct Moved {
     pub total: u64,
-    /* source block id to its place in the new chat */
     pub positions: HashMap<String, u64>,
 }
 
@@ -45,7 +44,7 @@ fn remap_block(ctx: &Ctx<'_>, block: MovedBlock) -> MovedBlock {
     }
 }
 
-/* staged pages become blocks and journal events, in order and without gaps */
+/* pages become blocks and events, in order, gapless */
 pub fn move_blocks(tx: &Connection, ctx: &Ctx<'_>) -> Result<Moved, OpError> {
     let mut positions = HashMap::new();
     let mut after = 0_u64;
@@ -89,7 +88,7 @@ pub fn move_blocks(tx: &Connection, ctx: &Ctx<'_>) -> Result<Moved, OpError> {
     })
 }
 
-/* sent files belong to their old command's stand-in; queued ones wait to be claimed */
+/* sent files get stand-in command; queued await claim */
 pub fn insert_attachment_rows(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     let queued: HashSet<&str> = ctx
         .begin

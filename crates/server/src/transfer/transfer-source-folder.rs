@@ -14,7 +14,7 @@ pub enum FolderRead {
     Refused(Refusal),
 }
 
-/* where the chat's worktree branched; the branch itself without one */
+/* worktree's branch point; else the branch itself */
 pub struct Base {
     pub branch: String,
     pub commit: String,
@@ -35,7 +35,7 @@ fn refused(reason: RefusalReason, message: &str) -> FolderRead {
     })
 }
 
-/* reads git and builds the patch; the folder is never written */
+/* reads git, builds the patch; never writes folder */
 pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpError> {
     let cwd = request.cwd;
 
@@ -83,7 +83,7 @@ pub async fn read_folder(request: FolderRequest<'_>) -> Result<FolderRead, OpErr
     }))
 }
 
-/* Err: why no remote can name this repo; credentials in the url never leave */
+/* Err: why no remote names repo; credentials stay */
 async fn remote_url(cwd: &Path, branch: &str) -> Result<Result<String, String>, OpError> {
     let name = match push_remote(cwd, branch).await {
         Ok(Some(name)) => name,
@@ -101,7 +101,7 @@ async fn remote_url(cwd: &Path, branch: &str) -> Result<Result<String, String>, 
     Ok(Ok(shareable_url(&url)))
 }
 
-/* a query or fragment can carry a token; no remote needs one to name a repo */
+/* query/fragment can carry tokens; naming needs neither */
 fn shareable_url(url: &str) -> String {
     let redacted = redact(url);
 

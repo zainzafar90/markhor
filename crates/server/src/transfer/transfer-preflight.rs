@@ -6,7 +6,7 @@ use crate::transfer::hub_store::Transfer;
 use crate::transfer::machines::Machines;
 use crate::transfer::preview::refusal_text;
 
-/* both machines plan the move first, so a refusal costs nothing */
+/* both plan first, so refusal costs nothing */
 pub async fn preflight(pair: &Machines<'_>, transfer: &Transfer) -> Result<(), Halt> {
     let facts = pair
         .source

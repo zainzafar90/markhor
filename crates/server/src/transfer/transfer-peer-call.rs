@@ -11,7 +11,7 @@ use crate::transfer::step_error::StepError;
 
 const ERROR_BODY_LIMIT: usize = 64 * 1024;
 
-/* the hub's side of one peer: its token, explicit deadlines, no retries */
+/* peer token, explicit deadlines, no retries */
 pub struct PeerCall<'a> {
     pub client: &'a PeerClient,
     pub peer: &'a Peer,
@@ -149,7 +149,7 @@ impl PeerCall<'_> {
         self.body(reply, limit, deadline).await
     }
 
-    /* a small OK reply; its content is not used */
+    /* small OK reply; content unused */
     pub async fn ack(
         &self,
         method: Method,

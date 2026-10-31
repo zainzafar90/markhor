@@ -10,7 +10,7 @@ use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::target_plan::refusal;
 
-/* an ACP chat needs its own agent here, not just any ACP agent */
+/* ACP chat needs its own agent, not any */
 pub fn agent_available(
     adapters: &Adapters,
     harness: Harness,
@@ -19,7 +19,7 @@ pub fn agent_available(
     adapters.get(harness).is_some() && acp_choice(harness, acp_agent, adapters).is_ok()
 }
 
-/* an agent without a managed CLI has nothing to probe */
+/* no managed CLI means nothing to probe */
 pub async fn agent_status(app: &App, harness: Harness) -> Result<Option<AgentCliStatus>, OpError> {
     if spec_of(harness).is_none() {
         return Ok(None);

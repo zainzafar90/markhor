@@ -18,7 +18,7 @@ use crate::transfer::inbox_blocks::{clear_rows, staged_count};
 use crate::transfer::source_lock::remove_transfer_dir;
 use crate::transfer::target_stage::staged_size;
 
-/* every file whole, then into the attachment store under its new id */
+/* files verified whole, then moved to the store */
 async fn place_attachments(
     app: &App,
     tid: TransferId,
@@ -56,7 +56,7 @@ async fn move_file(from: PathBuf, to: PathBuf) -> Result<(), OpError> {
         .map_err(|error| OpError::Persistence(format!("attachment move: {error}")))
 }
 
-/* the one place the chat appears: all of it or none, journaled in one transaction */
+/* all or none, journaled in one transaction */
 pub async fn commit_inbox(
     app: &App,
     tid: TransferId,

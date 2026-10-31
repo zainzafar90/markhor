@@ -15,7 +15,7 @@ pub struct Made {
     pub branch: String,
 }
 
-/* the chat's own branch name when it is free here, else a markhor one */
+/* chat's branch name if free, else markhor's */
 async fn local_branch(
     project: &Path,
     chat: ConversationId,
@@ -27,7 +27,7 @@ async fn local_branch(
     }
 }
 
-/* a retry after a crash reuses the folder its first try made */
+/* crash retry reuses the first try's folder */
 async fn adopted(folder: &Path, chat: ConversationId, wanted: &str) -> Option<String> {
     if !folder.join(".git").is_file() {
         return None;
@@ -38,7 +38,7 @@ async fn adopted(folder: &Path, chat: ConversationId, wanted: &str) -> Option<St
     (found == wanted || found == branch_for(chat)).then_some(found)
 }
 
-/* never the project's own checkout: a new worktree on the remote's commit */
+/* never the project's checkout; worktree on remote commit */
 pub async fn make_worktree(
     matched: &Matched,
     chat: ConversationId,
@@ -85,7 +85,7 @@ pub async fn make_worktree(
     })
 }
 
-/* a failed move leaves no worktree and no branch behind */
+/* failed move leaves no worktree or branch */
 pub async fn drop_worktree(project: &Path, path: &str, branch: &str) -> Result<(), OpError> {
     if Path::new(path).exists() {
         run_ok(

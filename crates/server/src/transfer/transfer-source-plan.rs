@@ -67,13 +67,13 @@ pub struct Planned {
     pub manifest: Manifest,
 }
 
-/* where the patch lands; the scratch dir holds git's throwaway files */
+/* where patch lands; scratch holds git's throwaway files */
 pub struct Paths {
     pub scratch: PathBuf,
     pub patch: PathBuf,
 }
 
-/* reads only; the folder lock keeps git actions and an undo out while the chat is read */
+/* read-only; folder lock excludes git actions and undo */
 pub async fn plan_source(
     app: &App,
     chat: ConversationId,
@@ -94,7 +94,7 @@ pub async fn plan_source(
         None => None,
     };
 
-    /* read again under the lock: an undo that held it has finished */
+    /* reread under lock: an earlier undo has finished */
     let read = match held {
         Some(_) => {
             app.store

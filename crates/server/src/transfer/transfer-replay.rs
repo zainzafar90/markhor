@@ -8,10 +8,9 @@ use crate::op_error::OpError;
 use crate::transfer::blocks_write::insert_moved_blocks;
 use crate::transfer::moves::record_moved;
 
-/* moves that settled come back from the journal; a lock in flight does not */
+/* settled moves return from journal; in-flight locks don't */
 pub const MOVES_RESET: &str = "DELETE FROM chat_moves WHERE stage = 'moved';";
 
-/* the live commit and the journal replay both end here */
 pub fn apply_moved_in(
     conn: &Connection,
     chat: ConversationId,
@@ -56,7 +55,7 @@ pub fn apply_moved_out(
     )
 }
 
-/* one arm for the three move events; rebuild calls it in journal order */
+/* rebuild calls it in journal order */
 pub fn replay_transfer_event(
     conn: &Connection,
     chat: ConversationId,

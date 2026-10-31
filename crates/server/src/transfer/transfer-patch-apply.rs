@@ -12,7 +12,7 @@ use crate::op_error::OpError;
 use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, scan_patch};
 use crate::transfer::refusal::refused;
 
-/* a repo of its own: no config, no filters, no hooks, whatever the target has */
+/* isolated repo: no target config, filters, hooks */
 fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::Command {
     let mut git = command(Tool::Git, worktree, args);
 
@@ -33,7 +33,7 @@ struct Done {
     stderr: String,
 }
 
-/* git reads only these bytes, never a path the sender can still write */
+/* git reads these bytes, never a sender-writable path */
 async fn run_on(command: tokio::process::Command, input: &[u8]) -> Result<Done, OpError> {
     let mut child = spawn_command(Tool::Git, command)?;
     let mut stdin = child
@@ -44,7 +44,7 @@ async fn run_on(command: tokio::process::Command, input: &[u8]) -> Result<Done, 
     let writer = tokio::spawn(async move { stdin.write_all(&bytes).await });
     let output = wait_bounded(child, PUBLISH_STEP, "git apply").await?;
 
-    /* git may stop reading early when it rejects the patch */
+    /* git may stop reading early when it rejects */
     let _ = writer.await;
 
     Ok(Done {
@@ -81,7 +81,6 @@ fn rejected(done: &Done, what: &str) -> OpError {
     refused(&format!("{what}: {}", done.stderr))
 }
 
-/* git's own list of the files it would touch */
 async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<PathBuf>, OpError> {
     let args = ["apply", "--numstat", "-z", "-"];
     let done = run_on(isolated(worktree, git_dir, &args), patch).await?;
@@ -101,7 +100,7 @@ async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<Pa
         .collect())
 }
 
-/* existing files grow and links are followed by git, so both are checked */
+/* git grows existing files and follows links; check */
 fn check_targets(worktree: &Path, paths: &[PathBuf], fixed: u64) -> Result<(), OpError> {
     let mut total = fixed;
 
@@ -137,7 +136,7 @@ fn check_targets(worktree: &Path, paths: &[PathBuf], fixed: u64) -> Result<(), O
     }
 }
 
-/* all or nothing: scanned, counted and applied from the same bytes */
+/* all or nothing; scan, count, apply same bytes */
 pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Result<(), OpError> {
     let literals = scan_patch(&patch)?;
 

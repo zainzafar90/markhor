@@ -62,7 +62,7 @@ fn queued_messages(conn: &Connection, chat: &str) -> Result<Vec<MovedQueued>, Op
     Ok(queued)
 }
 
-/* refs of the moved messages, then of the queued ones */
+/* moved messages' refs first, then queued ones' */
 fn referenced(
     conn: &Connection,
     chat: &str,
@@ -93,7 +93,7 @@ fn referenced(
 /* the sending command and the thumbnail */
 type SentFile = (String, Option<Vec<u8>>);
 
-/* the command that sent it here, and its thumbnail; a chat-group file is linked, not owned */
+/* sending command and thumbnail; group files are linked */
 fn sent_here(conn: &Connection, chat: &str, id: AttachmentId) -> Result<Option<SentFile>, OpError> {
     let owned = conn
         .query_row(

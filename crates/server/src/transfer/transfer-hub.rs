@@ -13,7 +13,7 @@ use crate::transfer::ids::target_chat_id;
 use crate::transfer::machines::endpoint_of;
 use crate::transfer::refusal::refused;
 
-/* runs the move in the background, so a closed phone does not stop it */
+/* background, so a closed phone doesn't stop it */
 pub fn spawn_drive(app: &Arc<App>, tid: TransferId) {
     let Some(guard) = app.transfers.claim(tid) else {
         return;
@@ -49,7 +49,7 @@ fn same_move(existing: &Transfer, request: &StartTransfer) -> bool {
         && existing.target == request.target
 }
 
-/* idempotent by transfer id: a resend returns the first answer */
+/* idempotent by transfer id: resend returns first answer */
 pub async fn start_transfer(
     app: &Arc<App>,
     request: StartTransfer,
@@ -94,7 +94,7 @@ pub async fn start_transfer(
     read_view(app, tid, replayed).await
 }
 
-/* asks the machines again; the answer shows on the next read */
+/* asks machines again; answer shows on next read */
 pub async fn resolve_transfer(app: &Arc<App>, tid: TransferId) -> Result<TransferView, OpError> {
     let view = read_view(app, tid, false).await?;
 
@@ -105,7 +105,7 @@ pub async fn resolve_transfer(app: &Arc<App>, tid: TransferId) -> Result<Transfe
     Ok(view)
 }
 
-/* undo the move: the target's copy goes, the source unlocks; a committed move stays */
+/* undo: target's copy goes, source unlocks; commit stays */
 pub async fn cancel_transfer(app: &Arc<App>, tid: TransferId) -> Result<TransferView, OpError> {
     let view = read_view(app, tid, false).await?;
 

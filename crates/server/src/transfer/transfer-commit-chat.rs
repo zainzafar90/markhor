@@ -34,7 +34,7 @@ pub struct Ctx<'a> {
     pub at: String,
 }
 
-/* the chat row and its worktree, in the agent the source chat had */
+/* chat row and worktree, in source chat's agent */
 pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     let facts = &ctx.begin.locked.facts;
     let settings = &facts.settings;
@@ -151,7 +151,7 @@ pub fn moved_pending(begin: &BeginInbox) -> PendingSwitch {
     }
 }
 
-/* the chat's first turn on this machine starts fresh and carries the brief */
+/* first turn here starts fresh with the brief */
 pub fn mark_moved_in(tx: &Connection, ctx: &Ctx<'_>, blocks: u64) -> Result<(), OpError> {
     let moved = MovedIn {
         transfer_id: ctx.tid,

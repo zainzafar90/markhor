@@ -9,7 +9,7 @@ use crate::transfer::hub_store::Transfer;
 use crate::transfer::machines::machines;
 use crate::transfer::step_error::StepError;
 
-/* the move is being undone: the target's copy goes first, then the source unlocks */
+/* target copy goes first, then source unlocks */
 pub async fn release(app: &App, transfer: &Transfer) -> Result<(), OpError> {
     let tid = transfer.transfer_id;
 
@@ -70,7 +70,7 @@ pub async fn release(app: &App, transfer: &Transfer) -> Result<(), OpError> {
     record(app, tid, TransferState::Failed, Some(reason)).await
 }
 
-/* the target committed first, so the move completes instead */
+/* target committed first; the move completes instead */
 async fn roll_forward(app: &App, transfer: &Transfer) -> Result<(), OpError> {
     match finish(app, transfer).await {
         Ok(()) => Ok(()),

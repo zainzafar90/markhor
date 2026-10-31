@@ -6,7 +6,7 @@ use crate::server_app::App;
 use crate::transfer::files::{FileName, read_at};
 use crate::transfer::source_lock::transfer_dir;
 
-/* only a locked chat's own or linked attachments leave, never another chat's */
+/* only locked chat's own or linked files leave */
 async fn owns_attachment(
     app: &App,
     transfer: TransferId,

@@ -18,7 +18,7 @@ const FETCH: Duration = Duration::from_secs(60);
 const READ: Duration = Duration::from_secs(10);
 const PROJECTS_CHECKED: i64 = 200;
 
-/* a project here whose remote is the source's remote */
+/* local project with the source's remote */
 pub struct Matched {
     pub project: TargetProject,
     pub path: PathBuf,
@@ -92,7 +92,7 @@ pub async fn find_project(app: &App, folder: &FolderFacts) -> Result<Option<Matc
     Ok(None)
 }
 
-/* fetches only the chat's branch; None means it is there and holds the head */
+/* fetches chat's branch only; None: present with head */
 pub async fn check_branch(
     matched: &Matched,
     folder: &FolderFacts,

@@ -17,7 +17,7 @@ use crate::transfer::moves::{lock_chat, read_leaving, record_moved, unlock_chat}
 use crate::transfer::refusal::refused;
 use crate::transfer::source_plan::{Paths, plan_source};
 
-/* one folder per transfer holds its patch and attachments in flight */
+/* per-transfer folder for in-flight patch and files */
 pub fn transfer_dir(data_dir: &Path, transfer: TransferId) -> PathBuf {
     data_dir.join("transfers").join(transfer.to_string())
 }
@@ -31,7 +31,7 @@ pub fn source_paths(data_dir: &Path, transfer: TransferId) -> Paths {
     }
 }
 
-/* a dry run: builds a patch only to measure it, and leaves nothing behind */
+/* dry run: patch built to measure, nothing left */
 pub async fn preview_source(
     app: &App,
     preview: TransferId,
@@ -45,7 +45,7 @@ pub async fn preview_source(
     Ok(planned?.facts)
 }
 
-/* the lock is durable before anything is read; the same transfer locks again harmlessly */
+/* lock is durable before any read; relocking harmless */
 pub async fn lock_source(
     app: &App,
     transfer: TransferId,
@@ -100,7 +100,7 @@ async fn plan_and_manifest(
     })
 }
 
-/* a failed or cancelled move: the chat is exactly as it was */
+/* failed or cancelled move: chat unchanged */
 pub async fn unlock_source(
     app: &App,
     transfer: TransferId,
@@ -121,7 +121,7 @@ pub async fn remove_transfer_dir(data_dir: &Path, transfer: TransferId) -> Resul
     }
 }
 
-/* the target has committed: archive read-only with a link forward; safe to resend */
+/* archive read-only, link forward; safe to resend */
 pub async fn finish_source(
     app: &App,
     transfer: TransferId,

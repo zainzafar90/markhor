@@ -1,12 +1,12 @@
 use crate::op_error::OpError;
 use crate::transfer::refusal::refused;
 
-/* what one move may write: literals, the patch and every file it touches */
+/* per-move write cap: literals, patch, touched files */
 pub const MAX_OUTPUT_BYTES: u64 = 200 * 1024 * 1024;
 const KIND_MASK: u32 = 0o170_000;
 const SYMLINK: u32 = 0o120_000;
 const GITLINK: u32 = 0o160_000;
-/* the sender never renames or copies, so any of these makes new output from old files */
+/* sender never renames or copies; these derive output */
 const DERIVING: [&[u8]; 6] = [
     b"rename from ",
     b"rename to ",
@@ -16,7 +16,7 @@ const DERIVING: [&[u8]; 6] = [
     b"dissimilarity index ",
 ];
 
-/* a mode git would write; links and submodules never arrive in a patch */
+/* plain file modes only; no links or submodules */
 fn plain_mode(text: &[u8]) -> bool {
     let parsed = std::str::from_utf8(text)
         .ok()
@@ -31,7 +31,7 @@ fn literal_size(line: &[u8]) -> Option<u64> {
     std::str::from_utf8(digits).ok()?.trim_end().parse().ok()
 }
 
-/* every line, so a header git reads cannot hide; extra matches only refuse */
+/* scan every line so no header hides */
 pub fn scan_patch(patch: &[u8]) -> Result<u64, OpError> {
     let mut expanded = 0_u64;
 
@@ -58,7 +58,7 @@ pub fn scan_patch(patch: &[u8]) -> Result<u64, OpError> {
             ));
         }
 
-        /* a delta's result size hides inside its deflated stream */
+        /* delta result size hides inside its deflated stream */
         if line.starts_with(b"delta ") {
             return Err(refused(
                 "A changed binary file travels as a delta there; commit it first",

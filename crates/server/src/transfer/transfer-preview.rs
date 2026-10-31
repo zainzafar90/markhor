@@ -9,7 +9,7 @@ use crate::server_app::App;
 use crate::transfer::machines::endpoint_of;
 use crate::transfer::step_error::StepError;
 
-/* the hub words the target's refusals; the machines only name the reason */
+/* hub words refusals; machines only name the reason */
 fn message(refusal: &Refusal, agent: &str, target: &str) -> String {
     match refusal.reason {
         RefusalReason::AgentOff => format!("{agent} is not enabled on {target}"),
@@ -69,7 +69,7 @@ fn folder_plan(facts: &SourceFacts, target: &TargetFacts) -> FolderPlan {
     }
 }
 
-/* both machines answer; nothing is locked, copied or changed */
+/* both machines answer; nothing locked, copied or changed */
 pub async fn preview(app: &App, request: PreviewTransfer) -> Result<TransferPreview, StepError> {
     let source = endpoint_of(app, &request.source)?;
     let target = endpoint_of(app, &request.target)?;

@@ -10,7 +10,7 @@ use crate::transfer::refusal::refused;
 
 const BRANCH_MAX: usize = 200;
 
-/* the sender's numbers are claims; the receiver holds its own limits */
+/* sender's numbers are claims; receiver holds own limits */
 pub fn validate_patch(folder: &FolderFacts) -> Result<(), OpError> {
     if folder.patch_bytes > MAX_PATCH_BYTES || folder.uncommitted_files > MAX_PATCH_FILES {
         return Err(refused(
@@ -31,7 +31,7 @@ fn enum_text<T: serde::de::DeserializeOwned>(text: &str, what: &str) -> Result<(
         .map_err(|_| bad(what))
 }
 
-/* a block the history reader would later refuse never gets stored */
+/* never store a block history reader would refuse */
 pub fn validate_block(block: &MovedBlock) -> Result<(), OpError> {
     match block.kind.as_str() {
         "user_text" | "assistant_text" | "reasoning" | "notice" if block.text.is_some() => {}
@@ -61,7 +61,7 @@ pub fn validate_page(first: u64, blocks: &[MovedBlock]) -> Result<(), OpError> {
     blocks.iter().try_for_each(validate_block)
 }
 
-/* lands in a git argument and a ref name, so only plain ref characters pass */
+/* git argument and ref name: plain characters only */
 pub fn validate_branch(name: &str) -> Result<(), OpError> {
     let plain = |byte: u8| byte.is_ascii_alphanumeric() || b"._/-".contains(&byte);
     let valid = !name.is_empty()

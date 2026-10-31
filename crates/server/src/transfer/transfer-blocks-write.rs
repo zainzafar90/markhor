@@ -5,7 +5,7 @@ use rusqlite::{Connection, params};
 use crate::op_error::OpError;
 use crate::transfer::ids::moved_block_id;
 
-/* the live commit and the journal replay both end here; blocks keep no command, run or blob */
+/* blocks keep no command, run or blob */
 pub fn insert_moved_blocks(
     conn: &Connection,
     chat: ConversationId,

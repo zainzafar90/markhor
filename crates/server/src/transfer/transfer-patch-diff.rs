@@ -14,7 +14,7 @@ const LIMITS: Limits = Limits {
     timeout: STEP,
 };
 
-/* stops reading past the cap and kills git, so a huge diff never lands */
+/* stops past the cap and kills git */
 pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u64>, OpError> {
     let args = [
         "diff",
@@ -36,7 +36,7 @@ pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u6
     let mut sink = |line: &[u8]| {
         bytes += line.len() as u64 + 1;
 
-        /* lines arrive split on newline; git ends every line with one */
+        /* lines arrive newline-split; git ends each with one */
         written = writer
             .write_all(line)
             .and_then(|()| writer.write_all(b"\n"));

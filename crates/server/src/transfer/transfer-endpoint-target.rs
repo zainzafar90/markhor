@@ -154,7 +154,7 @@ impl Endpoint<'_> {
         }
     }
 
-    /* what the target holds for this id; the answer that settles an unknown */
+    /* target's state for this id settles an unknown */
     pub async fn inbox(&self, tid: TransferId) -> Result<InboxStatus, StepError> {
         match self.call() {
             None => {

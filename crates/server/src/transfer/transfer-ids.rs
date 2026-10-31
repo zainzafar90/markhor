@@ -4,7 +4,7 @@ use crate::command::derived_id::uuid_from_digest;
 
 const DOMAIN: &[u8] = b"markhor.transfer.v1";
 
-/* minted from the new chat, so a move back never clashes */
+/* new-chat based, so moving back never clashes */
 pub fn moved_block_id(chat: ConversationId, position: u64) -> String {
     format!("mv:{chat}:{position}")
 }
@@ -17,12 +17,11 @@ pub fn moved_attachment_id(transfer: TransferId, source: AttachmentId) -> Attach
     AttachmentId(derived(b"attachment", transfer, source.0.as_bytes()))
 }
 
-/* the command a moved attachment or queued message belongs to */
 pub fn moved_command_id(transfer: TransferId, source_command: &str) -> CommandId {
     CommandId(derived(b"command", transfer, source_command.as_bytes()))
 }
 
-/* the chat a transfer creates on its target; the same id on every resend */
+/* same id on every resend */
 pub fn target_chat_id(transfer: TransferId) -> ConversationId {
     ConversationId(derived(b"chat", transfer, b""))
 }

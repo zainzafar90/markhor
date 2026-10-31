@@ -19,7 +19,6 @@ use crate::transfer::commit_blocks::Moved;
 use crate::transfer::commit_chat::Ctx;
 use crate::transfer::ids::{moved_attachment_id, moved_block_id, moved_command_id};
 
-/* bookmarks follow their messages to the new block ids */
 pub fn move_bookmarks(tx: &Connection, ctx: &Ctx<'_>, moved: &Moved) -> Result<(), OpError> {
     for source in &ctx.begin.locked.bookmarks {
         let Some(position) = moved.positions.get(source) else {
@@ -43,7 +42,7 @@ pub fn move_bookmarks(tx: &Connection, ctx: &Ctx<'_>, moved: &Moved) -> Result<(
     Ok(())
 }
 
-/* the to-do snapshot, pin and snooze; the chat starts out seen */
+/* to-do snapshot, pin, snooze; chat starts seen */
 pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     let locked = &ctx.begin.locked;
 
@@ -98,7 +97,7 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     Ok(())
 }
 
-/* queued messages arrive in order and paused, so none runs before a person looks */
+/* arrive ordered and paused; none runs unseen */
 pub fn move_queue(
     tx: &rusqlite::Transaction<'_>,
     ctx: &Ctx<'_>,

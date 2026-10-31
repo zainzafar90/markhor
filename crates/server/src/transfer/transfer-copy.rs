@@ -8,7 +8,7 @@ use crate::transfer::endpoint::Endpoint;
 use crate::transfer::files::FileName;
 use crate::transfer::step_error::StepError;
 
-/* the next cursor, or none once the manifest count is met */
+/* None once the manifest count is met */
 fn after_page(
     after: u64,
     next_after: Option<u64>,
@@ -33,7 +33,7 @@ fn after_page(
     }
 }
 
-/* one page at a time: the hub never holds a whole chat */
+/* paged: the hub never holds a whole chat */
 pub async fn copy_blocks(
     source: &Endpoint<'_>,
     target: &Endpoint<'_>,
@@ -71,7 +71,7 @@ pub async fn copy_blocks(
     }
 }
 
-/* chunks go by offset, so a resend lands in the same place */
+/* offset chunks, so a resend lands identically */
 async fn copy_file(
     source: &Endpoint<'_>,
     target: &Endpoint<'_>,

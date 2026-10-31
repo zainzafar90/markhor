@@ -5,7 +5,7 @@ use crate::server_app::App;
 use crate::transfer::hub::spawn_drive;
 use crate::transfer::hub_store::open_transfers;
 
-/* any unsettled move is asked again this often; a live driver is skipped */
+/* unsettled moves re-asked this often; live driver skipped */
 const ASK_AGAIN: Duration = Duration::from_secs(30);
 
 async fn ask_all(app: &Arc<App>) {
@@ -23,7 +23,7 @@ async fn ask_all(app: &Arc<App>) {
     }
 }
 
-/* after a restart every unsettled move picks up where its target says it is */
+/* after restart moves resume at target's state */
 pub async fn keep_resolving(app: Arc<App>) {
     let mut shutdown = app.shutdown.clone();
 

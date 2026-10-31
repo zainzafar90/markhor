@@ -16,7 +16,7 @@ use crate::transfer::patch_apply::apply_sealed;
 use crate::transfer::source_lock::transfer_dir;
 use crate::transfer::validate::validate_page;
 
-/* a step only runs while the inbox waits for data */
+/* steps run only while inbox awaits data */
 async fn open_inbox(app: &App, tid: TransferId) -> Result<Inbox, OpError> {
     let inbox = app
         .store
@@ -52,7 +52,7 @@ pub async fn stage_blocks(
         .await
 }
 
-/* how many bytes the manifest promised for this file */
+/* bytes the manifest promised for this file */
 fn declared_size(begin: &BeginInbox, name: FileName) -> Option<u64> {
     match name {
         FileName::Patch => begin.locked.facts.folder.as_ref().map(|f| f.patch_bytes),
@@ -86,7 +86,7 @@ pub async fn put_file(
         ));
     }
 
-    /* the patch is staged under the lock an apply holds, then checked again */
+    /* patch staged under the apply lock, then rechecked */
     let held = match (name, &inbox.folder) {
         (FileName::Patch, Some(folder)) => Some(
             app.folder_locks
@@ -115,7 +115,7 @@ enum Take {
     Staged(Box<Inbox>),
 }
 
-/* an inbox still waiting for data, or the status of one that no longer is */
+/* inbox awaiting data, else its current status */
 async fn take_staged(app: &App, tid: TransferId) -> Result<Take, OpError> {
     let env = app.environment_id();
     let inbox = app
@@ -141,14 +141,14 @@ async fn take_staged(app: &App, tid: TransferId) -> Result<Take, OpError> {
     }
 }
 
-/* the patch lands in the new worktree, or the move fails cleanly */
+/* patch lands in new worktree or move fails */
 pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
     let env = app.environment_id();
     let Take::Staged(first) = take_staged(app, tid).await? else {
         return app.store.read(move |conn| status_of(conn, env, tid)).await;
     };
 
-    /* one apply at a time: a second waits here, then finds the inbox applied */
+    /* one apply at once; second finds it applied */
     let _held = match &first.folder {
         Some(folder) => Some(
             app.folder_locks

@@ -16,11 +16,11 @@ pub struct Transfer {
     pub target: Machine,
     pub state: TransferState,
     pub reason: Option<String>,
-    /* the target may hold a staged copy; cancel must clear it first */
+    /* target may hold staged copy; cancel clears it */
     pub target_touched: bool,
-    /* the source may hold the lock; undoing must unlock it */
+    /* source may hold lock; undo must unlock */
     pub lock_sent: bool,
-    /* the move is being undone; the source stays locked until it is */
+    /* undo in progress; source stays locked until done */
     pub releasing: bool,
     pub updated_at: String,
 }
@@ -103,7 +103,7 @@ pub fn find_transfer(conn: &Connection, id: TransferId) -> Result<Option<Transfe
     raw.map(parse).transpose()
 }
 
-/* moves that did not settle, for the start-up check */
+/* unsettled moves, for the start-up check */
 pub fn open_transfers(conn: &Connection) -> Result<Vec<Transfer>, OpError> {
     let mut statement = conn.prepare_cached(&format!(
         "SELECT {COLUMNS} FROM transfers WHERE state NOT IN ('committed', 'failed')

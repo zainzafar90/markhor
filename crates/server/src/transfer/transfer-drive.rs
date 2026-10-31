@@ -14,7 +14,7 @@ use crate::transfer::release::release;
 use crate::transfer::resume::{Resume, resume_from};
 use crate::transfer::step_error::StepError;
 
-/* why a pass stopped: undo the move, or wait for a machine to answer */
+/* undo the move, or wait for a machine */
 pub enum Halt {
     Failed(String),
     Unknown(String),
@@ -22,7 +22,7 @@ pub enum Halt {
     Cancelled,
 }
 
-/* before the lock a silent machine means nothing moved; after it the answer is unknown */
+/* pre-lock silence: nothing moved; post-lock: unknown */
 pub fn halt(error: StepError, locked: bool) -> Halt {
     match (error.is_unknown(), locked) {
         (true, true) => Halt::Unknown(error.message().to_owned()),
@@ -58,7 +58,7 @@ async fn cancelled(app: &App, tid: TransferId) -> Result<bool, Halt> {
     Ok(found.is_none_or(|transfer| transfer.releasing))
 }
 
-/* the plans, then every step in order; each is safe to run again */
+/* steps run in order; each safe to rerun */
 pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
     let tid = transfer.transfer_id;
     let chat = transfer.conversation_id;
@@ -121,7 +121,7 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
     commit_applied(app, transfer, target, blocks).await
 }
 
-/* the target holds the whole copy: note it, honour a cancel, commit, settle */
+/* cancel is honoured before commit */
 async fn commit_applied(
     app: &App,
     transfer: &Transfer,
@@ -147,7 +147,6 @@ async fn commit_applied(
     finish(app, transfer).await
 }
 
-/* the target has committed: archive the source and settle */
 pub async fn finish(app: &App, transfer: &Transfer) -> Result<(), Halt> {
     let pair = machines(app, transfer).map_err(|error| Halt::Unknown(error.to_string()))?;
     let finish = FinishMove {
@@ -164,7 +163,7 @@ pub async fn finish(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .map_err(|error| Halt::Unknown(format!("could not record progress: {error}")))
 }
 
-/* one pass of the move, then wherever it ended is written down */
+/* one pass; where it ended is recorded */
 pub async fn drive_once(app: &App, tid: TransferId) -> Result<(), OpError> {
     let Some(transfer) = app.store.read(move |conn| find_transfer(conn, tid)).await? else {
         return Ok(());

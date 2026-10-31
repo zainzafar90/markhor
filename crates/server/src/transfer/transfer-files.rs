@@ -7,14 +7,14 @@ use markhor_contract::transfer_steps::FILE_CHUNK_BYTES;
 use crate::op_error::OpError;
 use crate::transfer::source_lock::transfer_dir;
 
-/* the only two things a transfer moves as bytes */
+/* only two things move as bytes */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileName {
     Patch,
     Attachment(AttachmentId),
 }
 
-/* names land in paths, so only these two shapes pass */
+/* names land in paths; only two shapes pass */
 pub fn parse_file_name(text: &str) -> Result<FileName, OpError> {
     if text == "patch" {
         return Ok(FileName::Patch);
@@ -53,7 +53,7 @@ pub fn staged_path(data_dir: &std::path::Path, transfer: TransferId, name: FileN
         .join(name.text())
 }
 
-/* short at the end of the file; empty past it */
+/* short at end of file; empty past it */
 pub async fn read_at(path: PathBuf, offset: u64, len: u64) -> Result<Vec<u8>, OpError> {
     check_chunk(len)?;
 
@@ -85,7 +85,7 @@ pub async fn read_at(path: PathBuf, offset: u64, len: u64) -> Result<Vec<u8>, Op
     .map_err(|error| OpError::Persistence(format!("transfer read failed: {error}")))?
 }
 
-/* positional, so a resent chunk overwrites itself; no gaps, so length means whole */
+/* positional, so resent chunks overwrite themselves; no gaps */
 pub async fn write_at(path: PathBuf, offset: u64, bytes: Vec<u8>) -> Result<(), OpError> {
     check_chunk(bytes.len() as u64)?;
 

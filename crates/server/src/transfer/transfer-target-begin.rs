@@ -36,7 +36,7 @@ pub fn moved_as_new(file: &MovedAttachment) -> NewAttachment {
     }
 }
 
-/* untrusted until proven: the sender is a peer, not this code */
+/* untrusted: the sender is a peer */
 pub fn validate_begin(
     adapters: &Adapters,
     tid: TransferId,
@@ -89,7 +89,7 @@ async fn chat_exists(app: &App, begin: &BeginInbox) -> Result<bool, OpError> {
         .await
 }
 
-/* the project, the branch and a new worktree; a resend finds them again */
+/* project, branch, new worktree; resend finds them */
 async fn prepare_folder(app: &App, begin: &BeginInbox) -> Result<Option<InboxFolder>, OpError> {
     let facts = &begin.locked.facts;
     let Some(folder) = &facts.folder else {

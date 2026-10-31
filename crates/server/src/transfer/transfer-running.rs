@@ -5,7 +5,7 @@ use markhor_contract::ids::TransferId;
 
 use crate::sync::poison_lock::lock;
 
-/* one driver per transfer: a resend and a resolve never run it twice */
+/* one driver per transfer: resends never double-run */
 #[derive(Default, Clone)]
 pub struct Running {
     ids: Arc<Mutex<HashSet<TransferId>>>,

@@ -50,7 +50,7 @@ pub fn parse_move(raw: Raw) -> Result<ChatMove, OpError> {
     })
 }
 
-/* a chat that arrived and then left shows its leaving, which wins */
+/* arrived-then-left chats show leaving, which wins */
 pub fn read_move(conn: &Connection, chat: ConversationId) -> Result<Option<ChatMove>, OpError> {
     let raw = conn
         .query_row(
@@ -66,12 +66,12 @@ pub fn read_move(conn: &Connection, chat: ConversationId) -> Result<Option<ChatM
     raw.map(parse_move).transpose()
 }
 
-/* only the move that takes the chat away locks it */
+/* only a move taking the chat away locks */
 pub fn read_leaving(conn: &Connection, chat: ConversationId) -> Result<Option<ChatMove>, OpError> {
     Ok(read_move(conn, chat)?.filter(|link| link.direction == MoveDirection::To))
 }
 
-/* sends wait while a chat moves and stop once it has moved */
+/* sends wait during a move, stop once moved */
 pub fn refuse_if_leaving(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     let Some(link) = read_leaving(conn, chat)? else {
         return Ok(());
@@ -94,7 +94,7 @@ pub fn has_active_run(conn: &Connection, chat: ConversationId) -> Result<bool, O
     Ok(active_run(conn, chat)?.is_some())
 }
 
-/* in the caller's transaction; the same transfer locks again harmlessly */
+/* in caller's transaction; same transfer relocks harmlessly */
 pub fn lock_chat(
     conn: &Connection,
     chat: ConversationId,
@@ -128,7 +128,7 @@ pub fn lock_chat(
     Ok(())
 }
 
-/* only the holder's transfer releases it; a moved chat stays moved */
+/* only the holder's transfer releases; moved stays moved */
 pub fn unlock_chat(
     conn: &Connection,
     chat: ConversationId,

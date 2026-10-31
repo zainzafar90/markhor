@@ -5,7 +5,7 @@ use rusqlite::{Connection, params};
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
-/* a settled move never changes again; a cancel stays */
+/* a settled move never changes; a cancel stays */
 pub fn set_transfer_state(
     conn: &Connection,
     id: TransferId,
@@ -21,7 +21,7 @@ pub fn set_transfer_state(
     Ok(())
 }
 
-/* decided to undo: unknown until the target and the source confirm */
+/* undo decided: unknown until target and source confirm */
 pub fn begin_release(conn: &Connection, id: TransferId, reason: &str) -> Result<(), OpError> {
     conn.execute(
         "UPDATE transfers SET state = 'unknown', reason = ?2, releasing = 1, updated_at = ?3

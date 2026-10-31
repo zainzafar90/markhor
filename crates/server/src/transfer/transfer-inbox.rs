@@ -9,7 +9,6 @@ use crate::op_error::OpError;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox_blocks::staged_count;
 
-/* the worktree the begin step made on the target */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InboxFolder {
     pub project_id: ProjectId,
@@ -23,7 +22,7 @@ pub struct InboxFolder {
 pub struct Inbox {
     pub conversation_id: ConversationId,
     pub state: InboxState,
-    /* absent on a tombstone left by an abort that came first */
+    /* absent on a tombstone from an early abort */
     pub begin: Option<BeginInbox>,
     pub folder: Option<InboxFolder>,
 }
@@ -99,7 +98,7 @@ pub fn insert_inbox(
     Ok(())
 }
 
-/* an abort before a begin still stops that begin later */
+/* abort before begin still stops that begin */
 pub fn tombstone(conn: &Connection, transfer: TransferId) -> Result<(), OpError> {
     let at = now(conn)?;
 
@@ -117,7 +116,7 @@ pub fn tombstone(conn: &Connection, transfer: TransferId) -> Result<(), OpError>
     Ok(())
 }
 
-/* a state moves forward only: committed and aborted are final */
+/* forward only: committed and aborted are final */
 pub fn set_state(
     conn: &Connection,
     transfer: TransferId,

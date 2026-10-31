@@ -3,7 +3,6 @@ use markhor_contract::reply::ErrorCode;
 use crate::op_error::OpError;
 use crate::peer::client::PeerFailure;
 
-/* what one step of a move can come back with */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StepError {
     /* nothing was sent */
@@ -12,7 +11,7 @@ pub enum StepError {
     NoReply(String),
     /* the machine answered no; nothing changed */
     Refused { code: ErrorCode, message: String },
-    /* a bug or a broken reply on this side */
+    /* a bug or broken reply on this side */
     Broken(String),
 }
 
@@ -24,7 +23,7 @@ impl StepError {
         }
     }
 
-    /* the step may have happened, so the move cannot claim either result */
+    /* step may have happened: claim neither result */
     pub fn is_unknown(&self) -> bool {
         matches!(self, Self::NoReply(_) | Self::Unreachable(_))
     }
@@ -40,7 +39,7 @@ impl From<OpError> for StepError {
 }
 
 impl StepError {
-    /* an unconfirmed write or a timed-out tool is unknown, never a no */
+    /* unconfirmed write or timeout is unknown, never no */
     pub fn refused(code: ErrorCode, message: String) -> Self {
         match code {
             ErrorCode::PersistenceFailed | ErrorCode::PeerNoReply | ErrorCode::GitTimeout => {

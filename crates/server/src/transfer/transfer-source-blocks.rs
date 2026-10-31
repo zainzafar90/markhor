@@ -9,7 +9,7 @@ use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 use crate::rewind::fork_copy::shown_blocks;
 
-/* the blocks that move: fork's shown set, newest kept past the cap, plus the first message */
+/* fork's shown set; past cap newest plus first */
 pub struct Window {
     chat: String,
     from: i64,
@@ -55,7 +55,7 @@ pub fn window(conn: &Connection, chat: ConversationId) -> Result<Window, OpError
     })
 }
 
-/* the rows `read_page` serves: past the cap, the newest plus the first message */
+/* rows read_page serves; past cap, newest plus first */
 fn kept_blocks(counted: u64, from: i64, first_user: Option<i64>) -> u64 {
     if counted <= MAX_MOVED_BLOCKS {
         return counted;
@@ -97,7 +97,7 @@ fn weight(block: &MovedBlock) -> usize {
         .sum()
 }
 
-/* `after` is the last ordinal the hub holds; zero starts */
+/* `after` is the hub's last ordinal; zero starts */
 pub fn read_page(conn: &Connection, window: &Window, after: u64) -> Result<BlocksPage, OpError> {
     let sql = format!(
         "SELECT {COLUMNS} FROM blocks WHERE {} AND (ordinal >= ?3 OR ordinal = ?4) AND ordinal > ?5

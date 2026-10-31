@@ -1,11 +1,10 @@
 use markhor_contract::transfer_inbox::InboxState;
 
-/* what a new pass does, by what the target already holds */
 #[derive(Debug, PartialEq, Eq)]
 pub enum Resume {
     Finish,
     Cancelled,
-    /* the copy is applied and refuses more data; only the commit is left */
+    /* copy applied, refuses more data; only commit left */
     Commit,
     Copy,
 }

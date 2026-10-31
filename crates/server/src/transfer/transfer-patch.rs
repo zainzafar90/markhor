@@ -17,7 +17,7 @@ pub enum Patch {
     TooBig,
 }
 
-/* a throwaway index keeps the folder's own index and objects untouched */
+/* throwaway index leaves folder's index and objects untouched */
 pub fn on_index(dir: &Path, index: &Path, args: &[&str]) -> Command {
     let mut git = command(Tool::Git, dir, args);
 
@@ -83,7 +83,7 @@ async fn track_untracked(dir: &Path, index: &Path, list: &Path) -> Result<Option
     Ok(Some(count))
 }
 
-/* binary patch of every uncommitted change, written to `out`; reads only */
+/* binary patch of uncommitted changes into `out`; read-only */
 pub async fn build_patch(dir: &Path, scratch: &Path, out: &Path) -> Result<Patch, OpError> {
     let index = scratch.join("patch-index");
     let list = scratch.join("patch-paths");
@@ -117,7 +117,7 @@ pub async fn build_patch(dir: &Path, scratch: &Path, out: &Path) -> Result<Patch
     })
 }
 
-/* clears the scratch files; a missing one is already clean */
+/* missing scratch is already clean */
 pub async fn clear_scratch(scratch: &Path) -> Result<(), OpError> {
     match tokio::fs::remove_dir_all(scratch).await {
         Ok(()) => Ok(()),

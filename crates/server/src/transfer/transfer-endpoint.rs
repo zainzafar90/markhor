@@ -16,12 +16,11 @@ use crate::transfer::source_files::read_chunk;
 use crate::transfer::source_lock::{finish_source, lock_source, preview_source, unlock_source};
 use crate::transfer::step_error::StepError;
 
-/* planning, locking and building a patch can take a while */
+/* planning, locking and patching can take a while */
 pub const LONG: Duration = Duration::from_secs(180);
 pub const MID: Duration = Duration::from_secs(60);
 pub const CHUNK_LIMIT: usize = FILE_CHUNK_BYTES as usize + 1024;
 
-/* a machine the hub can drive: itself, or a peer over the tailnet */
 pub enum Endpoint<'a> {
     Local { app: &'a App, name: String },
     Peer { app: &'a App, peer: Peer },
@@ -151,7 +150,7 @@ impl<'a> Endpoint<'a> {
         }
     }
 
-    /* the chat is exactly as it was; safe to resend */
+    /* chat unchanged; safe to resend */
     pub async fn unlock(&self, tid: TransferId, chat: ConversationId) -> Result<(), StepError> {
         match self.call() {
             None => Ok(unlock_source(self.app(), tid, chat).await?),

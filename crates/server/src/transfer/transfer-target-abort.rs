@@ -31,7 +31,7 @@ async fn project_path(app: &App, folder: &InboxFolder) -> Result<Option<PathBuf>
     Ok(path.map(PathBuf::from))
 }
 
-/* the hidden chat never appears, and the worktree and branch it made go away */
+/* chat never appears; made worktree and branch go */
 pub async fn abort_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
     let env = app.environment_id();
     let inbox = app

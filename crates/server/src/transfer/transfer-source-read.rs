@@ -31,7 +31,7 @@ pub struct ChatRead {
     pub moving: bool,
 }
 
-/* `own`: the transfer that holds the lock, if any */
+/* `own`: transfer holding the lock, if any */
 pub fn read_chat(
     conn: &Connection,
     chat: ConversationId,
