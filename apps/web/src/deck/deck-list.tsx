@@ -2,12 +2,12 @@ import { useRef, type ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
-import { useAway } from "./away-store.ts";
-import { DeckCard } from "./deck-card.tsx";
-import { slotKey } from "./deck-model.ts";
-import type { DeckPeekControls } from "./use-deck-peek.ts";
-import { useDeckMotion } from "./use-deck-motion.ts";
-import { deckReorder } from "./use-deck-reorder.ts";
+import { useAway } from "./away/away-store.ts";
+import { DeckCard } from "./card/deck-card.tsx";
+import { slotKey } from "./state/deck-model.ts";
+import type { DeckPeekControls } from "./peek/use-deck-peek.ts";
+import { useDeckMotion } from "./state/use-deck-motion.ts";
+import { deckReorder } from "./state/use-deck-reorder.ts";
 
 const HOTKEY_SLOTS = 6;
 

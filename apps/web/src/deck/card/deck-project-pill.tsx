@@ -1,0 +1,97 @@
+import { useRef, useState, type ReactElement } from "react";
+
+import { useSidebarActions } from "../../conversations/sidebar-actions.ts";
+import type { MenuItem } from "../../ui/menu.tsx";
+import { Menu } from "../../ui/menu.tsx";
+import { DeckFilterIcon } from "../deck-icons.tsx";
+import type { ProjectPick } from "./deck-project-pick.ts";
+
+function sameProject(left: ProjectPick | null, right: ProjectPick): boolean {
+  return left?.projectId === right.projectId && left.envKey === right.envKey;
+}
+
+type Actions = ReturnType<typeof useSidebarActions>;
+
+/* acts on the target project; with none it asks for a pick */
+function projectActions(target: ProjectPick | null, actions: Actions): MenuItem[] {
+  const hint = target === null ? "Pick a project" : undefined;
+
+  return [
+    {
+      id: "project-settings",
+      label: "Project settings…",
+      hint,
+      disabled: target === null,
+      run: () =>
+        target && actions.openProjectDialog("project-settings", target.envKey, target.projectId),
+    },
+    {
+      id: "new-worktree-chat",
+      label: "New worktree chat",
+      hint,
+      disabled: target === null,
+      run: () =>
+        target && actions.openProjectDialog("new-worktree", target.envKey, target.projectId),
+    },
+  ];
+}
+
+export function DeckFilterButton(props: {
+  options: readonly ProjectPick[];
+  pick: ProjectPick | null;
+  /* what Project settings and New worktree chat act on */
+  target: ProjectPick | null;
+  onPick(pick: ProjectPick | null): void;
+}): ReactElement | null {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const actions = useSidebarActions();
+
+  if (props.options.length === 0) {
+    return null;
+  }
+
+  const items: MenuItem[] = [
+    {
+      id: "all",
+      label: "All projects",
+      checked: props.pick === null,
+      run: () => props.onPick(null),
+    },
+    ...props.options.map((option) => ({
+      id: `${option.envKey}:${option.projectId}`,
+      label: option.name,
+      checked: sameProject(props.pick, option),
+      run: () => props.onPick(option),
+    })),
+    ...projectActions(props.target, actions),
+    { id: "add-project", label: "Add project…", run: actions.newProject },
+  ];
+
+  return (
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        className="deck-ghost"
+        data-active={props.pick === null ? undefined : "true"}
+        aria-label={
+          props.pick === null ? "Filter by project" : `Filter by project: ${props.pick.name}`
+        }
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <DeckFilterIcon />
+      </button>
+      {open && (
+        <Menu
+          label="Filter by project"
+          items={items}
+          anchor={anchor}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}

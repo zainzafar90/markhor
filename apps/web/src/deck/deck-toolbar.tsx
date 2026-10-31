@@ -3,8 +3,8 @@ import type { ReactElement } from "react";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { DeckPlusIcon, DeckSearchIcon } from "./deck-icons.tsx";
-import type { ProjectPick } from "./deck-project-pick.ts";
-import { DeckFilterButton } from "./deck-project-pill.tsx";
+import type { ProjectPick } from "./card/deck-project-pick.ts";
+import { DeckFilterButton } from "./card/deck-project-pill.tsx";
 
 export type DeckViewKind = "deck" | "shelf";
 

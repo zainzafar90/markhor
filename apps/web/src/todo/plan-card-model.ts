@@ -1,7 +1,7 @@
 import type { TodoStatus } from "../contract/run/todo-contract.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import type { RingProgress } from "../status/status-ring.tsx";
-import { formatRunClock } from "../deck/deck-run-clock.ts";
+import { formatRunClock } from "../deck/state/deck-run-clock.ts";
 import type { TodoSummary } from "./todo-model.ts";
 
 export type StepRing = { status: ChatStatus; progress: RingProgress };

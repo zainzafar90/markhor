@@ -1,4 +1,4 @@
-import { PROJECT_COLORS } from "../../apps/web/src/deck/deck-project-colors.ts";
+import { PROJECT_COLORS } from "../../apps/web/src/deck/card/deck-project-colors.ts";
 import { BUILT_IN_THEMES } from "../../apps/web/src/theme/theme-builtins.ts";
 import { namedThemes } from "../../apps/web/src/theme/theme-named.ts";
 import type { Theme, ThemeRole } from "../../apps/web/src/theme/theme-roles.ts";

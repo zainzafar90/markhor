@@ -30,7 +30,7 @@ const ArchivedView = lazy(() =>
 );
 
 const AwaySummaryView = lazy(() =>
-  import("../deck/away-summary-view.tsx").then((module) => ({
+  import("../deck/away/away-summary-view.tsx").then((module) => ({
     default: module.AwaySummaryView,
   })),
 );

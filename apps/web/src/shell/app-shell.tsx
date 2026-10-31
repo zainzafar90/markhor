@@ -8,8 +8,8 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { harnessFields } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
-import { useDeckState, useNextUpHotkey } from "../deck/use-deck-state.ts";
-import { DeckWallHost } from "../deck/deck-wall-host.tsx";
+import { useDeckState, useNextUpHotkey } from "../deck/state/use-deck-state.ts";
+import { DeckWallHost } from "../deck/wall/deck-wall-host.tsx";
 import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";

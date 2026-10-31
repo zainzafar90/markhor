@@ -4,7 +4,7 @@ import { ConversationSidebar, type SidebarProps } from "../conversations/convers
 import { SidebarActionsContext, type SidebarActions } from "../conversations/sidebar-actions.ts";
 import { ChatGroupFailures } from "../chat-group/chat-group-failures.tsx";
 import { Deck } from "../deck/deck.tsx";
-import type { DeckState } from "../deck/use-deck-state.ts";
+import type { DeckState } from "../deck/state/use-deck-state.ts";
 import { ChromeNav } from "./chrome-nav.tsx";
 import { inMacApp } from "./shell-bridge.ts";
 import { useSidebarHidden } from "./sidebar-collapse.ts";

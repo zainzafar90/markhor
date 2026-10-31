@@ -5,7 +5,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
-import { DeckProjectIcon } from "../deck/deck-project-icon.tsx";
+import { DeckProjectIcon } from "../deck/card/deck-project-icon.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ChromeNav } from "./chrome-nav.tsx";
 import { inMacApp } from "./shell-bridge.ts";

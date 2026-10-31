@@ -1,8 +1,8 @@
 import { useMemo, type ReactElement, type ReactNode } from "react";
 
 import { ApprovalChip } from "../../approvals/approval-chip.tsx";
-import { AwayBanner } from "../../deck/away-banner.tsx";
-import { useAwayDivider } from "../../deck/use-away-divider.ts";
+import { AwayBanner } from "../../deck/away/away-banner.tsx";
+import { useAwayDivider } from "../../deck/away/use-away-divider.ts";
 import { UnsentResend } from "../../retry-edit/unsent-resend.tsx";
 import { PendingSends } from "../../send/pending-sends.tsx";
 import type { FindStore } from "../../find/find-types.ts";

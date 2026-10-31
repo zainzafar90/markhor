@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 test("worktree review files stay within the engineering limit", async () => {
   const files = [
-    "apps/web/src/deck/deck-card.css",
+    "apps/web/src/deck/card/deck-card.css",
     "apps/web/src/contract/conversation/conversation-contract.ts",
     "apps/web/src/transcript/view/use-transcript-scroll.ts",
     "crates/server/src/import/import-write.rs",

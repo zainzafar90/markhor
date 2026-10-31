@@ -4,8 +4,8 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
-import { deckContent } from "./deck-content-model.ts";
-import { DeckAwayBox } from "./deck-away-box.tsx";
+import { deckContent } from "./state/deck-content-model.ts";
+import { DeckAwayBox } from "./away/deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckList } from "./deck-list.tsx";
 import {
@@ -14,18 +14,18 @@ import {
   projectOptions,
   projectTarget,
   type ProjectPick,
-} from "./deck-project-pick.ts";
-import { DeckShelf } from "./deck-shelf.tsx";
+} from "./card/deck-project-pick.ts";
+import { DeckShelf } from "./state/deck-shelf.tsx";
 import { DeckToolbar, type DeckViewKind } from "./deck-toolbar.tsx";
-import { useDeckPeek } from "./use-deck-peek.ts";
-import { useMetaHint } from "./use-meta-hint.ts";
+import { useDeckPeek } from "./peek/use-deck-peek.ts";
+import { useMetaHint } from "./peek/use-meta-hint.ts";
 import { UsageIsland } from "../usage/usage-island.tsx";
-import type { DeckState } from "./use-deck-state.ts";
+import type { DeckState } from "./state/use-deck-state.ts";
 import "./deck.css";
 import { lazyPane } from "../ui/lazy-pane.tsx";
 
 const DeckPeek = lazyPane(
-  () => import("./deck-peek.tsx"),
+  () => import("./peek/deck-peek.tsx"),
   (module) => module.DeckPeek,
 );
 

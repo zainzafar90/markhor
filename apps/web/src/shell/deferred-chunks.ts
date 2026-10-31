@@ -6,9 +6,9 @@ function fetchDeferredChunks(): void {
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),
     import("../transcript/run/recovery-note.tsx"),
-    import("../deck/deck-peek.tsx"),
+    import("../deck/peek/deck-peek.tsx"),
     import("../find/find-bar.tsx"),
-    import("../deck/deck-wall.tsx"),
+    import("../deck/wall/deck-wall.tsx"),
   ]).catch((error: unknown) => console.warn("markhor: a deferred chunk failed to load", error));
 }
 
