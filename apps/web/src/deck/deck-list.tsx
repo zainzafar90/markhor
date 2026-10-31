@@ -47,7 +47,7 @@ export function DeckList(props: {
   if (props.shown.length === 0) {
     return (
       <div className="deck-empty">
-        <p className="sidebar-note">Nothing live. Start a chat or open one from the shelf.</p>
+        <p className="sidebar-note">Nothing on the ledge. Start a chat, or bring one back from the shelf.</p>
         <button type="button" className="button primary" onClick={props.onCreate}>
           New chat
         </button>

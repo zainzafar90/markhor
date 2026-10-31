@@ -36,3 +36,16 @@
     font-size: max(var(--text-input-min), 1em);
   }
 }
+
+/* inline controls keep their size; the tap area grows */
+@media (pointer: coarse) {
+  :is(.copy-button, .diff-comment-add, .details-link, .details-quiet, .details-accent) {
+    position: relative;
+  }
+
+  :is(.copy-button, .diff-comment-add, .details-link, .details-quiet, .details-accent)::after {
+    position: absolute;
+    inset: -13px -8px;
+    content: "";
+  }
+}

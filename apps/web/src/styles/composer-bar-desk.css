@@ -86,7 +86,8 @@
 
 .composer-stop-round {
   flex: none;
-  width: 44px;
+  width: var(--bar-chip-height);
+  height: var(--bar-chip-height);
   padding: 0;
   border-radius: 50%;
 }
@@ -124,7 +125,8 @@
     height: var(--tap-height);
   }
 
-  .composer-bar-desk > .composer-send-round {
+  .composer-bar-desk > .composer-send-round,
+  .composer-stop-round {
     width: var(--tap-height);
     height: var(--tap-height);
   }

@@ -159,3 +159,9 @@
 .deck-card:focus-within .deck-card-shelve {
   opacity: 1;
 }
+
+/* Yes and No own the bottom corner */
+.deck-card:has(.deck-ask-button) .deck-card-shelve {
+  top: 6px;
+  bottom: auto;
+}
