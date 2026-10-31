@@ -17,7 +17,7 @@ export function agentName(
   return SHORT_LABEL[agent.harness];
 }
 
-/* the agent and its account; none: the Default account */
+/* none means the Default account */
 export function accountName(
   agent: { harness: Harness; acp_agent?: string; account?: string },
   acpAgents: readonly AcpAgent[],
