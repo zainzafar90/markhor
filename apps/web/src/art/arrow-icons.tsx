@@ -24,3 +24,11 @@ export function ExternalIcon(props: { size?: number }): ReactElement {
     </Icon>
   );
 }
+
+export function RefreshIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size ?? 14}>
+      <path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6" />
+    </Icon>
+  );
+}

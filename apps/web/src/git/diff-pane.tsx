@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { RefreshIcon } from "../art/arrow-icons.tsx";
 import { CloseIcon } from "../art/icon.tsx";
 import { StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
@@ -132,7 +133,7 @@ export function DiffPane(props: {
           title="Refresh"
           onClick={refresh}
         >
-          ↻
+          <RefreshIcon />
         </button>
         <button
           type="button"
