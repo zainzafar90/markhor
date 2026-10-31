@@ -3,7 +3,7 @@ import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 
 export type RunTiming = { startedAt: number; endedAt: number | null };
 
-/* live runs and the snapshot's active run have times */
+/* only live and active-snapshot runs have times */
 export type RunClock = {
   timing(runId: string): RunTiming | null;
   model(): string | null;

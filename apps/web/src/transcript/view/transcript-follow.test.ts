@@ -87,7 +87,7 @@ test("dragging the scrollbar stops a follow write", () => {
 });
 
 test("a late scroll event from a follow write does not resume following", () => {
-  /* the reader's wheel already stopped it; the view has not moved yet */
+  /* wheel already stopped it; view not moved */
   const state = { stuck: false, lastTop: 800 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 800, scrollHeight: 1_400 }), false);

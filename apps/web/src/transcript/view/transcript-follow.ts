@@ -18,7 +18,7 @@ export function keepsFollowing(
 ): boolean {
   const gap = reading.scrollHeight - reading.scrollTop - reading.clientHeight;
 
-  /* a late event of an earlier write: nothing scrolled */
+  /* late event from earlier write; no scroll */
   if (state.lastTop === reading.scrollTop) {
     return state.stuck;
   }

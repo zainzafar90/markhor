@@ -4,7 +4,7 @@ import type { RewoundFold } from "../view/transcript-rows.ts";
 import { rewoundSpans } from "./transcript-rewound.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 
-/* spans follow the folded flags; Show is the reader's own, per device */
+/* spans follow folded flags; Show is per device */
 export function useRewoundFold(
   store: TranscriptStore,
   order: readonly string[],

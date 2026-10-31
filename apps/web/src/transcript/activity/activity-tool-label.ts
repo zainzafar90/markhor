@@ -92,7 +92,7 @@ function subagentLabel(preview: string, tense: Tense): string {
   return description === null ? head : `${head}: ${description}`;
 }
 
-/* a whole preview has one top-level tool; a cut one is searched */
+/* whole preview has one tool; cut ones searched */
 function mcpToolName(preview: string): string | null {
   try {
     const parsed: unknown = JSON.parse(preview);

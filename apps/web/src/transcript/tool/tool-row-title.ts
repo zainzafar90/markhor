@@ -3,7 +3,7 @@ import { toolLabel } from "../activity/activity-tool-label.ts";
 
 type Tool = Extract<Block, { kind: "tool" }>;
 
-/* a sentence in the tense of the call; raw input stays in the body */
+/* tense follows call state; raw input in body */
 export function toolRowTitle(tool: Tool): string {
   return toolLabel(tool, tool.is_error === null ? "live" : "done");
 }

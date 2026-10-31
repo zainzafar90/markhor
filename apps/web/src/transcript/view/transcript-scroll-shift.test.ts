@@ -12,7 +12,6 @@ const scroller: HTMLDivElement = Object.create(null);
 const noReport = (_offset: number, _scrolling: boolean): void => undefined;
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50));
 
-/* a list scrolled far down; row 0 sits entirely above the fold */
 async function listAt(stuck: boolean): Promise<{ pins: number; shrinkRow(): Promise<void> }> {
   const seen = { pins: 0 };
   let report = noReport;

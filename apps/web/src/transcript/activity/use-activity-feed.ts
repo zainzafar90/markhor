@@ -4,7 +4,7 @@ import type { ActivityView } from "./activity-index.ts";
 import { createThrottle, LABEL_GAP_MS } from "./activity-throttle.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
 
-/* reads the view at most four times a second; onView must be stable */
+/* max four reads a second; onView stays stable */
 export function useActivityFeed(
   store: TranscriptStore,
   runId: string,
@@ -23,7 +23,7 @@ export function useActivityFeed(
   }, [store, runId, onView]);
 }
 
-/* for the open panel: one render per throttled change */
+/* open panel: one render per throttled change */
 export function useActivityView(store: TranscriptStore, runId: string): ActivityView {
   const [view, setView] = useState(() => store.blocks.activity(runId));
 

@@ -10,7 +10,6 @@ export type RewoundSpan = {
   turns: number;
 };
 
-/* every folded block id, to the span it belongs to */
 export type RewoundSpans = ReadonlyMap<string, RewoundSpan>;
 
 export const NO_SPANS: RewoundSpans = new Map();

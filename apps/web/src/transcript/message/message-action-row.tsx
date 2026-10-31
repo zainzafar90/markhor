@@ -10,7 +10,7 @@ import "../../styles/message-row.css";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
-/* the quiet row under a sent message; its space is always reserved */
+/* row space always reserved; no layout shift */
 export function MessageActionRow(props: {
   conversationId: string;
   store: TranscriptStore;

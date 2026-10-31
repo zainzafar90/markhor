@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "../../ui/use-reduced-motion.ts";
 const FRAMES = [..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"];
 const FRAME_MS = 80;
 
-/* writes the frame as text; no render per frame */
+/* writes frame as text; no render per frame */
 export const ActivitySpinner = memo(function ActivitySpinner(): ReactElement {
   const node = useRef<HTMLSpanElement>(null);
 

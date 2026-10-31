@@ -8,7 +8,7 @@ export type ScrollWrite = (
   instance: Instance,
 ) => void;
 
-/* a measure shift moves a pinned view; pin again once it lands */
+/* measure shifts move pinned views; repin after landing */
 export function pinAfterShift(
   write: ScrollWrite,
   stuck: () => boolean,

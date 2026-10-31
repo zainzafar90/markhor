@@ -4,7 +4,7 @@ import type { BlockIndex } from "../store/transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
-/* same block the server writes; it was already sent */
+/* mirrors server's block; already sent */
 export function foldImported(
   event: Extract<MarkhorEvent, { type: "conversation.message_imported" }>,
   lookup: FoldLookup,

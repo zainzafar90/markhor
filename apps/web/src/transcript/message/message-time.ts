@@ -8,7 +8,6 @@ function startOfDay(time: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-/* "just now", "4 min", "14:03", "Yesterday 14:03", "12 Oct"; null when unreadable */
 export function messageTime(iso: string, now: number, locale?: string): string | null {
   const sent = Date.parse(iso);
 
@@ -18,7 +17,7 @@ export function messageTime(iso: string, now: number, locale?: string): string |
 
   const ago = now - sent;
 
-  /* a device clock behind the server reads as just now */
+  /* clock skew behind server reads as just now */
   if (ago < MINUTE) {
     return "just now";
   }

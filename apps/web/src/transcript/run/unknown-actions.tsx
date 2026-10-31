@@ -15,7 +15,6 @@ type UserBlock = Extract<Block, { kind: "user_text" }>;
 
 type ActionState = { kind: "idle" } | { kind: "working" } | { kind: "failed"; message: string };
 
-/* Mark done, Send again or Cancel for a message whose outcome is unknown */
 export function UnknownActions(props: {
   block: UserBlock;
   recovery: Reconciled | null;

@@ -1,5 +1,5 @@
 const MINUTE = 60_000;
-/* lands just past the boundary, so the label has rolled over */
+/* fires past the boundary so label has rolled */
 const SLACK_MS = 50;
 
 export type TickClock = {
@@ -10,7 +10,7 @@ export type TickClock = {
 
 export type MinuteTick = { subscribe(listener: () => void): () => void };
 
-/* one timer for every visible row; none while no row listens */
+/* one shared timer; none without listeners */
 export function createMinuteTick(clock: TickClock): MinuteTick {
   const listeners = new Set<() => void>();
   let timer: number | null = null;

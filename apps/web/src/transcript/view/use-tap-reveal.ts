@@ -6,7 +6,6 @@ export type TapReveal = {
   onBubblePointerUp(event: PointerEvent): void;
 };
 
-/* a tap on the bubble shows the row; a tap elsewhere hides it */
 export function useTapReveal(message: RefObject<HTMLElement | null>): TapReveal {
   const [open, setOpen] = useState(false);
 

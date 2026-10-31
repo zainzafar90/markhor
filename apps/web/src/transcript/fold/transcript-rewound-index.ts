@@ -5,7 +5,6 @@ type Listener = () => void;
 /* which loaded blocks each rewind folded */
 export type RewoundIndex = {
   track(before: Block | undefined, block: Block): void;
-  /* tells listeners when a fold or show happened since the last call */
   notify(reason?: "blocks" | "rewind"): void;
   ids(): ReadonlySet<string>;
   by(rewindId: string): ReadonlySet<string>;

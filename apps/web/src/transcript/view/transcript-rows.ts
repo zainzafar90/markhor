@@ -3,7 +3,6 @@ import { NO_SPANS, type RewoundSpan, type RewoundSpans } from "../fold/transcrip
 
 export type HeadSlot = Extract<GroupSlot, { kind: "head" }>;
 
-/* the block a row shows by itself; groups and folds show several */
 export function ownBlockId(row: TranscriptRow | undefined): string | null {
   if (row?.kind === "block" || row?.kind === "member" || row?.kind === "folded") {
     return row.blockId;
@@ -27,7 +26,7 @@ export function firstBlockId(row: TranscriptRow): string {
   }
 }
 
-/* any member id opens its group; value: opened at */
+/* any member opens its group; value: opened at */
 export type OpenGroups = ReadonlyMap<string, number>;
 
 export type TranscriptRow =
@@ -39,7 +38,6 @@ export type TranscriptRow =
   /* a folded block read again, after Show */
   | { kind: "folded"; key: string; blockId: string };
 
-/* which rewinds fold, and which of those the reader opened */
 export type RewoundFold = { spans: RewoundSpans; shown: ReadonlySet<string> };
 
 const NO_FOLD: RewoundFold = { spans: NO_SPANS, shown: new Set() };
@@ -104,7 +102,7 @@ export function transcriptRows(
   return rows;
 }
 
-/* the span's first block makes its row; the rest wait for Show */
+/* span's first block makes row; rest await Show */
 function pushFolded(
   rows: TranscriptRow[],
   span: RewoundSpan,
@@ -129,7 +127,6 @@ export function staggers(index: number, openedAt: number, now: number): boolean 
   return index < STAGGER_ROWS && now - openedAt < STAGGER_WINDOW_MS;
 }
 
-/* a block's own row, else the group folding it */
 export function rowIndexOf(rows: readonly TranscriptRow[], blockId: string): number {
   const own = rows.findIndex((row) => ownBlockId(row) === blockId);
 

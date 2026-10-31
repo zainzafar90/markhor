@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* few rows mount for the switch; the rest follow once painted */
+/* few rows on switch; rest after paint */
 const FIRST_OVERSCAN = 2;
 const SETTLED_OVERSCAN = 6;
 const SETTLE_DELAY_MS = 150;

@@ -2,7 +2,7 @@ import { withoutSecrets } from "../../errors/error-secrets.ts";
 
 export const MAX_LABEL = 120;
 
-/* more than the label shows, so a cut never splits a secret in view */
+/* wider than label so cuts never split secrets */
 const MASK_WINDOW = 400;
 
 const MAX_THOUGHT_LINE = 200;
@@ -55,7 +55,7 @@ function decode(raw: string): string {
   }
 }
 
-/* reads a string field from a JSON-ish preview that may be cut short */
+/* reads fields from previews that may be truncated */
 export function previewField(preview: string, keys: readonly string[]): string | null {
   for (const key of keys) {
     const raw = fieldPattern(key).exec(preview)?.[1];
@@ -75,14 +75,14 @@ export function shortPath(path: string): string {
   return parts.length > 3 ? `…/${parts.slice(-3).join("/")}` : path;
 }
 
-/* a key just before the cut still masks the value after it */
+/* key before the cut still masks value */
 const CONTEXT = 256;
 const OPEN_VALUE = /[:=]\s*$/;
 
 const LINE_HEAD = /^[^\n]*\n/;
 const WORD_HEAD = /^\S*\s+/;
 
-/* a cut can start inside a value, so its first line or word is unreadable */
+/* cut may start mid-value; drop first line/word */
 function afterPartial(text: string): string {
   const head = text.includes("\n") ? LINE_HEAD : WORD_HEAD;
   let rest = text;
@@ -102,7 +102,7 @@ function afterPartial(text: string): string {
   return rest;
 }
 
-/* values end with their line, so a line's key must be in view */
+/* values end with their line; key must show */
 const LINE_CAP = 3_072;
 
 function maskStart(text: string): { start: number; whole: boolean } {
@@ -124,7 +124,7 @@ function maskStart(text: string): { start: number; whole: boolean } {
   return { start: Math.max(0, lineStart - CONTEXT), whole: true };
 }
 
-/* secrets are masked before any cut, across line breaks */
+/* mask secrets before any cut, across lines */
 function maskedTail(text: string): string {
   const { start, whole } = maskStart(text);
 
@@ -162,7 +162,6 @@ function lastParagraph(tail: string): string {
   return paragraphs.at(-1)?.trim() ?? "";
 }
 
-/* last heading, else the first sentence of the last paragraph */
 export function thoughtLine(text: string): string | null {
   const tail = maskedTail(text);
   const heading = lastHeading(tail.split("\n"));
@@ -181,7 +180,7 @@ export function thoughtLine(text: string): string | null {
   return sentence.length > 0 ? clampLabel(sentence) : null;
 }
 
-/* the last non-blank lines of a thought, masked again once plain */
+/* tail is masked again once plain */
 export function thoughtTail(text: string, lines: number): string[] {
   const shown = maskedTail(text)
     .split("\n")

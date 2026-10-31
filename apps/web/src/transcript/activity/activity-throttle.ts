@@ -1,9 +1,8 @@
-/* over 250 ms so timer jitter cannot add a fifth write */
+/* above 250 ms: jitter cannot add a write */
 export const LABEL_GAP_MS = 260;
 
 export type Throttle = { call(): void; cancel(): void };
 
-/* runs at once after quiet, then at most once per gap */
 export function createThrottle(run: () => void, gapMs: number): Throttle {
   let last = Number.NEGATIVE_INFINITY;
   let timer: ReturnType<typeof setTimeout> | null = null;

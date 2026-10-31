@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { messageTime } from "./message-time.ts";
 
-/* local-time dates keep the expectations independent of the machine's zone */
+/* local-time dates keep tests zone-independent */
 function at(year: number, month: number, day: number, hour = 0, minute = 0, second = 0): Date {
   return new Date(year, month - 1, day, hour, minute, second);
 }

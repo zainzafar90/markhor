@@ -17,7 +17,7 @@ export type ScrollIntent = {
   onPointerDown(event: PointerEvent<HTMLDivElement>): void;
 };
 
-/* input fires before scroll, so a follow write can't win */
+/* input precedes scroll; follow write can't win */
 export function useScrollIntent(unstick: () => void, press: () => void): ScrollIntent {
   const touchY = useRef<number | null>(null);
 

@@ -4,7 +4,7 @@ import type { BlockIndex } from "../store/transcript-blocks.ts";
 
 type BookmarkEvent = Extract<MarkhorEvent, { type: "message.bookmarked" }>;
 
-/* absent, not false: the server omits it the same way */
+/* absent not false; matches server omission */
 export function foldBookmarked(event: BookmarkEvent, lookup: Pick<BlockIndex, "get">): Block[] {
   const block = lookup.get(event.data.block_id);
 

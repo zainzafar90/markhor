@@ -12,7 +12,6 @@ function unquote(text: string): string {
   return quote === '"' ? inner.replace(/\\(["\\$`])/g, "$1") : inner;
 }
 
-/* the command a login shell wrapper runs; others pass through */
 export function innerCommand(command: string): string {
   const match = WRAPPED.exec(command.trim());
 

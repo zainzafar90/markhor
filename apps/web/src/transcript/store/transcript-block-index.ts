@@ -18,7 +18,7 @@ export type BlockIndex = {
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   activity(runId: string | null): ActivityView;
   upsert(blocks: readonly Block[]): void;
-  /* upserts inside notify once, when the outermost batch ends */
+  /* upserts notify once, at outermost batch end */
   batch<T>(apply: () => T): T;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;

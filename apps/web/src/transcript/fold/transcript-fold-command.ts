@@ -10,7 +10,7 @@ type SteerEvent = Extract<
   { type: "command.requeued" | "command.promoted" | "run.steer_delivered" }
 >;
 
-/* a steer is placed at the end, as the server does */
+/* steer goes last, as on the server */
 export function foldAccepted(
   event: Extract<MarkhorEvent, { type: "command.accepted" }>,
   lookup: FoldLookup,

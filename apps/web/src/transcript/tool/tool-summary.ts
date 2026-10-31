@@ -99,7 +99,6 @@ function emptyTally(): Tally {
   };
 }
 
-/* Zeron's wording: "Ran 3 commands · edited 2 files" */
 export function summarizeTools(blocks: readonly (Block | undefined)[]): string {
   const tally = emptyTally();
   const files = new Set<string>();

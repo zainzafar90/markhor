@@ -7,7 +7,7 @@ function withMore(label: string, others: number): string {
   return others > 0 ? `${label} and ${others} more` : label;
 }
 
-/* running tools in ordinal order; newest is the label */
+/* running tools ordinal-ordered; newest is the label */
 export function activityLabel(running: readonly Tool[], newest: Block | null): string {
   const latest = running.at(-1);
 

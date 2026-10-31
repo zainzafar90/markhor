@@ -1,4 +1,4 @@
-/* edits survive their row scrolling out of the virtual window */
+/* edits survive row virtualization unmount */
 const drafts = new Map<string, string>();
 
 export function editDraftKey(conversationId: string, blockId: string): string {

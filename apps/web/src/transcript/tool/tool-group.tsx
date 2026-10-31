@@ -58,7 +58,7 @@ export const ToolGroupMember = memo(function ToolGroupMember(props: {
   openedAt: number;
 }): ReactElement {
   const { index, openedAt } = props;
-  /* decided at mount: rows scrolled in later never animate */
+  /* decided at mount; late rows never animate */
   const [entering] = useState(() => staggers(index, openedAt, performance.now()));
 
   return (

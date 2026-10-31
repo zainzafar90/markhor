@@ -66,9 +66,9 @@ export function useTranscriptScroll(
     scrollToFn: scrollTo,
     paddingStart: 56,
     paddingEnd: 8,
-    /* a view opens at its end, so the first render mounts only that */
+    /* opens at end; first render mounts only that */
     initialOffset: Number.MAX_SAFE_INTEGER,
-    /* canvas height lands with the pin, not a render later */
+    /* height lands with the pin, not later */
     directDomUpdates: true,
     /* pin before paint, not a render later */
     onChange: (instance) => {
@@ -83,7 +83,7 @@ export function useTranscriptScroll(
     },
   });
 
-  /* the library's end-chase would pull a reader back down */
+  /* library end-chase would pull readers back down */
   const stop = useCallback(() => {
     unstick();
     virtualizer.cancelScroll();

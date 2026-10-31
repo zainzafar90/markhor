@@ -11,7 +11,6 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
-/* bookmark, rewind, fork and share, kept out of sight */
 export function MessageMore(props: { store: TranscriptStore; block: UserBlock }): ReactElement {
   const { store, block } = props;
   const [open, setOpen] = useState(false);

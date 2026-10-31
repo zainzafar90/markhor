@@ -37,7 +37,6 @@ test("a tree swap above the viewport keeps the visible row in place", () => {
   const subject = harness(30, 1_000);
   const before = onScreen(subject, 12);
 
-  /* block 3 re-measures: plain text became a taller tree */
   subject.virtualizer.resizeItem(3, ROW_PX + 64);
   assert.equal(onScreen(subject, 12), before);
 

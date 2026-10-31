@@ -7,7 +7,6 @@ type UndoneEvent = Extract<MarkhorEvent, { type: "conversation.rewind_undone" }>
 
 type Lookup = Pick<BlockIndex, "from" | "rewoundBy">;
 
-/* queued messages stay shown and run after the cut */
 function staysShown(block: Block): boolean {
   return block.kind === "user_text" && block.status === "queued";
 }
@@ -22,7 +21,7 @@ export function foldRewound(event: RewoundEvent, lookup: Lookup): Block[] {
     .map((block) => ({ ...block, rewound: rewindId }));
 }
 
-/* absent, not null: the server omits it the same way */
+/* absent not null; matches server omission */
 export function foldRewindUndone(event: UndoneEvent, lookup: Lookup): Block[] {
   return lookup.rewoundBy(event.data.rewind_id).map((block) => {
     const { rewound: _shown, ...rest } = block;

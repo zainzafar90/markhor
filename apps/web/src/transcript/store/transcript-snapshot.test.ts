@@ -46,7 +46,6 @@ test("the snapshot shows at once as syncing, then the server page replaces it", 
     cached.blocks.map((block) => block.block_id).toSorted(),
   );
 
-  /* events wait for the server page, as while loading */
   store.applyEvent({ ...text, seq: page.seq + 1 });
   server.resolve({ kind: "ok", status: 200, value: page });
   await loading;

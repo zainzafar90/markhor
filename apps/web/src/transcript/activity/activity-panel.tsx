@@ -28,7 +28,7 @@ function Items(props: { items: readonly ActivityItem[] }): ReactElement {
   );
 }
 
-/* plain text only; the agent's words are never parsed */
+/* plain text only; agent words never parsed */
 export const ActivityPanel = memo(function ActivityPanel(props: {
   id: string;
   store: TranscriptStore;

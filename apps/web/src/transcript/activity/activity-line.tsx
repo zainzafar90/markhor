@@ -12,7 +12,7 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { useActivityFeed } from "./use-activity-feed.ts";
 import { CaretIcon } from "../../art/icon.tsx";
 
-/* memo: parent renders per row resize must not reach the line */
+/* memo: row resizes must not re-render line */
 export const ActivityLine = memo(function ActivityLine(props: {
   store: TranscriptStore;
   runId: string;

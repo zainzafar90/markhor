@@ -5,7 +5,6 @@ export function blocksFrom(blocks: ReadonlyMap<string, Block>, ordinal: number):
   return [...blocks.values()].filter((block) => block.ordinal >= ordinal);
 }
 
-/* the newest shown user message; what a rewind checks against */
 export function newestUserOrdinal(blocks: ReadonlyMap<string, Block>): number {
   let newest = 0;
 

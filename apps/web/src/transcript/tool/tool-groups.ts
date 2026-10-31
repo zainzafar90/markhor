@@ -7,7 +7,6 @@ export function isFoldable(blockId: string): boolean {
   return blockId.startsWith("tool:") || blockId.startsWith("rsn:");
 }
 
-/* runs of two or more fold under the first */
 export function groupSlots(order: readonly string[]): ReadonlyMap<string, GroupSlot> {
   const slots = new Map<string, GroupSlot>();
   let start = 0;

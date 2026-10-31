@@ -40,7 +40,7 @@ function isActivity(block: Block): block is ActivityBlock | Reply {
   return block.kind === "tool" || block.kind === "reasoning" || block.kind === "assistant_text";
 }
 
-/* a streaming thought only grows, so id and length name its text */
+/* thought only grows; id and length key it */
 function createThoughtMemo(): (newest: Block | null) => readonly string[] {
   let last: { id: string; length: number; lines: readonly string[] } | null = null;
 
@@ -75,7 +75,7 @@ function build(
   };
 }
 
-/* tracks only the newest run; reads cost the same at any length */
+/* tracks newest run only; reads stay constant-cost */
 export function createActivityIndex(): ActivityIndex {
   const thoughtOf = createThoughtMemo();
   let tracked = fresh(null);
