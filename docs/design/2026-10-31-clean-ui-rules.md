@@ -12,3 +12,9 @@ Set on 2026-10-31. Every screen scores 9 or above from a real screenshot before 
 - Deck and chat cards share one spacing: `--deck-card-pad`, `--deck-card-gap`, `--deck-list-gap`.
 - Rare details fold away. Actions stay reachable by hover, `...` or a touch hold.
 - Personality is calm. One small mountain touch at most, in empty states and successes, never in errors.
+
+## Hero art
+
+Hero art matches the brand board: rendered stipple, real terrain, facets and horn arcs on near-black. A thin vector
+line next to that board reads as unpolished. `tools/brand/ridge` renders the setup art; it ships as CSS masks, so the
+theme sets its colour.
