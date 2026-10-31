@@ -41,7 +41,7 @@ export function TokenScreen(props: {
   const hint = reasonHint(reason, inDesktopApp());
 
   return (
-    <main className="token-screen">
+    <main className="token-screen" data-tauri-drag-region="deep">
       <form className="token-card" onSubmit={submit}>
         <h1>Connect to Markhor</h1>
         <p>
