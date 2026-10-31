@@ -14,7 +14,7 @@ export type BenchContext = {
   tasks: Map<string, TaskSpec>;
 };
 
-/* one owner of a run's state; every change is saved */
+/* every state change is saved */
 export class RunHandle {
   readonly context: BenchContext;
   readonly task: TaskSpec;

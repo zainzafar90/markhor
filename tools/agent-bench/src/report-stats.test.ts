@@ -58,7 +58,6 @@ test("the interval covers the estimate and is reproducible", () => {
 });
 
 test("resampling keeps a task's repeats together", () => {
-  /* one task, so every resample is the same set */
   const estimate = bootstrapTasks(new Map([["a", [1, 3]]]), sumOf, 200, 3);
 
   assert.ok(estimate !== null && estimate.low === 4 && estimate.high === 4);

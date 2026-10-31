@@ -69,7 +69,7 @@ async function* readOnce(
   }
 }
 
-/* reconnects from the last seq; never ends on its own */
+/* reconnects from last seq; never ends itself */
 export async function* streamEvents(
   server: MarkhorServer,
   after: number,

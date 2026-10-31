@@ -14,7 +14,6 @@ function outcome(row: RunRow): Outcome {
   };
 }
 
-/* graded runs of both arms, same task and repeat */
 export function matchPairs(rows: RunRow[], arm: ArmId, baseline: ArmId): PairItem[] {
   const graded = rows.filter((row) => row.accepted !== null);
   const base = new Map(

@@ -27,7 +27,6 @@ function baseOf(key: RunKey, run: PlannedRun) {
   };
 }
 
-/* newest attempt that should run, or its final state */
 async function pickAttempt(context: BenchContext, run: PlannedRun) {
   for (let attempt = 0; ; attempt += 1) {
     const key = keyOf(context, run, attempt);

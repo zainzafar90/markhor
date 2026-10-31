@@ -49,7 +49,7 @@ function explicitUsage(counts: Json): { usage: TokenUsage; split: boolean } {
   return { usage: { ...base, cacheWrite5m: writeTotal, cacheWrite1h }, split };
 }
 
-/* `run` is this run's delta; `session` is never summed */
+/* session is never summed */
 function recordUsage(data: Json): { usage: TokenUsage; shape: UsageShape } {
   const run = data["run"];
 

@@ -80,7 +80,7 @@ async function buildBaseRepo(roots: RepoRoots, task: TaskSpec, dir: string): Pro
   return dir;
 }
 
-/* base tree as one commit, no history; built once */
+/* one commit, no history; built once */
 export function prepareBaseRepo(roots: RepoRoots, plan: string, task: TaskSpec): Promise<string> {
   const dir = baseRepoPath(roots, plan, task.id);
   const known = preparing.get(dir);
@@ -105,7 +105,7 @@ async function extractTar(tarPath: string, dir: string): Promise<void> {
   });
 }
 
-/* working tree vs base, untracked included, real index untouched */
+/* untracked included; real index untouched */
 export async function diffAgainst(folder: string, base: string, scratch: string): Promise<string> {
   const index = join(scratch, `index-${Date.now()}`);
   const env = { GIT_INDEX_FILE: index };

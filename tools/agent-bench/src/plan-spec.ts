@@ -88,7 +88,7 @@ export async function loadPlan(path: string): Promise<PlanSpec> {
 
 export type PlannedRun = { task: string; arm: ArmId; repeat: number };
 
-/* runs in one cell go in order; review follows its author */
+/* cell runs ordered; review follows its author */
 export function plannedCells(plan: PlanSpec): PlannedRun[][] {
   const cells: PlannedRun[][] = [];
   const review = plan.arms.includes("review");

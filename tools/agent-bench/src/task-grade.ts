@@ -56,7 +56,7 @@ export async function runSetup(
   }
 }
 
-/* setup failures are infra; patch and test failures are results */
+/* setup failures are infra; others are results */
 export async function gradePatch(
   roots: RepoRoots,
   plan: string,
@@ -103,7 +103,7 @@ export async function gradePatch(
 
 export type GoldCheck = { task: string; broken: Grade; gold: Grade; valid: boolean };
 
-/* broken must fail the held-out tests, gold must pass */
+/* broken must fail held-out tests; gold passes */
 export async function checkGold(
   roots: RepoRoots,
   plan: string,

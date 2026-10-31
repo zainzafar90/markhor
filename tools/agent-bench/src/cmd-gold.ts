@@ -12,7 +12,7 @@ function describe(check: GoldCheck): string {
   return `${check.valid ? "ok  " : "FAIL"} ${check.task}: broken ${broken}, gold ${gold}`;
 }
 
-/* exit code 1 when any task is not a fair test */
+/* exit 1 when any task is unfair */
 export async function goldCommand(roots: RepoRoots, tasksDir: string, ids: string[]) {
   const checks: GoldCheck[] = [];
 

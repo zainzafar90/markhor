@@ -67,7 +67,7 @@ export function bootstrapTasks<T>(
   };
 }
 
-/* NaN when undefined; infinite when only the top is positive */
+/* NaN if undefined; infinite if only top positive */
 export function ratio(top: number, bottom: number): number {
   if (bottom === 0) {
     return top > 0 ? Number.POSITIVE_INFINITY : Number.NaN;

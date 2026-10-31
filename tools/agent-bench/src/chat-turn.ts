@@ -75,7 +75,6 @@ function endStatus(event: MarkhorEvent): TurnState["end"] {
   return ENDS.find((end) => end === status) ?? "failed";
 }
 
-/* sends the turn, answers prompts, waits for its run to end */
 export async function driveTurn(
   context: TurnContext,
   chat: ChatState,

@@ -60,7 +60,6 @@ function homeOf(worktree: string): string | null {
   return match?.[1] ?? null;
 }
 
-/* system programs, toolchains and scratch are not task writes */
 function isSafePath(path: string, worktree: string): boolean {
   if (ALWAYS_SAFE.includes(path) || insideFolder(path, worktree)) {
     return true;
@@ -127,7 +126,6 @@ function firstLabel(question: Record<string, unknown>): string | null {
   return isObject(first) && typeof first["label"] === "string" ? first["label"] : null;
 }
 
-/* fixed script: first option, else a fixed free-text answer */
 export function answerQuestions(questions: unknown): QuestionReply {
   if (!Array.isArray(questions)) {
     return { action: "skip", answers: [] };

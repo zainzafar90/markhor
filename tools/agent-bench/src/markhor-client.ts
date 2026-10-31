@@ -6,7 +6,6 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const RETRY_DELAYS_MS = [500, 2_000, 8_000];
 const TRANSIENT_STATUS = new Set([429, 503]);
 
-/* an error reply from the server, with its code */
 export class MarkhorApiError extends Error {
   readonly status: number;
   readonly code: string | null;

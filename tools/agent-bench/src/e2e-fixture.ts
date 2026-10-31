@@ -17,7 +17,6 @@ async function write(dir: string, path: string, content: string): Promise<void> 
   await writeFile(join(dir, path), content);
 }
 
-/* a tiny repo: broken base, then the fix with its test */
 async function fixtureRepo(dir: string): Promise<{ base: string; gold: string }> {
   await mkdir(dir, { recursive: true });
   await git(dir, ["init", "--quiet", "--initial-branch=main"]);
