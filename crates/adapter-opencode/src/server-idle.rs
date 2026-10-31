@@ -5,10 +5,10 @@ use serde_json::Value;
 use tokio::sync::watch;
 use tokio::time::sleep;
 
-use crate::api::success_json;
 use crate::drive::became_true;
 use crate::http::Endpoint;
 use crate::server_lease::{Current, Usage};
+use crate::session_api::success_json;
 
 const ACTIVITY_LIMIT: Duration = Duration::from_secs(10);
 const ACTIVE_PATH: &str = "/api/session/active";

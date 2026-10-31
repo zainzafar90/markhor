@@ -24,9 +24,10 @@ mod form_edges;
 mod interrupt;
 #[path = "lost-session.rs"]
 mod lost_session;
-mod model;
 #[path = "model-cli.rs"]
 mod model_cli;
+#[path = "model-default-reset.rs"]
+mod model_default_reset;
 #[path = "nested-children.rs"]
 mod nested_children;
 #[path = "process-gone.rs"]
@@ -45,7 +46,8 @@ mod server_idle;
 mod server_life;
 #[path = "server-owner.rs"]
 mod server_owner;
-mod shared;
+#[path = "shared-server-turns.rs"]
+mod shared_server_turns;
 #[path = "shown-text.rs"]
 mod shown_text;
 mod steer;

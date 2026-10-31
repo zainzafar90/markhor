@@ -6,7 +6,6 @@ use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep_until};
 
 use crate::adapter::Timeouts;
-use crate::api::SessionApi;
 use crate::approval_drive::{Unsettled, next_from};
 use crate::bus::Native;
 use crate::ending::TurnFacts;
@@ -16,6 +15,7 @@ use crate::interrupt::Stopped;
 use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
+use crate::session_api::SessionApi;
 use crate::sse::EventStream;
 use crate::steer_inbox::Steering;
 use crate::wire::parse_frame;

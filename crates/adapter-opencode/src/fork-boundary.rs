@@ -3,9 +3,9 @@ use std::time::Duration;
 use markhor_contract::adapter::{CutError, SessionCut, TailQuery};
 use serde_json::Value;
 
-use crate::api::{SessionApi, SessionInfo};
 use crate::prompt_id::prompt_message_id;
 use crate::server::Starting;
+use crate::session_api::{SessionApi, SessionInfo};
 
 fn id_of(message: &Value) -> Option<&str> {
     message.get("id").and_then(Value::as_str)

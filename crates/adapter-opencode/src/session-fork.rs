@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use crate::api::{SessionApi, SessionInfo, session_info, success_json};
+use crate::session_api::{SessionApi, SessionInfo, session_info, success_json};
 
 impl SessionApi {
     /* a new session copies the history before the message; the old one stays */

@@ -1,6 +1,6 @@
 use serde_json::{Map, Value};
 
-use crate::api::{SessionApi, success_json};
+use crate::session_api::{SessionApi, success_json};
 
 const ACTIVE_PATH: &str = "/api/session/active";
 

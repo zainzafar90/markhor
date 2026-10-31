@@ -1,5 +1,4 @@
 mod adapter;
-mod api;
 mod approval;
 #[path = "approval-api.rs"]
 mod approval_api;
@@ -73,6 +72,8 @@ mod server_lease;
 mod server_register;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "session-api.rs"]
+mod session_api;
 #[path = "session-busy.rs"]
 mod session_busy;
 #[path = "session-fork.rs"]

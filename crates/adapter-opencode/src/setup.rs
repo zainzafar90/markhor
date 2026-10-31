@@ -2,7 +2,6 @@ use markhor_contract::adapter::TurnRequest;
 use serde_json::Value;
 
 use crate::adapter::Timeouts;
-use crate::api::{SessionApi, SessionInfo, create_session};
 use crate::fork_boundary::fork_from;
 use crate::launch::model_ref;
 use crate::model_list::default_model;
@@ -10,6 +9,7 @@ use crate::payload::model_name;
 use crate::reference::with_rules;
 use crate::server::{Live, Starting};
 use crate::server_lease::Lease;
+use crate::session_api::{SessionApi, SessionInfo, create_session};
 use crate::session_busy::require_idle;
 use crate::sse::EventStream;
 use crate::subagents::retired_rules;

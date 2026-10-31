@@ -4,10 +4,10 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::context_window::{Compaction, ContextFill};
 use serde_json::Value;
 
-use crate::api::success_json;
 use crate::http::Endpoint;
 use crate::model_list::model_id;
 use crate::payload::Tokens;
+use crate::session_api::success_json;
 
 /* a step's whole prompt plus its reply */
 pub fn step_fill(tokens: &Tokens) -> u64 {

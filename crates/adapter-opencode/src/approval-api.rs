@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
-use crate::api::{SessionApi, success_json};
 use crate::http::encode_directory;
 use crate::launch::is_native_id;
+use crate::session_api::{SessionApi, success_json};
 
 pub const DENIED: &str = "Denied in Markhor";
 pub const NO_QUESTIONS: &str = "Markhor can't answer questions yet";

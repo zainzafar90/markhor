@@ -3,10 +3,10 @@ use std::time::Duration;
 use tokio::task::JoinSet;
 use tokio::time::{Instant, timeout};
 
-use crate::api::SessionApi;
 use crate::approval_api::SKIPPED;
 use crate::approval_drive::{cancel, reply};
 use crate::drive::Driver;
+use crate::session_api::SessionApi;
 
 pub(crate) const CHILD_STOP: Duration = Duration::from_secs(10);
 

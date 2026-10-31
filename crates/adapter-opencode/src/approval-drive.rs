@@ -5,10 +5,10 @@ use tokio::sync::mpsc;
 use tokio::task::JoinError;
 use tokio::time::Instant;
 
-use crate::api::SessionApi;
 use crate::approval::Ask;
 use crate::approval_api::NO_QUESTIONS;
 use crate::drive::Driver;
+use crate::session_api::SessionApi;
 
 /* session and kind, so a listing can tell it is gone */
 pub(crate) type Unsettled = (String, &'static str);

@@ -7,10 +7,10 @@ use serde_json::{Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
 
-use crate::api::success_json;
 use crate::http::Endpoint;
 use crate::model_list_cli::probe_cli_models;
 use crate::server::ServerSlot;
+use crate::session_api::success_json;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
