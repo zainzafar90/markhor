@@ -167,7 +167,7 @@ test("choices saved before the single record still boot and read", () => {
   assert.equal(boot(storage).attrs.get("data-theme"), "light");
 
   storage.items.set("markhor.theme", "{broken");
-  assert.equal(quiet(() => boot(storage)).props.get("--accent"), "#5ce0c0");
+  assert.equal(quiet(() => boot(storage)).props.get("--accent-tint"), "#5ce0c0");
   assert.deepEqual(
     quiet(() => readThemeChoice(storage)),
     { kind: "named", name: "markhor" },

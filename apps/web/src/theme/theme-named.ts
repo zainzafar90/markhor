@@ -10,7 +10,7 @@ const SEEDS: readonly ThemeSeed[] = [
     ground: ["#171717", "#171717", "#1e1e1e"],
     ink: ["#ededed", "#a3a3a3", "#949494"],
     accent: "#5ce0c0",
-    button: { fill: "#5ce0c0", text: "#171717" },
+    button: { fill: "#ededed", text: "#171717" },
     tones: ["#7aa8f0", "#f0c060", "#f28b82", "#93d36b"],
     syntax: ["#5ce0c0", "#a8d98a", "#f0b27a", "#7f8a86", "#7aa8f0", "#c3a6f0", "#e8c880"],
   },

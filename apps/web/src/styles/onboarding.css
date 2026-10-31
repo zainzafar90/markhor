@@ -85,16 +85,16 @@
 .button.primary.setup-start {
   height: 44px;
   padding: 0 var(--space-8);
-  border-color: var(--accent-tint);
+  border-color: var(--accent);
   border-radius: var(--radius-pill);
-  background: var(--accent-tint);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--accent-text);
   font-size: var(--text-md);
 }
 
 .button.primary.setup-start:hover:not(:disabled) {
-  border-color: var(--accent-tint);
-  background: var(--accent-tint);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .button.primary.setup-start:focus-visible,
