@@ -5,7 +5,7 @@
 .preview-state,
 .preview-empty {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
 }
 
 .preview-chips {
@@ -14,7 +14,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   list-style: none;
 }
 
@@ -29,19 +29,24 @@
 
 .preview-address {
   display: flex;
+  align-items: stretch;
   gap: var(--space-2);
+}
+
+.preview-address .button {
+  height: auto;
 }
 
 .preview-address-input {
   flex: 1;
   min-width: 0;
-  height: var(--control-height);
-  padding: 0 var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   outline: none;
   background: transparent;
-  font-size: var(--text-input-min);
+  font-size: var(--text-sm);
   transition: border-color var(--motion-quick) var(--ease-standard);
 }
 
