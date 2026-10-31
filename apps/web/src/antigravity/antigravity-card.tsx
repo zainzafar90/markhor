@@ -23,7 +23,8 @@ export function AntigravityCard(props: { session: AppSession }): ReactElement | 
     <li className="agents-card" aria-label={NAME}>
       <div className="agents-card-head">
         <h3 className="agents-name">
-          <HarnessMark harness="acp" acpAgent="antigravity" label={NAME} size={14} /> {NAME}
+          <HarnessMark harness="acp" acpAgent="antigravity" label="" size={14} />
+          {NAME}
         </h3>
         <span className={`status-chip agents-chip agents-chip-${row.tone}`}>{row.label}</span>
       </div>

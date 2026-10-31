@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import {
   type TerminalAnswer,
@@ -60,7 +61,10 @@ export function AgentCard(props: {
   return (
     <li className="agents-card" aria-label={name}>
       <div className="agents-card-head">
-        <h3 className="agents-name">{name}</h3>
+        <h3 className="agents-name">
+          <HarnessMark harness={view.harness} label="" size={14} />
+          {name}
+        </h3>
         <span className={`status-chip agents-chip agents-chip-${status.tone}`}>{status.label}</span>
       </div>
       {view.fix !== null && <p className="agents-fix">{view.fix}</p>}
