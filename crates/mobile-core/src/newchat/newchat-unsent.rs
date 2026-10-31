@@ -120,9 +120,10 @@ impl Session {
     pub(crate) fn settle_failed_create(self: &Arc<Self>, record: &StoredSend, fail: &CreateFail) {
         match fail {
             CreateFail::Failed(_) => self.drop_intent(record),
+            /* the sheet showed the failure; only the user resends */
             CreateFail::Exhausted(_) => {
                 self.outbox.end_attempt(&record.id());
-                self.give_up_unless_woken(record);
+                self.give_up(record);
                 self.wake_delivery();
             }
             CreateFail::Stale | CreateFail::Unpaired => self.release_attempt(record),
@@ -148,7 +149,7 @@ impl Session {
         }
     }
 
-    /* a reconnect or a launch: unconfirmed creates deliver again */
+    /* a reconnect or a launch: creates the user never saw fail */
     pub(crate) fn reopen_stalled(&self) {
         let Some(pairing_id) = self
             .lock()

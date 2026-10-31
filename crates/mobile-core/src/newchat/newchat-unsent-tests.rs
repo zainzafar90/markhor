@@ -41,7 +41,7 @@ async fn an_unconfirmed_create_is_kept_held_and_shown_as_unsent() {
 
     assert!(matches!(result, Err(CoreError::Offline { .. })));
     assert_eq!(kept.len(), 1);
-    assert_eq!((kept[0].phase, kept[0].stalled), (Phase::Held, true));
+    assert_eq!((kept[0].phase, kept[0].stalled), (Phase::Held, false));
     assert!(kept[0].create.is_some() && !kept[0].in_flight);
     assert_eq!(cards.len(), 1);
     assert_eq!(cards[0].id, kept[0].conversation_id);
@@ -49,12 +49,43 @@ async fn an_unconfirmed_create_is_kept_held_and_shown_as_unsent() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_reconnect_creates_the_held_chat_once_with_the_same_ids() {
+async fn a_failure_the_sheet_showed_waits_for_the_user_not_a_reconnect() {
+    let (up, rig) = switched();
+    let edited =
+        NewChat::parse(None, AgentKind::Claude, "edited words".into(), Vec::new()).unwrap();
+
+    let _ = rig.session.create_chat(input()).await;
+    let held = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
+
+    up.store(true, Ordering::SeqCst);
+    rig.session.create_chat(edited).await.unwrap();
+    rig.session.reopen_stalled();
+    rig.session.wake_delivery();
+    settle().await;
+
+    let kept = rig.session.outbox.pending(ORIGIN).unwrap();
+
+    assert_eq!(rig.commands().len(), 1, "only the edited chat starts");
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].id(), held.id());
+    assert_eq!(kept[0].phase, Phase::Held);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_reconnect_creates_a_chat_the_worker_stalled_once_with_the_same_ids() {
     let (up, rig) = switched();
 
     let _ = rig.session.create_chat(input()).await;
     let held = rig.session.outbox.pending(ORIGIN).unwrap()[0].clone();
 
+    rig.session.outbox.retry(&held.id()).unwrap();
+
+    let attempt = rig.session.outbox.attempt_of(&held.id()).unwrap();
+
+    rig.session
+        .outbox
+        .hold_unconfirmed(&held.id(), attempt)
+        .unwrap();
     up.store(true, Ordering::SeqCst);
     rig.session.reopen_stalled();
     rig.session.wake_delivery();
