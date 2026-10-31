@@ -10,7 +10,7 @@ export const DESKTOP_FOLD_ABOVE = 7;
 export type TodoSummary = {
   total: number;
   done: number;
-  /* first in progress, else first not done; null when all done */
+  /* first in progress, else first not done */
   current: number | null;
   finished: boolean;
 };
@@ -43,7 +43,7 @@ function itemRows(items: readonly TodoItem[], from: number, to: number): TodoRow
     .map((item, offset) => ({ kind: "item", index: from + offset, item }));
 }
 
-/* a window of three, with fold rows for the rest */
+/* window of three, fold rows for the rest */
 export function todoRows(
   items: readonly TodoItem[],
   summary: TodoSummary,
@@ -88,7 +88,7 @@ export function todoLabel(items: readonly TodoItem[], summary: TodoSummary): str
 /* segment strips only fit short lists */
 export const MAX_SEGMENTS = 10;
 
-/* an event that landed while the GET was out may be newer */
+/* an event landed during GET may be newer */
 export function newerTodos(
   current: TodoListReply | undefined,
   fetched: TodoListReply,

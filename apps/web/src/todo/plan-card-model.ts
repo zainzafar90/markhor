@@ -21,7 +21,6 @@ export function stepRing(status: TodoStatus): StepRing {
   }
 }
 
-/* the header ring: done when finished, filling while the agent works */
 export function planRing(summary: TodoSummary, live: boolean): StepRing {
   if (summary.finished) {
     return { status: "done", progress: null };

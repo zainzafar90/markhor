@@ -4,7 +4,7 @@ import { deviceStorage, type SettingStorage } from "../settings/device-storage.t
 
 export const TODO_DISMISSED_PREFIX = "markhor.todo.dismissed.";
 
-/* short and stable; the list itself can be 50 KB */
+/* short and stable; lists can be 50 KB */
 export function signatureHash(signature: string): string {
   let hash = 5381;
 

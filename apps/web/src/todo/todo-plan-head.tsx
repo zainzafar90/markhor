@@ -11,7 +11,6 @@ function Elapsed(props: { startedAt: number }): ReactElement {
   );
 }
 
-/* desktop: ring, Plan, n of m, and the run's time */
 export function PlanHead(props: {
   summary: TodoSummary;
   live: boolean;
