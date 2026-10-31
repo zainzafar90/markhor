@@ -8,7 +8,7 @@ use crate::account::store::list_active;
 use crate::journal::append::now;
 
 impl Accounts {
-    /* a run came back signed out: say so now, end agents parked on that login */
+    /* announce now; end agents parked on that login */
     pub async fn run_signed_out(&self, folder: &Path) {
         let found = self
             .store

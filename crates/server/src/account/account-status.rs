@@ -6,7 +6,6 @@ use markhor_contract::ids::AccountId;
 
 use crate::sync::poison_lock::lock;
 
-/* what the CLI's own status command last said for one folder */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountStatus {
     pub sign_in: SignInState,

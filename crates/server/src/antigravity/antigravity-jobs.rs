@@ -20,7 +20,7 @@ pub fn spawn_install(service: Arc<Antigravity>, pin: Pin, cancel: watch::Receive
     });
 }
 
-/* the entry is saved as an ACP agent so the next start lists it */
+/* entry saved as ACP agent for next start */
 async fn run_install(
     service: &Antigravity,
     pin: &Pin,

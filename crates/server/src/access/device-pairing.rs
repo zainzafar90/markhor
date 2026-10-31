@@ -15,7 +15,7 @@ pub(in crate::access) struct PendingPairing {
     pub(in crate::access) code_sha256: String,
     name: String,
     expires_at_unix: u64,
-    /* kept in device-meta.json; a machine-made link is an owner's */
+    /* stored in device-meta.json; machine-made links are owner's */
     #[serde(skip, default = "machine_made")]
     pub(in crate::access) owner: bool,
 }
@@ -48,7 +48,7 @@ fn add_pending(file: &mut DeviceFile, code_sha256: String, name: String, now: u6
     });
 }
 
-/* None: the asking device is no longer an owner */
+/* None return: asker is no longer an owner */
 pub fn start_pairing_as(
     data_dir: &Path,
     actor: Option<&str>,

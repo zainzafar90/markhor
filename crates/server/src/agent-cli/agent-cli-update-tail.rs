@@ -24,7 +24,7 @@ impl Partial {
 
         self.open.extend_from_slice(body);
 
-        /* a redrawn line shows only its last draw; a final CR may end CRLF */
+        /* last redraw wins; final CR may end CRLF */
         let end = self.open.len().saturating_sub(1);
 
         if let Some(redraw) = self.open[..end].iter().rposition(|byte| *byte == b'\r') {
@@ -55,7 +55,7 @@ impl Partial {
     }
 }
 
-/* lines are redacted whole, before any cut; each stream has its own partial line */
+/* redact whole lines before cutting; partial per stream */
 #[derive(Default)]
 pub struct Tail {
     lines: VecDeque<String>,

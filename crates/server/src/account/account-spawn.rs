@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use crate::account::store::find;
 use crate::op_error::OpError;
 
-/* none: the Default account, spawned as it always was */
+/* none: Default account, spawned as it always was */
 pub fn config_dir(
     conn: &Connection,
     account: Option<AccountId>,

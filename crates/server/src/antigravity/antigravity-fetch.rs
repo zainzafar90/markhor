@@ -34,7 +34,7 @@ async fn next_chunk(
     }
 }
 
-/* the file is not trusted until the checksum matches */
+/* file untrusted until checksum matches */
 pub async fn fetch(
     url: &str,
     dest: &Path,

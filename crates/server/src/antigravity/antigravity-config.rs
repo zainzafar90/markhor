@@ -14,7 +14,6 @@ pub struct Config {
     pub args: Vec<String>,
     pub limits: Limits,
     pub timeouts: Timeouts,
-    /* how long sign-in waits for the person in the browser */
     pub sign_in_wait: Duration,
     pub home: Option<OsString>,
     pub is_loaded: Box<dyn Fn() -> bool + Send + Sync>,

@@ -12,9 +12,8 @@ pub enum Outcome {
     NotFound,
     /* at least one owner device must remain */
     LastOwner,
-    /* the asker is gone or no longer an owner */
     NotOwner,
-    /* the device is out, but its phone notifications remain */
+    /* device removed but phone notifications remain */
     CleanupFailed,
 }
 
@@ -28,7 +27,7 @@ fn position(devices: &[Device], device_id: &str) -> Option<usize> {
         .position(|device| device.device_id == device_id)
 }
 
-/* the asker is checked again inside the locked write; None is the host */
+/* asker rechecked inside locked write; None is host */
 fn guarded(
     data_dir: &Path,
     actor: Option<&str>,
@@ -81,7 +80,7 @@ pub fn switch_as(
     })
 }
 
-/* force skips the last-owner rule, for recovery on the machine */
+/* force skips last-owner rule, for recovery */
 pub fn revoke_as(
     data_dir: &Path,
     actor: Option<&str>,
@@ -116,7 +115,7 @@ pub(in crate::access) fn revoke_with(
         return Ok(outcome);
     }
 
-    /* a retry on a gone device still cleans up what a failed run left */
+    /* retry on gone device still cleans failed leftovers */
     match cleanup(data_dir, device_id) {
         Ok(removed) if outcome == Outcome::NotFound && removed > 0 => Ok(Outcome::Done),
         Ok(_) => Ok(outcome),
@@ -144,7 +143,7 @@ pub fn set_owner(data_dir: &Path, device_id: &str, owner: bool) -> Result<Outcom
     })
 }
 
-/* the host token has no device id, so it never needs it */
+/* host token has no device id, never self-revokes */
 pub fn self_revoke_unconfirmed(caller: Option<&str>, target: &str, confirmed: bool) -> bool {
     caller == Some(target) && !confirmed
 }

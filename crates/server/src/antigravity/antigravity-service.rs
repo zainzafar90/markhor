@@ -14,7 +14,6 @@ use crate::antigravity::spec::{check_home, managed_spec};
 use crate::antigravity::state::{Kind, State};
 use crate::op_error::OpError;
 
-/* a status read never waits longer than this on the agent */
 const CHECK_WITHIN: Duration = Duration::from_secs(20);
 
 pub struct Antigravity {

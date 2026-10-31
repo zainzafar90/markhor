@@ -3,7 +3,7 @@ use markhor_contract::agent_cli::SignInState;
 use super::{SignIn, label};
 use crate::agent_cli::escapes::strip_escapes;
 
-/* `cursor-agent status`: Logged in, Not logged in or Partially authenticated */
+/* forms: Logged in, Not logged in, Partially authenticated */
 pub fn parse_cursor(text: &str) -> SignIn {
     let text = strip_escapes(text);
     let lower = text.to_lowercase();
@@ -19,7 +19,7 @@ pub fn parse_cursor(text: &str) -> SignIn {
     SignIn::of(SignInState::SignedIn, account_of(&text, &lower))
 }
 
-/* newer builds may add "as <email>"; absent is fine */
+/* newer builds may add email; absent is fine */
 fn account_of(text: &str, lower: &str) -> Option<String> {
     let at = lower.find("logged in as ")? + "logged in as ".len();
 

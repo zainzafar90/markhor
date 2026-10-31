@@ -7,7 +7,7 @@ use crate::access::token::load_existing_token;
 
 pub const DEFAULT_PAIR_HOST: &str = "127.0.0.1:7420";
 
-/* the link holds a one-use code, never a token */
+/* link holds one-use code, never a token */
 pub fn pair_url(data_dir: &Path, host: &str, name: &str) -> Result<String, String> {
     let host = parse_pair_host(host)?;
 

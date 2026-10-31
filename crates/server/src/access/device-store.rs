@@ -44,7 +44,7 @@ pub fn list_devices(data_dir: &Path) -> Result<Vec<Device>, String> {
     load(data_dir).map(|(file, _)| file.devices)
 }
 
-/* devices.json first: it is written last, so its meta is never older */
+/* devices.json read first; written last, meta never older */
 fn load(data_dir: &Path) -> Result<(DeviceFile, DeviceMeta), String> {
     let mut file: DeviceFile = read_private_json(&devices_path(data_dir))?.unwrap_or_default();
     let meta = read_meta(data_dir)?;
@@ -54,12 +54,12 @@ fn load(data_dir: &Path) -> Result<(DeviceFile, DeviceMeta), String> {
     Ok((file, meta))
 }
 
-/* None caller is the host: the token file or the local command */
+/* None actor is host (token file, local command) */
 pub(in crate::access) fn actor_may_change(file: &DeviceFile, actor: Option<&str>) -> bool {
     actor.is_none_or(|id| file.devices.iter().any(|d| d.device_id == id && d.owner))
 }
 
-/* false when no device has that id; the host may remove the last owner */
+/* false if unknown; host may remove last owner */
 #[cfg(test)]
 pub fn revoke_device(data_dir: &Path, device_id: &str) -> Result<bool, String> {
     crate::access::device_admin::revoke_as(data_dir, None, device_id, true)
@@ -134,7 +134,7 @@ pub(in crate::access) fn change<T>(
     change_if(data_dir, |file| edit(file).map(|value| (value, true)))
 }
 
-/* the edit says whether anything changed; a no-op writes nothing */
+/* edit reports change; a no-op writes nothing */
 pub(in crate::access) fn change_if<T>(
     data_dir: &Path,
     edit: impl FnOnce(&mut DeviceFile) -> Result<(T, bool), String>,
@@ -158,7 +158,7 @@ pub(in crate::access) fn change_if<T>(
     Ok(value)
 }
 
-/* meta first, so a crash never leaves a device with a looser role */
+/* meta first, so a crash never loosens roles */
 fn save(data_dir: &Path, file: &DeviceFile, old: &DeviceMeta) -> Result<(), String> {
     let (meta, had_stale) = split(file).keeping_stale(old);
 

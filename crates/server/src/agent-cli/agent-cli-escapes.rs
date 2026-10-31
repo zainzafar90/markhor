@@ -18,7 +18,7 @@ fn skip_escape(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
     match chars.next() {
         Some('[') => skip_csi(chars),
         Some(']') => skip_string(chars),
-        /* ESC ( B and the like take one more byte */
+        /* charset escapes take one more byte */
         Some('(' | ')' | '*' | '+' | '#' | '%') => {
             chars.next();
         }

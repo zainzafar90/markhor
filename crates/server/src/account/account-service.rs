@@ -42,7 +42,7 @@ impl Accounts {
         })
     }
 
-    /* refresh asks every CLI again; otherwise only accounts never asked */
+    /* refresh asks every CLI; else only never-asked accounts */
     pub async fn list(&self, refresh: bool) -> Result<AccountList, OpError> {
         let (rows, counts, known) = self
             .store
@@ -96,7 +96,7 @@ impl Accounts {
         })
     }
 
-    /* asks the CLI; a parked agent holding a signed-out login ends */
+    /* signed-out result ends parked agents holding that login */
     pub(super) async fn check(&self, row: &AccountRow) {
         let Some(spec) = spec_of(row.harness) else {
             return;
@@ -119,7 +119,7 @@ impl Accounts {
 
         self.cache.put(row.account_id, status);
 
-        /* every signed-out check, not just the change: a turn may park later */
+        /* every signed-out check, since turns may park later */
         if signed_out {
             self.warm.release_config_dir(Path::new(&row.folder)).await;
         }

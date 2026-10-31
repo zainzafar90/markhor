@@ -48,7 +48,7 @@ impl AgentCli {
     }
 }
 
-/* updaters a crash left; read before the boot sweep clears them */
+/* crash-left updaters; read before boot sweep clears them */
 pub async fn interrupted_updates(store: &Store) -> Result<Vec<Harness>, OpError> {
     let rows = store.read(|conn| shared_groups(conn)).await?;
 

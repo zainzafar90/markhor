@@ -24,7 +24,7 @@ enum Resolution {
     Replayed(ApprovalStatus),
 }
 
-/* commit first; the decision queues in commit order, behind earlier steers */
+/* commit first; decision queues behind earlier steers */
 pub async fn decide_approval(
     store: &Store,
     active_runs: &Arc<ActiveRuns>,

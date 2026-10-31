@@ -10,7 +10,6 @@ use tokio::net::TcpStream;
 
 const SAMPLE_EVERY: Duration = Duration::from_millis(20);
 
-/* GET; returns the status, the body and the time */
 pub async fn get(addr: SocketAddr, token: &str, path: &str) -> Result<(u16, String, f64), String> {
     let raw = format!(
         "GET {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\nAuthorization: Bearer {token}\r\n\r\n"

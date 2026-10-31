@@ -56,7 +56,7 @@ async fn an_accounts_folder_is_its_stored_path_and_a_missing_row_is_an_error() {
     assert!(missing.is_err());
 }
 
-/* the spec's spawn budget: one row read, no more than a millisecond */
+/* spawn budget: one row read, under a millisecond */
 #[tokio::test]
 async fn an_accounts_folder_lookup_at_claim_costs_under_a_millisecond() {
     let account = row();

@@ -59,7 +59,7 @@ async fn run_update(job: &UpdateJob) {
     job.agent_cli.scheduler.notify_one();
 }
 
-/* a crash leaves this row for the boot sweep */
+/* a crash leaves this row for boot sweep */
 async fn own_group(job: &UpdateJob, group: u32) -> Result<(), String> {
     let marker = read_start_marker_async(group)
         .await

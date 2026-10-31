@@ -7,7 +7,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 pub const UPLOAD_BUDGET_BYTES: u32 = 512 * 1024 * 1024;
 const UPLOAD_WAIT: Duration = Duration::from_secs(2);
 
-/* shared by every request; clones draw on the same bytes */
+/* shared by every request; clones draw same bytes */
 #[derive(Clone)]
 pub struct UploadBudget {
     bytes: Arc<Semaphore>,
@@ -15,7 +15,7 @@ pub struct UploadBudget {
     wait: Duration,
 }
 
-/* the bytes return when the last clone drops, i.e. when the chunk is gone */
+/* bytes return when last clone drops */
 #[derive(Clone)]
 pub struct Reserved {
     _permit: Arc<OwnedSemaphorePermit>,
@@ -37,7 +37,7 @@ impl UploadBudget {
         }
     }
 
-    /* waits briefly for room, then refuses; never blocks for long */
+    /* waits briefly for room, then refuses */
     pub async fn reserve(&self, bytes: u32) -> Result<Reserved, BudgetFull> {
         let wanted = bytes.min(self.total);
         let acquired =

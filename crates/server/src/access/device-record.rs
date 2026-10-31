@@ -4,7 +4,7 @@ use markhor_contract::device::DeviceKind;
 
 use crate::access::device_capability::{Capabilities, Capability};
 
-/* only the previous release's keys; the rest is in device-meta.json */
+/* previous release's keys only; rest in device-meta.json */
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(from = "DeviceWire", into = "DeviceWire")]
 pub struct Device {

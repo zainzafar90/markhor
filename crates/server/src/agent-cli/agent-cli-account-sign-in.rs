@@ -8,7 +8,6 @@ use crate::agent_cli::parse::SignIn;
 use crate::agent_cli::sign_in::check_sign_in;
 use crate::agent_cli::spec::CliSpec;
 
-/* the CLI's own status command, pointed at one account's folder */
 pub async fn account_sign_in(spec: &CliSpec, config: &AgentCliConfig, folder: &Path) -> SignIn {
     let Some(var) = config_env_var(spec.harness) else {
         return SignIn::unknown();

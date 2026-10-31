@@ -26,7 +26,6 @@ pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> Join
     tokio::spawn(run_schedule_loop(app.clone()))
 }
 
-/* the boot-time and long-running tasks shutdown stops or aborts */
 pub struct Workers {
     pub reconcile: JoinHandle<()>,
     pub worktrees: JoinHandle<()>,

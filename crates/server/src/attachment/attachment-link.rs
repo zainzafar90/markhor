@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 use crate::attachment::row::{AttachmentRow, into_row, load, read_raw};
 use crate::op_error::OpError;
 
-/* same stored file, another chat; the bytes stay once */
+/* same stored file, another chat; bytes stay once */
 pub fn link_attachments(
     conn: &Connection,
     ids: &[AttachmentId],
@@ -73,7 +73,7 @@ pub fn claim_link(
     Ok(changed == 1)
 }
 
-/* the link's own position and mode replace the owner's */
+/* link's own position and mode replace owner's */
 pub fn linked_claimed_by(
     conn: &Connection,
     command_id: CommandId,

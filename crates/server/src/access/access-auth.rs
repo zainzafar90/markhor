@@ -31,7 +31,7 @@ enum Caller {
 pub struct DeviceOwner {
     pub id: Option<String>,
     pub capabilities: Capabilities,
-    /* read live each request; the host token is one */
+    /* read live each request; host token is one */
     pub is_owner: bool,
 }
 

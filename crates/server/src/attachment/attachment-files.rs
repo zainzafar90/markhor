@@ -13,7 +13,7 @@ use crate::op_error::OpError;
 const HEAD_BYTES: usize = 16;
 const LOCK_STRIPES: usize = 64;
 
-/* named by id only; user names never touch paths */
+/* named by id; user names never touch paths */
 #[derive(Debug, Clone)]
 pub struct AttachmentDir {
     root: PathBuf,
@@ -71,7 +71,7 @@ impl AttachmentDir {
         file.sync_data()
     }
 
-    /* a crash after finish leaves only the stored file */
+    /* crash after finish leaves only the stored file */
     pub fn head(&self, id: AttachmentId) -> std::io::Result<Vec<u8>> {
         let mut head = Vec::with_capacity(HEAD_BYTES);
         let file = File::open(self.partial(id)).or_else(|_| File::open(self.stored(id)))?;

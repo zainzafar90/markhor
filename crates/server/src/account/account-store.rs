@@ -39,7 +39,7 @@ fn into_row((id, harness, label, folder, created_at): Raw) -> Result<AccountRow,
     })
 }
 
-/* the Default account is none or the empty string */
+/* Default account is none or empty string */
 pub fn stored_account(stored: Option<String>) -> Result<Option<AccountId>, OpError> {
     match stored.as_deref() {
         None | Some("") => Ok(None),
@@ -113,7 +113,6 @@ pub fn insert(conn: &Connection, row: &AccountRow) -> Result<(), OpError> {
     }
 }
 
-/* the label of an active account that already uses this folder */
 pub fn folder_taken(conn: &Connection, folder: &str) -> Result<Option<String>, OpError> {
     Ok(conn
         .query_row(
@@ -124,7 +123,7 @@ pub fn folder_taken(conn: &Connection, folder: &str) -> Result<Option<String>, O
         .optional()?)
 }
 
-/* an add whose folder failed: nothing else can reference it yet */
+/* add's folder failed: nothing can reference it yet */
 pub fn delete_new(conn: &Connection, id: AccountId) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM accounts WHERE account_id = ?1",

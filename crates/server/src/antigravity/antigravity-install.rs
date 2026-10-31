@@ -18,7 +18,7 @@ fn check_live(cancel: &watch::Receiver<bool>) -> Result<(), InstallError> {
     }
 }
 
-/* leftovers of a crashed install; one install runs at a time */
+/* crashed-install leftovers; one install at a time */
 fn sweep(root: &Path) {
     let Ok(items) = std::fs::read_dir(root) else {
         return;
@@ -38,7 +38,7 @@ fn sweep(root: &Path) {
     }
 }
 
-/* the old install returns if the new one cannot take its place */
+/* old install restored if new one fails */
 fn swap_in(root: &Path, files: &Path) -> Result<(), InstallError> {
     let live = current_dir(root);
     let old = root.join(format!("{OLD_PREFIX}{}", std::process::id()));
@@ -85,14 +85,14 @@ async fn stage(
         return Err(InstallError::Archive);
     }
 
-    /* nothing is executable before the checksum and unpack passed */
+    /* nothing executable before checksum and unpack pass */
     make_executable(&files)?;
     std::fs::write(marker_path(&files), marker_text(&pin.version, &pin.sha256))?;
 
     Ok(files)
 }
 
-/* an explicit action only: listing and detecting never reach here */
+/* explicit only; listing and detecting never install */
 pub async fn install(
     root: &Path,
     pin: &Pin,

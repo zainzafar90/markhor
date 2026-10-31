@@ -11,7 +11,6 @@ use crate::op_error::OpError;
 use crate::project::row::find_project;
 use crate::store::open::EnvironmentMeta;
 
-/* per target: still to start, and whether its chat exists */
 pub struct Pending {
     pub position: usize,
     pub chat_exists: bool,
@@ -88,7 +87,7 @@ pub fn check_group(
     })
 }
 
-/* same body as its create, and no message yet */
+/* body matches its create; no message yet */
 fn check_adoptable(
     conn: &Connection,
     meta: EnvironmentMeta,

@@ -2,7 +2,7 @@ use markhor_contract::account::MAX_LABEL_CHARS;
 
 use crate::op_error::OpError;
 
-/* a label is shown and typed back; no control characters */
+/* shown and typed back, so no control characters */
 pub fn clean_label(text: &str) -> Result<String, OpError> {
     let label = text.trim();
 

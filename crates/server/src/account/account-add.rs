@@ -24,7 +24,7 @@ impl Accounts {
         Ok(())
     }
 
-    /* the folder: the user's own, or an empty one made after the row */
+    /* own folder, or empty one created after row */
     async fn folder_for(
         &self,
         request: &AddAccountRequest,
@@ -77,7 +77,7 @@ impl Accounts {
         self.view(&row, 0)
     }
 
-    /* a failed folder leaves no row that points at nothing */
+    /* failed folder leaves no row pointing at nothing */
     async fn make_folder(&self, id: AccountId, folder: PathBuf) -> Result<(), OpError> {
         let made = blocking(move || create_owned(&folder)).await;
 

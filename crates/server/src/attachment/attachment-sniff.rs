@@ -1,4 +1,4 @@
-/* the bytes decide an image's type, never the client */
+/* bytes decide image type, never the client */
 pub fn sniff_image(head: &[u8]) -> Option<&'static str> {
     if head.starts_with(b"\x89PNG\r\n\x1a\n") {
         return Some("image/png");

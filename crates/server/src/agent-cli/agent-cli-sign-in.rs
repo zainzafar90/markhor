@@ -13,7 +13,7 @@ use crate::agent_cli::spec::{CliSpec, StatusReader};
 
 const STATUS_CAP: usize = 16 * 1024;
 
-/* env: one account's folder variable; the Default account has none */
+/* env: one account's folder variable; Default has none */
 pub async fn check_sign_in(
     spec: &CliSpec,
     config: &AgentCliConfig,

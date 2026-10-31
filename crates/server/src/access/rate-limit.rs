@@ -103,7 +103,7 @@ impl RateLimiter {
         }
     }
 
-    /* a link is a credential, so far fewer than mutations */
+    /* links are credentials, so far fewer than mutations */
     pub fn for_pairing_links() -> Self {
         Self {
             bucket: Mutex::new(pairing_links(Instant::now())),

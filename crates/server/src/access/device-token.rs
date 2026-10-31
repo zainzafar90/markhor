@@ -8,7 +8,7 @@ const SECRET_BYTES: usize = 32;
 const CODE_BYTES: usize = 16;
 const NAME_MAX: usize = 64;
 
-/* the token is shown once; only its hash is kept */
+/* token shown once; only its hash is kept */
 pub struct NewDeviceToken {
     pub device_id: String,
     pub token: String,

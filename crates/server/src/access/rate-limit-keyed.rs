@@ -6,10 +6,10 @@ use tokio::time::Instant;
 use crate::access::rate_limit::{Admission, Bucket, admission, mutations};
 use crate::sync::poison_lock::lock;
 
-/* only owners spend it, so keys stay few; full buckets drop at the cap */
+/* only owners spend; full buckets drop at cap */
 const MAX_KEYS: usize = 256;
 
-/* one bucket per device, so one device cannot use up another's */
+/* one bucket per device, so none starves another */
 pub struct KeyedLimiter {
     buckets: Mutex<HashMap<String, Bucket>>,
 }
@@ -26,7 +26,7 @@ impl KeyedLimiter {
     }
 }
 
-/* these routes spend a per-device bucket after the owner check */
+/* routes spend per-device bucket after owner check */
 pub fn is_device_admin(path: &str) -> bool {
     let inside = path.strip_prefix("/v1").unwrap_or(path);
 

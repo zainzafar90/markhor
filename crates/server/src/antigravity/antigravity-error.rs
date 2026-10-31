@@ -63,7 +63,7 @@ pub struct Limits {
     pub max_archive: u64,
     pub max_unpacked: u64,
     pub max_entries: usize,
-    /* no bytes for this long: the link is dead */
+    /* no bytes this long means link is dead */
     pub stall: Duration,
     pub total: Duration,
     pub connect: Duration,

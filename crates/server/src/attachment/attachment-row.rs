@@ -69,7 +69,7 @@ pub fn claimed_by(conn: &Connection, command_id: CommandId) -> Result<Vec<Attach
     Ok(claimed)
 }
 
-/* conditional: a second writer at the same offset loses */
+/* conditional: a second writer at same offset loses */
 pub fn advance(conn: &Connection, id: AttachmentId, from: u64, to: u64) -> Result<bool, OpError> {
     let changed = conn.execute(
         "UPDATE attachments SET received = ?3, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
@@ -107,7 +107,7 @@ pub fn claim(
     Ok(changed == 1)
 }
 
-/* a file a linked chat sent stays, whoever owns it */
+/* a linked chat's sent file stays, whoever owns */
 pub fn delete_unclaimed(conn: &Connection, id: AttachmentId) -> Result<bool, OpError> {
     let changed = conn.execute(
         "DELETE FROM attachments WHERE attachment_id = ?1 AND state <> 'claimed'

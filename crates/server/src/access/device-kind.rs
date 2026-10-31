@@ -1,6 +1,6 @@
 use markhor_contract::device::DeviceKind;
 
-/* a guess; iPadOS in desktop mode reads as a computer */
+/* a guess; iPadOS desktop mode reads as computer */
 pub fn kind_from_user_agent(agent: &str) -> Option<DeviceKind> {
     if agent.contains("iPad") {
         return Some(DeviceKind::Tablet);

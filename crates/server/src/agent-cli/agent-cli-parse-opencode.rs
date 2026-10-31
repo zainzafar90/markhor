@@ -19,7 +19,7 @@ fn provider_of(line: &str) -> Option<String> {
     label(&words.join(" "))
 }
 
-/* the Environment block names the variable, never its value */
+/* Environment block names variables, never their values */
 fn is_variable_name(word: &str) -> bool {
     word.contains('_')
         && word

@@ -3,7 +3,7 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-/* every share of Codex rollouts that belongs to the project */
+/* every nth codex rollout belongs to the project */
 const CODEX_OURS_EVERY: usize = 10;
 
 pub struct Fixture {

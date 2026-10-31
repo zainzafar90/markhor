@@ -5,12 +5,11 @@ use markhor_contract::harness::Harness;
 
 use crate::agent_cli::spec::spec_of;
 
-/* single quotes hold every character but the quote itself */
 pub fn shell_quote(text: &str) -> String {
     format!("'{}'", text.replace('\'', "'\\''"))
 }
 
-/* typed into a terminal, never run by the server */
+/* typed into a terminal, never run by server */
 pub fn login_command(harness: Harness, folder: &Path) -> Option<String> {
     let var = config_env_var(harness)?;
     let spec = spec_of(harness)?;

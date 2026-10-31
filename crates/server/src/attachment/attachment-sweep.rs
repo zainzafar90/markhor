@@ -14,7 +14,7 @@ const SWEEP_EVERY: Duration = Duration::from_secs(15 * 60);
 
 const BATCH: usize = 100;
 
-/* partial after 1 h, unsent after 24 h; a sent file stays */
+/* partial 1 h, unsent 24 h, sent never */
 macro_rules! is_expired {
     () => {
         "((state = 'uploading'

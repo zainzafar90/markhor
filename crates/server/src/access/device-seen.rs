@@ -11,21 +11,20 @@ use crate::access::device_store::change_if;
 use crate::server_app::App;
 use crate::sync::poison_lock::lock;
 
-/* bounds how often a busy device reaches the file */
 pub const SEEN_EVERY_SECS: u64 = 60;
 
 pub fn seen_is_stale(last_seen_unix: Option<u64>, now: u64) -> bool {
     last_seen_unix.is_none_or(|last| now.saturating_sub(last) >= SEEN_EVERY_SECS)
 }
 
-/* last-seen times waiting for the next flush; no request touches disk */
+/* pending last-seen times; requests never touch disk */
 #[derive(Default)]
 pub struct SeenBook {
     pending: Mutex<HashMap<String, u64>>,
 }
 
 impl SeenBook {
-    /* memory only; `stored` is what the file already says */
+    /* memory only; `stored` is what file says */
     pub fn note(&self, device_id: &str, stored: Option<u64>, now: u64) {
         let mut pending = lock(&self.pending);
         let known = pending.get(device_id).copied().max(stored);
@@ -45,7 +44,7 @@ impl SeenBook {
         }
     }
 
-    /* staleness is rechecked under the file lock; a no-op writes nothing */
+    /* staleness rechecked under file lock; no-op writes nothing */
     pub fn flush(&self, data_dir: &Path) -> Result<(), String> {
         let taken = std::mem::take(&mut *lock(&self.pending));
 
@@ -93,7 +92,7 @@ async fn flush_off_path(app: &Arc<App>) {
     }
 }
 
-/* once a minute and at shutdown, never on a request */
+/* every minute and at shutdown, not per request */
 pub async fn run_seen_flush(app: Arc<App>) {
     let mut shutdown = app.shutdown.clone();
     let mut tick = interval(Duration::from_secs(SEEN_EVERY_SECS));

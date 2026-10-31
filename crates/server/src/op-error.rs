@@ -22,7 +22,7 @@ impl OpError {
         }
     }
 
-    /* redacted output the client may show under the message */
+    /* redacted; client may show it under the message */
     pub fn with_detail(self, detail: impl Into<String>) -> Self {
         match self {
             Self::Rejected { code, message, .. } => Self::Rejected {

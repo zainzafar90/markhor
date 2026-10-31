@@ -5,7 +5,7 @@ use super::account_sign_in;
 use crate::agent_cli::spec::spec_of;
 use crate::agent_cli::test_rig::Fakes;
 
-/* signed in only where the folder holds the marker */
+/* signed in only where folder holds marker */
 const BODY: &str = r#"case "$1" in
 --version) echo '2.1.310 (Claude Code)';;
 auth) if [ -e "$CLAUDE_CONFIG_DIR/marker" ]; then echo '{"loggedIn":true,"email":"work@example.com"}'; else echo '{"loggedIn":false}'; fi;;

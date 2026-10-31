@@ -33,7 +33,7 @@ pub fn listed_provider_names(text: &str) -> Vec<String> {
     names
 }
 
-/* the fixed list first, then any other listed provider */
+/* fixed list first, then other listed providers */
 pub fn providers_to_check(listing: Option<&str>) -> Vec<String> {
     let mut all: Vec<String> = PI_PROVIDERS.iter().map(|name| (*name).to_owned()).collect();
 

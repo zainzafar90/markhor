@@ -1,14 +1,14 @@
-/* a suggestion the person confirms; Markhor never runs it unasked */
+/* suggestion only; Markhor never runs it unasked */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Preset {
     pub label: &'static str,
     pub command: &'static str,
     pub args: &'static [&'static str],
-    /* shown with the suggestion when the flag is unconfirmed */
+    /* shown with the suggestion when flag is unconfirmed */
     pub note: Option<&'static str>,
 }
 
-/* antigravity is added from its managed install, not a command line */
+/* antigravity installs managed, not from a command line */
 pub const PRESET_IDS: [&str; 5] = ["hermes", "gemini", "grok", "devin", "antigravity"];
 
 pub fn preset(id: &str) -> Option<Preset> {

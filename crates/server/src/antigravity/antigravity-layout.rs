@@ -17,7 +17,7 @@ pub fn marker_path(dir: &Path) -> PathBuf {
     dir.join(MARKER)
 }
 
-/* the agent starts here, never in a project or home folder */
+/* agent starts here, never in project or home */
 pub fn empty_folder(root: &Path) -> PathBuf {
     root.join(EMPTY_HOME)
 }
@@ -32,7 +32,7 @@ fn marker_version(text: &str) -> Option<&str> {
         .filter(|version| !version.is_empty())
 }
 
-/* a finished install only: the marker is written last */
+/* finished installs only: marker is written last */
 pub fn installed_version(root: &Path, entry: &str) -> Option<String> {
     let dir = current_dir(root);
     let text = std::fs::read_to_string(marker_path(&dir)).ok()?;

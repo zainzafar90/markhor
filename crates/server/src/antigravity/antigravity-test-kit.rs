@@ -41,7 +41,7 @@ pub fn pin_for(url: &str, archive: &[u8], version: &str) -> Pin {
 #[derive(Clone)]
 pub enum Reply {
     Whole(Vec<u8>),
-    /* promises more bytes than it sends, then hangs up */
+    /* promises more bytes than sent, then hangs up */
     Truncated(Vec<u8>),
     /* sends half, then goes silent */
     Stalls(Vec<u8>),
@@ -71,7 +71,6 @@ async fn answer(mut socket: tokio::net::TcpStream, reply: Reply) {
     }
 }
 
-/* serves the same reply to every request until the test ends */
 pub async fn serve(reply: Reply) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();

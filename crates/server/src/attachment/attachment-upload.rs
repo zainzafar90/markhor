@@ -26,7 +26,7 @@ impl Uploads {
         }
     }
 
-    /* same id and same file: the first answer again */
+    /* same id and file: the first answer again */
     pub async fn create(
         &self,
         conversation_id: ConversationId,
@@ -78,7 +78,6 @@ impl Uploads {
         required(row)
     }
 
-    /* all bytes in: sniff, move into place, mark ready */
     async fn settle(&self, row: AttachmentRow) -> Result<AttachmentRow, OpError> {
         let complete = row.received == row.reference.size;
 

@@ -16,7 +16,7 @@ fn user_text(index: usize) -> String {
     )
 }
 
-/* 1.5 to 4 KB, like a real coding reply */
+/* 1.5 to 4 KB, like a real reply */
 fn reply_text(conversation: &str, index: usize) -> String {
     let seed = conversation.bytes().fold(index as u64, |hash, byte| {
         hash.wrapping_mul(31).wrapping_add(u64::from(byte))
@@ -70,7 +70,7 @@ fn insert_turn(
     )?;
 
     if let Some(run) = &run {
-        /* rewind reads each kept turn's agent from its dispatch */
+        /* rewind reads each turn's agent from dispatch */
         tx.execute(
             "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume,
                  dispatched_at)

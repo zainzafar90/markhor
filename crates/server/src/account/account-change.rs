@@ -39,7 +39,7 @@ impl Accounts {
         self.view(&row, chats)
     }
 
-    /* the folder stays on disk; its path is the answer */
+    /* folder stays on disk; its path is returned */
     pub async fn remove(&self, id: AccountId) -> Result<String, OpError> {
         let at = self.store.read(|conn| now(conn)).await?;
         let row = self

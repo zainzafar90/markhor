@@ -28,7 +28,7 @@ impl AgentCli {
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;
 
-        /* hold first, then check for runs; claims wait their turn */
+        /* hold first, then check for runs; claims wait */
         let turn = self.admission_turn().await;
         let (run, previous) = match self.updates.begin(harness, from.clone(), started_at) {
             Begin::Already(live) => {

@@ -25,7 +25,7 @@ impl Uploads {
             .await
     }
 
-    /* the hold lives in the detached task for as long as the bytes do */
+    /* hold lives in detached task with the bytes */
     async fn put_chunk_locked(
         &self,
         id: AttachmentId,

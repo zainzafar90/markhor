@@ -15,7 +15,6 @@ pub const ACCOUNTS_DIR: &str = "accounts";
 
 const ACCOUNT_HARNESSES: [Harness; 3] = [Harness::Claude, Harness::Codex, Harness::Pi];
 
-/* where the agent keeps its login with no override */
 pub fn default_folder(
     harness: Harness,
     env: Option<OsString>,
@@ -53,7 +52,7 @@ pub fn create_owned(folder: &Path) -> Result<(), OpError> {
         })
 }
 
-/* a folder the user already has: real, absolute, and never the live default */
+/* real, absolute, never the live default */
 pub fn check_existing(
     text: &str,
     harness: Harness,
@@ -90,7 +89,6 @@ pub fn check_existing_live(text: &str, harness: Harness) -> Result<PathBuf, OpEr
     check_existing(text, harness, live_default(harness).as_deref())
 }
 
-/* folders under the accounts dir that no row names */
 pub fn found_folders(data_dir: &Path, known: &[AccountId]) -> Result<Vec<FoundFolder>, OpError> {
     let mut found = Vec::new();
 

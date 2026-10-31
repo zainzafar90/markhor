@@ -15,7 +15,7 @@ const META_FILE: &str = "device-meta.json";
 pub(in crate::access) struct DeviceMeta {
     #[serde(default)]
     devices: BTreeMap<String, DeviceExtra>,
-    /* hashes of pending links made by a non-owner's pairing */
+    /* hashes of pending links from non-owner pairing */
     #[serde(default)]
     guest_pairings: BTreeSet<String>,
 }
@@ -38,7 +38,7 @@ pub(in crate::access) fn read_meta(data_dir: &Path) -> Result<DeviceMeta, String
     Ok(read_private_json(&meta_path(data_dir))?.unwrap_or_default())
 }
 
-/* a device with no entry keeps what the file implies: owner unless hub */
+/* no entry keeps file's implication: owner unless hub */
 pub(in crate::access) fn apply(file: &mut DeviceFile, meta: &DeviceMeta) {
     for device in &mut file.devices {
         if let Some(extra) = meta.devices.get(&device.device_id) {
@@ -78,7 +78,7 @@ pub(in crate::access) fn split(file: &DeviceFile) -> DeviceMeta {
 }
 
 impl DeviceMeta {
-    /* entries the new file dropped stay until devices.json is written */
+    /* dropped entries stay until devices.json is written */
     pub(in crate::access) fn keeping_stale(mut self, old: &DeviceMeta) -> (Self, bool) {
         let before = (self.devices.len(), self.guest_pairings.len());
 

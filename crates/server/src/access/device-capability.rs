@@ -1,7 +1,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Capability {
     Terminal,
-    /* this token is the hub that drives moves, not a user device */
+    /* hub token drives moves, not a user device */
     Hub,
 }
 

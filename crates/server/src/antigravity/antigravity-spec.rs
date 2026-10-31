@@ -6,7 +6,7 @@ use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::antigravity::ANTIGRAVITY_ID;
 
 const LABEL: &str = "Antigravity";
-/* the agent's settings folder; a relative value moves with the cwd */
+/* relative value moves with the cwd */
 pub const HOME_VAR: &str = "GEMINI_HOME";
 
 /* the launch line for the managed install */
@@ -24,7 +24,7 @@ pub fn managed_spec(entry: PathBuf, args: Vec<String>) -> Result<AcpAgentSpec, S
     .map_err(|error| error.to_string())
 }
 
-/* sign-in and chats must agree on where settings live */
+/* sign-in and chats must share settings home */
 pub fn check_home(value: Option<OsString>) -> Result<(), String> {
     match value {
         Some(path) if !Path::new(&path).is_absolute() => {

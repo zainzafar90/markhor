@@ -6,7 +6,7 @@ use crate::access::device_hub::mint_hub_device;
 use crate::access::device_pairing::{claim_pairing, start_pairing};
 use crate::access::device_store::{change, list_devices, mint_device};
 
-/* the previous release's rules for devices.json, word for word */
+/* previous release's devices.json rules, word for word */
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 #[allow(dead_code)]

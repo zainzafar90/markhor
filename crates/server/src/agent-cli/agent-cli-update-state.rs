@@ -130,7 +130,7 @@ impl Updates {
         lock(&self.runs).get(&harness).map(|run| run.view())
     }
 
-    /* an updater a restart cut off: the result is not known */
+    /* restart cut off updater: result unknown */
     pub fn interrupted(&self, harness: Harness, at: String) {
         let run = Arc::new(Shared::new(None, at.clone()));
 
@@ -148,7 +148,7 @@ impl Updates {
         lock(&self.runs).insert(harness, run);
     }
 
-    /* the old updater may still run: its agent stays closed until a restart confirms it gone */
+    /* agent stays closed until restart confirms updater gone */
     pub fn unconfirmed(&self, harness: Harness, at: String) {
         let run = Arc::new(Shared::new(None, at));
 

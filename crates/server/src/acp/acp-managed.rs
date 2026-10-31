@@ -8,7 +8,7 @@ use crate::antigravity::layout::{agent_root, installed_entry};
 use crate::antigravity::pin::{current_pin, launch_args};
 use crate::antigravity::spec::{HOME_VAR, check_home, managed_spec};
 
-/* `None` when the id has no managed install and --command rules */
+/* None: no managed install, or --command rules */
 pub fn plan_managed(
     pick: Pick<'_>,
     data_dir: &Path,

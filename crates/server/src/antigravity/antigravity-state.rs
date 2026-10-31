@@ -12,7 +12,7 @@ pub enum Kind {
     SignIn,
 }
 
-/* one job at a time: a cancel signal while it runs */
+/* one job at once, with cancel signal */
 pub enum Job {
     Idle,
     Running(Kind, watch::Sender<bool>),

@@ -1,4 +1,4 @@
-/* Google's ACP server release, checksums from the ACP registry manifest */
+/* Google's ACP server release; checksums from registry manifest */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pin {
     pub version: String,
@@ -70,7 +70,7 @@ pub fn current_pin() -> Result<Pin, Unsupported> {
     pin_for(std::env::consts::OS, std::env::consts::ARCH)
 }
 
-/* the registry launches Linux builds with an empty uid */
+/* registry launches Linux builds with an empty uid */
 pub fn launch_args(os: &str) -> Vec<String> {
     match os {
         "linux" => vec!["--uid=".to_owned()],

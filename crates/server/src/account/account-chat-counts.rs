@@ -7,7 +7,7 @@ use crate::command::receipt::parse_uuid;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
-/* each not-archived chat once per account it selects, holds a session for, or leaves */
+/* non-archived chat counts once per account it touches */
 const CHAT_ACCOUNTS: &str = "
     SELECT account_id AS account, conversation_id FROM conversations
         WHERE archived_at IS NULL
@@ -19,7 +19,7 @@ const CHAT_ACCOUNTS: &str = "
     SELECT json_extract(pending_switch, '$.from.account'), conversation_id FROM conversations
         WHERE archived_at IS NULL";
 
-/* not-archived chats per account; the Default account has no row */
+/* non-archived chats per account; Default has no row */
 pub fn chat_counts(conn: &Connection) -> Result<HashMap<AccountId, u64>, OpError> {
     let sql = format!(
         "SELECT account, COUNT(*) FROM ({CHAT_ACCOUNTS})

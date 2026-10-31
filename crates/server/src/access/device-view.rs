@@ -12,7 +12,7 @@ fn kind_of(device: &Device) -> Option<DeviceKind> {
     }
 }
 
-/* copies named fields only, so a token or hash cannot leak */
+/* copies named fields only, so no token leaks */
 fn device_info(device: &Device, asker: &DeviceOwner) -> DeviceInfo {
     DeviceInfo {
         device_id: device.device_id.clone(),
