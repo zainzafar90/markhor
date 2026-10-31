@@ -7,7 +7,7 @@ use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* what the journal keeps: the tool, the outcome and a reason; no arguments */
+/* journal keeps tool, outcome, reason; never arguments */
 pub fn call_of(
     tool: &str,
     outcome: McpOutcome,

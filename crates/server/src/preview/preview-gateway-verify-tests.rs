@@ -49,7 +49,7 @@ fn counting_reader(pids: Vec<u32>) -> Rows {
     system_reader(pids)
 }
 
-/* serves `requests` per connection, then closes it; counts connections it saw end */
+/* serves `requests` per connection, closes; counts closures seen */
 async fn keep_alive_upstream(
     accepted: Arc<AtomicUsize>,
     ended: Arc<AtomicUsize>,

@@ -48,7 +48,7 @@ pub async fn read_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let mut cut = false;
     let mut shown = Vec::new();
 
-    /* newest first spends the budget; the list reads oldest first */
+    /* newest spends budget first; list reads oldest first */
     for (status, text) in &turns {
         let (block, was_cut) = marked(chat, text, budget);
 

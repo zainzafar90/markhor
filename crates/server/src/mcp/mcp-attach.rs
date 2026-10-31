@@ -43,7 +43,7 @@ fn tools_on(conn: &Connection, project: ProjectId) -> Result<bool, OpError> {
     Ok(enabled.unwrap_or(false))
 }
 
-/* a call that was let in must still be allowed when its effect commits or its result leaves */
+/* admitted calls are rechecked at commit and result */
 pub fn require_tools_on(
     conn: &Connection,
     sessions: &McpSessions,
@@ -80,7 +80,7 @@ pub async fn turn_spawn(
         });
     }
 
-    /* the generation is read before the setting: a switch-off after it stops the mint */
+    /* read generation before setting: later switch-off blocks mint */
     let reader = sessions.clone();
     let project = store
         .read(move |conn| {

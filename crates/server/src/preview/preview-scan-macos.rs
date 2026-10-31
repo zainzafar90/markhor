@@ -38,7 +38,7 @@ pub async fn read_table() -> Result<Table, String> {
     Ok(Table { processes, sockets })
 }
 
-/* every listener, whoever owns it: a newcomer on the address must show */
+/* every listener, whoever owns it; newcomers must show */
 pub async fn read_listening(
     _pids: &[u32],
     _scan: OwnedSemaphorePermit,

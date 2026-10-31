@@ -19,7 +19,7 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     let (host, port) = field.split_once(':')?;
     let port = u16::from_str_radix(port, 16).ok()?;
     let ip = match ipv6 {
-        /* a v4-mapped listener serves that v4 address, and must be seen doing so */
+        /* v4-mapped listener serves its v4 address; keep visible */
         true => {
             let v6 = proc_v6(host)?;
 
@@ -31,7 +31,7 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     };
 
     match ip {
-        /* tcp6 cannot say whether a wildcard is v6-only; sweeps check who else listens */
+        /* tcp6 can't say v6-only; sweeps check other listeners */
         IpAddr::V4(ip) if ip.is_unspecified() => {
             Some((port, vec![IpAddr::V4(Ipv4Addr::LOCALHOST)]))
         }
@@ -41,7 +41,7 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     }
 }
 
-/* only a missing table (no IPv6) may be skipped; a half-read table hides listeners */
+/* only a missing table skips; half-read hides listeners */
 #[cfg(any(target_os = "linux", test))]
 pub fn table_text(file: &str, read: std::io::Result<String>) -> Result<Option<String>, String> {
     match read {
@@ -51,7 +51,7 @@ pub fn table_text(file: &str, read: std::io::Result<String>) -> Result<Option<St
     }
 }
 
-/* IPv4 always exists, so a missing table means the listeners are not all seen */
+/* IPv4 always exists; missing table means listeners unseen */
 #[cfg(any(target_os = "linux", test))]
 pub fn required_table_text(file: &str, read: std::io::Result<String>) -> Result<String, String> {
     table_text(file, read)?.ok_or_else(|| format!("cannot read {file}: missing"))

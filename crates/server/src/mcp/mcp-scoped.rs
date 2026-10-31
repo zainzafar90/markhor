@@ -5,7 +5,7 @@ use crate::mcp::sessions::{McpScope, McpSessions};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* tools-on is checked in the same transaction as the body, so no call forgets it */
+/* tools-on checked in body's transaction; no call skips */
 pub async fn read_in_scope<T, F>(
     store: &Store,
     sessions: &McpSessions,

@@ -7,7 +7,7 @@ use crate::process::marker::read_start_marker_async;
 
 const SCAN_LIMIT: Duration = Duration::from_secs(2);
 
-/* None: ownership could not be read, so callers refuse to forward */
+/* None: ownership unreadable, so callers refuse to forward */
 pub(super) async fn listening_of(pids: &[u32]) -> Option<Vec<SocketRow>> {
     match tokio::time::timeout(SCAN_LIMIT, read_listening(pids)).await {
         Ok(Ok(rows)) => Some(rows),
@@ -22,7 +22,7 @@ pub(super) async fn listening_of(pids: &[u32]) -> Option<Vec<SocketRow>> {
     }
 }
 
-/* every socket that can answer the upstream address belongs to the approved process */
+/* sockets answering upstream must all be approved */
 pub(super) fn holds(rows: &[SocketRow], pid: u32, upstream: SocketAddr) -> bool {
     let mut covering = rows
         .iter()
@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn a_newcomer_on_the_same_address_breaks_ownership_even_if_the_old_process_listens_elsewhere() {
-        /* the old process moved to a v4 wildcard; another took ::1 */
+        /* old process on v4 wildcard; another took ::1 */
         let rows = [row(7, &[V4]), row(99, &[V6])];
 
         assert!(!holds(&rows, 7, at(V6)));

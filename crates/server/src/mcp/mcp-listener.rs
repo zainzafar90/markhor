@@ -9,7 +9,7 @@ use crate::mcp::http::mcp_router;
 use crate::server_app::App;
 use crate::server_start_error::StartError;
 
-/* loopback only, whatever the device API binds; port 0 picks a free one */
+/* loopback only; port 0 picks a free one */
 const MCP_BIND: SocketAddr = SocketAddr::new(std::net::IpAddr::V4(Ipv4Addr::LOCALHOST), 0);
 
 pub struct McpListener {

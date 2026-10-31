@@ -76,7 +76,7 @@ impl Previews {
             .collect()
     }
 
-    /* an unreadable list knows no device, so every device cookie is cut */
+    /* unreadable list: no device known, all cookies cut */
     async fn known_devices(&self) -> HashSet<String> {
         let data_dir = self.inner.data_dir.clone();
         let read = tokio::task::spawn_blocking(move || list_devices(&data_dir)).await;

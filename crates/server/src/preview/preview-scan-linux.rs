@@ -124,7 +124,7 @@ pub async fn read_table() -> Result<Table, String> {
         .map_err(|error| format!("the process scan stopped: {error}"))?
 }
 
-/* a pid we cannot inspect is an error, not "no listener"; a pid that is gone owns nothing */
+/* uninspectable pid errors; a gone pid owns nothing */
 fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
     let listening = listening_inodes()?;
     let mut owners: HashMap<String, u32> = HashMap::new();
@@ -137,7 +137,7 @@ fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
         }
     }
 
-    /* pid 0: a listener of some process we did not ask about */
+    /* pid 0: listener of an unasked process */
     Ok(listening
         .into_iter()
         .map(|(inode, (port, hosts))| SocketRow {

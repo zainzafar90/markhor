@@ -44,7 +44,7 @@ struct Pending {
 struct Live {
     session: Session,
     expires: Instant,
-    /* dropping this ends every tunnel and stream of the session */
+    /* dropping this ends every tunnel and stream */
     _end: watch::Sender<()>,
 }
 
@@ -86,7 +86,7 @@ impl SlotAccess {
         Ok(ticket)
     }
 
-    /* a ticket works once; the browser's old cookie of the same owner is replaced */
+    /* ticket works once; same owner's old cookie replaced */
     pub fn redeem(
         &self,
         ticket: &str,
@@ -151,7 +151,7 @@ impl SlotAccess {
             .map(|live| live.session.clone())
     }
 
-    /* an expired session also ends what it still has open */
+    /* expiring a session also ends its open streams */
     pub fn expire(&self, now: Instant) {
         self.locked().sessions.retain(|_, live| live.expires > now);
     }

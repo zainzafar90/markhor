@@ -53,7 +53,7 @@ pub async fn prepare(
     }
 }
 
-/* a same-folder child runs where its caller runs, not at the project root */
+/* same-folder child runs where caller runs, not root */
 pub fn folder_project(
     conn: &Connection,
     parent: ConversationId,
@@ -80,7 +80,7 @@ pub fn folder_project(
     })
 }
 
-/* the one-chat shape the group start path already understands */
+/* one-chat shape the group start path understands */
 pub fn synthetic_body(request: &Request, ids: Ids, project: &Project) -> CreateChatGroup {
     CreateChatGroup {
         group_id: GroupId(uuid::Uuid::nil()),

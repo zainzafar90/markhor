@@ -9,7 +9,7 @@ pub const MAX_TEXT_BYTES: usize = 64 * 1024;
 
 const MAX_KEY_CHARS: usize = 64;
 
-/* serde echoes bad values; only field problems are repeated */
+/* serde echoes bad values; repeat only field problems */
 pub fn parse_args<T: DeserializeOwned>(args: Value) -> McpResult<T> {
     serde_json::from_value(args).map_err(|error| {
         let text = error.to_string();
@@ -31,7 +31,7 @@ pub fn parse_chat(text: &str) -> McpResult<ConversationId> {
         .map_err(|_| McpFailure::refused("chat_id is not a chat id"))
 }
 
-/* keys end up in ids and logs: plain characters only */
+/* keys reach ids and logs: plain characters only */
 pub fn check_key(key: &str) -> McpResult<()> {
     let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ':' | '-');
 

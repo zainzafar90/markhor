@@ -37,7 +37,7 @@ const ADMIT_WAIT: Duration = Duration::from_secs(1);
 
 static SCANS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(MAX_SCANS)));
 
-/* the permit lives until the blocking scan itself ends */
+/* permit lives until blocking scan itself ends */
 pub async fn admit_scan(
     gate: &Arc<Semaphore>,
     wait: Duration,
@@ -49,7 +49,7 @@ pub async fn admit_scan(
     }
 }
 
-/* only these processes' listeners; no ancestor or argument reads */
+/* only these pids' listeners; no ancestor reads */
 pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
     let permit = admit_scan(&SCANS, ADMIT_WAIT).await?;
 

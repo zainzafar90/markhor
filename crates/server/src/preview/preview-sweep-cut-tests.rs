@@ -124,7 +124,7 @@ async fn a_revoked_devices_upload_stops_reaching_the_dev_server() {
 
     let before = total.load(Ordering::SeqCst);
 
-    /* the browser keeps sending; none of it may follow the revoked session */
+    /* browser keeps sending; none may follow revoked session */
     let _ = socket.write_all(&[b'a'; 5000]).await;
     tokio::time::sleep(Duration::from_millis(300)).await;
 

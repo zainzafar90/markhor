@@ -1,6 +1,6 @@
 use crate::op_error::OpError;
 
-/* Refused: a rule said no, the agent may adjust. Failed: Markhor broke */
+/* Refused: rule said no. Failed: Markhor broke */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum McpFailure {
     Refused(String),

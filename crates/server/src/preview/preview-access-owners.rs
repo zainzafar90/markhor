@@ -17,7 +17,7 @@ impl SlotAccess {
         before - state.sessions.len()
     }
 
-    /* drops one owner's access; true when nobody else still holds any */
+    /* true when no other owner holds access */
     pub fn release(&self, owner: Option<&str>) -> bool {
         let mut state = self.locked();
         let theirs = |held: &Option<String>| held.as_deref() == owner;

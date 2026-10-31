@@ -27,7 +27,7 @@ impl fmt::Display for BodyError {
 
 impl Error for BodyError {}
 
-/* an upload stops at the size limit and when its session ends */
+/* stops at size limit or when session ends */
 pub struct Limited {
     inner: Incoming,
     left: u64,
@@ -120,7 +120,7 @@ impl Error for GuardError {
     }
 }
 
-/* a streamed reply stops when its session is revoked or expires */
+/* streamed reply stops when session revoked or expires */
 pub struct Guarded {
     inner: Incoming,
     watch: EndWatch,

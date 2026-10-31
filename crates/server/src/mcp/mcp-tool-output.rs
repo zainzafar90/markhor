@@ -3,7 +3,7 @@ use serde_json::Value;
 
 pub struct ToolOutput {
     pub value: Value,
-    /* the child chat the call acted on, for the journal */
+    /* child chat the call acted on, for journal */
     pub target: Option<ConversationId>,
 }
 

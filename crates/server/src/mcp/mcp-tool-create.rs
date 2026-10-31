@@ -72,7 +72,6 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
     });
     let now = now_unix(app)?;
 
-    /* one create at a time, so the caps cannot be raced */
     let _one_at_a_time = app.mcp.creating().await;
     let probe = (app.submit.adapters.clone(), request.clone());
     let first = app
@@ -128,7 +127,7 @@ async fn start(
             ))
         })?;
 
-    /* this call may have waited its turn across a switch-off: ask before making anything */
+    /* waited across a switch-off: recheck before making anything */
     read_in_scope(&app.store, &app.mcp, scope, |_| Ok(())).await?;
 
     let added = prepare(&app.store, request, ids, fresh).await?;
@@ -137,7 +136,7 @@ async fn start(
     let leftover = added.clone();
     let project_folder = std::path::PathBuf::from(&fresh.project.path);
 
-    /* prepare took time: tools and the parent may have changed since */
+    /* prepare took time; recheck tools and parent */
     let made = write_in_scope(&app.store, &app.mcp, scope, move |tx| {
         let current = match check(tx, &adapters, scope, &request, ids, now)? {
             Checked::Replay => return Ok(Made::Replayed),
@@ -166,7 +165,7 @@ async fn start(
     match made {
         Ok(made) => Ok(made),
         Err(error) => {
-            /* a refusal is final, so the folder this call made would be an orphan */
+            /* refusal is final; the made folder would orphan */
             if let (Some(added), OpError::Rejected { .. }) = (leftover, &error) {
                 discard_worktree(&project_folder, &added).await;
             }

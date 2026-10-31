@@ -88,7 +88,7 @@ pub async fn forward(
     *outbound.headers_mut() = headers;
     *outbound.uri_mut() = uri;
 
-    /* a revoked session must not keep a request waiting on the dev server */
+    /* revoked session must not keep requests waiting */
     let sent = tokio::select! {
         () = session.end.clone().ended() => return pages::signed_out(),
         sent = send(shared, outbound) => sent,

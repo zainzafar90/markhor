@@ -9,7 +9,7 @@ fn columns_after_pid(header: &str) -> Option<usize> {
     Some(tokens.len() - at - 1)
 }
 
-/* tcp4 and tcp6 are one family each; tcp46 serves both */
+/* tcp4/tcp6 one family each; tcp46 serves both */
 fn wildcard_hosts(proto: &str) -> Vec<IpAddr> {
     match proto {
         "tcp4" => vec![IpAddr::V4(Ipv4Addr::LOCALHOST)],

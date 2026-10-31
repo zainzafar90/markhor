@@ -37,7 +37,7 @@ impl Budget {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limited {
     pub retry_after_secs: u64,
-    /* only the first refusal in a window is journaled */
+    /* only a window's first refusal is journaled */
     pub first: bool,
 }
 
@@ -47,7 +47,7 @@ struct Window {
     noted: bool,
 }
 
-/* per calling chat, so a new run does not reset it */
+/* per calling chat, so new runs don't reset */
 #[derive(Default)]
 pub struct CallWindows {
     windows: Mutex<HashMap<(ConversationId, Budget), Window>>,

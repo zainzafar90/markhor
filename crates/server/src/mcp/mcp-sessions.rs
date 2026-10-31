@@ -15,28 +15,26 @@ use crate::sync::poison_lock::lock;
 const TOKEN_PREFIX: &str = "zmcp_";
 const TOKEN_BYTES: usize = 32;
 
-/* what one agent process may touch: its own chat and project */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct McpScope {
     pub conversation_id: ConversationId,
     pub run_id: RunId,
     pub project_id: ProjectId,
-    /* the project's switch-off count when this token was minted */
+    /* project switch-off count when minted */
     pub generation: u64,
 }
 
 #[derive(Default)]
 struct Inner {
-    /* sha256 of the token; the token itself is never kept */
+    /* sha256 of the token; token itself never kept */
     sessions: Mutex<HashMap<String, McpScope>>,
-    /* per project, how many times its tools were switched off */
     generations: Mutex<HashMap<ProjectId, u64>>,
     switched_off: watch::Sender<()>,
     address: OnceLock<SocketAddr>,
     windows: CallWindows,
-    /* launches read it; a change of any chat's mode writes it, so none lands mid-launch */
+    /* launches read; mode changes write; none lands mid-launch */
     launch_gate: tokio::sync::RwLock<()>,
-    /* one create at a time: caps are checked before and after */
+    /* one create at a time so caps hold */
     creating: tokio::sync::Mutex<()>,
 }
 
@@ -47,7 +45,7 @@ pub struct McpSessions {
 }
 
 impl McpSessions {
-    /* the listener is up; before this nothing is minted */
+    /* listener is up; nothing is minted before this */
     pub fn open(&self, address: SocketAddr) {
         if self.inner.address.set(address).is_err() {
             tracing::warn!("mcp listener address was already set");
@@ -70,7 +68,7 @@ impl McpSessions {
         self.inner.creating.lock().await
     }
 
-    /* read before checking that tools are on; mint refuses if a switch-off came after */
+    /* read before tools-on check; later switch-off blocks mint */
     pub fn generation(&self, project: ProjectId) -> u64 {
         lock(&self.inner.generations)
             .get(&project)
@@ -78,17 +76,17 @@ impl McpSessions {
             .unwrap_or(0)
     }
 
-    /* false once the project was switched off after this token was minted, on again or not */
+    /* false after any switch-off since minting */
     pub fn is_current(&self, scope: McpScope) -> bool {
         self.generation(scope.project_id) == scope.generation
     }
 
-    /* wakes on any project's switch-off; waiters recheck their own */
+    /* wakes on any project's switch-off; waiters recheck own */
     pub fn watch_switch_off(&self) -> watch::Receiver<()> {
         self.inner.switched_off.subscribe()
     }
 
-    /* none: the listener is not open or this project's tools went off since `seen` */
+    /* none: listener closed, or switched off since `seen` */
     pub fn mint(&self, scope: McpScope, seen: u64) -> Result<Option<McpAttach>, String> {
         let Some(address) = self.inner.address.get() else {
             return Ok(None);
@@ -116,12 +114,12 @@ impl McpSessions {
             .copied()
     }
 
-    /* the run ended: its agent can call nothing more */
+    /* run ended: its agent can call nothing more */
     pub fn revoke_run(&self, run_id: RunId) {
         lock(&self.inner.sessions).retain(|_, scope| scope.run_id != run_id);
     }
 
-    /* counted under the token lock, so no mint slips between check and insert */
+    /* bumped under token lock; no mint slips between */
     pub fn revoke_project(&self, project_id: ProjectId) {
         let mut sessions = lock(&self.inner.sessions);
 

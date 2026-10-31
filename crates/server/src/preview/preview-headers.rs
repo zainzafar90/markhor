@@ -35,7 +35,7 @@ pub fn is_websocket(headers: &HeaderMap) -> bool {
     upgrade && nominated(headers).iter().any(|name| name == "upgrade")
 }
 
-/* the gateway swaps in a local Origin, so the page's own is checked first */
+/* gateway swaps Origin to local; check page's first */
 pub fn websocket_origin_ok(headers: &HeaderMap, public_host: &str) -> bool {
     let own = format!("http://{public_host}");
 

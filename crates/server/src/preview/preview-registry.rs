@@ -111,7 +111,7 @@ impl Previews {
             .collect()
     }
 
-    /* the slot outlives a close while another owner still holds access */
+    /* slot outlives close while another owner holds access */
     pub async fn close(&self, chat: ConversationId, slot: u8, owner: Option<&str>) -> bool {
         let mut table = self.inner.table.lock().await;
         let Some(cell) = table.get_mut(usize::from(slot)) else {

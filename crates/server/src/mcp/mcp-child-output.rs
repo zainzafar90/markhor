@@ -3,7 +3,7 @@ use markhor_contract::ids::ConversationId;
 const CLOSE: &str = "</child-output";
 const CUT_NOTE: &str = "\n[cut: output over 64 KiB]";
 
-/* a child's words are data; the block says so and cannot be closed early */
+/* child output is data; block cannot close early */
 pub fn marked(chat: ConversationId, text: &str, cap: usize) -> (String, bool) {
     let escaped = text.replace(CLOSE, "<\\/child-output");
     let (body, cut) = cut_to_cap(&escaped, cap);

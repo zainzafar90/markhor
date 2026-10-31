@@ -20,7 +20,7 @@ pub fn is_enabled(conn: &Connection, project: ProjectId) -> Result<bool, OpError
     Ok(enabled.unwrap_or(false))
 }
 
-/* turning it off ends every live token of the project at once */
+/* turning off ends every live token at once */
 pub async fn set_enabled(
     store: &Store,
     sessions: &McpSessions,

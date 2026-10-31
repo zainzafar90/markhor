@@ -14,7 +14,7 @@ pub const MAX_TASKS_PER_DAY: u32 = 5;
 
 const DAY_SECONDS: i64 = 86_400;
 
-/* a chat with work queued or running; an archived one is done */
+/* work queued or running; archived is done */
 pub const LIVE_CHILD: &str = "c.archived_at IS NULL AND EXISTS (
     SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
     AND s.status IN ('queued', 'dispatching', 'running'))";
@@ -38,7 +38,7 @@ pub fn started_by(
         .transpose()
 }
 
-/* a stranger's chat and a missing one read the same */
+/* stranger's chat reads same as a missing one */
 pub fn require_own_child(
     conn: &Connection,
     parent: ConversationId,
@@ -50,7 +50,7 @@ pub fn require_own_child(
     }
 }
 
-/* the live ceiling, read in the same transaction that accepts the message */
+/* live ceiling read in the accepting transaction */
 pub fn require_within_ceiling(
     conn: &Connection,
     parent: ConversationId,
@@ -62,7 +62,7 @@ pub fn require_within_ceiling(
     }
 }
 
-/* the mode a claimed turn will launch with must fit the parent's mode as it is now */
+/* launch mode must fit parent's mode as now */
 pub fn queued_breach(
     conn: &Connection,
     parent: ConversationId,
@@ -82,7 +82,7 @@ pub fn chat_mode(conn: &Connection, chat: ConversationId) -> Result<PermissionMo
     parse_mode(&text)
 }
 
-/* `launching`: the child's mode when it is already fixed, else the stored one */
+/* `launching`: child's mode if fixed, else stored */
 fn ceiling_breach(
     conn: &Connection,
     parent: ConversationId,

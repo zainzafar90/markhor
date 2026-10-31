@@ -5,7 +5,7 @@ use crate::mcp::tool_schemas::{
     wait_for_turn,
 };
 
-/* the one list: advertised, dispatched and tested from here */
+/* single list: advertised, dispatched, tested from here */
 pub struct ToolSpec {
     pub name: &'static str,
     pub description: &'static str,

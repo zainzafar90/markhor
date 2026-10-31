@@ -21,7 +21,7 @@ const POOL_PER_HOST: usize = 8;
 pub enum UpstreamError {
     Connect(io::Error),
     TimedOut,
-    /* the process on the port is not the approved one */
+    /* port's process is not the approved one */
     Lost,
     Unreadable,
     Request(hyper::Error),
@@ -33,7 +33,7 @@ struct Kept {
     since: Instant,
 }
 
-/* a connection is verified once, when it opens; requests on it reach that process */
+/* verified once on open; requests reach that process */
 pub struct UpstreamPool {
     connect: Duration,
     /* below node's five second idle timeout */
@@ -119,7 +119,7 @@ impl UpstreamPool {
         Ok(sender)
     }
 
-    /* a busy or closed connection is never handed out */
+    /* busy or closed connections are never handed out */
     fn take(&self) -> Option<SendRequest<Limited>> {
         let mut kept = lock(&self.kept);
 
@@ -146,7 +146,7 @@ impl UpstreamPool {
         self.reap_later();
     }
 
-    /* idle sockets close on time, not only when the next request comes */
+    /* idle sockets close on time, not next request */
     fn reap_later(&self) {
         if self.reaping.swap(true, Ordering::AcqRel) {
             return;
@@ -172,7 +172,7 @@ impl UpstreamPool {
     }
 }
 
-/* a busy connection stays; a closed or long-unused one goes */
+/* busy stays; closed or long-unused connections go */
 fn prune(kept: &mut Vec<Kept>, idle: Duration) {
     kept.retain(|each| {
         !each.sender.is_closed() && !(each.sender.is_ready() && each.since.elapsed() > idle)

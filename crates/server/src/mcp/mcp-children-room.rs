@@ -8,7 +8,7 @@ use crate::mcp::children::{
 };
 use crate::op_error::OpError;
 
-/* a message wakes a finished child only while the live caps have room */
+/* wakes finished child only while live caps allow */
 pub fn require_room_to_wake(
     conn: &Connection,
     parent: ConversationId,

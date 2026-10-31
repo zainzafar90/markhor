@@ -20,7 +20,7 @@ pub fn system_reader(pids: Vec<u32>) -> Rows {
     Box::pin(async move { listening_of(&pids).await })
 }
 
-/* who holds the upstream address, read fresh for each new connection */
+/* holder of upstream address, read fresh per connection */
 pub struct ListenerCheck {
     pid: u32,
     /* a reused pid is not the approved process */

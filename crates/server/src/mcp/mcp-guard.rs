@@ -3,7 +3,7 @@ use axum::http::header::{AUTHORIZATION, HOST, ORIGIN};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refusal {
-    /* a browser page or a rebound DNS name, not an agent */
+    /* browser page or rebound DNS, not agent */
     NotLoopback,
     NoToken,
 }
@@ -21,7 +21,7 @@ fn origin_is_loopback(origin: &str) -> bool {
     origin.strip_prefix("http://").is_some_and(is_loopback_host)
 }
 
-/* DNS rebinding and cross-site fetches never reach a token check */
+/* rebinding and cross-site fetches never reach token check */
 pub fn check_headers(headers: &HeaderMap) -> Result<&str, Refusal> {
     let host = headers
         .get(HOST)

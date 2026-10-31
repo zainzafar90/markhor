@@ -8,7 +8,7 @@ use crate::op_error::OpError;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChildTurn {
     Working,
-    /* an approval, a question, a failed run or a paused queue */
+    /* approval, question, failed run or paused queue */
     WaitingForPerson(&'static str),
     /* completed, failed or interrupted */
     Ended { status: String, run_id: String },
@@ -57,7 +57,7 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
         return Ok(ChildTurn::Working);
     }
 
-    /* a pause with nothing queued is just how a stopped run rests */
+    /* empty paused queue is just a stopped run */
     if queued && paused {
         return Ok(ChildTurn::WaitingForPerson("its queue is paused"));
     }
@@ -74,7 +74,7 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
     )
 }
 
-/* newest first, by the order the commands were accepted */
+/* newest first, by command acceptance order */
 const ENDED_TURNS: &str = "SELECT s.status, s.run_id FROM command_states s
     JOIN receipts r ON r.command_id = s.command_id
     WHERE s.conversation_id = ?1 AND s.run_id IS NOT NULL
@@ -102,7 +102,7 @@ pub fn ended_turns(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/* the last assistant block of the run is its answer */
+/* last assistant block is the run's answer */
 pub fn final_text(
     conn: &Connection,
     chat: ConversationId,

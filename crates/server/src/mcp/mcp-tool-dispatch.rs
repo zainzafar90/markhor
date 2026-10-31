@@ -14,7 +14,7 @@ use crate::mcp::tool_wait::wait_for_turn;
 use crate::mcp::tool_whoami::whoami;
 use crate::server_app::App;
 
-/* every name in the catalog is handled here; a test walks both */
+/* every catalog name handled here; a test checks */
 pub async fn dispatch(
     app: &Arc<App>,
     scope: McpScope,

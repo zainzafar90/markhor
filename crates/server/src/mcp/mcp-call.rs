@@ -18,10 +18,9 @@ pub struct ToolReply {
     pub is_error: bool,
 }
 
-/* a call that is turned away before it runs */
 struct Turned {
     failure: McpFailure,
-    /* a rate-limited flood is journaled once, not per call */
+    /* rate-limited flood journals once, not per call */
     journal: bool,
 }
 
@@ -50,7 +49,7 @@ pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) 
     reply
 }
 
-/* a read that outlived the switch-off must not hand its result over */
+/* read outliving switch-off must not hand result over */
 async fn still_allowed(
     app: &Arc<App>,
     scope: McpScope,
@@ -106,7 +105,7 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
         journal: true,
     };
 
-    /* first, so refused names count toward the journal's write cap */
+    /* first, so refused names count toward the cap */
     app.mcp
         .windows()
         .admit(scope.conversation_id, Budget::Calls)

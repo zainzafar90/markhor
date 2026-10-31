@@ -11,7 +11,7 @@ use crate::op_error::OpError;
 const ONE_FOLDER: &str =
     "a chat in the same folder works only while this chat and the child both ask before acting";
 
-/* a shared folder works only while both chats ask before acting */
+/* shared folder needs both chats in Ask mode */
 pub fn one_folder_refusal(parent: PermissionMode, child: PermissionMode) -> Option<&'static str> {
     (parent != PermissionMode::Ask || child != PermissionMode::Ask).then_some(ONE_FOLDER)
 }
@@ -39,7 +39,7 @@ pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<Permission
         })
 }
 
-/* why work for an existing child must not run under the parent's mode now */
+/* child work must not exceed parent's current mode */
 pub fn breach(
     parent: PermissionMode,
     child: PermissionMode,

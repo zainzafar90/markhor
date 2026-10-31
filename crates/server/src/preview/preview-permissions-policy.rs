@@ -1,8 +1,8 @@
-/* the engine refuses capture in every frame, whatever a script does */
+/* refuses capture in every frame regardless of scripts */
 const NO_CAPTURE: [&str; 3] = ["camera=()", "microphone=()", "display-capture=()"];
 const CAPTURE_NAMES: [&str; 3] = ["camera", "microphone", "display-capture"];
 
-/* top-level commas only; None when quotes or parentheses do not close */
+/* top-level commas only; None if unclosed */
 fn members(header: &str) -> Option<Vec<&str>> {
     let (mut found, mut depth, mut quoted, mut from) = (Vec::new(), 0_u32, false, 0);
     let mut escaped = false;
@@ -50,7 +50,7 @@ fn is_item(item: &str) -> bool {
     }
 }
 
-/* printable ASCII; only \" and \\ may be escaped */
+/* printable ASCII; only quote and backslash escape */
 fn is_string(body: &str) -> bool {
     let mut escaped = false;
 
@@ -70,7 +70,7 @@ fn is_string(body: &str) -> bool {
     !escaped
 }
 
-/* a quoted item may hold spaces, so split on spaces outside quotes */
+/* split on spaces outside quotes only */
 fn items(inner: &str) -> Vec<&str> {
     let (mut found, mut quoted, mut from) = (Vec::new(), false, 0);
     let mut escaped = false;
@@ -96,7 +96,7 @@ fn items(inner: &str) -> Vec<&str> {
     found
 }
 
-/* name=value with an allowlist of * , a token, a string or a parenthesised list of them */
+/* name=value; allowlist: *, token, string, or list */
 fn is_valid(member: &str) -> bool {
     let Some((name, value)) = member.split_once('=') else {
         return false;
@@ -121,7 +121,7 @@ fn is_capture(member: &str) -> bool {
     CAPTURE_NAMES.contains(&name)
 }
 
-/* the dev server's own directives stay when all of them parse; else only our denial is sent */
+/* upstream kept if all parse; else ours only */
 pub fn with_no_capture(upstream: &[&str]) -> String {
     let parsed: Option<Vec<&str>> = upstream
         .iter()

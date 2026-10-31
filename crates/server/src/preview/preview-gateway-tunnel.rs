@@ -8,7 +8,7 @@ use tokio::sync::OwnedSemaphorePermit;
 use crate::preview::session_end::SessionEnd;
 use crate::preview::slot::{ActiveGuard, SlotShared};
 
-/* the connection's slot in the limit stays taken while an upgrade is open */
+/* connection's limit slot stays taken during upgrade */
 #[derive(Clone)]
 pub struct ConnectionHold {
     _permit: Arc<OwnedSemaphorePermit>,

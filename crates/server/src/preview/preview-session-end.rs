@@ -4,7 +4,7 @@ use std::task::Context;
 
 use tokio::sync::watch;
 
-/* resolves once the session is gone: revoked, expired or its slot closed */
+/* resolves when session is gone: revoked, expired, closed */
 #[derive(Debug, Clone)]
 pub struct SessionEnd(watch::Receiver<()>);
 
@@ -15,13 +15,13 @@ impl SessionEnd {
         (sender, Self(receiver))
     }
 
-    /* nothing is ever sent; only dropping the sender wakes this */
+    /* nothing is sent; only dropping the sender wakes */
     pub async fn ended(mut self) {
         let _ = self.0.changed().await;
     }
 }
 
-/* for a body that must stop mid-stream when its session ends */
+/* stops a body mid-stream on session end */
 pub struct EndWatch {
     ended: Pin<Box<dyn Future<Output = ()> + Send>>,
     cut: bool,
