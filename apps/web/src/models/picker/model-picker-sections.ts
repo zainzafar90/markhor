@@ -1,8 +1,7 @@
 import type { MenuItem } from "../../ui/menu.tsx";
 import { modelIdProblem } from "../model-choices.ts";
+import { menuItemModel } from "../model-menu-items.ts";
 import { rankBy } from "./model-picker-search.ts";
-
-const MODEL_PREFIX = "model:";
 
 export type PickerRow = {
   id: string;
@@ -28,16 +27,22 @@ export type PickerView = { sections: PickerSection[]; flat: PickerEntry[] };
 
 /* model rows only; compare and notes elsewhere */
 export function rowsFromItems(items: readonly MenuItem[]): PickerRow[] {
-  return items
-    .filter((item) => item.id.startsWith(MODEL_PREFIX))
-    .map((item) => ({
-      id: item.id.slice(MODEL_PREFIX.length),
-      label: item.label,
-      hint: item.hint ?? null,
-      current: item.checked === true,
-      star: item.toggle ?? null,
-      pick: (shift) => (shift && item.shiftRun ? item.shiftRun() : item.run()),
-    }));
+  return items.flatMap((item) => {
+    const id = menuItemModel(item);
+
+    return id === null
+      ? []
+      : [
+          {
+            id,
+            label: item.label,
+            hint: item.hint ?? null,
+            current: item.checked === true,
+            star: item.toggle ?? null,
+            pick: (shift: boolean) => (shift && item.shiftRun ? item.shiftRun() : item.run()),
+          },
+        ];
+  });
 }
 
 export function rowsFromSwitchItems(items: readonly MenuItem[]): PickerRow[] {

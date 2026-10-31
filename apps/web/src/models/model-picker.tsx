@@ -19,6 +19,7 @@ import { useModelFavourites } from "./use-model-favourites.ts";
 import type { ChatModel } from "./use-chat-model.ts";
 import type { ChatSetting } from "./use-chat-setting.ts";
 import { useModelList } from "./use-model-list.ts";
+import type { MenuItem } from "../ui/menu.tsx";
 import "../styles/model-picker.css";
 
 const PICKER_ID = "composer-model-picker";
@@ -31,6 +32,28 @@ const ModelPickerPopover = lazy(() =>
 /* after the palette dialog closes and refocuses */
 export function openModelPicker(): void {
   setTimeout(() => document.getElementById(PICKER_ID)?.click(), 0);
+}
+
+function footActions(
+  tabs: ReturnType<typeof useAgentTabs>,
+  items: readonly MenuItem[],
+  onSwitchAgent: (() => void) | undefined,
+): FootAction[] {
+  const compare = items.find((item) => item.id === "compare");
+  const fresh = tabs.find((tab) => tab.current)?.fresh;
+  const actions: FootAction[] = [];
+
+  if (tabs.length > 1 && fresh) {
+    actions.push({ id: "fresh", label: "Fresh session", run: fresh.run });
+  } else if (tabs.length <= 1 && onSwitchAgent) {
+    actions.push({ id: "switch-agent", label: "Switch agent…", run: onSwitchAgent });
+  }
+
+  if (compare) {
+    actions.push({ ...compare, checked: compare.checked === true });
+  }
+
+  return actions;
 }
 
 function triggerTitle(label: string, lastRun: string | null): string {
@@ -62,34 +85,20 @@ export function ModelPicker(props: {
   const effortText = effortOnTrigger(props.effort.shown);
   const saving = chat.change.kind === "saving" || props.effort.change.kind === "saving";
 
-  const items = compareMenuItems(
-    modelMenuItems({
-      harness,
-      choices,
-      shown: chat.shown,
-      favourites: favourites.list,
-      choose: chat.choose,
-      star: (model, favourite) => favourites.set(harness, model, favourite),
-    }),
-    harness,
-    compare,
-  );
-  const compareItem = items.find((item) => item.id === "compare");
-  const actions: FootAction[] = [];
-
-  if (tabs.length > 1) {
-    const fresh = tabs.find((tab) => tab.current)?.fresh;
-
-    if (fresh) {
-      actions.push({ id: "fresh", label: "Fresh session", run: fresh.run });
-    }
-  } else if (props.onSwitchAgent) {
-    actions.push({ id: "switch-agent", label: "Switch agent…", run: props.onSwitchAgent });
-  }
-
-  if (compareItem) {
-    actions.push({ ...compareItem, checked: compareItem.checked === true });
-  }
+  const items = open
+    ? compareMenuItems(
+        modelMenuItems({
+          harness,
+          choices,
+          shown: chat.shown,
+          favourites: favourites.list,
+          choose: chat.choose,
+          star: (model, favourite) => favourites.set(harness, model, favourite),
+        }),
+        harness,
+        compare,
+      )
+    : [];
 
   function want(): void {
     setWanted(true);
@@ -143,7 +152,7 @@ export function ModelPicker(props: {
                 onChange: props.effort.choose,
               }
             }
-            actions={actions}
+            actions={footActions(tabs, items, props.onSwitchAgent)}
             onRetry={() => {
               refresh();
               favourites.refresh();

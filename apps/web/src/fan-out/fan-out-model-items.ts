@@ -1,5 +1,6 @@
 import type { Harness } from "../contract/harness-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
+import { menuItemModel } from "../models/model-menu-items.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import type { FanOutTarget } from "./fan-out-target.ts";
 
@@ -11,14 +12,12 @@ export type CompareControls = {
   add(target: FanOutTarget): void;
 };
 
-const MODEL_PREFIX = "model:";
-
 function withCompare(item: MenuItem, harness: Harness, compare: CompareControls): MenuItem {
-  if (!item.id.startsWith(MODEL_PREFIX)) {
+  const id = menuItemModel(item);
+
+  if (id === null) {
     return item;
   }
-
-  const id = item.id.slice(MODEL_PREFIX.length);
 
   return {
     ...item,
