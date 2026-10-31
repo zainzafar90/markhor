@@ -2,12 +2,11 @@ import type { DiffFile, DiffPatch } from "../contract/git/git-contract.ts";
 import type { TurnFile } from "../contract/git/turn-patch-contract.ts";
 import { DIFF_FILE_PATCH_CAP_BYTES, formatBytes } from "./diff-summary.ts";
 
-/* a file asks for its patch only when it is open and near the screen */
 export function patchWanted(view: { open: boolean; visible: boolean }, file: TurnFile): boolean {
   return view.open && view.visible && !file.binary;
 }
 
-/* the shared file view takes a patch; until one loads it gets an empty one */
+/* shared view needs a patch; empty until loaded */
 export function withPatch(file: TurnFile, loaded: DiffPatch | null): DiffFile {
   const patch: DiffPatch = file.binary
     ? { kind: "binary" }
@@ -23,7 +22,7 @@ export function withPatch(file: TurnFile, loaded: DiffPatch | null): DiffFile {
   };
 }
 
-/* only whole-file adds and deletes are flagged up front */
+/* only whole-file adds and deletes flagged upfront */
 export function tooLargeNotice(files: readonly TurnFile[]): string | null {
   const large = files.filter((file) => file.too_large).length;
 

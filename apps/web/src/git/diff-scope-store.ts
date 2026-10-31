@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { ALL_SCOPE, type DiffScope } from "./diff-scope.ts";
 
-/* per chat, kept while the page is open; other devices pick their own */
+/* per chat and page session; not cross-device */
 const scopes = new Map<string, DiffScope>();
 const listeners = new Set<() => void>();
 

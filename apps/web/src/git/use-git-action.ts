@@ -90,7 +90,7 @@ async function call(session: AppSession, id: string, request: ShipRequest) {
     : result;
 }
 
-/* every ship action converges, so a retry is always safe */
+/* ship actions converge; retries are always safe */
 export function useGitAction(
   session: AppSession,
   conversationId: string,

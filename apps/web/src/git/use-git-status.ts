@@ -6,7 +6,6 @@ import type { AppSession } from "../app/app-session.ts";
 import type { GitStatusReply } from "../contract/git/git-status-contract.ts";
 import { gitRefreshKey, gitStatusKey } from "../environments/env-query-keys.ts";
 
-/* the fetch repeats this often while the bar is visible */
 export const REFRESH_MS = 5 * 60_000;
 
 export function gitStatusQuery(session: AppSession, conversationId: string) {
@@ -25,7 +24,7 @@ export function gitRefreshQuery(session: AppSession, conversationId: string) {
   };
 }
 
-/* local fields from the fast read; PR and fetch from the slow one */
+/* local fields from fast read; PR from slow */
 export function mergeStatus(
   local: GitStatusReply,
   refreshed: GitStatusReply | undefined,
@@ -50,7 +49,7 @@ export type GitBar = {
   loading: boolean;
 };
 
-/* the refresh query mounts only while the bar does, so a hidden bar costs nothing */
+/* refresh query mounts with bar; hidden costs nothing */
 export function useGitStatus(conversationId: string, enabled: boolean): GitBar {
   const session = useAppSession();
   const local = useQuery({ ...gitStatusQuery(session, conversationId), enabled });

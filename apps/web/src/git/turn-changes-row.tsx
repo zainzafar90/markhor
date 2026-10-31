@@ -4,7 +4,7 @@ import { TurnDiffLinkContext } from "./turn-diff-link.tsx";
 import { turnRowText } from "./turn-diff-text.ts";
 import { useTurnSummary } from "./use-turn-diffs.ts";
 
-/* drawn from the stored summary; painting it runs no git */
+/* painting runs no git; uses stored summary */
 export function TurnChanges(props: {
   conversationId: string;
   runId: string | null;

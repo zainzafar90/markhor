@@ -33,7 +33,7 @@ export function SessionPanel(props: {
     worktrees.data?.worktrees.find((each) => each.conversation_id === conversationId) ??
     workspace.worktree;
   const status = statuses.get(workspace.envKey) ?? "connecting";
-  /* the panel mounts only while open, so a closed one makes no git calls */
+  /* mounted only while open; no git calls closed */
   const bar = useGitStatus(conversationId, projectId !== null && diff.data?.kind === "ok");
   const loaded = diff.data?.kind === "ok" ? diff.data.diff : null;
   const branch = loaded?.branch ?? worktree?.branch ?? null;

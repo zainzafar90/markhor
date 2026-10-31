@@ -3,7 +3,7 @@ import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { diffKey } from "../environments/env-query-keys.ts";
 
-/* a typed refusal stays data, not a thrown error */
+/* typed refusals stay data, never thrown */
 export type DiffLoad =
   | { kind: "ok"; diff: DiffReply }
   | { kind: "failed"; result: Exclude<ApiResult<DiffReply>, { kind: "ok" }> };

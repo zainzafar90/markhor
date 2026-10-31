@@ -4,7 +4,7 @@ import { useId, useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { gitBranchesQuery } from "./git-queries.ts";
 
-/* local branches, newest first; Git refuses a dirty switch and says why */
+/* Git refuses dirty switches and says why */
 export function BranchMenu(props: {
   conversationId: string;
   current: string | null;

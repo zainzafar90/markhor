@@ -7,7 +7,7 @@ import type { MergeMethod } from "../contract/git/git-action-contract.ts";
 import { gitMergeOptionsQuery } from "./git-queries.ts";
 import { mergeLabel, shownMethod } from "./merge-method.ts";
 
-/* the repo's own methods; the server checks them again at merge */
+/* server rechecks methods at merge */
 export function MergeSplitButton(props: {
   conversationId: string;
   reason: string | null;

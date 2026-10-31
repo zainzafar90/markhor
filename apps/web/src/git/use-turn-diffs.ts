@@ -12,7 +12,7 @@ import { turnDiffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
 import { settled, type Failed } from "./turn-load.ts";
 
-/* rows change on checkpoint events, which invalidate this key */
+/* checkpoint events invalidate this key */
 const ROWS_STALE_MS = 60_000;
 
 export type TurnListLoad = { kind: "ok"; turns: TurnSummary[] } | Failed<TurnList>;
@@ -46,7 +46,7 @@ export function turnDiffQuery(
   };
 }
 
-/* one shared read; each row picks its own turn */
+/* one shared read; rows pick their turn */
 export function useTurnSummary(conversationId: string, runId: string | null): TurnSummary | null {
   const session = useAppSession();
   const query = useQuery({

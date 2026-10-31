@@ -18,7 +18,6 @@ function labelOf(until: TurnUntil, chat: ChatSpan | undefined): string {
   return until.kind === "now" ? NOW_LABEL : HONEST_LABEL;
 }
 
-/* one turn, a span of turns, or the whole chat: unavailable states say so before any request */
 export function TurnScopeBody(props: {
   turn: TurnSummary;
   until: TurnUntil;
@@ -27,7 +26,7 @@ export function TurnScopeBody(props: {
   const { turn, until, chat } = props;
   const session = useAppSession();
   const { conversationId, envLabel } = useDiffChat();
-  /* a chat span only needs the first start saved; the server says if it is not */
+  /* chat span needs only first start saved */
   const unavailable = until.kind === "now" || chat !== undefined ? null : turnUnavailable(turn);
   const query = useQuery({
     ...turnDiffQuery(session, conversationId, turn.run_id, until),

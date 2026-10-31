@@ -4,7 +4,6 @@ import type { ActionState } from "./use-git-action.ts";
 import type { ConfirmWay } from "./ship-request.ts";
 import { canBranchOff } from "./ship-request.ts";
 
-/* progress, a done line, a question or a failure; one at a time */
 export function ShipResult(props: {
   state: ActionState;
   progress: string | null;

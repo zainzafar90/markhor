@@ -5,7 +5,7 @@ import type { GitChangedFile } from "../contract/git/git-status-contract.ts";
 import type { CommitDraft } from "./commit-draft.ts";
 import { commitTemplate, messageToSend } from "./publish-copy.ts";
 
-/* null files means every change, which the server also treats as the template's list */
+/* null files means every change, as on server */
 export function commitBody(
   title: string,
   files: readonly GitChangedFile[],

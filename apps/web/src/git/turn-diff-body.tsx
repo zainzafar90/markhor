@@ -32,7 +32,7 @@ function Notes(props: { diff: TurnDiffReply; label: string }): ReactElement {
   );
 }
 
-/* paths checkpoints left out are never shown as unchanged */
+/* skipped paths are never shown as unchanged */
 function Untracked(props: { diff: TurnDiffReply }): ReactElement | null {
   const { skipped, skipped_total: total } = props.diff;
 

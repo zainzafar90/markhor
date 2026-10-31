@@ -1,6 +1,6 @@
 import type { TurnState, TurnSummary, TurnUntil } from "../contract/git/turn-diff-contract.ts";
 
-/* where a turn diff stops; "same" follows the turn: its end, or now while it runs */
+/* "same" follows the turn: end, or now running */
 export type Through = { kind: "same" } | { kind: "run"; runId: string } | { kind: "now" };
 
 export type DiffScope =
@@ -9,7 +9,7 @@ export type DiffScope =
   | { kind: "latest" }
   | { kind: "turn"; runId: string; through: Through };
 
-/* endsAt is the turn number a chat span stops after; null while it reads to now */
+/* endsAt: last turn number; null reads to now */
 export type ChatSpan = { endsAt: number | null };
 
 export type ResolvedScope =
@@ -60,10 +60,7 @@ export function visibleScope(scope: DiffScope, turns: readonly TurnSummary[]): D
 const NO_START: readonly TurnState[] = ["not_saved", "dropped"];
 const HAS_END: readonly TurnState[] = ["ready", "stand_in"];
 
-/*
- * The chat's first turn start to its newest end. A running turn has no end yet, so the span
- * reads to now; an idle chat stops at a stored end tree, which needs no folder read.
- */
+/* running reads to now; idle uses stored tree */
 export function chatSpan(
   turns: readonly TurnSummary[],
 ): { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat: ChatSpan } | null {
@@ -84,7 +81,6 @@ export function chatSpan(
   return { kind: "turn", turn: first, until, chat: { endsAt: newest.number } };
 }
 
-/* the turn a scope names right now, if the chat has it */
 export function resolveScope(scope: DiffScope, turns: readonly TurnSummary[]): ResolvedScope {
   if (scope.kind === "all") {
     return scope;
@@ -106,12 +102,10 @@ export function resolveScope(scope: DiffScope, turns: readonly TurnSummary[]): R
   return { kind: "turn", turn, until: untilOf(turn, through) };
 }
 
-/* the newest turn is "So far" while it runs */
 export function latestLabel(turns: readonly TurnSummary[]): string {
   return turns.at(-1)?.state === "running" ? "So far" : "Latest turn";
 }
 
-/* a key that tells two stops apart in a query key */
 export function untilKey(until: TurnUntil): string {
   return until.kind === "run" ? until.run_id : until.kind;
 }

@@ -6,7 +6,7 @@ import { gitProgressKey } from "../environments/env-query-keys.ts";
 
 export type ProgressNote = { progress: GitProgress; seq: number; atMs: number };
 
-/* a started phase this old died with its server */
+/* older started phases died with their server */
 const STALE_MS = 3 * 60_000;
 
 const PHASE_LABEL: Record<GitProgress["phase"], string> = {
@@ -17,7 +17,6 @@ const PHASE_LABEL: Record<GitProgress["phase"], string> = {
   merge: "Merging…",
 };
 
-/* what to say now; null once the phase ended or went stale */
 export function progressLabel(note: ProgressNote | null, nowMs: number): string | null {
   if (note === null || note.progress.state !== "started") {
     return null;

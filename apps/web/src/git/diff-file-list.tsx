@@ -2,7 +2,7 @@ import { Fragment, useState, type ReactElement } from "react";
 
 export type FileView = { open: boolean; onToggle(open: boolean): void };
 
-/* the jump list and the open set both scopes share; remount to reset what is open */
+/* shared by both scopes; remount to reset open */
 export function DiffFileList<F extends { path: string }>(props: {
   files: readonly F[];
   initialOpen(files: readonly F[]): Set<string>;

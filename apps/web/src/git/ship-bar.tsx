@@ -49,7 +49,6 @@ function ShipFacts(props: {
   );
 }
 
-/* branch → base, counts, PR and one button per action that applies */
 export function ShipBar(props: {
   conversationId: string;
   title: string;

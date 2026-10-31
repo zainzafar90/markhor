@@ -7,7 +7,6 @@ export type ShipRequest = GitActionRequest | { action: "publish"; body: PublishB
 
 export type ConfirmWay = "confirmed" | "branch_off";
 
-/* the same request, with the user's answer to a confirm_required */
 export function withAnswer(request: ShipRequest, way: ConfirmWay): ShipRequest {
   const answer = way === "confirmed" ? { confirmed: true } : { branch_off: true };
 
@@ -42,7 +41,6 @@ export function mergeRequest(pr: PrSummary, method: MergeMethod): ShipRequest | 
   };
 }
 
-/* only commit and push can branch off instead of asking again */
 export function canBranchOff(request: ShipRequest): boolean {
   return request.action === "commit" || request.action === "push";
 }

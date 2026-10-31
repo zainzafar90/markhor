@@ -2,10 +2,9 @@ import { createContext, useCallback, type ReactElement, type ReactNode } from "r
 
 import { setDiffScope } from "./diff-scope-store.ts";
 
-/* null outside an open chat: the turn row stays text */
+/* null outside an open chat; row stays text */
 export const TurnDiffLinkContext = createContext<((runId: string) => void) | null>(null);
 
-/* a turn row opens the diff pane scoped to that turn */
 export function TurnDiffLinkProvider(props: {
   conversationId: string;
   onOpenDiff(): void;

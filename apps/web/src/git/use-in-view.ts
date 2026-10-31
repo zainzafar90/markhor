@@ -1,9 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
 
-/* a patch starts loading a little before its file scrolls into view */
 const NEAR_PX = 300;
 
-/* true while the element is within reach of the viewport; always true where observers are missing */
+/* always true where IntersectionObserver is missing */
 export function useInView(ref: RefObject<Element | null>): boolean {
   const supported = typeof IntersectionObserver === "function";
   const [near, setNear] = useState(!supported);

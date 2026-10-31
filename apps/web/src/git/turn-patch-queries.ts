@@ -11,12 +11,11 @@ import { settled, type Failed } from "./turn-load.ts";
 /* all a patch read needs of the session */
 export type PatchSession = Pick<AppSession, "api" | "environment" | "reportUnauthorized">;
 
-/* what a patch is read against: the list's turn, stop and end tree */
 export type PatchSpan = { runId: string; until: TurnUntil; tree: string };
 
 export type TurnPatchLoad = { kind: "ok"; patch: DiffPatch } | Failed<TurnPatchReply>;
 
-/* a patch is fixed for its tree, so it never goes stale; dropping the query aborts the request */
+/* patch fixed per tree: never stale; unmount aborts */
 export function turnPatchQuery(
   session: PatchSession,
   conversationId: string,

@@ -3,7 +3,7 @@ import { publishLabel } from "./publish-copy.ts";
 
 export type ShipActionId = "commit" | "push" | "pr" | "merge" | "publish";
 
-/* reason is set exactly when the button is disabled */
+/* reason set exactly when disabled */
 export type ShipAction = {
   id: ShipActionId;
   label: string;
@@ -92,7 +92,6 @@ function action(
   return { id, label, reason: offline(context) ?? rule(status, context) };
 }
 
-/* the buttons that apply, each with its reason when off */
 export function shipActions(status: GitStatusReply, context: ShipContext): ShipAction[] {
   if (status.remote === null) {
     return [
@@ -172,7 +171,6 @@ export function prChip(status: GitStatusReply): { text: string; tone: "plain" | 
 
 export type HeaderShip = { commit: boolean; push: boolean };
 
-/* the header offers only what there is to do */
 export function headerShip(status: GitStatusReply): HeaderShip {
   const unpushed = (status.unpushed ?? 0) > 0;
   const unpublished = status.upstream === null && (status.ahead ?? 0) > 0;
@@ -183,7 +181,6 @@ export function headerShip(status: GitStatusReply): HeaderShip {
   };
 }
 
-/* "3 min ago" for a bar drawn from old data */
 export function ageLabel(updatedAt: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - updatedAt) / 1000));
 

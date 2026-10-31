@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 
-/* a typed refusal stays data, not a thrown error */
+/* typed refusals stay data, never thrown */
 export type Failed<T> = { kind: "failed"; result: Exclude<ApiResult<T>, { kind: "ok" }> };
 
 export function refused<T>(
@@ -15,7 +15,6 @@ export function refused<T>(
   return { kind: "failed", result };
 }
 
-/* wraps an ok value; a refusal stays data via refused */
 export function settled<T, Ok extends { kind: "ok" }>(
   session: Pick<AppSession, "reportUnauthorized">,
   result: ApiResult<T>,

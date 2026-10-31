@@ -1,6 +1,6 @@
 export type PatchLineKind = "hunk" | "add" | "del" | "context" | "meta";
 
-/* numbers are null where a side has no line */
+/* numbers null where a side has no line */
 export type PatchLine = {
   kind: PatchLineKind;
   text: string;

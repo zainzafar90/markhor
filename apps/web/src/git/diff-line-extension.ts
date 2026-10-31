@@ -11,7 +11,7 @@ export type LineBoxInput = {
   close(): void;
 };
 
-/* the PR pane swaps the reply tray box for its own; null keeps the default */
+/* PR pane swaps box; null keeps the default */
 export type LineExtension = {
   renderBox(input: LineBoxInput): ReactElement;
   marked(path: string, line: PatchLine | undefined): boolean;

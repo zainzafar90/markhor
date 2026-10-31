@@ -30,7 +30,6 @@ function file(path: string): TurnFile {
   };
 }
 
-/* a server that never answers until told to; records each request */
 function hangingSession(requests: { url: string; signal: AbortSignal | null }[]): PatchSession {
   return {
     environment: { key: "env", label: "Env", current: true },

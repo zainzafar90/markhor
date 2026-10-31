@@ -67,7 +67,7 @@ export function diffNotices(diff: Pick<DiffReply, "files" | "truncated">): strin
   return notices;
 }
 
-/* the same budget, spent on the list's line counts so no patch is needed to choose */
+/* same budget on list counts; no patch needed */
 export function openAtFirstCounts(
   files: readonly { path: string; additions: number | null; deletions: number | null }[],
 ): Set<string> {

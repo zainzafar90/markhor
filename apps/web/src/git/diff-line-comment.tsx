@@ -15,13 +15,11 @@ type Picked = { anchor: number; head: number };
 export type LineComment = {
   enabled: boolean;
   covers(index: number): boolean;
-  /* first tap starts; the next extends the range; same line again closes */
+  /* first tap starts, next extends, same line closes */
   pick(index: number): void;
   /* the box, after the last picked row */
   box(index: number): ReactElement | null;
-  /* a pending PR review comment sits on this row */
   marked?: (index: number) => boolean;
-  /* handlers for the row itself, such as a long press */
   rowProps?: (index: number) => HTMLAttributes<HTMLDivElement>;
 };
 

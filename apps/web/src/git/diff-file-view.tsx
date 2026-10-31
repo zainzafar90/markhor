@@ -16,7 +16,7 @@ const STATUS_MARK: Record<DiffFile["status"], string> = {
   renamed: "R",
 };
 
-/* a listed file only; the list is the chat's own */
+/* only files in the chat's own list */
 function useDiffFileRef(path: string): FileRef | null {
   const links = use(FileLinksContext);
   const index = links?.index ?? null;
@@ -26,7 +26,7 @@ function useDiffFileRef(path: string): FileRef | null {
   return useMemo(() => (index === null ? null : resolveFileRef(path, index)), [index, path]);
 }
 
-/* text nodes only; patches are never parsed as HTML */
+/* text nodes only; patches never parsed as HTML */
 function PatchView(props: {
   text: string;
   file: FileRef | null;
@@ -89,9 +89,8 @@ export function DiffFileView(props: {
   file: DiffFile;
   open: boolean;
   onToggle(open: boolean): void;
-  /* shown under the bar in place of a patch still on its way */
+  /* stands in for a patch still loading */
   status?: ReactNode;
-  /* read-only notes under a patch line, and notes above the patch */
   annotate?: (index: number) => ReactNode;
   top?: ReactNode;
 }): ReactElement {

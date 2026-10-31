@@ -11,7 +11,7 @@ import { patchWanted, withPatch } from "./turn-patch-want.ts";
 import { turnPatchQuery, type PatchSpan } from "./turn-patch-queries.ts";
 import { useInView } from "./use-in-view.ts";
 
-/* one listed file; its patch loads when it is open and near the screen, and stops when it is not */
+/* patch loads while open and near; aborts otherwise */
 export function TurnFileView(props: {
   span: PatchSpan;
   file: TurnFile;

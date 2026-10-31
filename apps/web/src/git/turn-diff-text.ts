@@ -1,14 +1,14 @@
 import type { HeadMove, TurnSummary } from "../contract/git/turn-diff-contract.ts";
 import type { ChatSpan } from "./diff-scope.ts";
 
-/* the folder, not the agent, is what a checkpoint sees */
+/* checkpoints see the folder, not the agent */
 export const HONEST_LABEL =
   "Changes in the folder during this turn. May include edits not made by the agent.";
 
 export const NOW_LABEL =
   "Changes in the folder since this turn started. May include edits not made by the agent.";
 
-/* a running turn has no end yet; an idle chat stops at a stored one */
+/* running turn has no end; idle uses stored */
 export function chatLabel(span: ChatSpan): string {
   const base = "Changes in the folder from this chat's first turn";
 
@@ -49,7 +49,6 @@ function notSavedText(reason: TurnSummary["reason"]): string {
   return reason === null ? base : `${base}: ${REASON_WORDS[reason]}`;
 }
 
-/* why a turn cannot open as a diff, or null when it can */
 export function turnUnavailable(turn: TurnSummary): string | null {
   switch (turn.state) {
     case "dropped": {
@@ -67,13 +66,12 @@ export function turnUnavailable(turn: TurnSummary): string | null {
   }
 }
 
-/* the one row ending a turn; null when there is nothing to say */
 export function turnRowText(turn: TurnSummary): string | null {
   if (turn.state === "running") {
     return null;
   }
 
-  /* a folder that is not a repository is the norm there, not news */
+  /* non-repo folders are normal; say nothing */
   if (turn.state === "not_saved" && turn.reason === "not_git") {
     return null;
   }

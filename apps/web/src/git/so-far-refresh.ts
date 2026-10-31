@@ -4,10 +4,10 @@ import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import { turnDiffsKey } from "../environments/env-query-keys.ts";
 import { createThrottle, type Throttle } from "../transcript/activity/activity-throttle.ts";
 
-/* "So far" reads the folder, so it is capped at one read per 2 s */
+/* folder read: cap one refresh per 2 s */
 export const SO_FAR_GAP_MS = 2_000;
 
-/* idle chats cost one map entry; a hidden pane refetches nothing */
+/* idle chats cost one entry; hidden never refetch */
 export function createSoFarRefresher(
   refresh: (conversationId: string) => void,
   gapMs: number = SO_FAR_GAP_MS,
@@ -27,7 +27,7 @@ export function createSoFarRefresher(
   };
 }
 
-/* only open panes refetch; closed ones are marked stale */
+/* closed panes are marked stale, not refetched */
 export function soFarRefresher(
   client: QueryClient,
   envKey: string,

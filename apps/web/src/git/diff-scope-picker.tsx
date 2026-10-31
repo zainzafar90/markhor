@@ -56,7 +56,6 @@ function ThroughSelect(props: {
   );
 }
 
-/* All changes, the newest turn, or any one turn, optionally through later ones */
 export function DiffScopePicker(props: {
   scope: DiffScope;
   turns: readonly TurnSummary[];
