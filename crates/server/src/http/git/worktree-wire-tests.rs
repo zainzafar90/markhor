@@ -32,7 +32,7 @@ fn legacy_removals_only_use_preexisting_keep_reasons() {
 #[test]
 fn legacy_lists_do_not_claim_partial_sizes_are_exact() {
     let mut list: WorktreeList = serde_json::from_str(include_str!(
-        "../../../contract/fixtures/worktree-list-sized.json"
+        "../../../../contract/fixtures/worktree-list-sized.json"
     ))
     .unwrap();
 
