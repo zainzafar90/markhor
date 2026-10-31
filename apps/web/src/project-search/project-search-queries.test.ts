@@ -9,7 +9,7 @@ import {
   searchParams,
   settleMs,
   type SearchInput,
-} from "./project-search-query.ts";
+} from "./project-search-queries.ts";
 
 const PLAIN: SearchInput = { raw: "", caseSensitive: false, wholeWord: false, regex: false };
 

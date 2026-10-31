@@ -1,6 +1,6 @@
 import type { Query, UseQueryOptions } from "@tanstack/react-query";
 
-import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { LimitsReply } from "../contract/usage-limits-contract.ts";
 import type {
@@ -13,16 +13,6 @@ import { chatUsageKey, envRootKey } from "../environments/env-query-keys.ts";
 /* the server re-probes agents every 5 minutes */
 const LIMITS_REFRESH_MS = 60_000;
 const SUMMARY_REFRESH_MS = 5 * 60_000;
-
-async function value<T>(session: AppSession, call: Promise<ApiResult<T>>): Promise<T> {
-  const result = await call;
-
-  if (result.kind !== "ok") {
-    throw new Error(failureMessage(result, session.reportUnauthorized));
-  }
-
-  return result.value;
-}
 
 export function usageSummaryKey(envKey: string, range: SummaryRange): readonly unknown[] {
   return [...envRootKey(envKey), "usage-summary", range];
@@ -41,7 +31,7 @@ export function sameServerPlaceholder<T>(envKey: string) {
 export function usageLimitsQuery(session: AppSession): UseQueryOptions<LimitsReply> {
   return {
     queryKey: [...envRootKey(session.environment.key), "usage-limits"],
-    queryFn: () => value(session, session.api.getUsageLimits()),
+    queryFn: () => apiValue(session, session.api.getUsageLimits()),
     refetchInterval: LIMITS_REFRESH_MS,
   };
 }
@@ -53,7 +43,7 @@ export function usageSummaryQuery(
 ): UseQueryOptions<UsageSummaryReply> {
   return {
     queryKey: usageSummaryKey(session.environment.key, range),
-    queryFn: () => value(session, session.api.getUsageSummary(range)),
+    queryFn: () => apiValue(session, session.api.getUsageSummary(range)),
     placeholderData: sameServerPlaceholder<UsageSummaryReply>(session.environment.key),
     refetchInterval: SUMMARY_REFRESH_MS,
   };
@@ -66,6 +56,6 @@ export function chatUsageQuery(
 ): UseQueryOptions<ChatUsageReply> {
   return {
     queryKey: chatUsageKey(session.environment.key, conversationId),
-    queryFn: () => value(session, session.api.getChatUsage(conversationId)),
+    queryFn: () => apiValue(session, session.api.getChatUsage(conversationId)),
   };
 }

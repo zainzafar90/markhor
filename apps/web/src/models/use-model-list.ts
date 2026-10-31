@@ -5,7 +5,7 @@ import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels } from "../contract/model-list-contract.ts";
 import type { ModelList } from "./model-choices.ts";
 import { fetchAgentModels } from "./model-list-fetch.ts";
-import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-query.ts";
+import { LIST_FRESH_MS, modelListKey, refreshModelList } from "./model-list-queries.ts";
 
 export type ModelListQuery = { list: ModelList; refresh(): void };
 

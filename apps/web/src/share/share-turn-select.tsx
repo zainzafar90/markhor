@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, type ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { turnPreviewKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { turnPreviewQuery } from "../timeline/timeline-queries.ts";
 import { SelectField } from "../ui/select-field.tsx";
 import type { TurnChoice } from "./share-turn-choices.ts";
 
@@ -15,11 +14,7 @@ function TurnPrompt(props: {
   id: string;
 }): ReactElement {
   const { session, conversationId, ordinal } = props;
-  const preview = useQuery({
-    queryKey: turnPreviewKey(session.environment.key, conversationId, ordinal),
-    queryFn: () => apiValue(session, session.api.turnPreview(conversationId, ordinal)),
-    retry: false,
-  });
+  const preview = useQuery({ ...turnPreviewQuery(session, conversationId, ordinal), retry: false });
 
   return (
     <p className="share-note" id={props.id} role="status">

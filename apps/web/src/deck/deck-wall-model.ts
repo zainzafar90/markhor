@@ -2,7 +2,7 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatStatus } from "../status/chat-status.ts";
 import { changeLine } from "./away-summary-model.ts";
 import { DEFAULT_DECK_CAP } from "./deck-model.ts";
-import type { PeekData } from "./deck-peek-query.ts";
+import type { PeekData } from "./deck-peek-queries.ts";
 import type { DeckKey } from "./deck-key-model.ts";
 
 export const WALL_COLUMNS = 3;

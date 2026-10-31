@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { DiffTotals } from "../git/diff-summary.ts";
-import { deckChangesQuery, latestTurnTotals } from "./deck-changes-query.ts";
+import { deckChangesQuery, latestTurnTotals } from "./deck-changes-queries.ts";
 
 /* what a finished chat changed; null: unknown or nothing */
 export function useDeckChanges(conversationId: string, enabled: boolean): DiffTotals | null {

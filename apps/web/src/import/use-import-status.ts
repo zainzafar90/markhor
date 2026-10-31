@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { ImportInfo, ImportStatusReply } from "../contract/session-import-contract.ts";
 import { importStatusKey } from "../environments/env-query-keys.ts";
@@ -13,15 +13,8 @@ export function useImportStatus(conversationId: string): ImportInfo | null {
   const session = useAppSession();
   const query = useQuery({
     queryKey: importStatusKey(session.environment.key, conversationId),
-    queryFn: async (): Promise<ImportStatusReply> => {
-      const result = await session.api.getImportStatus(conversationId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: (): Promise<ImportStatusReply> =>
+      apiValue(session, session.api.getImportStatus(conversationId)),
     staleTime: RECHECK_MS,
     refetchInterval: (current) => (current.state.data?.import ? RECHECK_MS : false),
     refetchOnWindowFocus: true,

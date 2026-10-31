@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { SearchInput } from "./project-search-query.ts";
+import type { SearchInput } from "./project-search-queries.ts";
 import { readSaved, savedKey, writeSaved } from "./project-search-saved.ts";
 import { createProjectSearchStore, type SearchView } from "./project-search-store.ts";
 

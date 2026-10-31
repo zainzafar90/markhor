@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { splitMatches } from "./project-search-highlight.ts";
-import { parseInput, type SearchInput } from "./project-search-query.ts";
+import { parseInput, type SearchInput } from "./project-search-queries.ts";
 
 function spans(line: string, raw: string, over: Partial<SearchInput> = {}) {
   const input: SearchInput = {

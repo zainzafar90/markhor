@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { splitMatches, type Span } from "./project-search-highlight.ts";
 import { highlightClient } from "./project-search-highlight-spawn.ts";
-import type { ParsedQuery } from "./project-search-query.ts";
+import type { ParsedQuery } from "./project-search-queries.ts";
 
 type Done = { text: string; query: ParsedQuery; spans: Span[] };
 

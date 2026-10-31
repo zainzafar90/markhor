@@ -1,4 +1,4 @@
-import type { ParsedQuery } from "./project-search-query.ts";
+import type { ParsedQuery } from "./project-search-queries.ts";
 
 export type Span = { text: string; match: boolean };
 

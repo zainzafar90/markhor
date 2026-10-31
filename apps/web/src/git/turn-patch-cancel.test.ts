@@ -5,7 +5,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 
 import { createHttpApi } from "../api/http-api.ts";
 import type { TurnFile } from "../contract/turn-patch-contract.ts";
-import { turnPatchQuery, type PatchSession, type PatchSpan } from "./turn-patch-query.ts";
+import { turnPatchQuery, type PatchSession, type PatchSpan } from "./turn-patch-queries.ts";
 
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 const RUN = "01920000-0000-7000-8000-00000000a001";

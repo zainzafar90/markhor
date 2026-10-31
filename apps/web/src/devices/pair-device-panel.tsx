@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { PairingLink } from "../contract/device-contract.ts";
-import { deviceValue } from "./devices-queries.ts";
 import { PairingLinkCard } from "./pairing-link-card.tsx";
 import { pairingAddressProblem } from "./pairing-link-url.ts";
 
@@ -35,7 +35,7 @@ export function PairDevicePanel(props: { session: AppSession; address: string })
     setProblem(null);
 
     try {
-      const link = await deviceValue(
+      const link = await apiValue(
         props.session,
         props.session.api.createPairingLink({ name: name.trim() }),
       );

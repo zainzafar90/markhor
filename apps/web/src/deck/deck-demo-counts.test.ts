@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createDemoMockApi } from "../mock/mock-demo.ts";
-import { latestTurnTotals } from "./deck-changes-query.ts";
+import { latestTurnTotals } from "./deck-changes-queries.ts";
 
 test("the Done demo keeps its counts through the lightweight turn list", async () => {
   const api = createDemoMockApi({ perf: false, empty: false, projects: 2 });

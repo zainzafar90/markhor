@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState, type ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { gitBranchesKey } from "../environments/env-query-keys.ts";
+import { gitBranchesQuery } from "./git-queries.ts";
 
 /* local branches, newest first; Git refuses a dirty switch and says why */
 export function BranchMenu(props: {
@@ -19,11 +18,7 @@ export function BranchMenu(props: {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
-  const list = useQuery({
-    queryKey: gitBranchesKey(session.environment.key, props.conversationId, q),
-    queryFn: () => apiValue(session, session.api.gitBranches(props.conversationId, q)),
-    enabled: open,
-  });
+  const list = useQuery({ ...gitBranchesQuery(session, props.conversationId, q), enabled: open });
 
   return (
     <div className="branch-menu">

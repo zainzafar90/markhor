@@ -10,7 +10,7 @@ import {
   settleMs,
   type ParsedQuery,
   type SearchInput,
-} from "./project-search-query.ts";
+} from "./project-search-queries.ts";
 
 const SLOW_MS = 300;
 

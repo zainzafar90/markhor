@@ -1,4 +1,5 @@
 import { uuidV7 } from "../../api/uuid-v7.ts";
+import { apiValue } from "../../api/api-value.ts";
 import { failureMessage } from "../../api/markhor-api.ts";
 import type { StashSummary } from "../../contract/draft-stash-contract.ts";
 import type { StorageLike } from "../../send/send-record.ts";
@@ -48,11 +49,7 @@ export async function restoreStashedDraft(options: StashRestore): Promise<void> 
     storage.setItem(key, JSON.stringify(receipt));
   }
 
-  const acknowledged = await api.acknowledgeStash(entry.stash_id, receipt.requestId);
-
-  if (acknowledged.kind !== "ok") {
-    throw new Error(failureMessage(acknowledged, options.reportUnauthorized));
-  }
+  await apiValue(options, api.acknowledgeStash(entry.stash_id, receipt.requestId));
 
   storage.removeItem(key);
 }

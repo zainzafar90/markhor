@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import type { RootId } from "../contract/folder-files-contract.ts";
 import type { LoadedImage } from "./file-image-loaded.ts";
-import { fileImageKey } from "./file-read-keys.ts";
+import { fileImageQuery } from "./files-queries.ts";
 import { useImageSource } from "./use-image-source.ts";
 import { FileCacheStatus } from "./file-cache-status.tsx";
 
@@ -26,12 +25,7 @@ export function FileImageView(props: {
   const [zoomed, setZoomed] = useState(false);
   const [size, setSize] = useState<Size | null>(null);
   const [broken, setBroken] = useState(false);
-  const image = useQuery({
-    queryKey: fileImageKey(session.environment.key, props.conversationId, props.path, props.rootId),
-    queryFn: () =>
-      apiValue(session, session.api.readImage(props.conversationId, props.path, props.rootId)),
-    retry: false,
-  });
+  const image = useQuery(fileImageQuery(session, props.conversationId, props.path, props.rootId));
   const url = useImageSource(image.data);
 
   if (image.isPending) {

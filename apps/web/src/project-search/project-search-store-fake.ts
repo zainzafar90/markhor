@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
-import type { ParsedQuery, SearchInput } from "./project-search-query.ts";
+import type { ParsedQuery, SearchInput } from "./project-search-queries.ts";
 
 export const wait = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));

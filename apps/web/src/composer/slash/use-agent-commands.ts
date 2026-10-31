@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { failureMessage } from "../../api/markhor-api.ts";
+import { apiValue } from "../../api/api-value.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { AgentCommandsReply } from "../../contract/agent-commands-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
@@ -16,15 +16,8 @@ export function useAgentCommands(conversationId: string, folder: string): AgentC
   const session = useAppSession();
   const query = useQuery({
     queryKey: [...envRootKey(session.environment.key), "agent-commands", conversationId, folder],
-    queryFn: async (): Promise<AgentCommandsReply> => {
-      const result = await session.api.listAgentCommands(conversationId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: (): Promise<AgentCommandsReply> =>
+      apiValue(session, session.api.listAgentCommands(conversationId)),
     staleTime: FRESH_MS,
     retry: false,
   });

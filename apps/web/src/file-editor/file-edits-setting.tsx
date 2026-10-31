@@ -3,18 +3,15 @@ import { useState, type ReactElement } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { familyKey } from "../environments/env-query-keys.ts";
+import { fileEditsKey, fileEditsQuery } from "./file-editor-queries.ts";
 import { SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
 import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 
 export function FileEditsSetting(props: { session: AppSession }): ReactElement {
   const { session } = props;
   const client = useQueryClient();
-  const key = familyKey(session.environment.key, "file-edits");
-  const query = useQuery({
-    queryKey: key,
-    queryFn: () => apiValue(session, session.api.getFileEdits()),
-  });
+  const key = fileEditsKey(session.environment.key);
+  const query = useQuery(fileEditsQuery(session));
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const shown = problem ?? (query.isError ? query.error.message : null);

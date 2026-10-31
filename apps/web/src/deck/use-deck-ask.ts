@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import { sendApprovalDecision } from "../approvals/approval-decision.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { Decision } from "../contract/approval-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey, conversationsKey } from "../environments/env-query-keys.ts";
@@ -30,13 +30,9 @@ export function useDeckAsk(
     enabled: wanted,
     staleTime: Number.POSITIVE_INFINITY,
     queryFn: async (): Promise<DeckAsk | null> => {
-      const result = await session.api.getBlocks(row.id, null);
+      const page = await apiValue(session, session.api.getBlocks(row.id, null));
 
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return pendingAsk(result.value.blocks);
+      return pendingAsk(page.blocks);
     },
   });
 

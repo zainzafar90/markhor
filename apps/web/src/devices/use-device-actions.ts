@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { apiValue } from "../api/api-value.ts";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { DeviceInfo, DeviceList } from "../contract/device-contract.ts";
 import { devicesKey } from "../environments/env-query-keys.ts";
 import { createGate } from "./device-gate.ts";
-import { deviceValue } from "./devices-queries.ts";
 
 export type DeviceActions = {
   /* the device id being changed, or null */
@@ -28,7 +28,7 @@ export function useDeviceActions(session: AppSession): DeviceActions {
 
   async function attempt(call: () => Promise<ApiResult<DeviceList>>): Promise<boolean> {
     try {
-      client.setQueryData(key, await deviceValue(session, call()));
+      client.setQueryData(key, await apiValue(session, call()));
 
       return true;
     } catch (error) {

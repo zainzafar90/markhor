@@ -3,16 +3,15 @@ import type { ReactElement } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon } from "../art/icon.tsx";
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { Block } from "../contract/block-contract.ts";
-import { envRootKey } from "../environments/env-query-keys.ts";
 import { useFlash } from "../markdown/use-flash.ts";
 import { resendCopy } from "../rewind/rewind-copy.ts";
 import { LazyRewindDialog } from "../rewind/rewind-dialog-lazy.tsx";
 import { useChatGate } from "../rewind/use-chat-gate.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { resendPreviewQuery } from "./resend-queries.ts";
 import { resendGate, type ResendKind } from "./resend-route.ts";
 import type { Resend } from "./use-resend.ts";
 
@@ -45,16 +44,8 @@ export function ResendButtons(props: {
   const { store, block, resend } = props;
   const session = useAppSession();
   const preview = useQuery({
-    queryKey: [
-      ...envRootKey(session.environment.key),
-      "resend-preview",
-      store.conversationId,
-      block.block_id,
-    ],
-    queryFn: () =>
-      apiValue(session, session.api.previewRewind(store.conversationId, block.block_id)),
+    ...resendPreviewQuery(session, store.conversationId, block.block_id),
     enabled: false,
-    retry: false,
   });
   const [note, say] = useFlash<string>();
   const activeRun = useActiveRunId(store) !== null;

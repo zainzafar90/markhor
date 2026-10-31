@@ -5,7 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { useLatest } from "../ui/use-latest.ts";
-import { prDraftsQuery, type PrDraftKey, type PrDraftsLoad } from "./pr-draft-query.ts";
+import { prDraftsQuery, type PrDraftKey, type PrDraftsLoad } from "./pr-draft-queries.ts";
 import { draftWrites } from "./pr-draft-writes.ts";
 import {
   createSaveTimer,

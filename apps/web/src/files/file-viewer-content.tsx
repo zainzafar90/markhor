@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { FileText, RootId } from "../contract/folder-files-contract.ts";
 import { canEdit, editNote } from "../file-editor/file-editor-reason.ts";
@@ -14,7 +13,7 @@ import { copyText } from "../ui/browser-copy.ts";
 import { insertPathMention, mentionPath, openInEditor } from "./file-actions.ts";
 import { FileBody } from "./file-viewer-body.tsx";
 import { FileImageView } from "./file-viewer-image.tsx";
-import { fileTextKey } from "./file-read-keys.ts";
+import { fileTextQuery } from "./files-queries.ts";
 import { editorRef, positionLabel } from "./file-viewer-lines.ts";
 import { viewerKind } from "./file-viewer-kind.ts";
 import { FileMarkdownView } from "./file-viewer-markdown.tsx";
@@ -72,11 +71,8 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const line = props.line ?? null;
   const endLine = props.endLine ?? null;
   const file = useQuery({
-    queryKey: fileTextKey(session.environment.key, props.conversationId, props.path, rootId),
-    queryFn: () =>
-      apiValue(session, session.api.readFile(props.conversationId, props.path, rootId)),
+    ...fileTextQuery(session, props.conversationId, props.path, rootId),
     enabled: kind !== "image",
-    retry: false,
   });
   async function copyPath(): Promise<void> {
     flashCopied(await copyText(props.path), FLASH_MS);

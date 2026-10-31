@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
-import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { blobQuery } from "../transcript/blob-queries.ts";
 import "../styles/handoff.css";
 
 export type BriefSource = { kind: "text"; text: string } | { kind: "blob"; blobId: string };
@@ -24,20 +24,8 @@ function BriefText(props: { text: string }): ReactElement {
 }
 
 function StoredBrief(props: { blobId: string }): ReactElement {
-  const { api } = useAppSession();
-  const blob = useQuery({
-    queryKey: ["blob", props.blobId],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const result = await api.getBlob(props.blobId);
-
-      if (result.kind !== "ok") {
-        throw new Error(describeFailure(result));
-      }
-
-      return result.value;
-    },
-  });
+  const session = useAppSession();
+  const blob = useQuery(blobQuery(session, props.blobId));
 
   if (blob.isPending) {
     return <p role="status">Loading the brief…</p>;

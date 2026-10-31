@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PrDraftKey } from "./pr-draft-query.ts";
+import type { PrDraftKey } from "./pr-draft-queries.ts";
 import { draftWrites } from "./pr-draft-writes.ts";
 
 const KEY: PrDraftKey = { projectId: "project", number: 12, kind: "review", threadId: null };

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { MarkhorEvent } from "../contract/event-contract.ts";
 import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
@@ -19,13 +19,9 @@ export function useTodoLoad(conversationId: string): TodoLoad {
   const query = useQuery({
     queryKey: key,
     queryFn: async (): Promise<TodoListReply> => {
-      const result = await session.api.getTodos(conversationId);
+      const reply = await apiValue(session, session.api.getTodos(conversationId));
 
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return newerTodos(client.getQueryData<TodoListReply>(key), result.value);
+      return newerTodos(client.getQueryData<TodoListReply>(key), reply);
     },
     staleTime: Number.POSITIVE_INFINITY,
   });

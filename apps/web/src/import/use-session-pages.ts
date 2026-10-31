@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { SessionList, SessionRow } from "../contract/session-import-contract.ts";
@@ -28,15 +28,8 @@ export function useSessionPages(
   const query = useInfiniteQuery({
     queryKey: sessionsKey(session.environment.key, projectId, harness),
     initialPageParam: FIRST_PAGE,
-    queryFn: async ({ pageParam }): Promise<SessionList> => {
-      const result = await session.api.listSessions(projectId, harness, pageParam);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: ({ pageParam }): Promise<SessionList> =>
+      apiValue(session, session.api.listSessions(projectId, harness, pageParam)),
     getNextPageParam: (last) => last.next_cursor,
   });
 

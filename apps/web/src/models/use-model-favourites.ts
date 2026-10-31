@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { apiValue } from "../api/api-value.ts";
 import { failureMessage } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
@@ -26,15 +27,8 @@ export function useModelFavourites(wanted: boolean): ModelFavouritesState {
   const queryKey = [...envRootKey(session.environment.key), "model-favourites"];
   const query = useQuery({
     queryKey,
-    queryFn: async (): Promise<ModelFavourite[]> => {
-      const result = await session.api.listFavourites();
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value.favourites;
-    },
+    queryFn: async (): Promise<ModelFavourite[]> =>
+      (await apiValue(session, session.api.listFavourites())).favourites,
     enabled: wanted,
     staleTime: FRESH_MS,
   });

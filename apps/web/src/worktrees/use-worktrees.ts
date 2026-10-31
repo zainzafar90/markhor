@@ -1,5 +1,5 @@
 import type { WorktreeList } from "../contract/worktree-contract.ts";
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { worktreesKey } from "../environments/env-query-keys.ts";
 
@@ -24,14 +24,6 @@ export function worktreesQuery(session: AppSession, projectId: string | null) {
   return {
     queryKey: worktreesKey(session.environment.key, projectId),
     refetchInterval: worktreeRefetchInterval,
-    queryFn: async (): Promise<WorktreeList> => {
-      const result = await session.api.listWorktrees(projectId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: (): Promise<WorktreeList> => apiValue(session, session.api.listWorktrees(projectId)),
   };
 }

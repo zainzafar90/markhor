@@ -10,7 +10,7 @@ import {
 
 import type { ProjectSearchResults } from "../contract/project-search-contract.ts";
 import { ProjectSearchLine } from "./project-search-line.tsx";
-import { parseInput, type ParsedQuery, type SearchInput } from "./project-search-query.ts";
+import { parseInput, type ParsedQuery, type SearchInput } from "./project-search-queries.ts";
 
 export type ProjectSearchListProps = {
   listId: string;

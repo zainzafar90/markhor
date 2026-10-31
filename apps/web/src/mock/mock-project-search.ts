@@ -5,7 +5,7 @@ import {
   isSearchable,
   queryProblem,
   type ParsedQuery,
-} from "../project-search/project-search-query.ts";
+} from "../project-search/project-search-queries.ts";
 import { mockFolderFiles, sample } from "./mock-files.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";

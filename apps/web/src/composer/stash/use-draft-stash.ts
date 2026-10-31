@@ -8,7 +8,7 @@ import type { StashList, StashSummary } from "../../contract/draft-stash-contrac
 import { envRootKey } from "../../environments/env-query-keys.ts";
 import { oldestIfFull, shortPreview, stashRefusal } from "./stash-rules.ts";
 import { useStashRestore } from "./use-stash-restore.ts";
-import { stashQuery } from "./stash-query.ts";
+import { stashQuery } from "./stash-queries.ts";
 
 export type DraftStash = {
   list: StashList | undefined;

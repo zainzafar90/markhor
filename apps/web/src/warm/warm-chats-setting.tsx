@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { warmChatsKey } from "../environments/env-query-keys.ts";
 import { SettingsProblem, SettingsRow } from "../settings/page/settings-row.tsx";
@@ -12,7 +13,7 @@ import {
   settingsFor,
   warmChoice,
 } from "./warm-choice.ts";
-import { warmChatsQuery, warmValue } from "./warm-queries.ts";
+import { warmChatsQuery } from "./warm-queries.ts";
 
 /* per server: each environment has its own */
 export function WarmChatsSetting(props: { session: AppSession }): ReactElement {
@@ -36,7 +37,7 @@ export function WarmChatsSetting(props: { session: AppSession }): ReactElement {
 
     try {
       const next = settingsFor(choice, reply);
-      const saved = await warmValue(session, session.api.setWarmChats(next));
+      const saved = await apiValue(session, session.api.setWarmChats(next));
 
       client.setQueryData(warmChatsKey(session.environment.key), saved);
     } catch (error) {

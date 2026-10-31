@@ -1,7 +1,8 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
-import { failureMessage, type MarkhorApi } from "../api/markhor-api.ts";
-import type { Block } from "../contract/block-contract.ts";
+import { apiValue } from "../api/api-value.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
 import { pendingAsk, type DeckAsk } from "./deck-ask.ts";
@@ -22,18 +23,14 @@ async function readPeek(row: ChatRow, session: PeekSource, signal: AbortSignal):
   while (true) {
     signal.throwIfAborted();
 
-    const result = await session.api.getBlocks(row.id, before, signal);
+    const page: BlockPage = await apiValue(session, session.api.getBlocks(row.id, before, signal));
 
     signal.throwIfAborted();
+    blocks.push(...page.blocks);
 
-    if (result.kind !== "ok") {
-      throw new Error(failureMessage(result, session.reportUnauthorized));
-    }
-
-    blocks.push(...result.value.blocks);
     const exchange = lastExchange(blocks);
 
-    before = result.value.next_before;
+    before = page.next_before;
 
     if (before === null || (exchange.agent !== null && exchange.user !== null)) {
       return { exchange, ask: pendingAsk(blocks) };

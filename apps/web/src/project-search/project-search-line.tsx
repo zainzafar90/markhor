@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ParsedQuery } from "./project-search-query.ts";
+import type { ParsedQuery } from "./project-search-queries.ts";
 import { useSearchSpans } from "./use-project-search-spans.ts";
 
 /* the query that found the line marks it, not the one being typed */

@@ -8,7 +8,7 @@ import type { BlockPage } from "../contract/block-contract.ts";
 import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
 import { summaryRows } from "../conversations/sidebar-chat-rows.ts";
 import { lastExchange } from "./deck-peek-model.ts";
-import { peekQuery } from "./deck-peek-query.ts";
+import { peekQuery } from "./deck-peek-queries.ts";
 
 const row = summaryRows(env({ chats: [chat("a", null, new Date(NOW).toISOString())] }), NOW)[0]!;
 

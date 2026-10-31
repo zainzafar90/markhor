@@ -1,4 +1,4 @@
-import type { PrDraftKey } from "./pr-draft-query.ts";
+import type { PrDraftKey } from "./pr-draft-queries.ts";
 
 type DraftWrites = {
   run<T>(write: () => Promise<T>): Promise<T>;

@@ -5,7 +5,7 @@ import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels } from "../contract/model-list-contract.ts";
 import { fetchAgentModels } from "../models/model-list-fetch.ts";
-import { LIST_FRESH_MS, modelListKey } from "../models/model-list-query.ts";
+import { LIST_FRESH_MS, modelListKey } from "../models/model-list-queries.ts";
 import { agentChoices } from "./handoff-choices.ts";
 import type { AgentChoice } from "./handoff-picker-items.ts";
 

@@ -1,4 +1,5 @@
-import { failureMessage } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
+import type { BlockPage } from "../contract/block-contract.ts";
 import { createBlockIndex, type BlockIndex } from "../transcript/transcript-blocks.ts";
 import type { TranscriptSource } from "../transcript/transcript-store-types.ts";
 import { replyBlocks, type AssistantBlock } from "./voice-reply-source.ts";
@@ -46,13 +47,10 @@ export async function completeReplyBlocks(
   let generation: number | null = null;
 
   for (;;) {
-    const result = await source.getBlocks(conversationId, before);
-
-    if (result.kind !== "ok") {
-      throw new Error(failureMessage(result, source.onUnauthorized));
-    }
-
-    const page = result.value;
+    const page: BlockPage = await apiValue(
+      { reportUnauthorized: source.onUnauthorized },
+      source.getBlocks(conversationId, before),
+    );
 
     if (generation !== null && page.journal_generation !== generation) {
       throw new Error("The reply changed while loading. Try reading again");

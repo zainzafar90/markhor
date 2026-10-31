@@ -9,9 +9,9 @@ import {
   peekRefreshDelay,
   type PeekData,
   type PeekActivity,
-} from "./deck-peek-query.ts";
+} from "./deck-peek-queries.ts";
 
-export type { PeekData } from "./deck-peek-query.ts";
+export type { PeekData } from "./deck-peek-queries.ts";
 
 export type PeekView = PeekData & { decidable: boolean };
 

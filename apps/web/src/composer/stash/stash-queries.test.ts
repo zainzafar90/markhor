@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { AppSession } from "../../app/app-session.ts";
-import { stashQuery } from "./stash-query.ts";
+import { stashQuery } from "./stash-queries.ts";
 
 test("an open stash refreshes to discover another device's changes", () => {
   const session = { environment: { key: "test" } } as AppSession;

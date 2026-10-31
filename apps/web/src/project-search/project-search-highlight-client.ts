@@ -1,6 +1,6 @@
 import { createWatchedWorker } from "../workers/watched-worker-link.ts";
 import type { Span } from "./project-search-highlight.ts";
-import type { ParsedQuery } from "./project-search-query.ts";
+import type { ParsedQuery } from "./project-search-queries.ts";
 
 export type HighlightRequest = { id: number; text: string; query: ParsedQuery };
 

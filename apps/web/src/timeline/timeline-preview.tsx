@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { CSSProperties, ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { turnPreviewKey } from "../environments/env-query-keys.ts";
 import { previewStaleMs } from "./timeline-preview-stale.ts";
+import { turnPreviewQuery } from "./timeline-queries.ts";
 
 export type PreviewSpot = { ordinal: number; top: number; turns: number; latest: boolean };
 
@@ -16,9 +15,8 @@ export function TimelinePreview(props: {
   const session = useAppSession();
   const { conversationId, spot } = props;
   const preview = useQuery({
-    queryKey: turnPreviewKey(session.environment.key, conversationId, spot.ordinal),
+    ...turnPreviewQuery(session, conversationId, spot.ordinal),
     staleTime: (query) => previewStaleMs(spot.latest, query.state.data),
-    queryFn: () => apiValue(session, session.api.turnPreview(conversationId, spot.ordinal)),
   });
   const style: CSSProperties = { top: spot.top };
 

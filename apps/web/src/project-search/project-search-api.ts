@@ -6,7 +6,7 @@ import {
   type ProjectSearchResults,
   type ProjectSearchWarm,
 } from "../contract/project-search-contract.ts";
-import { searchParams, type ParsedQuery } from "./project-search-query.ts";
+import { searchParams, type ParsedQuery } from "./project-search-queries.ts";
 
 export type ProjectSearchApi = {
   searchProject(

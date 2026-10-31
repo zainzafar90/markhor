@@ -7,7 +7,7 @@ import {
   type HighlightLink,
   type HighlightRequest,
 } from "./project-search-highlight-client.ts";
-import { parseInput } from "./project-search-query.ts";
+import { parseInput } from "./project-search-queries.ts";
 
 const query = parseInput({ raw: "(a+)+$", caseSensitive: false, wholeWord: false, regex: true });
 const other = parseInput({ raw: "b+", caseSensitive: false, wholeWord: false, regex: true });

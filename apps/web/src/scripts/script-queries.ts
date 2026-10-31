@@ -1,4 +1,4 @@
-import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ProjectScript, ScriptRun } from "../contract/project-script-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
@@ -14,14 +14,6 @@ export function scriptRunsKey(envKey: string, conversationId: string): readonly 
   return [...envRootKey(envKey), "script-runs", conversationId];
 }
 
-function valueOf<T>(session: AppSession, result: ApiResult<T>): T {
-  if (result.kind !== "ok") {
-    throw new Error(failureMessage(result, session.reportUnauthorized));
-  }
-
-  return result.value;
-}
-
 export function projectScriptsQuery(session: AppSession, projectId: string | null) {
   return {
     queryKey: scriptsKey(session.environment.key, projectId ?? "none"),
@@ -30,7 +22,7 @@ export function projectScriptsQuery(session: AppSession, projectId: string | nul
         return [];
       }
 
-      return valueOf(session, await session.api.getProjectScripts(projectId)).scripts;
+      return (await apiValue(session, session.api.getProjectScripts(projectId))).scripts;
     },
     staleTime: 30_000,
   };
@@ -44,7 +36,7 @@ export function scriptRunsQuery(session: AppSession, conversationId: string) {
   return {
     queryKey: scriptRunsKey(session.environment.key, conversationId),
     queryFn: async (): Promise<ScriptRun[]> =>
-      valueOf(session, await session.api.listScriptRuns(conversationId)).runs,
+      (await apiValue(session, session.api.listScriptRuns(conversationId))).runs,
     refetchInterval: (query: { state: { data?: ScriptRun[] } }) =>
       anyRunning(query.state.data) ? RUN_POLL_MS : IDLE_POLL_MS,
   };

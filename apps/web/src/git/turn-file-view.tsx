@@ -8,7 +8,7 @@ import { useDiffChat } from "./diff-chat-context.ts";
 import { DiffFileView } from "./diff-file-view.tsx";
 import type { FileView } from "./diff-file-list.tsx";
 import { patchWanted, withPatch } from "./turn-patch-want.ts";
-import { turnPatchQuery, type PatchSpan } from "./turn-patch-query.ts";
+import { turnPatchQuery, type PatchSpan } from "./turn-patch-queries.ts";
 import { useInView } from "./use-in-view.ts";
 
 /* one listed file; its patch loads when it is open and near the screen, and stops when it is not */

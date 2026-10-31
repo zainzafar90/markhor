@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
-import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { LinkedText } from "../file-links/linked-text.tsx";
 import { useFindStepsOnto } from "../find/find-context.ts";
+import { blobQuery } from "./blob-queries.ts";
 import { toolRowTitle } from "./tool-row-title.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
@@ -21,20 +21,8 @@ function toolState(block: ToolBlockData): { label: string; tone: string } {
 }
 
 function FullOutput(props: { blobId: string }): ReactElement {
-  const { api } = useAppSession();
-  const blob = useQuery({
-    queryKey: ["blob", props.blobId],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const result = await api.getBlob(props.blobId);
-
-      if (result.kind !== "ok") {
-        throw new Error(describeFailure(result));
-      }
-
-      return result.value;
-    },
-  });
+  const session = useAppSession();
+  const blob = useQuery(blobQuery(session, props.blobId));
 
   if (blob.isPending) {
     return <p className="tool-note">Loading full output…</p>;

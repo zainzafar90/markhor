@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
-import type { SearchInput } from "./project-search-query.ts";
+import type { SearchInput } from "./project-search-queries.ts";
 
 export type ProjectSearchHeadProps = {
   listId: string;
