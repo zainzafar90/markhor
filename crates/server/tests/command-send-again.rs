@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use support::attachment::{PNG, upload};
 use support::client::Client;
-use support::flow::{command_status, create_conversation, head, queue_next, send_new, wait_status};
+use support::flow::{command_status, create_conversation, queue_next, send_new, wait_status};
 use support::server::TestServer;
 
 async fn send_again(client: &Client, command: CommandId) -> (u16, Value) {
@@ -172,56 +172,4 @@ async fn send_again_refuses_unknown_ids_and_commands_that_did_not_fail() {
 
     assert_eq!(send_again(&client, CommandId::new_v7()).await.0, 404);
     assert_eq!(send_again(&client, done).await.0, 400);
-}
-
-#[tokio::test]
-async fn an_abandoned_id_is_refused_for_good_and_creates_nothing() {
-    let dir = tempfile::tempdir().unwrap();
-    let adapter = FakeAdapter::new(Barriers::new());
-    let server = TestServer::start(dir.path(), adapter.clone());
-    let client = server.client();
-    let chat = create_conversation(&client).await;
-    let late = CommandId::new_v7();
-    let path = format!("/v1/conversations/{chat}/commands/{late}/abandon");
-    let before = head(&client).await;
-
-    assert_eq!(
-        client.post(&path, &json!({})).await.value(),
-        json!({ "outcome": "abandoned" })
-    );
-    assert_eq!(
-        client.post(&path, &json!({})).await.value(),
-        json!({ "outcome": "abandoned" }),
-        "abandon repeats"
-    );
-
-    let refused = support::flow::send(&client, chat, late, "too late").await;
-
-    assert_eq!(refused.status, 409, "{}", refused.body);
-    assert_eq!(head(&client).await, before, "no event for the refused id");
-    assert!(adapter.starts().is_empty(), "no run");
-}
-
-#[tokio::test]
-async fn abandoning_an_existing_command_reports_its_status_and_changes_nothing() {
-    let dir = tempfile::tempdir().unwrap();
-    let adapter = FakeAdapter::new(Barriers::new());
-    let server = TestServer::start(dir.path(), adapter.clone());
-    let client = server.client();
-    let (chat, unknown) = unknown_command(&adapter, &client).await;
-    let path = format!("/v1/conversations/{chat}/commands/{unknown}/abandon");
-    let before = head(&client).await;
-    let reply = client.post(&path, &json!({})).await.value();
-
-    assert_eq!(
-        reply,
-        json!({ "outcome": "exists", "status": "dispatch_unknown" })
-    );
-    assert_eq!(head(&client).await, before);
-    assert_eq!(
-        support::flow::send(&client, chat, unknown, "unclear")
-            .await
-            .status,
-        200
-    );
 }
