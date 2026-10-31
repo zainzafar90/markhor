@@ -67,7 +67,7 @@ pub struct PrWriteRequest {
     pub number: u64,
     pub head: String,
     pub write: PrWrite,
-    /* the saved draft revision this send is made of; only it is dropped */
+    /* only this draft revision is dropped after send */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draft_revision: Option<u64>,
 }

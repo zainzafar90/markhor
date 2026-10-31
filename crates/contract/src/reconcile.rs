@@ -13,9 +13,9 @@ pub struct ReconcileRequest {
     pub prompt: String,
     pub dispatched_at: String,
     pub resume: bool,
-    /* the agent reported this session, so history must exist */
+    /* agent reported this session, so history exists */
     pub started: bool,
-    /* the steers this run was sent, delivered or not */
+    /* steers sent to this run, delivered or not */
     pub steers: Vec<CommandId>,
     /* the run's text the chat already shows */
     pub shown_text: String,

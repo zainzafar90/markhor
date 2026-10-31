@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-/* why a run failed or stopped, from native signals */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EndReason {

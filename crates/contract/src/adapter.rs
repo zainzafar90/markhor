@@ -25,7 +25,6 @@ pub struct Capabilities {
     pub steer: bool,
     pub interrupt: bool,
     pub model_in_place: bool,
-    /* forks its session at a cut: rewind and fork */
     pub fork: bool,
 }
 
@@ -48,7 +47,7 @@ pub struct TurnRequest {
     pub controls: TurnControls,
     /* park the agent after a clean end */
     pub keep_warm: bool,
-    /* fork the resumed session here; the old one is untouched */
+    /* forks the resumed session; old one untouched */
     pub cut: Option<SessionCut>,
     pub spawn: TurnSpawn,
 }
@@ -147,12 +146,12 @@ pub trait Adapter: Send + Sync {
     /* once at start; notes from outside turns */
     fn attach_notes(&self, _notes: AdapterNotes) {}
 
-    /* read-only: where a fork would cut; checked at rewind time */
+    /* read-only; checked at rewind time */
     fn resolve_cut(&self, _query: CutQuery) -> Result<CutPoint, CutError> {
         Err(CutError::Unsupported)
     }
 
-    /* read-only: the point a fork of this turn keeps, inclusive */
+    /* read-only; the kept point is inclusive */
     fn resolve_tail(&self, _query: TailQuery) -> Result<String, CutError> {
         Err(CutError::Unsupported)
     }

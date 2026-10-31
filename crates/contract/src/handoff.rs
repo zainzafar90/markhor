@@ -29,7 +29,7 @@ pub enum SwitchKind {
     Switched,
     Fresh,
     StartedFresh,
-    /* a chat that moved machines; the native session stayed behind */
+    /* native session stayed on the old machine */
     Moved,
 }
 

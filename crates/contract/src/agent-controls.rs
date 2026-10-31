@@ -66,7 +66,6 @@ impl PlanMode {
     }
 }
 
-/* what a turn may do; read when it starts */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnControls {
     pub permission_mode: PermissionMode,

@@ -8,19 +8,16 @@ use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId, ProjectId};
 use crate::transfer::{MoveCounts, Refusal};
 
-/* blocks leave and arrive in pages of this many */
 pub const BLOCK_PAGE: u64 = 250;
-/* a page stops early past this many bytes of text */
 pub const BLOCK_PAGE_BYTES: usize = 512 * 1024;
 pub const MAX_ATTACHMENT_BYTES: u64 = 200 * 1024 * 1024;
 pub const MAX_PATCH_BYTES: u64 = 50 * 1024 * 1024;
 pub const MAX_PATCH_FILES: u64 = 5_000;
 pub const MAX_MOVED_BLOCKS: u64 = 10_000;
 pub const FILE_CHUNK_BYTES: u64 = 2 * 1024 * 1024;
-/* a manifest or a page of blocks; one oversized block still fits */
+/* one oversized block still fits */
 pub const TRANSFER_JSON_BYTES: usize = 16 * 1024 * 1024;
 
-/* the source folder, as the target must find it */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FolderFacts {
     pub project_name: String,
@@ -74,7 +71,6 @@ pub struct TargetProject {
     pub name: String,
 }
 
-/* target plan: matches the project, checks the branch and the agent */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TargetFacts {
     pub environment_id: EnvironmentId,

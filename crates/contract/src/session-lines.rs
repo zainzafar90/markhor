@@ -11,7 +11,6 @@ pub const TITLE_TAIL_BYTES: u64 = 16 * 1024;
 pub const LINE_CAP: usize = 4 * 1024 * 1024;
 pub const TITLE_CHARS: usize = 100;
 
-/* the first bytes and whether they end on a line */
 pub fn head_bytes(path: &Path, cap: u64) -> io::Result<(Vec<u8>, bool)> {
     let mut bytes = Vec::new();
     let length = File::open(path)?.take(cap).read_to_end(&mut bytes)?;

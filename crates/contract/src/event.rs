@@ -137,7 +137,7 @@ pub enum Event {
     ConversationRewindUndone { rewind_id: uuid::Uuid },
     #[serde(rename = "conversation.forked")]
     ConversationForked(Forked),
-    /* the agent's id for the run's turn, for a later cut */
+    /* agent's turn id, kept for later cuts */
     #[serde(rename = "run.native_turn")]
     RunNativeTurn { turn_ref: String },
     #[serde(rename = "conversation.imported")]

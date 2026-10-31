@@ -10,7 +10,6 @@ pub enum AdapterNote {
     /* serves many turns; boot stops a leftover */
     SharedProcess {
         process_group: u32,
-        /* settled once the group is durably recorded or not */
         recorded: Recorded,
     },
     /* a parked agent's own turn wrote this */

@@ -2,10 +2,10 @@ use std::io;
 
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt};
 
-/* only a line's head is kept, so only its head is buffered */
+/* only a line's head is buffered */
 pub const MAX_LINE_BYTES: usize = 4096;
 
-/* false at the end of the stream; the rest of a long line is dropped unread */
+/* false at stream end; line overflow dropped unread */
 pub async fn read_capped_line<R: AsyncBufRead + Unpin>(
     reader: &mut R,
     line: &mut Vec<u8>,

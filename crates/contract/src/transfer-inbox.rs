@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::ids::{ConversationId, EnvironmentId, TransferId};
 use crate::transfer_manifest::{Locked, MovedBlock};
 
-/* target begin: creates the worktree and a hidden inbox, safe to resend */
+/* target begin: creates worktree and hidden inbox; resend-safe */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BeginInbox {
@@ -36,7 +36,7 @@ pub struct InboxStatus {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StageBlocks {
-    /* position of the first block in the page, from 1 */
+    /* position of the first block, from 1 */
     pub first: u64,
     pub blocks: Vec<MovedBlock>,
 }

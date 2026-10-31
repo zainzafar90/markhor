@@ -80,7 +80,7 @@ pub enum RestoreAction {
 #[serde(rename_all = "snake_case")]
 pub enum RestoreState {
     Clean,
-    /* differs from the agent's last turn: you or another chat */
+    /* differs from the agent's last turn */
     ChangedSince,
     /* the saved content is gone from the store */
     Unavailable,
@@ -104,7 +104,7 @@ pub struct RestoreSelection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RestoreRequest {
-    /* the restore id; a resend returns the first result */
+    /* a resend returns the first result */
     pub request_id: Uuid,
     pub run_id: RunId,
     pub paths: Vec<RestoreSelection>,

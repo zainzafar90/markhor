@@ -47,7 +47,7 @@ pub struct WorktreeFacts {
     pub base_commit: String,
 }
 
-/* git counts are null when git could not tell */
+/* git counts null when git could not tell */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorktreeStatus {
     #[serde(flatten)]

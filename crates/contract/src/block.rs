@@ -41,7 +41,7 @@ pub struct Block {
     pub ordinal: u64,
     pub command_id: Option<CommandId>,
     pub run_id: Option<RunId>,
-    /* the rewind that folded it away; Show reads it */
+    /* the rewind that folded it away */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rewound: Option<Uuid>,
     #[serde(flatten)]
@@ -143,15 +143,15 @@ pub struct ConversationSummary {
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,
     pub archived: bool,
-    /* seq of the last finished or needs-you output; 0: none */
+    /* last finished or needs-you seq; 0: none */
     pub output_seq: u64,
     pub marks: crate::conversation_marks::ConversationMarks,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_switch: Option<PendingSwitch>,
-    /* the chat whose agent started this one; absent: a person did */
+    /* absent: a person started it */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_by: Option<crate::ids::ConversationId>,
-    /* set while moving, once moved away, and on a chat that arrived by a move */
+    /* set while moving, moved away, or arrived */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chat_move: Option<crate::transfer_link::ChatMove>,
     /* absent: no run has ended */

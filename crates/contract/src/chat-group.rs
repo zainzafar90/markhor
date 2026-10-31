@@ -9,7 +9,7 @@ use crate::ids::{
 pub const MIN_GROUP_TARGETS: usize = 2;
 pub const MAX_GROUP_TARGETS: usize = 4;
 
-/* in_folder: one folder, so every target must be in ask mode */
+/* in_folder: every target must be in ask mode */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GroupPlacement {
@@ -32,7 +32,7 @@ impl GroupPlacement {
     }
 }
 
-/* ids are the client's; a retry with them replays */
+/* ids are the client's; a retry replays */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GroupTarget {
@@ -48,7 +48,7 @@ pub struct GroupTarget {
     pub permission_mode: Option<PermissionMode>,
 }
 
-/* targets[0] is the open, empty chat; its files are shared */
+/* targets[0] is the open empty chat */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CreateChatGroup {
@@ -105,7 +105,7 @@ pub struct GroupMemberView {
     pub model: Option<String>,
     pub effort: Option<String>,
     pub state: GroupMemberState,
-    /* failed only; a retry with the same ids starts it */
+    /* failed only; retry with same ids starts it */
     pub failure: Option<String>,
     pub worktree_id: Option<WorktreeId>,
 }
@@ -127,7 +127,7 @@ pub struct ChatGroupReply {
     pub group: ChatGroupView,
 }
 
-/* open groups only: not kept, two or more members shown */
+/* open groups only: not kept, 2+ members shown */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatGroupList {
     pub environment_id: EnvironmentId,
@@ -140,7 +140,7 @@ pub struct KeepGroupChat {
     pub conversation_id: ConversationId,
 }
 
-/* worktrees stay for the safe cleanup; none is removed */
+/* worktrees stay for safe cleanup; none removed */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DiscardedGroupChat {
     pub conversation_id: ConversationId,

@@ -14,7 +14,7 @@ pub struct MovedIn {
     pub blocks: u64,
 }
 
-/* journaled in pages; block ids are minted from the new chat and position */
+/* block ids derive from new chat and position */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MovedBlocks {
     pub first: u64,
@@ -43,7 +43,7 @@ pub enum MoveStage {
     Moved,
 }
 
-/* the link on a chat that is moving, moved away, or arrived by a move */
+/* on chats moving, moved away, or arrived */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatMove {
     pub transfer_id: TransferId,

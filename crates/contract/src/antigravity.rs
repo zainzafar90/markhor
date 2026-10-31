@@ -34,7 +34,7 @@ pub enum AntigravityProblem {
 pub struct AntigravityView {
     pub status: AntigravityStatus,
     pub version: Option<String>,
-    /* this server lists it as an ACP agent; else a restart is due */
+    /* false: a restart is due */
     pub loaded: bool,
     /* why the last install or sign-in ended badly */
     pub problem: Option<AntigravityProblem>,

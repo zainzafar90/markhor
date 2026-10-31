@@ -4,10 +4,10 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 
 const MAX_LINE_BYTES: usize = 16 * 1024 * 1024;
 
-/* an agent's stdout lines; a stray non-UTF-8 byte becomes U+FFFD, never an error */
+/* non-UTF-8 bytes become U+FFFD, never errors */
 pub struct AgentLines<R> {
     reader: BufReader<R>,
-    /* kept across a cancelled read so no partial line is lost */
+    /* kept across cancelled reads; no partial line lost */
     line: Vec<u8>,
 }
 

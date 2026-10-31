@@ -5,7 +5,7 @@ use tokio::task::JoinHandle;
 
 use crate::stderr_tail::{StderrTail, drain_stderr};
 
-/* a detached tool may hold stderr open, so the reader dies with its owner */
+/* stderr may stay open; reader dies with owner */
 pub struct StderrDrain(JoinHandle<()>);
 
 impl StderrDrain {
@@ -20,7 +20,7 @@ impl StderrDrain {
         Self(task)
     }
 
-    /* what arrived by the end of the grace is kept */
+    /* arrivals within the grace are kept */
     pub async fn settle(&mut self, grace: Duration) {
         if tokio::time::timeout(grace, &mut self.0).await.is_err() {
             tracing::debug!("agent stderr still open after its exit");

@@ -5,10 +5,9 @@ use serde::{Deserialize, Serialize};
 use crate::acp_agent::AcpAgentId;
 use crate::ids::{ConversationId, EnvironmentId, ProjectId};
 
-/* children inherit it, so previews find their own servers */
+/* children inherit it so previews find servers */
 pub const ORIGIN_VAR: &str = "MARKHOR_ORIGIN";
 
-/* the env var an agent reads its bearer token from */
 pub const MCP_TOKEN_ENV: &str = "MARKHOR_MCP_TOKEN";
 
 /* frozen: permission rules match mcp__markhor__<name> */
@@ -39,19 +38,18 @@ impl fmt::Debug for McpToken {
 pub struct McpAttach {
     pub url: String,
     pub token: McpToken,
-    /* tools safe to pre-allow; the rest follow the chat's mode */
+    /* only these are pre-allowed; rest follow mode */
     pub read_only_tools: Vec<String>,
 }
 
-/* extras for the agent's process; the default adds nothing */
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TurnSpawn {
-    /* value of ORIGIN_VAR; none: the variable is not set */
+    /* none: the variable is not set */
     pub origin: Option<String>,
     pub mcp: Option<McpAttach>,
     /* which configured ACP launch; other agents ignore it */
     pub acp_agent: Option<AcpAgentId>,
-    /* the account's config folder; none: the agent as it is today */
+    /* none: the agent's own default folder */
     pub config_dir: Option<std::path::PathBuf>,
 }
 
@@ -77,7 +75,7 @@ pub enum McpOutcome {
     Failed,
 }
 
-/* journaled in the caller's chat; never holds arguments or text */
+/* never holds arguments or text */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct McpToolCall {
     pub tool: String,

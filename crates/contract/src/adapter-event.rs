@@ -47,7 +47,7 @@ pub enum AdapterEvent {
         command_id: CommandId,
         reason: String,
     },
-    /* the agent's own id for this turn, kept for a later cut */
+    /* agent's turn id, kept for later cuts */
     NativeTurn {
         turn_ref: String,
     },

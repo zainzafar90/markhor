@@ -4,10 +4,10 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-/* a version line is short; the rest is noise */
+/* version lines are short; rest is noise */
 const OUTPUT_CAP: u64 = 4096;
 
-/* one deadline covers the run and the read; a held pipe cannot outlast it */
+/* one deadline covers run and read */
 pub fn run_version(binary: &Path, deadline: Duration) -> Result<String, String> {
     let deadline = Instant::now() + deadline;
     let mut command = Command::new(binary);

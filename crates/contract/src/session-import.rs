@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::harness::Harness;
 use crate::ids::{BlockId, ConversationId, EnvironmentId, NativeSessionId};
 
-/* last messages shown; the first user message is kept too */
+/* last messages shown, plus the first user message */
 pub const IMPORT_TAIL: usize = 200;
 pub const IMPORT_TEXT_CAP: usize = 64 * 1024;
 
@@ -58,7 +58,7 @@ pub struct SessionList {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ImportSession {
-    /* the request key; a retry returns the same chat */
+    /* a retry returns the same chat */
     pub conversation_id: ConversationId,
     pub harness: Harness,
     pub native_session_id: NativeSessionId,

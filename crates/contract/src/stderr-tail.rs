@@ -70,7 +70,6 @@ impl StderrTail {
         Some(lines.iter().cloned().collect::<Vec<_>>().join("\n"))
     }
 
-    /* the error, then the tail when there is one */
     pub fn explain(&self, error: &str) -> String {
         match self.text() {
             Some(tail) => format!("{error}\n\nagent stderr:\n{tail}"),
@@ -79,7 +78,7 @@ impl StderrTail {
     }
 }
 
-/* lossy lines: a bad byte never stops the drain */
+/* lossy lines; a bad byte never stops draining */
 pub async fn drain_stderr<R: AsyncRead + Unpin>(stderr: R, tail: StderrTail, agent: &'static str) {
     read_lines(stderr, &tail, agent).await;
     tail.drained.send_replace(true);

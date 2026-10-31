@@ -31,20 +31,20 @@ pub struct MovedTodo {
     pub status: TodoStatus,
 }
 
-/* snoozed; until is absent when only new output wakes the chat */
+/* until absent: only new output wakes the chat */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MovedSnooze {
     pub until: Option<String>,
 }
 
-/* source lock: the target's name rides on the lock for the chat's banner */
+/* lock carries the target's name for the banner */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LockRequest {
     pub target_name: String,
 }
 
-/* source lock reply: the manifest, without blocks and bytes */
+/* the manifest without blocks and bytes */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Locked {
     pub facts: SourceFacts,
@@ -76,6 +76,6 @@ pub struct MovedBlock {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlocksPage {
     pub blocks: Vec<MovedBlock>,
-    /* pass back as `after`; absent: that was the last page */
+    /* pass back as after; absent: last page */
     pub next_after: Option<u64>,
 }

@@ -44,7 +44,7 @@ pub struct GitProgress {
     pub state: GitPhaseState,
 }
 
-/* confirmed answers a confirm_required; branch_off makes a branch first */
+/* confirmed answers confirm_required; branch_off branches first */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GitCommitBody {
@@ -97,7 +97,7 @@ pub enum MergeMethod {
     Rebase,
 }
 
-/* what the repo allows now, and the method a plain press uses */
+/* what the repo allows, and the plain-press method */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GitMergeOptions {
     pub allowed: Vec<MergeMethod>,
@@ -122,7 +122,7 @@ pub struct GitActionReply {
     pub commit: Option<String>,
     pub pr_url: Option<String>,
     pub pr_number: Option<u64>,
-    /* the host queued the merge; it has not happened */
+    /* the host queued the merge; not yet merged */
     #[serde(default, skip_serializing_if = "is_false")]
     pub queued: bool,
 }

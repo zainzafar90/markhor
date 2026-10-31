@@ -76,11 +76,11 @@ pub enum ErrorCode {
     /* active chats still use the account */
     AccountInUse,
     AccountExists,
-    /* sends wait while a chat moves, and stop once it has moved */
+    /* sends wait while moving, stop once moved */
     ChatMoving,
     MoveRefused,
     TransferIdConflict,
-    /* a user device called a route only the hub may call */
+    /* route only the hub may call */
     HubOnly,
     /* only an owner device may change devices */
     OwnerOnly,

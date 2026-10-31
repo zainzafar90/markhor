@@ -28,7 +28,7 @@ pub struct TodoSnapshot {
 pub struct TodoListReply {
     pub environment_id: EnvironmentId,
     pub conversation_id: ConversationId,
-    /* seq of the run.todos it came from; 0: none */
+    /* seq of its run.todos source; 0: none */
     pub seq: u64,
     pub items: Vec<TodoItem>,
 }

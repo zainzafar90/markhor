@@ -6,7 +6,6 @@ use crate::ids::{AccountId, EnvironmentId};
 
 pub const MAX_LABEL_CHARS: usize = 40;
 
-/* the one variable that points an agent at its config folder */
 pub fn config_env_var(harness: Harness) -> Option<&'static str> {
     match harness {
         Harness::Claude => Some("CLAUDE_CONFIG_DIR"),
@@ -17,7 +16,7 @@ pub fn config_env_var(harness: Harness) -> Option<&'static str> {
     }
 }
 
-/* never carries a credential; the folder is a path only */
+/* never carries a credential; path only */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AccountView {
@@ -37,7 +36,7 @@ pub struct AccountView {
     pub chats: u64,
 }
 
-/* a folder under the accounts dir with no row: a crash between the two */
+/* folder without a row: crash between the two */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FoundFolder {
@@ -52,7 +51,7 @@ pub struct AccountList {
     pub found: Vec<FoundFolder>,
 }
 
-/* no folder: Markhor makes an empty one under its data dir */
+/* no folder: Markhor makes an empty one */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AddAccountRequest {

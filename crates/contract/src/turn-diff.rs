@@ -28,11 +28,11 @@ pub struct HeadMove {
     pub to: String,
 }
 
-/* one row per turn; read from stored rows, no git */
+/* read from stored rows, never git */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TurnSummary {
     pub run_id: RunId,
-    /* 1 for the chat's first turn with a checkpoint */
+    /* 1 for the first turn with a checkpoint */
     pub number: u32,
     /* the prompt's first line, cut short */
     pub prompt: String,
@@ -66,7 +66,7 @@ pub enum TurnUntil {
     Now,
 }
 
-/* a listed file with no patch; the patch loads on demand */
+/* patch loads on demand */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TurnFile {
     pub path: String,
@@ -76,11 +76,11 @@ pub struct TurnFile {
     pub additions: Option<u32>,
     pub deletions: Option<u32>,
     pub binary: bool,
-    /* known up front for whole-file adds and deletes only */
+    /* whole-file adds and deletes only */
     pub too_large: bool,
 }
 
-/* start tree against end tree; the file list only, caps as the chat diff */
+/* file list only; caps as the chat diff */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TurnDiffReply {
     pub environment_id: EnvironmentId,
@@ -90,7 +90,7 @@ pub struct TurnDiffReply {
     /* the end shown is the next turn's start */
     pub stands_in: bool,
     pub head_moved: Option<HeadMove>,
-    /* the end tree; a now diff's patches are read against it */
+    /* patches of a now diff read against it */
     pub tree: String,
     pub files: Vec<TurnFile>,
     /* totals cover every changed file, shown or not */
@@ -98,12 +98,12 @@ pub struct TurnDiffReply {
     pub additions: u64,
     pub deletions: u64,
     pub truncated: bool,
-    /* paths checkpoints did not track; never shown as unchanged */
+    /* untracked paths; never shown as unchanged */
     pub skipped: Vec<String>,
     pub skipped_total: u64,
 }
 
-/* one file's patch for a turn diff scope; text, binary or too_large as the chat diff */
+/* text, binary or too_large, as the chat diff */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TurnPatchReply {
     pub environment_id: EnvironmentId,

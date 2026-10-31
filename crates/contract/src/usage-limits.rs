@@ -47,7 +47,7 @@ pub struct AgentLimits {
     pub source: LimitsSource,
 }
 
-/* latest null: this account never ran a turn that reported */
+/* latest null: account never reported a turn */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AccountLimits {
     pub account_id: AccountId,

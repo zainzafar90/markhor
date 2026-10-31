@@ -2,14 +2,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::EnvironmentId;
 
-/* the code from a markhor pair link, used once */
+/* the code is used once */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PairClaim {
     pub code: String,
 }
 
-/* token is shown once; the server keeps a hash */
+/* shown once; the server keeps a hash */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PairedDevice {
@@ -47,7 +47,7 @@ pub struct DeviceInfo {
     pub current: bool,
 }
 
-/* can_manage: the asker is an owner; others read only */
+/* can_manage: asker is an owner; others read */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DeviceList {
@@ -76,7 +76,6 @@ pub struct RevokeDevice {
     pub confirm_self: bool,
 }
 
-/* name is what the new device will be called */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NewPairingLink {

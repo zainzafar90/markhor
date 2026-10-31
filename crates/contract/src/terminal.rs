@@ -28,7 +28,7 @@ pub enum EndReason {
     ServerStopped,
 }
 
-/* exit_code is absent when the shell was ended by us */
+/* exit_code absent when we ended the shell */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TerminalEnd {
@@ -44,7 +44,7 @@ pub struct TerminalInfo {
     pub conversation_id: ConversationId,
     pub cols: u16,
     pub rows: u16,
-    /* a process other than the shell holds the foreground */
+    /* another process holds the foreground */
     pub busy: bool,
     pub started_at: String,
     pub ended: Option<TerminalEnd>,
@@ -63,7 +63,7 @@ pub struct TerminalList {
     pub terminals: Vec<TerminalInfo>,
 }
 
-/* seq counts writes per client_id; a repeat types nothing */
+/* seq counts per client_id; a repeat types nothing */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TerminalInput {
@@ -73,7 +73,7 @@ pub struct TerminalInput {
     pub data: String,
 }
 
-/* applied is false for a repeat; next_seq is what the server expects */
+/* applied false for a repeat; next_seq expected */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerminalInputReply {
     pub environment_id: EnvironmentId,
@@ -104,7 +104,7 @@ pub struct TerminalDevice {
     pub enabled: bool,
 }
 
-/* devices are listed only to a caller that may use terminals */
+/* devices listed only to terminal-capable callers */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TerminalAccess {
     pub environment_id: EnvironmentId,
@@ -118,7 +118,7 @@ pub struct SetDeviceTerminal {
     pub enabled: bool,
 }
 
-/* stream event output: offset is where the chunk starts */
+/* offset is where the chunk starts */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OutputChunk {

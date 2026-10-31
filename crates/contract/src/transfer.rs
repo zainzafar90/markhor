@@ -5,7 +5,7 @@ use crate::agent_controls::PermissionMode;
 use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId, TransferId};
 
-/* where a chat lives; local is the hub itself */
+/* local is the hub itself */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Machine {
@@ -21,7 +21,7 @@ pub enum TransferState {
     Copied,
     Committed,
     Failed,
-    /* a step timed out; the hub asks the target before it retries */
+    /* timed out; the hub asks target before retrying */
     Unknown,
 }
 
@@ -50,7 +50,7 @@ pub struct PreviewTransfer {
     pub target: Machine,
 }
 
-/* the transfer id is the request key; a resend returns the first result */
+/* the transfer id is the request key */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StartTransfer {
@@ -143,7 +143,7 @@ pub struct TransferView {
     pub environment_id: EnvironmentId,
     pub transfer_id: TransferId,
     pub conversation_id: ConversationId,
-    /* the chat that appears on the target at committed */
+    /* appears on target at committed */
     pub target_conversation_id: ConversationId,
     pub source: Machine,
     pub target: Machine,

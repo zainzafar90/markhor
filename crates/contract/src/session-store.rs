@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use crate::ids::NativeSessionId;
 use crate::session_import::{ImportedMessage, SessionRow};
 
-/* a session is "maybe open" when written this recently */
+/* maybe open when written this recently */
 pub const OPEN_WINDOW_MS: u64 = 120_000;
 /* files considered per source, newest first */
 pub const SOURCE_FILE_CAP: usize = 5_000;

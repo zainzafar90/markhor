@@ -11,7 +11,6 @@ use markhor_contract::timeline::{TimelineTurns, TurnPreview};
 
 use super::{FixtureCheck, assert_round_trip};
 
-/* search, find, timeline, rewind, stream and active-run page replies */
 pub const FIND_TYPED: &[FixtureCheck] = &[
     ("block-page-active-run", assert_round_trip::<BlockPage>),
     ("search-results", assert_round_trip::<SearchResults>),

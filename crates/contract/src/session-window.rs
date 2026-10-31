@@ -3,7 +3,6 @@ use std::collections::VecDeque;
 use crate::session_import::{IMPORT_TAIL, IMPORT_TEXT_CAP, ImportedMessage, ImportedRole};
 use crate::session_lines::cap_text;
 
-/* keeps the first user message and the last ones */
 #[derive(Debug, Default)]
 pub struct TailWindow {
     /* the message and its position */
