@@ -31,7 +31,8 @@ export function pickProject<P extends { project_id: string }>(
   more: boolean,
   wanted: string | null,
 ): ProjectPick<P> {
-  const project = wanted === null ? projects[0] : projects.find((each) => each.project_id === wanted);
+  const project =
+    wanted === null ? projects[0] : projects.find((each) => each.project_id === wanted);
 
   if (project !== undefined) {
     return { kind: "found", project };

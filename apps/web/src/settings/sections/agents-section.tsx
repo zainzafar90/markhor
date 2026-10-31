@@ -50,7 +50,7 @@ export function AgentsSection(props: { scope: SettingsScope }): ReactElement {
       <div className="settings-agents" key={session.environment.key}>
         <AgentsBody
           session={session}
-          chatId={props.scope.chatId}
+          chatId={props.scope.chat?.envKey === session.environment.key ? props.scope.chat.id : null}
           onShowTerminal={props.scope.showTerminal}
         />
       </div>
