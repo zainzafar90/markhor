@@ -9,7 +9,6 @@ import type { OnboardingScan } from "./use-onboarding-scan.ts";
 
 export type PageProps = {
   step: Step;
-  steps: readonly Step[];
   kind: FlowKind;
   canNotify: boolean;
   infos: readonly MachineInfo[];

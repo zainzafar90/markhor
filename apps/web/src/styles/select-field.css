@@ -25,11 +25,6 @@
   border-color: var(--tone-red);
 }
 
-.select-field:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .select-field svg {
   flex: none;
   color: var(--text-muted);

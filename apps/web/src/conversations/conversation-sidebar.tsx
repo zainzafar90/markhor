@@ -5,7 +5,8 @@ import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
-import { PlusIcon, SearchIcon, SidebarRail } from "./sidebar-rail.tsx";
+import { SearchIcon } from "../art/icon.tsx";
+import { PlusIcon, SidebarRail } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
 
 export type SidebarProps = {

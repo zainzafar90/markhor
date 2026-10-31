@@ -1,48 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { MenuItem } from "../../ui/menu.tsx";
-import {
-  effortChoices,
-  effortLevel,
-  effortOnTrigger,
-  effortSegments,
-  stopAt,
-} from "./model-picker-effort.ts";
+import { effortLevel, effortLevels, effortOnTrigger, stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { pickerNotes } from "./model-picker-notes.ts";
 
-function level(value: string): MenuItem {
-  return { id: `effort:${value}`, label: value, run: () => undefined };
-}
-
-const NOTE: MenuItem = {
-  id: "note",
-  label: "Loading levels…",
-  disabled: true,
-  run: () => undefined,
-};
-
-test("effort levels become segments with short names", () => {
-  const segments = effortSegments([level("default"), level("high"), level("xhigh")]);
-
-  assert.deepEqual(segments, [
-    { value: "default", label: "Default" },
-    { value: "high", label: "High" },
-    { value: "xhigh", label: "XHigh" },
+test("listed levels follow Default", () => {
+  assert.deepEqual(effortLevels({ kind: "listed", efforts: ["high", "xhigh"] }, "default"), [
+    "default",
+    "high",
+    "xhigh",
   ]);
 });
 
-test("a model with no levels, or levels still loading, has no segments", () => {
-  assert.equal(effortSegments([level("default"), NOTE]), null);
-  assert.equal(effortSegments([level("default")]), null);
+test("a model with no levels, or levels still loading, has none", () => {
+  assert.equal(effortLevels({ kind: "none" }, "default"), null);
+  assert.equal(effortLevels({ kind: "loading" }, "default"), null);
+});
+
+test("an unlisted model still shows a saved level, so it can be reset", () => {
+  assert.deepEqual(effortLevels({ kind: "none" }, "high"), ["default", "high"]);
 });
 
 test("the trigger names a set level and stays quiet for default", () => {
   assert.equal(effortOnTrigger("xhigh"), "Extra High");
   assert.equal(effortOnTrigger("default"), null);
-  assert.equal(effortChoices([level("default"), NOTE], "default"), null);
-  assert.equal(effortChoices([level("default"), NOTE], "high")?.length, 2);
   assert.equal(effortName("medium"), "Medium");
 });
 

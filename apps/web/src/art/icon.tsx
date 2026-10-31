@@ -177,3 +177,12 @@ export function MachineIcon(props: { size?: number }): ReactElement {
     </Icon>
   );
 }
+
+export function SearchIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </Icon>
+  );
+}

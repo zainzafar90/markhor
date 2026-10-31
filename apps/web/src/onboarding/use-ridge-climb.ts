@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
+import { prefersReducedMotion } from "../ui/use-reduced-motion.ts";
 import { RIDGE_SUMMIT_X } from "./onboarding-ridge-crest.ts";
 import { easeInOut, RIDGE_HEIGHT, RIDGE_WIDTH, ridgeY } from "./onboarding-ridge-model.ts";
 
@@ -33,7 +34,7 @@ export function useRidgeClimb(root: RefObject<HTMLElement | null>, target: numbe
       element.style.setProperty("--light-x", `${lightAt(x)}%`);
     };
 
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       paint(target);
       return;
     }

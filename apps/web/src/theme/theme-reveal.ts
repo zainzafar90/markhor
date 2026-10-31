@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../ui/use-reduced-motion.ts";
+
 export type RevealPoint = { x: number; y: number };
 
 const REVEAL_MS = 620;
@@ -49,10 +51,7 @@ function grow(point: RevealPoint): void {
 export function revealTheme(change: () => void, at: RevealPoint | null = null): void {
   const root = document.documentElement;
 
-  if (
-    typeof document.startViewTransition !== "function" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
     change();
     return;
   }

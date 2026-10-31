@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactElement, RefObject } from "react";
 
-import { SearchGlyph } from "./model-picker-icons.tsx";
+import { SearchIcon } from "../../art/icon.tsx";
 
 /* combobox over the listbox: focus stays here */
 export function ModelPickerSearchField({
@@ -20,7 +20,7 @@ export function ModelPickerSearchField({
 }): ReactElement {
   return (
     <div className="model-pop-search">
-      <SearchGlyph />
+      <SearchIcon size={14} />
       <input
         ref={inputRef}
         type="text"

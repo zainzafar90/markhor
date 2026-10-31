@@ -5,13 +5,7 @@ export type Stage = { width: number; height: number; knobX: number; colour: Rgb 
 const FALLBACK: Rgb = [92, 224, 192];
 const EMBER: Rgb = [255, 170, 70];
 
-export function measureStage(canvas: HTMLCanvasElement): Stage | null {
-  const box = canvas.getBoundingClientRect();
-
-  if (box.width === 0 || box.height === 0) {
-    return null;
-  }
-
+function fitCanvas(canvas: HTMLCanvasElement, box: DOMRect): void {
   const scale = window.devicePixelRatio || 1;
   const pixelWidth = Math.round(box.width * scale);
 
@@ -19,16 +13,30 @@ export function measureStage(canvas: HTMLCanvasElement): Stage | null {
     canvas.width = pixelWidth;
     canvas.height = Math.round(box.height * scale);
   }
+}
 
-  const knob = canvas.parentElement
-    ?.querySelector(".model-pop-slider-thumb")
-    ?.getBoundingClientRect();
+/* the colour holds for a burn; the thumb moves */
+export function stageReader(canvas: HTMLCanvasElement): () => Stage | null {
+  const colour = parseRgb(getComputedStyle(canvas).color) ?? FALLBACK;
+  const thumb = canvas.parentElement?.querySelector(".model-pop-slider-thumb");
 
-  return {
-    width: box.width,
-    height: box.height,
-    knobX: knob ? knob.left + knob.width / 2 - box.left : 0,
-    colour: parseRgb(getComputedStyle(canvas).color) ?? FALLBACK,
+  return () => {
+    const box = canvas.getBoundingClientRect();
+
+    if (box.width === 0 || box.height === 0) {
+      return null;
+    }
+
+    fitCanvas(canvas, box);
+
+    const knob = thumb?.getBoundingClientRect();
+
+    return {
+      width: box.width,
+      height: box.height,
+      knobX: knob ? knob.left + knob.width / 2 - box.left : 0,
+      colour,
+    };
   };
 }
 

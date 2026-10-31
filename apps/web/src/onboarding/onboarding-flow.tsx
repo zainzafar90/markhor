@@ -103,7 +103,6 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
       <OnboardingRidge steps={steps} step={step} />
       <OnboardingPage
         step={step}
-        steps={steps}
         kind={kind}
         canNotify={canShowNotifications()}
         infos={infos}

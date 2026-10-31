@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
-import { useEffortItems } from "../controls/use-effort-items.ts";
+import { effortChoices } from "../controls/effort-choices.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
 import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
@@ -11,7 +11,7 @@ import { HarnessMark } from "../harness/harness-mark.tsx";
 import { chipLabel, modelChoices } from "./model-choices.ts";
 import { modelMenuItems } from "./model-menu-items.ts";
 import { EffortGauge } from "./model-effort-gauge.tsx";
-import { effortChoices, effortLevel, effortOnTrigger } from "./picker/model-picker-effort.ts";
+import { effortLevel, effortLevels, effortOnTrigger } from "./picker/model-picker-effort.ts";
 import type { FootAction } from "./picker/model-picker-foot.tsx";
 import { pickerNotes } from "./picker/model-picker-notes.ts";
 import { rowsFromItems } from "./picker/model-picker-sections.ts";
@@ -56,10 +56,9 @@ export function ModelPicker(props: {
   const { list, refresh } = useModelList(harness, wanted);
   const choices = modelChoices(list, chat.shown);
   const label = chipLabel(list, choices, chat.shown);
-  const favourites = useModelFavourites(wanted);
+  const favourites = useModelFavourites(railWanted);
   const compare = useFanOutContext();
-  const effortItems = useEffortItems(harness, chat.shown, props.effort, wanted);
-  const levels = effortChoices(effortItems, props.effort.shown);
+  const levels = effortLevels(effortChoices(list, harness, chat.shown), props.effort.shown);
   const effortText = effortOnTrigger(props.effort.shown);
   const saving = chat.change.kind === "saving" || props.effort.change.kind === "saving";
 
@@ -131,7 +130,6 @@ export function ModelPicker(props: {
       {open && (
         <Suspense fallback={null}>
           <ModelPickerPopover
-            label={`${HARNESS_LABEL[harness]} model`}
             anchor={trigger}
             agent={HARNESS_LABEL[harness]}
             rows={rowsFromItems(items)}

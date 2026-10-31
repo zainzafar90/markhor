@@ -7,11 +7,10 @@ import {
   type RefObject,
 } from "react";
 
-import type { SegmentOption } from "../../ui/segmented.tsx";
 import { useFollowAnchor } from "../../ui/menu-follow-anchor.ts";
 import { useLatest } from "../../ui/use-latest.ts";
 import { useMenuExit } from "../../ui/use-menu-exit.ts";
-import { ModelPickerEffort } from "./model-picker-effort-meter.tsx";
+import { ModelPickerEffort, type PickerEffort } from "./model-picker-effort-meter.tsx";
 import { ModelPickerFoot, type FootAction } from "./model-picker-foot.tsx";
 import { ModelPickerList } from "./model-picker-list.tsx";
 import { ModelPickerRail } from "./model-picker-rail.tsx";
@@ -33,15 +32,8 @@ import "../../styles/model-picker-rail.css";
 
 const NO_ROWS: readonly PickerRow[] = [];
 
-export type PickerEffort = {
-  options: readonly SegmentOption<string>[];
-  value: string;
-  onChange(value: string): void;
-};
-
 /* combobox over a listbox: focus never leaves the search field */
 export function ModelPickerPopover(props: {
-  label: string;
   anchor: RefObject<HTMLElement | null>;
   agent: string;
   rows: readonly PickerRow[];
@@ -128,7 +120,7 @@ export function ModelPickerPopover(props: {
       className="model-pop"
       data-rail={agents.groups.length > 1 || undefined}
       role="dialog"
-      aria-label={props.label}
+      aria-label={`${props.agent} model`}
       popover="manual"
       onKeyDown={onRootKey}
       onMouseDown={(event) => {

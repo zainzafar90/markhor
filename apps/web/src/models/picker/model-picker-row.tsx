@@ -1,7 +1,8 @@
 import { memo, type ReactElement } from "react";
 
 import "../../styles/model-picker-rows.css";
-import { CheckGlyph, StarGlyph } from "./model-picker-icons.tsx";
+import { CheckIcon } from "../../art/icon.tsx";
+import { StarGlyph } from "./model-picker-icons.tsx";
 import { pickerEntryDisabled, type PickerEntry, type PickerRow } from "./model-picker-sections.ts";
 
 function StarButton(props: { star: NonNullable<PickerRow["star"]> }): ReactElement {
@@ -43,7 +44,7 @@ function RowBody(props: { row: PickerRow }): ReactElement {
       {row.hint !== null && <span className="model-pop-hint">{row.hint}</span>}
       {row.star !== null && <StarButton star={row.star} />}
       <span className="model-pop-check" aria-hidden="true">
-        {row.current && <CheckGlyph />}
+        {row.current && <CheckIcon size={14} />}
       </span>
     </>
   );

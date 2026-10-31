@@ -4,7 +4,8 @@ import type { AppSession } from "../app/app-session.ts";
 import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { harnessSelectChoice } from "../harness/harness-select-choice.tsx";
-import { SelectField, type SelectChoice } from "../ui/select-field.tsx";
+import type { SelectChoice } from "../ui/select-choices.ts";
+import { SelectField } from "../ui/select-field.tsx";
 
 function asHarness(value: string): Harness | null {
   return HARNESSES.find((harness) => harness === value) ?? null;

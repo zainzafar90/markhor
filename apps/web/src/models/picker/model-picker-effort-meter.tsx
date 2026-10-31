@@ -8,26 +8,24 @@ import {
 } from "react";
 
 import { isRovingKey, rovingIndex } from "../../ui/roving-keys.ts";
-import type { SegmentOption } from "../../ui/segmented.tsx";
 import { MAX_EFFORT, stopAt } from "./model-picker-effort.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 import { useEffortHeat } from "./use-effort-heat.ts";
 
 /* a drag previews; the level saves on release */
-export function ModelPickerEffort(props: {
-  options: readonly SegmentOption<string>[];
+export type PickerEffort = {
+  options: readonly string[];
   value: string;
   onChange(value: string): void;
-}): ReactElement {
+};
+
+export function ModelPickerEffort(props: PickerEffort): ReactElement {
   const { options } = props;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [drag, setDrag] = useState<number | null>(null);
-  const saved = Math.max(
-    0,
-    options.findIndex((option) => option.value === props.value),
-  );
+  const saved = Math.max(0, options.indexOf(props.value));
   const current = drag ?? saved;
-  const shown = options[current]?.value ?? props.value;
+  const shown = options[current] ?? props.value;
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffortHeat(canvas, shown);
@@ -35,8 +33,8 @@ export function ModelPickerEffort(props: {
   function pick(index: number): void {
     const option = options[index];
 
-    if (option && !option.disabled && index !== saved) {
-      props.onChange(option.value);
+    if (option !== undefined && index !== saved) {
+      props.onChange(option);
     }
   }
 
@@ -67,7 +65,7 @@ export function ModelPickerEffort(props: {
     const next = rovingIndex(
       event.key,
       saved,
-      options.map((option) => option.disabled === true),
+      options.map(() => false),
     );
 
     pick(next);
@@ -103,7 +101,7 @@ export function ModelPickerEffort(props: {
         <canvas ref={canvas} className="model-pop-slider-heat" aria-hidden="true" />
         {options.map((option, index) => (
           <button
-            key={option.value}
+            key={option}
             ref={(node) => {
               buttons.current[index] = node;
             }}
@@ -111,9 +109,8 @@ export function ModelPickerEffort(props: {
             role="radio"
             className="model-pop-stop"
             aria-checked={index === saved}
-            aria-label={effortName(option.value)}
+            aria-label={effortName(option)}
             tabIndex={index === saved ? 0 : -1}
-            disabled={option.disabled}
             data-lit={index <= current || undefined}
             /* detail 0: Space or assistive tech, not a pointer */
             onClick={(event) => {

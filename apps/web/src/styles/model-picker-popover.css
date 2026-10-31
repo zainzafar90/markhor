@@ -59,10 +59,6 @@
   outline: none;
 }
 
-.model-pop-input:focus-visible {
-  outline: none;
-}
-
 .model-pop-input::placeholder {
   color: var(--text-faint);
 }

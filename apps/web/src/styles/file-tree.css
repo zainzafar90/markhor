@@ -40,6 +40,12 @@
 
 .file-tree-filter {
   width: 100%;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: var(--text-sm);
 }
 
 .file-tree-note {

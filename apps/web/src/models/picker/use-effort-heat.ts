@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 import { prefersReducedMotion } from "../../ui/use-reduced-motion.ts";
-import { clearHeat, drawHeat, measureStage } from "./model-picker-effort-canvas.ts";
+import { clearHeat, drawHeat, stageReader } from "./model-picker-effort-canvas.ts";
 import {
   EFFORT_TRAVEL_MS,
   heatFor,
@@ -20,12 +20,13 @@ function runHeat(
   target: RefObject<HeatTarget>,
   onStop: () => void,
 ): () => void {
+  const readStage = stageReader(canvas);
   let particles: Particle[] = [];
   let last = 0;
   let frame = 0;
 
   const tick = (now: number): void => {
-    const stage = now - last < FRAME_MS ? undefined : measureStage(canvas);
+    const stage = now - last < FRAME_MS ? undefined : readStage();
 
     frame = requestAnimationFrame(tick);
 

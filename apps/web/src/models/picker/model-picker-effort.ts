@@ -1,23 +1,12 @@
 import { DEFAULT_EFFORT } from "../../contract/agent-controls-contract.ts";
-import type { MenuItem } from "../../ui/menu.tsx";
-import type { SegmentOption } from "../../ui/segmented.tsx";
+import { effortOptions, type EffortChoices } from "../../controls/effort-choices.ts";
 import { effortName } from "./model-picker-effort-names.ts";
 
-const EFFORT_PREFIX = "effort:";
+/* null: only Default, or nothing has loaded */
+export function effortLevels(choices: EffortChoices, current: string): string[] | null {
+  const options = effortOptions(choices, current);
 
-/* null: this model has no effort levels, or they have not loaded */
-export function effortSegments(items: readonly MenuItem[]): SegmentOption<string>[] | null {
-  const levels = items.filter((item) => item.id.startsWith(EFFORT_PREFIX));
-
-  if (levels.length === items.length && levels.length > 1) {
-    return levels.map((item) => {
-      const value = item.id.slice(EFFORT_PREFIX.length);
-
-      return { value, label: effortName(value, true) };
-    });
-  }
-
-  return null;
+  return options.length > 1 ? options : null;
 }
 
 /* the trigger names a level whenever one is saved */
@@ -45,21 +34,4 @@ export function effortLevel(effort: string): number {
   const rank = RANKS.indexOf(effort);
 
   return rank < 0 ? 3 : Math.max(1, rank);
-}
-
-/* an unlisted model still shows a saved level, so it can be reset */
-export function effortChoices(
-  items: readonly MenuItem[],
-  current: string,
-): SegmentOption<string>[] | null {
-  const levels = effortSegments(items);
-
-  if (levels !== null || current === DEFAULT_EFFORT) {
-    return levels;
-  }
-
-  return [
-    { value: DEFAULT_EFFORT, label: effortName(DEFAULT_EFFORT, true) },
-    { value: current, label: effortName(current, true) },
-  ];
 }

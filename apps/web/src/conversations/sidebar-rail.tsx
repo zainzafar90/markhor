@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { ArchiveIcon, Icon } from "../art/icon.tsx";
+import { ArchiveIcon, Icon, SearchIcon } from "../art/icon.tsx";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
@@ -17,15 +17,6 @@ export function ChatIcon(): ReactElement {
   return (
     <Icon>
       <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
-    </Icon>
-  );
-}
-
-export function SearchIcon(): ReactElement {
-  return (
-    <Icon>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
     </Icon>
   );
 }

@@ -97,16 +97,6 @@ export function ProjectPage(props: { projects: readonly OnboardingProjectItem[] 
   );
 }
 
-function ReadyMarks(props: { scan: OnboardingScan }): ReactElement {
-  return (
-    <>
-      {readyHarnesses(props.scan.machines).map((harness) => (
-        <HarnessMark key={harness} harness={harness} label="" size={15} />
-      ))}
-    </>
-  );
-}
-
 export function DonePage(props: {
   kind: FlowKind;
   canNotify: boolean;
@@ -124,7 +114,9 @@ export function DonePage(props: {
       <ul className="setup-rows">
         {props.kind === "desktop" && (
           <SetupRow label="Agents">
-            <ReadyMarks scan={props.scan} />
+            {readyHarnesses(props.scan.machines).map((harness) => (
+              <HarnessMark key={harness} harness={harness} label="" size={15} />
+            ))}
             {agentsSummary(props.scan.machines).value}
           </SetupRow>
         )}

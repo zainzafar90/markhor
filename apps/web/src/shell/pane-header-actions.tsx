@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { FolderSearchIcon, ShareIcon } from "../art/icon.tsx";
-import { SearchIcon } from "../conversations/sidebar-rail.tsx";
+import { FolderSearchIcon, SearchIcon, ShareIcon } from "../art/icon.tsx";
 import { FIND_BUTTON_ID } from "../find/find-button.ts";
 import { SHARE_BUTTON_ID } from "../share/share-open.ts";
 import { withHint } from "../shortcuts/shortcut-hint.ts";

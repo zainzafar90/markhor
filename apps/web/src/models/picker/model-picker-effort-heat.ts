@@ -1,3 +1,5 @@
+import { SLIDER_INSET } from "./model-picker-effort.ts";
+
 export type Rgb = readonly [number, number, number];
 
 export type ParticleKind = "flame" | "streak";
@@ -27,7 +29,6 @@ export type HeatInput = {
 
 const LEVEL_INTENSITY: Record<string, number> = { medium: 0.08, high: 0.33, xhigh: 0.6, max: 1 };
 
-export const KNOB_RADIUS = 19;
 export const EFFORT_TRAVEL_MS = 200;
 
 const DUST_BELOW = 0.15;
@@ -65,7 +66,7 @@ export function surgeAt(nowMs: number, boostStartMs: number): number {
 }
 
 export function fillEndAt(knobX: number): number {
-  return knobX + KNOB_RADIUS;
+  return knobX + SLIDER_INSET;
 }
 
 /* a low flame runs pale; max keeps the full colour */
@@ -105,7 +106,7 @@ function flame(input: HeatInput, surge: number): Particle {
 
   return {
     kind: "flame",
-    x: knobX - (trace ? KNOB_RADIUS : 4),
+    x: knobX - (trace ? SLIDER_INSET : 4),
     y: height / 2 + (random() - 0.5) * (trace ? 14 : 12 * intensity),
     vx: -(6 + random() * 7) * surge * intensity,
     vy: (random() - 0.5) * 0.8 * intensity,
