@@ -17,7 +17,7 @@ function same(a: PrLineComment, b: PrLineComment): boolean {
   );
 }
 
-/* the first comment fixes the head; later ones keep it */
+/* first comment fixes head; later ones keep it */
 export function addLineComment(
   draft: PrDraftBody,
   comment: PrLineComment,

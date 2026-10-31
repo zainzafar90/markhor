@@ -8,7 +8,6 @@ const PROJECT_AT = 3;
 const NUMBER_AT = 4;
 const SECTION_AT = 5;
 
-/* the list rows show only the header and the checks */
 const LIST_PARTS: readonly PrPart[] = ["header", "checks"];
 
 /* only a detail read names its repository */
@@ -22,7 +21,7 @@ function repoOf(data: unknown): string | null {
   return isRecord(header) && typeof header["repo"] === "string" ? header["repo"] : null;
 }
 
-/* the detail read carries the checks; patches and drafts never match */
+/* patches and drafts never match */
 export function prUpdateMatches(
   key: readonly unknown[],
   data: unknown,
@@ -46,7 +45,7 @@ export function prUpdateMatches(
   return repo === null || repo === update.repo;
 }
 
-/* a hidden page marks stale and reads when it is shown again */
+/* hidden pages mark stale; read when shown */
 export function invalidatePrUpdate(
   client: QueryClient,
   envKey: string,

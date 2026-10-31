@@ -2,7 +2,7 @@ import { createContext, use } from "react";
 
 import type { PrDetail } from "../../contract/git/pull-request-detail-contract.ts";
 
-/* what every write form needs; head is the one the user is looking at */
+/* head is the one the user is viewing */
 export type PrScope = {
   projectId: string;
   number: number;
@@ -10,7 +10,7 @@ export type PrScope = {
   detail: PrDetail;
   envLabel: string;
   online: boolean;
-  /* null in the project list: no chat to hand work to */
+  /* null in the project list: no chat */
   conversationId: string | null;
   reload(): void;
 };

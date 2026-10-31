@@ -16,7 +16,6 @@ export type PrCompose = {
 
 type ComposeKind = { kind: "comment"; threadId: null } | { kind: "reply"; threadId: string };
 
-/* one draft and one writer behind a comment box */
 export function usePrCompose(target: ComposeKind): PrCompose {
   const scope = usePrScope();
   const draft = usePrDraft({ projectId: scope.projectId, number: scope.number, ...target });

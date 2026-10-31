@@ -31,7 +31,7 @@ function resolveLabel(thread: PrThread, sending: boolean): string {
   return thread.resolved ? "Unresolve" : "Resolve";
 }
 
-/* reply always; resolve only when the host says this user may */
+/* resolve only when the host allows */
 export function PrThreadActions(props: { thread: PrThread }): ReactElement {
   const { thread } = props;
   const scope = usePrScope();

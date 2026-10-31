@@ -61,7 +61,7 @@ function offerConflicts(detail: PrDetail): HandoffOffer[] {
     : [];
 }
 
-/* only what applies; a failed or unknown read offers nothing */
+/* failed or unknown read offers nothing */
 export function handoffOffers(detail: PrDetail): HandoffOffer[] {
   const { state } = detail.header;
 

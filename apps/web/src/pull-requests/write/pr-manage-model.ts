@@ -25,7 +25,7 @@ export type EditChanges = { title: string | null; body: string | null };
 
 export type EditFields = { title: string; body: string; body_cut: boolean };
 
-/* null leaves a field as it is on the host; compared to what the form opened with */
+/* null keeps host field; compared with opened values */
 export function editChanges(opened: EditFields, title: string, body: string): EditChanges {
   return {
     title: title === opened.title ? null : title,
@@ -33,7 +33,7 @@ export function editChanges(opened: EditFields, title: string, body: string): Ed
   };
 }
 
-/* refuse to overwrite a field another device changed after the form opened */
+/* refuse overwriting fields changed after form opened */
 export function editConflict(
   opened: EditFields,
   latest: EditFields,
@@ -64,7 +64,6 @@ export type MergeFacts = {
   state: PrState;
   online: boolean;
   envLabel: string;
-  /* the number of the PR the chat's branch has */
   chatPrNumber: number | null;
   number: number;
 };
@@ -86,7 +85,7 @@ export function mergeBlock(facts: MergeFacts): string | null {
   return facts.state === "open" ? null : "Only an open pull request can be merged.";
 }
 
-/* the user must look at the PR again before merging */
+/* user must re-read the PR before merging */
 export function staleMergeCode(code: ErrorCode | null): boolean {
   return code === "pr_head_moved" || code === "pr_not_found";
 }

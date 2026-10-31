@@ -7,7 +7,7 @@ function numberOn(line: PatchLine, side: PrSide): number | null {
   return side === "left" ? line.oldNo : line.newNo;
 }
 
-/* GitHub numbers context lines on the right; a range follows its last line */
+/* GitHub numbers context lines on the right */
 export function reviewAnchor(
   lines: readonly PatchLine[],
   a: number,

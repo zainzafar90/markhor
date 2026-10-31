@@ -12,7 +12,7 @@ import {
   type PrWriteRequest,
 } from "../../contract/git/pull-request-write-contract.ts";
 
-/* a review is one host call with a 30 s step */
+/* review: one host call, 30 s step */
 const WRITE_MS = 40_000;
 const DRAFT_MS = 15_000;
 

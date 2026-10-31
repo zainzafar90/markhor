@@ -4,14 +4,13 @@ import type {
   PrDraftKind,
 } from "../../contract/git/pull-request-draft-contract.ts";
 
-/* a draft is saved at most once per this long while typing */
 export const DRAFT_SAVE_MS = 2_000;
 
 export function emptyDraft(kind: PrDraftKind, threadId: string | null): PrDraftBody {
   return { kind, thread_id: threadId, text: "", verdict: null, head: null, line_comments: [] };
 }
 
-/* nothing to keep: the server row is dropped instead of saved */
+/* empty drafts are dropped, not saved */
 export function isEmptyDraft(draft: PrDraftBody): boolean {
   return draft.text.trim() === "" && draft.line_comments.length === 0 && draft.verdict === null;
 }
@@ -40,7 +39,7 @@ export function findRevision(
   return found?.revision ?? null;
 }
 
-/* one timer per draft; a new edit moves it, flush runs it now */
+/* one timer per draft; edits move it */
 export function createSaveTimer(
   save: () => void,
   ms: number,
@@ -72,12 +71,12 @@ export function createSaveTimer(
   };
 }
 
-/* edits made after the send began are not the sent revision: they stay */
+/* edits after send began stay unsent */
 export function editsAfterSend(editsNow: number, editsAtSend: number): boolean {
   return editsNow !== editsAtSend;
 }
 
-/* a draft being edited names the revision it was built on, not what a refresh brought */
+/* editing drafts name their base revision, not refresh */
 export function displayedRevision(
   editing: boolean,
   builtOn: number | null,

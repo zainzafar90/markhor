@@ -15,7 +15,6 @@ export function verdictOf(draft: PrDraftBody): PrVerdict {
   return draft.verdict ?? "comment";
 }
 
-/* an approval needs nothing; the others need something to say */
 export function gateReason(verdict: PrVerdict, summary: string, comments: number): string | null {
   if (verdict === "approve" || summary.trim() !== "" || comments > 0) {
     return null;
@@ -30,7 +29,7 @@ export function placeOf(comment: PrLineComment): string {
     : `${comment.path}:${comment.start_line}-${comment.line}`;
 }
 
-/* null: the review still matches the head it was read against */
+/* null: review still matches its read head */
 export function movedComments(draft: PrDraftBody, shownHead: string): string[] | null {
   if (draft.line_comments.length === 0 || draft.head === null || draft.head === shownHead) {
     return null;

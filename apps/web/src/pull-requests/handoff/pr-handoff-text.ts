@@ -1,4 +1,4 @@
-/* code points, so the formatter cannot inline invisible characters */
+/* code points: formatter must not inline invisibles */
 const HIDDEN: readonly (readonly [number, number])[] = [
   [0x00, 0x08],
   [0x0b, 0x1f],
@@ -32,7 +32,7 @@ export function oneLine(text: string): string {
   return sanitize(text).replaceAll("\n", " ").trim();
 }
 
-/* prefix every line with >: never reads as ours */
+/* quote prefix: quoted text never reads as ours */
 export function quoteLines(text: string): string {
   return sanitize(text)
     .split("\n")
@@ -54,7 +54,7 @@ function longestRun(text: string): number {
   return Math.max(0, ...Array.from(text.matchAll(/`+/g), (run) => run[0].length));
 }
 
-/* the fence is longer than any backtick run inside */
+/* fence outlasts any backtick run inside */
 export function inlineCode(value: string): string {
   const clean = oneLine(value);
 
@@ -76,7 +76,7 @@ function hostOf(url: string): string | null {
   }
 }
 
-/* hidden characters go first, or they can split a scheme */
+/* strip hidden characters first; they split schemes */
 export function keepOwnLinks(text: string, prUrl: string): string {
   const own = hostOf(prUrl);
 
@@ -89,7 +89,7 @@ export function keepOwnLinks(text: string, prUrl: string): string {
   });
 }
 
-/* a link from the PR's own host, or nothing */
+/* PR's own host link, or nothing */
 export function ownLink(url: string | null, prUrl: string): string | null {
   if (url === null) {
     return null;

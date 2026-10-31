@@ -19,7 +19,7 @@ export type PrCommentBoxProps = {
   slot: string;
   text: string;
   postLabel: string;
-  /* sending: the box is locked until the host answers */
+  /* sending locks the box until host answers */
   sending: boolean;
   offline: boolean;
   failure: WriteFailure | null;

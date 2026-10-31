@@ -31,7 +31,7 @@ export function createHold(
   };
 }
 
-/* one finger at a time, so one timer serves every row */
+/* one finger at a time; one shared timer */
 let current: ReturnType<typeof createHold> | null = null;
 
 export function createLineDrag(): {

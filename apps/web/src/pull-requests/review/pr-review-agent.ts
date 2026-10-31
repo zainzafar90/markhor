@@ -2,7 +2,7 @@ import type { PatchLine } from "../../git/diff-patch.ts";
 import { capQuote, type ReplyComment } from "../../reply-comments/reply-comment-format.ts";
 import { rangeComment } from "../../reply-comments/reply-comment-range.ts";
 
-/* the tray item for "Add to agent"; it never goes to GitHub */
+/* never goes to GitHub */
 export function agentComment(input: {
   id: string;
   lines: readonly PatchLine[];

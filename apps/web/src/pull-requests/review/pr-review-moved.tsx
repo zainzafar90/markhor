@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-/* the lines may have moved since the comments were written */
 export function PrReviewMoved(props: {
   places: readonly string[];
   sending: boolean;

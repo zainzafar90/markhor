@@ -4,7 +4,7 @@ import type { PrWrite } from "../../contract/git/pull-request-write-contract.ts"
 import { PrCommentBox } from "./pr-comment-box.tsx";
 import { usePrCompose } from "../write/pr-compose-state.ts";
 
-/* mounted only while open; the draft belongs to this thread */
+/* mounted only while open; draft is per thread */
 export function PrThreadReply(props: { threadId: string; onClose(): void }): ReactElement {
   const { scope, draft, writer, box } = usePrCompose({ kind: "reply", threadId: props.threadId });
 

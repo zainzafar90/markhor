@@ -13,12 +13,12 @@ export type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "don
 
 export type PrWriter = {
   state: PrWriteState;
-  /* true only when the host took it; a failure never retries by itself */
+  /* true when host took it; never retries itself */
   send(write: PrWrite, head: string, draftRevision?: number | null): Promise<boolean>;
   reset(): void;
 };
 
-/* one write at a time per form; the lock holds until the reply */
+/* one write per form; lock holds until reply */
 export function usePrWriter(): PrWriter {
   const { projectId, number, envLabel, online } = usePrScope();
   const session = useAppSession();

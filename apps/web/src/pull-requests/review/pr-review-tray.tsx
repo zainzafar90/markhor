@@ -12,7 +12,6 @@ function countText(count: number): string {
   return `Review · ${count} ${count === 1 ? "comment" : "comments"}`;
 }
 
-/* a bar while there is nothing; a bottom sheet on a phone once there is */
 export function PrReviewTray(): ReactElement {
   const review = usePrReview();
   const [open, setOpen] = useState(false);

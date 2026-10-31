@@ -7,7 +7,7 @@ export function wrapBlock(kind: HandoffKind, body: string): string {
   return `${start(kind)}\n${body}\n${end(kind)}`;
 }
 
-/* only whole lines count, so a quoted marker never matches */
+/* only whole lines match; quoted markers never do */
 function findBlock(lines: readonly string[], kind: HandoffKind): [number, number] | null {
   const from = lines.indexOf(start(kind));
 
@@ -20,7 +20,6 @@ function findBlock(lines: readonly string[], kind: HandoffKind): [number, number
   return to < 0 ? null : [from, to];
 }
 
-/* replaces this kind's earlier block, else goes below the user's text */
 export function applyBlock(text: string, kind: HandoffKind, block: string): string {
   const lines = text.split("\n");
   const found = findBlock(lines, kind);

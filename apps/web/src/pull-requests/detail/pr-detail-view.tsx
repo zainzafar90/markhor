@@ -35,7 +35,7 @@ export type PrDetailViewProps = {
   head: string | null;
   envLabel: string;
   online: boolean;
-  /* the chat that hands work to an agent; null in the project list */
+  /* null in the project list: no chat */
   conversationId?: string | null;
   onRebound?: () => void;
 };

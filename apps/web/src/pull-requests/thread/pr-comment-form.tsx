@@ -9,7 +9,7 @@ function leaveBox(): void {
   }
 }
 
-/* the draft stays on the server until the comment is posted */
+/* draft stays on server until posted */
 export function PrCommentForm(): ReactElement {
   const { scope, draft, writer, box } = usePrCompose({ kind: "comment", threadId: null });
 

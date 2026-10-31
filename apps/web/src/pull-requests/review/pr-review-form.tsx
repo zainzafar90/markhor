@@ -16,7 +16,7 @@ import { usePrWriter } from "../write/pr-write-state.ts";
 
 const VERDICTS: readonly PrVerdict[] = ["comment", "approve", "request_changes"];
 
-/* submitting locks the form; a failure keeps the draft and never retries */
+/* failure keeps the draft; never retries */
 export function PrReviewForm(props: { onDone(): void }): ReactElement {
   const scope = usePrScope();
   const review = usePrReview();

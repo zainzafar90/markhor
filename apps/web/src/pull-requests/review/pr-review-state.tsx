@@ -10,7 +10,7 @@ import { reviewEditBlock, REVIEW_BUSY } from "./pr-review-edit.ts";
 import { isMarked } from "./pr-review-mark.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
 
-/* one review draft per pull request, shared by the Files tab and the tray */
+/* one draft per PR, shared with the tray */
 export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
   const scope = usePrScope();
   const state = usePrDraft({

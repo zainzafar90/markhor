@@ -3,7 +3,7 @@ import { applyBlock, type HandoffKind } from "./pr-handoff-block.ts";
 
 export type StageResult = { kind: "staged" } | { kind: "failed"; message: string };
 
-/* writes the composer text only; sending stays the user's act */
+/* writes composer text only; never sends */
 export function stageHandoff(
   conversationId: string,
   kind: HandoffKind,

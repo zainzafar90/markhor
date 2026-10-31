@@ -13,7 +13,7 @@ export function headMoved(bound: string | null, live: string): boolean {
   return bound !== null && bound !== live;
 }
 
-/* any section may be the first to see a push */
+/* any section may see a push first */
 export function seenHeadMoved(bound: string | null, seen: readonly (string | null)[]): boolean {
   return seen.some((head) => head !== null && headMoved(bound, head));
 }

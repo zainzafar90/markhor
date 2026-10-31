@@ -8,7 +8,7 @@ export const UNKNOWN_OUTCOME = "Couldn't confirm it was posted. Check the PR bef
 
 export type WriteFailure = { kind: "failed"; message: string; unknown: boolean };
 
-/* a timeout or lost reply is an unknown outcome; the draft stays */
+/* timeout or lost reply is unknown; draft stays */
 export function writeFailure(failure: Failure, context: CopyContext): WriteFailure {
   if (failure.kind === "unknown") {
     return { kind: "failed", message: UNKNOWN_OUTCOME, unknown: true };

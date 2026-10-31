@@ -6,7 +6,7 @@ function failedLoad(data: unknown): boolean {
   return typeof data === "object" && data !== null && "kind" in data && data.kind === "failed";
 }
 
-/* a failed patch is cached as data for good, so Reload asks again */
+/* failed patches cache as data; Reload re-asks */
 export function retryFailedPatches(
   client: QueryClient,
   envKey: string,

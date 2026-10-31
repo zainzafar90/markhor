@@ -36,7 +36,7 @@ export function left(count: number, what: string): string {
   return `${count} more ${what}${count === 1 ? "" : "s"} not listed.`;
 }
 
-/* whole items while they fit; the rest is counted, never dropped silently */
+/* whole items only; the rest counted, never silent */
 export function fit(items: readonly string[][]): { shown: string[][]; cutToFit: number } {
   const shown: string[][] = [];
   let used = 0;

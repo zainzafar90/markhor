@@ -15,7 +15,6 @@ import { useLatest } from "../../ui/use-latest.ts";
 import { MERGE_ELSEWHERE, mergeBlock, staleMergeCode } from "./pr-manage-model.ts";
 import { usePrScope } from "../pane/pr-scope.ts";
 
-/* the one wave 3 merge path, bound to the shown number and head */
 function MergeBody(props: { conversationId: string }): ReactElement | null {
   const { conversationId } = props;
   const scope = usePrScope();
@@ -33,7 +32,7 @@ function MergeBody(props: { conversationId: string }): ReactElement | null {
   const stale = state.kind === "failed" && staleMergeCode(state.code);
   const merged = state.kind === "done";
 
-  /* a read of the PR is due after a merge or a refusal */
+  /* reread the PR after merge or refusal */
   useEffect(() => {
     if (stale || merged) {
       reload.current();
