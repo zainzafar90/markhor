@@ -17,7 +17,7 @@ pub fn counts_of(result: &Value) -> Option<TokenCounts> {
     })
 }
 
-/* sub-agent spend is not known to be in the run's counts */
+/* sub-agent spend may be missing from counts */
 pub fn usage_of(run: TokenCounts, model: &str) -> Usage {
     Usage {
         scope: UsageScope::SelfOnly,

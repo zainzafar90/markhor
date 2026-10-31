@@ -8,7 +8,7 @@ pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
     refresh: RefreshLock,
-    /* held so the token file lives exactly as long as the process */
+    /* held: token file lives as long as process */
     _config: Option<Box<McpConfigFile>>,
 }
 

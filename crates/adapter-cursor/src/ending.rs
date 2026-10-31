@@ -67,7 +67,6 @@ pub struct TurnFacts {
     pub interrupted: bool,
 }
 
-/* the final frame: success, or the CLI's error text */
 pub fn result_end(is_error: bool, text: &str, interrupted: bool) -> TurnEnd {
     if interrupted {
         return TurnEnd::new(TurnEndStatus::Interrupted, None);
@@ -80,7 +79,7 @@ pub fn result_end(is_error: bool, text: &str, interrupted: bool) -> TurnEnd {
     }
 }
 
-/* no result: it may have acted, so never a plain failure */
+/* no result: may have acted, never plain failure */
 pub fn end_without_result(facts: TurnFacts, timeout: Option<String>) -> TurnEnd {
     if facts.interrupted {
         return TurnEnd::new(TurnEndStatus::Interrupted, None);

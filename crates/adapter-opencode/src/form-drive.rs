@@ -9,7 +9,7 @@ use crate::form_answer::reply_body;
 use crate::session_api::SessionApi;
 
 impl Driver {
-    /* pauses the silence watchdog; an unanswered ask is not the user's */
+    /* pauses the watchdog while an ask is open */
     pub(crate) fn waiting(&self) -> bool {
         self.pending
             .keys()

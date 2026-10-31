@@ -64,7 +64,7 @@ impl FakeCuts {
 }
 
 impl Turn {
-    /* a completed end is preceded by its own turn id; false: nobody listens */
+    /* completed end follows turn id; false: nobody listens */
     pub(crate) async fn report_native_turn(&self, event: &AdapterEvent) -> bool {
         let completed = matches!(
             event,

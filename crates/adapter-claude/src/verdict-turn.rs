@@ -9,7 +9,6 @@ use crate::steer_uuid::steer_uuid;
 use crate::verdict::{CUT_NOTE, Turn, capped, unknown};
 use crate::verdict_unseen::unseen;
 
-/* the native uuids of the steers this run recorded */
 fn sent_steers(turn: &Turn<'_>) -> HashSet<String> {
     let Ok(run) = Uuid::parse_str(turn.uuid) else {
         return HashSet::new();
@@ -21,7 +20,7 @@ fn sent_steers(turn: &Turn<'_>) -> HashSet<String> {
         .collect()
 }
 
-/* the entries after the prompt, with this run's steers inside the turn */
+/* this run's steers belong inside the turn */
 pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
     let sent = sent_steers(turn);
     let mut parts = Vec::new();

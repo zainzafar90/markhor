@@ -56,7 +56,7 @@ fn is_executable(path: &Path) -> bool {
         .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
 }
 
-/* an id goes into argv: letters, digits, dash, underscore */
+/* ids go into argv: letters, digits, dash, underscore */
 pub fn valid_session_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 128
@@ -99,7 +99,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     validate_controls(&request.controls)
 }
 
-/* the prompt rides stdin: argv shows in process listings */
+/* prompt rides stdin; argv shows in process listings */
 pub fn turn_args(request: &TurnRequest) -> Vec<String> {
     let mut args = ["-p", "--output-format", "stream-json"]
         .map(str::to_owned)

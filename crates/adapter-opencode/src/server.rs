@@ -46,7 +46,7 @@ enum Fate {
 }
 
 impl ServerProcess {
-    /* one decision: health is read once, under the slot lock that owns leases */
+    /* health is read once, under the slot lock */
     fn fate(&self, binary: Option<&BinaryStamp>) -> Fate {
         let failed = matches!(&*self.ready.borrow(), Some(Err(_)));
 

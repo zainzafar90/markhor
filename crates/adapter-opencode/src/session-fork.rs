@@ -3,7 +3,7 @@ use serde_json::json;
 use crate::session_api::{SessionApi, SessionInfo, session_info, success_json};
 
 impl SessionApi {
-    /* a new session copies the history before the message; the old one stays */
+    /* copies history before the message; old session stays */
     pub async fn fork(&self, before: Option<&str>) -> Result<SessionInfo, String> {
         let body = match before {
             Some(message) => json!({ "before": message }),

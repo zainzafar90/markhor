@@ -24,7 +24,7 @@ struct Slim {
     sidechain: bool,
 }
 
-/* read-only: the turn's last message, kept by a fork inclusive */
+/* read-only; a fork keeps this message inclusive */
 pub fn resolve_tail(config_root: Option<&Path>, query: &TailQuery) -> Result<String, CutError> {
     let root = config_root
         .ok_or_else(|| CutError::Unreadable("Claude's config folder is not known".to_owned()))?;
@@ -39,7 +39,7 @@ pub fn resolve_tail(config_root: Option<&Path>, query: &TailQuery) -> Result<Str
     find_tail(BufReader::new(file), &query.run_id.to_string(), &later)
 }
 
-/* the turn ends before the first later run's prompt the file holds */
+/* turn ends before the first later run's prompt */
 fn find_tail(
     reader: impl BufRead,
     prompt_uuid: &str,

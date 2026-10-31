@@ -43,7 +43,7 @@ pub fn claim_agent(
     request: &TurnRequest,
 ) -> Result<(Agent, u32), AdapterError> {
     if let Some(mut parked) = parking.take(request.conversation_id) {
-        /* a cut forks a new thread, never the parked one */
+        /* a cut never reuses the parked thread */
         let same_thread = request.resume
             && request.cut.is_none()
             && parked.thread.id == request.native_session_id.0;

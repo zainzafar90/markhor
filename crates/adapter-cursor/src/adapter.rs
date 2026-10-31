@@ -88,7 +88,7 @@ impl Adapter for CursorAdapter {
         })
     }
 
-    /* the CLI's own list; an older CLI keeps the Default-only picker */
+    /* older CLIs keep the Default-only picker */
     fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
         match resolve_binary(self.binary.as_deref(), std::env::var_os("PATH")) {
             Ok(binary) => probe_cursor_models(&binary, cwd),

@@ -70,7 +70,7 @@ async fn a_resumed_turn_keeps_its_chat_and_counts_only_its_own_tokens() {
     assert_eq!(usage_run(&events), Some((182, Some(15360), 13)));
 }
 
-/* the real CLI exits 0 and reuses the unknown id: no signal of loss */
+/* real CLI exits 0, reusing the unknown id */
 #[tokio::test]
 async fn an_unknown_resume_looks_like_any_other_completed_turn() {
     let fake = fake("turn", "live-unknown-resume.jsonl");

@@ -1,7 +1,7 @@
 use markhor_contract::adapter::AdapterError;
 use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 
-/* print mode cannot answer approvals; --mode plan is read-only */
+/* print mode cannot answer approvals */
 pub fn validate_controls(controls: &TurnControls) -> Result<(), AdapterError> {
     let invalid = |reason: &str| Err(AdapterError::InvalidRequest(reason.to_owned()));
 
@@ -16,7 +16,7 @@ pub fn validate_controls(controls: &TurnControls) -> Result<(), AdapterError> {
     Ok(())
 }
 
-/* plan: read-only, so no --force; --trust since --force would imply it */
+/* plan: no --force; --trust instead (--force implies it) */
 pub fn mode_args(plan: PlanMode) -> &'static [&'static str] {
     match plan {
         PlanMode::On => &["--mode", "plan", "--trust"],

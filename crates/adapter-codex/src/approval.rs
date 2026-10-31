@@ -54,7 +54,7 @@ pub fn decision_line(id: &Value, allow: bool) -> String {
     reply_line(id, json!({ "decision": decision }))
 }
 
-/* permissions grant the request or nothing, this turn only */
+/* grant the request or nothing, this turn only */
 pub fn reply_for(id: &Value, tool: &ToolItem, allow: bool) -> String {
     if tool.name != "permissions" {
         return decision_line(id, allow);

@@ -47,7 +47,7 @@ impl SessionApi {
         Ok(messages)
     }
 
-    /* oldest first, paged back until the message `id` is in */
+    /* oldest first, paged back until id appears */
     pub async fn history_back_to(&self, id: &str) -> Result<Vec<Value>, String> {
         let mut query = format!("order=desc&limit={MESSAGE_WINDOW}");
         let mut newest_first = Vec::new();

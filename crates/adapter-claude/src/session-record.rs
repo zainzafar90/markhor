@@ -20,7 +20,7 @@ const NOT_PROMPTS: &[&str] = &[
 const REMINDER_OPEN: &str = "<system-reminder>";
 const REMINDER_CLOSE: &str = "</system-reminder>";
 
-/* one jsonl line; big unknown fields are skipped unread */
+/* big unknown fields are skipped unread */
 #[derive(Debug, Default, Deserialize)]
 pub struct Record {
     #[serde(rename = "type", default)]
@@ -49,7 +49,6 @@ struct Message {
     content: Content,
 }
 
-/* the text of a string or of its text blocks */
 #[derive(Debug, Default)]
 struct Content(Option<String>);
 

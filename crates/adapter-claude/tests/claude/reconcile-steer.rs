@@ -71,7 +71,6 @@ fn history(run_id: RunId, steer: &str, tail: &[String]) -> Vec<String> {
     lines
 }
 
-/* a run, one recorded steer and its native uuid */
 fn sent() -> (RunId, [CommandId; 1], String) {
     let run_id = RunId::new_v7();
     let command = CommandId::new_v7();

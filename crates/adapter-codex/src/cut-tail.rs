@@ -10,7 +10,7 @@ use crate::wire::text_at;
 const MAX_PAGES: usize = 20;
 const PAGE_SIZE: u32 = 100;
 
-/* the stored turn id wins; old runs are found by their client id */
+/* stored turn id wins; else the client id */
 pub fn resolve_tail(binary: &Path, query: &TailQuery) -> Result<String, CutError> {
     if let Some(turn) = &query.kept_ref {
         return Ok(turn.clone());
@@ -75,7 +75,7 @@ fn sent_with_id(turn: &Value, run: &str) -> bool {
         .any(|item| text_at(item, "/type") == "userMessage" && text_at(item, "/clientId") == run)
 }
 
-/* turns arrive newest first; later turns of the thread are skipped */
+/* turns arrive newest first; later turns skipped */
 fn turn_sent_by_run(turns: &[(String, bool)]) -> Option<&str> {
     turns
         .iter()

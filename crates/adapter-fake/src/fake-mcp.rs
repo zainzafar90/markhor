@@ -5,7 +5,7 @@ use std::path::Path;
 
 use markhor_contract::adapter::{AdapterError, TurnRequest};
 
-/* a bench has no agent process to read the token from, so the fake leaves it here */
+/* no agent process in benches; token left here */
 pub const MCP_DIR_ENV: &str = "MARKHOR_FAKE_MCP_DIR";
 
 pub fn leave_attach(request: &TurnRequest) -> Result<(), AdapterError> {

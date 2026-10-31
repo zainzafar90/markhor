@@ -5,7 +5,7 @@ use tokio::process::Command;
 
 use crate::mcp_config::{McpConfigFile, mcp_args};
 
-/* nothing here when the spawn is the default: same argv, same env */
+/* default spawn changes neither argv nor env */
 pub fn apply_spawn(command: &mut Command, spawn: &TurnSpawn, config: Option<&McpConfigFile>) {
     if let Some(origin) = &spawn.origin {
         command.env(ORIGIN_VAR, origin);

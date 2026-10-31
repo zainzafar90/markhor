@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-/* one frame at most; the server blobs the overflow */
+/* one frame at most; server blobs overflow */
 pub const OUTPUT_CAP: usize = crate::acp_inbound::MAX_LINE;
 
 fn text_field<'a>(value: &'a Value, key: &str) -> &'a str {

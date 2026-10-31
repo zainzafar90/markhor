@@ -35,7 +35,7 @@ fn plan_mode_runs_read_only_without_force_and_no_turn_enables_the_sandbox() {
     assert_eq!(args[3..], ["--mode", "plan", "--trust"]);
     assert!(!args.contains(&"--force".to_owned()));
 
-    /* a write-blocking sandbox is unproven, so it is never asked for */
+    /* write-blocking sandbox is unproven; never requested */
     for plan in [&planning, &request(true, Some("auto"), "go")] {
         assert!(!turn_args(plan).iter().any(|arg| arg.contains("sandbox")));
     }

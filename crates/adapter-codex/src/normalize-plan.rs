@@ -3,10 +3,10 @@ use serde_json::{Value, json};
 
 use crate::wire::text_at;
 
-/* the model's own tool; Codex reports it as an event */
+/* Codex reports the model's tool as an event */
 pub const PLAN_TOOL: &str = "update_plan";
 
-/* the whole plan each time, as a finished tool call */
+/* whole plan each time, as a finished call */
 pub fn plan_events(params: &Value, index: u32) -> Vec<AdapterEvent> {
     let Some(plan) = params.get("plan").filter(|plan| plan.is_array()) else {
         tracing::warn!("codex plan update without a plan");

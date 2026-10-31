@@ -25,7 +25,7 @@ impl Driver {
             self.quiet_checked = Instant::now();
             self.live.usage.clear_hung();
 
-            /* heartbeats stopped though the server answers: a dead stream */
+            /* heartbeats stopped though server answers: dead stream */
             tracing::warn!(session = %self.api.session, "opencode event stream went quiet; reconnecting");
 
             return self.reopen(stream).await;

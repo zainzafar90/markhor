@@ -9,7 +9,6 @@ pub struct Timeouts {
     /* no update this long: notify, never kill */
     pub silence: Duration,
     pub cancel_grace: Duration,
-    /* a finished agent gets this long to exit alone */
     pub exit_grace: Duration,
     pub kill_grace: Duration,
     pub probe_settle: Duration,

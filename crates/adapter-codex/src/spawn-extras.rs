@@ -9,7 +9,7 @@ use tokio::process::Command;
 
 const TOOL_TIMEOUT_SECS: u64 = 1_900;
 
-/* the token rides in the environment, named here, never in argv */
+/* token rides in the environment, never argv */
 pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
     let mut argv: Vec<String> = base.iter().map(|arg| (*arg).to_owned()).collect();
 
@@ -19,13 +19,13 @@ pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
             format!("mcp_servers.{MCP_SERVER_NAME}.url=\"{}\"", attach.url),
             "-c".to_owned(),
             format!("mcp_servers.{MCP_SERVER_NAME}.bearer_token_env_var=\"{MCP_TOKEN_ENV}\""),
-            /* default 60 s cuts a wait the server allows 1800 s */
+            /* default 60 s cuts 1800 s waits */
             "-c".to_owned(),
             format!("mcp_servers.{MCP_SERVER_NAME}.tool_timeout_sec={TOOL_TIMEOUT_SECS}"),
-            /* one leaf keeps the user's policy; set also beats a snapshot */
+            /* one leaf keeps user policy; set beats snapshots */
             "-c".to_owned(),
             format!("shell_environment_policy.set.{MCP_TOKEN_ENV}=\"\""),
-            /* 0.146 snapshots inherited exports to a file; the token must not reach it */
+            /* snapshots must not receive the token (0.146) */
             "-c".to_owned(),
             "features.shell_snapshot=false".to_owned(),
         ]);

@@ -25,7 +25,7 @@ const EXIT_SETTLE: Duration = Duration::from_millis(500);
 /* detached tools may hold stderr open */
 const DRAIN_BOUND: Duration = Duration::from_millis(200);
 
-/* with notes, the server is only exposed once it is recorded */
+/* with notes, expose the server only once recorded */
 pub fn spawn_server(
     binary: &Path,
     cwd: &str,
@@ -51,7 +51,7 @@ pub fn spawn_server(
         }
     };
 
-    /* an unreported group is dropped here, which kills it */
+    /* dropping an unreported group here kills it */
     let receipt = notes.map(|notes| announce(notes, leader)).transpose()?;
 
     let diagnostics = ServerDiagnostics::default();

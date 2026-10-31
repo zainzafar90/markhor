@@ -110,7 +110,7 @@ pub fn turn_args(request: &TurnRequest, guard: Option<&Path>) -> Vec<String> {
     args
 }
 
-/* origin: the chat marker for previews; none for probes */
+/* origin: chat marker for previews; none for probes */
 pub fn pi_command(
     binary: &Path,
     cwd: &str,

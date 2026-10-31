@@ -57,7 +57,7 @@ pub fn parse_questions(input: &Value) -> Option<Vec<AgentQuestion>> {
     Some(questions)
 }
 
-/* Claude reads answers keyed by question text, ", "-joined */
+/* answers keyed by question text, comma-joined */
 pub fn answered_input(input: Value, questions: &[AgentQuestion], answers: &[AnswerItem]) -> Value {
     let mut updated = match input {
         Value::Object(map) => map,

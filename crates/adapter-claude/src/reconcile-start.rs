@@ -6,7 +6,7 @@ use tokio::sync::oneshot;
 
 use crate::transcript::reconcile_session;
 
-/* read-only; an account's history lives in its own folder */
+/* an account's history lives in its own folder */
 pub fn start_reconcile(
     default_root: Option<&Path>,
     request: ReconcileRequest,

@@ -1,4 +1,4 @@
-/* compiled ACP stub: keeps interpreter start out of S53 */
+/* compiled so interpreter start stays out of S53 */
 use std::io::{BufRead, Write};
 use std::time::Duration;
 

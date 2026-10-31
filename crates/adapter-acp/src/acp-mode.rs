@@ -14,11 +14,11 @@ pub enum ModePlan {
     Free,
     Hold(String),
     Switch(String),
-    /* a mode we cannot vouch for would run past the ceiling */
+    /* unverifiable modes could run past the ceiling */
     Refuse(String),
 }
 
-/* the configured preset id and what the agent reports for itself */
+/* both the preset id and the agent's report */
 fn is_hermes(spec: &AcpAgentSpec, agent_name: Option<&str>) -> bool {
     spec.id.as_str() == "hermes" && agent_name == Some("hermes-agent")
 }
@@ -40,7 +40,7 @@ fn refusal(spec: &AcpAgentSpec, ceiling: PermissionMode, why: &str) -> ModePlan 
     ))
 }
 
-/* the agent's own mode must not allow more than the chat's setting */
+/* agent mode must not exceed the chat's setting */
 pub fn mode_plan(
     who: (&AcpAgentSpec, Option<&str>),
     ceiling: PermissionMode,
@@ -65,7 +65,7 @@ pub fn mode_plan(
     }
 }
 
-/* the mode to hold for the whole turn; none under full access */
+/* mode held all turn; none under full access */
 pub async fn apply_mode(
     conn: &mut Conn,
     (spec, caps): (&AcpAgentSpec, &AgentCaps),
@@ -75,7 +75,7 @@ pub async fn apply_mode(
 ) -> Result<Option<String>, String> {
     conn.drain_notes();
 
-    /* an update since the session opened beats what the open reported */
+    /* later updates beat what the open reported */
     let mut modes = opened.modes.clone();
 
     if let (Some(modes), Some(seen)) = (modes.as_mut(), conn.watch.take_mode()) {
@@ -99,7 +99,7 @@ pub async fn apply_mode(
     }
 }
 
-/* the last check before the prompt: no update since may have left the mode */
+/* last check; updates may have moved the mode */
 fn unchanged(conn: &mut Conn, spec: &AcpAgentSpec, mode: String) -> Result<Option<String>, String> {
     conn.drain_notes();
 

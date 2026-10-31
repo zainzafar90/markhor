@@ -56,7 +56,7 @@ impl ParkedClaude {
         }
     }
 
-    /* only a resumed turn of the session it holds may continue it */
+    /* only a resumed turn of its session continues */
     pub fn holds(&self, session: &NativeSessionId, resume: bool) -> bool {
         resume && self.session == *session
     }

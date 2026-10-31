@@ -28,7 +28,7 @@ impl ProcessGroup {
         self.id.unsigned_abs()
     }
 
-    /* never reaps: the zombie leader keeps its group killable */
+    /* never reaps; zombie leader keeps group killable */
     pub fn alive(&self) -> bool {
         self.owned && matches!(peek_exit(self.id), Ok(false))
     }
@@ -54,7 +54,7 @@ impl ProcessGroup {
         }
     }
 
-    /* stdout eof can beat the exit by a moment */
+    /* stdout eof can precede the exit */
     pub async fn settle_exit(&self, bound: Duration) {
         if self.owned {
             let _ = timeout(bound, leader_exited(self.id)).await;

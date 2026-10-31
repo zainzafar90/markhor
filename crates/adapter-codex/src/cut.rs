@@ -10,7 +10,7 @@ use crate::wire::text_at;
 const MAX_PAGES: usize = 20;
 const PAGE_SIZE: u32 = 100;
 
-/* the stored turn id wins; old runs are found by their client id */
+/* stored turn id wins; else the client id */
 pub fn resolve_cut(binary: &Path, query: &CutQuery) -> Result<CutPoint, CutError> {
     if let Some(kept) = &query.kept_ref {
         return Ok(Some(kept.clone()));
@@ -84,12 +84,12 @@ fn sent_with_id(turn: &Value, run: &str) -> bool {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Lookup {
     Found(String),
-    /* the target is the oldest turn listed so far */
+    /* target is the oldest turn listed so far */
     NeedsOlder,
     Missing,
 }
 
-/* turns arrive newest first, so the kept turn follows the target */
+/* newest first, so the kept turn follows target */
 pub fn older_than_target(turns: &[(String, bool)]) -> Lookup {
     let Some(index) = turns.iter().position(|(_, ours)| *ours) else {
         return Lookup::Missing;

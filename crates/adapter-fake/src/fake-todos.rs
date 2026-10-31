@@ -1,6 +1,6 @@
 use crate::fake_script::Script;
 
-/* 50 TodoWrite snapshots of 100 items, for the S16 gate */
+/* 50 snapshots of 100 items for S16 */
 pub const TODOS_DIRECTIVE: &str = "[fake:todos]";
 
 const SNAPSHOTS: usize = 50;

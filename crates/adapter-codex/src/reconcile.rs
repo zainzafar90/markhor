@@ -105,7 +105,7 @@ pub async fn response(
     }
 }
 
-/* spawns app-server to read the thread; the answer comes on the receiver */
+/* answer comes on the receiver */
 pub fn start_reconcile(
     binary: &std::path::Path,
     limit: Duration,

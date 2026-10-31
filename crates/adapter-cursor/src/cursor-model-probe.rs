@@ -73,7 +73,7 @@ async fn list(binary: &Path, cwd: &Path) -> Result<ProbedModels, ProbeError> {
     })
 }
 
-/* a CLI without the flag is old, not broken */
+/* a CLI without the flag is old */
 fn refusal(stderr: &str) -> ProbeError {
     match stderr.contains("unknown option") {
         true => ProbeError::Unsupported,

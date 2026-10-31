@@ -84,7 +84,7 @@ async fn ask(
         })
 }
 
-/* only opens a session; no prompt is ever sent */
+/* only opens a session; never prompts */
 async fn list_models(
     conn: &mut Conn,
     cwd: &str,

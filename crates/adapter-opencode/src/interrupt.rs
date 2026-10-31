@@ -55,7 +55,7 @@ impl Driver {
 
         let limit = self.timeouts.interrupt_grace;
 
-        /* pending asks are settled first, but never starve the interrupt */
+        /* pending asks settle first, never starving the interrupt */
         self.interrupt_task = Some(tokio::spawn(async move {
             let asks = async {
                 for (form, session) in forms {
@@ -91,14 +91,14 @@ impl Driver {
     }
 }
 
-/* what OpenCode confirmed; a parent already ended has nothing to stop */
+/* an ended parent has nothing to stop */
 #[derive(Debug)]
 pub(crate) struct Stopped {
     pub parent: bool,
     pub children: bool,
 }
 
-/* a refusal counts only when the child is shown idle */
+/* refusals count only when the child is idle */
 async fn child_stopped(api: &SessionApi, child: &str, interrupted: bool) -> bool {
     if interrupted {
         return true;
@@ -109,7 +109,7 @@ async fn child_stopped(api: &SessionApi, child: &str, interrupted: bool) -> bool
         .is_ok_and(|running| !running)
 }
 
-/* OpenCode lists no children, so a busy session we never saw may be one created around the stop */
+/* no child listing; unseen busy may be strays */
 async fn no_stray(api: &SessionApi, known: &[String]) -> bool {
     match api.busy_beyond(known).await {
         Ok(strays) if strays.is_empty() => true,

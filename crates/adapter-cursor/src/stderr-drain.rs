@@ -12,7 +12,7 @@ use crate::failure_class::classify;
 /* detached tools may hold stderr open */
 const DRAIN_BOUND: Duration = Duration::from_millis(200);
 
-/* the CLI's stderr tail; the task dies with it */
+/* stderr tail; the task dies with it */
 pub struct StderrDrain {
     tail: StderrTail,
     task: Option<JoinHandle<()>>,
@@ -43,7 +43,7 @@ impl StderrDrain {
         let Some(error) = end.error.as_deref() else {
             return end;
         };
-        /* a refusal is proven only if nothing was delivered */
+        /* refusal is proven only if nothing delivered */
         let refused = end.status == TurnEndStatus::Unknown && end.reason.is_none() && !saw_output;
         let reason = refused
             .then(|| self.tail.text().as_deref().and_then(classify))

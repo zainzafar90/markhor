@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use crate::wire::text_at;
 
-/* like Zeron: say so at 3, stop trusting past 8 */
+/* like Zeron: notice at 3, distrust past 8 */
 const NOTICE_AT: u64 = 3;
 const LIVENESS_LIMIT: u64 = 8;
 
@@ -41,7 +41,7 @@ fn endless_retry(kind: &str, body: &Value) -> bool {
     kind == "auto_retry_start" && attempt(body) > LIVENESS_LIMIT
 }
 
-/* once past the limit only auto_retry_end ends the storm */
+/* past the limit only auto_retry_end ends it */
 pub fn storm_after(storm: bool, kind: &str, body: &Value) -> bool {
     match kind {
         "auto_retry_end" => false,

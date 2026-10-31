@@ -16,7 +16,7 @@ const PREAMBLES: &[&str] = &[
     "# AGENTS.md instructions",
 ];
 
-/* one rollout line; big unknown fields are skipped unread */
+/* big unknown fields are skipped unread */
 #[derive(Debug, Default, Deserialize)]
 struct Line {
     #[serde(rename = "type", default)]
@@ -167,7 +167,7 @@ pub fn is_preamble(text: &str) -> bool {
     PREAMBLES.iter().any(|preamble| text.starts_with(preamble))
 }
 
-/* a JSON string field from a cut-off first line */
+/* reads a string field from a cut-off line */
 pub fn string_field(bytes: &[u8], key: &str) -> Option<String> {
     let needle = format!("\"{key}\":");
     let text = std::str::from_utf8(bytes).ok().or_else(|| {

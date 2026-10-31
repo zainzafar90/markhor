@@ -71,7 +71,7 @@ pub async fn run_turn(setup: TurnSetup) {
 
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
-    /* a cut never falls back to a fresh session */
+    /* cuts never fall back to a fresh session */
     let mut may_restart = request.resume && request.cut.is_none();
     let mut inbox = SteerInbox::default();
 

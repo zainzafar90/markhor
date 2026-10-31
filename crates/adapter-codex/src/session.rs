@@ -47,7 +47,7 @@ pub struct Session {
     turn_id: Option<String>,
     accepted: bool,
     unarchived: bool,
-    /* resume lost the thread; a new one replaced it */
+    /* resume lost the thread; a new one replaced */
     fresh: bool,
     effort: EffortReset,
 }

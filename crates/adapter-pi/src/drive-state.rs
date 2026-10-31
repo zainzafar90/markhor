@@ -71,7 +71,7 @@ pub struct Driver {
     pub timeouts: Timeouts,
     pub started: Instant,
     pub last_output: Instant,
-    /* set past the retry limit; only auto_retry_end clears it */
+    /* set past retry limit; only auto_retry_end clears */
     pub retry_storm: bool,
     pub escalation: Option<Escalation>,
     pub exited: bool,

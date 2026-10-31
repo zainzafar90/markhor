@@ -10,7 +10,7 @@ use crate::approval_api::NO_QUESTIONS;
 use crate::drive::Driver;
 use crate::session_api::SessionApi;
 
-/* session and kind, so a listing can tell it is gone */
+/* session and kind, to detect it is gone */
 pub(crate) type Unsettled = (String, &'static str);
 
 /* only these kinds can be listed */
@@ -41,7 +41,7 @@ impl Driver {
             Ask::Question { session, id } => {
                 let api = self.api.clone();
 
-                /* a steer waits until the cancel is known to have landed */
+                /* steers wait until the cancel is known landed */
                 self.unsettled
                     .insert(id.clone(), (session.clone(), listed_kind(&id)));
                 self.question_cancels.spawn(async move {
@@ -95,20 +95,20 @@ impl Driver {
         }
     }
 
-    /* the ask is gone, so a held steer may go */
+    /* ask gone, so a held steer may go */
     pub(crate) async fn settled_ask(&mut self, id: &str) {
         if self.unsettled.remove(id).is_some() {
             self.release_steers().await;
         }
     }
 
-    /* every release first lets the queued denials and skips land */
+    /* releases first let queued denials and skips land */
     pub(crate) async fn release_steers(&mut self) {
         self.settle_queued_asks().await;
         self.post_next_steer();
     }
 
-    /* a queued deny or skip precedes the steer; one that lands while another is delivered counts too */
+    /* queued denials precede the steer, including mid-delivery ones */
     pub(crate) async fn settle_queued_asks(&mut self) {
         loop {
             if let Some(decision) = self

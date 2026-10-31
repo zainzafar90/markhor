@@ -109,7 +109,7 @@ pub fn thread_method(request: &TurnRequest) -> &'static str {
     }
 }
 
-/* a cut forks through its last kept turn; the old thread stays */
+/* a cut forks through its last kept turn */
 fn resume_params(request: &TurnRequest) -> Value {
     let mut params = json!({
         "threadId": request.native_session_id.0,

@@ -4,7 +4,7 @@ use std::time::Duration;
 use markhor_contract::adapter::AdapterError;
 use markhor_contract::agent_version::{AgentVersion, binary_version, upgrade_message};
 
-/* oldest release whose --help lists print, resume and stream-json */
+/* oldest release listing print, resume, stream-json */
 pub const MIN_CURSOR: AgentVersion = AgentVersion::new(2025, 9, 12);
 
 const VERSION_DEADLINE: Duration = Duration::from_secs(5);

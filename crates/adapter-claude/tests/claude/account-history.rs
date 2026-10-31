@@ -10,7 +10,7 @@ use crate::fake_claude::fixtures;
 
 const SESSION: &str = "0190f0a0-0000-7000-8000-000000000001";
 
-/* the adapter's own folder is empty; the history is in the account's */
+/* adapter folder empty; history is in the account's */
 fn world() -> (ClaudeAdapter, TempDir, TempDir) {
     let default = TempDir::new().unwrap();
     let account = TempDir::new().unwrap();

@@ -1,6 +1,6 @@
 use markhor_contract::adapter::TurnRequest;
 
-/* a new session forks the old one; the old file is never edited */
+/* old file is never edited */
 pub fn fork_args(request: &TurnRequest) -> Vec<String> {
     let Some(cut) = request.cut.as_ref().filter(|_| request.resume) else {
         return Vec::new();

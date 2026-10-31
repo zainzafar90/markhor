@@ -27,7 +27,7 @@ fn order_log(fake: &FakeOpenCode) -> String {
     std::fs::read_to_string(fake.log.join("order")).unwrap_or_default()
 }
 
-/* a steer waits behind per_1; per_2's denial is queued while per_3's is in flight */
+/* per_2's denial queues while per_3's is in flight */
 async fn queued_denial_survives_a_late_confirmation() -> String {
     let extra = json!({
         "reply_fail": "permission", "reply_fail_ids": ["per_1", "per_2"],
@@ -72,7 +72,7 @@ async fn a_late_confirmation_does_not_release_a_steer_past_a_queued_denial() {
     }
 }
 
-/* a denial arriving while a skip is being delivered must land before the steer */
+/* mid-skip denials must land before the steer */
 #[tokio::test]
 async fn a_denial_arriving_during_a_skip_is_drained_before_the_steer() {
     let extra = json!({

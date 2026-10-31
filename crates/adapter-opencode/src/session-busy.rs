@@ -16,7 +16,7 @@ impl SessionApi {
         Ok(active.get(session).is_some_and(not_idle))
     }
 
-    /* busy sessions we do not know: a child the stop never saw, or someone else's */
+    /* unknown busy sessions: unseen children or someone else's */
     pub(crate) async fn busy_beyond(&self, known: &[String]) -> Result<Vec<String>, String> {
         let active = self.active_sessions().await?;
 
@@ -27,7 +27,7 @@ impl SessionApi {
             .collect())
     }
 
-    /* any other shape proves nothing about who is idle */
+    /* any other shape proves nothing about idleness */
     async fn active_sessions(&self) -> Result<Map<String, Value>, String> {
         let reply = self
             .call("GET", ACTIVE_PATH, None)

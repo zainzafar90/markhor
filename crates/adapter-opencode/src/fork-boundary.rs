@@ -17,7 +17,7 @@ fn position(messages: &[Value], id: &str) -> Option<usize> {
         .position(|message| id_of(message) == Some(id))
 }
 
-/* history order, not id order: OpenCode sorts by sequence */
+/* history order, not id order */
 pub fn successor(messages: &[Value], pin: &str) -> Result<Option<String>, String> {
     let at = position(messages, pin)
         .ok_or("the fork point is no longer in OpenCode's history for the source chat")?;
@@ -25,7 +25,7 @@ pub fn successor(messages: &[Value], pin: &str) -> Result<Option<String>, String
     Ok(messages.get(at + 1).and_then(id_of).map(str::to_owned))
 }
 
-/* the turn's last message: before the next run's prompt, else the newest */
+/* before the next run's prompt, else the newest */
 pub fn turn_tail(messages: &[Value], prompt: &str, later: &[String]) -> Result<String, String> {
     let start = position(messages, prompt).ok_or("that turn is not in OpenCode's history")?;
     let end = messages
@@ -42,7 +42,7 @@ pub fn turn_tail(messages: &[Value], prompt: &str, later: &[String]) -> Result<S
         .ok_or_else(|| "OpenCode lists no messages for that turn".to_owned())
 }
 
-/* a cut with no boundary never copies the whole session */
+/* a cut with no boundary never copies everything */
 pub async fn fork_from(
     source: &SessionApi,
     cut: Option<&SessionCut>,
@@ -58,7 +58,7 @@ pub async fn fork_from(
     }
 }
 
-/* nothing after the pin has no cut: a read after the fork proves none came */
+/* nothing after pin: a post-fork read proves none */
 async fn fork_after(source: &SessionApi, pin: &str) -> Result<SessionInfo, String> {
     let before = successor(&source.history_back_to(pin).await?, pin)?;
 
@@ -75,7 +75,7 @@ async fn fork_after(source: &SessionApi, pin: &str) -> Result<SessionInfo, Strin
     Ok(forked)
 }
 
-/* read-only: the turn's last message, once it has ended */
+/* read-only; only once the turn has ended */
 pub async fn session_tail(
     server: Starting,
     query: &TailQuery,

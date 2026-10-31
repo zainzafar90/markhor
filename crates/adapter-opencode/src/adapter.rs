@@ -103,12 +103,12 @@ impl Adapter for OpenCodeAdapter {
         }
     }
 
-    /* the cut is exclusive: before the dropped turn's own message */
+    /* the cut is exclusive of the dropped message */
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
         Ok(Some(prompt_message_id(query.drops_run)))
     }
 
-    /* the newest message: later ones are cut at first send */
+    /* newest message; later ones cut at first send */
     fn resolve_tail(&self, query: TailQuery) -> Result<String, CutError> {
         let (runtime, server) = self
             .server_for(&query.cwd)
@@ -188,7 +188,7 @@ impl Adapter for OpenCodeAdapter {
         probe_answer(Ok(vec![compact_command()]))
     }
 
-    /* a running server, else the CLI; never starts a server */
+    /* running server else CLI; never starts one */
     fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
         probe_models(&self.server, &self.binary, cwd, self.timeouts.request)
     }

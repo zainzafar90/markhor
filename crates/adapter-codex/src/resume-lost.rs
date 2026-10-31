@@ -51,7 +51,7 @@ const UNREADABLE: [&str; 5] = [
 impl Session {
     /* archived: unarchive once; lost: one fresh thread */
     pub(super) fn resume_failed(&mut self, error: String) -> Advance {
-        /* a cut never falls back to a fresh thread */
+        /* cuts never fall back to a fresh thread */
         if self.request.cut.is_some() {
             return reject(format!("codex thread/fork failed: {error}"));
         }

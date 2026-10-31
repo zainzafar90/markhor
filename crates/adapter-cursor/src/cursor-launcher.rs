@@ -71,7 +71,7 @@ fn place_owner(fd: RawFd) -> io::Result<()> {
     }
 }
 
-/* own group; the pipe ends it if we die */
+/* own group; pipe ends it if we die */
 pub fn spawn_cursor(
     binary: &Path,
     request: &TurnRequest,

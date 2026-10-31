@@ -114,7 +114,7 @@ fn main_loop(body: &UsageBody) -> TokenCounts {
     }
 }
 
-/* the split is the main loop's; exact only when all writes were its */
+/* exact only if the main loop wrote all */
 fn with_split(run: TokenCounts, main: &TokenCounts) -> TokenCounts {
     if run.cache_write_tokens != main.cache_write_tokens {
         return run;

@@ -48,14 +48,14 @@ pub fn parse_plan(text: &str, directive: &str) -> Option<Result<StreamPlan, Stri
     }))
 }
 
-/* FNV-1a, so one prompt always streams the same reply */
+/* FNV-1a: one prompt always streams one reply */
 pub fn prompt_seed(text: &str) -> u64 {
     text.bytes().fold(0xCBF2_9CE4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01B3)
     })
 }
 
-/* a token is a word plus its trailing whitespace */
+/* a token is a word plus trailing whitespace */
 fn push_tokens(tokens: &mut Vec<String>, text: &str, limit: usize) {
     let mut current = String::new();
 

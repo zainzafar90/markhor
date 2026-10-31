@@ -1,6 +1,6 @@
 use markhor_contract::model_list::ModelInfo;
 
-/* `--list-models`: a heading, a blank line, then `id - Label` */
+/* heading, blank line, then id - Label lines */
 pub fn parse_models(text: &str) -> Vec<ModelInfo> {
     text.lines().filter_map(parse_line).collect()
 }
@@ -47,7 +47,7 @@ fn clean(text: &str) -> String {
         .join(" ")
 }
 
-/* "Auto (current, default)": the CLI's own flags, not part of the name */
+/* trailing (current, default) flags are not the name */
 fn split_flags(label: &str) -> (String, String) {
     let flagged = label
         .strip_suffix(')')

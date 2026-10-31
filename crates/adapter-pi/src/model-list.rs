@@ -13,7 +13,7 @@ use crate::launch::resolve_binary;
 
 const PROBE_LIMIT: Duration = Duration::from_secs(10);
 
-/* a table: provider, model, then sizes; lists signed-in providers only */
+/* table of provider, model, sizes; signed-in providers only */
 pub fn parse_models(text: &str) -> Vec<ModelInfo> {
     let mut models = vec![ModelInfo {
         id: "default".to_owned(),

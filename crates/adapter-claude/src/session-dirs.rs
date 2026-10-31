@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use markhor_contract::session_lines::modified_ms;
 use markhor_contract::session_store::{SOURCE_FILE_CAP, is_uuid};
 
-/* Claude cuts long folder names and adds a hash */
+/* long folder names are cut and hashed */
 const ENCODED_CAP: usize = 200;
 
 #[derive(Debug, Clone)]

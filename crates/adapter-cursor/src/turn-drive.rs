@@ -99,7 +99,7 @@ impl Driver {
         )))
     }
 
-    /* Ctrl-C, natively; then TERM and KILL on a clock */
+    /* Ctrl-C natively, then TERM and KILL on timers */
     fn on_interrupt_signal(&mut self, sender_alive: bool, group: &ProcessGroup) {
         if !sender_alive {
             self.interrupt_open = false;

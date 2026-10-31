@@ -49,7 +49,7 @@ pub struct ClaudeAdapter {
 }
 
 impl ClaudeAdapter {
-    /* a fresh or other session ends the parked one instead of reusing it */
+    /* fresh or other session ends the parked one */
     fn warm_process(&self, request: &TurnRequest) -> Option<ParkedClaude> {
         let mut parked = self.parking.take(request.conversation_id)?;
 

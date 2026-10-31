@@ -18,7 +18,7 @@ const CLI_LIMIT: Duration = Duration::from_secs(4);
 const REAP_LIMIT: Duration = Duration::from_secs(2);
 const OUTPUT_CAP: usize = 64 * 1024;
 
-/* no server runs: `opencode models` lists them from a private one */
+/* no server: models list from a private one */
 pub fn probe_cli_models(
     binary: &Path,
     cwd: &Path,
@@ -66,7 +66,7 @@ async fn list_models_cli(
     })
 }
 
-/* one provider/model per line; anything else is not a model */
+/* one provider/model per line; else not a model */
 pub fn parse_cli_models(text: &str) -> Vec<ModelInfo> {
     text.lines()
         .map(str::trim)
@@ -129,7 +129,7 @@ async fn run_models(binary: &Path, cwd: &Path, limit: Duration) -> Result<String
     }
 }
 
-/* a capped read stops early; the exit code then means nothing */
+/* capped reads end early; exit code is meaningless */
 async fn read_and_wait(stdout: ChildStdout, child: &mut Child) -> Result<String, ProbeError> {
     let mut kept = Vec::new();
     let read = BufReader::new(stdout)
@@ -152,7 +152,7 @@ async fn read_and_wait(stdout: ChildStdout, child: &mut Child) -> Result<String,
     Ok(String::from_utf8_lossy(&kept).into_owned())
 }
 
-/* a cut line could be a different model's id */
+/* a cut line could be another model's id */
 fn whole_lines(bytes: &[u8]) -> String {
     let end = bytes.iter().rposition(|byte| *byte == b'\n').unwrap_or(0);
 

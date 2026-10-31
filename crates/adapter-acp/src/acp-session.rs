@@ -13,7 +13,6 @@ const NO_RESTORE_TEXT: &str = "This agent can't resume; the earlier conversation
 /* ACP's resource-not-found */
 const NOT_FOUND: i64 = -32002;
 
-/* the agent's own session modes, as it reports them */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Modes {
     pub current: Option<String>,
@@ -88,7 +87,7 @@ pub fn parse_models(response: &Value) -> (Option<String>, Vec<String>) {
     (current, offered)
 }
 
-/* present but unreadable still counts: it must not pass as no modes */
+/* unreadable modes must not pass as no modes */
 pub fn parse_modes(response: &Value) -> Option<Modes> {
     let modes = response.get("modes").filter(|modes| !modes.is_null())?;
     let text = |value: &Value| value.as_str().map(str::to_owned);

@@ -2,7 +2,7 @@ use markhor_contract::context_window::ContextFill;
 use markhor_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 use serde_json::Value;
 
-/* total is the thread's running sum; last one request */
+/* total: thread's running sum; last: one request */
 #[derive(Debug, Default)]
 pub struct UsageTrack {
     before_turn: Option<TokenCounts>,
@@ -33,7 +33,7 @@ impl UsageTrack {
         self.context = None;
     }
 
-    /* a compact turn's own request is the old context */
+    /* a compact turn's request is the old context */
     pub fn context(&mut self, compacting: bool) -> Option<ContextFill> {
         self.context.take().filter(|_| !compacting)
     }
@@ -64,7 +64,7 @@ impl UsageTrack {
     }
 }
 
-/* last is one request: its whole prompt and reply */
+/* last is one request, whole prompt and reply */
 fn last_fill(params: &Value) -> Option<ContextFill> {
     let last = params.pointer("/tokenUsage/last")?;
     let count = |key: &str| last.get(key).and_then(Value::as_u64);

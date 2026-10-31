@@ -127,7 +127,7 @@ async fn resume_session(
         .map(Some)
 }
 
-/* a cut never falls back to a fresh session */
+/* cuts never fall back to a fresh session */
 async fn forked_session(
     live: &Live,
     request: &TurnRequest,
@@ -149,7 +149,7 @@ async fn forked_session(
     configured(&target, forked, request, rules, model).await
 }
 
-/* sessions keep their model and rules; this turn's replace them */
+/* this turn's model and rules replace the session's */
 async fn configured(
     api: &SessionApi,
     info: SessionInfo,

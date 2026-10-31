@@ -6,7 +6,7 @@ const RUN_TAG: usize = 6;
 const VERSION_BYTE: usize = 6;
 const VARIANT_BYTE: usize = 8;
 
-/* a stable 128-bit mix; std's hasher may change between releases */
+/* stable mix; std's hasher may change between releases */
 fn mix(parts: &[&[u8]]) -> [u8; 16] {
     let mut low = 0xcbf2_9ce4_8422_2325_u64;
     let mut high = 0x8422_2325_cbf2_9ce4_u64;
@@ -35,7 +35,7 @@ fn run_tag(run_id: RunId) -> [u8; 16] {
     mix(&[b"markhor-steer-run", run_id.0.as_bytes()])
 }
 
-/* Claude stores a steer under this uuid, so recovery needs no saved list */
+/* Claude stores steers under it; no saved list */
 pub fn steer_uuid(run_id: RunId, command_id: CommandId) -> Uuid {
     let tag = run_tag(run_id);
     let mut bytes = mix(&[

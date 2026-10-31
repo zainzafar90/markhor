@@ -13,14 +13,14 @@ impl Driver {
         self.confirm_or(false, end, unconfirmed).await
     }
 
-    /* a stop is only Interrupted once OpenCode took it */
+    /* Interrupted only once OpenCode took the stop */
     pub async fn interrupted_end(&mut self) -> TurnEnd {
         let interrupted = TurnEnd::new(TurnEndStatus::Interrupted, None);
 
         self.confirm_or(false, interrupted, unconfirmed_stop).await
     }
 
-    /* a stop's end, whichever way the turn ended: Interrupted needs proof */
+    /* whichever way the turn ended, Interrupted needs proof */
     pub async fn stop_confirmed(&mut self, end: TurnEnd, ended: bool) -> TurnEnd {
         if !self.facts.interrupted {
             return end;
@@ -42,7 +42,7 @@ impl Driver {
         }
     }
 
-    /* true: nothing of this turn runs natively, or OpenCode said it stopped */
+    /* true: nothing runs natively, or OpenCode said stopped */
     pub async fn cancellation_confirmed(&mut self, ended: bool) -> bool {
         self.resolve_prompt().await;
 

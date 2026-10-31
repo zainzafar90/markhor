@@ -22,7 +22,7 @@ pub struct ProcessGroup {
     /* false once reaped or its exit unwatchable */
     owned: AtomicBool,
     exit: Option<ExitStatus>,
-    /* closed on our death: the launcher then ends the group */
+    /* closed on our death; launcher ends the group */
     pub(crate) owner: Option<PipeWriter>,
 }
 

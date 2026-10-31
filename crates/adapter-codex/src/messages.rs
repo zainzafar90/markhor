@@ -78,7 +78,7 @@ impl Driver {
         }
     }
 
-    /* kept so a later cut can name this turn as its last kept one */
+    /* kept so later cuts can name this turn */
     async fn native_turn(&mut self) -> Option<Outcome> {
         let turn = self.session.turn_id().map(str::to_owned);
         let turn_ref = turn.filter(|_| !self.session.compacts())?;

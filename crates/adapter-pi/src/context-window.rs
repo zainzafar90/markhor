@@ -37,7 +37,7 @@ pub fn compaction(result: &Value) -> AdapterEvent {
 }
 
 impl Driver {
-    /* no run follows a compact; stats close the turn */
+    /* no run follows a compact; stats end turn */
     pub fn on_compacted(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
         let result = match outcome {
             Ok(result) => result,

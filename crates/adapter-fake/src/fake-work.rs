@@ -12,7 +12,7 @@ const CYCLE_SECONDS: u64 = 3;
 const TOOL_MILLIS: u64 = 800;
 const WORDS_PER_PARAGRAPH: usize = 24;
 
-/* headed paragraphs, so the activity line has a heading to show */
+/* headed paragraphs give the activity line a heading */
 fn thought_tokens(seed: u64, count: usize, cycle: u64) -> Vec<String> {
     let words = markdown_tokens(seed.wrapping_add(cycle), count);
     let mut tokens = Vec::with_capacity(count + count / WORDS_PER_PARAGRAPH * 2);

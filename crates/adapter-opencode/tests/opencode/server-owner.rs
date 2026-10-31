@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts, process_gone};
 
-/* answers every shared-process note after `delay`, noting the groups */
+/* answers every shared-process note after delay */
 pub fn recorder(
     adapter: &OpenCodeAdapter,
     delay: Duration,

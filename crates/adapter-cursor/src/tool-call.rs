@@ -2,11 +2,11 @@ use serde_json::Value;
 
 use crate::wire::text_at;
 
-/* a tool's input or output past this is cut */
+/* tool input or output past this is cut */
 const MAX_TEXT: usize = 32 * 1024;
 const CUT_MARK: &str = "\n[output cut]";
 
-/* Cursor names a tool by the one key of tool_call */
+/* Cursor names a tool by tool_call's one key */
 pub fn tool_name(tool: &Value) -> String {
     let Some(key) = tool_key(tool) else {
         return "tool".to_owned();
@@ -25,7 +25,7 @@ pub fn tool_input(tool: &Value) -> String {
         .and_then(|key| tool.get(key))
         .and_then(|call| call.get("args"));
 
-    /* shell args carry parser internals; the command is the input */
+    /* shell args carry parser internals; use the command */
     if let (Some("shellToolCall"), Some(command)) = (key, args.and_then(|a| a.get("command"))) {
         return cut(serde_json::json!({ "command": command }).to_string());
     }
@@ -33,7 +33,7 @@ pub fn tool_input(tool: &Value) -> String {
     cut(args.map_or_else(|| tool.to_string(), Value::to_string))
 }
 
-/* plan mode: the plan is only in createPlan's args */
+/* the plan lives only in createPlan's args */
 pub fn plan_text(tool: &Value) -> Option<String> {
     let plan = text_at(tool, "/createPlanToolCall/args/plan");
 
@@ -46,7 +46,7 @@ pub fn tool_outcome(tool: &Value) -> (bool, String) {
         .and_then(|key| tool.get(key))
         .and_then(|call| call.get("result"))
         .and_then(Value::as_object);
-    /* shell adds a bool flag (isBackground) beside the oneof */
+    /* shell adds a bool flag beside the oneof */
     let outcome = result.and_then(|result| result.iter().find(|(_, body)| !body.is_boolean()));
     let Some((kind, body)) = outcome else {
         return (false, String::new());

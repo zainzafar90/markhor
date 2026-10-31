@@ -48,7 +48,7 @@ impl Normalizer {
         events
     }
 
-    /* the first frame that names a session starts it */
+    /* first frame naming a session starts it */
     fn announce(&mut self, frame: &Frame) -> Vec<AdapterEvent> {
         if self.announced || frame.session.is_empty() {
             return Vec::new();
@@ -77,7 +77,7 @@ impl Normalizer {
         Some(AdapterEvent::TextDelta(text))
     }
 
-    /* thinking is not an action: it never counts as output */
+    /* thinking never counts as output */
     fn reasoning(text: String) -> Option<AdapterEvent> {
         (!text.is_empty()).then_some(AdapterEvent::ReasoningDelta(text))
     }
@@ -96,7 +96,7 @@ impl Normalizer {
             input: tool_input(tool),
         }];
 
-        /* plan mode puts the plan only inside this tool call */
+        /* plan mode puts the plan in this call */
         if let Some(plan) = plan_text(tool) {
             self.streamed_text = true;
             events.push(AdapterEvent::TextDelta(plan));

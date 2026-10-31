@@ -11,13 +11,13 @@ pub const MAX_LINE: usize = 16 * 1024 * 1024;
 const BUFFER_KIB: usize = 32 * 1024;
 
 pub enum Inbound {
-    /* the permit returns the frame's bytes to the buffer budget */
+    /* dropping the permit returns bytes to the budget */
     Msg(Incoming, OwnedSemaphorePermit),
     Bad,
     Failed(String),
 }
 
-/* frames waiting for the turn hold at most BUFFER_KIB of agent output */
+/* waiting frames hold at most BUFFER_KIB of output */
 pub fn buffer_budget() -> Arc<Semaphore> {
     Arc::new(Semaphore::new(BUFFER_KIB))
 }

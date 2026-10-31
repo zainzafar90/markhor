@@ -34,7 +34,7 @@ pub enum SignInError {
     Failed(String),
 }
 
-/* browser-free methods only; terminal ones need a person at a shell */
+/* terminal methods excluded; they need a person */
 pub fn google_method(methods: &[AuthMethod]) -> Option<&AuthMethod> {
     methods
         .iter()
@@ -96,7 +96,7 @@ async fn probe(conn: &mut Conn, cwd: &Path, timeouts: Timeouts) -> Result<AuthSt
     }
 }
 
-/* starts the agent in an empty folder; never reads its credentials */
+/* empty folder; never reads its credentials */
 pub async fn check_auth(
     spec: &AcpAgentSpec,
     cwd: &Path,
@@ -134,7 +134,7 @@ async fn run_sign_in(
     authenticate(conn, &method.id.clone(), wait).await
 }
 
-/* the agent opens the browser and keeps the token; we only wait */
+/* the agent keeps the token; we only wait */
 pub async fn sign_in(
     spec: &AcpAgentSpec,
     cwd: &Path,

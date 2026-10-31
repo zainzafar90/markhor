@@ -54,7 +54,7 @@ pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
     })
 }
 
-/* the first line, even when it outgrows the head */
+/* first line, even if it outgrows the head */
 pub fn read_meta(bytes: &[u8], complete: bool) -> Option<Meta> {
     let first = bytes.split(|byte| *byte == b'\n').next()?;
     let whole_line = complete || bytes.contains(&b'\n');

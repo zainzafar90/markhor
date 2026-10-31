@@ -23,7 +23,7 @@ struct Slim {
     sidechain: bool,
 }
 
-/* read-only: the message just before the dropped turn's prompt */
+/* read-only; the message before the dropped prompt */
 pub fn resolve_cut(config_root: Option<&Path>, query: &CutQuery) -> Result<CutPoint, CutError> {
     let root = config_root
         .ok_or_else(|| CutError::Unreadable("Claude's config folder is not known".to_owned()))?;
@@ -70,7 +70,7 @@ fn is_message(kind: &str, sidechain: bool) -> bool {
     !sidechain && MESSAGE_KINDS.contains(&kind)
 }
 
-/* parents that are not messages (attachments, hooks) are skipped */
+/* non-message parents (attachments, hooks) are skipped */
 fn walk_up(
     seen: &HashMap<String, (Option<String>, bool)>,
     prompt: Slim,

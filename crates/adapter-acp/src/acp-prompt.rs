@@ -44,7 +44,7 @@ pub struct Prompt<'a> {
     pub(crate) stalled: bool,
     pub(crate) updates: UpdateState,
     pub(crate) ignored: HashMap<String, u32>,
-    /* the native mode the turn must stay in; none under full access */
+    /* enforced mode; none under full access */
     pub(crate) enforced_mode: Option<String>,
     interrupt_open: bool,
 }

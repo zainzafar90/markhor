@@ -22,14 +22,14 @@ impl Script {
     }
 }
 
-/* like Codex: no before count, so the server fills it */
+/* like Codex: no before count; server fills it */
 pub fn compact_script(started: Script) -> Script {
     started
         .compacted(None, Some(FAKE_AFTER_COMPACT))
         .completed()
 }
 
-/* grows with the prompt so tests can tell runs apart */
+/* grows with the prompt, so runs differ */
 pub fn echo_fill(text: &str) -> u64 {
     10_000 + 100 * text.len() as u64
 }

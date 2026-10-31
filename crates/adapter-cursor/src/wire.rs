@@ -37,7 +37,7 @@ pub enum Kind {
         text: String,
         usage: Option<TokenCounts>,
     },
-    /* user echo and kinds this adapter does not read */
+    /* user echo and unread kinds */
     Ignored,
 }
 
@@ -45,7 +45,7 @@ pub fn text_at<'a>(value: &'a Value, pointer: &str) -> &'a str {
     value.pointer(pointer).and_then(Value::as_str).unwrap_or("")
 }
 
-/* None: not a JSON object, so not a frame */
+/* None: not a JSON object */
 pub fn parse_frame(line: &str) -> Option<Frame> {
     let body = parse_lenient(line).ok().filter(Value::is_object)?;
     let session = text_at(&body, "/session_id").to_owned();

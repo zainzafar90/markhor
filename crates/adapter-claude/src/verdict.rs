@@ -60,7 +60,7 @@ pub struct Turn<'a> {
     pub compact: bool,
     /* recovery returns only text after this */
     pub shown: &'a str,
-    /* the steers the run was sent; no other input is explained */
+    /* only these steers are explained */
     pub steers: &'a [CommandId],
 }
 

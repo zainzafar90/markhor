@@ -47,7 +47,7 @@ impl Driver {
 }
 
 impl Driver {
-    /* a listing that succeeds is the whole truth for its session and kind */
+    /* a successful listing is the whole truth here */
     fn forget_gone(&mut self, session: &str, kind: &str, items: &[Value]) {
         let listed: Vec<&str> = items
             .iter()

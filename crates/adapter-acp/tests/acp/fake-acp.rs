@@ -43,7 +43,7 @@ impl FakeAcp {
         let log = root.path().join("received.jsonl");
 
         std::fs::create_dir(&cwd).unwrap();
-        /* Hermes's own modes: the only agent whose meanings are verified */
+        /* Hermes is the only agent with verified modes */
         if scenario.get("modes").is_none() {
             scenario["modes"] = json!({
                 "current": "default",
@@ -67,7 +67,7 @@ impl FakeAcp {
         }
     }
 
-    /* configured as hermes; the scenario says whether it also reports so */
+    /* scenario says whether it also reports hermes */
     pub fn spec(&self) -> AcpAgentSpec {
         AcpAgentSpec {
             id: AcpAgentId::parse("hermes").unwrap(),

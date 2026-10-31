@@ -2,7 +2,7 @@ use crate::drive::Driver;
 use crate::ending::{TurnEnd, end_without_result};
 
 impl Driver {
-    /* no native result: a stop still needs OpenCode's word, a dead server is its own proof */
+    /* a stop needs OpenCode's word; dead server proves */
     pub async fn lost_end(&mut self, reason: Option<String>) -> TurnEnd {
         self.resolve_prompt().await;
 

@@ -108,7 +108,7 @@ pub(crate) fn model_id(item: &Value) -> Option<String> {
     Some(format!("{provider}/{id}"))
 }
 
-/* never starts a server: an idle one lists from the CLI */
+/* never starts a server; idle uses the CLI */
 pub fn probe_models(
     server: &ServerSlot,
     binary: &Path,

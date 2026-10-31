@@ -9,7 +9,7 @@ use serde_json::json;
 
 const CONFIG_FILE: &str = "mcp.json";
 
-/* private per-turn folder holding the token; removed with the process */
+/* private per-turn token folder; removed with process */
 pub struct McpConfigFile {
     dir: PathBuf,
 }
@@ -23,7 +23,7 @@ impl McpConfigFile {
 
         DirBuilder::new().mode(0o700).create(&dir).map_err(failed)?;
 
-        /* owned from here, so a failed write still removes the folder */
+        /* owned from here so failures still remove it */
         let file = Self { dir };
         let mut config = OpenOptions::new()
             .write(true)
@@ -65,7 +65,7 @@ fn config_text(attach: &McpAttach) -> String {
     .to_string()
 }
 
-/* the token stays in the file; argv carries only the path */
+/* token stays in the file; argv has path */
 pub fn mcp_args(config: &Path, attach: &McpAttach) -> Vec<String> {
     let allowed: Vec<String> = attach
         .read_only_tools

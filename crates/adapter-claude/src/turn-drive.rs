@@ -13,7 +13,7 @@ use crate::stdin::StdinLink;
 use crate::steer_inbox::SteerInbox;
 use crate::wire_control::user_message_line;
 
-/* a fork reports the id we chose for it */
+/* a fork reports the id we chose */
 fn expected_session(request: &TurnRequest) -> &NativeSessionId {
     match request.cut.as_ref().filter(|_| request.resume) {
         Some(cut) => &cut.new_session_id,
