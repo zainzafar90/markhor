@@ -65,7 +65,6 @@ function actionOf(view: AgentCliView): RowAction {
 
 export type AgentRing = "done" | "needs_you" | "queued";
 
-/* the ring beside a row: ready, wants you, or an empty socket */
 export function agentRing(view: AgentCliView): AgentRing {
   switch (view.status) {
     case "ready": {

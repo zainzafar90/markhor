@@ -6,7 +6,7 @@ export type Mark = {
   parts: readonly MarkPart[];
   fill: string;
   transform: string;
-  /* set for a line glyph, which has no fill */
+  /* set for line glyphs, which have no fill */
   stroke?: string;
 };
 
@@ -24,7 +24,7 @@ function fitTransform(shape: MarkShape): string {
 
 const GLYPH_BOX: MarkShape = { viewBox: [0, 0, GRID, GRID], parts: [] };
 
-/* the app's real marks on a 16 unit grid; no mark gets the neutral glyph */
+/* marks use a 16 unit grid */
 export function markOf(key: string): Mark {
   const harness = harnessOfKey(key) ?? "acp";
   const art = markArt(harness, acpAgentOfKey(key));

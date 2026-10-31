@@ -28,7 +28,7 @@ export function tiltOf(pointer: Pointer | null, box: Box): Tilt {
 
 export const REST_SPEC: Spec = { x: 0.36, y: 0.42, a: 0.8 };
 
-/* highlight centre as a 0..1 fraction of the drawing */
+/* highlight centre as 0..1 drawing fraction */
 export function specOf(pointer: Pointer | null, box: Box): Spec {
   if (pointer === null || box.w <= 0 || box.h <= 0) {
     return REST_SPEC;

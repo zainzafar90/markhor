@@ -27,7 +27,7 @@ export function discNode(disc: Disc, tone: number, P: Projection): HeroNode {
   return toneNode(discPath(disc, P), tone);
 }
 
-/* flat ring between two radii, drawn with an even-odd fill */
+/* ring drawn with even-odd fill */
 export function annulusNode(disc: Disc, inner: number, tone: number, P: Projection): HeroNode {
   const d = discPath(disc, P) + discPath({ ...disc, r: inner }, P);
 

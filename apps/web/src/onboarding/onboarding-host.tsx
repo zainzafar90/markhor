@@ -25,7 +25,7 @@ const OnboardingFlow = lazy(() =>
 
 export type OnboardingHostProps = {
   index: WorkspaceIndex;
-  /* mock only: start setup even on a server with chats */
+  /* mock only: setup even with existing chats */
   force: boolean;
   creator: ConversationCreator;
   onOpenChat(chatId: string): void;
@@ -33,7 +33,7 @@ export type OnboardingHostProps = {
   onAddProject(): void;
 };
 
-/* the gate: setup loads only for a fresh device or a re-run */
+/* setup loads only for fresh device or re-run */
 export function OnboardingHost(props: OnboardingHostProps): ReactElement | null {
   const { index, force } = props;
   const record = useOnboardingRecord();

@@ -4,7 +4,7 @@ import { HarnessMark } from "../harness/harness-mark.tsx";
 import { StatusRing } from "../status/status-ring.tsx";
 import { ACP_STATUS, type AcpEntry } from "./onboarding-acp-model.ts";
 
-/* the server lists it; whether it is signed in is not known */
+/* sign-in state is unknown for listed agents */
 export function OnboardingAcpRow(props: { entry: AcpEntry }): ReactElement {
   const { entry } = props;
 

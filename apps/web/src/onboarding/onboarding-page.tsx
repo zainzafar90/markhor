@@ -49,7 +49,7 @@ function StepBody(props: PageProps): ReactElement | null {
   }
 }
 
-/* the next step's button sits under a double click */
+/* next button sits under a double click */
 function once(event: MouseEvent, run: () => void): void {
   if (event.detail < 2) {
     run();

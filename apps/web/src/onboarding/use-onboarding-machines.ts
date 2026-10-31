@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import type { MachineInfo } from "./onboarding-machines-model.ts";
 
-/* this page's server first, then every peer or pairing */
+/* own server first, then every peer */
 export function useMachineInfos(): readonly MachineInfo[] {
   const { sessions } = useEnvironments();
   const statuses = useEnvironmentStatuses();

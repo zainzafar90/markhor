@@ -11,7 +11,7 @@ import { SLOW_SCAN_MS, scanOf, type QueryFacts } from "./onboarding-scan-model.t
 
 type Facts = Pick<QueryFacts, "status" | "agents" | "error">;
 
-/* keeps results stable across renders, so the machines memo can hit */
+/* stable across renders so machines memo hits */
 function factsOf(results: readonly UseQueryResult<AgentCliList>[]): Facts[] {
   return results.map((result) => ({
     status: result.status,
@@ -27,7 +27,7 @@ export type OnboardingScan = {
   rescan(key: string): void;
 };
 
-/* one clock for all scans, started when they start */
+/* one clock for all scans */
 function useSlow(scanning: boolean): boolean {
   const [slow, setSlow] = useState(false);
 
@@ -44,7 +44,7 @@ function useSlow(scanning: boolean): boolean {
   return slow;
 }
 
-/* starts when enabled, one step early, so rows are there on arrival */
+/* starts a step early; rows exist on arrival */
 export function useOnboardingScan(infos: readonly MachineInfo[], enabled: boolean): OnboardingScan {
   const { sessions } = useEnvironments();
   const client = useQueryClient();

@@ -14,7 +14,7 @@ function subscribe(listener: () => void): () => void {
   return () => list.removeEventListener("change", listener);
 }
 
-/* a narrow touch screen; a narrow desktop window keeps the desktop flow */
+/* narrow desktop windows keep the desktop flow */
 export function useFlowKind(): FlowKind {
   const phone = useSyncExternalStore(subscribe, () => window.matchMedia(PHONE_QUERY).matches);
 

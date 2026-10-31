@@ -19,7 +19,7 @@ export function projectsOf(envs: readonly EnvFacts[]): OnboardingProjectItem[] {
   );
 }
 
-/* a terminal belongs to a chat, so Sign in needs one on that machine */
+/* terminals belong to chats; Sign in needs one */
 export function firstChatIds(envs: readonly EnvFacts[]): ReadonlyMap<string, string> {
   return new Map(
     envs.flatMap((env) => {

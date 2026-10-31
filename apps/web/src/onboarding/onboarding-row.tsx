@@ -39,7 +39,6 @@ export type ExpandRowProps = Label & {
   children: ReactNode;
 };
 
-/* the row is the button; its panel opens in place */
 export function ExpandRow(props: ExpandRowProps): ReactElement {
   return (
     <li className="setup-item" data-open={props.open}>

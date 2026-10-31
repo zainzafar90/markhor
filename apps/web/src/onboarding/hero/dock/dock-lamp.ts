@@ -2,7 +2,7 @@ import type { AgentCliView } from "../../../contract/agent/agent-cli-contract.ts
 import { acpKey, HARNESS_LABEL } from "../../../harness/harness-choice.ts";
 import type { Machine } from "../../onboarding-agents-model.ts";
 
-/* idle: set up, status unchecked; seated with a dark lamp */
+/* idle: set up, status unchecked; dark lamp */
 export type LampState = "ready" | "update" | "signed-out" | "idle" | "off";
 
 export type DockEntry = { key: string; label: string; lamp: LampState };
@@ -20,12 +20,11 @@ export function withEmptySockets(entries: readonly DockEntry[]): readonly DockEn
   return [...entries, ...Array.from({ length: spare }, () => EMPTY_SOCKET)];
 }
 
-/* shown until a scan answers, so the dock is never empty */
 const WAITING: readonly DockEntry[] = (["claude", "codex", "opencode", "pi"] as const).map(
   (harness) => ({ key: harness, label: HARNESS_LABEL[harness], lamp: "off" }),
 );
 
-/* green only when ready; unknown is not a claim, so it stays dark */
+/* green only when ready; unknown stays dark */
 export function lampOf(view: AgentCliView | undefined): LampState {
   if (view === undefined) {
     return "off";
@@ -48,7 +47,7 @@ export function lampOf(view: AgentCliView | undefined): LampState {
   }
 }
 
-/* the colour a lamp shows; both amber states look alike */
+/* both amber states look alike */
 export function lampLook(state: LampState): "ready" | "amber" | "off" {
   switch (state) {
     case "ready": {
@@ -85,7 +84,6 @@ function builtIn(view: AgentCliView): DockEntry | null {
   return { key: view.harness, label: HARNESS_LABEL[view.harness], lamp: lampOf(view) };
 }
 
-/* every agent the answering machines report, best state each */
 export function dockEntries(machines: readonly Machine[]): readonly DockEntry[] {
   const entries = new Map<string, DockEntry>();
   const acps = new Map<string, DockEntry>();

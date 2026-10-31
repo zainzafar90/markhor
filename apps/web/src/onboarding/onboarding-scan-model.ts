@@ -2,7 +2,7 @@ import type { AgentCliView } from "../contract/agent/agent-cli-contract.ts";
 import type { MachineScan } from "./onboarding-agents-model.ts";
 import type { MachinePlan } from "./onboarding-machines-model.ts";
 
-/* after this a pending scan says so, and the user may go on */
+/* past this a scan says so; user continues */
 export const SLOW_SCAN_MS = 5_000;
 
 export type QueryFacts = {

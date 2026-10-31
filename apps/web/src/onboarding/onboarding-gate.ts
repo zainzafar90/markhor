@@ -29,7 +29,7 @@ export function chatFacts(
   };
 }
 
-/* a known chat ends automatic setup, whatever the queries say */
+/* known chat ends automatic setup regardless of queries */
 export function gateDecision(input: GateInput): GateDecision {
   const { record, chats } = input;
 

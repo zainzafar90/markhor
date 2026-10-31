@@ -62,7 +62,6 @@ function MachinePick(props: { value: string; onChange(key: string): void }): Rea
   );
 }
 
-/* the folder browser, on the machine the user picks */
 export function OnboardingAddFolder(props: { onDone(): void }): ReactElement | null {
   const { sessions } = useEnvironments();
   const [envKey, setEnvKey] = useState(sessions[0]?.environment.key ?? "");

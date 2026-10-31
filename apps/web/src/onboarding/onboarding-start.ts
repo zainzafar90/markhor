@@ -7,7 +7,7 @@ export type StartInput = {
   onAddProject(): void;
 };
 
-/* start always works: with a project it opens a chat, else asks for one */
+/* start always works; no project means ask */
 export function startSetup(input: StartInput): void {
   input.finish();
 

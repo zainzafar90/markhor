@@ -3,7 +3,7 @@ import { useState, type ReactElement } from "react";
 import { copyText } from "../ui/browser-copy.ts";
 import { OnboardingDisclosure } from "./onboarding-disclosure.tsx";
 
-/* a command to copy behind a disclosure; Markhor never runs it */
+/* Markhor never runs it; user copies command */
 export function OnboardingCommand(props: { command: string; label?: string }): ReactElement {
   const [note, setNote] = useState<string | null>(null);
 

@@ -44,7 +44,7 @@ function SignIn(props: Props & { plan: TerminalLine }): ReactElement {
   );
 }
 
-/* no terminal here: say why, and offer the command to copy */
+/* no terminal here: say why, offer command */
 function HostSignIn(props: { why: string; command: string }): ReactElement {
   return (
     <div className="onboarding-row-detail onboarding-drop">
@@ -77,7 +77,7 @@ function Update(props: Props): ReactElement {
   );
 }
 
-/* a path in the server's words opens on demand */
+/* server-worded path opens on demand */
 function FixNote(props: { fix: string; offPath: boolean }): ReactElement {
   if (!props.offPath) {
     return <p className="onboarding-row-detail onboarding-note">{props.fix}</p>;

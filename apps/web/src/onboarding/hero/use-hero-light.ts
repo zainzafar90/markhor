@@ -22,7 +22,7 @@ function paintRest(targets: LightTargets, view: Box): void {
   targets.glint.current?.setAttribute("opacity", "0");
 }
 
-/* tilt, pointer highlight and glint; still when reduced, hidden or touch */
+/* still when reduced-motion, hidden or touch */
 export function useHeroLight(targets: LightTargets, view: Box): void {
   useEffect(() => {
     const box = targets.box.current;

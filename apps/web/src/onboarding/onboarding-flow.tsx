@@ -46,7 +46,7 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
-/* the lazy chunk: setup runs here, and is never loaded again once done */
+/* lazy chunk: never loaded again once done */
 export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   const dialog = useModalDialog();
   const kind = useFlowKind();

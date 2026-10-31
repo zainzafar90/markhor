@@ -19,7 +19,7 @@ function dataOf<T>(results: readonly { data: T | undefined }[]): (T | undefined)
   return results.map((result) => result.data);
 }
 
-/* ACP agents per machine, in session order; empty until they answer */
+/* per machine in session order; empty until answered */
 export function useOnboardingAcp(
   sessions: readonly AppSession[],
   enabled: readonly boolean[],

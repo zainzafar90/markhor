@@ -9,7 +9,7 @@ const AZIMUTH = 90;
 
 const PAD = 14;
 
-/* viewBox units per world unit: keeps key size equal at any count */
+/* key size stays equal at any count */
 const UNIT = 1.576;
 
 const HEIGHT = 140;

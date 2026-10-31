@@ -109,7 +109,7 @@ function facePlace(x: number, z: number, P: Projection): string {
   return `${sideMatrix([0, HALF], 0, P, "left")} translate(${x} ${-z})`;
 }
 
-/* the lamp lives on the cradle's front face, over the highlight */
+/* lamp sits on front face, over highlight */
 function lamp(x: number, state: LampState, P: Projection): HeroNode {
   const look = lampLook(state);
   const place = facePlace(x, CRADLE_Z + 4, P);

@@ -11,7 +11,7 @@ export type HeroArt = {
   body: readonly HeroNode[];
   /* path data covering the lit metal */
   silhouette: readonly string[];
-  /* parts drawn after the highlight, so it never washes them */
+  /* drawn after highlight so it never washes them */
   over?: readonly HeroNode[];
 };
 

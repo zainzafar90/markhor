@@ -7,7 +7,6 @@ import { NOTIFY_LINE_NATIVE } from "./onboarding-copy.ts";
 import { SetupRow } from "./onboarding-row.tsx";
 import type { FlowKind } from "./use-onboarding-device.ts";
 
-/* the phone gets push with its Home Screen hint; desktop gets browser alerts */
 export function OnboardingNotifyRow(props: { kind: FlowKind }): ReactElement {
   const native = hasNativeNotices();
 

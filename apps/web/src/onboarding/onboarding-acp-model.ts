@@ -26,7 +26,7 @@ export function antigravityLamp(view: AntigravityView): LampState {
   }
 }
 
-/* the server lists configured ACP agents; Antigravity has its own state */
+/* Antigravity has its own state */
 export function acpEntries(
   agents: readonly AcpAgent[],
   antigravity: AntigravityView | undefined,

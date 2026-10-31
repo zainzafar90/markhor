@@ -7,7 +7,7 @@ const VERSION = 1;
 
 export type RecordStorage = SettingStorage;
 
-/* running with neither mark: written before runs were marked, so unknown */
+/* neither mark: written before marks, so unknown */
 export type OnboardingRecord =
   | { kind: "none" }
   | { kind: "running"; rerun?: true; auto?: true; seen?: true }
@@ -45,7 +45,7 @@ function parseRecord(raw: string): OnboardingRecord {
   return { kind: "running", ...mark, ...seen };
 }
 
-/* only these may be finished without asking the user */
+/* only these finish without asking the user */
 export function isAutomatic(record: OnboardingRecord): boolean {
   return record.kind === "none" || (record.kind === "running" && record.auto === true);
 }

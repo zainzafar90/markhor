@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { ONBOARDING_KEY, type RecordStorage } from "./onboarding-record.ts";
 import { createOnboardingStore } from "./onboarding-store.ts";
 
-/* the shared store listens for other tabs on window */
+/* store listens for other tabs on window */
 const heardOnWindow = new Set<() => void>();
 
 Object.assign(globalThis, {

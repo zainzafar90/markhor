@@ -4,7 +4,7 @@ export type MachineInfo = { key: string; label: string; current: boolean; status
 
 export type MachinePlan = "scan" | "asleep" | "unreachable";
 
-/* a hub peer that is offline is asleep; this page's server never is */
+/* offline hub peer is asleep; own server never */
 export function planOf(info: MachineInfo): MachinePlan {
   if (info.status === "online" || info.status === "connecting") {
     return "scan";
