@@ -51,6 +51,11 @@
     focusComposer() {
       document.querySelector(".composer-input")?.focus();
     },
+    mac: /Mac/.test(navigator.platform),
+    /* menu bar items reach the app as a command event */
+    command(name) {
+      dispatchEvent(new CustomEvent("markhor:command", { detail: name }));
+    },
     openChat(id) {
       history.pushState(null, "", `/?c=${encodeURIComponent(id)}`);
       dispatchEvent(new PopStateEvent("popstate"));
