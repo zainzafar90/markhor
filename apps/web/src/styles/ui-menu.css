@@ -102,6 +102,11 @@
   margin-left: calc(var(--space-2) - var(--space-4));
 }
 
+/* hints line up past the check column */
+.menu:has(.menu-item > svg) .menu-item:not(:has(> svg)) > .menu-hint {
+  margin-right: calc(13px + var(--space-2));
+}
+
 .menu-item[aria-checked="true"]:not([role="menuitemcheckbox"]) {
   font-weight: 500;
 }
