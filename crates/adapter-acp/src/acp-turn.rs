@@ -19,6 +19,7 @@ use crate::acp_turn_explain::explain;
 
 /* detached children may hold stderr open */
 const DRAIN_BOUND: Duration = Duration::from_millis(200);
+const EXIT_SETTLE: Duration = Duration::from_millis(250);
 
 pub struct TurnSetup {
     pub spec: AcpAgentSpec,
@@ -47,6 +48,14 @@ pub async fn run_turn(setup: TurnSetup) {
     let graceful = end
         .as_ref()
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
+    let broken = end
+        .as_ref()
+        .is_some_and(|end| matches!(end.status, TurnEndStatus::Failed | TurnEndStatus::Unknown));
+
+    if broken {
+        group.settle_exit(EXIT_SETTLE).await;
+    }
+
     let died = !group.alive();
 
     /* stdin eof lets the agent save */

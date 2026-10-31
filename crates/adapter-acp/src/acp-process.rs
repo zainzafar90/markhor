@@ -54,6 +54,13 @@ impl ProcessGroup {
         }
     }
 
+    /* stdout eof can beat the exit by a moment */
+    pub async fn settle_exit(&self, bound: Duration) {
+        if self.owned {
+            let _ = timeout(bound, leader_exited(self.id)).await;
+        }
+    }
+
     pub async fn stop(&mut self, grace: Duration, reap_bound: Duration) -> Cleanup {
         if self.owned && !grace.is_zero() {
             let exited = timeout(grace, leader_exited(self.id)).await;
