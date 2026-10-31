@@ -4,7 +4,6 @@ import { deviceStorage } from "../settings/device-storage.ts";
 import { browserPermission, readNotifyEnabled } from "./notify-setting.ts";
 import { runNotice } from "./run-notice.ts";
 
-/* desktop banner for a run that needs a look */
 export function notifyRun(event: MarkhorEvent, titleOf: (id: string) => string | null): void {
   const allowed = browserPermission() === "granted" && readNotifyEnabled(deviceStorage());
   const notice = runNotice(event, {

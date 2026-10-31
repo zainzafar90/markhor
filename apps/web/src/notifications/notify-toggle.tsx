@@ -4,7 +4,7 @@ import { SettingsSwitch } from "../settings/page/settings-switch.tsx";
 import { showsNote } from "./notify-setting.ts";
 import { NOTIFY_NOTE, useNotifySetting } from "./use-notify-setting.ts";
 
-/* quiet: skip the native note when a lead already says it */
+/* quiet: skip native note when lead says it */
 export function NotifyToggle(props: { quiet?: boolean }): ReactElement | null {
   const id = useId();
   const { state, change } = useNotifySetting();

@@ -37,7 +37,7 @@ export function notifyState(
   return enabled && permission === "granted" ? "on" : "off";
 }
 
-/* a calm row keeps its note for problems only */
+/* calm rows show notes for problems only */
 export function showsNote(state: NotifyState, quiet: boolean): boolean {
   return !quiet || (state !== "on" && state !== "off");
 }

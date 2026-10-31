@@ -35,7 +35,7 @@ function noticeBody(event: MarkhorEvent): string | null {
   }
 }
 
-/* one banner per chat; a newer one replaces it */
+/* one banner per chat; newer replaces it */
 export function runNotice(event: MarkhorEvent, context: NoticeContext): RunNotice | null {
   const conversationId = event.conversation_id;
 
