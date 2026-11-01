@@ -37,6 +37,7 @@ enum ScreenFixtures {
         case "approval-cap": review("Regenerate the lockfile", root)
         case "question": review("Pick a test runner", root)
         case "approval-long", "approval-long-end": longApproval(root)
+        case "approval-fit": fittingApproval(root)
         case "approval-failed": failedApproval(root)
         case "stop": stopConfirm(root)
         default: break
@@ -99,6 +100,20 @@ enum ScreenFixtures {
         if let card = all.first(where: { $0.status == .working }) {
             root.deck?.confirmStop(card)
         }
+    }
+
+    private static func fittingApproval(_ root: RootViewController) {
+        let detail = ApprovalDetail(
+            conversationId: "fixture", approvalId: "fixture", chatTitle: "what do we have here",
+            projectName: "deesign", agent: .claude, toolName: "Bash", summary: ApprovalFixtureText.fits,
+            summaryBytes: UInt32(ApprovalFixtureText.fits.utf8.count), canAllow: true, allowBlocked: nil
+        )
+        let viewModel = ApprovalViewModel(model: root.model, conversationId: "fixture", preset: detail)
+
+        root.show(
+            ApprovalSheet(viewModel: viewModel, model: root.model, close: { [weak root] in root?.dismissSheet() }),
+            detents: [.medium(), .large()]
+        )
     }
 
     private static func longApproval(_ root: RootViewController) {
