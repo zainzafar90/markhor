@@ -3,11 +3,10 @@ import SwiftUI
 struct SettingsSheet: View {
     @ObservedObject var model: AppModel
     let close: () -> Void
+    let addServer: () -> Void
     @State private var theme = R4Theme.theme
     @State private var roundness = R4Theme.roundness
     @State private var haptics = Haptics.enabled
-    @State private var confirmUnpair = false
-    @State private var notice: String?
 
     var body: some View {
         NavigationStack {
@@ -21,8 +20,8 @@ struct SettingsSheet: View {
                         RowDivider()
                         Toggle("Haptics", isOn: $haptics).tint(Color.r4(\.text)).padding(14)
                     }
-                    group("Server") {
-                        SettingsRow(label: "Server", value: model.host ?? "Not paired")
+                    group("Servers") {
+                        SettingsServersSection(model: model, add: addServer)
                         RowDivider()
                         SettingsRow(label: "This phone", value: UIDevice.current.name)
                     }
@@ -43,7 +42,6 @@ struct SettingsSheet: View {
                             .foregroundStyle(Color.r4(\.text))
                         }
                     }
-                    unpair
                 }
                 .padding(16)
             }
@@ -53,11 +51,6 @@ struct SettingsSheet: View {
         .onChange(of: theme) { _, value in R4Theme.theme = value }
         .onChange(of: roundness) { _, value in R4Theme.roundness = value }
         .onChange(of: haptics) { _, value in Haptics.enabled = value }
-        .confirmationDialog("Unpair this phone?", isPresented: $confirmUnpair, titleVisibility: .visible) {
-            Button("Unpair", role: .destructive) { notice = model.unpair() }
-        } message: {
-            Text("This removes the saved pairing and cached chats from this phone.")
-        }
     }
 
     private var header: some View {
@@ -67,17 +60,6 @@ struct SettingsSheet: View {
             R4HeaderButton(title: "Done", action: close)
         }
         .padding(.top, 12)
-    }
-
-    private var unpair: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button("Unpair this phone") { confirmUnpair = true }
-                .buttonStyle(R4ButtonStyle(kind: .secondary))
-                .disabled(model.host == nil)
-            if let notice {
-                Text(notice).font(.r4(13)).foregroundStyle(Color.r4(\.failed))
-            }
-        }
     }
 
     private var buildCommit: String {

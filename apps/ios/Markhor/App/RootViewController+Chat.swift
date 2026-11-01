@@ -33,6 +33,20 @@ extension RootViewController {
         (phoneStack.viewControllers + chatColumn.viewControllers).compactMap { $0 as? ChatViewController }
     }
 
+    /* a removed server's chats cannot stay open */
+    func closeChats(of serverId: String) {
+        let gone = shownChats.filter { $0.viewModel.serverId == serverId }
+
+        guard !gone.isEmpty else {
+            return
+        }
+
+        gone.forEach { $0.shutDown() }
+        phoneStack.setViewControllers([phoneDeck].compactMap { $0 }, animated: true)
+        chatColumn.setViewControllers([ChatPlaceholderViewController()], animated: false)
+        openChatId = nil
+    }
+
     /* layout switch rebuilds chat with same composer */
     func rebuildForLayout() {
         let key = openChatId

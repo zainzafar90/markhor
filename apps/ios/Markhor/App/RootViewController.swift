@@ -67,6 +67,7 @@ final class RootViewController: UISplitViewController {
         super.viewDidLoad()
         view.backgroundColor = .r4(\.ground)
         model.onPairingChange = { [weak self] in self?.dropCatchUp() }
+        model.onServerLost = { [weak self] in self?.closeChats(of: $0) }
         phoneStack.interactivePopGestureRecognizer?.delegate = self
         Publishers.CombineLatest(model.$connection, model.$pairLink)
             .receive(on: RunLoop.main)

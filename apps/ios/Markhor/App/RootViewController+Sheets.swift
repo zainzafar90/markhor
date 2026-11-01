@@ -30,7 +30,11 @@ extension RootViewController {
     }
 
     func showSettings() {
-        show(SettingsSheet(model: model, close: { [weak self] in self?.dismissSheet() }))
+        show(SettingsSheet(
+            model: model,
+            close: { [weak self] in self?.dismissSheet() },
+            addServer: { [weak self] in self?.showPair(locked: false) }
+        ))
     }
 
     func showNewChat(fixture: String? = nil) {

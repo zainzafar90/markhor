@@ -1,0 +1,17 @@
+extension AppModel {
+    var firstServerId: String {
+        servers.first?.id ?? "primary"
+    }
+
+    nonisolated func client(for serverId: String) throws -> MarkhorClient {
+        guard let client = fleet.client(serverId: serverId) else {
+            throw CoreError.Invalid(reason: "That server is no longer paired.")
+        }
+
+        return client
+    }
+
+    nonisolated static func pairingIds(of fleet: MarkhorFleet) -> Set<String> {
+        Set(fleet.servers().compactMap { fleet.client(serverId: $0.id)?.pairingId() })
+    }
+}

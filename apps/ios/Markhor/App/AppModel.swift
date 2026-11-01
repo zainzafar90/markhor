@@ -12,6 +12,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var connection: ConnectionState
     @Published private(set) var servers: [ServerSummary]
     @Published var unpairedNotice = false
+    @Published private(set) var lostServer: String?
     @Published private(set) var pairLink: String?
 
     private var announced = Set<String>()
@@ -21,6 +22,7 @@ final class AppModel: ObservableObject {
     private var pairingIds: Set<String>
     private var network: NetworkWatch?
     var onPairingChange: (() -> Void)?
+    var onServerLost: ((String) -> Void)?
 
     init(options: LaunchOptions) throws {
         let listener = CoreListener()
@@ -37,35 +39,19 @@ final class AppModel: ObservableObject {
         announceNewAsks()
     }
 
-    var host: String? {
-        servers.first?.host
-    }
-
-    var firstServerId: String {
-        servers.first?.id ?? "primary"
-    }
-
-    nonisolated func client(for serverId: String) throws -> MarkhorClient {
-        guard let client = fleet.client(serverId: serverId) else {
-            throw CoreError.Invalid(reason: "That server is no longer paired.")
-        }
-
-        return client
-    }
-
-    private nonisolated static func pairingIds(of fleet: MarkhorFleet) -> Set<String> {
-        Set(fleet.servers().compactMap { fleet.client(serverId: $0.id)?.pairingId() })
-    }
-
     func pull(_ scope: ChangeScope) {
         switch scope {
         case .inbox:
             snapshot = fleet.inboxSnapshot()
             announceNewAsks()
         case .connection:
-            servers = fleet.servers()
+            noteServers(fleet.servers())
             setConnection(fleet.connectionState())
             notePairing()
+
+            if servers.count > 1 {
+                snapshot = fleet.inboxSnapshot()
+            }
         case .usage:
             usage = fleet.usageIsland()
         }
@@ -117,11 +103,11 @@ final class AppModel: ObservableObject {
         await perform("refresh") { [fleet] in try await fleet.refresh() }
     }
 
-    func unpair() -> String? {
+    func remove(serverId: String) -> String? {
         unpairedByUser = true
 
         do {
-            try fleet.remove(serverId: firstServerId)
+            try fleet.remove(serverId: serverId)
             pull(.connection)
             pull(.inbox)
             return nil
@@ -129,6 +115,21 @@ final class AppModel: ObservableObject {
             unpairedByUser = false
             CoreLog.failed("unpair", error)
             return userMessage(for: error)
+        }
+    }
+
+    private func noteServers(_ next: [ServerSummary]) {
+        let gone = servers.filter { old in !next.contains { $0.id == old.id } }
+
+        servers = next
+        gone.forEach { onServerLost?($0.id) }
+
+        if !unpairedByUser, !next.isEmpty, let name = gone.first?.name {
+            lostServer = name
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(8))
+                self?.lostServer = nil
+            }
         }
     }
 
