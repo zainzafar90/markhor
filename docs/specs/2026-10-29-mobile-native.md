@@ -95,7 +95,7 @@ The server is the record of every command it has acknowledged and now owns the r
 
 ## Screens (v1)
 
-**S1 (Must). Pair.** Paste the link, open `markhor://pair?link=…`, or scan its QR: iOS uses VisionKit's `DataScannerViewController`; Android uses Google's code scanner without camera permission, with paste as fallback. Shows the server origin and asks "Pair this phone with mac.tail.ts.net?" before claiming; a scan or deep link never claims alone. One server per install in v1; the hub's peers (Mac and VPS) are reached through `/v1/peers/{id}/v1/…` (phase 3). User agent `Markhor/<version> (iPhone; iOS 18)` or `(Android; Mobile)` so `crates/server/src/access/device-kind.rs` names it.
+**S1 (Must). Pair.** Paste the link, open `markhor://pair?link=…`, or scan its QR: iOS uses VisionKit's `DataScannerViewController`; Android uses Google's code scanner without camera permission, with paste as fallback. Shows the server origin and asks "Pair this phone with mac.tail.ts.net?" before claiming; a scan or deep link never claims alone. The iPhone pairs with several servers directly (`2026-11-01-mobile-many-servers.md`); Android keeps one for now. User agent `Markhor/<version> (iPhone; iOS 18)` or `(Android; Mobile)` so `crates/server/src/access/device-kind.rs` names it.
 
 **S2 (Must). Inbox (the phone's Deck).** One list, ordered for triage: Needs you (oldest wait first), Failed, Working, Done unread, then the rest; Shelf behind a header pill. Why not desktop slots: slots are per-device order for ⌘1–⌘6; a phone triages. Card = desktop D1's three lines: project mark and name with time; title; status ring with its word, steps bar, agent mark. Needs you cards show the ask's summary line and **Review** (never Allow on the card). Failed shows the reason (`last_run_outcome.reason`), Done shows `+added −removed` when known. Swipe: Shelve, Mark seen. Long-press = peek (context-menu preview / bottom sheet): last exchange and the ask. Pull to refresh refetches the list. Header: usage island pill, connection dot (connected / reconnecting / offline), settings.
 
@@ -212,4 +212,4 @@ Phases 0–3: about 16 lane-days, **6–7 days wall-clock**. Add a day of slack 
 
 ## Not in v1
 
-Voice, terminal, sub-agent and side-chat views, file browser and editor, PRs and git actions beyond what chat commands do, syntax highlighting, math, diagrams, remote images, multiple paired servers per install, widgets, Apple Watch, Wear OS.
+Voice, terminal, sub-agent and side-chat views, file browser and editor, PRs and git actions beyond what chat commands do, syntax highlighting, math, diagrams, remote images, widgets, Apple Watch, Wear OS.
