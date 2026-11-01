@@ -88,8 +88,8 @@ These are decided because they set the size of the work. The rest is left to the
 - The claim path splits into claim and adopt so M2 can pick the slot in between. `keeps_sends_for` also accepts a matching server id, not only a matching address. Nothing is written until the slot is chosen.
 - A new exported `MarkhorFleet` owns one `MarkhorClient` per server. It adds, removes and lists servers, merges inbox snapshots, usage and away, runs the background check, and gives the platform the client for a server.
 - Each server has a slot: a stable id, its own cache folder and its own vault entry. The first slot keeps today's folder and today's Keychain account `pairing-v2`, so the current pairing carries over with no migration. Later slots use `core/servers/<slot>/` and `pairing-v2-<slot>`.
-- The slot list is a small file in the core folder holding no secrets. It is rewritten atomically.
-- `InboxCard`, `AwayStop`, `AttentionAlert` and `UsageLimit` gain a server id and name in the merged output. `ProjectOption` gains its last activity time. The chat screen is handed the client for its server.
+- Slots are found from the folders on disk. Each folder has a small `server.json` holding no secrets: server id, name and address. A damaged one only loses the label until the next connect.
+- `InboxCard` and `AwayStop` gain a server id in the merged output, and cards gain a name. `UsageLimit` carries the name in its label. `AttentionAlert` already has a `pairing_id` unique to its server. `ProjectOption` gains its last activity time. The chat screen is handed the client for its server.
 - `KeychainCredentialVault` takes an account name. Legacy migration stays on the first slot only.
 
 ## Security
