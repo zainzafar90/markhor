@@ -26,6 +26,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
+import local.markhor.mobile.servers.projectLine
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -67,7 +68,7 @@ private fun DeckCardHead(card: InboxCard, nowMs: Long, markUp: Boolean) {
 
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ProjectMark(card.projectId, card.projectName)
-        ZText(card.projectName ?: "No project", TextKind.Meta, colors.muted, Modifier.weight(1f), maxLines = 1)
+        ZText(projectLine(card.projectName, card.serverName), TextKind.Meta, colors.muted, Modifier.weight(1f), maxLines = 1)
 
         if (markUp) {
             AgentMark(card.agent, Modifier.padding(end = 4.dp))

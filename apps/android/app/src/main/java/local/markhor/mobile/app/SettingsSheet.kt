@@ -1,7 +1,6 @@
 package local.markhor.mobile.app
 
 import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -18,27 +17,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.core.coreVersion
-import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Roundness
 import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.ThemeChoice
 import local.markhor.mobile.design.ZSheet
 
 @Composable
-fun SettingsSheet(model: MarkhorModel, onClose: () -> Unit) {
+fun SettingsSheet(model: MarkhorModel, onClose: () -> Unit, onAddServer: () -> Unit) {
     var licences by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<String?>(null) }
 
     ZSheet(onClose) {
-        if (licences) {
-            SettingsLicences(onBack = { licences = false })
-        } else {
-            SettingsBody(model, onClose, onLicences = { licences = true })
+        val open = detail
+
+        when {
+            licences -> SettingsLicences(onBack = { licences = false })
+            open != null -> SettingsServerDetail(model, open, onBack = { detail = null }, onRemoved = {
+                detail = null
+
+                if (!model.hasServers()) {
+                    onClose()
+                }
+            })
+            else -> SettingsBody(model, onClose, onAddServer, onLicences = { licences = true }, onServer = { detail = it })
         }
     }
 }
 
 @Composable
-private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onLicences: () -> Unit) {
+private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onAddServer: () -> Unit, onLicences: () -> Unit, onServer: (String) -> Unit) {
     val appearance by model.settings.appearance.collectAsState()
     val context = LocalContext.current
     val version = remember { appVersion(context) }
@@ -59,11 +66,7 @@ private fun SettingsBody(model: MarkhorModel, onClose: () -> Unit, onLicences: (
             ToggleRow("Haptics", appearance.haptics) { model.settings.update(appearance.copy(haptics = it)) }
         }
 
-        SettingsGroup("This phone") {
-            ValueRow("Server", model.pairedHost() ?: "Not paired")
-            ValueRow("Device", Build.MODEL)
-            UnpairRow(model, onClose)
-        }
+        ServersGroup(model, onServer, onAddServer)
 
         SettingsGroup("About") {
             ValueRow("App", version)

@@ -81,9 +81,11 @@ class PairFlow(private val model: MarkhorModel, private val scope: CoroutineScop
             return
         }
 
+        val host = preview?.host.orEmpty()
+
         busy = true
         scope.launch {
-            val result = model.claimPair(confirming)
+            val result = model.claimPair(confirming, host)
 
             confirming = ""
             result.fold(

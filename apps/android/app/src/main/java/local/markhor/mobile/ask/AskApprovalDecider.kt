@@ -8,15 +8,19 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.app.approvalDetail
+import local.markhor.mobile.app.decideApproval
 import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.ApprovalDetail
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.design.Haptic
 import local.markhor.mobile.design.Haptics
+import local.markhor.mobile.servers.ServerBinding
 
 /* Deny needs no detail; it fetches id */
 class ApprovalDecider(
     private val model: MarkhorModel,
+    private val server: ServerBinding,
     private val chatId: String,
     private val knownId: String?,
     private val detail: ApprovalDetail?,
@@ -49,10 +53,10 @@ class ApprovalDecider(
 
     /* card's id needs no detail; fetch is fallback */
     private suspend fun denyId(): String? =
-        knownId ?: detail?.approvalId ?: model.approvalDetail(chatId).fold({ it.approvalId }, { fail(it); null })
+        knownId ?: detail?.approvalId ?: model.approvalDetail(server, chatId).fold({ it.approvalId }, { fail(it); null })
 
     private suspend fun send(id: String, allow: Boolean) {
-        model.decideApproval(id, allow).fold(
+        model.decideApproval(server, id, allow).fold(
             onSuccess = {
                 haptics.play(if (allow) Haptic.Allow else Haptic.Deny)
                 onClose()
@@ -75,12 +79,13 @@ class ApprovalDecider(
 @Composable
 fun rememberApprovalDecider(
     model: MarkhorModel,
+    server: ServerBinding,
     chatId: String,
     knownId: String?,
     detail: ApprovalDetail?,
     haptics: Haptics,
     scope: CoroutineScope,
     onClose: () -> Unit,
-): ApprovalDecider = remember(model, chatId, knownId, detail, haptics) {
-    ApprovalDecider(model, chatId, knownId, detail, haptics, scope, onClose)
+): ApprovalDecider = remember(model, server, chatId, knownId, detail, haptics) {
+    ApprovalDecider(model, server, chatId, knownId, detail, haptics, scope, onClose)
 }

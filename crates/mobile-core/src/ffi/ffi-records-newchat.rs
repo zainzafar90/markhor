@@ -51,7 +51,7 @@ pub struct ResumedNewChat {
 #[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
 pub struct NewChatChoices {
     pub model: Option<String>,
-    /* a branch to start from, in a new worktree */
+    /* the base branch for a new worktree */
     pub base_branch: Option<String>,
 }
 

@@ -34,6 +34,9 @@ enum class Icon(@DrawableRes val res: Int) {
     Help(R.drawable.icon_help),
     Plus(R.drawable.icon_plus),
     Search(R.drawable.icon_search),
+    Laptop(R.drawable.icon_laptop),
+    Server(R.drawable.icon_server),
+    Folder(R.drawable.icon_folder),
 }
 
 @Composable

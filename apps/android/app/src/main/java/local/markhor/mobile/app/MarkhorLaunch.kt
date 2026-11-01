@@ -1,9 +1,16 @@
 package local.markhor.mobile.app
 
 import android.content.Intent
+import local.markhor.mobile.servers.LinkScheme
 
 /* demo and screen extras exist for emulator runs */
-data class Launch(val demo: Boolean, val screen: String?, val lab: Boolean = false, val probe: Boolean = false) {
+data class Launch(
+    val demo: Boolean,
+    val screen: String?,
+    val lab: Boolean = false,
+    val probe: Boolean = false,
+    val servers: UInt = 1u,
+) {
     companion object {
         val Live = Launch(demo = false, screen = null)
 
@@ -21,6 +28,7 @@ data class Launch(val demo: Boolean, val screen: String?, val lab: Boolean = fal
                 screen = if (firstStart) screen else null,
                 lab = firstStart && lab,
                 probe = intent.getBooleanExtra("probe", false),
+                servers = intent.getIntExtra("servers", 1).coerceIn(1, 2).toUInt(),
             )
         }
     }
@@ -31,11 +39,4 @@ fun pairLinkOf(intent: Intent?): String? {
     val data = intent?.data ?: return null
 
     return if (data.scheme == LinkScheme && data.host == "pair") data.toString() else null
-}
-
-/* markhor://chat/<id>?p=<pairing> opens that chat, only for that pairing */
-fun chatLinkOf(intent: Intent?, currentPairing: String?): String? {
-    val data = intent?.data ?: return null
-
-    return if (data.scheme == LinkScheme && data.host == "chat") chatIdFor(data.toString(), currentPairing) else null
 }

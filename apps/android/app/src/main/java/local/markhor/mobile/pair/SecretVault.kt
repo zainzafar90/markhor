@@ -43,9 +43,14 @@ class SecretVault(context: Context) {
         }
     }
 
-    fun reset() {
-        if (!prefs.edit().clear().commit()) {
+    /* the key goes only with the last secret */
+    fun remove(account: String) {
+        if (!prefs.edit().remove(account).commit()) {
             throw IllegalStateException("Cannot clear the vault.")
+        }
+
+        if (prefs.all.isNotEmpty()) {
+            return
         }
 
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

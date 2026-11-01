@@ -55,7 +55,7 @@ impl MarkhorClient {
             .await
     }
 
-    /* the model rides on the first message, the branch on the create */
+    /* model on the message, branch on create */
     pub async fn create_chat_with(
         &self,
         project_id: Option<String>,
@@ -72,7 +72,7 @@ impl MarkhorClient {
             .await
     }
 
-    /* an agent's models on this server; empty if it does not say */
+    /* this server's models; empty when unknown */
     pub async fn new_chat_models(&self, agent: AgentKind) -> Result<ModelsView, CoreError> {
         let session = self.session.clone();
 

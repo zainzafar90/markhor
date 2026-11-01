@@ -11,12 +11,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
-import local.markhor.mobile.core.AttentionAlert
-import local.markhor.mobile.core.ChangeScope
-import local.markhor.mobile.core.ClientListener
 import local.markhor.mobile.core.CoreException
-import local.markhor.mobile.core.MarkhorClient
-import local.markhor.mobile.pair.PairVault
+import local.markhor.mobile.core.MarkhorFleet
 
 private const val WORK_NAME = "attention-check"
 
@@ -42,42 +38,49 @@ fun cancelAttentionChecks(context: Context) {
     WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
 }
 
-private object Quiet : ClientListener {
-    override fun onChange(scope: ChangeScope) = Unit
-}
-
-/* told only once the platform posted it */
-fun tellAttention(context: Context, client: MarkhorClient, alerts: List<AttentionAlert>) {
-    val posted = postAttention(context, alerts)
-    val pairing = posted.firstOrNull()?.pairingId ?: return
-
-    if (!client.confirmTold(pairing, posted.map { it.key })) {
-        removeAttention(context, posted)
-    }
-}
-
-/* own client: no stream, no cache paint */
+/* a server that unpaired meanwhile loses its notices */
 suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
-    val client = try {
-        MarkhorClient(clientConfig(context), PairVault(context), Quiet)
+    val fleet = try {
+        quietFleet(context)
     } catch (error: CoreException) {
         logFailure("check start", error)
         return ListenableWorker.Result.failure()
     }
 
     return try {
-        tellAttention(context, client, client.backgroundCheck())
-        ListenableWorker.Result.success()
-    } catch (error: CoreException.Unpaired) {
+        val before = pairingsOf(fleet)
+
+        if (before.isEmpty()) {
+            clearAttention(context)
+            cancelAttentionChecks(context)
+            return ListenableWorker.Result.failure()
+        }
+
+        val outcome = workOutcome(checkServers(context, fleet))
+
+        dropLostNotices(context, before, pairingsOf(fleet))
+        outcome.toResult()
+    } finally {
+        fleet.close()
+    }
+}
+
+private fun pairingsOf(fleet: MarkhorFleet): Set<String> =
+    fleet.servers().mapNotNull { fleet.client(it.id)?.pairingId() }.toSet()
+
+private fun dropLostNotices(context: Context, before: Set<String>, after: Set<String>) {
+    if (after.isEmpty()) {
         clearAttention(context)
         cancelAttentionChecks(context)
-        ListenableWorker.Result.failure()
-    } catch (error: CoreException) {
-        logFailure("check", error)
-        if (error is CoreException.Offline) ListenableWorker.Result.retry() else ListenableWorker.Result.failure()
-    } finally {
-        client.close()
+    } else if (before != after) {
+        clearAttention(context, before - after)
     }
+}
+
+private fun WorkOutcome.toResult(): ListenableWorker.Result = when (this) {
+    WorkOutcome.Success -> ListenableWorker.Result.success()
+    WorkOutcome.Retry -> ListenableWorker.Result.retry()
+    WorkOutcome.Failure -> ListenableWorker.Result.failure()
 }
 
 class AttentionWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

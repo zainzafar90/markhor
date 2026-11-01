@@ -24,6 +24,7 @@ import local.markhor.mobile.ask.AskQuestionSheet
 import local.markhor.mobile.ask.Load
 import local.markhor.mobile.ask.rememberLoad
 import local.markhor.mobile.core.ToolDetail
+import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
@@ -36,7 +37,7 @@ import local.markhor.mobile.design.ZText
 import androidx.compose.foundation.horizontalScroll
 
 @Composable
-fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
+fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, serverId: String, chat: ChatModel, actions: ChatActions, onClose: () -> Unit) {
     val header = chat.header
 
     when (sheet) {
@@ -45,8 +46,8 @@ fun ChatSheetHost(sheet: ChatSheet, model: MarkhorModel, chat: ChatModel, action
         ChatSheet.Settings -> ChatSettingsSheet(chat, actions, onClose)
         is ChatSheet.Tool -> ChatToolSheet(sheet.key, actions, onClose)
         is ChatSheet.Copy -> ChatCopySheet(sheet.text, onClose)
-        is ChatSheet.Approval -> AskApprovalSheet(model, sheet.chatId, header?.title ?: "Approval", header?.projectName, null, onClose)
-        is ChatSheet.Question -> AskQuestionSheet(model, sheet.chatId, null, onClose)
+        is ChatSheet.Approval -> AskApprovalSheet(model, ChatRef(serverId, sheet.chatId), header?.title ?: "Approval", header?.projectName, null, onClose)
+        is ChatSheet.Question -> AskQuestionSheet(model, ChatRef(serverId, sheet.chatId), null, onClose)
     }
 }
 

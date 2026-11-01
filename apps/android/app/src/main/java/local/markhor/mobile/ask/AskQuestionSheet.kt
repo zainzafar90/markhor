@@ -1,6 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 package local.markhor.mobile.ask
 
+import local.markhor.mobile.app.bind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -17,6 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.app.answerQuestion
+import local.markhor.mobile.app.questionDetail
+import local.markhor.mobile.app.skipQuestion
 import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxCard
@@ -28,12 +32,14 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.agentLabel
+import local.markhor.mobile.servers.ChatRef
 
 /* frame and Skip exist before detail loads */
 @Composable
-fun AskQuestionSheet(model: MarkhorModel, chatId: String, card: InboxCard?, onClose: () -> Unit) {
+fun AskQuestionSheet(model: MarkhorModel, ref: ChatRef, card: InboxCard?, onClose: () -> Unit) {
     var attempt by remember { mutableIntStateOf(0) }
-    val load by rememberLoad(chatId to attempt, { model.questionDetail(chatId) }, ::describe)
+    val server = remember(ref) { model.bind(ref.serverId) }
+    val load by rememberLoad(ref to attempt, { model.questionDetail(server, ref.chatId) }, ::describe)
     val detail = (load as? Load.Ready)?.value
     var picks by remember(attempt) { mutableStateOf<Picks>(emptyMap()) }
     val sender = rememberQuestionSender(model, LocalHaptics.current, rememberCoroutineScope(), onClose)
@@ -58,8 +64,8 @@ fun AskQuestionSheet(model: MarkhorModel, chatId: String, card: InboxCard?, onCl
             canAnswer = detail != null && isComplete(detail.items, picks),
             failed = load is Load.Failed,
             onRetry = { attempt += 1 },
-            onSkip = { skipId?.let { id -> sender.send { model.skipQuestion(id) } } },
-            onAnswer = { detail?.let { sender.send { model.answerQuestion(it.questionId, toAnswers(it.items, picks)) } } },
+            onSkip = { skipId?.let { id -> sender.send { model.skipQuestion(server, id) } } },
+            onAnswer = { detail?.let { sender.send { model.answerQuestion(server, it.questionId, toAnswers(it.items, picks)) } } },
         )
     }
 }

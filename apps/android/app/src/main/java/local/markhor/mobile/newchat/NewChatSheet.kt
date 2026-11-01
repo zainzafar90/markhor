@@ -1,5 +1,6 @@
 package local.markhor.mobile.newchat
 
+import local.markhor.mobile.app.bind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,11 +12,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.CoreException
+import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Haptic
@@ -25,27 +29,25 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.servers.ChatRef
 
 @Composable
-fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (String) -> Unit, fixture: String? = null) {
+fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) -> Unit, fixture: String? = null) {
     val starter = model.newChatStarter
     val phase by starter.phase.collectAsState()
     val haptics = LocalHaptics.current
+    val scope = rememberCoroutineScope()
     val state = remember { NewChatState().also { it.starting = starter.phase.value is StartPhase.Running } }
 
     LaunchedEffect(Unit) {
-        resumeStart(starter, model.resumedNewChat()) { model.awaitNewChat(it) }
+        model.resumedNewChat()?.let { (serverId, saved) ->
+            resumeStart(starter, saved, serverId) { model.awaitNewChat(model.bind(serverId), saved.chatId) }
+        }
 
-        val resumed = starter.phase.value.input
-        val projects = model.projects()
-        val agents = model.agents()
+        loadNewChat(model, state, starter.phase.value.input)
 
-        if (projects.isFailure || agents.isFailure) {
-            state.failed((projects.exceptionOrNull() ?: agents.exceptionOrNull())!!)
-        } else {
-            state.loaded(projects.getOrThrow(), agents.getOrThrow())
-            resumed?.let(state::restore)
-            state.picking = fixture == "new-chat-picker"
+        if (state.load is NewChatLoad.Ready) {
+            state.page = if (fixture == "new-chat-picker") NewChatPage.Projects else NewChatPage.Form
 
             if (fixture == "new-chat-filled") {
                 state.text = "Add a dark mode toggle to the settings screen"
@@ -57,7 +59,7 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (String) -
         state.starting = phase is StartPhase.Running
 
         when (val now = phase) {
-            is StartPhase.Created -> { haptics.play(Haptic.Tick); starter.consume(); onCreated(now.chatId) }
+            is StartPhase.Created -> { haptics.play(Haptic.Tick); starter.consume(); onCreated(ChatRef(now.input.serverId, now.chatId)) }
             is StartPhase.Failed -> { state.error = (now.error as? CoreException)?.let(::userText) ?: "Something went wrong."; state.restore(now.input); starter.consume() }
             else -> Unit
         }
@@ -65,9 +67,25 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (String) -
 
     fun start() {
         val input = state.input() ?: return
+        val server = state.server
 
         state.error = null
-        starter.begin(input) { model.createChat(it.projectId, it.agent, it.text) }
+        starter.begin(input) { model.createChat(server, it.projectId, it.agent, it.text) }
+    }
+
+    /* picking a project picks its server */
+    fun pick(serverId: String, projectId: String?) {
+        scope.launch {
+            switchServer(model, state, serverId).fold(
+                onSuccess = { state.choose(projectId) },
+                onFailure = { state.error = (it as? CoreException)?.let(::userText) ?: "Something went wrong."; state.page = NewChatPage.Form },
+            )
+        }
+    }
+
+    fun added(serverId: String, project: ProjectOption) {
+        state.withFolder(serverId, project)
+        pick(serverId, project.id)
     }
 
     val close = { starter.orphan(); onClose() }
@@ -75,10 +93,14 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (String) -
     ZSheet(onDismiss = close) {
         SheetHeader("New chat", null, close)
 
-        if (state.picking) {
-            NewChatProjectPicker(state)
-        } else {
-            NewChatForm(state, ::start)
+        when (val page = state.page) {
+            NewChatPage.Form -> NewChatForm(state, ::start)
+            NewChatPage.Projects -> NewChatProjectPicker(state, ::pick) { state.page = NewChatPage.Folders(it) }
+            is NewChatPage.Folders -> {
+                val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
+
+                NewChatFolderPicker(browser, onBack = { state.page = NewChatPage.Projects }, onUse = { added(page.serverId, it) })
+            }
         }
     }
 }

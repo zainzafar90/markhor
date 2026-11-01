@@ -24,12 +24,16 @@ import local.markhor.mobile.ask.AskQuestionSheet
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxCard
 import local.markhor.mobile.newchat.NewChatSheet
+import local.markhor.mobile.pair.AddServerSheet
+import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.ref
 import local.markhor.mobile.usage.UsageSheet
 
 @Composable
-fun DeckScreen(model: MarkhorModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat: (String) -> Unit, openId: String? = null) {
+fun DeckScreen(model: MarkhorModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onChat: (ChatRef) -> Unit, openRef: ChatRef? = null) {
     val inbox by model.inbox.collectAsState()
     val usage by model.usage.collectAsState()
+    val notice by model.deckNotice.collectAsState()
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf<String?>(null) }
@@ -42,7 +46,7 @@ fun DeckScreen(model: MarkhorModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onCh
     Column(Modifier.fillMaxSize()) {
         DeckHeader(usage, inbox.connection, onUsage = { onSheet(Sheet.Usage) }, onNewChat = { onSheet(Sheet.NewChat()) }, onSettings = { onSheet(Sheet.Settings) })
 
-        (flash ?: bannerText(inbox))?.let { DeckBanner(it) }
+        (flash ?: bannerText(inbox, notice))?.let { DeckBanner(it) }
 
         DeckRefresh(
             refreshing = refreshing,
@@ -57,12 +61,12 @@ fun DeckScreen(model: MarkhorModel, sheet: Sheet, onSheet: (Sheet) -> Unit, onCh
             if (inbox.cards.isEmpty() && inbox.shelf.isEmpty() && inbox.away == null) {
                 DeckEmpty()
             } else {
-                DeckList(inbox, nowMs, actions, openId, onCatchUp = { model.catchUp.start(inbox.away?.stops.orEmpty()) })
+                DeckList(inbox, nowMs, actions, openRef, onCatchUp = { model.catchUp.start(inbox.away?.stops.orEmpty()) })
             }
         }
     }
 
-    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, flash = { flash = it }, onClose = { onSheet(Sheet.None) }, onChat = onChat)
+    DeckSheets(model, sheet, inbox.cards + inbox.shelf, actions, flash = { flash = it }, onSheet = onSheet, onChat = onChat)
 }
 
 @Composable
@@ -72,24 +76,26 @@ private fun DeckSheets(
     cards: List<InboxCard>,
     actions: DeckActions,
     flash: (String) -> Unit,
-    onClose: () -> Unit,
-    onChat: (String) -> Unit,
+    onSheet: (Sheet) -> Unit,
+    onChat: (ChatRef) -> Unit,
 ) {
     val usage by model.usage.collectAsState()
+    val onClose = { onSheet(Sheet.None) }
 
     when (sheet) {
         Sheet.None -> Unit
         Sheet.Usage -> UsageSheet(usage, onClose)
-        Sheet.Settings -> SettingsSheet(model, onClose)
+        Sheet.Settings -> SettingsSheet(model, onClose, onAddServer = { onSheet(Sheet.AddServer) })
+        Sheet.AddServer -> AddServerSheet(model, onClose)
         is Sheet.NewChat -> NewChatSheet(model, onClose, onCreated = { onClose(); onChat(it) }, fixture = sheet.fixture)
         is Sheet.Approval -> {
-            val card = cards.firstOrNull { it.id == sheet.chatId }
+            val card = cards.firstOrNull { it.ref() == sheet.ref }
 
-            AskApprovalSheet(model, sheet.chatId, card?.title ?: "Approval", card?.projectName, card?.ask?.approvalId, onClose)
+            AskApprovalSheet(model, sheet.ref, card?.title ?: "Approval", card?.projectName, card?.ask?.approvalId, onClose)
         }
-        is Sheet.Stop -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckStopSheet(model, it, flash, onClose) }
-        is Sheet.Question -> AskQuestionSheet(model, sheet.chatId, cards.firstOrNull { it.id == sheet.chatId }, onClose)
-        is Sheet.Peek -> cards.firstOrNull { it.id == sheet.chatId }?.let { DeckPeekSheet(it, actions, onClose) }
+        is Sheet.Stop -> cards.firstOrNull { it.ref() == sheet.ref }?.let { DeckStopSheet(model, it, flash, onClose) }
+        is Sheet.Question -> AskQuestionSheet(model, sheet.ref, cards.firstOrNull { it.ref() == sheet.ref }, onClose)
+        is Sheet.Peek -> cards.firstOrNull { it.ref() == sheet.ref }?.let { DeckPeekSheet(it, actions, onClose) }
     }
 }
 

@@ -4,38 +4,38 @@ package local.markhor.mobile.app
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import local.markhor.mobile.core.AnswerInput
-import local.markhor.mobile.core.ApprovalDetail
+import kotlinx.coroutines.launch
 import local.markhor.mobile.core.ChangeScope
-import local.markhor.mobile.core.ChatHandle
 import local.markhor.mobile.core.ClientListener
 import local.markhor.mobile.core.ConnectionState
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxSnapshot
-import local.markhor.mobile.core.QuestionDetail
+import local.markhor.mobile.core.MarkhorFleet
+import local.markhor.mobile.core.ServerSummary
 import local.markhor.mobile.core.UsageIsland
-import local.markhor.mobile.core.MarkhorClient
-import local.markhor.mobile.pair.PairVault
+import local.markhor.mobile.pair.PairVaults
+import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.movedNotice
 
 class MarkhorModel(internal val app: Application) : ClientListener {
     private val main = Handler(Looper.getMainLooper())
-    private val scope = MainScope()
-    private var client: MarkhorClient? = null
+    internal val scope = MainScope()
+    private var fleet: MarkhorFleet? = null
     private val connectionNotice = ConnectionNotice()
-    private var lastPairing: String? = null
+    private val servers = ServerWatch(app)
 
     val settings = MarkhorSettings(app)
-    val chatTarget = MutableStateFlow<String?>(null)
-
+    val chatTarget = MutableStateFlow<ChatRef?>(null)
     val liveComposers = local.markhor.mobile.composer.LiveComposers<local.markhor.mobile.composer.ComposerModel>()
     val newChatStarter = local.markhor.mobile.newchat.NewChatStarter(scope) { chatTarget.value = it }
-    val catchUp = CatchUp(chatTarget) { client?.dismissAway() }
+    val catchUp = CatchUp(chatTarget) { fleet?.dismissAway() }
     var launch: Launch = Launch.Live
         private set
 
@@ -44,26 +44,36 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     private val noticeState = MutableStateFlow<String?>(null)
     private val linkState = MutableStateFlow<String?>(null)
     private val startState = MutableStateFlow<String?>(null)
+    private val claimState = MutableStateFlow(false)
+    private val lostState = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     val inbox: StateFlow<InboxSnapshot> = inboxState.asStateFlow()
     val usage: StateFlow<UsageIsland?> = usageState.asStateFlow()
     val notice: StateFlow<String?> = noticeState.asStateFlow()
     val pendingLink: StateFlow<String?> = linkState.asStateFlow()
     val startError: StateFlow<String?> = startState.asStateFlow()
+    val claiming: StateFlow<Boolean> = claimState.asStateFlow()
+    val deckNotice: StateFlow<String?> = servers.notice
+    val serverList: StateFlow<List<ServerSummary>> = servers.list
 
-    /* one client per process; demo flag replaces it */
+    /* a server lost or re-paired: its open chat closes */
+    val serverLost: SharedFlow<String> = lostState.asSharedFlow()
+
+    /* one fleet per process; demo flag or count replaces it */
     fun start(options: Launch) {
-        if (client != null && launch.demo == options.demo) {
+        if (fleet != null && launch.demo == options.demo && launch.servers == options.servers) {
             return
         }
 
-        client?.run { releaseListener(); close() }
-        client = null
+        fleet?.close()
+        fleet = null
         launch = options
 
         try {
-            client = if (options.demo) MarkhorClient.demo(this) else MarkhorClient(clientConfig(app), PairVault(app), this)
-            lastPairing = client?.pairingId()
+            val opened = if (options.demo) MarkhorFleet.demo(this, options.servers) else MarkhorFleet(clientConfig(app), PairVaults(app), this)
+
+            fleet = opened
+            servers.reset(opened)
         } catch (error: CoreException) {
             logFailure("start", error)
             startState.value = userText(error)
@@ -71,17 +81,25 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     }
 
     fun resume() {
-        client?.resume()
-        connectionNotice.sawPairing(client?.pairedHost() != null)
+        fleet?.resume()
+        connectionNotice.sawPairing(servers.hasAny())
         pullAll()
         scope.launch { refresh() }
     }
 
     fun suspend() {
-        client?.suspend()
+        fleet?.suspend()
     }
 
-    internal val core: MarkhorClient? get() = client
+    fun networkChanged() {
+        fleet?.networkChanged()
+    }
+
+    fun noteInput() {
+        fleet?.noteInput()
+    }
+
+    internal val core: MarkhorFleet? get() = fleet
 
     /* listener runs on core thread; hop to main */
     override fun onChange(scope: ChangeScope) {
@@ -97,64 +115,46 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     /* deep link handed over once, never kept */
     fun takeLink(): String? = linkState.value.also { linkState.value = null }
 
-    fun pairedHost(): String? = client?.pairedHost()
+    fun hasServers(): Boolean = servers.hasAny()
 
-    fun openChat(id: String): Result<ChatHandle> = runCatching { client?.openChat(id) ?: error("not started") }
-        .onFailure { (it as? CoreException)?.let { e -> logFailure("open chat", e) } }
+    fun firstServerId(): String = servers.firstId()
 
-    fun previewPair(link: String) = client?.pairPreview(link)
+    fun chatLinkTarget(link: String): ChatRef? = fleet?.let { servers.noticeTarget(link, it) }
 
-    suspend fun claimPair(link: String): Result<Unit> = call("pair") { it.pairClaim(link) }
+    fun previewPair(link: String) = fleet?.pairPreview(link)
 
-    suspend fun refresh(): Result<Unit> = call("refresh") { it.refresh() }
+    suspend fun claimPair(link: String, host: String): Result<Unit> {
+        claimState.value = true
 
-    suspend fun approvalDetail(chatId: String): Result<ApprovalDetail> =
-        demoApprovalGate(launch)
-            ?: call("approval detail") { it.approvalDetail(chatId) }.map { demoStretch(launch, it) }
+        try {
+            return fleetCall("pair") { it.pairClaim(link) }.map { outcome ->
+                noticeState.value = null
+                pullAll()
+                outcome.replaced?.let { servers.show(movedNotice(it, host)) }
+            }
+        } finally {
+            claimState.value = false
+        }
+    }
 
-    suspend fun decideApproval(approvalId: String, allow: Boolean) =
-        call("decide approval") { it.decideApproval(approvalId, allow) }
+    suspend fun refresh(): Result<Unit> = fleetCall("refresh") { it.refresh() }
 
-    suspend fun questionDetail(chatId: String): Result<QuestionDetail> =
-        demoQuestionGate(launch) ?: call("question detail") { it.questionDetail(chatId) }
-
-    suspend fun answerQuestion(questionId: String, answers: List<AnswerInput>) =
-        call("answer question") { it.answerQuestion(questionId, answers) }
-
-    suspend fun skipQuestion(questionId: String) = call("skip question") { it.skipQuestion(questionId) }
-
-    suspend fun shelve(chatId: String) = call("shelve") { it.shelve(chatId) }
-
-    suspend fun unshelve(chatId: String) = call("unshelve") { it.unshelve(chatId) }
-
-    suspend fun stopRun(chatId: String) = call("stop run") { it.stopRun(chatId) }
-
-    suspend fun markSeen(chatId: String) = call("mark seen") { it.markSeen(chatId) }
-
-    fun unpair(): Result<Unit> {
-        val held = client ?: return Result.failure(IllegalStateException("not started"))
+    /* last server gone shows the pair screen */
+    fun unpair(serverId: String): Result<Unit> {
+        val held = fleet ?: return Result.failure(IllegalStateException("not started"))
 
         connectionNotice.leftByChoice()
+        servers.removing = true
 
         return try {
-            held.unpair()
+            held.remove(serverId)
+            pull(ChangeScope.CONNECTION)
             Result.success(Unit)
         } catch (error: CoreException) {
             logFailure("unpair", error)
             Result.failure(error)
-        }
-    }
-
-    internal suspend fun <T> call(step: String, work: suspend (MarkhorClient) -> T): Result<T> {
-        val held = client ?: return Result.failure(IllegalStateException("not started"))
-
-        return try {
-            Result.success(work(held))
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: CoreException) {
-            logFailure(step, error)
-            Result.failure(error)
+        } finally {
+            servers.removing = false
         }
     }
 
@@ -163,11 +163,11 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     }
 
     private fun pull(scope: ChangeScope) {
-        val held = client ?: return
+        val held = fleet ?: return
 
         if (scope == ChangeScope.CONNECTION) {
+            servers.note(held).voided.forEach { lostState.tryEmit(it); catchUp.forget(it) }
             noteConnection(held.connectionState())
-            notePairing(held)
         }
 
         /* usage rides along with inbox-only refreshes */
@@ -175,22 +175,8 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         usageState.value = held.usageIsland()
     }
 
-    /* new or ended pairing clears old state */
-    private fun notePairing(held: MarkhorClient) {
-        val current = held.pairingId()
-
-        if (current == lastPairing) {
-            return
-        }
-
-        lastPairing = current
-        clearAttention(app)
-        catchUp.reset()
-        cancelAttentionChecks(app)
-    }
-
     private fun noteConnection(next: ConnectionState) {
-        when (connectionNotice.note(next, client?.pairedHost() != null)) {
+        when (connectionNotice.note(next, servers.hasAny())) {
             NoticeChange.SHOW -> noticeState.value = userText(CoreException.Unpaired())
             NoticeChange.CLEAR -> noticeState.value = null
             NoticeChange.KEEP -> Unit

@@ -24,13 +24,15 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Icon
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.ref
 
 @Composable
 fun DeckList(
     inbox: InboxSnapshot,
     nowMs: Long,
     actions: DeckActions,
-    openId: String? = null,
+    openRef: ChatRef? = null,
     modifier: Modifier = Modifier,
     onCatchUp: () -> Unit = {},
 ) {
@@ -55,7 +57,7 @@ fun DeckList(
         items(rows, key = { it.key }) { row ->
             when (row) {
                 is DeckRow.Header -> DeckSectionHeader(row.group.title, row.count)
-                is DeckRow.Item -> SwipeCard(row.card, nowMs, false, actions, row.card.id == openId)
+                is DeckRow.Item -> SwipeCard(row.card, nowMs, false, actions, row.card.ref() == openRef)
             }
         }
 
@@ -66,7 +68,7 @@ fun DeckList(
         }
 
         if (shelfOpen) {
-            items(inbox.shelf, key = { "shelf:${it.id}" }) { SwipeCard(it, nowMs, true, actions, it.id == openId) }
+            items(inbox.shelf, key = { "shelf:${it.ref().key}" }) { SwipeCard(it, nowMs, true, actions, it.ref() == openRef) }
         } else if (rows.isEmpty()) {
             item(key = "empty") { DeckEmpty(Modifier.fillParentMaxHeight(0.6f)) }
         }

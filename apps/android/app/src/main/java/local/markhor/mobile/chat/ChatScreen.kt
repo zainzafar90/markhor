@@ -1,6 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 package local.markhor.mobile.chat
 
+import local.markhor.mobile.app.openChat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import local.markhor.mobile.composer.ComposerBar
 import local.markhor.mobile.composer.ComposerModel
 import local.markhor.mobile.composer.LiveComposers
 import local.markhor.mobile.core.CoreException
+import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
@@ -44,22 +46,22 @@ private val appScope = MainScope()
 @Composable
 fun ChatScreen(
     model: MarkhorModel,
-    chatId: String,
+    ref: ChatRef,
     probe: Boolean,
     fixture: String?,
     onBack: () -> Unit,
-    onOpenChat: (String) -> Unit,
+    onOpenChat: (ChatRef) -> Unit,
     showBack: Boolean = true,
     live: LiveComposers<ComposerModel>? = null,
 ) {
     BackHandler(onBack = onBack)
 
-    /* new chat id resets remembered state */
-    key(chatId) {
-        val opened = remember { model.openChat(chatId) }
+    /* new chat resets remembered state */
+    key(ref) {
+        val opened = remember { model.openChat(ref) }
 
         opened.fold(
-            onSuccess = { handle -> ChatContent(model, chatId, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack, live) },
+            onSuccess = { handle -> ChatContent(model, ref, remember(handle) { ChatModel(handle) }, probe, fixture, onBack, onOpenChat, showBack, live) },
             onFailure = { ChatOpenFailed(it, onBack) },
         )
     }
@@ -68,19 +70,19 @@ fun ChatScreen(
 @Composable
 private fun ChatContent(
     model: MarkhorModel,
-    chatId: String,
+    ref: ChatRef,
     chat: ChatModel,
     probe: Boolean,
     fixture: String?,
     onBack: () -> Unit,
-    onOpenChat: (String) -> Unit,
+    onOpenChat: (ChatRef) -> Unit,
     showBack: Boolean,
     live: LiveComposers<ComposerModel>?,
 ) {
     val context = LocalContext.current
     val actions = remember(chat) { ChatActions(chat.handle) }
     val composer = remember(chat) {
-        live?.acquire(chatId, { it.rebind(chat, actions) }) { ComposerModel(chat, actions, appScope, context.applicationContext) }
+        live?.acquire(ref.key, { it.rebind(chat, actions) }) { ComposerModel(chat, actions, appScope, context.applicationContext) }
             ?: ComposerModel(chat, actions, appScope, context.applicationContext)
     }
     val listState = rememberLazyListState()
@@ -88,14 +90,15 @@ private fun ChatContent(
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     var sheet by remember { mutableStateOf<ChatSheet>(ChatSheet.None) }
-    val rowActions = remember(chat, composer) { rowActions(composer, chat, { sheet = it }, onOpenChat) }
+    val openHere = { id: String -> onOpenChat(ChatRef(ref.serverId, id)) }
+    val rowActions = remember(chat, composer) { rowActions(composer, chat, { sheet = it }, openHere) }
 
     DisposableEffect(chat) {
         chat.start()
 
         onDispose {
             composer.flushDraft()
-            live?.release(chatId)
+            live?.release(ref.key)
             chat.close()
         }
     }
@@ -104,7 +107,7 @@ private fun ChatContent(
     ChatFrameProbe(probe)
     ChatFixture(fixture, chat, composer, listState)
 
-    CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, onOpenChat)) {
+    CompositionLocalProvider(LocalUriHandler provides ChatUriHandler(context, openHere)) {
         Column(Modifier.fillMaxSize().background(Design.colors.ground).imePadding()) {
             ChatTopBar(chat.header, onBack, onStop = { composer.state()?.stopRunId?.let { sheet = ChatSheet.Stop(it) } }, showBack = showBack)
 
@@ -123,7 +126,7 @@ private fun ChatContent(
         }
     }
 
-    ChatSheetHost(sheet, model, chat, actions) { sheet = ChatSheet.None }
+    ChatSheetHost(sheet, model, ref.serverId, chat, actions) { sheet = ChatSheet.None }
 }
 
 private fun rowActions(composer: ComposerModel, chat: ChatModel, show: (ChatSheet) -> Unit, openChat: (String) -> Unit) = ChatRowActions(

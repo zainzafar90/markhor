@@ -19,7 +19,7 @@ use crate::wire::wire_result::Failure;
 
 const MAX_NAME_BYTES: usize = 255;
 
-/* same rule the server applies to a model name */
+/* the server applies this rule too */
 fn model_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || "._:/@[]-".contains(c)
 }
@@ -74,7 +74,7 @@ pub fn branch_list(list: &BaseList) -> BranchList {
     }
 }
 
-/* not a repo, or a server too old to list: no menu */
+/* no repo or old server: no menu */
 fn offers_no_list(failure: &Failure) -> bool {
     matches!(
         failure.code(),
