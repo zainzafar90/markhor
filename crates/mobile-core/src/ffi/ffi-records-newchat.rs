@@ -46,3 +46,26 @@ pub struct ResumedNewChat {
     pub agent: AgentKind,
     pub attachment_ids: Vec<String>,
 }
+
+/* absent fields keep the server's own choice */
+#[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
+pub struct NewChatChoices {
+    pub model: Option<String>,
+    /* a branch to start from, in a new worktree */
+    pub base_branch: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BranchOption {
+    pub name: String,
+    pub is_remote: bool,
+    pub is_current: bool,
+    pub is_default: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BranchList {
+    /* none on a detached head */
+    pub current: Option<String>,
+    pub branches: Vec<BranchOption>,
+}

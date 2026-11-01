@@ -1,11 +1,12 @@
 use markhor_contract::block::{BlockPage, ConversationList};
 use markhor_contract::browse::BrowsePage;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::project::ProjectList;
 use markhor_contract::reply::EnvironmentInfo;
 use markhor_contract::todo_list::TodoListReply;
 use markhor_contract::turn_diff::TurnList;
 use markhor_contract::usage_limits::LimitsReply;
+use markhor_contract::worktree_base::BaseList;
 
 use crate::wire::wire_request::Request;
 use crate::wire::wire_result::ApiResult;
@@ -62,4 +63,8 @@ pub async fn turns(transport: &Transport, id: ConversationId) -> ApiResult<TurnL
 
 pub async fn usage_limits(transport: &Transport) -> ApiResult<LimitsReply> {
     call(transport, Request::get("/v1/usage/limits".into())).await
+}
+
+pub async fn project_bases(transport: &Transport, id: ProjectId) -> ApiResult<BaseList> {
+    call(transport, Request::get(format!("/v1/projects/{id}/bases"))).await
 }

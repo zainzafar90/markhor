@@ -53,7 +53,7 @@ fn option(model: &markhor_contract::model_list::ModelInfo) -> ModelOption {
 }
 
 /* alias hidden; its real model is marked default */
-fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
+pub(crate) fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
     let found = reply
         .agents
         .iter()

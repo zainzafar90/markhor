@@ -1,3 +1,8 @@
+#[path = "newchat-choices.rs"]
+pub mod newchat_choices;
+#[cfg(test)]
+#[path = "newchat-choices-tests.rs"]
+mod newchat_choices_tests;
 #[path = "newchat-create.rs"]
 pub mod newchat_create;
 #[path = "newchat-demo.rs"]
