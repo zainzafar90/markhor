@@ -10,6 +10,7 @@ final class NewChatViewModel: ObservableObject {
 
     private let model: AppModel
     @Published private(set) var serverId: String
+    private var ticket: String?
     @Published private(set) var load = Load.loading
     @Published private(set) var groups: [ServerProjects] = []
     @Published private(set) var agents: [AgentOption] = []
@@ -85,9 +86,11 @@ final class NewChatViewModel: ObservableObject {
 
     /* agents belong to the chosen server */
     private func select(server id: String) throws {
-        let client = try model.client(for: id)
+        let next = model.ticket(for: id)
+        let client = try model.client(for: id, ticket: next)
 
         serverId = id
+        ticket = next
         agents = client.agents()
         agent = agents.first { $0.isDefault }?.agent
     }
@@ -111,7 +114,7 @@ final class NewChatViewModel: ObservableObject {
     }
 
     func folders(server id: String) -> NewChatFolderModel {
-        NewChatFolderModel(model: model, serverId: id)
+        NewChatFolderModel(model: model, serverId: id, ticket: model.ticket(for: id))
     }
 
     func added(_ project: ProjectOption, server id: String) {
@@ -127,13 +130,16 @@ final class NewChatViewModel: ObservableObject {
         starting = true
         error = nil
 
+        let server = serverId
+
         do {
-            let id = try await BackgroundWork.run("new-chat") {
-                try await self.model.client(for: self.serverId).createChat(projectId: self.projectId, agent: agent, text: self.text, attachmentIds: [])
+            let id = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text] in
+                try await model.client(for: server, ticket: ticket)
+                    .createChat(projectId: projectId, agent: agent, text: text, attachmentIds: [])
             }
 
             Haptics.send()
-            onCreated(serverId, id)
+            onCreated(server, id)
         } catch {
             CoreLog.failed("new-chat-create", error)
             self.error = userMessage(for: error)

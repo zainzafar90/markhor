@@ -49,6 +49,26 @@ impl MarkhorFleet {
             .map(|slot| slot.client.clone())
     }
 
+    /* changes with every pairing saved */
+    pub fn pairing_ticket(&self, server_id: String) -> Option<String> {
+        self.inner
+            .slot(&server_id)
+            .filter(|slot| slot.is_paired())
+            .and_then(|slot| slot.client.session.saved_pairing())
+            .map(|pairing| pairing.credential_id)
+    }
+
+    /* none once that pairing is gone or replaced */
+    pub fn client_for_ticket(
+        &self,
+        server_id: String,
+        ticket: String,
+    ) -> Option<Arc<MarkhorClient>> {
+        (self.pairing_ticket(server_id.clone()).as_ref() == Some(&ticket))
+            .then(|| self.client(server_id))
+            .flatten()
+    }
+
     pub fn resume(&self) {
         self.each(MarkhorClient::resume);
     }

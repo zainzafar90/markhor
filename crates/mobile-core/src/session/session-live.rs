@@ -93,11 +93,9 @@ impl Session {
         let transport = self.transport()?;
         let environment = self.guard(&transport, reads::environment(&transport).await)?;
 
-        if self.lock().epoch != transport.epoch {
+        if !self.note_environment(&environment, transport.epoch) {
             return Err(crate::session::session_core::stale_pairing());
         }
-
-        self.note_environment(&environment);
 
         let journal = Journal {
             environment_id: environment.environment_id,

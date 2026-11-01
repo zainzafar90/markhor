@@ -113,8 +113,14 @@ final class AppModel: ObservableObject {
 
     private func noteServers(_ next: [ServerSummary]) {
         let gone = servers.filter { old in !next.contains { $0.id == old.id } }
+        let changed = next.map(\.id) != servers.map(\.id)
 
         servers = next
+
+        if changed {
+            usage = fleet.usageIsland()
+        }
+
         gone.forEach { onServerLost?($0.id) }
 
         if !unpairedByUser, !next.isEmpty, let name = gone.first?.name {

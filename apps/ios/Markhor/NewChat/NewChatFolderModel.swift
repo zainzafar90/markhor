@@ -4,15 +4,17 @@ import Foundation
 final class NewChatFolderModel: ObservableObject {
     private let model: AppModel
     private let serverId: String
+    private let ticket: String?
     @Published private(set) var page: FolderPage?
     @Published private(set) var loading = false
     @Published private(set) var opening = false
     @Published private(set) var error: String?
     private var navigation = 0
 
-    init(model: AppModel, serverId: String) {
+    init(model: AppModel, serverId: String, ticket: String?) {
         self.model = model
         self.serverId = serverId
+        self.ticket = ticket
     }
 
     var title: String {
@@ -41,7 +43,7 @@ final class NewChatFolderModel: ObservableObject {
         error = nil
 
         do {
-            let next = try await model.client(for: serverId).browseFolders(path: path, cursor: nil)
+            let next = try await model.client(for: serverId, ticket: ticket).browseFolders(path: path, cursor: nil)
 
             guard mine == navigation else {
                 return
@@ -88,7 +90,7 @@ final class NewChatFolderModel: ObservableObject {
         loading = true
 
         do {
-            var next = try await model.client(for: serverId).browseFolders(path: current.path, cursor: cursor)
+            var next = try await model.client(for: serverId, ticket: ticket).browseFolders(path: current.path, cursor: cursor)
 
             guard mine == navigation else {
                 return
@@ -120,7 +122,7 @@ final class NewChatFolderModel: ObservableObject {
         defer { opening = false }
 
         do {
-            let project = try await model.client(for: serverId).openFolder(absolutePath: path)
+            let project = try await model.client(for: serverId, ticket: ticket).openFolder(absolutePath: path)
 
             return mine == navigation ? project : nil
         } catch {

@@ -208,3 +208,42 @@ async fn an_unpaired_slot_clears_its_saved_record() {
         SlotRecord::default()
     );
 }
+
+#[tokio::test]
+async fn a_replaced_pairing_refuses_its_old_ticket() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let fleet = open(dir.path(), &vaults);
+    let ticket = fleet.pairing_ticket(PRIMARY.to_owned()).unwrap();
+
+    assert!(
+        fleet
+            .client_for_ticket(PRIMARY.to_owned(), ticket.clone())
+            .is_some()
+    );
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    assert!(
+        fleet
+            .client_for_ticket(PRIMARY.to_owned(), ticket)
+            .is_none()
+    );
+}
+
+#[tokio::test]
+async fn a_removed_server_has_no_ticket() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let fleet = open(dir.path(), &vaults);
+
+    fleet.remove(PRIMARY.to_owned()).unwrap();
+
+    assert_eq!(fleet.pairing_ticket(PRIMARY.to_owned()), None);
+}

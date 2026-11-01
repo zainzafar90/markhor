@@ -91,13 +91,20 @@ impl Session {
             .map_err(|error| scrub_all(error, &secrets, &[]))
     }
 
-    pub(crate) fn note_environment(&self, environment: &EnvironmentInfo) {
+    /* false: the reply belongs to an old pairing */
+    pub(crate) fn note_environment(&self, environment: &EnvironmentInfo, epoch: u64) -> bool {
         let mut state = self.lock();
+
+        if state.epoch != epoch {
+            return false;
+        }
 
         state.steer.clone_from(&environment.steer_harnesses);
         state.harnesses.clone_from(&environment.harnesses);
         state.environment_id = Some(environment.environment_id);
         state.machine_name.clone_from(&environment.machine_name);
+
+        true
     }
 
     /* environment id and machine name, once known */

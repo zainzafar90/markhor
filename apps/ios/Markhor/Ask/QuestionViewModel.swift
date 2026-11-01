@@ -19,19 +19,21 @@ final class QuestionViewModel: ObservableObject {
 
     private let model: AppModel
     private let serverId: String
+    private let ticket: String?
     private let conversationId: String
     private let questionId: String?
 
     init(model: AppModel, serverId: String, conversationId: String, questionId: String? = nil) {
         self.model = model
         self.serverId = serverId
+        ticket = model.ticket(for: serverId)
         self.conversationId = conversationId
         self.questionId = questionId
     }
 
     func load() async {
         do {
-            phase = .ready(try await model.client(for: serverId).questionDetail(conversationId: conversationId))
+            phase = .ready(try await model.client(for: serverId, ticket: ticket).questionDetail(conversationId: conversationId))
         } catch {
             CoreLog.failed("question-detail", error)
             phase = .failed(userMessage(for: error))
@@ -74,8 +76,8 @@ final class QuestionViewModel: ObservableObject {
     }
 
     func submit(_ detail: QuestionDetail) async -> Bool {
-        await finish("answer-question") { [model, serverId, answers = answers(detail)] in
-            try await model.client(for: serverId).answerQuestion(questionId: detail.questionId, answers: answers)
+        await finish("answer-question") { [model, serverId, ticket, answers = answers(detail)] in
+            try await model.client(for: serverId, ticket: ticket).answerQuestion(questionId: detail.questionId, answers: answers)
         }
     }
 
@@ -97,8 +99,8 @@ final class QuestionViewModel: ObservableObject {
             return false
         }
 
-        return await finish("skip-question") { [model, serverId] in
-            try await model.client(for: serverId).skipQuestion(questionId: id)
+        return await finish("skip-question") { [model, serverId, ticket] in
+            try await model.client(for: serverId, ticket: ticket).skipQuestion(questionId: id)
         }
     }
 

@@ -149,10 +149,34 @@ async fn machine_name_is_kept_from_the_environment_reply() {
     }))
     .unwrap();
 
-    session.note_environment(&info);
+    let epoch = session.lock().epoch;
+
+    assert!(session.note_environment(&info, epoch));
 
     let (id, name) = session.server_identity();
 
     assert_eq!(id.as_deref(), Some("01920000-0000-7000-8000-000000000001"));
     assert_eq!(name.as_deref(), Some("VPS"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_late_environment_reply_cannot_touch_a_new_pairing() {
+    let dir = tempfile::tempdir().unwrap();
+    let disk = Arc::new(Disk::default());
+    let session = launch(dir.path(), &disk);
+    let info: EnvironmentInfo = serde_json::from_value(serde_json::json!({
+        "environment_id": "01920000-0000-7000-8000-000000000001",
+        "journal_generation": 1,
+        "seq": 0,
+        "harnesses": ["claude"],
+        "machine_name": "Old",
+    }))
+    .unwrap();
+    let stale = session.lock().epoch;
+
+    session.install(None);
+
+    assert!(!session.note_environment(&info, stale));
+    assert_eq!(session.server_identity(), (None, None));
+    assert!(session.lock().harnesses.is_empty());
 }
