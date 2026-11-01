@@ -18,7 +18,12 @@ struct ServerDetailView: View {
                     VStack(spacing: 0) {
                         SettingsRow(label: "Address", value: server.host)
                         RowDivider()
-                        SettingsRow(label: "Status", value: server.connection.word)
+                        HStack {
+                            Text("Status").font(.r4(16)).foregroundStyle(Color.r4(\.text))
+                            Spacer()
+                            ServerStatusPill(connection: server.connection)
+                        }
+                        .padding(14)
                     }
                     .r4Panel()
                     Button("Unpair") { confirming = true }

@@ -25,14 +25,41 @@ struct SettingsServersSection: View {
     }
 
     private func row(_ server: ServerSummary) -> some View {
-        HStack {
+        HStack(spacing: 10) {
+            Image.lucide(server.icon).resizable().frame(width: 18, height: 18).foregroundStyle(Color.r4(\.muted))
             Text(server.name).font(.r4(16)).lineLimit(1).truncationMode(.middle)
-            Spacer()
-            Text(server.connection.word).font(.r4Mono(14)).foregroundStyle(Color.r4(\.muted))
+            Spacer(minLength: 8)
+            ServerStatusPill(connection: server.connection)
             Image.lucide(.chevronRight).resizable().frame(width: 14, height: 14)
         }
         .padding(14)
         .foregroundStyle(Color.r4(\.text))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/* the server sends no machine kind */
+extension ServerSummary {
+    var icon: LucideIcon {
+        "\(name) \(host)".lowercased().contains("mac") ? .laptop : .server
+    }
+}
+
+struct ServerStatusPill: View {
+    let connection: ConnectionState
+
+    private var color: Color {
+        Color(uiColor: connection.dot)
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 6, height: 6)
+            Text(connection.word).font(.r4(13, .medium))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .foregroundStyle(color)
+        .background(color.opacity(0.14), in: Capsule())
     }
 }
