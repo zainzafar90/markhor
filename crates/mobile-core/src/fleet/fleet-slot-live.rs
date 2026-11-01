@@ -6,14 +6,14 @@ use crate::ffi::ffi_records::ConnectionState;
 use crate::fleet::fleet_slot::{SlotRecord, write_record};
 use crate::session::session_shared_lock::shared_lock;
 
-/* ponytail: empty slots keep two idle threads, drop them if servers churn */
+/* ponytail: idle slots keep two threads */
 pub(crate) struct Slot {
     pub id: String,
     pub dir: String,
     pub client: Arc<MarkhorClient>,
     pub record: Mutex<SlotRecord>,
     pub paired: AtomicBool,
-    /* lost this run; open screens may still name it */
+    /* lost this run; screens may name it */
     pub retired: AtomicBool,
 }
 
