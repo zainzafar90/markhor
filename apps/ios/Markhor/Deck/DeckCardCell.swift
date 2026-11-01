@@ -38,7 +38,7 @@ final class DeckCardCell: UICollectionViewCell {
 
     func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64, open: Bool = false) {
         isOpen = open
-        project.text = card.projectName ?? "No project"
+        project.text = [card.projectName ?? "No project", card.serverName].compactMap { $0 }.joined(separator: " · ")
         dot.backgroundColor = DeckProjectColor.color(for: card.projectId)
         time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
         title.text = card.title

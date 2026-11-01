@@ -43,12 +43,11 @@ Zeron's model needs a central cloud, which Markhor doesn't have.
 
 **M1. Add a server.** Settings gains a Servers section with Add server, which opens the existing pair sheet: paste, QR or `markhor://pair`. A scan or deep link never claims alone, as today. The confirm line reads "Pair this phone with <host>?". A deep link while paired adds a server; it does not replace one.
 
-**M2. The same server twice.** The core claims the code, holds the new token in memory, reads `environment_id` from `/v1/environment` with it, then picks the slot before saving anything:
+**M2. The same server twice.** The pairing reply already carries the server's `environment_id`, so the core reads it there, then picks the slot before saving anything:
 
 - Same id as a saved server: replace that server's token. Unsent messages stay, also at a new address, because each one already names its server's id. Cached chats rebuild from the server and drafts follow today's re-pair rule.
 - New id at a saved address (a reset or reinstalled server): replace that slot under today's same-address re-pair rule. No second row.
 - New id at a new address: a new slot.
-- The id can't be read: the code is already spent, so save a new slot anyway and match it later. If that turns out to be a server already saved, two rows show and Zain unpairs one. This is rare enough not to merge them automatically.
 
 **M3. Server name.** `machine_name` from the server; if absent, the host. The name shows only when more than one server is paired.
 
@@ -76,7 +75,6 @@ Zeron's model needs a central cloud, which Markhor doesn't have.
 
 - A cap on servers: none. The live connections only run in the foreground.
 - Each `MarkhorClient` keeps its own small runtime, so removing a server shuts down cleanly and that class barely changes. The cost is two idle threads per server.
-- A duplicate row after a failed id read is left for Zain to remove (M2).
 - A banner wording and the card label placement above are mine. The design review may change them.
 - Usage (M11) shows the fullest limit rather than one row per server, to keep the Deck's top bar as it is.
 

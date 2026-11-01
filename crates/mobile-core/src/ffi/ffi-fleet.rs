@@ -79,6 +79,13 @@ impl MarkhorFleet {
         self.each(MarkhorClient::dismiss_away);
     }
 
+    /* demo only; a paired fleet ignores it */
+    pub fn demo_offline(&self, server_id: String) {
+        if let Some(slot) = self.inner.slot(&server_id).filter(|_| self.inner.vaults.is_none()) {
+            slot.client.session.set_connection(ConnectionState::Offline);
+        }
+    }
+
     pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {
         self.primary()?.pair_preview(link)
     }

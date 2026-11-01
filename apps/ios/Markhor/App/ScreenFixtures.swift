@@ -40,8 +40,33 @@ enum ScreenFixtures {
         case "approval-fit": fittingApproval(root)
         case "approval-failed": failedApproval(root)
         case "stop": stopConfirm(root)
+        case "server-lost": serverLost(root)
+        case "server-offline": serverOffline(root)
         default: break
         }
+    }
+
+    /* demo only: the VPS goes while its chat is open */
+    private static func serverLost(_ root: RootViewController) {
+        let cards = root.model.snapshot.cards
+
+        guard let card = cards.first(where: { $0.serverId != "primary" }) else {
+            return
+        }
+
+        root.openChat(serverId: card.serverId, id: card.id)
+
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            try? root.model.fleet.remove(serverId: card.serverId)
+            root.model.pull(.connection)
+            root.model.pull(.inbox)
+        }
+    }
+
+    /* demo only */
+    private static func serverOffline(_ root: RootViewController) {
+        root.model.servers.last.map { root.model.fleet.demoOffline(serverId: $0.id) }
     }
 
     /* demo only: 134-minute break */

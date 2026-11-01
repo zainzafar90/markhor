@@ -61,7 +61,7 @@ struct DeckCardDetail {
 
 enum DeckCardSpeech {
     static func label(for card: InboxCard) -> String {
-        [card.title, card.projectName, card.status.word, card.ask?.label, card.failReason]
+        [card.title, card.projectName, card.serverName, card.status.word, card.ask?.label, card.failReason]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

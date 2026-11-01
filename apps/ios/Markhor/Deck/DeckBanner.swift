@@ -24,7 +24,15 @@ final class DeckBanner: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    static func message(for snapshot: InboxSnapshot, connection: ConnectionState) -> String? {
+    static func message(for snapshot: InboxSnapshot, connection: ConnectionState, lostServer: String?) -> String? {
+        if let lostServer {
+            return "\(lostServer) unpaired this phone."
+        }
+
+        if let offline = offlineMessage(snapshot.offlineServers) {
+            return offline
+        }
+
         switch connection {
         case .offline: return "Offline. Showing the last list."
         case .reconnecting: return "Reconnecting. Showing the last list."
@@ -36,6 +44,14 @@ final class DeckBanner: UIView {
         }
 
         return snapshot.serverNewer ? "This server is newer than the app. Some things may be missing." : nil
+    }
+
+    private static func offlineMessage(_ names: [String]) -> String? {
+        switch names.count {
+        case 0: nil
+        case 1: "\(names[0]) is offline. Its chats may be out of date."
+        default: "\(names.count) servers are offline."
+        }
     }
 
     func show(_ message: String?) {
