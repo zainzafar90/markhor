@@ -25,6 +25,7 @@ import local.markhor.mobile.deck.DeckScreen
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.MarkhorTheme
 import local.markhor.mobile.pair.PairScreen
+import local.markhor.mobile.servers.ChatRef
 
 @Composable
 fun MarkhorRoot(model: MarkhorModel, launch: Launch) {
@@ -46,6 +47,9 @@ private fun RootContent(model: MarkhorModel, launch: Launch) {
     var sheetText by rememberSaveable { mutableStateOf("") }
     val sheet = decodeSheet(sheetText)
     var routed by rememberSaveable { mutableStateOf(false) }
+    val link by model.pendingLink.collectAsState()
+    val claiming by model.claiming.collectAsState()
+    val route = routeFor(inbox.connection, forcePair)
 
     LaunchedEffect(inbox.cards.isNotEmpty(), routed) {
         val target = sheetForScreen(launch.screen, inbox)
@@ -56,12 +60,19 @@ private fun RootContent(model: MarkhorModel, launch: Launch) {
         }
     }
 
+    /* a pair link while paired adds a server */
+    LaunchedEffect(link, claiming, route) {
+        if (link != null && !claiming && route == Route.Deck && sheet != Sheet.AddServer) {
+            sheetText = Sheet.AddServer.encode()
+        }
+    }
+
     DemoEffects(model, launch, inbox)
 
     when {
         startError != null -> StartFailure(startError.orEmpty())
-        routeFor(inbox.connection, forcePair) == Route.Pair -> PairScreen(model, onPaired = { forcePair = false })
-        routeFor(inbox.connection, forcePair) == Route.Deck -> DeckOrChat(model, launch, sheet, inbox) { sheetText = it.encode() }
+        route == Route.Pair -> PairScreen(model, onPaired = { forcePair = false })
+        route == Route.Deck -> DeckOrChat(model, launch, sheet, inbox) { sheetText = it.encode() }
     }
 }
 
@@ -70,31 +81,41 @@ private fun RootContent(model: MarkhorModel, launch: Launch) {
 private fun DeckOrChat(model: MarkhorModel, launch: Launch, sheet: Sheet, inbox: InboxSnapshot, onSheet: (Sheet) -> Unit) {
     val holder = rememberSaveableStateHolder()
     val target by model.chatTarget.collectAsState()
-    var chatId by rememberSaveable { mutableStateOf(if (launch.lab) LAB_CHAT else null) }
+    var chatKey by rememberSaveable { mutableStateOf(if (launch.lab) ChatRef(model.firstServerId(), LAB_CHAT).encode() else null) }
 
     LaunchedEffect(target) {
         target?.let {
-            chatId = it
+            chatKey = it.encode()
             model.chatTarget.value = null
+        }
+    }
+
+    /* losing a server closes only its chat */
+    LaunchedEffect(model) {
+        model.serverLost.collect { lost ->
+            if (ChatRef.decode(chatKey)?.serverId == lost) {
+                chatKey = null
+            }
         }
     }
 
     val staged = remember(launch.screen, inbox.cards.isNotEmpty()) { fixtureChat(launch.screen, inbox) }
 
     LaunchedEffect(staged) {
-        staged?.let { chatId = it.second }
+        staged?.let { chatKey = it.second.encode() }
     }
 
-    val open = chatId
+    val open = ChatRef.decode(chatKey)
     val wide = LocalConfiguration.current.screenWidthDp >= SPLIT_DP
     val live = model.liveComposers
+    val openChat = { ref: ChatRef? -> chatKey = ref?.encode() }
 
     if (wide) {
-        SplitPanes(model, launch, sheet, onSheet, open, staged, holder, { chatId = it }, live)
+        SplitPanes(model, launch, sheet, onSheet, open, staged, holder, openChat, live)
     } else if (open == null) {
-        holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { chatId = it }) }
+        holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { openChat(it) }) }
     } else {
-        ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { chatId = null }, onOpenChat = { chatId = it }, live = live)
+        ChatScreen(model, open, launch.probe, staged?.takeIf { it.second == open }?.first, onBack = { openChat(null) }, onOpenChat = { openChat(it) }, live = live)
     }
 }
 

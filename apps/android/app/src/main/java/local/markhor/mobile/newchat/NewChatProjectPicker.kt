@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import local.markhor.mobile.core.ServerProjects
 import local.markhor.mobile.deck.ProjectMark
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.Icon
@@ -22,28 +23,40 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
+import local.markhor.mobile.servers.groupHeader
 
-/* recent first; scratch option when allowed */
+/* grouped by server when several; an offline one has no rows */
 @Composable
-fun NewChatProjectPicker(state: NewChatState) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp).verticalScroll(rememberScrollState())) {
-        Column(Modifier.fillMaxWidth().flatPanel(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            PickerRow(state, null, "No project", "A scratch folder")
-            state.projects.forEach { PickerRow(state, it.id, it.name, it.pathLabel) }
-        }
+fun NewChatProjectPicker(state: NewChatState, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        state.groups.forEach { group ->
+            groupHeader(group, state.several)?.let { ZText(it, TextKind.MetaStrong, Design.colors.muted, Modifier.padding(start = 4.dp, top = 4.dp)) }
 
-        if (state.projects.isEmpty()) {
-            ZText("No projects yet. Add one on another device.", TextKind.Meta, Design.colors.muted, Modifier.padding(top = 12.dp))
+            if (group.online) {
+                GroupRows(state, group, onPick, onAddFolder)
+            }
         }
     }
 }
 
 @Composable
-private fun PickerRow(state: NewChatState, id: String?, name: String, path: String) {
+private fun GroupRows(state: NewChatState, group: ServerProjects, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().flatPanel(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        PickerRow(state, group.serverId, null, "No project", "A scratch folder", onPick)
+        group.projects.forEach { PickerRow(state, group.serverId, it.id, it.name, it.pathLabel, onPick) }
+        AddFolderRow { onAddFolder(group.serverId) }
+    }
+}
+
+@Composable
+private fun PickerRow(state: NewChatState, serverId: String, id: String?, name: String, path: String, onPick: (String, String?) -> Unit) {
     val colors = Design.colors
 
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable(role = Role.Button) { state.choose(id) }.padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable(role = Role.Button) { onPick(serverId, id) }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -51,9 +64,23 @@ private fun PickerRow(state: NewChatState, id: String?, name: String, path: Stri
         ZText(name, TextKind.BodyStrong, colors.text, maxLines = 1)
         ZText(path, TextKind.MonoMeta, colors.faint, Modifier.weight(1f), maxLines = 1)
 
-        if (state.projectId == id) {
+        if (state.server.serverId == serverId && state.projectId == id) {
             ZIcon(Icon.Check, colors.text, size = 18.dp)
         }
+    }
+}
+
+@Composable
+private fun AddFolderRow(onClick: () -> Unit) {
+    val colors = Design.colors
+
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        ZIcon(Icon.Plus, colors.text, size = 16.dp)
+        ZText("Add a folder", TextKind.BodyStrong, colors.text, maxLines = 1)
     }
 }
 
@@ -63,12 +90,12 @@ fun NewChatProjectRow(state: NewChatState) {
     val project = state.project
 
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).flatPanel().clickable(role = Role.Button) { state.picking = true }.padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).flatPanel().clickable(role = Role.Button) { state.page = NewChatPage.Projects }.padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ProjectMark(project?.id, project?.name ?: "No project")
-        ZText(project?.name ?: "No project", TextKind.BodyStrong, colors.text, maxLines = 1)
+        ZText(state.chip, TextKind.BodyStrong, colors.text, maxLines = 1)
         ZText(project?.pathLabel.orEmpty(), TextKind.MonoMeta, colors.faint, Modifier.weight(1f), maxLines = 1)
         ZIcon(Icon.ChevronRight, colors.muted, size = 16.dp)
     }

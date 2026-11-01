@@ -5,13 +5,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.ResumedNewChat
+import local.markhor.mobile.servers.ChatRef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NewChatStarterTest {
-    private val input = StartInput("p", AgentKind.CLAUDE, "hello")
-    private val opened = mutableListOf<String>()
+    private val input = StartInput("s", "p", AgentKind.CLAUDE, "hello")
+    private val opened = mutableListOf<ChatRef>()
     private val starter = NewChatStarter(CoroutineScope(Dispatchers.Unconfined)) { opened += it }
 
     @Test
@@ -49,7 +50,7 @@ class NewChatStarterTest {
         starter.orphan()
         gate.complete(Result.success("chat-2"))
 
-        assertEquals(listOf("chat-2"), opened)
+        assertEquals(listOf(ChatRef("s", "chat-2")), opened)
         assertTrue(starter.phase.value is StartPhase.Idle)
     }
 
@@ -59,7 +60,7 @@ class NewChatStarterTest {
         val saved = ResumedNewChat("chat-9", "hello", "p", AgentKind.CLAUDE, emptyList())
         var created = 0
 
-        assertTrue(resumeStart(starter, saved) { gate.await() })
+        assertTrue(resumeStart(starter, saved, "s") { gate.await() })
         starter.begin(input.copy(text = "typed again")) { created += 1; Result.success("second") }
 
         assertEquals(StartPhase.Running(input), starter.phase.value)
@@ -72,7 +73,7 @@ class NewChatStarterTest {
 
     @Test
     fun nothingSavedStartsNothing() {
-        assertEquals(false, resumeStart(starter, null) { Result.success("x") })
+        assertEquals(false, resumeStart(starter, null, "s") { Result.success("x") })
         assertEquals(StartPhase.Idle, starter.phase.value)
     }
 }

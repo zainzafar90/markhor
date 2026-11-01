@@ -3,12 +3,12 @@ package local.markhor.mobile.newchat
 import local.markhor.mobile.core.ResumedNewChat
 
 /* a message still creating after restart refills sheet */
-fun resumeStart(starter: NewChatStarter, saved: ResumedNewChat?, await: suspend (String) -> Result<String>): Boolean {
+fun resumeStart(starter: NewChatStarter, saved: ResumedNewChat?, serverId: String, await: suspend (String) -> Result<String>): Boolean {
     if (saved == null || starter.phase.value !is StartPhase.Idle) {
         return false
     }
 
-    starter.begin(StartInput(saved.projectId, saved.agent, saved.text)) { await(saved.chatId) }
+    starter.begin(StartInput(serverId, saved.projectId, saved.agent, saved.text)) { await(saved.chatId) }
 
     return true
 }

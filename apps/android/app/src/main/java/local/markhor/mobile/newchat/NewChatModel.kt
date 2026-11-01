@@ -1,81 +1,33 @@
 package local.markhor.mobile.newchat
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import local.markhor.mobile.app.MarkhorModel
-import local.markhor.mobile.app.userText
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AgentOption
-import local.markhor.mobile.core.CoreException
+import local.markhor.mobile.core.FolderPage
 import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.core.ResumedNewChat
+import local.markhor.mobile.core.ServerProjects
+import local.markhor.mobile.servers.ServerBinding
 
-suspend fun MarkhorModel.projects(): Result<List<ProjectOption>> = call("projects") { it.projects() }
+suspend fun MarkhorModel.projects(): Result<List<ServerProjects>> = fleetCall("projects") { it.projects() }
 
-suspend fun MarkhorModel.agents(): Result<List<AgentOption>> = call("agents") { it.agents() }
+/* agents belong to the chosen server */
+suspend fun MarkhorModel.agents(server: ServerBinding): Result<List<AgentOption>> = call("agents", server) { it.agents() }
 
-suspend fun MarkhorModel.createChat(projectId: String?, agent: AgentKind, text: String): Result<String> =
-    call("create chat") { it.createChat(projectId, agent, text, emptyList()) }
+suspend fun MarkhorModel.createChat(server: ServerBinding, projectId: String?, agent: AgentKind, text: String): Result<String> =
+    call("create chat", server) { it.createChat(projectId, agent, text, emptyList()) }
 
-suspend fun MarkhorModel.resumedNewChat(): ResumedNewChat? = call("resumed new chat") { it.resumedNewChat() }.getOrNull()
+suspend fun MarkhorModel.awaitNewChat(server: ServerBinding, chatId: String): Result<String> =
+    call("await new chat", server) { it.awaitNewChat(chatId) }
 
-suspend fun MarkhorModel.awaitNewChat(chatId: String): Result<String> =
-    call("await new chat") { it.awaitNewChat(chatId) }
+suspend fun MarkhorModel.browseFolders(server: ServerBinding, path: String, cursor: String?): Result<FolderPage> =
+    call("browse folders", server) { it.browseFolders(path, cursor) }
 
-sealed interface NewChatLoad {
-    data object Loading : NewChatLoad
-    data object Ready : NewChatLoad
-    data class Failed(val message: String) : NewChatLoad
-}
+suspend fun MarkhorModel.openFolder(server: ServerBinding, absolutePath: String): Result<ProjectOption> =
+    call("open folder", server) { it.openFolder(absolutePath) }
 
-class NewChatState {
-    var load by mutableStateOf<NewChatLoad>(NewChatLoad.Loading)
-    var projects by mutableStateOf<List<ProjectOption>>(emptyList())
-    var agents by mutableStateOf<List<AgentOption>>(emptyList())
-    var projectId by mutableStateOf<String?>(null)
-    var agent by mutableStateOf<AgentKind?>(null)
-    var text by mutableStateOf("")
-    var error by mutableStateOf<String?>(null)
-    var starting by mutableStateOf(false)
-    var picking by mutableStateOf(false)
-
-    fun restore(input: StartInput) {
-        projectId = input.projectId
-        agent = input.agent
-        text = input.text
+/* a start still creating on any server refills the sheet */
+fun MarkhorModel.resumedNewChat(): Pair<String, ResumedNewChat>? =
+    serverList.value.firstNotNullOfOrNull { server ->
+        client(server.id)?.resumedNewChat()?.let { server.id to it }
     }
-
-    val project: ProjectOption? get() = projects.firstOrNull { it.id == projectId }
-
-    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank()
-
-    fun input(): StartInput? = agent?.let { StartInput(projectId, it, text) }
-
-    fun loaded(found: List<ProjectOption>, offered: List<AgentOption>) {
-        projects = found
-        agents = offered
-        agent = offered.firstOrNull { it.isDefault }?.agent
-        projectId = found.firstOrNull()?.id
-        load = if (offered.isEmpty()) NewChatLoad.Failed("The server has not said which agents it offers yet.") else NewChatLoad.Ready
-        followProjectDefault()
-    }
-
-    fun choose(id: String?) {
-        projectId = id
-        followProjectDefault()
-        picking = false
-    }
-
-    fun failed(error: Throwable) {
-        load = NewChatLoad.Failed((error as? CoreException)?.let(::userText) ?: "Something went wrong.")
-    }
-
-    private fun followProjectDefault() {
-        val wanted = project?.defaultAgent ?: return
-
-        if (agents.any { it.agent == wanted }) {
-            agent = wanted
-        }
-    }
-}

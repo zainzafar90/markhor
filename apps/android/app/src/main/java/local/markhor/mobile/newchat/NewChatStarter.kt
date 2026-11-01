@@ -6,8 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import local.markhor.mobile.core.AgentKind
+import local.markhor.mobile.servers.ChatRef
 
-data class StartInput(val projectId: String?, val agent: AgentKind, val text: String)
+data class StartInput(val serverId: String, val projectId: String?, val agent: AgentKind, val text: String)
 
 sealed interface StartPhase {
     data object Idle : StartPhase
@@ -25,7 +26,7 @@ val StartPhase.input: StartInput?
     }
 
 /* outlives the sheet; rotation cannot double-start */
-class NewChatStarter(private val scope: CoroutineScope, private val openChat: (String) -> Unit) {
+class NewChatStarter(private val scope: CoroutineScope, private val openChat: (ChatRef) -> Unit) {
     private val state = MutableStateFlow<StartPhase>(StartPhase.Idle)
     private var orphaned = false
 
@@ -62,7 +63,7 @@ class NewChatStarter(private val scope: CoroutineScope, private val openChat: (S
 
         if (orphaned) {
             state.value = StartPhase.Idle
-            chatId?.let(openChat)
+            chatId?.let { openChat(ChatRef(input.serverId, it)) }
         } else {
             state.value = chatId?.let { StartPhase.Created(input, it) }
                 ?: StartPhase.Failed(input, result.exceptionOrNull() ?: IllegalStateException("start failed"))

@@ -1,6 +1,7 @@
 package local.markhor.mobile.app
 
 import local.markhor.mobile.core.ConnectionState
+import local.markhor.mobile.servers.ChatRef
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,10 +20,11 @@ class MarkhorRouteTest {
 
     @Test
     fun sheetsSurviveEncoding() {
-        listOf(Sheet.Usage, Sheet.Settings, Sheet.Approval("x:1"), Sheet.Question("y"), Sheet.Peek("z")).forEach {
+        listOf(Sheet.Usage, Sheet.Settings, Sheet.AddServer, Sheet.Approval(ChatRef("s1", "x:1")), Sheet.Question(ChatRef("s2", "y")), Sheet.Peek(ChatRef("s1", "z"))).forEach {
             assertEquals(it, decodeSheet(it.encode()))
         }
 
         assertEquals(Sheet.None, decodeSheet("approval:"))
+        assertEquals(Sheet.None, decodeSheet("approval:no-server"))
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import local.markhor.mobile.app.MarkhorModel
+import local.markhor.mobile.app.stopRun
 import local.markhor.mobile.core.InboxCard
 import local.markhor.mobile.design.ButtonKind
 import local.markhor.mobile.design.Haptic
@@ -21,6 +22,7 @@ import local.markhor.mobile.design.LocalHaptics
 import local.markhor.mobile.design.SheetHeader
 import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZSheet
+import local.markhor.mobile.servers.ref
 
 /* stopping needs a second tap */
 @Composable
@@ -43,7 +45,7 @@ fun DeckStopSheet(model: MarkhorModel, card: InboxCard, flash: (String) -> Unit,
                 {
                     busy = true
                     scope.launch {
-                        model.stopRun(card.id)
+                        model.stopRun(card.ref())
                             .onSuccess { haptics.play(Haptic.Allow) }
                             .onFailure { flash(failureText(it)) }
                         onClose()

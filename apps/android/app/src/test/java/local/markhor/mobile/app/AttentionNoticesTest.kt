@@ -6,7 +6,6 @@ import local.markhor.mobile.deck.card
 import android.app.NotificationManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,19 +26,6 @@ class AttentionNoticesTest {
 
         assertFalse(shown.contains("billing"))
         assertTrue(AttentionAlert::class.java.declaredFields.none { it.name == "title" })
-    }
-
-    @Test
-    fun tapOpensTheChatOnlyForItsOwnPairing() {
-        val link = noticeLink("abc", "p1")
-
-        assertEquals("markhor://chat/abc?p=p1", link)
-        assertEquals("abc", chatIdFor(link, "p1"))
-        assertNull(chatIdFor(link, "p2"))
-        assertNull(chatIdFor(link, null))
-        assertEquals("abc", chatIdFor("markhor://chat/abc", "p1"))
-        assertNull(chatIdFor("markhor://chat/abc", null))
-        assertNull(chatIdFor("markhor://pair/abc?p=p1", "p1"))
     }
 
     @Test

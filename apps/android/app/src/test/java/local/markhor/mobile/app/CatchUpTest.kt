@@ -1,6 +1,7 @@
 package local.markhor.mobile.app
 
 import org.junit.Test
+import local.markhor.mobile.servers.ChatRef
 import kotlinx.coroutines.flow.MutableStateFlow
 import local.markhor.mobile.core.AwayReason
 import local.markhor.mobile.core.AwayStop
@@ -9,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 
 class CatchUpTest {
-    private val stops = listOf(AwayStop("a", "", AwayReason.ASKED), AwayStop("b", "", AwayReason.FAILED), AwayStop("c", "", AwayReason.FINISHED))
+    private val stops = listOf(AwayStop("a", "s1", AwayReason.ASKED), AwayStop("b", "s2", AwayReason.FAILED), AwayStop("c", "s1", AwayReason.FINISHED))
 
     @Test
     fun walkReadsPositionAndEnds() {
@@ -24,19 +25,19 @@ class CatchUpTest {
 
     @Test
     fun startOpensTheFirstStopAndNextMovesOn() {
-        val target = MutableStateFlow<String?>(null)
+        val target = MutableStateFlow<ChatRef?>(null)
         val catchUp = CatchUp(target) { }
 
         catchUp.start(stops)
-        assertEquals("a", target.value)
+        assertEquals(ChatRef("s1", "a"), target.value)
         catchUp.next()
-        assertEquals("b", target.value)
+        assertEquals(ChatRef("s2", "b"), target.value)
         assertEquals("2 of 3", catchUp.walk.value?.position)
     }
 
     @Test
     fun finishingClearsTheWalkAndTheRow() {
-        val target = MutableStateFlow<String?>(null)
+        val target = MutableStateFlow<ChatRef?>(null)
         var dismissed = 0
         val catchUp = CatchUp(target) { dismissed += 1 }
 
@@ -63,5 +64,34 @@ class CatchUpTest {
         catchUp.reset()
         assertNull(catchUp.walk.value)
         assertEquals(0, dismissed)
+    }
+
+    @Test
+    fun losingAServerDropsOnlyItsStops() {
+        val catchUp = CatchUp(MutableStateFlow(null)) { }
+
+        catchUp.start(stops)
+        catchUp.forget("s1")
+        assertEquals(listOf("b"), catchUp.walk.value?.stops?.map { it.id })
+    }
+
+    @Test
+    fun losingTheServerOfTheCurrentStopOpensTheNextOne() {
+        val target = MutableStateFlow<ChatRef?>(null)
+        val catchUp = CatchUp(target) { }
+
+        catchUp.start(stops)
+        catchUp.forget("s1")
+        assertEquals(ChatRef("s2", "b"), target.value)
+    }
+
+    @Test
+    fun losingEveryServerEndsTheWalk() {
+        val catchUp = CatchUp(MutableStateFlow(null)) { }
+
+        catchUp.start(stops)
+        catchUp.forget("s1")
+        catchUp.forget("s2")
+        assertNull(catchUp.walk.value)
     }
 }

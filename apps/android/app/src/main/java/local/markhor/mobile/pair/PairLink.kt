@@ -2,7 +2,7 @@ package local.markhor.mobile.pair
 
 import java.net.URI
 import java.net.URLDecoder
-import local.markhor.mobile.app.LinkScheme
+import local.markhor.mobile.servers.LinkScheme
 
 const val LinkLimit = 2048
 

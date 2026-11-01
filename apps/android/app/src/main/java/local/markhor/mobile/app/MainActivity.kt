@@ -10,6 +10,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.LinkScheme
 
 class MainActivity : ComponentActivity() {
     private val model: MarkhorModel get() = (application as MarkhorApplication).model
@@ -31,7 +33,7 @@ class MainActivity : ComponentActivity() {
 
         model.start(launch)
         model.openLink(pairLinkOf(intent))
-        chatLinkOf(intent, model.pairingId())?.let { model.chatTarget.value = it }
+        openChatLink()
         intent.data = null
         setContent { MarkhorRoot(model, launch) }
     }
@@ -48,13 +50,20 @@ class MainActivity : ComponentActivity() {
             model.resume()
 
             if (launch.lab) {
-                model.chatTarget.value = "lab-600"
+                model.chatTarget.value = ChatRef(model.firstServerId(), "lab-600")
             }
         }
 
         model.openLink(pairLinkOf(intent))
-        chatLinkOf(intent, model.pairingId())?.let { model.chatTarget.value = it }
+        openChatLink()
         intent.data = null
+    }
+
+    /* a gone server's notice opens nothing */
+    private fun openChatLink() {
+        val link = intent?.data?.takeIf { it.scheme == LinkScheme && it.host == "chat" } ?: return
+
+        model.chatLinkTarget(link.toString())?.let { model.chatTarget.value = it }
     }
 
     override fun onUserInteraction() {
@@ -66,7 +75,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         cancelAttentionChecks(this)
         model.resume()
-        network = NetworkWatch(this) { model.core?.networkChanged() }
+        network = NetworkWatch(this) { model.networkChanged() }
         askNoticesIfOwed(this) { notices.launch(it) }
     }
 
@@ -78,7 +87,7 @@ class MainActivity : ComponentActivity() {
         if (!model.launch.demo) {
             noteLeft(this, chatRunning(model.inbox.value))
 
-            if (shouldScheduleChecks(model.pairedHost() != null, model.launch.demo)) {
+            if (shouldScheduleChecks(model.hasServers(), model.launch.demo)) {
                 scheduleAttentionChecks(this)
             }
         }

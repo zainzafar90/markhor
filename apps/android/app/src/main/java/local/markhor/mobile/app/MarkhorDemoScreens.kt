@@ -7,6 +7,8 @@ import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxSnapshot
 import local.markhor.mobile.core.QuestionDetail
+import local.markhor.mobile.servers.ChatRef
+import local.markhor.mobile.servers.ref
 
 /* demo only: open a screen from adb extra */
 fun sheetForScreen(screen: String?, inbox: InboxSnapshot): Sheet? {
@@ -14,14 +16,14 @@ fun sheetForScreen(screen: String?, inbox: InboxSnapshot): Sheet? {
     val approvals = asking.filter { it.ask?.kind == AskKind.APPROVAL }.sortedBy { it.title }
 
     return when (screen) {
-        "approval", "approval-scroll", "approval-failed", "approval-loading" -> approvals.firstOrNull()?.let { Sheet.Approval(it.id) }
-        "approval-cap" -> approvals.lastOrNull()?.let { Sheet.Approval(it.id) }
-        "question", "question-failed" -> asking.firstOrNull { it.ask?.kind == AskKind.QUESTION }?.let { Sheet.Question(it.id) }
-        "stop" -> inbox.cards.firstOrNull { it.status == CardStatus.WORKING }?.let { Sheet.Stop(it.id) }
+        "approval", "approval-scroll", "approval-failed", "approval-loading" -> approvals.firstOrNull()?.let { Sheet.Approval(it.ref()) }
+        "approval-cap" -> approvals.lastOrNull()?.let { Sheet.Approval(it.ref()) }
+        "question", "question-failed" -> asking.firstOrNull { it.ask?.kind == AskKind.QUESTION }?.let { Sheet.Question(it.ref()) }
+        "stop" -> inbox.cards.firstOrNull { it.status == CardStatus.WORKING }?.let { Sheet.Stop(it.ref()) }
         "usage" -> Sheet.Usage
         "settings" -> Sheet.Settings
         "new-chat", "new-chat-picker", "new-chat-filled" -> Sheet.NewChat(screen)
-        "peek" -> inbox.cards.firstOrNull { it.ask == null }?.let { Sheet.Peek(it.id) }
+        "peek" -> inbox.cards.firstOrNull { it.ask == null }?.let { Sheet.Peek(it.ref()) }
         else -> null
     }
 }
@@ -56,10 +58,10 @@ private val demoTitles = listOf(
 )
 
 /* "chat-queue:4": fixture name, then demo chat number */
-fun fixtureChat(screen: String?, inbox: InboxSnapshot): Pair<String, String>? {
+fun fixtureChat(screen: String?, inbox: InboxSnapshot): Pair<String, ChatRef>? {
     val (kind, number) = screen?.split(':', limit = 2)?.takeIf { it.size == 2 } ?: return null
     val title = demoTitles.getOrNull((number.toIntOrNull() ?: return null) - 1) ?: return null
     val card = (inbox.cards + inbox.shelf).firstOrNull { it.title == title } ?: return null
 
-    return if (kind.startsWith("chat")) kind to card.id else null
+    return if (kind.startsWith("chat")) kind to card.ref() else null
 }

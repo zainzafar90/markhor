@@ -14,6 +14,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import local.markhor.mobile.R
 import local.markhor.mobile.core.AttentionAlert
+import local.markhor.mobile.servers.noticeLink
+import local.markhor.mobile.servers.noticeTag
+import local.markhor.mobile.servers.tagBelongs
 
 private const val CHANNEL = "attention"
 
@@ -21,19 +24,6 @@ private const val CHANNEL = "attention"
 const val NOTICE_TITLE = "Markhor"
 
 fun noticeText(alert: AttentionAlert): String = if (alert.failed) "A chat failed" else "A chat needs you"
-
-fun noticeLink(chatId: String, pairingId: String): String = "markhor://chat/$chatId?p=$pairingId"
-
-const val LinkScheme = "markhor"
-
-/* tagged links open only for their pairing */
-fun chatIdFor(link: String, currentPairing: String?): String? {
-    val rest = link.removePrefix("$LinkScheme://chat/").takeIf { it != link } ?: return null
-    val id = rest.substringBefore('?')
-    val tagged = rest.takeIf { "?p=" in it }?.substringAfter("?p=")?.substringBefore('&')
-
-    return id.takeIf { it.isNotEmpty() && '/' !in it && currentPairing != null && (tagged == null || tagged == currentPairing) }
-}
 
 /* blocked channel swallows notify; not counted told */
 fun channelBlocked(importance: Int?): Boolean = importance == NotificationManager.IMPORTANCE_NONE
@@ -61,7 +51,7 @@ fun postAttention(context: Context, alerts: List<AttentionAlert>): List<Attentio
 
     return alerts.filter { alert ->
         val open = Intent(Intent.ACTION_VIEW, Uri.parse(noticeLink(alert.id, alert.pairingId)), context, MainActivity::class.java)
-        val tap = PendingIntent.getActivity(context, alert.id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val tap = PendingIntent.getActivity(context, noticeTag(alert.id, alert.pairingId).hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notice = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.icon_alert)
             .setContentTitle(NOTICE_TITLE)
@@ -70,16 +60,26 @@ fun postAttention(context: Context, alerts: List<AttentionAlert>): List<Attentio
             .setAutoCancel(true)
             .build()
 
-        runCatching { manager.notify(alert.id, 0, notice) }.isSuccess
+        runCatching { manager.notify(noticeTag(alert.id, alert.pairingId), 0, notice) }.isSuccess
     }
 }
 
 fun removeAttention(context: Context, alerts: List<AttentionAlert>) {
     val manager = context.getSystemService(NotificationManager::class.java)
 
-    alerts.forEach { manager.cancel(it.id, 0) }
+    alerts.forEach { manager.cancel(noticeTag(it.id, it.pairingId), 0) }
 }
 
-fun clearAttention(context: Context) {
-    context.getSystemService(NotificationManager::class.java).cancelAll()
+/* null clears every server's notices */
+fun clearAttention(context: Context, pairingIds: Set<String>? = null) {
+    val manager = context.getSystemService(NotificationManager::class.java)
+
+    if (pairingIds == null) {
+        manager.cancelAll()
+        return
+    }
+
+    manager.activeNotifications
+        .filter { it.tag != null && tagBelongs(it.tag, pairingIds) }
+        .forEach { manager.cancel(it.tag, it.id) }
 }

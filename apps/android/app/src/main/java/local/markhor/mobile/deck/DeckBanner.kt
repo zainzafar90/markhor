@@ -16,9 +16,12 @@ import local.markhor.mobile.design.StatusRing
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
+import local.markhor.mobile.servers.offlineServersText
 
 /* one quiet line for the most important caveat */
-fun bannerText(inbox: InboxSnapshot): String? = when {
+fun bannerText(inbox: InboxSnapshot, notice: String?): String? = when {
+    notice != null -> notice
+    inbox.offlineServers.isNotEmpty() -> offlineServersText(inbox.offlineServers)
     inbox.connection == ConnectionState.OFFLINE -> "Offline. Showing the last saved inbox."
     inbox.connection == ConnectionState.RECONNECTING -> "Reconnecting…"
     inbox.updating -> "Updating…"

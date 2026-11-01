@@ -2,6 +2,7 @@ package local.markhor.mobile.deck
 
 import local.markhor.mobile.core.CardStatus
 import local.markhor.mobile.core.InboxCard
+import local.markhor.mobile.servers.ref
 
 enum class DeckGroup(val title: String) {
     NeedsYou("Needs you"),
@@ -17,7 +18,7 @@ sealed interface DeckRow {
     data class Header(val group: DeckGroup, val count: Int, override val key: String) : DeckRow
 
     data class Item(val card: InboxCard) : DeckRow {
-        override val key: String get() = card.id
+        override val key: String get() = card.ref().key
     }
 }
 

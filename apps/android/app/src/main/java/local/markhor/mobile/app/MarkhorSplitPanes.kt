@@ -18,6 +18,7 @@ import local.markhor.mobile.deck.DeckScreen
 import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
+import local.markhor.mobile.servers.ChatRef
 
 private val LIST_WIDTH = 380.dp
 
@@ -28,17 +29,17 @@ fun SplitPanes(
     launch: Launch,
     sheet: Sheet,
     onSheet: (Sheet) -> Unit,
-    open: String?,
-    staged: Pair<String, String>?,
+    open: ChatRef?,
+    staged: Pair<String, ChatRef>?,
     holder: SaveableStateHolder,
-    onChat: (String?) -> Unit,
+    onChat: (ChatRef?) -> Unit,
     live: LiveComposers<ComposerModel>,
 ) {
     val colors = Design.colors
 
     Row(Modifier.fillMaxSize()) {
         Box(Modifier.width(LIST_WIDTH).fillMaxHeight()) {
-            holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { onChat(it) }, openId = open) }
+            holder.SaveableStateProvider("deck") { DeckScreen(model, sheet, onSheet, onChat = { onChat(it) }, openRef = open) }
         }
 
         Box(Modifier.width(1.dp).fillMaxHeight().background(colors.line))
