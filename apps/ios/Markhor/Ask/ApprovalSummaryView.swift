@@ -18,9 +18,13 @@ struct ApprovalSummaryView: View {
                 .foregroundStyle(Color.r4(\.text))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .textSelection(.enabled)
-                .background(GeometryReader { proxy in
-                    Color.clear.preference(key: SummaryEndKey.self, value: proxy.frame(in: .named("summary")))
-                })
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .named("summary"))
+                } action: { frame in
+                    contentMaxY = frame.maxY
+                    contentHeight = frame.height + padding * 2
+                    update()
+                }
                 .padding(padding)
                 .id("summary-text")
         }
@@ -33,11 +37,6 @@ struct ApprovalSummaryView: View {
                 update()
             }
         })
-        .onPreferenceChange(SummaryEndKey.self) { frame in
-            contentMaxY = frame.maxY
-            contentHeight = frame.height + padding * 2
-            update()
-        }
         .frame(maxHeight: contentHeight)
         .r4Panel()
         .accessibilityIdentifier("approval-summary")
@@ -54,13 +53,5 @@ struct ApprovalSummaryView: View {
         if contentMaxY <= viewport + 1, !reachedEnd {
             reachedEnd = true
         }
-    }
-}
-
-private struct SummaryEndKey: PreferenceKey {
-    static let defaultValue = CGRect(x: 0, y: 0, width: 0, height: CGFloat.infinity)
-
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
-        value = nextValue()
     }
 }
