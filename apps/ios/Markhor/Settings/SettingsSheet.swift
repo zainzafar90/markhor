@@ -29,6 +29,8 @@ struct SettingsSheet: View {
                     group("About") {
                         SettingsRow(label: "App", value: appVersion)
                         RowDivider()
+                        SettingsRow(label: "Build", value: buildCommit)
+                        RowDivider()
                         SettingsRow(label: "Core", value: coreVersion())
                         RowDivider()
                         NavigationLink { LicencesView() } label: {
@@ -76,6 +78,12 @@ struct SettingsSheet: View {
                 Text(notice).font(.r4(13)).foregroundStyle(Color.r4(\.failed))
             }
         }
+    }
+
+    private var buildCommit: String {
+        let commit = Bundle.main.object(forInfoDictionaryKey: "MarkhorCommit") as? String ?? ""
+
+        return commit.isEmpty ? "Local" : commit
     }
 
     private var appVersion: String {
