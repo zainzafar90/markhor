@@ -1,6 +1,7 @@
 use markhor_contract::command::SubmitCommand;
 use markhor_contract::conversation_marks::{MarkChange, MarksReply};
 use markhor_contract::ids::{ApprovalId, CommandId, ConversationId, QuestionId};
+use markhor_contract::project::{OpenProject, ProjectReply};
 use markhor_contract::question::{QuestionAnswerBody, QuestionReply};
 use markhor_contract::reply::AcceptedReply;
 use markhor_contract::write::{
@@ -70,4 +71,8 @@ pub async fn create_conversation(
     body: &CreateConversation,
 ) -> ApiResult<ConversationCreatedReply> {
     post_json(transport, "/v1/conversations".into(), body).await
+}
+
+pub async fn open_project(transport: &Transport, body: &OpenProject) -> ApiResult<ProjectReply> {
+    post_json(transport, "/v1/projects/open".to_owned(), body).await
 }

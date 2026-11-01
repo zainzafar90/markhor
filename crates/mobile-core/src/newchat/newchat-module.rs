@@ -2,6 +2,11 @@
 pub mod newchat_create;
 #[path = "newchat-demo.rs"]
 pub mod newchat_demo;
+#[path = "newchat-folders.rs"]
+pub mod newchat_folders;
+#[cfg(test)]
+#[path = "newchat-folders-tests.rs"]
+mod newchat_folders_tests;
 #[path = "newchat-intent.rs"]
 pub mod newchat_intent;
 #[cfg(test)]

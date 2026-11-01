@@ -58,6 +58,16 @@ final class NewChatViewModel: ObservableObject {
         followProjectDefault()
     }
 
+    func folders() -> NewChatFolderModel {
+        NewChatFolderModel(client: model.client)
+    }
+
+    func added(_ project: ProjectOption) {
+        projects.removeAll { $0.id == project.id }
+        projects.insert(project, at: 0)
+        choose(project: project.id)
+    }
+
     func create() async {
         guard canStart, let agent, gate.begin() else {
             return

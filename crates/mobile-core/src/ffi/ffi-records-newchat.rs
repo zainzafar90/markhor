@@ -8,6 +8,21 @@ pub struct ProjectOption {
     pub default_agent: AgentKind,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FolderEntry {
+    pub name: String,
+    pub is_git_repo: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FolderPage {
+    /* empty at the home folder */
+    pub path: String,
+    pub absolute_path: String,
+    pub entries: Vec<FolderEntry>,
+    pub next_cursor: Option<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
 pub struct AgentOption {
     pub agent: AgentKind,

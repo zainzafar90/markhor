@@ -1,4 +1,5 @@
 use markhor_contract::block::{BlockPage, ConversationList};
+use markhor_contract::browse::BrowsePage;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::project::ProjectList;
 use markhor_contract::reply::EnvironmentInfo;
@@ -29,6 +30,16 @@ pub async fn projects(transport: &Transport, cursor: Option<String>) -> ApiResul
     ]);
 
     call(transport, Request::get(format!("/v1/projects{query}"))).await
+}
+
+pub async fn browse(
+    transport: &Transport,
+    path: Option<String>,
+    cursor: Option<String>,
+) -> ApiResult<BrowsePage> {
+    let query = query_string(&[("path", path), ("cursor", cursor)]);
+
+    call(transport, Request::get(format!("/v1/browse{query}"))).await
 }
 
 pub async fn blocks(transport: &Transport, id: ConversationId, limit: u32) -> ApiResult<BlockPage> {

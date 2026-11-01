@@ -1,7 +1,7 @@
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
-use crate::ffi::ffi_records_newchat::{AgentOption, ProjectOption, ResumedNewChat};
+use crate::ffi::ffi_records_newchat::{AgentOption, FolderPage, ProjectOption, ResumedNewChat};
 use crate::newchat::newchat_create::NewChat;
 
 #[uniffi::export]
@@ -11,6 +11,25 @@ impl MarkhorClient {
         let session = self.session.clone();
 
         self.run(async move { session.project_options().await })
+            .await
+    }
+
+    /* path is relative to home; empty is home */
+    pub async fn browse_folders(
+        &self,
+        path: String,
+        cursor: Option<String>,
+    ) -> Result<FolderPage, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.browse_folders(path, cursor).await })
+            .await
+    }
+
+    pub async fn open_folder(&self, absolute_path: String) -> Result<ProjectOption, CoreError> {
+        let session = self.session.clone();
+
+        self.run(async move { session.open_folder(absolute_path).await })
             .await
     }
 

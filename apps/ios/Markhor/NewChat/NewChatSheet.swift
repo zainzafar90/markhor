@@ -9,20 +9,35 @@ struct NewChatSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                content
-                Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    R4HeaderButton(title: "Cancel", action: close)
+                }
+                Spacer(minLength: 16)
+                Text("What should we work on?")
+                    .font(.r4(26, .semibold))
+                    .foregroundStyle(Color.r4(\.text))
+                    .multilineTextAlignment(.center)
+                Spacer(minLength: 16)
+                problem
+                NewChatComposer(viewModel: viewModel, focused: $focused, pickProject: pickProject)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 12)
             .padding(.top, 12)
+            .padding(.bottom, 8)
+            .tint(Color.r4(\.text))
             .background(Color.r4(\.ground).ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $picking) {
                 NewChatProjectPicker(viewModel: viewModel, done: { picking = false })
             }
         }
+        .onChange(of: picking) { _, open in
+            focusAfterPop(open: open)
+        }
         .task {
+            focused = true
             await viewModel.start()
 
             if viewModel.fixture == "new-chat-picker", !fixturePicked {
@@ -32,68 +47,40 @@ struct NewChatSheet: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Text("New chat").font(.r4(24, .semibold)).foregroundStyle(Color.r4(\.text))
-            Spacer()
-            R4HeaderButton(title: "Cancel", action: close)
-        }
-    }
-
     @ViewBuilder
-    private var content: some View {
-        switch viewModel.load {
-        case .loading:
-            Text("Loading projects…").font(.r4(15)).foregroundStyle(Color.r4(\.muted))
-        case .failed(let message):
-            Text(message).font(.r4(15)).foregroundStyle(Color.r4(\.failed))
-        case .ready:
-            form
+    private var problem: some View {
+        if case .failed(let message) = viewModel.load {
+            notice(message)
+        } else if let error = viewModel.error {
+            notice(error)
         }
     }
 
-    private var form: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            label("Project")
-            projectRow
-            if viewModel.agents.count > 1 {
-                label("Agent")
-                NewChatAgentChips(agents: viewModel.agents, selected: $viewModel.agent)
-            }
-            label("First message")
-            NewChatField(text: $viewModel.text, focused: $focused)
-            if let error = viewModel.error {
-                Text(error).font(.r4(14)).foregroundStyle(Color.r4(\.failed)).accessibilityIdentifier("new-chat-error")
-            }
-            Button(viewModel.starting ? "Starting…" : "Start") { Task { await viewModel.create() } }
-                .buttonStyle(R4ButtonStyle(kind: .primary))
-                .disabled(!viewModel.canStart)
-                .accessibilityIdentifier("new-chat-start")
-        }
+    private func notice(_ text: String) -> some View {
+        Text(text)
+            .font(.r4(14))
+            .foregroundStyle(Color.r4(\.failed))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 6)
+            .padding(.bottom, 10)
+            .accessibilityIdentifier("new-chat-error")
     }
 
-    private var projectRow: some View {
-        Button {
+    /* focus set mid-pop is dropped */
+    private func focusAfterPop(open: Bool) {
+        guard !open else {
             focused = false
-            picking = true
-        } label: {
-            HStack(spacing: 10) {
-                Circle().fill(Color(uiColor: DeckProjectColor.color(for: viewModel.projectId))).frame(width: 8, height: 8)
-                Text(viewModel.project?.name ?? "No project").font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
-                if let path = viewModel.project?.pathLabel, !path.isEmpty {
-                    Text(path).font(.r4Mono(13)).foregroundStyle(Color.r4(\.faint)).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                Image.lucide(.chevronRight).resizable().frame(width: 14, height: 14).foregroundStyle(Color.r4(\.muted))
-            }
-            .padding(14)
-            .r4Panel()
+            return
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("new-chat-project")
+
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            focused = true
+        }
     }
 
-    private func label(_ text: String) -> some View {
-        Text(text).font(.r4(13, .medium)).foregroundStyle(Color.r4(\.muted))
+    private func pickProject() {
+        Haptics.tick()
+        picking = true
     }
 }
