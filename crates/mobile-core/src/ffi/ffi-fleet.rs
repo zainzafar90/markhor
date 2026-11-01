@@ -82,6 +82,7 @@ impl MarkhorFleet {
     /* demo only; a paired fleet ignores it */
     pub fn demo_offline(&self, server_id: String) {
         if let Some(slot) = self.inner.slot(&server_id).filter(|_| self.inner.vaults.is_none()) {
+            slot.client.session.install(None);
             slot.client.session.set_connection(ConnectionState::Offline);
         }
     }

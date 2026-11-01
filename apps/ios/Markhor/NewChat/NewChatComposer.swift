@@ -30,7 +30,7 @@ struct NewChatComposer: View {
         Button(action: pickProject) {
             HStack(spacing: 8) {
                 Circle().fill(Color(uiColor: DeckProjectColor.color(for: viewModel.projectId))).frame(width: 8, height: 8)
-                Text(viewModel.project?.name ?? "No project").font(.r4(14, .medium)).lineLimit(1)
+                Text(viewModel.chipTitle).font(.r4(14, .medium)).lineLimit(1)
                 Image.lucide(.chevronDown).resizable().frame(width: 12, height: 12)
             }
             .foregroundStyle(Color.r4(\.text))

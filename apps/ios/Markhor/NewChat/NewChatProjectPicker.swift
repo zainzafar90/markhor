@@ -4,14 +4,14 @@ struct NewChatProjectPicker: View {
     @ObservedObject var viewModel: NewChatViewModel
     let done: () -> Void
     @State private var search = ""
-    @State private var adding = false
+    @State private var addingTo: String?
 
-    private var shown: [ProjectOption] {
+    private func shown(_ group: ServerProjects) -> [ProjectOption] {
         let wanted = search.trimmingCharacters(in: .whitespaces)
 
         return wanted.isEmpty
-            ? viewModel.projects
-            : viewModel.projects.filter {
+            ? group.projects
+            : group.projects.filter {
                 $0.name.localizedCaseInsensitiveContains(wanted) || $0.pathLabel.localizedCaseInsensitiveContains(wanted)
             }
     }
@@ -29,18 +29,9 @@ struct NewChatProjectPicker: View {
                 .accessibilityIdentifier("new-chat-project-search")
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    VStack(spacing: 0) {
-                        if search.isEmpty {
-                            row(id: nil, name: "No project", path: "A scratch folder")
-                            RowDivider()
-                        }
-                        ForEach(shown, id: \.id) { project in
-                            row(id: project.id, name: project.name, path: project.pathLabel)
-                            RowDivider()
-                        }
-                        addRow
+                    ForEach(viewModel.groups, id: \.serverId) { group in
+                        section(group)
                     }
-                    .r4Panel()
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -50,8 +41,38 @@ struct NewChatProjectPicker: View {
         .tint(Color.r4(\.text))
         .background(Color.r4(\.ground).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $adding) {
-            NewChatFolderPicker(model: viewModel.folders(), done: finishAdding)
+        .navigationDestination(isPresented: isAdding) {
+            if let server = addingTo {
+                NewChatFolderPicker(model: viewModel.folders(server: server)) { finishAdding($0, server: server) }
+            }
+        }
+    }
+
+    private var isAdding: Binding<Bool> {
+        Binding(get: { addingTo != nil }, set: { if !$0 { addingTo = nil } })
+    }
+
+    @ViewBuilder
+    private func section(_ group: ServerProjects) -> some View {
+        if viewModel.several {
+            Text(group.online ? group.name : "\(group.name) · Offline")
+                .font(.r4(13, .semibold))
+                .foregroundStyle(Color.r4(\.muted))
+                .padding(.leading, 2)
+        }
+        if group.online {
+            VStack(spacing: 0) {
+                if search.isEmpty {
+                    row(group, id: nil, name: "No project", path: "A scratch folder")
+                    RowDivider()
+                }
+                ForEach(shown(group), id: \.id) { project in
+                    row(group, id: project.id, name: project.name, path: project.pathLabel)
+                    RowDivider()
+                }
+                addRow(group)
+            }
+            .r4Panel()
         }
     }
 
@@ -63,10 +84,10 @@ struct NewChatProjectPicker: View {
         }
     }
 
-    private var addRow: some View {
+    private func addRow(_ group: ServerProjects) -> some View {
         Button {
             Haptics.tick()
-            adding = true
+            addingTo = group.serverId
         } label: {
             HStack(spacing: 10) {
                 Image.lucide(.plus).resizable().frame(width: 16, height: 16)
@@ -81,16 +102,16 @@ struct NewChatProjectPicker: View {
         .accessibilityIdentifier("new-chat-add-folder")
     }
 
-    private func finishAdding(_ project: ProjectOption) {
-        viewModel.added(project)
-        adding = false
+    private func finishAdding(_ project: ProjectOption, server: String) {
+        viewModel.added(project, server: server)
+        addingTo = nil
         done()
     }
 
-    private func row(id: String?, name: String, path: String) -> some View {
+    private func row(_ group: ServerProjects, id: String?, name: String, path: String) -> some View {
         Button {
             Haptics.tick()
-            viewModel.choose(project: id)
+            viewModel.choose(server: group.serverId, project: id)
             done()
         } label: {
             HStack(spacing: 10) {
@@ -98,7 +119,7 @@ struct NewChatProjectPicker: View {
                 Text(name).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
                 Text(path).font(.r4Mono(13)).foregroundStyle(Color.r4(\.faint)).lineLimit(1)
                 Spacer(minLength: 0)
-                if viewModel.projectId == id {
+                if viewModel.isChosen(server: group.serverId, project: id) {
                     Image.lucide(.check).resizable().frame(width: 16, height: 16).foregroundStyle(Color.r4(\.text))
                 }
             }

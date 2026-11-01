@@ -9,9 +9,9 @@ final class NewChatViewModel: ObservableObject {
     }
 
     private let model: AppModel
-    private(set) var serverId: String
+    @Published private(set) var serverId: String
     @Published private(set) var load = Load.loading
-    @Published private(set) var projects: [ProjectOption] = []
+    @Published private(set) var groups: [ServerProjects] = []
     @Published private(set) var agents: [AgentOption] = []
     @Published private(set) var starting = false
     private var gate = NewChatStartGate()
@@ -19,7 +19,7 @@ final class NewChatViewModel: ObservableObject {
     @Published var agent: AgentKind?
     @Published var text = ""
     @Published var error: String?
-    var onCreated: (String) -> Void = { _ in }
+    var onCreated: (_ serverId: String, _ id: String) -> Void = { _, _ in }
     /* screenshot fixtures only: picker, filled, start */
     var fixture: String?
 
@@ -28,8 +28,22 @@ final class NewChatViewModel: ObservableObject {
         serverId = model.firstServerId
     }
 
+    var several: Bool {
+        groups.count > 1
+    }
+
     var project: ProjectOption? {
-        projects.first { $0.id == projectId }
+        group?.projects.first { $0.id == projectId }
+    }
+
+    private var group: ServerProjects? {
+        groups.first { $0.serverId == serverId }
+    }
+
+    var chipTitle: String {
+        let name = project?.name ?? "No project"
+
+        return several ? "\(name) · \(group?.name ?? "")" : name
     }
 
     var ready: Bool {
@@ -50,12 +64,16 @@ final class NewChatViewModel: ObservableObject {
 
     func start() async {
         do {
-            let client = try model.client(for: serverId)
+            groups = await model.fleet.projects()
 
-            projects = try await client.projects()
-            agents = client.agents()
-            agent = agents.first { $0.isDefault }?.agent
-            projectId = projects.first?.id
+            guard let first = groups.first(where: \.online) else {
+                _ = try await model.client(for: serverId).projects()
+                load = .failed("No server answered. Try again in a moment.")
+                return
+            }
+
+            try select(server: first.serverId)
+            projectId = first.projects.first?.id
             load = agents.isEmpty ? .failed("The server has not said which agents it offers yet.") : .ready
             followProjectDefault()
             await runFixture()
@@ -65,19 +83,40 @@ final class NewChatViewModel: ObservableObject {
         }
     }
 
-    func choose(project id: String?) {
-        projectId = id
-        followProjectDefault()
+    /* agents belong to the chosen server */
+    private func select(server id: String) throws {
+        let client = try model.client(for: id)
+
+        serverId = id
+        agents = client.agents()
+        agent = agents.first { $0.isDefault }?.agent
     }
 
-    func folders() -> NewChatFolderModel {
-        NewChatFolderModel(model: model, serverId: serverId)
+    func choose(server id: String, project: String?) {
+        do {
+            if id != serverId {
+                try select(server: id)
+            }
+
+            projectId = project
+            followProjectDefault()
+        } catch {
+            CoreLog.failed("new-chat-server", error)
+            self.error = userMessage(for: error)
+        }
     }
 
-    func added(_ project: ProjectOption) {
-        projects.removeAll { $0.id == project.id }
-        projects.insert(project, at: 0)
-        choose(project: project.id)
+    func isChosen(server id: String, project: String?) -> Bool {
+        serverId == id && projectId == project
+    }
+
+    func folders(server id: String) -> NewChatFolderModel {
+        NewChatFolderModel(model: model, serverId: id)
+    }
+
+    func added(_ project: ProjectOption, server id: String) {
+        groups = groups.map { $0.serverId == id ? $0.adding(project) : $0 }
+        choose(server: id, project: project.id)
     }
 
     func create() async {
@@ -94,7 +133,7 @@ final class NewChatViewModel: ObservableObject {
             }
 
             Haptics.send()
-            onCreated(id)
+            onCreated(serverId, id)
         } catch {
             CoreLog.failed("new-chat-create", error)
             self.error = userMessage(for: error)
@@ -109,6 +148,17 @@ final class NewChatViewModel: ObservableObject {
         }
 
         agent = wanted
+    }
+}
+
+private extension ServerProjects {
+    func adding(_ project: ProjectOption) -> ServerProjects {
+        var next = self
+
+        next.projects.removeAll { $0.id == project.id }
+        next.projects.insert(project, at: 0)
+
+        return next
     }
 }
 

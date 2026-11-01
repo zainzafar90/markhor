@@ -43,8 +43,8 @@ extension RootViewController {
 
         viewModel.fixture = fixture
 
-        viewModel.onCreated = anchor.completion { [weak self, weak viewModel] id in
-            self?.openChat(serverId: viewModel?.serverId ?? self?.model.firstServerId ?? "primary", id: id)
+        viewModel.onCreated = { [weak self] serverId, id in
+            anchor.completion { self?.openChat(serverId: serverId, id: $0) }(id)
         }
         show(NewChatSheet(viewModel: viewModel, close: anchor.cancel))
         anchor.sheet = SheetPresenter.top(of: self)
