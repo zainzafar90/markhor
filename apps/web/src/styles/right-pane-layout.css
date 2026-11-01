@@ -52,10 +52,10 @@
 }
 
 /* column only where chat keeps its floor */
-@media (min-width: 1120px) {
+@media (min-width: 981px) {
   .app[data-pane="panel"] {
     grid-template-columns:
-      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--side-column) minmax(0, 1fr)
       var(--panel-width);
     grid-template-areas: "side chat pane";
   }
@@ -75,10 +75,10 @@
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 981px) {
   .app[data-pane="diff"] {
     grid-template-columns:
-      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--side-column) minmax(0, 1fr)
       var(--diff-width);
     grid-template-areas: "side chat pane";
   }

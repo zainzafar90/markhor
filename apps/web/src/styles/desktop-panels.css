@@ -17,7 +17,7 @@
 }
 
 /* column panes share the hairline; sheets overlay */
-@media (width >= 1120px) {
+@media (width >= 981px) {
   .app:has(.deck)[data-pane="panel"] .right-pane {
     border-left: var(--hairline) solid var(--border);
     background: var(--bg);
@@ -29,7 +29,7 @@
   }
 }
 
-@media (width >= 1280px) {
+@media (width >= 981px) {
   .app:has(.deck):is(
       [data-pane="diff"],
       [data-pane="files"],

@@ -1,7 +1,9 @@
 /* medium: rail stays; list slides over chat */
 @media (width > 640px) and (width < 1024px) {
-  .app {
-    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  .app.app {
+    --side-column: var(--rail-width);
+
+    grid-template-columns: var(--side-column) minmax(0, 1fr);
   }
 
   .sidebar-wrap {

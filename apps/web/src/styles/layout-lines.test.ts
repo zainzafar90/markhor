@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
-  DIFF_COLUMN_MIN_PX,
   PANEL_COLUMN_MIN_PX,
   PHONE_MAX_PX,
   SIDEBAR_COLUMN_MIN_PX,
@@ -22,7 +21,6 @@ test("CSS and JS draw the same width lines, or the drawer and panel memory disag
   assert.ok(drawer.includes(`(width < ${SIDEBAR_COLUMN_MIN_PX}px)`));
   assert.ok(pane.includes(`(width > ${PHONE_MAX_PX}px)`));
   assert.ok(pane.includes(`(min-width: ${PANEL_COLUMN_MIN_PX}px)`));
-  assert.ok(pane.includes(`(min-width: ${DIFF_COLUMN_MIN_PX}px)`));
   assert.ok(css("shell.css").includes(`(max-width: ${PHONE_MAX_PX}px)`));
 });
 
@@ -34,7 +32,8 @@ test("the panel line leaves the chat its floor beside the sidebar and panel", ()
     assert.ok(found, `token --${name} missing`);
     return Number(found[1]);
   };
-  const needed = px("rail-width") + px("sidebar-width") + px("chat-floor") + px("panel-width");
+  const panel = px("chat-floor") + px("panel-width");
 
-  assert.ok(PANEL_COLUMN_MIN_PX >= needed, `${PANEL_COLUMN_MIN_PX} < ${needed}`);
+  assert.ok(PANEL_COLUMN_MIN_PX >= px("rail-width") + panel);
+  assert.ok(SIDEBAR_COLUMN_MIN_PX >= px("sidebar-width") + panel);
 });

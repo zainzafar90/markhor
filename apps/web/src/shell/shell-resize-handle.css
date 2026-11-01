@@ -70,12 +70,12 @@
   }
 }
 
-@media (width >= 1120px) {
+@media (width >= 981px) {
   .app.app[data-pane="panel"] {
     --shell-pane-reserve: var(--shell-panel-min);
 
     grid-template-columns:
-      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--side-column) minmax(0, 1fr)
       var(--panel-width);
     grid-template-areas: "side chat pane";
   }
@@ -90,7 +90,7 @@
   }
 }
 
-@media (width >= 1280px) {
+@media (width >= 981px) {
   .app.app:is(
       [data-pane="diff"],
       [data-pane="files"],
@@ -101,7 +101,7 @@
     --shell-panel-min: 360px;
 
     grid-template-columns:
-      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--side-column) minmax(0, 1fr)
       var(--diff-width);
     grid-template-areas: "side chat pane";
   }

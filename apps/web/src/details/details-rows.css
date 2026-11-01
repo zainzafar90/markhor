@@ -79,7 +79,7 @@
   }
 }
 
-@media (min-width: 1120px) {
+@media (min-width: 981px) {
   .app:has(.deck) .right-pane[data-pane="panel"] {
     animation: details-in var(--motion-pane) var(--ease-pane);
   }

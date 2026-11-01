@@ -3,8 +3,7 @@ import { useSyncExternalStore } from "react";
 /* keep in step with the CSS media queries */
 export const PHONE_MAX_PX = 640;
 export const SIDEBAR_COLUMN_MIN_PX = 1024;
-export const PANEL_COLUMN_MIN_PX = 1120;
-export const DIFF_COLUMN_MIN_PX = 1280;
+export const PANEL_COLUMN_MIN_PX = 981;
 
 /* phone: bottom sheet; medium: side sheet; wide: column */
 export type PanelWidth = "phone" | "medium" | "wide";

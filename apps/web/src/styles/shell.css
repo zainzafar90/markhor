@@ -1,6 +1,8 @@
 .app {
   display: grid;
-  grid-template-columns: calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr);
+  --side-column: calc(var(--rail-width) + var(--sidebar-width));
+
+  grid-template-columns: var(--side-column) minmax(0, 1fr);
   grid-template-areas: "side chat";
   height: var(--app-height, 100dvh);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
