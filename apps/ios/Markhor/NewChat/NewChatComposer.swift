@@ -7,7 +7,10 @@ struct NewChatComposer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            projectChip
+            HStack(spacing: 4) {
+                projectChip
+                NewChatBranchMenu(choices: viewModel.choices)
+            }
             VStack(alignment: .leading, spacing: 10) {
                 TextField("Describe a task or ask a question", text: $viewModel.text, axis: .vertical)
                     .font(.r4(16))
@@ -17,6 +20,7 @@ struct NewChatComposer: View {
                     .accessibilityIdentifier("new-chat-message")
                 HStack {
                     agentPill
+                    NewChatModelMenu(choices: viewModel.choices)
                     Spacer()
                     sendButton
                 }
@@ -50,7 +54,7 @@ struct NewChatComposer: View {
                 ForEach(viewModel.agents, id: \.agent) { option in
                     Button(option.agent.displayName) {
                         Haptics.tick()
-                        viewModel.agent = option.agent
+                        viewModel.choose(agent: option.agent)
                     }
                 }
             } label: {

@@ -16,6 +16,7 @@ final class NewChatViewModel: ObservableObject {
     @Published private(set) var agents: [AgentOption] = []
     @Published private(set) var starting = false
     private var gate = NewChatStartGate()
+    let choices: NewChatChoicesModel
     @Published var projectId: String?
     @Published var agent: AgentKind?
     @Published var text = ""
@@ -26,6 +27,7 @@ final class NewChatViewModel: ObservableObject {
 
     init(model: AppModel) {
         self.model = model
+        choices = NewChatChoicesModel(model: model)
         serverId = model.firstServerId
     }
 
@@ -77,6 +79,7 @@ final class NewChatViewModel: ObservableObject {
             projectId = first.projects.first?.id
             load = agents.isEmpty ? .failed("The server has not said which agents it offers yet.") : .ready
             followProjectDefault()
+            followChoices()
             await runFixture()
         } catch {
             CoreLog.failed("new-chat-load", error)
@@ -103,6 +106,7 @@ final class NewChatViewModel: ObservableObject {
 
             projectId = project
             followProjectDefault()
+            followChoices()
         } catch {
             CoreLog.failed("new-chat-server", error)
             self.error = userMessage(for: error)
@@ -131,11 +135,12 @@ final class NewChatViewModel: ObservableObject {
         error = nil
 
         let server = serverId
+        let picked = choices.record
 
         do {
             let id = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text] in
                 try await model.client(for: server, ticket: ticket)
-                    .createChat(projectId: projectId, agent: agent, text: text, attachmentIds: [])
+                    .createChatWith(projectId: projectId, agent: agent, text: text, attachmentIds: [], choices: picked)
             }
 
             Haptics.send()
@@ -146,6 +151,15 @@ final class NewChatViewModel: ObservableObject {
             gate.release()
             starting = false
         }
+    }
+
+    func choose(agent next: AgentKind) {
+        agent = next
+        followChoices()
+    }
+
+    private func followChoices() {
+        choices.follow(NewChatScope(serverId: serverId, ticket: ticket, agent: agent, projectId: projectId))
     }
 
     private func followProjectDefault() {
@@ -165,19 +179,5 @@ private extension ServerProjects {
         next.projects.insert(project, at: 0)
 
         return next
-    }
-}
-
-extension NewChatViewModel {
-    func runFixture() async {
-        guard fixture == "new-chat-start" || fixture == "new-chat-filled" else {
-            return
-        }
-
-        text = "Add a dark mode toggle to the settings screen"
-
-        if fixture == "new-chat-start" {
-            await create()
-        }
     }
 }

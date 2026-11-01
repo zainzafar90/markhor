@@ -39,7 +39,9 @@ impl Session {
             command_id: command,
             kind: CommandKind::QueueNext,
             text: input.text.clone(),
-            settings: CommandSettings::default(),
+            settings: CommandSettings {
+                model: input.model.clone(),
+            },
             expected_run_id: None,
             expected_environment_id: Some(facts.environment),
             attachments: input.attachments.clone(),

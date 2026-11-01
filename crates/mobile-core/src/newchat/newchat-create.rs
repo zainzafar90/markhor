@@ -4,11 +4,13 @@ use std::sync::{Arc, PoisonError};
 use markhor_contract::attachment::MAX_FILES_PER_MESSAGE;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{AttachmentId, ConversationId, ProjectId};
-use markhor_contract::write::CreateConversation;
+use markhor_contract::write::{ConversationMode, CreateConversation};
 use uuid::Uuid;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
+use crate::ffi::ffi_records_newchat::NewChatChoices;
+use crate::newchat::newchat_choices::{clean_base, clean_model};
 use crate::newchat::newchat_intent::CreateFail;
 use crate::newchat::newchat_options::harness_of;
 use crate::session::session_core::{Session, stale_pairing};
@@ -19,6 +21,9 @@ pub struct NewChat {
     pub harness: Harness,
     pub text: String,
     pub attachments: Vec<AttachmentId>,
+    pub model: Option<String>,
+    /* a branch to start a worktree from */
+    pub base: Option<String>,
 }
 
 fn attachment_id(text: &str) -> Result<AttachmentId, CoreError> {
@@ -57,6 +62,16 @@ impl NewChat {
                 .map(String::as_str)
                 .map(attachment_id)
                 .collect::<Result<_, _>>()?,
+            model: None,
+            base: None,
+        })
+    }
+
+    pub fn with_choices(self, choices: NewChatChoices) -> Result<Self, CoreError> {
+        Ok(Self {
+            model: clean_model(choices.model)?,
+            base: clean_base(choices.base_branch)?,
+            ..self
         })
     }
 
@@ -66,8 +81,10 @@ impl NewChat {
         let files: Vec<String> = self.attachments.iter().map(ToString::to_string).collect();
 
         format!(
-            "{pairing_id}|{project}|{}|{}|{}",
+            "{pairing_id}|{project}|{}|{}|{}|{}|{}",
             self.harness.as_str(),
+            self.model.as_deref().unwrap_or_default(),
+            self.base.as_deref().unwrap_or_default(),
             files.join(","),
             self.text
         )
@@ -81,9 +98,9 @@ impl NewChat {
             harness: Some(self.harness),
             acp_agent: None,
             project_id: self.project,
-            mode: None,
+            mode: self.base.as_ref().map(|_| ConversationMode::Worktree),
             subagents: None,
-            base: None,
+            base: self.base.clone(),
             branch: None,
             reuse_worktree: None,
         }

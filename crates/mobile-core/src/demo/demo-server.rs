@@ -3,7 +3,7 @@ use std::sync::{Mutex, PoisonError};
 
 use markhor_contract::block::ConversationList;
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::ConversationId;
+use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::project::ProjectList;
 use markhor_contract::reply::{EnvironmentInfo, ErrorCode, ErrorReply};
 use markhor_contract::todo_list::TodoListReply;
@@ -14,6 +14,7 @@ use serde::de::DeserializeOwned;
 use uuid::Uuid;
 
 use crate::demo::demo_actions::{self as act, Rejection};
+use crate::demo::demo_choices::{bases, models};
 use crate::demo::demo_scenario::build;
 use crate::demo::demo_state::DemoState;
 use crate::ffi::ffi_error::CoreError;
@@ -85,6 +86,13 @@ fn read(state: &DemoState, parts: &[&str]) -> Result<Reply, Rejection> {
             next_cursor: None,
         })),
         ["v1", "usage", "limits"] => Ok(reply(&state.limits)),
+        ["v1", "models"] => Ok(reply(&models(environment_id))),
+        ["v1", "projects", id, "bases"] => {
+            let project =
+                ProjectId(Uuid::from_str(id).map_err(|_| (ErrorCode::Invalid, "bad id"))?);
+
+            bases(state, project).map(|list| reply(&list))
+        }
         ["v1", "conversations", id, "blocks"] => {
             let page = state
                 .pages

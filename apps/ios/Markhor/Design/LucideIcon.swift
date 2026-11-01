@@ -28,6 +28,7 @@ enum LucideIcon: String {
     case plus = "lucide-plus"
     case laptop = "lucide-laptop"
     case server = "lucide-server"
+    case gitBranch = "lucide-git-branch"
 
     var image: UIImage {
         UIImage(named: rawValue)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
