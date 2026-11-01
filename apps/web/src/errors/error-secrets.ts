@@ -117,7 +117,8 @@ function maskKeyed(
 }
 
 /* --flag value, space separated; --flag=value is KEYED's */
-const FLAG = /(?<![\w-])(--[\w-]+)([ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|[^\s"'-][^\s"']*)/g;
+const FLAG =
+  /(?<![\w-])(--[\w-]+)([ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|"[^\r\n]*|'[^\r\n]*|[^\s"'-][^\s"']*)/g;
 
 function maskFlag(match: string, flag: string, space: string): string {
   return isCredential(flag.slice(2)) ? `${flag}${space}${HIDDEN}` : match;
