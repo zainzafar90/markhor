@@ -118,6 +118,11 @@ pub async fn pair_server(environment_id: &'static str, open: bool) -> PairServer
     }
 }
 
+/* the stream and calls stay down */
+pub fn offline_origin() -> &'static str {
+    "http://127.0.0.1:9"
+}
+
 pub fn open(dir: &Path, vaults: &Arc<Vaults>) -> Arc<MarkhorFleet> {
     MarkhorFleet::new(config(dir), vaults.clone(), Arc::new(Quiet)).unwrap()
 }

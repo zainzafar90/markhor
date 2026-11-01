@@ -74,6 +74,7 @@ fn demo_project(path: &str) -> ProjectOption {
         name: name.clone(),
         path_label: name,
         default_agent: AgentKind::Claude,
+        last_active_at: None,
     }
 }
 

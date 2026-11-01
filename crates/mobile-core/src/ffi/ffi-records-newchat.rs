@@ -6,6 +6,15 @@ pub struct ProjectOption {
     pub name: String,
     pub path_label: String,
     pub default_agent: AgentKind,
+    pub last_active_at: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServerProjects {
+    pub server_id: String,
+    pub name: String,
+    pub online: bool,
+    pub projects: Vec<ProjectOption>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

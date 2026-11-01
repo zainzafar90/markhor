@@ -8,6 +8,7 @@ use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
 use crate::fleet::fleet_slot::{
     PRIMARY, SlotRecord, list_slots, read_record, slot_dir, write_record,
 };
+use crate::session::session_core::DEMO_ORIGIN;
 
 /* ponytail: empty slots keep two idle threads, drop them if servers churn */
 pub(crate) struct Slot {
@@ -34,10 +35,7 @@ impl Slot {
     pub fn save_record(&self, record: SlotRecord) {
         let mut held = self.record.lock().unwrap_or_else(PoisonError::into_inner);
 
-        if let Err(error) = write_record(&self.dir, &record) {
-            tracing::warn!(class = error.class(), "could not save a server record");
-        }
-
+        keep_on_disk(&self.dir, &record);
         *held = record;
     }
 
@@ -46,9 +44,20 @@ impl Slot {
     }
 }
 
+/* demo slots have no folder */
+fn keep_on_disk(dir: &str, record: &SlotRecord) {
+    if dir.is_empty() {
+        return;
+    }
+
+    if let Err(error) = write_record(dir, record) {
+        tracing::warn!(class = error.class(), "could not save a server record");
+    }
+}
+
 pub(crate) struct Fleet {
     pub config: ClientConfig,
-    pub vaults: Arc<dyn VaultFactory>,
+    pub vaults: Option<Arc<dyn VaultFactory>>,
     pub outer: Arc<dyn ClientListener>,
     pub slots: Mutex<Vec<Arc<Slot>>>,
     pub adding: tokio::sync::Mutex<()>,
@@ -81,7 +90,7 @@ impl Fleet {
     ) -> Result<Arc<Self>, CoreError> {
         let fleet = Arc::new(Self {
             config,
-            vaults,
+            vaults: Some(vaults),
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
@@ -98,6 +107,54 @@ impl Fleet {
         Ok(fleet)
     }
 
+    pub fn demo(outer: Arc<dyn ClientListener>, servers: u32) -> Result<Arc<Self>, CoreError> {
+        let fleet = Arc::new(Self {
+            config: ClientConfig {
+                user_agent: "Markhor demo".to_owned(),
+                cache_dir: String::new(),
+                allow_loopback_http: false,
+            },
+            vaults: None,
+            outer,
+            slots: Mutex::default(),
+            adding: tokio::sync::Mutex::new(()),
+        });
+        let names = [(PRIMARY, "Mac"), ("demo-vps", "VPS")];
+
+        for (id, name) in names.into_iter().take(servers.max(1) as usize) {
+            fleet.open_demo_slot(id, name)?;
+        }
+
+        Ok(fleet)
+    }
+
+    fn open_demo_slot(self: &Arc<Self>, id: &str, name: &str) -> Result<(), CoreError> {
+        let client = MarkhorClient::demo(self.listener(id))?;
+        let record = SlotRecord {
+            environment_id: Some(id.to_owned()),
+            name: Some(name.to_owned()),
+            origin: Some(DEMO_ORIGIN.to_owned()),
+        };
+
+        self.lock_slots().push(Arc::new(Slot {
+            id: id.to_owned(),
+            dir: String::new(),
+            client,
+            record: Mutex::new(record),
+            paired: AtomicBool::new(true),
+        }));
+
+        Ok(())
+    }
+
+    fn listener(self: &Arc<Self>, id: &str) -> Arc<SlotListener> {
+        Arc::new(SlotListener {
+            fleet: Arc::downgrade(self),
+            slot: id.to_owned(),
+            outer: self.outer.clone(),
+        })
+    }
+
     pub fn open_slot(self: &Arc<Self>, id: &str) -> Result<Arc<Slot>, CoreError> {
         let dir = slot_dir(&self.config.cache_dir, id);
 
@@ -106,16 +163,16 @@ impl Fleet {
             reason: format!("Could not make room for a server: {}", error.kind()),
         })?;
 
-        let listener = Arc::new(SlotListener {
-            fleet: Arc::downgrade(self),
-            slot: id.to_owned(),
-            outer: self.outer.clone(),
-        });
+        let listener = self.listener(id);
         let config = ClientConfig {
             cache_dir: dir.clone(),
             ..self.config.clone()
         };
-        let client = MarkhorClient::new(config, self.vaults.vault(id.to_owned()), listener)?;
+        let vaults = self
+            .vaults
+            .as_ref()
+            .ok_or_else(|| CoreError::internal("a demo fleet has no vaults"))?;
+        let client = MarkhorClient::new(config, vaults.vault(id.to_owned()), listener)?;
         let paired = client.session.saved_pairing().is_some();
         let slot = Arc::new(Slot {
             id: id.to_owned(),
@@ -180,10 +237,7 @@ impl Fleet {
             return;
         }
 
-        if let Err(error) = write_record(&slot.dir, &next) {
-            tracing::warn!(class = error.class(), "could not save a server record");
-        }
-
+        keep_on_disk(&slot.dir, &next);
         *held = next;
     }
 }

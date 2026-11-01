@@ -5,9 +5,11 @@ use futures::future::join_all;
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview, ServerSummary};
-use crate::ffi::ffi_records_inbox::InboxSnapshot;
+use crate::ffi::ffi_records_inbox::{AttentionAlert, InboxSnapshot};
+use crate::ffi::ffi_records_newchat::ServerProjects;
 use crate::ffi::ffi_records_usage::UsageIsland;
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
+use crate::fleet::fleet_background::{CHECK_LIMIT, check_all};
 use crate::fleet::fleet_core::Fleet;
 use crate::fleet::fleet_slot::PRIMARY;
 
@@ -26,6 +28,14 @@ impl MarkhorFleet {
     ) -> Result<Arc<Self>, CoreError> {
         Ok(Arc::new(Self {
             inner: Fleet::open(config, vaults, listener)?,
+        }))
+    }
+
+    /* one or two demo servers */
+    #[uniffi::constructor]
+    pub fn demo(listener: Arc<dyn ClientListener>, servers: u32) -> Result<Arc<Self>, CoreError> {
+        Ok(Arc::new(Self {
+            inner: Fleet::demo(listener, servers)?,
         }))
     }
 
@@ -84,6 +94,32 @@ impl MarkhorFleet {
 
     pub fn remove(&self, server_id: String) -> Result<(), CoreError> {
         self.inner.remove_server(&server_id)
+    }
+
+    pub async fn projects(&self) -> Vec<ServerProjects> {
+        self.inner.projects().await
+    }
+
+    /* no stream, no cache paint */
+    pub async fn background_check(&self) -> Result<Vec<AttentionAlert>, CoreError> {
+        let paired = self.inner.paired();
+
+        self.primary()?
+            .run(async move { check_all(CHECK_LIMIT, &paired).await })
+            .await
+    }
+
+    pub fn server_for_pairing(&self, pairing_id: String) -> Option<String> {
+        self.inner
+            .server_for_pairing(&pairing_id)
+            .map(|slot| slot.id.clone())
+    }
+
+    /* false: the pairing changed meanwhile */
+    pub fn confirm_told(&self, pairing_id: String, keys: Vec<String>) -> bool {
+        self.inner
+            .server_for_pairing(&pairing_id)
+            .is_some_and(|slot| slot.client.confirm_told(pairing_id, keys))
     }
 
     /* fails only when no server answered */

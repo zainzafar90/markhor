@@ -6,7 +6,7 @@ use markhor_contract::device::PairedDevice;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::ChangeScope;
 use crate::fleet::fleet_core::{Fleet, Slot};
-use crate::fleet::fleet_slot::SlotRecord;
+use crate::fleet::fleet_slot::{PRIMARY, SlotRecord};
 use crate::pair::pair_claim::{claim, credentials};
 use crate::pair::pair_link::parse_pair_target;
 use crate::session::session_claim::scrub_all;
@@ -82,6 +82,11 @@ impl Fleet {
             .adding
             .try_lock()
             .map_err(|_| CoreError::invalid("A pairing is already in progress."))?;
+
+        if self.vaults.is_none() {
+            return self.add_demo(link).await;
+        }
+
         let target = parse_pair_target(&link, self.config.allow_loopback_http)?;
         let client = build_client(&self.config.user_agent)?;
         let secrets = credentials(&target);
@@ -90,6 +95,17 @@ impl Fleet {
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
         self.place(target.origin, device, secrets).await
+    }
+
+    async fn add_demo(&self, link: String) -> Result<String, CoreError> {
+        let slot = self
+            .slot(PRIMARY)
+            .ok_or_else(|| CoreError::internal("the first server slot is missing"))?;
+
+        slot.client.pair_claim(link).await?;
+        self.note_slot(PRIMARY);
+
+        Ok(PRIMARY.to_owned())
     }
 
     async fn place(

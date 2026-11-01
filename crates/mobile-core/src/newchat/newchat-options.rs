@@ -28,6 +28,7 @@ pub fn project_options(projects: &[Project]) -> Vec<ProjectOption> {
             name: project.name.clone(),
             path_label: path_label(&project.path),
             default_agent: agent_kind(project.default_harness),
+            last_active_at: Some(project.last_active_at.clone()),
         })
         .collect()
 }

@@ -1,3 +1,8 @@
+#[path = "fleet-background.rs"]
+pub mod fleet_background;
+#[path = "fleet-background-tests.rs"]
+#[cfg(test)]
+mod fleet_background_tests;
 #[path = "fleet-core.rs"]
 pub mod fleet_core;
 #[path = "fleet-core-tests.rs"]
@@ -20,6 +25,8 @@ pub mod fleet_pair;
 #[path = "fleet-pair-tests.rs"]
 #[cfg(test)]
 mod fleet_pair_tests;
+#[path = "fleet-projects.rs"]
+pub mod fleet_projects;
 #[path = "fleet-servers.rs"]
 pub mod fleet_servers;
 #[path = "fleet-slot.rs"]
