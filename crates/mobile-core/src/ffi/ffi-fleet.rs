@@ -4,7 +4,9 @@ use futures::future::join_all;
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ClientConfig, PairPreview, ServerSummary};
+use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview, ServerSummary};
+use crate::ffi::ffi_records_inbox::InboxSnapshot;
+use crate::ffi::ffi_records_usage::UsageIsland;
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
 use crate::fleet::fleet_core::Fleet;
 use crate::fleet::fleet_slot::PRIMARY;
@@ -49,6 +51,22 @@ impl MarkhorFleet {
 
     pub fn note_input(&self) {
         self.each(MarkhorClient::note_input);
+    }
+
+    pub fn inbox_snapshot(&self) -> InboxSnapshot {
+        self.inner.inbox()
+    }
+
+    pub fn usage_island(&self) -> Option<UsageIsland> {
+        self.inner.usage()
+    }
+
+    pub fn connection_state(&self) -> ConnectionState {
+        self.inner.connection()
+    }
+
+    pub fn dismiss_away(&self) {
+        self.each(MarkhorClient::dismiss_away);
     }
 
     pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {

@@ -6,6 +6,8 @@ import local.markhor.mobile.core.InboxCard
 
 fun card(id: String, status: CardStatus, unread: Boolean = false, waiting: Long? = null) = InboxCard(
     id = id,
+    serverId = "",
+    serverName = null,
     title = id,
     projectId = null,
     projectName = null,

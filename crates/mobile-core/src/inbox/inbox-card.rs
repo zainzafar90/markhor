@@ -73,6 +73,8 @@ pub fn build_card(chat: &ConversationSummary, facts: &CardFacts) -> InboxCard {
         .flatten();
 
     InboxCard {
+        server_id: String::new(),
+        server_name: None,
         title: chat.title.clone(),
         project_name: project_id
             .as_ref()

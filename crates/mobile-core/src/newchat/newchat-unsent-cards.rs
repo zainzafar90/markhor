@@ -33,6 +33,8 @@ pub(crate) fn card_of(
     harness: markhor_contract::harness::Harness,
 ) -> InboxCard {
     InboxCard {
+        server_id: String::new(),
+        server_name: None,
         id: record.conversation_id.clone(),
         title: title_of(&record.command.text),
         project_id: record

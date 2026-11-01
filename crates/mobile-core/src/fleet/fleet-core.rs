@@ -3,9 +3,8 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ChangeScope, ClientConfig, ConnectionState, ServerSummary};
+use crate::ffi::ffi_records::{ChangeScope, ClientConfig, ConnectionState};
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
-use crate::fleet::fleet_names::display_names;
 use crate::fleet::fleet_slot::{
     PRIMARY, SlotRecord, list_slots, read_record, slot_dir, write_record,
 };
@@ -72,13 +71,6 @@ impl ClientListener for SlotListener {
 
         self.outer.on_change(scope);
     }
-}
-
-fn host_of(origin: &str) -> String {
-    url::Url::parse(origin)
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_owned))
-        .unwrap_or_else(|| origin.to_owned())
 }
 
 impl Fleet {
@@ -162,35 +154,6 @@ impl Fleet {
             .session
             .saved_pairing()
             .map(|pairing| pairing.origin)
-    }
-
-    pub fn servers(&self) -> Vec<ServerSummary> {
-        let paired = self.paired();
-        let rows: Vec<(String, Option<String>, String)> = paired
-            .iter()
-            .map(|slot| {
-                let record = slot.record();
-                let origin = record.origin.or_else(|| Self::origin_of(slot));
-
-                (
-                    slot.id.clone(),
-                    record.name,
-                    origin.as_deref().map(host_of).unwrap_or_default(),
-                )
-            })
-            .collect();
-        let names = display_names(&rows);
-
-        paired
-            .iter()
-            .zip(rows.iter().zip(names))
-            .map(|(slot, (row, (_, name)))| ServerSummary {
-                id: slot.id.clone(),
-                name,
-                host: row.2.clone(),
-                connection: slot.connection(),
-            })
-            .collect()
     }
 
     /* a change of pairing or identity reaches disk */

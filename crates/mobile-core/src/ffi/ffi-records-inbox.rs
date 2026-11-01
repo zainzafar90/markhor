@@ -28,6 +28,9 @@ pub struct CardChanges {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct InboxCard {
     pub id: String,
+    pub server_id: String,
+    /* only with more than one server */
+    pub server_name: Option<String>,
     pub title: String,
     pub project_id: Option<String>,
     pub project_name: Option<String>,
@@ -59,6 +62,7 @@ pub enum AwayReason {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct AwayStop {
     pub id: String,
+    pub server_id: String,
     pub reason: AwayReason,
 }
 
@@ -89,4 +93,6 @@ pub struct InboxSnapshot {
     pub cards: Vec<InboxCard>,
     pub shelf: Vec<InboxCard>,
     pub away: Option<AwaySummary>,
+    /* named only while another server is up */
+    pub offline_servers: Vec<String>,
 }

@@ -95,6 +95,7 @@ impl State {
             cards,
             shelf,
             away: self.away.summary(&self.chats, now),
+            offline_servers: Vec::new(),
         }
     }
 

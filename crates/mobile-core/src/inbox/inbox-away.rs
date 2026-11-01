@@ -55,6 +55,7 @@ pub fn summary_of(entries: &[AwayEntry], since: i64, until: i64) -> Option<AwayS
             .iter()
             .map(|entry| AwayStop {
                 id: entry.id.clone(),
+                server_id: String::new(),
                 reason: entry.reason,
             })
             .collect(),
