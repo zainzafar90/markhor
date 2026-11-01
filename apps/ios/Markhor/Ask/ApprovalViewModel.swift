@@ -10,6 +10,7 @@ final class ApprovalViewModel: ObservableObject {
 
     @Published private(set) var phase: Phase = .loading
     @Published var reachedEnd = false
+    @Published var overflows = false
     @Published private(set) var busy = false
     @Published private(set) var notice: String?
 

@@ -2,8 +2,10 @@ import SwiftUI
 
 struct ApprovalSummaryView: View {
     private let padding: CGFloat = 14
+    private let noticeSpace: CGFloat = 32
     let text: String
     @Binding var reachedEnd: Bool
+    @Binding var overflows: Bool
     @State private var contentMaxY: CGFloat = .infinity
     @State private var viewport: CGFloat = 0
     @State private var contentHeight: CGFloat = .infinity
@@ -41,11 +43,15 @@ struct ApprovalSummaryView: View {
         .accessibilityIdentifier("approval-summary")
     }
 
-    /* the last line counts, not its padding */
+    /* the notice must not cause its own overflow */
     private func update() {
-        let atEnd = viewport > 0 && contentMaxY <= viewport + 1
+        guard viewport > 0, contentMaxY.isFinite else {
+            return
+        }
 
-        if atEnd, !reachedEnd {
+        overflows = contentMaxY > viewport + (overflows ? noticeSpace : 0) + 1
+
+        if contentMaxY <= viewport + 1, !reachedEnd {
             reachedEnd = true
         }
     }

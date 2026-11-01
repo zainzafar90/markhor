@@ -32,8 +32,8 @@ struct ApprovalSheet: View {
                 Spacer()
                 Text("\(detail.summaryBytes) bytes").font(.r4Mono(12)).foregroundStyle(Color.r4(\.faint))
             }
-            ApprovalSummaryView(text: detail.summary, reachedEnd: $viewModel.reachedEnd)
-            ApprovalNotice(detail: detail, reachedEnd: viewModel.reachedEnd, connection: model.connection, error: viewModel.notice)
+            ApprovalSummaryView(text: detail.summary, reachedEnd: $viewModel.reachedEnd, overflows: $viewModel.overflows)
+            ApprovalNotice(detail: detail, reachedEnd: viewModel.reachedEnd || !viewModel.overflows, connection: model.connection, error: viewModel.notice)
             Spacer(minLength: 0)
         }
     }
