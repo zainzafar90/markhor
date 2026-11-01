@@ -1,5 +1,6 @@
 package local.markhor.mobile.newchat
 
+import local.markhor.mobile.app.bind
 import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.servers.firstOnline
 

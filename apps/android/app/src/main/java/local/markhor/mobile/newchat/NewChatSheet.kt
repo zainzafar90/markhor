@@ -1,5 +1,6 @@
 package local.markhor.mobile.newchat
 
+import local.markhor.mobile.app.bind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

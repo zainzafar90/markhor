@@ -4,7 +4,6 @@ package local.markhor.mobile.app
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,18 +13,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import local.markhor.mobile.core.ChangeScope
-import local.markhor.mobile.core.ChatHandle
 import local.markhor.mobile.core.ClientListener
 import local.markhor.mobile.core.ConnectionState
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.InboxSnapshot
-import local.markhor.mobile.core.MarkhorClient
 import local.markhor.mobile.core.MarkhorFleet
 import local.markhor.mobile.core.ServerSummary
 import local.markhor.mobile.core.UsageIsland
 import local.markhor.mobile.pair.PairVaults
 import local.markhor.mobile.servers.ChatRef
-import local.markhor.mobile.servers.ServerBinding
 import local.markhor.mobile.servers.movedNotice
 
 class MarkhorModel(internal val app: Application) : ClientListener {
@@ -125,10 +121,6 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
     fun chatLinkTarget(link: String): ChatRef? = fleet?.let { servers.noticeTarget(link, it) }
 
-    fun openChat(ref: ChatRef): Result<ChatHandle> = runCatching {
-        client(ref.serverId)?.openChat(ref.chatId) ?: throw CoreException.Invalid(GONE)
-    }.onFailure { (it as? CoreException)?.let { e -> logFailure("open chat", e) } }
-
     fun previewPair(link: String) = fleet?.pairPreview(link)
 
     suspend fun claimPair(link: String, host: String): Result<Unit> {
@@ -166,33 +158,6 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         }
     }
 
-    fun client(serverId: String): MarkhorClient? = fleet?.client(serverId)
-
-    /* a sheet stays with the pairing that opened it */
-    fun bind(serverId: String): ServerBinding = ServerBinding(serverId, fleet?.pairingTicket(serverId))
-
-    internal suspend fun <T> call(step: String, binding: ServerBinding, work: suspend (MarkhorClient) -> T): Result<T> {
-        val held = binding.ticket?.let { fleet?.clientForTicket(binding.serverId, it) }
-            ?: return Result.failure(CoreException.Invalid(GONE))
-
-        return guarded(step) { work(held) }
-    }
-
-    internal suspend fun <T> fleetCall(step: String, work: suspend (MarkhorFleet) -> T): Result<T> {
-        val held = fleet ?: return Result.failure(IllegalStateException("not started"))
-
-        return guarded(step) { work(held) }
-    }
-
-    private suspend fun <T> guarded(step: String, work: suspend () -> T): Result<T> = try {
-        Result.success(work())
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (error: CoreException) {
-        logFailure(step, error)
-        Result.failure(error)
-    }
-
     private fun pullAll() {
         ChangeScope.entries.forEach { pull(it) }
     }
@@ -218,5 +183,3 @@ class MarkhorModel(internal val app: Application) : ClientListener {
         }
     }
 }
-
-private const val GONE = "That server is no longer paired."

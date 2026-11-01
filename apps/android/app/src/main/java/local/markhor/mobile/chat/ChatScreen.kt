@@ -1,6 +1,7 @@
 /* Derived from Zeron (MIT, © 2026 Wing) */
 package local.markhor.mobile.chat
 
+import local.markhor.mobile.app.openChat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
