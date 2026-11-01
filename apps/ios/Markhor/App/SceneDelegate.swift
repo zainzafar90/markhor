@@ -4,7 +4,6 @@ import UIKit
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var model: AppModel?
-    private var cover: UIView?
 
     func scene(
         _ scene: UIScene,
@@ -34,23 +33,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        cover?.removeFromSuperview()
-        cover = nil
         BackgroundRefresh.cancel()
         model?.resume()
         Task { await AttentionNotices.askIfOwed() }
-    }
-
-    func sceneWillResignActive(_ scene: UIScene) {
-        guard isCoverable else {
-            return
-        }
-
-        let shade = UIView(frame: window?.bounds ?? .zero)
-        shade.backgroundColor = .r4(\.ground)
-        shade.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        window?.addSubview(shade)
-        cover = shade
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
@@ -62,12 +47,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let model, model.connection.isPaired, !model.options.demo {
             BackgroundRefresh.schedule()
         }
-    }
-
-    private var isCoverable: Bool {
-        let root = window?.rootViewController as? RootViewController
-
-        return root?.presentedViewController != nil || root?.openChatId != nil
     }
 
     private func makeRoot() -> UIViewController {

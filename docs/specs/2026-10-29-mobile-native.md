@@ -166,7 +166,7 @@ The server is the record of every command it has acknowledged and now owns the r
 
 **X6 (Must). Logging.** `os.Logger` / `android.util.Log` with route templates, status, error code and ids only. Never the token, pair code, message text, tool input or output, or blob contents. Core errors carry redacted context (port of `apps/web/src/errors/error-secrets.ts`).
 
-**X7 (Must). Untrusted content.** Markdown renders as text: no HTML, no remote images in v1 (attachments only, fetched through the core with the token), link schemes limited to `https`, `http` (opens externally) and `markhor`. **X8 (Should). App switcher.** Cover the screen with the ground colour when backgrounded if a chat or sheet is open.
+**X7 (Must). Untrusted content.** Markdown renders as text: no HTML, no remote images in v1 (attachments only, fetched through the core with the token), link schemes limited to `https`, `http` (opens externally) and `markhor`. **X8 (dropped 2026-11-01). App switcher.** No cover: it left the screen blank for about 210 ms on every return, so chat text shows in the app switcher, as in Zeron.
 
 ## Tests
 
