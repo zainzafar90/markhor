@@ -136,13 +136,20 @@ final class AppModel: ObservableObject {
     /* new or ended pairing clears old state */
     private func notePairing() {
         let current = Self.pairingIds(of: fleet)
+        let lost = pairingIds.subtracting(current)
 
-        guard current != pairingIds else {
+        pairingIds = current
+
+        guard !lost.isEmpty else {
             return
         }
 
-        pairingIds = current
-        AttentionNotices.clearAll()
+        if current.isEmpty {
+            AttentionNotices.clearAll()
+        } else {
+            AttentionNotices.clear(pairingIds: lost)
+        }
+
         onPairingChange?()
     }
 

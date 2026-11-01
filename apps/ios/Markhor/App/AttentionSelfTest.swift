@@ -19,11 +19,20 @@ enum AttentionSelfTest {
         [
             ("fixed-words", fixedWords()), ("link-fence", linkFence()),
             ("shelf-counts", shelfCounts()), ("reschedule", reschedule()),
+            ("per-server", perServer()),
         ]
     }
 
     private static func alert(failed: Bool) -> AttentionAlert {
         AttentionAlert(id: "c1", failed: failed, key: "k", pairingId: "p1")
+    }
+
+    private static func perServer() -> Bool {
+        let notice = AttentionNotices.identifier(alert(failed: false))
+
+        return AttentionNotices.belongs(notice, to: ["p1"])
+            && !AttentionNotices.belongs(notice, to: ["p2"])
+            && !AttentionNotices.belongs(notice, to: [])
     }
 
     private static func fixedWords() -> Bool {

@@ -7,7 +7,15 @@ enum AttentionNotices {
     private static let leftKey = "markhor.notices.leftWhileRunning"
 
     static func identifier(_ alert: AttentionAlert) -> String {
-        "chat-\(alert.id)"
+        "\(prefix(alert.pairingId))\(alert.id)"
+    }
+
+    private static func prefix(_ pairingId: String) -> String {
+        "chat-\(pairingId)-"
+    }
+
+    static func belongs(_ identifier: String, to pairingIds: Set<String>) -> Bool {
+        pairingIds.contains { identifier.hasPrefix(prefix($0)) }
     }
 
     static func content(for alert: AttentionAlert) -> UNMutableNotificationContent {
@@ -76,6 +84,22 @@ enum AttentionNotices {
 
         center.removePendingNotificationRequests(withIdentifiers: ids)
         center.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
+    /* other servers' notices stay */
+    static func clear(pairingIds: Set<String>) {
+        let center = UNUserNotificationCenter.current()
+
+        center.getPendingNotificationRequests { requests in
+            center.removePendingNotificationRequests(
+                withIdentifiers: requests.map(\.identifier).filter { belongs($0, to: pairingIds) }
+            )
+        }
+        center.getDeliveredNotifications { delivered in
+            center.removeDeliveredNotifications(
+                withIdentifiers: delivered.map(\.request.identifier).filter { belongs($0, to: pairingIds) }
+            )
+        }
     }
 
     static func clearAll() {
