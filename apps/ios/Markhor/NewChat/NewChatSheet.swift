@@ -8,33 +8,31 @@ struct NewChatSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                HStack {
-                    Spacer()
-                    R4HeaderButton(title: "Cancel", action: close)
-                }
-                Spacer(minLength: 16)
-                Text("What should we work on?")
-                    .font(.r4(26, .semibold))
-                    .foregroundStyle(Color.r4(\.text))
-                    .multilineTextAlignment(.center)
-                Spacer(minLength: 16)
-                problem
-                NewChatComposer(viewModel: viewModel, focused: $focused, pickProject: pickProject)
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                R4HeaderButton(title: "Cancel", action: close)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-            .tint(Color.r4(\.text))
-            .background(Color.r4(\.ground).ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $picking) {
+            Spacer(minLength: 16)
+            Text("What should we work on?")
+                .font(.r4(26, .semibold))
+                .foregroundStyle(Color.r4(\.text))
+                .multilineTextAlignment(.center)
+            Spacer(minLength: 16)
+            problem
+            NewChatComposer(viewModel: viewModel, focused: $focused, pickProject: pickProject)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .tint(Color.r4(\.text))
+        .background(Color.r4(\.ground).ignoresSafeArea())
+        .sheet(isPresented: $picking, onDismiss: { focused = true }) {
+            NavigationStack {
                 NewChatProjectPicker(viewModel: viewModel, done: { picking = false })
             }
-        }
-        .onChange(of: picking) { _, open in
-            focusAfterPop(open: open)
+            .presentationBackground(Color.r4(\.ground))
+            .presentationDragIndicator(.visible)
         }
         .task {
             focused = true
@@ -42,7 +40,7 @@ struct NewChatSheet: View {
 
             if viewModel.fixture == "new-chat-picker", !fixturePicked {
                 fixturePicked = true
-                picking = true
+                pickProject()
             }
         }
     }
@@ -66,21 +64,9 @@ struct NewChatSheet: View {
             .accessibilityIdentifier("new-chat-error")
     }
 
-    /* focus set mid-pop is dropped */
-    private func focusAfterPop(open: Bool) {
-        guard !open else {
-            focused = false
-            return
-        }
-
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            focused = true
-        }
-    }
-
     private func pickProject() {
         Haptics.tick()
+        focused = false
         picking = true
     }
 }

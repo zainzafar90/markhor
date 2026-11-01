@@ -57,14 +57,10 @@ struct NewChatProjectPicker: View {
 
     private var header: some View {
         HStack {
-            Button(action: done) {
-                Image.lucide(.arrowLeft).resizable().frame(width: 18, height: 18).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Back")
-            Text("Choose project").font(.r4(20, .semibold))
+            Text("Choose project").font(.r4(20, .semibold)).foregroundStyle(Color.r4(\.text))
             Spacer()
+            R4HeaderButton(title: "Cancel", action: done)
         }
-        .foregroundStyle(Color.r4(\.text))
     }
 
     private var addRow: some View {
