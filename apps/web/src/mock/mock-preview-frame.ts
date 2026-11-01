@@ -14,5 +14,7 @@ export function mockFrameUrl(environmentKey: string): FrameUrl | null {
     return null;
   }
 
-  return { kind: "ok", url: `data:text/html;charset=utf-8,${encodeURIComponent(PAGE)}` };
+  const page = `${PAGE}<!-- ${Date.now()} -->`;
+
+  return { kind: "ok", url: `data:text/html;charset=utf-8,${encodeURIComponent(page)}` };
 }

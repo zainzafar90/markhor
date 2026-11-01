@@ -1,5 +1,6 @@
 import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 import type { PreviewSlot, PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
+import type { PreviewView } from "./use-preview-view.ts";
 
 export type OpenOutcome =
   | { kind: "open"; slot: PreviewSlot }
@@ -23,10 +24,22 @@ export function openOutcome(result: ApiResult<PreviewSlotReply>): OpenOutcome {
   return { kind: "failed", message: describeFailure(result) };
 }
 
-export function chipText(server: { label: string; port: number }): string {
+export function serverText(server: { label: string; port: number }): string {
   return `${server.label} · ${server.port}`;
 }
 
 export function stoppedText(slot: PreviewSlot): string {
   return `${slot.label} · ${slot.upstream_port} stopped`;
+}
+
+export function addressText(view: PreviewView): string {
+  switch (view.kind) {
+    case "open":
+      return `localhost:${view.slot.upstream_port}${view.path}`;
+    case "opening":
+    case "confirm":
+      return `localhost:${view.port}`;
+    default:
+      return "";
+  }
 }

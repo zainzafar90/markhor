@@ -1,31 +1,46 @@
-import type { CSSProperties, ReactElement } from "react";
+import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 
-import { WIDTHS, type PreviewWidth } from "./preview-bar.tsx";
+import { WIDTHS, type PreviewWidth } from "./preview-more-items.ts";
 
 /* no top navigation, no permissions */
 const SANDBOX =
   "allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
+/* a page still streaming shows what it has */
+const REVEAL_AFTER_MS = 3_000;
+
 export function PreviewFrame(props: {
   url: string;
   title: string;
   width: PreviewWidth;
-  shown: number;
+  onLoaded(url: string): void;
 }): ReactElement {
+  const [revealed, setRevealed] = useState(false);
   const pixels = WIDTHS[props.width];
-  const style: CSSProperties = pixels === null ? {} : { width: pixels, maxWidth: "100%" };
+  const style: CSSProperties =
+    pixels === null ? {} : { flex: "none", width: pixels, maxWidth: "100%" };
+
+  useEffect(() => {
+    const timer = setTimeout(() => setRevealed(true), REVEAL_AFTER_MS);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="preview-stage">
       <iframe
-        key={props.shown}
         className="preview-frame"
+        data-revealed={revealed}
         style={style}
         src={props.url}
         title={props.title}
         sandbox={SANDBOX}
         allow=""
         referrerPolicy="no-referrer"
+        onLoad={() => {
+          setRevealed(true);
+          props.onLoaded(props.url);
+        }}
       />
     </div>
   );

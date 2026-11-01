@@ -33,6 +33,16 @@ test("the frame is only ever given a checked address, never markup from the serv
   assert.doesNotMatch(FRAME, /srcDoc|srcdoc|innerHTML/i);
 });
 
+test("a frame stays hidden until it paints, so a dark app never flashes white", () => {
+  assert.match(source("../styles/preview.css"), /\.preview-frame \{[^}]*opacity: 0/);
+  assert.match(FRAME, /data-revealed=\{revealed\}/);
+});
+
+test("the open page outlives a panel tab, even while another pane loads", () => {
+  assert.match(PANE, /<\/Suspense>\s*\{\(props\.pane === "preview" \|\| previewKept/);
+  assert.match(PANE, /hidden=\{props\.pane !== "preview"\}/);
+});
+
 test("the preview tab uses the generic open and close, not a new callback pair", () => {
   assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
   assert.doesNotMatch(MAIN, /openPreview|closePreview/);

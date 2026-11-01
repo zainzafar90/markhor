@@ -51,6 +51,13 @@ export function RightPane(props: {
   );
   const addressUsed = useCallback(() => setAddress(null), []);
   const { pane, onCloseTab } = props;
+  const [previewKept, setPreviewKept] = useState<string | null>(null);
+
+  /* tabs must not drop the open page */
+  if (pane === "preview" && previewKept !== props.conversationId) {
+    setPreviewKept(props.conversationId);
+  }
+
   const tabs = useMemo(
     () => ({
       pane,
@@ -117,14 +124,6 @@ export function RightPane(props: {
               onOpenPreview={openPreview}
             />
           )}
-          {props.pane === "preview" && (
-            <PreviewPane
-              key={props.conversationId}
-              conversationId={props.conversationId}
-              intent={address}
-              onIntentUsed={addressUsed}
-            />
-          )}
           {props.pane === "panel" && (
             <SessionPanel
               key={props.conversationId}
@@ -138,6 +137,17 @@ export function RightPane(props: {
             />
           )}
         </Suspense>
+        {(props.pane === "preview" || previewKept === props.conversationId) && (
+          <Suspense fallback={null}>
+            <PreviewPane
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              hidden={props.pane !== "preview"}
+              intent={address}
+              onIntentUsed={addressUsed}
+            />
+          </Suspense>
+        )}
         <ShellResizeHandle kind="panel" />
       </div>
     </PanelTabsContext>

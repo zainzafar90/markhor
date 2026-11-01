@@ -7,6 +7,7 @@ import { parseAddress } from "./preview-address.ts";
 import { copyAddress, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
 import { previewScanQuery } from "./preview-queries.ts";
 import { createScanPace, type PreviewScan } from "./preview-scan-pace.ts";
+import { usePreviewNav } from "./use-preview-nav.ts";
 import {
   usePreviewView,
   type OpenRequest,
@@ -19,6 +20,10 @@ export type PreviewPaneState = {
   controls: PreviewViewControls;
   gone: PreviewSlot | null;
   note: string | null;
+  canBack: boolean;
+  canForward: boolean;
+  back(): void;
+  forward(): void;
   go(address: string): string | null;
   openServer(port: number): void;
   confirmPending(): void;
@@ -84,13 +89,15 @@ export function usePreviewPane(
     [view],
   );
 
-  const openServer = useCallback(
-    (port: number) => {
-      dismissed.current = false;
-      open({ port, confirmed: false, path: "/" });
-    },
-    [open],
-  );
+  const openPort = view.kind === "open" ? view.slot.upstream_port : null;
+
+  const undismiss = useCallback(() => {
+    dismissed.current = false;
+  }, []);
+  const nav = usePreviewNav(openPort, undismiss, open, reopen);
+  const { visit, forget } = nav;
+
+  const openServer = useCallback((port: number) => visit({ port, path: "/" }, false), [visit]);
 
   const go = useCallback(
     (address: string): string | null => {
@@ -105,16 +112,16 @@ export function usePreviewPane(
         return null;
       }
 
-      if (parsed.port === null) {
-        reopen(parsed.path);
-        return view.kind === "open" ? null : "Open a server first, then a path in it.";
+      const port = parsed.port ?? openPort;
+
+      if (port === null) {
+        return "Open a server first, then a path in it.";
       }
 
-      dismissed.current = false;
-      open({ port: parsed.port, confirmed: true, path: parsed.path });
+      visit({ port, path: parsed.path }, true);
       return null;
     },
-    [open, reopen, view.kind],
+    [openPort, visit],
   );
 
   useEffect(() => {
@@ -142,6 +149,10 @@ export function usePreviewPane(
     controls,
     gone: goneSlot(scan.data, scan.dataUpdatedAt, controls),
     note: said !== null && said.during === view ? said.text : null,
+    canBack: nav.canBack,
+    canForward: nav.canForward,
+    back: nav.back,
+    forward: nav.forward,
     go,
     openServer,
     confirmPending() {
@@ -159,6 +170,7 @@ export function usePreviewPane(
     },
     closePreview() {
       dismissed.current = true;
+      forget();
       close();
     },
     openInTab: () => void openFreshTab(freshTabUrl, say),

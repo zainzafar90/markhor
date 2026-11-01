@@ -1,106 +1,128 @@
-import { useState, type FormEvent, type ReactElement } from "react";
+import {
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
-const ORDER = ["full", "tablet", "phone"] as const;
+import { ArrowIcon, ExternalIcon, RefreshIcon } from "../art/arrow-icons.tsx";
+import { Tooltip } from "../ui/tooltip.tsx";
 
-export type PreviewWidth = (typeof ORDER)[number];
-
-export const WIDTHS: Record<PreviewWidth, number | null> = { full: null, tablet: 820, phone: 390 };
-
-const LABELS: Record<PreviewWidth, string> = { full: "Full", tablet: "Tablet", phone: "Phone" };
-
-function Width(props: { width: PreviewWidth; onWidth(width: PreviewWidth): void }): ReactElement {
+function BarButton(props: {
+  label: string;
+  disabled?: boolean;
+  onClick(): void;
+  children: ReactNode;
+}): ReactElement {
   return (
-    <div role="group" aria-label="Preview width" className="preview-widths">
-      {ORDER.map((each) => (
-        <button
-          key={each}
-          type="button"
-          className="button small quiet"
-          aria-pressed={each === props.width}
-          onClick={() => props.onWidth(each)}
-        >
-          {LABELS[each]}
-        </button>
-      ))}
-    </div>
+    <Tooltip label={props.label} prefer="below">
+      <button
+        type="button"
+        className="icon-button"
+        aria-label={props.label}
+        disabled={props.disabled}
+        onClick={props.onClick}
+      >
+        {props.children}
+      </button>
+    </Tooltip>
   );
 }
 
 export function PreviewBar(props: {
+  address: string;
+  loading: boolean;
   running: boolean;
   phone: boolean;
-  canPopOut: boolean;
-  width: PreviewWidth;
-  onWidth(width: PreviewWidth): void;
+  canBack: boolean;
+  canForward: boolean;
+  onBack(): void;
+  onForward(): void;
   onGo(address: string): string | null;
   onReload(): void;
-  onCopy(): void;
   onOpenInTab(): void;
-  onPopOut(): void;
-  onClose(): void;
+  more: ReactNode;
 }): ReactElement {
-  const [address, setAddress] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   function submit(event: FormEvent): void {
     event.preventDefault();
 
-    const reason = props.onGo(address);
+    const reason = props.onGo(draft ?? props.address);
 
     setProblem(reason);
 
     if (reason === null) {
-      setAddress("");
+      input.current?.blur();
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      setProblem(null);
+      input.current?.blur();
     }
   }
 
   return (
-    <div className="preview-bar">
-      <form className="preview-address" onSubmit={submit}>
-        <input
-          className="preview-address-input"
-          type="text"
-          inputMode="url"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          aria-label="Address"
-          aria-invalid={problem !== null}
-          placeholder="Port, path or address"
-          value={address}
-          onChange={(event) => setAddress(event.target.value)}
-        />
-        <button type="submit" className="button small">
-          Go
-        </button>
+    <>
+      <form className="preview-bar" onSubmit={submit}>
+        <BarButton label="Back" disabled={!props.canBack} onClick={props.onBack}>
+          <ArrowIcon to="left" size={14} />
+        </BarButton>
+        <BarButton label="Forward" disabled={!props.canForward} onClick={props.onForward}>
+          <ArrowIcon to="right" size={14} />
+        </BarButton>
+        <BarButton label="Reload" disabled={!props.running} onClick={props.onReload}>
+          <RefreshIcon size={14} />
+        </BarButton>
+        <div className="preview-address">
+          <input
+            ref={input}
+            className="preview-address-input"
+            type="text"
+            inputMode="url"
+            enterKeyHint="go"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label="Address"
+            aria-invalid={problem !== null}
+            placeholder="Port, path or address"
+            value={draft ?? props.address}
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={(event) => {
+              setDraft(props.address);
+              event.target.select();
+            }}
+            onBlur={() => setDraft(null)}
+            onKeyDown={onKeyDown}
+          />
+          {props.running && draft === null && (
+            <button
+              type="button"
+              className="icon-button preview-open-tab"
+              aria-label={props.phone ? "Open in Safari" : "Open in new tab"}
+              title={props.phone ? "Open in Safari" : "Open in new tab"}
+              onClick={props.onOpenInTab}
+            >
+              <ExternalIcon size={13} />
+            </button>
+          )}
+        </div>
+        {props.more}
+        <span className="preview-progress" data-loading={props.loading} aria-hidden="true" />
       </form>
       {problem && (
         <p className="preview-problem" role="alert">
           {problem}
         </p>
       )}
-      {props.running && (
-        <div className="preview-actions">
-          <button type="button" className="button small quiet" onClick={props.onReload}>
-            Reload
-          </button>
-          <button type="button" className="button small quiet" onClick={props.onCopy}>
-            Copy URL
-          </button>
-          <button type="button" className="button small quiet" onClick={props.onOpenInTab}>
-            {props.phone ? "Open in Safari" : "Open in new tab"}
-          </button>
-          {props.canPopOut && (
-            <button type="button" className="button small quiet" onClick={props.onPopOut}>
-              Pop out
-            </button>
-          )}
-          {!props.phone && <Width width={props.width} onWidth={props.onWidth} />}
-          <button type="button" className="button small quiet" onClick={props.onClose}>
-            Close
-          </button>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

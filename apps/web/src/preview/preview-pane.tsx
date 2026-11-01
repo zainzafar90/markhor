@@ -3,10 +3,12 @@ import { useState, type ReactElement } from "react";
 import "../styles/preview.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
-import { PreviewBar, type PreviewWidth } from "./preview-bar.tsx";
-import { PreviewChips } from "./preview-chips.tsx";
+import { PreviewBar } from "./preview-bar.tsx";
 import { PreviewFrame } from "./preview-frame.tsx";
-import { stoppedText } from "./preview-outcome.ts";
+import type { PreviewWidth } from "./preview-more-items.ts";
+import { PreviewMoreMenu } from "./preview-more-menu.tsx";
+import { addressText, stoppedText } from "./preview-outcome.ts";
+import { PreviewServerList } from "./preview-server-list.tsx";
 import { shellPreview } from "./preview-shell.ts";
 import { usePreviewPane, type PreviewPaneState } from "./use-preview-pane.ts";
 
@@ -18,16 +20,43 @@ function Notice(props: { children: string; alert?: boolean }): ReactElement {
   );
 }
 
-function Stage(props: { pane: PreviewPaneState; width: PreviewWidth }): ReactElement | null {
+function Servers(props: { pane: PreviewPaneState }): ReactElement | null {
+  const { pane } = props;
+
+  if (pane.scan.isPending) {
+    return null;
+  }
+
+  if (pane.scan.error) {
+    return <Notice alert>{`Preview unavailable: ${pane.scan.error.message}`}</Notice>;
+  }
+
+  if (pane.scan.data.servers.gateway === "public_bind") {
+    return <Notice>Preview is off while this server allows a public bind.</Notice>;
+  }
+
+  return <PreviewServerList servers={pane.scan.data.servers.servers} onOpen={pane.openServer} />;
+}
+
+function Stage(props: {
+  pane: PreviewPaneState;
+  width: PreviewWidth;
+  onLoaded(url: string): void;
+}): ReactElement | null {
   const { view } = props.pane.controls;
 
   switch (view.kind) {
     case "opening":
-      return <Notice>{`Opening ${view.port}…`}</Notice>;
+      return <p className="visually-hidden" role="status">{`Opening ${view.port}…`}</p>;
     case "off":
       return <Notice>Preview is off while this server allows a public bind.</Notice>;
     case "failed":
-      return <Notice alert>{view.message}</Notice>;
+      return (
+        <>
+          <Notice alert>{view.message}</Notice>
+          <Servers pane={props.pane} />
+        </>
+      );
     case "confirm":
       return (
         <div className="preview-confirm" role="alertdialog" aria-label="Open this server">
@@ -47,78 +76,73 @@ function Stage(props: { pane: PreviewPaneState; width: PreviewWidth }): ReactEle
         </div>
       ) : (
         <PreviewFrame
+          key={view.slot.slot}
           url={view.frame}
           title={`${view.slot.label} preview on ${view.slot.upstream_port}`}
           width={props.width}
-          shown={view.shown}
+          onLoaded={props.onLoaded}
         />
       );
     case "idle":
-      return null;
+      return <Servers pane={props.pane} />;
   }
-}
-
-function Servers(props: { pane: PreviewPaneState }): ReactElement {
-  const { pane } = props;
-  const view = pane.controls.view;
-
-  if (pane.scan.isPending) {
-    return <Notice>Looking for dev servers…</Notice>;
-  }
-
-  if (pane.scan.error) {
-    return <Notice alert>{`Preview unavailable: ${pane.scan.error.message}`}</Notice>;
-  }
-
-  if (pane.scan.data.servers.gateway === "public_bind") {
-    return <Notice>Preview is off while this server allows a public bind.</Notice>;
-  }
-
-  return (
-    <PreviewChips
-      servers={pane.scan.data.servers.servers}
-      openPort={view.kind === "open" ? view.slot.upstream_port : null}
-      busy={view.kind === "opening"}
-      onOpen={pane.openServer}
-    />
-  );
 }
 
 export function PreviewPane(props: {
   conversationId: string;
   intent: string | null;
+  hidden: boolean;
   onIntentUsed(): void;
 }): ReactElement {
   const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed);
   const [width, setWidth] = useState<PreviewWidth>("full");
+  const [painted, setPainted] = useState<string | null>(null);
   const phone = usePanelWidth() === "phone";
-  const running = pane.controls.view.kind === "open";
+  const { view } = pane.controls;
+  const running = view.kind === "open";
+  const loading =
+    view.kind === "opening" || (running && pane.gone === null && painted !== view.frame);
 
   return (
-    <aside className="diff-pane preview-pane" aria-label="Preview">
+    <aside className="diff-pane preview-pane" aria-label="Preview" hidden={props.hidden}>
       <header className="session-panel-head">
         <PanelTabStrip />
       </header>
-      <Servers pane={pane} />
       <PreviewBar
+        address={addressText(view)}
+        loading={loading}
         running={running}
         phone={phone}
-        canPopOut={shellPreview() !== null}
-        width={width}
-        onWidth={setWidth}
+        canBack={pane.canBack}
+        canForward={pane.canForward}
+        onBack={pane.back}
+        onForward={pane.forward}
         onGo={pane.go}
         onReload={pane.reload}
-        onCopy={pane.copyAddress}
         onOpenInTab={pane.openInTab}
-        onPopOut={pane.popOut}
-        onClose={pane.closePreview}
+        more={
+          running && (
+            <PreviewMoreMenu
+              servers={pane.scan.data?.servers.servers ?? []}
+              openPort={view.slot.upstream_port}
+              width={width}
+              phone={phone}
+              canPopOut={shellPreview() !== null}
+              onOpenServer={pane.openServer}
+              onWidth={setWidth}
+              onCopy={pane.copyAddress}
+              onPopOut={pane.popOut}
+              onClose={pane.closePreview}
+            />
+          )
+        }
       />
       {pane.note && (
         <p className="preview-note" role="status">
           {pane.note}
         </p>
       )}
-      <Stage pane={pane} width={width} />
+      <Stage pane={pane} width={width} onLoaded={setPainted} />
     </aside>
   );
 }

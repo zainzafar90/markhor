@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
-import { chipText, openOutcome, stoppedText } from "./preview-outcome.ts";
+import { addressText, openOutcome, serverText, stoppedText } from "./preview-outcome.ts";
 
 const ENV = "01920000-0000-7000-8000-00000000e001";
 const SLOT = {
@@ -52,6 +52,12 @@ test("every other refusal and an unknown outcome keep their message", () => {
 });
 
 test("chips and the stopped line name the server and its port", () => {
-  assert.equal(chipText({ label: "web", port: 5173 }), "web · 5173");
+  assert.equal(serverText({ label: "web", port: 5173 }), "web · 5173");
   assert.equal(stoppedText({ ...SLOT, state: "stopped" }), "web · 5173 stopped");
+});
+
+test("the address bar names what is open or opening, and nothing when idle", () => {
+  assert.equal(addressText({ kind: "idle" }), "");
+  assert.equal(addressText({ kind: "opening", port: 5173 }), "localhost:5173");
+  assert.equal(addressText({ kind: "confirm", port: 8080, path: "/" }), "localhost:8080");
 });

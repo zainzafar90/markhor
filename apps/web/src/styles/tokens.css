@@ -140,6 +140,7 @@
   --motion-stagger: 65ms;
   --motion-stagger-start: 90ms;
   --motion-flash: 600ms;
+  --motion-page-load: 5s;
   --motion-rumble: 90ms;
   --motion-arrive: 1000ms;
   --motion-wipe: 1400ms;

@@ -2,52 +2,113 @@
   min-height: 0;
 }
 
-.preview-state,
-.preview-empty {
+.preview-pane[hidden] {
+  display: none;
+}
+
+.preview-state {
   margin: 0;
   padding: var(--space-3);
 }
 
-.preview-chips {
-  display: flex;
+.preview-empty {
+  flex: 1;
+  justify-content: center;
+}
+
+.preview-servers {
   flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3);
+}
+
+.preview-servers-title {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.preview-server-rows {
   margin: 0;
-  padding: var(--space-3);
+  padding: 0;
   list-style: none;
 }
 
+.preview-server-rows li + li {
+  border-top: var(--hairline) solid var(--border);
+}
+
+.preview-server-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.preview-server-row:hover {
+  background: var(--bg-hover);
+}
+
+.preview-server-name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.preview-server-address {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .preview-bar {
+  position: relative;
   display: flex;
   flex: none;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
   border-bottom: var(--hairline) solid var(--border);
 }
 
-.preview-address {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-2);
+.preview-bar .icon-button:disabled {
+  background: transparent;
+  color: var(--text-faint);
+  cursor: default;
 }
 
-.preview-address .button {
-  height: auto;
+.preview-address {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--space-1);
 }
 
 .preview-address-input {
-  flex: 1;
-  min-width: 0;
-  min-height: var(--control-height);
+  width: 100%;
+  height: 28px;
   padding: 0 var(--space-2);
-  border: var(--hairline) solid var(--border-strong);
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-sm);
   outline: none;
   background: transparent;
   font-size: var(--text-sm);
+  text-overflow: ellipsis;
   transition: border-color var(--motion-quick) var(--ease-standard);
+}
+
+.preview-address:hover .preview-address-input {
+  background: var(--bg-hover);
 }
 
 .preview-address-input::placeholder {
@@ -56,22 +117,66 @@
 
 .preview-address-input:focus-visible {
   border-color: var(--focus);
+  background: transparent;
 }
 
 .preview-address-input[aria-invalid="true"] {
   border-color: var(--tone-red);
 }
 
-.preview-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
+.preview-open-tab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
-.preview-widths {
-  display: inline-flex;
-  gap: var(--space-1);
+.preview-address:hover .preview-open-tab,
+.preview-open-tab:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .preview-open-tab {
+    opacity: 1;
+  }
+}
+
+.preview-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--accent-tint);
+  opacity: 0;
+  transform-origin: left;
+  transition: opacity var(--motion-quick) var(--ease-standard);
+  pointer-events: none;
+}
+
+.preview-progress[data-loading="true"] {
+  opacity: 1;
+  animation: preview-progress var(--motion-page-load) var(--ease-enter) forwards;
+}
+
+@keyframes preview-progress {
+  from {
+    transform: scaleX(0.04);
+  }
+
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-progress[data-loading="true"] {
+    animation: none;
+  }
 }
 
 .preview-problem,
@@ -111,6 +216,12 @@
   min-width: 0;
   border: 0;
   background: white;
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease-standard);
+}
+
+.preview-frame[data-revealed="true"] {
+  opacity: 1;
 }
 
 /* a column like diff, files and terminal */
