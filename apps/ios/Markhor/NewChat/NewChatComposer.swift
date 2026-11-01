@@ -39,6 +39,7 @@ struct NewChatComposer: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(!viewModel.ready)
         .accessibilityIdentifier("new-chat-project")
     }
 

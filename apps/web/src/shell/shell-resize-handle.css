@@ -25,6 +25,24 @@
   left: -12px;
 }
 
+/* sidebar is a drawer; only the pane resizes */
+@media (width >= 981px) and (width < 1024px) {
+  .app.app {
+    --shell-panel-min: 320px;
+    --shell-panel-max: 780px;
+    --shell-resize-gap: 0px;
+    --shell-resize-budget: calc(
+      100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - var(--rail-width) -
+        var(--chat-floor) - var(--shell-resize-gap)
+    );
+    --panel-width: min(var(--shell-panel-preferred, 344px), var(--shell-resize-budget));
+    --diff-width: min(
+      var(--shell-diff-preferred, min(36vw, var(--panel-cap))),
+      var(--shell-resize-budget)
+    );
+  }
+}
+
 @media (width >= 1024px) {
   .app.app {
     --shell-sidebar-min: 242px;

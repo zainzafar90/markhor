@@ -7,6 +7,7 @@ final class NewChatFolderModel: ObservableObject {
     @Published private(set) var loading = false
     @Published private(set) var opening = false
     @Published private(set) var error: String?
+    private var navigation = 0
 
     init(client: MarkhorClient) {
         self.client = client
@@ -22,7 +23,7 @@ final class NewChatFolderModel: ObservableObject {
 
     /* home itself is too broad for a project */
     var canUse: Bool {
-        canGoUp && !opening
+        canGoUp && !opening && !loading
     }
 
     var canGoUp: Bool {
@@ -30,16 +31,36 @@ final class NewChatFolderModel: ObservableObject {
     }
 
     func load(path: String = "") async {
+        navigation += 1
+
+        let mine = navigation
+
         loading = true
         error = nil
 
         do {
-            page = try await client.browseFolders(path: path, cursor: nil)
+            let next = try await client.browseFolders(path: path, cursor: nil)
+
+            guard mine == navigation else {
+                return
+            }
+
+            page = next
         } catch {
+            guard mine == navigation else {
+                return
+            }
+
             CoreLog.failed("new-chat-browse", error)
             self.error = userMessage(for: error)
         }
 
+        loading = false
+    }
+
+    /* a late open must not change the choice */
+    func leave() {
+        navigation += 1
         loading = false
     }
 
@@ -60,14 +81,24 @@ final class NewChatFolderModel: ObservableObject {
             return
         }
 
+        let mine = navigation
+
         loading = true
 
         do {
             var next = try await client.browseFolders(path: current.path, cursor: cursor)
 
+            guard mine == navigation else {
+                return
+            }
+
             next.entries = current.entries + next.entries
             page = next
         } catch {
+            guard mine == navigation else {
+                return
+            }
+
             CoreLog.failed("new-chat-browse", error)
             self.error = userMessage(for: error)
         }
@@ -80,12 +111,16 @@ final class NewChatFolderModel: ObservableObject {
             return nil
         }
 
+        let mine = navigation
+
         opening = true
         error = nil
         defer { opening = false }
 
         do {
-            return try await client.openFolder(absolutePath: path)
+            let project = try await client.openFolder(absolutePath: path)
+
+            return mine == navigation ? project : nil
         } catch {
             CoreLog.failed("new-chat-open-folder", error)
             self.error = userMessage(for: error)

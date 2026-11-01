@@ -16,12 +16,11 @@ struct NewChatFolderPicker: View {
                     }
                     ForEach(model.page?.entries ?? [], id: \.name) { entry in
                         folderRow(name: entry.name, isGit: entry.isGitRepo) { await model.enter(entry.name) }
-                            .task {
-                                if entry.name == model.page?.entries.last?.name {
-                                    await model.loadMore()
-                                }
-                            }
                         RowDivider()
+                    }
+                    if let cursor = model.page?.nextCursor {
+                        /* pages of only files still advance */
+                        Color.clear.frame(height: 1).task(id: cursor) { await model.loadMore() }
                     }
                 }
                 .r4Panel()
@@ -40,6 +39,7 @@ struct NewChatFolderPicker: View {
         .background(Color.r4(\.ground).ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await model.load() }
+        .onDisappear { model.leave() }
     }
 
     private var header: some View {

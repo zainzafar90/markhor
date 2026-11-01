@@ -43,21 +43,27 @@ function goneSlot(scan: PreviewScan | undefined, updatedAt: number, view: Previe
   const shown = view.view;
   const listed = scan.slots.slots.find((each) => each.slot === shown.slot.slot);
 
+  /* a scan from before this open is stale */
+  if (updatedAt <= shown.shown) {
+    return null;
+  }
+
   if (listed?.state === "stopped") {
     return listed;
   }
 
-  return listed === undefined && updatedAt > shown.shown ? shown.slot : null;
+  return listed === undefined ? shown.slot : null;
 }
 
 export function usePreviewPane(
   conversationId: string,
   intent: string | null,
   onIntentUsed: () => void,
+  hidden: boolean,
 ): PreviewPaneState {
   const session = useAppSession();
   const [pace] = useState(createScanPace);
-  const scan = useQuery(previewScanQuery(session, conversationId, pace));
+  const scan = useQuery(previewScanQuery(session, conversationId, pace, !hidden));
   const controls = usePreviewView(conversationId);
   const [said, setSaid] = useState<{ text: string; during: PreviewView } | null>(null);
   const dismissed = useRef(false);
@@ -94,7 +100,8 @@ export function usePreviewPane(
   const undismiss = useCallback(() => {
     dismissed.current = false;
   }, []);
-  const nav = usePreviewNav(openPort, undismiss, open, reopen);
+  const gone = goneSlot(scan.data, scan.dataUpdatedAt, controls);
+  const nav = usePreviewNav(gone === null ? openPort : null, undismiss, open, reopen);
   const { visit, forget } = nav;
 
   const openServer = useCallback((port: number) => visit({ port, path: "/" }, false), [visit]);
@@ -147,7 +154,7 @@ export function usePreviewPane(
   return {
     scan,
     controls,
-    gone: goneSlot(scan.data, scan.dataUpdatedAt, controls),
+    gone,
     note: said !== null && said.during === view ? said.text : null,
     canBack: nav.canBack,
     canForward: nav.canForward,
@@ -166,7 +173,11 @@ export function usePreviewPane(
       }
     },
     reload() {
-      reopen(view.kind === "open" ? view.path : "/");
+      if (view.kind === "open" && gone !== null) {
+        open({ port: view.slot.upstream_port, confirmed: false, path: view.path });
+      } else {
+        reopen(view.kind === "open" ? view.path : "/");
+      }
     },
     closePreview() {
       dismissed.current = true;

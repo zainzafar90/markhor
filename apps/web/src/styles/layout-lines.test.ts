@@ -37,3 +37,14 @@ test("the panel line leaves the chat its floor beside the sidebar and panel", ()
   assert.ok(PANEL_COLUMN_MIN_PX >= px("rail-width") + panel);
   assert.ok(SIDEBAR_COLUMN_MIN_PX >= px("sidebar-width") + panel);
 });
+
+test("the pane can resize wherever it is a column, or a drag stores a zero width", () => {
+  const handle = readFileSync(
+    join(import.meta.dirname, "../shell/shell-resize-handle.css"),
+    "utf8",
+  );
+
+  assert.ok(
+    handle.includes(`(width >= ${PANEL_COLUMN_MIN_PX}px) and (width < ${SIDEBAR_COLUMN_MIN_PX}px)`),
+  );
+});

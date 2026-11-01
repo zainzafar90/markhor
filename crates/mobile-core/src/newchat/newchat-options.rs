@@ -65,6 +65,12 @@ impl Session {
     pub async fn project_options(
         self: &std::sync::Arc<Self>,
     ) -> Result<Vec<ProjectOption>, CoreError> {
+        Ok(project_options(&self.all_projects().await?))
+    }
+
+    pub(crate) async fn all_projects(
+        self: &std::sync::Arc<Self>,
+    ) -> Result<Vec<Project>, CoreError> {
         let transport = self.transport()?;
         let mut found = Vec::new();
         let mut cursor: Option<String> = None;
@@ -82,6 +88,6 @@ impl Session {
             cursor = page.next_cursor;
         }
 
-        Ok(project_options(&found))
+        Ok(found)
     }
 }

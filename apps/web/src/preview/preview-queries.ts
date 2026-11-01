@@ -39,9 +39,15 @@ export function previewServersQuery(session: AppSession, conversationId: string)
 }
 
 /* the scan timer lives with the pane */
-export function previewScanQuery(session: AppSession, conversationId: string, pace: ScanPace) {
+export function previewScanQuery(
+  session: AppSession,
+  conversationId: string,
+  pace: ScanPace,
+  enabled: boolean,
+) {
   return {
     queryKey: previewScanKey(session.environment.key, conversationId),
+    enabled,
     queryFn: async (): Promise<PreviewScan> => {
       const [servers, slots] = await Promise.all([
         apiValue(session, session.api.listPreviewServers(conversationId)),

@@ -30,8 +30,16 @@ final class NewChatViewModel: ObservableObject {
         projects.first { $0.id == projectId }
     }
 
+    var ready: Bool {
+        if case .ready = load {
+            return true
+        }
+
+        return false
+    }
+
     var canStart: Bool {
-        guard case .ready = load else {
+        guard ready else {
             return false
         }
 

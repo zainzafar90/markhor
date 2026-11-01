@@ -2,7 +2,8 @@ use std::sync::Arc;
 
 use markhor_contract::browse::BrowsePage;
 use markhor_contract::ids::ProjectId;
-use markhor_contract::project::OpenProject;
+use markhor_contract::project::{OpenProject, Project};
+use markhor_contract::reply::ErrorCode;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
@@ -11,6 +12,7 @@ use crate::newchat::newchat_options::project_options;
 use crate::session::session_core::Session;
 use crate::wire::wire_api_reads as api;
 use crate::wire::wire_api_writes as writes;
+use crate::wire::wire_result::Failure;
 
 const DEMO_HOME: &str = "/Users/demo";
 const DEMO_FOLDERS: [(&str, bool); 3] = [("projects", false), ("comet", true), ("notes", false)];
@@ -75,6 +77,13 @@ fn demo_project(path: &str) -> ProjectOption {
     }
 }
 
+fn first_option(projects: &[Project]) -> Result<ProjectOption, CoreError> {
+    project_options(projects)
+        .into_iter()
+        .next()
+        .ok_or_else(|| CoreError::invalid("the server sent no project back"))
+}
+
 impl Session {
     pub async fn browse_folders(
         self: &Arc<Self>,
@@ -104,15 +113,36 @@ impl Session {
         let transport = self.transport()?;
         let body = OpenProject {
             project_id: ProjectId::new_v7(),
-            path,
+            path: path.clone(),
             name: None,
             default_harness: None,
         };
-        let reply = self.guard(&transport, writes::open_project(&transport, &body).await)?;
+        let opened = writes::open_project(&transport, &body).await;
 
-        project_options(std::slice::from_ref(&reply.project))
+        /* retry after a lost reply lands here too */
+        if opened.as_ref().err().and_then(Failure::code) == Some(ErrorCode::ProjectExists)
+            && let Some(known) = self.project_at(&path).await?
+        {
+            return Ok(known);
+        }
+
+        let reply = self.guard(&transport, opened)?;
+
+        first_option(std::slice::from_ref(&reply.project))
+    }
+
+    async fn project_at(self: &Arc<Self>, path: &str) -> Result<Option<ProjectOption>, CoreError> {
+        let wanted = path.trim_end_matches('/');
+        let projects = self.all_projects().await?;
+        let known: Vec<_> = projects
             .into_iter()
-            .next()
-            .ok_or_else(|| CoreError::invalid("the server sent no project back"))
+            .filter(|project| project.path.trim_end_matches('/') == wanted)
+            .collect();
+
+        if known.is_empty() {
+            return Ok(None);
+        }
+
+        first_option(&known).map(Some)
     }
 }

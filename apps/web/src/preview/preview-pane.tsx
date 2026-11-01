@@ -94,7 +94,7 @@ export function PreviewPane(props: {
   hidden: boolean;
   onIntentUsed(): void;
 }): ReactElement {
-  const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed);
+  const pane = usePreviewPane(props.conversationId, props.intent, props.onIntentUsed, props.hidden);
   const [width, setWidth] = useState<PreviewWidth>("full");
   const [painted, setPainted] = useState<string | null>(null);
   const phone = usePanelWidth() === "phone";

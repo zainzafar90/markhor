@@ -44,6 +44,15 @@ test("the open page outlives a panel tab, even while another pane loads", () => 
   assert.match(PANE, /hidden=\{props\.pane !== "preview"\}/);
 });
 
+test("a hidden preview stops scanning the machine", () => {
+  assert.match(source("./preview-queries.ts"), /enabled,\n/);
+  assert.match(source("./use-preview-pane.ts"), /pace, !hidden\)/);
+});
+
+test("a stopped server opens again instead of reusing its dead slot", () => {
+  assert.match(source("./use-preview-pane.ts"), /gone === null \? openPort : null/);
+});
+
 test("the preview tab uses the generic open and close, not a new callback pair", () => {
   assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
   assert.doesNotMatch(MAIN, /openPreview|closePreview/);
