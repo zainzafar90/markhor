@@ -74,8 +74,9 @@ final class PairViewModel: ObservableObject {
 
         model.claimingPair = true
 
+        var replaced: String?
         let message = await model.perform("pair-claim") { [fleet = model.fleet] in
-            _ = try await fleet.pairClaim(link: claimed)
+            replaced = try await fleet.pairClaim(link: claimed).replaced
         }
 
         link = ""
@@ -85,6 +86,10 @@ final class PairViewModel: ObservableObject {
             model.unpairedNotice = false
             model.pull(.connection)
             model.pull(.inbox)
+
+            if let replaced {
+                model.show(notice: "\(replaced) now uses \(preview.host).")
+            }
 
             try? await Task.sleep(for: .seconds(0.5))
             model.finishClaim()

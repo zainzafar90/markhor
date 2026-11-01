@@ -12,6 +12,8 @@ pub mod ffi_client_newchat;
 pub mod ffi_error;
 #[path = "ffi-fleet.rs"]
 pub mod ffi_fleet;
+#[path = "ffi-fleet-pair.rs"]
+pub mod ffi_fleet_pair;
 #[path = "ffi-listener.rs"]
 pub mod ffi_listener;
 #[path = "ffi-records.rs"]

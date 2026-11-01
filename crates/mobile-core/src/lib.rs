@@ -33,7 +33,9 @@ pub use chat::chat_notifier::ChatSubscription;
 pub use ffi::ffi_client::MarkhorClient;
 pub use ffi::ffi_error::CoreError;
 pub use ffi::ffi_fleet::MarkhorFleet;
-pub use ffi::ffi_records::{AgentKind, ChangeScope, ClientConfig, ConnectionState, ServerSummary};
+pub use ffi::ffi_records::{
+    AgentKind, ChangeScope, ClientConfig, ConnectionState, PairOutcome, ServerSummary,
+};
 pub use ffi::ffi_records_chat::*;
 pub use ffi::ffi_records_composer::*;
 pub use ffi::ffi_records_inbox::CardStatus;

@@ -56,6 +56,28 @@ impl MarkhorClient {
             .await
             .map_err(|error| CoreError::internal(format!("task: {error}")))?
     }
+
+    /* dropping the future stops the work */
+    pub(crate) async fn run_abortable<T, F>(&self, work: F) -> Result<T, CoreError>
+    where
+        T: Send + 'static,
+        F: Future<Output = Result<T, CoreError>> + Send + 'static,
+    {
+        let runtime = self.runtime.as_ref().ok_or_else(closed)?;
+        let task = runtime.spawn(work);
+        let _stop = StopOnDrop(task.abort_handle());
+
+        task.await
+            .map_err(|error| CoreError::internal(format!("task: {error}")))?
+    }
+}
+
+struct StopOnDrop(tokio::task::AbortHandle);
+
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
 }
 
 #[uniffi::export]

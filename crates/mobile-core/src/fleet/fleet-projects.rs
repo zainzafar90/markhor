@@ -23,7 +23,15 @@ impl Fleet {
         let calls = servers.iter().filter_map(|server| {
             let slot = self.slot(&server.id)?;
 
-            Some(async move { timeout(limit, slot.client.projects()).await })
+            let session = slot.client.session.clone();
+
+            Some(async move {
+                let call = slot
+                    .client
+                    .run_abortable(async move { session.project_options().await });
+
+                timeout(limit, call).await
+            })
         });
         let results = join_all(calls).await;
         let mut found: Vec<ServerProjects> = servers

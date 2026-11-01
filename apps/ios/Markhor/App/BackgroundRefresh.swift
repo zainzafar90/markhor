@@ -63,21 +63,40 @@ enum BackgroundRefresh {
     private static func check() async -> Outcome {
         do {
             let fleet = try ClientFactory.make(.current, listener: CoreListener())
-            let alerts = try await fleet.backgroundCheck()
+            let servers = fleet.servers().map(\.id)
 
-            await tell(alerts, through: fleet)
-
-            return .done
-        } catch {
-            CoreLog.failed("refresh-check", error)
-
-            if case .Unpaired? = error as? CoreError {
+            guard !servers.isEmpty else {
                 AttentionNotices.clearAll()
 
                 return .unpaired
             }
 
+            let answered = await withTaskGroup(of: Bool.self) { group in
+                for server in servers {
+                    group.addTask { await check(server, on: fleet) }
+                }
+
+                return await group.reduce(false) { $0 || $1 }
+            }
+
+            return answered ? .done : .failed
+        } catch {
+            CoreLog.failed("refresh-check", error)
+
             return .failed
+        }
+    }
+
+    /* each server tells as soon as it answers */
+    private static func check(_ server: String, on fleet: MarkhorFleet) async -> Bool {
+        do {
+            await tell(try await fleet.backgroundCheckServer(serverId: server), through: fleet)
+
+            return true
+        } catch {
+            CoreLog.failed("refresh-check", error)
+
+            return false
         }
     }
 

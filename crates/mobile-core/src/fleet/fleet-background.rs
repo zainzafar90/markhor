@@ -22,9 +22,15 @@ pub async fn check_all(
     limit: Duration,
     slots: &[Arc<Slot>],
 ) -> Result<Vec<AttentionAlert>, CoreError> {
-    let calls = slots
-        .iter()
-        .map(|slot| timeout(limit, slot.client.background_check()));
+    let calls = slots.iter().map(|slot| {
+        let session = slot.client.session.clone();
+
+        timeout(
+            limit,
+            slot.client
+                .run_abortable(async move { session.check_attention().await }),
+        )
+    });
     let results = join_all(calls).await;
     let answered = results.iter().any(|each| matches!(each, Ok(Ok(_))));
     let mut alerts = Vec::new();
@@ -54,9 +60,15 @@ pub async fn check_all(
 
 /* fails only when no server answered in time */
 pub async fn refresh_all(limit: Duration, slots: &[Arc<Slot>]) -> Result<(), CoreError> {
-    let calls = slots
-        .iter()
-        .map(|slot| timeout(limit, slot.client.refresh()));
+    let calls = slots.iter().map(|slot| {
+        let session = slot.client.session.clone();
+
+        timeout(
+            limit,
+            slot.client
+                .run_abortable(async move { session.refresh().await }),
+        )
+    });
     let results = join_all(calls).await;
 
     if results.iter().any(|each| matches!(each, Ok(Ok(())))) {

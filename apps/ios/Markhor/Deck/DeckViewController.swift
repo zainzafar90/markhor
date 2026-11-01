@@ -110,15 +110,15 @@ final class DeckViewController: UIViewController {
             }
             .store(in: &bag)
 
-        model.$lostServer
+        model.$notice
             .receive(on: RunLoop.main)
-            .sink { [weak self] lost in
+            .sink { [weak self] notice in
                 guard let self, self.isActive else {
                     return
                 }
 
                 self.banner.show(DeckBanner.message(
-                    for: self.model.snapshot, connection: self.model.connection, lostServer: lost
+                    for: self.model.snapshot, connection: self.model.connection, notice: notice
                 ))
             }
             .store(in: &bag)
@@ -155,7 +155,7 @@ final class DeckViewController: UIViewController {
 
     private func chrome(_ snapshot: InboxSnapshot, connection: ConnectionState, usage: UsageIsland?) {
         topBar.show(connection: connection, usage: usage)
-        banner.show(DeckBanner.message(for: snapshot, connection: connection, lostServer: model.lostServer))
+        banner.show(DeckBanner.message(for: snapshot, connection: connection, notice: model.notice))
         empty.isHidden = !(snapshot.cards.isEmpty && (snapshot.shelf.isEmpty || !shelfOpen) && connection == .connected)
         collectionView.backgroundView = empty
     }

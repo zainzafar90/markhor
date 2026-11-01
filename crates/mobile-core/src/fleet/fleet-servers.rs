@@ -49,6 +49,13 @@ impl Fleet {
             .collect()
     }
 
+    pub fn name_of(&self, id: &str) -> Option<String> {
+        self.servers()
+            .into_iter()
+            .find(|each| each.id == id)
+            .map(|each| each.name)
+    }
+
     /* slots to show; names only with several */
     fn labelled(&self) -> Vec<(Arc<Slot>, Option<String>)> {
         let names = self.servers();

@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tokio::io::AsyncReadExt;
@@ -8,7 +9,7 @@ use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_fleet::MarkhorFleet;
 use crate::fleet::fleet_background::{check_all, refresh_all};
 use crate::fleet::fleet_kit::{Vaults, offline_origin, open};
-use crate::fleet::fleet_slot::PRIMARY;
+use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, read_record};
 use crate::session::session_dispatch_kit::Quiet;
 
 const SLOT: &str = "01920000-0000-7000-8000-000000000001";
@@ -178,4 +179,70 @@ async fn a_one_server_demo_shows_no_labels() {
 
     assert!(inbox.cards.iter().all(|card| card.server_name.is_none()));
     assert_eq!(fleet.servers()[0].id, PRIMARY);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_timed_out_call_stops_its_work() {
+    let fleet = MarkhorFleet::demo(Arc::new(Quiet), 1).unwrap();
+    let client = fleet.client(PRIMARY.to_owned()).unwrap();
+    let finished = Arc::new(AtomicBool::new(false));
+    let flag = finished.clone();
+    let call = client.run_abortable(async move {
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        flag.store(true, Ordering::SeqCst);
+
+        Ok(())
+    });
+
+    assert!(
+        tokio::time::timeout(Duration::from_millis(20), call)
+            .await
+            .is_err()
+    );
+
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    assert!(!finished.load(Ordering::SeqCst));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_server_can_be_checked_alone() {
+    let fleet = MarkhorFleet::demo(Arc::new(Quiet), 2).unwrap();
+
+    fleet.refresh().await.unwrap();
+
+    let vps = fleet.servers()[1].id.clone();
+    let alerts = fleet.background_check_server(vps).await.unwrap();
+
+    assert!(!alerts.is_empty());
+    assert!(fleet.background_check_server("gone".into()).await.is_err());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn two_fleets_keep_the_record_readable() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let first = open(dir.path(), &vaults);
+    let second = open(dir.path(), &vaults);
+    let write = |fleet: Arc<MarkhorFleet>, name: &'static str| {
+        std::thread::spawn(move || {
+            let slot = fleet.inner.slot(PRIMARY).unwrap();
+
+            for _ in 0..200 {
+                slot.save_record(SlotRecord {
+                    name: Some(name.to_owned()),
+                    ..SlotRecord::default()
+                });
+            }
+        })
+    };
+    let (one, two) = (write(first, "one"), write(second, "two"));
+
+    one.join().unwrap();
+    two.join().unwrap();
+
+    assert!(read_record(dir.path().to_str().unwrap()).name.is_some());
 }

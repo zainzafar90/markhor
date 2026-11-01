@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview, ServerSummary};
+use crate::ffi::ffi_records::{ClientConfig, ConnectionState, ServerSummary};
 use crate::ffi::ffi_records_inbox::{AttentionAlert, InboxSnapshot};
 use crate::ffi::ffi_records_newchat::ServerProjects;
 use crate::ffi::ffi_records_usage::UsageIsland;
@@ -49,26 +49,6 @@ impl MarkhorFleet {
             .map(|slot| slot.client.clone())
     }
 
-    /* changes with every pairing saved */
-    pub fn pairing_ticket(&self, server_id: String) -> Option<String> {
-        self.inner
-            .slot(&server_id)
-            .filter(|slot| slot.is_paired())
-            .and_then(|slot| slot.client.session.saved_pairing())
-            .map(|pairing| pairing.credential_id)
-    }
-
-    /* none once that pairing is gone or replaced */
-    pub fn client_for_ticket(
-        &self,
-        server_id: String,
-        ticket: String,
-    ) -> Option<Arc<MarkhorClient>> {
-        (self.pairing_ticket(server_id.clone()).as_ref() == Some(&ticket))
-            .then(|| self.client(server_id))
-            .flatten()
-    }
-
     pub fn resume(&self) {
         self.each(MarkhorClient::resume);
     }
@@ -101,35 +81,6 @@ impl MarkhorFleet {
         self.each(MarkhorClient::dismiss_away);
     }
 
-    /* demo only; a paired fleet ignores it */
-    pub fn demo_offline(&self, server_id: String) {
-        if let Some(slot) = self
-            .inner
-            .slot(&server_id)
-            .filter(|_| self.inner.vaults.is_none())
-        {
-            slot.client.session.install(None);
-            slot.client.session.set_connection(ConnectionState::Offline);
-        }
-    }
-
-    pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {
-        self.primary()?.pair_preview(link)
-    }
-
-    /* adds a server or replaces its saved pairing */
-    pub async fn pair_claim(&self, link: String) -> Result<String, CoreError> {
-        let fleet = self.inner.clone();
-
-        self.primary()?
-            .run(async move { fleet.add_server(link).await })
-            .await
-    }
-
-    pub fn remove(&self, server_id: String) -> Result<(), CoreError> {
-        self.inner.remove_server(&server_id)
-    }
-
     pub async fn projects(&self) -> Vec<ServerProjects> {
         let fleet = self.inner.clone();
         let Ok(primary) = self.primary() else {
@@ -148,6 +99,23 @@ impl MarkhorFleet {
 
         self.primary()?
             .run(async move { check_all(CHECK_LIMIT, &paired).await })
+            .await
+    }
+
+    /* one server's alerts need not wait for another */
+    pub async fn background_check_server(
+        &self,
+        server_id: String,
+    ) -> Result<Vec<AttentionAlert>, CoreError> {
+        let slot = self
+            .inner
+            .slot(&server_id)
+            .filter(|slot| slot.is_paired())
+            .ok_or(CoreError::Unpaired)?;
+        let client = slot.client.clone();
+
+        client
+            .run(async move { check_all(CHECK_LIMIT, &[slot]).await })
             .await
     }
 
@@ -179,7 +147,7 @@ impl MarkhorFleet {
 }
 
 impl MarkhorFleet {
-    fn primary(&self) -> Result<Arc<MarkhorClient>, CoreError> {
+    pub(crate) fn primary(&self) -> Result<Arc<MarkhorClient>, CoreError> {
         self.inner
             .slot(PRIMARY)
             .map(|slot| slot.client.clone())

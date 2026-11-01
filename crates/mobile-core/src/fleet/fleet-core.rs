@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use crate::ffi::ffi_client::MarkhorClient;
@@ -16,6 +16,7 @@ pub(crate) struct Fleet {
     pub outer: Arc<dyn ClientListener>,
     pub slots: Mutex<Vec<Arc<Slot>>>,
     pub adding: tokio::sync::Mutex<()>,
+    pub removals: AtomicU64,
 }
 
 /* identity lands on disk before the app hears */
@@ -49,17 +50,34 @@ impl Fleet {
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
+            removals: AtomicU64::new(0),
         });
 
         for id in list_slots(&fleet.config.cache_dir) {
             match fleet.open_slot(&id) {
-                Ok(_) => {}
+                Ok(slot) => fleet.drop_if_empty(&slot),
                 Err(error) if id == PRIMARY => return Err(error),
                 Err(error) => tracing::warn!(class = error.class(), "could not open a server"),
             }
         }
 
         Ok(fleet)
+    }
+
+    /* a removed server's folder goes at launch */
+    fn drop_if_empty(&self, slot: &Arc<Slot>) {
+        let session = &slot.client.session;
+        let empty = matches!(session.saved_state(), SavedPairing::Missing);
+
+        if slot.id == PRIMARY || !empty || session.wipe_owed() {
+            return;
+        }
+
+        self.lock_slots().retain(|each| each.id != slot.id);
+
+        if let Err(error) = std::fs::remove_dir_all(&slot.dir) {
+            tracing::warn!(kind = %error.kind(), "could not remove an empty server folder");
+        }
     }
 
     pub(crate) fn listener(self: &Arc<Self>, id: &str) -> Arc<SlotListener> {
@@ -139,17 +157,22 @@ impl Fleet {
         let Some(slot) = self.slot(id) else {
             return;
         };
+        /* reads sit under the lock settling uses */
+        let mut held = slot.record.lock().unwrap_or_else(PoisonError::into_inner);
         let pairing = match slot.client.session.saved_state() {
             SavedPairing::Found(pairing) => Some(pairing),
             SavedPairing::Missing => None,
             SavedPairing::Busy => return,
         };
         let (environment_id, name) = slot.client.session.server_identity();
-        let mut held = slot.record.lock().unwrap_or_else(PoisonError::into_inner);
         let was_paired = slot.paired.swap(pairing.is_some(), Ordering::SeqCst);
 
         if was_paired != pairing.is_some() {
             slot.retired.store(was_paired, Ordering::SeqCst);
+
+            if was_paired {
+                self.removals.fetch_add(1, Ordering::SeqCst);
+            }
         }
 
         let next = match pairing {

@@ -1,9 +1,11 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use crate::fleet::fleet_kit::{Vaults, open, pair_server};
+use crate::ffi::ffi_fleet::MarkhorFleet;
+use crate::fleet::fleet_kit::{FlakyVault, OneFlaky, Vaults, config, open, pair_server};
 use crate::fleet::fleet_pair::{Choice, choose_slot};
 use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, list_slots, read_record, slot_dir};
+use crate::session::session_dispatch_kit::Quiet;
 
 const ENV_A: &str = "01920000-0000-7000-8000-00000000000a";
 const ENV_B: &str = "01920000-0000-7000-8000-00000000000b";
@@ -90,7 +92,11 @@ async fn a_first_server_lands_in_the_primary_slot() {
     let fleet = open(dir.path(), &vaults);
     let server = pair_server(ENV_A, true).await;
 
-    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+    let id = fleet
+        .pair_claim(server.link("code"))
+        .await
+        .unwrap()
+        .server_id;
 
     assert_eq!(id, PRIMARY);
     assert_eq!(fleet.servers().len(), 1);
@@ -107,7 +113,11 @@ async fn a_second_server_leaves_the_first_untouched() {
     let fleet = open(dir.path(), &vaults);
     let server = pair_server(ENV_B, true).await;
 
-    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+    let id = fleet
+        .pair_claim(server.link("code"))
+        .await
+        .unwrap()
+        .server_id;
 
     assert_ne!(id, PRIMARY);
     assert_eq!(fleet.servers().len(), 2);
@@ -126,8 +136,8 @@ async fn the_same_server_twice_is_one_row() {
     let first = pair_server(ENV_A, true).await;
     let moved = pair_server(ENV_A, true).await;
 
-    let id = fleet.pair_claim(first.link("one")).await.unwrap();
-    let again = fleet.pair_claim(moved.link("two")).await.unwrap();
+    let id = fleet.pair_claim(first.link("one")).await.unwrap().server_id;
+    let again = fleet.pair_claim(moved.link("two")).await.unwrap().server_id;
 
     assert_eq!(id, again);
     assert_eq!(fleet.servers().len(), 1);
@@ -148,10 +158,82 @@ async fn a_crash_after_the_claim_leaves_saved_servers_untouched() {
 
     assert_eq!(fleet.servers().len(), 1);
 
-    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+    let outcome = fleet.pair_claim(server.link("code")).await.unwrap();
 
-    assert_eq!(id, stranded);
+    assert_ne!(outcome.server_id, stranded);
     assert_eq!(list_slots(dir_text(&dir)).len(), 2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_empty_slot_folder_is_removed_at_launch() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let stranded = uuid::Uuid::now_v7().to_string();
+
+    std::fs::create_dir_all(dir.path().join("servers").join(&stranded)).unwrap();
+
+    let fleet = open(dir.path(), &vaults);
+
+    assert_eq!(list_slots(dir_text(&dir)).len(), 1);
+    assert!(fleet.inner.slot(&stranded).is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_removal_during_a_claim_refuses_the_pairing() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let fleet = open(dir.path(), &vaults);
+    let slow = pair_server(ENV_A, false).await;
+    let adding = {
+        let (fleet, link) = (fleet.clone(), slow.link("one"));
+
+        tokio::spawn(async move { fleet.pair_claim(link).await })
+    };
+
+    slow.arrived.notified().await;
+    fleet.remove(PRIMARY.to_owned()).unwrap();
+    slow.hold.add_permits(1);
+
+    let refused = adding.await.unwrap().unwrap_err();
+
+    assert!(refused.to_string().contains("removed"));
+    assert!(fleet.servers().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_storage_problem_is_found_before_the_code_is_spent() {
+    let dir = tempfile::tempdir().unwrap();
+    let flaky = Arc::new(FlakyVault::default());
+    let fleet = MarkhorFleet::new(
+        config(dir.path()),
+        Arc::new(OneFlaky(flaky.clone())),
+        Arc::new(Quiet),
+    )
+    .unwrap();
+    let server = pair_server(ENV_A, true).await;
+
+    flaky.busy.store(true, Ordering::SeqCst);
+
+    assert!(fleet.pair_claim(server.link("one")).await.is_err());
+    assert_eq!(server.claims.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_moved_server_is_named_so_the_change_can_be_seen() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let fleet = open(dir.path(), &vaults);
+    let first = pair_server(ENV_A, true).await;
+    let moved = pair_server(ENV_A, true).await;
+
+    let added = fleet.pair_claim(first.link("one")).await.unwrap();
+    let again = fleet.pair_claim(moved.link("two")).await.unwrap();
+
+    assert_eq!(added.replaced, None);
+    assert!(again.replaced.is_some());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -188,7 +270,11 @@ async fn removing_one_server_wipes_only_its_folder_and_vault_entry() {
 
     let fleet = open(dir.path(), &vaults);
     let server = pair_server(ENV_B, true).await;
-    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+    let id = fleet
+        .pair_claim(server.link("code"))
+        .await
+        .unwrap()
+        .server_id;
 
     fleet.remove(id.clone()).unwrap();
 
@@ -210,11 +296,11 @@ async fn a_lost_slot_is_not_reused_while_its_screens_may_be_open() {
     let first = pair_server(ENV_A, true).await;
     let next = pair_server(ENV_B, true).await;
 
-    let old = fleet.pair_claim(first.link("one")).await.unwrap();
+    let old = fleet.pair_claim(first.link("one")).await.unwrap().server_id;
 
     fleet.remove(old.clone()).unwrap();
 
-    let new = fleet.pair_claim(next.link("two")).await.unwrap();
+    let new = fleet.pair_claim(next.link("two")).await.unwrap().server_id;
 
     assert_ne!(old, new);
     assert!(fleet.client(old).is_none());

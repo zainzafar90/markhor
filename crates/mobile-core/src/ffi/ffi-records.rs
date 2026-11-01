@@ -47,6 +47,13 @@ pub struct ServerSummary {
     pub connection: ConnectionState,
 }
 
+/* replaced names a saved server at a new address */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PairOutcome {
+    pub server_id: String,
+    pub replaced: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ClientConfig {
     pub user_agent: String,

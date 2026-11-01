@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use markhor_contract::device::PairedDevice;
 
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::ChangeScope;
+use crate::ffi::ffi_records::{ChangeScope, PairOutcome};
 use crate::fleet::fleet_core::{Fleet, Slot};
 use crate::fleet::fleet_slot::{PRIMARY, SlotRecord};
 use crate::pair::pair_claim::{claim, credentials};
@@ -78,7 +78,7 @@ impl Fleet {
         }
     }
 
-    pub async fn add_server(self: Arc<Self>, link: String) -> Result<String, CoreError> {
+    pub async fn add_server(self: Arc<Self>, link: String) -> Result<PairOutcome, CoreError> {
         let _adding = self
             .adding
             .try_lock()
@@ -91,14 +91,37 @@ impl Fleet {
         let target = parse_pair_target(&link, self.config.allow_loopback_http)?;
         let client = build_client(&self.config.user_agent)?;
         let secrets = credentials(&target);
+
+        self.check_storage(&secrets).await?;
+
+        let removals = self.removals.load(Ordering::SeqCst);
         let device = claim(&target, &client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
+        if self.removals.load(Ordering::SeqCst) != removals {
+            return Err(CoreError::invalid(
+                "A server was removed during pairing. Pair again.",
+            ));
+        }
+
         self.place(target.origin, device, secrets).await
     }
 
-    async fn add_demo(&self, link: String) -> Result<String, CoreError> {
+    /* a storage failure must not spend the code */
+    async fn check_storage(&self, secrets: &[String]) -> Result<(), CoreError> {
+        for slot in self.all() {
+            let (session, secrets) = (slot.client.session.clone(), secrets.to_vec());
+
+            slot.client
+                .run(async move { session.prepare_claim(&secrets).await.map(|_| ()) })
+                .await?;
+        }
+
+        Ok(())
+    }
+
+    async fn add_demo(&self, link: String) -> Result<PairOutcome, CoreError> {
         let slot = self
             .slot(PRIMARY)
             .ok_or_else(|| CoreError::internal("the first server slot is missing"))?;
@@ -106,7 +129,10 @@ impl Fleet {
         slot.client.pair_claim(link).await?;
         self.note_slot(PRIMARY);
 
-        Ok(PRIMARY.to_owned())
+        Ok(PairOutcome {
+            server_id: PRIMARY.to_owned(),
+            replaced: None,
+        })
     }
 
     async fn place(
@@ -114,10 +140,12 @@ impl Fleet {
         origin: String,
         device: PairedDevice,
         secrets: Vec<String>,
-    ) -> Result<String, CoreError> {
+    ) -> Result<PairOutcome, CoreError> {
         let environment_id = device.environment_id.to_string();
         let choice = choose_slot(&self.choice_rows(), &environment_id, &origin);
         let (slot, same_server) = self.slot_for(choice)?;
+        let moved_from = slot.record().origin.filter(|old| *old != origin);
+        let replaced = same_server && moved_from.is_some();
         let session = slot.client.session.clone();
         let (claimed_origin, token) = (origin.clone(), device.token);
 
@@ -136,7 +164,10 @@ impl Fleet {
 
         self.settle(&slot, environment_id, name, origin);
 
-        Ok(slot.id.clone())
+        Ok(PairOutcome {
+            server_id: slot.id.clone(),
+            replaced: replaced.then(|| self.name_of(&slot.id)).flatten(),
+        })
     }
 
     fn settle(&self, slot: &Slot, environment_id: String, name: Option<String>, origin: String) {

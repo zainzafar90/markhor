@@ -24,9 +24,9 @@ final class DeckBanner: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    static func message(for snapshot: InboxSnapshot, connection: ConnectionState, lostServer: String?) -> String? {
-        if let lostServer {
-            return "\(lostServer) unpaired this phone."
+    static func message(for snapshot: InboxSnapshot, connection: ConnectionState, notice: String?) -> String? {
+        if let notice {
+            return notice
         }
 
         if let offline = offlineMessage(snapshot.offlineServers) {

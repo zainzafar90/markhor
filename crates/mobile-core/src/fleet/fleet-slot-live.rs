@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_records::ConnectionState;
 use crate::fleet::fleet_slot::{SlotRecord, write_record};
+use crate::session::session_shared_lock::shared_lock;
 
 /* ponytail: empty slots keep two idle threads, drop them if servers churn */
 pub(crate) struct Slot {
@@ -46,6 +47,9 @@ pub(crate) fn keep_on_disk(dir: &str, record: &SlotRecord) {
     if dir.is_empty() {
         return;
     }
+
+    let gate = shared_lock(dir, "record");
+    let _gate = gate.lock().unwrap_or_else(PoisonError::into_inner);
 
     if let Err(error) = write_record(dir, record) {
         tracing::warn!(class = error.class(), "could not save a server record");

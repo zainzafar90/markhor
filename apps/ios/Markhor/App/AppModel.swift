@@ -13,7 +13,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var servers: [ServerSummary]
     @Published var unpairedNotice = false
     var claimingPair = false
-    @Published private(set) var lostServer: String?
+    @Published var notice: String?
     @Published var pairLink: String?
 
     private var announced = Set<String>()
@@ -21,6 +21,7 @@ final class AppModel: ObservableObject {
     private var unpairedByUser = false
     private var hadPairing = false
     private var pairingIds: Set<String>
+    private var tickets: [String: String]
     private var network: NetworkWatch?
     var onPairingChange: (() -> Void)?
     var onServerLost: ((String) -> Void)?
@@ -36,6 +37,7 @@ final class AppModel: ObservableObject {
         connection = fleet.connectionState()
         servers = fleet.servers()
         pairingIds = Self.pairingIds(of: fleet)
+        tickets = Self.tickets(of: fleet)
         listener.attach(self)
         announceNewAsks()
     }
@@ -72,15 +74,6 @@ final class AppModel: ObservableObject {
         fleet.suspend()
     }
 
-    func noteInput() {
-        fleet.noteInput()
-    }
-
-    func dismissAway() {
-        fleet.dismissAway()
-        pull(.inbox)
-    }
-
     func perform(_ name: String, _ work: () async throws -> Void) async -> String? {
         do {
             try await BackgroundWork.run(name, work)
@@ -90,10 +83,6 @@ final class AppModel: ObservableObject {
             noteUnpaired(error)
             return userMessage(for: error)
         }
-    }
-
-    func refresh() async -> String? {
-        await perform("refresh") { [fleet] in try await fleet.refresh() }
     }
 
     func remove(serverId: String) -> String? {
@@ -124,11 +113,7 @@ final class AppModel: ObservableObject {
         gone.forEach { onServerLost?($0.id) }
 
         if !unpairedByUser, !next.isEmpty, let name = gone.first?.name {
-            lostServer = name
-            Task { [weak self] in
-                try? await Task.sleep(for: .seconds(8))
-                self?.lostServer = nil
-            }
+            show(notice: "\(name) unpaired this phone.")
         }
     }
 
@@ -136,8 +121,15 @@ final class AppModel: ObservableObject {
     private func notePairing() {
         let current = Self.pairingIds(of: fleet)
         let lost = pairingIds.subtracting(current)
+        let nextTickets = Self.tickets(of: fleet)
+
+        /* a replaced pairing voids its open chats */
+        for (server, ticket) in nextTickets where tickets[server].map({ $0 != ticket }) == true {
+            onServerLost?(server)
+        }
 
         pairingIds = current
+        tickets = nextTickets
 
         guard !lost.isEmpty else {
             return
