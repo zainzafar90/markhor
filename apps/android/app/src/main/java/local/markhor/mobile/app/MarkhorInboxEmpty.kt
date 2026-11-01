@@ -11,4 +11,5 @@ fun emptyInbox() = InboxSnapshot(
     cards = emptyList(),
     shelf = emptyList(),
     away = null,
+    offlineServers = emptyList(),
 )

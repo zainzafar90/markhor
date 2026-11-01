@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 
 class CatchUpTest {
-    private val stops = listOf(AwayStop("a", AwayReason.ASKED), AwayStop("b", AwayReason.FAILED), AwayStop("c", AwayReason.FINISHED))
+    private val stops = listOf(AwayStop("a", "", AwayReason.ASKED), AwayStop("b", "", AwayReason.FAILED), AwayStop("c", "", AwayReason.FINISHED))
 
     @Test
     fun walkReadsPositionAndEnds() {

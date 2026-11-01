@@ -12,7 +12,7 @@ class AwayTextTest {
         sinceMs = 0L,
         needsYou = 2u,
         failed = 1u,
-        stops = List(6) { AwayStop("c$it", AwayReason.FINISHED) },
+        stops = List(6) { AwayStop("c$it", "", AwayReason.FINISHED) },
     )
 
     @Test
