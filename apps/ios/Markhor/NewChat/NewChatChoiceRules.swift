@@ -1,7 +1,7 @@
 import Foundation
 
 enum NewChatChoiceRules {
-    /* a menu longer than this is not a menu */
+    /* long lists stay usable */
     static let branchLimit = 40
 
     static func isPicked(_ option: ModelOption, picked: String?) -> Bool {

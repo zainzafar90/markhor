@@ -18,7 +18,45 @@ enum NewChatSelfTest {
 
     @MainActor
     private static func checks() -> [(name: String, passed: Bool)] {
-        [("one-start", oneStart()), ("anchor-held", anchorHeld()), ("anchor-ignores-dead-sheet", deadSheet())]
+        [
+            ("one-start", oneStart()), ("anchor-held", anchorHeld()), ("anchor-ignores-dead-sheet", deadSheet()),
+            ("choices-reset", choicesReset()), ("choice-menus", choiceMenus()),
+        ]
+    }
+
+    private static func choicesReset() -> Bool {
+        let first = NewChatScope(serverId: "a", ticket: "t", agent: .claude, projectId: "p")
+        var agent = first
+        var project = first
+        var server = first
+        var ticket = first
+
+        agent.agent = .codex
+        project.projectId = "q"
+        server.serverId = "b"
+        ticket.ticket = "u"
+
+        return first.keepsBranches(in: agent) && !first.keepsModels(in: agent)
+            && first.keepsModels(in: project) && !first.keepsBranches(in: project)
+            && !first.keepsModels(in: server) && !first.keepsBranches(in: server)
+            && !first.keepsModels(in: ticket) && !first.keepsBranches(in: ticket)
+    }
+
+    private static func choiceMenus() -> Bool {
+        let fast = ModelOption(id: "m1", label: "Fast", isDefault: true, efforts: [], defaultEffort: nil)
+        let deep = ModelOption(id: "m2", label: "Deep", isDefault: false, efforts: [], defaultEffort: nil)
+        let main = BranchOption(name: "main", isRemote: false, isCurrent: true, isDefault: true)
+        let list = BranchList(current: "main", branches: [main])
+
+        return !NewChatChoiceRules.offersModels([fast])
+            && NewChatChoiceRules.offersModels([fast, deep])
+            && NewChatChoiceRules.isPicked(fast, picked: nil)
+            && !NewChatChoiceRules.isPicked(deep, picked: nil)
+            && NewChatChoiceRules.isPicked(deep, picked: "m2")
+            && NewChatChoiceRules.modelTitle([fast, deep], picked: nil) == "Fast"
+            && !NewChatChoiceRules.offersBranches(list)
+            && !NewChatChoiceRules.offersBranches(nil)
+            && NewChatChoiceRules.shown(nil).isEmpty
     }
 
     private static func oneStart() -> Bool {

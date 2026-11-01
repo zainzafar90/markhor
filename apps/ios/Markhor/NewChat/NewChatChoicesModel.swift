@@ -1,6 +1,6 @@
 import Foundation
 
-/* where the two lists come from; a change drops what no longer applies */
+/* a scope change drops stale choices */
 struct NewChatScope: Equatable {
     var serverId: String
     var ticket: String?

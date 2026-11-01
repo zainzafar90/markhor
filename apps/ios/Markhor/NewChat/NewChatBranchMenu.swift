@@ -1,13 +1,12 @@
 import SwiftUI
 
-/* follows the chosen project; absent without a repo */
 struct NewChatBranchMenu: View {
     @ObservedObject var choices: NewChatChoicesModel
 
     var body: some View {
         if NewChatChoiceRules.offersBranches(choices.branches) {
             Menu {
-                Section("Another branch starts in a new worktree") {
+                Section("Others start a new worktree") {
                     ForEach(choices.shownBranches, id: \.name) { option in
                         Button {
                             Haptics.tick()

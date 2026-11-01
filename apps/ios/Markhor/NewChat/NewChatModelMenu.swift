@@ -1,6 +1,5 @@
 import SwiftUI
 
-/* follows the chosen agent and server; absent when there is no choice */
 struct NewChatModelMenu: View {
     @ObservedObject var choices: NewChatChoicesModel
 
