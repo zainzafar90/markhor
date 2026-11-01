@@ -71,6 +71,7 @@ class MarkhorModel(internal val app: Application) : ClientListener {
 
         try {
             val opened = if (options.demo) MarkhorFleet.demo(this, options.servers) else MarkhorFleet(clientConfig(app), PairVaults(app), this)
+            opened.pruneEmptySlots()
 
             fleet = opened
             servers.reset(opened)

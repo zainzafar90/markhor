@@ -160,7 +160,7 @@ async fn a_crash_after_the_claim_leaves_saved_servers_untouched() {
 
     let outcome = fleet.pair_claim(server.link("code")).await.unwrap();
 
-    assert_ne!(outcome.server_id, stranded);
+    assert_eq!(outcome.server_id, stranded);
     assert_eq!(list_slots(dir_text(&dir)).len(), 2);
 }
 
@@ -174,8 +174,34 @@ async fn an_empty_slot_folder_is_removed_at_launch() {
 
     let fleet = open(dir.path(), &vaults);
 
+    assert_eq!(
+        list_slots(dir_text(&dir)).len(),
+        2,
+        "opening removes nothing"
+    );
+
+    fleet.prune_empty_slots();
+
     assert_eq!(list_slots(dir_text(&dir)).len(), 1);
     assert!(fleet.inner.slot(&stranded).is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_unreadable_pairing_keeps_its_folder_and_unsent_messages() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let id = uuid::Uuid::now_v7().to_string();
+    let folder = dir.path().join("servers").join(&id);
+
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("outbox.json"), "[]").unwrap();
+    *vaults.slot(&id).0.lock().unwrap() = Some("not a pairing".to_owned());
+
+    let fleet = open(dir.path(), &vaults);
+
+    fleet.prune_empty_slots();
+
+    assert!(folder.join("outbox.json").exists());
 }
 
 #[tokio::test(flavor = "multi_thread")]

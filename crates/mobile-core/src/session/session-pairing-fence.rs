@@ -6,6 +6,7 @@ pub(crate) enum SavedPairing {
     Found(Pairing),
     Missing,
     Busy,
+    Unreadable,
 }
 
 /* what the shared vault holds right now */
@@ -48,7 +49,7 @@ impl Session {
     pub(crate) fn saved_pairing(&self) -> Option<Pairing> {
         match self.saved_state() {
             SavedPairing::Found(pairing) => Some(pairing),
-            SavedPairing::Missing | SavedPairing::Busy => None,
+            SavedPairing::Missing | SavedPairing::Busy | SavedPairing::Unreadable => None,
         }
     }
 
@@ -57,7 +58,8 @@ impl Session {
         match self.held() {
             Some(Held::Saved(saved)) => SavedPairing::Found(saved),
             Some(Held::Busy) => SavedPairing::Busy,
-            Some(Held::Nothing | Held::Unreadable) => SavedPairing::Missing,
+            Some(Held::Nothing) => SavedPairing::Missing,
+            Some(Held::Unreadable) => SavedPairing::Unreadable,
             None => self
                 .lock()
                 .pairing

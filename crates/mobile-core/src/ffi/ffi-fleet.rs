@@ -49,6 +49,10 @@ impl MarkhorFleet {
             .map(|slot| slot.client.clone())
     }
 
+    pub fn prune_empty_slots(&self) {
+        self.inner.prune_empty_slots();
+    }
+
     pub fn resume(&self) {
         self.each(MarkhorClient::resume);
     }

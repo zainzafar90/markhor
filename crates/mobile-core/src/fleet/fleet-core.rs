@@ -55,7 +55,7 @@ impl Fleet {
 
         for id in list_slots(&fleet.config.cache_dir) {
             match fleet.open_slot(&id) {
-                Ok(slot) => fleet.drop_if_empty(&slot),
+                Ok(_) => {}
                 Err(error) if id == PRIMARY => return Err(error),
                 Err(error) => tracing::warn!(class = error.class(), "could not open a server"),
             }
@@ -64,19 +64,21 @@ impl Fleet {
         Ok(fleet)
     }
 
-    /* a removed server's folder goes at launch */
-    fn drop_if_empty(&self, slot: &Arc<Slot>) {
-        let session = &slot.client.session;
-        let empty = matches!(session.saved_state(), SavedPairing::Missing);
+    /* foreground only; a background fleet never deletes */
+    pub fn prune_empty_slots(&self) {
+        for slot in self.all() {
+            let session = &slot.client.session;
+            let empty = matches!(session.saved_state(), SavedPairing::Missing);
 
-        if slot.id == PRIMARY || !empty || session.wipe_owed() {
-            return;
-        }
+            if slot.id == PRIMARY || !empty || session.wipe_owed() {
+                continue;
+            }
 
-        self.lock_slots().retain(|each| each.id != slot.id);
+            self.lock_slots().retain(|each| each.id != slot.id);
 
-        if let Err(error) = std::fs::remove_dir_all(&slot.dir) {
-            tracing::warn!(kind = %error.kind(), "could not remove an empty server folder");
+            if let Err(error) = std::fs::remove_dir_all(&slot.dir) {
+                tracing::warn!(kind = %error.kind(), "could not remove an empty server folder");
+            }
         }
     }
 
@@ -109,7 +111,7 @@ impl Fleet {
         let record = read_record(&dir);
         let paired = match client.session.saved_state() {
             SavedPairing::Found(_) => true,
-            SavedPairing::Missing => false,
+            SavedPairing::Missing | SavedPairing::Unreadable => false,
             SavedPairing::Busy => id == PRIMARY || record.origin.is_some(),
         };
         let slot = Arc::new(Slot {
@@ -161,7 +163,7 @@ impl Fleet {
         let mut held = slot.record.lock().unwrap_or_else(PoisonError::into_inner);
         let pairing = match slot.client.session.saved_state() {
             SavedPairing::Found(pairing) => Some(pairing),
-            SavedPairing::Missing => None,
+            SavedPairing::Missing | SavedPairing::Unreadable => None,
             SavedPairing::Busy => return,
         };
         let (environment_id, name) = slot.client.session.server_identity();

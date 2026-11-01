@@ -30,6 +30,7 @@ final class AppModel: ObservableObject {
         let listener = CoreListener()
         let fleet = try ClientFactory.make(options, listener: listener)
 
+        fleet.pruneEmptySlots()
         self.fleet = fleet
         self.options = options
         snapshot = fleet.inboxSnapshot()
