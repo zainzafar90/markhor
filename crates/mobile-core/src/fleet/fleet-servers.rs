@@ -10,10 +10,13 @@ use crate::fleet::fleet_names::display_names;
 use crate::fleet::fleet_slot::PRIMARY;
 
 fn host_of(origin: &str) -> String {
-    url::Url::parse(origin)
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_owned))
-        .unwrap_or_else(|| origin.to_owned())
+    let Some(url) = url::Url::parse(origin).ok() else {
+        return origin.to_owned();
+    };
+    let host = url.host_str().unwrap_or(origin);
+
+    url.port()
+        .map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"))
 }
 
 impl Fleet {

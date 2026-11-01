@@ -14,4 +14,21 @@ extension AppModel {
     nonisolated static func pairingIds(of fleet: MarkhorFleet) -> Set<String> {
         Set(fleet.servers().compactMap { fleet.client(serverId: $0.id)?.pairingId() })
     }
+
+    func receivePairLink(_ link: String) {
+        pairLink = link
+    }
+
+    func consumePairLink() {
+        pairLink = nil
+    }
+
+    /* a link that arrived meanwhile opens after */
+    func finishClaim() {
+        claimingPair = false
+
+        if let waiting = pairLink {
+            pairLink = waiting
+        }
+    }
 }

@@ -6,7 +6,7 @@ use tokio::net::TcpListener;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_fleet::MarkhorFleet;
-use crate::fleet::fleet_background::check_all;
+use crate::fleet::fleet_background::{check_all, refresh_all};
 use crate::fleet::fleet_kit::{Vaults, offline_origin, open};
 use crate::fleet::fleet_slot::PRIMARY;
 use crate::session::session_dispatch_kit::Quiet;
@@ -116,6 +116,39 @@ async fn an_offline_server_comes_back_with_no_projects_and_marked_offline() {
     assert_eq!(found.len(), 2);
     assert!(found.iter().all(|each| !each.online));
     assert!(found.iter().all(|each| each.projects.is_empty()));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_hung_server_does_not_hold_up_the_project_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let hung = silent_origin().await;
+    let fleet = two_slots(&dir, &vaults, &hung);
+    let started = std::time::Instant::now();
+
+    let found = fleet.inner.projects(Duration::from_millis(100)).await;
+
+    assert!(started.elapsed() < Duration::from_secs(5));
+    assert!(found.iter().all(|each| !each.online));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_hung_server_does_not_hold_up_a_refresh() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let hung = silent_origin().await;
+    let fleet = two_slots(&dir, &vaults, &hung);
+    let slots = vec![fleet.inner.slot(SLOT).unwrap()];
+
+    slots[0].client.session.ensure_transport().unwrap();
+
+    let started = std::time::Instant::now();
+    let error = refresh_all(Duration::from_millis(100), &slots)
+        .await
+        .unwrap_err();
+
+    assert!(error.to_string().contains("took too long"));
+    assert!(started.elapsed() < Duration::from_secs(5));
 }
 
 #[tokio::test(flavor = "multi_thread")]

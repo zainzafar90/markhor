@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -9,7 +9,7 @@ use tokio::sync::{Notify, Semaphore};
 
 use crate::ffi::ffi_fleet::MarkhorFleet;
 use crate::ffi::ffi_records::ClientConfig;
-use crate::ffi::ffi_traits::{CredentialVault, VaultFactory};
+use crate::ffi::ffi_traits::{CredentialVault, VaultError, VaultFactory};
 use crate::pair::pair_record::Pairing;
 use crate::session::session_check_kit::{MemVault, save_pairing};
 use crate::session::session_dispatch_kit::Quiet;
@@ -39,6 +39,41 @@ impl Vaults {
 impl VaultFactory for Vaults {
     fn vault(&self, slot: String) -> Arc<dyn CredentialVault> {
         self.slot(&slot)
+    }
+}
+
+/* a locked phone: reads fail for a moment */
+#[derive(Default)]
+pub struct FlakyVault {
+    pub inner: MemVault,
+    pub busy: AtomicBool,
+}
+
+impl CredentialVault for FlakyVault {
+    fn load(&self) -> Result<Option<String>, VaultError> {
+        if self.busy.load(Ordering::SeqCst) {
+            return Err(VaultError::Transient {
+                reason: "locked".into(),
+            });
+        }
+
+        self.inner.load()
+    }
+
+    fn save(&self, record: String) -> Result<(), VaultError> {
+        self.inner.save(record)
+    }
+
+    fn clear(&self) -> Result<(), VaultError> {
+        self.inner.clear()
+    }
+}
+
+pub struct OneFlaky(pub Arc<FlakyVault>);
+
+impl VaultFactory for OneFlaky {
+    fn vault(&self, _slot: String) -> Arc<dyn CredentialVault> {
+        self.0.clone()
     }
 }
 

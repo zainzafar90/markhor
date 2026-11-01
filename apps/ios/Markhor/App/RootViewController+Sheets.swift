@@ -78,7 +78,7 @@ extension RootViewController {
     }
 
     func syncPair(connection: ConnectionState, link: String?) {
-        guard launched else {
+        guard launched, !model.claimingPair else {
             return
         }
 

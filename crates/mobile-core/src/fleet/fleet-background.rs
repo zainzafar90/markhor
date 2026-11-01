@@ -9,6 +9,7 @@ use crate::ffi::ffi_records_inbox::AttentionAlert;
 use crate::fleet::fleet_core::{Fleet, Slot};
 
 pub const CHECK_LIMIT: Duration = Duration::from_secs(20);
+pub const REFRESH_LIMIT: Duration = Duration::from_secs(8);
 
 fn too_slow() -> CoreError {
     CoreError::Offline {
@@ -49,6 +50,23 @@ pub async fn check_all(
         (false, None) => Err(CoreError::Unpaired),
         (true, _) => Ok(alerts),
     }
+}
+
+/* fails only when no server answered in time */
+pub async fn refresh_all(limit: Duration, slots: &[Arc<Slot>]) -> Result<(), CoreError> {
+    let calls = slots
+        .iter()
+        .map(|slot| timeout(limit, slot.client.refresh()));
+    let results = join_all(calls).await;
+
+    if results.iter().any(|each| matches!(each, Ok(Ok(())))) {
+        return Ok(());
+    }
+
+    results
+        .into_iter()
+        .next()
+        .map_or(Ok(()), |first| first.unwrap_or_else(|_| Err(too_slow())))
 }
 
 impl Fleet {

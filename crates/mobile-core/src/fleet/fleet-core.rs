@@ -3,57 +3,12 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ChangeScope, ClientConfig, ConnectionState};
+use crate::ffi::ffi_records::{ChangeScope, ClientConfig};
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
-use crate::fleet::fleet_slot::{
-    PRIMARY, SlotRecord, list_slots, read_record, slot_dir, write_record,
-};
-use crate::session::session_core::DEMO_ORIGIN;
-
-/* ponytail: empty slots keep two idle threads, drop them if servers churn */
-pub(crate) struct Slot {
-    pub id: String,
-    pub dir: String,
-    pub client: Arc<MarkhorClient>,
-    pub record: Mutex<SlotRecord>,
-    pub paired: AtomicBool,
-}
-
-impl Slot {
-    pub fn is_paired(&self) -> bool {
-        self.paired.load(Ordering::SeqCst)
-    }
-
-    pub fn record(&self) -> SlotRecord {
-        self.record
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-
-    /* disk and memory change under one lock */
-    pub fn save_record(&self, record: SlotRecord) {
-        let mut held = self.record.lock().unwrap_or_else(PoisonError::into_inner);
-
-        keep_on_disk(&self.dir, &record);
-        *held = record;
-    }
-
-    pub fn connection(&self) -> ConnectionState {
-        self.client.connection_state()
-    }
-}
-
-/* demo slots have no folder */
-fn keep_on_disk(dir: &str, record: &SlotRecord) {
-    if dir.is_empty() {
-        return;
-    }
-
-    if let Err(error) = write_record(dir, record) {
-        tracing::warn!(class = error.class(), "could not save a server record");
-    }
-}
+use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, list_slots, read_record, slot_dir};
+pub(crate) use crate::fleet::fleet_slot_live::Slot;
+use crate::fleet::fleet_slot_live::keep_on_disk;
+use crate::session::session_pairing_fence::SavedPairing;
 
 pub(crate) struct Fleet {
     pub config: ClientConfig,
@@ -64,7 +19,7 @@ pub(crate) struct Fleet {
 }
 
 /* identity lands on disk before the app hears */
-struct SlotListener {
+pub(crate) struct SlotListener {
     fleet: Weak<Fleet>,
     slot: String,
     outer: Arc<dyn ClientListener>,
@@ -107,47 +62,7 @@ impl Fleet {
         Ok(fleet)
     }
 
-    pub fn demo(outer: Arc<dyn ClientListener>, servers: u32) -> Result<Arc<Self>, CoreError> {
-        let fleet = Arc::new(Self {
-            config: ClientConfig {
-                user_agent: "Markhor demo".to_owned(),
-                cache_dir: String::new(),
-                allow_loopback_http: false,
-            },
-            vaults: None,
-            outer,
-            slots: Mutex::default(),
-            adding: tokio::sync::Mutex::new(()),
-        });
-        let names = [(PRIMARY, "Mac"), ("demo-vps", "VPS")];
-
-        for (id, name) in names.into_iter().take(servers.max(1) as usize) {
-            fleet.open_demo_slot(id, name)?;
-        }
-
-        Ok(fleet)
-    }
-
-    fn open_demo_slot(self: &Arc<Self>, id: &str, name: &str) -> Result<(), CoreError> {
-        let client = MarkhorClient::demo(self.listener(id))?;
-        let record = SlotRecord {
-            environment_id: Some(id.to_owned()),
-            name: Some(name.to_owned()),
-            origin: Some(DEMO_ORIGIN.to_owned()),
-        };
-
-        self.lock_slots().push(Arc::new(Slot {
-            id: id.to_owned(),
-            dir: String::new(),
-            client,
-            record: Mutex::new(record),
-            paired: AtomicBool::new(true),
-        }));
-
-        Ok(())
-    }
-
-    fn listener(self: &Arc<Self>, id: &str) -> Arc<SlotListener> {
+    pub(crate) fn listener(self: &Arc<Self>, id: &str) -> Arc<SlotListener> {
         Arc::new(SlotListener {
             fleet: Arc::downgrade(self),
             slot: id.to_owned(),
@@ -173,13 +88,19 @@ impl Fleet {
             .as_ref()
             .ok_or_else(|| CoreError::internal("a demo fleet has no vaults"))?;
         let client = MarkhorClient::new(config, vaults.vault(id.to_owned()), listener)?;
-        let paired = client.session.saved_pairing().is_some();
+        let record = read_record(&dir);
+        let paired = match client.session.saved_state() {
+            SavedPairing::Found(_) => true,
+            SavedPairing::Missing => false,
+            SavedPairing::Busy => id == PRIMARY || record.origin.is_some(),
+        };
         let slot = Arc::new(Slot {
             id: id.to_owned(),
-            record: Mutex::new(read_record(&dir)),
+            record: Mutex::new(record),
             dir,
             client,
             paired: AtomicBool::new(paired),
+            retired: AtomicBool::new(false),
         });
 
         self.lock_slots().push(slot.clone());
@@ -218,11 +139,18 @@ impl Fleet {
         let Some(slot) = self.slot(id) else {
             return;
         };
-        let pairing = slot.client.session.saved_pairing();
+        let pairing = match slot.client.session.saved_state() {
+            SavedPairing::Found(pairing) => Some(pairing),
+            SavedPairing::Missing => None,
+            SavedPairing::Busy => return,
+        };
         let (environment_id, name) = slot.client.session.server_identity();
         let mut held = slot.record.lock().unwrap_or_else(PoisonError::into_inner);
+        let was_paired = slot.paired.swap(pairing.is_some(), Ordering::SeqCst);
 
-        slot.paired.store(pairing.is_some(), Ordering::SeqCst);
+        if was_paired != pairing.is_some() {
+            slot.retired.store(was_paired, Ordering::SeqCst);
+        }
 
         let next = match pairing {
             Some(pairing) => SlotRecord {

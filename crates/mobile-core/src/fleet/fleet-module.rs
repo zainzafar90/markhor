@@ -8,6 +8,8 @@ pub mod fleet_core;
 #[path = "fleet-core-tests.rs"]
 #[cfg(test)]
 mod fleet_core_tests;
+#[path = "fleet-demo.rs"]
+pub mod fleet_demo;
 #[path = "fleet-kit.rs"]
 #[cfg(test)]
 pub mod fleet_kit;
@@ -31,6 +33,8 @@ pub mod fleet_projects;
 pub mod fleet_servers;
 #[path = "fleet-slot.rs"]
 pub mod fleet_slot;
+#[path = "fleet-slot-live.rs"]
+pub mod fleet_slot_live;
 #[path = "fleet-slot-tests.rs"]
 #[cfg(test)]
 mod fleet_slot_tests;

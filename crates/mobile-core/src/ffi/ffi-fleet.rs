@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use futures::future::join_all;
-
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ClientConfig, ConnectionState, PairPreview, ServerSummary};
@@ -9,8 +7,9 @@ use crate::ffi::ffi_records_inbox::{AttentionAlert, InboxSnapshot};
 use crate::ffi::ffi_records_newchat::ServerProjects;
 use crate::ffi::ffi_records_usage::UsageIsland;
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
-use crate::fleet::fleet_background::{CHECK_LIMIT, check_all};
+use crate::fleet::fleet_background::{CHECK_LIMIT, REFRESH_LIMIT, check_all, refresh_all};
 use crate::fleet::fleet_core::Fleet;
+use crate::fleet::fleet_projects::PROJECTS_LIMIT;
 use crate::fleet::fleet_slot::PRIMARY;
 
 #[derive(uniffi::Object)]
@@ -44,7 +43,10 @@ impl MarkhorFleet {
     }
 
     pub fn client(&self, server_id: String) -> Option<Arc<MarkhorClient>> {
-        self.inner.slot(&server_id).map(|slot| slot.client.clone())
+        self.inner
+            .slot(&server_id)
+            .filter(|slot| slot.is_paired())
+            .map(|slot| slot.client.clone())
     }
 
     pub fn resume(&self) {
@@ -81,7 +83,11 @@ impl MarkhorFleet {
 
     /* demo only; a paired fleet ignores it */
     pub fn demo_offline(&self, server_id: String) {
-        if let Some(slot) = self.inner.slot(&server_id).filter(|_| self.inner.vaults.is_none()) {
+        if let Some(slot) = self
+            .inner
+            .slot(&server_id)
+            .filter(|_| self.inner.vaults.is_none())
+        {
             slot.client.session.install(None);
             slot.client.session.set_connection(ConnectionState::Offline);
         }
@@ -105,7 +111,15 @@ impl MarkhorFleet {
     }
 
     pub async fn projects(&self) -> Vec<ServerProjects> {
-        self.inner.projects().await
+        let fleet = self.inner.clone();
+        let Ok(primary) = self.primary() else {
+            return Vec::new();
+        };
+
+        primary
+            .run(async move { Ok(fleet.projects(PROJECTS_LIMIT).await) })
+            .await
+            .unwrap_or_default()
     }
 
     /* no stream, no cache paint */
@@ -137,13 +151,10 @@ impl MarkhorFleet {
             true => self.inner.all(),
             false => paired,
         };
-        let calls = targets.iter().map(|slot| slot.client.refresh());
-        let results = join_all(calls).await;
 
-        match results.iter().any(Result::is_ok) {
-            true => Ok(()),
-            false => results.into_iter().next().unwrap_or(Ok(())),
-        }
+        self.primary()?
+            .run(async move { refresh_all(REFRESH_LIMIT, &targets).await })
+            .await
     }
 }
 

@@ -12,8 +12,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var connection: ConnectionState
     @Published private(set) var servers: [ServerSummary]
     @Published var unpairedNotice = false
+    var claimingPair = false
     @Published private(set) var lostServer: String?
-    @Published private(set) var pairLink: String?
+    @Published var pairLink: String?
 
     private var announced = Set<String>()
     private var seededAsks = false
@@ -78,14 +79,6 @@ final class AppModel: ObservableObject {
     func dismissAway() {
         fleet.dismissAway()
         pull(.inbox)
-    }
-
-    func receivePairLink(_ link: String) {
-        pairLink = link
-    }
-
-    func consumePairLink() {
-        pairLink = nil
     }
 
     func perform(_ name: String, _ work: () async throws -> Void) async -> String? {

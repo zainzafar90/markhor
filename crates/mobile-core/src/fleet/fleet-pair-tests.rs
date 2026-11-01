@@ -203,6 +203,24 @@ async fn removing_one_server_wipes_only_its_folder_and_vault_entry() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_lost_slot_is_not_reused_while_its_screens_may_be_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let fleet = open(dir.path(), &vaults);
+    let first = pair_server(ENV_A, true).await;
+    let next = pair_server(ENV_B, true).await;
+
+    let old = fleet.pair_claim(first.link("one")).await.unwrap();
+
+    fleet.remove(old.clone()).unwrap();
+
+    let new = fleet.pair_claim(next.link("two")).await.unwrap();
+
+    assert_ne!(old, new);
+    assert!(fleet.client(old).is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_401_on_one_server_drops_only_that_server() {
     let dir = tempfile::tempdir().unwrap();
     let vaults = Arc::new(Vaults::default());

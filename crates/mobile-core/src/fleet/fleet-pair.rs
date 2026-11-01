@@ -55,6 +55,7 @@ impl Fleet {
     fn choice_rows(&self) -> Vec<(String, SlotRecord, bool)> {
         self.all()
             .iter()
+            .filter(|slot| !slot.retired.load(Ordering::SeqCst))
             .map(|slot| {
                 let mut record = slot.record();
 

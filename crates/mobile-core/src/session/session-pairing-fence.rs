@@ -2,6 +2,12 @@ use crate::ffi::ffi_traits::VaultError;
 use crate::pair::pair_record::{Pairing, decode};
 use crate::session::session_core::Session;
 
+pub(crate) enum SavedPairing {
+    Found(Pairing),
+    Missing,
+    Busy,
+}
+
 /* what the shared vault holds right now */
 pub(crate) enum Held {
     Saved(Pairing),
@@ -40,10 +46,23 @@ impl Session {
     }
 
     pub(crate) fn saved_pairing(&self) -> Option<Pairing> {
+        match self.saved_state() {
+            SavedPairing::Found(pairing) => Some(pairing),
+            SavedPairing::Missing | SavedPairing::Busy => None,
+        }
+    }
+
+    /* busy says nothing about the pairing */
+    pub(crate) fn saved_state(&self) -> SavedPairing {
         match self.held() {
-            Some(Held::Saved(saved)) => Some(saved),
-            Some(_) => None,
-            None => self.lock().pairing.clone(),
+            Some(Held::Saved(saved)) => SavedPairing::Found(saved),
+            Some(Held::Busy) => SavedPairing::Busy,
+            Some(Held::Nothing | Held::Unreadable) => SavedPairing::Missing,
+            None => self
+                .lock()
+                .pairing
+                .clone()
+                .map_or(SavedPairing::Missing, SavedPairing::Found),
         }
     }
 

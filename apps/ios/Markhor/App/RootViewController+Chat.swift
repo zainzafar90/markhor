@@ -41,10 +41,16 @@ extension RootViewController {
             return
         }
 
+        let stays: (UIViewController) -> Bool = { shown in !gone.contains { $0 === shown } }
+
         gone.forEach { $0.shutDown() }
-        phoneStack.setViewControllers([phoneDeck].compactMap { $0 }, animated: true)
-        chatColumn.setViewControllers([ChatPlaceholderViewController()], animated: false)
-        openChatId = nil
+        phoneStack.setViewControllers(phoneStack.viewControllers.filter(stays), animated: true)
+
+        if !chatColumn.viewControllers.allSatisfy(stays) {
+            chatColumn.setViewControllers([ChatPlaceholderViewController()], animated: false)
+        }
+
+        openChatId = shownChats.last?.viewModel.key
     }
 
     /* layout switch rebuilds chat with same composer */

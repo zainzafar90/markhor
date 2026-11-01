@@ -71,6 +71,9 @@ final class PairViewModel: ObservableObject {
         phase = .claiming(preview)
 
         let claimed = link
+
+        model.claimingPair = true
+
         let message = await model.perform("pair-claim") { [fleet = model.fleet] in
             _ = try await fleet.pairClaim(link: claimed)
         }
@@ -82,11 +85,15 @@ final class PairViewModel: ObservableObject {
             model.unpairedNotice = false
             model.pull(.connection)
             model.pull(.inbox)
+
+            try? await Task.sleep(for: .seconds(0.5))
+            model.finishClaim()
             return
         }
 
         phase = .entry
         error = message
+        model.claimingPair = false
     }
 
     /* refused-link reason from core shows as is */
