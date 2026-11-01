@@ -94,7 +94,7 @@ impl Session {
         Ok(alerts)
     }
 
-    fn ensure_transport(self: &Arc<Self>) -> Result<(), CoreError> {
+    pub(crate) fn ensure_transport(self: &Arc<Self>) -> Result<(), CoreError> {
         if self.lock().transport.is_some() {
             return Ok(());
         }

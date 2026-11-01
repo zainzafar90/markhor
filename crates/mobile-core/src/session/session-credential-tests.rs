@@ -57,7 +57,7 @@ async fn a_claim_that_found_an_older_credential_leaves_the_newer_pairing_alone()
     let (late, http) = fresh_pairing();
 
     assert!(
-        slow.adopt_from(&late, http, seen, found.as_deref())
+        slow.adopt_from(&late, http, seen, found.as_deref(), false)
             .is_err()
     );
     assert_eq!(quick.vault_credential(), newer);

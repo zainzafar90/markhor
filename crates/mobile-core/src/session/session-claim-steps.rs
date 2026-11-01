@@ -1,0 +1,112 @@
+use std::sync::Arc;
+
+use markhor_contract::reply::EnvironmentInfo;
+
+use crate::ffi::ffi_error::CoreError;
+use crate::ffi::ffi_records::ConnectionState;
+use crate::pair::pair_claim::{claim, credentials};
+use crate::pair::pair_link::PairTarget;
+use crate::pair::pair_record::Pairing;
+use crate::session::session_claim::{scrub_all, unwiped};
+use crate::session::session_core::Session;
+use crate::wire::wire_http::HttpTransport;
+
+/* read before the claim; a change refuses it */
+pub(crate) struct ClaimFence {
+    seen: u64,
+    found: Option<String>,
+}
+
+impl Session {
+    pub(crate) async fn prepare_claim(
+        self: &Arc<Self>,
+        secrets: &[String],
+    ) -> Result<ClaimFence, CoreError> {
+        let Some(vault) = self.vault.clone() else {
+            return Err(CoreError::internal("this client cannot pair"));
+        };
+        let (owed, prepared) = (Arc::clone(self), Arc::clone(self));
+
+        self.blocking(move || owed.settle_owed_wipe())
+            .await
+            .map_err(unwiped)?;
+        self.blocking(move || prepared.prepare_vault(vault.as_ref()))
+            .await
+            .map_err(|error| scrub_all(error, secrets, &[]))?;
+
+        Ok(ClaimFence {
+            seen: self.lock().epoch,
+            found: self.vault_credential(),
+        })
+    }
+
+    pub(crate) async fn finish_claim(
+        self: &Arc<Self>,
+        origin: String,
+        token: String,
+        fence: ClaimFence,
+        same_server: bool,
+    ) -> Result<(), CoreError> {
+        let Some(client) = self.client.clone() else {
+            return Err(CoreError::internal("this client cannot pair"));
+        };
+        let pairing = Pairing::new(origin, Some(token.clone()));
+        let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
+        let session = Arc::clone(self);
+
+        self.blocking(move || {
+            session.adopt_from(
+                &pairing,
+                http,
+                fence.seen,
+                fence.found.as_deref(),
+                same_server,
+            )
+        })
+        .await
+        .map_err(|error| scrub_all(error, &[], &[&token]))?;
+
+        self.set_connection(ConnectionState::Connecting);
+        self.start_stream(false);
+
+        Ok(())
+    }
+
+    pub(crate) async fn claim_live(self: &Arc<Self>, target: PairTarget) -> Result<(), CoreError> {
+        let _claiming = self
+            .claiming
+            .try_lock()
+            .map_err(|_| CoreError::invalid("A pairing is already in progress."))?;
+        let Some(client) = self.client.clone() else {
+            return Err(CoreError::internal("this client cannot pair"));
+        };
+        let secrets = credentials(&target);
+        let fence = self.prepare_claim(&secrets).await?;
+        let token = claim(&target, &client)
+            .await
+            .map_err(|error| scrub_all(error, &secrets, &[]))?;
+
+        self.finish_claim(target.origin, token, fence, false)
+            .await
+            .map_err(|error| scrub_all(error, &secrets, &[]))
+    }
+
+    pub(crate) fn note_environment(&self, environment: &EnvironmentInfo) {
+        let mut state = self.lock();
+
+        state.steer.clone_from(&environment.steer_harnesses);
+        state.harnesses.clone_from(&environment.harnesses);
+        state.environment_id = Some(environment.environment_id);
+        state.machine_name.clone_from(&environment.machine_name);
+    }
+
+    /* environment id and machine name, once known */
+    pub(crate) fn server_identity(&self) -> (Option<String>, Option<String>) {
+        let state = self.lock();
+
+        (
+            state.environment_id.map(|id| id.to_string()),
+            state.machine_name.clone(),
+        )
+    }
+}

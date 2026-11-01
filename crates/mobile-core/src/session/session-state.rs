@@ -43,6 +43,7 @@ pub struct State {
     pub harnesses: Vec<markhor_contract::harness::Harness>,
     pub demo_firsts: HashMap<String, String>,
     pub environment_id: Option<markhor_contract::ids::EnvironmentId>,
+    pub machine_name: Option<String>,
     /* changes on pairing start or end, not reconnects */
     pub pairing_gen: u64,
     pub away: AwayState,
@@ -76,6 +77,7 @@ impl State {
             harnesses: Vec::new(),
             demo_firsts: HashMap::new(),
             environment_id: None,
+            machine_name: None,
             pairing_gen: 0,
             away: AwayState::default(),
             list_loaded: false,

@@ -92,17 +92,12 @@ impl Session {
     async fn cold_begin(self: &Arc<Self>) -> Result<Cursor, CoreError> {
         let transport = self.transport()?;
         let environment = self.guard(&transport, reads::environment(&transport).await)?;
-        {
-            let mut state = self.lock();
 
-            if state.epoch != transport.epoch {
-                return Err(crate::session::session_core::stale_pairing());
-            }
-
-            state.steer.clone_from(&environment.steer_harnesses);
-            state.harnesses.clone_from(&environment.harnesses);
-            state.environment_id = Some(environment.environment_id);
+        if self.lock().epoch != transport.epoch {
+            return Err(crate::session::session_core::stale_pairing());
         }
+
+        self.note_environment(&environment);
 
         let journal = Journal {
             environment_id: environment.environment_id,

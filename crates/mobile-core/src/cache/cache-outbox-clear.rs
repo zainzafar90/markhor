@@ -5,6 +5,26 @@ use crate::ffi::ffi_error::CoreError;
 const ASIDE: &str = "outbox.unreadable.json";
 
 impl OutboxStore {
+    /* a server's new address reaches its sends */
+    pub fn rehome(&self, pairing_id: &str, origin: &str) -> Result<(), CoreError> {
+        let mut state = self.lock();
+        let mut next = self.items(&mut state)?.clone();
+        let mut moved = false;
+
+        for each in next.iter_mut() {
+            if each.belongs_to(pairing_id) && each.origin != origin {
+                origin.clone_into(&mut each.origin);
+                moved = true;
+            }
+        }
+
+        if moved {
+            self.publish(&mut state, next)?;
+        }
+
+        Ok(())
+    }
+
     pub fn wipe(&self) -> Result<(), CoreError> {
         let mut state = self.lock();
 

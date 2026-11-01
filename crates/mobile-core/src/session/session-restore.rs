@@ -60,11 +60,17 @@ impl Session {
         }
 
         let warm = state.cursor.is_some();
+        let origin = pairing.origin.clone();
         let epoch = state.begin_pairing(Arc::new(Transport::Http(http)), pairing, false);
 
         /* session lock first, outbox second */
         self.outbox.open_for(&pairing_id);
         drop(state);
+
+        if let Err(error) = self.outbox.rehome(&pairing_id, &origin) {
+            tracing::warn!(class = error.class(), "could not move kept sends");
+        }
+
         self.cache.begin(epoch);
         self.chat_cache.begin(epoch);
 

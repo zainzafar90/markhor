@@ -1,9 +1,6 @@
 use std::sync::{Arc, PoisonError};
 
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::ConnectionState;
-use crate::pair::pair_claim::{claim, credentials};
-use crate::pair::pair_link::PairTarget;
 use crate::pair::pair_record::{Pairing, encode};
 use crate::session::session_core::{Session, stale_pairing};
 use crate::session::session_pairing::storage;
@@ -28,7 +25,7 @@ fn kept_id(pairing: &Pairing, kept: Option<&str>) -> Pairing {
     }
 }
 
-fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
+pub(crate) fn scrub_all(error: CoreError, secrets: &[String], more: &[&str]) -> CoreError {
     let all: Vec<&str> = secrets
         .iter()
         .map(String::as_str)
@@ -48,7 +45,7 @@ impl Session {
         let seen = self.lock().epoch;
         let found = self.vault_credential();
 
-        self.adopt_from(pairing, http, seen, found.as_deref())
+        self.adopt_from(pairing, http, seen, found.as_deref(), false)
     }
 
     /* seen and found: read before the request */
@@ -58,6 +55,7 @@ impl Session {
         http: HttpTransport,
         seen: u64,
         found: Option<&str>,
+        same_server: bool,
     ) -> Result<(), CoreError> {
         let vault = self
             .vault
@@ -66,7 +64,7 @@ impl Session {
         let _pairing = self.pairing_lock();
 
         /* every claim starts clean; the fence closes first */
-        let keep = self.keeps_sends_for(pairing);
+        let keep = self.keeps_sends_for(pairing, same_server);
         let earlier = self
             .lock()
             .pairing
@@ -114,6 +112,10 @@ impl Session {
             epoch
         };
 
+        if keep && let Err(error) = self.outbox.rehome(&pairing.pairing_id, &pairing.origin) {
+            tracing::warn!(class = error.class(), "could not move kept sends");
+        }
+
         if let Err(error) = self.cache.clear(epoch) {
             tracing::warn!(class = error.class(), "could not clear the cache");
         }
@@ -121,44 +123,6 @@ impl Session {
         if let Err(error) = self.chat_cache.clear(epoch) {
             tracing::warn!(class = error.class(), "could not clear the chat cache");
         }
-
-        Ok(())
-    }
-
-    pub(crate) async fn claim_live(self: &Arc<Self>, target: PairTarget) -> Result<(), CoreError> {
-        let _claiming = self
-            .claiming
-            .try_lock()
-            .map_err(|_| CoreError::invalid("A pairing is already in progress."))?;
-        let (Some(vault), Some(client)) = (self.vault.clone(), self.client.clone()) else {
-            return Err(CoreError::internal("this client cannot pair"));
-        };
-        let secrets = credentials(&target);
-        let (owed, prepared) = (Arc::clone(self), Arc::clone(self));
-
-        self.blocking(move || owed.settle_owed_wipe())
-            .await
-            .map_err(unwiped)?;
-        self.blocking(move || prepared.prepare_vault(vault.as_ref()))
-            .await
-            .map_err(|error| scrub_all(error, &secrets, &[]))?;
-
-        let seen = self.lock().epoch;
-        let found = self.vault_credential();
-        let token = claim(&target, &client)
-            .await
-            .map_err(|error| scrub_all(error, &secrets, &[]))?;
-        let pairing = Pairing::new(target.origin, Some(token.clone()));
-        let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
-        let session = Arc::clone(self);
-        let adopted = self
-            .blocking(move || session.adopt_from(&pairing, http, seen, found.as_deref()))
-            .await
-            .map_err(|error| scrub_all(error, &secrets, &[&token]));
-
-        adopted?;
-        self.set_connection(ConnectionState::Connecting);
-        self.start_stream(false);
 
         Ok(())
     }

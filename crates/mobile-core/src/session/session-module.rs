@@ -19,6 +19,11 @@ pub mod session_claim_keep;
 #[cfg(test)]
 #[path = "session-claim-race-tests.rs"]
 mod session_claim_race_tests;
+#[cfg(test)]
+#[path = "session-claim-server-tests.rs"]
+mod session_claim_server_tests;
+#[path = "session-claim-steps.rs"]
+pub mod session_claim_steps;
 #[path = "session-claim-vault.rs"]
 pub mod session_claim_vault;
 #[path = "session-clock.rs"]
