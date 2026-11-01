@@ -1,6 +1,11 @@
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
+use tokio::sync::{Notify, Semaphore};
 
 use crate::ffi::ffi_fleet::MarkhorFleet;
 use crate::ffi::ffi_records::ClientConfig;
@@ -42,6 +47,74 @@ pub fn config(dir: &Path) -> ClientConfig {
         user_agent: "test".into(),
         cache_dir: dir.to_str().unwrap().into(),
         allow_loopback_http: true,
+    }
+}
+
+/* answers /v1/pair; everything else is down */
+pub struct PairServer {
+    pub origin: String,
+    pub claims: Arc<AtomicUsize>,
+    pub hold: Arc<Semaphore>,
+    pub arrived: Arc<Notify>,
+}
+
+impl PairServer {
+    pub fn link(&self, code: &str) -> String {
+        format!("{}/#pair={code}", self.origin)
+    }
+}
+
+fn reply(request: &str, environment_id: &str, claims: &AtomicUsize) -> String {
+    if !request.starts_with("POST /v1/pair") {
+        return "HTTP/1.1 503 Down\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_owned();
+    }
+
+    let number = claims.fetch_add(1, Ordering::SeqCst);
+    let body = format!(
+        "{{\"environment_id\":\"{environment_id}\",\"device_id\":\"d\",\"token\":\"tok-{number}\"}}"
+    );
+
+    format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+}
+
+pub async fn pair_server(environment_id: &'static str, open: bool) -> PairServer {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+    let claims = Arc::new(AtomicUsize::new(0));
+    let hold = Arc::new(Semaphore::new(if open { 1_000 } else { 0 }));
+    let arrived = Arc::new(Notify::new());
+    let (counted, gate, told) = (claims.clone(), hold.clone(), arrived.clone());
+
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let (counted, gate, told) = (counted.clone(), gate.clone(), told.clone());
+
+            tokio::spawn(async move {
+                let mut bytes = vec![0; 4_096];
+                let read = stream.read(&mut bytes).await.unwrap_or(0);
+                let request = String::from_utf8_lossy(&bytes[..read]).into_owned();
+
+                if request.starts_with("POST /v1/pair") {
+                    told.notify_one();
+
+                    let _pass = gate.acquire().await;
+                }
+
+                let answer = reply(&request, environment_id, &counted);
+
+                _ = stream.write_all(answer.as_bytes()).await;
+            });
+        }
+    });
+
+    PairServer {
+        origin,
+        claims,
+        hold,
+        arrived,
     }
 }
 

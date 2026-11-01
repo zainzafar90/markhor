@@ -1,0 +1,258 @@
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+use crate::fleet::fleet_kit::{Vaults, open, pair_server};
+use crate::fleet::fleet_pair::{Choice, choose_slot};
+use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, list_slots, read_record, slot_dir};
+
+const ENV_A: &str = "01920000-0000-7000-8000-00000000000a";
+const ENV_B: &str = "01920000-0000-7000-8000-00000000000b";
+
+fn saved(slot: &str, id: &str, origin: &str) -> (String, SlotRecord, bool) {
+    let record = SlotRecord {
+        environment_id: Some(id.into()),
+        name: None,
+        origin: Some(origin.into()),
+    };
+
+    (slot.into(), record, true)
+}
+
+fn empty(slot: &str) -> (String, SlotRecord, bool) {
+    (slot.into(), SlotRecord::default(), false)
+}
+
+fn dir_text(dir: &tempfile::TempDir) -> &str {
+    dir.path().to_str().unwrap()
+}
+
+#[test]
+fn the_same_id_at_a_new_address_replaces_that_server() {
+    let slots = [saved("a", "env-a", "https://a")];
+
+    assert_eq!(
+        choose_slot(&slots, "env-a", "https://new"),
+        Choice::Existing {
+            slot: "a".into(),
+            same_server: true
+        }
+    );
+}
+
+#[test]
+fn a_new_id_at_a_saved_address_replaces_that_row() {
+    let slots = [saved("a", "env-a", "https://a")];
+
+    assert_eq!(
+        choose_slot(&slots, "env-new", "https://a"),
+        Choice::Existing {
+            slot: "a".into(),
+            same_server: false
+        }
+    );
+}
+
+#[test]
+fn an_empty_slot_is_reused_before_a_new_one() {
+    let slots = [empty(PRIMARY), saved("a", "env-a", "https://a")];
+
+    assert_eq!(
+        choose_slot(&slots, "env-new", "https://new"),
+        Choice::Empty {
+            slot: PRIMARY.into()
+        }
+    );
+}
+
+#[test]
+fn a_new_server_with_every_slot_full_gets_a_new_slot() {
+    let slots = [saved(PRIMARY, "env-a", "https://a")];
+
+    assert_eq!(choose_slot(&slots, "env-b", "https://b"), Choice::New);
+}
+
+#[test]
+fn an_empty_slots_old_record_never_matches() {
+    let mut stale = saved("a", "env-a", "https://a");
+
+    stale.2 = false;
+
+    assert_eq!(
+        choose_slot(&[stale], "env-a", "https://a"),
+        Choice::Empty { slot: "a".into() }
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_first_server_lands_in_the_primary_slot() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let fleet = open(dir.path(), &vaults);
+    let server = pair_server(ENV_A, true).await;
+
+    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+
+    assert_eq!(id, PRIMARY);
+    assert_eq!(fleet.servers().len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_second_server_leaves_the_first_untouched() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let before = vaults.slot(PRIMARY).0.lock().unwrap().clone();
+    let fleet = open(dir.path(), &vaults);
+    let server = pair_server(ENV_B, true).await;
+
+    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+
+    assert_ne!(id, PRIMARY);
+    assert_eq!(fleet.servers().len(), 2);
+    assert_eq!(*vaults.slot(PRIMARY).0.lock().unwrap(), before);
+
+    let record = read_record(&slot_dir(dir_text(&dir), &id));
+
+    assert_eq!(record.environment_id.as_deref(), Some(ENV_B));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_same_server_twice_is_one_row() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let fleet = open(dir.path(), &vaults);
+    let first = pair_server(ENV_A, true).await;
+    let moved = pair_server(ENV_A, true).await;
+
+    let id = fleet.pair_claim(first.link("one")).await.unwrap();
+    let again = fleet.pair_claim(moved.link("two")).await.unwrap();
+
+    assert_eq!(id, again);
+    assert_eq!(fleet.servers().len(), 1);
+    assert_eq!(list_slots(dir_text(&dir)).len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_crash_after_the_claim_leaves_saved_servers_untouched() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let stranded = uuid::Uuid::now_v7().to_string();
+
+    vaults.paired(PRIMARY, "https://mac.test");
+    std::fs::create_dir_all(dir.path().join("servers").join(&stranded)).unwrap();
+
+    let fleet = open(dir.path(), &vaults);
+    let server = pair_server(ENV_B, true).await;
+
+    assert_eq!(fleet.servers().len(), 1);
+
+    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+
+    assert_eq!(id, stranded);
+    assert_eq!(list_slots(dir_text(&dir)).len(), 2);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_second_add_during_an_add_is_refused_and_spends_no_code() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let fleet = open(dir.path(), &vaults);
+    let slow = pair_server(ENV_A, false).await;
+    let other = pair_server(ENV_B, true).await;
+    let first = {
+        let (fleet, link) = (fleet.clone(), slow.link("one"));
+
+        tokio::spawn(async move { fleet.pair_claim(link).await })
+    };
+
+    slow.arrived.notified().await;
+
+    let refused = fleet.pair_claim(other.link("two")).await.unwrap_err();
+
+    assert!(refused.to_string().contains("already in progress"));
+    assert_eq!(other.claims.load(Ordering::SeqCst), 0);
+
+    slow.hold.add_permits(1);
+    first.await.unwrap().unwrap();
+    assert_eq!(fleet.servers().len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn removing_one_server_wipes_only_its_folder_and_vault_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+
+    vaults.paired(PRIMARY, "https://mac.test");
+
+    let fleet = open(dir.path(), &vaults);
+    let server = pair_server(ENV_B, true).await;
+    let id = fleet.pair_claim(server.link("code")).await.unwrap();
+
+    fleet.remove(id.clone()).unwrap();
+
+    assert_eq!(fleet.servers().len(), 1);
+    assert_eq!(fleet.servers()[0].id, PRIMARY);
+    assert!(vaults.slot(PRIMARY).0.lock().unwrap().is_some());
+    assert_eq!(
+        *vaults.slot(&id).0.lock().unwrap(),
+        None,
+        "its token is gone"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_401_on_one_server_drops_only_that_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let id = uuid::Uuid::now_v7().to_string();
+
+    std::fs::create_dir_all(dir.path().join("servers").join(&id)).unwrap();
+    vaults.paired(PRIMARY, "https://mac.test");
+    vaults.paired(&id, "https://vps.test");
+
+    let fleet = open(dir.path(), &vaults);
+    let client = fleet.client(id.clone()).unwrap();
+
+    client.resume();
+
+    let epoch = client.session.lock().epoch;
+
+    assert!(client.session.unpaired_if(epoch));
+    fleet.inner.note_slot(&id);
+
+    let left: Vec<String> = fleet.servers().into_iter().map(|each| each.id).collect();
+
+    assert_eq!(left, vec![PRIMARY.to_owned()]);
+    assert!(vaults.slot(PRIMARY).0.lock().unwrap().is_some());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_owed_wipe_after_a_crash_is_paid_for_that_slot_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let vaults = Arc::new(Vaults::default());
+    let id = uuid::Uuid::now_v7().to_string();
+
+    std::fs::create_dir_all(dir.path().join("servers").join(&id)).unwrap();
+    vaults.paired(PRIMARY, "https://mac.test");
+    vaults.paired(&id, "https://vps.test");
+
+    let fleet = open(dir.path(), &vaults);
+
+    fleet
+        .client(id.clone())
+        .unwrap()
+        .session
+        .owe_wipe()
+        .unwrap();
+
+    assert!(fleet.client(id).unwrap().session.wipe_owed());
+    assert!(
+        !fleet
+            .client(PRIMARY.to_owned())
+            .unwrap()
+            .session
+            .wipe_owed()
+    );
+}

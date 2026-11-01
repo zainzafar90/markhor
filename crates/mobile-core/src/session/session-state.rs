@@ -117,6 +117,7 @@ impl State {
         self.agents.clear();
         self.harnesses.clear();
         self.environment_id = None;
+        self.machine_name = None;
         self.confirmed.clear();
         self.updating = false;
         self.server_newer = false;

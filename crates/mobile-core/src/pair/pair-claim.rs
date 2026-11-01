@@ -36,7 +36,7 @@ fn checked(response: Result<Response, reqwest::Error>) -> Result<Response, CoreE
     Ok(response)
 }
 
-pub fn parse_claim_reply(bytes: &[u8]) -> Result<String, CoreError> {
+pub fn parse_claim_reply(bytes: &[u8]) -> Result<PairedDevice, CoreError> {
     let paired: PairedDevice =
         serde_json::from_slice(bytes).map_err(|_| CoreError::invalid("Invalid pairing reply."))?;
 
@@ -46,10 +46,10 @@ pub fn parse_claim_reply(bytes: &[u8]) -> Result<String, CoreError> {
         ));
     }
 
-    Ok(paired.token)
+    Ok(paired)
 }
 
-async fn read_claim_reply(mut response: Response) -> Result<String, CoreError> {
+async fn read_claim_reply(mut response: Response) -> Result<PairedDevice, CoreError> {
     let mut bytes = Vec::new();
 
     while let Some(chunk) = response
@@ -80,7 +80,7 @@ pub fn credentials(target: &PairTarget) -> Vec<String> {
     fragment_value(target, "pair").into_iter().collect()
 }
 
-pub async fn claim(target: &PairTarget, client: &Client) -> Result<String, CoreError> {
+pub async fn claim(target: &PairTarget, client: &Client) -> Result<PairedDevice, CoreError> {
     if !target.carries_credential {
         return Err(CoreError::invalid(NEED_CREDENTIAL));
     }
@@ -107,7 +107,10 @@ mod tests {
 
     #[test]
     fn a_valid_claim_reply_yields_the_token() {
-        assert_eq!(parse_claim_reply(PAIRED.as_bytes()).unwrap(), "claimed");
+        assert_eq!(
+            parse_claim_reply(PAIRED.as_bytes()).unwrap().token,
+            "claimed"
+        );
     }
 
     #[test]

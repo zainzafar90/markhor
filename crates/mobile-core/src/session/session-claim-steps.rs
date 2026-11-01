@@ -82,11 +82,11 @@ impl Session {
         };
         let secrets = credentials(&target);
         let fence = self.prepare_claim(&secrets).await?;
-        let token = claim(&target, &client)
+        let device = claim(&target, &client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
-        self.finish_claim(target.origin, token, fence, false)
+        self.finish_claim(target.origin, device.token, fence, false)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))
     }

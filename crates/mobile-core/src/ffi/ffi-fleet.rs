@@ -4,9 +4,10 @@ use futures::future::join_all;
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ClientConfig, ServerSummary};
+use crate::ffi::ffi_records::{ClientConfig, PairPreview, ServerSummary};
 use crate::ffi::ffi_traits::{ClientListener, VaultFactory};
 use crate::fleet::fleet_core::Fleet;
+use crate::fleet::fleet_slot::PRIMARY;
 
 #[derive(uniffi::Object)]
 pub struct MarkhorFleet {
@@ -50,6 +51,23 @@ impl MarkhorFleet {
         self.each(MarkhorClient::note_input);
     }
 
+    pub fn pair_preview(&self, link: String) -> Result<PairPreview, CoreError> {
+        self.primary()?.pair_preview(link)
+    }
+
+    /* adds a server or replaces its saved pairing */
+    pub async fn pair_claim(&self, link: String) -> Result<String, CoreError> {
+        let fleet = self.inner.clone();
+
+        self.primary()?
+            .run(async move { fleet.add_server(link).await })
+            .await
+    }
+
+    pub fn remove(&self, server_id: String) -> Result<(), CoreError> {
+        self.inner.remove_server(&server_id)
+    }
+
     /* fails only when no server answered */
     pub async fn refresh(&self) -> Result<(), CoreError> {
         let paired = self.inner.paired();
@@ -68,6 +86,13 @@ impl MarkhorFleet {
 }
 
 impl MarkhorFleet {
+    fn primary(&self) -> Result<Arc<MarkhorClient>, CoreError> {
+        self.inner
+            .slot(PRIMARY)
+            .map(|slot| slot.client.clone())
+            .ok_or_else(|| CoreError::internal("the first server slot is missing"))
+    }
+
     fn each(&self, call: impl Fn(&MarkhorClient)) {
         self.inner.all().iter().for_each(|slot| call(&slot.client));
     }

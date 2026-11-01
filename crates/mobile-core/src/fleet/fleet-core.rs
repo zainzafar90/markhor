@@ -31,6 +31,17 @@ impl Slot {
             .clone()
     }
 
+    /* disk and memory change under one lock */
+    pub fn save_record(&self, record: SlotRecord) {
+        let mut held = self.record.lock().unwrap_or_else(PoisonError::into_inner);
+
+        if let Err(error) = write_record(&self.dir, &record) {
+            tracing::warn!(class = error.class(), "could not save a server record");
+        }
+
+        *held = record;
+    }
+
     pub fn connection(&self) -> ConnectionState {
         self.client.connection_state()
     }
@@ -41,6 +52,7 @@ pub(crate) struct Fleet {
     pub vaults: Arc<dyn VaultFactory>,
     pub outer: Arc<dyn ClientListener>,
     pub slots: Mutex<Vec<Arc<Slot>>>,
+    pub adding: tokio::sync::Mutex<()>,
 }
 
 /* identity lands on disk before the app hears */
@@ -80,6 +92,7 @@ impl Fleet {
             vaults,
             outer,
             slots: Mutex::default(),
+            adding: tokio::sync::Mutex::new(()),
         });
 
         for id in list_slots(&fleet.config.cache_dir) {
@@ -144,7 +157,7 @@ impl Fleet {
         self.all().into_iter().find(|slot| slot.id == id)
     }
 
-    fn origin_of(slot: &Slot) -> Option<String> {
+    pub fn origin_of(slot: &Slot) -> Option<String> {
         slot.client
             .session
             .saved_pairing()
