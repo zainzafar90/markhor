@@ -28,6 +28,17 @@ const PreviewPane = lazy(() =>
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
 
+/* tabs must not drop a shell or page */
+function useKeptPane(shown: boolean, conversationId: string): boolean {
+  const [kept, setKept] = useState<string | null>(null);
+
+  if (shown && kept !== conversationId) {
+    setKept(conversationId);
+  }
+
+  return shown || kept === conversationId;
+}
+
 /* column if chat keeps its floor, else sheet */
 export function RightPane(props: {
   pane: Exclude<Pane, "closed">;
@@ -51,13 +62,8 @@ export function RightPane(props: {
   );
   const addressUsed = useCallback(() => setAddress(null), []);
   const { pane, onCloseTab } = props;
-  const [previewKept, setPreviewKept] = useState<string | null>(null);
-
-  /* tabs must not drop the open page */
-  if (pane === "preview" && previewKept !== props.conversationId) {
-    setPreviewKept(props.conversationId);
-  }
-
+  const terminalKept = useKeptPane(pane === "terminal", props.conversationId);
+  const previewKept = useKeptPane(pane === "preview", props.conversationId);
   const tabs = useMemo(
     () => ({
       pane,
@@ -117,13 +123,6 @@ export function RightPane(props: {
               onSearchProject={props.onSearchProject}
             />
           )}
-          {props.pane === "terminal" && (
-            <TerminalPane
-              key={props.conversationId}
-              conversationId={props.conversationId}
-              onOpenPreview={openPreview}
-            />
-          )}
           {props.pane === "panel" && (
             <SessionPanel
               key={props.conversationId}
@@ -137,7 +136,17 @@ export function RightPane(props: {
             />
           )}
         </Suspense>
-        {(props.pane === "preview" || previewKept === props.conversationId) && (
+        {terminalKept && (
+          <Suspense fallback={null}>
+            <TerminalPane
+              key={props.conversationId}
+              conversationId={props.conversationId}
+              hidden={props.pane !== "terminal"}
+              onOpenPreview={openPreview}
+            />
+          </Suspense>
+        )}
+        {previewKept && (
           <Suspense fallback={null}>
             <PreviewPane
               key={props.conversationId}

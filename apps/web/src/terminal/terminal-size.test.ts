@@ -68,3 +68,7 @@ test("a saved font comes back and junk falls back to the default", () => {
   assert.equal(loadFont(memory("500")), MAX_FONT);
   assert.equal(loadFont(null), DEFAULT_FONT);
 });
+
+test("a hidden pane measures zero and keeps the shell's size", () => {
+  assert.equal(fitSize({ width: 0, height: 0, cellWidth: 8, cellHeight: 16 }), null);
+});

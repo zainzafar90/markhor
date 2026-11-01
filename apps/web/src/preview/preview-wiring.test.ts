@@ -39,14 +39,15 @@ test("a frame stays hidden until it paints, so a dark app never flashes white", 
 });
 
 test("the open page outlives a panel tab, even while another pane loads", () => {
-  assert.match(PANE, /<\/Suspense>\s*\{\(props\.pane === "preview" \|\| previewKept/);
+  assert.match(PANE, /<\/Suspense>\s*\{terminalKept &&/);
+  assert.match(PANE, /\{previewKept &&/);
   assert.match(PANE, /hidden=\{props\.pane !== "preview"\}/);
 });
 
 test("the preview tab uses the generic open and close, not a new callback pair", () => {
   assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
   assert.doesNotMatch(MAIN, /openPreview|closePreview/);
-  assert.match(PANE, /props\.pane === "preview"[\s\S]*?<PreviewPane/);
+  assert.match(PANE, /\{previewKept &&[\s\S]*?<PreviewPane/);
   assert.match(TABS, /id: "preview"/);
   assert.match(PANE, /onOpenTab\(id\)/);
 });

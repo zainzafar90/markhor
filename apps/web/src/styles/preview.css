@@ -2,10 +2,6 @@
   min-height: 0;
 }
 
-.preview-pane[hidden] {
-  display: none;
-}
-
 .preview-state {
   margin: 0;
   padding: var(--space-3);

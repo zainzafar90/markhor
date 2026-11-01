@@ -27,7 +27,7 @@ test("the right pane shows the file tree for files and the PR pane for pr", () =
 
 test("the terminal tab uses the generic open and close, not a new callback pair", () => {
   assert.doesNotMatch(MAIN, /openTerminal|closeTerminal/);
-  assert.match(PANE, /props\.pane === "terminal"[\s\S]*?<TerminalPane/);
+  assert.match(PANE, /\{terminalKept &&[\s\S]*?<TerminalPane/);
   assert.match(TABS, /id: "terminal"/);
   assert.match(PANE, /onCloseTab\(pane\)/);
 });

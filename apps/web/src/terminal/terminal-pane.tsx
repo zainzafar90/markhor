@@ -79,6 +79,7 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
 
 export function TerminalPane(props: {
   conversationId: string;
+  hidden: boolean;
   onOpenPreview(url: string): void;
 }): ReactElement {
   const tabs = useTerminalTabs(props.conversationId);
@@ -92,7 +93,7 @@ export function TerminalPane(props: {
   }
 
   return (
-    <aside className="diff-pane terminal-pane" aria-label="Terminal">
+    <aside className="diff-pane terminal-pane" aria-label="Terminal" hidden={props.hidden}>
       <header className="session-panel-head">
         <PanelTabStrip />
       </header>

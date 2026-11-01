@@ -34,9 +34,14 @@ export function saveFont(storage: FontStorage | null, size: number): void {
 
 export type Metrics = { width: number; height: number; cellWidth: number; cellHeight: number };
 
-/* null until a cell has been measured */
+/* null until measured; hidden panes keep size */
 export function fitSize(metrics: Metrics): { cols: number; rows: number } | null {
-  if (metrics.cellWidth <= 0 || metrics.cellHeight <= 0) {
+  if (
+    metrics.cellWidth <= 0 ||
+    metrics.cellHeight <= 0 ||
+    metrics.width <= 0 ||
+    metrics.height <= 0
+  ) {
     return null;
   }
 
