@@ -13,10 +13,10 @@ final class ChatViewController: UIViewController {
 
     let showsBack: Bool
 
-    init(model: AppModel, conversationId: String, showsBack: Bool = true) throws {
+    init(model: AppModel, serverId: String, conversationId: String, showsBack: Bool = true) throws {
         self.model = model
         self.showsBack = showsBack
-        viewModel = try ChatViewModel(model: model, conversationId: conversationId)
+        viewModel = try ChatViewModel(model: model, serverId: serverId, conversationId: conversationId)
         super.init(nibName: nil, bundle: nil)
     }
 

@@ -14,8 +14,8 @@ extension DeckViewController {
     private func stop(_ card: InboxCard) {
         Haptics.stop()
         Task { @MainActor in
-            let message = await model.perform("stop-run") { [client = model.client] in
-                try await client.stopRun(conversationId: card.id)
+            let message = await model.perform("stop-run") { [model] in
+                try await model.client(for: card.serverId).stopRun(conversationId: card.id)
             }
 
             toast(message)

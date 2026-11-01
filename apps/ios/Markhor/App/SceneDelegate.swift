@@ -75,12 +75,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func openChat(_ url: URL) {
         guard let model, let root = window?.rootViewController as? RootViewController,
-              let id = AttentionNotice.chatId(in: url, current: model.client.pairingId())
+              let target = AttentionNotice.chatTarget(
+                in: url,
+                serverFor: { model.fleet.serverForPairing(pairingId: $0) },
+                fallback: model.servers.first?.id
+              )
         else {
             return
         }
 
-        root.openChat(id: id)
+        root.openChat(serverId: target.serverId, id: target.chatId)
     }
 
     /* re-adding views refreshes dynamic colours */

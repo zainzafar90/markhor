@@ -1,13 +1,15 @@
 import UIKit
 
 extension RootViewController {
-    func openChat(id: String) {
-        if openChatId == id, topViewController is ChatViewController {
+    func openChat(serverId: String, id: String) {
+        let key = DeckCardKey.make(serverId: serverId, id: id)
+
+        if openChatId == key, topViewController is ChatViewController {
             return
         }
 
         do {
-            let chat = try makeChat(id)
+            let chat = try makeChat(serverId, id)
 
             if isCollapsed {
                 phoneStack.pushViewController(chat, animated: true)
@@ -15,15 +17,15 @@ extension RootViewController {
                 chatColumn.setViewControllers([chat], animated: false)
             }
 
-            openChatId = id
+            openChatId = key
         } catch {
             CoreLog.failed("open-chat", error)
             ToastView.show(userMessage(for: error), in: topViewController?.view ?? view)
         }
     }
 
-    private func makeChat(_ id: String) throws -> ChatViewController {
-        try ChatViewController(model: model, conversationId: id, showsBack: isCollapsed)
+    private func makeChat(_ serverId: String, _ id: String) throws -> ChatViewController {
+        try ChatViewController(model: model, serverId: serverId, conversationId: id, showsBack: isCollapsed)
     }
 
     /* every chat controller in either container */
@@ -33,15 +35,16 @@ extension RootViewController {
 
     /* layout switch rebuilds chat with same composer */
     func rebuildForLayout() {
-        let id = openChatId
+        let key = openChatId
         let old = shownChats
-        let carry = old.last { $0.viewModel.conversationId == id }?.viewModel.carried()
+        let shown = old.last { $0.viewModel.key == key }?.viewModel
+        let carry = shown?.carried()
 
         old.forEach { $0.shutDown() }
         phoneStack.setViewControllers([phoneDeck].compactMap { $0 }, animated: false)
         chatColumn.setViewControllers([ChatPlaceholderViewController()], animated: false)
 
-        let chat = id.flatMap { try? makeChat($0) }
+        let chat = shown.flatMap { try? makeChat($0.serverId, $0.conversationId) }
 
         if let chat, let carry {
             chat.viewModel.resume(carry)
@@ -53,7 +56,7 @@ extension RootViewController {
             chatColumn.setViewControllers([chat], animated: false)
         }
 
-        openChatId = chat == nil ? nil : id
+        openChatId = chat == nil ? nil : key
         syncDecks()
     }
 
@@ -89,6 +92,6 @@ extension RootViewController: UINavigationControllerDelegate {
             return
         }
 
-        openChatId = (viewController as? ChatViewController)?.viewModel.conversationId
+        openChatId = (viewController as? ChatViewController)?.viewModel.key
     }
 }

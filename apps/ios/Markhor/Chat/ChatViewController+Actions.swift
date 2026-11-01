@@ -46,7 +46,7 @@ extension ChatViewController {
     }
 
     func openChat(_ id: String) {
-        (splitViewController as? RootViewController)?.openChat(id: id)
+        (splitViewController as? RootViewController)?.openChat(serverId: viewModel.serverId, id: id)
     }
 
     func dismissTop() {
@@ -103,12 +103,12 @@ extension ChatViewController {
         switch row.body {
         case .approval(let chat, let id, _, _, .pending):
             SheetPresenter.present(
-                ApprovalSheet(viewModel: ApprovalViewModel(model: self.model, conversationId: chat, approvalId: id), model: self.model, close: close),
+                ApprovalSheet(viewModel: ApprovalViewModel(model: self.model, serverId: self.viewModel.serverId, conversationId: chat, approvalId: id), model: self.model, close: close),
                 from: self, detents: [.medium(), .large()]
             )
         case .question(let chat, let id, _, _, .pending):
             SheetPresenter.present(
-                QuestionSheet(viewModel: QuestionViewModel(model: self.model, conversationId: chat, questionId: id), close: close),
+                QuestionSheet(viewModel: QuestionViewModel(model: self.model, serverId: self.viewModel.serverId, conversationId: chat, questionId: id), close: close),
                 from: self, detents: [.medium(), .large()]
             )
         default:

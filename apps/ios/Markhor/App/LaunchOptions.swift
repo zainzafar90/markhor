@@ -6,6 +6,7 @@ struct LaunchOptions {
     let lab: Bool
     let bench: Bool
     let selftest: Bool
+    let servers: UInt32
 
     static let current = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
 
@@ -14,7 +15,12 @@ struct LaunchOptions {
         lab = arguments.contains("-lab")
         bench = arguments.contains("-bench")
         selftest = arguments.contains("-selftest")
-        screen = arguments.firstIndex(of: "-screen").flatMap { index in
+        screen = Self.value(of: "-screen", in: arguments)
+        servers = Self.value(of: "-servers", in: arguments).flatMap(UInt32.init) ?? 1
+    }
+
+    private static func value(of flag: String, in arguments: [String]) -> String? {
+        arguments.firstIndex(of: flag).flatMap { index in
             arguments.indices.contains(index + 1) ? arguments[index + 1] : nil
         }
     }

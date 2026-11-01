@@ -15,11 +15,16 @@ final class ApprovalViewModel: ObservableObject {
     @Published private(set) var notice: String?
 
     let model: AppModel
+    private let serverId: String
     private let conversationId: String
     private let approvalId: String?
 
-    init(model: AppModel, conversationId: String, approvalId: String? = nil, preset: ApprovalDetail? = nil) {
+    init(
+        model: AppModel, serverId: String, conversationId: String, approvalId: String? = nil,
+        preset: ApprovalDetail? = nil
+    ) {
         self.model = model
+        self.serverId = serverId
         self.conversationId = conversationId
         self.approvalId = approvalId
 
@@ -65,7 +70,7 @@ final class ApprovalViewModel: ObservableObject {
 
     private func fetch() async {
         do {
-            phase = .ready(try await model.client.approvalDetail(conversationId: conversationId))
+            phase = .ready(try await model.client(for: serverId).approvalDetail(conversationId: conversationId))
         } catch {
             CoreLog.failed("approval-detail", error)
             phase = .failed(userMessage(for: error))
@@ -85,8 +90,8 @@ final class ApprovalViewModel: ObservableObject {
         busy = true
         defer { busy = false }
 
-        let message = await model.perform("decide-approval") { [client = model.client] in
-            try await client.decideApproval(approvalId: approvalId, allow: allow)
+        let message = await model.perform("decide-approval") { [model, serverId] in
+            try await model.client(for: serverId).decideApproval(approvalId: approvalId, allow: allow)
         }
 
         guard let message else {

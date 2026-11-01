@@ -30,7 +30,7 @@ extension DeckViewController: UICollectionViewDelegate {
         }
 
         return UISwipeActionsConfiguration(actions: [action("Mark seen", .eye) { [weak self] in
-            await self?.model.perform("mark-seen") { try await self?.model.client.markSeen(conversationId: card.id) }
+            await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id) }
         }])
     }
 
@@ -39,7 +39,7 @@ extension DeckViewController: UICollectionViewDelegate {
             return nil
         }
 
-        let isShelved = shelved.contains(card.id)
+        let isShelved = shelved.contains(card.key)
         var actions = [shelveAction(card, isShelved: isShelved)]
 
         if card.status == .working {
@@ -53,9 +53,9 @@ extension DeckViewController: UICollectionViewDelegate {
         action(isShelved ? "Unshelve" : "Shelve", .archive) { [weak self] in
             await self?.model.perform("shelve") {
                 if isShelved {
-                    try await self?.model.client.unshelve(conversationId: card.id)
+                    try await self?.model.client(for: card.serverId).unshelve(conversationId: card.id)
                 } else {
-                    try await self?.model.client.shelve(conversationId: card.id)
+                    try await self?.model.client(for: card.serverId).shelve(conversationId: card.id)
                 }
             }
         }
@@ -80,7 +80,7 @@ extension DeckViewController: UICollectionViewDelegate {
         }
 
         return UIContextMenuConfiguration(
-            identifier: card.id as NSString,
+            identifier: card.key as NSString,
             previewProvider: { DeckPeekController(card: card) },
             actionProvider: { [weak self] _ in self?.peekMenu(card) }
         )
@@ -103,15 +103,17 @@ extension DeckViewController: UICollectionViewDelegate {
 
         if card.unread {
             items.append(UIAction(title: "Mark seen", image: LucideIcon.eye.image) { [weak self] _ in
-                Task { await self?.model.perform("mark-seen") { try await self?.model.client.markSeen(conversationId: card.id) } }
+                Task { await self?.model.perform("mark-seen") { try await self?.model.client(for: card.serverId).markSeen(conversationId: card.id) } }
             })
         }
 
         return UIMenu(children: items)
     }
 
-    private func open(_ id: String) {
-        actions.chat(id)
+    private func open(_ key: String) {
+        if let card = cards[key] {
+            actions.chat(card)
+        }
     }
 
     private func action(_ title: String, _ icon: LucideIcon, _ work: @escaping () async -> String?) -> UIContextualAction {

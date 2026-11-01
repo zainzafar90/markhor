@@ -58,13 +58,13 @@ enum DeckSections {
                 current = (group, [])
             }
 
-            current?.items.append(.card(card.id))
+            current?.items.append(.card(card.key))
         }
 
         flush()
 
         if !shelf.isEmpty {
-            let items: [DeckItem] = shelfOpen ? shelf.map { .card($0.id) } : []
+            let items: [DeckItem] = shelfOpen ? shelf.map { .card($0.key) } : []
             sections.append(DeckSection(id: "shelf", title: "Shelf", count: shelf.count, items: [.shelfToggle] + items))
         }
 

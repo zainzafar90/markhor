@@ -20,17 +20,21 @@ enum AttentionNotice {
         return scheme == "markhor"
     }
 
-    /* tagged links open only for their pairing */
-    static func chatId(in url: URL, current pairingId: String?) -> String? {
-        guard isAppScheme(url.scheme), url.host == "chat", let current = pairingId,
+    /* tagged links open only on a paired server */
+    static func chatTarget(
+        in url: URL, serverFor: (String) -> String?, fallback: String?
+    ) -> (serverId: String, chatId: String)? {
+        guard isAppScheme(url.scheme), url.host == "chat",
               let id = url.pathComponents.dropFirst().first
         else {
             return nil
         }
 
-        let tagged = pairing(in: url)
+        guard let tagged = pairing(in: url) else {
+            return fallback.map { ($0, id) }
+        }
 
-        return tagged == nil || tagged == current ? id : nil
+        return serverFor(tagged).map { ($0, id) }
     }
 
     private static func pairing(in url: URL) -> String? {

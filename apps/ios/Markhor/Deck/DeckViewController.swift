@@ -8,7 +8,7 @@ final class DeckViewController: UIViewController {
         var usage: () -> Void
         var settings: () -> Void
         var newChat: () -> Void
-        var chat: (String) -> Void
+        var chat: (InboxCard) -> Void
         var catchUp: () -> Void
     }
 
@@ -116,8 +116,8 @@ final class DeckViewController: UIViewController {
         let sections = DeckSections.build(cards: snapshot.cards, shelf: snapshot.shelf, shelfOpen: shelfOpen, away: snapshot.away != nil)
         var next = NSDiffableDataSourceSnapshot<String, DeckItem>()
 
-        cards = Dictionary((snapshot.cards + snapshot.shelf).map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
-        shelved = Set(snapshot.shelf.map(\.id))
+        cards = Dictionary((snapshot.cards + snapshot.shelf).map { ($0.key, $0) }, uniquingKeysWith: { _, last in last })
+        shelved = Set(snapshot.shelf.map(\.key))
         shelfCount = snapshot.shelf.count
         away = snapshot.away
         headers = Dictionary(uniqueKeysWithValues: sections.map { ($0.id, $0) })

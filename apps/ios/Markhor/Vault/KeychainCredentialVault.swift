@@ -3,15 +3,23 @@ import Security
 
 final class KeychainCredentialVault: CredentialVault {
     private let service = "local.markhor.mobile"
-    private let account = "pairing-v2"
+    private let account: String
+    private let primary: Bool
     private static let migratedMarker = "legacy-migrated-v1"
+
+    init(slot: String) {
+        primary = slot == Self.primarySlot
+        account = primary ? "pairing-v2" : "pairing-v2-\(slot)"
+    }
+
+    private static let primarySlot = "primary"
 
     func load() throws -> String? {
         if let saved = try read(account) {
             return saved
         }
 
-        return try migrateLegacy()
+        return primary ? try migrateLegacy() : nil
     }
 
     func save(record: String) throws {
@@ -19,9 +27,12 @@ final class KeychainCredentialVault: CredentialVault {
     }
 
     func clear() throws {
-        try removeLegacy()
         try delete(account)
-        try write("1", account: Self.migratedMarker)
+
+        if primary {
+            try removeLegacy()
+            try write("1", account: Self.migratedMarker)
+        }
     }
 
     /* delete legacy items after v2 save */
@@ -119,5 +130,11 @@ final class KeychainCredentialVault: CredentialVault {
             kSecAttrService as String: service,
             kSecAttrAccount as String: name,
         ]
+    }
+}
+
+final class KeychainVaultFactory: VaultFactory {
+    func vault(slot: String) -> CredentialVault {
+        KeychainCredentialVault(slot: slot)
     }
 }

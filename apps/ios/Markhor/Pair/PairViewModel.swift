@@ -46,7 +46,7 @@ final class PairViewModel: ObservableObject {
         }
 
         do {
-            phase = .confirm(try model.client.pairPreview(link: candidate))
+            phase = .confirm(try model.fleet.pairPreview(link: candidate))
             link = candidate
             error = nil
         } catch {
@@ -71,8 +71,8 @@ final class PairViewModel: ObservableObject {
         phase = .claiming(preview)
 
         let claimed = link
-        let message = await model.perform("pair-claim") { [client = model.client] in
-            try await client.pairClaim(link: claimed)
+        let message = await model.perform("pair-claim") { [fleet = model.fleet] in
+            _ = try await fleet.pairClaim(link: claimed)
         }
 
         link = ""

@@ -1,12 +1,12 @@
 import UIKit
 
 enum ClientFactory {
-    static func make(_ options: LaunchOptions, listener: CoreListener) throws -> MarkhorClient {
+    static func make(_ options: LaunchOptions, listener: CoreListener) throws -> MarkhorFleet {
         if options.demo {
-            return try MarkhorClient.demo(listener: listener)
+            return try MarkhorFleet.demo(listener: listener, servers: options.servers)
         }
 
-        return try MarkhorClient(config: config(), vault: KeychainCredentialVault(), listener: listener)
+        return try MarkhorFleet(config: config(), vaults: KeychainVaultFactory(), listener: listener)
     }
 
     private static func config() throws -> ClientConfig {

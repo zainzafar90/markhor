@@ -19,7 +19,7 @@ extension RootViewController {
         }
 
         catchUpBar.show(walk)
-        openChat(id: stop.id)
+        openChat(serverId: stop.serverId, id: stop.id)
     }
 
     @objc func nextStop() {

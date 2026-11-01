@@ -12,12 +12,12 @@ extension RootViewController {
         switch card.ask?.kind {
         case .approval:
             show(ApprovalSheet(
-                viewModel: ApprovalViewModel(model: model, conversationId: card.id, approvalId: card.ask?.approvalId),
+                viewModel: ApprovalViewModel(model: model, serverId: card.serverId, conversationId: card.id, approvalId: card.ask?.approvalId),
                 model: model, close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case .question:
             show(QuestionSheet(
-                viewModel: QuestionViewModel(model: model, conversationId: card.id, questionId: card.ask?.questionId),
+                viewModel: QuestionViewModel(model: model, serverId: card.serverId, conversationId: card.id, questionId: card.ask?.questionId),
                 close: { [weak self] in self?.dismissSheet() }
             ), detents: [.medium(), .large()])
         case nil:
@@ -39,7 +39,9 @@ extension RootViewController {
 
         viewModel.fixture = fixture
 
-        viewModel.onCreated = anchor.completion { [weak self] id in self?.openChat(id: id) }
+        viewModel.onCreated = anchor.completion { [weak self, weak viewModel] id in
+            self?.openChat(serverId: viewModel?.serverId ?? self?.model.firstServerId ?? "primary", id: id)
+        }
         show(NewChatSheet(viewModel: viewModel, close: anchor.cancel))
         anchor.sheet = SheetPresenter.top(of: self)
     }

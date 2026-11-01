@@ -42,16 +42,18 @@ enum AttentionSelfTest {
             return false
         }
 
-        return AttentionNotice.chatId(in: url, current: "p1") == "c1"
-            && AttentionNotice.chatId(in: url, current: "p2") == nil
-            && AttentionNotice.chatId(in: url, current: nil) == nil
-            && AttentionNotice.chatId(in: other, current: "p1") == "c1"
-            && AttentionNotice.chatId(in: other, current: nil) == nil
+        let known: (String) -> String? = { $0 == "p1" ? "vps" : nil }
+
+        return AttentionNotice.chatTarget(in: url, serverFor: known, fallback: "primary")?.serverId == "vps"
+            && AttentionNotice.chatTarget(in: url, serverFor: known, fallback: "primary")?.chatId == "c1"
+            && AttentionNotice.chatTarget(in: url, serverFor: { _ in nil }, fallback: "primary") == nil
+            && AttentionNotice.chatTarget(in: other, serverFor: known, fallback: "primary")?.serverId == "primary"
+            && AttentionNotice.chatTarget(in: other, serverFor: known, fallback: nil) == nil
     }
 
     private static func card(_ status: CardStatus) -> InboxCard {
         InboxCard(
-            id: "c1", title: "t", projectId: nil, projectName: nil, agent: .claude, status: status,
+            id: "c1", serverId: "primary", serverName: nil, title: "t", projectId: nil, projectName: nil, agent: .claude, status: status,
             stepsDone: 0, stepsTotal: 0, activeAtMs: 0, waitingSinceMs: nil, ask: nil, failReason: nil,
             unsentNote: nil, changes: nil, unread: false, pinned: false
         )
@@ -60,11 +62,11 @@ enum AttentionSelfTest {
     private static func shelfCounts() -> Bool {
         let shelved = InboxSnapshot(
             revision: 1, connection: .connected, updating: false, serverNewer: false,
-            cards: [card(.idle)], shelf: [card(.working)], away: nil
+            cards: [card(.idle)], shelf: [card(.working)], away: nil, offlineServers: []
         )
         let quiet = InboxSnapshot(
             revision: 1, connection: .connected, updating: false, serverNewer: false,
-            cards: [card(.idle)], shelf: [card(.done)], away: nil
+            cards: [card(.idle)], shelf: [card(.done)], away: nil, offlineServers: []
         )
 
         return AttentionNotice.isRunning(shelved) && !AttentionNotice.isRunning(quiet)

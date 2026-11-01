@@ -4,12 +4,13 @@ import Foundation
 
 @MainActor
 final class AppModel: ObservableObject {
-    let client: MarkhorClient
+    nonisolated let fleet: MarkhorFleet
     let options: LaunchOptions
 
     @Published private(set) var snapshot: InboxSnapshot
     @Published private(set) var usage: UsageIsland?
     @Published private(set) var connection: ConnectionState
+    @Published private(set) var servers: [ServerSummary]
     @Published var unpairedNotice = false
     @Published private(set) var pairLink: String?
 
@@ -17,44 +18,62 @@ final class AppModel: ObservableObject {
     private var seededAsks = false
     private var unpairedByUser = false
     private var hadPairing = false
-    private var pairingId: String?
+    private var pairingIds: Set<String>
     private var network: NetworkWatch?
     var onPairingChange: (() -> Void)?
 
     init(options: LaunchOptions) throws {
         let listener = CoreListener()
-        let client = try ClientFactory.make(options, listener: listener)
+        let fleet = try ClientFactory.make(options, listener: listener)
 
-        self.client = client
+        self.fleet = fleet
         self.options = options
-        snapshot = client.inboxSnapshot()
-        usage = client.usageIsland()
-        connection = client.connectionState()
-        pairingId = client.pairingId()
+        snapshot = fleet.inboxSnapshot()
+        usage = fleet.usageIsland()
+        connection = fleet.connectionState()
+        servers = fleet.servers()
+        pairingIds = Self.pairingIds(of: fleet)
         listener.attach(self)
         announceNewAsks()
     }
 
     var host: String? {
-        client.pairedHost()
+        servers.first?.host
+    }
+
+    var firstServerId: String {
+        servers.first?.id ?? "primary"
+    }
+
+    nonisolated func client(for serverId: String) throws -> MarkhorClient {
+        guard let client = fleet.client(serverId: serverId) else {
+            throw CoreError.Invalid(reason: "That server is no longer paired.")
+        }
+
+        return client
+    }
+
+    private nonisolated static func pairingIds(of fleet: MarkhorFleet) -> Set<String> {
+        Set(fleet.servers().compactMap { fleet.client(serverId: $0.id)?.pairingId() })
     }
 
     func pull(_ scope: ChangeScope) {
         switch scope {
         case .inbox:
-            snapshot = client.inboxSnapshot()
+            snapshot = fleet.inboxSnapshot()
             announceNewAsks()
         case .connection:
-            setConnection(client.connectionState())
+            servers = fleet.servers()
+            setConnection(fleet.connectionState())
             notePairing()
         case .usage:
-            usage = client.usageIsland()
+            usage = fleet.usageIsland()
         }
     }
 
     func resume() {
-        client.resume()
-        network = network ?? NetworkWatch { [weak self] in self?.client.networkChanged() }
+        fleet.resume()
+        network = network ?? NetworkWatch { [weak self] in self?.fleet.networkChanged() }
 
         if options.demo {
             Task { _ = await refresh() }
@@ -63,15 +82,15 @@ final class AppModel: ObservableObject {
 
     func suspend() {
         network = nil
-        client.suspend()
+        fleet.suspend()
     }
 
     func noteInput() {
-        client.noteInput()
+        fleet.noteInput()
     }
 
     func dismissAway() {
-        client.dismissAway()
+        fleet.dismissAway()
         pull(.inbox)
     }
 
@@ -95,14 +114,14 @@ final class AppModel: ObservableObject {
     }
 
     func refresh() async -> String? {
-        await perform("refresh") { [client] in try await client.refresh() }
+        await perform("refresh") { [fleet] in try await fleet.refresh() }
     }
 
     func unpair() -> String? {
         unpairedByUser = true
 
         do {
-            try client.unpair()
+            try fleet.remove(serverId: firstServerId)
             pull(.connection)
             pull(.inbox)
             return nil
@@ -115,13 +134,13 @@ final class AppModel: ObservableObject {
 
     /* new or ended pairing clears old state */
     private func notePairing() {
-        let current = client.pairingId()
+        let current = Self.pairingIds(of: fleet)
 
-        guard current != pairingId else {
+        guard current != pairingIds else {
             return
         }
 
-        pairingId = current
+        pairingIds = current
         AttentionNotices.clearAll()
         onPairingChange?()
     }
@@ -131,7 +150,7 @@ final class AppModel: ObservableObject {
             return
         }
 
-        setConnection(.unpaired)
+        pull(.connection)
     }
 
     private func setConnection(_ next: ConnectionState) {
@@ -146,7 +165,7 @@ final class AppModel: ObservableObject {
         } else {
             unpairedNotice = false
             unpairedByUser = false
-            hadPairing = hadPairing || previous.isPaired || client.pairedHost() != nil
+            hadPairing = hadPairing || previous.isPaired || !servers.isEmpty
         }
 
         connection = next

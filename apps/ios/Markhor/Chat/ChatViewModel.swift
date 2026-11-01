@@ -4,7 +4,12 @@ import UIKit
 final class ChatViewModel {
     let core: ChatCore
     let model: AppModel
+    let serverId: String
     let conversationId: String
+
+    var key: String {
+        DeckCardKey.make(serverId: serverId, id: conversationId)
+    }
     private(set) var store = ChatRowStore()
     private(set) var header: ChatHeader
     private(set) var status: CardStatus
@@ -24,13 +29,14 @@ final class ChatViewModel {
     private var relay: ChatFrameRelay?
     private var closed = false
 
-    init(model: AppModel, conversationId: String) throws {
-        let core = try ChatCore(client: model.client, conversationId: conversationId)
+    init(model: AppModel, serverId: String, conversationId: String) throws {
+        let core = try ChatCore(client: try model.client(for: serverId), conversationId: conversationId)
         let header = try core.header()
         let draft = core.draft()
 
         self.core = core
         self.model = model
+        self.serverId = serverId
         self.conversationId = conversationId
         self.header = header
         status = header.status

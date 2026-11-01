@@ -9,6 +9,7 @@ final class NewChatViewModel: ObservableObject {
     }
 
     private let model: AppModel
+    private(set) var serverId: String
     @Published private(set) var load = Load.loading
     @Published private(set) var projects: [ProjectOption] = []
     @Published private(set) var agents: [AgentOption] = []
@@ -24,6 +25,7 @@ final class NewChatViewModel: ObservableObject {
 
     init(model: AppModel) {
         self.model = model
+        serverId = model.firstServerId
     }
 
     var project: ProjectOption? {
@@ -48,8 +50,10 @@ final class NewChatViewModel: ObservableObject {
 
     func start() async {
         do {
-            projects = try await model.client.projects()
-            agents = model.client.agents()
+            let client = try model.client(for: serverId)
+
+            projects = try await client.projects()
+            agents = client.agents()
             agent = agents.first { $0.isDefault }?.agent
             projectId = projects.first?.id
             load = agents.isEmpty ? .failed("The server has not said which agents it offers yet.") : .ready
@@ -67,7 +71,7 @@ final class NewChatViewModel: ObservableObject {
     }
 
     func folders() -> NewChatFolderModel {
-        NewChatFolderModel(client: model.client)
+        NewChatFolderModel(model: model, serverId: serverId)
     }
 
     func added(_ project: ProjectOption) {
@@ -86,7 +90,7 @@ final class NewChatViewModel: ObservableObject {
 
         do {
             let id = try await BackgroundWork.run("new-chat") {
-                try await self.model.client.createChat(projectId: self.projectId, agent: agent, text: self.text, attachmentIds: [])
+                try await self.model.client(for: self.serverId).createChat(projectId: self.projectId, agent: agent, text: self.text, attachmentIds: [])
             }
 
             Haptics.send()

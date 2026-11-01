@@ -59,13 +59,13 @@ enum BackgroundRefresh {
         task.expirationHandler = { work.cancel() }
     }
 
-    /* own client: no stream, no cache paint */
+    /* own fleet: no stream, no cache paint */
     private static func check() async -> Outcome {
         do {
-            let client = try ClientFactory.make(.current, listener: CoreListener())
-            let alerts = try await client.backgroundCheck()
+            let fleet = try ClientFactory.make(.current, listener: CoreListener())
+            let alerts = try await fleet.backgroundCheck()
 
-            await tell(alerts, through: client)
+            await tell(alerts, through: fleet)
 
             return .done
         } catch {
@@ -82,15 +82,13 @@ enum BackgroundRefresh {
     }
 
     /* told only once iOS took the notice */
-    static func tell(_ alerts: [AttentionAlert], through client: MarkhorClient) async {
+    static func tell(_ alerts: [AttentionAlert], through fleet: MarkhorFleet) async {
         let accepted = await AttentionNotices.post(alerts)
 
-        guard let pairing = accepted.first?.pairingId else {
-            return
-        }
-
-        if !client.confirmTold(pairingId: pairing, keys: accepted.map(\.key)) {
-            AttentionNotices.remove(accepted)
+        for (pairing, group) in Dictionary(grouping: accepted, by: \.pairingId) {
+            if !fleet.confirmTold(pairingId: pairing, keys: group.map(\.key)) {
+                AttentionNotices.remove(group)
+            }
         }
     }
 }

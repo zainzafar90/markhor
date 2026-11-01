@@ -106,7 +106,7 @@ final class RootViewController: UISplitViewController {
         Task { await ScreenFixtures.run(model.options.screen, root: self) }
 
         if model.options.lab {
-            openChat(id: "lab-600")
+            openChat(serverId: model.firstServerId, id: "lab-600")
         }
     }
 
@@ -116,7 +116,7 @@ final class RootViewController: UISplitViewController {
             usage: { [weak self] in self?.showUsage() },
             settings: { [weak self] in self?.showSettings() },
             newChat: { [weak self] in self?.showNewChat() },
-            chat: { [weak self] in self?.openChat(id: $0) },
+            chat: { [weak self] in self?.openChat(serverId: $0.serverId, id: $0.id) },
             catchUp: { [weak self] in self?.startCatchUp() }
         )
     }
