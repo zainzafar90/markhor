@@ -10,6 +10,8 @@ pub mod ffi_client_chat;
 pub mod ffi_client_newchat;
 #[path = "ffi-error.rs"]
 pub mod ffi_error;
+#[path = "ffi-fleet.rs"]
+pub mod ffi_fleet;
 #[path = "ffi-listener.rs"]
 pub mod ffi_listener;
 #[path = "ffi-records.rs"]

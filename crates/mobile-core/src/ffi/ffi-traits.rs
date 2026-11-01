@@ -30,6 +30,11 @@ pub trait CredentialVault: Send + Sync {
 }
 
 #[uniffi::export(with_foreign)]
+pub trait VaultFactory: Send + Sync {
+    fn vault(&self, slot: String) -> std::sync::Arc<dyn CredentialVault>;
+}
+
+#[uniffi::export(with_foreign)]
 pub trait ChatListener: Send + Sync {
     fn on_chat_change(&self, changes: crate::ffi::ffi_records_chat::ChatChangeSet);
 }

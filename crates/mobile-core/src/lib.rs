@@ -9,6 +9,8 @@ mod chat;
 mod demo;
 #[path = "ffi/ffi-module.rs"]
 mod ffi;
+#[path = "fleet/fleet-module.rs"]
+mod fleet;
 #[path = "inbox/inbox-module.rs"]
 mod inbox;
 #[path = "newchat/newchat-module.rs"]
@@ -30,13 +32,16 @@ pub use chat::chat_handle::ChatHandle;
 pub use chat::chat_notifier::ChatSubscription;
 pub use ffi::ffi_client::MarkhorClient;
 pub use ffi::ffi_error::CoreError;
-pub use ffi::ffi_records::{AgentKind, ChangeScope, ClientConfig, ConnectionState};
+pub use ffi::ffi_fleet::MarkhorFleet;
+pub use ffi::ffi_records::{AgentKind, ChangeScope, ClientConfig, ConnectionState, ServerSummary};
 pub use ffi::ffi_records_chat::*;
 pub use ffi::ffi_records_composer::*;
 pub use ffi::ffi_records_inbox::CardStatus;
 pub use ffi::ffi_records_newchat::*;
 pub use ffi::ffi_records_settings::*;
-pub use ffi::ffi_traits::{ChatListener, ClientListener, CredentialVault, VaultError};
+pub use ffi::ffi_traits::{
+    ChatListener, ClientListener, CredentialVault, VaultError, VaultFactory,
+};
 pub use rich::rich_model::*;
 
 #[uniffi::export]

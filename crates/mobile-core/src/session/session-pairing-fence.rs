@@ -39,6 +39,14 @@ impl Session {
         }
     }
 
+    pub(crate) fn saved_pairing(&self) -> Option<Pairing> {
+        match self.held() {
+            Some(Held::Saved(saved)) => Some(saved),
+            Some(_) => None,
+            None => self.lock().pairing.clone(),
+        }
+    }
+
     /* call inside the pairing lock */
     pub(crate) fn pairing_is_current(&self, id: &str) -> bool {
         self.saved_pairing_id().is_some_and(|saved| saved == id)

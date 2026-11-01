@@ -40,6 +40,14 @@ pub struct PairPreview {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServerSummary {
+    pub id: String,
+    pub name: String,
+    pub host: String,
+    pub connection: ConnectionState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ClientConfig {
     pub user_agent: String,
     pub cache_dir: String,
