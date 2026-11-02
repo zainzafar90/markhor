@@ -102,7 +102,7 @@ impl ChatHandle {
         .await
     }
 
-    /* the new agent takes over on the next message */
+    /* the new agent runs the next message */
     pub async fn switch_agent(
         &self,
         agent: AgentKind,

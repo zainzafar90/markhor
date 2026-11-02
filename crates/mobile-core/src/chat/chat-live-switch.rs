@@ -17,7 +17,7 @@ use crate::newchat::newchat_options::harness_of;
 use crate::wire::wire_api_chat as api;
 
 impl ChatCtx {
-    /* the server refuses a list it no longer matches */
+    /* the server refuses a stale ordinal */
     fn newest_user_ordinal(&self) -> u64 {
         self.lock()
             .live
