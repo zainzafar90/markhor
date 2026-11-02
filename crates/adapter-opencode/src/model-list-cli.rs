@@ -80,14 +80,28 @@ async fn run_with_retry(binary: &Path, cwd: &Path, limit: Duration) -> Result<St
 
 /* one provider/model per line; else not a model */
 pub fn parse_cli_models(text: &str) -> Vec<ModelInfo> {
-    text.lines()
+    let ids: Vec<&str> = text
+        .lines()
         .map(str::trim)
         .filter(|line| !line.contains(char::is_whitespace) && model_ref(line).is_some())
-        .map(|id| ModelInfo {
-            id: id.to_owned(),
-            label: id.to_owned(),
-            is_default: false,
-            efforts: None,
+        .collect();
+    let name = |id: &str| id.split_once('/').map_or(id, |(_, model)| model).to_owned();
+
+    ids.iter()
+        .map(|id| {
+            let shared = ids.iter().filter(|other| name(other) == name(id)).count() > 1;
+            let provider = id.split_once('/').map_or("", |(provider, _)| provider);
+
+            ModelInfo {
+                id: (*id).to_owned(),
+                label: if shared {
+                    format!("{} ({provider})", name(id))
+                } else {
+                    name(id)
+                },
+                is_default: false,
+                efforts: None,
+            }
         })
         .collect()
 }
@@ -108,6 +122,24 @@ mod tests {
         let ids: Vec<_> = parse_cli_models(text).into_iter().map(|m| m.id).collect();
 
         assert_eq!(ids, ["opencode-go/beam-free", "openai/gpt-5.6"]);
+    }
+
+    #[test]
+    fn labels_drop_the_provider_unless_two_share_a_model() {
+        let text = "opencode-go/beam-free\nagentrouter/glm-5.3\nopencode-go/glm-5.3\n";
+        let labels: Vec<_> = parse_cli_models(text)
+            .into_iter()
+            .map(|m| m.label)
+            .collect();
+
+        assert_eq!(
+            labels,
+            [
+                "beam-free",
+                "glm-5.3 (agentrouter)",
+                "glm-5.3 (opencode-go)"
+            ]
+        );
     }
 
     #[test]

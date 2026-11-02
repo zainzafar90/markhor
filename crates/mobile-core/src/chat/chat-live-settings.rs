@@ -80,7 +80,24 @@ pub(crate) fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
         .map(option)
         .collect();
 
-    if let Some(alias) = alias.filter(|_| !models.iter().any(|model| model.is_default)) {
+    let alias = alias.filter(|_| !models.iter().any(|model| model.is_default));
+    let named = alias.and_then(|alias| {
+        let label = default_label(alias);
+
+        models
+            .iter_mut()
+            .find(|model| model.label == label)
+            .map(|model| (alias, model))
+    });
+
+    if let Some((alias, model)) = named {
+        model.is_default = true;
+
+        if model.efforts.is_empty() {
+            model.efforts = option(alias).efforts;
+            model.default_effort = option(alias).default_effort;
+        }
+    } else if let Some(alias) = alias {
         models.insert(
             0,
             ModelOption {

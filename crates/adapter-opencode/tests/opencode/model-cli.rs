@@ -67,14 +67,8 @@ async fn an_idle_server_lists_models_from_the_cli_in_the_server_shape() {
     assert_eq!(
         ids,
         [
-            (
-                "opencode-go/claude-haiku-5-5",
-                "opencode-go/claude-haiku-5-5"
-            ),
-            (
-                "openrouter/anthropic/claude-5",
-                "openrouter/anthropic/claude-5"
-            ),
+            ("opencode-go/claude-haiku-5-5", "claude-haiku-5-5"),
+            ("openrouter/anthropic/claude-5", "anthropic/claude-5"),
         ]
     );
     assert!(

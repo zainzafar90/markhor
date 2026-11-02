@@ -84,3 +84,18 @@ fn a_plain_default_stays_agent_default() {
 
     assert_eq!(shown.models[0].label, "Agent default");
 }
+
+#[test]
+fn a_default_that_names_a_listed_model_shows_it_once() {
+    let shown = shown(AgentKind::Claude, &claude_reply("Default (Opus 5.5)"));
+    let opus: Vec<_> = shown
+        .models
+        .iter()
+        .filter(|model| model.label == "Opus 5.5")
+        .collect();
+
+    assert_eq!(opus.len(), 1);
+    assert_eq!(opus[0].id, "opus");
+    assert!(opus[0].is_default);
+    assert_eq!(opus[0].efforts, vec!["low", "high"]);
+}
