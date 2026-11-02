@@ -73,6 +73,7 @@ pub fn clear(dir: &str) -> Result<(), CoreError> {
         crate::cache::cache_away::FILE,
         crate::cache::cache_away_window::FILE,
         crate::cache::cache_models::FILE,
+        crate::cache::cache_models::FETCHED,
     ] {
         crate::cache::cache_file::remove(dir, file)?;
     }

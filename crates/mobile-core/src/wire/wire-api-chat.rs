@@ -45,6 +45,11 @@ pub async fn blob_text(transport: &Transport, blob: &BlobId) -> ApiResult<String
     decode_reply::<ErrorReply>(&reply).and_then(|_| Err(Failure::unknown("blob read failed")))
 }
 
+/* every agent this server runs */
+pub async fn all_models(transport: &Transport) -> ApiResult<ModelsReply> {
+    call(transport, Request::get("/v1/models".to_owned())).await
+}
+
 pub async fn models(transport: &Transport, harness: Harness) -> ApiResult<ModelsReply> {
     let query = query_string(&[("harness", Some(harness.as_str().to_owned()))]);
 

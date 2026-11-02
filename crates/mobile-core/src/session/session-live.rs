@@ -104,6 +104,7 @@ impl Session {
 
         self.lock().invalidate_link();
         self.refresh_all().await?;
+        self.fetch_models_early(transport.epoch);
 
         Ok(Cursor {
             journal,

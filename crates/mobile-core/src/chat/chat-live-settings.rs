@@ -52,6 +52,15 @@ fn option(model: &markhor_contract::model_list::ModelInfo) -> ModelOption {
     }
 }
 
+/* "Default (Sonnet 5.5)" names the real model */
+fn default_label(alias: &markhor_contract::model_list::ModelInfo) -> &str {
+    alias
+        .label
+        .strip_prefix("Default (")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .unwrap_or("Agent default")
+}
+
 /* alias hidden; its real model is marked default */
 pub(crate) fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
     let found = reply
@@ -62,24 +71,22 @@ pub(crate) fn view(agent: AgentKind, reply: &ModelsReply) -> ModelsView {
         .and_then(|each| each.models.as_ref())
         .cloned()
         .unwrap_or_default();
-    let alias_was_default = listed
+    let alias = listed
         .iter()
-        .any(|model| is_alias(model) && model.is_default);
+        .find(|model| is_alias(model) && model.is_default);
     let mut models: Vec<ModelOption> = listed
         .iter()
         .filter(|model| !is_alias(model))
         .map(option)
         .collect();
 
-    if alias_was_default && !models.iter().any(|model| model.is_default) {
+    if let Some(alias) = alias.filter(|_| !models.iter().any(|model| model.is_default)) {
         models.insert(
             0,
             ModelOption {
                 id: "default".to_owned(),
-                label: "Agent default".to_owned(),
-                is_default: true,
-                efforts: Vec::new(),
-                default_effort: None,
+                label: default_label(alias).to_owned(),
+                ..option(alias)
             },
         );
     }

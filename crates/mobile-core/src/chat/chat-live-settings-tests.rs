@@ -54,3 +54,33 @@ fn an_unresolved_alias_stays_as_one_agent_default_row() {
     assert!(shown.models[0].is_default);
     assert_eq!(shown.models.len(), 2);
 }
+
+fn claude_reply(label: &str) -> ModelsReply {
+    serde_json::from_value(serde_json::json!({
+        "environment_id": "01920000-0000-7000-8000-00000000e001",
+        "agents": [{
+            "harness": "claude", "source": "agent", "fetched_at": null, "problem": null,
+            "models": [
+                { "id": "default", "label": label, "is_default": true, "efforts": ["low", "high"] },
+                { "id": "opus", "label": "Opus 5.5", "is_default": false, "efforts": null }
+            ]
+        }]
+    }))
+    .unwrap()
+}
+
+#[test]
+fn a_named_default_shows_its_model() {
+    let shown = shown(AgentKind::Claude, &claude_reply("Default (Sonnet 5.5)"));
+
+    assert_eq!(shown.models[0].id, "default");
+    assert_eq!(shown.models[0].label, "Sonnet 5.5");
+    assert_eq!(shown.models[0].efforts, vec!["low", "high"]);
+}
+
+#[test]
+fn a_plain_default_stays_agent_default() {
+    let shown = shown(AgentKind::Claude, &claude_reply("Default"));
+
+    assert_eq!(shown.models[0].label, "Agent default");
+}

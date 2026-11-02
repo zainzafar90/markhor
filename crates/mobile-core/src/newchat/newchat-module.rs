@@ -9,6 +9,8 @@ pub mod newchat_create;
 mod newchat_created;
 #[path = "newchat-demo.rs"]
 pub mod newchat_demo;
+#[path = "newchat-early-models.rs"]
+mod newchat_early_models;
 #[path = "newchat-folders.rs"]
 pub mod newchat_folders;
 #[cfg(test)]
