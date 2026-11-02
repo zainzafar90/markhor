@@ -160,12 +160,24 @@ pub async fn start_with(
     dir: &std::path::Path,
     adapter: Arc<FakeAdapter>,
 ) -> (markhor_server::RunningServer, Owner) {
-    let barriers = adapter.barriers();
+    start_agents(dir, vec![(Harness::Fake, adapter)]).await
+}
+
+/* the first agent is the server's default */
+pub async fn start_agents(
+    dir: &std::path::Path,
+    agents: Vec<(Harness, Arc<FakeAdapter>)>,
+) -> (markhor_server::RunningServer, Owner) {
+    let barriers = agents[0].1.barriers();
     let home = dir.join("home");
 
     std::fs::create_dir_all(&home).unwrap();
 
-    let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
+    let agents = agents
+        .into_iter()
+        .map(|(harness, adapter)| (harness, adapter as Arc<dyn Adapter>))
+        .collect();
+    let adapters = Adapters::new(agents).unwrap();
     let server = start_server(ServerConfig {
         bind: "127.0.0.1:0".parse().unwrap(),
         data_dir: dir.to_path_buf(),

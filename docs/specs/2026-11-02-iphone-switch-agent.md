@@ -1,6 +1,6 @@
 # iPhone: switch a chat to another agent
 
-Status: draft for Zain, 2026-11-02. Adds the web's agent switch to Chat settings on the iPhone, loads models early, and has the server name real models.
+Status: built 2026-11-02, server part not deployed. Adds the web's agent switch to Chat settings on the iPhone, loads models early, and has the server name real models.
 
 ## Why
 
@@ -48,7 +48,7 @@ Read 2026-11-02. T3 at `65731f986b`, Zeron at `4443e6b`.
 
 **A7. Mode changes.** When the server lowers a permission or drops Plan, the reply's `mode_note` shows once as the app's notice.
 
-**A8. Default label.** The "Default" badge goes. The row reads the real model, with the agent's mark beside the agent name as today. The model on a Mac account today is Sonnet 5.5, read from Claude, so the label follows the account and may not be Opus.
+**A8. Default label.** The "Default" badge goes from "Agent default" and stays on a real name, which still needs to show it is the default. The row reads the real model, with the agent's mark beside the agent name as today. The model on a Mac account today is Sonnet 5.5, read from Claude, so the label follows the account and may not be Opus.
 
 **A9. Early models.** Once a server connects in the foreground, the phone fetches all its agents' models in the background with one `GET /v1/models`, and saves them. It skips this if that server's list is under 10 minutes old. A failure is logged and shows nothing. Menus still refresh when opened.
 
