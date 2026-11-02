@@ -61,10 +61,21 @@ function maskRun(run: string): string {
     .join("/");
 }
 
+/* a regex here rescans every dot run */
+function withoutTrailingDots(text: string): string {
+  let end = text.length;
+
+  while (end > 0 && text[end - 1] === ".") {
+    end -= 1;
+  }
+
+  return text.slice(0, end);
+}
+
 /* long random-looking runs: mixed case, digits, noisy */
 export function withoutSecretRuns(text: string): string {
   return text.replace(RUN, (match: string) => {
-    const run = match.replace(/\.+$/, "");
+    const run = withoutTrailingDots(match);
 
     return `${maskRun(run)}${match.slice(run.length)}`;
   });

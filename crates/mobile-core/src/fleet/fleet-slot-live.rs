@@ -61,23 +61,20 @@ pub(crate) fn keep_on_disk(dir: &str, record: &SlotRecord) {
 impl Fleet {
     /* foreground only; a background fleet never deletes */
     pub fn prune_empty_slots(&self) {
-        for slot in self.all() {
-            let session = &slot.client.session;
-            let empty = matches!(session.saved_state(), SavedPairing::Missing);
-
-            if slot.id == PRIMARY || !empty || session.wipe_owed() {
-                continue;
-            }
-
-            self.discard(&slot);
+        for slot in self.all().iter().filter(|slot| slot.id != PRIMARY) {
+            self.discard(slot);
         }
     }
 
     /* vault first; a failure retries next launch */
     pub(crate) fn discard(&self, slot: &Slot) {
-        let vault = slot.client.session.vault.as_ref();
+        let session = &slot.client.session;
 
-        if let Err(error) = vault.map_or(Ok(()), |each| each.clear()) {
+        if !matches!(session.saved_state(), SavedPairing::Missing) || session.wipe_owed() {
+            return;
+        }
+
+        if let Err(error) = session.vault.as_ref().map_or(Ok(()), |each| each.clear()) {
             tracing::warn!(?error, "could not clear an empty server's vault entry");
 
             return;

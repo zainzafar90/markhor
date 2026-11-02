@@ -48,9 +48,9 @@ suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
     }
 
     return try {
-        val before = pairingsOf(fleet) ?: return ListenableWorker.Result.retry()
+        val before = pairingsOf(fleet)
 
-        if (before.isEmpty()) {
+        if (before?.isEmpty() == true) {
             clearAttention(context)
             cancelAttentionChecks(context)
             return ListenableWorker.Result.failure()
@@ -58,7 +58,13 @@ suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
 
         val outcome = workOutcome(checkServers(context, fleet))
 
-        pairingsOf(fleet)?.let { dropLostNotices(context, before, it) }
+        val after = pairingsOf(fleet)
+
+        if (before == null || after == null) {
+            return ListenableWorker.Result.retry()
+        }
+
+        dropLostNotices(context, before, after)
         outcome.toResult()
     } finally {
         fleet.close()

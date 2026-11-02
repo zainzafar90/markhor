@@ -11,6 +11,7 @@ const LINES: ReadonlyArray<[string, string]> = [
   ["repeated a=b", "a=b ".repeat(SIZE / 4)],
   ["dotted words", "a.".repeat(SIZE / 2)],
   ["only dots", ".".repeat(SIZE)],
+  ["dots between letters", `a${".".repeat(SIZE)}a`],
   ["mixed case run", "Ab1".repeat(SIZE / 3)],
   ["repeated jwt head", "eyJ".repeat(SIZE / 3)],
   ["repeated flags", "--a ".repeat(SIZE / 4)],

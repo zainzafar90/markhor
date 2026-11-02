@@ -6,7 +6,7 @@ use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_newchat::NewChatChoices;
 use crate::newchat::newchat_choices::{branch_list, clean_base, clean_model};
 use crate::newchat::newchat_create::NewChat;
-use crate::newchat::newchat_kit::{accepted, created, rig, settle};
+use crate::newchat::newchat_kit::{accepted, created, down, rig, settle};
 use crate::wire::wire_request::Reply;
 use crate::wire::wire_stub::{gone, ok};
 
@@ -237,7 +237,7 @@ async fn no_chosen_model_changes_no_settings() {
 async fn a_failed_model_change_still_starts_the_chat() {
     let rig = rig(|request, _| {
         if request.path.ends_with("/settings") {
-            return refused(409, "invalid");
+            return down();
         }
 
         match request.path.ends_with("/commands") {
@@ -254,6 +254,7 @@ async fn a_failed_model_change_still_starts_the_chat() {
 
     assert!(chat.is_ok());
     assert_eq!(rig.commands().len(), 1);
+    assert_eq!(rig.bodies("/settings").len(), 1);
 }
 
 #[tokio::test(start_paused = true)]

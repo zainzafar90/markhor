@@ -75,3 +75,13 @@ test("an escaped quote inside a quoted credential does not end it", () => {
   hides('{"password":"ab\\"cd","user":"zain"}', "cd", '{"password":"[hidden]","user":"zain"}');
   hides('password="abc\\"def', "def");
 });
+
+test("a credential list or object is hidden whole", () => {
+  hides('{"out":"{\\"passwords\\":[\\"hunter2\\"]}"}', "hunter2");
+  hides('{"passwords":["hunter2","other"]}', "hunter2");
+  hides('{"credentials":{"user":"hunter2"}}', "hunter2");
+});
+
+test("an escaped space stays inside a flag's value", () => {
+  hides("--password alpha\\ bravo tail", "bravo", "--password [hidden] tail");
+});

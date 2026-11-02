@@ -68,6 +68,10 @@ impl Session {
         }
     }
 
+    pub(crate) fn is_unreadable(&self) -> bool {
+        matches!(self.saved_state(), SavedPairing::Unreadable)
+    }
+
     /* call inside the pairing lock */
     pub(crate) fn pairing_is_current(&self, id: &str) -> bool {
         self.saved_pairing_id().is_some_and(|saved| saved == id)

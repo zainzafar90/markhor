@@ -31,6 +31,11 @@ const KEYED = new RegExp(
   "gi",
 );
 
+const LISTED = new RegExp(
+  String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)[\[{][^\]}\r\n]*[\]}]?`,
+  "gi",
+);
+
 const PREFIXED = [
   /sk-(?:ant-)?[A-Za-z0-9_-]{16,}/g,
   /(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}/g,
@@ -104,11 +109,15 @@ function maskKeyed(
   return `${key}${separator}${quote}${HIDDEN}`;
 }
 
+function maskListed(match: string, key: string, separator: string): string {
+  return isCredential(key) ? `${key}${separator}${HIDDEN}` : match;
+}
+
 /* --flag value, space separated; --flag=value is KEYED's */
 const FLAG_HEAD = /(?<![\w-])(--[\w-]+)[ \t]+/g;
 
 const FLAG_VALUE =
-  /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|"[^\r\n]*|'[^\r\n]*|[^\s"'-][^\s"']*/y;
+  /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|"[^\r\n]*|'[^\r\n]*|(?:\\\s|[^\s"'-])(?:\\\s|[^\s"'])*/y;
 
 /* other flags stay scanned for secrets */
 function maskFlags(text: string): string {
@@ -148,6 +157,7 @@ export function withoutSecrets(raw: string): string {
     (text: string) => text.replace(RAW_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
     (text: string) => (text.includes("\\") ? text.replace(ESCAPED, maskEscaped) : text),
+    (text: string) => text.replace(LISTED, maskListed),
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
     maskFlags,

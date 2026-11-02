@@ -50,6 +50,7 @@ enum NewChatSelfTest {
         let detached = BranchList(current: nil, startsFrom: nil, branches: [main])
 
         return !NewChatChoiceRules.offersModels([fast])
+            && NewChatChoiceRules.offersModels([deep])
             && NewChatChoiceRules.offersModels([fast, deep])
             && NewChatChoiceRules.isPicked(fast, picked: nil)
             && !NewChatChoiceRules.isPicked(deep, picked: nil)

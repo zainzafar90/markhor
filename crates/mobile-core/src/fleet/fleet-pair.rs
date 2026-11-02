@@ -54,10 +54,12 @@ pub fn choose_slot(
 }
 
 impl Fleet {
+    /* an unreadable server keeps its unsent data */
     fn live_slots(&self) -> Vec<Arc<Slot>> {
         self.all()
             .into_iter()
             .filter(|slot| !slot.retired.load(Ordering::SeqCst))
+            .filter(|slot| slot.id == PRIMARY || !slot.client.session.is_unreadable())
             .collect()
     }
 

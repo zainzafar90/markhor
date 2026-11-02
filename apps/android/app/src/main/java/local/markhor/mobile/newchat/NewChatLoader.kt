@@ -37,7 +37,7 @@ suspend fun loadNewChat(model: MarkhorModel, state: NewChatState, resumed: Start
 suspend fun awaitAgents(model: MarkhorModel, state: NewChatState) {
     while (state.agents.isEmpty()) {
         delay(AGENT_RETRY_MS)
-        state.offerAgents(model.agents(state.server).getOrElse { return })
+        model.agents(state.server).onSuccess { state.offerAgents(it) }
     }
 }
 
