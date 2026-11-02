@@ -82,6 +82,12 @@ struct NewChatComposer: View {
             }
             .foregroundStyle(Color.r4(\.text))
             .frame(minHeight: 44)
+        } else if viewModel.ready {
+            Text("Waiting for agents…")
+                .font(.r4(14))
+                .foregroundStyle(Color.r4(\.muted))
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("new-chat-waiting")
         }
     }
 

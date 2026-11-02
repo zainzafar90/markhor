@@ -22,3 +22,14 @@ enum NewChatChoiceRules {
         list?.branches.contains { $0.name != list?.startsFrom } == true
     }
 }
+
+extension ServerProjects {
+    func adding(_ project: ProjectOption) -> ServerProjects {
+        var next = self
+
+        next.projects.removeAll { $0.id == project.id }
+        next.projects.insert(project, at: 0)
+
+        return next
+    }
+}

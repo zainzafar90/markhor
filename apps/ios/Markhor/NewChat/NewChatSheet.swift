@@ -39,6 +39,9 @@ struct NewChatSheet: View {
         } message: {
             Text(viewModel.baseNote ?? "")
         }
+        .task(id: viewModel.serverId) {
+            await viewModel.awaitAgents()
+        }
         .task {
             focused = true
             await viewModel.start()

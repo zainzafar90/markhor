@@ -76,7 +76,7 @@ final class NewChatViewModel: ObservableObject {
 
             try select(server: first.serverId)
             projectId = first.projects.first?.id
-            load = agents.isEmpty ? .failed("The server has not said which agents it offers yet.") : .ready
+            load = .ready
             followProjectDefault()
             followChoices()
             await runFixture()
@@ -95,6 +95,25 @@ final class NewChatViewModel: ObservableObject {
         ticket = next
         agents = client.agents()
         agent = agents.first { $0.isDefault }?.agent
+    }
+
+    /* agents arrive with the server's first sync */
+    func awaitAgents() async {
+        while agents.isEmpty, !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            offerAgents()
+        }
+    }
+
+    private func offerAgents() {
+        guard let found = try? model.client(for: serverId, ticket: ticket).agents(), !found.isEmpty else {
+            return
+        }
+
+        agents = found
+        agent = found.first { $0.isDefault }?.agent
+        followProjectDefault()
+        followChoices()
     }
 
     func choose(server id: String, project: String?) {
@@ -183,16 +202,5 @@ final class NewChatViewModel: ObservableObject {
         }
 
         agent = wanted
-    }
-}
-
-private extension ServerProjects {
-    func adding(_ project: ProjectOption) -> ServerProjects {
-        var next = self
-
-        next.projects.removeAll { $0.id == project.id }
-        next.projects.insert(project, at: 0)
-
-        return next
     }
 }
