@@ -6,6 +6,7 @@ use std::time::Duration;
 use crate::server::timed::stdout_within;
 use crate::shell::settings::home;
 
+const LABEL: &str = "local.markhor";
 const PLIST: &str = "Library/LaunchAgents/local.markhor.plist";
 const PLUTIL_LIMIT: Duration = Duration::from_secs(2);
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
@@ -47,6 +48,17 @@ pub fn launchd_origin() -> Option<String> {
             None
         }
     }
+}
+
+/* starts a stopped agent; running one untouched */
+pub fn kickstart() -> Result<(), String> {
+    let target = format!("gui/{}/{LABEL}", unsafe { libc::getuid() });
+
+    stdout_within(
+        Command::new("/bin/launchctl").args(["kickstart", &target]),
+        PLUTIL_LIMIT,
+    )
+    .map(|_| ())
 }
 
 pub fn bind_origin(args: &[String]) -> Option<String> {

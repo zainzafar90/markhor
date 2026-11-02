@@ -25,8 +25,8 @@ render_plist() {
   echo '  </dict>'
 
   echo '  <key>RunAtLoad</key><true/>'
-  # restart on failure, e.g. Tailscale not up yet
-  echo '  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>'
+  # restart after any exit; bootout still stops it
+  echo '  <key>KeepAlive</key><true/>'
   echo '  <key>ThrottleInterval</key><integer>5</integer>'
   # stdout carries the token; never log it
   echo '  <key>StandardOutPath</key><string>/dev/null</string>'

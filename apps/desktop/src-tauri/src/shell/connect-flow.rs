@@ -1,9 +1,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
-use crate::server::choice::{Candidate, candidates, choose, pair_candidate};
-use crate::server::launchd::{launchd_origin, launchd_plist};
+use crate::server::choice::{Candidate, Tried, candidates, choose, pair_candidate};
+use crate::server::launchd::{kickstart, launchd_origin, launchd_plist};
 use crate::server::origin::has_pair_token;
 use crate::shell::attach::attach_or_fail;
 use crate::shell::settings::{self, DesktopSettings};
@@ -11,6 +12,10 @@ use crate::shell::state::{Phase, Shell};
 use crate::tray::menu::refresh_tray;
 use crate::tray::state::Link;
 use crate::window::main::show_local;
+use crate::window::nav::main_windows;
+
+const AGENT_WAKE_TRIES: u32 = 5;
+const AGENT_WAKE_STEP: Duration = Duration::from_secs(1);
 
 pub fn set_phase(app: &AppHandle, phase: Phase, link: Link) {
     {
@@ -61,9 +66,40 @@ async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {
         .ok()
 }
 
-/* B2: try saved servers; start nothing by itself */
+/* a cleanly stopped agent stays down otherwise */
+async fn wake_agent(
+    client: &reqwest::Client,
+    list: Vec<Candidate>,
+    tried: Vec<Tried>,
+) -> Result<Candidate, Vec<Tried>> {
+    if let Err(error) = kickstart() {
+        log::warn!("cannot start the launchd agent: {error}");
+        return Err(tried);
+    }
+
+    let mut last = tried;
+
+    for _ in 0..AGENT_WAKE_TRIES {
+        tokio::time::sleep(AGENT_WAKE_STEP).await;
+
+        match choose(client, list.clone()).await {
+            Ok(candidate) => return Ok(candidate),
+            Err(tried) => last = tried,
+        }
+    }
+
+    Err(last)
+}
+
+/* B2: saved servers; starts only the installed agent */
 pub async fn connect(app: AppHandle) {
     set_phase(&app, Phase::Searching, Link::Searching);
+
+    if main_windows(&app).is_empty()
+        && let Err(error) = show_local(&app)
+    {
+        log::error!("{error}");
+    }
 
     let loaded = match load_settings(&app) {
         Ok(loaded) => loaded,
@@ -77,10 +113,15 @@ pub async fn connect(app: AppHandle) {
     let list = candidates(loaded.last_server.as_deref(), launchd, &loaded.servers);
     let client = app.state::<Shell>().client.clone();
 
-    match choose(&client, list).await {
+    let launchd_installed = loaded.use_launchd_agent && launchd_plist().is_some();
+    let found = match choose(&client, list.clone()).await {
+        Err(tried) if launchd_installed => wake_agent(&client, list, tried).await,
+        found => found,
+    };
+
+    match found {
         Ok(candidate) => attach_or_fail(&app, candidate, None),
         Err(tried) => {
-            let launchd_installed = loaded.use_launchd_agent && launchd_plist().is_some();
             let phase = Phase::NoServer {
                 tried,
                 can_start: loaded.local_server.allowed && !launchd_installed,

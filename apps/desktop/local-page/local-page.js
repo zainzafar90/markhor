@@ -30,7 +30,7 @@ function renderTried(tried) {
 
 function noServerDetail(state) {
   if (state.launchd_installed) {
-    return "The Markhor launchd agent (local.markhor) is installed but not answering. launchd restarts it on its own; see ~/Library/Logs/markhor/markhor.log.";
+    return "The Markhor launchd agent (local.markhor) did not answer after a restart. See ~/Library/Logs/markhor/markhor.log.";
   }
 
   if (state.can_start) {
@@ -45,6 +45,7 @@ function render(state) {
   const detail = byId("detail");
   const startRow = byId("start-row");
 
+  document.body.dataset.phase = state.phase;
   byId("tried").hidden = true;
   startRow.hidden = true;
   byId("retry").textContent = state.phase === "add_server" ? "Back" : "Retry";

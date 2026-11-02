@@ -12,15 +12,17 @@
         --muted: #6b6b66;
         --line: #deded9;
         --accent: #2f5bd3;
+        --mark: #0f1f1c;
         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #161615;
+          --bg: #171717;
           --fg: #ececea;
           --muted: #9a9a94;
           --line: #2e2e2b;
           --accent: #7b9cff;
+          --mark: #5ce0c0;
         }
       }
       body {
@@ -94,14 +96,50 @@
         inset: 0 0 auto;
         height: 44px;
       }
+      .mark {
+        display: none;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 20px;
+        background: var(--mark);
+        -webkit-mask: url(markhor-mark.svg) center / contain no-repeat;
+        mask: url(markhor-mark.svg) center / contain no-repeat;
+        animation: breathe 1.8s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mark {
+          animation: none;
+        }
+      }
+      body[data-phase="searching"] .mark,
+      body[data-phase="starting"] .mark {
+        display: block;
+      }
+      body[data-phase="searching"] main > :not(#title, .mark),
+      body[data-phase="starting"] main > :not(#title, .mark) {
+        display: none;
+      }
+      body[data-phase="searching"] #title,
+      body[data-phase="starting"] #title {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+        text-align: center;
+      }
       [hidden] {
         display: none !important;
       }
     </style>
   </head>
-  <body>
+  <body data-phase="searching">
     <div class="drag" data-tauri-drag-region></div>
     <main aria-live="polite">
+      <div class="mark" aria-hidden="true"></div>
       <h1 id="title">Looking for your Markhor server…</h1>
       <p id="detail"></p>
       <ul id="tried" hidden></ul>

@@ -119,9 +119,47 @@
         paint(document.documentElement, FRESH);
       }
     </script>
+    <style id="boot-style">
+      html {
+        background: var(--bg, Canvas);
+      }
+      .boot-mark {
+        position: fixed;
+        inset: 0;
+        width: 56px;
+        height: 56px;
+        margin: auto;
+        background: var(--accent-tint, #5ce0c0);
+        -webkit-mask: url(/markhor-mark.svg) center / contain no-repeat;
+        mask: url(/markhor-mark.svg) center / contain no-repeat;
+        opacity: 0;
+        animation:
+          boot-in 0.2s 0.3s forwards,
+          boot-breathe 1.8s 0.5s ease-in-out infinite;
+      }
+      @keyframes boot-in {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-mark {
+          animation: boot-in 0.2s 0.3s forwards;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot-mark" aria-hidden="true"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
