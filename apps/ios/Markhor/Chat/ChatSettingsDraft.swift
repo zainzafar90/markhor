@@ -1,5 +1,11 @@
 import SwiftUI
 
+enum ChatSettingsAction: Equatable {
+    case none
+    case change(SettingsChange)
+    case switchAgent(AgentKind, model: String?)
+}
+
 /* edits stay local until Done */
 @MainActor
 final class ChatSettingsDraft: ObservableObject {
@@ -12,14 +18,73 @@ final class ChatSettingsDraft: ObservableObject {
     @Published var query = ""
     @Published var saving = false
     @Published var problem: String?
+    @Published private(set) var pickedAgent: AgentKind
+    @Published var pending: PendingSwitchView?
+    let agents: [AgentKind]
+    let blockReason: String?
+    private var known: [AgentKind: ModelsView] = [:]
 
-    init(settings: ChatSettingsView, models: ModelsView?) {
+    static let waitForTurn = "Wait for the turn to end, or Stop it"
+
+    static func reason(offline: Bool, busy: Bool) -> String? {
+        if offline {
+            return "This server is offline."
+        }
+
+        return busy ? waitForTurn : nil
+    }
+
+    init(settings: ChatSettingsView, models: ModelsView?, agents: [AgentKind], blockReason: String?) {
         initial = settings
         self.models = models
+        self.agents = agents
+        self.blockReason = blockReason
+        pickedAgent = settings.agent
         model = settings.model
         effort = settings.effort
         permission = settings.permission
         plan = settings.plan
+    }
+
+    var showsAgents: Bool {
+        agents.count > 1 && initial.agent != .acp
+    }
+
+    var isSwitching: Bool {
+        pickedAgent != initial.agent
+    }
+
+    func isUndo(_ agent: AgentKind) -> Bool {
+        pending?.agent == agent && agent != pickedAgent
+    }
+
+    /* nothing moves until Done */
+    func pick(agent next: AgentKind) {
+        guard next != pickedAgent, blockReason == nil else {
+            return
+        }
+
+        known[pickedAgent] = models
+        pickedAgent = next
+        models = known[next]
+        query = ""
+        model = startingModel(for: next)
+    }
+
+    private func startingModel(for agent: AgentKind) -> String {
+        if agent == initial.agent {
+            return initial.model
+        }
+
+        return pending?.agent == agent ? pending?.model ?? "default" : "default"
+    }
+
+    var action: ChatSettingsAction {
+        if isSwitching {
+            return .switchAgent(pickedAgent, model: ComposerLabels.isPlaceholder(model) ? nil : model)
+        }
+
+        return change.map(ChatSettingsAction.change) ?? .none
     }
 
     var options: [ModelOption] {

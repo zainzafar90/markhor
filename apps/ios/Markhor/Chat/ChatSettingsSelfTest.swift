@@ -1,0 +1,111 @@
+import Foundation
+import os
+
+/* run with -selftest */
+@MainActor
+enum ChatSettingsSelfTest {
+    private static let log = Logger(subsystem: "local.markhor.mobile", category: "selftest")
+
+    static func run() {
+        let failures = checks().filter { !$0.passed }.map(\.name)
+
+        if failures.isEmpty {
+            log.notice("chat-settings selftest pass")
+        } else {
+            log.error("chat-settings selftest FAIL \(failures.joined(separator: ","), privacy: .public)")
+        }
+    }
+
+    private static func settings(_ agent: AgentKind = .claude) -> ChatSettingsView {
+        ChatSettingsView(
+            agent: agent,
+            model: "default",
+            modelLabel: "Sonnet 5.5",
+            effort: "default",
+            permission: .ask,
+            permissionOptions: [],
+            plan: false,
+            revision: 1,
+            canChange: true
+        )
+    }
+
+    private static func draft(_ agents: [AgentKind], blocked: String? = nil) -> ChatSettingsDraft {
+        ChatSettingsDraft(settings: settings(), models: nil, agents: agents, blockReason: blocked)
+    }
+
+    private static func checks() -> [(name: String, passed: Bool)] {
+        [
+            ("one agent hides the panel", !draft([.claude]).showsAgents),
+            ("two agents show the panel", draft([.claude, .codex]).showsAgents),
+            ("an acp chat hides the panel", !acpDraft().showsAgents),
+            ("no edits do nothing", draft([.claude, .codex]).action == .none),
+            ("another agent switches", switchAction() == .switchAgent(.codex, model: nil)),
+            ("same agent changes", sameAgentAction()),
+            ("going back cancels the switch", backAction() == .none),
+            ("a blocked sheet cannot pick", blockedPick()),
+            ("the old agent offers undo", undoRow()),
+            ("undo sends the old model", undoAction() == .switchAgent(.claude, model: "opus")),
+            ("the reason names a turn", ChatSettingsDraft.reason(offline: false, busy: true) == ChatSettingsDraft.waitForTurn),
+            ("no reason when idle", ChatSettingsDraft.reason(offline: false, busy: false) == nil),
+        ]
+    }
+
+    private static func acpDraft() -> ChatSettingsDraft {
+        ChatSettingsDraft(settings: settings(.acp), models: nil, agents: [.claude, .codex], blockReason: nil)
+    }
+
+    private static func switchAction() -> ChatSettingsAction {
+        let draft = draft([.claude, .codex])
+
+        draft.pick(agent: .codex)
+
+        return draft.action
+    }
+
+    private static func sameAgentAction() -> Bool {
+        let draft = draft([.claude, .codex])
+
+        draft.plan = true
+
+        if case .change = draft.action {
+            return true
+        }
+
+        return false
+    }
+
+    private static func backAction() -> ChatSettingsAction {
+        let draft = draft([.claude, .codex])
+
+        draft.pick(agent: .codex)
+        draft.pick(agent: .claude)
+
+        return draft.action
+    }
+
+    private static func blockedPick() -> Bool {
+        let draft = draft([.claude, .codex], blocked: "busy")
+
+        draft.pick(agent: .codex)
+
+        return draft.pickedAgent == .claude
+    }
+
+    private static func undoRow() -> Bool {
+        let draft = draft([.claude, .codex])
+
+        draft.pending = PendingSwitchView(agent: .codex, model: "gpt-5.5")
+
+        return draft.isUndo(.codex) && !draft.isUndo(.claude)
+    }
+
+    private static func undoAction() -> ChatSettingsAction {
+        let moved = ChatSettingsDraft(settings: settings(.codex), models: nil, agents: [.claude, .codex], blockReason: nil)
+
+        moved.pending = PendingSwitchView(agent: .claude, model: "opus")
+        moved.pick(agent: .claude)
+
+        return moved.action
+    }
+}

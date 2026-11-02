@@ -2,8 +2,11 @@ import SwiftUI
 
 struct ChatSettingsSheet: View {
     @ObservedObject var draft: ChatSettingsDraft
-    let load: () async throws -> ModelsView
+    let load: (AgentKind) async throws -> ModelsView
+    let saved: (AgentKind) -> ModelsView?
+    let pending: () async throws -> PendingSwitchView?
     let save: (SettingsChange) async -> String?
+    let switchAgent: (AgentKind, String?) async -> String?
     let close: () -> Void
 
     var body: some View {
@@ -11,6 +14,9 @@ struct ChatSettingsSheet: View {
             header
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    if draft.showsAgents {
+                        ChatSettingsAgents(draft: draft)
+                    }
                     ChatSettingsModels(draft: draft)
                     ChatSettingsOptions(draft: draft)
                     if let problem = draft.problem {
@@ -22,7 +28,8 @@ struct ChatSettingsSheet: View {
             }
         }
         .background(Color.r4(\.ground).ignoresSafeArea())
-        .task { await loadModels() }
+        .task(id: draft.pickedAgent) { await loadModels() }
+        .task { await loadPending() }
     }
 
     private var header: some View {
@@ -52,14 +59,17 @@ struct ChatSettingsSheet: View {
     }
 
     private func done() {
-        guard let change = draft.change else {
-            close()
-            return
+        switch draft.action {
+        case .none: close()
+        case .change(let change): finish { await save(change) }
+        case .switchAgent(let agent, let model): finish { await switchAgent(agent, model) }
         }
+    }
 
+    private func finish(_ work: @escaping () async -> String?) {
         draft.saving = true
         Task {
-            let problem = await save(change)
+            let problem = await work()
 
             draft.saving = false
             draft.problem = problem
@@ -75,11 +85,28 @@ struct ChatSettingsSheet: View {
             return
         }
 
+        let agent = draft.pickedAgent
+
+        draft.models = saved(agent)
+
         do {
-            draft.models = try await load()
+            let found = try await load(agent)
+
+            if draft.pickedAgent == agent, !found.models.isEmpty || draft.models == nil {
+                draft.models = found
+            }
         } catch {
             CoreLog.failed("chat-settings-models", error)
             draft.problem = userMessage(for: error)
+        }
+    }
+
+    /* no undo row is not worth an error */
+    private func loadPending() async {
+        do {
+            draft.pending = try await pending()
+        } catch {
+            CoreLog.failed("chat-settings-pending", error)
         }
     }
 }

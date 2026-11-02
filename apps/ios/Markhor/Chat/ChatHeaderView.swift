@@ -19,6 +19,7 @@ final class ChatHeaderView: UIView {
         [title, subtitle].forEach {
             $0.lineBreakMode = .byTruncatingTail
             $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            $0.setContentHuggingPriority(UILayoutPriority(249), for: .horizontal)
         }
 
         stop.setTitle("Stop", for: .normal)

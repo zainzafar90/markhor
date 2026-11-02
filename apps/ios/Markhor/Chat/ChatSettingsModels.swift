@@ -5,17 +5,25 @@ struct ChatSettingsModels: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                AgentMark(agent: draft.initial.agent, size: 18, tint: draft.initial.agent.keepsOwnColor ? Color.r4(\.accent) : Color.r4(\.muted))
-                Text(draft.initial.agent.displayName).font(.r4(15, .medium)).foregroundStyle(Color.r4(\.muted))
-            }
-            .padding(.leading, 4)
+            header.padding(.leading, 4)
             panel
             if let note = draft.models?.problem {
                 Text(note).font(.r4(13)).foregroundStyle(Color.r4(\.needsYou))
             }
             if draft.showsSearch {
                 search
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if draft.showsAgents {
+            Text("Model").font(.r4(15, .medium)).foregroundStyle(Color.r4(\.muted))
+        } else {
+            HStack(spacing: 8) {
+                AgentMark(agent: draft.initial.agent, size: 18, tint: draft.initial.agent.keepsOwnColor ? Color.r4(\.accent) : Color.r4(\.muted))
+                Text(draft.initial.agent.displayName).font(.r4(15, .medium)).foregroundStyle(Color.r4(\.muted))
             }
         }
     }
@@ -48,7 +56,7 @@ struct ChatSettingsModels: View {
         } label: {
             HStack(spacing: 10) {
                 Text(option.label).font(.r4(16)).foregroundStyle(Color.r4(\.text))
-                if option.isDefault {
+                if option.isDefault, option.label != "Agent default" {
                     Text("Default")
                         .font(.r4(12, .medium))
                         .foregroundStyle(Color.r4(\.muted))

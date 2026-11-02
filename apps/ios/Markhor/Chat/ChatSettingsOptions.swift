@@ -19,6 +19,8 @@ struct ChatSettingsOptions: View {
                     .frame(minHeight: 52)
             }
             .r4Panel()
+            .disabled(draft.isSwitching)
+            .opacity(draft.isSwitching ? 0.5 : 1)
         }
     }
 

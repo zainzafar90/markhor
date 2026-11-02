@@ -88,8 +88,15 @@ final class ChatViewModel {
         }
 
         if pulls.contains(.settings) {
+            let agent = settings.agent
+
             settings = core.settings()
             onSettings()
+
+            if settings.agent != agent {
+                models = nil
+                loadModels()
+            }
         }
 
         if pulls.contains(.composer) {

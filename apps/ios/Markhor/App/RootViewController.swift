@@ -101,6 +101,7 @@ final class RootViewController: UISplitViewController {
             AttentionSelfTest.run()
             CoreFolderSelfTest.run()
             NewChatSelfTest.run()
+            ChatSettingsSelfTest.run()
         }
 
         syncPair(connection: model.connection, link: model.pairLink)

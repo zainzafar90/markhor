@@ -8,6 +8,7 @@ use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_settings::{
     ChatSettingsView, ModelsView, PendingSwitchView, SettingsChange, SwitchedAgent,
 };
+use crate::newchat::newchat_options::harness_of;
 
 fn apply(
     ctx: &crate::chat::chat_ctx::ChatCtx,
@@ -58,6 +59,18 @@ fn demo_switch(ctx: &crate::chat::chat_ctx::ChatCtx, agent: AgentKind) -> Switch
     let settings = state.settings.clone();
 
     drop(state);
+
+    if let Ok(harness) = harness_of(agent)
+        && let Some(chat) = ctx
+            .session
+            .lock()
+            .chats
+            .iter_mut()
+            .find(|chat| chat.conversation_id.to_string() == ctx.id)
+    {
+        chat.harness = harness;
+    }
+
     ctx.changed(&[
         ChatChange::Header,
         ChatChange::Settings,

@@ -63,6 +63,10 @@ final class ChatCore: @unchecked Sendable {
     }
     func removeAttachment(_ id: String) async throws { try await handle.removeAttachment(attachmentId: id) }
     func models(_ agent: AgentKind) async throws -> ModelsView { try await handle.models(agent: agent) }
+    func switchAgent(_ agent: AgentKind, model: String?) async throws -> SwitchedAgent {
+        try await handle.switchAgent(agent: agent, model: model)
+    }
+    func pendingSwitch() async throws -> PendingSwitchView? { try await handle.pendingSwitch() }
     func apply(_ change: SettingsChange) async throws -> ChatSettingsView {
         try await handle.applySettings(change: change)
     }
