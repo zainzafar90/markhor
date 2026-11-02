@@ -117,6 +117,8 @@ pub mod chat_live_source;
 pub mod chat_live_splice;
 #[path = "chat-live-stop.rs"]
 pub mod chat_live_stop;
+#[path = "chat-live-switch.rs"]
+pub mod chat_live_switch;
 #[path = "chat-live-tool.rs"]
 pub mod chat_live_tool;
 #[cfg(test)]

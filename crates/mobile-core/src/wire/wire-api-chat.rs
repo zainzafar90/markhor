@@ -1,6 +1,7 @@
 use markhor_contract::attachment::{AttachmentStatus, NewAttachment};
 use markhor_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use markhor_contract::event::ResolveAction;
+use markhor_contract::handoff::{HandoffPreview, SwitchAgentReply, SwitchAgentRequest};
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{AttachmentId, BlobId, CommandId, ConversationId};
 use markhor_contract::model_list::ModelsReply;
@@ -62,6 +63,18 @@ pub async fn change_settings(
     body: &ChatSettings,
 ) -> ApiResult<ChatSettingsReply> {
     post_json(transport, chat_path(id, "settings"), body).await
+}
+
+pub async fn switch_agent(
+    transport: &Transport,
+    id: ConversationId,
+    body: &SwitchAgentRequest,
+) -> ApiResult<SwitchAgentReply> {
+    post_json(transport, chat_path(id, "agent"), body).await
+}
+
+pub async fn handoff(transport: &Transport, id: ConversationId) -> ApiResult<HandoffPreview> {
+    call(transport, Request::get(chat_path(id, "handoff"))).await
 }
 
 pub async fn resolve_command(

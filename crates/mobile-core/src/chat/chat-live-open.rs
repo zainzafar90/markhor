@@ -50,7 +50,7 @@ impl ChatCtx {
 }
 
 /* settings come from the list entry once known */
-fn adopt_summary(ctx: &ChatCtx) {
+pub(crate) fn adopt_summary(ctx: &ChatCtx) {
     let Some(summary) = ctx.summary() else {
         return;
     };

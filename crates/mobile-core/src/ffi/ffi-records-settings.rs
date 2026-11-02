@@ -48,6 +48,20 @@ pub struct ChatSettingsView {
     pub can_change: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SwitchedAgent {
+    pub settings: ChatSettingsView,
+    /* what the server changed to stay safe */
+    pub mode_note: Option<String>,
+}
+
+/* picking this agent again undoes the switch */
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PendingSwitchView {
+    pub agent: AgentKind,
+    pub model: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, uniffi::Record)]
 pub struct SettingsChange {
     pub model: Option<String>,

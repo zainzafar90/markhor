@@ -76,6 +76,8 @@ fn build(
             || request.path.ends_with("/resolve")
             || request.path.ends_with("/abandon")
             || request.path.ends_with("/send-again")
+            || request.path.ends_with("/agent")
+            || request.path.ends_with("/handoff")
             || request.path.contains("/blobs/")
             || (pages && request.path.contains("/blocks"))
         {

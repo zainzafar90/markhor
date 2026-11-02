@@ -5,7 +5,9 @@ use crate::chat::chat_handle::ChatHandle;
 use crate::chat::chat_notifier::ChatChange;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
-use crate::ffi::ffi_records_settings::{ChatSettingsView, ModelsView, SettingsChange};
+use crate::ffi::ffi_records_settings::{
+    ChatSettingsView, ModelsView, PendingSwitchView, SettingsChange, SwitchedAgent,
+};
 
 fn apply(
     ctx: &crate::chat::chat_ctx::ChatCtx,
@@ -45,6 +47,29 @@ fn apply(
     Ok(view)
 }
 
+fn demo_switch(ctx: &crate::chat::chat_ctx::ChatCtx, agent: AgentKind) -> SwitchedAgent {
+    let known = demo_models(agent);
+    let mut state = ctx.lock();
+
+    state.settings.agent = agent;
+    state.settings.model = "default".to_owned();
+    state.settings.model_label = label_of(&known, "default");
+
+    let settings = state.settings.clone();
+
+    drop(state);
+    ctx.changed(&[
+        ChatChange::Header,
+        ChatChange::Settings,
+        ChatChange::Composer,
+    ]);
+
+    SwitchedAgent {
+        settings,
+        mode_note: None,
+    }
+}
+
 #[uniffi::export]
 impl ChatHandle {
     pub fn settings(&self) -> ChatSettingsView {
@@ -60,6 +85,38 @@ impl ChatHandle {
             }
 
             ctx.models_real(agent).await
+        })
+        .await
+    }
+
+    /* the new agent takes over on the next message */
+    pub async fn switch_agent(
+        &self,
+        agent: AgentKind,
+        model: Option<String>,
+    ) -> Result<SwitchedAgent, CoreError> {
+        let ctx = Arc::clone(&self.ctx);
+
+        self.run(async move {
+            if ctx.session.demo {
+                return Ok(demo_switch(&ctx, agent));
+            }
+
+            ctx.switch_real(agent, model).await
+        })
+        .await
+    }
+
+    /* none: no switch waits for a message */
+    pub async fn pending_switch(&self) -> Result<Option<PendingSwitchView>, CoreError> {
+        let ctx = Arc::clone(&self.ctx);
+
+        self.run(async move {
+            if ctx.session.demo {
+                return Ok(None);
+            }
+
+            ctx.pending_real().await
         })
         .await
     }
