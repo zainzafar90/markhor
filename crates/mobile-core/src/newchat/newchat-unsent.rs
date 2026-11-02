@@ -22,6 +22,7 @@ pub(crate) fn request_of(record: &StoredSend) -> Option<NewChat> {
         attachments: record.command.attachments.clone(),
         model: record.command.settings.model.clone(),
         base: body.base.clone(),
+        ticket: None,
     })
 }
 

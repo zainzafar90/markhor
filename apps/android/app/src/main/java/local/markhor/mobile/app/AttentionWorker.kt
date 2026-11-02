@@ -48,7 +48,7 @@ suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
     }
 
     return try {
-        val before = pairingsOf(fleet)
+        val before = pairingsOf(fleet) ?: return ListenableWorker.Result.retry()
 
         if (before.isEmpty()) {
             clearAttention(context)
@@ -58,15 +58,18 @@ suspend fun runAttentionCheck(context: Context): ListenableWorker.Result {
 
         val outcome = workOutcome(checkServers(context, fleet))
 
-        dropLostNotices(context, before, pairingsOf(fleet))
+        pairingsOf(fleet)?.let { dropLostNotices(context, before, it) }
         outcome.toResult()
     } finally {
         fleet.close()
     }
 }
 
-private fun pairingsOf(fleet: MarkhorFleet): Set<String> =
-    fleet.servers().mapNotNull { fleet.client(it.id)?.pairingId() }.toSet()
+private fun pairingsOf(fleet: MarkhorFleet): Set<String>? =
+    knownPairings(fleet.servers().map { fleet.client(it.id)?.pairingId() })
+
+/* null: a server's vault cannot be read */
+fun knownPairings(ids: List<String?>): Set<String>? = if (null in ids) null else ids.filterNotNull().toSet()
 
 private fun dropLostNotices(context: Context, before: Set<String>, after: Set<String>) {
     if (after.isEmpty()) {

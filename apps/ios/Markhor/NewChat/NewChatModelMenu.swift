@@ -6,6 +6,18 @@ struct NewChatModelMenu: View {
     var body: some View {
         if NewChatChoiceRules.offersModels(choices.models) {
             Menu {
+                if choices.offersDefaultModel {
+                    Button {
+                        Haptics.tick()
+                        choices.pickDefaultModel()
+                    } label: {
+                        if choices.isDefaultModel {
+                            Label("Default", systemImage: "checkmark")
+                        } else {
+                            Text("Default")
+                        }
+                    }
+                }
                 ForEach(choices.models, id: \.id) { option in
                     Button {
                         Haptics.tick()

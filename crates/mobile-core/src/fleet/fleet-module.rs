@@ -24,6 +24,8 @@ pub mod fleet_merge_usage;
 pub mod fleet_names;
 #[path = "fleet-pair.rs"]
 pub mod fleet_pair;
+#[path = "fleet-pair-place.rs"]
+mod fleet_pair_place;
 #[path = "fleet-pair-tests.rs"]
 #[cfg(test)]
 mod fleet_pair_tests;

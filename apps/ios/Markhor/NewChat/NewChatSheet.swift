@@ -34,6 +34,11 @@ struct NewChatSheet: View {
             .presentationBackground(Color.r4(\.ground))
             .presentationDragIndicator(.visible)
         }
+        .alert("This branch may be out of date", isPresented: noteShown) {
+            Button("OK") { viewModel.openCreated() }
+        } message: {
+            Text(viewModel.baseNote ?? "")
+        }
         .task {
             focused = true
             await viewModel.start()
@@ -43,6 +48,10 @@ struct NewChatSheet: View {
                 pickProject()
             }
         }
+    }
+
+    private var noteShown: Binding<Bool> {
+        Binding(get: { viewModel.baseNote != nil }, set: { _ in })
     }
 
     @ViewBuilder

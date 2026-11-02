@@ -53,6 +53,8 @@ pub struct NewChatChoices {
     pub model: Option<String>,
     /* the base branch for a new worktree */
     pub base_branch: Option<String>,
+    /* refused once this pairing is replaced */
+    pub ticket: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -67,5 +69,7 @@ pub struct BranchOption {
 pub struct BranchList {
     /* none on a detached head */
     pub current: Option<String>,
+    /* what an untouched chat starts from */
+    pub starts_from: Option<String>,
     pub branches: Vec<BranchOption>,
 }

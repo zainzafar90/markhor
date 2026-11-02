@@ -37,6 +37,19 @@ fn a_title_is_the_first_line_cut_to_fit() {
     assert!(title_of(&"word ".repeat(30)).ends_with('…'));
 }
 
+#[test]
+fn a_retry_key_never_mixes_two_requests() {
+    let with_base = |text: &str, base: &str| NewChat {
+        base: Some(base.into()),
+        ..input(text)
+    };
+
+    assert_ne!(
+        with_base("hello", "release|").key("pairing"),
+        with_base("|hello", "release").key("pairing")
+    );
+}
+
 #[tokio::test(start_paused = true)]
 async fn the_chat_is_made_first_then_its_first_message_is_sent_once() {
     let rig = rig(|request, _| match request.path.ends_with("/commands") {

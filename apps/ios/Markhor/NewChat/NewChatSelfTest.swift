@@ -46,7 +46,8 @@ enum NewChatSelfTest {
         let fast = ModelOption(id: "m1", label: "Fast", isDefault: true, efforts: [], defaultEffort: nil)
         let deep = ModelOption(id: "m2", label: "Deep", isDefault: false, efforts: [], defaultEffort: nil)
         let main = BranchOption(name: "main", isRemote: false, isCurrent: true, isDefault: true)
-        let list = BranchList(current: "main", branches: [main])
+        let list = BranchList(current: "main", startsFrom: "main", branches: [main])
+        let detached = BranchList(current: nil, startsFrom: nil, branches: [main])
 
         return !NewChatChoiceRules.offersModels([fast])
             && NewChatChoiceRules.offersModels([fast, deep])
@@ -56,7 +57,8 @@ enum NewChatSelfTest {
             && NewChatChoiceRules.modelTitle([fast, deep], picked: nil) == "Fast"
             && !NewChatChoiceRules.offersBranches(list)
             && !NewChatChoiceRules.offersBranches(nil)
-            && NewChatChoiceRules.shown(nil).isEmpty
+            && NewChatChoiceRules.offersBranches(detached)
+            && NewChatChoiceRules.modelTitle([deep], picked: nil) == "Default"
     }
 
     private static func oneStart() -> Bool {

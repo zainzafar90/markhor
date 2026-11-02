@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use crate::ffi::ffi_client::MarkhorClient;
@@ -16,7 +16,6 @@ pub(crate) struct Fleet {
     pub outer: Arc<dyn ClientListener>,
     pub slots: Mutex<Vec<Arc<Slot>>>,
     pub adding: tokio::sync::Mutex<()>,
-    pub removals: AtomicU64,
 }
 
 /* identity lands on disk before the app hears */
@@ -50,7 +49,6 @@ impl Fleet {
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
-            removals: AtomicU64::new(0),
         });
 
         for id in list_slots(&fleet.config.cache_dir) {
@@ -62,24 +60,6 @@ impl Fleet {
         }
 
         Ok(fleet)
-    }
-
-    /* foreground only; a background fleet never deletes */
-    pub fn prune_empty_slots(&self) {
-        for slot in self.all() {
-            let session = &slot.client.session;
-            let empty = matches!(session.saved_state(), SavedPairing::Missing);
-
-            if slot.id == PRIMARY || !empty || session.wipe_owed() {
-                continue;
-            }
-
-            self.lock_slots().retain(|each| each.id != slot.id);
-
-            if let Err(error) = std::fs::remove_dir_all(&slot.dir) {
-                tracing::warn!(kind = %error.kind(), "could not remove an empty server folder");
-            }
-        }
     }
 
     pub(crate) fn listener(self: &Arc<Self>, id: &str) -> Arc<SlotListener> {
@@ -171,10 +151,6 @@ impl Fleet {
 
         if was_paired != pairing.is_some() {
             slot.retired.store(was_paired, Ordering::SeqCst);
-
-            if was_paired {
-                self.removals.fetch_add(1, Ordering::SeqCst);
-            }
         }
 
         let next = match pairing {

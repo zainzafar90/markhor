@@ -24,6 +24,8 @@ pub struct NewChat {
     pub model: Option<String>,
     /* a branch to start a worktree from */
     pub base: Option<String>,
+    /* the pairing the person chose */
+    pub ticket: Option<String>,
 }
 
 fn attachment_id(text: &str) -> Result<AttachmentId, CoreError> {
@@ -64,6 +66,7 @@ impl NewChat {
                 .collect::<Result<_, _>>()?,
             model: None,
             base: None,
+            ticket: None,
         })
     }
 
@@ -71,23 +74,23 @@ impl NewChat {
         Ok(Self {
             model: clean_model(choices.model)?,
             base: clean_base(choices.base_branch)?,
+            ticket: choices.ticket,
             ..self
         })
     }
 
     /* the same request maps to the same ids */
     pub(crate) fn key(&self, pairing_id: &str) -> String {
-        let project = self.project.map(|id| id.to_string()).unwrap_or_default();
-        let files: Vec<String> = self.attachments.iter().map(ToString::to_string).collect();
-
-        format!(
-            "{pairing_id}|{project}|{}|{}|{}|{}|{}",
+        serde_json::json!([
+            pairing_id,
+            self.project,
             self.harness.as_str(),
-            self.model.as_deref().unwrap_or_default(),
-            self.base.as_deref().unwrap_or_default(),
-            files.join(","),
-            self.text
-        )
+            self.model,
+            self.base,
+            self.attachments,
+            self.text,
+        ])
+        .to_string()
     }
 
     pub fn body(&self, chat: ConversationId) -> CreateConversation {
@@ -125,6 +128,15 @@ impl Session {
         }
 
         let facts = self.pairing_facts()?;
+
+        if input
+            .ticket
+            .as_ref()
+            .is_some_and(|held| *held != facts.credential)
+        {
+            return Err(stale_pairing());
+        }
+
         let key = input.key(&facts.pairing_id);
         let (chat, command) = match self.saved_ids(&facts, &key) {
             Some(ids) => ids,

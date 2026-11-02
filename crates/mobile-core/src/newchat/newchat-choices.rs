@@ -4,6 +4,8 @@ use std::sync::Arc;
 use markhor_contract::ids::ProjectId;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::worktree_base::{BaseKind, BaseList};
+use markhor_contract::worktree_settings::ProjectNewChats;
+use markhor_contract::write::ConversationMode;
 use uuid::Uuid;
 
 use crate::chat::chat_live_settings::view;
@@ -58,9 +60,18 @@ pub fn clean_base(base: Option<String>) -> Result<Option<String>, CoreError> {
     Ok(Some(base))
 }
 
-pub fn branch_list(list: &BaseList) -> BranchList {
+/* server applies these when nothing is picked */
+fn start_branch(list: &BaseList, defaults: Option<&ProjectNewChats>) -> Option<String> {
+    defaults
+        .filter(|found| found.start_in == ConversationMode::Worktree)
+        .and_then(|found| found.base.clone())
+        .or_else(|| list.current.clone())
+}
+
+pub fn branch_list(list: &BaseList, defaults: Option<&ProjectNewChats>) -> BranchList {
     BranchList {
         current: list.current.clone(),
+        starts_from: start_branch(list, defaults),
         branches: list
             .bases
             .iter()
@@ -110,7 +121,13 @@ impl Session {
         }
 
         let list = self.guard(&transport, result)?;
+        let defaults = api::project_new_chats(&transport, id).await;
+        let older_server = defaults.as_ref().err().is_some_and(offers_no_list);
+        let defaults = match older_server && self.is_current(&transport) {
+            true => None,
+            false => Some(self.guard(&transport, defaults)?),
+        };
 
-        Ok(Some(branch_list(&list)))
+        Ok(Some(branch_list(&list, defaults.as_ref())))
     }
 }

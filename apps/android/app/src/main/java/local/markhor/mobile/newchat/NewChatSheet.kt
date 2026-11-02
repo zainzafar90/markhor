@@ -60,8 +60,18 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
 
         when (val now = phase) {
             is StartPhase.Created -> { haptics.play(Haptic.Tick); starter.consume(); onCreated(ChatRef(now.input.serverId, now.chatId)) }
-            is StartPhase.Failed -> { state.error = (now.error as? CoreException)?.let(::userText) ?: "Something went wrong."; state.restore(now.input); starter.consume() }
+            is StartPhase.Failed -> {
+                state.error = (now.error as? CoreException)?.let(::userText) ?: "Something went wrong."
+                starter.consume()
+                restoreStart(model, state, now.input)
+            }
             else -> Unit
+        }
+    }
+
+    LaunchedEffect(state.server.serverId, state.load) {
+        if (state.load is NewChatLoad.Ready) {
+            awaitAgents(model, state)
         }
     }
 
@@ -123,6 +133,10 @@ private fun NewChatForm(state: NewChatState, start: () -> Unit) {
                 if (state.agents.size > 1) {
                     Label("Agent")
                     NewChatAgentChips(state)
+                }
+
+                if (state.agents.isEmpty()) {
+                    ZText("Waiting for this server's agents…", TextKind.Meta, colors.muted)
                 }
 
                 Label("First message")

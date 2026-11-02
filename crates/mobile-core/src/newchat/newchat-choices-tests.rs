@@ -11,6 +11,10 @@ use crate::wire::wire_request::Reply;
 use crate::wire::wire_stub::{gone, ok};
 
 const BASES: &str = include_str!("../../../contract/fixtures/worktree-bases.json");
+const NEW_CHATS: &str = include_str!("../../../contract/fixtures/worktree-new-chats.json");
+const SETTINGS: &str = include_str!("../../../contract/fixtures/reply-chat-settings.json");
+const FELL_BACK: &str =
+    include_str!("../../../contract/fixtures/conversation-created-reply-base-fetch.json");
 const PROJECT: &str = "01920000-0000-7000-8000-000000000001";
 
 fn input(model: Option<&str>, base: Option<&str>) -> NewChat {
@@ -19,6 +23,7 @@ fn input(model: Option<&str>, base: Option<&str>) -> NewChat {
         .with_choices(NewChatChoices {
             model: model.map(str::to_owned),
             base_branch: base.map(str::to_owned),
+            ticket: None,
         })
         .unwrap()
 }
@@ -87,7 +92,7 @@ fn different_choices_are_different_requests() {
 #[test]
 fn branches_keep_the_servers_order_and_flags() {
     let list: BaseList = serde_json::from_str(BASES).unwrap();
-    let shown = branch_list(&list);
+    let shown = branch_list(&list, None);
 
     assert_eq!(shown.current.as_deref(), Some("main"));
     assert_eq!(shown.branches.len(), 2);
@@ -142,7 +147,10 @@ async fn a_dead_network_is_an_error_not_an_empty_list() {
 
 #[tokio::test(start_paused = true)]
 async fn the_server_branch_list_is_shown() {
-    let rig = rig(|_, _| ok(BASES));
+    let rig = rig(|request, _| match request.path.ends_with("/bases") {
+        true => ok(BASES),
+        false => refused(404, "not_found"),
+    });
     let shown = rig
         .session
         .new_chat_branches(PROJECT.into())
@@ -151,6 +159,150 @@ async fn the_server_branch_list_is_shown() {
         .unwrap();
 
     assert_eq!(shown.current.as_deref(), Some("main"));
+    assert_eq!(shown.starts_from.as_deref(), Some("main"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_project_default_is_what_an_untouched_chat_starts_from() {
+    let rig = rig(|request, _| match request.path.ends_with("/bases") {
+        true => ok(BASES),
+        false => ok(&NEW_CHATS.replace("\"main\"", "\"release/1.2\"")),
+    });
+    let shown = rig
+        .session
+        .new_chat_branches(PROJECT.into())
+        .await
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(shown.current.as_deref(), Some("main"));
+    assert_eq!(shown.starts_from.as_deref(), Some("release/1.2"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_folder_default_starts_from_the_checked_out_branch() {
+    let rig = rig(|request, _| match request.path.ends_with("/bases") {
+        true => ok(BASES),
+        false => ok(&NEW_CHATS.replace("worktree", "in_folder")),
+    });
+    let shown = rig
+        .session
+        .new_chat_branches(PROJECT.into())
+        .await
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(shown.starts_from, shown.current);
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_chosen_model_stays_the_chats_default() {
+    let rig = rig(|request, _| {
+        if request.path.ends_with("/settings") {
+            return ok(SETTINGS);
+        }
+
+        match request.path.ends_with("/commands") {
+            true => accepted(),
+            false => created(),
+        }
+    });
+
+    rig.session
+        .create_chat(input(Some("claude-opus-5-5"), None))
+        .await
+        .unwrap();
+    settle().await;
+
+    let pinned = rig.bodies("/settings");
+
+    assert_eq!(pinned.len(), 1);
+    assert_eq!(pinned[0]["default_model"], "claude-opus-5-5");
+}
+
+#[tokio::test(start_paused = true)]
+async fn no_chosen_model_changes_no_settings() {
+    let rig = rig(|request, _| match request.path.ends_with("/commands") {
+        true => accepted(),
+        false => created(),
+    });
+
+    rig.session.create_chat(input(None, None)).await.unwrap();
+    settle().await;
+
+    assert!(rig.bodies("/settings").is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_failed_model_change_still_starts_the_chat() {
+    let rig = rig(|request, _| {
+        if request.path.ends_with("/settings") {
+            return refused(409, "invalid");
+        }
+
+        match request.path.ends_with("/commands") {
+            true => accepted(),
+            false => created(),
+        }
+    });
+    let chat = rig
+        .session
+        .create_chat(input(Some("claude-opus-5-5"), None))
+        .await;
+
+    settle().await;
+
+    assert!(chat.is_ok());
+    assert_eq!(rig.commands().len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_failed_fetch_is_told_once() {
+    let rig = rig(|request, _| match request.path.ends_with("/commands") {
+        true => accepted(),
+        false => ok(FELL_BACK),
+    });
+    let chat = rig
+        .session
+        .create_chat(input(None, Some("release/1.2")))
+        .await
+        .unwrap();
+
+    assert_eq!(
+        rig.session.take_base_note(&chat).as_deref(),
+        Some("could not reach origin; used the local copy")
+    );
+    assert_eq!(rig.session.take_base_note(&chat), None);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_replaced_pairing_refuses_the_chat() {
+    let rig = rig(|request, _| match request.path.ends_with("/commands") {
+        true => accepted(),
+        false => created(),
+    });
+    let held = NewChat {
+        ticket: Some("an older pairing".into()),
+        ..input(None, None)
+    };
+
+    assert!(rig.session.create_chat(held).await.is_err());
+    assert!(rig.creates().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_current_pairing_starts_the_chat() {
+    let rig = rig(|request, _| match request.path.ends_with("/commands") {
+        true => accepted(),
+        false => created(),
+    });
+    let ticket = rig.session.saved_pairing().map(|each| each.credential_id);
+    let held = NewChat {
+        ticket,
+        ..input(None, None)
+    };
+
+    assert!(rig.session.create_chat(held).await.is_ok());
 }
 
 #[tokio::test(start_paused = true)]

@@ -1,6 +1,7 @@
 package local.markhor.mobile.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AttentionChecksTest {
@@ -19,5 +20,15 @@ class AttentionChecksTest {
     fun noAnswerAndNoOfflineServerFails() {
         assertEquals(WorkOutcome.Failure, workOutcome(listOf(CheckOutcome.Failed)))
         assertEquals(WorkOutcome.Failure, workOutcome(emptyList()))
+    }
+
+    @Test
+    fun anUnreadableServerLeavesThePairingsUnknown() {
+        assertNull(knownPairings(listOf("a", null)))
+    }
+
+    @Test
+    fun noServersAreKnownToBeNone() {
+        assertEquals(emptySet<String>(), knownPairings(emptyList()))
     }
 }

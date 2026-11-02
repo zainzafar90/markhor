@@ -15,10 +15,13 @@ private const val STORE_NAME = "markhor-vault"
 private const val IV_BYTES = 12
 private const val TAG_BITS = 128
 
+/* every slot shares one key */
+private val vaultLock = Any()
+
 class SecretVault(context: Context) {
     private val prefs = context.getSharedPreferences(STORE_NAME, Context.MODE_PRIVATE)
 
-    fun read(account: String): String? {
+    fun read(account: String): String? = synchronized(vaultLock) {
         val saved = prefs.getString(account, null) ?: return null
 
         try {
@@ -32,7 +35,7 @@ class SecretVault(context: Context) {
         }
     }
 
-    fun write(account: String, value: String) {
+    fun write(account: String, value: String) = synchronized(vaultLock) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val sealed = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
@@ -44,7 +47,7 @@ class SecretVault(context: Context) {
     }
 
     /* the key goes only with the last secret */
-    fun remove(account: String) {
+    fun remove(account: String): Unit = synchronized(vaultLock) {
         if (!prefs.edit().remove(account).commit()) {
             throw IllegalStateException("Cannot clear the vault.")
         }

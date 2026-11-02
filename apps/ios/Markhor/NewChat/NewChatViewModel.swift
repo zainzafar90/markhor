@@ -21,6 +21,9 @@ final class NewChatViewModel: ObservableObject {
     @Published var agent: AgentKind?
     @Published var text = ""
     @Published var error: String?
+    /* why the branch may be old */
+    @Published private(set) var baseNote: String?
+    private var opened: (server: String, id: String)?
     var onCreated: (_ serverId: String, _ id: String) -> Void = { _, _ in }
     /* screenshot fixtures only: picker, filled, start */
     var fixture: String?
@@ -50,11 +53,7 @@ final class NewChatViewModel: ObservableObject {
     }
 
     var ready: Bool {
-        if case .ready = load {
-            return true
-        }
-
-        return false
+        if case .ready = load { true } else { false }
     }
 
     var canStart: Bool {
@@ -100,7 +99,7 @@ final class NewChatViewModel: ObservableObject {
 
     func choose(server id: String, project: String?) {
         do {
-            if id != serverId {
+            if id != serverId || agents.isEmpty {
                 try select(server: id)
             }
 
@@ -138,18 +137,34 @@ final class NewChatViewModel: ObservableObject {
         let picked = choices.record
 
         do {
-            let id = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text] in
-                try await model.client(for: server, ticket: ticket)
+            let (id, note) = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text] in
+                let client = try model.client(for: server, ticket: ticket)
+                let id = try await client
                     .createChatWith(projectId: projectId, agent: agent, text: text, attachmentIds: [], choices: picked)
+
+                return (id, client.takeBaseNote(chatId: id))
             }
 
             Haptics.send()
-            onCreated(server, id)
+            opened = (server, id)
+            baseNote = note
+
+            if note == nil {
+                openCreated()
+            }
         } catch {
             CoreLog.failed("new-chat-create", error)
             self.error = userMessage(for: error)
             gate.release()
             starting = false
+        }
+    }
+
+    func openCreated() {
+        baseNote = nil
+
+        if let opened {
+            onCreated(opened.server, opened.id)
         }
     }
 

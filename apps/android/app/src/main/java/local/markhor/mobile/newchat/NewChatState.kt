@@ -60,14 +60,19 @@ class NewChatState {
         groups = found
         selectServer(first, offered)
         projectId = group?.projects?.firstOrNull()?.id
-        load = if (offered.isEmpty()) NewChatLoad.Failed("The server has not said which agents it offers yet.") else NewChatLoad.Ready
+        load = NewChatLoad.Ready
         followProjectDefault()
     }
 
     fun selectServer(next: ServerBinding, offered: List<AgentOption>) {
         server = next
+        offerAgents(offered)
+    }
+
+    fun offerAgents(offered: List<AgentOption>) {
         agents = offered
         agent = offered.firstOrNull { it.isDefault }?.agent
+        followProjectDefault()
     }
 
     fun choose(id: String?) {

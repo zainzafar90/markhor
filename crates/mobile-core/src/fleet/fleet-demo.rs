@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use crate::ffi::ffi_client::MarkhorClient;
@@ -21,7 +21,6 @@ impl Fleet {
             outer,
             slots: Mutex::default(),
             adding: tokio::sync::Mutex::new(()),
-            removals: AtomicU64::new(0),
         });
         let names = [(PRIMARY, "Mac"), ("demo-vps", "VPS")];
 

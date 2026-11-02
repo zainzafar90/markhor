@@ -56,8 +56,8 @@ fun NewChatFolderPicker(browser: FolderBrowser, onBack: () -> Unit, onUse: (Proj
             }
 
             page?.nextCursor?.let { cursor ->
-                /* pages of only files still advance */
-                item(key = "more:$cursor") { LaunchedEffect(cursor) { browser.loadMore() } }
+                /* a tap; each page rereads the folder */
+                item(key = "more:$cursor") { MoreRow { scope.launch { browser.loadMore() } } }
             }
         }
 
@@ -70,6 +70,16 @@ fun NewChatFolderPicker(browser: FolderBrowser, onBack: () -> Unit, onUse: (Proj
             Modifier.fillMaxWidth(),
             enabled = canUseFolder(page?.path, browser.opening, browser.loading),
         )
+    }
+}
+
+@Composable
+private fun MoreRow(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ZText("Show more", TextKind.BodyStrong, Design.colors.muted)
     }
 }
 

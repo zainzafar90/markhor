@@ -1,9 +1,6 @@
 import Foundation
 
 enum NewChatChoiceRules {
-    /* long lists stay usable */
-    static let branchLimit = 40
-
     static func isPicked(_ option: ModelOption, picked: String?) -> Bool {
         guard let picked else {
             return option.isDefault
@@ -13,7 +10,7 @@ enum NewChatChoiceRules {
     }
 
     static func modelTitle(_ models: [ModelOption], picked: String?) -> String {
-        models.first { isPicked($0, picked: picked) }?.label ?? "Model"
+        models.first { isPicked($0, picked: picked) }?.label ?? "Default"
     }
 
     /* one model is no choice */
@@ -21,11 +18,12 @@ enum NewChatChoiceRules {
         models.count > 1
     }
 
-    static func shown(_ list: BranchList?) -> [BranchOption] {
-        Array((list?.branches ?? []).prefix(branchLimit))
-    }
-
+    /* detached: even one branch is a choice */
     static func offersBranches(_ list: BranchList?) -> Bool {
-        (list?.branches.count ?? 0) > 1
+        guard let list else {
+            return false
+        }
+
+        return list.branches.count > (list.current == nil ? 0 : 1)
     }
 }

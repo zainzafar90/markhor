@@ -7,6 +7,7 @@ import local.markhor.mobile.app.MarkhorModel
 import local.markhor.mobile.core.AgentKind
 import local.markhor.mobile.core.AgentOption
 import local.markhor.mobile.core.FolderPage
+import local.markhor.mobile.core.NewChatChoices
 import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.core.ResumedNewChat
 import local.markhor.mobile.core.ServerProjects
@@ -18,7 +19,9 @@ suspend fun MarkhorModel.projects(): Result<List<ServerProjects>> = fleetCall("p
 suspend fun MarkhorModel.agents(server: ServerBinding): Result<List<AgentOption>> = call("agents", server) { it.agents() }
 
 suspend fun MarkhorModel.createChat(server: ServerBinding, projectId: String?, agent: AgentKind, text: String): Result<String> =
-    call("create chat", server) { it.createChat(projectId, agent, text, emptyList()) }
+    call("create chat", server) {
+        it.createChatWith(projectId, agent, text, emptyList(), NewChatChoices(null, null, server.ticket))
+    }
 
 suspend fun MarkhorModel.awaitNewChat(server: ServerBinding, chatId: String): Result<String> =
     call("await new chat", server) { it.awaitNewChat(chatId) }

@@ -41,20 +41,6 @@ impl MarkhorClient {
         self.session.agent_options()
     }
 
-    pub async fn create_chat(
-        &self,
-        project_id: Option<String>,
-        agent: AgentKind,
-        text: String,
-        attachment_ids: Vec<String>,
-    ) -> Result<String, CoreError> {
-        let session = self.session.clone();
-        let input = NewChat::parse(project_id, agent, text, attachment_ids)?;
-
-        self.run(async move { session.create_chat(input).await })
-            .await
-    }
-
     /* model on the message, branch on create */
     pub async fn create_chat_with(
         &self,
@@ -70,6 +56,11 @@ impl MarkhorClient {
 
         self.run(async move { session.create_chat(input).await })
             .await
+    }
+
+    /* once: why the branch may be old */
+    pub fn take_base_note(&self, chat_id: String) -> Option<String> {
+        self.session.take_base_note(&chat_id)
     }
 
     /* this server's models; empty when unknown */

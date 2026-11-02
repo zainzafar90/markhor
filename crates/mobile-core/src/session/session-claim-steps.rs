@@ -9,6 +9,7 @@ use crate::pair::pair_link::PairTarget;
 use crate::pair::pair_record::Pairing;
 use crate::session::session_claim::{scrub_all, unwiped};
 use crate::session::session_core::Session;
+use crate::session::session_pairing_fence::Held;
 use crate::wire::wire_http::HttpTransport;
 
 /* read before the claim; a change refuses it */
@@ -18,6 +19,15 @@ pub(crate) struct ClaimFence {
 }
 
 impl Session {
+    /* busy proves nothing; adoption checks again */
+    pub(crate) fn fence_holds(&self, fence: &ClaimFence) -> bool {
+        match self.held() {
+            Some(Held::Busy) => true,
+            Some(Held::Saved(saved)) => fence.found.as_ref() == Some(&saved.credential_id),
+            _ => fence.found.is_none(),
+        }
+    }
+
     pub(crate) async fn prepare_claim(
         self: &Arc<Self>,
         secrets: &[String],

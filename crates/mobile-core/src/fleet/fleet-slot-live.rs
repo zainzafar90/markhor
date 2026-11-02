@@ -3,7 +3,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::ffi::ffi_client::MarkhorClient;
 use crate::ffi::ffi_records::ConnectionState;
-use crate::fleet::fleet_slot::{SlotRecord, write_record};
+use crate::fleet::fleet_core::Fleet;
+use crate::fleet::fleet_slot::{PRIMARY, SlotRecord, write_record};
+use crate::session::session_pairing_fence::SavedPairing;
 use crate::session::session_shared_lock::shared_lock;
 
 /* ponytail: idle slots keep two threads */
@@ -53,5 +55,38 @@ pub(crate) fn keep_on_disk(dir: &str, record: &SlotRecord) {
 
     if let Err(error) = write_record(dir, record) {
         tracing::warn!(class = error.class(), "could not save a server record");
+    }
+}
+
+impl Fleet {
+    /* foreground only; a background fleet never deletes */
+    pub fn prune_empty_slots(&self) {
+        for slot in self.all() {
+            let session = &slot.client.session;
+            let empty = matches!(session.saved_state(), SavedPairing::Missing);
+
+            if slot.id == PRIMARY || !empty || session.wipe_owed() {
+                continue;
+            }
+
+            self.discard(&slot);
+        }
+    }
+
+    /* vault first; a failure retries next launch */
+    pub(crate) fn discard(&self, slot: &Slot) {
+        let vault = slot.client.session.vault.as_ref();
+
+        if let Err(error) = vault.map_or(Ok(()), |each| each.clear()) {
+            tracing::warn!(?error, "could not clear an empty server's vault entry");
+
+            return;
+        }
+
+        self.lock_slots().retain(|each| each.id != slot.id);
+
+        if let Err(error) = std::fs::remove_dir_all(&slot.dir) {
+            tracing::warn!(kind = %error.kind(), "could not remove an empty server folder");
+        }
     }
 }

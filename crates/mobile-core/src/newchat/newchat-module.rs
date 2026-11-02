@@ -5,6 +5,8 @@ pub mod newchat_choices;
 mod newchat_choices_tests;
 #[path = "newchat-create.rs"]
 pub mod newchat_create;
+#[path = "newchat-created.rs"]
+mod newchat_created;
 #[path = "newchat-demo.rs"]
 pub mod newchat_demo;
 #[path = "newchat-folders.rs"]

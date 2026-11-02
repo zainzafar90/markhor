@@ -88,7 +88,7 @@ class ServerWatch(private val context: Context) {
 
         return ServerView(
             servers = servers,
-            pairings = servers.mapNotNull { fleet.client(it.id)?.pairingId() }.toSet(),
+            pairings = knownPairings(servers.map { fleet.client(it.id)?.pairingId() }) ?: view.pairings,
             tickets = servers.mapNotNull { server -> fleet.pairingTicket(server.id)?.let { server.id to it } }.toMap(),
         )
     }

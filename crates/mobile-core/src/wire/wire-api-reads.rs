@@ -7,6 +7,7 @@ use markhor_contract::todo_list::TodoListReply;
 use markhor_contract::turn_diff::TurnList;
 use markhor_contract::usage_limits::LimitsReply;
 use markhor_contract::worktree_base::BaseList;
+use markhor_contract::worktree_settings::ProjectNewChats;
 
 use crate::wire::wire_request::Request;
 use crate::wire::wire_result::ApiResult;
@@ -63,6 +64,12 @@ pub async fn turns(transport: &Transport, id: ConversationId) -> ApiResult<TurnL
 
 pub async fn usage_limits(transport: &Transport) -> ApiResult<LimitsReply> {
     call(transport, Request::get("/v1/usage/limits".into())).await
+}
+
+pub async fn project_new_chats(transport: &Transport, id: ProjectId) -> ApiResult<ProjectNewChats> {
+    let path = format!("/v1/projects/{id}/new-chats");
+
+    call(transport, Request::get(path)).await
 }
 
 pub async fn project_bases(transport: &Transport, id: ProjectId) -> ApiResult<BaseList> {

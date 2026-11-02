@@ -65,6 +65,7 @@ pub fn rig_in(
 
         if creates
             || request.path.ends_with("/commands")
+            || request.path.ends_with("/settings")
             || request.path.starts_with("/v1/projects")
             || request.path.starts_with("/v1/models")
         {

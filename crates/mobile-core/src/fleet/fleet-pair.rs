@@ -1,16 +1,18 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use markhor_contract::device::PairedDevice;
-
 use crate::ffi::ffi_error::CoreError;
-use crate::ffi::ffi_records::{ChangeScope, PairOutcome};
+use crate::ffi::ffi_records::PairOutcome;
 use crate::fleet::fleet_core::{Fleet, Slot};
 use crate::fleet::fleet_slot::{PRIMARY, SlotRecord};
 use crate::pair::pair_claim::{claim, credentials};
-use crate::pair::pair_link::parse_pair_target;
+use crate::pair::pair_link::{PairTarget, parse_pair_target};
 use crate::session::session_claim::scrub_all;
+use crate::session::session_claim_steps::ClaimFence;
 use crate::wire::wire_http::build_client;
+
+/* fences taken before the code is spent */
+pub(crate) type Fences = Vec<(Arc<Slot>, ClaimFence)>;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Choice {
@@ -52,10 +54,16 @@ pub fn choose_slot(
 }
 
 impl Fleet {
-    fn choice_rows(&self) -> Vec<(String, SlotRecord, bool)> {
+    fn live_slots(&self) -> Vec<Arc<Slot>> {
         self.all()
-            .iter()
+            .into_iter()
             .filter(|slot| !slot.retired.load(Ordering::SeqCst))
+            .collect()
+    }
+
+    pub(crate) fn choice_rows(&self) -> Vec<(String, SlotRecord, bool)> {
+        self.live_slots()
+            .iter()
             .map(|slot| {
                 let mut record = slot.record();
 
@@ -66,7 +74,10 @@ impl Fleet {
             .collect()
     }
 
-    fn slot_for(self: &Arc<Self>, choice: Choice) -> Result<(Arc<Slot>, bool), CoreError> {
+    pub(crate) fn slot_for(
+        self: &Arc<Self>,
+        choice: Choice,
+    ) -> Result<(Arc<Slot>, bool), CoreError> {
         let missing = || CoreError::internal("a chosen server slot is gone");
 
         match choice {
@@ -92,33 +103,65 @@ impl Fleet {
         let client = build_client(&self.config.user_agent)?;
         let secrets = credentials(&target);
 
-        self.check_storage(&secrets).await?;
+        let spare = self.reserve_spare()?;
+        let placed = self.claim_into(&target, &client, secrets).await;
+        let used = placed.as_ref().ok().map(|each| each.server_id.as_str());
 
-        let removals = self.removals.load(Ordering::SeqCst);
-        let device = claim(&target, &client)
+        if let Some(slot) = spare.filter(|slot| used != Some(slot.id.as_str())) {
+            self.discard(&slot);
+        }
+
+        placed
+    }
+
+    async fn claim_into(
+        self: &Arc<Self>,
+        target: &PairTarget,
+        client: &reqwest::Client,
+        secrets: Vec<String>,
+    ) -> Result<PairOutcome, CoreError> {
+        let fences = self.check_storage(&secrets).await?;
+        let device = claim(target, client)
             .await
             .map_err(|error| scrub_all(error, &secrets, &[]))?;
 
-        if self.removals.load(Ordering::SeqCst) != removals {
+        if fences
+            .iter()
+            .any(|(slot, fence)| !slot.client.session.fence_holds(fence))
+        {
             return Err(CoreError::invalid(
                 "A server was removed during pairing. Pair again.",
             ));
         }
 
-        self.place(target.origin, device, secrets).await
+        self.place(target.origin.clone(), device, secrets, fences)
+            .await
+    }
+
+    /* a new server's storage exists first */
+    fn reserve_spare(self: &Arc<Self>) -> Result<Option<Arc<Slot>>, CoreError> {
+        if self.choice_rows().iter().any(|row| !row.2) {
+            return Ok(None);
+        }
+
+        self.open_slot(&uuid::Uuid::now_v7().to_string()).map(Some)
     }
 
     /* a storage failure must not spend the code */
-    async fn check_storage(&self, secrets: &[String]) -> Result<(), CoreError> {
-        for slot in self.all() {
-            let (session, secrets) = (slot.client.session.clone(), secrets.to_vec());
+    async fn check_storage(&self, secrets: &[String]) -> Result<Fences, CoreError> {
+        let mut fences = Vec::new();
 
-            slot.client
-                .run(async move { session.prepare_claim(&secrets).await.map(|_| ()) })
+        for slot in self.live_slots() {
+            let (session, secrets) = (slot.client.session.clone(), secrets.to_vec());
+            let fence = slot
+                .client
+                .run(async move { session.prepare_claim(&secrets).await })
                 .await?;
+
+            fences.push((slot, fence));
         }
 
-        Ok(())
+        Ok(fences)
     }
 
     async fn add_demo(&self, link: String) -> Result<PairOutcome, CoreError> {
@@ -133,53 +176,6 @@ impl Fleet {
             server_id: PRIMARY.to_owned(),
             replaced: None,
         })
-    }
-
-    async fn place(
-        self: &Arc<Self>,
-        origin: String,
-        device: PairedDevice,
-        secrets: Vec<String>,
-    ) -> Result<PairOutcome, CoreError> {
-        let environment_id = device.environment_id.to_string();
-        let choice = choose_slot(&self.choice_rows(), &environment_id, &origin);
-        let (slot, same_server) = self.slot_for(choice)?;
-        let moved_from = slot.record().origin.filter(|old| *old != origin);
-        let replaced = same_server && moved_from.is_some();
-        let session = slot.client.session.clone();
-        let (claimed_origin, token) = (origin.clone(), device.token);
-
-        slot.client
-            .run(async move {
-                let fence = session.prepare_claim(&secrets).await?;
-
-                session
-                    .finish_claim(claimed_origin, token, fence, same_server)
-                    .await
-                    .map_err(|error| scrub_all(error, &secrets, &[]))
-            })
-            .await?;
-
-        let name = slot.record().name.filter(|_| same_server);
-
-        self.settle(&slot, environment_id, name, origin);
-
-        Ok(PairOutcome {
-            server_id: slot.id.clone(),
-            replaced: replaced.then(|| self.name_of(&slot.id)).flatten(),
-        })
-    }
-
-    fn settle(&self, slot: &Slot, environment_id: String, name: Option<String>, origin: String) {
-        let record = SlotRecord {
-            environment_id: Some(environment_id),
-            name,
-            origin: Some(origin),
-        };
-
-        slot.save_record(record);
-        slot.paired.store(true, Ordering::SeqCst);
-        self.outer.on_change(ChangeScope::Connection);
     }
 
     pub fn remove_server(&self, id: &str) -> Result<(), CoreError> {

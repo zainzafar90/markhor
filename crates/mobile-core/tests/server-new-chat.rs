@@ -5,7 +5,7 @@ mod kit;
 
 use kit::{assistant_texts, open, pair, rows_of, start_with, until};
 use markhor_adapter_fake::{Barriers, FakeAdapter, Script};
-use markhor_mobile::{AgentKind, RowBody};
+use markhor_mobile::{AgentKind, NewChatChoices, RowBody};
 use serde_json::json;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -52,11 +52,12 @@ async fn a_new_chat_is_made_with_a_project_and_its_first_message_runs_once() {
     assert_eq!(projects[0].default_agent, AgentKind::Fake);
 
     let id = client
-        .create_chat(
+        .create_chat_with(
             Some(projects[0].id.clone()),
             AgentKind::Fake,
             "start the work".into(),
             Vec::new(),
+            NewChatChoices::default(),
         )
         .await
         .unwrap();
@@ -101,7 +102,13 @@ async fn a_new_chat_without_a_project_still_runs() {
     .await;
 
     let id = client
-        .create_chat(None, AgentKind::Fake, "no project".into(), Vec::new())
+        .create_chat_with(
+            None,
+            AgentKind::Fake,
+            "no project".into(),
+            Vec::new(),
+            NewChatChoices::default(),
+        )
         .await
         .unwrap();
     let chat = open(&client, &id).await;
@@ -113,4 +120,39 @@ async fn a_new_chat_without_a_project_still_runs() {
             .then_some(())
     })
     .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_chosen_model_stays_the_chats_default_on_the_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(Script::new().session().text("model reply").completed());
+
+    let (_server, owner) = start_with(dir.path(), adapter.clone()).await;
+    let cache = tempfile::tempdir().unwrap();
+    let (client, _vault) = pair(&owner, cache.path()).await;
+
+    until("the server environment", || {
+        Some(()).filter(|()| !client.agents().is_empty())
+    })
+    .await;
+
+    let choices = NewChatChoices {
+        model: Some("fake-deep".into()),
+        ..NewChatChoices::default()
+    };
+    let id = client
+        .create_chat_with(None, AgentKind::Fake, "hi".into(), Vec::new(), choices)
+        .await
+        .unwrap();
+    let list = owner.get("/v1/conversations").await;
+    let chat = list["conversations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|each| each["conversation_id"] == id.as_str())
+        .unwrap();
+
+    assert_eq!(chat["default_model"], "fake-deep");
 }

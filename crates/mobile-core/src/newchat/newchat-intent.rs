@@ -22,6 +22,7 @@ pub enum CreateFail {
 
 pub(crate) struct Facts {
     pub origin: String,
+    pub credential: String,
     pub pairing_id: String,
     pub environment: EnvironmentId,
     pub pairing_gen: u64,
@@ -92,6 +93,7 @@ impl Session {
 
         Ok(Facts {
             origin: pairing.origin.clone(),
+            credential: pairing.credential_id.clone(),
             pairing_id,
             environment,
             pairing_gen: state.pairing_gen,
@@ -127,7 +129,13 @@ impl Session {
         let current = self.pinned_for(record, pairing_gen).is_some();
 
         match outcome {
-            Some(RetryOutcome::Ok(_)) if current => Ok(()),
+            Some(RetryOutcome::Ok(reply)) if current => {
+                self.note_base_fetch(&record.conversation_id, &reply);
+                self.pin_model(record, pairing_gen, reply.conversation_id)
+                    .await;
+
+                Ok(())
+            }
             Some(RetryOutcome::Ok(_)) | None => Err(CreateFail::Stale),
             Some(RetryOutcome::Unauthorized) if self.unpaired_if(epoch.load(Ordering::Relaxed)) => {
                 Err(CreateFail::Unpaired)
@@ -140,13 +148,6 @@ impl Session {
             Some(RetryOutcome::Failed(failure)) => Err(CreateFail::Failed(failure)),
             Some(RetryOutcome::Exhausted(failure)) => Err(CreateFail::Exhausted(failure)),
         }
-    }
-
-    pub(crate) fn show_created(&self, record: &StoredSend) {
-        self.live_chats()
-            .iter()
-            .filter(|ctx| ctx.id == record.conversation_id)
-            .for_each(|ctx| ctx.show_saved(record));
     }
 
     /* false: the outbox could not be written */
@@ -172,28 +173,6 @@ impl Session {
                 self.give_up_unless_woken(&record)
             }
             Err(CreateFail::Unpaired | CreateFail::Stale) => true,
-        }
-    }
-
-    fn confirmed_create(self: &Arc<Self>, record: &StoredSend) -> bool {
-        match self.outbox.confirm_create(record) {
-            Ok(confirmed) => {
-                if confirmed {
-                    let mut sent = record.clone();
-
-                    sent.create = None;
-                    self.show_created(&sent);
-                    self.reload_chat(&sent.conversation_id);
-                    self.request_refresh(0);
-                }
-
-                true
-            }
-            Err(error) => {
-                tracing::warn!(class = error.class(), "could not update the outbox");
-
-                false
-            }
         }
     }
 }

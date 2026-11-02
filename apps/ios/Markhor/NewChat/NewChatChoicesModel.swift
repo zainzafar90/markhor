@@ -38,7 +38,7 @@ final class NewChatChoicesModel: ObservableObject {
     }
 
     var record: NewChatChoices {
-        NewChatChoices(model: modelId, baseBranch: branch)
+        NewChatChoices(model: modelId, baseBranch: branch, ticket: scope?.ticket)
     }
 
     var modelTitle: String {
@@ -46,11 +46,15 @@ final class NewChatChoicesModel: ObservableObject {
     }
 
     var branchTitle: String {
-        branch ?? branches?.current ?? "Detached"
+        branch ?? branches?.startsFrom ?? "Detached"
     }
 
-    var shownBranches: [BranchOption] {
-        NewChatChoiceRules.shown(branches)
+    var offersDefaultModel: Bool {
+        !models.contains(where: \.isDefault)
+    }
+
+    var isDefaultModel: Bool {
+        modelId == nil
     }
 
     func isPicked(model option: ModelOption) -> Bool {
@@ -58,15 +62,19 @@ final class NewChatChoicesModel: ObservableObject {
     }
 
     func isPicked(branch option: BranchOption) -> Bool {
-        option.name == (branch ?? branches?.current)
+        option.name == (branch ?? branches?.startsFrom)
     }
 
     func pick(model option: ModelOption) {
         modelId = option.isDefault ? nil : option.id
     }
 
+    func pickDefaultModel() {
+        modelId = nil
+    }
+
     func pick(branch option: BranchOption) {
-        branch = option.name == branches?.current ? nil : option.name
+        branch = option.name == branches?.startsFrom ? nil : option.name
     }
 
     func follow(_ next: NewChatScope) {
@@ -95,7 +103,7 @@ final class NewChatChoicesModel: ObservableObject {
         modelTask = Task { [weak self] in
             let found = await self?.fetchModels(next, agent: agent)
 
-            guard !Task.isCancelled, let self, self.scope == next, let found else {
+            guard !Task.isCancelled, let self, self.scope?.keepsModels(in: next) == true, let found else {
                 return
             }
 
@@ -115,7 +123,7 @@ final class NewChatChoicesModel: ObservableObject {
         branchTask = Task { [weak self] in
             let found = await self?.fetchBranches(next, project: project)
 
-            guard !Task.isCancelled, let self, self.scope == next, let found else {
+            guard !Task.isCancelled, let self, self.scope?.keepsBranches(in: next) == true, let found else {
                 return
             }
 

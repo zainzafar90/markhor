@@ -18,9 +18,9 @@ struct NewChatFolderPicker: View {
                         folderRow(name: entry.name, isGit: entry.isGitRepo) { await model.enter(entry.name) }
                         RowDivider()
                     }
-                    if let cursor = model.page?.nextCursor {
-                        /* pages of only files still advance */
-                        Color.clear.frame(height: 1).task(id: cursor) { await model.loadMore() }
+                    if model.page?.nextCursor != nil {
+                        /* a tap; each page rereads the folder */
+                        moreRow
                     }
                 }
                 .r4Panel()
@@ -54,6 +54,22 @@ struct NewChatFolderPicker: View {
             Spacer()
         }
         .foregroundStyle(Color.r4(\.text))
+    }
+
+    private var moreRow: some View {
+        Button {
+            Haptics.tick()
+            Task { await model.loadMore() }
+        } label: {
+            Text("Show more")
+                .font(.r4(16, .medium))
+                .foregroundStyle(Color.r4(\.muted))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("folder-more")
     }
 
     private func folderRow(name: String, isGit: Bool, action: @escaping () async -> Void) -> some View {

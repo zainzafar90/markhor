@@ -4,6 +4,7 @@ use markhor_contract::ids::{CommandId, ConversationId};
 #[derive(Default)]
 pub struct Memo {
     held: Option<(String, ConversationId, CommandId)>,
+    base_note: Option<(String, String)>,
 }
 
 impl Memo {
@@ -23,5 +24,15 @@ impl Memo {
 
     pub fn forget(&mut self) {
         self.held = None;
+    }
+
+    pub fn note_base(&mut self, chat: &str, reason: String) {
+        self.base_note = Some((chat.to_owned(), reason));
+    }
+
+    pub fn take_base_note(&mut self, chat: &str) -> Option<String> {
+        self.base_note
+            .take_if(|(noted, _)| noted == chat)
+            .map(|(_, reason)| reason)
     }
 }
