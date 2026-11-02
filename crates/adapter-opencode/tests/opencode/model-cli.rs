@@ -176,3 +176,30 @@ async fn a_missing_binary_is_an_unavailable_probe() {
         "{answer:?}"
     );
 }
+
+#[tokio::test]
+async fn a_failed_list_is_tried_once_more() {
+    let rig = rig("opencode-go/claude-haiku-5-5\n", "fail-once");
+    let probed = rig
+        .adapter(Duration::from_secs(5))
+        .probe_models(rig.path())
+        .await
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(probed.models.len(), 1);
+    assert_eq!(rig.file("models-runs").lines().count(), 2);
+}
+
+#[tokio::test]
+async fn a_timeout_is_not_tried_again() {
+    let rig = rig("", "hang");
+    let answer = rig
+        .adapter(Duration::from_millis(400))
+        .probe_models(rig.path())
+        .await
+        .unwrap();
+
+    assert!(answer.is_err());
+    assert_eq!(rig.file("models-runs").lines().count(), 1);
+}
