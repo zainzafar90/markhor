@@ -12,6 +12,8 @@ pub mod cache_drafts;
 pub mod cache_drafts_inner;
 #[path = "cache-file.rs"]
 pub mod cache_file;
+#[path = "cache-models.rs"]
+pub mod cache_models;
 #[path = "cache-outbox.rs"]
 pub mod cache_outbox;
 #[path = "cache-outbox-clear.rs"]

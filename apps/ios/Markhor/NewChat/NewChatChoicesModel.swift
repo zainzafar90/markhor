@@ -100,6 +100,7 @@ final class NewChatChoicesModel: ObservableObject {
             return
         }
 
+        models = savedModels(next, agent: agent)
         modelTask = Task { [weak self] in
             let found = await self?.fetchModels(next, agent: agent)
 
@@ -107,8 +108,21 @@ final class NewChatChoicesModel: ObservableObject {
                 return
             }
 
-            self.models = found
+            self.models = found.isEmpty ? self.models : found
+            self.dropVanishedModel()
         }
+    }
+
+    private func dropVanishedModel() {
+        if let modelId, !models.contains(where: { $0.id == modelId }) {
+            self.modelId = nil
+        }
+    }
+
+    private func savedModels(_ next: NewChatScope, agent: AgentKind) -> [ModelOption] {
+        let client = try? model.client(for: next.serverId, ticket: next.ticket)
+
+        return client?.savedNewChatModels(agent: agent)?.models ?? []
     }
 
     private func reloadBranches(_ next: NewChatScope) {

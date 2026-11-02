@@ -63,6 +63,11 @@ impl MarkhorClient {
         self.session.take_base_note(&chat_id)
     }
 
+    /* this server's last list; none yet */
+    pub fn saved_new_chat_models(&self, agent: AgentKind) -> Option<ModelsView> {
+        self.session.saved_new_chat_models(agent)
+    }
+
     /* this server's models; empty when unknown */
     pub async fn new_chat_models(&self, agent: AgentKind) -> Result<ModelsView, CoreError> {
         let session = self.session.clone();

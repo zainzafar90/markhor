@@ -8,6 +8,7 @@ use markhor_contract::worktree_settings::ProjectNewChats;
 use markhor_contract::write::ConversationMode;
 use uuid::Uuid;
 
+use crate::cache::cache_models;
 use crate::chat::chat_live_settings::view;
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::AgentKind;
@@ -101,8 +102,26 @@ impl Session {
         let transport = self.transport()?;
         let harness = harness_of(agent)?;
         let reply = self.guard(&transport, chat_api::models(&transport, harness).await)?;
+        let shown = view(agent, &reply);
 
-        Ok(view(agent, &reply))
+        if shown.models.is_empty() {
+            return Ok(self.saved_new_chat_models(agent).unwrap_or(shown));
+        }
+
+        if !self.demo
+            && let Err(error) = cache_models::save(&self.options.cache_dir, harness, &reply)
+        {
+            tracing::warn!(class = error.class(), "could not save the model list");
+        }
+
+        Ok(shown)
+    }
+
+    /* shown at once; the fetch then replaces it */
+    pub fn saved_new_chat_models(&self, agent: AgentKind) -> Option<ModelsView> {
+        let saved = cache_models::read(&self.options.cache_dir)?;
+
+        Some(view(agent, &saved)).filter(|shown| !shown.models.is_empty())
     }
 
     /* none when the project has no git repo */
