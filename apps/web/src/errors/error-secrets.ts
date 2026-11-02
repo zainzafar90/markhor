@@ -1,6 +1,8 @@
+import { isCredential, SECRET_KEY } from "./error-secrets-keys.ts";
 import { HIDDEN, withoutSecretRuns } from "./error-secrets-runs.ts";
 
-const URL = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>`]+)/gi;
+/* bounded scheme keeps scanning linear */
+const URL = /([a-z][a-z0-9+.-]{0,31}:\/\/)([^\s"'<>`]+)/gi;
 
 const URL_TRAILER = /[).,;:!\]]+$/;
 
@@ -10,41 +12,24 @@ const RAW_HEADER =
 
 const BEARER = /\b(bearer\s+)[A-Za-z0-9._~+/=-]{6,}/gi;
 
-const SECRET_KEY =
-  /token|secret|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|private[_-]?key|credentials?|cookie|authorization/;
+/* lookbehind and lookahead: only secret-named keys match */
+const KEY = String.raw`(?<![\w.-])(?=[\w.-]*(?:${SECRET_KEY.source}))([\w.-]+)`;
 
-const TALLY_WORDS: ReadonlySet<string> = new Set([
-  "count",
-  "limit",
-  "budget",
-  "usage",
-  "used",
-  "remaining",
-]);
+const QUOTED = new RegExp(
+  String.raw`${KEY}(["']?\s*[:=]\s*)(["'])((?:\\.|[^\\\r\n])*?)(\3|$)`,
+  "gim",
+);
 
-/* closed vocabulary: other words may mark credentials */
-const COUNT_WORDS: ReadonlySet<string> = new Set([
-  ...TALLY_WORDS,
-  "tokens",
-  "token",
-  "max",
-  "min",
-  "input",
-  "output",
-  "prompt",
-  "completion",
-  "total",
-  "cached",
-  "cache",
-  "read",
-  "creation",
-  "reasoning",
-  "context",
-]);
+/* JSON nested in a JSON string */
+const ESCAPED = new RegExp(
+  String.raw`${KEY}(\\+["']\s*[:=]\s*)(\\+)(["'])([^\r\n]*?)((?<!\\)\3\4|$)`,
+  "gim",
+);
 
-const QUOTED = /([\w.-]+)(["']?\s*[:=]\s*)(["'])((?:\\.|[^\\\r\n])*?)(\3|$)/gm;
-
-const KEYED = /([\w.-]+)(["']?\s*[:=]\s*)(["']?)([^\s"',;&}]+)/g;
+const KEYED = new RegExp(
+  String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)((?:\\*["'])?)((?:[^\s"',;&}\\]|\\+(?![\\"']))+)`,
+  "gi",
+);
 
 const PREFIXED = [
   /sk-(?:ant-)?[A-Za-z0-9_-]{16,}/g,
@@ -57,7 +42,7 @@ const PREFIXED = [
   /AIza[A-Za-z0-9_-]{30,}/g,
   /(?:AKIA|ASIA)[A-Z0-9]{16}/g,
   /(?:npm|hf)_[A-Za-z0-9]{30,}/g,
-  /eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}(?:\.[A-Za-z0-9_-]+)?/g,
+  /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}(?:\.[A-Za-z0-9_-]+)?/g,
 ];
 
 /* userinfo, query and fragment can all carry credentials */
@@ -75,22 +60,6 @@ function maskUrl(scheme: string, address: string): string {
   return `${scheme}${host}${kept}${trailer}`;
 }
 
-/* "max_tokens" counts usage; "read_token" is a credential */
-function isTokenCount(key: string): boolean {
-  const words = key
-    .replace(/([a-z\d])([A-Z])/g, "$1_$2")
-    .toLowerCase()
-    .split(/[^a-z\d]+/)
-    .filter((word) => word !== "");
-  const counted = words.includes("tokens") || words.some((word) => TALLY_WORDS.has(word));
-
-  return counted && words.every((word) => COUNT_WORDS.has(word));
-}
-
-function isCredential(key: string): boolean {
-  return SECRET_KEY.test(key.toLowerCase()) && !isTokenCount(key);
-}
-
 function maskQuoted(
   match: string,
   key: string,
@@ -102,6 +71,25 @@ function maskQuoted(
   return isCredential(key) ? `${key}${separator}${quote}${HIDDEN}${end}` : match;
 }
 
+/* nested JSON leaves backslashes after it */
+function isHidden(value: string): boolean {
+  return value.startsWith(HIDDEN) && /^\\*$/.test(value.slice(HIDDEN.length));
+}
+
+function maskEscaped(
+  _match: string,
+  key: string,
+  separator: string,
+  slashes: string,
+  quote: string,
+  content: string,
+  end: string,
+): string {
+  const inner = isCredential(key) ? HIDDEN : content.replace(ESCAPED, maskEscaped);
+
+  return `${key}${separator}${slashes}${quote}${inner}${end}`;
+}
+
 function maskKeyed(
   match: string,
   key: string,
@@ -109,7 +97,7 @@ function maskKeyed(
   quote: string,
   value: string,
 ): string {
-  if (!isCredential(key) || value === HIDDEN) {
+  if (!isCredential(key) || isHidden(value)) {
     return match;
   }
 
@@ -117,11 +105,33 @@ function maskKeyed(
 }
 
 /* --flag value, space separated; --flag=value is KEYED's */
-const FLAG =
-  /(?<![\w-])(--[\w-]+)([ \t]+)("[^"\r\n]*"|'[^'\r\n]*'|"[^\r\n]*|'[^\r\n]*|[^\s"'-][^\s"']*)/g;
+const FLAG_HEAD = /(?<![\w-])(--[\w-]+)[ \t]+/g;
 
-function maskFlag(match: string, flag: string, space: string): string {
-  return isCredential(flag.slice(2)) ? `${flag}${space}${HIDDEN}` : match;
+const FLAG_VALUE =
+  /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|"[^\r\n]*|'[^\r\n]*|[^\s"'-][^\s"']*/y;
+
+/* other flags stay scanned for secrets */
+function maskFlags(text: string): string {
+  let masked = "";
+  let copied = 0;
+
+  FLAG_HEAD.lastIndex = 0;
+
+  for (let head = FLAG_HEAD.exec(text); head !== null; head = FLAG_HEAD.exec(text)) {
+    const valueAt = head.index + head[0].length;
+
+    FLAG_VALUE.lastIndex = valueAt;
+
+    const value = isCredential((head[1] ?? "").slice(2)) ? FLAG_VALUE.exec(text) : null;
+
+    if (value !== null) {
+      masked += `${text.slice(copied, valueAt)}${HIDDEN}`;
+      copied = valueAt + value[0].length;
+      FLAG_HEAD.lastIndex = copied;
+    }
+  }
+
+  return masked + text.slice(copied);
 }
 
 function maskPrefixed(text: string): string {
@@ -131,12 +141,16 @@ function maskPrefixed(text: string): string {
 /* a display aid, not a security boundary */
 export function withoutSecrets(raw: string): string {
   const steps = [
-    (text: string) => text.replace(URL, (_, scheme: string, rest: string) => maskUrl(scheme, rest)),
+    (text: string) =>
+      text.includes("://")
+        ? text.replace(URL, (_, scheme: string, rest: string) => maskUrl(scheme, rest))
+        : text,
     (text: string) => text.replace(RAW_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
+    (text: string) => (text.includes("\\") ? text.replace(ESCAPED, maskEscaped) : text),
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
-    (text: string) => text.replace(FLAG, maskFlag),
+    maskFlags,
     maskPrefixed,
     withoutSecretRuns,
   ];

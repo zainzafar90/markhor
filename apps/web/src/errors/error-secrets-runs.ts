@@ -44,7 +44,7 @@ function switchRate(part: string): number {
 
 /* ids are shown, so UUIDs never count */
 function secretLike(part: string): boolean {
-  const judged = part.replace(UUID, "");
+  const judged = part.includes("-") ? part.replace(UUID, "") : part;
   const mixed = /[A-Z]/.test(judged) && /[a-z]/.test(judged) && /\d/.test(judged);
 
   return judged.length >= MIN_RUN && mixed && switchRate(judged) >= NOISY;
