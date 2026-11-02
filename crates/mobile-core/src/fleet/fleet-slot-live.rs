@@ -24,6 +24,14 @@ impl Slot {
         self.paired.load(Ordering::SeqCst)
     }
 
+    /* read fresh; the flag can be stale */
+    pub fn occupied(&self) -> bool {
+        match self.client.session.saved_state() {
+            SavedPairing::Found(_) | SavedPairing::Busy => true,
+            SavedPairing::Missing | SavedPairing::Unreadable => false,
+        }
+    }
+
     pub fn record(&self) -> SlotRecord {
         self.record
             .lock()

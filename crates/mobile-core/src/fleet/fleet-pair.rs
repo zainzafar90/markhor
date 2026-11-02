@@ -71,7 +71,7 @@ impl Fleet {
 
                 record.origin = record.origin.or_else(|| Self::origin_of(slot));
 
-                (slot.id.clone(), record, slot.is_paired())
+                (slot.id.clone(), record, slot.occupied())
             })
             .collect()
     }

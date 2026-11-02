@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 
 use crate::ffi::ffi_error::CoreError;
 use crate::ffi::ffi_records::{ChangeScope, ConnectionState, PairPreview};
-use crate::ffi::ffi_traits::VaultError;
+use crate::ffi::ffi_traits::{CredentialVault, VaultError};
 use crate::pair::pair_link::parse_pair_target;
 use crate::pair::pair_record::{Pairing, decode};
 use crate::session::session_core::Session;
@@ -126,7 +126,7 @@ impl Session {
         let saved = match vault.load() {
             Ok(saved) => saved,
             Err(VaultError::Corrupt { .. }) => {
-                vault.clear().map_err(storage)?;
+                self.drop_unreadable(vault.as_ref())?;
                 None
             }
             Err(error) => return Err(storage(error)),
@@ -138,11 +138,19 @@ impl Session {
         match decode(&saved) {
             Ok(pairing) => Ok(pairing.filter(|each| each.token.is_some())),
             Err(error) => {
-                vault.clear().map_err(storage)?;
-                tracing::warn!(class = error.class(), "wiped an unreadable pairing");
+                tracing::warn!(class = error.class(), "the saved pairing is unreadable");
+                self.drop_unreadable(vault.as_ref())?;
                 Ok(None)
             }
         }
+    }
+
+    fn drop_unreadable(&self, vault: &dyn CredentialVault) -> Result<(), CoreError> {
+        if self.keeps_unreadable.load(Ordering::SeqCst) {
+            return Ok(());
+        }
+
+        vault.clear().map_err(storage)
     }
 }
 

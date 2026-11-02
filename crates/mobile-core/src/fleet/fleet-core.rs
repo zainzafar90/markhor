@@ -88,6 +88,11 @@ impl Fleet {
             .as_ref()
             .ok_or_else(|| CoreError::internal("a demo fleet has no vaults"))?;
         let client = MarkhorClient::new(config, vaults.vault(id.to_owned()), listener)?;
+        client
+            .session
+            .keeps_unreadable
+            .store(id != PRIMARY, Ordering::SeqCst);
+
         let record = read_record(&dir);
         let paired = match client.session.saved_state() {
             SavedPairing::Found(_) => true,

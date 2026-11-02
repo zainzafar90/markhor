@@ -34,6 +34,8 @@ pub struct Session {
     pub(crate) notifier: Notifier,
     pub(crate) handle: Handle,
     pub(crate) vault: Option<Arc<dyn CredentialVault>>,
+    /* a second server's unsent data outlives corruption */
+    pub(crate) keeps_unreadable: AtomicBool,
     pub(crate) vault_gate: Arc<Mutex<()>>,
     pub(crate) cache: Arc<CacheStore>,
     pub(crate) drafts: DraftStore,
@@ -79,6 +81,7 @@ impl Session {
             notifier,
             handle,
             vault,
+            keeps_unreadable: AtomicBool::new(false),
             vault_gate: shared_lock(&options.cache_dir, "vault"),
             cache: Arc::new(CacheStore::new(options.cache_dir.clone())),
             drafts: DraftStore::new(options.cache_dir.clone()),
