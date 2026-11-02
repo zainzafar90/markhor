@@ -1,6 +1,6 @@
 # iPhone: switch a chat to another agent
 
-Status: draft for Zain, 2026-11-02. Adds the web's agent switch to Chat settings on the iPhone.
+Status: draft for Zain, 2026-11-02. Adds the web's agent switch to Chat settings on the iPhone, loads models early, and has the server name real models.
 
 ## Why
 
@@ -22,13 +22,15 @@ Read 2026-11-02. T3 at `65731f986b`, Zeron at `4443e6b`.
 - From Chat settings, move a chat to another agent this server offers, and pick that agent's model.
 - The chat keeps its history. The new agent takes over on the next message, as on the web.
 - With one agent on the server, the sheet looks as it does today.
+- The phone has each agent's models before a menu opens.
+- A default model shows its real name, such as "Sonnet 5.5", not "Agent default".
+- A one-off OpenCode failure no longer empties its list.
 
 ## Non-goals
 
 - Android. It has no Chat settings model list yet. Gets a debt row.
 - ACP agents, picking an account, and "Same agent, fresh session".
 - The handoff brief view. The transcript already shows the handoff row.
-- The real name behind "Agent default". That needs the server to ask Claude, so it is a separate server change.
 
 ## Behaviour
 
@@ -46,7 +48,13 @@ Read 2026-11-02. T3 at `65731f986b`, Zeron at `4443e6b`.
 
 **A7. Mode changes.** When the server lowers a permission or drops Plan, the reply's `mode_note` shows once as the app's notice.
 
-**A8. Default label.** The "Default" badge is dropped from the "Agent default" row, which says the same thing twice.
+**A8. Default label.** The "Default" badge goes. The row reads the real model, with the agent's mark beside the agent name as today. The model on a Mac account today is Sonnet 5.5, read from Claude, so the label follows the account and may not be Opus.
+
+**A9. Early models.** Once a server connects in the foreground, the phone fetches all its agents' models in the background with one `GET /v1/models`, and saves them. It skips this if that server's list is under 10 minutes old. A failure is logged and shows nothing. Menus still refresh when opened.
+
+**A10. Claude's real list (server).** The server reads Claude's models from the `initialize` handshake it already uses for commands: no prompt, 0.4 s on the Mac, kept for the catalog's 10 minutes. It sends `opus` as "Opus 5.5" and `default` as "Default (Sonnet 5.5)", using each model's own effort list. The 1M and Opus plan rows stay. If the handshake fails, or `ANTHROPIC_MODEL` or a pin is set, today's fixed list is used.
+
+**A11. OpenCode retry (server).** A failed `opencode models` is tried once more after 1 s, inside its time limit, as T3 does for "database is locked". A timeout is not retried, because no time is left.
 
 ## Shape of the build
 
@@ -54,6 +62,9 @@ Read 2026-11-02. T3 at `65731f986b`, Zeron at `4443e6b`.
 - Models for another agent reuse `new_chat_models` and `saved_new_chat_models`.
 - iOS: a new `ChatSettingsAgents` view, and `ChatSettingsDraft` gains the picked agent and its models. `Done` chooses between switch and the existing settings change.
 - Demo mode switches locally, with a fixture for screenshots.
+- Server: `crates/adapter-claude` shares its handshake between commands and models; `crates/adapter-opencode` gains the retry. No contract or route changes, so old phones keep working.
+- Core: `view()` takes the name from an alias labelled "Default (X)", else "Agent default".
+- Deploy to the Mac and VPS last, each with Zain's yes. The VPS also needs the Tailscale check.
 
 ## Security
 
@@ -61,6 +72,10 @@ The route is the server's, with the chat's own pairing. No token or brief text i
 
 ## Tests that must exist
 
+- Server: handshake models parse, including `default`'s resolved name; a failed handshake and a set `ANTHROPIC_MODEL` both give the fixed list.
+- Server: OpenCode succeeds on its second try, and a timeout is not retried.
+- Core: a "Default (X)" alias shows X; an old server's "Default" shows "Agent default".
+- Core: connecting fetches all models once, skips a fresh list, and a failure changes nothing.
 - Core: the request carries harness, model and `last_ordinal`; a default model is left out.
 - Core: a reply updates agent, model, effort, permission and plan.
 - Core: `switch_stale` and `switch_running` reach the app with the server's message and refresh the chat.
@@ -77,4 +92,4 @@ The route is the server's, with the chat's own pairing. No token or brief text i
 
 ## Not verified
 
-Server behaviour was read, not run, for this phone flow. How the VPS's agents behave is unknown: it may offer only Claude, and then the panel will not show there.
+The handoff route was read, not run, for this phone flow. The handshake was run once on the Mac with Claude Code 2.1.316 and no prompt. How the VPS's agents behave is unknown: it may offer only Claude, and then the panel will not show there.
