@@ -18,7 +18,8 @@ use crate::agent_process::Agent;
 use crate::command_list::probe_commands;
 use crate::cut::resolve_cut;
 use crate::launch::spawn_agent;
-use crate::model_list::claude_models;
+use crate::model_handshake::probe_handshake_models;
+use crate::model_list::{claude_models, is_pinned};
 use crate::parked_agent::ParkedClaude;
 use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
@@ -143,10 +144,14 @@ impl Adapter for ClaudeAdapter {
     }
 
     /* static: Claude Code has no list call */
-    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
-        probe_answer(Ok(claude_models(|key| {
-            std::env::var(key).ok().filter(|value| !value.is_empty())
-        })))
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        let env = |key: &str| std::env::var(key).ok().filter(|value| !value.is_empty());
+
+        if is_pinned(env) {
+            return probe_answer(Ok(claude_models(env)));
+        }
+
+        probe_handshake_models(&self.binary, cwd, self.config_root.as_deref())
     }
 
     /* the initialize handshake's own catalog */

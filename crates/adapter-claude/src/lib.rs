@@ -32,6 +32,8 @@ mod launch;
 mod mcp_config;
 #[path = "model-arg.rs"]
 mod model_arg;
+#[path = "model-handshake.rs"]
+mod model_handshake;
 #[path = "model-list.rs"]
 mod model_list;
 mod normalize;

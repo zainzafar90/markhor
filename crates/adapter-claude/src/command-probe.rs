@@ -3,12 +3,11 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use markhor_contract::adapter::ProbeError;
-use markhor_contract::agent_commands::AgentCommand;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{ChildStdin, ChildStdout, Command};
 use tokio::time::timeout;
 
-use super::{initialize_line, parse_answer};
+use super::initialize_line;
 use crate::group::ProcessGroup;
 use crate::launch::NESTED_MARKERS;
 use crate::refresh_lock::RefreshLock;
@@ -25,11 +24,14 @@ const ARGS: [&str; 8] = [
     r#"{"disableAllHooks":true}"#,
 ];
 
-pub(super) async fn ask(
+pub type Parse<T> = fn(&str) -> Option<Result<T, String>>;
+
+pub(super) async fn ask<T>(
     binary: PathBuf,
     cwd: PathBuf,
     refresh: RefreshLock,
-) -> Result<Vec<AgentCommand>, ProbeError> {
+    parse: Parse<T>,
+) -> Result<T, ProbeError> {
     let mut command = Command::new(&binary);
 
     command
@@ -54,7 +56,7 @@ pub(super) async fn ask(
     let mut stdout = child.stdout.take();
     let answer = match (&group, stdin.as_mut(), stdout.as_mut()) {
         (Ok(Some(_)), Some(stdin), Some(stdout)) => {
-            match timeout(PROBE_LIMIT, exchange(stdin, stdout)).await {
+            match timeout(PROBE_LIMIT, exchange(stdin, stdout, parse)).await {
                 Ok(answer) => answer,
                 Err(_) => Err(ProbeError::Failed(
                     "claude did not answer the handshake".into(),
@@ -88,10 +90,11 @@ pub(super) async fn ask(
     answer
 }
 
-async fn exchange(
+async fn exchange<T>(
     stdin: &mut ChildStdin,
     stdout: &mut ChildStdout,
-) -> Result<Vec<AgentCommand>, ProbeError> {
+    parse: Parse<T>,
+) -> Result<T, ProbeError> {
     stdin
         .write_all(format!("{}\n", initialize_line()).as_bytes())
         .await
@@ -104,7 +107,7 @@ async fn exchange(
         .await
         .map_err(|error| failed("cannot read claude", error))?
     {
-        if let Some(answer) = parse_answer(&line) {
+        if let Some(answer) = parse(&line) {
             return answer.map_err(ProbeError::Failed);
         }
     }

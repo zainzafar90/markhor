@@ -13,6 +13,7 @@ const REQUEST_ID: &str = "markhor-commands";
 #[path = "command-probe.rs"]
 mod probe;
 
+pub use probe::Parse;
 use probe::ask;
 
 /* the SDK's handshake; no prompt is sent */
@@ -40,7 +41,7 @@ fn command(item: &Value) -> Option<AgentCommand> {
 }
 
 /* None: not our answer yet */
-pub fn parse_answer(line: &str) -> Option<Result<Vec<AgentCommand>, String>> {
+pub fn control_answer(line: &str) -> Option<Result<Value, String>> {
     let value: Value = serde_json::from_str(line).ok()?;
     let response = value.get("response")?;
 
@@ -57,14 +58,19 @@ pub fn parse_answer(line: &str) -> Option<Result<Vec<AgentCommand>, String>> {
         return Some(Err(format!("claude refused the handshake: {error}")));
     }
 
-    let Some(items) = response
-        .pointer("/response/commands")
-        .and_then(Value::as_array)
-    else {
-        return Some(Err("claude's handshake lists no commands".to_owned()));
-    };
+    Some(Ok(response.get("response").cloned().unwrap_or(Value::Null)))
+}
 
-    Some(Ok(items.iter().filter_map(command).collect()))
+pub fn parse_answer(line: &str) -> Option<Result<Vec<AgentCommand>, String>> {
+    let answer = control_answer(line)?;
+
+    Some(answer.and_then(|found| {
+        found
+            .get("commands")
+            .and_then(Value::as_array)
+            .map(|items| items.iter().filter_map(command).collect())
+            .ok_or_else(|| "claude's handshake lists no commands".to_owned())
+    }))
 }
 
 pub fn probe_commands(
@@ -72,20 +78,33 @@ pub fn probe_commands(
     cwd: &Path,
     config_root: Option<&Path>,
 ) -> ProbeReply<Vec<AgentCommand>> {
+    probe_handshake(configured, cwd, config_root, parse_answer, Err)
+}
+
+/* recover turns a failure into an answer */
+pub fn probe_handshake<T: Send + 'static>(
+    configured: &Path,
+    cwd: &Path,
+    config_root: Option<&Path>,
+    parse: Parse<T>,
+    recover: fn(ProbeError) -> Result<T, ProbeError>,
+) -> ProbeReply<T> {
     let binary = match resolve_binary(configured, std::env::var_os("PATH")) {
         Ok(binary) => binary,
-        Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
+        Err(error) => return probe_answer(recover(ProbeError::Unavailable(error.to_string()))),
     };
     let Ok(runtime) = Handle::try_current() else {
-        return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
+        return probe_answer(recover(ProbeError::Failed("no tokio runtime".to_owned())));
     };
     let (reply, receiver) = oneshot::channel();
     let cwd = cwd.to_path_buf();
     let refresh = RefreshLock::in_config(config_root);
 
     runtime.spawn(async move {
-        if reply.send(ask(binary, cwd, refresh).await).is_err() {
-            tracing::debug!("claude command list answered after its caller left");
+        let answer = ask(binary, cwd, refresh, parse).await.or_else(recover);
+
+        if reply.send(answer).is_err() {
+            tracing::debug!("claude handshake answered after its caller left");
         }
     });
 

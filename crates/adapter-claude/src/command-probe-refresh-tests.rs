@@ -28,6 +28,7 @@ async fn probe_keeps_pipes_open(handshake: Handshake) {
             binary,
             root.path().to_owned(),
             RefreshLock::in_config(Some(root.path())),
+            crate::command_list::parse_answer,
         ),
     )
     .await

@@ -52,6 +52,24 @@ pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
     }
 }
 
+/* a pin means this list, not the account's */
+pub fn is_pinned(env: impl Fn(&str) -> Option<String>) -> bool {
+    env("ANTHROPIC_MODEL").is_some()
+        || ALIASES.into_iter().any(|[_, _, family]| {
+            env(&format!("ANTHROPIC_DEFAULT_{family}_MODEL")).is_some()
+                || env(&format!("ANTHROPIC_DEFAULT_{family}_MODEL_NAME")).is_some()
+        })
+}
+
+/* the handshake leaves these out */
+pub fn variant_rows() -> Vec<ModelInfo> {
+    claude_models(|_| None)
+        .models
+        .into_iter()
+        .filter(|model| model.id.contains('[') || model.id == "opusplan")
+        .collect()
+}
+
 fn efforts() -> Vec<String> {
     EFFORTS.map(str::to_owned).to_vec()
 }
