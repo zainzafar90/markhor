@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
-import { FolderIcon } from "../art/icon.tsx";
+import { BackIcon, FolderIcon } from "../art/icon.tsx";
 import { absolutePath, childPath, crumbs, homeOf, mergedEntries } from "./browse-paging.ts";
 import { useFolderBrowser } from "./use-folder-browser.ts";
 
@@ -35,6 +35,9 @@ export function FolderBrowser(props: {
   const entries = mergedEntries(pages);
   const home = homeOf(pages);
 
+  const trail = crumbs(path);
+  const parent = trail.at(-2);
+
   function enter(next: string): void {
     setPath(next);
     setFilter("");
@@ -42,19 +45,31 @@ export function FolderBrowser(props: {
 
   return (
     <div className="folder-browser">
-      <nav className="folder-crumbs" aria-label="Folder path">
-        {crumbs(path).map((crumb) => (
-          <button
-            key={crumb.path}
-            type="button"
-            className="folder-crumb"
-            onClick={() => enter(crumb.path)}
-            aria-current={crumb.path === path ? "location" : undefined}
-          >
-            {crumb.label}
-          </button>
-        ))}
-      </nav>
+      <div className="folder-head">
+        <button
+          type="button"
+          className="icon-button small"
+          aria-label="Up one folder"
+          title="Up one folder"
+          disabled={parent === undefined}
+          onClick={() => parent && enter(parent.path)}
+        >
+          <BackIcon size={14} />
+        </button>
+        <nav className="folder-crumbs" aria-label="Folder path">
+          {trail.map((crumb) => (
+            <button
+              key={crumb.path}
+              type="button"
+              className="folder-crumb"
+              onClick={() => enter(crumb.path)}
+              aria-current={crumb.path === path ? "location" : undefined}
+            >
+              {crumb.label}
+            </button>
+          ))}
+        </nav>
+      </div>
       <label htmlFor={filterId} className="visually-hidden">
         Filter this folder
       </label>

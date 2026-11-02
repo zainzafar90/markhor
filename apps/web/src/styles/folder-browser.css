@@ -4,8 +4,25 @@
   gap: var(--space-2);
 }
 
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.folder-head .icon-button {
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+
+.folder-head .icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .folder-crumbs {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 2px;
   font-family: var(--font-mono);
@@ -22,14 +39,26 @@
 }
 
 .folder-crumb + .folder-crumb::before {
+  display: inline-block;
   margin-right: var(--space-1);
   color: var(--text-faint);
   content: "/";
 }
 
-.folder-crumb:hover,
+.folder-crumb:not([aria-current]) {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.folder-crumb:not([aria-current]):hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
 .folder-crumb[aria-current="location"] {
   color: var(--text);
+  cursor: default;
 }
 
 .folder-filter {
