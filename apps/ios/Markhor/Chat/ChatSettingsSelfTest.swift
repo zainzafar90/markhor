@@ -46,9 +46,22 @@ enum ChatSettingsSelfTest {
             ("a blocked sheet cannot pick", blockedPick()),
             ("the old agent offers undo", undoRow()),
             ("undo sends the old model", undoAction() == .switchAgent(.claude, model: "opus")),
+            ("browsing another agent keeps the effort", keptEffort()),
             ("the reason names a turn", ChatSettingsDraft.reason(offline: false, busy: true) == ChatSettingsDraft.waitForTurn),
             ("no reason when idle", ChatSettingsDraft.reason(offline: false, busy: false) == nil),
         ]
+    }
+
+    private static func keptEffort() -> Bool {
+        let draft = draft([.claude, .codex])
+        let option = ModelOption(id: "m", label: "M", isDefault: false, efforts: ["low"], defaultEffort: nil)
+
+        draft.effort = "high"
+        draft.pick(agent: .codex)
+        draft.pick(model: option)
+        draft.pick(agent: .claude)
+
+        return draft.effort == "high"
     }
 
     private static func acpDraft() -> ChatSettingsDraft {

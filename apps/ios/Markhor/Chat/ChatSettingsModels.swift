@@ -48,11 +48,7 @@ struct ChatSettingsModels: View {
     private func row(_ option: ModelOption) -> some View {
         Button {
             Haptics.tick()
-            draft.model = option.id
-
-            if !option.efforts.contains(draft.effort), !option.efforts.isEmpty, !ComposerLabels.isPlaceholder(draft.effort) {
-                draft.effort = option.efforts.first ?? draft.effort
-            }
+            draft.pick(model: option)
         } label: {
             HStack(spacing: 10) {
                 Text(option.label).font(.r4(16)).foregroundStyle(Color.r4(\.text))

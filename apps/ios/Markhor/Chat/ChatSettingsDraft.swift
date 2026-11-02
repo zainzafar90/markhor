@@ -71,6 +71,17 @@ final class ChatSettingsDraft: ObservableObject {
         model = startingModel(for: next)
     }
 
+    /* effort belongs to the chat's current agent */
+    func pick(model option: ModelOption) {
+        model = option.id
+
+        guard !isSwitching, !option.efforts.isEmpty, !option.efforts.contains(effort), !ComposerLabels.isPlaceholder(effort) else {
+            return
+        }
+
+        effort = option.efforts.first ?? effort
+    }
+
     private func startingModel(for agent: AgentKind) -> String {
         if agent == initial.agent {
             return initial.model

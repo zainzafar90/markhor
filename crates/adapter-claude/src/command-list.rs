@@ -1,10 +1,13 @@
 use std::path::Path;
+use std::time::Duration;
 
 use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use markhor_contract::agent_commands::{AgentCommand, AgentCommandKind};
 use serde_json::{Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
+use tokio::time::timeout;
 
 use crate::claude_binary::resolve_binary;
 use crate::refresh_lock::RefreshLock;
@@ -78,17 +81,47 @@ pub fn probe_commands(
     cwd: &Path,
     config_root: Option<&Path>,
 ) -> ProbeReply<Vec<AgentCommand>> {
-    probe_handshake(configured, cwd, config_root, parse_answer, Err)
+    let answer = Answering {
+        parse: parse_answer,
+        recover: Err,
+        limit: None,
+    };
+
+    probe_handshake(configured, cwd, config_root, answer)
 }
 
-/* recover turns a failure into an answer */
+/* limit: answer early; cleanup finishes on its own */
+pub struct Answering<T> {
+    pub parse: Parse<T>,
+    pub recover: fn(ProbeError) -> Result<T, ProbeError>,
+    pub limit: Option<Duration>,
+}
+
+async fn settled<T>(
+    work: JoinHandle<Result<T, ProbeError>>,
+    limit: Option<Duration>,
+) -> Result<T, ProbeError> {
+    let joined = match limit {
+        Some(limit) => timeout(limit, work)
+            .await
+            .map_err(|_| ProbeError::Failed("claude did not answer in time".to_owned()))?,
+        None => work.await,
+    };
+
+    joined.map_err(|error| ProbeError::Failed(format!("claude probe stopped: {error}")))?
+}
+
 pub fn probe_handshake<T: Send + 'static>(
     configured: &Path,
     cwd: &Path,
     config_root: Option<&Path>,
-    parse: Parse<T>,
-    recover: fn(ProbeError) -> Result<T, ProbeError>,
+    answer: Answering<T>,
 ) -> ProbeReply<T> {
+    let Answering {
+        parse,
+        recover,
+        limit,
+    } = answer;
     let binary = match resolve_binary(configured, std::env::var_os("PATH")) {
         Ok(binary) => binary,
         Err(error) => return probe_answer(recover(ProbeError::Unavailable(error.to_string()))),
@@ -101,7 +134,8 @@ pub fn probe_handshake<T: Send + 'static>(
     let refresh = RefreshLock::in_config(config_root);
 
     runtime.spawn(async move {
-        let answer = ask(binary, cwd, refresh, parse).await.or_else(recover);
+        let work = tokio::spawn(ask(binary, cwd, refresh, parse));
+        let answer = settled(work, limit).await.or_else(recover);
 
         if reply.send(answer).is_err() {
             tracing::debug!("claude handshake answered after its caller left");

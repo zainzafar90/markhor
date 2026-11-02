@@ -76,6 +76,17 @@ impl ChatCtx {
         })
     }
 
+    /* another device can move this chat */
+    pub(crate) fn follow_agent(&self) {
+        let moved = self
+            .summary()
+            .is_some_and(|summary| agent_kind(summary.harness) != self.lock().settings.agent);
+
+        if moved {
+            adopt_summary(self);
+        }
+    }
+
     fn take_switch(&self, reply: &SwitchAgentReply) {
         let switched = &reply.switched;
         let mut state = self.lock();

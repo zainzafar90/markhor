@@ -59,9 +59,10 @@ impl Session {
     }
 
     pub fn chat_list_changed(&self) {
-        self.live_chats()
-            .iter()
-            .for_each(|ctx| ctx.changed(&[ChatChange::Header, ChatChange::Composer]));
+        self.live_chats().iter().for_each(|ctx| {
+            ctx.follow_agent();
+            ctx.changed(&[ChatChange::Header, ChatChange::Composer]);
+        });
     }
 
     pub(crate) fn watch_drafts(self: &Arc<Self>) {

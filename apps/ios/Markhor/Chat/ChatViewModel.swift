@@ -73,8 +73,17 @@ final class ChatViewModel {
 
     private func loadModels() {
         Task { @MainActor in
+            let agent = settings.agent
+
             do {
-                models = try await core.models(settings.agent)
+                let found = try await core.models(agent)
+
+                /* a late reply belongs to the old agent */
+                guard agent == settings.agent else {
+                    return
+                }
+
+                models = found
                 onSettings()
             } catch {
                 CoreLog.failed("chat-models", error)

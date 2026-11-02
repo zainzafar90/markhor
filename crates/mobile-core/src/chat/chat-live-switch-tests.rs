@@ -1,7 +1,7 @@
 use markhor_contract::command::CommandStatus;
 use markhor_contract::ids::CommandId;
 
-use crate::chat::chat_delivery_kit::{Rig, ok, rig};
+use crate::chat::chat_delivery_kit::{CHAT, Rig, ok, rig};
 use crate::chat::chat_delivery_pages_kit::user_block;
 use crate::ffi::ffi_records::AgentKind;
 use crate::ffi::ffi_records_settings::PermissionKind;
@@ -130,4 +130,17 @@ async fn a_pending_switch_names_the_old_agent() {
 
     assert_eq!(pending.agent, AgentKind::Claude);
     assert_eq!(pending.model, "opus");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_switch_from_another_device_reaches_the_settings() {
+    let rig = rig(|_, _| ok(SWITCHED));
+    let mut summary = crate::inbox::inbox_kit::chat(0);
+
+    summary.conversation_id = crate::session::session_ids::conversation_id(CHAT).unwrap();
+    summary.harness = markhor_contract::harness::Harness::Codex;
+    rig.session.lock().chats = vec![summary];
+    rig.session.chat_list_changed();
+
+    assert_eq!(rig.ctx.lock().settings.agent, AgentKind::Codex);
 }

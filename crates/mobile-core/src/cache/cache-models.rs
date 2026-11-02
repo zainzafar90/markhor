@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
 use markhor_contract::harness::Harness;
@@ -6,6 +7,9 @@ use markhor_contract::model_list::{AgentModels, ModelsReply};
 
 use crate::cache::cache_file::{read_json, write_json};
 use crate::ffi::ffi_error::CoreError;
+
+/* ponytail: one lock for all servers */
+static MERGING: Mutex<()> = Mutex::new(());
 
 pub const FILE: &str = "new-chat-models.json";
 /* one agent's refresh must not count as all */
@@ -32,6 +36,7 @@ fn merge(
     reply: &ModelsReply,
     wanted: impl Fn(&AgentModels) -> bool,
 ) -> Result<(), CoreError> {
+    let _merging = MERGING.lock().unwrap_or_else(PoisonError::into_inner);
     let mut merged = read(dir).unwrap_or_else(|| ModelsReply {
         environment_id: reply.environment_id,
         agents: Vec::new(),
@@ -62,3 +67,7 @@ pub fn is_fresh(dir: &str, ttl: Duration) -> bool {
         .and_then(|at| at.elapsed().ok())
         .is_some_and(|age| age < ttl)
 }
+
+#[cfg(test)]
+#[path = "cache-models-tests.rs"]
+mod tests;

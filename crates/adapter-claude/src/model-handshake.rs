@@ -1,13 +1,16 @@
 use std::path::Path;
+use std::time::Duration;
 
 use markhor_contract::adapter::{ProbeError, ProbeReply};
 use markhor_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 use serde_json::Value;
 
-use crate::command_list::{control_answer, probe_handshake};
+use crate::command_list::{Answering, control_answer, probe_handshake};
 use crate::model_list::{claude_models, variant_rows};
 
 const DEFAULT_ID: &str = "default";
+/* under the catalog's five second deadline */
+const ANSWER_LIMIT: Duration = Duration::from_millis(4_500);
 
 fn text<'a>(item: &'a Value, key: &str) -> Option<&'a str> {
     item.get(key)
@@ -91,12 +94,27 @@ fn fixed_list(error: ProbeError) -> Result<ProbedModels, ProbeError> {
     Ok(claude_models(|_| None))
 }
 
+fn probe_within(
+    configured: &Path,
+    cwd: &Path,
+    config_root: Option<&Path>,
+    limit: Duration,
+) -> ProbeReply<ProbedModels> {
+    let answer = Answering {
+        parse: parse_probed,
+        recover: fixed_list,
+        limit: Some(limit),
+    };
+
+    probe_handshake(configured, cwd, config_root, answer)
+}
+
 pub fn probe_handshake_models(
     configured: &Path,
     cwd: &Path,
     config_root: Option<&Path>,
 ) -> ProbeReply<ProbedModels> {
-    probe_handshake(configured, cwd, config_root, parse_probed, fixed_list)
+    probe_within(configured, cwd, config_root, ANSWER_LIMIT)
 }
 
 #[cfg(test)]

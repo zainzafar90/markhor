@@ -82,3 +82,26 @@ fn a_changed_shape_is_an_error() {
     assert!(parse_models(&answer("{}")).unwrap().is_err());
     assert!(parse_models(&answer("[]")).unwrap().is_err());
 }
+
+#[tokio::test]
+async fn a_silent_claude_still_gets_the_fixed_list_in_time() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::time::{Duration, Instant};
+
+    use markhor_contract::model_list::ModelSource;
+
+    use super::probe_within;
+
+    let root = tempfile::tempdir().unwrap();
+    let binary = root.path().join("silent.sh");
+
+    std::fs::write(&binary, "#!/bin/sh\nsleep 5\n").unwrap();
+    std::fs::set_permissions(&binary, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+    let started = Instant::now();
+    let reply = probe_within(&binary, root.path(), None, Duration::from_millis(200));
+    let probed = reply.await.unwrap().unwrap();
+
+    assert_eq!(probed.source, ModelSource::Static);
+    assert!(started.elapsed() < Duration::from_secs(2));
+}

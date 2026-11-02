@@ -65,14 +65,17 @@ async fn list_models_cli(
 async fn run_with_retry(binary: &Path, cwd: &Path, limit: Duration) -> Result<String, ProbeError> {
     let started = Instant::now();
     let first = run_models(binary, cwd, limit).await;
-    let left = limit.saturating_sub(started.elapsed());
 
-    if first.is_ok() || left <= RETRY_WAIT {
+    if first.is_ok() || limit.saturating_sub(started.elapsed()) <= RETRY_WAIT {
         return first;
     }
 
     tokio::time::sleep(RETRY_WAIT).await;
-    run_models(binary, cwd, left - RETRY_WAIT).await
+
+    match limit.checked_sub(started.elapsed()) {
+        Some(left) if !left.is_zero() => run_models(binary, cwd, left).await,
+        _ => first,
+    }
 }
 
 /* one provider/model per line; else not a model */
