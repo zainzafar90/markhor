@@ -6,10 +6,9 @@ use rusqlite::{Connection, params};
 use crate::history::block_write::move_block_to_end;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::{EventRow, user_block};
+use crate::rebuild::conversation_column::ConversationColumn;
 use crate::rebuild::state::{insert_command, set_conversation};
 use crate::run::steer::{mark_delivered, mark_requeued};
-
-const NEXT_POSITION: &str = "next_queue_position = next_queue_position + 1";
 
 /* mirrors accept: interrupt, steer, queue */
 pub fn replay_accepted(
@@ -27,7 +26,12 @@ pub fn replay_accepted(
         }
         CommandKind::QueueNext => {
             insert_command(conn, receipt, CommandStatus::Queued)?;
-            set_conversation(conn, row.conversation_id, NEXT_POSITION, None)?;
+            set_conversation(
+                conn,
+                row.conversation_id,
+                ConversationColumn::NextPosition,
+                None,
+            )?;
             user_block(
                 conn,
                 row,
@@ -41,7 +45,12 @@ pub fn replay_accepted(
 
 pub fn replay_requeued(conn: &Connection, row: &EventRow, position: u64) -> Result<(), OpError> {
     mark_requeued(conn, row.command()?, position)?;
-    set_conversation(conn, row.conversation_id, NEXT_POSITION, None)
+    set_conversation(
+        conn,
+        row.conversation_id,
+        ConversationColumn::NextPosition,
+        None,
+    )
 }
 
 pub fn replay_delivered(conn: &Connection, row: &EventRow) -> Result<(), OpError> {

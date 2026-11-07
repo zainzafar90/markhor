@@ -19,6 +19,7 @@ use crate::rebuild::blocks::{EventRow, compaction_block, text_block};
 use crate::rebuild::commands::{
     replay_accepted, replay_delivered, replay_promoted, replay_requeued,
 };
+use crate::rebuild::conversation_column::ConversationColumn;
 use crate::rebuild::event_run::replay_run_event;
 use crate::rebuild::quiet::is_quiet;
 use crate::rebuild::state::{
@@ -146,12 +147,15 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::QueuePaused { reason } => set_conversation(
             conn,
             conversation,
-            "queue_paused_reason = ?2",
+            ConversationColumn::QueuePausedReason,
             Some(&reason),
         ),
-        Event::QueueResumed { .. } => {
-            set_conversation(conn, conversation, "queue_paused_reason = NULL", None)
-        }
+        Event::QueueResumed { .. } => set_conversation(
+            conn,
+            conversation,
+            ConversationColumn::QueuePausedCleared,
+            None,
+        ),
         Event::RunStarted {
             native_session_id, ..
         } => {
@@ -163,7 +167,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             set_conversation(
                 conn,
                 conversation,
-                "resume_session_id = ?2",
+                ConversationColumn::ResumeSession,
                 Some(&native_session_id.0),
             )
         }
