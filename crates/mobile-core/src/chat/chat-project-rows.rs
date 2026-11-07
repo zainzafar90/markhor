@@ -17,6 +17,16 @@ pub fn first_line(text: &str) -> String {
     line.trim().chars().take(80).collect()
 }
 
+/* phones show a session grant as Allowed */
+pub fn ask_state(status: ApprovalStatus) -> AskState {
+    match status {
+        ApprovalStatus::Pending => AskState::Pending,
+        ApprovalStatus::Allowed | ApprovalStatus::AllowedSession => AskState::Allowed,
+        ApprovalStatus::Denied => AskState::Denied,
+        ApprovalStatus::Expired => AskState::Expired,
+    }
+}
+
 pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
     let id = block.block_id.0.as_str();
 
@@ -70,17 +80,13 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             tool_name,
             summary,
             status,
+            ..
         } => RowBody::Approval {
             conversation_id: env.chat.to_owned(),
             approval_id: approval_id.to_string(),
             tool_name: tool_name.clone(),
             summary: summary.clone(),
-            state: match status {
-                ApprovalStatus::Pending => AskState::Pending,
-                ApprovalStatus::Allowed => AskState::Allowed,
-                ApprovalStatus::Denied => AskState::Denied,
-                ApprovalStatus::Expired => AskState::Expired,
-            },
+            state: ask_state(*status),
         },
         BlockKind::Question {
             question_id,
@@ -137,4 +143,36 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         }
         BlockKind::Tool { .. } => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_session_grant_shows_as_allowed() {
+        assert_eq!(ask_state(ApprovalStatus::AllowedSession), AskState::Allowed);
+        assert_eq!(ask_state(ApprovalStatus::Allowed), AskState::Allowed);
+        assert_eq!(ask_state(ApprovalStatus::Denied), AskState::Denied);
+        assert_eq!(ask_state(ApprovalStatus::Expired), AskState::Expired);
+        assert_eq!(ask_state(ApprovalStatus::Pending), AskState::Pending);
+    }
+
+    #[test]
+    fn an_old_block_without_the_flag_still_decodes() {
+        let old = r#"{"block_id":"apr:01920000-0000-7000-8000-00000000d001","ordinal":7,
+            "command_id":null,"run_id":null,"kind":"approval",
+            "approval_id":"01920000-0000-7000-8000-00000000d001","tool_name":"Bash",
+            "summary":"ls","status":"allowed_session"}"#;
+        let block: Block = serde_json::from_str(old).unwrap();
+
+        assert!(matches!(
+            block.kind,
+            BlockKind::Approval {
+                status: ApprovalStatus::AllowedSession,
+                can_allow_session: false,
+                ..
+            }
+        ));
+    }
 }

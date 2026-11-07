@@ -14,6 +14,7 @@ fn approval(ordinal: u64, status: ApprovalStatus) -> Block {
             tool_name: "Bash".to_owned(),
             summary: format!("run {ordinal}"),
             status,
+            can_allow_session: false,
         },
     }
 }

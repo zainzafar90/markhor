@@ -55,10 +55,9 @@ pub fn decide(
     let chat = state
         .chat_asking(AskKind::Approval, approval)
         .ok_or((ErrorCode::ApprovalResolved, "already decided"))?;
-    let status = if decision == Decision::Allow {
-        ApprovalStatus::Allowed
-    } else {
-        ApprovalStatus::Denied
+    let status = match decision {
+        Decision::Allow | Decision::AllowSession => ApprovalStatus::Allowed,
+        Decision::Deny => ApprovalStatus::Denied,
     };
     let page = state
         .pages
@@ -79,7 +78,7 @@ pub fn decide(
     }
 
     match decision {
-        Decision::Allow => resumed(state, chat)?,
+        Decision::Allow | Decision::AllowSession => resumed(state, chat)?,
         Decision::Deny => stopped(state, chat)?,
     }
 

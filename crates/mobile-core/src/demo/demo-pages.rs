@@ -34,6 +34,7 @@ fn approval_block(base: &Block, n: u16, summary: String) -> Result<Block, CoreEr
         tool_name: "Bash".to_owned(),
         summary,
         status: ApprovalStatus::Pending,
+        can_allow_session: false,
     };
 
     Ok(block)
