@@ -41,6 +41,9 @@ type ScreenProps = {
   onOff(): void;
 };
 
+/* one SIGWINCH per drag, not per frame */
+const RESIZE_SETTLE_MS = 120;
+
 const FIRST: ScreenState = { ready: false, link: "connected", ended: null, notice: null };
 
 export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
@@ -124,7 +127,11 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
         onUnauthorized: session.reportUnauthorized,
         onFailed: (notice) => setState((was) => ({ ...was, notice })),
       });
-      const resize = new ResizeObserver(() => pushSize());
+      let settle = 0;
+      const resize = new ResizeObserver(() => {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(pushSize, RESIZE_SETTLE_MS);
+      });
       const unpinch = watchPinch(
         host,
         () => font.size,
@@ -146,6 +153,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
       cleanup = () => {
         stop();
         resize.disconnect();
+        window.clearTimeout(settle);
         unpinch();
         pump.dispose();
         screen.dispose();
