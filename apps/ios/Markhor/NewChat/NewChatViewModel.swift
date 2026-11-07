@@ -34,36 +34,6 @@ final class NewChatViewModel: ObservableObject {
         serverId = model.firstServerId
     }
 
-    var several: Bool {
-        groups.count > 1
-    }
-
-    var project: ProjectOption? {
-        group?.projects.first { $0.id == projectId }
-    }
-
-    private var group: ServerProjects? {
-        groups.first { $0.serverId == serverId }
-    }
-
-    var chipTitle: String {
-        let name = project?.name ?? "No project"
-
-        return several ? "\(name) · \(group?.name ?? "")" : name
-    }
-
-    var ready: Bool {
-        if case .ready = load { true } else { false }
-    }
-
-    var canStart: Bool {
-        guard ready else {
-            return false
-        }
-
-        return !starting && agent != nil && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
     func start() async {
         do {
             groups = await model.fleet.projects()
@@ -156,13 +126,10 @@ final class NewChatViewModel: ObservableObject {
         let picked = choices.record
 
         do {
-            let (id, note) = try await BackgroundWork.run("new-chat") { [model, ticket, projectId, text] in
-                let client = try model.client(for: server, ticket: ticket)
-                let id = try await client
-                    .createChatWith(projectId: projectId, agent: agent, text: text, attachmentIds: [], choices: picked)
-
-                return (id, client.takeBaseNote(chatId: id))
-            }
+            let (id, note) = try await NewChatCreation.run(
+                model: model, server: server, ticket: ticket, projectId: projectId,
+                agent: agent, text: text, choices: picked
+            )
 
             Haptics.send()
             opened = (server, id)
