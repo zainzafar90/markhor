@@ -54,13 +54,13 @@
   color-scheme: dark;
 }
 
-:root[data-roundness="soft"] {
-  --radius-field: 8px;
-  --radius-card: 10px;
-  --radius-chip: 8px;
-  --radius-button: 7px;
-  --radius-panel: 12px;
-  --radius-composer: 14px;
+:root[data-roundness="round"] {
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-chip: 999px;
+  --radius-button: 999px;
+  --radius-panel: 16px;
+  --radius-composer: 20px;
   --radius-xs: 4px;
 }
 
@@ -108,12 +108,12 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --radius-field: 10px;
-  --radius-card: 14px;
-  --radius-chip: 999px;
-  --radius-button: 999px;
-  --radius-panel: 16px;
-  --radius-composer: 20px;
+  --radius-field: 8px;
+  --radius-card: 10px;
+  --radius-chip: 8px;
+  --radius-button: 7px;
+  --radius-panel: 12px;
+  --radius-composer: 14px;
   --radius-pill: 999px;
   --radius-xs: 4px;
   --radius-sm: var(--radius-field);

@@ -14,10 +14,10 @@ test("a saved roundness reads back", () => {
   assert.equal(parseRoundness("round"), "round");
 });
 
-test("absent or unknown roundness reads as round", () => {
-  assert.equal(parseRoundness(null), "round");
-  assert.equal(parseRoundness(""), "round");
-  assert.equal(parseRoundness("square"), "round");
+test("absent or unknown roundness reads as soft", () => {
+  assert.equal(parseRoundness(null), "soft");
+  assert.equal(parseRoundness(""), "soft");
+  assert.equal(parseRoundness("square"), "soft");
 });
 
 test("roundness follows another tab without a mounted picker or duplicate subscriptions", () => {

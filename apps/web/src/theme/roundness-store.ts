@@ -9,7 +9,7 @@ export const ROUNDNESS_VALUES = ["sharp", "soft", "round"] as const;
 
 export type Roundness = (typeof ROUNDNESS_VALUES)[number];
 
-const DEFAULT_ROUNDNESS: Roundness = "round";
+const DEFAULT_ROUNDNESS: Roundness = "soft";
 
 /* anything unrecognised reads as the default */
 export function parseRoundness(raw: string | null): Roundness {

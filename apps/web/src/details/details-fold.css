@@ -64,5 +64,5 @@
 }
 
 .details-fold .button {
-  border-radius: 999px;
+  border-radius: var(--radius-button);
 }
