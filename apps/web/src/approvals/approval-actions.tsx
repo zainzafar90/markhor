@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { Decision } from "../contract/run/approval-contract.ts";
+import { useChatHarness } from "../steer/use-steer-turn.ts";
 
 type ButtonSpec = { decision: Decision; label: string; progress: string; key: string };
 
@@ -56,7 +57,10 @@ export function ApprovalActions(props: {
   onDecide(decision: Decision): void;
 }): ReactElement {
   const { sending, onDecide } = props;
-  const specs = props.canAllowSession ? [DENY, SESSION, ALLOW] : [DENY, ALLOW];
+  /* Codex remembers only the exact command */
+  const session =
+    useChatHarness() === "codex" ? { ...SESSION, label: "Allow this command for session" } : SESSION;
+  const specs = props.canAllowSession ? [DENY, session, ALLOW] : [DENY, ALLOW];
   const shown = props.plan === true ? [KEEP_PLANNING, IMPLEMENT] : specs;
 
   return (
