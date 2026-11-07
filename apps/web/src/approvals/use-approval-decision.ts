@@ -58,7 +58,7 @@ export function useApprovalDecision(
 
   const decide = useCallback(
     (decision: Decision): void => {
-      if (decision === "allow") {
+      if (decision !== "deny") {
         haptic("approve");
       }
 

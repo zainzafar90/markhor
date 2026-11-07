@@ -1,9 +1,15 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 import { createActivityIndex } from "../activity/activity-index.ts";
 import { byOrdinal, byPlacement, placementChanged } from "./transcript-block-order.ts";
-import { blocksFrom, newestAwaiting, newestUserOrdinal } from "./transcript-block-scan.ts";
+import {
+  blocksFrom,
+  newestAwaiting,
+  newestUserOrdinal,
+  oldestAwaiting,
+} from "./transcript-block-scan.ts";
 import { isAwaitingUser, type BlockIndex, type Listener } from "./transcript-block-index.ts";
 import { createRewoundIndex } from "../fold/transcript-rewound-index.ts";
+import { subscribeKeyed } from "./transcript-block-listeners.ts";
 import { createTurnIndex } from "./transcript-turn-index.ts";
 
 export { isAwaitingUser, type BlockIndex } from "./transcript-block-index.ts";
@@ -79,6 +85,7 @@ export function createBlockIndex(): BlockIndex {
     subscribeRewound: rewinds.subscribe,
     notifyRewound: () => rewinds.notify("rewind"),
     newestAwaiting: () => newestAwaiting(awaiting),
+    oldestAwaiting: () => oldestAwaiting(awaiting),
     newestPrompt: turns.newest,
     activity: activity.read,
     upsert(changed) {
@@ -151,20 +158,7 @@ export function createBlockIndex(): BlockIndex {
       notifyOrder();
       notifyAny();
     },
-    subscribeBlock(blockId, listener) {
-      const listeners = blockListeners.get(blockId) ?? new Set<Listener>();
-
-      listeners.add(listener);
-      blockListeners.set(blockId, listeners);
-
-      return () => {
-        listeners.delete(listener);
-
-        if (listeners.size === 0) {
-          blockListeners.delete(blockId);
-        }
-      };
-    },
+    subscribeBlock: (blockId, listener) => subscribeKeyed(blockListeners, blockId, listener),
     subscribeOrder(listener) {
       orderListeners.add(listener);
 

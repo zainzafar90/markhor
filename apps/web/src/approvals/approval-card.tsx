@@ -1,39 +1,21 @@
 import { useEffect, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/run/block-contract.ts";
-import type { Decision } from "../contract/run/approval-contract.ts";
 import "../styles/agent-card.css";
-import { useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
+import { planSource } from "../plans/plan-card-model.ts";
+import { usePlanToolFor } from "../plans/use-plan-links.ts";
+import { useOldestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
-import { approvalCardView, type ApprovalCardView } from "./approval-card-state.ts";
+import { ApprovalActions } from "./approval-actions.tsx";
+import { ApprovalAnsweredRow } from "./approval-answered-row.tsx";
+import { approvalCardView } from "./approval-card-state.ts";
+import { approvalKind, approvalKindLabel } from "./approval-kind.ts";
+import { ApprovalKindIcon } from "./approval-kind-icon.tsx";
+import { ApprovalSummary } from "./approval-summary.tsx";
 import { useApprovalDecision } from "./use-approval-decision.ts";
+import { useApprovalKeys } from "./use-approval-keys.ts";
 
 type ApprovalBlock = Extract<Block, { kind: "approval" }>;
-
-const SUMMARY_LINES = 12;
-
-function ApprovalSummary(props: { text: string }): ReactElement {
-  const [open, setOpen] = useState(false);
-  const lines = props.text.split("\n");
-  const long = lines.length > SUMMARY_LINES;
-  const shown = long && !open ? lines.slice(0, SUMMARY_LINES).join("\n") : props.text;
-
-  return (
-    <>
-      <pre className="approval-summary">{shown}</pre>
-      {long && (
-        <button
-          type="button"
-          className="link-button approval-more"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Show less" : `Show all ${lines.length} lines`}
-        </button>
-      )}
-    </>
-  );
-}
 
 /* text changes after mount so readers announce it */
 function ApprovalLive(props: { active: boolean }): ReactElement {
@@ -52,52 +34,6 @@ function ApprovalLive(props: { active: boolean }): ReactElement {
   );
 }
 
-function DecisionButton(props: {
-  decision: Decision;
-  sending: Decision | null;
-  onDecide(decision: Decision): void;
-}): ReactElement {
-  const { decision, sending } = props;
-  const busy = sending === decision;
-  const label = decision === "allow" ? "Allow" : "Deny";
-  const progress = decision === "allow" ? "Allowing…" : "Denying…";
-
-  /* aria-disabled keeps keyboard focus on the button */
-  return (
-    <button
-      type="button"
-      className={`button approval-button${decision === "allow" ? " primary" : ""}`}
-      aria-disabled={sending !== null}
-      aria-busy={busy}
-      onClick={() => sending === null && props.onDecide(decision)}
-    >
-      {busy && <span className="approval-spinner" aria-hidden="true" />}
-      {busy ? progress : label}
-    </button>
-  );
-}
-
-function ApprovalActions(props: {
-  view: Extract<ApprovalCardView, { kind: "pending" }>;
-  onDecide(decision: Decision): void;
-}): ReactElement {
-  const { sending, error } = props.view;
-
-  return (
-    <>
-      <div className="approval-actions agent-card-actions">
-        <DecisionButton decision="deny" sending={sending} onDecide={props.onDecide} />
-        <DecisionButton decision="allow" sending={sending} onDecide={props.onDecide} />
-      </div>
-      {error && (
-        <p className="agent-card-note approval-error" role="alert">
-          The answer was not sent: {error}. Try again.
-        </p>
-      )}
-    </>
-  );
-}
-
 export function ApprovalCard(props: {
   store: TranscriptStore;
   block: ApprovalBlock;
@@ -105,26 +41,55 @@ export function ApprovalCard(props: {
   const { store, block } = props;
   const { local, decide } = useApprovalDecision(store, block.block_id, block.approval_id);
   const view = approvalCardView(block.status, local);
-  const newest = useNewestAwaiting(store) === block.block_id;
-  const tone = view.kind === "resolved" ? view.status : "pending";
-  const enter = view.kind === "pending" ? " agent-card-enter" : "";
+  const owner = useOldestAwaiting(store) === block.block_id;
+  const kind = approvalKind(block.tool_name);
+  const planTool = usePlanToolFor(store, block);
+  const planOwns = planTool !== null && planSource(planTool).kind !== "none";
+  const listening = owner && !planOwns && view.kind === "pending" && view.sending === null;
+
+  useApprovalKeys(listening, { session: block.can_allow_session }, decide);
+
+  if (planOwns) {
+    return <></>;
+  }
+
+  if (view.kind === "resolved") {
+    return (
+      <ApprovalAnsweredRow
+        kind={kind}
+        toolName={block.tool_name}
+        summary={block.summary}
+        status={view.status}
+        label={view.label}
+        approvalId={block.approval_id}
+      />
+    );
+  }
 
   return (
     <div className="agent-card-block">
       <section
-        className={`approval agent-card approval-${tone}${enter}`}
+        className="approval agent-card approval-pending agent-card-enter"
         aria-label={`Approval for ${block.tool_name}`}
         data-approval-id={block.approval_id}
       >
         <header className="approval-head agent-card-band">
-          <span className="approval-tool">{block.tool_name}</span>
-          <span className={`approval-state approval-state-${tone}`}>
-            {view.kind === "resolved" ? view.label : "Approval needed"}
+          <span className="approval-kind">
+            <ApprovalKindIcon kind={kind} />
+            {approvalKindLabel(kind, block.tool_name)}
           </span>
+          <span className="approval-state approval-state-pending">Waiting for you</span>
         </header>
         <ApprovalSummary text={block.summary} />
-        <ApprovalLive active={newest && view.kind === "pending"} />
-        {view.kind === "pending" && <ApprovalActions view={view} onDecide={decide} />}
+        <ApprovalLive active={owner && view.kind === "pending"} />
+        {view.kind === "pending" && (
+          <ApprovalActions
+            sending={view.sending}
+            error={view.error}
+            canAllowSession={block.can_allow_session}
+            onDecide={decide}
+          />
+        )}
         {view.kind === "checking" && (
           <p className="agent-card-note" role="status">
             Checking the latest answer…

@@ -15,35 +15,74 @@
   margin-bottom: var(--space-2);
 }
 
-.approval-tool {
-  font-family: var(--font-mono);
+.approval-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
+.approval-kind svg {
+  color: var(--text-muted);
+}
+
 .approval-state {
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-active);
   color: var(--text-muted);
   font-size: var(--text-xs);
   font-weight: 500;
-  line-height: var(--badge-line);
 }
 
 .approval-state-pending {
-  background: var(--tone-amber-bg);
   color: var(--tone-amber);
 }
 
-.approval-state-allowed {
-  background: var(--tone-green-bg);
-  color: var(--tone-green);
+.approval-answered {
+  margin: var(--space-1) 0;
+  font-size: var(--text-sm);
 }
 
-.approval-state-denied {
-  background: var(--tone-red-bg);
-  color: var(--tone-red);
+.approval-answered-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.approval-answered-row:hover {
+  color: var(--text);
+}
+
+.approval-answered-row:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.approval-answered-row svg {
+  flex: none;
+}
+
+.approval-answered-target {
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.approval-answered-outcome {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
 }
 
 .approval-summary {
@@ -67,6 +106,7 @@
 
 .approval-actions {
   display: flex;
+  justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-3);
 }

@@ -28,3 +28,16 @@ export function newestAwaiting(awaiting: ReadonlyMap<string, number>): string | 
 
   return newest?.[0] ?? null;
 }
+
+/* the one the number keys answer */
+export function oldestAwaiting(awaiting: ReadonlyMap<string, number>): string | null {
+  let oldest: [string, number] | null = null;
+
+  for (const entry of awaiting) {
+    if (oldest === null || entry[1] < oldest[1]) {
+      oldest = entry;
+    }
+  }
+
+  return oldest?.[0] ?? null;
+}

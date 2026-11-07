@@ -1,0 +1,49 @@
+import { activityOf } from "../transcript/tool/tool-summary.ts";
+
+export type ApprovalKind = "command" | "file_change" | "file_read" | "web" | "plan" | "other";
+
+const WEB_TOOLS: readonly string[] = ["webfetch", "websearch"];
+
+export function approvalKind(toolName: string): ApprovalKind {
+  const name = toolName.toLowerCase();
+
+  if (name === "exitplanmode") {
+    return "plan";
+  }
+
+  if (WEB_TOOLS.includes(name)) {
+    return "web";
+  }
+
+  switch (activityOf({ name: toolName })) {
+    case "command": {
+      return "command";
+    }
+    case "edit": {
+      return "file_change";
+    }
+    case "read": {
+      return "file_read";
+    }
+    default: {
+      return "other";
+    }
+  }
+}
+
+const KIND_LABEL: Record<Exclude<ApprovalKind, "other">, string> = {
+  command: "Command",
+  file_change: "File change",
+  file_read: "File read",
+  web: "Web",
+  plan: "Plan",
+};
+
+/* an unclassified tool shows its own name */
+export function approvalKindLabel(kind: ApprovalKind, toolName: string): string {
+  return kind === "other" ? toolName : KIND_LABEL[kind];
+}
+
+export function firstLine(text: string): string {
+  return text.split("\n", 1)[0] ?? "";
+}

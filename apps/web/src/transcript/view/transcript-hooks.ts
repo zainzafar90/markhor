@@ -34,6 +34,10 @@ export function useNewestAwaiting(store: TranscriptStore): string | null {
   return useSyncExternalStore(store.blocks.subscribeAny, store.blocks.newestAwaiting);
 }
 
+export function useOldestAwaiting(store: TranscriptStore): string | null {
+  return useSyncExternalStore(store.blocks.subscribeAny, store.blocks.oldestAwaiting);
+}
+
 function subscribeShown(store: TranscriptStore, listener: () => void): () => void {
   const stopPhase = store.subscribePhase(listener);
   const stopBlocks = store.blocks.subscribeAny(listener);

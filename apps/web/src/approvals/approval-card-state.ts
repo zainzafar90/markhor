@@ -18,8 +18,9 @@ export type ApprovalCardView =
 
 const RESOLVED_LABEL: Record<ResolvedApprovalStatus, string> = {
   allowed: "Allowed",
+  allowed_session: "Allowed for session",
   denied: "Denied",
-  expired: "Expired (run ended)",
+  expired: "Expired",
 };
 
 function resolved(status: ResolvedApprovalStatus): ApprovalCardView {

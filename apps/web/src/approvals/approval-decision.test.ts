@@ -97,6 +97,6 @@ test("the card shows the server's status over its own answer", () => {
   assert.deepEqual(approvalCardView("expired", { kind: "decided", status: "allowed" }), {
     kind: "resolved",
     status: "expired",
-    label: "Expired (run ended)",
+    label: "Expired",
   });
 });
