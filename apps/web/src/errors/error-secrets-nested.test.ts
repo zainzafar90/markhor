@@ -55,11 +55,7 @@ test("nested fields that are not credentials stay readable", () => {
 });
 
 test("a flag with an unclosed quote does not hide a later credential flag", () => {
-  hides(
-    '--note "prefix --password hunter2',
-    "hunter2",
-    '--note "prefix --password [hidden]',
-  );
+  hides('--note "prefix --password hunter2', "hunter2", '--note "prefix --password [hidden]');
   hides("run --label 'a b --token abc123xyz now", "abc123xyz");
 });
 

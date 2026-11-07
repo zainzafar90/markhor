@@ -1,4 +1,3 @@
-
 export type FocusRequest = { wanted: string | null };
 
 export function createFocusRequest(): FocusRequest {

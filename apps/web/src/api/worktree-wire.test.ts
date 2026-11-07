@@ -49,5 +49,8 @@ test("event capability negotiation stays inside the legacy cors allowlist", asyn
 
   stop();
   assert.equal(headers.has("X-Markhor-Worktrees"), false);
-  assert.equal(headers.get("Accept"), "text/event-stream; markhor-worktrees=1; markhor-live-output=1");
+  assert.equal(
+    headers.get("Accept"),
+    "text/event-stream; markhor-worktrees=1; markhor-live-output=1",
+  );
 });

@@ -14,7 +14,10 @@ function parse(label: string): Parsed | null {
     return null;
   }
 
-  const family = label.replace(VERSION, " ").replace(/[-\s]+/g, " ").trim();
+  const family = label
+    .replace(VERSION, " ")
+    .replace(/[-\s]+/g, " ")
+    .trim();
 
   return { family, version: found[0].split(".").map(Number) };
 }

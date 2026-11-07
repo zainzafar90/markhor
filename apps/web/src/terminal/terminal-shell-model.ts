@@ -3,7 +3,10 @@ export function shellLabel(index: number, ended: boolean): string {
 }
 
 export function folderName(path: string | null | undefined): string | null {
-  const last = (path ?? "").split(/[\\/]/).filter((part) => part !== "").pop();
+  const last = (path ?? "")
+    .split(/[\\/]/)
+    .filter((part) => part !== "")
+    .pop();
 
   return last ?? null;
 }

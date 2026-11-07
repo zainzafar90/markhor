@@ -109,7 +109,9 @@ function foldOf(runId: string, run: RunBlocks): TurnFold | null {
     return block === undefined ? [] : [{ id, block }];
   });
   const answer = answerIds(entries);
-  const hidden = entries.filter(({ id, block }) => isWork(block) && !answer.has(id) && !isFailedTool(block));
+  const hidden = entries.filter(
+    ({ id, block }) => isWork(block) && !answer.has(id) && !isFailedTool(block),
+  );
 
   if (hidden.length === 0) {
     return null;

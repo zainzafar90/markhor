@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { composerMoreItems } from "../composer/composer-more-items.ts";
-import { AGENT_SUPPORT, MODE_LABEL, MODE_SHORT, modeIcon, planToggleValue } from "./agent-controls.ts";
+import {
+  AGENT_SUPPORT,
+  MODE_LABEL,
+  MODE_SHORT,
+  modeIcon,
+  planToggleValue,
+} from "./agent-controls.ts";
 
 test("each permission mode has its icon", () => {
   assert.equal(modeIcon("ask"), "lock");

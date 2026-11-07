@@ -31,10 +31,7 @@ const KEYED = new RegExp(
   "gi",
 );
 
-const LISTED = new RegExp(
-  String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)[\[{][^\]}\r\n]*[\]}]?`,
-  "gi",
-);
+const LISTED = new RegExp(String.raw`${KEY}((?:\\*["'])?\s*[:=]\s*)[\[{][^\]}\r\n]*[\]}]?`, "gi");
 
 const PREFIXED = [
   /sk-(?:ant-)?[A-Za-z0-9_-]{16,}/g,

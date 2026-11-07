@@ -97,7 +97,13 @@ export function TerminalTabStrip(props: {
             items={[
               ...(props.activeId === null
                 ? []
-                : [{ id: "close", label: "Close this shell", run: () => void requestClose(active) }]),
+                : [
+                    {
+                      id: "close",
+                      label: "Close this shell",
+                      run: () => void requestClose(active),
+                    },
+                  ]),
               {
                 id: "devices",
                 label: "Devices that may use terminals",
