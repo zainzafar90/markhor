@@ -70,7 +70,7 @@ impl ProjectStore {
             &format!("{}\n", objects.display()),
         )?;
 
-        let user = fs::read_to_string(user_exclude).unwrap_or_default();
+        let user = read_user_exclude(user_exclude)?;
         let exclude = format!("{user}\n{WORKTREES_EXCLUDE}");
 
         write_if_changed(&self.dir.join("info/exclude"), &exclude)
@@ -78,6 +78,14 @@ impl ProjectStore {
 
     pub fn size(&self) -> u64 {
         tree_size(&self.dir)
+    }
+}
+
+/* absent is empty; any other failure is an error */
+fn read_user_exclude(path: &Path) -> io::Result<String> {
+    match fs::read_to_string(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        other => other,
     }
 }
 

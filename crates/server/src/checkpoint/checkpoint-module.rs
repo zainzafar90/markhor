@@ -87,6 +87,9 @@ mod store_lock;
 #[cfg(test)]
 #[path = "checkpoint-store-lock-tests.rs"]
 mod store_lock_tests;
+#[cfg(test)]
+#[path = "checkpoint-store-exclude-tests.rs"]
+mod store_exclude_tests;
 #[path = "checkpoint-summary.rs"]
 mod summary;
 #[path = "checkpoint-turn-diff.rs"]
