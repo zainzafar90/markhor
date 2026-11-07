@@ -8,6 +8,7 @@ import { SettingsGroup, SettingsRow } from "../page/settings-row.tsx";
 import { SettingsSelect } from "../page/settings-select.tsx";
 import { SettingsSwitch } from "../page/settings-switch.tsx";
 import { saveTimelineShown, useTimelineShown } from "../../timeline/timeline-setting.ts";
+import { saveWorkMode, useWorkMode } from "../../transcript/fold/turn-fold-setting.ts";
 import { EditorRows } from "./editor-rows.tsx";
 
 function AgentRow(): ReactElement {
@@ -64,6 +65,31 @@ function TimelineRow(): ReactElement {
   );
 }
 
+function WorkRow(): ReactElement {
+  const mode = useWorkMode();
+
+  return (
+    <SettingsRow
+      title="Show work after a turn"
+      note="Folded keeps the answer and hides the steps behind Worked for."
+    >
+      <SettingsSelect
+        label="Show work after a turn"
+        value={mode}
+        choices={[
+          { value: "folded", label: "Folded" },
+          { value: "open", label: "Open" },
+        ]}
+        onChange={(next) => {
+          if (!saveWorkMode(deviceStorage(), next)) {
+            console.warn("markhor: work setting not saved");
+          }
+        }}
+      />
+    </SettingsRow>
+  );
+}
+
 function MathRow(): ReactElement {
   const on = useFlag(singleDollarFlag);
 
@@ -94,6 +120,7 @@ export function GeneralSection(): ReactElement {
       <EditorRows />
       <SettingsGroup title="Chat view">
         <TimelineRow />
+        <WorkRow />
         <MathRow />
       </SettingsGroup>
     </>

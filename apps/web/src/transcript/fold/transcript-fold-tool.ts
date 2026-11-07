@@ -51,7 +51,16 @@ export function foldToolCall(
   const existing = lookup.get(blockId);
 
   if (existing?.kind === "tool") {
-    return [{ ...existing, name: event.data.name, input_preview: event.data.input_preview }];
+    const { facts } = event.data;
+
+    return [
+      {
+        ...existing,
+        name: event.data.name,
+        input_preview: event.data.input_preview,
+        ...(facts !== undefined && { facts }),
+      },
+    ];
   }
 
   const body: BlockBody = {

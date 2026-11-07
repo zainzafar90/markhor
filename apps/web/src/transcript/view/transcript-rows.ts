@@ -1,14 +1,11 @@
 import type { GroupSlot } from "../tool/tool-groups.ts";
 import { NO_SPANS, type RewoundSpan, type RewoundSpans } from "../fold/transcript-rewound.ts";
+import { NO_TURN_FOLDS, type TurnFold, type TurnFolds } from "../fold/turn-fold.ts";
 
 export type HeadSlot = Extract<GroupSlot, { kind: "head" }>;
 
 export function ownBlockId(row: TranscriptRow | undefined): string | null {
-  if (row?.kind === "block" || row?.kind === "member" || row?.kind === "folded") {
-    return row.blockId;
-  }
-
-  return null;
+  return row !== undefined && "blockId" in row ? row.blockId : null;
 }
 
 /* the first block a row stands for */
@@ -19,6 +16,9 @@ export function firstBlockId(row: TranscriptRow): string {
     }
     case "rewound": {
       return row.span.ids[0] ?? row.key;
+    }
+    case "turn": {
+      return row.fold.ids[0] ?? row.key;
     }
     default: {
       return row.blockId;
@@ -36,7 +36,16 @@ export type TranscriptRow =
   /* one row for a rewind's folded blocks */
   | { kind: "rewound"; key: string; span: RewoundSpan; open: boolean }
   /* a folded block read again, after Show */
-  | { kind: "folded"; key: string; blockId: string };
+  | { kind: "folded"; key: string; blockId: string }
+  /* a finished turn's work behind one row */
+  | { kind: "turn"; key: string; fold: TurnFold; open: boolean }
+  /* a folded turn keeps changes only */
+  | { kind: "turn_end"; key: string; blockId: string };
+
+/* run ids whose fold is open */
+export type OpenTurns = ReadonlySet<string>;
+
+const NO_OPEN_TURNS: OpenTurns = new Set();
 
 export type RewoundFold = { spans: RewoundSpans; shown: ReadonlySet<string> };
 
@@ -60,6 +69,8 @@ export function transcriptRows(
   slots: ReadonlyMap<string, GroupSlot>,
   open: OpenGroups,
   rewound: RewoundFold = NO_FOLD,
+  turns: TurnFolds = NO_TURN_FOLDS,
+  openTurns: OpenTurns = NO_OPEN_TURNS,
 ): TranscriptRow[] {
   const rows: TranscriptRow[] = [];
 
@@ -68,6 +79,15 @@ export function transcriptRows(
 
     if (span !== undefined) {
       pushFolded(rows, span, blockId, rewound.shown.has(span.key));
+      continue;
+    }
+
+    if (turns.ends.has(blockId)) {
+      rows.push({ kind: "turn_end", key: blockId, blockId });
+      continue;
+    }
+
+    if (hiddenByTurn(rows, turns, openTurns, blockId)) {
       continue;
     }
 
@@ -100,6 +120,28 @@ export function transcriptRows(
   }
 
   return rows;
+}
+
+/* true while the block turn is closed */
+function hiddenByTurn(
+  rows: TranscriptRow[],
+  turns: TurnFolds,
+  openTurns: OpenTurns,
+  blockId: string,
+): boolean {
+  const fold = turns.work.get(blockId);
+
+  if (fold === undefined) {
+    return false;
+  }
+
+  const open = openTurns.has(fold.runId);
+
+  if (blockId === fold.ids[0]) {
+    rows.push({ kind: "turn", key: `turn:${blockId}`, fold, open });
+  }
+
+  return !open;
 }
 
 /* span's first block makes row; rest await Show */
@@ -138,6 +180,12 @@ export function rowIndexOf(rows: readonly TranscriptRow[], blockId: string): num
 
   if (folded >= 0) {
     return folded;
+  }
+
+  const turn = rows.findIndex((row) => row.kind === "turn" && row.fold.ids.includes(blockId));
+
+  if (turn >= 0) {
+    return turn;
   }
 
   return rows.findIndex((row) => row.kind === "group" && row.slot.members.includes(blockId));

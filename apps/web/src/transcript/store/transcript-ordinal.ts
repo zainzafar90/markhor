@@ -1,16 +1,17 @@
 import type { BlockIndex } from "./transcript-blocks.ts";
 import type { TranscriptStore } from "./transcript-store-types.ts";
 
-const FOLD_PREFIX = "fold:";
+const ROW_PREFIXES = ["fold:", "turn:"];
 
 /* null when that block is not loaded here */
 export function blockAtOrdinal(blocks: BlockIndex, ordinal: number): string | null {
   return blocks.order().find((id) => blocks.get(id)?.ordinal === ordinal) ?? null;
 }
 
-/* row key: block id or fold-group head */
+/* row key: block id or row prefix */
 export function rowOrdinal(blocks: BlockIndex, rowKey: string): number | null {
-  const id = rowKey.startsWith(FOLD_PREFIX) ? rowKey.slice(FOLD_PREFIX.length) : rowKey;
+  const prefix = ROW_PREFIXES.find((each) => rowKey.startsWith(each));
+  const id = prefix === undefined ? rowKey : rowKey.slice(prefix.length);
 
   return blocks.get(id)?.ordinal ?? null;
 }

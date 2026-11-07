@@ -3,6 +3,7 @@ import type { EventBody } from "../contract/run/event-contract.ts";
 import type { EndReason } from "../contract/run/run-end-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { todoSteps } from "./mock-todo-script.ts";
+import { toolKindSteps } from "./tool/mock-tool-script.ts";
 import { workSteps } from "./mock-work-script.ts";
 
 export type RunEnd = "completed" | "failed" | "interrupted" | "unknown";
@@ -77,6 +78,7 @@ function toolSteps(journal: MockJournal, runId: string): EventBody[] {
         name: "Read",
         input_preview: '{"file_path":"src/app.ts"}',
         input_blob_id: null,
+        facts: { kind: "read", target: "src/app.ts", added: null, removed: null },
       },
     },
     {
@@ -145,6 +147,7 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Mo
   const tools = [
     ...(text.includes("/tool") ? toolSteps(journal, runId) : []),
     ...(text.includes("/work") ? workSteps(runId) : []),
+    ...toolKindSteps(text),
   ];
   const [first, middle, last] = todoSteps(text);
   const half = Math.floor(textSteps.length / 2);

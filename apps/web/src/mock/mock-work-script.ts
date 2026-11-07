@@ -1,5 +1,6 @@
 import { reasoningBlockId } from "../contract/run/block-ids.ts";
 import type { EventBody } from "../contract/run/event-contract.ts";
+import type { ToolFacts } from "../contract/run/tool-facts-contract.ts";
 
 const THOUGHTS = [
   "**Planning the change**\n\nI will read the layout first. Then edit the config.\n\n",
@@ -14,10 +15,10 @@ function thought(runId: string, index: number, text: string): EventBody {
   return { type: "run.reasoning", data: { block_id: reasoningBlockId(runId, index), text } };
 }
 
-function call(tool: string, name: string, input: string): EventBody {
+function call(tool: string, name: string, input: string, facts: ToolFacts): EventBody {
   return {
     type: "run.tool_call",
-    data: { tool_id: tool, name, input_preview: input, input_blob_id: null },
+    data: { tool_id: tool, name, input_preview: input, input_blob_id: null, facts },
   };
 }
 
@@ -45,10 +46,20 @@ export function workSteps(runId: string): EventBody[] {
 
   return [
     thought(runId, 1, plan),
-    call("w1", "Bash", '{"command":"pnpm test --filter web"}'),
+    call("w1", "Bash", '{"command":"pnpm test --filter web"}', {
+      kind: "command",
+      target: "pnpm test --filter web",
+      added: null,
+      removed: null,
+    }),
     ...first,
     done("w1"),
-    call("w2", "Edit", '{"file_path":"/Users/me/project/apps/web/src/app.tsx"}'),
+    call("w2", "Edit", '{"file_path":"/Users/me/project/apps/web/src/app.tsx"}', {
+      kind: "edit",
+      target: "/Users/me/project/apps/web/src/app.tsx",
+      added: 12,
+      removed: 3,
+    }),
     ...second,
     done("w2"),
   ];

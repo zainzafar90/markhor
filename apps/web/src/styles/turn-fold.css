@@ -1,0 +1,37 @@
+/* a finished turn's work, one muted row */
+.turn-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: 28px;
+  margin: var(--space-1) 0 var(--space-1) calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+
+.turn-fold:hover {
+  color: var(--text-muted);
+}
+
+.turn-fold[aria-expanded="true"] .tool-chevron {
+  transform: rotate(45deg);
+}
+
+.turn-fold-failed {
+  color: var(--tone-red);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 640px) {
+  .turn-fold {
+    min-height: var(--control-height);
+  }
+}

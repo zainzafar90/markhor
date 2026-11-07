@@ -12,7 +12,7 @@ const ESTIMATES: Record<string, number> = {
 const GROUP_HEAD_ESTIMATE = 30;
 
 export function estimateFor(row: TranscriptRow | undefined): number {
-  if (row?.kind === "group" || row?.kind === "rewound") {
+  if (row?.kind === "group" || row?.kind === "rewound" || row?.kind === "turn") {
     return GROUP_HEAD_ESTIMATE;
   }
 

@@ -21,9 +21,10 @@ import type { TranscriptStore } from "../store/transcript-store.ts";
 import { isPlanBlock } from "../../plans/plan-card-model.ts";
 import { groupSlots } from "../tool/tool-groups.ts";
 import { isFocused, RowBody } from "./transcript-row-body.tsx";
-import { transcriptRows } from "./transcript-rows.ts";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
+import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
+import { useTranscriptRows } from "../fold/use-transcript-rows.ts";
 import { useRewoundFold } from "../fold/use-rewound-fold.ts";
 import { useRunCommand } from "../tool/use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
@@ -104,14 +105,12 @@ export function TranscriptView(props: {
   );
   const groups = useOpenGroups(store, slots);
   const rewound = useRewoundFold(store, order);
-  const rows = useMemo(
-    () => transcriptRows(order, slots, groups.open, rewound.fold),
-    [order, slots, groups.open, rewound.fold],
-  );
-  const scroll = useTranscriptScroll(store, rows, groups.reveal);
+  const { rows, reveal, toggleTurn } = useTranscriptRows(store, order, slots, groups, rewound.fold);
+  const scroll = useTranscriptScroll(store, rows, reveal);
   const divider = useAwayDivider(store, rows);
 
-  useTranscriptFind(find, store, rows, scroll, groups.reveal);
+  useTranscriptFind(find, store, rows, scroll, reveal);
+  useFoldAnchor(rows, scroll);
 
   const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 
@@ -161,6 +160,7 @@ export function TranscriptView(props: {
                         row={row}
                         onToggle={groups.toggle}
                         onShow={rewound.toggle}
+                        onToggleTurn={toggleTurn}
                       />
                     )}
                   </div>
