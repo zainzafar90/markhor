@@ -24,11 +24,23 @@ pub mod fleet_merge_usage;
 pub mod fleet_names;
 #[path = "fleet-pair.rs"]
 pub mod fleet_pair;
+#[path = "fleet-pair-choice-tests.rs"]
+#[cfg(test)]
+mod fleet_pair_choice_tests;
+#[path = "fleet-pair-claim-tests.rs"]
+#[cfg(test)]
+mod fleet_pair_claim_tests;
+#[path = "fleet-pair-first-tests.rs"]
+#[cfg(test)]
+mod fleet_pair_first_tests;
 #[path = "fleet-pair-place.rs"]
 mod fleet_pair_place;
 #[path = "fleet-pair-tests.rs"]
 #[cfg(test)]
 mod fleet_pair_tests;
+#[path = "fleet-pair-vault-tests.rs"]
+#[cfg(test)]
+mod fleet_pair_vault_tests;
 #[path = "fleet-projects.rs"]
 pub mod fleet_projects;
 #[path = "fleet-servers.rs"]

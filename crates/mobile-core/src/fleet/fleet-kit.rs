@@ -161,3 +161,10 @@ pub fn offline_origin() -> &'static str {
 pub fn open(dir: &Path, vaults: &Arc<Vaults>) -> Arc<MarkhorFleet> {
     MarkhorFleet::new(config(dir), vaults.clone(), Arc::new(Quiet)).unwrap()
 }
+
+pub const ENV_A: &str = "01920000-0000-7000-8000-00000000000a";
+pub const ENV_B: &str = "01920000-0000-7000-8000-00000000000b";
+
+pub fn dir_text(dir: &tempfile::TempDir) -> &str {
+    dir.path().to_str().unwrap()
+}
