@@ -105,7 +105,7 @@ export function ask(api: MockApi, chat: MockConversation, summary: string): void
   });
   emit(journal, chat, ids, {
     type: "run.approval_requested",
-    data: { approval_id: id, tool_name: "Bash", summary },
+    data: { approval_id: id, tool_name: "Bash", summary, can_allow_session: true },
   });
 }
 

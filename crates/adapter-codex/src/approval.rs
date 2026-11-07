@@ -1,5 +1,6 @@
 use serde_json::{Value, json};
 
+use markhor_contract::adapter::ApprovalAnswer;
 use markhor_contract::question::AgentQuestion;
 
 use crate::items::{ToolItem, tool_item};
@@ -48,19 +49,28 @@ pub fn classify(id: &Value, method: &str, params: &Value) -> Request {
     }
 }
 
-pub fn decision_line(id: &Value, allow: bool) -> String {
-    let decision = if allow { "accept" } else { "decline" };
+pub fn decision_line(id: &Value, answer: ApprovalAnswer) -> String {
+    let decision = match answer {
+        ApprovalAnswer::Allow => "accept",
+        ApprovalAnswer::AllowSession => "acceptForSession",
+        ApprovalAnswer::Deny => "decline",
+    };
 
     reply_line(id, json!({ "decision": decision }))
 }
 
+/* session answers apply to commands and edits only */
+pub fn can_allow_session(tool: &ToolItem) -> bool {
+    matches!(tool.name.as_str(), "commandExecution" | "fileChange")
+}
+
 /* grant the request or nothing, this turn only */
-pub fn reply_for(id: &Value, tool: &ToolItem, allow: bool) -> String {
+pub fn reply_for(id: &Value, tool: &ToolItem, answer: ApprovalAnswer) -> String {
     if tool.name != "permissions" {
-        return decision_line(id, allow);
+        return decision_line(id, answer);
     }
 
-    let granted = match allow {
+    let granted = match answer.allows() {
         true => tool
             .item
             .get("permissions")
@@ -80,7 +90,7 @@ fn approval(id: &Value, kind: &str, params: &Value) -> Request {
 
             let reply = match kind {
                 "permissions" => reply_line(id, json!({ "permissions": {}, "scope": "turn" })),
-                _ => decision_line(id, false),
+                _ => decision_line(id, ApprovalAnswer::Deny),
             };
 
             Request::Refuse(reply)
@@ -107,91 +117,5 @@ fn as_item(params: &Value, kind: &str, id: &str) -> Option<ToolItem> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn command_approvals_carry_their_item() {
-        let params = json!({ "itemId": "c1", "command": "rm -rf /tmp/x", "threadId": "th" });
-
-        let Request::Approval(tool) =
-            classify(&json!(9), "item/commandExecution/requestApproval", &params)
-        else {
-            panic!("not an approval");
-        };
-
-        assert_eq!(tool.id, "c1");
-        assert_eq!(tool.name, "commandExecution");
-    }
-
-    #[test]
-    fn decisions_map_to_accept_and_decline() {
-        assert_eq!(
-            decision_line(&json!(9), true),
-            r#"{"id":9,"result":{"decision":"accept"}}"#
-        );
-        assert_eq!(
-            decision_line(&json!("a"), false),
-            r#"{"id":"a","result":{"decision":"decline"}}"#
-        );
-    }
-
-    #[test]
-    fn off_schema_questions_are_declined_with_a_message() {
-        let params = json!({ "itemId": "q1", "questions": [], "isBlocking": true });
-
-        let Request::Question { reply, tool } =
-            classify(&json!(5), "item/tool/requestUserInput", &params)
-        else {
-            panic!("not a question");
-        };
-
-        assert!(reply.contains(QUESTION_OUTPUT), "{reply}");
-        assert_eq!(tool.id, "q1");
-    }
-
-    #[test]
-    fn elicitations_are_declined() {
-        let params = json!({ "serverName": "linear", "message": "Pick one" });
-
-        let Request::Question { reply, tool } =
-            classify(&json!(6), "mcpServer/elicitation/request", &params)
-        else {
-            panic!("not a question");
-        };
-
-        assert_eq!(reply, r#"{"id":6,"result":{"action":"decline"}}"#);
-        assert_eq!(tool.id, "elicitation-6");
-    }
-
-    #[test]
-    fn other_requests_get_a_method_error() {
-        let Request::Refuse(reply) = classify(&json!("q"), "attestation/generate", &json!({}))
-        else {
-            panic!("not refused");
-        };
-
-        assert!(reply.contains(r#""code":-32601"#));
-    }
-
-    #[test]
-    fn permission_requests_grant_the_request_or_nothing() {
-        let params = json!({
-            "itemId": "perm-1",
-            "cwd": "/w",
-            "permissions": { "network": { "enabled": true } }
-        });
-        let Request::Approval(tool) =
-            classify(&json!(4), "item/permissions/requestApproval", &params)
-        else {
-            panic!("expected an approval");
-        };
-
-        assert!(
-            reply_for(&json!(4), &tool, true)
-                .contains(r#""permissions":{"network":{"enabled":true}}"#)
-        );
-        assert!(reply_for(&json!(4), &tool, false).contains(r#""permissions":{}"#));
-        assert!(reply_for(&json!(4), &tool, true).contains(r#""scope":"turn""#));
-    }
-}
+#[path = "approval-tests.rs"]
+mod tests;

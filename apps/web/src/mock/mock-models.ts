@@ -25,6 +25,10 @@ const LISTED: Partial<Record<Harness, ModelInfo[]>> = {
 };
 
 /* what the agent itself runs for Default */
+export function mockRunModel(harness: Harness, snapshot: string): string {
+  return snapshot === DEFAULT_MODEL ? mockAgentDefault(harness) : snapshot;
+}
+
 export function mockAgentDefault(harness: Harness): string {
   const own = LISTED[harness]?.find((each) => each.is_default && each.id !== DEFAULT_MODEL);
 

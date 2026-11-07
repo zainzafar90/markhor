@@ -110,6 +110,7 @@ pub struct SendAgainReply {
 #[serde(rename_all = "snake_case")]
 pub enum Decision {
     Allow,
+    AllowSession,
     Deny,
 }
 

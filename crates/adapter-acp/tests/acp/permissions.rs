@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{ApprovalDecision, TurnEndStatus};
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, TurnEndStatus};
 use markhor_contract::agent_controls::PermissionMode;
 use serde_json::json;
 
@@ -17,7 +17,7 @@ async fn a_permission_request_becomes_an_approval_card_and_allow_selects_allow_o
         .decisions
         .send(ApprovalDecision {
             native_id,
-            allow: true,
+            answer: ApprovalAnswer::Allow,
         })
         .await
         .unwrap();
@@ -42,7 +42,7 @@ async fn deny_selects_a_reject_option() {
         .decisions
         .send(ApprovalDecision {
             native_id,
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         })
         .await
         .unwrap();
@@ -64,7 +64,7 @@ async fn allow_with_no_allow_option_answers_cancelled_and_never_picks_a_reject()
         .decisions
         .send(ApprovalDecision {
             native_id,
-            allow: true,
+            answer: ApprovalAnswer::Allow,
         })
         .await
         .unwrap();

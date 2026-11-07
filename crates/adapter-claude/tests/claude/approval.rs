@@ -1,7 +1,9 @@
 use std::time::Duration;
 
 use markhor_adapter_claude::Timeouts;
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus, TurnHandle,
+};
 use serde_json::{Value, json};
 
 use crate::fake_claude::{FakeClaude, collect, ended, fake, fast_timeouts, next_event};
@@ -21,7 +23,11 @@ async fn wait_for_approval(handle: &mut TurnHandle) -> AdapterEvent {
 async fn decide(handle: &TurnHandle, allow: bool) {
     let decision = ApprovalDecision {
         native_id: "req-1".into(),
-        allow,
+        answer: if allow {
+            ApprovalAnswer::Allow
+        } else {
+            ApprovalAnswer::Deny
+        },
     };
 
     handle.decisions.send(decision).await.unwrap();
@@ -75,6 +81,7 @@ async fn a_tool_request_becomes_an_approval_with_a_summary() {
             native_id: "req-1".into(),
             tool_name: "Bash".into(),
             summary: "touch markhor-approval-test".into(),
+            can_allow_session: false,
         }
     );
 }

@@ -8,6 +8,7 @@ use crate::command::Receipt;
 pub enum ApprovalStatus {
     Pending,
     Allowed,
+    AllowedSession,
     Denied,
     Expired,
 }

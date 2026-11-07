@@ -9,6 +9,7 @@ pub fn approval_summary(tool_name: &str, input: &Value) -> String {
         "Bash" => text_field(input, "command").map(str::to_owned),
         "Edit" => file_change(input, "new_string"),
         "Write" => file_change(input, "content"),
+        "ExitPlanMode" => Some("Plan ready".to_owned()),
         _ => None,
     };
 
@@ -54,6 +55,13 @@ fn clip(mut text: String, limit: usize) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_plan_approval_reads_plan_ready_not_the_plan_json() {
+        let summary = approval_summary("ExitPlanMode", &json!({ "plan": "# Do it\n- a" }));
+
+        assert_eq!(summary, "Plan ready");
+    }
 
     #[test]
     fn bash_shows_the_command() {

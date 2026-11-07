@@ -11,11 +11,20 @@ import { ok, rejection } from "./mock-reply.ts";
 
 type RunIds = { runId: string; commandId: string };
 
+const PLAN_FLAG = "/plan-approve";
+
+function requestFor(text: string): { tool_name: string; summary: string } {
+  return text.includes(PLAN_FLAG)
+    ? { tool_name: "ExitPlanMode", summary: "Plan ready" }
+    : { tool_name: "Bash", summary: "touch demo.txt" };
+}
+
 export function requestMockApproval(
   journal: MockJournal,
   conversation: MockConversation,
   ids: RunIds,
   onDecided: (decision: Decision) => void,
+  text = "",
 ): void {
   const id = uuidV7();
 
@@ -28,7 +37,11 @@ export function requestMockApproval(
   });
   emit(journal, conversation, ids, {
     type: "run.approval_requested",
-    data: { approval_id: id, tool_name: "Bash", summary: "touch demo.txt" },
+    data: {
+      approval_id: id,
+      ...requestFor(text),
+      can_allow_session: true,
+    },
   });
 }
 

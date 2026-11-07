@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{ApprovalDecision, QuestionAnswer};
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, QuestionAnswer};
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::ids::RunId;
 use markhor_contract::question::QuestionStatus;
@@ -58,7 +58,7 @@ fn deny_approvals(
         .into_iter()
         .map(|scope| ApprovalDecision {
             native_id: scope.native_id,
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         })
         .collect())
 }

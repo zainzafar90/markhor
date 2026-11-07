@@ -5,6 +5,7 @@ use crate::store::schema::{APPROVALS_DDL, DDL, TITLES_DDL, search_ddl};
 use crate::store::schema_abandoned::ABANDONED_DDL;
 use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
+use crate::store::schema_approval_session::allow_approval_session;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -46,6 +47,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     tx.execute_batch(DDL)?;
     tx.execute_batch(&search_ddl())?;
     tx.execute_batch(APPROVALS_DDL)?;
+    allow_approval_session(tx)?;
     tx.execute_batch(RUNS_DDL)?;
     tx.execute_batch(RECOVERY_DDL)?;
     tx.execute_batch(TITLES_DDL)?;

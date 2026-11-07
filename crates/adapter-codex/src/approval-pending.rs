@@ -1,8 +1,10 @@
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use serde_json::Value;
 use tokio::time::Instant;
 
-use crate::approval::{DENIED_OUTPUT, QUESTION_OUTPUT, Request, classify, reply_for};
+use crate::approval::{
+    DENIED_OUTPUT, QUESTION_OUTPUT, Request, can_allow_session, classify, reply_for,
+};
 use crate::approval_reference::reference_denial;
 use crate::approval_summary::summary;
 use crate::drive::{Driver, Outcome};
@@ -23,7 +25,7 @@ pub struct Pending {
 impl Pending {
     fn refusal(&self) -> String {
         match &self.waiting {
-            Waiting::Approval(tool) => reply_for(&self.rpc_id, tool, false),
+            Waiting::Approval(tool) => reply_for(&self.rpc_id, tool, ApprovalAnswer::Deny),
             Waiting::Question => skip_line(&self.rpc_id),
         }
     }
@@ -65,7 +67,7 @@ impl Driver {
 
         self.last_output = Instant::now();
 
-        let events = self.answer(&rpc_id, &tool, decision.allow);
+        let events = self.answer(&rpc_id, &tool, decision.answer);
 
         (!self.emit(events).await).then_some(Outcome::ConsumerGone)
     }
@@ -85,7 +87,7 @@ impl Driver {
 
     fn ask(&mut self, id: &Value, tool: ToolItem) -> Vec<AdapterEvent> {
         if self.facts.interrupted {
-            self.stdin.send(reply_for(id, &tool, false));
+            self.stdin.send(reply_for(id, &tool, ApprovalAnswer::Deny));
 
             return Vec::new();
         }
@@ -94,7 +96,7 @@ impl Driver {
 
         if let Some(message) = reference_denial(&self.guard, &tool, started) {
             tracing::debug!(tool = %tool.name, "declined a write into a reference folder");
-            self.stdin.send(reply_for(id, &tool, false));
+            self.stdin.send(reply_for(id, &tool, ApprovalAnswer::Deny));
 
             return self.normalizer.declined(&tool, &message);
         }
@@ -104,6 +106,7 @@ impl Driver {
             native_id: native_id.clone(),
             tool_name: tool.name.clone(),
             summary: summary(&tool, self.normalizer.file_changes(&tool.id)),
+            can_allow_session: can_allow_session(&tool),
         };
 
         let pending = Pending {
@@ -117,10 +120,15 @@ impl Driver {
     }
 
     /* reported here; codex's declined item is then suppressed */
-    fn answer(&mut self, rpc_id: &Value, tool: &ToolItem, allow: bool) -> Vec<AdapterEvent> {
-        self.stdin.send(reply_for(rpc_id, tool, allow));
+    fn answer(
+        &mut self,
+        rpc_id: &Value,
+        tool: &ToolItem,
+        answer: ApprovalAnswer,
+    ) -> Vec<AdapterEvent> {
+        self.stdin.send(reply_for(rpc_id, tool, answer));
 
-        if allow {
+        if answer.allows() {
             return Vec::new();
         }
 

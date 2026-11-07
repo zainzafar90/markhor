@@ -1,3 +1,5 @@
+#[path = "approval-answer.rs"]
+pub mod answer;
 #[path = "approval-decide.rs"]
 pub mod decide;
 #[path = "approval-expire.rs"]

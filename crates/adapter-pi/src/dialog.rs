@@ -50,6 +50,7 @@ pub fn classify(body: &Value) -> Dialog {
                 native_id,
                 tool_name: "pi extension".to_owned(),
                 summary: joined(title, text_at(body, "/message")),
+                can_allow_session: false,
             },
         ),
         "select" => {

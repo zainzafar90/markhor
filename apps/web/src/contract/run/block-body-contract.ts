@@ -48,6 +48,7 @@ export type BlockBody =
       tool_name: string;
       summary: string;
       status: ApprovalStatus;
+      can_allow_session: boolean;
     }
   | QuestionBlockBody
   | CompactionBlockBody
@@ -108,6 +109,7 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         tool_name: block.str("tool_name"),
         summary: block.str("summary"),
         status: block.oneOf("status", APPROVAL_STATUSES),
+        can_allow_session: readOptionalFlag(block, "can_allow_session"),
       };
     }
     case "question": {

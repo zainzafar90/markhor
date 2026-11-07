@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use markhor_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, QuestionAnswer, SteerInput};
 use markhor_contract::ids::{CommandId, RunId};
 use tokio::sync::mpsc;
 
@@ -11,7 +11,7 @@ use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 fn decision(native_id: &str) -> ApprovalDecision {
     ApprovalDecision {
         native_id: native_id.to_owned(),
-        allow: false,
+        answer: ApprovalAnswer::Deny,
     }
 }
 
@@ -80,7 +80,7 @@ async fn a_decision_the_caller_expired_is_never_sent_when_the_worker_reaches_it(
         Job::Decision(Acked {
             message: ApprovalDecision {
                 native_id: "late".to_owned(),
-                allow: true,
+                answer: ApprovalAnswer::Allow,
             },
             ack,
             settlement: settlement.clone(),

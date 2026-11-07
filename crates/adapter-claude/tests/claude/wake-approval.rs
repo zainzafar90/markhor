@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{Adapter, AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{Adapter, AdapterEvent, ApprovalAnswer, ApprovalDecision};
 
 use crate::fake_claude::{collect, fast_timeouts};
 use crate::warm::{next_turn, parked_then_completed, run, warm_request};
@@ -41,7 +41,7 @@ async fn parked_wake_approval_is_serviced_before_waiting_for_its_result() {
             .decisions
             .send(ApprovalDecision {
                 native_id: native_id.clone(),
-                allow: true,
+                answer: ApprovalAnswer::Allow,
             })
             .await
             .unwrap();

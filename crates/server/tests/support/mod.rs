@@ -12,6 +12,8 @@ pub mod agent_crash;
 pub mod agent_update;
 #[path = "test-approval.rs"]
 pub mod approval;
+#[path = "test-approval-run.rs"]
+pub mod approval_run;
 #[path = "test-attachment.rs"]
 pub mod attachment;
 #[path = "test-binary.rs"]

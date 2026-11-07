@@ -50,7 +50,8 @@ impl Driver {
         };
 
         self.last_output = Instant::now();
-        self.stdin.send(pending.decision_line(decision.allow));
+        self.stdin
+            .send(pending.decision_line(decision.answer.allows()));
     }
 
     pub fn on_answer(&mut self, answer: QuestionAnswer) {

@@ -1,11 +1,9 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
-import type { Harness } from "../contract/agent/harness-contract.ts";
-import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { mockCompactSteps, mockContextStep } from "./mock-context.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
-import { mockAgentDefault } from "./mock-models.ts";
+import { mockRunModel } from "./mock-models.ts";
 import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
 import { answeredText, questionsFor } from "./mock-question-script.ts";
 import { crashSteps, recoverMockRun, recoveryFor } from "./mock-recovery.ts";
@@ -20,10 +18,6 @@ import {
   type MockStep,
   type RunEnd,
 } from "./mock-run-script.ts";
-
-function runModel(harness: Harness, snapshot: string): string {
-  return snapshot === DEFAULT_MODEL ? mockAgentDefault(harness) : snapshot;
-}
 
 function stepsFor(journal: MockJournal, chat: string, text: string, runId: string): MockStep[] {
   const recovery = recoveryFor(text);
@@ -128,8 +122,12 @@ export function startMockRun(
     awaiting = !hang;
 
     if (kind === AWAIT_APPROVAL) {
-      requestMockApproval(journal, conversation, ids, (decision) =>
-        reply(decision === "allow" ? "Done." : "Okay, skipped."),
+      requestMockApproval(
+        journal,
+        conversation,
+        ids,
+        (decision) => reply(decision !== "deny" ? "Done." : "Okay, skipped."),
+        command.text,
       );
     } else {
       askMockQuestion(journal, conversation, ids, questionsFor(command.text), (body) =>
@@ -151,7 +149,7 @@ export function startMockRun(
         type: "run.started",
         data: {
           native_session_id: uuidV7(),
-          model: runModel(conversation.harness, command.receipt.settings_snapshot.model),
+          model: mockRunModel(conversation.harness, command.receipt.settings_snapshot.model),
         },
       });
     }

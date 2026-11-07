@@ -33,6 +33,7 @@ impl Normalizer {
             native_id: asked.id.clone(),
             tool_name: self.asked_tool(&asked),
             summary: summary(&asked),
+            can_allow_session: true,
         };
 
         Step::asking(

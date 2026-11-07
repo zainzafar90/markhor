@@ -1,3 +1,4 @@
+use markhor_contract::adapter::ApprovalAnswer;
 use serde_json::{Value, json};
 
 use crate::http::encode_directory;
@@ -9,12 +10,12 @@ pub const NO_QUESTIONS: &str = "Markhor can't answer questions yet";
 pub const SKIPPED: &str = "Skipped in Markhor";
 
 impl SessionApi {
-    /* never "always": no persistent rules */
+    /* "always" only on allow-for-session */
     pub async fn reply_permission(
         &self,
         session: &str,
         permission: &str,
-        allow: bool,
+        answer: ApprovalAnswer,
     ) -> Result<(), String> {
         if !is_native_id(session, "ses") || !is_native_id(permission, "per") {
             return Err(format!(
@@ -24,10 +25,10 @@ impl SessionApi {
 
         let path = self.path(session, &format!("/permission/{permission}/reply"));
 
-        let body = if allow {
-            json!({ "decision": "once" })
-        } else {
-            json!({ "decision": "reject", "message": DENIED })
+        let body = match answer {
+            ApprovalAnswer::Allow => json!({ "decision": "once" }),
+            ApprovalAnswer::AllowSession => json!({ "decision": "always" }),
+            ApprovalAnswer::Deny => json!({ "decision": "reject", "message": DENIED }),
         };
 
         let reply = self

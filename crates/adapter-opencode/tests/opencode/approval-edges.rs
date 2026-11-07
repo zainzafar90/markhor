@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus};
 use serde_json::json;
 
 use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
@@ -188,6 +188,6 @@ async fn a_deny_that_landed_despite_an_error_releases_the_steer() {
 fn deny() -> ApprovalDecision {
     ApprovalDecision {
         native_id: "per_1".into(),
-        allow: false,
+        answer: ApprovalAnswer::Deny,
     }
 }

@@ -62,6 +62,7 @@ const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   run_status: ["reason"],
   user_text: ["attachments", "sent_at", "bookmarked"],
   agent_switch: HANDOFF_FACT_OPTIONAL,
+  approval: ["can_allow_session"],
 };
 
 function readRewound(block: Reader): { rewound?: string } {

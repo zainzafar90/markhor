@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision, QuestionAnswer};
 use serde_json::json;
 
 use crate::approval::wait_for_approval;
@@ -11,7 +11,7 @@ use crate::steer::{hold, steer};
 fn deny(id: &str) -> ApprovalDecision {
     ApprovalDecision {
         native_id: id.into(),
-        allow: false,
+        answer: ApprovalAnswer::Deny,
     }
 }
 

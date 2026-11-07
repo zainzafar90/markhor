@@ -119,12 +119,26 @@ impl Script {
         })
     }
 
+    /* like approval, but offers allow-for-session */
+    pub fn approval_rememberable(self, ask: [&str; 3], allow: Script, deny: Script) -> Self {
+        self.approval_asked(ask, true).step(Step::AwaitDecision {
+            native_id: ask[0].to_owned(),
+            allow: allow.steps,
+            deny: deny.steps,
+        })
+    }
+
     /* [native_id, tool_name, summary]; later steps still run */
-    pub fn approval_unanswered(self, [native_id, tool_name, summary]: [&str; 3]) -> Self {
+    pub fn approval_unanswered(self, ask: [&str; 3]) -> Self {
+        self.approval_asked(ask, false)
+    }
+
+    fn approval_asked(self, [native_id, tool_name, summary]: [&str; 3], remember: bool) -> Self {
         self.step(Step::Emit(AdapterEvent::ApprovalRequested {
             native_id: native_id.to_owned(),
             tool_name: tool_name.to_owned(),
             summary: summary.to_owned(),
+            can_allow_session: remember,
         }))
     }
 

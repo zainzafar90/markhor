@@ -170,10 +170,11 @@ pub fn approval_block(
     approval_id: ApprovalId,
     tool_name: String,
     summary: String,
+    can_allow_session: bool,
 ) -> Result<(), OpError> {
     let updated = conn.execute(
         "UPDATE approvals SET tool_name = ?2, summary = ?3, requested_at = ?4,
-             status = 'pending', resolved_at = NULL
+             status = 'pending', resolved_at = NULL, can_allow_session = ?7
          WHERE approval_id = ?1 AND run_id = ?5 AND command_id = ?6",
         params![
             approval_id.to_string(),
@@ -182,6 +183,7 @@ pub fn approval_block(
             row.at,
             row.run()?.to_string(),
             row.command()?.to_string(),
+            can_allow_session,
         ],
     )?;
 

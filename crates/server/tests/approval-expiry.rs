@@ -53,7 +53,7 @@ async fn two_devices_answer_at_once_and_exactly_one_wins() {
     assert_eq!(resolutions(&events), vec![(approval_id, won)]);
     assert_eq!(approval_status(&client, conversation).await, won);
     assert_eq!(adapter.decisions().len(), 1);
-    assert_eq!(adapter.decisions()[0].allow, allowed);
+    assert_eq!(adapter.decisions()[0].answer.allows(), allowed);
 }
 
 #[tokio::test]

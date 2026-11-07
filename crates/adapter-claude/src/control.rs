@@ -18,6 +18,8 @@ pub struct ControlRequestBody {
     pub tool_name: String,
     #[serde(default)]
     pub input: Value,
+    #[serde(default, deserialize_with = "null_default")]
+    pub permission_suggestions: Vec<Value>,
 }
 
 pub fn allow_line(request_id: &str, input: Value) -> String {
@@ -25,6 +27,26 @@ pub fn allow_line(request_id: &str, input: Value) -> String {
         request_id,
         json!({ "behavior": "allow", "updatedInput": input }),
     )
+}
+
+/* destination session: never writes the user's settings files */
+pub fn allow_session_line(request_id: &str, input: Value, suggestions: &[Value]) -> String {
+    let updated: Vec<Value> = suggestions.iter().map(session_scoped).collect();
+
+    success_line(
+        request_id,
+        json!({ "behavior": "allow", "updatedInput": input, "updatedPermissions": updated }),
+    )
+}
+
+fn session_scoped(suggestion: &Value) -> Value {
+    let mut scoped = suggestion.clone();
+
+    if let Some(fields) = scoped.as_object_mut() {
+        fields.insert("destination".to_owned(), json!("session"));
+    }
+
+    scoped
 }
 
 pub fn deny_line(request_id: &str, message: &str) -> String {
@@ -70,6 +92,16 @@ mod tests {
             line["response"]["response"]["updatedInput"]["command"],
             "ls"
         );
+    }
+
+    #[test]
+    fn allow_session_carries_the_suggestions_scoped_to_the_session() {
+        let suggestion = json!({ "type": "addRules", "destination": "localSettings" });
+        let line = parse(&allow_session_line("r1", json!({}), &[suggestion]));
+        let updated = &line["response"]["response"]["updatedPermissions"];
+
+        assert_eq!(updated[0]["type"], "addRules");
+        assert_eq!(updated[0]["destination"], "session");
     }
 
     #[test]

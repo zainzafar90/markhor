@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use serde_json::json;
 
 use crate::fake_codex::{collect, fake, fast_timeouts, next_event};
@@ -20,7 +20,7 @@ async fn a_declined_approval_reaches_codex_before_the_steer_that_declined_it() {
 
         let deny = ApprovalDecision {
             native_id: "100".into(),
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         };
 
         handle.decisions.try_send(deny).unwrap();

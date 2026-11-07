@@ -33,6 +33,7 @@ pub enum AdapterEvent {
         native_id: String,
         tool_name: String,
         summary: String,
+        can_allow_session: bool,
     },
     QuestionAsked {
         native_id: String,

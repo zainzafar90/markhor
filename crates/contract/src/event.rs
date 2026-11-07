@@ -101,6 +101,8 @@ pub enum Event {
         approval_id: ApprovalId,
         tool_name: String,
         summary: String,
+        #[serde(default)]
+        can_allow_session: bool,
     },
     #[serde(rename = "run.approval_resolved")]
     RunApprovalResolved {

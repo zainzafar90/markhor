@@ -139,7 +139,11 @@ impl Turn {
                         continue;
                     }
 
-                    return Flow::Branch(if decision.allow { allow } else { deny });
+                    return Flow::Branch(if decision.answer.allows() {
+                        allow
+                    } else {
+                        deny
+                    });
                 }
                 Waited::Decision(None) => self.decisions = None,
                 Waited::Interrupt(requested) => {

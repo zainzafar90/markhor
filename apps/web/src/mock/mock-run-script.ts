@@ -91,6 +91,27 @@ function toolSteps(journal: MockJournal, runId: string): EventBody[] {
   ];
 }
 
+const PLAN = [
+  "# Move the cache behind one module",
+  "",
+  "1. Add `cache-store.ts` with get, set and clear",
+  "2. Point the three callers at it",
+  "3. Delete the old copies",
+  "4. Run the web tests",
+].join("\n");
+
+function planToolStep(): EventBody {
+  return {
+    type: "run.tool_call",
+    data: {
+      tool_id: "plan1",
+      name: "ExitPlanMode",
+      input_preview: JSON.stringify({ plan: PLAN }),
+      input_blob_id: null,
+    },
+  };
+}
+
 export function textStep(runId: string, text: string): EventBody {
   return { type: "run.text", data: { block_id: textBlockId(runId, 0), text } };
 }
@@ -106,6 +127,10 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Mo
 
   if (text.includes("/approve")) {
     return [reasoning, AWAIT_APPROVAL];
+  }
+
+  if (text.includes("/plan-approve")) {
+    return [reasoning, planToolStep(), AWAIT_APPROVAL];
   }
 
   if (text.includes("/question")) {

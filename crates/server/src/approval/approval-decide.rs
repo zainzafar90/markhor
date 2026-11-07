@@ -1,17 +1,18 @@
 use std::sync::Arc;
 
-use markhor_contract::adapter::ApprovalDecision;
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision};
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::ids::ApprovalId;
 use markhor_contract::write::{ApprovalReply, Decision};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::oneshot;
 
+use crate::approval::answer::{answer_status, effective_answer};
 use crate::approval::expire::expire_undelivered;
 use crate::approval::row::{
     ApprovalScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope,
 };
-use crate::approval::status::{decided_status, parse_approval_status, settled_reply, status_text};
+use crate::approval::status::{parse_approval_status, settled_reply, status_text};
 use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
@@ -20,7 +21,7 @@ use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
 enum Resolution {
-    Resolved(ApprovalScope, ApprovalStatus),
+    Resolved(ApprovalScope, ApprovalAnswer),
     Replayed(ApprovalStatus),
 }
 
@@ -40,10 +41,10 @@ pub async fn decide_approval(
         .write_then(
             move |tx| resolve(tx, meta, approval_id, decision),
             move |resolution: &Resolution| {
-                if let Resolution::Resolved(scope, _) = resolution {
+                if let Resolution::Resolved(scope, answer) = resolution {
                     let decision = ApprovalDecision {
                         native_id: scope.native_id.clone(),
-                        allow: decision == Decision::Allow,
+                        answer: *answer,
                     };
 
                     runs.deliver(
@@ -60,7 +61,9 @@ pub async fn decide_approval(
         .await?;
     let status = match resolution {
         Resolution::Replayed(status) => status,
-        Resolution::Resolved(scope, status) => {
+        Resolution::Resolved(scope, answer) => {
+            let status = answer_status(answer);
+
             expire_unless_taken(store, scope, status, (acked, settlement)).await?
         }
     };
@@ -79,7 +82,18 @@ fn resolve(
     decision: Decision,
 ) -> Result<Resolution, OpError> {
     let at = now(conn)?;
-    let status = decided_status(decision);
+    let can_allow_session: Option<bool> = conn
+        .query_row(
+            "SELECT can_allow_session FROM approvals WHERE approval_id = ?1",
+            params![approval_id.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(can_allow_session) = can_allow_session else {
+        return Err(OpError::not_found("approval not found"));
+    };
+    let answer = effective_answer(decision, can_allow_session);
+    let status = answer_status(answer);
     let won = conn
         .query_row(
             &format!(
@@ -96,7 +110,7 @@ fn resolve(
 
         journal_resolved(conn, meta, &at, &scope, status)?;
 
-        return Ok(Resolution::Resolved(scope, status));
+        return Ok(Resolution::Resolved(scope, answer));
     }
 
     let stored: Option<String> = conn
@@ -110,7 +124,7 @@ fn resolve(
         return Err(OpError::not_found("approval not found"));
     };
 
-    settled_reply(parse_approval_status(&stored)?, decision).map(Resolution::Replayed)
+    settled_reply(parse_approval_status(&stored)?, answer).map(Resolution::Replayed)
 }
 
 async fn expire_unless_taken(

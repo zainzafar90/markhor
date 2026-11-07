@@ -16,7 +16,9 @@ use crate::project::ReferenceDir;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 pub use crate::session_cut::{CutError, CutPoint, CutQuery, SessionCut, TailQuery};
 use crate::session_store::SessionStore;
-pub use crate::turn_input::{ApprovalDecision, QuestionAnswer, SteerInput, TurnImage};
+pub use crate::turn_input::{
+    ApprovalAnswer, ApprovalDecision, QuestionAnswer, SteerInput, TurnImage,
+};
 use crate::usage_limits::{LimitsSource, ObservedLimits};
 use crate::warm::{WarmActivity, WarmRelease, released};
 

@@ -16,6 +16,7 @@ pub fn record_approval(
     native_id: String,
     tool_name: String,
     summary: String,
+    can_allow_session: bool,
 ) -> Result<(), OpError> {
     let at = now(conn)?;
     let approval_id = ApprovalId::new_v7();
@@ -24,8 +25,8 @@ pub fn record_approval(
 
     let inserted = conn.execute(
         "INSERT INTO approvals (approval_id, conversation_id, command_id, run_id, native_id,
-             tool_name, summary, status, requested_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8)
+             tool_name, summary, status, requested_at, can_allow_session)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pending', ?8, ?9)
          ON CONFLICT (run_id, native_id) DO NOTHING",
         params![
             approval_id.to_string(),
@@ -36,6 +37,7 @@ pub fn record_approval(
             tool_name,
             summary,
             at,
+            can_allow_session,
         ],
     )?;
 
@@ -59,6 +61,7 @@ pub fn record_approval(
         approval_id,
         tool_name,
         summary,
+        can_allow_session,
     };
 
     scope.journal(conn, &at, event)

@@ -15,6 +15,7 @@ function approval(ordinal: number, status: "pending" | "allowed"): Block {
     tool_name: "Bash",
     summary: `run ${ordinal}`,
     status,
+    can_allow_session: false,
   };
 }
 

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, SteerInput};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision, SteerInput};
 use markhor_contract::ids::CommandId;
 
 use crate::fake_pi::{collect, fake, fast_timeouts, wait_for};
@@ -21,7 +21,7 @@ async fn a_declined_dialog_reaches_pi_before_the_steer_that_declined_it() {
 
         let deny = ApprovalDecision {
             native_id: "c1".into(),
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         };
         let steer = SteerInput {
             command_id: CommandId::new_v7(),

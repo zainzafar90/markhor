@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use markhor_contract::adapter::ApprovalAnswer;
 use tokio::task::JoinSet;
 use tokio::time::{Instant, timeout};
 
@@ -63,7 +64,7 @@ impl Driver {
                 }
 
                 for (permission, session) in pending {
-                    reply(&api, &session, &permission, false).await;
+                    reply(&api, &session, &permission, ApprovalAnswer::Deny).await;
                 }
             };
 

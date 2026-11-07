@@ -52,6 +52,7 @@ fn approvals_and_decisions_never_appear() {
             tool_name: "Bash".to_owned(),
             summary: "rm -rf build".to_owned(),
             status: ApprovalStatus::Allowed,
+            can_allow_session: false,
         },
     );
     let found = items(&[user(1, "go"), approval, reply(3, "done")], &request());

@@ -37,7 +37,12 @@ async fn accepted_steer_declines_the_pending_approval() {
 
     assert_eq!(reply.status, 201, "{}", reply.body);
     assert_eq!(approval_status(&client, chat).await, ApprovalStatus::Denied);
-    assert!(adapter.decisions().iter().all(|decision| !decision.allow));
+    assert!(
+        adapter
+            .decisions()
+            .iter()
+            .all(|decision| !decision.answer.allows())
+    );
 }
 
 #[tokio::test]

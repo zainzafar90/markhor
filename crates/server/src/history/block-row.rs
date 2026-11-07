@@ -45,6 +45,7 @@ pub struct RawBlock {
     sent_at: Option<String>,
     bookmarked: bool,
     rewound: Option<String>,
+    can_allow_session: Option<bool>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -82,6 +83,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         sent_at: row.get(30)?,
         bookmarked: row.get(31)?,
         rewound: row.get(32)?,
+        can_allow_session: row.get(33)?,
     })
 }
 
@@ -127,6 +129,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             tool_name: required(raw.tool_name, &raw.block_id)?,
             summary: required(raw.summary, &raw.block_id)?,
             status: parse_approval_status(&required(raw.approval_status, &raw.block_id)?)?,
+            can_allow_session: raw.can_allow_session.unwrap_or(false),
         },
         "question" => question_kind(
             raw.question_id,

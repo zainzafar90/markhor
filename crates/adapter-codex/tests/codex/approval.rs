@@ -1,7 +1,9 @@
 use std::time::Duration;
 
 use markhor_adapter_codex::Timeouts;
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus, TurnHandle,
+};
 use serde_json::json;
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, next_event};
@@ -24,7 +26,11 @@ async fn wait_for_approval(handle: &mut TurnHandle) -> AdapterEvent {
 async fn decide(handle: &TurnHandle, native_id: &str, allow: bool) {
     let decision = ApprovalDecision {
         native_id: native_id.into(),
-        allow,
+        answer: if allow {
+            ApprovalAnswer::Allow
+        } else {
+            ApprovalAnswer::Deny
+        },
     };
 
     handle.decisions.send(decision).await.unwrap();
@@ -58,6 +64,7 @@ async fn allow_accepts_and_the_command_runs() {
             native_id: "100".into(),
             tool_name: "commandExecution".into(),
             summary: "touch markhor-approval-test\nin /w".into(),
+            can_allow_session: true,
         }
     );
 
@@ -162,6 +169,7 @@ async fn file_change_approvals_summarise_paths_and_kinds() {
             native_id: "101".into(),
             tool_name: "fileChange".into(),
             summary: "add /w/a.rs\nupdate /w/b.rs".into(),
+            can_allow_session: true,
         }
     );
 

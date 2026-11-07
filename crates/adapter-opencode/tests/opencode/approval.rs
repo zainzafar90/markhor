@@ -1,6 +1,8 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnHandle};
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, TurnEndStatus, TurnHandle,
+};
 use serde_json::{Value, json};
 use tokio::sync::mpsc::error::TryRecvError;
 
@@ -19,9 +21,19 @@ pub async fn wait_for_approval(handle: &mut TurnHandle) -> AdapterEvent {
 }
 
 pub async fn decide(handle: &TurnHandle, allow: bool) {
+    let answer = if allow {
+        ApprovalAnswer::Allow
+    } else {
+        ApprovalAnswer::Deny
+    };
+
+    decide_with(handle, answer).await;
+}
+
+pub async fn decide_with(handle: &TurnHandle, answer: ApprovalAnswer) {
     let decision = ApprovalDecision {
         native_id: "per_1".into(),
-        allow,
+        answer,
     };
 
     handle.decisions.send(decision).await.unwrap();
@@ -57,7 +69,7 @@ pub fn assert_completed(events: &[AdapterEvent]) {
     ));
 }
 
-async fn answered(allow: bool) -> Vec<Value> {
+async fn answered(answer: ApprovalAnswer) -> Vec<Value> {
     let fake = fake("permission-turn");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
@@ -68,10 +80,11 @@ async fn answered(allow: bool) -> Vec<Value> {
             native_id: "per_1".into(),
             tool_name: "bash".into(),
             summary: "rm -rf /tmp/x".into(),
+            can_allow_session: true,
         }
     );
 
-    decide(&handle, allow).await;
+    decide_with(&handle, answer).await;
     assert_completed(&collect(&mut handle).await);
 
     fake.calls("POST", REPLY)
@@ -82,13 +95,24 @@ async fn answered(allow: bool) -> Vec<Value> {
 
 #[tokio::test]
 async fn allow_replies_once() {
-    assert_eq!(answered(true).await, [json!({"decision": "once"})]);
+    assert_eq!(
+        answered(ApprovalAnswer::Allow).await,
+        [json!({"decision": "once"})]
+    );
+}
+
+#[tokio::test]
+async fn allow_session_replies_always() {
+    assert_eq!(
+        answered(ApprovalAnswer::AllowSession).await,
+        [json!({"decision": "always"})]
+    );
 }
 
 #[tokio::test]
 async fn deny_replies_reject_with_a_message() {
     assert_eq!(
-        answered(false).await,
+        answered(ApprovalAnswer::Deny).await,
         [json!({"decision": "reject", "message": "Denied in Markhor"})]
     );
 }

@@ -28,10 +28,23 @@ pub struct QuestionAnswer {
     pub skipped: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ApprovalAnswer {
+    Allow,
+    AllowSession,
+    Deny,
+}
+
+impl ApprovalAnswer {
+    pub fn allows(self) -> bool {
+        !matches!(self, Self::Deny)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApprovalDecision {
     pub native_id: String,
-    pub allow: bool,
+    pub answer: ApprovalAnswer,
 }
 
 pub const IMAGE_MIMES: [&str; 4] = ["image/png", "image/jpeg", "image/gif", "image/webp"];

@@ -27,6 +27,8 @@ pub mod schema_abandoned;
 pub mod schema_accounts;
 #[path = "store-schema-agent-mcp.rs"]
 pub mod schema_agent_mcp;
+#[path = "store-schema-approval-session.rs"]
+pub mod schema_approval_session;
 #[path = "store-schema-attachments.rs"]
 pub mod schema_attachments;
 #[path = "store-schema-bookmarks.rs"]

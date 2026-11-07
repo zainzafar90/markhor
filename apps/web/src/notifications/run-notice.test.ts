@@ -31,7 +31,12 @@ test("a finished, failed or waiting run notifies with the chat title", () => {
   const failed = event({ type: "run.ended", data: { status: "failed", error: "boom" } });
   const approval = event({
     type: "run.approval_requested",
-    data: { approval_id: "a", tool_name: "Bash", summary: "rm -rf build" },
+    data: {
+      approval_id: "a",
+      tool_name: "Bash",
+      summary: "rm -rf build",
+      can_allow_session: false,
+    },
   });
   const question = event({
     type: "run.question_asked",

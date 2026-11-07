@@ -35,6 +35,18 @@ fn allow_picks_allow_once_before_always_so_a_grant_is_never_widened() {
 }
 
 #[test]
+fn remember_is_the_allow_always_option_and_absent_without_one() {
+    let with = ask("execute", &BOTH);
+    let without = ask("execute", &[("a-once", "allow_once"), ("r", "reject_once")]);
+
+    assert_eq!(
+        remember_option(&with.options).map(|o| o.id.as_str()),
+        Some("a-always")
+    );
+    assert_eq!(remember_option(&without.options), None);
+}
+
+#[test]
 fn a_request_with_only_reject_options_never_auto_answers_in_any_mode() {
     let ask = ask("edit", &[("r1", "reject_once"), ("r2", "reject_always")]);
 

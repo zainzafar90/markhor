@@ -98,6 +98,8 @@ pub enum BlockKind {
         tool_name: String,
         summary: String,
         status: ApprovalStatus,
+        #[serde(default)]
+        can_allow_session: bool,
     },
     Compaction {
         before_tokens: Option<u64>,

@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use markhor_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, QuestionAnswer, SteerInput};
 use markhor_contract::ids::{CommandId, RunId};
 use tokio::sync::mpsc;
 
@@ -12,7 +12,7 @@ type Log = Arc<Mutex<Vec<String>>>;
 fn decision(native_id: &str) -> ApprovalDecision {
     ApprovalDecision {
         native_id: native_id.to_owned(),
-        allow: false,
+        answer: ApprovalAnswer::Deny,
     }
 }
 

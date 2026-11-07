@@ -1,14 +1,26 @@
 import { readExact, readUuid } from "../contract-reader.ts";
+import { readOptionalFlag } from "../workspace/attachment-contract.ts";
 
-export const APPROVAL_STATUSES = ["pending", "allowed", "denied", "expired"] as const;
+export const APPROVAL_STATUSES = [
+  "pending",
+  "allowed",
+  "allowed_session",
+  "denied",
+  "expired",
+] as const;
 
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
 
-export const RESOLVED_APPROVAL_STATUSES = ["allowed", "denied", "expired"] as const;
+export const RESOLVED_APPROVAL_STATUSES = [
+  "allowed",
+  "allowed_session",
+  "denied",
+  "expired",
+] as const;
 
 export type ResolvedApprovalStatus = (typeof RESOLVED_APPROVAL_STATUSES)[number];
 
-export const DECISIONS = ["allow", "deny"] as const;
+export const DECISIONS = ["allow", "allow_session", "deny"] as const;
 
 export type Decision = (typeof DECISIONS)[number];
 
@@ -20,7 +32,12 @@ export type ApprovalReply = {
   status: ResolvedApprovalStatus;
 };
 
-export type ApprovalRequested = { approval_id: string; tool_name: string; summary: string };
+export type ApprovalRequested = {
+  approval_id: string;
+  tool_name: string;
+  summary: string;
+  can_allow_session: boolean;
+};
 
 export type ApprovalResolved = { approval_id: string; status: ResolvedApprovalStatus };
 
@@ -29,6 +46,10 @@ export function approvalBlockId(approvalId: string): string {
 }
 
 export function decidedStatus(decision: Decision): ResolvedApprovalStatus {
+  if (decision === "allow_session") {
+    return "allowed_session";
+  }
+
   return decision === "allow" ? "allowed" : "denied";
 }
 
@@ -47,12 +68,18 @@ export function readApprovalReply(value: unknown): ApprovalReply {
 }
 
 export function readApprovalRequested(value: unknown, path: string): ApprovalRequested {
-  const data = readExact(value, path, ["approval_id", "tool_name", "summary"]);
+  const data = readExact(
+    value,
+    path,
+    ["approval_id", "tool_name", "summary"],
+    ["can_allow_session"],
+  );
 
   return {
     approval_id: readUuid(data, "approval_id"),
     tool_name: data.str("tool_name"),
     summary: data.str("summary"),
+    can_allow_session: readOptionalFlag(data, "can_allow_session"),
   };
 }
 

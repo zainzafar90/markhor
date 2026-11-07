@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use markhor_contract::agent_controls::PermissionMode;
 use serde_json::json;
 
@@ -34,7 +34,7 @@ async fn a_request_with_only_reject_options_still_asks_even_in_full_access() {
         .decisions
         .send(ApprovalDecision {
             native_id,
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         })
         .await
         .unwrap();

@@ -57,7 +57,15 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             approval_id,
             tool_name,
             summary,
-        } => approval_block(conn, row, approval_id, tool_name, summary),
+            can_allow_session,
+        } => approval_block(
+            conn,
+            row,
+            approval_id,
+            tool_name,
+            summary,
+            can_allow_session,
+        ),
         Event::RunApprovalResolved {
             approval_id,
             status,

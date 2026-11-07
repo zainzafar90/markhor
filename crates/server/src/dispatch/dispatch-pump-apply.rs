@@ -64,10 +64,13 @@ impl Pump<'_> {
                 native_id,
                 tool_name,
                 summary,
+                can_allow_session,
             } => {
                 self.break_text().await?;
-                self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
-                    .await?;
+                self.write(move |tx| {
+                    record_approval(tx, &scope, native_id, tool_name, summary, can_allow_session)
+                })
+                .await?;
             }
             AdapterEvent::QuestionAsked {
                 native_id,

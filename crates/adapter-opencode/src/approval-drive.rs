@@ -1,6 +1,6 @@
 use std::future::pending;
 
-use markhor_contract::adapter::ApprovalDecision;
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision};
 use tokio::sync::mpsc;
 use tokio::task::JoinError;
 use tokio::time::Instant;
@@ -86,7 +86,7 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        if reply(&self.api, &session, &decision.native_id, decision.allow).await {
+        if reply(&self.api, &session, &decision.native_id, decision.answer).await {
             self.pending.remove(&decision.native_id);
             self.unsettled.remove(&decision.native_id);
         } else {
@@ -135,12 +135,17 @@ impl Driver {
 }
 
 /* false: OpenCode may still be waiting on it */
-pub async fn reply(api: &SessionApi, session: &str, permission: &str, allow: bool) -> bool {
-    let Err(error) = api.reply_permission(session, permission, allow).await else {
+pub async fn reply(
+    api: &SessionApi,
+    session: &str,
+    permission: &str,
+    answer: ApprovalAnswer,
+) -> bool {
+    let Err(error) = api.reply_permission(session, permission, answer).await else {
         return true;
     };
 
-    tracing::warn!(%error, allow, "could not answer an opencode permission");
+    tracing::warn!(%error, allow = answer.allows(), "could not answer an opencode permission");
 
     false
 }

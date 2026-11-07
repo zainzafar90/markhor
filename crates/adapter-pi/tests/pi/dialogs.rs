@@ -1,4 +1,6 @@
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
+use markhor_contract::adapter::{
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, QuestionAnswer, TurnEndStatus,
+};
 use markhor_contract::question::AnswerItem;
 
 use std::time::Duration;
@@ -46,12 +48,13 @@ async fn extension_confirms_and_selects_reach_markhor_and_get_answers() {
             native_id: "c1".into(),
             tool_name: "pi extension".into(),
             summary: "Allow bash?\nrm -rf build".into(),
+            can_allow_session: false,
         }
     );
 
     let decision = ApprovalDecision {
         native_id: "c1".into(),
-        allow: true,
+        answer: ApprovalAnswer::Allow,
     };
 
     handle.decisions.send(decision).await.unwrap();

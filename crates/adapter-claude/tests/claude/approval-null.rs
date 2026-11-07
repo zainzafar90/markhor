@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use serde_json::json;
 
 use crate::approval::{completed, controls, response, tool_result};
@@ -21,7 +21,7 @@ async fn approval_preserves_null_arguments_because_null_can_clear_a_field() {
         .decisions
         .send(ApprovalDecision {
             native_id: "req-1".into(),
-            allow: true,
+            answer: ApprovalAnswer::Allow,
         })
         .await
         .unwrap();

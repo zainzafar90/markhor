@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision, QuestionAnswer};
 use markhor_contract::question::AgentQuestion;
 use serde_json::Value;
 
-use crate::control::{ControlRequest, allow_line, deny_line, error_line};
+use crate::control::{ControlRequest, allow_line, allow_session_line, deny_line, error_line};
 use crate::question::{answered_input, parse_questions};
 use crate::reference::{ReferenceGuard, denial};
 use crate::summary::approval_summary;
@@ -27,7 +27,7 @@ pub enum Reaction {
 
 #[derive(Default)]
 pub struct Approvals {
-    pending: HashMap<String, Value>,
+    pending: HashMap<String, (Value, Vec<Value>)>,
     questions: HashMap<String, (Value, Vec<AgentQuestion>)>,
     guard: ReferenceGuard,
 }
@@ -68,12 +68,18 @@ impl Approvals {
 
         let summary = approval_summary(&request.tool_name, &request.input);
 
-        self.pending.insert(request_id.clone(), request.input);
+        let can_allow_session = !request.permission_suggestions.is_empty();
+
+        self.pending.insert(
+            request_id.clone(),
+            (request.input, request.permission_suggestions),
+        );
 
         Reaction::Ask(AdapterEvent::ApprovalRequested {
             native_id: request_id,
             tool_name: request.tool_name,
             summary,
+            can_allow_session,
         })
     }
 
@@ -119,17 +125,21 @@ impl Approvals {
     }
 
     pub fn decide(&mut self, decision: ApprovalDecision) -> Option<String> {
-        let Some(input) = self.pending.remove(&decision.native_id) else {
+        let Some((input, suggestions)) = self.pending.remove(&decision.native_id) else {
             tracing::debug!(native_id = %decision.native_id, "ignored decision for unknown approval");
 
             return None;
         };
 
-        if decision.allow {
-            return Some(allow_line(&decision.native_id, input));
+        match decision.answer {
+            ApprovalAnswer::Deny => Some(deny_line(&decision.native_id, DENIED)),
+            ApprovalAnswer::AllowSession if !suggestions.is_empty() => {
+                Some(allow_session_line(&decision.native_id, input, &suggestions))
+            }
+            ApprovalAnswer::Allow | ApprovalAnswer::AllowSession => {
+                Some(allow_line(&decision.native_id, input))
+            }
         }
-
-        Some(deny_line(&decision.native_id, DENIED))
     }
 
     pub fn deny_all(&mut self) -> Vec<String> {
@@ -145,48 +155,5 @@ impl Approvals {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn request(subtype: &str, tool_name: &str) -> ControlRequest {
-        serde_json::from_value(serde_json::json!({
-            "request_id": "r1",
-            "request": { "subtype": subtype, "tool_name": tool_name, "input": { "command": "ls" } },
-        }))
-        .unwrap()
-    }
-
-    fn decision(native_id: &str, allow: bool) -> ApprovalDecision {
-        ApprovalDecision {
-            native_id: native_id.to_owned(),
-            allow,
-        }
-    }
-
-    #[test]
-    fn a_tool_request_waits_until_decided_once() {
-        let mut approvals = Approvals::default();
-
-        assert!(matches!(
-            approvals.on_request(request("can_use_tool", "Bash")),
-            Reaction::Ask(AdapterEvent::ApprovalRequested { .. })
-        ));
-        assert!(approvals.is_pending());
-        assert!(approvals.decide(decision("other", true)).is_none());
-        assert!(approvals.decide(decision("r1", true)).is_some());
-        assert!(approvals.decide(decision("r1", false)).is_none());
-        assert!(!approvals.is_pending());
-    }
-
-    #[test]
-    fn unparseable_questions_are_refused_without_waiting() {
-        let mut approvals = Approvals::default();
-
-        let ask = approvals.on_request(request("can_use_tool", "AskUserQuestion"));
-        let other = approvals.on_request(request("elicitation", ""));
-
-        assert!(matches!(ask, Reaction::Reply(line) if line.contains(NO_QUESTIONS)));
-        assert!(matches!(other, Reaction::Reply(line) if line.contains(r#""subtype":"error""#)));
-        assert!(!approvals.is_pending());
-    }
-}
+#[path = "approval-tests.rs"]
+mod tests;

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use markhor_contract::adapter::{AdapterEvent, ApprovalDecision};
+use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use markhor_contract::ids::CommandId;
 use markhor_contract::turn_input::SteerInput;
 use serde_json::Value;
@@ -24,7 +24,7 @@ async fn a_declined_approval_reaches_claude_before_the_steer_that_declined_it() 
 
         let deny = ApprovalDecision {
             native_id: "req-1".into(),
-            allow: false,
+            answer: ApprovalAnswer::Deny,
         };
         let steer = SteerInput {
             command_id: CommandId::new_v7(),
