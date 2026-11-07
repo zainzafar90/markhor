@@ -1,6 +1,7 @@
 use markhor_contract::event::Event;
-use markhor_contract::tool_facts::tool_facts;
-use rusqlite::Connection;
+use markhor_contract::event_tool::ToolCallFacts;
+use markhor_contract::tool_facts::{ToolFacts, tool_facts};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::handoff::start::{on_run_settled, run_delivered};
 use crate::op_error::OpError;
@@ -11,6 +12,26 @@ use crate::rebuild::blocks::{
 use crate::rebuild::commands::ended_status;
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{resolve_approval, set_command};
+
+/* the preview is cut; the blob holds the whole input */
+fn legacy_facts(conn: &Connection, call: &ToolCallFacts) -> Result<ToolFacts, OpError> {
+    let mut full: Option<String> = None;
+
+    if let Some(blob) = &call.input_blob_id {
+        full = conn
+            .query_row(
+                "SELECT content FROM blobs WHERE blob_id = ?1",
+                params![blob.0],
+                |row| row.get(0),
+            )
+            .optional()?;
+    }
+
+    Ok(tool_facts(
+        &call.name,
+        full.as_deref().unwrap_or(&call.input_preview),
+    ))
+}
 
 /* the blocks a run writes while it streams */
 pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Result<(), OpError> {
@@ -24,7 +45,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
         Event::RunToolCall(call) => {
             /* journals from before facts have none */
             let facts = match call.facts.is_default() {
-                true => tool_facts(&call.name, &call.input_preview),
+                true => legacy_facts(conn, &call)?,
                 false => call.facts,
             };
 

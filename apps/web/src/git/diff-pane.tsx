@@ -163,6 +163,7 @@ export function DiffPane(props: {
                 turn={resolved.turn}
                 until={resolved.until}
                 chat={resolved.chat}
+                file={resolved.file}
               />
             </DiffChatContext>
           )}

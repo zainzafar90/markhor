@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { maskToolBody } from "./tool-secret-mask.ts";
+import { maskedArgs, maskToolBody } from "./tool-secret-mask.ts";
+
+test("mcp arguments mask by key, nested and in arrays", () => {
+  const shown = maskedArgs({
+    api_key: "review-secret-value",
+    query: "cats",
+    auth: { password: "p4ss-word", name: "bo" },
+    list: [{ token: "tok-123456" }, { id: 7 }],
+  });
+  const text = JSON.stringify(shown);
+
+  assert.equal(shown["api_key"], "[hidden]");
+  assert.equal(shown["query"], "cats");
+  assert.ok(!text.includes("p4ss-word"), text);
+  assert.ok(!text.includes("tok-123456"), text);
+  assert.ok(text.includes('"name":"bo"') && text.includes('"id":7'), text);
+});
 
 test("input and output previews are both masked", () => {
   const body = maskToolBody({

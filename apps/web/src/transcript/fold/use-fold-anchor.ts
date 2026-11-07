@@ -3,17 +3,19 @@ import { useLayoutEffect, useRef } from "react";
 import { topRow } from "../store/transcript-ordinal.ts";
 import type { TranscriptRow } from "../view/transcript-rows.ts";
 import type { TranscriptScroll } from "../view/use-transcript-scroll.ts";
-import { foldAnchorIndex } from "./turn-fold-anchor.ts";
+import { foldAnchorIndex, turnSignature } from "./turn-fold-anchor.ts";
 
 /* within this of the end means following */
 const FOLLOWING_PX = 120;
 
-type Seen = { key: string | null; reading: boolean };
+/* offset: the row's top below the viewport top */
+type Seen = { key: string | null; offset: number; reading: boolean };
 
-/* keeps readers on a turn that folds */
+/* keeps the reader's row height across folds */
 export function useFoldAnchor(rows: readonly TranscriptRow[], scroll: TranscriptScroll): void {
   const { viewport, virtualizer } = scroll;
-  const seen = useRef<Seen>({ key: null, reading: false });
+  const seen = useRef<Seen>({ key: null, offset: 0, reading: false });
+  const folds = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -24,9 +26,11 @@ export function useFoldAnchor(rows: readonly TranscriptRow[], scroll: Transcript
 
     const record = (): void => {
       const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+      const row = topRow(element);
 
       seen.current = {
-        key: topRow(element)?.dataset["blockId"] ?? null,
+        key: row?.dataset["blockId"] ?? null,
+        offset: row ? row.getBoundingClientRect().top - element.getBoundingClientRect().top : 0,
         reading: distance > FOLLOWING_PX,
       };
     };
@@ -37,19 +41,22 @@ export function useFoldAnchor(rows: readonly TranscriptRow[], scroll: Transcript
   }, [viewport]);
 
   useLayoutEffect(() => {
-    const { key, reading } = seen.current;
+    const signature = turnSignature(rows);
+    const changed = folds.current !== null && folds.current !== signature;
 
-    if (key === null || !reading) {
+    folds.current = signature;
+
+    const { key, offset, reading } = seen.current;
+
+    if (!changed || key === null || !reading) {
       return;
     }
 
     const index = foldAnchorIndex(rows, key);
+    const start = virtualizer.measurementsCache[index]?.start;
 
-    if (index < 0) {
-      return;
+    if (start !== undefined) {
+      virtualizer.scrollToOffset(start - offset);
     }
-
-    seen.current = { key: null, reading };
-    virtualizer.scrollToIndex(index, { align: "start" });
   }, [rows, virtualizer]);
 }

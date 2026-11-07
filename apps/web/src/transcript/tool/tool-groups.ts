@@ -7,18 +7,25 @@ export function isFoldable(blockId: string): boolean {
   return blockId.startsWith("tool:") || blockId.startsWith("rsn:");
 }
 
-/* standalone rows never fold */
+/* standalone rows never fold; partitions split */
 export function groupSlots(
   order: readonly string[],
   standalone: (blockId: string) => boolean = () => false,
+  partition: (blockId: string) => string = () => "",
 ): ReadonlyMap<string, GroupSlot> {
   const slots = new Map<string, GroupSlot>();
   let start = 0;
 
   while (start < order.length) {
     let end = start;
+    const part = partition(order[start] ?? "");
 
-    while (end < order.length && isFoldable(order[end] ?? "") && !standalone(order[end] ?? "")) {
+    while (
+      end < order.length &&
+      isFoldable(order[end] ?? "") &&
+      !standalone(order[end] ?? "") &&
+      partition(order[end] ?? "") === part
+    ) {
       end += 1;
     }
 

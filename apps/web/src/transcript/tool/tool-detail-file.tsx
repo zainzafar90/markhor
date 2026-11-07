@@ -2,11 +2,14 @@ import { use, useMemo, type ReactElement } from "react";
 
 import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
+import { useFindPattern } from "../../find/find-context.ts";
 import { TurnDiffLinkContext } from "../../git/turn-diff-link.tsx";
 import { ToolOutput, type ToolBlockData } from "./tool-detail-output.tsx";
+import { ToolDetailPlain } from "./tool-detail-plain.tsx";
+import { hiddenFindHit } from "./tool-find-hidden.ts";
 import { RowCounts } from "./tool-row-counts.tsx";
 
-function OpenDiff(props: { runId: string | null }): ReactElement | null {
+function OpenDiff(props: { runId: string | null; path: string }): ReactElement | null {
   const open = use(TurnDiffLinkContext);
   const { runId } = props;
 
@@ -15,7 +18,7 @@ function OpenDiff(props: { runId: string | null }): ReactElement | null {
   }
 
   return (
-    <button type="button" className="link-button" onClick={() => open(runId)}>
+    <button type="button" className="link-button" onClick={() => open(runId, props.path)}>
       Open diff
     </button>
   );
@@ -32,7 +35,7 @@ function PathLine(props: { block: ToolBlockData; diff: boolean }): ReactElement 
     <p className="tool-path" data-find-text="">
       <code>{withoutSecrets(facts.target)}</code>
       <RowCounts added={facts.added} removed={facts.removed} />
-      {props.diff && <OpenDiff runId={props.block.run_id} />}
+      {props.diff && <OpenDiff runId={props.block.run_id} path={facts.target} />}
     </p>
   );
 }
@@ -46,11 +49,15 @@ export function ToolDetailFile(props: { block: ToolBlockData; edits: boolean }):
   );
   /* successful edits print nothing useful */
   const showOutput = output !== null && output !== "" && (!edits || block.is_error === true);
+  const pattern = useFindPattern();
+  const drawn = `${toolFactsOf(block).target ?? ""}\n${showOutput ? output : ""}`;
+  const plain = hiddenFindHit(block, drawn, pattern);
 
   return (
     <div className="tool-body">
       <PathLine block={block} diff={edits} />
       {showOutput && <ToolOutput block={block} output={output} />}
+      {plain && <ToolDetailPlain block={block} />}
     </div>
   );
 }

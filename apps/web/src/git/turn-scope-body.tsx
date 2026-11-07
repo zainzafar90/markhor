@@ -22,6 +22,7 @@ export function TurnScopeBody(props: {
   turn: TurnSummary;
   until: TurnUntil;
   chat?: ChatSpan;
+  file?: string | undefined;
 }): ReactElement {
   const { turn, until, chat } = props;
   const session = useAppSession();
@@ -50,7 +51,9 @@ export function TurnScopeBody(props: {
           {workspaceErrorCopy(load.result, { envLabel })}
         </p>
       )}
-      {load?.kind === "ok" && <TurnDiffBody diff={load.diff} label={labelOf(until, chat)} />}
+      {load?.kind === "ok" && (
+        <TurnDiffBody diff={load.diff} label={labelOf(until, chat)} file={props.file} />
+      )}
     </>
   );
 }

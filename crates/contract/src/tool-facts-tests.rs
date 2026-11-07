@@ -135,6 +135,22 @@ fn codex_apply_patch_counts_hunk_lines() {
 }
 
 #[test]
+fn patch_lines_that_look_like_headers_count_inside_a_hunk() {
+    let patch = "@@ -1,2 +1,2 @@\n+++i\n---flag\n+x\n-y\n";
+    let got = facts("apply_patch", json!({ "input": patch }));
+
+    assert_eq!((got.added, got.removed), (Some(2), Some(2)));
+}
+
+#[test]
+fn real_unified_headers_are_not_counted() {
+    let patch = "--- a/x.rs\n+++ b/x.rs\n@@ -1 +1 @@\n-old\n+new\n";
+    let got = facts("apply_patch", json!({ "input": patch }));
+
+    assert_eq!((got.added, got.removed), (Some(1), Some(1)));
+}
+
+#[test]
 fn invalid_json_keeps_the_kind_and_drops_the_target() {
     let got = tool_facts("Bash", "{\"command\": \"ls");
 

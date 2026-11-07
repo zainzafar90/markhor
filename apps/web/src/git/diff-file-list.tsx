@@ -1,5 +1,6 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 
+import { diffTargetIndex } from "./diff-target.ts";
 import { useProgressiveCount } from "./diff-progressive.ts";
 
 const FILES_PER_FRAME = 5;
@@ -11,11 +12,14 @@ export function DiffFileList<F extends { path: string }>(props: {
   files: readonly F[];
   initialOpen(files: readonly F[]): Set<string>;
   renderFile(file: F, view: FileView): ReactElement;
+  /* opened and scrolled to on mount */
+  target?: string | undefined;
 }): ReactElement {
   const { files } = props;
   const { count: mounted, revealThrough } = useProgressiveCount(files.length, FILES_PER_FRAME);
   const [open, setOpen] = useState(() => props.initialOpen(files));
   const target = useRef<string | null>(null);
+  const jumped = useRef(false);
 
   /* runs after the commit that mounted the target */
   useLayoutEffect(() => {
@@ -44,6 +48,17 @@ export function DiffFileList<F extends { path: string }>(props: {
       return copy;
     });
   }
+
+  useEffect(() => {
+    const index = diffTargetIndex(files, props.target);
+
+    if (!jumped.current && index >= 0) {
+      jumped.current = true;
+      target.current = files[index]?.path ?? null;
+      revealThrough(index);
+      setOpen((current) => new Set(current).add(files[index]?.path ?? ""));
+    }
+  }, [files, props.target, revealThrough]);
 
   return (
     <>

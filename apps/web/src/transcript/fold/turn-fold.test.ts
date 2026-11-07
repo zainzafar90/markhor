@@ -161,7 +161,7 @@ test("the Open setting folds nothing", () => {
   assert.equal(fold([user(1), tool("a", 2), text("final", 3), status(4)], "open").work.size, 0);
 });
 
-test("failures are counted for the fold row", () => {
+test("a failed tool stays out of the fold, in view", () => {
   const found = fold([
     user(1),
     tool("a", 2, "Bash", true),
@@ -170,7 +170,7 @@ test("failures are counted for the fold row", () => {
     status(5),
   ]);
 
-  assert.equal(found.work.get("a")?.failedTools, 1);
+  assert.deepEqual([...found.work.keys()], ["b"]);
 });
 
 test("a turn with rewound blocks is left alone", () => {

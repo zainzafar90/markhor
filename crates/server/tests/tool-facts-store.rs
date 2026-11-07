@@ -97,3 +97,66 @@ async fn upgrading_v50_reads_old_tool_rows_as_default_facts() {
     assert_eq!(version, SCHEMA_VERSION);
     assert!(tool_facts(&page(&client, conversation).await).is_default());
 }
+
+/* a journal from before facts existed carries none */
+fn strip_facts(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(map) => {
+            if map.contains_key("input_preview") {
+                map.remove("facts");
+            }
+            map.values_mut().for_each(strip_facts);
+        }
+        serde_json::Value::Array(items) => items.iter_mut().for_each(strip_facts),
+        _ => {}
+    }
+}
+
+#[tokio::test]
+async fn rebuilding_a_legacy_large_write_reads_the_whole_input_blob() {
+    let dir = tempfile::tempdir().unwrap();
+    let (server, conversation) = run_write(dir.path()).await;
+
+    server.stop();
+
+    let conn = database(dir.path());
+    let rows: Vec<(i64, String)> = conn
+        .prepare("SELECT seq, envelope FROM journal WHERE envelope LIKE '%input_preview%'")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+
+    conn.execute_batch("DROP TRIGGER journal_no_update")
+        .unwrap();
+
+    for (seq, envelope) in rows {
+        let mut value: serde_json::Value = serde_json::from_str(&envelope).unwrap();
+
+        strip_facts(&mut value);
+        conn.execute(
+            "UPDATE journal SET envelope = ?2 WHERE seq = ?1",
+            rusqlite::params![seq, value.to_string()],
+        )
+        .unwrap();
+    }
+    conn.execute_batch("DELETE FROM block_search; DELETE FROM blocks")
+        .unwrap();
+    drop(conn);
+
+    let args: [&std::ffi::OsStr; 3] = [
+        "rebuild".as_ref(),
+        "--data-dir".as_ref(),
+        dir.path().as_ref(),
+    ];
+    let output = support::binary::markhor_cli(&args).await;
+
+    assert!(output.status.success());
+
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let facts = tool_facts(&page(&server.client(), conversation).await);
+
+    assert_eq!(facts.target.as_deref(), Some("/w/big.ts"));
+    assert_eq!(facts.added, Some(2000));
+}

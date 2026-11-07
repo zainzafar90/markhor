@@ -14,7 +14,6 @@ const FOLD: TurnFold = {
   runId: "r",
   ids: ["txt:r:0", "tool:r:1", "tool:r:2"],
   statusId: "run:r",
-  failedTools: 0,
 };
 
 const TURNS: TurnFolds = {
@@ -58,10 +57,30 @@ test("toggling flips a turn", () => {
   assert.equal(withTurnToggled(opened, "r").has("r"), false);
 });
 
+test("a later run's tools stay visible when the earlier run folds", () => {
+  const order = ["cmd:a", "tool:A:1", "tool:A:2", "tool:B:1", "tool:B:2", "run:A"];
+  const fold: TurnFold = { runId: "A", ids: ["tool:A:1", "tool:A:2"], statusId: "run:A" };
+  const turns: TurnFolds = {
+    work: new Map(fold.ids.map((id) => [id, fold])),
+    ends: new Map([["run:A", fold]]),
+  };
+  const slots = groupSlots(
+    order,
+    () => false,
+    (id) => `${id.split(":")[1]}|${turns.work.get(id)?.runId ?? ""}`,
+  );
+  const rows = transcriptRows(order, slots, NONE, undefined, turns, new Set());
+
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    ["cmd:a", "turn:tool:A:1", "fold:tool:B:1", "run:A"],
+  );
+});
+
 test("200 tools in a closed turn are three rows, so none of them mount", () => {
   const tools = Array.from({ length: 200 }, (_, index) => `tool:r:${index}`);
   const order = ["cmd:a", ...tools, "txt:r:final", "run:r"];
-  const fold: TurnFold = { runId: "r", ids: tools, statusId: "run:r", failedTools: 0 };
+  const fold: TurnFold = { runId: "r", ids: tools, statusId: "run:r" };
   const turns: TurnFolds = {
     work: new Map(tools.map((id) => [id, fold])),
     ends: new Map([["run:r", fold]]),

@@ -4,6 +4,7 @@ import { withoutSecrets } from "../../errors/error-secrets.ts";
 import { isRecord } from "../../contract/contract-reader.ts";
 import { ToolDetailPlain } from "./tool-detail-plain.tsx";
 import { ToolOutput, type ToolBlockData } from "./tool-detail-output.tsx";
+import { maskedArgs } from "./tool-secret-mask.ts";
 
 type Arg = { key: string; value: string };
 
@@ -23,7 +24,7 @@ function argsOf(preview: string): Arg[] | null {
     const nested = parsed["arguments"];
     const source = isRecord(nested) ? nested : parsed;
 
-    return Object.entries(source).map(([key, value]) => ({
+    return Object.entries(maskedArgs(source)).map(([key, value]) => ({
       key,
       value: withoutSecrets(shown(value)),
     }));

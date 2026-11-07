@@ -57,11 +57,16 @@ fn patch_counts(patch: &str) -> (Option<u32>, Option<u32>) {
 
     let mut added = 0;
     let mut removed = 0;
+    let mut in_hunk = false;
 
     for line in patch.lines() {
-        if line.starts_with('+') && !line.starts_with("+++") {
+        if line.starts_with("*** ") || line.starts_with("@@") {
+            in_hunk = true;
+        } else if line.starts_with("diff ") {
+            in_hunk = false;
+        } else if line.starts_with('+') && (in_hunk || !line.starts_with("+++ ")) {
             added += 1;
-        } else if line.starts_with('-') && !line.starts_with("---") {
+        } else if line.starts_with('-') && (in_hunk || !line.starts_with("--- ")) {
             removed += 1;
         }
     }

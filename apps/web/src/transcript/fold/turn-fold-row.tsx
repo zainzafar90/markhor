@@ -32,9 +32,6 @@ export function TurnFoldRow(props: {
       onClick={() => props.onToggle(fold.runId)}
     >
       <span className="turn-fold-label">{worked}</span>
-      {fold.failedTools > 0 && (
-        <span className="turn-fold-failed">· {fold.failedTools} failed</span>
-      )}
       <span className="tool-chevron" aria-hidden="true" />
     </button>
   );

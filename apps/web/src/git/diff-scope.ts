@@ -7,7 +7,8 @@ export type DiffScope =
   | { kind: "all" }
   | { kind: "chat" }
   | { kind: "latest" }
-  | { kind: "turn"; runId: string; through: Through };
+  /* file: opens expanded and scrolled to */
+  | { kind: "turn"; runId: string; through: Through; file?: string };
 
 /* endsAt: last turn number; null reads to now */
 export type ChatSpan = { endsAt: number | null };
@@ -15,7 +16,7 @@ export type ChatSpan = { endsAt: number | null };
 export type ResolvedScope =
   | { kind: "all" }
   | { kind: "none" }
-  | { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat?: ChatSpan };
+  | { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat?: ChatSpan; file?: string };
 
 export const ALL_SCOPE: DiffScope = { kind: "all" };
 
@@ -99,7 +100,14 @@ export function resolveScope(scope: DiffScope, turns: readonly TurnSummary[]): R
 
   const through: Through = scope.kind === "latest" ? { kind: "same" } : scope.through;
 
-  return { kind: "turn", turn, until: untilOf(turn, through) };
+  const file = scope.kind === "turn" ? scope.file : undefined;
+
+  return {
+    kind: "turn",
+    turn,
+    until: untilOf(turn, through),
+    ...(file === undefined ? {} : { file }),
+  };
 }
 
 export function latestLabel(turns: readonly TurnSummary[]): string {

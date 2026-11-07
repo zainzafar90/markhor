@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement, type ReactNode } from "react";
+import { type ReactElement, type ReactNode } from "react";
 
 import { ApprovalChip } from "../../approvals/approval-chip.tsx";
 import { AwayBanner } from "../../deck/away/away-banner.tsx";
@@ -18,13 +18,11 @@ import {
 } from "./transcript-hooks.ts";
 import type { TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
-import { isPlanBlock } from "../../plans/plan-card-model.ts";
-import { groupSlots } from "../tool/tool-groups.ts";
 import { isFocused, RowBody } from "./transcript-row-body.tsx";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "../tool/use-open-groups.ts";
 import { useFoldAnchor } from "../fold/use-fold-anchor.ts";
-import { useTranscriptRows } from "../fold/use-transcript-rows.ts";
+import { useGroupSlots, useTranscriptRows, useTurnFolds } from "../fold/use-transcript-rows.ts";
 import { useRewoundFold } from "../fold/use-rewound-fold.ts";
 import { useRunCommand } from "../tool/use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
@@ -99,13 +97,18 @@ export function TranscriptView(props: {
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
-  const slots = useMemo(
-    () => groupSlots(order, (id) => isPlanBlock(store.blocks.get(id))),
-    [order, store],
-  );
-  const groups = useOpenGroups(store, slots);
   const rewound = useRewoundFold(store, order);
-  const { rows, reveal, toggleTurn } = useTranscriptRows(store, order, slots, groups, rewound.fold);
+  const turns = useTurnFolds(store, order, rewound.fold);
+  const slots = useGroupSlots(store, order, turns);
+  const groups = useOpenGroups(store, slots);
+  const { rows, reveal, toggleTurn } = useTranscriptRows(
+    store,
+    order,
+    slots,
+    groups,
+    rewound.fold,
+    turns,
+  );
   const scroll = useTranscriptScroll(store, rows, reveal);
   const divider = useAwayDivider(store, rows);
 

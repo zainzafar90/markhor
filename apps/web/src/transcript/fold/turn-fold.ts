@@ -10,7 +10,6 @@ export type TurnFold = {
   ids: readonly string[];
   /* the run_status block; it keeps the changes row */
   statusId: string;
-  failedTools: number;
 };
 
 export type TurnFolds = {
@@ -32,6 +31,20 @@ function needsPerson(block: Block): boolean {
   }
 
   return block.kind === "question" && (block.status === "pending" || block.status === "expired");
+}
+
+/* failures stay visible in place */
+export function isFailedTool(block: Block | undefined): boolean {
+  return block?.kind === "tool" && block.is_error === true;
+}
+
+/* one run, one fold per group */
+export function groupPartition(
+  blockId: string,
+  block: Block | undefined,
+  turns: TurnFolds,
+): string {
+  return `${block?.run_id ?? ""}|${turns.work.get(blockId)?.runId ?? ""}`;
 }
 
 function isWork(block: Block): boolean {
@@ -96,7 +109,7 @@ function foldOf(runId: string, run: RunBlocks): TurnFold | null {
     return block === undefined ? [] : [{ id, block }];
   });
   const answer = answerIds(entries);
-  const hidden = entries.filter(({ id, block }) => isWork(block) && !answer.has(id));
+  const hidden = entries.filter(({ id, block }) => isWork(block) && !answer.has(id) && !isFailedTool(block));
 
   if (hidden.length === 0) {
     return null;
@@ -106,8 +119,6 @@ function foldOf(runId: string, run: RunBlocks): TurnFold | null {
     runId,
     ids: hidden.map(({ id }) => id),
     statusId: run.status.block_id,
-    failedTools: hidden.filter(({ block }) => block.kind === "tool" && block.is_error === true)
-      .length,
   };
 }
 

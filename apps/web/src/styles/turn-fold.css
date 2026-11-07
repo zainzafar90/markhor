@@ -25,11 +25,6 @@
   transform: rotate(45deg);
 }
 
-.turn-fold-failed {
-  color: var(--tone-red);
-  font-size: var(--text-xs);
-}
-
 @media (max-width: 640px) {
   .turn-fold {
     min-height: var(--control-height);
