@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Installs or upgrades Markhor as a systemd user service on Linux.
-# Run from the repo root after building, or from an unpacked release:
-#   cargo build --release -p markhor-server
-#   (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 #   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https]
 set -euo pipefail

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016
-# Runs deploy/linux/install.sh against stub systemctl/tailscale in a temp HOME.
 #   bash deploy/linux/install-env.test.sh
 set -euo pipefail
 

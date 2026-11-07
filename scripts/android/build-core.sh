@@ -1,13 +1,8 @@
 #!/bin/bash
 # Derived from Zeron (MIT, © 2026 Wing)
-# Build the Rust mobile core for Android and generate its Kotlin bindings.
 #
 #   scripts/android/build-core.sh [out_dir]
 #
-# Needs the NDK and cargo-ndk (`cargo install cargo-ndk --locked`) and the
-# Rust targets aarch64-linux-android, x86_64-linux-android.
-# MARKHOR_ANDROID_ABIS picks ABIs (default arm64-v8a x86_64);
-# MARKHOR_ANDROID_PROFILE the Cargo profile (default mobile).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

@@ -1,12 +1,8 @@
 #!/bin/bash
 # Derived from Zeron (MIT, © 2026 Wing)
-# Build the Rust mobile core for the active Xcode platform and generate its
-# Swift bindings. Run by the app's "Rust core" build phase; also runnable by hand.
 #
 #   scripts/ios/build-core.sh [iphonesimulator|iphoneos]
 #
-# Outputs: target/ios-core/<platform>/libmarkhor_mobile.a and include/module.modulemap,
-# and apps/ios/Markhor/Generated/markhor_core.swift (git-ignored).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -28,7 +24,7 @@ if [[ "${MARKHOR_SKIP_CORE:-}" == "1" && -f "$OUT/libmarkhor_mobile.a" && -f "$S
   exit 0
 fi
 
-# Xcode's SDK vars break host build scripts, so cargo runs in a clean env.
+# Xcode SDK vars break cargo builds
 CARGO_DIRS="$HOME/.cargo/bin"
 if FOUND="$(command -v cargo)"; then CARGO_DIRS="$(dirname "$FOUND"):$CARGO_DIRS"; fi
 KEEP=()

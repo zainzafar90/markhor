@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Encrypts the newest Markhor backup with age and uploads it to Cloudflare R2
-# (or any S3 endpoint). The box holds only the public key, so a compromised
-# box cannot read old backups. Retention and delete-protection are bucket
-# rules, so this never deletes anything.
 set -euo pipefail
 
 if [[ -z "${MARKHOR_DATA_DIR:-}" ]]; then
@@ -34,7 +30,6 @@ command -v age >/dev/null || fail "age is not installed (sudo apt install age)"
 
 endpoint="${R2_ENDPOINT:-https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com}"
 region="${R2_REGION:-auto}"
-# newest by the timestamp in the name
 latest="$(find "$backups" -maxdepth 1 -name 'markhor-*.db' -type f | sort | tail -n1)"
 
 [[ -n "$latest" ]] || fail "no backups in $backups"

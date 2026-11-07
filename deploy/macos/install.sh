@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Installs or upgrades Markhor as a launchd user agent on macOS.
-# Run from the repo root after building (see docs/mac.md), or from an unpacked release:
 #   deploy/macos/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https] [--dry-run] [--uninstall]
 set -euo pipefail
@@ -61,7 +59,6 @@ if [[ "$uninstall" == true ]]; then
   exit 0
 fi
 
-# the pin is MARKHOR_DATA_DIR in the environment, else in the env file
 pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/dev/null | tail -n1 || true)}"
 [[ -z "$pinned" || -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin"
 data_dir="${pinned:-$HOME/.markhor}"
