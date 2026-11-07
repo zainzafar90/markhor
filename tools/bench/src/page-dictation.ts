@@ -58,8 +58,16 @@ export function installFakeSpeech(): void {
       nativeClear(id);
     },
   });
-  window.addEventListener("pointerdown", (event) => (window.markhorPressAt = event.timeStamp), true);
-  window.addEventListener("pointerup", (event) => (window.markhorReleaseAt = event.timeStamp), true);
+  window.addEventListener(
+    "pointerdown",
+    (event) => (window.markhorPressAt = event.timeStamp),
+    true,
+  );
+  window.addEventListener(
+    "pointerup",
+    (event) => (window.markhorReleaseAt = event.timeStamp),
+    true,
+  );
   Object.defineProperty(window, "__markhorShell", {
     value: {
       dictation: {

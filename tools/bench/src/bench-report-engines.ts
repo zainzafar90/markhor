@@ -4,7 +4,7 @@ import type { NoteRow } from "./bench-engine-runs.ts";
 import type { Cell } from "./bench-engine-verdict.ts";
 import type { MachineInfo } from "./bench-machine.ts";
 
-export const NOT_SAFARI = "not Safari, not WKWebView";
+const NOT_SAFARI = "not Safari, not WKWebView";
 
 function line(cells: readonly string[]): string {
   return `| ${cells.map((cell) => cell.replaceAll("|", "\\|")).join(" | ")} |`;

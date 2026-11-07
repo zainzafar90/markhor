@@ -48,7 +48,9 @@ export async function runScroll(
   const run = await page.evaluate(scrollUpInPage, { seconds, stopPx: STOP_PX });
   const longTasks = await page.evaluate(
     ({ from, to }) =>
-      (window.markhorBench?.longTasks ?? []).filter((task) => task.start >= from && task.start <= to),
+      (window.markhorBench?.longTasks ?? []).filter(
+        (task) => task.start >= from && task.start <= to,
+      ),
     { from: run.startedAt, to: run.endedAt },
   );
   const elapsed = (run.endedAt - run.startedAt) / 1000;

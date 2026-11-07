@@ -5,7 +5,7 @@ export type GateClass = "shared" | "engine-specific" | "chrome-only";
 export type WebkitCheck = "absolute" | "ratio" | "equal";
 
 /* the spec's "n/a on WebKit" allowlist; nothing else */
-export const NA_ON_WEBKIT = ["JS heap", "CDP bytes", "Long tasks"] as const;
+const NA_ON_WEBKIT = ["JS heap", "CDP bytes", "Long tasks"] as const;
 
 export type Allowlisted = (typeof NA_ON_WEBKIT)[number];
 

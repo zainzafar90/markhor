@@ -35,10 +35,10 @@ export type Comparison = {
   why: string;
 };
 
-export const STOP_COST = 0.95;
-export const STOP_TIME = 0.85;
-export const PROMOTE_RATIO = 0.7;
-export const PROMOTE_SPEND = 1.25;
+const STOP_COST = 0.95;
+const STOP_TIME = 0.85;
+const PROMOTE_RATIO = 0.7;
+const PROMOTE_SPEND = 1.25;
 
 function marginFor(
   cost: Interval | null,

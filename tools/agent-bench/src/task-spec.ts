@@ -97,7 +97,7 @@ function readHeldOut(source: Json, where: string): string[] {
   return paths;
 }
 
-export function parseTask(value: unknown, where: string): TaskSpec {
+function parseTask(value: unknown, where: string): TaskSpec {
   const task = asObject(value, where);
   const id = readString(task, "id", where);
 

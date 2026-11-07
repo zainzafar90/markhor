@@ -63,7 +63,7 @@ function partsOf(task: TraceEvent, events: readonly TraceEvent[]): string[] {
 }
 
 /* renderer main-thread tasks after the start mark */
-export function mainThreadTasks(trace: Buffer): MainThreadTasks {
+function mainThreadTasks(trace: Buffer): MainThreadTasks {
   const events = traceEvents(trace);
   const mark = events.find((event) => event.name === START_MARK);
   const thread = `${mark?.pid}:${mark?.tid}`;

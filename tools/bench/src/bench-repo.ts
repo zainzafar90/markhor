@@ -9,7 +9,7 @@ const FOLDERS_PER_PACKAGE = 50;
 const GIT_TIMEOUT_MS = 900_000;
 
 /* pkg-N/mod-M/file-K.ts, tracked by git like a real repo */
-export function repoPaths(files: number): string[] {
+function repoPaths(files: number): string[] {
   return Array.from({ length: files }, (_, at) => {
     const file = at % PER_FOLDER;
     const folder = Math.floor(at / PER_FOLDER);

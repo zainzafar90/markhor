@@ -5,14 +5,14 @@ export type AccountsSizes = {
   idleSeconds: number;
 };
 
-export const ACCOUNTS_FULL: AccountsSizes = {
+const ACCOUNTS_FULL: AccountsSizes = {
   accounts: 6,
   coldOpens: 10,
   cachedReads: 100,
   idleSeconds: 10,
 };
 
-export const ACCOUNTS_QUICK: AccountsSizes = {
+const ACCOUNTS_QUICK: AccountsSizes = {
   ...ACCOUNTS_FULL,
   coldOpens: 4,
   cachedReads: 40,

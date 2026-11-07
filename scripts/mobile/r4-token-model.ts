@@ -5,7 +5,7 @@ import type { Theme, ThemeRole } from "../../apps/web/src/theme/theme-roles.ts";
 import { readFileSync } from "node:fs";
 
 /* [mobile role, web role] in output order */
-export const ROLE_MAP: readonly (readonly [string, ThemeRole])[] = [
+const ROLE_MAP: readonly (readonly [string, ThemeRole])[] = [
   ["ground", "bg-sidebar"],
   ["panel", "bg"],
   ["card", "bg-raised"],
@@ -22,7 +22,7 @@ export const ROLE_MAP: readonly (readonly [string, ThemeRole])[] = [
   ["failed", "tone-red"],
 ];
 
-export const RADIUS_KEYS = ["card", "chip", "button", "panel", "composer"] as const;
+const RADIUS_KEYS = ["card", "chip", "button", "panel", "composer"] as const;
 
 export type Palette = { readonly name: string; readonly roles: readonly (readonly [string, string])[] };
 

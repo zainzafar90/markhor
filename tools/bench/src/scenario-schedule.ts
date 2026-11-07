@@ -43,7 +43,11 @@ async function idleWakes(lines: string[], seconds: number): Promise<number> {
   return wakes(lines) - from;
 }
 
-async function watchWakes(server: MarkhorServer, lines: string[], seconds: number): Promise<number> {
+async function watchWakes(
+  server: MarkhorServer,
+  lines: string[],
+  seconds: number,
+): Promise<number> {
   const chat = await newChat(server, "watched");
   const spec = { name: "watched", schedule: EVERY_15, chat, enabled: true };
   const task = await createTask(server, spec);

@@ -71,7 +71,7 @@ async function drive(handle: RunHandle): Promise<void> {
   }
 }
 
-export async function executeRun(context: BenchContext, run: PlannedRun): Promise<RunState> {
+async function executeRun(context: BenchContext, run: PlannedRun): Promise<RunState> {
   const task = context.tasks.get(run.task);
 
   if (task === undefined) {

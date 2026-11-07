@@ -54,7 +54,7 @@ function readPins(value: unknown, where: string): Record<string, string> {
   return Object.fromEntries(Object.entries(value).map(([tool, pin]) => [tool, String(pin)]));
 }
 
-export function parsePlan(value: unknown, where: string): PlanSpec {
+function parsePlan(value: unknown, where: string): PlanSpec {
   const plan = asObject(value, where);
   const capMinutes = readNumber(plan, "capMinutes", where);
 

@@ -1,7 +1,7 @@
 import type { Classification } from "./bench-engine-classes.ts";
 
-export const RATIO_WARN = 1.5;
-export const RATIO_FAIL = 2.5;
+const RATIO_WARN = 1.5;
+const RATIO_FAIL = 2.5;
 
 export type Verdict = "pass" | "warn" | "fail";
 

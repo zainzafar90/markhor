@@ -9,7 +9,7 @@ export type PreviewSizes = {
   connectionsPerSlot: number;
 };
 
-export const PREVIEW_FULL: PreviewSizes = {
+const PREVIEW_FULL: PreviewSizes = {
   openCycles: 20,
   signInCycles: 100,
   overheadRequests: 400,
@@ -20,7 +20,7 @@ export const PREVIEW_FULL: PreviewSizes = {
   connectionsPerSlot: 10,
 };
 
-export const PREVIEW_QUICK: PreviewSizes = {
+const PREVIEW_QUICK: PreviewSizes = {
   openCycles: 8,
   signInCycles: 40,
   overheadRequests: 150,

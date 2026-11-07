@@ -14,13 +14,13 @@ import {
 } from "./task-repo.ts";
 import type { TaskSpec } from "./task-spec.ts";
 
-export class GradeInfraError extends Error {}
+class GradeInfraError extends Error {}
 
-export function cacheDir(roots: RepoRoots, task: TaskSpec): string {
+function cacheDir(roots: RepoRoots, task: TaskSpec): string {
   return join(roots.work, "cache", task.cacheKey);
 }
 
-export function phaseEnv(roots: RepoRoots, task: TaskSpec, phase: "agent" | "grade") {
+function phaseEnv(roots: RepoRoots, task: TaskSpec, phase: "agent" | "grade") {
   const cache = cacheDir(roots, task);
   const env: Record<string, string> = { BENCH_CACHE: cache, BENCH_PHASE: phase };
 

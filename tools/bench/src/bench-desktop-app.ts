@@ -17,7 +17,7 @@ export type LineQueue = {
 
 export type DesktopApp = { child: ChildProcess; startedAt: number; out: LineQueue };
 
-export function lineQueue(stream: Readable): LineQueue {
+function lineQueue(stream: Readable): LineQueue {
   const waiters: (() => void)[] = [];
   const lines: string[] = [];
 

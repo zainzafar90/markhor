@@ -17,7 +17,7 @@ export type TurnContext = {
 
 export type TurnResult = { turn: TurnState; events: MarkhorEvent[]; text: string };
 
-export class TurnInfraError extends Error {}
+class TurnInfraError extends Error {}
 
 async function ignoreResolved(request: Promise<unknown>): Promise<void> {
   try {

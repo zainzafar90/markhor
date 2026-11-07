@@ -1,4 +1,4 @@
-export const TALL_FILLER = 110;
+const TALL_FILLER = 110;
 
 export const SHORT_FILLER = 20;
 

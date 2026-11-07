@@ -106,7 +106,9 @@ export async function scrollThroughDiagrams(args: {
     }
   }
 
-  const records = [...window.markhorRich.draws.values()].toSorted((a, b) => a.appeared - b.appeared);
+  const records = [...window.markhorRich.draws.values()].toSorted(
+    (a, b) => a.appeared - b.appeared,
+  );
   const finished = records.filter((record) => record.done !== null);
   const drawn = finished.filter((record) => record.started !== null);
 

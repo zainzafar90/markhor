@@ -41,7 +41,7 @@ function readPrice(value: unknown, where: string): ModelPrice {
   };
 }
 
-export function parsePrices(value: unknown, where: string): PriceTable {
+function parsePrices(value: unknown, where: string): PriceTable {
   const table = asObject(value, where);
   const models = table["models"];
 

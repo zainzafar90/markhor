@@ -59,7 +59,7 @@ export async function saveEvents(dir: string, role: string, events: MarkhorEvent
   await writeAtomic(join(dir, `events-${role}.jsonl`), lines === "" ? "" : `${lines}\n`);
 }
 
-export async function loadEvents(dir: string, role: string): Promise<MarkhorEvent[]> {
+async function loadEvents(dir: string, role: string): Promise<MarkhorEvent[]> {
   const path = join(dir, `events-${role}.jsonl`);
   const text = await readTextIfExists(path);
 

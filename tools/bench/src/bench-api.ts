@@ -111,7 +111,10 @@ export async function steerRun(
 }
 
 /* user rows carry no run id */
-export async function liveRunId(server: MarkhorServer, conversation: string): Promise<string | null> {
+export async function liveRunId(
+  server: MarkhorServer,
+  conversation: string,
+): Promise<string | null> {
   const reply = await call(server, "GET", `/v1/conversations/${conversation}/blocks`);
   const blocks = typeof reply === "object" && reply !== null && "blocks" in reply;
   const list: unknown[] = blocks && Array.isArray(reply.blocks) ? reply.blocks : [];

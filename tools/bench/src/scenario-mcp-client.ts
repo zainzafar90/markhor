@@ -41,7 +41,7 @@ function textOf(result: unknown): ToolReply {
   };
 }
 
-export async function callTool(
+async function callTool(
   handle: McpHandle,
   tool: string,
   args: Record<string, unknown>,

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { git } from "./shell-run.ts";
 import { commitAll } from "./task-repo.ts";
 
-export const E2E_TASKS = ["fake-approval", "fake-question", "fake-hang"];
+const E2E_TASKS = ["fake-approval", "fake-question", "fake-hang"];
 
 const PROMPTS: Record<string, string> = {
   "fake-approval": "Fix add() in src/add.js. [fake:approval]",
