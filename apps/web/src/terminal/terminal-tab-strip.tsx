@@ -76,6 +76,7 @@ export function TerminalTabStrip(props: {
             <PlusIcon size={16} />
           </button>
         </Tooltip>
+        <span className="terminal-spacer" />
         <Tooltip label="More" prefer="below">
           <button
             ref={menuTrigger}

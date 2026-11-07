@@ -30,8 +30,8 @@
   font-size: var(--text-md);
 }
 
-.terminal-more {
-  margin-left: auto;
+.terminal-spacer {
+  flex: 1;
 }
 
 .terminal-tablist {

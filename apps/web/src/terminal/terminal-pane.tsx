@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import "../styles/terminal.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
@@ -35,7 +35,7 @@ function Body(props: {
   }
 
   if (!active) {
-    return <Notice>No terminal yet. Plus opens a shell in this chat's folder.</Notice>;
+    return <Notice>Opening a shell…</Notice>;
   }
 
   if (active.ended !== null && !props.kept.has(active.terminal_id)) {
@@ -77,6 +77,20 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
   return props.children;
 }
 
+/* like Claude: first view opens one shell */
+function useFirstShell(tabs: TerminalTabs, shown: boolean): void {
+  const tried = useRef(false);
+  const ready = tabs.access.data?.permission === "allowed" && tabs.list.isSuccess;
+  const empty = tabs.tabs.length === 0 && !tabs.opening;
+
+  useEffect(() => {
+    if (shown && ready && empty && !tried.current) {
+      tried.current = true;
+      tabs.open();
+    }
+  }, [shown, ready, empty, tabs]);
+}
+
 export function TerminalPane(props: {
   conversationId: string;
   hidden: boolean;
@@ -88,6 +102,8 @@ export function TerminalPane(props: {
   const [showDevices, setShowDevices] = useState(false);
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const { list } = tabs;
+
+  useFirstShell(tabs, !props.hidden);
 
   function onEnded(terminalId: string): void {
     setKept((was) => new Set(was).add(terminalId));
