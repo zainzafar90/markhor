@@ -3,17 +3,20 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::process::Command;
+use tokio::sync::watch;
 
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::update::asset::parse_checksum;
 use crate::update::attempt::{INSTALL_LOG, PACKAGE_DIR, clear, record, remove_leftovers};
 use crate::update::download::{DownloadError, download_verified, fetch_checksum_file};
-use crate::update::launch::run_installer;
+use crate::update::launch::{restart_under_way, run_installer};
 use crate::update::service::Updates;
 use crate::update::state::{Install, Refusal};
 use crate::update::version::{is_newer, parse_release};
 
 const UNPACK_TIMEOUT: Duration = Duration::from_secs(120);
+/* SIGTERM reaches us with the installer's */
+const RESTART_GRACE: Duration = Duration::from_secs(15);
 
 #[derive(Debug)]
 enum Failure {
@@ -45,9 +48,12 @@ impl Failure {
             }
             Self::RunsActive(count) => Refusal::RunsActive(*count).message(),
             Self::Launch => "Could not start the installer; nothing was installed".into(),
-            Self::Installer(code) => format!(
-                "The installer stopped (exit {}) before restarting Markhor. See {}",
-                code.map_or_else(|| "signal".to_owned(), |code| code.to_string()),
+            Self::Installer(Some(code)) => format!(
+                "The installer stopped (exit {code}) before restarting Markhor. See {}",
+                log.display()
+            ),
+            Self::Installer(None) => format!(
+                "The installer was killed before it restarted Markhor. See {}",
                 log.display()
             ),
             Self::NoRestart => {
@@ -107,7 +113,12 @@ async fn fetch_package(updates: &Updates, asset: &str, current: &str) -> Result<
     unpack(&archive, &updates.dir.join(PACKAGE_DIR)).await
 }
 
-async fn install(updates: &Updates, active_runs: &ActiveRuns, asset: &str) -> Result<(), Failure> {
+async fn install(
+    updates: &Updates,
+    active_runs: &ActiveRuns,
+    shutdown: watch::Receiver<bool>,
+    asset: &str,
+) -> Result<(), Failure> {
     let current = updates.current.as_deref().ok_or(Failure::NotNewer)?;
     let dir = &updates.dir;
 
@@ -135,8 +146,10 @@ async fn install(updates: &Updates, active_runs: &ActiveRuns, asset: &str) -> Re
 
     let exit = run_installer(&package.join("markhor/install.sh"), &dir.join(INSTALL_LOG)).await;
 
+    let killed = exit.as_ref().is_ok_and(|status| status.code().is_none());
+
     /* killed by the restart: the next start settles */
-    if exit.as_ref().is_ok_and(|status| status.code().is_none()) {
+    if killed && restart_under_way(shutdown, RESTART_GRACE).await {
         return Ok(());
     }
 
@@ -157,10 +170,11 @@ async fn install(updates: &Updates, active_runs: &ActiveRuns, asset: &str) -> Re
 pub async fn run_install(
     updates: Arc<Updates>,
     active_runs: Arc<ActiveRuns>,
+    shutdown: watch::Receiver<bool>,
     asset: &'static str,
     target: String,
 ) {
-    let Err(failure) = install(&updates, &active_runs, asset).await else {
+    let Err(failure) = install(&updates, &active_runs, shutdown, asset).await else {
         return;
     };
 

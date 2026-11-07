@@ -58,7 +58,7 @@ async fn post_install(
     }
 
     app.updates
-        .start_install(app.submit.active_runs.clone())
+        .start_install(app.submit.active_runs.clone(), app.shutdown.clone())
         .map_err(|refusal| refused(&app, refusal))?;
     tracing::info!(by = asker.label(), "update started");
 

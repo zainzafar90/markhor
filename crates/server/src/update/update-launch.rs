@@ -2,8 +2,10 @@ use std::fs::OpenOptions;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::process::{ExitStatus, Stdio};
+use std::time::Duration;
 
 use tokio::process::Command;
+use tokio::sync::watch;
 
 /* launchd kills the agent's process group on bootout */
 #[cfg(target_os = "macos")]
@@ -56,4 +58,32 @@ pub async fn run_installer(script: &Path, log: &Path) -> std::io::Result<ExitSta
         .kill_on_drop(false);
 
     command.spawn()?.wait().await
+}
+
+/* the restart stops this server within the grace */
+pub async fn restart_under_way(mut shutdown: watch::Receiver<bool>, grace: Duration) -> bool {
+    tokio::select! {
+        _ = shutdown.wait_for(|stop| *stop) => true,
+        () = tokio::time::sleep(grace) => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_shutting_down_server_is_being_restarted() {
+        let (stop, shutdown) = watch::channel(false);
+
+        stop.send_replace(true);
+        assert!(restart_under_way(shutdown, Duration::from_secs(30)).await);
+    }
+
+    #[tokio::test]
+    async fn a_server_still_running_after_the_grace_was_not_restarted() {
+        let (_stop, shutdown) = watch::channel(false);
+
+        assert!(!restart_under_way(shutdown, Duration::from_millis(20)).await);
+    }
 }

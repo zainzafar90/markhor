@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use tokio::sync::watch;
 
@@ -14,15 +14,14 @@ use crate::update::source::ReleaseSource;
 use crate::update::state::{Install, Refusal, Release, UpdateStatus, install_refusal};
 use crate::update::version::{built_release, is_newer};
 
-const FIRST_CHECK_DELAY: Duration = Duration::from_secs(10);
-const DAILY: Duration = Duration::from_secs(24 * 60 * 60);
 /* on-demand checks inside this reuse the last answer */
-const RECHECK_FLOOR: Duration = Duration::from_secs(60);
+const RECHECK_FLOOR_SECS: u64 = 60;
 
 struct State {
     release: Release,
     install: Install,
-    last_check: Option<Instant>,
+    /* wall clock: counts while a Mac sleeps */
+    last_check_unix: Option<u64>,
 }
 
 pub struct Updates {
@@ -34,7 +33,7 @@ pub struct Updates {
     checking: tokio::sync::Mutex<()>,
 }
 
-fn now_unix() -> u64 {
+pub fn now_unix() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs())
@@ -66,7 +65,7 @@ impl Updates {
             state: Mutex::new(State {
                 release,
                 install,
-                last_check: None,
+                last_check_unix: None,
             }),
             checking: tokio::sync::Mutex::new(()),
         }
@@ -114,9 +113,9 @@ impl Updates {
             return;
         };
         let _one_at_a_time = self.checking.lock().await;
-        let fresh = lock(&self.state)
-            .last_check
-            .is_some_and(|at| at.elapsed() < RECHECK_FLOOR);
+        let fresh = self
+            .last_check_unix()
+            .is_some_and(|at| now_unix().saturating_sub(at) < RECHECK_FLOOR_SECS);
 
         if on_demand && fresh {
             return;
@@ -136,28 +135,18 @@ impl Updates {
         let mut state = lock(&self.state);
 
         state.release = release;
-        state.last_check = Some(Instant::now());
+        state.last_check_unix = Some(now_unix());
     }
 
-    pub async fn run_daily(self: Arc<Self>, mut shutdown: watch::Receiver<bool>) {
-        if self.current.is_none() {
-            return;
-        }
-
-        let mut wait = FIRST_CHECK_DELAY;
-
-        loop {
-            tokio::select! {
-                _ = shutdown.wait_for(|stop| *stop) => return,
-                () = tokio::time::sleep(wait) => {}
-            }
-
-            self.check(false).await;
-            wait = DAILY;
-        }
+    pub fn last_check_unix(&self) -> Option<u64> {
+        lock(&self.state).last_check_unix
     }
 
-    pub fn start_install(self: &Arc<Self>, active_runs: Arc<ActiveRuns>) -> Result<(), Refusal> {
+    pub fn start_install(
+        self: &Arc<Self>,
+        active_runs: Arc<ActiveRuns>,
+        shutdown: watch::Receiver<bool>,
+    ) -> Result<(), Refusal> {
         let asset = this_asset();
         let mut state = lock(&self.state);
 
@@ -175,7 +164,13 @@ impl Updates {
         state.install = Install::Downloading {
             target: target.clone(),
         };
-        tokio::spawn(run_install(self.clone(), active_runs, asset, target));
+        tokio::spawn(run_install(
+            self.clone(),
+            active_runs,
+            shutdown,
+            asset,
+            target,
+        ));
 
         Ok(())
     }

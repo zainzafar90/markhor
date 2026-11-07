@@ -12,6 +12,7 @@ use crate::run::reconcile::{Asked, Reconciler, reconcile_all};
 use crate::schedule::timer::run_schedule_loop;
 use crate::server_app::App;
 use crate::transfer::recover::keep_resolving;
+use crate::update::schedule::run_daily;
 use crate::warm::reaper::reap_warm_chats;
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::maintenance::maintain_worktrees;
@@ -21,7 +22,7 @@ pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> Join
     tokio::spawn(watch_events(app.push.clone(), shutdown.clone()));
     tokio::spawn(keep_resolving(app.clone()));
     tokio::spawn(run_seen_flush(app.clone()));
-    tokio::spawn(app.updates.clone().run_daily(shutdown.clone()));
+    tokio::spawn(run_daily(app.updates.clone(), shutdown.clone()));
     tokio::spawn(sweep_attachments(app.uploads.clone(), shutdown));
 
     tokio::spawn(run_schedule_loop(app.clone()))

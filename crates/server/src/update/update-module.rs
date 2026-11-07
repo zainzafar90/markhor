@@ -10,6 +10,8 @@ mod download;
 mod install;
 #[path = "update-launch.rs"]
 mod launch;
+#[path = "update-schedule.rs"]
+pub mod schedule;
 #[path = "update-service.rs"]
 pub mod service;
 #[path = "update-source.rs"]
