@@ -91,7 +91,7 @@ async fn wake_agent(
     Err(last)
 }
 
-/* B2: saved servers; starts only the installed agent */
+/* saved servers; starts only the installed agent */
 pub async fn connect(app: AppHandle) {
     set_phase(&app, Phase::Searching, Link::Searching);
 

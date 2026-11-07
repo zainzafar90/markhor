@@ -17,7 +17,7 @@ fn quit_now(app: &AppHandle) {
     app.exit(0);
 }
 
-/* B8: never stops a server or run */
+/* never stops a server or run */
 pub fn request_quit(app: &AppHandle) {
     /* unknown or zero: quitting harms nothing */
     let running = match app.state::<Shell>().running_runs() {

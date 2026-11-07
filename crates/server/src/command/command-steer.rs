@@ -8,7 +8,7 @@ use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* B9, B13: only the live, started, unstopped run */
+/* only the live, started, unstopped run */
 pub fn steerable_run(
     conn: &Connection,
     conversation_id: ConversationId,

@@ -13,7 +13,7 @@ fn tell(app: &AppHandle, message: String) {
         .show(|_| {});
 }
 
-/* B9: off unless set */
+/* off unless set */
 pub fn register_shortcut(app: &AppHandle, combo: Option<&str>) {
     let Some(combo) = combo else {
         return;

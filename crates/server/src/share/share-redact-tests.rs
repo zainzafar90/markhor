@@ -63,7 +63,7 @@ fn an_empty_home_changes_no_path() {
     assert_eq!(redact_text("/Users/zain/x", "").text, "/Users/zain/x");
 }
 
-/* S55: the bench runs this in release */
+/* the bench runs this in release */
 #[test]
 #[ignore = "timing; run in release by the bench"]
 fn redacting_one_mebibyte_prints_its_time() {
