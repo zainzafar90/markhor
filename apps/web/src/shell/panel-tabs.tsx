@@ -1,9 +1,18 @@
-import { createContext, useContext, type KeyboardEvent, type ReactElement } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactElement,
+} from "react";
 
 import { FolderIcon } from "../art/icon.tsx";
 import { DetailsIcon, DiffIcon, GlobeIcon, TerminalIcon } from "../art/panel-icons.tsx";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { warmPane } from "./pane-chunks.ts";
+import { createFocusRequest, requestFocus, takeFocus } from "./panel-tab-focus.ts";
 import { arrowStep, neighborTab, TAB_ORDER, type PanelTabId } from "./panel-tab-model.ts";
 import type { RightPane } from "./panel-memory.ts";
 import "../styles/panel-tabs.css";
@@ -22,8 +31,24 @@ const ICONS: Record<PanelTabId, () => ReactElement> = {
   files: () => <FolderIcon />,
 };
 
+/* one request, taken by the visible strip */
+const focusRequest = createFocusRequest();
+
 export function PanelTabStrip(): ReactElement | null {
   const tabs = useContext(PanelTabsContext);
+  const scope = useId();
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const pane = tabs?.pane ?? null;
+
+  useLayoutEffect(() => {
+    const button = pane === null ? undefined : buttons.current.get(pane);
+
+    const visible = button !== undefined && button.getClientRects().length > 0;
+
+    if (pane !== null && takeFocus(focusRequest, pane, visible)) {
+      button?.focus();
+    }
+  }, [pane]);
 
   if (tabs === null) {
     return null;
@@ -40,8 +65,8 @@ export function PanelTabStrip(): ReactElement | null {
 
     const next = neighborTab(id, step);
 
+    requestFocus(focusRequest, next);
     tabs.select(next);
-    document.getElementById(`panel-tab-${next}`)?.focus();
   }
 
   return (
@@ -49,7 +74,14 @@ export function PanelTabStrip(): ReactElement | null {
       {TAB_ORDER.map((tab) => (
         <Tooltip key={tab.id} label={tab.label} prefer="below">
           <button
-            id={`panel-tab-${tab.id}`}
+            id={`panel-tab-${scope}-${tab.id}`}
+            ref={(node) => {
+              if (node) {
+                buttons.current.set(tab.id, node);
+              } else {
+                buttons.current.delete(tab.id);
+              }
+            }}
             type="button"
             role="tab"
             className="panel-tab"

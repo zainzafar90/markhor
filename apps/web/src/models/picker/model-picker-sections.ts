@@ -105,12 +105,14 @@ function agentSection(
   label: string,
   query: string,
   open: boolean,
+  olderIds: ReadonlySet<string>,
 ): PickerSection {
   if (query.trim() !== "") {
     return section("agent", label, rows, query);
   }
 
-  const { current, older } = splitByRecency(rows);
+  const current = rows.filter((row) => !olderIds.has(row.id));
+  const older = rows.filter((row) => olderIds.has(row.id));
   const base = section("agent", label, current, "");
 
   if (older.length === 0) {
@@ -138,9 +140,11 @@ export function pickerView(
 ): PickerView {
   const starred = rows.filter((row) => row.star?.pressed === true);
   const rest = rows.filter((row) => row.star?.pressed !== true);
+  /* recency reads the whole catalog, stars included */
+  const olderIds = new Set(splitByRecency(rows).older.map((row) => row.id));
   const sections = [
     section("favourites", "Favourites", starred, query),
-    agentSection(rest, agent, query, olderOpen),
+    agentSection(rest, agent, query, olderOpen, olderIds),
     ...more.map((each) => section(each.key, each.label, each.rows, query)),
   ].filter((each) => each.entries.length > 0);
   const flat: PickerEntry[] = sections.flatMap(entriesIn);

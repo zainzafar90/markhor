@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  FINISHED_TOOL_LIMIT,
   LIVE_MAX_CHARS,
   LIVE_MAX_LINES,
   capLiveText,
@@ -28,10 +29,19 @@ test("only the last 200 lines are kept", () => {
   assert.ok(kept.endsWith("l499"));
 });
 
-test("only the last 64 KB is kept", () => {
-  const kept = capLiveText("x".repeat(LIVE_MAX_CHARS * 2));
+test("only the last 64 KB is kept, cut at a line start", () => {
+  const kept = capLiveText(`${"x".repeat(LIVE_MAX_CHARS * 2)}\nend\n`);
 
-  assert.equal(kept.length, LIVE_MAX_CHARS);
+  assert.equal(kept, "end\n");
+  assert.ok(capLiveText("ab\n".repeat(LIVE_MAX_CHARS)).length <= LIVE_MAX_CHARS);
+});
+
+test("a cut between a key and its value drops the whole line", () => {
+  const text = `${"p".repeat(LIVE_MAX_CHARS - 12)}api_key=SECRETVALUE\nnext\n`;
+  const kept = capLiveText(text);
+
+  assert.ok(!kept.includes("SECRETVALUE"));
+  assert.equal(kept, "next\n");
 });
 
 test("the row shows the last six lines", () => {
@@ -56,4 +66,43 @@ test("the result clears a tool and a run end clears the rest", () => {
 
   assert.equal(store.tail("r", "u"), undefined);
   assert.equal(calls, 4);
+});
+
+test("frames for a finished tool or run are ignored", () => {
+  const store = createLiveOutputStore();
+
+  store.apply(frame("a"));
+  store.clearTool("r", "t");
+  store.apply(frame("late"));
+  store.apply(frame("late", true));
+
+  assert.equal(store.tail("r", "t"), undefined);
+
+  store.clearRun("r");
+  store.apply({ ...frame("late"), tool_id: "other" });
+
+  assert.equal(store.tail("r", "other"), undefined);
+  assert.equal(store.tail("r2", "t"), undefined);
+});
+
+test("finished memory is bounded and reset clears everything", () => {
+  const store = createLiveOutputStore();
+
+  for (let n = 0; n < FINISHED_TOOL_LIMIT + 5; n += 1) {
+    store.clearTool("r", `t${n}`);
+  }
+
+  store.apply({ ...frame("again"), tool_id: "t0" });
+
+  assert.equal(store.tail("r", "t0"), "again");
+
+  store.apply({ ...frame("keep"), tool_id: "k" });
+  store.clearRun("gone");
+  store.reset();
+
+  assert.equal(store.tail("r", "k"), undefined);
+
+  store.apply({ ...frame("fresh"), run_id: "gone" });
+
+  assert.equal(store.tail("gone", "t"), "fresh");
 });

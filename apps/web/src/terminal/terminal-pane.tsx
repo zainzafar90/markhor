@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import "../styles/terminal.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
+import { firstShellStep } from "./terminal-first-shell.ts";
 import { endedLabel, OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
 import { TerminalDevices } from "./terminal-devices.tsx";
 import { TerminalSurface } from "./terminal-surface.tsx";
@@ -79,16 +80,22 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
 
 /* like Claude: first view opens one shell */
 function useFirstShell(tabs: TerminalTabs, shown: boolean): void {
-  const tried = useRef(false);
+  const decided = useRef(false);
   const ready = tabs.access.data?.permission === "allowed" && tabs.list.isSuccess;
-  const empty = tabs.tabs.length === 0 && !tabs.opening;
+  const listed = tabs.tabs.length;
+  const { opening } = tabs;
 
   useEffect(() => {
-    if (shown && ready && empty && !tried.current) {
-      tried.current = true;
+    const step = firstShellStep({ shown, ready, listed, opening, decided: decided.current });
+
+    if (step === "open" || step === "consume") {
+      decided.current = true;
+    }
+
+    if (step === "open") {
       tabs.open();
     }
-  }, [shown, ready, empty, tabs]);
+  }, [shown, ready, listed, opening, tabs]);
 }
 
 export function TerminalPane(props: {

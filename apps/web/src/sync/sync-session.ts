@@ -116,6 +116,7 @@ export function createSyncSession(options: SyncOptions) {
     }
 
     halt();
+    liveOutput.reset();
 
     const started = epoch;
     const result = await api.getEnvironment();
@@ -187,6 +188,7 @@ export function createSyncSession(options: SyncOptions) {
     close(): void {
       closed = true;
       halt();
+      liveOutput.reset();
       stores.forEach((store) => store.dispose());
       stores.clear();
       recent = [];

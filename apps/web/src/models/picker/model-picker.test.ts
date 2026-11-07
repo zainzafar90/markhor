@@ -162,3 +162,14 @@ test("typing ignores the split and lists every match flat", () => {
   );
   assert.equal(view.flat.length, 4);
 });
+
+test("starring the newest model keeps older versions folded", () => {
+  const starred = [
+    row("default", "Default (Opus 5.5)"),
+    row("opus", "Opus 5.5", { starred: true }),
+    row("opus47", "Opus 4.7"),
+  ];
+  const keys = pickerView(starred, "Claude", "").flat.map((entry) => entry.key);
+
+  assert.deepEqual(keys, ["row:opus", "row:default", "older-toggle"]);
+});

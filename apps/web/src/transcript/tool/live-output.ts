@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 export const LIVE_MAX_LINES = 200;
 export const LIVE_MAX_CHARS = 64 * 1024;
 export const LIVE_SHOWN_LINES = 6;
+export const FINISHED_TOOL_LIMIT = 500;
+const FINISHED_RUN_LIMIT = 50;
 
 export type LiveOutputFrame = {
   run_id: string;
@@ -26,7 +28,31 @@ export function capLiveText(text: string): string {
   const kept = lines.length > LIVE_MAX_LINES + 1 ? lines.slice(-(LIVE_MAX_LINES + 1)) : lines;
   const joined = kept.join("\n");
 
-  return joined.length > LIVE_MAX_CHARS ? joined.slice(-LIVE_MAX_CHARS) : joined;
+  if (joined.length <= LIVE_MAX_CHARS) {
+    return joined;
+  }
+
+  const cut = joined.slice(-LIVE_MAX_CHARS);
+
+  if (joined[joined.length - LIVE_MAX_CHARS - 1] === "\n") {
+    return cut;
+  }
+
+  /* half a line may hide its key */
+  const lineEnd = cut.indexOf("\n");
+
+  return lineEnd === -1 ? "" : cut.slice(lineEnd + 1);
+}
+
+function remember(seen: Set<string>, value: string, limit: number): void {
+  seen.delete(value);
+  seen.add(value);
+
+  const oldest = seen.values().next().value;
+
+  if (seen.size > limit && oldest !== undefined) {
+    seen.delete(oldest);
+  }
 }
 
 /* lines the row shows */
@@ -67,12 +93,15 @@ export type LiveOutputStore = {
   apply(frame: LiveOutputFrame): void;
   clearTool(runId: string, toolId: string): void;
   clearRun(runId: string): void;
+  reset(): void;
   tail(runId: string, toolId: string): string | undefined;
   subscribe(listener: () => void): () => void;
 };
 
 export function createLiveOutputStore(): LiveOutputStore {
   let outputs = NONE;
+  const doneTools = new Set<string>();
+  const doneRuns = new Set<string>();
   const listeners = new Set<() => void>();
 
   function set(next: LiveOutputs): void {
@@ -83,9 +112,24 @@ export function createLiveOutputStore(): LiveOutputStore {
   }
 
   return {
-    apply: (frame) => set(withLiveOutput(outputs, frame)),
-    clearTool: (runId, toolId) => set(withoutLiveTool(outputs, runId, toolId)),
-    clearRun: (runId) => set(withoutLiveRun(outputs, runId)),
+    apply(frame) {
+      if (!doneRuns.has(frame.run_id) && !doneTools.has(keyOf(frame.run_id, frame.tool_id))) {
+        set(withLiveOutput(outputs, frame));
+      }
+    },
+    clearTool(runId, toolId) {
+      remember(doneTools, keyOf(runId, toolId), FINISHED_TOOL_LIMIT);
+      set(withoutLiveTool(outputs, runId, toolId));
+    },
+    clearRun(runId) {
+      remember(doneRuns, runId, FINISHED_RUN_LIMIT);
+      set(withoutLiveRun(outputs, runId));
+    },
+    reset() {
+      doneTools.clear();
+      doneRuns.clear();
+      set(outputs.size === 0 ? outputs : NONE);
+    },
     tail: (runId, toolId) => outputs.get(keyOf(runId, toolId)),
     subscribe(listener) {
       listeners.add(listener);

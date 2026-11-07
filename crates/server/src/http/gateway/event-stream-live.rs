@@ -20,7 +20,7 @@ pub struct LiveFeed {
 }
 
 impl LiveFeed {
-    /* subscribe first: no gap */
+    /* one lock: no gap, no repeat */
     pub fn open(store: &Store, wanted: bool) -> Self {
         if !wanted {
             return Self {
@@ -29,11 +29,11 @@ impl LiveFeed {
             };
         }
 
-        let frames = store.live_outputs().subscribe();
+        let (frames, tails) = store.live_outputs().join();
 
         Self {
             frames: Some(frames),
-            tails: store.live_outputs().snapshot().into(),
+            tails: tails.into(),
         }
     }
 
