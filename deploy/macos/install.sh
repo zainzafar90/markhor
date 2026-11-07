@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or upgrades Markhor as a launchd user agent on macOS.
-# Run from the repo root after building (see docs/mac.md):
+# Run from the repo root after building (see docs/mac.md), or from an unpacked release:
 #   deploy/macos/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
 #                           [--tailscale-https] [--dry-run] [--uninstall]
 set -euo pipefail
@@ -61,8 +61,17 @@ pinned="${MARKHOR_DATA_DIR:-$(sed -n 's/^MARKHOR_DATA_DIR=//p' "$env_file" 2>/de
 [[ -z "$pinned" || -d "$pinned" ]] || fail "MARKHOR_DATA_DIR=$pinned does not exist; fix the pin"
 data_dir="${pinned:-$HOME/.markhor}"
 
-[[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
-[[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
+here="$(cd "$(dirname "$0")" && pwd)"
+if [[ -x "$here/markhor" && -f "$here/web/index.html" ]]; then
+  binary="$here/markhor"
+  web_dist="$here/web"
+else
+  binary=target/release/markhor
+  web_dist=apps/web/dist
+fi
+
+[[ -x "$binary" ]] || fail "missing $binary; build it first"
+[[ -f "$web_dist/index.html" ]] || fail "missing $web_dist; build the web UI first"
 
 ts_app="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 ts="$(command -v tailscale || true)"
@@ -148,10 +157,10 @@ write_file() {
 
 run install -d -m 700 "$data_dir" "$config_dir"
 run install -d "$bin_dir" "$share_dir" "$log_dir" "$(dirname "$plist")"
-run install -m 755 target/release/markhor "$bin_dir/markhor.new"
+run install -m 755 "$binary" "$bin_dir/markhor.new"
 run mv "$bin_dir/markhor.new" "$bin_dir/markhor"
 run rm -rf "$share_dir/web.new" "$share_dir/web.old"
-run cp -R apps/web/dist "$share_dir/web.new"
+run cp -R "$web_dist" "$share_dir/web.new"
 [[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
 run mv "$share_dir/web.new" "$share_dir/web"
 run rm -rf "$share_dir/web.old"
