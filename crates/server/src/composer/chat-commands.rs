@@ -15,7 +15,7 @@ use crate::server_app::App;
 
 type ChatAgent = (Harness, Option<AcpAgentId>, PathBuf);
 
-fn chat_agent(conn: &Connection, id: ConversationId) -> Result<ChatAgent, OpError> {
+pub fn chat_agent(conn: &Connection, id: ConversationId) -> Result<ChatAgent, OpError> {
     let folder = chat_folder(conn, id)?;
     let (harness, acp_agent): (String, Option<String>) = conn.query_row(
         "SELECT harness, acp_agent FROM conversations WHERE conversation_id = ?1",

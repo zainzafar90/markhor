@@ -158,6 +158,10 @@ impl Adapter for FakeAdapter {
         self.probes.commands()
     }
 
+    fn start_mcp_login(&self, _cwd: &Path, _server: &str) -> ProbeReply<String> {
+        self.probes.login()
+    }
+
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
         self.probes.limits()
     }

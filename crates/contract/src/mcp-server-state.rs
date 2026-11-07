@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::ids::EnvironmentId;
+
 /* unknown: a state we have no word for */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -19,6 +21,13 @@ pub enum McpConnection {
 pub struct McpServerState {
     pub name: String,
     pub state: McpConnection,
+}
+
+/* the agent's sign-in page for one server */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct McpLoginReply {
+    pub environment_id: EnvironmentId,
+    pub authorization_url: String,
 }
 
 impl McpConnection {

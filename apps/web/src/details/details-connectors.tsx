@@ -4,6 +4,7 @@ import { ServerIcon } from "../art/details-icons.tsx";
 import { useChatContext } from "../context/use-chat-context.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import { connectorRows } from "./connector-rows-model.ts";
+import { ConnectorAuthenticate } from "./connector-authenticate.tsx";
 import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
 
@@ -30,6 +31,9 @@ export function DetailsConnectors(props: {
               label={row.name}
               action={<span className="details-faint">{row.stateText}</span>}
             />
+            {row.canAuthenticate && (
+              <ConnectorAuthenticate conversationId={props.conversationId} server={row.name} />
+            )}
             {row.hint !== null && (
               <p className="details-faint details-connector-hint">{row.hint}</p>
             )}

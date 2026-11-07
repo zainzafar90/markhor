@@ -13,13 +13,16 @@ export function DetailsUsageRows(props: { counts: TokenCounts | null }): ReactEl
   }
 
   return (
-    <dl className="details-usage" aria-label="Tokens used in this chat">
-      {rows.map((row) => (
-        <div key={row.label} className="details-usage-row">
-          <dt>{row.label}</dt>
-          <dd className="tabular">{row.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <p className="details-usage-caption">This chat</p>
+      <dl className="details-usage" aria-label="Tokens used in this chat">
+        {rows.map((row) => (
+          <div key={row.label} className="details-usage-row">
+            <dt>{row.label}</dt>
+            <dd className="tabular">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }

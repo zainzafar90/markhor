@@ -30,7 +30,11 @@ thread="019a0000-0000-7000-8000-00000000c0de"
 
 emit() { printf '%s\n' "$1"; }
 rid() { printf '%s' "$1" | sed 's/^{"id":\([0-9]*\).*/\1/'; }
-take() { read -r line || exit 3; printf '%s\n' "$line" >> "$log/stdin"; }
+take() {
+  read -r line || exit 3
+  case "$line" in *'"method":"mcpServerStatus/list"'*) take; return ;; esac
+  printf '%s\n' "$line" >> "$log/stdin"
+}
 nid() { printf '%s' "$1" | sed -n 's/^{"id":\([0-9]*\),.*/\1/p'; }
 cid() { printf '%s' "$1" | sed -n 's/.*"clientUserMessageId":"\([0-9a-f-]*\)".*/\1/p'; }
 replay() {

@@ -11,6 +11,7 @@ use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, native_end};
+use crate::mcp_status::send_mcp;
 use crate::model_list::PROBE_LIMIT;
 use crate::prompt_api::first_input;
 use crate::server::Starting;
@@ -90,6 +91,10 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
+    if !send_mcp(&api.endpoint, &api.directory, &events).await {
+        return;
+    }
+
     let (prompt, steering) = first_input(&api, &request, files, steers);
     let mut driver = Driver::new(
         api,
@@ -146,6 +151,10 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     if let Some(usage) = driver.normalizer.total_usage()
         && !send(&driver.events, AdapterEvent::Usage(usage)).await
     {
+        return;
+    }
+
+    if !driver.refresh_mcp().await {
         return;
     }
 

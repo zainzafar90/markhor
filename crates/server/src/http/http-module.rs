@@ -60,6 +60,8 @@ pub mod input;
 pub mod machine_name;
 #[path = "conversation/marks-routes.rs"]
 pub mod marks_routes;
+#[path = "agent/mcp-login-routes.rs"]
+pub mod mcp_login_routes;
 #[path = "gateway/pair-routes.rs"]
 pub mod pair_routes;
 #[path = "workspace/preview-routes.rs"]

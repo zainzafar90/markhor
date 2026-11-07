@@ -57,6 +57,7 @@ pub struct FakeProbes {
     models: Queue<ProbedModels>,
     limits: Queue<ObservedLimits>,
     commands: Queue<Vec<AgentCommand>>,
+    login: Queue<String>,
     limits_unsupported: AtomicBool,
 }
 
@@ -71,6 +72,14 @@ impl FakeProbes {
 
     pub fn push_commands(&self, plan: ProbePlan<Vec<AgentCommand>>) {
         lock(&self.commands.plans).push_back(plan);
+    }
+
+    pub fn push_login(&self, plan: ProbePlan<String>) {
+        lock(&self.login.plans).push_back(plan);
+    }
+
+    pub fn login(&self) -> ProbeReply<String> {
+        self.login.ask()
     }
 
     pub fn commands_asked(&self) -> usize {

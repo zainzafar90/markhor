@@ -135,6 +135,13 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
 
         return ok(200, reply);
       }),
+    authenticateMcp: () =>
+      read(() =>
+        ok(200, {
+          environment_id: journal.environmentId,
+          authorization_url: "https://example.com/authorize",
+        }),
+      ),
     getChatUsage: (conversationId) =>
       read(() => {
         const reply: ChatUsageReply = {

@@ -25,6 +25,7 @@ use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
 use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
 use crate::http::marks_routes::post_marks;
+use crate::http::mcp_login_routes::post_mcp_authenticate;
 use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
@@ -133,6 +134,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))
         .route("/conversations/{id}/usage", get(get_chat_usage))
+        .route(
+            "/conversations/{id}/mcp/{server}/authenticate",
+            post(post_mcp_authenticate),
+        )
         .merge(feature_router(app.clone()))
         .route("/worktrees", get(get_worktrees))
         .route(

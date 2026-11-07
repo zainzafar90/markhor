@@ -35,6 +35,8 @@ mod http;
 mod interrupt;
 mod launch;
 mod listen;
+#[path = "mcp-status.rs"]
+mod mcp_status;
 #[path = "model-list.rs"]
 mod model_list;
 #[path = "model-list-cli.rs"]

@@ -12,6 +12,7 @@ use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
 use crate::interrupt::Stopped;
+use crate::mcp_status::is_mcp_change;
 use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
@@ -121,6 +122,13 @@ impl Driver {
             tokio::select! {
                 next = stream.next() => {
                     let step = match next {
+                        Ok(Some(event)) if is_mcp_change(&event) => {
+                            if !self.refresh_mcp().await {
+                                return Outcome::ConsumerGone;
+                            }
+
+                            continue;
+                        }
                         Ok(Some(event)) => match parse_frame(&event) {
                             Some(frame) => self.normalizer.frame(frame),
                             None => continue,

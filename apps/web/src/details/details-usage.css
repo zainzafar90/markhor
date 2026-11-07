@@ -3,6 +3,12 @@
   padding: 2px 0 4px;
 }
 
+.details-usage-caption {
+  margin: 0 0 2px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
 .details-usage-row {
   display: flex;
   justify-content: space-between;

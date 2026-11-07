@@ -2,6 +2,8 @@
 pub mod chat_context;
 #[path = "chat-mcp.rs"]
 pub mod chat_mcp;
+#[path = "chat-mcp-login.rs"]
+pub mod chat_mcp_login;
 #[path = "chat-usage.rs"]
 pub mod chat_usage;
 #[path = "limits-probe.rs"]

@@ -125,6 +125,10 @@ pub trait Adapter: Send + Sync {
         probe_answer(Err(ProbeError::Unsupported))
     }
 
+    fn start_mcp_login(&self, _cwd: &Path, _server: &str) -> ProbeReply<String> {
+        probe_answer(Err(ProbeError::Unsupported))
+    }
+
     /* takes it now, stops it gracefully; none: fine */
     fn release_warm(&self, _conversation_id: ConversationId) -> WarmRelease {
         released()

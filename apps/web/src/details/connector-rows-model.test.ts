@@ -34,14 +34,22 @@ test("each reported server is a row with its state in words", () => {
 test("the sign-in hint names the command that exists for that agent", () => {
   assert.equal(connectorRows(needsAuth, "claude")[0]?.hint, "Run /mcp in Claude Code to sign in");
   assert.equal(
-    connectorRows(needsAuth, "codex")[0]?.hint,
-    "Run codex mcp login linear in a terminal",
-  );
-  assert.equal(
     connectorRows(needsAuth, "opencode")[0]?.hint,
     "Sign in from the agent's own terminal",
   );
   assert.equal(connectorRows([{ name: "github", state: "connected" }], "claude")[0]?.hint, null);
+});
+
+test("Codex rows offer Authenticate instead of a hint", () => {
+  const [row] = connectorRows(needsAuth, "codex");
+
+  assert.equal(row?.canAuthenticate, true);
+  assert.equal(row?.hint, null);
+  assert.equal(connectorRows(needsAuth, "claude")[0]?.canAuthenticate, false);
+  assert.equal(
+    connectorRows([{ name: "github", state: "connected" }], "codex")[0]?.canAuthenticate,
+    false,
+  );
 });
 
 test("nothing reported, or only our own server, shows no section", () => {

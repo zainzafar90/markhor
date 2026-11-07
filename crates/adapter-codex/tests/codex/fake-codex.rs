@@ -115,7 +115,8 @@ impl FakeCodex {
     pub fn sent(&self) -> Vec<Value> {
         self.logged("stdin")
             .lines()
-            .map(|line| serde_json::from_str(line).unwrap())
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .filter(|sent| sent["method"] != "mcpServerStatus/list")
             .collect()
     }
 }

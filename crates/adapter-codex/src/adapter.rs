@@ -14,7 +14,7 @@ use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
 use markhor_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use tokio::sync::{mpsc, oneshot, watch};
 
-use crate::app_server_probe::{read_limits, spawn_probe};
+use crate::app_server_probe::{read_limits, spawn_mcp_login, spawn_probe};
 use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
 use crate::cut::resolve_cut;
@@ -140,6 +140,10 @@ impl Adapter for CodexAdapter {
                 models,
             })
         })
+    }
+
+    fn start_mcp_login(&self, cwd: &Path, server: &str) -> ProbeReply<String> {
+        spawn_mcp_login(&self.binary, cwd, server)
     }
 
     /* app-server lists none; Markhor routes /compact */

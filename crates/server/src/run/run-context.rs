@@ -2,14 +2,14 @@ use markhor_contract::context_window::{Compacted, Compaction, ContextFill};
 use markhor_contract::event::Event;
 use markhor_contract::ids::BlockId;
 use markhor_contract::mcp_server_state::McpServerState;
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::usage::chat_context::chat_context;
-use crate::usage::chat_mcp::{chat_mcp_servers, snapshot_reports};
+use crate::usage::chat_mcp::{chat_mcp_reports, reported_by, snapshot_reports};
 
 pub fn record_context(
     conn: &Connection,
@@ -32,7 +32,18 @@ pub fn record_mcp_snapshot(
     scope: &RunScope,
     snapshot: Vec<McpServerState>,
 ) -> Result<(), OpError> {
-    let known = chat_mcp_servers(conn, scope.conversation_id)?;
+    let harness: Option<String> = conn
+        .query_row(
+            "SELECT harness FROM run_dispatches WHERE run_id = ?1",
+            [scope.run_id.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?
+        .flatten();
+    let known = reported_by(
+        chat_mcp_reports(conn, scope.conversation_id)?,
+        harness.as_deref(),
+    );
 
     for server in snapshot_reports(known, snapshot) {
         record_mcp_server(conn, scope, server)?;

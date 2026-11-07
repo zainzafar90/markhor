@@ -19,6 +19,11 @@ use crate::rate_limits::probed_limits;
 use crate::reconcile::{response, send};
 use crate::wire::{INITIALIZE_ID, initialize_line, initialized_line, request_line};
 
+#[path = "mcp-login.rs"]
+mod login;
+
+pub use login::spawn_mcp_login;
+
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
 const FIRST_PROBE_ID: u64 = 10;
@@ -65,6 +70,29 @@ impl Rpc {
 }
 
 /* config_dir: one account's folder; none: the Default account */
+fn spawn_agent(
+    binary: &Path,
+    cwd: &Path,
+    config_dir: Option<&Path>,
+) -> Result<(Child, ProcessGroup), ProbeError> {
+    let Some(cwd) = cwd.to_str() else {
+        return Err(ProbeError::Failed("probe folder is not UTF-8".to_owned()));
+    };
+
+    let account = TurnSpawn {
+        config_dir: config_dir.map(Path::to_path_buf),
+        ..TurnSpawn::default()
+    };
+
+    let spawned = resolve_binary(binary, std::env::var_os("PATH"))
+        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &account));
+
+    match spawned {
+        Ok((child, group, _)) => Ok((child, group)),
+        Err(error) => Err(ProbeError::Unavailable(error.to_string())),
+    }
+}
+
 pub fn spawn_probe<T, F, Fut>(
     binary: &Path,
     cwd: &Path,
@@ -76,27 +104,13 @@ where
     F: FnOnce(Rpc) -> Fut + Send + 'static,
     Fut: Future<Output = Result<T, String>> + Send + 'static,
 {
-    let failed = |reason: &str| probe_answer(Err(ProbeError::Failed(reason.to_owned())));
-
-    let Some(cwd) = cwd.to_str() else {
-        return failed("probe folder is not UTF-8");
-    };
-
     let Ok(runtime) = tokio::runtime::Handle::try_current() else {
-        return failed("no tokio runtime");
+        return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
     };
 
-    let account = TurnSpawn {
-        config_dir: config_dir.map(Path::to_path_buf),
-        ..TurnSpawn::default()
-    };
-
-    let spawned = resolve_binary(binary, std::env::var_os("PATH"))
-        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &account));
-
-    let (child, group, _) = match spawned {
+    let (child, group) = match spawn_agent(binary, cwd, config_dir) {
         Ok(spawned) => spawned,
-        Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
+        Err(error) => return probe_answer(Err(error)),
     };
 
     let (reply, receiver) = oneshot::channel();

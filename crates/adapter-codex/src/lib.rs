@@ -28,6 +28,8 @@ mod group;
 mod interrupt;
 mod items;
 mod launch;
+#[path = "mcp-list.rs"]
+mod mcp_list;
 mod messages;
 #[path = "model-list.rs"]
 mod model_list;

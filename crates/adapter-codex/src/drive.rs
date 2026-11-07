@@ -65,6 +65,7 @@ pub struct Driver {
     /* the leader exited before we stopped it */
     pub exited: bool,
     pub grants: GrantNotices,
+    pub mcp_listed: bool,
 }
 
 impl Driver {
@@ -85,6 +86,7 @@ impl Driver {
         let now = Instant::now();
         let (turn_ack, turn_written) = oneshot::channel();
         let compacting = session.compacts();
+        let mcp_listed = session.opened().is_some();
 
         Self {
             facts: TurnFacts::default(),
@@ -115,6 +117,7 @@ impl Driver {
             parked_lines: Vec::new(),
             exited: false,
             grants: GrantNotices::default(),
+            mcp_listed,
         }
     }
 

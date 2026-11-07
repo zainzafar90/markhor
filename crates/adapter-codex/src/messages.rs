@@ -3,6 +3,7 @@ use serde_json::Value;
 use tokio::time::Instant;
 
 use crate::drive::{Driver, Outcome, Stop};
+use crate::mcp_list::MCP_LIST_ID;
 use crate::session::Advance;
 use crate::turn_fence::{Gate, gate};
 use crate::wire::{Message, parse_message};
@@ -43,6 +44,10 @@ impl Driver {
     ) -> Option<Outcome> {
         if self.on_steer_reply(id, &outcome) || self.on_interrupt_reply(id, &outcome) {
             return None;
+        }
+
+        if id == Some(MCP_LIST_ID) {
+            return self.on_mcp_list(outcome).await;
         }
 
         let advance = self.session.response(id, outcome);
@@ -101,6 +106,7 @@ impl Driver {
 
         self.turn_queued = true;
         self.stdin.send_tracked(line, ack);
+        self.ask_mcp_list();
     }
 
     async fn on_notification(&mut self, method: &str, params: &Value) -> Option<Outcome> {

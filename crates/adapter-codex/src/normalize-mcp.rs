@@ -12,8 +12,13 @@ pub(super) fn mcp_event(params: &Value) -> Vec<AdapterEvent> {
         return Vec::new();
     }
 
+    let state = match text_at(params, "/failureReason") {
+        "reauthenticationRequired" => McpConnection::NeedsAuth,
+        _ => McpConnection::from_agent_text(text_at(params, "/status")),
+    };
+
     vec![AdapterEvent::McpServer(McpServerState {
         name: name.to_owned(),
-        state: McpConnection::from_agent_text(text_at(params, "/status")),
+        state,
     })]
 }

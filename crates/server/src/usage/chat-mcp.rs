@@ -6,12 +6,20 @@ use rusqlite::{Connection, params};
 
 use crate::op_error::OpError;
 
-/* one row per report; reports are rare */
+/* no run row: unknown harness */
 pub const MCP_STATES_SQL: &str = "
-SELECT json_extract(envelope, '$.data') FROM journal
-WHERE type = 'run.mcp_server' AND conversation_id = ?1
-ORDER BY seq DESC LIMIT 200
+SELECT json_extract(j.envelope, '$.data'), d.harness FROM journal j
+LEFT JOIN run_dispatches d ON d.run_id = j.run_id
+WHERE j.type = 'run.mcp_server' AND j.conversation_id = ?1
+ORDER BY j.seq DESC LIMIT 200
 ";
+
+/* a report and the harness that sent it */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reported {
+    pub server: McpServerState,
+    pub harness: Option<String>,
+}
 
 /* input is newest first; removed servers drop out */
 pub fn newest_per_server(reports: Vec<McpServerState>) -> Vec<McpServerState> {
@@ -25,6 +33,27 @@ pub fn newest_per_server(reports: Vec<McpServerState>) -> Vec<McpServerState> {
     servers.sort_by(|left, right| left.name.cmp(&right.name));
 
     servers
+}
+
+/* snapshots remove only their own harness */
+pub fn reported_by(reports: Vec<Reported>, harness: Option<&str>) -> Vec<McpServerState> {
+    let newest = newest_reports(reports);
+
+    newest
+        .into_iter()
+        .filter(|report| report.harness.is_none() || report.harness.as_deref() == harness)
+        .map(|report| report.server)
+        .collect()
+}
+
+fn newest_reports(reports: Vec<Reported>) -> Vec<Reported> {
+    let mut seen = HashSet::new();
+
+    reports
+        .into_iter()
+        .filter(|report| seen.insert(report.server.name.clone()))
+        .filter(|report| report.server.state != McpConnection::Removed)
+        .collect()
 }
 
 /* snapshot plus removals for omitted servers */
@@ -44,21 +73,37 @@ pub fn snapshot_reports(
     snapshot.into_iter().chain(gone).collect()
 }
 
-pub fn chat_mcp_servers(
+pub fn chat_mcp_reports(
     conn: &Connection,
     conversation_id: ConversationId,
-) -> Result<Vec<McpServerState>, OpError> {
+) -> Result<Vec<Reported>, OpError> {
     let mut statement = conn.prepare_cached(MCP_STATES_SQL)?;
     let rows = statement.query_map(params![conversation_id.to_string()], |row| {
-        row.get::<_, String>(0)
+        Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
     })?;
     let mut reports = Vec::new();
 
     for row in rows {
-        reports.push(serde_json::from_str(&row?)?);
+        let (data, harness) = row?;
+
+        reports.push(Reported {
+            server: serde_json::from_str(&data)?,
+            harness,
+        });
     }
 
-    Ok(newest_per_server(reports))
+    Ok(reports)
+}
+
+pub fn chat_mcp_servers(
+    conn: &Connection,
+    conversation_id: ConversationId,
+) -> Result<Vec<McpServerState>, OpError> {
+    let reports = chat_mcp_reports(conn, conversation_id)?;
+
+    Ok(newest_per_server(
+        reports.into_iter().map(|report| report.server).collect(),
+    ))
 }
 
 #[cfg(test)]

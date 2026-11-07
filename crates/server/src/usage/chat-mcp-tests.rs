@@ -3,7 +3,11 @@
 use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
 use rusqlite::params;
 
-use super::{MCP_STATES_SQL, newest_per_server, snapshot_reports};
+use rusqlite::Connection;
+
+use super::{
+    MCP_STATES_SQL, Reported, chat_mcp_reports, newest_per_server, reported_by, snapshot_reports,
+};
 use crate::store::open::open_writer;
 
 fn server(name: &str, state: McpConnection) -> McpServerState {
@@ -84,4 +88,59 @@ fn mcp_reads_use_the_chat_index() {
 
     assert!(!plan.contains("SCAN"), "{plan}");
     assert!(plan.contains("journal_mcp_by_chat"), "{plan}");
+}
+
+fn reported(name: &str, state: McpConnection, harness: Option<&str>) -> Reported {
+    Reported {
+        server: server(name, state),
+        harness: harness.map(str::to_owned),
+    }
+}
+
+#[test]
+fn a_snapshot_only_sees_servers_its_own_harness_reported() {
+    let newest_first = vec![
+        reported("codex-docs", McpConnection::Connected, Some("codex")),
+        reported("github", McpConnection::Connected, Some("claude")),
+        reported("old", McpConnection::Connected, None),
+    ];
+
+    assert_eq!(
+        reported_by(newest_first, Some("claude")),
+        vec![
+            server("github", McpConnection::Connected),
+            server("old", McpConnection::Connected),
+        ]
+    );
+}
+
+#[test]
+fn reports_carry_the_harness_of_their_run() {
+    let conn = Connection::open_in_memory().unwrap();
+    let id = markhor_contract::ids::ConversationId::new_v7();
+
+    conn.execute_batch(
+        "CREATE TABLE journal (seq INTEGER, conversation_id TEXT, run_id TEXT, type TEXT, envelope TEXT);
+         CREATE TABLE run_dispatches (run_id TEXT, harness TEXT);
+         INSERT INTO run_dispatches VALUES ('r1', 'codex');",
+    )
+    .unwrap();
+
+    for (seq, run, name, state) in [(1, "r1", "docs", "connected"), (2, "r0", "old", "failed")] {
+        let envelope = format!(r#"{{"data":{{"name":"{name}","state":"{state}"}}}}"#);
+
+        conn.execute(
+            "INSERT INTO journal VALUES (?1, ?2, ?3, 'run.mcp_server', ?4)",
+            rusqlite::params![seq, id.to_string(), run, envelope],
+        )
+        .unwrap();
+    }
+
+    assert_eq!(
+        chat_mcp_reports(&conn, id).unwrap(),
+        vec![
+            reported("old", McpConnection::Failed, None),
+            reported("docs", McpConnection::Connected, Some("codex")),
+        ]
+    );
 }

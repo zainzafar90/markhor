@@ -38,6 +38,20 @@ fn a_startup_update_reports_the_server_state() {
 }
 
 #[test]
+fn a_failure_that_needs_a_new_sign_in_reports_needs_auth() {
+    let expired = json!({
+        "name": "linear",
+        "status": "failed",
+        "failureReason": "reauthenticationRequired",
+    });
+
+    assert_eq!(
+        startup(expired),
+        vec![server("linear", McpConnection::NeedsAuth)]
+    );
+}
+
+#[test]
 fn a_startup_update_without_a_name_says_nothing() {
     assert!(startup(json!({ "status": "ready" })).is_empty());
 }
