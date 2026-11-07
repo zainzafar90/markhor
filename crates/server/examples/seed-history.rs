@@ -19,18 +19,16 @@ use seed_rows::seed_conversation;
 
 const DATABASE_FILE: &str = "markhor.sqlite3";
 
-/// Seeds a fresh data folder with Markdown-heavy history (dev only).
 #[derive(Debug, Parser)]
+#[command(about = "Seeds markdown-heavy history (dev only)")]
 struct SeedArgs {
     #[arg(long)]
     data_dir: PathBuf,
-    /// Messages per conversation (user and assistant alternate)
-    #[arg(long, default_value_t = 50_000)]
+    #[arg(long, help = "Messages per conversation", default_value_t = 50_000)]
     messages: usize,
     #[arg(long, default_value_t = 1)]
     conversations: usize,
-    /// Give each turn a run and the chat an agent session, so it can be rewound or forked
-    #[arg(long)]
+    #[arg(long, help = "Give each turn a run, so it can be rewound")]
     rewindable: bool,
 }
 
