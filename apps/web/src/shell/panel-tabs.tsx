@@ -24,11 +24,11 @@ export type PanelTabs = { pane: RightPane; select(id: PanelTabId): void };
 export const PanelTabsContext = createContext<PanelTabs | null>(null);
 
 const ICONS: Record<PanelTabId, () => ReactElement> = {
-  panel: () => <DetailsIcon />,
-  terminal: () => <TerminalIcon />,
-  diff: () => <DiffIcon />,
-  preview: () => <GlobeIcon />,
-  files: () => <FolderIcon />,
+  panel: () => <DetailsIcon size={20} />,
+  terminal: () => <TerminalIcon size={20} />,
+  diff: () => <DiffIcon size={20} />,
+  preview: () => <GlobeIcon size={20} />,
+  files: () => <FolderIcon size={20} />,
 };
 
 /* one request, taken by the visible strip */

@@ -1,10 +1,10 @@
 .details-usage {
   margin: 0;
-  padding: 2px 0 4px;
+  padding: 0 0 var(--space-1);
 }
 
 .details-usage-caption {
-  margin: 0 0 2px;
+  margin: var(--space-3) 0 2px;
   color: var(--text-faint);
   font-size: var(--text-xs);
 }

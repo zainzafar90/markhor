@@ -1,34 +1,63 @@
 .panel-tabs {
+  --tab-face: 34px;
+
   display: flex;
   flex: 1;
   justify-content: flex-end;
-  gap: var(--space-1);
+  align-items: center;
+  gap: 2px;
   min-width: 0;
 }
 
+/* face stays 34px; touch adds hit area only */
 .panel-tab {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--tab-face);
+  height: var(--tab-face);
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
+}
+
+.panel-tab::before {
+  position: absolute;
+  inset: calc(50% - var(--tab-face) / 2);
+  border-radius: var(--radius-button);
+  content: "";
   transition: background-color var(--motion-quick) var(--ease-standard);
 }
 
-.panel-tab:hover,
-.panel-tab[aria-selected="true"] {
-  background: var(--bg-hover);
+.panel-tab svg {
+  position: relative;
+}
+
+.panel-tab:hover {
   color: var(--text);
 }
 
+.panel-tab:hover::before {
+  background: var(--bg-hover);
+}
+
+.panel-tab[aria-selected="true"] {
+  color: var(--text);
+}
+
+.panel-tab[aria-selected="true"]::before {
+  background: var(--bg-active, var(--bg-hover));
+}
+
 .panel-tab:focus-visible {
+  outline: none;
+}
+
+.panel-tab:focus-visible::before {
   outline: var(--hairline) solid var(--focus);
-  outline-offset: -1px;
 }
 
 @media (pointer: coarse) {
