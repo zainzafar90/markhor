@@ -23,6 +23,15 @@ test("an older server without the name still parses", () => {
   assert.equal("machine_name" in readEnvironmentInfo(fixture("environment-acp.json")), false);
 });
 
+test("the server's home is read when sent and optional when not", () => {
+  assert.equal(readEnvironmentInfo(fixture("environment.json")).home_dir, "/Users/zainzafar");
+  assert.equal("home_dir" in readEnvironmentInfo(fixture("environment-acp.json")), false);
+  assert.equal(
+    parseWith(readEnvironmentInfo, { ...fixture("environment.json"), home_dir: 4 }).ok,
+    false,
+  );
+});
+
 test("a machine name must be a string", () => {
   const bad = { ...fixture("environment.json"), machine_name: 4 };
 

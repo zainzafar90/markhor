@@ -162,7 +162,11 @@ function ChangesBody(props: ChangesProps & ShipState & { diff: DiffReply }): Rea
 /* ship state outlives a failed diff refresh */
 export function DetailsChanges(props: ChangesProps): ReactElement | null {
   const { load } = props;
-  const ship = useShip({ conversationId: props.conversationId, envLabel: props.envLabel, bar: props.bar });
+  const ship = useShip({
+    conversationId: props.conversationId,
+    envLabel: props.envLabel,
+    bar: props.bar,
+  });
   const [tray, setTray] = useState<Tray>("none");
 
   if (load === undefined) {

@@ -13,6 +13,8 @@ export type EnvironmentInfo = {
   acp_agents: AcpAgent[];
   /* the machine's display name; absent from older servers */
   machine_name?: string;
+  /* the server home folder; absent from older servers */
+  home_dir?: string;
 };
 
 /* the first harness is the default */
@@ -29,9 +31,10 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     value,
     "environment",
     ["environment_id", "journal_generation", "seq", "harnesses"],
-    ["steer_harnesses", "acp_agents", "machine_name"],
+    ["steer_harnesses", "acp_agents", "machine_name", "home_dir"],
   );
   const machine = readOptionalStr(info, "machine_name");
+  const home = readOptionalStr(info, "home_dir");
   const steer = info.raw("steer_harnesses") === undefined ? [] : info.list("steer_harnesses");
   const acp = info.raw("acp_agents") === undefined ? [] : info.list("acp_agents");
 
@@ -45,5 +48,6 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     ),
     acp_agents: readAcpAgents(acp, "environment.acp_agents"),
     ...(machine === null ? {} : { machine_name: machine }),
+    ...(home === null ? {} : { home_dir: home }),
   };
 }

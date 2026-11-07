@@ -14,6 +14,7 @@ const REPLY: ChatUsageReply = {
   partial_runs: 0,
   counts: null,
   context: null,
+  mcp_servers: [],
 };
 
 async function settled(observer: QueryObserver<ChatUsageReply>): Promise<void> {

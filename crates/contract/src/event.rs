@@ -10,6 +10,7 @@ use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::git_action::GitProgress;
 use crate::handoff::{AgentSwitched, Handoff};
 use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
+use crate::mcp_server_state::McpServerState;
 use crate::project::ProjectFacts;
 use crate::pull_request_facts::PrUpdated;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
@@ -78,6 +79,8 @@ pub enum Event {
     RunContext(ContextFill),
     #[serde(rename = "run.compacted")]
     RunCompacted(Compacted),
+    #[serde(rename = "run.mcp_server")]
+    RunMcpServer(McpServerState),
     #[serde(rename = "run.ended")]
     RunEnded {
         status: RunEndStatus,

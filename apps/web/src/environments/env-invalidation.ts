@@ -43,6 +43,7 @@ const CHAT_USAGE_EVENTS = new Set<MarkhorEvent["type"]>([
   "run.started",
   "run.dispatch_unknown",
   "run.context",
+  "run.mcp_server",
   "run.compacted",
   "run.ended",
 ]);

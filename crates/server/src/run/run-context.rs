@@ -1,6 +1,7 @@
 use markhor_contract::context_window::{Compacted, Compaction, ContextFill};
 use markhor_contract::event::Event;
 use markhor_contract::ids::BlockId;
+use markhor_contract::mcp_server_state::McpServerState;
 use rusqlite::Connection;
 
 use crate::history::block_write::{BlockRow, insert_block};
@@ -15,6 +16,14 @@ pub fn record_context(
     fill: ContextFill,
 ) -> Result<(), OpError> {
     scope.journal(conn, &now(conn)?, Event::RunContext(fill))
+}
+
+pub fn record_mcp_server(
+    conn: &Connection,
+    scope: &RunScope,
+    server: McpServerState,
+) -> Result<(), OpError> {
+    scope.journal(conn, &now(conn)?, Event::RunMcpServer(server))
 }
 
 /* an unreported before is the last known fill */

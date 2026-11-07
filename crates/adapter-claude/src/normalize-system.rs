@@ -1,5 +1,7 @@
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::ids::NativeSessionId;
+use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
+use serde_json::Value;
 
 use super::{Normalized, Normalizer, Stop};
 use crate::ending::TurnEnd;
@@ -45,9 +47,24 @@ impl Normalizer {
             };
         }
 
-        Normalized::events(vec![AdapterEvent::SessionStarted {
+        let mut events = vec![AdapterEvent::SessionStarted {
             native_session_id: NativeSessionId(system.session_id),
             model: system.model,
-        }])
+        }];
+
+        events.extend(system.mcp_servers.iter().filter_map(mcp_event));
+
+        Normalized::events(events)
     }
+}
+
+/* an entry without a name says nothing */
+fn mcp_event(entry: &Value) -> Option<AdapterEvent> {
+    let name = entry.get("name")?.as_str()?;
+    let status = entry.get("status").and_then(Value::as_str).unwrap_or("");
+
+    Some(AdapterEvent::McpServer(McpServerState {
+        name: name.to_owned(),
+        state: McpConnection::from_agent_text(status),
+    }))
 }

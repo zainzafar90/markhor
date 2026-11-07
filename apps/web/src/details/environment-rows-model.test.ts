@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { folderName, machineState, parentPath } from "./environment-rows-model.ts";
 
-test("the parent is the full folder above, never a guessed ~", () => {
+test("without a home the parent is the full folder above", () => {
   assert.equal(parentPath("/Users/z/projects/fun/markhor"), "/Users/z/projects/fun");
   assert.equal(parentPath("/Users/Shared/sites/app"), "/Users/Shared/sites");
   assert.equal(parentPath("/srv"), "/");
@@ -19,6 +19,23 @@ test("Windows drive and share paths keep their location", () => {
 test("the folder name is the last part", () => {
   assert.equal(folderName("/Users/z/markhor/"), "markhor");
   assert.equal(folderName("/"), "/");
+});
+
+test("a parent under the server's home is shortened with ~", () => {
+  assert.equal(parentPath("/Users/z/projects/markhor", "/Users/z"), "~/projects");
+  assert.equal(parentPath("/Users/z/markhor", "/Users/z/"), "~");
+  assert.equal(parentPath("C:\\Users\\z\\code\\site", "C:\\Users\\z"), "~\\code");
+});
+
+test("a parent outside home, or with no home, stays absolute", () => {
+  assert.equal(parentPath("/Users/zed/work/app", "/Users/z"), "/Users/zed/work");
+  assert.equal(parentPath("/srv/sites/app", "/Users/z"), "/srv/sites");
+  assert.equal(parentPath("/Users/z/projects/markhor", undefined), "/Users/z/projects");
+  assert.equal(parentPath("/Users/z/projects/markhor", ""), "/Users/z/projects");
+});
+
+test("a folder that is home itself has its parent above home", () => {
+  assert.equal(parentPath("/Users/z", "/Users/z"), "/Users");
 });
 
 test("only a connection that is not up shows a state", () => {

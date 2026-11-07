@@ -7,6 +7,7 @@ use crate::op_error::OpError;
 use crate::search::read::ensure_conversation;
 use crate::store::handle::Store;
 use crate::usage::chat_context::chat_context;
+use crate::usage::chat_mcp::chat_mcp_servers;
 use crate::usage::summary_fold::tally_runs;
 
 /* chat blocks, then point lookups: no journal scan */
@@ -38,6 +39,7 @@ pub async fn chat_usage(
                 partial_runs: tally.partial_runs,
                 counts: tally.counts,
                 context: chat_context(conn, conversation_id)?,
+                mcp_servers: chat_mcp_servers(conn, conversation_id)?,
             })
         })
         .await

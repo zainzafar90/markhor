@@ -169,7 +169,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ],
   "reply-usage-summary.json": ["partial_runs"],
   "reply-usage-limits.json": ["source", "accounts", "account_id"],
-  "reply-chat-usage.json": ["context"],
+  "reply-chat-usage.json": ["context", "mcp_servers"],
   "project-create.json": ["default_harness"],
   "project-open.json": ["name", "default_harness"],
   "project-clone.json": ["name", "default_harness"],

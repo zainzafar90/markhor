@@ -1,6 +1,7 @@
 use crate::adapter::TurnEndStatus;
 use crate::context_window::{Compaction, ContextFill};
 use crate::ids::{CommandId, NativeSessionId};
+use crate::mcp_server_state::McpServerState;
 use crate::question::AgentQuestion;
 use crate::run_end::{EndReason, RunNotice};
 use crate::usage::Usage;
@@ -28,6 +29,8 @@ pub enum AdapterEvent {
     /* fill after the turn's last model call */
     Context(ContextFill),
     Compacted(Compaction),
+    /* one server's state, newest wins */
+    McpServer(McpServerState),
     LimitsObserved(ObservedLimits),
     ApprovalRequested {
         native_id: String,

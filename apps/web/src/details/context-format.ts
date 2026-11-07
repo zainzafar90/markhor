@@ -1,4 +1,25 @@
+import type { TokenCounts } from "../contract/agent/usage-contract.ts";
 import type { ContextLevel } from "../context/context-meter-model.ts";
+
+export type UsageRow = { label: string; value: string };
+
+/* chat totals, never a split of the window */
+export function usageRows(counts: TokenCounts | null): UsageRow[] {
+  if (counts === null) {
+    return [];
+  }
+
+  const candidates: [string, number | null][] = [
+    ["Input", counts.uncached_input_tokens],
+    ["Cached", counts.cache_read_tokens],
+    ["Cache writes", counts.cache_write_tokens],
+    ["Output", counts.output_tokens],
+  ];
+
+  return candidates.flatMap(([label, count]) =>
+    count === null || count === 0 ? [] : [{ label, value: formatTokens(count) }],
+  );
+}
 
 const HIGH_PERCENT = 80;
 const FULL_PERCENT = 95;

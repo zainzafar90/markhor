@@ -159,6 +159,24 @@ async fn machine_name_is_kept_from_the_environment_reply() {
     assert_eq!(name.as_deref(), Some("VPS"));
 }
 
+#[test]
+fn an_environment_reply_decodes_with_or_without_a_home_folder() {
+    let mut body = serde_json::json!({
+        "environment_id": "01920000-0000-7000-8000-000000000001",
+        "journal_generation": 1,
+        "seq": 0,
+        "harnesses": ["claude"],
+    });
+    let without: EnvironmentInfo = serde_json::from_value(body.clone()).unwrap();
+
+    body["home_dir"] = serde_json::json!("/home/z");
+
+    let with: EnvironmentInfo = serde_json::from_value(body).unwrap();
+
+    assert_eq!(without.home_dir, None);
+    assert_eq!(with.home_dir.as_deref(), Some("/home/z"));
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_late_environment_reply_cannot_touch_a_new_pairing() {
     let dir = tempfile::tempdir().unwrap();

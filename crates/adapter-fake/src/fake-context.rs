@@ -1,6 +1,8 @@
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::context_window::{Compaction, ContextFill};
 
+use markhor_contract::mcp_server_state::{McpConnection, McpServerState};
+
 use crate::fake_script::{Script, Step};
 
 pub const FAKE_WINDOW: u64 = 200_000;
@@ -11,6 +13,13 @@ impl Script {
         self.step(Step::Emit(AdapterEvent::Context(ContextFill {
             used_tokens,
             window_tokens,
+        })))
+    }
+
+    pub fn mcp_server(self, name: &str, state: McpConnection) -> Self {
+        self.step(Step::Emit(AdapterEvent::McpServer(McpServerState {
+            name: name.to_owned(),
+            state,
         })))
     }
 

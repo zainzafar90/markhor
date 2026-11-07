@@ -64,6 +64,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::RunTodos(todos) => store_items(conn, conversation, &todos.items, envelope.seq),
         Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
         Event::RunContext(_)
+        | Event::RunMcpServer(_)
         | Event::CheckpointCaptured(_)
         | Event::GitProgress(_)
         | Event::PrUpdated(_)

@@ -35,6 +35,9 @@ mod model_list;
 mod model_reset;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-mcp-tests.rs"]
+mod normalize_mcp_tests;
+#[cfg(test)]
 #[path = "normalize-plan-tests.rs"]
 mod normalize_plan_tests;
 #[cfg(test)]

@@ -7,13 +7,13 @@ import type { ContextMeter } from "../context/context-meter-model.ts";
 import { useChatContext } from "../context/use-chat-context.ts";
 import { barLevel, formatTokens, percentUsed } from "./context-format.ts";
 import { DetailsFold } from "./details-fold.tsx";
+import { DetailsUsageRows } from "./details-usage-rows.tsx";
 
 type CompactState =
   | { kind: "idle" }
   | { kind: "queued"; runsBefore: number | null }
   | { kind: "failed"; message: string };
 
-/* ponytail: one bar; agent reports no category split */
 function Reading(props: { meter: ContextMeter }): ReactElement {
   const { meter } = props;
 
@@ -56,6 +56,7 @@ export function DetailsContext(props: { conversationId: string; listed: boolean 
     <DetailsFold title="Context" storageKey="markhor.details.context-open" startOpen>
       <div>
         <Reading meter={context.meter} />
+        <DetailsUsageRows counts={context.counts} />
         {context.failed && <p className="details-faint">Couldn't load context use</p>}
         <div className="details-context-foot">
           <span className="details-faint" role="status">

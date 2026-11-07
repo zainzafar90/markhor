@@ -14,6 +14,8 @@ use crate::wire::text_at;
 mod error_events;
 #[path = "normalize-items.rs"]
 mod item_events;
+#[path = "normalize-mcp.rs"]
+mod mcp;
 #[path = "normalize-plan.rs"]
 mod plan;
 
@@ -142,6 +144,7 @@ impl Normalizer {
                         .collect(),
                 )
             }
+            "mcpServer/startupStatus/updated" => Normalized::events(mcp::mcp_event(params)),
             "error" => Normalized::events(self.error_notice(params)),
             "turn/plan/updated" => {
                 self.plans += 1;

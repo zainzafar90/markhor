@@ -1,5 +1,7 @@
 #[path = "chat-context.rs"]
 pub mod chat_context;
+#[path = "chat-mcp.rs"]
+pub mod chat_mcp;
 #[path = "chat-usage.rs"]
 pub mod chat_usage;
 #[path = "limits-probe.rs"]

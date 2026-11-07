@@ -38,6 +38,9 @@ mod model_handshake;
 mod model_list;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-mcp-tests.rs"]
+mod normalize_mcp_tests;
+#[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 #[path = "null-default.rs"]

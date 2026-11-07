@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::context_window::ContextFill;
 use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId};
+use crate::mcp_server_state::McpServerState;
 use crate::usage::TokenCounts;
 
 /* rolling windows ending now: 1, 7, 30 days */
@@ -65,4 +66,7 @@ pub struct ChatUsageReply {
     pub counts: Option<TokenCounts>,
     /* the latest reading; null: unknown */
     pub context: Option<ContextFill>,
+    /* newest state per server; empty: none reported */
+    #[serde(default)]
+    pub mcp_servers: Vec<McpServerState>,
 }

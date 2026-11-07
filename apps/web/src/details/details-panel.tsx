@@ -13,6 +13,7 @@ import type { PanelTab } from "../shell/panel-memory.ts";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { DetailsAgents } from "./details-agents.tsx";
 import { DetailsChanges } from "./details-changes.tsx";
+import { DetailsConnectors } from "./details-connectors.tsx";
 import { DetailsContext } from "./details-context.tsx";
 import { DetailsDevServer } from "./details-dev-server.tsx";
 import { DetailsEnvironment } from "./details-environment.tsx";
@@ -86,6 +87,12 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
           key={conversationId}
           conversationId={conversationId}
           listed={workspace.summary !== null}
+        />
+        <DetailsConnectors
+          key={conversationId}
+          conversationId={conversationId}
+          listed={workspace.summary !== null}
+          harness={workspace.summary?.harness ?? null}
         />
         <DetailsChanges
           conversationId={conversationId}

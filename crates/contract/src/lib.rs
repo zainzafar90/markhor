@@ -75,6 +75,8 @@ pub mod git_status;
 pub mod handoff;
 pub mod harness;
 pub mod ids;
+#[path = "mcp-server-state.rs"]
+pub mod mcp_server_state;
 #[path = "model-favourites.rs"]
 pub mod model_favourites;
 #[path = "model-list.rs"]

@@ -1,5 +1,6 @@
 import { readContextFill, type ContextFill } from "../conversation/context-contract.ts";
 import { readExact, readUuid, type Reader } from "../contract-reader.ts";
+import { readMcpServer, type McpServerState } from "./mcp-server-contract.ts";
 import { readHarness, type Harness } from "./harness-contract.ts";
 import { readCounts, type TokenCounts } from "./usage-contract.ts";
 
@@ -32,6 +33,8 @@ export type ChatUsageReply = {
   counts: TokenCounts | null;
   /* null: unknown, or a server that predates it */
   context: ContextFill | null;
+  /* empty: none reported, or an older server */
+  mcp_servers: McpServerState[];
 };
 
 /* sums run deltas, never session totals; no prices */
@@ -83,8 +86,9 @@ function readAgentSummary(value: unknown, path: string): AgentUsageSummary {
 
 export function readChatUsageReply(value: unknown): ChatUsageReply {
   const keys = ["environment_id", "conversation_id", "runs", "unknown_runs", "partial_runs"];
-  const reply = readExact(value, "chat_usage", [...keys, "counts"], ["context"]);
+  const reply = readExact(value, "chat_usage", [...keys, "counts"], ["context", "mcp_servers"]);
   const context = reply.raw("context");
+  const servers = reply.raw("mcp_servers") === undefined ? [] : reply.list("mcp_servers");
 
   return {
     context:
@@ -97,6 +101,9 @@ export function readChatUsageReply(value: unknown): ChatUsageReply {
     unknown_runs: reply.uint("unknown_runs"),
     partial_runs: reply.uint("partial_runs"),
     counts: nullableCounts(reply),
+    mcp_servers: servers.map((item, index) =>
+      readMcpServer(item, `chat_usage.mcp_servers[${index}]`),
+    ),
   };
 }
 

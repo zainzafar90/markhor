@@ -176,4 +176,7 @@ pub struct EnvironmentInfo {
     /* the machine's display name; absent: unknown */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub machine_name: Option<String>,
+    /* the server's home folder; absent: unknown */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub home_dir: Option<String>,
 }

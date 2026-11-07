@@ -43,7 +43,13 @@
   width: max-content;
   min-width: 100%;
   content-visibility: auto;
-  contain-intrinsic-block-size: auto calc(var(--lines) * 1lh);
+  contain-intrinsic-block-size: auto calc(var(--lines) * var(--text-sm) * var(--leading-code));
+}
+
+@supports (height: 1lh) {
+  .file-chunk {
+    contain-intrinsic-block-size: auto calc(var(--lines) * 1lh);
+  }
 }
 
 .file-chunk[data-hit="true"] {

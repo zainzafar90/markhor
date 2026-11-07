@@ -25,7 +25,11 @@ function branchLabel(branch: string | null, bar: GitBar): string {
   return bar.loading ? "Reading git…" : "No branch";
 }
 
-function FolderRow(props: { folder: string | null; name: string | null }): ReactElement {
+function FolderRow(props: {
+  folder: string | null;
+  name: string | null;
+  home: string | undefined;
+}): ReactElement {
   const { folder } = props;
 
   if (folder === null) {
@@ -42,7 +46,7 @@ function FolderRow(props: { folder: string | null; name: string | null }): React
     <DetailsRow
       icon={<FolderIcon size={16} />}
       label={props.name ?? folderName(folder)}
-      detail={`· ${parentPath(folder)}`}
+      detail={`· ${parentPath(folder, props.home)}`}
       clipStart
       action={<CopyButton text={folder} label="Copy folder path" />}
     />
@@ -60,7 +64,9 @@ export function DetailsEnvironment(props: {
 }): ReactElement {
   const { workspace, worktree, branch, bar } = props;
   const environments = useEnvironments();
-  const remote = sessionFor(environments, workspace.envKey)?.environment.current === false;
+  const session = sessionFor(environments, workspace.envKey);
+  const remote = session?.environment.current === false;
+  const home = session?.sync.snapshot().environment?.home_dir;
   const state = machineState(props.status);
   const folder = worktree?.kind === "folder" ? worktree.path : (workspace.project?.path ?? null);
   const showBranch = branch !== null || props.inProject || bar.status?.detached === true;
@@ -72,7 +78,7 @@ export function DetailsEnvironment(props: {
         label={workspace.envLabel}
         action={state && <span className="details-faint">{state}</span>}
       />
-      <FolderRow folder={folder} name={workspace.project?.name ?? null} />
+      <FolderRow folder={folder} name={workspace.project?.name ?? null} home={home} />
       {showBranch && (
         <DetailsBranchRow
           conversationId={props.conversationId}

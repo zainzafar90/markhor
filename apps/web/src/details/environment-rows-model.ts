@@ -19,8 +19,7 @@ export function folderName(path: string): string {
   return cut < 0 || clean.length === 1 ? clean : clean.slice(cut + 1);
 }
 
-/* no home is reported, so no ~ */
-export function parentPath(path: string): string {
+function absoluteParent(path: string): string {
   const clean = trimSeparators(path);
   const cut = lastSeparator(clean);
 
@@ -29,6 +28,24 @@ export function parentPath(path: string): string {
   }
 
   return cut === 0 ? clean.slice(0, 1) : clean.slice(0, cut);
+}
+
+/* ~ only when home sits above folder */
+export function parentPath(path: string, home?: string): string {
+  const parent = absoluteParent(path);
+  const root = home === undefined || home === "" ? "" : trimSeparators(home);
+
+  if (root === "" || !parent.startsWith(root)) {
+    return parent;
+  }
+
+  const rest = parent.slice(root.length);
+
+  if (rest === "" || SEPARATOR.test(rest[0] ?? "")) {
+    return `~${rest}`;
+  }
+
+  return parent;
 }
 
 export function machineState(status: EnvStatus): "Offline" | "Reconnecting" | null {

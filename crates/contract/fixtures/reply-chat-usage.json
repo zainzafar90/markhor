@@ -16,5 +16,9 @@
   "context": {
     "used_tokens": 31000,
     "window_tokens": null
-  }
+  },
+  "mcp_servers": [
+    { "name": "github", "state": "connected" },
+    { "name": "linear", "state": "needs_auth" }
+  ]
 }

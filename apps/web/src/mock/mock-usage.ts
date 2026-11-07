@@ -145,6 +145,10 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
           partial_runs: 1,
           counts: counts(0.05, true),
           context: mockChatContext(journal, conversationId),
+          mcp_servers: [
+            { name: "github", state: "connected" },
+            { name: "linear", state: "needs_auth" },
+          ],
         };
 
         return ok(200, reply);

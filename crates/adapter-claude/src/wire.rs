@@ -37,6 +37,9 @@ pub struct SystemFrame {
     /* background_tasks_changed: the live tasks */
     #[serde(default)]
     pub tasks: Option<Vec<Value>>,
+    /* init: each server as the CLI listed it */
+    #[serde(default, deserialize_with = "null_default")]
+    pub mcp_servers: Vec<Value>,
 }
 
 #[derive(Debug, Default, Deserialize)]
