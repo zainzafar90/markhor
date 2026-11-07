@@ -55,6 +55,7 @@ fn open_at(
 ) -> io::Result<OwnedFd> {
     let name = name_bytes(name)?;
     let raw = retrying(|| {
+        /* SAFETY: name is NUL-terminated; fd is open */
         checked(unsafe {
             libc::openat(
                 dir.as_raw_fd(),
@@ -66,6 +67,7 @@ fn open_at(
     })
     .map_err(refuse_link)?;
 
+    /* SAFETY: raw is a fresh descriptor we own */
     Ok(unsafe { OwnedFd::from_raw_fd(raw) })
 }
 
@@ -75,6 +77,7 @@ impl Dir {
         let name = CString::new(path.as_os_str().as_bytes())
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "the root has a NUL byte"))?;
         let raw = retrying(|| {
+            /* SAFETY: name is NUL-terminated; fd is open */
             checked(unsafe {
                 libc::open(
                     name.as_ptr(),
@@ -84,6 +87,7 @@ impl Dir {
         })?;
 
         Ok(Dir {
+            /* SAFETY: raw is a fresh descriptor we own */
             fd: unsafe { OwnedFd::from_raw_fd(raw) },
             path,
         })
@@ -137,6 +141,7 @@ impl Dir {
     fn make_folder(&self, name: &OsStr) -> io::Result<()> {
         let name = name_bytes(name)?;
 
+        /* SAFETY: name is NUL-terminated; fd is open */
         match checked(unsafe { libc::mkdirat(self.fd.as_raw_fd(), name.as_ptr(), 0o777) }) {
             Err(error) if error.kind() != io::ErrorKind::AlreadyExists => Err(error),
             _ => Ok(()),
@@ -158,6 +163,7 @@ impl Dir {
     pub fn facts(&self, name: &OsStr) -> io::Result<Option<Facts>> {
         let name = name_bytes(name)?;
         let mut stat = std::mem::MaybeUninit::<libc::stat>::uninit();
+        /* SAFETY: name is NUL-terminated; fd is open */
         let seen = checked(unsafe {
             libc::fstatat(
                 self.fd.as_raw_fd(),
@@ -170,6 +176,7 @@ impl Dir {
         match seen {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(error) => Err(error),
+            /* SAFETY: fstatat succeeded and filled stat */
             Ok(_) => Ok(Some(Facts::from_stat(&unsafe { stat.assume_init() }))),
         }
     }
@@ -177,6 +184,7 @@ impl Dir {
     pub fn symlink(&self, target: &OsStr, name: &OsStr) -> io::Result<()> {
         let (target, name) = (name_bytes(target)?, name_bytes(name)?);
 
+        /* SAFETY: name is NUL-terminated; fd is open */
         checked(unsafe { libc::symlinkat(target.as_ptr(), self.fd.as_raw_fd(), name.as_ptr()) })
             .map(drop)
     }
@@ -185,6 +193,7 @@ impl Dir {
         let (from, to) = (name_bytes(from)?, name_bytes(to)?);
         let fd = self.fd.as_raw_fd();
 
+        /* SAFETY: name is NUL-terminated; fd is open */
         checked(unsafe { libc::renameat(fd, from.as_ptr(), fd, to.as_ptr()) }).map(drop)
     }
 
@@ -192,6 +201,7 @@ impl Dir {
         let name = name_bytes(name)?;
         let flags = if folder { libc::AT_REMOVEDIR } else { 0 };
 
+        /* SAFETY: name is NUL-terminated; fd is open */
         checked(unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), flags) }).map(drop)
     }
 }

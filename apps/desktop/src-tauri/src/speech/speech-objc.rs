@@ -5,10 +5,13 @@ use objc2_foundation::{NSBundle, NSString};
 
 use crate::speech::event::{Failure, Reason};
 
+/* SAFETY: empty block only links a framework */
 #[link(name = "Speech", kind = "framework")]
 unsafe extern "C" {}
+/* SAFETY: empty block only links a framework */
 #[link(name = "AVFAudio", kind = "framework")]
 unsafe extern "C" {}
+/* SAFETY: empty block only links a framework */
 #[link(name = "AVFoundation", kind = "framework")]
 unsafe extern "C" {}
 

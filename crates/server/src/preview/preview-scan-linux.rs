@@ -84,6 +84,7 @@ fn read_process(pid_dir: &std::path::Path, pid: u32) -> Option<Process> {
 
 fn read_blocking() -> Result<Table, String> {
     let listening = listening_inodes()?;
+    /* SAFETY: geteuid has no preconditions */
     let uid = unsafe { libc::geteuid() };
     let mut table = Table::default();
     let entries = fs::read_dir("/proc").map_err(|error| format!("cannot read /proc: {error}"))?;

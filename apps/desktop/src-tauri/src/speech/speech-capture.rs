@@ -14,6 +14,7 @@ use crate::sync::poison_lock::lock;
 const LEVEL_EVERY: Duration = Duration::from_millis(100);
 
 fn first_channel(buffer: &AnyObject) -> Option<&[f32]> {
+    /* SAFETY: buffer is a live AVAudioPCMBuffer */
     let frames: u32 = unsafe { msg_send![buffer, frameLength] };
     let channels: *const *const f32 = unsafe { msg_send![buffer, floatChannelData] };
 
@@ -54,6 +55,7 @@ pub fn install_tap(
         let Some(buffer) = (unsafe { buffer.as_ref() }) else {
             return;
         };
+        /* SAFETY: request and buffer are live */
         let _: () = unsafe { msg_send![&*request, appendAudioPCMBuffer: buffer] };
         let now = started.elapsed();
         let mut last = lock(&last_level);

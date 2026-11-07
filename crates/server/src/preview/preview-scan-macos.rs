@@ -28,6 +28,7 @@ async fn netstat() -> Result<String, String> {
 
 pub async fn read_table() -> Result<Table, String> {
     let sockets = parse_netstat(&netstat().await?)?;
+    /* SAFETY: geteuid has no preconditions */
     let uid = unsafe { libc::geteuid() };
     let mut processes = HashMap::new();
 
@@ -88,6 +89,7 @@ fn read_procargs(pid: u32) -> Option<Vec<u8>> {
     let mut argmax: libc::c_int = 0;
     let mut size = std::mem::size_of::<libc::c_int>();
     let mut mib = [libc::CTL_KERN, libc::KERN_ARGMAX];
+    /* SAFETY: mib and out pointers outlive the call */
     let asked = unsafe {
         libc::sysctl(
             mib.as_mut_ptr(),
@@ -110,6 +112,7 @@ fn read_procargs(pid: u32) -> Option<Vec<u8>> {
         libc::KERN_PROCARGS2,
         libc::c_int::try_from(pid).ok()?,
     ];
+    /* SAFETY: buffer and size describe one allocation */
     let read = unsafe {
         libc::sysctl(
             mib.as_mut_ptr(),
