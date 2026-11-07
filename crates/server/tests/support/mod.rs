@@ -56,6 +56,8 @@ pub mod handoff;
 pub mod hub;
 #[path = "test-import.rs"]
 pub mod import;
+#[path = "test-live.rs"]
+pub mod live;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
 #[path = "test-mcp.rs"]
