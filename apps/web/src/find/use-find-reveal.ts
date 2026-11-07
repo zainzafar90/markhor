@@ -6,6 +6,7 @@ import { ownBlockId, type TranscriptRow } from "../transcript/view/transcript-ro
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { FindStore, FindTarget } from "./find-types.ts";
 import { loadFindTarget } from "./find-reveal-load.ts";
+import { shouldReveal } from "./find-reveal-once.ts";
 
 type RevealActions = { reveal(blockId: string): void; unstick(): void };
 
@@ -30,6 +31,7 @@ export function useFindReveal(
   );
   const loading = useRef<number | null>(null);
   const scrolled = useRef<number | null>(null);
+  const revealed = useRef<number | null>(null);
   const { reveal, unstick } = actions;
 
   useLayoutEffect(() => {
@@ -48,7 +50,10 @@ export function useFindReveal(
       return;
     }
 
-    reveal(blockId);
+    if (shouldReveal(revealed.current, target.token)) {
+      revealed.current = target.token;
+      reveal(blockId);
+    }
 
     /* folded members wait for their group to open */
     const index = rows.findIndex((row) => ownBlockId(row) === blockId);

@@ -51,3 +51,28 @@ test("editing the query drops the old matches so Enter cannot step through them"
   assert.equal(find.view().list.total, 0);
   find.dispose();
 });
+
+test("Enter pressed while searching reveals the first match when it lands", async () => {
+  const pending: { release?: (result: ApiResult<ChatFindResults>) => void } = {};
+  const find = createFindStore("chat", createBlockIndex(), {
+    api: { findInChat: () => new Promise((resolve) => (pending.release = resolve)) },
+    onUnauthorized: () => assert.fail("unexpected 401"),
+    retryMs: 0,
+    debounceMs: 0,
+  });
+
+  find.open();
+  find.setQuery("first");
+  await tick();
+  find.step(1);
+  assert.equal(find.target(), null);
+
+  pending.release?.(found());
+
+  for (let turn = 0; turn < 10; turn += 1) {
+    await tick();
+  }
+
+  assert.equal(find.target()?.ordinal, 10);
+  find.dispose();
+});

@@ -45,6 +45,7 @@ export function createFindStore(
   let pattern: RegExp | null = null;
   let target: FindTarget | null = null;
   let token = 0;
+  let stepWaiting = false;
   let stopBlocks: (() => void) | null = null;
   let viewportStart = NO_VIEWPORT;
   const requests = createFindRequest(options, conversationId, (outcome) => {
@@ -89,6 +90,11 @@ export function createFindStore(
     const current = refAt(list, firstFrom(list, viewportStart()) ?? -1);
 
     publish({ list, status, truncated: next.truncated, current, shown: false });
+
+    if (stepWaiting && status.kind !== "searching") {
+      stepWaiting = false;
+      reveal(view.index ?? -1);
+    }
   }
 
   function setQuery(raw: string): void {
@@ -96,6 +102,7 @@ export function createFindStore(
 
     requests.cancel();
     target = null;
+    stepWaiting = false;
     pattern = phrasePattern(findWords(query));
     server = NO_SERVER;
     local = new Map();
@@ -158,8 +165,12 @@ export function createFindStore(
       const { index, list, shown } = view;
 
       if (index === null || list.total === 0) {
+        /* Enter mid-search reveals on arrival */
+        stepWaiting = view.status.kind === "searching" && delta === 1;
         return;
       }
+
+      stepWaiting = false;
 
       reveal(shown || delta === -1 ? stepIndex(index, list.total, delta) : index);
     },
