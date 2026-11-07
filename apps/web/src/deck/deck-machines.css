@@ -1,0 +1,133 @@
+.deck-machines {
+  --machine-tile: 22px;
+  --machine-ring: var(--bg-sidebar);
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  outline-offset: 2px;
+}
+
+.deck-machine-stack {
+  display: flex;
+  flex: none;
+}
+
+.deck-machine {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--machine-tile);
+  height: var(--machine-tile);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 2px var(--machine-ring);
+  color: var(--text-muted);
+}
+
+.deck-machine-stack .deck-machine + .deck-machine {
+  margin-left: -6px;
+}
+
+.deck-machine .connection {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: block;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.deck-machine-dot,
+.deck-machine .connection-dot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone-green);
+  box-shadow: 0 0 0 2px var(--machine-ring);
+}
+
+.deck-machine-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+}
+
+.deck-machine[data-status="connecting"] .deck-machine-dot {
+  background: var(--tone-amber);
+}
+
+.deck-machine[data-status="offline"] .deck-machine-dot,
+.deck-machine[data-status="unauthorized"] .deck-machine-dot {
+  background: var(--tone-red);
+}
+
+.deck-machines-summary {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-machines-card {
+  --machine-ring: var(--bg-raised);
+
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 30;
+  display: grid;
+  width: max-content;
+  min-width: 220px;
+  max-width: 320px;
+  padding: var(--space-1);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 2px;
+  transition:
+    opacity var(--motion-quick) var(--ease-standard),
+    translate var(--motion-quick) var(--ease-standard),
+    visibility 0s linear var(--motion-quick);
+}
+
+.deck-machines:hover .deck-machines-card,
+.deck-machines:focus-visible .deck-machines-card {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 150ms;
+}
+
+.deck-machines-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.deck-machines-name {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-machines-status {
+  color: var(--text-faint);
+  white-space: nowrap;
+}
