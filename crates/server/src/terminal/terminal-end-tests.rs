@@ -140,3 +140,13 @@ async fn a_name_that_is_not_a_terminal_is_refused_before_ps_sees_it() {
         assert!(attached_groups(name).await.is_err(), "{name}");
     }
 }
+
+#[test]
+fn only_children_of_the_shell_outside_its_group_are_jobs() {
+    let helpers = b" 1 92800\n 92801 92800\n 85381 92686\n";
+    let job = b" 92686 92686\n 92686 93100\n";
+
+    assert!(!shell_job(helpers, 92686));
+    assert!(shell_job(job, 92686));
+    assert!(!shell_job(b"", 92686));
+}

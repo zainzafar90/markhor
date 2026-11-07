@@ -56,6 +56,39 @@ fn parse_groups(stdout: &[u8]) -> Vec<u32> {
 
     groups
 }
+/* jobs are shell children; prompt helpers are orphans */
+pub async fn has_shell_jobs(tty: &str, shell: u32) -> Result<bool, String> {
+    if !plain_tty(tty) {
+        return Err(format!("{tty:.32} is not a terminal name"));
+    }
+
+    let mut ps = group_std("ps");
+
+    ps.args(["-t", tty, "-o", "ppid=,pgid="])
+        .stderr(Stdio::null());
+
+    let mut ps = Command::from(ps);
+
+    ps.kill_on_drop(true);
+
+    let output = tokio::time::timeout(PS_DEADLINE, ps.output())
+        .await
+        .map_err(|_| "ps did not answer in time".to_owned())?
+        .map_err(|error| format!("cannot run ps: {error}"))?;
+
+    Ok(shell_job(&output.stdout, shell))
+}
+
+fn shell_job(stdout: &[u8], shell: u32) -> bool {
+    String::from_utf8_lossy(stdout)
+        .lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace().map(str::parse::<u32>);
+
+            Some((words.next()?.ok()?, words.next()?.ok()?))
+        })
+        .any(|(parent, group)| parent == shell && group != shell)
+}
 
 /* Drop has no runtime */
 pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {

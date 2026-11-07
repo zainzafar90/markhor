@@ -158,6 +158,22 @@ async fn a_background_job_at_an_idle_prompt_counts_as_busy_so_close_asks() {
 }
 
 #[tokio::test]
+async fn an_orphaned_prompt_helper_is_not_a_job() {
+    let rig = start();
+
+    /* like gitstatusd: the subshell exits, sleep is orphaned */
+    type_line(&rig.session, "c", 0, "(sleep 30 &)\n").await;
+    type_line(&rig.session, "c", 1, "echo helper-$((4*4))\n").await;
+    output_has(&rig.session, "helper-16\r\n").await;
+
+    let busy = rig.session.info_now().await.busy;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(!busy);
+}
+
+#[tokio::test]
 async fn an_idle_prompt_with_no_jobs_is_not_busy() {
     let rig = start();
 

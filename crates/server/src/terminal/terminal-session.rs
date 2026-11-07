@@ -8,7 +8,7 @@ use tokio::sync::watch;
 use tokio::time::Instant;
 
 use crate::sync::poison_lock::lock;
-use crate::terminal::end::attached_groups;
+use crate::terminal::end::has_shell_jobs;
 use crate::terminal::input_limit::InputLimit;
 use crate::terminal::input_log::InputLog;
 use crate::terminal::pty::{Launch, Pty, open_pty};
@@ -124,8 +124,8 @@ impl Session {
     }
 
     async fn has_other_jobs(&self) -> bool {
-        match attached_groups(&self.pty.tty).await {
-            Ok(groups) => groups.iter().any(|group| *group != self.pty.group),
+        match has_shell_jobs(&self.pty.tty, self.pty.group).await {
+            Ok(jobs) => jobs,
             Err(error) => {
                 tracing::warn!(terminal_id = %self.id, %error, "terminal jobs unreadable");
 
