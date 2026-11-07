@@ -2,8 +2,6 @@ use markhor_contract::adapter::ApprovalAnswer;
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::reply::ErrorCode;
 
-use crate::approval::answer::answer_status;
-
 use crate::op_error::OpError;
 
 pub fn status_text(status: ApprovalStatus) -> &'static str {
@@ -25,8 +23,17 @@ pub fn parse_approval_status(text: &str) -> Result<ApprovalStatus, OpError> {
 pub fn settled_reply(
     stored: ApprovalStatus,
     answer: ApprovalAnswer,
+    asked_session: bool,
 ) -> Result<ApprovalStatus, OpError> {
-    if stored == answer_status(answer) {
+    let replays = match (stored, answer) {
+        (ApprovalStatus::Allowed, ApprovalAnswer::Allow) => !asked_session,
+        (ApprovalStatus::Allowed, ApprovalAnswer::AllowSession) => asked_session,
+        (ApprovalStatus::AllowedSession, ApprovalAnswer::AllowSession) => true,
+        (ApprovalStatus::Denied, ApprovalAnswer::Deny) => true,
+        _ => false,
+    };
+
+    if replays {
         return Ok(stored);
     }
 
@@ -43,29 +50,45 @@ mod tests {
     #[test]
     fn the_same_answer_replays() {
         assert_eq!(
-            settled_reply(ApprovalStatus::Allowed, ApprovalAnswer::Allow).ok(),
+            settled_reply(ApprovalStatus::Allowed, ApprovalAnswer::Allow, false).ok(),
             Some(ApprovalStatus::Allowed)
         );
         assert_eq!(
-            settled_reply(ApprovalStatus::AllowedSession, ApprovalAnswer::AllowSession).ok(),
+            settled_reply(
+                ApprovalStatus::AllowedSession,
+                ApprovalAnswer::AllowSession,
+                true
+            )
+            .ok(),
             Some(ApprovalStatus::AllowedSession)
         );
         assert_eq!(
-            settled_reply(ApprovalStatus::Denied, ApprovalAnswer::Deny).ok(),
+            settled_reply(ApprovalStatus::Denied, ApprovalAnswer::Deny, false).ok(),
             Some(ApprovalStatus::Denied)
         );
     }
 
     #[test]
+    fn a_session_grant_replays_whether_or_not_it_was_confirmed() {
+        for stored in [ApprovalStatus::Allowed, ApprovalStatus::AllowedSession] {
+            assert_eq!(
+                settled_reply(stored, ApprovalAnswer::AllowSession, true).ok(),
+                Some(stored)
+            );
+        }
+    }
+
+    #[test]
     fn a_different_answer_or_an_expired_approval_is_rejected() {
-        for (stored, decision) in [
-            (ApprovalStatus::Allowed, ApprovalAnswer::Deny),
-            (ApprovalStatus::Allowed, ApprovalAnswer::AllowSession),
-            (ApprovalStatus::Denied, ApprovalAnswer::Allow),
-            (ApprovalStatus::Expired, ApprovalAnswer::Allow),
-            (ApprovalStatus::Expired, ApprovalAnswer::Deny),
+        for (stored, decision, asked) in [
+            (ApprovalStatus::Allowed, ApprovalAnswer::Deny, false),
+            (ApprovalStatus::Allowed, ApprovalAnswer::AllowSession, false),
+            (ApprovalStatus::Allowed, ApprovalAnswer::Allow, true),
+            (ApprovalStatus::Denied, ApprovalAnswer::Allow, false),
+            (ApprovalStatus::Expired, ApprovalAnswer::Allow, false),
+            (ApprovalStatus::Expired, ApprovalAnswer::Deny, false),
         ] {
-            let error = settled_reply(stored, decision)
+            let error = settled_reply(stored, decision, asked)
                 .err()
                 .map(|error| error.code());
 

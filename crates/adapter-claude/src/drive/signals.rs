@@ -1,5 +1,7 @@
-use markhor_contract::adapter::{ApprovalDecision, QuestionAnswer};
+use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision, QuestionAnswer};
+use markhor_contract::session_grant::announce_session_grant;
 use markhor_contract::turn_input::SteerInput;
+use tokio::sync::oneshot;
 use tokio::time::Instant;
 
 use super::{Driver, Outcome};
@@ -58,8 +60,20 @@ impl Driver {
             return;
         };
 
+        let remembers = decision.answer == ApprovalAnswer::AllowSession
+            && self.approvals.can_remember(&decision.native_id);
+        let native_id = decision.native_id.clone();
+
         if let Some(line) = self.approvals.decide(decision) {
-            self.stdin.send(line);
+            if remembers {
+                let (done, written) = oneshot::channel();
+
+                self.stdin.send_tracked(line, done);
+                announce_session_grant(written, self.events.clone(), native_id);
+            } else {
+                self.stdin.send(line);
+            }
+
             self.last_output = Instant::now();
         }
     }

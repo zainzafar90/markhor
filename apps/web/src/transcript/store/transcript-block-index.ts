@@ -16,6 +16,7 @@ export type BlockIndex = {
   notifyRewound(): void;
   newestAwaiting(): string | null;
   oldestAwaiting(): string | null;
+  awaitingIds(): readonly string[];
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   activity(runId: string | null): ActivityView;
   upsert(blocks: readonly Block[]): void;

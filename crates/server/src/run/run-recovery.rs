@@ -1,6 +1,7 @@
 use markhor_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::approval::expire::expire_all_pending;
+use crate::approval::session_grant::reconcile_session_grants;
 use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::now;
@@ -63,6 +64,7 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
             }
 
             expire_all_pending(tx, meta)?;
+            reconcile_session_grants(tx)?;
             expire_all_pending_questions(tx, meta)?;
 
             Ok(scopes)

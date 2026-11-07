@@ -63,13 +63,14 @@ export function PlanCard(props: { store: TranscriptStore; block: ToolBlockData }
           {markdown !== null && <RichCopyButton label="Copy" getText={() => markdown} />}
         </header>
         {markdown !== null && <PlanBody slot={block.block_id} markdown={planBody(markdown)} />}
+        {text.kind === "ready" && text.cut && <p className="agent-card-note">Plan was cut</p>}
         {text.kind === "loading" && <p className="agent-card-note">Loading plan…</p>}
         {text.kind === "failed" && (
           <p className="agent-card-note approval-error" role="alert">
             {text.message}
           </p>
         )}
-        {approval !== null && <PlanApprovalActions store={store} approval={approval} plan={plan} />}
+        {approval !== null && <PlanApprovalActions store={store} approval={approval} />}
         {offerImplement && markdown !== null && <PlanImplementNow store={store} plan={plan} />}
       </section>
     </div>

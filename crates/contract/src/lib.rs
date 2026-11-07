@@ -120,6 +120,8 @@ pub mod schedule_task;
 pub mod search;
 #[path = "session-cut.rs"]
 pub mod session_cut;
+#[path = "session-grant.rs"]
+pub mod session_grant;
 #[path = "session-import.rs"]
 pub mod session_import;
 #[path = "session-lines.rs"]

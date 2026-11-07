@@ -1,6 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod approval;
+#[path = "approval-session.rs"]
+mod approval_session;
 mod compact;
 mod controls;
 #[path = "default-reset.rs"]

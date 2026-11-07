@@ -86,6 +86,7 @@ export function createBlockIndex(): BlockIndex {
     notifyRewound: () => rewinds.notify("rewind"),
     newestAwaiting: () => newestAwaiting(awaiting),
     oldestAwaiting: () => oldestAwaiting(awaiting),
+    awaitingIds: () => [...awaiting.keys()],
     newestPrompt: turns.newest,
     activity: activity.read,
     upsert(changed) {

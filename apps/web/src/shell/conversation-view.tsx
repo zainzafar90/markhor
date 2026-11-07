@@ -17,6 +17,7 @@ import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
 import { LazyReplyCommentPopover } from "../markdown/reply-comment/reply-comment-popover-lazy.tsx";
 import { TranscriptView } from "../transcript/view/transcript-view.tsx";
+import { usePlanOffOnAllow } from "../plans/use-plan-off-on-allow.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 import { ConversationComposer } from "./conversation-composer.tsx";
@@ -43,6 +44,8 @@ export function ConversationView(props: {
 }): ReactElement {
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
+
+  usePlanOffOnAllow(store);
   const rename = useConversationRename();
   const find = useChatFind(store);
   const [voiceSlot, setVoiceSlot] = useState<HTMLElement | null>(null);

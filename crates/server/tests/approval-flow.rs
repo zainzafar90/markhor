@@ -20,7 +20,7 @@ async fn answer_and_finish(
     status: ApprovalStatus,
     after: &str,
 ) {
-    let run = asked(answer == ApprovalAnswer::AllowSession).await;
+    let run = asked(false).await;
     let (client, conversation) = (&run.client, run.conversation);
 
     assert_eq!(
@@ -77,17 +77,6 @@ async fn deny_reaches_the_adapter_and_the_run_continues() {
         ApprovalAnswer::Deny,
         ApprovalStatus::Denied,
         "refused",
-    )
-    .await;
-}
-
-#[tokio::test]
-async fn allow_session_on_a_rememberable_request_is_recorded_and_delivered() {
-    answer_and_finish(
-        "allow_session",
-        ApprovalAnswer::AllowSession,
-        ApprovalStatus::AllowedSession,
-        "ran it",
     )
     .await;
 }

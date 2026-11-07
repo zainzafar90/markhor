@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { sendChatMessage } from "../composer/composer-send.ts";
@@ -11,31 +11,19 @@ import type { Block } from "../contract/run/block-contract.ts";
 import { useOldestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { createImplementFlow } from "./plan-implement-flow.ts";
-import { implementStep, turnsPlanOff } from "./plan-implement-model.ts";
+import { implementStep } from "./plan-implement-model.ts";
 
 type ApprovalBlock = Extract<Block, { kind: "approval" }>;
 
+/* plan off after allow lives at chat level */
 export function PlanApprovalActions(props: {
   store: TranscriptStore;
   approval: ApprovalBlock;
-  plan: ChatSetting;
 }): ReactElement | null {
-  const { store, approval, plan } = props;
+  const { store, approval } = props;
   const { local, decide } = useApprovalDecision(store, approval.block_id, approval.approval_id);
   const view = approvalCardView(approval.status, local);
   const owner = useOldestAwaiting(store) === approval.block_id;
-  const { choose } = plan;
-
-  const seen = useRef<ApprovalBlock["status"] | null>(null);
-
-  useEffect(() => {
-    if (turnsPlanOff(seen.current, approval.status)) {
-      choose("off");
-    }
-
-    seen.current = approval.status;
-  }, [approval.status, choose]);
-
   useApprovalKeys(
     owner && view.kind === "pending" && view.sending === null,
     { session: false },

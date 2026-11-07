@@ -7,6 +7,7 @@ const PREVIEW_LINES = 10;
 export type PlanSource =
   | { kind: "preview"; markdown: string }
   | { kind: "blob"; blobId: string }
+  | { kind: "cut"; markdown: string }
   | { kind: "none" };
 
 export function isPlanToolName(name: string): boolean {
@@ -35,7 +36,32 @@ export function readPlan(input: string): { markdown: string } | null {
   return typeof plan === "string" && plan.trim() !== "" ? { markdown: plan } : null;
 }
 
-/* a cut preview needs the stored input */
+const CUT_PLAN = /"plan"\s*:\s*"((?:[^"\\]|\\.)*)/;
+
+function decodeCut(raw: string): string | null {
+  try {
+    const text: unknown = JSON.parse(`"${raw}"`);
+
+    return typeof text === "string" ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+/* text before the cut, half escape dropped */
+export function readCutPlan(input: string): { markdown: string } | null {
+  const raw = CUT_PLAN.exec(input)?.[1];
+
+  if (raw === undefined) {
+    return null;
+  }
+
+  const markdown = decodeCut(raw) ?? decodeCut(raw.replace(/\\u[0-9a-fA-F]{0,3}$/, ""));
+
+  return markdown !== null && markdown.trim() !== "" ? { markdown } : null;
+}
+
+/* cut preview: stored input, else cut text */
 export function planSource(block: {
   input_preview: string;
   input_blob_id: string | null;
@@ -46,9 +72,13 @@ export function planSource(block: {
     return { kind: "preview", markdown: plan.markdown };
   }
 
-  return block.input_blob_id === null
-    ? { kind: "none" }
-    : { kind: "blob", blobId: block.input_blob_id };
+  if (block.input_blob_id !== null) {
+    return { kind: "blob", blobId: block.input_blob_id };
+  }
+
+  const cut = readCutPlan(block.input_preview);
+
+  return cut === null ? { kind: "none" } : { kind: "cut", markdown: cut.markdown };
 }
 
 export function planPreview(markdown: string): { text: string; clipped: boolean } {

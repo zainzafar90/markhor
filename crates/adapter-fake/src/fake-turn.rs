@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use markhor_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+    AdapterEvent, ApprovalAnswer, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
 use tokio::sync::{mpsc, watch};
 
@@ -95,7 +95,11 @@ impl Turn {
                 native_id,
                 allow,
                 deny,
-            } => self.await_decision(&native_id, allow, deny).await,
+                confirms_session,
+            } => {
+                self.await_decision(&native_id, (allow, deny), confirms_session)
+                    .await
+            }
             Step::AwaitAnswer { native_id } => self.await_answer(&native_id).await,
             Step::DropDecisions => {
                 self.decisions = None;
@@ -116,7 +120,12 @@ impl Turn {
     }
 
     /* other ids are recorded, then still waited past */
-    async fn await_decision(&mut self, native_id: &str, allow: Vec<Step>, deny: Vec<Step>) -> Flow {
+    async fn await_decision(
+        &mut self,
+        native_id: &str,
+        (allow, deny): (Vec<Step>, Vec<Step>),
+        confirms_session: bool,
+    ) -> Flow {
         loop {
             let Some(decisions) = self.decisions.as_mut() else {
                 self.exit_without_ended().await;
@@ -137,6 +146,16 @@ impl Turn {
 
                     if decision.native_id != native_id {
                         continue;
+                    }
+
+                    if confirms_session && decision.answer == ApprovalAnswer::AllowSession {
+                        let granted = AdapterEvent::ApprovalSessionGranted {
+                            native_id: native_id.to_owned(),
+                        };
+
+                        if matches!(self.send(granted).await, Flow::Stop) {
+                            return Flow::Stop;
+                        }
                     }
 
                     return Flow::Branch(if decision.answer.allows() {

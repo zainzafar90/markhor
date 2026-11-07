@@ -8,5 +8,7 @@ pub mod expire;
 pub mod request;
 #[path = "approval-row.rs"]
 pub mod row;
+#[path = "approval-session-grant.rs"]
+pub mod session_grant;
 #[path = "approval-status.rs"]
 pub mod status;

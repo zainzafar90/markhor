@@ -43,45 +43,50 @@ async function paused(reason: string, by: string | null) {
   return { api, app, chat, conversation, environment };
 }
 
-async function settled(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 60));
+/* waits for the mock to accept sends */
+async function accepted(api: ReturnType<typeof createMockApi>, count: number): Promise<void> {
+  for (let tries = 0; tries < 500 && api.server.journal.commands.size < count; tries += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+
+  assert.equal(api.server.journal.commands.size, count);
 }
 
 test("a retry that names the failed run resumes the pause that run wrote", async () => {
-  const { app, chat, conversation, environment } = await paused("run failed", ORIGINAL);
+  const { api, app, chat, conversation, environment } = await paused("run failed", ORIGINAL);
   const extras = { ...NO_EXTRAS, retry_of: ORIGINAL };
 
   app.outbox.send(chat, "again", environment, null, extras, retryFailedId(ORIGINAL));
-  await settled();
+  await accepted(api, 1);
 
   assert.equal(conversation.pausedReason, null);
 });
 
 test("a retry on a chat paused on purpose leaves it paused", async () => {
-  const { app, chat, conversation, environment } = await paused("dispatch unknown", null);
+  const { api, app, chat, conversation, environment } = await paused("dispatch unknown", null);
   const extras = { ...NO_EXTRAS, retry_of: ORIGINAL };
 
   app.outbox.send(chat, "again", environment, null, extras, retryFailedId(ORIGINAL));
-  await settled();
+  await accepted(api, 1);
 
   assert.equal(conversation.pausedReason, "dispatch unknown");
 });
 
 test("a retry cannot clear the pause another failure wrote", async () => {
-  const { app, chat, conversation, environment } = await paused("run failed", uuidV7());
+  const { api, app, chat, conversation, environment } = await paused("run failed", uuidV7());
   const extras = { ...NO_EXTRAS, retry_of: ORIGINAL };
 
   app.outbox.send(chat, "again", environment, null, extras, retryFailedId(ORIGINAL));
-  await settled();
+  await accepted(api, 1);
 
   assert.equal(conversation.pausedReason, "run failed");
 });
 
 test("a send that retries nothing never touches a pause", async () => {
-  const { app, chat, conversation, environment } = await paused("run failed", ORIGINAL);
+  const { api, app, chat, conversation, environment } = await paused("run failed", ORIGINAL);
 
   app.outbox.send(chat, "plain", environment);
-  await settled();
+  await accepted(api, 1);
 
   assert.equal(conversation.pausedReason, "run failed");
 });
@@ -91,7 +96,7 @@ test("a replay of an accepted retry resumes the pause its first accept left", as
   const id = retryFailedId(ORIGINAL);
 
   app.outbox.send(chat, "again", environment, null, NO_EXTRAS, id);
-  await settled();
+  await accepted(api, 1);
   assert.equal(conversation.pausedReason, "run failed");
 
   const body = {

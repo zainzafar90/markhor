@@ -43,6 +43,10 @@ pub enum AdapterEvent {
         summary: String,
         can_allow_session: bool,
     },
+    /* native reply remembering the grant was written */
+    ApprovalSessionGranted {
+        native_id: String,
+    },
     QuestionAsked {
         native_id: String,
         questions: Vec<AgentQuestion>,

@@ -7,11 +7,12 @@ use markhor_contract::write::{ApprovalReply, Decision};
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::oneshot;
 
-use crate::approval::answer::{answer_status, effective_answer};
+use crate::approval::answer::{committed_status, effective_answer};
 use crate::approval::expire::expire_undelivered;
 use crate::approval::row::{
     ApprovalScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope,
 };
+use crate::approval::session_grant::grant_state;
 use crate::approval::status::{parse_approval_status, settled_reply, status_text};
 use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
@@ -62,7 +63,7 @@ pub async fn decide_approval(
     let status = match resolution {
         Resolution::Replayed(status) => status,
         Resolution::Resolved(scope, answer) => {
-            let status = answer_status(answer);
+            let status = committed_status(answer);
 
             expire_unless_taken(store, scope, status, (acked, settlement)).await?
         }
@@ -93,14 +94,19 @@ fn resolve(
         return Err(OpError::not_found("approval not found"));
     };
     let answer = effective_answer(decision, can_allow_session);
-    let status = answer_status(answer);
+    let status = committed_status(answer);
     let won = conn
         .query_row(
             &format!(
-                "UPDATE approvals SET status = ?2, resolved_at = ?3
+                "UPDATE approvals SET status = ?2, resolved_at = ?3, session_grant = ?4
                  WHERE approval_id = ?1 AND status = 'pending' RETURNING {SCOPE_COLUMNS}"
             ),
-            params![approval_id.to_string(), status_text(status), at],
+            params![
+                approval_id.to_string(),
+                status_text(status),
+                at,
+                grant_state(answer)
+            ],
             read_scope,
         )
         .optional()?;
@@ -113,18 +119,19 @@ fn resolve(
         return Ok(Resolution::Resolved(scope, answer));
     }
 
-    let stored: Option<String> = conn
+    let stored: Option<(String, String)> = conn
         .query_row(
-            "SELECT status FROM approvals WHERE approval_id = ?1",
+            "SELECT status, session_grant FROM approvals WHERE approval_id = ?1",
             params![approval_id.to_string()],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .optional()?;
-    let Some(stored) = stored else {
+    let Some((stored, grant)) = stored else {
         return Err(OpError::not_found("approval not found"));
     };
 
-    settled_reply(parse_approval_status(&stored)?, answer).map(Resolution::Replayed)
+    settled_reply(parse_approval_status(&stored)?, answer, grant != "none")
+        .map(Resolution::Replayed)
 }
 
 async fn expire_unless_taken(

@@ -3,6 +3,7 @@ use markhor_contract::block::{compaction_block_id, notice_block_id};
 
 use super::Pump;
 use crate::approval::request::record_approval;
+use crate::approval::session_grant::confirm_session_grant;
 use crate::dispatch::outcome::outcome_from_end;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -76,6 +77,12 @@ impl Pump<'_> {
                 self.break_text().await?;
                 self.write(move |tx| {
                     record_approval(tx, &scope, native_id, tool_name, summary, can_allow_session)
+                })
+                .await?;
+            }
+            AdapterEvent::ApprovalSessionGranted { native_id } => {
+                self.write(move |tx| {
+                    confirm_session_grant(tx, scope.meta, scope.run_id, &native_id).map(|_| ())
                 })
                 .await?;
             }

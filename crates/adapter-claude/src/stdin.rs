@@ -25,6 +25,11 @@ impl StdinLink {
         self.push(line, None);
     }
 
+    /* acks true once the line is flushed */
+    pub fn send_tracked(&self, line: String, written: oneshot::Sender<bool>) {
+        self.push(line, Some(written));
+    }
+
     pub fn prompt(&mut self, line: String) {
         let (written, receiver) = oneshot::channel();
 

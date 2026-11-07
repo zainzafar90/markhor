@@ -53,8 +53,10 @@ fn expire_where(
     values.extend(filter_values);
 
     let sql = format!(
-        "UPDATE approvals SET status = 'expired', resolved_at = ?1 WHERE {filter}
-         RETURNING {SCOPE_COLUMNS}"
+        "UPDATE approvals SET status = 'expired', resolved_at = ?1,
+             session_grant = CASE session_grant WHEN 'requested' THEN 'unconfirmed'
+                             ELSE session_grant END
+         WHERE {filter} RETURNING {SCOPE_COLUMNS}"
     );
     let raw = collect(conn, &sql, values)?;
     let mut scopes = Vec::new();

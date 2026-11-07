@@ -1,5 +1,7 @@
 use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
+use markhor_contract::session_grant::announce_session_grant;
 use serde_json::Value;
+use tokio::sync::oneshot;
 use tokio::time::Instant;
 
 use crate::approval::{
@@ -67,7 +69,7 @@ impl Driver {
 
         self.last_output = Instant::now();
 
-        let events = self.answer(&rpc_id, &tool, decision.answer);
+        let events = self.answer(&rpc_id, &tool, &decision);
 
         (!self.emit(events).await).then_some(Outcome::ConsumerGone)
     }
@@ -124,9 +126,19 @@ impl Driver {
         &mut self,
         rpc_id: &Value,
         tool: &ToolItem,
-        answer: ApprovalAnswer,
+        decision: &ApprovalDecision,
     ) -> Vec<AdapterEvent> {
-        self.stdin.send(reply_for(rpc_id, tool, answer));
+        let answer = decision.answer;
+        let line = reply_for(rpc_id, tool, answer);
+
+        if answer == ApprovalAnswer::AllowSession && can_allow_session(tool) {
+            let (done, written) = oneshot::channel();
+
+            self.stdin.send_tracked(line, done);
+            announce_session_grant(written, self.events.clone(), decision.native_id.clone());
+        } else {
+            self.stdin.send(line);
+        }
 
         if answer.allows() {
             return Vec::new();

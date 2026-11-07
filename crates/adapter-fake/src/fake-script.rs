@@ -28,6 +28,8 @@ pub enum Step {
         native_id: String,
         allow: Vec<Step>,
         deny: Vec<Step>,
+        /* false: the native reply fails, nothing is remembered */
+        confirms_session: bool,
     },
     AwaitAnswer {
         native_id: String,
@@ -116,15 +118,37 @@ impl Script {
             native_id: ask[0].to_owned(),
             allow: allow.steps,
             deny: deny.steps,
+            confirms_session: true,
         })
     }
 
     /* like approval, but offers allow-for-session */
     pub fn approval_rememberable(self, ask: [&str; 3], allow: Script, deny: Script) -> Self {
+        self.rememberable(ask, allow, deny, true)
+    }
+
+    /* the native reply fails; no grant */
+    pub fn approval_rememberable_unconfirmed(
+        self,
+        ask: [&str; 3],
+        allow: Script,
+        deny: Script,
+    ) -> Self {
+        self.rememberable(ask, allow, deny, false)
+    }
+
+    fn rememberable(
+        self,
+        ask: [&str; 3],
+        allow: Script,
+        deny: Script,
+        confirms_session: bool,
+    ) -> Self {
         self.approval_asked(ask, true).step(Step::AwaitDecision {
             native_id: ask[0].to_owned(),
             allow: allow.steps,
             deny: deny.steps,
+            confirms_session,
         })
     }
 

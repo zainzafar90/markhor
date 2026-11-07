@@ -29,6 +29,7 @@ use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
 use crate::store::schema_scripts::SCRIPTS_DDL;
+use crate::store::schema_session_grant::add_session_grant;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
@@ -49,6 +50,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     tx.execute_batch(&search_ddl())?;
     tx.execute_batch(APPROVALS_DDL)?;
     allow_approval_session(tx)?;
+    add_session_grant(tx)?;
     tx.execute_batch(RUNS_DDL)?;
     tx.execute_batch(RECOVERY_DDL)?;
     tx.execute_batch(TITLES_DDL)?;

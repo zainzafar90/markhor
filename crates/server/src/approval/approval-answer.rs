@@ -16,10 +16,10 @@ pub fn effective_answer(decision: Decision, can_allow_session: bool) -> Approval
     }
 }
 
-pub fn answer_status(answer: ApprovalAnswer) -> ApprovalStatus {
+/* a grant waits for the native reply */
+pub fn committed_status(answer: ApprovalAnswer) -> ApprovalStatus {
     match answer {
-        ApprovalAnswer::Allow => ApprovalStatus::Allowed,
-        ApprovalAnswer::AllowSession => ApprovalStatus::AllowedSession,
+        ApprovalAnswer::Allow | ApprovalAnswer::AllowSession => ApprovalStatus::Allowed,
         ApprovalAnswer::Deny => ApprovalStatus::Denied,
     }
 }
@@ -52,15 +52,14 @@ mod tests {
     }
 
     #[test]
-    fn each_answer_has_its_own_status() {
+    fn a_session_grant_commits_as_a_plain_allow() {
         assert_eq!(
-            answer_status(ApprovalAnswer::Allow),
+            committed_status(ApprovalAnswer::AllowSession),
             ApprovalStatus::Allowed
         );
         assert_eq!(
-            answer_status(ApprovalAnswer::AllowSession),
-            ApprovalStatus::AllowedSession
+            committed_status(ApprovalAnswer::Deny),
+            ApprovalStatus::Denied
         );
-        assert_eq!(answer_status(ApprovalAnswer::Deny), ApprovalStatus::Denied);
     }
 }

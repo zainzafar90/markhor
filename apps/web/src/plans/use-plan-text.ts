@@ -6,7 +6,7 @@ import { blobQuery } from "../transcript/store/blob-queries.ts";
 import { planSource, readPlan } from "./plan-card-model.ts";
 
 export type PlanText =
-  | { kind: "ready"; markdown: string }
+  | { kind: "ready"; markdown: string; cut: boolean }
   | { kind: "loading" }
   | { kind: "failed"; message: string }
   | { kind: "none" };
@@ -20,7 +20,11 @@ export function usePlanText(block: ToolBlock): PlanText {
   const blob = useQuery({ ...blobQuery(session, blobId), enabled: source.kind === "blob" });
 
   if (source.kind === "preview") {
-    return { kind: "ready", markdown: source.markdown };
+    return { kind: "ready", markdown: source.markdown, cut: false };
+  }
+
+  if (source.kind === "cut") {
+    return { kind: "ready", markdown: source.markdown, cut: true };
   }
 
   if (source.kind === "none") {
@@ -39,5 +43,5 @@ export function usePlanText(block: ToolBlock): PlanText {
 
   return plan === null
     ? { kind: "failed", message: "The plan could not be read" }
-    : { kind: "ready", markdown: plan.markdown };
+    : { kind: "ready", markdown: plan.markdown, cut: false };
 }

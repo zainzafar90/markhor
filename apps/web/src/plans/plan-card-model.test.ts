@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { planBody, planPreview, planSource, planTitle, readPlan } from "./plan-card-model.ts";
+import {
+  planBody,
+  planPreview,
+  planSource,
+  planTitle,
+  readCutPlan,
+  readPlan,
+} from "./plan-card-model.ts";
 
 const lines = (count: number): string =>
   Array.from({ length: count }, (_, index) => `line ${index + 1}`).join("\n");
@@ -46,9 +53,25 @@ test("the source is the preview, else the stored input, else nothing", () => {
     kind: "blob",
     blobId: "b1",
   });
-  assert.deepEqual(planSource({ input_preview: '{"plan":"cut', input_blob_id: null }), {
+  assert.deepEqual(planSource({ input_preview: '{"other":1', input_blob_id: null }), {
     kind: "none",
   });
+});
+
+test("a cut input with no stored copy shows the text it has, marked cut", () => {
+  const cut = '{"plan":"# Do it\\n- one\\n- tw';
+
+  assert.deepEqual(planSource({ input_preview: cut, input_blob_id: null }), {
+    kind: "cut",
+    markdown: "# Do it\n- one\n- tw",
+  });
+});
+
+test("a cut inside an escape drops the half escape", () => {
+  assert.deepEqual(readCutPlan('{"plan":"line\\'), { markdown: "line" });
+  assert.deepEqual(readCutPlan('{"plan":"a\\u00'), { markdown: "a" });
+  assert.equal(readCutPlan('{"plan":"'), null);
+  assert.equal(readCutPlan("{"), null);
 });
 
 test("the title is the first heading", () => {

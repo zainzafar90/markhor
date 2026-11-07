@@ -124,6 +124,13 @@ impl Approvals {
         Some(allow_line(&answer.native_id, updated))
     }
 
+    /* true: the agent offered a grant to remember */
+    pub fn can_remember(&self, native_id: &str) -> bool {
+        self.pending
+            .get(native_id)
+            .is_some_and(|(_, suggestions)| !suggestions.is_empty())
+    }
+
     pub fn decide(&mut self, decision: ApprovalDecision) -> Option<String> {
         let Some((input, suggestions)) = self.pending.remove(&decision.native_id) else {
             tracing::debug!(native_id = %decision.native_id, "ignored decision for unknown approval");

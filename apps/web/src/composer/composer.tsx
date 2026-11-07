@@ -24,6 +24,7 @@ import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { usePendingApprovals } from "../approvals/use-decline-before-send.ts";
 import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
@@ -32,6 +33,7 @@ import { offersQuickReply } from "./composer-quick-replied.ts";
 import { ComposerQuick } from "./composer-quick.tsx";
 import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
+import { composerPlaceholder } from "./composer-placeholder.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
@@ -52,6 +54,7 @@ export function Composer(props: {
 }): ReactElement {
   const { connection } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
+  const pending = usePendingApprovals(props.store);
   const desktop = useDrawerScope() === null;
   const inputId = useId();
   const form = useRef<HTMLFormElement>(null);
@@ -145,11 +148,11 @@ export function Composer(props: {
           inputRef={input}
           draft={draft}
           menu={menu}
-          placeholder={
-            activeRunId
-              ? "Queue a follow-up…"
-              : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
-          }
+          placeholder={composerPlaceholder({
+            declining: pending.length > 0,
+            running: activeRunId !== null,
+            agent: props.harness ? HARNESS_LABEL[props.harness] : "the agent",
+          })}
           onPaste={intake.onPaste}
           onKeyDown={(event) => {
             intake.onKeyDown(event);

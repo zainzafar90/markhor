@@ -5,6 +5,8 @@ mod account_history;
 mod approval;
 #[path = "approval-null.rs"]
 mod approval_null;
+#[path = "approval-session.rs"]
+mod approval_session;
 mod args;
 #[path = "background-work.rs"]
 mod background_work;

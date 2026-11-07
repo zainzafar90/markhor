@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 51;
+pub const SCHEMA_VERSION: i64 = 52;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (

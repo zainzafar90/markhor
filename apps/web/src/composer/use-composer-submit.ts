@@ -17,6 +17,7 @@ import { restoreIntoComposer } from "../steer/steer-restore-composer.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { useDeclineBeforeSend } from "../approvals/use-decline-before-send.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
 import type { ComposerSubmit } from "./composer-submit-state.ts";
@@ -45,6 +46,7 @@ export function useComposerSubmit(input: {
   const { store, draft } = input;
   const conversationId = store.conversationId;
   const activeRunId = useActiveRunId(store);
+  const declining = useDeclineBeforeSend(store);
   const tiles = useStagedTiles(conversationId);
   const setting = useSteerMode();
   const mode = defaultMode(setting, useNewestAwaiting(store) !== null);
@@ -153,7 +155,7 @@ export function useComposerSubmit(input: {
 
       switch (choice.kind) {
         case "queue": {
-          queue();
+          declining.run(choice, queue, setError);
           return;
         }
         case "steer": {
