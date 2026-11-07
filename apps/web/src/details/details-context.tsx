@@ -3,9 +3,10 @@ import { useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { compactChat } from "../context/compact-chat.ts";
 import { ContextBar } from "../context/context-bar.tsx";
-import { formatTokens } from "../context/context-meter-model.ts";
+import type { ContextMeter } from "../context/context-meter-model.ts";
 import { useChatContext } from "../context/use-chat-context.ts";
-import { DetailsSection } from "./details-section.tsx";
+import { barLevel, formatTokens, percentUsed } from "./context-format.ts";
+import { DetailsFold } from "./details-fold.tsx";
 
 type CompactState =
   | { kind: "idle" }
@@ -13,11 +14,36 @@ type CompactState =
   | { kind: "failed"; message: string };
 
 /* ponytail: one bar; agent reports no category split */
+function Reading(props: { meter: ContextMeter }): ReactElement {
+  const { meter } = props;
+
+  if (meter.kind === "unknown") {
+    return <p className="details-faint details-meter">Not reported yet</p>;
+  }
+
+  if (meter.kind === "used") {
+    return <p className="details-meter tabular">{formatTokens(meter.used)} used</p>;
+  }
+
+  const { percent, label } = percentUsed(meter.used, meter.window);
+
+  return (
+    <>
+      <p className="details-meter tabular">
+        <span>{label}</span>
+        <span className="details-meter-total">
+          {formatTokens(meter.used)} / {formatTokens(meter.window)}
+        </span>
+      </p>
+      <ContextBar meter={{ ...meter, percent, level: barLevel(percent) }} />
+    </>
+  );
+}
+
 export function DetailsContext(props: { conversationId: string; listed: boolean }): ReactElement {
   const session = useAppSession();
   const context = useChatContext(props.conversationId, props.listed);
   const [compact, setCompact] = useState<CompactState>({ kind: "idle" });
-  const { meter } = context;
   const nothingYet = context.runs === null || context.runs === 0;
 
   function compactNow(): void {
@@ -27,45 +53,30 @@ export function DetailsContext(props: { conversationId: string; listed: boolean 
   }
 
   return (
-    <DetailsSection
-      title="Context"
-      aside={
-        <span className="details-percent tabular">
-          {meter.kind === "filled" ? `${meter.percent}%` : "—"}
-        </span>
-      }
-    >
-      <ContextBar meter={meter} />
-      {meter.kind === "filled" && (
-        <p className="details-faint tabular">
-          {formatTokens(meter.used)} of {formatTokens(meter.window)}
-        </p>
-      )}
-      {meter.kind === "used" && (
-        <p className="details-faint tabular">{formatTokens(meter.used)} used</p>
-      )}
-      {context.failed && <p className="details-faint">Couldn't load context use</p>}
-      <div className="details-actions">
-        <button
-          type="button"
-          className="button small"
-          disabled={nothingYet}
-          title={nothingYet ? "Nothing to compact yet" : "Runs after the current turn"}
-          onClick={compactNow}
-        >
-          Compact now
-        </button>
-        {compact.kind === "queued" && compact.runsBefore === context.runs && (
+    <DetailsFold title="Context" storageKey="markhor.details.context-open" startOpen>
+      <div>
+        <Reading meter={context.meter} />
+        {context.failed && <p className="details-faint">Couldn't load context use</p>}
+        <div className="details-context-foot">
           <span className="details-faint" role="status">
-            Queued
+            {compact.kind === "queued" && compact.runsBefore === context.runs ? "Queued" : ""}
           </span>
-        )}
+          <button
+            type="button"
+            className="details-text-button"
+            disabled={nothingYet}
+            title={nothingYet ? "Nothing to compact yet" : "Runs after the current turn"}
+            onClick={compactNow}
+          >
+            Compact
+          </button>
+        </div>
         {compact.kind === "failed" && (
-          <span className="message-error" role="alert">
+          <p className="message-error" role="alert">
             {compact.message}
-          </span>
+          </p>
         )}
       </div>
-    </DetailsSection>
+    </DetailsFold>
   );
 }

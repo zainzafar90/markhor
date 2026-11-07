@@ -5,6 +5,7 @@ import { useConversations } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { StatusRing } from "../status/status-ring.tsx";
 import { agentChildren, childStatus } from "./details-model.ts";
+import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
 
 /* chats this chat's agent started */
@@ -25,17 +26,16 @@ export function DetailsAgents(props: {
       <ul className="details-list">
         {children.map((chat) => (
           <li key={chat.conversation_id}>
-            <button
-              type="button"
-              className="details-row"
-              onClick={() => props.onOpen(chat.conversation_id)}
-            >
-              <StatusRing status={childStatus(chat)} />
-              <span className="details-row-text details-name">{chat.title}</span>
-              <time className="details-time tabular">
-                {relativeTime(chat.last_activity_at, now)}
-              </time>
-            </button>
+            <DetailsRow
+              icon={<StatusRing status={childStatus(chat)} />}
+              label={chat.title}
+              onPress={() => props.onOpen(chat.conversation_id)}
+              action={
+                <time className="details-time tabular">
+                  {relativeTime(chat.last_activity_at, now)}
+                </time>
+              }
+            />
           </li>
         ))}
       </ul>

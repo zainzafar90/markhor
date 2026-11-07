@@ -43,9 +43,8 @@
   :is(
     .copy-button,
     .diff-comment-add,
-    .details-link,
-    .details-quiet,
-    .details-accent,
+    .details-text-button,
+    .details-pill,
     .details-fold-head,
     .fresh-button,
     .todo-fold,
@@ -57,9 +56,8 @@
   :is(
     .copy-button,
     .diff-comment-add,
-    .details-link,
-    .details-quiet,
-    .details-accent,
+    .details-text-button,
+    .details-pill,
     .details-fold-head,
     .fresh-button,
     .todo-fold,

@@ -2,28 +2,34 @@ import { useState, type ReactElement, type ReactNode } from "react";
 
 import "./details.css";
 
-const STORAGE_KEY = "markhor.details.session-open";
-
 /* storage can throw in private windows */
-function readOpen(): boolean {
+function readOpen(key: string, startOpen: boolean): boolean {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "open";
+    const stored = window.localStorage.getItem(key);
+
+    return stored === null ? startOpen : stored === "open";
   } catch {
-    return false;
+    return startOpen;
   }
 }
 
-function writeOpen(open: boolean): void {
+function writeOpen(key: string, open: boolean): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, open ? "open" : "closed");
+    window.localStorage.setItem(key, open ? "open" : "closed");
   } catch (error) {
     console.warn("markhor: details fold state not saved", error);
   }
 }
 
-/* a section that starts folded and remembers */
-export function DetailsFold(props: { title: string; children: ReactNode }): ReactElement {
-  const [open, setOpen] = useState(readOpen);
+/* a section that folds and remembers per device */
+export function DetailsFold(props: {
+  title: string;
+  storageKey: string;
+  startOpen: boolean;
+  children: ReactNode;
+}): ReactElement {
+  const { storageKey, startOpen } = props;
+  const [open, setOpen] = useState(() => readOpen(storageKey, startOpen));
 
   return (
     <section className="details-section details-fold" data-open={open}>
@@ -32,7 +38,7 @@ export function DetailsFold(props: { title: string; children: ReactNode }): Reac
         className="details-label details-fold-head"
         aria-expanded={open}
         onClick={() => {
-          writeOpen(!open);
+          writeOpen(storageKey, !open);
           setOpen(!open);
         }}
       >

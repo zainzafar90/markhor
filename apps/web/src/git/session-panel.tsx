@@ -37,7 +37,6 @@ export function SessionPanel(props: {
   const bar = useGitStatus(conversationId, projectId !== null && diff.data?.kind === "ok");
   const loaded = diff.data?.kind === "ok" ? diff.data.diff : null;
   const branch = loaded?.branch ?? worktree?.branch ?? null;
-  const base = loaded?.base_branch ?? worktree?.base_branch ?? null;
 
   return (
     <DetailsPanel
@@ -46,9 +45,7 @@ export function SessionPanel(props: {
       status={status}
       worktree={worktree}
       branch={branch}
-      base={base}
       diff={projectId === null ? undefined : diff.data}
-      diffLoading={diff.isPending && projectId !== null}
       bar={bar}
     />
   );

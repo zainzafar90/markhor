@@ -1,23 +1,8 @@
-import type { DiffFile } from "../contract/git/git-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import type { TodoStatus } from "../contract/run/todo-contract.ts";
 import { isUnread } from "../conversations/chat-marks.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import { chatStatus } from "../status/chat-status.ts";
-
-export const CHANGES_SHOWN = 2;
-
-function changeSize(file: DiffFile): number {
-  return (file.additions ?? 0) + (file.deletions ?? 0);
-}
-
-export function topChanges(files: readonly DiffFile[]): { shown: DiffFile[]; more: number } {
-  const shown = files
-    .toSorted((left, right) => changeSize(right) - changeSize(left))
-    .slice(0, CHANGES_SHOWN);
-
-  return { shown, more: files.length - shown.length };
-}
 
 /* chats this chat's agent started, newest first */
 export function agentChildren(
@@ -46,12 +31,4 @@ const TODO_STATUS: Record<TodoStatus, ChatStatus> = {
 
 export function todoRingStatus(status: TodoStatus): ChatStatus {
   return TODO_STATUS[status];
-}
-
-export function splitPath(path: string): { dir: string; name: string } {
-  const cut = path.lastIndexOf("/");
-
-  return cut === -1
-    ? { dir: "", name: path }
-    : { dir: path.slice(0, cut + 1), name: path.slice(cut + 1) };
 }

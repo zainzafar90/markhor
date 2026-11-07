@@ -1,66 +1,174 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
+import { DiffIcon } from "../art/details-icons.tsx";
+import type { DiffReply } from "../contract/git/git-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
+import { diffTotals } from "../git/diff-summary.ts";
+import { shipActions } from "../git/ship-actions.ts";
 import type { DiffLoad } from "../git/use-diff.ts";
-import { splitPath, topChanges } from "./details-model.ts";
+import { useShip } from "../git/use-ship.ts";
+import type { GitBar } from "../git/use-git-status.ts";
+import type { PrSummary } from "../contract/git/git-status-contract.ts";
+import { prDetail } from "./pr-detail.ts";
+import { setPrTarget } from "../pull-requests/pane/pr-target-store.ts";
+import { ChangesMoreMenu, type Tray } from "./changes-more-menu.tsx";
+import { ChangesTray } from "./changes-tray.tsx";
+import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
+import { nextShipStep, stepActionId, type ShipStep } from "./next-ship-step.ts";
 
-function Note(props: { text: string }): ReactElement {
+export type ChangesProps = {
+  conversationId: string;
+  title: string;
+  envLabel: string;
+  online: boolean;
+  canSwitch: boolean;
+  bar: GitBar;
+  load: DiffLoad | undefined;
+  onOpenDiff(): void;
+  onOpenPr(): void;
+};
+
+function stepLabel(step: ShipStep): string {
+  switch (step.kind) {
+    case "commit": {
+      return "Commit";
+    }
+    case "push": {
+      return "Push";
+    }
+    case "create_pr": {
+      return "Create PR";
+    }
+    case "open_pr": {
+      return `PR #${step.number}`;
+    }
+  }
+}
+
+function Counts(props: { diff: DiffReply }): ReactElement {
+  const totals = diffTotals(props.diff.files);
+
+  return (
+    <span className="diff-counts tabular">
+      <span className="diff-add">+{totals.additions}</span>
+      <span className="diff-del">−{totals.deletions}</span>
+    </span>
+  );
+}
+
+function ChangesDetail(props: { files: number; pr: PrSummary | null }): ReactElement | null {
+  const extra = props.pr === null ? null : prDetail(props.pr);
+  const count = props.files === 1 ? "1 file" : `${props.files} files`;
+
+  return (
+    <>
+      {props.files > 0 && `· ${count}`}
+      {extra && (
+        <>
+          {props.files > 0 ? " · " : "· "}
+          <span className="details-tone-dot" data-tone={extra.tone} aria-hidden="true" />
+          {extra.text}
+        </>
+      )}
+    </>
+  );
+}
+
+function ChangesBody(props: ChangesProps & { diff: DiffReply }): ReactElement {
+  const { diff, bar } = props;
+  const ship = useShip({ conversationId: props.conversationId, envLabel: props.envLabel, bar });
+  const [tray, setTray] = useState<Tray>("none");
+  const step = nextShipStep(bar);
+  const files = diff.files.length;
+  const context = { envLabel: props.envLabel, online: props.online };
+  const stepId = step === null ? null : stepActionId(step);
+  const reason =
+    ship.status === null || stepId === null
+      ? null
+      : (shipActions(ship.status, context).find((each) => each.id === stepId)?.reason ?? null);
+
+  function pressStep(): void {
+    const pr = ship.status?.pr;
+
+    if (stepId !== null) {
+      ship.press(stepId);
+    } else if (pr) {
+      setPrTarget(props.conversationId, { number: pr.number, head: pr.head });
+      props.onOpenPr();
+    }
+  }
+
   return (
     <DetailsSection title="Changes">
-      <p className="details-faint" role="status">
-        {props.text}
-      </p>
+      <DetailsRow
+        icon={<DiffIcon size={16} />}
+        label={
+          files === 0 ? <span className="details-faint">No changes</span> : <Counts diff={diff} />
+        }
+        detail={<ChangesDetail files={files} pr={ship.status?.pr ?? null} />}
+        onPress={files === 0 ? undefined : props.onOpenDiff}
+        action={
+          <>
+            {step && (
+              <button
+                type="button"
+                className="details-pill"
+                disabled={ship.busy || reason !== null}
+                title={reason ?? undefined}
+                onClick={pressStep}
+              >
+                {stepLabel(step)}
+              </button>
+            )}
+            {ship.status !== null && (
+              <ChangesMoreMenu
+                status={ship.status}
+                step={step}
+                busy={ship.busy}
+                canSwitch={props.canSwitch}
+                {...context}
+                press={ship.press}
+                openTray={setTray}
+              />
+            )}
+          </>
+        }
+      />
+      {bar.status === null && (
+        <p className="details-faint details-note" role="status">
+          {bar.error ?? "Reading git…"}
+        </p>
+      )}
+      <ChangesTray
+        conversationId={props.conversationId}
+        ship={ship}
+        tray={tray}
+        title={props.title}
+        {...context}
+        setTray={setTray}
+      />
     </DetailsSection>
   );
 }
 
-export function DetailsChanges(props: {
-  load: DiffLoad | undefined;
-  loading: boolean;
-  envLabel: string;
-  onOpenDiff(): void;
-}): ReactElement {
+/* no git or still reading: nothing to claim */
+export function DetailsChanges(props: ChangesProps): ReactElement | null {
   const { load } = props;
 
   if (load === undefined) {
-    return <Note text={props.loading ? "Reading git…" : "No git folder for this chat."} />;
+    return null;
   }
 
   if (load.kind === "failed") {
-    return <Note text={workspaceErrorCopy(load.result, { envLabel: props.envLabel })} />;
+    return (
+      <DetailsSection title="Changes">
+        <p className="details-faint details-note" role="status">
+          {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
+        </p>
+      </DetailsSection>
+    );
   }
 
-  const { diff } = load;
-  const { shown, more } = topChanges(diff.files);
-
-  if (shown.length === 0) {
-    return <Note text={`No changes against ${diff.base_branch} yet.`} />;
-  }
-
-  return (
-    <DetailsSection title="Changes">
-      <ul className="details-list">
-        {shown.map((file) => {
-          const { dir, name } = splitPath(file.path);
-
-          return (
-            <li key={file.path} className="details-row">
-              <span className="details-row-text details-file" title={file.path}>
-                <span className="details-faint">{dir}</span>
-                {name}
-              </span>
-              <span className="diff-counts tabular">
-                <span className="diff-add">+{file.additions ?? 0}</span>
-                <span className="diff-del">−{file.deletions ?? 0}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <button type="button" className="details-link" onClick={props.onOpenDiff}>
-        {more > 0 ? `+${more} more · View diff` : "View diff"}
-      </button>
-    </DetailsSection>
-  );
+  return <ChangesBody {...props} diff={load.diff} />;
 }

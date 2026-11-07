@@ -9,13 +9,14 @@ export function BranchMenu(props: {
   conversationId: string;
   current: string | null;
   disabled: boolean;
+  startOpen?: boolean;
   onSwitch(name: string): void;
   onCreate(name: string): void;
 }): ReactElement {
   const session = useAppSession();
   const searchId = useId();
   const newId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(props.startOpen ?? false);
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
   const list = useQuery({ ...gitBranchesQuery(session, props.conversationId, q), enabled: open });

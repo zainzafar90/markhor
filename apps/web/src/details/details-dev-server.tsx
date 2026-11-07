@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { previewServersQuery } from "../preview/preview-queries.ts";
 import type { PanelTab } from "../shell/panel-memory.ts";
+import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
 
 /* ponytail: no latest-preview thumbnail until previews are stored */
@@ -20,30 +21,29 @@ export function DetailsDevServer(props: {
   }
 
   return (
-    <DetailsSection
-      title="Dev server"
-      aside={
-        <>
-          <span className="details-dot" aria-hidden="true" />
-          <span className="details-mono">:{server.port}</span>
-          <button
-            type="button"
-            className="details-quiet"
-            onClick={() => props.onOpenTab("terminal")}
-          >
-            Logs
-          </button>
-          <button
-            type="button"
-            className="details-accent"
-            onClick={() => props.onOpenTab("preview")}
-          >
-            Open
-          </button>
-        </>
-      }
-    >
-      {null}
+    <DetailsSection title="Dev server">
+      <DetailsRow
+        icon={<span className="details-dot" aria-hidden="true" />}
+        label={<span className="details-mono">:{server.port}</span>}
+        action={
+          <>
+            <button
+              type="button"
+              className="details-text-button"
+              onClick={() => props.onOpenTab("terminal")}
+            >
+              Logs
+            </button>
+            <button
+              type="button"
+              className="details-text-button"
+              onClick={() => props.onOpenTab("preview")}
+            >
+              Open
+            </button>
+          </>
+        }
+      />
     </DetailsSection>
   );
 }

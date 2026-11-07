@@ -28,14 +28,3 @@
   font-size: var(--text-sm);
   line-height: var(--leading-tight);
 }
-
-.pr-link {
-  color: var(--accent-tint);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.pr-link:hover {
-  text-decoration: underline;
-}

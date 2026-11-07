@@ -5,7 +5,6 @@ import { selectConversation } from "../conversations/use-selected-conversation.t
 import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
 import { SessionDetails } from "../git/session-details.tsx";
-import { ShipBar } from "../git/ship-bar.tsx";
 import type { DiffLoad } from "../git/use-diff.ts";
 import type { GitBar } from "../git/use-git-status.ts";
 import { ScriptsCard } from "../scripts/scripts-card.tsx";
@@ -16,10 +15,10 @@ import { DetailsAgents } from "./details-agents.tsx";
 import { DetailsChanges } from "./details-changes.tsx";
 import { DetailsContext } from "./details-context.tsx";
 import { DetailsDevServer } from "./details-dev-server.tsx";
+import { DetailsEnvironment } from "./details-environment.tsx";
 import { DetailsFold } from "./details-fold.tsx";
-import { DetailsSection } from "./details-section.tsx";
 import { DetailsTodos } from "./details-todos.tsx";
-import { DetailsWorktree } from "./details-worktree.tsx";
+import { WorktreeRows } from "./details-worktree-rows.tsx";
 
 export type DetailsPanelProps = {
   conversationId: string;
@@ -28,9 +27,7 @@ export type DetailsPanelProps = {
   status: EnvStatus;
   worktree: WorktreeStatus | null;
   branch: string | null;
-  base: string | null;
   diff: DiffLoad | undefined;
-  diffLoading: boolean;
   bar: GitBar;
   onOpenDiff(): void;
   onOpenPr(): void;
@@ -39,30 +36,11 @@ export type DetailsPanelProps = {
   onClose(): void;
 };
 
-/* commit and push stay in reach on phones */
-function ShipSection(props: DetailsPanelProps): ReactElement {
-  const { workspace } = props;
-
-  return (
-    <DetailsSection title="Commit and push">
-      <ShipBar
-        conversationId={props.conversationId}
-        title={workspace.summary?.title ?? "Changes"}
-        envLabel={workspace.envLabel}
-        online={props.status === "online"}
-        bar={props.bar}
-        canSwitch={props.worktree?.kind !== "folder"}
-        onOpenPr={props.onOpenPr}
-      />
-    </DetailsSection>
-  );
-}
-
 function MoreSection(props: DetailsPanelProps): ReactElement {
-  const { workspace, projectId, conversationId } = props;
+  const { workspace, projectId, conversationId, worktree } = props;
 
   return (
-    <DetailsFold title="Session">
+    <DetailsFold title="Session" storageKey="markhor.details.session-open" startOpen={false}>
       {projectId && (
         <ScriptsCard
           conversationId={conversationId}
@@ -70,14 +48,10 @@ function MoreSection(props: DetailsPanelProps): ReactElement {
           onOpenPreview={props.onOpenPreview}
         />
       )}
-      <SessionDetails
-        conversationId={conversationId}
-        workspace={workspace}
-        status={props.status}
-        worktree={props.worktree}
-        branch={props.branch}
-        base={props.base}
-      />
+      {worktree?.kind === "folder" && (
+        <WorktreeRows worktree={worktree} status={props.bar.status} />
+      )}
+      <SessionDetails conversationId={conversationId} workspace={workspace} worktree={worktree} />
     </DetailsFold>
   );
 }
@@ -99,27 +73,34 @@ export function DetailsPanel(props: DetailsPanelProps): ReactElement {
         </button>
       </header>
       <div className="session-panel-body">
+        <DetailsEnvironment
+          conversationId={conversationId}
+          workspace={workspace}
+          status={props.status}
+          worktree={props.worktree}
+          branch={props.branch}
+          bar={props.bar}
+          inProject={projectId !== null}
+        />
         <DetailsContext
           key={conversationId}
           conversationId={conversationId}
           listed={workspace.summary !== null}
         />
-        <DetailsAgents conversationId={conversationId} onOpen={selectConversation} />
-        <DetailsTodos conversationId={conversationId} />
         <DetailsChanges
-          load={props.diff}
-          loading={props.diffLoading}
-          envLabel={workspace.envLabel}
-          onOpenDiff={props.onOpenDiff}
-        />
-        <ShipSection {...props} />
-        <DetailsDevServer conversationId={conversationId} onOpenTab={props.onOpenTab} />
-        <DetailsWorktree
           conversationId={conversationId}
-          worktree={props.worktree}
-          status={props.bar.status}
-          inProject={projectId !== null}
+          title={workspace.summary?.title ?? "Changes"}
+          envLabel={workspace.envLabel}
+          online={props.status === "online"}
+          canSwitch={props.worktree?.kind !== "folder"}
+          bar={props.bar}
+          load={props.diff}
+          onOpenDiff={props.onOpenDiff}
+          onOpenPr={props.onOpenPr}
         />
+        <DetailsTodos conversationId={conversationId} />
+        <DetailsAgents conversationId={conversationId} onOpen={selectConversation} />
+        <DetailsDevServer conversationId={conversationId} onOpenTab={props.onOpenTab} />
         <MoreSection {...props} />
       </div>
     </aside>

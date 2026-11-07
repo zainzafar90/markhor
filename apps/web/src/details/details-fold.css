@@ -3,6 +3,7 @@
   padding: 0;
   border: 0;
   background: transparent;
+  text-align: left;
   cursor: pointer;
   transition: color var(--motion-quick) var(--ease-standard);
 }
@@ -14,15 +15,15 @@
 .details-chevron {
   width: 6px;
   height: 6px;
-  margin-left: auto;
+  margin-left: 2px;
   border-right: 1.5px solid var(--text-faint);
   border-bottom: 1.5px solid var(--text-faint);
-  transform: rotate(-45deg);
+  transform: translateY(-1px) rotate(-45deg);
   transition: transform 180ms ease-out;
 }
 
 .details-fold[data-open="true"] .details-chevron {
-  transform: rotate(45deg);
+  transform: translateY(-2px) rotate(45deg);
 }
 
 .details-fold-body {
