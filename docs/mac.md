@@ -129,10 +129,11 @@ on a Mac with `brew install zig cargo-zigbuild`, from a clean checkout:
 scripts/release/release.sh --publish
 ```
 
-It builds a universal macOS server (ad-hoc signed) and static Linux servers for x86_64 and arm64, packs each with the
-web UI and its installer, and names the release after `git describe` (tag a commit `vX.Y.Z` first for a clean name).
-Without `--publish` it only builds, into `target/release-packages`. Downloads made with `curl` carry no quarantine
-flag, so Gatekeeper does not block the unsigned binary; a Developer ID is only needed for a DMG or the desktop app.
+It builds a universal macOS server and menu bar app (both ad-hoc signed) and static Linux servers for x86_64 and
+arm64, packs each with the web UI and its installer, and names the release after `git describe` (tag a commit
+`vX.Y.Z` first for a clean name). Without `--publish` it only builds, into `target/release-packages`. Downloads made
+with `curl` carry no quarantine flag, so Gatekeeper does not block the unsigned binary or app; a Developer ID is
+only needed for a DMG or the App Store.
 
 ## Desktop app
 
@@ -143,8 +144,9 @@ copy of the transcript; it opens a window on a Markhor server.
 cd apps/desktop && pnpm install && pnpm build   # src-tauri/target/release/bundle/macos/Markhor.app
 ```
 
-It is unsigned: macOS asks before the first open (right-click, Open). Signing and notarising need Zain's Apple
-Developer ID.
+The release installer (`curl -fsSL https://markhor.cc/install | sh`) puts it in `/Applications` (or `~/Applications`). It is ad-hoc signed
+only: installed that way it opens without a prompt, but a copy downloaded in a browser makes macOS ask first.
+Notarising needs Zain's Apple Developer ID.
 
 - **Which server:** the last one used, then the launchd agent's `--bind` (read from `local.markhor.plist`), then the
   saved list. The first that answers as Markhor wins. If none does, a local page lists what was tried, retries with
