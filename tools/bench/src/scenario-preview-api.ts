@@ -31,13 +31,6 @@ export function chatPath(chat: string, tail: string): string {
   return `/v1/conversations/${chat}/preview/${tail}`;
 }
 
-export async function listedPorts(server: MarkhorServer, chat: string): Promise<number[]> {
-  const reply = await call(server, "GET", chatPath(chat, "servers"));
-  const servers = field(reply, "servers");
-
-  return Array.isArray(servers) ? servers.map((each) => numberAt(each, "port")) : [];
-}
-
 export async function openSlot(
   server: MarkhorServer,
   chat: string,

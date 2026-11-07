@@ -110,7 +110,3 @@ export function addUsage(left: TokenUsage, right: TokenUsage): TokenUsage {
     output: addCount(left.output, right.output),
   };
 }
-
-export function isFullyKnown(usage: TokenUsage): boolean {
-  return Object.values(usage).every((count) => count !== null);
-}

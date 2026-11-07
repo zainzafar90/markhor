@@ -1,7 +1,5 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const MAX_INPUT_BYTES = 64 * 1024;
-export const KEPT_OUTPUT_BYTES = 1024 * 1024;
 export const MAX_PER_CHAT = 4;
 export const MAX_COLS = 500;
 export const MAX_ROWS = 200;
