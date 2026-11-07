@@ -1,4 +1,5 @@
 use markhor_contract::event::Event;
+use markhor_contract::tool_facts::tool_facts;
 use rusqlite::Connection;
 
 use crate::handoff::start::{on_run_settled, run_delivered};
@@ -20,14 +21,23 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
         Event::RunReasoning { block_id, text } => {
             text_block(conn, row, block_id, "reasoning", &text)
         }
-        Event::RunToolCall(call) => tool_call_block(
-            conn,
-            row,
-            call.tool_id,
-            call.name,
-            call.input_preview,
-            call.input_blob_id,
-        ),
+        Event::RunToolCall(call) => {
+            /* journals from before facts have none */
+            let facts = match call.facts.is_default() {
+                true => tool_facts(&call.name, &call.input_preview),
+                false => call.facts,
+            };
+
+            tool_call_block(
+                conn,
+                row,
+                call.tool_id,
+                call.name,
+                call.input_preview,
+                call.input_blob_id,
+                facts,
+            )
+        }
         Event::RunToolResult(result) => tool_result_block(
             conn,
             row,

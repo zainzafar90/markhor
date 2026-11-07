@@ -18,6 +18,7 @@ fn tool(id: &str, name: &str, input: &str) -> Block {
             is_error: None,
             output_preview: None,
             blob_id: None,
+            facts: Default::default(),
         },
     }
 }

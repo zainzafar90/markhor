@@ -2,8 +2,10 @@ use markhor_contract::block::tool_block_id;
 use markhor_contract::event::Event;
 use markhor_contract::event_tool::{ToolCallFacts, ToolResultFacts};
 use markhor_contract::ids::{BlobId, BlockId};
+use markhor_contract::tool_facts::tool_facts;
 use rusqlite::{Connection, params};
 
+use crate::history::block_facts::facts_column;
 use crate::history::block_write::{
     BlockRow, ToolOutput, block_exists, insert_block, set_tool_output,
 };
@@ -37,6 +39,7 @@ pub fn record_tool_call(
     input: String,
 ) -> Result<(), OpError> {
     let at = now(conn)?;
+    let facts = tool_facts(&name, &input);
     let (input_preview, overflow) = preview(&input);
     let input_preview = input_preview.to_owned();
     let block_id = tool_block_id(scope.run_id, &tool_id);
@@ -55,6 +58,7 @@ pub fn record_tool_call(
             name: Some(name.clone()),
             input_preview: Some(input_preview.clone()),
             input_blob_id: input_blob_id.clone(),
+            tool_facts: facts_column(&facts)?,
             ..BlockRow::default()
         };
 
@@ -68,6 +72,7 @@ pub fn record_tool_call(
         name,
         input_preview,
         input_blob_id,
+        facts,
     });
 
     scope.journal(conn, &at, event)

@@ -3,8 +3,10 @@ use markhor_contract::block::{approval_block_id, run_status_block_id, tool_block
 use markhor_contract::event::{EventEnvelope, RunEndStatus};
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId, Seq};
 use markhor_contract::run_end::{EndReason, NoticeKind};
+use markhor_contract::tool_facts::ToolFacts;
 use rusqlite::{Connection, params};
 
+use crate::history::block_facts::facts_column;
 use crate::history::block_write::{
     BlockRow, ToolOutput, append_block_text, block_exists, insert_block, set_tool_output,
 };
@@ -81,6 +83,7 @@ pub fn tool_call_block(
     name: String,
     input_preview: String,
     input_blob_id: Option<BlobId>,
+    facts: ToolFacts,
 ) -> Result<(), OpError> {
     let block_id = tool_block_id(row.run()?, &tool_id);
 
@@ -93,6 +96,7 @@ pub fn tool_call_block(
         name: Some(name),
         input_preview: Some(input_preview),
         input_blob_id,
+        tool_facts: facts_column(&facts)?,
         ..row.block(block_id, "tool")
     };
 

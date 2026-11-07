@@ -2,6 +2,7 @@ use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::event::RunEndStatus;
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId};
 use markhor_contract::run_end::EndReason;
+use markhor_contract::tool_facts::ToolFacts;
 use rusqlite::Row;
 
 use crate::approval::status::parse_approval_status;
@@ -46,6 +47,7 @@ pub struct RawBlock {
     bookmarked: bool,
     rewound: Option<String>,
     can_allow_session: Option<bool>,
+    tool_facts: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -84,6 +86,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         bookmarked: row.get(31)?,
         rewound: row.get(32)?,
         can_allow_session: row.get(33)?,
+        tool_facts: row.get(34)?,
     })
 }
 
@@ -111,6 +114,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             is_error: raw.is_error,
             output_preview: raw.output_preview,
             blob_id: raw.blob_id.map(BlobId),
+            facts: stored_facts(raw.tool_facts.as_deref())?,
         },
         "run_status" => BlockKind::RunStatus {
             status: parse_stored::<RunEndStatus>(&required(raw.run_status, &raw.block_id)?)?,
@@ -176,6 +180,14 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
         rewound: raw.rewound.as_deref().map(parse_uuid).transpose()?,
         kind,
     })
+}
+
+/* old rows read as default facts */
+fn stored_facts(text: Option<&str>) -> Result<ToolFacts, OpError> {
+    match text {
+        Some(text) => Ok(serde_json::from_str(text)?),
+        None => Ok(ToolFacts::default()),
+    }
 }
 
 pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {

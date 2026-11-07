@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ids::BlobId;
+use crate::tool_facts::ToolFacts;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ToolCallFacts {
@@ -8,6 +9,8 @@ pub struct ToolCallFacts {
     pub name: String,
     pub input_preview: String,
     pub input_blob_id: Option<BlobId>,
+    #[serde(default, skip_serializing_if = "ToolFacts::is_default")]
+    pub facts: ToolFacts,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

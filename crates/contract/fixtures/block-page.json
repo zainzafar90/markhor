@@ -25,7 +25,8 @@
       "input_blob_id": null,
       "is_error": false,
       "output_preview": "# Markhor",
-      "blob_id": null
+      "blob_id": null,
+      "facts": { "kind": "read", "target": "README.md", "added": null, "removed": null }
     },
     {
       "block_id": "txt:01920000-0000-7000-8000-00000000b001:0",

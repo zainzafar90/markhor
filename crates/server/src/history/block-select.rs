@@ -14,7 +14,7 @@ macro_rules! block_columns {
     b.end_reason, b.attachments, r.accepted_at,
     (b.kind = 'user_text' AND EXISTS (SELECT 1 FROM message_bookmarks m
         WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)),
-    b.rewind_id, a.can_allow_session"
+    b.rewind_id, a.can_allow_session, b.tool_facts"
     };
 }
 

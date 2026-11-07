@@ -61,6 +61,7 @@ pub fn tool(ordinal: u64) -> Block {
             is_error: Some(true),
             output_preview: Some("FAIL\nExit code 1".to_owned()),
             blob_id: None,
+            facts: Default::default(),
         },
     )
 }

@@ -14,6 +14,7 @@ import { readHandoffFacts, type HandoffFacts } from "../transfer/handoff-event-c
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "../conversation/reconcile-contract.ts";
 import { readRunEnded, type RunEnded } from "./run-end-contract.ts";
+import { readToolFacts, type ToolFacts } from "./tool-facts-contract.ts";
 
 export type BlockBody =
   | {
@@ -39,6 +40,8 @@ export type BlockBody =
       is_error: boolean | null;
       output_preview: string | null;
       blob_id: string | null;
+      /* absent for old rows; read as the default */
+      facts?: ToolFacts;
     }
   | ({ kind: "run_status" } & RunEnded)
   | { kind: "notice"; text: string }
@@ -85,8 +88,11 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
       return { kind, text: block.str("text") };
     }
     case "tool": {
+      const facts = readToolFacts(block);
+
       return {
         kind,
+        ...(facts !== undefined && { facts }),
         tool_id: block.str("tool_id"),
         name: block.str("name"),
         input_preview: block.str("input_preview"),

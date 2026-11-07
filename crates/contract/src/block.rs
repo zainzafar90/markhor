@@ -14,6 +14,7 @@ use crate::ids::{
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::RecoveryNote;
 use crate::run_end::EndReason;
+use crate::tool_facts::ToolFacts;
 
 pub use crate::block_ids::*;
 
@@ -77,6 +78,8 @@ pub enum BlockKind {
         is_error: Option<bool>,
         output_preview: Option<String>,
         blob_id: Option<BlobId>,
+        #[serde(default, skip_serializing_if = "ToolFacts::is_default")]
+        facts: ToolFacts,
     },
     RunStatus {
         status: RunEndStatus,

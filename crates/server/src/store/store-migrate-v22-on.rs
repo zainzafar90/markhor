@@ -26,6 +26,7 @@ use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
+use crate::store::schema_tool_facts::add_tool_facts;
 use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_turns::TURNS_COVERING_DDL;
 use crate::store::schema_worktree_moves::WORKTREE_MOVES_DDL;
@@ -147,6 +148,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 49 {
         allow_approval_session(conn)?;
+    }
+
+    if from <= 50 {
+        add_tool_facts(conn)?;
     }
 
     Ok(())

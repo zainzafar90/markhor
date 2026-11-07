@@ -89,6 +89,8 @@ pub mod schema_shared_owner;
 pub mod schema_stash;
 #[path = "store-schema-terminal.rs"]
 pub mod schema_terminal;
+#[path = "store-schema-tool-facts.rs"]
+pub mod schema_tool_facts;
 #[path = "store-schema-transfer.rs"]
 pub mod schema_transfer;
 #[path = "store-schema-turns.rs"]

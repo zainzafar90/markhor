@@ -63,6 +63,7 @@ fn tool(
         is_error: None,
         output_preview: None,
         blob_id: None,
+        facts: Default::default(),
     };
 
     update(&mut kind);
@@ -112,6 +113,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                     name,
                     input_preview,
                     input_blob_id,
+                    facts,
                     ..
                 } = kind
                 {
@@ -119,6 +121,7 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                     name.clone_from(&call.name);
                     input_preview.clone_from(&call.input_preview);
                     input_blob_id.clone_from(&call.input_blob_id);
+                    facts.clone_from(&call.facts);
                 }
             })
         }

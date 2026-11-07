@@ -1,9 +1,17 @@
 import { readExact } from "../contract-reader.ts";
+import { readToolFacts, type ToolFacts } from "./tool-facts-contract.ts";
 
 export type ToolEventBody =
   | {
       type: "run.tool_call";
-      data: { tool_id: string; name: string; input_preview: string; input_blob_id: string | null };
+      data: {
+        tool_id: string;
+        name: string;
+        input_preview: string;
+        input_blob_id: string | null;
+        /* absent for old events */
+        facts?: ToolFacts;
+      };
     }
   | {
       type: "run.tool_result";
@@ -16,7 +24,13 @@ export function readToolEvent(
   path: string,
 ): ToolEventBody {
   if (type === "run.tool_call") {
-    const data = readExact(value, path, ["tool_id", "name", "input_preview", "input_blob_id"]);
+    const data = readExact(
+      value,
+      path,
+      ["tool_id", "name", "input_preview", "input_blob_id"],
+      ["facts"],
+    );
+    const facts = readToolFacts(data);
 
     return {
       type,
@@ -25,6 +39,7 @@ export function readToolEvent(
         name: data.str("name"),
         input_preview: data.str("input_preview"),
         input_blob_id: data.nullableStr("input_blob_id"),
+        ...(facts !== undefined && { facts }),
       },
     };
   }

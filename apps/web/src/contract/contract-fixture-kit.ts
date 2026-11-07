@@ -157,6 +157,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "command-steer-queued.json": ["expected_environment_id"],
   "block-page-active-run.json": ["active_run"],
   "block-approval.json": ["can_allow_session"],
+  "event-run-tool-call.json": ["facts"],
   "event-run-approval-requested.json": ["can_allow_session"],
   "chat-settings.json": [
     "subagents",

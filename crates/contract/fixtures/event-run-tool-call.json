@@ -11,6 +11,7 @@
     "tool_id": "t1",
     "name": "Read",
     "input_preview": "{\"file_path\":\"README.md\"}",
-    "input_blob_id": null
+    "input_blob_id": null,
+    "facts": { "kind": "read", "target": "README.md", "added": null, "removed": null }
   }
 }

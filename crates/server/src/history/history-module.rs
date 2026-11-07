@@ -2,6 +2,8 @@
 pub mod active_run;
 #[path = "blob-read.rs"]
 pub mod blob_read;
+#[path = "block-facts.rs"]
+pub mod block_facts;
 #[path = "block-page.rs"]
 pub mod block_page;
 #[path = "block-row.rs"]
