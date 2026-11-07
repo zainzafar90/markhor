@@ -7,7 +7,7 @@ import type { SteerMode } from "./steer-gate.ts";
 const MODE_KEY = "markhor.steer.mode";
 
 /* unreadable storage means the default, queue */
-export function readSteerMode(storage: SettingStorage | null): SteerMode {
+function readSteerMode(storage: SettingStorage | null): SteerMode {
   return readKey(storage, MODE_KEY) === "steer" ? "steer" : "queue";
 }
 

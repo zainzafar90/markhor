@@ -1,4 +1,4 @@
-export const DWELL_MS = 120;
+const DWELL_MS = 120;
 
 export type Dwell = { enter(run: () => void): void; leave(): void };
 

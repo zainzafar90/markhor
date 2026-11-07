@@ -3,9 +3,9 @@ import { useSyncExternalStore } from "react";
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 
-export const ROUNDNESS_KEY = "markhor.roundness";
+const ROUNDNESS_KEY = "markhor.roundness";
 
-export const ROUNDNESS_VALUES = ["sharp", "soft", "round"] as const;
+const ROUNDNESS_VALUES = ["sharp", "soft", "round"] as const;
 
 export type Roundness = (typeof ROUNDNESS_VALUES)[number];
 

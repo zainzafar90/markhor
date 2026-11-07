@@ -3,7 +3,7 @@ import { AGENT_CLI_STATUSES, type AgentCliStatus } from "../agent/agent-cli-cont
 import { fail, readExact, readTag, readUuid } from "../contract-reader.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
-export const REFUSAL_REASONS = [
+const REFUSAL_REASONS = [
   "same_machine",
   "run_active",
   "already_moving",

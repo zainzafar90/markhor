@@ -1,6 +1,6 @@
 import { readExact, readNullableUuid, readUuid } from "../contract-reader.ts";
 
-export const PEER_STATUSES = ["online", "offline", "rejected"] as const;
+const PEER_STATUSES = ["online", "offline", "rejected"] as const;
 
 export type PeerStatus = (typeof PEER_STATUSES)[number];
 

@@ -3,11 +3,11 @@ import { useCallback, useState } from "react";
 /* per chat, until the app closes */
 const choices = new Map<string, boolean>();
 
-export function isActivityExpanded(conversationId: string): boolean {
+function isActivityExpanded(conversationId: string): boolean {
   return choices.get(conversationId) ?? false;
 }
 
-export function rememberActivityExpanded(conversationId: string, expanded: boolean): void {
+function rememberActivityExpanded(conversationId: string, expanded: boolean): void {
   choices.set(conversationId, expanded);
 }
 

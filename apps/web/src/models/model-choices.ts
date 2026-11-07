@@ -3,7 +3,7 @@ import type { AgentModels } from "../contract/agent/model-list-contract.ts";
 /* the server passes no model flag for this */
 export const DEFAULT_MODEL = "default";
 
-export const MAX_MODEL_LENGTH = 128;
+const MAX_MODEL_LENGTH = 128;
 
 /* mirrors the server rule: an argv value */
 const MODEL_ID = /^[A-Za-z0-9._:/@[\]-]+$/;

@@ -40,7 +40,7 @@ function inlineOpen(line: string): boolean {
   return open !== 0;
 }
 
-export function inCode(text: string, caret: number): boolean {
+function inCode(text: string, caret: number): boolean {
   const lines = text.slice(0, caret).split("\n");
   const current = lines.pop() ?? "";
   let fence: string | null = null;

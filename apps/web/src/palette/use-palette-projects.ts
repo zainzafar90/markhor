@@ -6,7 +6,7 @@ import { useEnvironments } from "../environments/environments-context.tsx";
 import { projectsQuery, type ProjectPages } from "../projects/use-projects.ts";
 import { projectsLoad, type ProjectsLoad } from "./palette-note.ts";
 
-export const PALETTE_PROJECT_PAGES = 10;
+const PALETTE_PROJECT_PAGES = 10;
 
 export type PaletteProjects = {
   byEnv: ReadonlyMap<string, readonly Project[]>;

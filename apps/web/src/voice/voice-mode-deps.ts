@@ -34,7 +34,7 @@ export function blockReasonNow(live: LiveVoice, awaiting: boolean): string | nul
   });
 }
 
-export function realVoiceDeps(
+function realVoiceDeps(
   store: TranscriptStore,
   live: () => LiveVoice,
   source: TranscriptSource,

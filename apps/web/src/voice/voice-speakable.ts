@@ -7,7 +7,7 @@ export type Segment = { blockId: string; blockIndex: number; text: string };
 
 export type SpeakableBlock = { segments: Segment[]; proseChars: number; codeChars: number };
 
-export const MOSTLY_CODE = "This reply is mostly code; it's on screen.";
+const MOSTLY_CODE = "This reply is mostly code; it's on screen.";
 
 export const REST_ON_SCREEN = "The rest of this reply is on screen.";
 

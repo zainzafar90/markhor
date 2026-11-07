@@ -3,7 +3,7 @@ import type { Decision } from "../contract/run/approval-contract.ts";
 const TEXT_TAGS = ["INPUT", "TEXTAREA", "SELECT"];
 
 /* typing in a field never answers */
-export function isTextTarget(target: object | null): boolean {
+function isTextTarget(target: object | null): boolean {
   if (target === null || !("tagName" in target)) {
     return false;
   }

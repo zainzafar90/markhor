@@ -6,7 +6,7 @@ import { worktreesKey } from "../environments/env-query-keys.ts";
 const STATUS_PENDING_MS = 1_000;
 const STATUS_REFRESH_MS = 5_000;
 
-export function worktreeRefetchInterval(query: {
+function worktreeRefetchInterval(query: {
   state: { data?: WorktreeList; status: string };
 }): number {
   if (query.state.status === "error") {

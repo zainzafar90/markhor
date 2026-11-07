@@ -9,7 +9,7 @@ type RunIds = { runId: string; commandId: string };
 
 export const RECOVERED_PAUSE_REASON = "recovered after restart";
 
-export const NEVER_REACHED_ERROR = "never reached the agent (checked its history)";
+const NEVER_REACHED_ERROR = "never reached the agent (checked its history)";
 
 const TRIGGERS: ReadonlyArray<[string, ReconcileOutcome]> = [
   ["/recover-not-started", "not_started"],

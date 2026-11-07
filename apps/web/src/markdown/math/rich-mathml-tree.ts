@@ -10,9 +10,9 @@ export type MathNode = {
 
 export type MathTree = { kind: "ok"; root: MathNode } | { kind: "invalid"; reason: string };
 
-export const MAX_MATH_DEPTH = 48;
+const MAX_MATH_DEPTH = 48;
 
-export const MAX_MATH_NODES = 4_000;
+const MAX_MATH_NODES = 4_000;
 
 const OPEN = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z:-]+="[^"<>]*")*)\s*(\/?)>/y;
 

@@ -2,7 +2,7 @@ import { safeWebHref } from "../parse/markdown-href.ts";
 import type { MdInline } from "../parse/markdown-tree.ts";
 
 /* 1 MiB of bytes as base64 */
-export const MAX_DATA_IMAGE_CHARS = 1_398_200;
+const MAX_DATA_IMAGE_CHARS = 1_398_200;
 
 const DATA_URL = /^data:/i;
 

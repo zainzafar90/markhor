@@ -50,7 +50,7 @@ function captureContext(live: Live): TakeContext {
 }
 
 /* take wired to composer; live null unmounted */
-export function createComposerTake(slot: LiveSlot): TakeController {
+function createComposerTake(slot: LiveSlot): TakeController {
   return createTakeController<TakeContext>({
     recognizer: () => slot.live?.recognizer ?? null,
     language: () => slot.live?.language ?? null,

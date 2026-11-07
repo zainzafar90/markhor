@@ -5,7 +5,7 @@ import {
 import type { EveryUnit } from "./schedule-form.ts";
 
 export const NAME_MAX = 80;
-export const PROMPT_MAX = 20_000;
+const PROMPT_MAX = 20_000;
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ONCE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d$/;

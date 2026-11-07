@@ -8,7 +8,7 @@ import {
 } from "./resend-unsent-record.ts";
 
 export const LEGACY_ID = "legacy";
-export const LEGACY_PREFIX = UNSENT_PREFIX;
+const LEGACY_PREFIX = UNSENT_PREFIX;
 
 /* legacy edits are kept, moved to own record */
 export function upgradeLegacy(

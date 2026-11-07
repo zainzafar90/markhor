@@ -14,7 +14,7 @@ const UNIT = 1.576;
 
 const HEIGHT = 140;
 
-export function dockView(count: number): { w: number; h: number } {
+function dockView(count: number): { w: number; h: number } {
   return { w: Math.round(chassisPlan(count).w * UNIT + PAD * 2), h: HEIGHT };
 }
 

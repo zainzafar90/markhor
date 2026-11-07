@@ -11,12 +11,7 @@ export type PrComment = {
   url: string | null;
 };
 
-export const PR_REVIEW_VERDICTS = [
-  "approved",
-  "changes_requested",
-  "commented",
-  "dismissed",
-] as const;
+const PR_REVIEW_VERDICTS = ["approved", "changes_requested", "commented", "dismissed"] as const;
 
 export type PrReviewVerdict = (typeof PR_REVIEW_VERDICTS)[number];
 

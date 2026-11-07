@@ -31,7 +31,7 @@ function searchable(conversation: MockConversation, block: Block): Searchable | 
 }
 
 /* plain text around the first matching word */
-export function mockSnippet(text: string, firstMatch: number): string {
+function mockSnippet(text: string, firstMatch: number): string {
   const chars = [...text];
   const start = Math.max(0, firstMatch - CONTEXT_BEFORE);
 

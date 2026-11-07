@@ -7,7 +7,7 @@ import type {
 import { useAppSession } from "../../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
 
-export const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
+const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
   not_started: "Never reached the agent (checked its history)",
   completed: "Finished while Markhor was down (recovered from the agent's history)",
   interrupted: "Stopped when Markhor restarted",

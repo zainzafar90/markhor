@@ -6,9 +6,9 @@ import type { PreviewServers } from "../contract/workspace/preview-contract.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
 import type { PreviewScan, ScanPace } from "./preview-scan-pace.ts";
 
-export const previewScanKey = chatKey("preview");
+const previewScanKey = chatKey("preview");
 
-export const previewServersKey = chatKey("preview-servers");
+const previewServersKey = chatKey("preview-servers");
 
 const SERVERS_EVERY_MS = 15_000;
 

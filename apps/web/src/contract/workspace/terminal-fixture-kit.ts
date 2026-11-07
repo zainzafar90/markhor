@@ -14,7 +14,7 @@ import {
 } from "./terminal-contract.ts";
 
 /* client only sends this; tests read fixtures */
-export function readOpenTerminal(value: unknown): OpenTerminal {
+function readOpenTerminal(value: unknown): OpenTerminal {
   const body = readExact(value, "open_terminal", ["terminal_id", "cols", "rows"]);
 
   return {
@@ -24,19 +24,19 @@ export function readOpenTerminal(value: unknown): OpenTerminal {
   };
 }
 
-export function readTerminalInput(value: unknown): TerminalInput {
+function readTerminalInput(value: unknown): TerminalInput {
   const body = readExact(value, "terminal_input", ["client_id", "seq", "data"]);
 
   return { client_id: body.str("client_id"), seq: body.uint("seq"), data: body.str("data") };
 }
 
-export function readResizeTerminal(value: unknown): ResizeTerminal {
+function readResizeTerminal(value: unknown): ResizeTerminal {
   const body = readExact(value, "resize_terminal", ["cols", "rows"]);
 
   return { cols: body.uint("cols"), rows: body.uint("rows") };
 }
 
-export function readSetDeviceTerminal(value: unknown): SetDeviceTerminal {
+function readSetDeviceTerminal(value: unknown): SetDeviceTerminal {
   return { enabled: readExact(value, "set_device_terminal", ["enabled"]).bool("enabled") };
 }
 

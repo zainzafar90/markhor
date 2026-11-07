@@ -4,7 +4,7 @@ import { DEFAULT_MODEL } from "../models/model-choices.ts";
 
 export type ChatGroupTarget = { harness: Harness; model: string | null; effort: string | null };
 
-export function newTarget(harness: Harness): ChatGroupTarget {
+function newTarget(harness: Harness): ChatGroupTarget {
   return { harness, model: null, effort: null };
 }
 

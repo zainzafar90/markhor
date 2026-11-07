@@ -2,11 +2,11 @@ import { readExact, readUuid } from "../contract-reader.ts";
 
 export const MAX_SLOTS = 10;
 
-export const GATEWAY_STATES = ["ready", "public_bind"] as const;
+const GATEWAY_STATES = ["ready", "public_bind"] as const;
 
 export type GatewayState = (typeof GATEWAY_STATES)[number];
 
-export const SLOT_STATES = ["running", "stopped"] as const;
+const SLOT_STATES = ["running", "stopped"] as const;
 
 export type SlotState = (typeof SLOT_STATES)[number];
 

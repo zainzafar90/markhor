@@ -36,7 +36,7 @@ export type Recognizer = {
   start(options: { language: string | null }, emit: (event: RecognizerEvent) => void): TakeHandle;
 };
 
-export function isFailureReason(value: unknown): value is FailureReason {
+function isFailureReason(value: unknown): value is FailureReason {
   return FAILURE_REASONS.some((reason) => reason === value);
 }
 

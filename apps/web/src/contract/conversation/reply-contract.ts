@@ -6,7 +6,7 @@ import {
 } from "../run/command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "../contract-reader.ts";
 
-export const ERROR_CODES = [
+const ERROR_CODES = [
   "invalid",
   "unauthorized",
   "not_found",

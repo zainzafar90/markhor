@@ -20,7 +20,7 @@ export type MenuRowItem = {
   toggle?: MenuToggle;
 };
 
-export function rowRole(item: MenuRowItem): "menuitem" | "menuitemradio" | "menuitemcheckbox" {
+function rowRole(item: MenuRowItem): "menuitem" | "menuitemradio" | "menuitemcheckbox" {
   if (item.checked === undefined) {
     return "menuitem";
   }

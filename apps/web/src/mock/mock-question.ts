@@ -80,7 +80,7 @@ function invalidAnswer(question: AgentQuestion, answer: AnswerItem): string | nu
     : null;
 }
 
-export function invalidMockAnswer(
+function invalidMockAnswer(
   questions: readonly AgentQuestion[],
   body: QuestionAnswerBody,
 ): string | null {

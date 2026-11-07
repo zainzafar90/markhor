@@ -2,7 +2,7 @@ import { fail, readExact, readUuid } from "../contract-reader.ts";
 import { readHarness, type Harness } from "./harness-contract.ts";
 
 /* cache: the probe failed, last good list */
-export const MODEL_SOURCES = ["agent", "static", "cache"] as const;
+const MODEL_SOURCES = ["agent", "static", "cache"] as const;
 
 export type ModelSource = (typeof MODEL_SOURCES)[number];
 

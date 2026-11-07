@@ -23,7 +23,7 @@ export type AnswerOptions = {
 const MAX_ATTEMPTS = 5;
 
 /* replaying the same body is safe: 200 */
-export function answerQuestionReply(result: ApiResult<QuestionReply>, attempt: number): AnswerStep {
+function answerQuestionReply(result: ApiResult<QuestionReply>, attempt: number): AnswerStep {
   if (result.kind === "ok") {
     return { kind: "answered", status: result.value.status };
   }

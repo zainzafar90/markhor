@@ -23,10 +23,7 @@ export type DecisionOptions = {
 const MAX_ATTEMPTS = 5;
 
 /* replaying the same decision is safe: 200 */
-export function decideApprovalReply(
-  result: ApiResult<ApprovalReply>,
-  attempt: number,
-): DecisionStep {
+function decideApprovalReply(result: ApiResult<ApprovalReply>, attempt: number): DecisionStep {
   if (result.kind === "ok") {
     return { kind: "decided", status: result.value.status };
   }

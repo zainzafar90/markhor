@@ -48,7 +48,7 @@ export type SwitchAgentReply = {
   switched: AgentSwitched;
 };
 
-export function readAgentRef(value: unknown, path: string): AgentRef {
+function readAgentRef(value: unknown, path: string): AgentRef {
   const ref = readExact(value, path, ["harness", "model"], ["acp_agent", "account"]);
 
   return {

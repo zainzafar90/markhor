@@ -17,10 +17,10 @@ export type PaletteSources = {
   readonly bookmarks: readonly PaletteItem[];
 };
 
-export const RECENT_CHATS = 8;
-export const TYPED_LIMITS = { chats: 12, projects: 6, themes: 6 } as const;
+const RECENT_CHATS = 8;
+const TYPED_LIMITS = { chats: 12, projects: 6, themes: 6 } as const;
 
-export const ACTIONS_PREFIX = ">";
+const ACTIONS_PREFIX = ">";
 
 export function isActionsQuery(query: string): boolean {
   return query.trimStart().startsWith(ACTIONS_PREFIX);

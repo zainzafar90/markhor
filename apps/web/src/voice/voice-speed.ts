@@ -3,13 +3,13 @@ import { writeKey } from "../settings/device-setting-store.ts";
 
 const KEY = "markhor.read-aloud-speed";
 
-export const MIN_SPEED = 0.8;
+const MIN_SPEED = 0.8;
 
-export const MAX_SPEED = 2;
+const MAX_SPEED = 2;
 
-export const NORMAL_SPEED = 1;
+const NORMAL_SPEED = 1;
 
-export const SPEED_PRESETS: readonly number[] = [0.8, 1, 1.25, 1.5, 1.75, 2];
+const SPEED_PRESETS: readonly number[] = [0.8, 1, 1.25, 1.5, 1.75, 2];
 
 /* problem: unreadable value, normal speed used */
 export type LoadedSpeed = { speed: number; problem: boolean };

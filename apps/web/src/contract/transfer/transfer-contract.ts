@@ -10,7 +10,7 @@ export type PreviewTransferRequest = {
 /* transfer id is request key; resend returns first */
 export type StartTransferRequest = PreviewTransferRequest & { transfer_id: string };
 
-export const TRANSFER_STATES = [
+const TRANSFER_STATES = [
   "preflight",
   "locked",
   "copied",

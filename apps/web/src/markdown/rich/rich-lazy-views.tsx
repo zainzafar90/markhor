@@ -3,7 +3,7 @@ import { memo, type ReactElement, type RefObject } from "react";
 import type { MdBlock } from "../parse/markdown-tree.ts";
 import { guardedLazy } from "./rich-chunk-guard.tsx";
 
-export const RichSourceBlock = memo(function RichSourceBlock(props: {
+const RichSourceBlock = memo(function RichSourceBlock(props: {
   kind: "diagram" | "math";
   source: string;
 }): ReactElement {

@@ -55,7 +55,7 @@ export function setOther(
   return { ...draft, [question.id]: { labels: clearsPick ? [] : entry.labels, other: text } };
 }
 
-export function isAnswered(question: AgentQuestion, entry: DraftEntry): boolean {
+function isAnswered(question: AgentQuestion, entry: DraftEntry): boolean {
   return entry.labels.length > 0 || (acceptsOther(question) && entry.other.trim() !== "");
 }
 
@@ -84,7 +84,7 @@ export function answerBody(
 }
 
 /* options are numbered across the whole card */
-export function numberedOptions(questions: readonly AgentQuestion[]): NumberedOption[] {
+function numberedOptions(questions: readonly AgentQuestion[]): NumberedOption[] {
   return questions
     .flatMap((question) => question.options.map((option) => ({ question, label: option.label })))
     .slice(0, MAX_NUMBERED);

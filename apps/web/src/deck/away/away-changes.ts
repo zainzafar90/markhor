@@ -50,7 +50,7 @@ export function changedChats(
     .map((item) => item.entry);
 }
 
-export function countByReason(entries: readonly AwayEntry[], reason: AwayReason): number {
+function countByReason(entries: readonly AwayEntry[], reason: AwayReason): number {
   return entries.filter((entry) => entry.reason === reason).length;
 }
 

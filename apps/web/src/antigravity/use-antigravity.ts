@@ -9,7 +9,7 @@ import { familyKey } from "../environments/env-query-keys.ts";
 import { isAntigravityBusy, type AntigravityAction } from "./antigravity-model.ts";
 
 /* polls only while an install or sign-in runs */
-export const ANTIGRAVITY_POLL_MS = 1_000;
+const ANTIGRAVITY_POLL_MS = 1_000;
 
 function antigravityKey(session: AppSession): readonly unknown[] {
   return familyKey(session.environment.key, "antigravity");

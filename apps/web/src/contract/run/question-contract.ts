@@ -1,14 +1,14 @@
 import { fail, readExact, readUuid, type Reader } from "../contract-reader.ts";
 
-export const QUESTION_STATUSES = ["pending", "answered", "skipped", "expired"] as const;
+const QUESTION_STATUSES = ["pending", "answered", "skipped", "expired"] as const;
 
 export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
 
-export const RESOLVED_QUESTION_STATUSES = ["answered", "skipped", "expired"] as const;
+const RESOLVED_QUESTION_STATUSES = ["answered", "skipped", "expired"] as const;
 
 export type ResolvedQuestionStatus = (typeof RESOLVED_QUESTION_STATUSES)[number];
 
-export const QUESTION_ACTIONS = ["answer", "skip"] as const;
+const QUESTION_ACTIONS = ["answer", "skip"] as const;
 
 export type QuestionAction = (typeof QUESTION_ACTIONS)[number];
 
@@ -71,7 +71,7 @@ function readOption(value: unknown, path: string): QuestionOption {
   return { label: option.str("label"), description: option.str("description") };
 }
 
-export function readAgentQuestion(value: unknown, path: string): AgentQuestion {
+function readAgentQuestion(value: unknown, path: string): AgentQuestion {
   const question = readExact(value, path, [
     "id",
     "header",
@@ -93,7 +93,7 @@ export function readAgentQuestion(value: unknown, path: string): AgentQuestion {
   };
 }
 
-export function readAnswerItem(value: unknown, path: string): AnswerItem {
+function readAnswerItem(value: unknown, path: string): AnswerItem {
   const answer = readExact(value, path, ["question_id", "labels", "other"]);
 
   return {
@@ -103,13 +103,13 @@ export function readAnswerItem(value: unknown, path: string): AnswerItem {
   };
 }
 
-export function readQuestions(reader: Reader, key: string): AgentQuestion[] {
+function readQuestions(reader: Reader, key: string): AgentQuestion[] {
   return reader
     .list(key)
     .map((item, index) => readAgentQuestion(item, `${reader.path}.${key}[${index}]`));
 }
 
-export function readAnswers(reader: Reader, key: string): AnswerItem[] {
+function readAnswers(reader: Reader, key: string): AnswerItem[] {
   return reader
     .list(key)
     .map((item, index) => readAnswerItem(item, `${reader.path}.${key}[${index}]`));
@@ -131,7 +131,7 @@ export function readQuestionReply(value: unknown): QuestionReply {
   };
 }
 
-export function readQuestionAsked(value: unknown, path: string): QuestionAsked {
+function readQuestionAsked(value: unknown, path: string): QuestionAsked {
   const data = readExact(value, path, ["question_id", "questions"]);
 
   return {
@@ -140,7 +140,7 @@ export function readQuestionAsked(value: unknown, path: string): QuestionAsked {
   };
 }
 
-export function readQuestionAnswered(value: unknown, path: string): QuestionAnswered {
+function readQuestionAnswered(value: unknown, path: string): QuestionAnswered {
   const data = readExact(value, path, ["question_id", "status", "answers"]);
 
   return {

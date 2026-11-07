@@ -8,7 +8,7 @@ export type EditorChoice = EditorId | "none";
 
 export type EditorSiteChoice = EditorSite | { kind: "needs-host" };
 
-export const DEFAULT_EDITOR: EditorChoice = "vscode";
+const DEFAULT_EDITOR: EditorChoice = "vscode";
 
 const EDITOR_KEY = "markhor.editor";
 const SSH_HOST_KEY = "markhor.editor.ssh-host";

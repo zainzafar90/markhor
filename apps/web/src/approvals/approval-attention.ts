@@ -4,7 +4,7 @@ import type { ConversationSummary } from "../contract/conversation/conversation-
 
 const BASE_TITLE = "Markhor";
 
-export function attentionTitle(pending: number): string {
+function attentionTitle(pending: number): string {
   return pending > 0 ? `(${pending}) ${BASE_TITLE}` : BASE_TITLE;
 }
 

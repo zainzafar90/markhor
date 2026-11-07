@@ -7,7 +7,7 @@ export function failedMembers(group: ChatGroupView): GroupMemberView[] {
   return group.members.filter((member) => member.state === "failed");
 }
 
-export function startedCount(group: ChatGroupView): number {
+function startedCount(group: ChatGroupView): number {
   return group.members.filter((member) => member.state === "started").length;
 }
 

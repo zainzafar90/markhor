@@ -11,7 +11,7 @@ function onPhone(): boolean {
     : false;
 }
 
-export function threadWhere(thread: PrThread): string {
+function threadWhere(thread: PrThread): string {
   return thread.line === null ? thread.path : `${thread.path}:${thread.line}`;
 }
 

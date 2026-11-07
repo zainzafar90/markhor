@@ -9,7 +9,7 @@ import { readScheduleRun, type ScheduleRunView } from "./schedule-run-contract.t
 
 export const MAX_ENABLED_TASKS = 20;
 
-export const SCHEDULE_CREATORS = ["person", "agent"] as const;
+const SCHEDULE_CREATORS = ["person", "agent"] as const;
 
 export type ScheduleCreator = (typeof SCHEDULE_CREATORS)[number];
 

@@ -2,8 +2,8 @@ import type { ProjectScript } from "../contract/workspace/project-script-contrac
 
 /* mirrors the server; the server still decides */
 export const MAX_SCRIPTS = 20;
-export const MAX_NAME_LENGTH = 32;
-export const MAX_TIMEOUT_SECS = 24 * 60 * 60;
+const MAX_NAME_LENGTH = 32;
+const MAX_TIMEOUT_SECS = 24 * 60 * 60;
 export const DEFAULT_TIMEOUT_SECS = 600;
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
@@ -23,7 +23,7 @@ export function editsAfterSave(
   return current === sent ? null : current;
 }
 
-export function scriptProblem(draft: ScriptDraft): string | null {
+function scriptProblem(draft: ScriptDraft): string | null {
   if (!NAME.test(draft.name) || draft.name.length > MAX_NAME_LENGTH) {
     return `Names are 1 to ${MAX_NAME_LENGTH} of a-z, 0-9 and -.`;
   }

@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/markhor-api.ts";
 
 /* 4 MiB of 30 KiB thumbnails: about 130 */
-export const THUMBNAIL_BUDGET_BYTES = 4 * 1024 * 1024;
+const THUMBNAIL_BUDGET_BYTES = 4 * 1024 * 1024;
 
 export type ThumbnailState =
   | { kind: "loading" }

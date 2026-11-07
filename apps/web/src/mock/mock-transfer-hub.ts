@@ -20,7 +20,7 @@ export type MockHub = {
   transfers: Map<string, MockTransfer>;
 };
 
-export const DEFAULT_MOVE_STEP_MS = 700;
+const DEFAULT_MOVE_STEP_MS = 700;
 
 export type MockHubOptions = { hubName?: string; moveStepMs?: number };
 

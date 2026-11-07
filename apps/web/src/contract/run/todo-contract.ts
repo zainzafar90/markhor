@@ -1,6 +1,6 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const TODO_STATUSES = ["pending", "in_progress", "completed"] as const;
+const TODO_STATUSES = ["pending", "in_progress", "completed"] as const;
 export type TodoStatus = (typeof TODO_STATUSES)[number];
 
 /* id: task tools only; snapshots key by position */

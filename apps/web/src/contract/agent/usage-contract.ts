@@ -11,9 +11,9 @@ export type TokenCounts = {
   reported_cost_usd: number | null;
 };
 
-export const USAGE_SCOPES = ["self_only", "tree"] as const;
+const USAGE_SCOPES = ["self_only", "tree"] as const;
 
-export const USAGE_COMPLETENESS = ["complete", "children_unknown"] as const;
+const USAGE_COMPLETENESS = ["complete", "children_unknown"] as const;
 
 export type ModelUsage = { model: string; run: TokenCounts | null; session: TokenCounts | null };
 

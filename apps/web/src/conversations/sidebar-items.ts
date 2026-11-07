@@ -7,9 +7,9 @@ export type SidebarFolds = {
   settledOpen: ReadonlySet<string>;
 };
 
-export const CHATS_SECTION = "chats";
-export const PINNED_SECTION = "pinned";
-export const ELSEWHERE_SECTION = "elsewhere";
+const CHATS_SECTION = "chats";
+const PINNED_SECTION = "pinned";
+const ELSEWHERE_SECTION = "elsewhere";
 
 export type AgentChild = { parentTitle: string | null; under: boolean };
 

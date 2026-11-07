@@ -14,7 +14,7 @@ export const ANTIGRAVITY_STATUSES = [
 
 export type AntigravityStatus = (typeof ANTIGRAVITY_STATUSES)[number];
 
-export const ANTIGRAVITY_PROBLEMS = [
+const ANTIGRAVITY_PROBLEMS = [
   "download_failed",
   "checksum_mismatch",
   "archive_invalid",

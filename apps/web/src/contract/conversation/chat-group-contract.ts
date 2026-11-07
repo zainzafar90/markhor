@@ -2,7 +2,7 @@ import { readExact, readNullableUuid, readUuid } from "../contract-reader.ts";
 import { GROUP_PLACEMENTS, type GroupPlacement } from "./chat-group-request-contract.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
-export const MEMBER_STATES = ["started", "failed"] as const;
+const MEMBER_STATES = ["started", "failed"] as const;
 
 export type MemberState = (typeof MEMBER_STATES)[number];
 

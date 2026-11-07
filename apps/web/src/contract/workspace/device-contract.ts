@@ -1,6 +1,6 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const DEVICE_KINDS = ["phone", "tablet", "computer", "hub"] as const;
+const DEVICE_KINDS = ["phone", "tablet", "computer", "hub"] as const;
 
 export type DeviceKind = (typeof DEVICE_KINDS)[number];
 

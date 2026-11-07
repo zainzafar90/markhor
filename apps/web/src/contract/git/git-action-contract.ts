@@ -7,7 +7,7 @@ import {
   type Reader,
 } from "../contract-reader.ts";
 
-export const GIT_ACTION_KINDS = [
+const GIT_ACTION_KINDS = [
   "commit",
   "push",
   "open_pr",
@@ -19,11 +19,11 @@ export const GIT_ACTION_KINDS = [
 
 export type GitActionKind = (typeof GIT_ACTION_KINDS)[number];
 
-export const GIT_PHASES = ["branch", "commit", "push", "pr", "merge"] as const;
+const GIT_PHASES = ["branch", "commit", "push", "pr", "merge"] as const;
 
 export type GitPhase = (typeof GIT_PHASES)[number];
 
-export const GIT_PHASE_STATES = ["started", "done", "failed"] as const;
+const GIT_PHASE_STATES = ["started", "done", "failed"] as const;
 
 export type GitPhaseState = (typeof GIT_PHASE_STATES)[number];
 
@@ -42,7 +42,7 @@ export type GitPushBody = { confirmed: boolean; branch_off: boolean };
 
 export type GitPrBody = { title: string | null; body: string | null };
 
-export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
+const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
 
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 

@@ -4,7 +4,7 @@ export type WorktreeBadge = { kind: "merged" | "stale" | "idle"; label: string }
 
 const DAY_MS = 86_400_000;
 
-export const DEFAULT_IDLE_DAYS = 14;
+const DEFAULT_IDLE_DAYS = 14;
 
 /* stale: idle, nothing to lose; idle: has work */
 export function worktreeBadge(

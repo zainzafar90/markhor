@@ -1,6 +1,6 @@
-export const TAP_MS = 300;
+const TAP_MS = 300;
 export const MAX_TAKE_MS = 120_000;
-export const COUNTDOWN_MS = 15_000;
+const COUNTDOWN_MS = 15_000;
 export const SILENCE_MS = 10_000;
 /* no final result: keep last partial */
 export const STOP_GRACE_MS = 3_000;

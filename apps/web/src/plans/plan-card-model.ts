@@ -1,4 +1,4 @@
-export const PLAN_TOOL = "ExitPlanMode";
+const PLAN_TOOL = "ExitPlanMode";
 
 const CLIP_LINES = 20;
 const CLIP_CHARS = 900;

@@ -1,7 +1,7 @@
 import { fail, readExact, readTag, readUuid, type Reader } from "../contract-reader.ts";
 
 /* branch: an in-folder chat's PR branch, no folder */
-export const WORKTREE_KINDS = ["folder", "branch"] as const;
+const WORKTREE_KINDS = ["folder", "branch"] as const;
 
 export type WorktreeKind = (typeof WORKTREE_KINDS)[number];
 
@@ -9,7 +9,7 @@ export const WORKTREE_STATES = ["active", "merged", "abandoned", "removed"] as c
 
 export type WorktreeState = (typeof WORKTREE_STATES)[number];
 
-export const KEEP_REASONS = [
+const KEEP_REASONS = [
   "uncommitted_changes",
   "unpushed_commits",
   "not_merged",

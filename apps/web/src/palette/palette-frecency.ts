@@ -32,7 +32,7 @@ export function frecencyScore(entry: FrecencyEntry | undefined, now: number): nu
 }
 
 /* keeps the highest-scoring entries */
-export function pruneFrecency(table: FrecencyTable, now: number, limit: number): FrecencyTable {
+function pruneFrecency(table: FrecencyTable, now: number, limit: number): FrecencyTable {
   if (table.size <= limit) {
     return table;
   }

@@ -21,7 +21,7 @@ const ATTENTION_SHORT: Record<AttentionKind, string> = {
   recovery: "Recover",
 };
 
-export function attentionLabel(attention: AttentionKind | null): string {
+function attentionLabel(attention: AttentionKind | null): string {
   return attention === null ? "Needs attention" : ATTENTION_LABEL[attention];
 }
 

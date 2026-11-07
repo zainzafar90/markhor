@@ -10,10 +10,10 @@ export const REPO = "zain/markhor-site";
 const AT = "2026-10-26T08:45:00Z";
 
 /* matches the head the mock git status reports */
-export const DEFAULT_HEAD = "a".repeat(40);
+const DEFAULT_HEAD = "a".repeat(40);
 export const BUSY = 12;
 export const PENDING = 8;
-export const LOGGED_OUT = 9;
+const LOGGED_OUT = 9;
 
 export type Scene = {
   header: PrHeader;

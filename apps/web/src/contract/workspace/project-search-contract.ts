@@ -23,7 +23,7 @@ export type ProjectSearchResults = {
   indexing: boolean;
 };
 
-export const SEARCH_INDEX_STATES = ["ready", "indexing", "unavailable"] as const;
+const SEARCH_INDEX_STATES = ["ready", "indexing", "unavailable"] as const;
 
 export type SearchIndexState = (typeof SEARCH_INDEX_STATES)[number];
 

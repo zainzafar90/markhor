@@ -2,11 +2,11 @@ import type { DiffFile, DiffPatch, DiffReply } from "../contract/git/git-contrac
 
 /* mirrors markhor_contract::git caps */
 export const DIFF_FILE_PATCH_CAP_BYTES = 256 * 1024;
-export const DIFF_TOTAL_PATCH_CAP_BYTES = 2 * 1024 * 1024;
-export const DIFF_FILE_CAP = 500;
+const DIFF_TOTAL_PATCH_CAP_BYTES = 2 * 1024 * 1024;
+const DIFF_FILE_CAP = 500;
 
 /* files open at first until this many lines */
-export const OPEN_LINE_BUDGET = 1_500;
+const OPEN_LINE_BUDGET = 1_500;
 
 export type DiffTotals = { files: number; additions: number; deletions: number };
 

@@ -32,7 +32,7 @@ export type TerminalInputReply = { environment_id: string; applied: boolean; nex
 
 export type ResizeTerminal = { cols: number; rows: number };
 
-export const TERMINAL_PERMISSIONS = ["allowed", "device_off", "public_bind"] as const;
+const TERMINAL_PERMISSIONS = ["allowed", "device_off", "public_bind"] as const;
 
 export type TerminalPermission = (typeof TERMINAL_PERMISSIONS)[number];
 

@@ -15,7 +15,7 @@ import { installMockSpeech } from "./mock-speech-install.ts";
 import { seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
 import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
-export const PERF_MESSAGE_COUNT = 50_000;
+const PERF_MESSAGE_COUNT = 50_000;
 
 const SOURCE_TOOLS: readonly SeedTool[] = [
   { name: "Glob", input: '{"pattern":"src/*.ts"}', output: "src/app.ts\nsrc/queue.ts" },

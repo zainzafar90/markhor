@@ -1,7 +1,7 @@
 import type { TodoItem, TodoListReply } from "../contract/run/todo-contract.ts";
 
 /* longer lists fold around the current item */
-export const FOLD_ABOVE = 6;
+const FOLD_ABOVE = 6;
 const FOCUS_WINDOW = 3;
 
 /* desktop shows a plan this long in full */

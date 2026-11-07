@@ -2,7 +2,7 @@ import { fail, readExact, readTag, readUuid, type Reader } from "../contract-rea
 
 export type ShareFormat = "markdown" | "html";
 
-export const SHARE_FORMATS: readonly ShareFormat[] = ["markdown", "html"];
+const SHARE_FORMATS: readonly ShareFormat[] = ["markdown", "html"];
 
 export type ShareInclude = {
   tools: boolean;

@@ -1,10 +1,10 @@
 import { readExact, readUuid } from "../contract-reader.ts";
 
-export const MOVE_DIRECTIONS = ["from", "to"] as const;
+const MOVE_DIRECTIONS = ["from", "to"] as const;
 
 export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
 
-export const MOVE_STAGES = ["moving", "moved"] as const;
+const MOVE_STAGES = ["moving", "moved"] as const;
 
 export type MoveStage = (typeof MOVE_STAGES)[number];
 

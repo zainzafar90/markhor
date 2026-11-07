@@ -8,7 +8,7 @@ export const MAX_ITEMS = 20;
 export const MAX_COMMENT_CHARS = 1_000;
 export const MAX_COMMENTS_PER_THREAD = 10;
 /* well under the composer's send cap */
-export const MAX_BLOCK_CHARS = 60_000;
+const MAX_BLOCK_CHARS = 60_000;
 
 const RESERVED_CHARS = 1_500;
 

@@ -2,7 +2,7 @@ import type { TurnGroup } from "../contract/conversation/timeline-contract.ts";
 import type { MatchList } from "../find/find-matches.ts";
 
 /* B15: one mark per 6 px at most */
-export const SLOT_PX = 6;
+const SLOT_PX = 6;
 
 /* the server's cap */
 export const MAX_SLOTS = 400;

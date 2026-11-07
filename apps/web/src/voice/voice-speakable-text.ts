@@ -33,7 +33,7 @@ function spokenWord(word: string): string {
   return `${open}${name}${close}`;
 }
 
-export function spokenText(text: string): string {
+function spokenText(text: string): string {
   return text.replace(/\S+/g, spokenWord);
 }
 

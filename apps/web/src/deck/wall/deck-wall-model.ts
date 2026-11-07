@@ -5,7 +5,7 @@ import { DEFAULT_DECK_CAP } from "../state/deck-model.ts";
 import type { PeekData } from "../peek/deck-peek-queries.ts";
 import type { DeckKey } from "../state/deck-key-model.ts";
 
-export const WALL_COLUMNS = 3;
+const WALL_COLUMNS = 3;
 
 export type WallKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown";
 

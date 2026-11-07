@@ -3,7 +3,7 @@ export type GroupSlot =
   | { kind: "member"; head: string };
 
 /* tool calls and thinking fold together */
-export function isFoldable(blockId: string): boolean {
+function isFoldable(blockId: string): boolean {
   return blockId.startsWith("tool:") || blockId.startsWith("rsn:");
 }
 

@@ -16,7 +16,7 @@ export const END_REASONS = [
 
 export type EndReason = (typeof END_REASONS)[number];
 
-export const NOTICE_KINDS = ["context_lost", "retrying", "stalled"] as const;
+const NOTICE_KINDS = ["context_lost", "retrying", "stalled"] as const;
 
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 

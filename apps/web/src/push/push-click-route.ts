@@ -32,7 +32,7 @@ export function clickedChat(data: unknown): string | null {
   return readChatId(data.conversationId);
 }
 
-export const ACK_MS = 1_500;
+const ACK_MS = 1_500;
 
 export type OpenTarget = {
   focus(): Promise<unknown>;

@@ -19,7 +19,7 @@ const HIDDEN_CHARACTERS = new RegExp(
 const LINK = /https?:\/\/[^\s<>()[\]"'`]+/gi;
 const TRAILING = /[.,;:!?]+$/;
 
-export const LINK_REMOVED = "[link removed]";
+const LINK_REMOVED = "[link removed]";
 
 /* untrusted text: strip hidden, bidi, control characters */
 export function sanitize(text: string): string {

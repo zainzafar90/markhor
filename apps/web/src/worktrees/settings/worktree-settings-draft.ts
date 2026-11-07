@@ -13,7 +13,7 @@ export type SettingsDraft = {
   idle: string;
 };
 
-export const MAX_IDLE_DAYS = 365;
+const MAX_IDLE_DAYS = 365;
 
 export function draftOf(settings: WorktreeSettings): SettingsDraft {
   return {

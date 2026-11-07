@@ -1,6 +1,6 @@
 import { readExact } from "../contract-reader.ts";
 
-export const MCP_STATES = [
+const MCP_STATES = [
   "connected",
   "pending",
   "failed",

@@ -1,6 +1,6 @@
 import { readExact } from "../contract-reader.ts";
 
-export const RECONCILE_OUTCOMES = ["not_started", "completed", "interrupted", "unknown"] as const;
+const RECONCILE_OUTCOMES = ["not_started", "completed", "interrupted", "unknown"] as const;
 
 export type ReconcileOutcome = (typeof RECONCILE_OUTCOMES)[number];
 

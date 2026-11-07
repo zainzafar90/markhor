@@ -1,7 +1,7 @@
 import type { PrChecks } from "../../contract/git/pull-request-checks-contract.ts";
 
-export const PENDING_POLL_MS = 30_000;
-export const SETTLED_POLL_MS = 120_000;
+const PENDING_POLL_MS = 30_000;
+const SETTLED_POLL_MS = 120_000;
 
 export function checksPollMs(checks: PrChecks | undefined): number {
   const pending = checks?.checks.some((each) => each.state === "pending") ?? false;

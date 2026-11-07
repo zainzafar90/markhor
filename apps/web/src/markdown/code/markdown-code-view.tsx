@@ -14,7 +14,7 @@ import { codeWrapFlag, useFlag } from "../rich/rich-flag-store.ts";
 import { createCodeWrapStore } from "./rich-code-wrap.ts";
 import { FLASH_MS, useFlash } from "../blocks/use-flash.ts";
 
-export const COLLAPSE_LINES = 400;
+const COLLAPSE_LINES = 400;
 
 /* hints that need reading stay longer */
 const COPY_HINT_MS = 4_000;

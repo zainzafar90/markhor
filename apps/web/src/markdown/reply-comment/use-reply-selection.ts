@@ -6,7 +6,7 @@ import { replyOf, replySelection, type ReplySelection } from "./reply-comment-se
 
 const SETTLE_MS = 150;
 
-export function isStreamingReply(store: TranscriptStore, blockId: string): boolean {
+function isStreamingReply(store: TranscriptStore, blockId: string): boolean {
   const block = store.blocks.get(blockId);
 
   if (block?.kind !== "assistant_text" || block.run_id === null) {

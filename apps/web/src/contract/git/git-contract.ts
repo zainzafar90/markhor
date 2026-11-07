@@ -71,7 +71,7 @@ export function readPatch(value: unknown, path: string): DiffPatch {
   }
 }
 
-export function readDiffFile(value: unknown, path: string): DiffFile {
+function readDiffFile(value: unknown, path: string): DiffFile {
   const file = readExact(value, path, [
     "path",
     "old_path",

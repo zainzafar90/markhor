@@ -7,9 +7,9 @@ export type MathSpan = { tex: string; display: boolean; raw: string };
 
 export type MathScan = { text: string; spans: MathSpan[] };
 
-export const MAX_TEX_CHARS = 8_000;
+const MAX_TEX_CHARS = 8_000;
 
-export const MAX_MATH_SPANS = 1_000;
+const MAX_MATH_SPANS = 1_000;
 
 /* private-use marks: markdown leaves them alone */
 const MARK_OPEN = "";

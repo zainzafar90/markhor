@@ -1,6 +1,6 @@
 import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 
-export const HIGHLIGHT_CACHE_SIZE = 50;
+const HIGHLIGHT_CACHE_SIZE = 50;
 
 /* measured heap per source char of highlighted lines */
 export const BYTES_PER_SOURCE_CHAR = 20;

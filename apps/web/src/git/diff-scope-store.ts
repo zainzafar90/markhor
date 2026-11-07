@@ -17,7 +17,7 @@ export function setDiffScope(conversationId: string, scope: DiffScope): void {
   listeners.forEach((listener) => listener());
 }
 
-export function diffScopeOf(conversationId: string): DiffScope {
+function diffScopeOf(conversationId: string): DiffScope {
   return scopes.get(conversationId) ?? ALL_SCOPE;
 }
 
