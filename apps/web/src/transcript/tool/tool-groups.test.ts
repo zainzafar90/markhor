@@ -69,14 +69,17 @@ test("the summary uses Zeron's wording and counts each kind of work across harne
     tool("apply_patch", "{}"),
   ];
 
-  assert.equal(
-    summarizeTools(blocks),
-    "Thought process · ran 2 commands · edited 1 file · made 1 edit",
-  );
+  assert.equal(summarizeTools(blocks), "Ran 2 commands · edited 1 file");
 });
 
-test("unknown tools and failures still show, so the summary never hides work", () => {
-  const blocks = [tool("Read"), tool("Glob"), tool("Grep"), tool("mcp__x", "", true), undefined];
+test("unknown tools count as tools and failures always show", () => {
+  const blocks = [tool("Read"), tool("mcp__x", "", true), undefined];
 
-  assert.equal(summarizeTools(blocks), "Read 1 file · searched 2 times · called 1 tool · 1 failed");
+  assert.equal(summarizeTools(blocks), "Read 1 file · called 1 tool · 1 failed");
+});
+
+test("past two kinds the smaller ones drop out but failures stay", () => {
+  const blocks = [tool("Read"), tool("Glob"), tool("Grep"), tool("mcp__x", "", true)];
+
+  assert.equal(summarizeTools(blocks), "Read 1 file · searched 2 times · 1 failed");
 });

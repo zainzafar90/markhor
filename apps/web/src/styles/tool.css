@@ -1,8 +1,5 @@
 .tool {
-  margin: var(--space-1) 0;
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
+  margin: 0;
   font-size: var(--text-sm);
 }
 
@@ -11,17 +8,25 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  height: 32px;
-  padding: 0 var(--space-3);
+  min-height: 28px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
+  color: var(--text-muted);
   text-align: left;
   cursor: pointer;
 }
 
 .tool-head:hover {
   background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.tool-icon {
+  display: flex;
+  flex: none;
+  color: var(--text-faint);
 }
 
 .tool-chevron {
@@ -39,62 +44,90 @@
 }
 
 .tool-title {
+  display: flex;
   flex: 1;
+  align-items: baseline;
+  gap: var(--space-1);
   min-width: 0;
   overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.tool-state {
+.tool-verb {
   flex: none;
+}
+
+.tool-target,
+.tool-target-plain {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-target {
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 
-.tool-state-running {
-  color: var(--tone-blue);
+.tool-target-plain {
+  color: var(--text);
 }
 
-.tool-state-error {
+.reasoning .tool-target-plain {
+  color: var(--text-faint);
+}
+
+.tool-counts {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-added {
+  color: var(--tone-green);
+}
+
+.tool-removed {
   color: var(--tone-red);
 }
 
-.tool-body {
-  display: grid;
-  gap: var(--space-1);
-  padding: 0 var(--space-3) var(--space-3);
+.tool-title[data-live] .tool-verb,
+.tool-title[data-live] .tool-target {
+  background: linear-gradient(90deg, var(--text-muted) 32%, var(--text) 50%, var(--text-muted) 68%)
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: tool-shimmer var(--motion-shimmer) linear infinite;
 }
 
-.tool-label {
-  margin: var(--space-1) 0 0;
-  color: var(--text-faint);
-  font-size: var(--text-xs);
-  font-weight: 500;
+.tool[data-failed] .tool-icon {
+  color: color-mix(in srgb, var(--tone-red) 65%, transparent);
 }
 
-.tool-pre {
-  max-height: 320px;
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  overflow: auto;
-  border: var(--hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--code-bg);
-  font-size: var(--text-xs);
-  line-height: var(--leading-code);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.tool-fail {
+  display: flex;
+  flex: none;
+  color: var(--tone-red);
 }
 
-.tool-note {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
+@keyframes tool-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
 }
 
-.tool-body .link-button {
-  justify-self: start;
-  font-size: var(--text-xs);
+@media (prefers-reduced-motion: reduce) {
+  .tool-title[data-live] .tool-verb,
+  .tool-title[data-live] .tool-target {
+    animation: none;
+  }
 }

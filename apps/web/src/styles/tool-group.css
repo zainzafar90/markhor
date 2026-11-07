@@ -35,30 +35,16 @@
   white-space: nowrap;
 }
 
-.tool-group[data-live] .tool-group-summary {
-  background: linear-gradient(90deg, var(--text-muted) 32%, var(--text) 50%, var(--text-muted) 68%)
-    0 0 / 300% 100%;
-  background-clip: text;
-  color: transparent;
-  animation: tool-shimmer var(--motion-shimmer) linear infinite;
-}
-
-@keyframes tool-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: 0 0;
-  }
+/* running group shows its newest call */
+.tool-group-latest {
+  display: flow-root;
+  margin-left: var(--space-3);
 }
 
 /* each member is its own virtual row */
 .tool-group-row {
   display: flow-root;
-  margin-left: calc(var(--space-3) + 2px);
-  padding-left: var(--space-3);
-  border-left: var(--hairline) solid var(--border-strong);
+  margin-left: var(--space-3);
 }
 
 .tool-group-row[data-entering] {

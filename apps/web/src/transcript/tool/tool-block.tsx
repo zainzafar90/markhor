@@ -1,111 +1,57 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
-import type { Block } from "../../contract/run/block-contract.ts";
-import { useAppSession } from "../../app/app-context.tsx";
-import { withoutSecrets } from "../../errors/error-secrets.ts";
-import { LinkedText } from "../../file-links/linked-text.tsx";
+import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
+import { CloseIcon } from "../../art/icon.tsx";
 import { useFindStepsOnto } from "../../find/find-context.ts";
-import { blobQuery } from "../store/blob-queries.ts";
-import { toolRowTitle } from "./tool-row-title.ts";
-import { maskToolBody } from "./tool-secret-mask.ts";
+import { ToolDetail } from "./tool-detail.tsx";
+import type { ToolBlockData } from "./tool-detail-output.tsx";
+import { ToolKindIcon } from "./tool-kind-icon.tsx";
+import { RowCounts } from "./tool-row-counts.tsx";
+import { rowKind, rowLabelOf } from "./tool-row-label.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
-type ToolBlockData = Extract<Block, { kind: "tool" }>;
-
-function toolState(block: ToolBlockData): { label: string; tone: string } {
-  if (block.is_error === null) {
-    return { label: "Running", tone: "running" };
-  }
-
-  return block.is_error ? { label: "Error", tone: "error" } : { label: "Done", tone: "done" };
-}
-
-function FullOutput(props: { blobId: string }): ReactElement {
-  const session = useAppSession();
-  const blob = useQuery(blobQuery(session, props.blobId));
-
-  if (blob.isPending) {
-    return <p className="tool-note">Loading full output…</p>;
-  }
-
-  if (blob.isError) {
-    return (
-      <p className="tool-note" role="alert">
-        Full output failed to load: {blob.error.message}{" "}
-        <button type="button" className="link-button" onClick={() => void blob.refetch()}>
-          Try again
-        </button>
-      </p>
-    );
-  }
-
-  return <MaskedFullOutput text={blob.data} />;
-}
-
-function MaskedFullOutput(props: { text: string }): ReactElement {
-  const shown = useMemo(() => withoutSecrets(props.text), [props.text]);
+function RowText(props: { block: ToolBlockData; live: boolean }): ReactElement {
+  const { block } = props;
+  const label = rowLabelOf(block, props.live);
+  const facts = toolFactsOf(block);
 
   return (
-    <pre className="tool-pre" data-find-text="">
-      {shown}
-    </pre>
+    <span className="tool-title" data-live={props.live || undefined}>
+      <span className="tool-verb">{label.verb}</span>
+      {label.target !== null &&
+        (label.mono ? (
+          <code className="tool-target">{label.target}</code>
+        ) : (
+          <span className="tool-target-plain">{label.target}</span>
+        ))}
+      {label.counts !== null && <RowCounts added={facts.added} removed={facts.removed} />}
+    </span>
   );
 }
 
-/* mounts only when open; masks once per preview */
-function ToolBody(props: { block: ToolBlockData }): ReactElement {
+/* one quiet row per call */
+export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): ReactElement {
   const { block } = props;
-  const [full, setFull] = useState(false);
-  const { input_preview, output_preview } = block;
-  const { input, output } = useMemo(
-    () => maskToolBody({ input_preview, output_preview }),
-    [input_preview, output_preview],
-  );
-
-  return (
-    <div className="tool-body">
-      <p className="tool-label">Input</p>
-      <pre className="tool-pre" data-find-text="">
-        <LinkedText text={input} />
-      </pre>
-      {output !== null && (
-        <>
-          <p className="tool-label">Output</p>
-          {full && block.blob_id ? (
-            <FullOutput blobId={block.blob_id} />
-          ) : (
-            <pre className="tool-pre" data-find-text="">
-              <LinkedText text={output} />
-            </pre>
-          )}
-        </>
-      )}
-      {block.blob_id && !full && (
-        <button type="button" className="link-button" onClick={() => setFull(true)}>
-          Load full output
-        </button>
-      )}
-    </div>
-  );
-}
-
-export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
-  const { block } = props;
+  const live = (props.live ?? false) && block.is_error === null;
   const stepped = useFindStepsOnto(block.ordinal);
   const [open, toggleOpen] = useToolFindExpansion(stepped);
-  const state = toolState(block);
+  const failed = block.is_error === true;
 
   return (
-    <div className={`tool tool-${state.tone}`}>
+    <div className="tool" data-failed={failed || undefined}>
       <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
-        <span className="tool-chevron" aria-hidden="true" />
-        <span className="tool-title">{toolRowTitle(block)}</span>
-        {state.tone !== "done" && (
-          <span className={`tool-state tool-state-${state.tone}`}>{state.label}</span>
+        <span className="tool-icon">
+          <ToolKindIcon kind={rowKind(block)} />
+        </span>
+        <RowText block={block} live={live} />
+        {failed && (
+          <span className="tool-fail" role="img" aria-label="Failed">
+            <CloseIcon size={12} />
+          </span>
         )}
+        <span className="tool-chevron" aria-hidden="true" />
       </button>
-      {open && <ToolBody block={block} />}
+      {open && <ToolDetail block={block} />}
     </div>
   );
 }

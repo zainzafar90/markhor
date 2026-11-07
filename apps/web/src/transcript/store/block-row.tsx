@@ -6,7 +6,6 @@ import { LimitEnd } from "../../accounts/limit-end.tsx";
 import { CompactionDivider } from "../../context/compaction-divider.tsx";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
-import { CodeRunContext } from "../../markdown/code/code-run.ts";
 import { MarkdownText } from "../../markdown/blocks/markdown-text.tsx";
 import { isPlanToolName } from "../../plans/plan-card-model.ts";
 import { canVeil, veilStream } from "../../markdown/streaming/stream-veil.ts";
@@ -17,7 +16,8 @@ import { ScheduleResumeButton } from "../../schedule/schedule-resume-button.tsx"
 import { useReducedMotion } from "../../ui/use-reduced-motion.ts";
 import { runEndLabel } from "../run/run-end-label.ts";
 import { NoticeRow } from "../run/notice-row.ts";
-import { ToolBlock } from "../tool/tool-block.tsx";
+import { ReasoningBlock } from "../tool/reasoning-block.tsx";
+import { LiveToolBlock } from "../tool/tool-block-live.tsx";
 import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
 import { formatElapsed } from "../run/transcript-run-clock.ts";
 import { ApprovalCard, PlanCard, QuestionCard, ReadAloudButton } from "./block-row-lazy.ts";
@@ -61,28 +61,6 @@ function AssistantText(props: {
       )}
       <MarkdownText slot={block_id} text={text} streaming={streaming} />
     </div>
-  );
-}
-
-function Reasoning(props: {
-  store: TranscriptStore;
-  block: Extract<Block, { kind: "reasoning" }>;
-}): ReactElement {
-  const { block_id, text, run_id } = props.block;
-  const streaming = useStreaming(props.store, run_id);
-
-  return (
-    <details className="reasoning">
-      <summary>
-        <span className="reasoning-label">Thinking</span>
-        <span className="reasoning-preview">{text.split("\n")[0]}</span>
-      </summary>
-      <div className="reasoning-body">
-        <CodeRunContext value={null}>
-          <MarkdownText slot={block_id} text={text} streaming={streaming} />
-        </CodeRunContext>
-      </div>
-    </details>
   );
 }
 
@@ -133,7 +111,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <AssistantText store={props.store} block={block} />;
     }
     case "reasoning": {
-      return <Reasoning store={props.store} block={block} />;
+      return <ReasoningBlock store={props.store} block={block} />;
     }
     case "tool": {
       return isPlanToolName(block.name) ? (
@@ -141,7 +119,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
           <PlanCard store={props.store} block={block} />
         </Suspense>
       ) : (
-        <ToolBlock block={block} />
+        <LiveToolBlock store={props.store} block={block} />
       );
     }
     case "run_status": {

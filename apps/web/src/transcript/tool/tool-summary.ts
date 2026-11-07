@@ -1,4 +1,9 @@
 import type { Block } from "../../contract/run/block-contract.ts";
+import {
+  toolFactsOf,
+  type ToolFacts,
+  type ToolKind,
+} from "../../contract/run/tool-facts-contract.ts";
 
 type ToolData = Extract<Block, { kind: "tool" }>;
 
@@ -39,27 +44,51 @@ const ACTIVITY: Record<string, Activity> = {
 const EDIT_PATH =
   /"(?:file_path|filePath|path)"\s*:\s*"([^"]+)"|\*\*\* (?:Add|Update|Delete) File: ([^\\"\n]+)/g;
 
-type Tally = Record<Activity, number> & { thoughts: number; failed: number; blind: number };
+type Tally = Record<Activity, number> & {
+  thoughts: number;
+  failed: number;
+  blind: number;
+  agents: number;
+};
 
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-export function activityOf(tool: Pick<ToolData, "name">): Activity {
-  return ACTIVITY[tool.name.toLowerCase()] ?? "other";
+/* facts name kinds the list lacks */
+const ACTIVITY_OF_KIND: Partial<Record<ToolKind, Activity>> = {
+  read: "read",
+  edit: "edit",
+  command: "command",
+  search: "search",
+  web: "fetch",
+};
+
+export function activityOf(tool: Pick<ToolData, "name"> & { facts?: ToolFacts }): Activity {
+  const named = ACTIVITY[tool.name.toLowerCase()];
+
+  return named ?? ACTIVITY_OF_KIND[toolFactsOf(tool).kind] ?? "other";
 }
 
-/* all paths a call edits */
+/* paths a call edits; facts cover cuts */
 function editPaths(tool: ToolData): string[] {
-  return [...tool.input_preview.matchAll(EDIT_PATH)]
+  const found = [...tool.input_preview.matchAll(EDIT_PATH)]
     .map((match) => (match[1] ?? match[2] ?? "").trim())
     .filter((path) => path.length > 0);
+  const { target } = toolFactsOf(tool);
+
+  return found.length === 0 && target !== null ? [target] : found;
 }
 
 function countTool(tally: Tally, files: Set<string>, tool: ToolData): void {
   const activity = activityOf(tool);
 
-  tally[activity] += 1;
+  if (toolFactsOf(tool).kind === "agent") {
+    tally.agents += 1;
+  } else {
+    tally[activity] += 1;
+  }
+
   tally.failed += tool.is_error === true ? 1 : 0;
 
   if (activity !== "edit") {
@@ -80,8 +109,22 @@ function thoughtPhrase(count: number): string | null {
   return count === 1 ? "thought process" : `thought ${count} times`;
 }
 
-function phrase(count: number, text: string): string | null {
-  return count > 0 ? text : null;
+type Part = { weight: number; text: string };
+
+function part(weight: number, text: string): Part {
+  return { weight, text };
+}
+
+/* the two biggest kinds, in their usual order */
+function topTwo(parts: readonly Part[]): string[] {
+  const kept = parts
+    .filter((each) => each.weight > 0)
+    .map((each, order) => ({ ...each, order }))
+    .toSorted((left, right) => right.weight - left.weight || left.order - right.order)
+    .slice(0, 2)
+    .toSorted((left, right) => left.order - right.order);
+
+  return kept.map((each) => each.text);
 }
 
 function emptyTally(): Tally {
@@ -96,6 +139,7 @@ function emptyTally(): Tally {
     thoughts: 0,
     failed: 0,
     blind: 0,
+    agents: 0,
   };
 }
 
@@ -111,19 +155,21 @@ export function summarizeTools(blocks: readonly (Block | undefined)[]): string {
     }
   }
 
-  const phrases = [
-    thoughtPhrase(tally.thoughts),
-    phrase(tally.command, `ran ${plural(tally.command, "command", "commands")}`),
-    phrase(files.size, `edited ${plural(files.size, "file", "files")}`),
-    phrase(tally.blind, `made ${plural(tally.blind, "edit", "edits")}`),
-    phrase(tally.read, `read ${plural(tally.read, "file", "files")}`),
-    phrase(tally.search, `searched ${plural(tally.search, "time", "times")}`),
-    phrase(tally.fetch, `fetched ${plural(tally.fetch, "page", "pages")}`),
-    phrase(tally.todo, "updated todos"),
-    phrase(tally.other, `called ${plural(tally.other, "tool", "tools")}`),
-    phrase(tally.failed, `${tally.failed} failed`),
-  ];
-  const text = phrases.filter((part) => part !== null).join(" · ");
+  const work = topTwo([
+    part(tally.command, `ran ${plural(tally.command, "command", "commands")}`),
+    part(files.size, `edited ${plural(files.size, "file", "files")}`),
+    part(tally.blind, `made ${plural(tally.blind, "edit", "edits")}`),
+    part(tally.read, `read ${plural(tally.read, "file", "files")}`),
+    part(tally.search, `searched ${plural(tally.search, "time", "times")}`),
+    part(tally.fetch, `fetched ${plural(tally.fetch, "page", "pages")}`),
+    part(tally.agents, `started ${plural(tally.agents, "agent", "agents")}`),
+    part(tally.todo, "updated todos"),
+    part(tally.other, `called ${plural(tally.other, "tool", "tools")}`),
+  ]);
+  const thought = thoughtPhrase(tally.thoughts);
+  const failed = tally.failed > 0 ? [`${tally.failed} failed`] : [];
+  const lead = work.length === 0 && thought !== null ? [thought] : work;
+  const text = [...lead, ...failed].join(" · ");
 
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

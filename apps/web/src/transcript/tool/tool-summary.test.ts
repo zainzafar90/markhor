@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
+import type { ToolKind } from "../../contract/run/tool-facts-contract.ts";
 import { createBlockIndex } from "../store/transcript-blocks.ts";
 import { summarizeTools } from "./tool-summary.ts";
 import { summarySource } from "./tool-summary-source.ts";
@@ -90,4 +91,42 @@ test("a group summary ignores unrelated streaming text, so chunks never reread m
   assert.equal(watched.snapshot(), "Ran 1 command · read 1 file");
   assert.equal(source.snapshot(), "Ran 1 command · read 1 file");
   stop();
+});
+
+function withFacts(block: Block, kind: ToolKind, target: string | null = null): Block {
+  return block.kind === "tool"
+    ? { ...block, facts: { kind, target, added: null, removed: null } }
+    : block;
+}
+
+test("facts name the kind when the tool name is unknown", () => {
+  const blocks = [withFacts(tool("1", "mystery", "{}"), "command")];
+
+  assert.equal(summarizeTools(blocks), "Ran 1 command");
+});
+
+test("a cut input still counts its file through the facts target", () => {
+  const blocks = [withFacts(tool("1", "Write", '{"content":"x'), "edit", "/w/a.ts")];
+
+  assert.equal(summarizeTools(blocks), "Edited 1 file");
+});
+
+test("only the two biggest kinds are named, failures always are", () => {
+  const blocks = [
+    tool("1", "Bash", ""),
+    tool("2", "Bash", ""),
+    tool("3", "Bash", ""),
+    tool("4", "Edit", '{"file_path":"a.ts"}'),
+    tool("5", "Edit", '{"file_path":"b.ts"}'),
+    tool("6", "Read", ""),
+    { ...tool("7", "Grep", ""), is_error: true },
+  ];
+
+  assert.equal(summarizeTools(blocks), "Ran 3 commands · edited 2 files · 1 failed");
+});
+
+test("agents count as agents", () => {
+  const blocks = [withFacts(tool("1", "Task", "{}"), "agent", "review")];
+
+  assert.equal(summarizeTools(blocks), "Started 1 agent");
 });

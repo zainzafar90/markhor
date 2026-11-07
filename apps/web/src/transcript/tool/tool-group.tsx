@@ -36,8 +36,10 @@ export const ToolGroup = memo(function ToolGroup(props: {
   const summary = useSummary(store, slot.members);
   const live = slot.atEnd && activeRunId !== null && head?.run_id === activeRunId;
 
+  const newest = slot.members.at(-1);
+
   return (
-    <div className="tool-group" data-live={live || undefined}>
+    <div className="tool-group">
       <button
         type="button"
         className="tool-group-head"
@@ -47,6 +49,11 @@ export const ToolGroup = memo(function ToolGroup(props: {
         <span className="tool-chevron" aria-hidden="true" />
         <span className="tool-group-summary">{summary}</span>
       </button>
+      {live && !props.open && newest !== undefined && (
+        <div className="tool-group-latest">
+          <BlockRow store={store} blockId={newest} />
+        </div>
+      )}
     </div>
   );
 });

@@ -26,7 +26,7 @@ export function clampLabel(text: string): string {
   return cut(withoutSecrets(flat), MAX_LABEL);
 }
 
-function plain(markdown: string): string {
+export function plain(markdown: string): string {
   return markdown.replace(LINK, "$1").replace(LIST_MARK, "").replace(MARKS, "");
 }
 

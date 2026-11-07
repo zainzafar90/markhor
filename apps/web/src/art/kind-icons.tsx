@@ -49,6 +49,35 @@ export function WrenchIcon(props: Size): ReactElement {
   );
 }
 
+export function HammerIcon(props: Size): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9" />
+      <path d="M17.6 15 22 10.6l-3.4-3.4L14 4.6l-1.5 1.5 2.4 2.4z" />
+    </Icon>
+  );
+}
+
+export function BrainIcon(props: Size): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V4a3 3 0 0 0-3 0z" />
+      <path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1" />
+    </Icon>
+  );
+}
+
+export function BotIcon(props: Size): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="4" y="8" width="16" height="12" rx="3" />
+      <path d="M12 8V4" />
+      <path d="M9 13v2" />
+      <path d="M15 13v2" />
+    </Icon>
+  );
+}
+
 export function PlanIcon(props: Size): ReactElement {
   return (
     <Icon size={props.size}>
