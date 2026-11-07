@@ -30,6 +30,7 @@ import { mockQueueApi } from "./mock-queue-edit.ts";
 import { mockRewindApi } from "./mock-rewind.ts";
 import { mockUsageApi } from "./mock-usage.ts";
 import { defaultDevices, mockDevicesApi, type MockDevicesOptions } from "./mock-devices.ts";
+import { mockUpdateApi } from "./mock-update.ts";
 import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 import { mockWorktreeApi } from "./workspace/mock-worktree-api.ts";
@@ -96,6 +97,7 @@ export function createMockApi(options: MockApiOptions): MockApi {
     ...mockPrWriteApi(server.journal, read, write),
     ...mockWarmApi(server.journal, read, write),
     ...mockDevicesApi(server.journal, read, write, options.devices ?? defaultDevices()),
+    ...mockUpdateApi(server.journal, read, write, options.devices ?? defaultDevices()),
     ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockTerminalApi(server.journal, read, write),

@@ -7,7 +7,7 @@ export const SETTINGS_SECTIONS = [
   { id: "worktrees", label: "Worktrees", about: "Where worktrees live and when they go." },
   { id: "servers", label: "Servers and devices", about: "The machines this device uses." },
   { id: "agents", label: "Agents", about: "Agent CLIs on a server." },
-  { id: "about", label: "About", about: "This build and first-run setup." },
+  { id: "about", label: "About", about: "Versions, updates and first-run setup." },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];

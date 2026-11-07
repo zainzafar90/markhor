@@ -23,6 +23,7 @@ import { UsageIsland } from "../usage/usage-island.tsx";
 import type { DeckState } from "./state/use-deck-state.ts";
 import "./deck.css";
 import { lazyPane } from "../ui/lazy-pane.tsx";
+import { UpdateNotices } from "../update/update-notice.tsx";
 
 const DeckPeek = lazyPane(
   () => import("./peek/deck-peek.tsx"),
@@ -89,6 +90,7 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
           </>
         ),
       )}
+      <UpdateNotices />
       <DeckFooter onSettings={sidebar.onSettings}>
         <UsageIsland chatId={actions.selected} />
       </DeckFooter>

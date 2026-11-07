@@ -8,6 +8,7 @@ import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
 import { SearchIcon } from "../art/icon.tsx";
 import { PlusIcon, SidebarRail } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
+import { UpdateNotices } from "../update/update-notice.tsx";
 
 export type SidebarProps = {
   items: readonly SidebarItem[];
@@ -76,6 +77,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           {props.filter.open && <ProjectFilter filter={props.filter} />}
           <ConversationList items={props.items} load={props.load} />
         </div>
+        <UpdateNotices />
       </nav>
     </>
   );

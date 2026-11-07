@@ -37,6 +37,7 @@ import type { AttachmentApi } from "../attachments/attachment-api.ts";
 import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import type { StashApi } from "../composer/stash/stash-api.ts";
 import type { DevicesApi } from "../devices/devices-api.ts";
+import type { UpdateApi } from "../update/update-api.ts";
 import type { ChatGroupApi } from "../chat-group/chat-group-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
@@ -96,6 +97,7 @@ export type MarkhorApi = WorkspaceApi &
   ChatGroupApi &
   WarmApi &
   DevicesApi &
+  UpdateApi &
   PrApi &
   PrWriteApi &
   QueueApi &
