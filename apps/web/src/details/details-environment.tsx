@@ -11,7 +11,7 @@ import { CopyButton } from "./details-copy-button.tsx";
 import { DetailsBranchRow } from "./details-branch-row.tsx";
 import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
-import { folderName, inferHome, machineState, shortParent } from "./environment-rows-model.ts";
+import { folderName, machineState, parentPath } from "./environment-rows-model.ts";
 
 function branchLabel(branch: string | null, bar: GitBar): string {
   if (branch !== null) {
@@ -42,7 +42,7 @@ function FolderRow(props: { folder: string | null; name: string | null }): React
     <DetailsRow
       icon={<FolderIcon size={16} />}
       label={props.name ?? folderName(folder)}
-      detail={`· ${shortParent(folder, inferHome(folder))}`}
+      detail={`· ${parentPath(folder)}`}
       clipStart
       action={<CopyButton text={folder} label="Copy folder path" />}
     />

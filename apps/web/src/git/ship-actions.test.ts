@@ -166,3 +166,10 @@ test("age reads just now, minutes, then hours", () => {
   assert.equal(ageLabel(0, 180_000), "3 min ago");
   assert.equal(ageLabel(0, 3 * 3_600_000), "3 h ago");
 });
+
+test("a remote that is not GitHub says why there is no PR", () => {
+  assert.equal(
+    reasons({ upstream: "o/x", pr_unavailable: "not_github" })["pr"],
+    "Pull requests need a GitHub remote.",
+  );
+});

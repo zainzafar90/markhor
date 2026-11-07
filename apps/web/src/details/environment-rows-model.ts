@@ -1,42 +1,34 @@
 import type { EnvStatus } from "../environments/environment-status.ts";
 
-const HOME_PATTERN = /^(\/Users\/[^/]+|\/home\/[^/]+|\/root)(?=\/|$)/;
+const SEPARATOR = /[\\/]/;
 
-/* home is guessed from the path */
-export function inferHome(path: string): string | null {
-  return HOME_PATTERN.exec(path)?.[1] ?? null;
+function trimSeparators(path: string): string {
+  const clean = path.replace(/[\\/]+$/, "");
+
+  return clean === "" ? path.slice(0, 1) : clean;
 }
 
-function trimSlash(path: string): string {
-  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+function lastSeparator(path: string): number {
+  return Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
 }
 
 export function folderName(path: string): string {
-  const clean = trimSlash(path);
+  const clean = trimSeparators(path);
+  const cut = lastSeparator(clean);
 
-  return clean === "/" ? "/" : clean.slice(clean.lastIndexOf("/") + 1);
+  return cut < 0 || clean.length === 1 ? clean : clean.slice(cut + 1);
 }
 
-/* /Users/z/projects/fun/markhor -> ~/projects/fun */
-export function shortParent(path: string, home: string | null): string {
-  const clean = trimSlash(path);
+/* no home is reported, so no ~ */
+export function parentPath(path: string): string {
+  const clean = trimSeparators(path);
+  const cut = lastSeparator(clean);
 
-  if (!clean.startsWith("/") || clean === "/") {
-    return "";
+  if (cut < 0 || clean.length === 1 || !SEPARATOR.test(clean)) {
+    return clean;
   }
 
-  const cut = clean.lastIndexOf("/");
-  const parent = cut === 0 ? "/" : clean.slice(0, cut);
-
-  if (home === null) {
-    return parent;
-  }
-
-  if (parent === home) {
-    return "~";
-  }
-
-  return parent.startsWith(`${home}/`) ? `~${parent.slice(home.length)}` : parent;
+  return cut === 0 ? clean.slice(0, 1) : clean.slice(0, cut);
 }
 
 export function machineState(status: EnvStatus): "Offline" | "Reconnecting" | null {

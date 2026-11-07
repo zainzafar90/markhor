@@ -9,7 +9,7 @@ export const CHECKS_SUMMARIES = ["passing", "failing", "pending", "none"] as con
 
 export type ChecksSummary = (typeof CHECKS_SUMMARIES)[number];
 
-export const PR_UNAVAILABLE = ["gh_missing", "gh_logged_out", "unreachable"] as const;
+export const PR_UNAVAILABLE = ["gh_missing", "gh_logged_out", "unreachable", "not_github"] as const;
 
 export type PrUnavailable = (typeof PR_UNAVAILABLE)[number];
 

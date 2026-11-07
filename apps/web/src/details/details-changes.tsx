@@ -75,10 +75,10 @@ function ChangesDetail(props: { files: number; pr: PrSummary | null }): ReactEle
   );
 }
 
-function ChangesBody(props: ChangesProps & { diff: DiffReply }): ReactElement {
-  const { diff, bar } = props;
-  const ship = useShip({ conversationId: props.conversationId, envLabel: props.envLabel, bar });
-  const [tray, setTray] = useState<Tray>("none");
+type ShipState = { ship: ReturnType<typeof useShip>; tray: Tray; setTray(tray: Tray): void };
+
+function ChangesBody(props: ChangesProps & ShipState & { diff: DiffReply }): ReactElement {
+  const { diff, bar, ship, tray, setTray } = props;
   const step = nextShipStep(bar);
   const files = diff.files.length;
   const context = { envLabel: props.envLabel, online: props.online };
@@ -88,14 +88,20 @@ function ChangesBody(props: ChangesProps & { diff: DiffReply }): ReactElement {
       ? null
       : (shipActions(ship.status, context).find((each) => each.id === stepId)?.reason ?? null);
 
-  function pressStep(): void {
+  function openPr(): void {
     const pr = ship.status?.pr;
 
-    if (stepId !== null) {
-      ship.press(stepId);
-    } else if (pr) {
+    if (pr) {
       setPrTarget(props.conversationId, { number: pr.number, head: pr.head });
       props.onOpenPr();
+    }
+  }
+
+  function pressStep(): void {
+    if (stepId !== null) {
+      ship.press(stepId);
+    } else {
+      openPr();
     }
   }
 
@@ -129,6 +135,7 @@ function ChangesBody(props: ChangesProps & { diff: DiffReply }): ReactElement {
                 canSwitch={props.canSwitch}
                 {...context}
                 press={ship.press}
+                openPr={openPr}
                 openTray={setTray}
               />
             )}
@@ -152,9 +159,11 @@ function ChangesBody(props: ChangesProps & { diff: DiffReply }): ReactElement {
   );
 }
 
-/* no git or still reading: nothing to claim */
+/* ship state outlives a failed diff refresh */
 export function DetailsChanges(props: ChangesProps): ReactElement | null {
   const { load } = props;
+  const ship = useShip({ conversationId: props.conversationId, envLabel: props.envLabel, bar: props.bar });
+  const [tray, setTray] = useState<Tray>("none");
 
   if (load === undefined) {
     return null;
@@ -166,9 +175,18 @@ export function DetailsChanges(props: ChangesProps): ReactElement | null {
         <p className="details-faint details-note" role="status">
           {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
         </p>
+        <ChangesTray
+          conversationId={props.conversationId}
+          ship={ship}
+          tray={tray}
+          title={props.title}
+          envLabel={props.envLabel}
+          online={props.online}
+          setTray={setTray}
+        />
       </DetailsSection>
     );
   }
 
-  return <ChangesBody {...props} diff={load.diff} />;
+  return <ChangesBody {...props} diff={load.diff} ship={ship} tray={tray} setTray={setTray} />;
 }

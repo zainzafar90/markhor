@@ -51,6 +51,10 @@ const PR: Rule = (status, context) => {
     return `gh is not signed in on ${context.envLabel}.`;
   }
 
+  if (status.pr_unavailable === "not_github") {
+    return "Pull requests need a GitHub remote.";
+  }
+
   return status.upstream === null || (status.unpushed ?? 0) > 0 ? "Push the branch first." : null;
 };
 

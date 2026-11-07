@@ -79,7 +79,7 @@ async fn pr_state(
 
     match is_github_remote(dir, remote).await {
         Ok(true) => {}
-        Ok(false) => return (None, None),
+        Ok(false) => return (None, Some(PrUnavailable::NotGithub)),
         Err(error) => {
             tracing::info!(%error, "could not resolve the PR remote");
 

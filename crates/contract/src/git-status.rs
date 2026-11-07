@@ -42,6 +42,7 @@ pub enum PrUnavailable {
     GhMissing,
     GhLoggedOut,
     Unreachable,
+    NotGithub,
 }
 
 /* what the fetch behind a refresh did */
