@@ -64,8 +64,8 @@ When an agent wants to run a command or edit files, the chat shows **Waiting for
 <details>
 <summary><b>Agents</b></summary>
 
-`--harness` takes `claude`, `codex`, `opencode`, `pi`, `cursor`, `acp` or `fake`. Each needs its CLI installed and
-logged in; Markhor uses the agent's own login and never sees your credentials.
+`--harness` takes `claude`, `codex`, `opencode`, `pi`, `cursor` or `acp`. Each needs its CLI installed and logged
+in; Markhor uses the agent's own login and never sees your credentials.
 
 Agents that speak the Agent Client Protocol (Hermes, Gemini CLI and others) are added with `markhor acp add <id>`. A
 known id such as `hermes` prints a suggested command and needs `--yes`; any other agent takes
