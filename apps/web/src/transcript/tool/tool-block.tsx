@@ -6,6 +6,7 @@ import { useFindStepsOnto } from "../../find/find-context.ts";
 import { ToolDetail } from "./tool-detail.tsx";
 import type { ToolBlockData } from "./tool-detail-output.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
+import { ToolLiveTail } from "./tool-live-tail.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
 import { rowKind, rowLabelOf } from "./tool-row-label.ts";
 import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
@@ -51,6 +52,7 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
         )}
         <span className="tool-chevron" aria-hidden="true" />
       </button>
+      {live && <ToolLiveTail runId={block.run_id} toolId={block.tool_id} />}
       {open && <ToolDetail block={block} />}
     </div>
   );

@@ -113,6 +113,15 @@ impl Normalizer {
                         .collect(),
                 )
             }
+            "item/commandExecution/outputDelta" => Normalized::events(
+                delta(params)
+                    .map(|delta| AdapterEvent::ToolOutput {
+                        tool_id: text_at(params, "/itemId").to_owned(),
+                        delta,
+                    })
+                    .into_iter()
+                    .collect(),
+            ),
             "item/reasoning/textDelta" => Normalized::events(
                 delta(params)
                     .map(AdapterEvent::ReasoningDelta)

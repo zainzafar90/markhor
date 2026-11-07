@@ -5,6 +5,7 @@ import type {
   ChatSettings,
   ChatSettingsReply,
 } from "../contract/conversation/chat-settings-contract.ts";
+import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import type {
   ConversationList,
@@ -74,6 +75,8 @@ export type ConnectionState = "connected" | "reconnecting" | "offline";
 
 export type StreamHandlers = {
   onEvent(event: MarkhorEvent): void;
+  /* live only; replace marks a catch-up */
+  onToolOutput?(frame: ToolOutputFrame & { replace: boolean }): void;
   /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;

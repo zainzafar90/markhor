@@ -7,6 +7,7 @@ import {
   type TranscriptStore,
 } from "../transcript/store/transcript-store.ts";
 import type { SnapshotCache } from "./snapshot-cache.ts";
+import { liveOutput } from "../transcript/tool/live-output.ts";
 import { touchWarm } from "./warm-chats.ts";
 
 export type SyncConnection = ConnectionState | "connecting";
@@ -68,6 +69,14 @@ export function createSyncSession(options: SyncOptions) {
 
     if (event.conversation_id !== null) {
       stores.get(event.conversation_id)?.applyEvent(event);
+    }
+
+    if (event.type === "run.tool_result" && event.run_id !== null) {
+      liveOutput.clearTool(event.run_id, event.data.tool_id);
+    }
+
+    if (event.type === "run.ended" && event.run_id !== null) {
+      liveOutput.clearRun(event.run_id);
     }
 
     if (event.type === "command.accepted") {
@@ -136,6 +145,7 @@ export function createSyncSession(options: SyncOptions) {
     options.onConversationsChanged(null);
     stopStream = api.streamEvents(result.value.seq, {
       onEvent,
+      onToolOutput: (frame) => liveOutput.apply(frame),
       batch,
       onResync: (reason) => {
         console.info("markhor: resync required", { reason });

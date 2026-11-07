@@ -14,6 +14,7 @@ use serde::Deserialize;
 use tokio::sync::watch;
 
 use crate::http::error::ApiError;
+use crate::http::event_stream_live::{LiveFeed, wants_live};
 use crate::http::query_number::empty_as_none;
 use crate::http::worktree_wire::{modern, visible_event};
 use crate::journal::read::{StoredEvent, events_after};
@@ -43,6 +44,7 @@ struct Cursor {
     resync: Option<&'static str>,
     done: bool,
     modern: bool,
+    live: LiveFeed,
 }
 
 /* a stale or foreign cursor must reload */
@@ -88,6 +90,7 @@ pub async fn get_events(
         resync,
         done: false,
         modern: modern(&headers),
+        live: LiveFeed::open(&app.store, wants_live(&headers)),
     };
     let stream = futures::stream::unfold(cursor, next_event);
 
@@ -129,6 +132,15 @@ async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>,
     }
 
     loop {
+        if let Some(tail) = cursor.live.next_tail() {
+            match tail {
+                Ok(sse) => return Some((Ok(sse), cursor)),
+                Err(error) => tracing::warn!(%error, "cannot encode live output tail"),
+            }
+
+            continue;
+        }
+
         if let Some(event) = cursor.pending.pop_front() {
             cursor.last = event.seq;
 
@@ -177,6 +189,11 @@ async fn next_event(mut cursor: Cursor) -> Option<(Result<SseEvent, Infallible>,
         tokio::select! {
             changed = cursor.head.changed() => if changed.is_err() { return None },
             _ = cursor.shutdown.changed() => return None,
+            frame = cursor.live.next_delta() => match frame {
+                Some(Ok(sse)) => return Some((Ok(sse), cursor)),
+                Some(Err(error)) => tracing::warn!(%error, "cannot encode live output"),
+                None => return None,
+            },
         }
     }
 }

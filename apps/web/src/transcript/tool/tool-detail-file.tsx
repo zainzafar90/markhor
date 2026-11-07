@@ -1,6 +1,6 @@
 import { use, useMemo, type ReactElement } from "react";
 
-import { toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
+import { editPathsOf, toolFactsOf } from "../../contract/run/tool-facts-contract.ts";
 import { withoutSecrets } from "../../errors/error-secrets.ts";
 import { useFindPattern } from "../../find/find-context.ts";
 import { TurnDiffLinkContext } from "../../git/turn-diff-link.tsx";
@@ -24,18 +24,20 @@ function OpenDiff(props: { runId: string | null; path: string }): ReactElement |
   );
 }
 
-function PathLine(props: { block: ToolBlockData; diff: boolean }): ReactElement | null {
-  const facts = toolFactsOf(props.block);
-
-  if (facts.target === null) {
-    return null;
-  }
+function PathLine(props: {
+  block: ToolBlockData;
+  path: string;
+  first: boolean;
+  diff: boolean;
+}): ReactElement {
+  const { block, path } = props;
+  const facts = toolFactsOf(block);
 
   return (
     <p className="tool-path" data-find-text="">
-      <code>{withoutSecrets(facts.target)}</code>
-      <RowCounts added={facts.added} removed={facts.removed} />
-      {props.diff && <OpenDiff runId={props.block.run_id} path={facts.target} />}
+      <code>{withoutSecrets(path)}</code>
+      {props.first && <RowCounts added={facts.added} removed={facts.removed} />}
+      {props.diff && <OpenDiff runId={block.run_id} path={path} />}
     </p>
   );
 }
@@ -50,14 +52,17 @@ export function ToolDetailFile(props: { block: ToolBlockData; edits: boolean }):
   /* successful edits print nothing useful */
   const showOutput = output !== null && output !== "" && (!edits || block.is_error === true);
   const pattern = useFindPattern();
-  const drawn = `${toolFactsOf(block).target ?? ""}\n${showOutput ? output : ""}`;
+  const paths = editPathsOf(toolFactsOf(block));
+  const drawn = `${paths.join("\n")}\n${showOutput ? output : ""}`;
   const plain = hiddenFindHit(block, drawn, pattern);
 
   return (
     <div className="tool-body">
-      <PathLine block={block} diff={edits} />
+      {paths.map((path, index) => (
+        <PathLine key={path} block={block} path={path} first={index === 0} diff={edits} />
+      ))}
       {showOutput && <ToolOutput block={block} output={output} />}
-      {plain && <ToolDetailPlain block={block} />}
+      {plain && <ToolDetailPlain block={block} outputDrawn={showOutput} />}
     </div>
   );
 }

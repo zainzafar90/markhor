@@ -25,6 +25,17 @@
   overflow-wrap: anywhere;
 }
 
+.tool-live {
+  margin: 0 0 0 var(--space-5);
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .tool-prompt {
   color: var(--text-faint);
   user-select: none;

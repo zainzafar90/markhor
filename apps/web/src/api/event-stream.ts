@@ -1,5 +1,6 @@
 import { parseJsonText } from "../contract/contract-reader.ts";
 import { readEvent } from "../contract/run/event-contract.ts";
+import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseRecord } from "./sse-parser.ts";
@@ -18,7 +19,7 @@ export type EventStreamOptions = {
 type Cursor = { lastEventId: string | null };
 
 function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
-  const headers = new Headers({ Accept: "text/event-stream; markhor-worktrees=1" });
+  const headers = new Headers({ Accept: "text/event-stream; markhor-worktrees=1; markhor-live-output=1" });
   const token = options.token();
 
   if (token) {
@@ -30,6 +31,21 @@ function requestHeaders(options: EventStreamOptions, cursor: Cursor): Headers {
   }
 
   return headers;
+}
+
+/* live frames never force a resync */
+function handleLiveOutput(
+  record: Extract<SseRecord, { kind: "message" }>,
+  handlers: StreamHandlers,
+): void {
+  const frame = parseJsonText(readToolOutputFrame, record.data);
+
+  if (!frame.ok) {
+    console.error("markhor: live output violates the contract", { error: frame.error });
+    return;
+  }
+
+  handlers.onToolOutput?.({ ...frame.value, replace: record.event === "tool.output_tail" });
 }
 
 /* returns "stop" when the stream must not reconnect */
@@ -47,6 +63,11 @@ function handleRecord(
 
     handlers.onResync(resync.ok ? resync.value.reason : `invalid resync body: ${resync.error}`);
     return "stop";
+  }
+
+  if (record.event === "tool.output" || record.event === "tool.output_tail") {
+    handleLiveOutput(record, handlers);
+    return null;
   }
 
   const event = parseJsonText(readEvent, record.data);

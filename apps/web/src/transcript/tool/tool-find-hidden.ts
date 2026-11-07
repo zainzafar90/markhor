@@ -8,3 +8,8 @@ export function hiddenFindHit(block: Block, drawn: string, pattern: RegExp | nul
 
   return indexed !== null && countMatches(indexed, pattern) > countMatches(drawn, pattern);
 }
+
+/* plain detail repeats output the rich one drew */
+export function plainShowsOutput(output: string | null, outputDrawn: boolean): boolean {
+  return output !== null && !outputDrawn;
+}

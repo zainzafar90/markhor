@@ -53,7 +53,11 @@ pub async fn pump_events(
         reason: None,
         parked: false,
     };
-    let outcome = pump.run(handle, interrupt).await?;
+    let outcome = pump.run(handle, interrupt).await;
+
+    ctx.store.live_outputs().finish_run(scope.run_id);
+
+    let outcome = outcome?;
 
     Ok((outcome, pump.parked))
 }

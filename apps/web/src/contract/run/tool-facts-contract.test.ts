@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { readBlock } from "./block-contract.ts";
 import { readToolEvent } from "./tool-event-contract.ts";
-import { DEFAULT_TOOL_FACTS, toolFactsOf } from "./tool-facts-contract.ts";
+import { DEFAULT_TOOL_FACTS, editPathsOf, toolFactsOf } from "./tool-facts-contract.ts";
 
 const OLD_BLOCK = {
   block_id: "tool:r:t1",
@@ -45,4 +45,14 @@ test("a tool call event reads facts, and old events read none", () => {
 
   assert.equal(old.type === "run.tool_call" ? old.data.facts : "wrong", undefined);
   assert.deepEqual(fresh.type === "run.tool_call" ? fresh.data.facts : null, FACTS);
+});
+
+test("facts carry every changed path, and one file falls back to the target", () => {
+  const many = readBlock({ ...OLD_BLOCK, facts: { ...FACTS, paths: ["a.ts", "b.ts"] } }, "b");
+  const facts = many.kind === "tool" ? toolFactsOf(many) : DEFAULT_TOOL_FACTS;
+
+  assert.deepEqual(editPathsOf(facts), ["a.ts", "b.ts"]);
+  assert.deepEqual(editPathsOf({ ...DEFAULT_TOOL_FACTS, target: "src/a.ts" }), ["src/a.ts"]);
+  assert.deepEqual(editPathsOf(DEFAULT_TOOL_FACTS), []);
+  assert.throws(() => readBlock({ ...OLD_BLOCK, facts: { ...FACTS, paths: [1] } }, "b"));
 });

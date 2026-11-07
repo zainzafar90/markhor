@@ -8,6 +8,7 @@ use tokio::sync::{Semaphore, watch};
 
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
+use crate::run::live_output::LiveOutputs;
 use crate::store::open::{EnvironmentMeta, open_writer, validate_existing};
 use crate::timeline::turn_cache::TurnCache;
 use crate::timeline::turn_changes::{take_turn_changes, watch_turns};
@@ -26,6 +27,7 @@ pub struct Store {
     read_slots: Arc<Semaphore>,
     head: Arc<watch::Sender<Seq>>,
     turns: Arc<TurnCache>,
+    live: Arc<LiveOutputs>,
     path: PathBuf,
     meta: EnvironmentMeta,
 }
@@ -48,6 +50,7 @@ impl Store {
                 read_slots: Arc::new(Semaphore::new(READER_POOL_SIZE)),
                 head: Arc::new(watch::channel(head).0),
                 turns: Arc::new(TurnCache::default()),
+                live: Arc::new(LiveOutputs::default()),
                 path,
                 meta,
             })
@@ -61,6 +64,10 @@ impl Store {
 
     pub fn turn_cache(&self) -> &TurnCache {
         &self.turns
+    }
+
+    pub fn live_outputs(&self) -> &LiveOutputs {
+        &self.live
     }
 
     pub fn subscribe_head(&self) -> watch::Receiver<Seq> {

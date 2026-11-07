@@ -2,9 +2,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::tool_facts_lines::edit_counts;
+use crate::tool_facts_paths::edit_paths;
 
 const TARGET_LIMIT: usize = 200;
-const PATH_KEYS: [&str; 4] = ["file_path", "filePath", "path", "notebook_path"];
+const PATHS_LIMIT: usize = 50;
+pub(crate) const PATH_KEYS: [&str; 4] = ["file_path", "filePath", "path", "notebook_path"];
 const PATTERN_KEYS: [&str; 3] = ["pattern", "query", "globPattern"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -33,6 +35,8 @@ pub struct ToolFacts {
     pub added: Option<u32>,
     #[serde(default)]
     pub removed: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paths: Vec<String>,
 }
 
 impl ToolFacts {
@@ -76,28 +80,40 @@ pub fn tool_facts(name: &str, input: &str) -> ToolFacts {
         _ => (None, None),
     };
 
+    let mut paths = match kind {
+        ToolKind::Edit => edit_paths(input, value),
+        _ => Vec::new(),
+    };
+    let target = match paths.first() {
+        Some(first) => Some(first.clone()),
+        None => target(kind, name, value),
+    };
+
+    /* one path is the target already */
+    paths.truncate(PATHS_LIMIT);
+
     ToolFacts {
         kind,
-        target: target(kind, name, input, value).map(first_line_limited),
+        target: target.map(first_line_limited),
         added,
         removed,
+        paths: if paths.len() > 1 { paths } else { Vec::new() },
     }
 }
 
-fn target(kind: ToolKind, name: &str, input: &str, value: Option<&Value>) -> Option<String> {
+fn target(kind: ToolKind, name: &str, value: Option<&Value>) -> Option<String> {
     match kind {
         ToolKind::Command => command_text(value?),
         ToolKind::Read => text_of(value?, &PATH_KEYS),
-        ToolKind::Edit => edit_path(input, value),
         ToolKind::Search => text_of(value?, &PATTERN_KEYS),
         ToolKind::Web => text_of(value?, &["url"]).or_else(|| text_of(value?, &PATTERN_KEYS)),
         ToolKind::Mcp => mcp_target(name, value),
         ToolKind::Agent => text_of(value?, &["description"]),
-        ToolKind::Todo | ToolKind::Plan | ToolKind::Other => None,
+        ToolKind::Edit | ToolKind::Todo | ToolKind::Plan | ToolKind::Other => None,
     }
 }
 
-fn text_of(value: &Value, keys: &[&str]) -> Option<String> {
+pub(crate) fn text_of(value: &Value, keys: &[&str]) -> Option<String> {
     keys.iter()
         .filter_map(|key| value.get(*key)?.as_str())
         .map(str::trim)
@@ -116,31 +132,6 @@ fn command_text(value: &Value) -> Option<String> {
         }
         None => text_of(value, &["command"]),
     }
-}
-
-fn edit_path(input: &str, value: Option<&Value>) -> Option<String> {
-    let Some(value) = value else {
-        return patch_path(input);
-    };
-
-    text_of(value, &PATH_KEYS)
-        .or_else(|| {
-            value
-                .pointer("/changes/0/path")?
-                .as_str()
-                .map(str::to_owned)
-        })
-        .or_else(|| patch_path(&text_of(value, &["input", "patch"])?))
-}
-
-/* first file header of an apply_patch body */
-fn patch_path(patch: &str) -> Option<String> {
-    patch.lines().find_map(|line| {
-        ["*** Add File: ", "*** Update File: ", "*** Delete File: "]
-            .iter()
-            .find_map(|head| line.strip_prefix(head))
-            .map(|path| path.trim().to_owned())
-    })
 }
 
 fn mcp_target(name: &str, value: Option<&Value>) -> Option<String> {

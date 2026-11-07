@@ -21,6 +21,21 @@ fn other_threads_are_ignored() {
     assert!(events(&mut normalizer, "item/agentMessage/delta", params).is_empty());
 }
 
+#[test]
+fn command_output_delta_is_live_tool_output() {
+    let mut normalizer = Normalizer::default();
+    let params = json!({ "threadId": "th", "itemId": "c1", "delta": "line\n" });
+    let got = events(&mut normalizer, "item/commandExecution/outputDelta", params);
+
+    assert_eq!(
+        got,
+        [AdapterEvent::ToolOutput {
+            tool_id: "c1".to_owned(),
+            delta: "line\n".to_owned()
+        }]
+    );
+}
+
 fn breakdown(input: u64, read: u64, write: u64, output: u64) -> Value {
     json!({ "inputTokens": input, "cachedInputTokens": read, "cacheWriteInputTokens": write,
             "outputTokens": output, "reasoningOutputTokens": 0 })

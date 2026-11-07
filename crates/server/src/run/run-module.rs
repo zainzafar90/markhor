@@ -8,6 +8,8 @@ pub mod context;
 pub mod end_status;
 #[path = "run-input.rs"]
 pub mod input;
+#[path = "run-live-output.rs"]
+pub mod live_output;
 #[path = "run-notice.rs"]
 pub mod notice;
 #[path = "run-reconcile.rs"]

@@ -50,6 +50,28 @@ pub fn edit_counts(input: &str, value: Option<&Value>) -> (Option<u32>, Option<u
     }
 }
 
+fn hunk_lengths(header: &str) -> Option<(u32, u32)> {
+    let mut parts = header.split_whitespace().skip(1);
+    let old = parts.next()?.strip_prefix('-')?;
+    let new = parts.next()?.strip_prefix('+')?;
+
+    Some((range_len(old)?, range_len(new)?))
+}
+
+fn range_len(range: &str) -> Option<u32> {
+    match range.split_once(',') {
+        Some((_, len)) => len.parse().ok(),
+        None => Some(1),
+    }
+}
+
+/* Open: Codex hunk, no lengths */
+enum Hunk {
+    Closed,
+    Open,
+    Bounded { old: u32, new: u32 },
+}
+
 fn patch_counts(patch: &str) -> (Option<u32>, Option<u32>) {
     if !patch.contains("*** ") && !patch.contains("@@") {
         return (None, None);
@@ -57,18 +79,52 @@ fn patch_counts(patch: &str) -> (Option<u32>, Option<u32>) {
 
     let mut added = 0;
     let mut removed = 0;
-    let mut in_hunk = false;
+    let mut hunk = Hunk::Closed;
 
     for line in patch.lines() {
-        if line.starts_with("*** ") || line.starts_with("@@") {
-            in_hunk = true;
-        } else if line.starts_with("diff ") {
-            in_hunk = false;
-        } else if line.starts_with('+') && (in_hunk || !line.starts_with("+++ ")) {
-            added += 1;
-        } else if line.starts_with('-') && (in_hunk || !line.starts_with("--- ")) {
-            removed += 1;
-        }
+        hunk = match hunk {
+            Hunk::Bounded { old, new } if old > 0 || new > 0 => match line.chars().next() {
+                Some('+') => {
+                    added += 1;
+                    Hunk::Bounded {
+                        old,
+                        new: new.saturating_sub(1),
+                    }
+                }
+                Some('-') => {
+                    removed += 1;
+                    Hunk::Bounded {
+                        old: old.saturating_sub(1),
+                        new,
+                    }
+                }
+                Some('\\') => Hunk::Bounded { old, new },
+                _ => Hunk::Bounded {
+                    old: old.saturating_sub(1),
+                    new: new.saturating_sub(1),
+                },
+            },
+            _ => match line {
+                _ if line.starts_with("@@") => match hunk_lengths(line) {
+                    Some((old, new)) => Hunk::Bounded { old, new },
+                    None => Hunk::Open,
+                },
+                _ if line.starts_with("*** ") => Hunk::Open,
+                _ if line.starts_with("diff ") => Hunk::Closed,
+                _ if matches!(hunk, Hunk::Open) && line.starts_with('+') => {
+                    added += 1;
+                    Hunk::Open
+                }
+                _ if matches!(hunk, Hunk::Open) && line.starts_with('-') => {
+                    removed += 1;
+                    Hunk::Open
+                }
+                _ => match hunk {
+                    Hunk::Open => Hunk::Open,
+                    _ => Hunk::Closed,
+                },
+            },
+        };
     }
 
     (Some(added), Some(removed))

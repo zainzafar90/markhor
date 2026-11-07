@@ -112,8 +112,9 @@ export function TranscriptView(props: {
   const scroll = useTranscriptScroll(store, rows, reveal);
   const divider = useAwayDivider(store, rows);
 
-  useTranscriptFind(find, store, rows, scroll, reveal);
+  /* before find: its scroll must run last */
   useFoldAnchor(rows, scroll);
+  useTranscriptFind(find, store, rows, scroll, reveal);
 
   const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 

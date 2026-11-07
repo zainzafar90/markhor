@@ -75,6 +75,8 @@ pub mod git_status;
 pub mod handoff;
 pub mod harness;
 pub mod ids;
+#[path = "live-output.rs"]
+pub mod live_output;
 #[path = "mcp-server-state.rs"]
 pub mod mcp_server_state;
 #[path = "model-favourites.rs"]
@@ -143,6 +145,8 @@ pub mod todo_list;
 pub mod tool_facts;
 #[path = "tool-facts-lines.rs"]
 mod tool_facts_lines;
+#[path = "tool-facts-paths.rs"]
+mod tool_facts_paths;
 pub mod transfer;
 #[path = "transfer-inbox.rs"]
 pub mod transfer_inbox;

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { findWords, phrasePattern } from "../../find/find-match.ts";
-import { hiddenFindHit } from "./tool-find-hidden.ts";
+import { hiddenFindHit, plainShowsOutput } from "./tool-find-hidden.ts";
 
 const EDIT: Block = {
   block_id: "tool:r:1",
@@ -30,4 +30,10 @@ test("a hit the rich detail already draws, or no query, needs nothing", () => {
   assert.equal(hiddenFindHit(EDIT, "needle\n", pattern), false);
   assert.equal(hiddenFindHit(EDIT, "/a/b.ts\n", null), false);
   assert.equal(hiddenFindHit(EDIT, "/a/b.ts\n", phrasePattern(findWords("zzz"))), false);
+});
+
+test("plain detail leaves out output the rich detail already drew", () => {
+  assert.equal(plainShowsOutput("out", true), false);
+  assert.equal(plainShowsOutput("out", false), true);
+  assert.equal(plainShowsOutput(null, false), false);
 });

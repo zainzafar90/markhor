@@ -25,6 +25,11 @@ pub enum AdapterEvent {
         is_error: bool,
         output: String,
     },
+    /* live only; the result stays the record */
+    ToolOutput {
+        tool_id: String,
+        delta: String,
+    },
     Usage(Usage),
     /* fill after the turn's last model call */
     Context(ContextFill),
