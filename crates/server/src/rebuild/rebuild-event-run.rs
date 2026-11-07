@@ -13,7 +13,7 @@ use crate::rebuild::commands::ended_status;
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{resolve_approval, set_command};
 
-/* the preview is cut; the blob holds the whole input */
+/* the blob holds the uncut input */
 fn legacy_facts(conn: &Connection, call: &ToolCallFacts) -> Result<ToolFacts, OpError> {
     let mut full: Option<String> = None;
 
