@@ -1,5 +1,9 @@
 import { Fragment, useState, type ReactElement } from "react";
 
+import { useProgressiveCount } from "./diff-progressive.ts";
+
+const FILES_PER_FRAME = 5;
+
 export type FileView = { open: boolean; onToggle(open: boolean): void };
 
 /* shared by both scopes; remount to reset open */
@@ -9,6 +13,7 @@ export function DiffFileList<F extends { path: string }>(props: {
   renderFile(file: F, view: FileView): ReactElement;
 }): ReactElement {
   const { files } = props;
+  const mounted = useProgressiveCount(files.length, FILES_PER_FRAME);
   const [open, setOpen] = useState(() => props.initialOpen(files));
 
   function toggle(path: string, next: boolean): void {
@@ -39,7 +44,7 @@ export function DiffFileList<F extends { path: string }>(props: {
           </a>
         ))}
       </nav>
-      {files.map((file) => (
+      {files.slice(0, mounted).map((file) => (
         <Fragment key={file.path}>
           {props.renderFile(file, {
             open: open.has(file.path),
