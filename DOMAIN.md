@@ -150,6 +150,138 @@ server whose hub token another server holds as a peer; it lists peers and drives
 is `online`, `offline` or `rejected` (`crates/contract/src/peer.rs`). Chats on a sleeping Mac stop;
 chats on a VPS keep running.
 
+## Approvals and questions
+
+- The first answer wins. A later, different answer gets 409. A decision is journaled and committed before
+  it reaches the adapter (`crates/server/src/approval/approval-decide.rs`).
+- Markhor never approves on its own. A pending approval makes the chat `needs_attention` and pauses the run
+  watchdog.
+- Every pending approval becomes `expired` when its run ends or the server restarts
+  (`approval/approval-expire.rs`).
+- Interrupt denies the pending approvals first, then interrupts.
+
+## Recovery after a crash
+
+- A crash never re-sends a message. A run becomes `dispatch_unknown` only when the agent's own history
+  says `Unknown`.
+- Boot order is fixed: kill leftover process groups that pass the pid and start-marker check
+  (`process/process-leftovers.rs`), mark unfinished runs, then reconcile read-only from each agent's
+  history (`run/run-boot.rs`).
+- A recovered queue stays paused with the reason "recovered after restart".
+- `markhor rebuild` rebuilds every projection from the journal and blobs (`crates/server/src/rebuild`).
+
+## Projects, workspaces and worktrees
+
+- A project is a folder plus defaults. A chat with no project gets a scratch folder. Removing a project
+  removes its record and never the folder. Archiving a chat is reversible.
+- A worktree chat gets branch `markhor/<id>` in `<project>/.markhor-worktrees/`, hidden from git through
+  `.git/info/exclude` (`crates/server/src/worktree/create`).
+- Worktree state runs `active`, then `merged` or `abandoned`, then `removed`. Boot reconciles only projects
+  that have worktree records.
+- Cleanup runs automatically only when the branch is merged, nothing is uncommitted and nothing is
+  unpushed (`worktree/cleanup/worktree-cleanup.rs`). Removal is refused with all reasons listed when
+  anything uncommitted, ignored, unpushed, running, shared with another chat or open in a terminal is
+  inside. Force remove is manual only, behind a typed confirm.
+- Merged means: the branch is an ancestor of base, or `gh` says the PR merged, or the PR head equals the
+  worktree head. Stale means no commits and no file change for N days (default 14) and not merged. A
+  worktree under an hour old is never treated as orphaned.
+- Folders Markhor did not create are shown and never deleted. Reference folders are read-only for agents.
+- Git is the only store of diffs and PRs. Markhor keeps a PR url and number and nothing else.
+
+## Delegation and sub-agents
+
+- Each chat has a `subagents` setting (`crates/contract/src/chat-settings.rs`). Off is enforced in the
+  agent's own config, not just hidden.
+- A child agent's activity is visible in the transcript. A child's missing usage reads "unknown", never a
+  smaller total.
+- The agent MCP server is off by default per project and listens on loopback only. Its token is per run
+  and valid only while that run is active. A child is never broader than its parent and never reads the
+  parent's transcript (`crates/server/src/mcp`).
+- An agent can never decide approvals.
+
+## Steer, queue and interrupt
+
+- Steer is its own command and never falls back to queue or interrupt. A rejected steer never becomes a
+  queue row (`crates/server/src/command/command-steer.rs`).
+- Steer works only on the active run, not on queued, starting or `dispatch_unknown` ones. A wrong
+  `expected_run_id` gets `run_mismatch` and the composer keeps the text. Steer with images is off.
+- A steer that was stored is never lost. If the turn ends first, it runs once as the next turn. Several
+  steers keep their order and are not merged.
+- "Sent" means stored. "Delivered" means the agent took it. A per-chat capability gates the button.
+
+## Checkpoints, rewind and fork
+
+- A checkpoint is taken at turn start (2 s deadline, then the turn starts anyway and the checkpoint is
+  "missing") and at turn end (30 s). `crates/server/src/checkpoint/checkpoint-service.rs`.
+- Markhor's own git store reads the checkout's objects as an alternate and never writes to the checkout's
+  `.git`. It captures tracked files and untracked files that are not ignored, with limits of 8 MiB per
+  untracked file, 10,000 files and 256 MiB (`checkpoint-untracked.rs`). There are no checkpoints for a
+  folder that is not a git repo.
+- Restore touches only paths changed by turns N to latest and runs a dry run first. It takes a safety
+  snapshot and offers "Undo rewind" until the next turn. It never moves HEAD, the index or a branch.
+- Restore is refused while any run is active in a chat whose folder is the same, inside or above
+  (`checkpoint-restore-guard.rs`). Old checkpoints are pruned by count per chat and a store size cap
+  (`checkpoint-prune.rs`).
+- A rewind target is a user turn that started a run. Rewound turns stay in the journal and an event hides
+  them. Rewind is refused while a run is active.
+- The agent side is lazy. A rewind stores a durable cut on the chat. The next turn starts a new native
+  session forked at the cut. The old native session is never edited. A parked warm agent is released
+  before the cut is stored.
+- Rewind is one command with an `expected` ordinal (`rewind_stale` if stale), idempotent by command id
+  (`crates/server/src/rewind/rewind-plan.rs`). The queue pauses and queued messages run after the cut.
+- Fork copies folder, project, agent and model, titles the chat "<title> (fork)", copies earlier blocks
+  read-only and adds a seam row. It works from completed, failed or stopped turns only
+  (`rewind/rewind-fork.rs`).
+- Native fork behaviour, checked live: Claude `--resume S --fork-session --resume-session-at <uuid>`
+  leaves the old file untouched, `--session-id NEW` is honoured, an unknown cut uuid exits before any
+  prompt, and the cut is the nearest ancestor of the dropped prompt (`crates/adapter-claude/src/cut.rs`).
+  Codex `thread/fork {threadId, lastTurnId}` needs no experimental flag, `lastTurnId` is inclusive and the
+  source is untouched. OpenCode forks with `POST /api/session/:id/fork {before}`. Pi has no fork.
+
+## Moving a chat
+
+- A move is one durable transfer on the hub with a transfer id and states (`preflight`, `locked`,
+  `copied`, `committed`, `failed`, `unknown`). A dry run always comes first
+  (`crates/server/src/transfer`).
+- A move is refused while a run is active or the target is offline. Only the hub can lock, unlock or finish
+  a move; user devices get 403 `hub_only`.
+- The target gets a new native session whose first turn carries a brief. Uncommitted changes travel as a
+  patch into a new worktree. Queued messages arrive paused ("moved from <machine>"). Copying the native
+  session file is Later.
+- The receiver applies a patch in an isolated empty repo with no global config and refuses links,
+  submodules, deltas, renames, over 50 MiB or 5,000 files. Setup scripts do not run after a move.
+
+## Product decisions
+
+- PR data comes from `gh` only. Markhor holds no GitHub token.
+- File edits need an explicit Save. A conflict is refused first, then Compare, Reload or Overwrite after
+  a confirm. A per-environment "Allow file edits" switch is on by default.
+- Terminal access is a per-device switch, off by default. The host token gets none and the hub does not
+  forward terminals (`markhor device terminal <id> on`).
+- A preview goes through Markhor's tailnet gateway, one port per preview with a cookie sign-in. A paired
+  device that confirms a port can reach that loopback listener, which is accepted.
+- Each agent CLI keeps its own updater and login. Markhor never reads credentials. Accounts are a config
+  folder per account (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) and a live login is never swapped.
+- Continue in another agent is an in-place agent switch in the same chat: a "Switched to <agent>" divider
+  and a fresh native session seeded with a summary.
+- Sharing is file export only (Markdown or HTML), redacted, with no links. Spaces were dropped. Shortcuts
+  are per device. Voice uses the browser recognizer only after the dictation opt-in.
+- Uploads share one server-wide budget of 512 MiB.
+- Decided but not fully built (see `docs/debt.md`): bound parked readers and agent stdin queues at 256 and
+  refuse a steer past that with "agent busy, try again"; write an intent row before spawning an agent so
+  boot can sweep its process group, with no supervisor process; expire a move's source lock after 24
+  hours with a notice; pin the resolved Hermes binary path on first use; a dedicated bridge command for
+  open-in-editor limited to known editors; Keychain token mode on by default in the Mac app.
+
+## Orchestration decision
+
+- There is no general orchestrator. Handoff and one fresh-review recipe are user-triggered pilots. Swarms
+  and agent teams are cut.
+- A feature becomes a default only after 30 paired tasks with at least 30 percent lower cost per accepted
+  change, or at least 30 percent faster with at most 25 percent more spend, and no quality loss.
+- Cache rules: keep session ids and folders stable, freeze tool schemas, only append to briefs, never
+  switch provider silently, and report uncached, cache-write, cache-read and output tokens separately.
+
 ## Lessons that still hold
 
 From the first attempt, which is in git history only:

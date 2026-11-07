@@ -176,8 +176,9 @@ Notarising needs Zain's Apple Developer ID.
   Keychain (service `local.markhor.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
 - **Logs:** `~/Library/Logs/local.markhor.desktop/desktop.log`; a server the app started logs to
   `~/Library/Logs/markhor/desktop-server.log`. Tokens are never logged.
-- **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `cd tools/bench && pnpm bench:desktop` re-measures it
-  (needs the release app, `target/release/markhor`, `seed-history` and `apps/web/dist`).
+- **Performance (S18, measured 2026-10-25):** app 5.9 MiB, launch to first row 455 ms, hidden idle 37 MiB, idle CPU
+  0.00%, menu bar update about 200 ms, wake to live stream about 1 s. `cd tools/bench && pnpm bench:desktop`
+  re-measures it (needs the release app, `target/release/markhor`, `seed-history` and `apps/web/dist`).
 
 ## Window and navigation
 

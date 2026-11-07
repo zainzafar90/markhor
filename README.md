@@ -69,8 +69,9 @@ in; Markhor uses the agent's own login and never sees your credentials.
 
 Agents that speak the Agent Client Protocol (Hermes, Gemini CLI and others) are added with `markhor acp add <id>`. A
 known id such as `hermes` prints a suggested command and needs `--yes`; any other agent takes
-`--command <binary> --arg <x>`. Restart the server, and the agent appears in the new-chat picker. See the
-[ACP spec](docs/specs/2026-10-26-wave-6-acp-agents.md).
+`--command <binary> --arg <x>`. Restart the server, and the agent appears in the new-chat picker. `markhor acp list`
+and `markhor acp remove <id>` manage the list. Markhor never installs these agents. Only Hermes's permission modes
+are verified, so any other ACP agent runs only with Full access.
 
 </details>
 

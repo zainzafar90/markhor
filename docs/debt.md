@@ -262,4 +262,3 @@ Format: date opened, priority, area, then what is open. P1 means fix before depl
 - 2026-10-24 · P2 · **Process cleanup (roadmap)**: A process started between spawn and its record write, or a reconcile-only OpenCode server, can outlive a `kill -9` on a Mac (systemd's `KillMode=control-group` covers both on the VPS).
 - 2026-10-24 · P2 · **Recovery (roadmap)**: Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against their fakes; the first real crash on the VPS is the live test. (Unverified.)
 - 2026-10-24 · P3 · **Web rendering (roadmap)**: One very long reply is rendered whole (not virtualized inside itself): a 160 KB reply costs about 9 MiB. (Unverified.)
-- 2026-10-24 · P3 · **Later (roadmap)**: Native GPUI Mac client beside the web UI, only if the web still feels short. Million.js is on hold until a bench gate shows React rendering is the bottleneck.
