@@ -22,6 +22,8 @@ mod form;
 #[path = "form-edges.rs"]
 mod form_edges;
 mod interrupt;
+#[path = "live-shell.rs"]
+mod live_shell;
 #[path = "lost-session.rs"]
 mod lost_session;
 #[path = "mcp-slow.rs"]
