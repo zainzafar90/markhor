@@ -29,8 +29,7 @@ enqueued, and `files: [{uri: "file:///…", name}]` on the first prompt.
 
 Request and message schemas (`delivery`, `SessionInterruptResponse`, `Session.Message.*`,
 `Permission.Source`, `TokenUsage.Info`) follow OpenCode's own `packages/protocol/openapi.json` at
-`843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License), the version pinned
-in `agent-workspace-plan/evidence/m0-01/schema-pins.json`.
+`843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

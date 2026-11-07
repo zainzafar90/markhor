@@ -228,9 +228,8 @@ default run, and `input` is Chromium only. `pnpm bench:wkwebview` is the manual 
 
 The contract specs are [wave 1](docs/superpowers/specs/2026-10-24-markhor-contract-design.md),
 [runtime](docs/superpowers/specs/2026-10-24-markhor-runtime-design.md) and
-[v2](docs/superpowers/specs/2026-10-24-markhor-contract-v2-design.md). The old plan in
-[agent-workspace-plan/](agent-workspace-plan/START_HERE.md) and the [lessons from the first attempt](docs/legacy-learnings.md)
-are background only.
+[v2](docs/superpowers/specs/2026-10-24-markhor-contract-v2-design.md). The model and its rules are in
+[DOMAIN.md](DOMAIN.md), and the words in [GLOSSARY.md](GLOSSARY.md).
 
 </details>
 

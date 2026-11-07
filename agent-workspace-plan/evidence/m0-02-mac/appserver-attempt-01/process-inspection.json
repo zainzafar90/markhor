@@ -1,9 +1,0 @@
-{
-  "timestamp_utc": "2026-10-23T16:40:30.420140+00:00",
-  "action": "read-only cwd process inspection",
-  "command": "lsof -d cwd -Fpcn (output filtered in memory to the exact probe cwd)",
-  "exit_code": 0,
-  "scratch_cwd": "/tmp/markhor-appserver-probe.6tyj1g_7",
-  "matching_processes": [],
-  "limit": "No cwd match does not prove detached descendants are stopped. Original process group ID was not persisted; cleanup remains unverified."
-}

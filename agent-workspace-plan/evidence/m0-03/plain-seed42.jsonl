@@ -1,3 +1,0 @@
-{"type":"fake.ack","command_id":"7","run_id":"13679457532755275413"}
-{"type":"fake.side_effect_result","command_id":"7","run_id":"13679457532755275413","counter":1}
-{"type":"fake.completed","command_id":"7","run_id":"13679457532755275413","outcome":"succeeded"}
