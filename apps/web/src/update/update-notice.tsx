@@ -6,6 +6,7 @@ import { CopyButton } from "../details/details-copy-button.tsx";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { readDismissed } from "./update-dismissed.ts";
 import { INSTALL_COMMAND, noticeView, type NoticeView } from "./update-notice-model.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { updateQuery } from "./update-queries.ts";
 import { useUpdate, type UpdateControl } from "./use-update.ts";
 import { useUpdateFollow } from "./use-update-follow.ts";
@@ -48,6 +49,7 @@ function Actions(props: { view: NoticeView; control: UpdateControl }): ReactElem
 
   const offer =
     (view.kind === "available" && view.canInstall) || (view.kind === "failed" && view.canRetry);
+  const notesHref = view.kind === "available" ? safeWebHref(view.notesUrl) : null;
 
   return (
     <div className="update-notice-actions">
@@ -64,8 +66,8 @@ function Actions(props: { view: NoticeView; control: UpdateControl }): ReactElem
       <button type="button" className="link-button" onClick={() => control.dismiss(view.marker)}>
         {view.kind === "available" ? "Later" : "OK"}
       </button>
-      {view.kind === "available" && (
-        <a className="update-notice-link" href={view.notesUrl} target="_blank" rel="noreferrer">
+      {notesHref !== null && (
+        <a className="update-notice-link" href={notesHref} target="_blank" rel="noreferrer">
           What's new
         </a>
       )}

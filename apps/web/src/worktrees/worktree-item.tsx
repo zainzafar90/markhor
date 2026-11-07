@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { BranchIcon } from "../art/icon.tsx";
 import type { WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import { relativeTime } from "../conversations/relative-time.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { baseName } from "../projects/project-rules.ts";
 import { worktreeBadge, type WorktreeBadge } from "./worktree-badge.ts";
 import { WorktreeDialogs, useWorktreeDialog } from "./actions/worktree-dialogs.tsx";
@@ -39,6 +40,7 @@ export function WorktreeItem(props: {
   const age = relativeTime(worktree.created_at, props.now);
   const badge = worktreeBadge(worktree, props.lastActivity, props.now, props.idleDays);
   const branchOnly = worktree.kind === "branch";
+  const prHref = safeWebHref(worktree.pr_url);
 
   return (
     <li className="worktree-item">
@@ -56,13 +58,8 @@ export function WorktreeItem(props: {
             Open chat
           </button>
           <span className="worktree-actions-hover">
-            {worktree.pr_url && (
-              <a
-                className="button small quiet"
-                href={worktree.pr_url}
-                target="_blank"
-                rel="noreferrer"
-              >
+            {prHref !== null && (
+              <a className="button small quiet" href={prHref} target="_blank" rel="noreferrer">
                 PR{worktree.pr_number ? ` #${worktree.pr_number}` : ""} <ExternalIcon />
               </a>
             )}
