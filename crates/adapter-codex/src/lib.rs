@@ -43,6 +43,9 @@ mod normalize_mcp_tests;
 #[path = "normalize-plan-tests.rs"]
 mod normalize_plan_tests;
 #[cfg(test)]
+#[path = "normalize-summary-tests.rs"]
+mod normalize_summary_tests;
+#[cfg(test)]
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod question;
