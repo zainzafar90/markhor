@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { HEADER } from "../../reply-comments/reply-comment-format.ts";
 import { buildAddressReview } from "./pr-handoff-address-review.ts";
-import { WARNING } from "./pr-handoff-common.ts";
+import { WARNING } from "./pr-handoff-message.ts";
 import { check, comment, header, HEAD, thread } from "./pr-handoff-fixture.ts";
 import { buildFixChecks } from "./pr-handoff-fix-checks.ts";
 import { buildResolveConflicts } from "./pr-handoff-resolve-conflicts.ts";

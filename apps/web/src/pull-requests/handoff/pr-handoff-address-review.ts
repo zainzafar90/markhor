@@ -9,7 +9,7 @@ import {
   MAX_ITEMS,
   prLines,
   readFullPr,
-} from "./pr-handoff-common.ts";
+} from "./pr-handoff-message.ts";
 import { clipChars, inlineCode, keepOwnLinks, oneLine, quoteLines } from "./pr-handoff-text.ts";
 
 export function unresolvedThreads(threads: readonly PrThread[]): PrThread[] {

@@ -1,5 +1,5 @@
 import type { PrHeader } from "../../contract/git/pull-request-detail-contract.ts";
-import { assemble, branchLine, prLines, readFullPr } from "./pr-handoff-common.ts";
+import { assemble, branchLine, prLines, readFullPr } from "./pr-handoff-message.ts";
 
 export function buildResolveConflicts(header: PrHeader): string {
   const head = [
