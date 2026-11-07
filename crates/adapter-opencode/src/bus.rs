@@ -51,6 +51,11 @@ pub enum BusEvent {
         tool: String,
         input: String,
     },
+    /* a running shell tool names its shell */
+    ToolShell {
+        tool: String,
+        shell: String,
+    },
     ToolDone {
         tool: String,
         is_error: bool,

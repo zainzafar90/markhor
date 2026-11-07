@@ -50,6 +50,8 @@ mod server_life;
 mod server_owner;
 #[path = "shared-server-turns.rs"]
 mod shared_server_turns;
+#[path = "shell-live.rs"]
+mod shell_live;
 #[path = "shown-text.rs"]
 mod shown_text;
 mod steer;

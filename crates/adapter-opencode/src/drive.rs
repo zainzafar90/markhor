@@ -17,6 +17,7 @@ use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
 use crate::session_api::SessionApi;
+use crate::shell_live::ShellPolls;
 use crate::sse::EventStream;
 use crate::steer_inbox::Steering;
 use crate::wire::parse_frame;
@@ -56,6 +57,7 @@ pub struct Driver {
     pub(crate) unsettled: HashMap<String, Unsettled>,
     pub(crate) question_cancels: JoinSet<(String, bool)>,
     pub(crate) mcp: McpRefresh,
+    pub(crate) shells: ShellPolls,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub(crate) steering: Steering,
@@ -100,6 +102,7 @@ impl Driver {
             unsettled: HashMap::new(),
             question_cancels: JoinSet::new(),
             mcp: McpRefresh::default(),
+            shells: ShellPolls::default(),
             timeouts,
             prompt: Some(prompt),
             steering,

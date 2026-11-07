@@ -19,6 +19,8 @@ pub struct Step {
     pub ask: Option<Ask>,
     pub steer: Option<SteerNote>,
     pub end: Option<Native>,
+    /* tool id and the shell running it */
+    pub shell: Option<(String, String)>,
 }
 
 pub struct Normalizer {
@@ -149,6 +151,7 @@ impl Normalizer {
             BusEvent::ToolCalled { tool, input } => {
                 step.events.extend(self.call(tool, None, input))
             }
+            BusEvent::ToolShell { tool, shell } => step.shell = Some((tool, shell)),
             BusEvent::ToolDone {
                 tool,
                 is_error,
@@ -169,6 +172,7 @@ impl Step {
             ask: None,
             steer: None,
             end: None,
+            shell: None,
         }
     }
 

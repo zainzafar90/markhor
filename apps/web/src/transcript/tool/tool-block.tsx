@@ -5,6 +5,7 @@ import { CloseIcon } from "../../art/icon.tsx";
 import { useFindStepsOnto } from "../../find/find-context.ts";
 import { ToolDetail } from "./tool-detail.tsx";
 import type { ToolBlockData } from "./tool-detail-output.tsx";
+import { ToolElapsed } from "./tool-elapsed.tsx";
 import { ToolKindIcon } from "./tool-kind-icon.tsx";
 import { ToolLiveTail } from "./tool-live-tail.tsx";
 import { RowCounts } from "./tool-row-counts.tsx";
@@ -45,6 +46,7 @@ export function ToolBlock(props: { block: ToolBlockData; live?: boolean }): Reac
           <ToolKindIcon kind={rowKind(block)} />
         </span>
         <RowText block={block} live={live} />
+        {live && <ToolElapsed rowKey={block.block_id} />}
         {failed && (
           <span className="tool-fail" role="img" aria-label="Failed">
             <CloseIcon size={12} />

@@ -126,6 +126,13 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             tool: tool(),
             input: data.input.to_string(),
         },
+        "session.tool.progress" => match data.metadata.get("shellID").and_then(Value::as_str) {
+            Some(shell) => BusEvent::ToolShell {
+                tool: tool(),
+                shell: shell.to_owned(),
+            },
+            None => BusEvent::Ignored,
+        },
         "session.tool.success" => BusEvent::ToolDone {
             tool: tool(),
             is_error: false,

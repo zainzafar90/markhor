@@ -80,6 +80,13 @@
   color: var(--text-faint);
 }
 
+.tool-elapsed {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
 .tool-counts {
   display: inline-flex;
   flex: none;

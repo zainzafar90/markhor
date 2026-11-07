@@ -83,6 +83,8 @@ mod session_busy;
 #[path = "session-fork.rs"]
 mod session_fork;
 mod setup;
+#[path = "shell-live.rs"]
+mod shell_live;
 mod sse;
 #[path = "steer-drive.rs"]
 mod steer_drive;

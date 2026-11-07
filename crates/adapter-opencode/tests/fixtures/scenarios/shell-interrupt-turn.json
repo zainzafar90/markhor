@@ -1,0 +1,81 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "name": "bash",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "input": {
+     "command": "for i in 1 2 3; do echo $i; sleep 1; done"
+    },
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1"
+   }
+  },
+  {
+   "emit": "session.tool.progress",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "metadata": {
+     "shellID": "sh_fake1"
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Working"
+   }
+  },
+  {
+   "wait": "interrupt"
+  },
+  {
+   "emit": "session.step.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "error": {
+     "type": "aborted",
+     "message": "Step interrupted"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.interrupted",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "user"
+   }
+  }
+ ]
+}

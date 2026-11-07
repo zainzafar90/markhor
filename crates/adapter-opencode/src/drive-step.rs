@@ -21,6 +21,8 @@ impl Driver {
             self.on_ask(ask).await;
         }
 
+        self.track_shells(step.shell.take(), &step.events);
+
         for event in step.events {
             if self.events.send(event).await.is_err() {
                 return Some(Outcome::ConsumerGone);

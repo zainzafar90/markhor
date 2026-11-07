@@ -98,3 +98,31 @@ fn failed_execution_carries_the_error() {
         }))
     );
 }
+
+/* shape from opencode 2.2.1 progress event */
+#[test]
+fn shell_progress_names_the_shell_for_its_tool() {
+    let progress = frame(
+        "session.tool.progress",
+        json!({"sessionID": "ses_1", "assistantMessageID": "msg_a", "id": "call_1",
+               "metadata": {"shellID": "sh_1b6368104001O16LPdT1ONLT8P"}}),
+    );
+
+    assert_eq!(
+        progress.unwrap().event,
+        BusEvent::ToolShell {
+            tool: "msg_a:call_1".into(),
+            shell: "sh_1b6368104001O16LPdT1ONLT8P".into(),
+        }
+    );
+}
+
+#[test]
+fn progress_without_a_shell_is_ignored() {
+    let progress = frame(
+        "session.tool.progress",
+        json!({"sessionID": "ses_1", "assistantMessageID": "msg_a", "id": "call_1", "metadata": {}}),
+    );
+
+    assert_eq!(progress.unwrap().event, BusEvent::Ignored);
+}
