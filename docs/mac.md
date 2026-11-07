@@ -120,18 +120,19 @@ This stops the agent and removes its plist. It never deletes `<data>` or your se
 
 ## 7. Publish a release
 
-Other people install with `curl -fsSL https://markhor.cc/install | sh`. That script downloads the latest release from
-the public [markhor-releases](https://github.com/zainzafar90/markhor-releases) repo, checks its SHA-256 and runs this
-installer from the unpacked files. To publish one, from a clean checkout:
+Other people install with `curl -fsSL https://markhor.cc/install | sh`, on a Mac or a Linux server. That script picks
+the package for their OS and CPU from the public [markhor-releases](https://github.com/zainzafar90/markhor-releases)
+repo, checks its SHA-256 and runs this installer (or `deploy/linux/install.sh`) from the unpacked files. To publish,
+on a Mac with `brew install zig cargo-zigbuild`, from a clean checkout:
 
 ```bash
-scripts/macos/release.sh --publish
+scripts/release/release.sh --publish
 ```
 
-It builds a universal server (Apple silicon and Intel), ad-hoc signs it, packs it with the web UI and the installer,
-and names the release after `git describe` (tag a commit `vX.Y.Z` first for a clean name). Without `--publish` it only
-builds, into `target/macos-release`. Downloads made with `curl` carry no quarantine flag, so Gatekeeper does not block
-the unsigned binary; a Developer ID is only needed for a DMG or the desktop app.
+It builds a universal macOS server (ad-hoc signed) and static Linux servers for x86_64 and arm64, packs each with the
+web UI and its installer, and names the release after `git describe` (tag a commit `vX.Y.Z` first for a clean name).
+Without `--publish` it only builds, into `target/release-packages`. Downloads made with `curl` carry no quarantine
+flag, so Gatekeeper does not block the unsigned binary; a Developer ID is only needed for a DMG or the desktop app.
 
 ## Desktop app
 

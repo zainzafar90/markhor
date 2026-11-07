@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or upgrades Markhor as a systemd user service on Linux.
-# Run from the repo root after building:
+# Run from the repo root after building, or from an unpacked release:
 #   cargo build --release -p markhor-server
 #   (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 #   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
@@ -28,9 +28,19 @@ fail() { echo "install: $*" >&2; exit 1; }
 [[ "$(uname -s)" == "Linux" ]] || fail "this installer is for Linux"
 command -v systemctl >/dev/null || fail "systemd is required"
 # shellcheck source=deploy/linux/install-env.sh
-. "$(dirname "$0")/install-env.sh"
-[[ -x target/release/markhor ]] || fail "missing target/release/markhor; build it first"
-[[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
+here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/install-env.sh"
+
+if [[ -x "$here/markhor" && -f "$here/web/index.html" ]]; then
+  binary="$here/markhor"
+  web_dist="$here/web"
+else
+  binary=target/release/markhor
+  web_dist=apps/web/dist
+fi
+
+[[ -x "$binary" ]] || fail "missing $binary; build it first"
+[[ -f "$web_dist/index.html" ]] || fail "missing $web_dist; build the web UI first"
 
 if [[ "$tailscale_https" == true ]]; then
   command -v tailscale >/dev/null || fail "--tailscale-https needs tailscale"
@@ -64,12 +74,12 @@ choose_data_dir "$pinned"
 
 install -d -m 700 "$data_dir" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
-install -m 755 target/release/markhor "$bin_dir/markhor.new"
+install -m 755 "$binary" "$bin_dir/markhor.new"
 mv "$bin_dir/markhor.new" "$bin_dir/markhor"
-install -m 755 deploy/linux/markhor-offsite.sh "$bin_dir/markhor-offsite"
+install -m 755 "$here/markhor-offsite.sh" "$bin_dir/markhor-offsite"
 
 rm -rf "$share_dir/web.new"
-cp -R apps/web/dist "$share_dir/web.new"
+cp -R "$web_dist" "$share_dir/web.new"
 rm -rf "$share_dir/web.old"
 [[ -d "$share_dir/web" ]] && mv "$share_dir/web" "$share_dir/web.old"
 mv "$share_dir/web.new" "$share_dir/web"
@@ -103,8 +113,8 @@ settings="$(set_line "$settings" MARKHOR_DATA_DIR "$data_dir")"
 (umask 077 && printf '%s\n' "$settings" > "$env_file.new")
 mv "$env_file.new" "$env_file"
 
-install -m 644 deploy/linux/markhor.service deploy/linux/markhor-backup.service \
-  deploy/linux/markhor-backup.timer "$unit_dir/"
+install -m 644 "$here/markhor.service" "$here/markhor-backup.service" \
+  "$here/markhor-backup.timer" "$unit_dir/"
 
 systemctl --user daemon-reload
 systemctl --user enable markhor.service markhor-backup.timer >/dev/null
