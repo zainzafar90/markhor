@@ -17,7 +17,7 @@ import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZButton
 import local.markhor.mobile.design.ZText
 
-/* two taps: unpair wipes this server's token and cache */
+/* unpair takes two taps; wipes token and cache */
 @Composable
 fun UnpairRow(name: String, model: MarkhorModel, serverId: String, onRemoved: () -> Unit) {
     val colors = Design.colors

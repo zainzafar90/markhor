@@ -10,6 +10,6 @@ fun offlineServersText(names: List<String>): String? = when (names.size) {
     else -> "${names.size} servers are offline."
 }
 
-/* server name shows only when the card carries it */
+/* name shows only when card carries it */
 fun projectLine(project: String?, server: String?): String =
     listOfNotNull(project ?: "No project", server).joinToString(" · ")

@@ -25,7 +25,7 @@ import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
 import local.markhor.mobile.servers.groupHeader
 
-/* grouped by server when several; an offline one has no rows */
+/* offline servers have no rows */
 @Composable
 fun NewChatProjectPicker(state: NewChatState, onPick: (String, String?) -> Unit, onAddFolder: (String) -> Unit) {
     Column(

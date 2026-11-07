@@ -32,7 +32,7 @@ suspend fun MarkhorModel.browseFolders(server: ServerBinding, path: String, curs
 suspend fun MarkhorModel.openFolder(server: ServerBinding, absolutePath: String): Result<ProjectOption> =
     call("open folder", server) { it.openFolder(absolutePath) }
 
-/* a start still creating on any server refills the sheet */
+/* a pending start refills the sheet */
 fun MarkhorModel.resumedNewChat(): Pair<String, ResumedNewChat>? =
     serverList.value.firstNotNullOfOrNull { server ->
         client(server.id)?.resumedNewChat()?.let { server.id to it }

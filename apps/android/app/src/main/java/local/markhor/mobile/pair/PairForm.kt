@@ -18,7 +18,7 @@ import local.markhor.mobile.design.Design
 import local.markhor.mobile.design.TextKind
 import local.markhor.mobile.design.ZText
 
-/* a link that arrived mid-claim waits for it to end */
+/* mid-claim link waits for the claim */
 @Composable
 fun PairLinkIntake(model: MarkhorModel, flow: PairFlow) {
     val link by model.pendingLink.collectAsState()

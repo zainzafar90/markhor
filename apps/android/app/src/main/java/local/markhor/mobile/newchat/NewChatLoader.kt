@@ -9,7 +9,7 @@ import local.markhor.mobile.servers.firstOnline
 
 private const val AGENT_RETRY_MS = 1_000L
 
-/* agents come from the server the chat will start on */
+/* agents come from the starting server */
 suspend fun switchServer(model: MarkhorModel, state: NewChatState, serverId: String): Result<Unit> {
     if (serverId == state.server.serverId && state.agents.isNotEmpty()) {
         return Result.success(Unit)

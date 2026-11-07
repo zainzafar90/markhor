@@ -1,4 +1,4 @@
-/* the same chat id can exist on two servers */
+/* chat ids repeat across servers */
 enum DeckCardKey {
     static func make(serverId: String, id: String) -> String {
         "\(serverId)/\(id)"

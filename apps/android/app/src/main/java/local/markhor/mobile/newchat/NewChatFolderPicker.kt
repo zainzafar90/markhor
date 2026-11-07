@@ -31,7 +31,7 @@ import local.markhor.mobile.design.ZIcon
 import local.markhor.mobile.design.ZText
 import local.markhor.mobile.design.flatPanel
 
-/* browse one server's folders; home itself is not a project */
+/* home itself is not a project */
 @Composable
 fun NewChatFolderPicker(browser: FolderBrowser, onBack: () -> Unit, onUse: (ProjectOption) -> Unit) {
     val scope = rememberCoroutineScope()

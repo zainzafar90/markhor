@@ -56,10 +56,10 @@ class MarkhorModel(internal val app: Application) : ClientListener {
     val deckNotice: StateFlow<String?> = servers.notice
     val serverList: StateFlow<List<ServerSummary>> = servers.list
 
-    /* a server lost or re-paired: its open chat closes */
+    /* lost or re-paired server closes its chat */
     val serverLost: SharedFlow<String> = lostState.asSharedFlow()
 
-    /* one fleet per process; demo flag or count replaces it */
+    /* one fleet per process; demo replaces it */
     fun start(options: Launch) {
         if (fleet != null && launch.demo == options.demo && launch.servers == options.servers) {
             return
