@@ -135,6 +135,15 @@ arm64, packs each with the web UI and its installer, and names the release after
 with `curl` carry no quarantine flag, so Gatekeeper does not block the unsigned binary or app; a Developer ID is
 only needed for a DMG or the App Store.
 
+The script also bakes that name into the server (`MARKHOR_RELEASE_TAG`), so installs from a release can update
+themselves. Once a day the server reads the latest release; when it is newer, the web UI shows "Markhor vX is out"
+with What's new, the install command and, on owner devices, Update. Update refuses while a chat is running. It
+downloads this OS's package from markhor-releases, checks its SHA-256 and runs the packaged installer with no flags,
+so settings, data and pairings stay; the server restarts and open pages reload. The installer's errors go to
+`~/.markhor/update/install.log`. Builds from source never offer an update. To test against a local fake release,
+set `MARKHOR_RELEASES_URL=http://127.0.0.1:<port>` (loopback only) in `markhor.env`; it serves
+`/releases/latest` and `/releases/latest/download/<file>`.
+
 ## Desktop app
 
 `apps/desktop` is a small menu bar app around the same web UI (no second UI). It does not run agents or a second

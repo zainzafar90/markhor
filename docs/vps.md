@@ -146,4 +146,6 @@ moves to `127.0.0.1` and Tailscale serves it at `https://<host>.<tailnet>.ts.net
 ("run `touch markhor-test`" → Allow).
 
 **Upgrade later:** `cd ~/markhor && git pull`, rebuild (step 7), rerun the installer. Your settings in
-`~/.config/markhor/markhor.env` are kept.
+`~/.config/markhor/markhor.env` are kept. A server installed from a release (`curl -fsSL https://markhor.cc/install | sh`)
+updates itself instead: an owner device gets an Update button in the web UI (see
+[mac.md, section 7](mac.md#7-publish-a-release)).
