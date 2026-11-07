@@ -5,6 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { warmFileViewer } from "../shell/pane-chunks.ts";
 import { createDwell, type Timers } from "./file-prefetch-dwell.ts";
+import { createPrefetcher } from "./file-prefetch.ts";
 import { fileTextQuery } from "./files-queries.ts";
 import { viewerKind } from "./file-viewer-kind.ts";
 
@@ -26,6 +27,7 @@ export function useFilePrefetch(
   const session = useAppSession();
   const client = useQueryClient();
   const dwell = useMemo(() => createDwell(BROWSER_TIMERS), []);
+  const prefetch = useMemo(() => createPrefetcher(client), [client]);
 
   useEffect(() => dwell.leave, [dwell]);
 
@@ -36,7 +38,7 @@ export function useFilePrefetch(
 
         if (viewerKind(path) !== "image") {
           dwell.enter(() => {
-            void client.prefetchQuery(fileTextQuery(session, conversationId, path, rootId));
+            prefetch(fileTextQuery(session, conversationId, path, rootId));
           });
         }
       }
@@ -48,6 +50,6 @@ export function useFilePrefetch(
         onBlur: dwell.leave,
       };
     },
-    [client, dwell, session, conversationId],
+    [prefetch, dwell, session, conversationId],
   );
 }

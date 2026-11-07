@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { HIGHLIGHT_LIMIT_CHARS, plainLines } from "../markdown/code/markdown-highlight.ts";
-import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";
+import { lineCountOf, lineOffsets, textSlice } from "./file-line-offsets.ts";
+import { isPlainText } from "./file-viewer-plain.ts";
 
 const SAMPLES = ["", "one", "a\nb", "a\nb\n", "\n\n", "x\n\ny\nz\n"];
 
@@ -12,38 +13,26 @@ test("the line count matches what the line splitter makes, trailing newline incl
   }
 });
 
-test("the three parts always rejoin to the exact text", () => {
+test("slices of every line range rejoin to the exact text", () => {
   for (const text of SAMPLES) {
     const total = lineCountOf(text);
 
-    for (let first = 0; first < total; first += 1) {
-      for (let last = first; last < total; last += 1) {
-        const { before, hit, after } = splitAtLines(text, { first, last });
-
-        assert.equal(before + hit + after, text, `${JSON.stringify(text)} ${first}-${last}`);
-      }
+    for (let cut = 0; cut <= total; cut += 1) {
+      assert.equal(textSlice(text, 0, cut) + textSlice(text, cut, total), text);
     }
   }
 });
 
-test("the hit holds exactly the lines asked for, without the break after them", () => {
-  const text = "a\nb\nc\nd";
+test("a slice keeps the break after its last line", () => {
+  assert.equal(textSlice("a\nb\nc\nd", 1, 3), "b\nc\n");
+  assert.equal(textSlice("a\nb\nc\nd", 3, 4), "d");
+});
 
-  assert.deepEqual(splitAtLines(text, { first: 1, last: 2 }), {
-    before: "a\n",
-    hit: "b\nc",
-    after: "\nd",
-  });
-  assert.deepEqual(splitAtLines(text, { first: 0, last: 0 }), {
-    before: "",
-    hit: "a",
-    after: "\nb\nc\nd",
-  });
-  assert.deepEqual(splitAtLines(text, { first: 3, last: 3 }), {
-    before: "a\nb\nc\n",
-    hit: "d",
-    after: "",
-  });
+test("the offsets are computed once per text", () => {
+  const text = "a\nb\nc";
+
+  assert.equal(lineOffsets(text), lineOffsets(text));
+  assert.notEqual(lineOffsets(text), lineOffsets("a\nb"));
 });
 
 test("a big file and a file with no known grammar stay plain, a small code file does not", () => {

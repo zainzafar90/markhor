@@ -18,11 +18,6 @@ export function hitRange(
   return { first: line - 1, last: last - 1 };
 }
 
-/* newlines the highlighted span leaves outside */
-export function hitSeparators(total: number, range: HitRange): { before: boolean; after: boolean } {
-  return { before: range.first > 0, after: range.last < total - 1 };
-}
-
 export type ViewerTarget = {
   path: string;
   rootId?: RootId;

@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 
 import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
-import { createWarnOnce, highlightCache, highlightKey, linesFor } from "./highlight-cache.ts";
+import {
+  cachedLines,
+  createWarnOnce,
+  highlightCache,
+  highlightKey,
+  linesFor,
+} from "./highlight-cache.ts";
 import { highlightInWorker } from "./highlight-client.ts";
 
 const warnOnce = createWarnOnce((message, cause) => console.warn(message, cause));
+
+type Held = { key: string; text: string; lines: CodeLine[] };
 
 export function useHighlightedLines(
   path: string,
@@ -12,19 +20,22 @@ export function useHighlightedLines(
   language: string | null,
   enabled: boolean,
 ): CodeLine[] | null {
-  const key = useMemo(() => highlightKey(path, language, text), [path, language, text]);
-  const [held, setHeld] = useState<{ key: string; lines: CodeLine[] } | null>(null);
+  const key = useMemo(
+    () => (enabled ? highlightKey(path, language, text) : ""),
+    [enabled, path, language, text],
+  );
+  const [held, setHeld] = useState<Held | null>(null);
 
   useEffect(() => {
     if (!enabled) {
       return;
     }
 
-    const cached = highlightCache.get(key);
+    const cached = cachedLines(key, text);
 
     /* plain text paints first; tones follow next frame */
     if (cached !== undefined) {
-      const frame = requestAnimationFrame(() => setHeld({ key, lines: cached }));
+      const frame = requestAnimationFrame(() => setHeld({ key, text, lines: cached }));
 
       return () => cancelAnimationFrame(frame);
     }
@@ -32,10 +43,10 @@ export function useHighlightedLines(
     let live = true;
 
     highlightInWorker(text, language).then((lines) => {
-      highlightCache.set(key, lines);
+      highlightCache.set(key, { text, lines });
 
       if (live) {
-        setHeld({ key, lines });
+        setHeld({ key, text, lines });
       }
     }, warnOnce);
 
@@ -44,5 +55,5 @@ export function useHighlightedLines(
     };
   }, [enabled, key, text, language]);
 
-  return enabled ? linesFor(key, undefined, held) : null;
+  return enabled ? linesFor(key, text, held) : null;
 }

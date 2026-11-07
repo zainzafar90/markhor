@@ -1,6 +1,7 @@
 import type { HitRange } from "./file-viewer-lines.ts";
 
-export const VIRTUAL_LINE_THRESHOLD = 300;
+/* below this, chunks keep native find and copy */
+export const VIRTUAL_LINE_THRESHOLD = 20_000;
 
 export const FALLBACK_LINE_HEIGHT = 19;
 

@@ -167,3 +167,15 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
 
   return keys;
 }
+
+/* root switch must drop old text */
+export function resetKeys(envKey: string, event: MarkhorEvent | null): (readonly unknown[])[] {
+  if (event?.type !== "conversation.folder_changed" || event.conversation_id === null) {
+    return [];
+  }
+
+  return [
+    [...familyKey(envKey, "file"), event.conversation_id],
+    [...familyKey(envKey, "file-image"), event.conversation_id],
+  ];
+}

@@ -8,9 +8,10 @@ import {
   shouldVirtualise,
 } from "./file-virtual-math.ts";
 
-test("300 lines render whole; one more switches to the virtualizer", () => {
+test("20 000 lines stay chunked; one more switches to the virtualizer", () => {
   assert.equal(shouldVirtualise(300), false);
-  assert.equal(shouldVirtualise(301), true);
+  assert.equal(shouldVirtualise(20_000), false);
+  assert.equal(shouldVirtualise(20_001), true);
 });
 
 test("the scroll index is the middle of the hit, clamped to the file", () => {

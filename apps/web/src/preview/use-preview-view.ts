@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import type { AppSession } from "../app/app-session.ts";
 import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { mockFrameUrl } from "../mock/mock-preview-frame.ts";
 import { openOutcome } from "./preview-outcome.ts";
 import { previewFrameUrl } from "./preview-frame-url.ts";
-import { openReusing } from "./preview-slot-reuse.ts";
+import { confirmHeld, openReusing } from "./preview-slot-reuse.ts";
 
 export type PreviewView =
   | { kind: "idle" }
@@ -67,8 +68,16 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
 
           return settle(outcome, request, signIn);
         };
+        const remembered =
+          request.fresh === true ? null : (opened.current.get(request.port) ?? null);
+        const held = await confirmHeld(remembered, () => liveSlots(session, conversationId));
+
+        if (remembered !== null && held === null) {
+          opened.current.delete(request.port);
+        }
+
         const next = await openReusing<PreviewView>({
-          held: opened.current.get(request.port) ?? null,
+          held,
           port: request.port,
           fresh: request.fresh === true,
           signIn: (reused) => signIn(reused, request.path),
@@ -164,6 +173,12 @@ async function settle(
     case "failed":
       return { kind: "failed", message: outcome.message };
   }
+}
+
+async function liveSlots(session: AppSession, id: string): Promise<PreviewSlot[] | null> {
+  const listed = await session.api.listPreviewSlots(id);
+
+  return listed.kind === "ok" ? listed.value.slots : null;
 }
 
 async function closeSlot(call: Promise<ApiResult<OkReply>>): Promise<void> {

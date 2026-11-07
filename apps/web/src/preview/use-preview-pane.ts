@@ -6,6 +6,7 @@ import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
 import { parseAddress } from "./preview-address.ts";
 import { copyAddress, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
 import { previewScanQuery } from "./preview-queries.ts";
+import { goneSlot } from "./preview-gone-slot.ts";
 import { createScanPace, type PreviewScan } from "./preview-scan-pace.ts";
 import { usePreviewNav } from "./use-preview-nav.ts";
 import {
@@ -34,26 +35,6 @@ export type PreviewPaneState = {
   popOut(): void;
   copyAddress(): void;
 };
-
-function goneSlot(scan: PreviewScan | undefined, updatedAt: number, view: PreviewViewControls) {
-  if (view.view.kind !== "open" || scan === undefined) {
-    return null;
-  }
-
-  const shown = view.view;
-  const listed = scan.slots.slots.find((each) => each.slot === shown.slot.slot);
-
-  /* a scan from before this open is stale */
-  if (updatedAt <= shown.shown) {
-    return null;
-  }
-
-  if (listed?.state === "stopped") {
-    return listed;
-  }
-
-  return listed === undefined ? shown.slot : null;
-}
 
 export function usePreviewPane(
   conversationId: string,
@@ -100,7 +81,7 @@ export function usePreviewPane(
   const undismiss = useCallback(() => {
     dismissed.current = false;
   }, []);
-  const gone = goneSlot(scan.data, scan.dataUpdatedAt, controls);
+  const gone = goneSlot(scan.data?.slots.slots, scan.dataUpdatedAt, controls.view);
   const nav = usePreviewNav(gone === null ? openPort : null, undismiss, open, reopen);
   const { visit, forget } = nav;
 

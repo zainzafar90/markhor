@@ -12,6 +12,26 @@ export function reusableSlot(
   return held;
 }
 
+export function sameSlot(a: PreviewSlot, b: PreviewSlot): boolean {
+  return (
+    a.slot === b.slot && a.upstream_port === b.upstream_port && a.gateway_port === b.gateway_port
+  );
+}
+
+/* slot numbers recycle; trust only the live list */
+export async function confirmHeld(
+  held: PreviewSlot | null,
+  listSlots: () => Promise<PreviewSlot[] | null>,
+): Promise<PreviewSlot | null> {
+  if (held === null) {
+    return null;
+  }
+
+  const live = (await listSlots())?.find((each) => sameSlot(each, held));
+
+  return live !== undefined && live.state !== "stopped" ? live : null;
+}
+
 /* tickets work once; reuse slot only */
 export async function openReusing<View extends { kind: string }>(deps: {
   held: PreviewSlot | null;

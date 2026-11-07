@@ -48,7 +48,11 @@ function Stage(props: {
 
   switch (view.kind) {
     case "opening":
-      return <PreviewOpening port={view.port} />;
+      return (
+        <div className="preview-stage">
+          <PreviewOpening port={view.port} />
+        </div>
+      );
     case "off":
       return <Notice>Preview is off while this server allows a public bind.</Notice>;
     case "failed":

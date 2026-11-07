@@ -34,6 +34,24 @@
 
 .file-viewer-code {
   position: relative;
+  font-family: var(--font-mono);
+}
+
+/* paint containment clips overflow */
+.file-chunk {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--lines) * 1lh);
+}
+
+.file-chunk[data-hit="true"] {
+  content-visibility: visible;
+}
+
+.file-vlines {
+  font-family: var(--font-mono);
 }
 
 .file-hit {

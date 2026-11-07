@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";
-import { openReusing, reusableSlot } from "./preview-slot-reuse.ts";
+import { confirmHeld, openReusing, reusableSlot } from "./preview-slot-reuse.ts";
 
 const SLOT: PreviewSlot = {
   slot: 3,
@@ -58,4 +58,19 @@ test("a reused slot whose ticket fails opens a fresh slot", async () => {
 
   assert.equal(view.kind, "open");
   assert.equal(opened, 1);
+});
+
+test("a recycled slot number for another port is not confirmed", async () => {
+  const recycled = { ...SLOT, upstream_port: 3000, gateway_port: 9003 };
+
+  assert.equal(await confirmHeld(SLOT, async () => [recycled]), null);
+  assert.equal(await confirmHeld(SLOT, async () => [{ ...SLOT, gateway_port: 9100 }]), null);
+});
+
+test("a listed running slot is confirmed; missing, stopped or unknown is not", async () => {
+  assert.deepEqual(await confirmHeld(SLOT, async () => [SLOT]), SLOT);
+  assert.equal(await confirmHeld(SLOT, async () => []), null);
+  assert.equal(await confirmHeld(SLOT, async () => [{ ...SLOT, state: "stopped" }]), null);
+  assert.equal(await confirmHeld(SLOT, async () => null), null);
+  assert.equal(await confirmHeld(null, async () => [SLOT]), null);
 });

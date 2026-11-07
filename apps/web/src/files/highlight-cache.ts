@@ -2,15 +2,40 @@ import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 
 export const HIGHLIGHT_CACHE_SIZE = 50;
 
+/* measured heap per source char of highlighted lines */
+export const BYTES_PER_SOURCE_CHAR = 20;
+
+export const HIGHLIGHT_CACHE_BYTES = 24 * 1024 * 1024;
+
 export type Lru<Value> = {
   get(key: string): Value | undefined;
   set(key: string, value: Value): void;
   size(): number;
 };
 
+export type Budget<Value> = { max: number; weigh(value: Value): number };
+
 /* Map order is use order */
-export function createLru<Value>(limit: number): Lru<Value> {
+export function createLru<Value>(limit: number, budget?: Budget<Value>): Lru<Value> {
   const held = new Map<string, Value>();
+  let bytes = 0;
+
+  function weight(value: Value): number {
+    return budget === undefined ? 0 : budget.weigh(value);
+  }
+
+  function over(): boolean {
+    return held.size > limit || (budget !== undefined && bytes > budget.max);
+  }
+
+  function drop(key: string): void {
+    const value = held.get(key);
+
+    if (value !== undefined) {
+      bytes -= weight(value);
+      held.delete(key);
+    }
+  }
 
   return {
     get(key) {
@@ -24,15 +49,21 @@ export function createLru<Value>(limit: number): Lru<Value> {
       return value;
     },
     set(key, value) {
-      held.delete(key);
+      drop(key);
+
+      if (budget !== undefined && weight(value) > budget.max) {
+        return;
+      }
+
       held.set(key, value);
+      bytes += weight(value);
 
       for (const oldest of held.keys()) {
-        if (held.size <= limit) {
+        if (!over()) {
           break;
         }
 
-        held.delete(oldest);
+        drop(oldest);
       }
     },
     size: () => held.size,
@@ -53,19 +84,27 @@ export function highlightKey(path: string, language: string | null, text: string
   return `${path}\n${language ?? ""}\n${text.length}\n${hashText(text)}`;
 }
 
-export const highlightCache = createLru<CodeLine[]>(HIGHLIGHT_CACHE_SIZE);
+export type Highlighted = { text: string; lines: CodeLine[] };
+
+export const highlightCache = createLru<Highlighted>(HIGHLIGHT_CACHE_SIZE, {
+  max: HIGHLIGHT_CACHE_BYTES,
+  weigh: (entry) => entry.text.length * BYTES_PER_SOURCE_CHAR,
+});
+
+/* hash alone cannot prove same text */
+export function cachedLines(key: string, text: string): CodeLine[] | undefined {
+  const entry = highlightCache.get(key);
+
+  return entry !== undefined && entry.text === text ? entry.lines : undefined;
+}
 
 /* stale result never paints */
 export function linesFor(
   key: string,
-  cached: CodeLine[] | undefined,
-  held: { key: string; lines: CodeLine[] } | null,
+  text: string,
+  held: { key: string; text: string; lines: CodeLine[] } | null,
 ): CodeLine[] | null {
-  if (cached !== undefined) {
-    return cached;
-  }
-
-  return held !== null && held.key === key ? held.lines : null;
+  return held !== null && held.key === key && held.text === text ? held.lines : null;
 }
 
 export function createWarnOnce(warn: (message: string, cause: unknown) => void) {

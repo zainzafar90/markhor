@@ -1,23 +1,30 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
-import { CodeLines } from "../markdown/code/markdown-code-view.tsx";
-import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
 import { FALLBACK_LINE_HEIGHT, hitScrollIndex, parseLineHeight } from "./file-virtual-math.ts";
 import type { HitRange } from "./file-viewer-lines.ts";
 
 const OVERSCAN = 40;
 
+/* mounted rows only; find is limited */
 export function VirtualLines(props: {
-  lines: readonly CodeLine[];
+  count: number;
+  line(index: number): ReactNode;
   range: HitRange | null;
   scroller: { current: HTMLElement | null };
 }): ReactElement {
-  const { lines, range, scroller } = props;
+  const { count, line, range, scroller } = props;
   const probe = useRef<HTMLDivElement>(null);
   const [rowHeight, setRowHeight] = useState(FALLBACK_LINE_HEIGHT);
   const virtualizer = useVirtualizer({
-    count: lines.length,
+    count,
     getScrollElement: () => scroller.current,
     estimateSize: () => rowHeight,
     overscan: OVERSCAN,
@@ -35,9 +42,9 @@ export function VirtualLines(props: {
 
   useEffect(() => {
     if (range !== null) {
-      virtualizer.scrollToIndex(hitScrollIndex(range, lines.length), { align: "center" });
+      virtualizer.scrollToIndex(hitScrollIndex(range, count), { align: "center" });
     }
-  }, [virtualizer, range, lines.length]);
+  }, [virtualizer, range, count]);
 
   return (
     <div
@@ -52,7 +59,7 @@ export function VirtualLines(props: {
           data-hit={range !== null && row.index >= range.first && row.index <= range.last}
           style={{ height: rowHeight, transform: `translateY(${row.start}px)` }}
         >
-          <CodeLines lines={[lines[row.index] ?? []]} />
+          {line(row.index)}
         </div>
       ))}
     </div>

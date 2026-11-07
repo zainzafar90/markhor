@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createLru, createWarnOnce, highlightKey, linesFor } from "./highlight-cache.ts";
+import {
+  BYTES_PER_SOURCE_CHAR,
+  HIGHLIGHT_CACHE_BYTES,
+  cachedLines,
+  createLru,
+  createWarnOnce,
+  highlightCache,
+  highlightKey,
+  linesFor,
+} from "./highlight-cache.ts";
+import { highlightLines } from "../markdown/code/markdown-highlight.ts";
 
 test("the LRU drops the oldest entry past its limit", () => {
   const lru = createLru<number>(50);
@@ -26,6 +36,35 @@ test("reading an entry keeps it from being the oldest", () => {
   assert.equal(lru.get("a"), 1);
 });
 
+test("the byte budget evicts oldest entries before the count does", () => {
+  const lru = createLru<number>(50, { max: 10, weigh: (value) => value });
+
+  lru.set("a", 4);
+  lru.set("b", 4);
+  lru.set("c", 4);
+  assert.equal(lru.get("a"), undefined);
+  assert.equal(lru.get("b"), 4);
+  assert.equal(lru.size(), 2);
+});
+
+test("one entry over the whole budget is not kept", () => {
+  const lru = createLru<number>(50, { max: 10, weigh: (value) => value });
+
+  lru.set("big", 11);
+  assert.equal(lru.size(), 0);
+});
+
+test("the shared cache stays under its byte budget with large files", () => {
+  const text = "const value = 1;\n".repeat(5_000);
+
+  for (let at = 0; at < 60; at += 1) {
+    highlightCache.set(`k${at}`, { text: `${text}${at}`, lines: [] });
+  }
+
+  assert.ok(highlightCache.size() * text.length * BYTES_PER_SOURCE_CHAR <= HIGHLIGHT_CACHE_BYTES);
+  assert.ok(highlightCache.size() < 50);
+});
+
 test("the key changes with the path, the size and the text", () => {
   const base = highlightKey("a.ts", "typescript", "let x");
 
@@ -35,11 +74,24 @@ test("the key changes with the path, the size and the text", () => {
   assert.equal(base, highlightKey("a.ts", "typescript", "let x"));
 });
 
-test("a result held for file A is not shown for file B", () => {
-  const lines = [[{ tone: null, text: "a" }]];
+test("colliding keys with different text miss instead of showing the old text", () => {
+  const first = "const x = 0x655b3acc;";
+  const second = "const x = 0x49abab2c;";
+  const key = highlightKey("a.ts", "typescript", first);
 
-  assert.equal(linesFor("B", undefined, { key: "A", lines }), null);
-  assert.equal(linesFor("A", undefined, { key: "A", lines }), lines);
+  assert.equal(key, highlightKey("a.ts", "typescript", second));
+  highlightCache.set(key, { text: first, lines: highlightLines(first, "typescript") });
+  assert.ok(cachedLines(key, first) !== undefined);
+  assert.equal(cachedLines(key, second), undefined);
+});
+
+test("a result held for file A is not shown for file B or for other text", () => {
+  const lines = [[{ tone: null, text: "a" }]];
+  const held = { key: "A", text: "a", lines };
+
+  assert.equal(linesFor("B", "a", held), null);
+  assert.equal(linesFor("A", "b", held), null);
+  assert.equal(linesFor("A", "a", held), lines);
 });
 
 test("a worker failure warns once", () => {
