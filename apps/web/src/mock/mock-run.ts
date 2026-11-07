@@ -1,7 +1,7 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
-import { mockCompactSteps, mockContextStep } from "./mock-context.ts";
+import { mockCompactSteps, mockContextStep, mockRunUsage } from "./mock-context.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { isLiveStep } from "./tool/mock-live-script.ts";
 import { mockRunModel } from "./mock-models.ts";
@@ -64,24 +64,7 @@ export function startMockRun(
         data: { reason: "mock adapter exited before confirming the turn" },
       });
     } else {
-      emit(journal, conversation, ids, {
-        type: "run.usage",
-        data: {
-          scope: "self_only",
-          completeness: "complete",
-          run: {
-            uncached_input_tokens: 200,
-            cache_read_tokens: 1000,
-            cache_write_tokens: null,
-            cache_write_5m_tokens: null,
-            cache_write_1h_tokens: null,
-            output_tokens: 180,
-            reported_cost_usd: null,
-          },
-          session: null,
-          models: [],
-        },
-      });
+      emit(journal, conversation, ids, mockRunUsage());
 
       if (command.text.trim() !== COMPACT_COMMAND) {
         emit(journal, conversation, ids, mockContextStep(journal, conversation.id));
