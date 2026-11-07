@@ -35,7 +35,7 @@ function Body(props: {
   }
 
   if (!active) {
-    return <Notice>No terminal yet. New opens a shell in this chat's folder.</Notice>;
+    return <Notice>No terminal yet. Plus opens a shell in this chat's folder.</Notice>;
   }
 
   if (active.ended !== null && !props.kept.has(active.terminal_id)) {
@@ -80,10 +80,12 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
 export function TerminalPane(props: {
   conversationId: string;
   hidden: boolean;
+  folder: string | null;
   onOpenPreview(url: string): void;
 }): ReactElement {
   const tabs = useTerminalTabs(props.conversationId);
   const allowed = tabs.access.data?.permission === "allowed";
+  const [showDevices, setShowDevices] = useState(false);
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const { list } = tabs;
 
@@ -100,6 +102,8 @@ export function TerminalPane(props: {
       <Gate tabs={tabs}>
         <>
           <TerminalTabStrip
+            folder={props.folder}
+            onShowDevices={() => setShowDevices(true)}
             tabs={tabs.tabs}
             activeId={tabs.activeId}
             opening={tabs.opening}
@@ -116,7 +120,9 @@ export function TerminalPane(props: {
           <Body tabs={tabs} kept={kept} onEnded={onEnded} onOpenPreview={props.onOpenPreview} />
         </>
       </Gate>
-      {allowed && tabs.access.data && <TerminalDevices access={tabs.access.data} />}
+      {allowed && showDevices && tabs.access.data && (
+        <TerminalDevices access={tabs.access.data} onClose={() => setShowDevices(false)} />
+      )}
     </aside>
   );
 }

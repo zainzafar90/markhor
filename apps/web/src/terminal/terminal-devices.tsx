@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
+import { CloseIcon } from "../art/icon.tsx";
 import { describeFailure } from "../api/markhor-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TerminalAccess } from "../contract/workspace/terminal-contract.ts";
@@ -9,7 +10,7 @@ import { terminalSwitchesLocked } from "./terminal-devices-policy.ts";
 import { terminalAccessKey } from "./terminal-queries.ts";
 
 /* terminal access lets a device grant others */
-export function TerminalDevices(props: { access: TerminalAccess }): ReactElement {
+export function TerminalDevices(props: { access: TerminalAccess; onClose(): void }): ReactElement {
   const session = useAppSession();
   const client = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
@@ -28,8 +29,13 @@ export function TerminalDevices(props: { access: TerminalAccess }): ReactElement
   }
 
   return (
-    <details className="terminal-devices">
-      <summary>Devices that may use terminals</summary>
+    <section className="terminal-devices" aria-label="Devices that may use terminals">
+      <div className="terminal-devices-head">
+        <span>Devices that may use terminals</span>
+        <button type="button" className="icon-button" aria-label="Close" onClick={props.onClose}>
+          <CloseIcon size={14} />
+        </button>
+      </div>
       {props.access.devices.length === 0 && (
         <p className="panel-muted">No paired devices. The host always may.</p>
       )}
@@ -54,6 +60,6 @@ export function TerminalDevices(props: { access: TerminalAccess }): ReactElement
           {problem}
         </p>
       )}
-    </details>
+    </section>
   );
 }

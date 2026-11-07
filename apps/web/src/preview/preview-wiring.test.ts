@@ -9,7 +9,7 @@ function source(path: string): string {
 const FRAME = source("./preview-frame.tsx");
 const PANE = source("../shell/right-pane.tsx");
 const SURFACE = source("../terminal/terminal-surface.tsx");
-const TABS = source("../shell/panel-tabs.tsx");
+const TABS = source("../shell/panel-tab-model.ts");
 const DETAILS = source("../details/details-panel.tsx");
 const MAIN = source("../shell/main-content.tsx");
 

@@ -9,7 +9,7 @@ function source(path: string): string {
 const MAIN = source("./main-content.tsx");
 const PANE = source("./right-pane.tsx");
 const SESSION = source("../git/session-panel.tsx");
-const TABS = source("./panel-tabs.tsx");
+const TABS = source("./panel-tab-model.ts");
 const DETAILS = source("../details/details-panel.tsx");
 
 test("the main view hands the generic tab opener and closer to the right pane", () => {
