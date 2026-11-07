@@ -14,7 +14,7 @@ type Tool = Extract<Block, { kind: "tool" }>;
 export type Tense = "live" | "done";
 
 /* mono marks a target shown as code */
-export type RowLabel = {
+type RowLabel = {
   verb: string;
   target: string | null;
   counts: string | null;

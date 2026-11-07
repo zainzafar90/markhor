@@ -1,7 +1,7 @@
 import type { PrSide } from "../../contract/git/pull-request-conversation-contract.ts";
 import type { PatchLine } from "../../git/diff-patch.ts";
 
-export type ReviewAnchor = { line: number; start_line: number | null; side: PrSide };
+type ReviewAnchor = { line: number; start_line: number | null; side: PrSide };
 
 function numberOn(line: PatchLine, side: PrSide): number | null {
   return side === "left" ? line.oldNo : line.newNo;

@@ -6,7 +6,7 @@ const SHADES = 4;
 
 const ORIGIN: Vec2 = [0, 0];
 
-export type ExtrudeOptions = { convex?: boolean; bevel?: number };
+type ExtrudeOptions = { convex?: boolean; bevel?: number };
 
 function at(points: readonly Vec2[], index: number): Vec2 {
   return points[index % points.length] ?? ORIGIN;

@@ -9,7 +9,7 @@ import { usePrScope } from "../pane/pr-scope.ts";
 import { writeFailure, type WriteFailure } from "./pr-write-copy.ts";
 import { prWriteAllowed } from "./pr-write-allowed.ts";
 
-export type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | WriteFailure;
+type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | WriteFailure;
 
 export type PrWriter = {
   state: PrWriteState;

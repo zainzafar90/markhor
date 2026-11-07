@@ -8,7 +8,7 @@ export function failureText(result: Failure): string {
   return workspaceErrorCopy(result, HUB);
 }
 
-export type StartOutcome =
+type StartOutcome =
   | { kind: "tracking"; view: TransferView }
   /* keepId: hub may hold the move; reuse id */
   | { kind: "failed"; message: string; keepId: boolean };

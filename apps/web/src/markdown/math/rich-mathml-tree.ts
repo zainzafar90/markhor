@@ -8,7 +8,7 @@ export type MathNode = {
   children: Array<MathNode | string>;
 };
 
-export type MathTree = { kind: "ok"; root: MathNode } | { kind: "invalid"; reason: string };
+type MathTree = { kind: "ok"; root: MathNode } | { kind: "invalid"; reason: string };
 
 const MAX_MATH_DEPTH = 48;
 

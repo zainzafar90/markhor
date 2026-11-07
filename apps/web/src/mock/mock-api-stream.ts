@@ -3,7 +3,7 @@ import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { MockNetwork } from "./mock-api.ts";
 import type { MockServer } from "./mock-server.ts";
 
-export type StreamControl = { onNetwork(): void; onRestore(): void };
+type StreamControl = { onNetwork(): void; onRestore(): void };
 
 export function createMockStreams(server: MockServer, network: () => MockNetwork) {
   const streams = new Set<StreamControl>();

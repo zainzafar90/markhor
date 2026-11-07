@@ -7,7 +7,7 @@ const HEARTBEAT_TIMEOUT_MS = 45_000;
 
 export type SseOutcome = "stop" | "retry" | "retry_fresh";
 
-export type SseLoop = {
+type SseLoop = {
   fetch: typeof fetch;
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   isOnline?: () => boolean;

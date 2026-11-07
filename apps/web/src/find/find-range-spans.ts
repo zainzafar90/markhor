@@ -1,6 +1,6 @@
 import { matchSpans, type MatchSpan } from "./find-match.ts";
 
-export type PaintSpan = { start: number; end: number; selected: boolean };
+type PaintSpan = { start: number; end: number; selected: boolean };
 
 type Window = { start: number; end: number };
 

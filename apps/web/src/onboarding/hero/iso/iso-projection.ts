@@ -69,7 +69,7 @@ export function coordinate(value: number): string {
   return tenth(value);
 }
 
-export type FitOptions = { pad?: number; azimuth?: number };
+type FitOptions = { pad?: number; azimuth?: number };
 
 export function fitProjection(
   points: readonly Vec3[],

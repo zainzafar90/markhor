@@ -7,7 +7,7 @@ export const BYTES_PER_SOURCE_CHAR = 20;
 
 export const HIGHLIGHT_CACHE_BYTES = 24 * 1024 * 1024;
 
-export type Lru<Value> = {
+type Lru<Value> = {
   get(key: string): Value | undefined;
   set(key: string, value: Value): void;
   size(): number;

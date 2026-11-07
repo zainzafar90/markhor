@@ -4,7 +4,7 @@ import { readHarness, type Harness } from "./harness-contract.ts";
 const AGENT_COMMAND_KINDS = ["command", "skill"] as const;
 
 /* skills may appear mid-message; commands only first */
-export type AgentCommandKind = (typeof AGENT_COMMAND_KINDS)[number];
+type AgentCommandKind = (typeof AGENT_COMMAND_KINDS)[number];
 
 /* name without the leading slash */
 export type AgentCommand = { name: string; description: string | null; kind: AgentCommandKind };

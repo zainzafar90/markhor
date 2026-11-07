@@ -1,7 +1,7 @@
 import type { EnvironmentRef } from "../app/app-session.ts";
 import type { ProbeState, ProbeTarget } from "./server-probe.ts";
 
-export type ServerDot = "online" | "checking" | "offline" | "unauthorized" | "off";
+type ServerDot = "online" | "checking" | "offline" | "unauthorized" | "off";
 
 export function describeServer(
   probe: ProbeState | undefined,

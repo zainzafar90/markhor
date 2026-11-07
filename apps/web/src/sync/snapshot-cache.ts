@@ -29,7 +29,7 @@ export type SnapshotCache = TranscriptSnapshots & {
   close(): Promise<void>;
 };
 
-export type SnapshotCacheOptions = {
+type SnapshotCacheOptions = {
   port: Promise<SnapshotPort | null>;
   /* the server these snapshots belong to */
   origin: string;

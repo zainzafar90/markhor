@@ -1,7 +1,7 @@
 import { at } from "./qr-at.ts";
 
 /* level M only: screens scan at short distance */
-export type VersionSpec = {
+type VersionSpec = {
   version: number;
   checkPerBlock: number;
   /* [block count, data bytes per block] */

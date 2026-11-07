@@ -22,7 +22,7 @@ import { slotKey } from "../state/deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import "./deck-card.css";
 
-export type DeckCardHandlers = {
+type DeckCardHandlers = {
   onOpen(): void;
   onShelve(): void;
   onMove(step: 1 | -1): void;
@@ -34,7 +34,7 @@ export type DeckCardHandlers = {
   onPeekKey(card: HTMLElement): void;
 };
 
-export type DeckCardProps = DeckCardHandlers & {
+type DeckCardProps = DeckCardHandlers & {
   row: ChatRow;
   current: boolean;
   now: number;

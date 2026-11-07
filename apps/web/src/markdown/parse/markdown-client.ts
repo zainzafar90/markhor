@@ -7,7 +7,7 @@ export const STREAM_THROTTLE_MS = 50;
 
 export type ParsedMarkdown = ParseInput & { doc: MdDocument };
 
-export type DeliverParsed = (parsed: ParsedMarkdown) => void;
+type DeliverParsed = (parsed: ParsedMarkdown) => void;
 
 export type MarkdownClient = {
   peek(input: ParseInput): MdDocument | undefined;
@@ -15,7 +15,7 @@ export type MarkdownClient = {
   release(slot: string): void;
 };
 
-export type MarkdownClientOptions = {
+type MarkdownClientOptions = {
   link: WorkerLink;
   cache?: MarkdownCache;
   throttleMs?: number;

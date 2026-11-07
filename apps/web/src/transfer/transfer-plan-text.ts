@@ -48,7 +48,7 @@ export function staysLines(preview: TransferPreview): string[] {
   ];
 }
 
-export type FolderLine = { text: string; addProject: boolean };
+type FolderLine = { text: string; addProject: boolean };
 
 export function folderLine(preview: TransferPreview): FolderLine {
   const { folder } = preview;

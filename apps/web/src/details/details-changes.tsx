@@ -17,7 +17,7 @@ import { DetailsRow } from "./details-row.tsx";
 import { DetailsSection } from "./details-section.tsx";
 import { nextShipStep, stepActionId, type ShipStep } from "./next-ship-step.ts";
 
-export type ChangesProps = {
+type ChangesProps = {
   conversationId: string;
   title: string;
   envLabel: string;

@@ -20,7 +20,7 @@ const HISTORY_KINDS: ReadonlySet<Block["kind"]> = new Set([
   "run_status",
 ]);
 
-export type CommitResult = { kind: "committed" } | { kind: "failed"; reason: string };
+type CommitResult = { kind: "committed" } | { kind: "failed"; reason: string };
 
 /* history is read-only: no links back */
 function historyCopies(chat: MockConversation, copyId: string): Block[] {

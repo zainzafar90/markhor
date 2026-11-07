@@ -8,7 +8,7 @@ export type TickClock = {
   clearTimer(id: number): void;
 };
 
-export type MinuteTick = { subscribe(listener: () => void): () => void };
+type MinuteTick = { subscribe(listener: () => void): () => void };
 
 /* one shared timer; none without listeners */
 export function createMinuteTick(clock: TickClock): MinuteTick {

@@ -1,6 +1,6 @@
 import { comboFromEvent, type Combo, type KeyEventLike } from "./shortcut-combo.ts";
 
-export type Recorded =
+type Recorded =
   | { kind: "keep-listening" }
   | { kind: "cancel" }
   | { kind: "clear" }

@@ -4,9 +4,9 @@ import type {
   ScheduleRunView,
 } from "../contract/schedule/schedule-run-contract.ts";
 
-export type ChipTone = "active" | "good" | "warn" | "bad";
+type ChipTone = "active" | "good" | "warn" | "bad";
 
-export type RunChip = { label: string; reason: string | null; tone: ChipTone };
+type RunChip = { label: string; reason: string | null; tone: ChipTone };
 
 const LABELS: Record<ScheduleRunState, string> = {
   pending: "Pending",

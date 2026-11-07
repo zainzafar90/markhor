@@ -14,7 +14,7 @@ export type SyncConnection = ConnectionState | "connecting";
 
 export type SyncSnapshot = { connection: SyncConnection; environment: EnvironmentInfo | null };
 
-export type SyncOptions = {
+type SyncOptions = {
   api: MarkhorApi;
   onCommandAccepted(commandId: string): void;
   /* null after reconnect, when anything may change */

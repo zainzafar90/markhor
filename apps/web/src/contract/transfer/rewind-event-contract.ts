@@ -2,7 +2,7 @@ import { readOptionalFlag } from "../workspace/attachment-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "../contract-reader.ts";
 import { readAgentSwitched, type AgentSwitched } from "./handoff-contract.ts";
 
-export type SessionCut = {
+type SessionCut = {
   /* first dropped turn; null: nothing is dropped */
   drops_run: string | null;
   /* null: keep all, or find it at fork */
@@ -12,7 +12,7 @@ export type SessionCut = {
   single?: boolean;
 };
 
-export type StoredCut =
+type StoredCut =
   | { kind: "fresh"; new_session_id: string }
   | { kind: "fork"; source_session_id: string; cut: SessionCut };
 

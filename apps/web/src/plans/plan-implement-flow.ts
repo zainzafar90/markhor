@@ -1,9 +1,9 @@
 import type { ChatSendResult } from "../composer/composer-send.ts";
 import type { ImplementStep } from "./plan-implement-model.ts";
 
-export type ImplementState = { waiting: boolean; error: string | null };
+type ImplementState = { waiting: boolean; error: string | null };
 
-export type ImplementFlow = {
+type ImplementFlow = {
   subscribe(listener: () => void): () => void;
   snapshot(): ImplementState;
   start(): void;

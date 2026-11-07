@@ -8,7 +8,7 @@ import { projectsLoad, type ProjectsLoad } from "./palette-note.ts";
 
 const PALETTE_PROJECT_PAGES = 10;
 
-export type PaletteProjects = {
+type PaletteProjects = {
   byEnv: ReadonlyMap<string, readonly Project[]>;
   load: ProjectsLoad;
   retry(): void;

@@ -1,6 +1,6 @@
 /* worker-only: importing app modules would split the bundle */
 
-export type PushNotice = { conversationId: string; title: string; body: string; tag: string };
+type PushNotice = { conversationId: string; title: string; body: string; tag: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_TEXT = 200;

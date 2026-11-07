@@ -12,7 +12,7 @@ import {
   type MockScheduleState,
 } from "./mock-schedule-state.ts";
 
-export type ScheduleDemoTargets = { markhor: string; site: string };
+type ScheduleDemoTargets = { markhor: string; site: string };
 
 const HOUR_MS = 3_600_000;
 const LIMIT_CHAT = "Hit the usage limit";

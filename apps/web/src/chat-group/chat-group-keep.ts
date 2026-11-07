@@ -2,7 +2,7 @@ import type { KeepGroupReply } from "../contract/conversation/chat-group-contrac
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import type { ChatGroupApi } from "./chat-group-api.ts";
 
-export type KeepOutcome =
+type KeepOutcome =
   | { kind: "kept"; reply: KeepGroupReply }
   | { kind: "failed"; message: string }
   | { kind: "unauthorized" };

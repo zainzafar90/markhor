@@ -20,7 +20,7 @@ export type RunState =
   | { kind: "failed"; message: string }
   | { kind: "tracking"; view: TransferView; problem: string | null };
 
-export type MoveRun = {
+type MoveRun = {
   run: RunState;
   start(request: PreviewTransferRequest): void;
   cancel(): void;

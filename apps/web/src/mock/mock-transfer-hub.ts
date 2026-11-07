@@ -3,7 +3,7 @@ import type { Machine } from "../contract/transfer/transfer-machine-contract.ts"
 import type { MockJournal } from "./mock-journal.ts";
 
 /* title picks path, as "/fail" does for runs */
-export type MoveOutcome = "commit" | "fail" | "unknown" | "unknown_then_commit";
+type MoveOutcome = "commit" | "fail" | "unknown" | "unknown_then_commit";
 
 export type MockTransfer = {
   view: TransferView;

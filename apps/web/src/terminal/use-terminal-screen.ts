@@ -15,14 +15,14 @@ import { loadFont, saveFont } from "./terminal-size.ts";
 import type { TerminalScreen } from "./terminal-xterm.ts";
 import type { LinkHandlers } from "./use-terminal-links.ts";
 
-export type ScreenState = {
+type ScreenState = {
   ready: boolean;
   link: ConnectionState;
   ended: TerminalEnd | null;
   notice: string | null;
 };
 
-export type TerminalScreenHandle = {
+type TerminalScreenHandle = {
   hostRef: RefObject<HTMLDivElement | null>;
   state: ScreenState;
   /* sticky modifiers apply to one typed key */

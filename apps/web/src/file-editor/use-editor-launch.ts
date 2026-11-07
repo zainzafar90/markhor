@@ -2,13 +2,13 @@ import { useState, type ComponentType } from "react";
 
 import type { FileEditorPanelProps } from "./file-editor-panel.tsx";
 
-export type Launch = {
+type Launch = {
   Panel: ComponentType<FileEditorPanelProps>;
   /* the viewer's scroll when Edit was pressed */
   scroll: number;
 };
 
-export type EditorLaunch = {
+type EditorLaunch = {
   launch: Launch | null;
   loading: boolean;
   start(scroll: number): Promise<void>;

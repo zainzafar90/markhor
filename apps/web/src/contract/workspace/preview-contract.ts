@@ -4,11 +4,11 @@ export const MAX_SLOTS = 10;
 
 const GATEWAY_STATES = ["ready", "public_bind"] as const;
 
-export type GatewayState = (typeof GATEWAY_STATES)[number];
+type GatewayState = (typeof GATEWAY_STATES)[number];
 
 const SLOT_STATES = ["running", "stopped"] as const;
 
-export type SlotState = (typeof SLOT_STATES)[number];
+type SlotState = (typeof SLOT_STATES)[number];
 
 export type PreviewServer = { port: number; label: string };
 

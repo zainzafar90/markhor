@@ -4,7 +4,7 @@ import { IS_MAC } from "../../shortcuts/shortcut-platform.ts";
 import { useLatest } from "../../ui/use-latest.ts";
 import { peekAction } from "../state/deck-key-model.ts";
 
-export type PeekKeys = {
+type PeekKeys = {
   onOpen(): void;
   onBeside(): void;
   onShelve(): void;

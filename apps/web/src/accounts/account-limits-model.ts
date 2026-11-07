@@ -11,9 +11,9 @@ import type {
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountLabel } from "./accounts-model.ts";
 
-export type LimitEndOption = { account: string; text: string };
+type LimitEndOption = { account: string; text: string };
 
-export type LimitEndView = { head: string; options: LimitEndOption[] };
+type LimitEndView = { head: string; options: LimitEndOption[] };
 
 /* the window nearest its cap blocks */
 function tightest(limits: UsageLimits | null): LimitWindow | null {

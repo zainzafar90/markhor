@@ -11,7 +11,7 @@ export type ThumbnailState =
 
 type Entry = { url: string; bytes: number };
 
-export type ThumbnailCache = {
+type ThumbnailCache = {
   get(key: string): string | null;
   put(key: string, blob: Blob): string;
   usedBytes(): number;

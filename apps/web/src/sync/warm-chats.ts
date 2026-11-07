@@ -1,7 +1,7 @@
 /* viewed chat plus the 4 most recent */
 export const WARM_LIMIT = 5;
 
-export type WarmTouch = { recent: string[]; evicted: string[] };
+type WarmTouch = { recent: string[]; evicted: string[] };
 
 /* most recent first; viewed chat never evicted */
 export function touchWarm(

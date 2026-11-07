@@ -10,7 +10,7 @@ import { useChatHarness, useSteerTurn } from "./use-steer-turn.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
-export type QueuedSteerAction = {
+type QueuedSteerAction = {
   state: SendNow;
   /* text: the row's, or its edit box's */
   steer(): Promise<{ ok: true } | { ok: false; message: string }>;

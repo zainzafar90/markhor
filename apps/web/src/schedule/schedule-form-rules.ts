@@ -67,7 +67,7 @@ export function zoneProblem(timeZone: string): string | null {
   }
 }
 
-export type EveryMinutes = { ok: true; minutes: number } | { ok: false; problem: string };
+type EveryMinutes = { ok: true; minutes: number } | { ok: false; problem: string };
 
 export function everyMinutes(amount: string, unit: EveryUnit): EveryMinutes {
   const count = Number(amount.trim());

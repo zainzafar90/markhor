@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type ShareStarter = (fromOrdinal: number | null) => void;
+type ShareStarter = (fromOrdinal: number | null) => void;
 
 export const ShareStartContext = createContext<ShareStarter | null>(null);
 

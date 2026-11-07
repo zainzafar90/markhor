@@ -6,7 +6,7 @@ import { isLocalEnvironment, suggestedSshHost } from "./editor-site.ts";
 /* none: no editor, so click copies path */
 export type EditorChoice = EditorId | "none";
 
-export type EditorSiteChoice = EditorSite | { kind: "needs-host" };
+type EditorSiteChoice = EditorSite | { kind: "needs-host" };
 
 const DEFAULT_EDITOR: EditorChoice = "vscode";
 

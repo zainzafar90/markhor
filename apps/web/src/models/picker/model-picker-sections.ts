@@ -14,15 +14,15 @@ export type PickerRow = {
   pick(shift: boolean): void;
 };
 
-export type UseIdRow = { id: string; problem: string | null };
+type UseIdRow = { id: string; problem: string | null };
 
-export type RowEntry = { kind: "row"; key: string; row: PickerRow };
+type RowEntry = { kind: "row"; key: string; row: PickerRow };
 
 export type OlderEntry = { kind: "older"; key: string; count: number; open: boolean };
 
 export type PickerEntry = RowEntry | OlderEntry | { kind: "use"; key: string; use: UseIdRow };
 
-export type PickerSection = {
+type PickerSection = {
   key: string;
   label: string;
   entries: RowEntry[];

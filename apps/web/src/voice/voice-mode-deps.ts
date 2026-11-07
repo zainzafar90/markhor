@@ -76,7 +76,7 @@ function realVoiceDeps(
   };
 }
 
-export type ChatVoice = {
+type ChatVoice = {
   voice: VoiceController;
   attach(live: LiveVoice): void;
 };

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { useLatest } from "../ui/use-latest.ts";
 
-export type ShellCommand = "back" | "forward" | "toggle-sidebar" | "new-chat";
+type ShellCommand = "back" | "forward" | "toggle-sidebar" | "new-chat";
 
 const COMMANDS: readonly ShellCommand[] = ["back", "forward", "toggle-sidebar", "new-chat"];
 

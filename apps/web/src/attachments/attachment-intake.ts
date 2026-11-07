@@ -6,7 +6,7 @@ export const LARGE_PASTE_CHARS = 20_000;
 
 export const PASTED_TEXT_NAME = "pasted-text.txt";
 
-export type PasteIntake =
+type PasteIntake =
   | { kind: "files"; files: File[] }
   | { kind: "text-file"; file: File }
   | { kind: "inline"; notice: string | null };

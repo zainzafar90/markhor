@@ -13,7 +13,7 @@ export type DiffScope =
 /* endsAt: last turn number; null reads to now */
 export type ChatSpan = { endsAt: number | null };
 
-export type ResolvedScope =
+type ResolvedScope =
   | { kind: "all" }
   | { kind: "none" }
   | { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat?: ChatSpan; file?: string };

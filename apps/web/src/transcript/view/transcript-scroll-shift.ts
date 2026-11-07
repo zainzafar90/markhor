@@ -2,7 +2,7 @@ import type { Virtualizer } from "@tanstack/react-virtual";
 
 type Instance = Virtualizer<HTMLDivElement, Element>;
 
-export type ScrollWrite = (
+type ScrollWrite = (
   offset: number,
   options: { adjustments?: number; behavior?: ScrollBehavior },
   instance: Instance,

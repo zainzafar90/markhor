@@ -11,7 +11,7 @@ export type ChatGroupSendState =
   | { kind: "done"; reply: ChatGroupReply }
   | { kind: "failed"; message: string; retryable: boolean };
 
-export type SendSettled = {
+type SendSettled = {
   state: ChatGroupSendState;
   keepRequest: boolean;
 };

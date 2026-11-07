@@ -17,7 +17,7 @@ import { frecencyKey, runTarget } from "./palette-run.ts";
 import { PaletteStatus } from "./palette-status.tsx";
 import { usePaletteSources } from "./use-palette-sources.ts";
 
-export type CommandPaletteProps = {
+type CommandPaletteProps = {
   index: WorkspaceIndex;
   actions: ActionState;
   commands: PaletteCommands;

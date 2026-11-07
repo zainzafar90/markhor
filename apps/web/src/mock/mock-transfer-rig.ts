@@ -12,7 +12,7 @@ export const LOCAL: Machine = { kind: "local" };
 
 export const MAC: Machine = { kind: "peer", peer_id: "mac" };
 
-export type MoveRig = { vps: MockApi; mac: MockApi; chat: string; projectName: string };
+type MoveRig = { vps: MockApi; mac: MockApi; chat: string; projectName: string };
 
 /* first server is hub; reaches second as "mac" */
 export function startRig(title = "Fix the parser", remote = true, stepMs = 1): MoveRig {

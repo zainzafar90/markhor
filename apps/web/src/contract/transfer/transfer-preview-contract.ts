@@ -45,7 +45,7 @@ export type FolderPlan =
     }
   | { state: "missing"; remote_url: string };
 
-export type TargetAgent = {
+type TargetAgent = {
   enabled: boolean;
   /* null: the agent has no managed CLI */
   status: AgentCliStatus | null;

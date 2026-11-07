@@ -25,10 +25,10 @@ export type ThemeState = {
   readonly unsaved: boolean;
 };
 
-export type ThemeHost = { storage: ThemeStorage | null; root: ThemeTarget | null };
+type ThemeHost = { storage: ThemeStorage | null; root: ThemeTarget | null };
 
 /* the app-lifetime owner; storage only persists it */
-export type ThemeStore = {
+type ThemeStore = {
   state(): ThemeState;
   subscribe(listener: () => void): () => void;
   themes(): readonly Theme[];

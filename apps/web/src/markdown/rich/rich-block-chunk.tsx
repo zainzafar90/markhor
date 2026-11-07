@@ -5,7 +5,7 @@ import { CalloutView } from "./rich-callout-view.tsx";
 import { DetailsView } from "./rich-details-view.tsx";
 import { FootnotesView } from "./rich-footnotes-view.tsx";
 
-export type WrappedKind = "callout" | "details" | "footnotes";
+type WrappedKind = "callout" | "details" | "footnotes";
 
 export type WrappedBlock = Extract<MdBlock, { kind: WrappedKind }>;
 

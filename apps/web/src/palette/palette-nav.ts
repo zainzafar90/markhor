@@ -3,7 +3,7 @@ import type { PaletteMenu } from "./palette-item.ts";
 type Spot = { readonly query: string; readonly active: number };
 
 /* the root spot survives a submenu round trip */
-export type PaletteNav = Spot & { readonly menu: PaletteMenu; readonly root: Spot | null };
+type PaletteNav = Spot & { readonly menu: PaletteMenu; readonly root: Spot | null };
 
 export const START_NAV: PaletteNav = { menu: "root", query: "", active: 0, root: null };
 
@@ -27,7 +27,7 @@ export function goBack(nav: PaletteNav): PaletteNav {
   return { menu: "root", query: nav.root?.query ?? "", active: nav.root?.active ?? 0, root: null };
 }
 
-export type EscapeOutcome = { kind: "back"; nav: PaletteNav } | { kind: "close" };
+type EscapeOutcome = { kind: "back"; nav: PaletteNav } | { kind: "close" };
 
 /* Escape leaves a submenu before it closes */
 export function escapeFrom(nav: PaletteNav): EscapeOutcome {

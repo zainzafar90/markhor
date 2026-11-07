@@ -59,7 +59,7 @@ function filesFor(
   return mergedFiles(parts);
 }
 
-export type MockSpan = { files: DiffFile[]; standsIn: boolean; headMoved: HeadMove | null };
+type MockSpan = { files: DiffFile[]; standsIn: boolean; headMoved: HeadMove | null };
 
 export function mockSpan(
   journal: MockJournal,

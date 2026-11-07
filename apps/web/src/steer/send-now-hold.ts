@@ -1,14 +1,14 @@
 import { createSubscribers } from "../state/store-subscribers.ts";
 
 /* kept outside row; another tab can unmount it */
-export type HeldEdit =
+type HeldEdit =
   | { kind: "unsent"; text: string }
   | { kind: "sending"; text: string }
   | { kind: "refused"; text: string; message: string };
 
-export type SendNowOutcome = { ok: true } | { ok: false; message: string };
+type SendNowOutcome = { ok: true } | { ok: false; message: string };
 
-export type SendNowHold = {
+type SendNowHold = {
   read(commandId: string): HeldEdit | undefined;
   subscribe(listener: () => void): () => void;
   /* open edit box; null: closed or saved */

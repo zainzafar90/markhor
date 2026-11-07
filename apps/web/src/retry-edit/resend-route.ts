@@ -7,12 +7,9 @@ type UserBlock = Extract<Block, { kind: "user_text" }>;
 
 export type ResendKind = "retry" | "edit";
 
-export type ResendGate = { kind: "hidden" } | { kind: "on" } | { kind: "off"; reason: string };
+type ResendGate = { kind: "hidden" } | { kind: "on" } | { kind: "off"; reason: string };
 
-export type ResendRoute =
-  | { kind: "direct" }
-  | { kind: "confirm" }
-  | { kind: "blocked"; reason: string };
+type ResendRoute = { kind: "direct" } | { kind: "confirm" } | { kind: "blocked"; reason: string };
 
 const OFFERED = new Set<UserBlock["status"]>(["completed", "failed", "interrupted"]);
 

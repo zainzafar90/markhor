@@ -1,4 +1,4 @@
-export type DeferredStop = { defer(stop: () => void): void; cancel(): void };
+type DeferredStop = { defer(stop: () => void): void; cancel(): void };
 
 /* runs after this frame's resize observers have reported */
 export function createDeferredStop(): DeferredStop {

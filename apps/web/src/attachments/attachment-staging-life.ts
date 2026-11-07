@@ -3,7 +3,7 @@ import type { StorageLike } from "../send/send-record.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
 import type { prepareAttachment } from "./attachment-prepare.ts";
 
-export type PreviewUrls = Pick<typeof URL, "createObjectURL" | "revokeObjectURL">;
+type PreviewUrls = Pick<typeof URL, "createObjectURL" | "revokeObjectURL">;
 
 export type StagingOptions = {
   api: AttachmentApi;
@@ -16,7 +16,7 @@ export type StagingOptions = {
   prepare?: typeof prepareAttachment;
 };
 
-export type StagingLife = {
+type StagingLife = {
   /* hands out timers only while alive */
   clock: Pick<OutboxClock, "setTimeout">;
   alive(): boolean;

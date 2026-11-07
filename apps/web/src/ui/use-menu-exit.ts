@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-export type MenuExit = {
+type MenuExit = {
   close(refocus: boolean): void;
   closing: RefObject<boolean>;
 };

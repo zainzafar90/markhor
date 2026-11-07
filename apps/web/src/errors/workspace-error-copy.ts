@@ -62,7 +62,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `${envLabel} didn't answer in time, so the outcome is unknown. Trying again is safe.`,
 };
 
-export type LostReply = Extract<Failure, { kind: "unknown" }>;
+type LostReply = Extract<Failure, { kind: "unknown" }>;
 
 export function lostReplyLead(failure: LostReply, envLabel: string): string {
   return failure.unreadable

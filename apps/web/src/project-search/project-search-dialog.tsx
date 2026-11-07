@@ -18,7 +18,7 @@ import { runOpen } from "./project-search-open.ts";
 import { useProjectSearch } from "./use-project-search.ts";
 import "../styles/project-search.css";
 
-export type ProjectSearchDialogProps = {
+type ProjectSearchDialogProps = {
   envKey: string;
   conversationId: string;
   onOpenFile(path: string, line: number): void;

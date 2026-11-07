@@ -40,7 +40,7 @@ export function quoteLines(text: string): string {
     .join("\n");
 }
 
-export type Clipped = { text: string; cut: boolean };
+type Clipped = { text: string; cut: boolean };
 
 export function clipChars(text: string, max: number): Clipped {
   const points = Array.from(text);

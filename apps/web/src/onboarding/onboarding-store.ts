@@ -7,7 +7,7 @@ import {
   type SavedRecord,
 } from "./onboarding-record.ts";
 
-export type OnboardingStore = {
+type OnboardingStore = {
   get(): OnboardingRecord;
   unsaved(): boolean;
   subscribe(listener: () => void): () => void;

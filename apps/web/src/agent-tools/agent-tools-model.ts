@@ -1,4 +1,4 @@
-export type AgentToolsInput = {
+type AgentToolsInput = {
   enabled: boolean | undefined;
   loadError: string | null;
   saving: boolean;

@@ -35,7 +35,7 @@ function writeCopy(
   );
 }
 
-export type FileDraft = {
+type FileDraft = {
   offer: DraftOffer | null;
   dismiss(): void;
   discard(): void;

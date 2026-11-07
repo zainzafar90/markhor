@@ -1,6 +1,6 @@
 import type { ChatFacts } from "./onboarding-gate.ts";
 
-export type ArchivedFacts = {
+type ArchivedFacts = {
   isPending: boolean;
   isError: boolean;
   data?: readonly unknown[];

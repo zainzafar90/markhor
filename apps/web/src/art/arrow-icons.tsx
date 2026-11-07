@@ -4,7 +4,7 @@ import { Icon } from "./icon.tsx";
 
 const ROTATION = { up: 0, right: 90, down: 180, left: 270 } as const;
 
-export type ArrowDirection = keyof typeof ROTATION;
+type ArrowDirection = keyof typeof ROTATION;
 
 export function ArrowIcon(props: { to: ArrowDirection; size?: number }): ReactElement {
   return (

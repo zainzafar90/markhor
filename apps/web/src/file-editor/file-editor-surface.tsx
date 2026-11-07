@@ -4,7 +4,7 @@ import { FileEditorOverlay, RICH_LIMIT_CHARS } from "./file-editor-overlay.tsx";
 import { indentEdit } from "./file-editor-indent.ts";
 import { FileEditorWindowOverlay } from "./file-editor-window-overlay.tsx";
 
-export type SurfaceProps = {
+type SurfaceProps = {
   path: string;
   value: string;
   language: string | null;

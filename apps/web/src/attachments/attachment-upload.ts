@@ -13,9 +13,9 @@ export type UploadDeps = {
   clock: Pick<OutboxClock, "setTimeout">;
 };
 
-export type UploadJob = { conversationId: string; body: NewAttachment; blob: Blob };
+type UploadJob = { conversationId: string; body: NewAttachment; blob: Blob };
 
-export type UploadHooks = {
+type UploadHooks = {
   cancelled(): boolean;
   progress(sent: number): void;
   /* a transient failure; it retries on its own */

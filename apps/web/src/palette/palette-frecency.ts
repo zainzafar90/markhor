@@ -1,8 +1,8 @@
-export type FrecencyEntry = { readonly count: number; readonly last: number };
+type FrecencyEntry = { readonly count: number; readonly last: number };
 
 export type FrecencyTable = ReadonlyMap<string, FrecencyEntry>;
 
-export type FrecencyStorage = Pick<Storage, "getItem" | "setItem">;
+type FrecencyStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const FRECENCY_KEY = "markhor.palette-frecency";
 

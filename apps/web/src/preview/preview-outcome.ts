@@ -2,7 +2,7 @@ import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 import type { PreviewSlot, PreviewSlotReply } from "../contract/workspace/preview-contract.ts";
 import type { PreviewView } from "./use-preview-view.ts";
 
-export type OpenOutcome =
+type OpenOutcome =
   | { kind: "open"; slot: PreviewSlot }
   | { kind: "confirm" }
   | { kind: "off" }

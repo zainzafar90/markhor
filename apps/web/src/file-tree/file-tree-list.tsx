@@ -8,7 +8,7 @@ import { FileTreeRow } from "./file-tree-row.tsx";
 
 const OVERSCAN = 10;
 
-export type ListProps = {
+type ListProps = {
   rows: readonly TreeNode[];
   open: ReadonlySet<string>;
   selected: string | null;

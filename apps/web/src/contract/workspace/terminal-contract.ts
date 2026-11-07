@@ -36,7 +36,7 @@ const TERMINAL_PERMISSIONS = ["allowed", "device_off", "public_bind"] as const;
 
 export type TerminalPermission = (typeof TERMINAL_PERMISSIONS)[number];
 
-export type TerminalDevice = { device_id: string; name: string; enabled: boolean };
+type TerminalDevice = { device_id: string; name: string; enabled: boolean };
 
 export type TerminalAccess = {
   environment_id: string;
@@ -46,9 +46,9 @@ export type TerminalAccess = {
 
 export type SetDeviceTerminal = { enabled: boolean };
 
-export type OutputChunk = { offset: number; data: string };
+type OutputChunk = { offset: number; data: string };
 
-export type OutputSnapshot = { offset: number; dropped: boolean; data: string };
+type OutputSnapshot = { offset: number; dropped: boolean; data: string };
 
 function readEnd(value: unknown, path: string): TerminalEnd {
   const end = readExact(value, path, ["reason", "exit_code"]);

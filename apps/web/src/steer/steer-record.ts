@@ -11,7 +11,7 @@ export type SteerRecord = {
   expected_run_id: string;
 };
 
-export type StoredSteer =
+type StoredSteer =
   | { kind: "valid"; key: string; record: SteerRecord }
   | { kind: "broken"; key: string; reason: string };
 

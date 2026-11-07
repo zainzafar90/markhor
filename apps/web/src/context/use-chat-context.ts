@@ -7,7 +7,7 @@ import { chatUsageQuery } from "../usage/usage-queries.ts";
 import { contextMeter, type ContextMeter } from "./context-meter-model.ts";
 
 /* runs null: not loaded, failed, or unlisted */
-export type ChatContext = {
+type ChatContext = {
   meter: ContextMeter;
   runs: number | null;
   counts: TokenCounts | null;

@@ -2,7 +2,7 @@ import { SLIDER_INSET } from "./model-picker-effort.ts";
 
 export type Rgb = readonly [number, number, number];
 
-export type ParticleKind = "flame" | "streak";
+type ParticleKind = "flame" | "streak";
 
 export type Particle = {
   kind: ParticleKind;

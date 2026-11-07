@@ -1,4 +1,4 @@
-export type JsoncResult = { kind: "ok"; value: unknown } | { kind: "invalid"; message: string };
+type JsoncResult = { kind: "ok"; value: unknown } | { kind: "invalid"; message: string };
 
 /* index just past the closing quote */
 function stringEnd(source: string, start: number): number {

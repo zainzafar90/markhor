@@ -13,7 +13,7 @@ export type FileRef = {
 /* paths relative to root; folder anchors typed names */
 export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string>; folder?: string };
 
-export type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
+type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
 
 const HASH_POSITION = /^(.+?)#L(\d{1,7})(?:C(\d{1,7}))?(?:-L(\d{1,7})(?:C\d{1,7})?)?$/;
 const COLON_POSITION = /^(.+?):(\d{1,7})(?::(\d{1,7}))?$/;

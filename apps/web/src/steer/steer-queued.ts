@@ -4,7 +4,7 @@ import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
 import { retrySteer, type RetryDeps } from "./steer-submit.ts";
 
-export type QueuedSteer = {
+type QueuedSteer = {
   rowCommandId: string;
   /* the row's text, or its edit box's */
   text: string;

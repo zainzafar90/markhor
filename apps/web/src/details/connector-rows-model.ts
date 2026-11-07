@@ -4,7 +4,7 @@ import type { McpServerState, McpState } from "../contract/agent/mcp-server-cont
 /* our own bridge, not a user connector */
 const OWN_SERVER = "markhor";
 
-export type ConnectorRow = {
+type ConnectorRow = {
   name: string;
   state: McpState;
   stateText: string;

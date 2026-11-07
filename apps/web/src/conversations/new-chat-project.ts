@@ -1,7 +1,7 @@
 import { summaryRows, type ChatRow, type EnvSnapshot } from "./sidebar-chat-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
-export type NewChatPlace = { envKey: string; projectId: string | null };
+type NewChatPlace = { envKey: string; projectId: string | null };
 
 function activityOf(row: ChatRow): number {
   return row.lastActivityAt === null ? 0 : Date.parse(row.lastActivityAt) || 0;

@@ -14,7 +14,7 @@ export type AnswerOutcome =
 
 type AnswerStep = AnswerOutcome | { kind: "retry"; reason: string; delayMs: number };
 
-export type AnswerOptions = {
+type AnswerOptions = {
   api: Pick<MarkhorApi, "answerQuestion">;
   sleep(ms: number): Promise<void>;
   maxAttempts?: number;

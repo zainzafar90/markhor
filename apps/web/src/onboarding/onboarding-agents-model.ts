@@ -20,7 +20,7 @@ export type Machine = {
   acp: readonly AcpEntry[];
 };
 
-export type RowAction =
+type RowAction =
   | { kind: "none" }
   | { kind: "sign-in"; command: string }
   | { kind: "update" }
@@ -63,7 +63,7 @@ function actionOf(view: AgentCliView): RowAction {
   }
 }
 
-export type AgentRing = "done" | "needs_you" | "queued";
+type AgentRing = "done" | "needs_you" | "queued";
 
 export function agentRing(view: AgentCliView): AgentRing {
   switch (view.status) {
@@ -95,7 +95,7 @@ export function readyHarnesses(machines: readonly Machine[]): Harness[] {
   return [...new Set(machines.flatMap(readyAgents).map((view) => view.harness))];
 }
 
-export type AgentsSummary = { value: string; reason: string | null };
+type AgentsSummary = { value: string; reason: string | null };
 
 /* start never blocks; the agents row explains itself */
 export function agentsSummary(machines: readonly Machine[]): AgentsSummary {

@@ -7,7 +7,7 @@ import { describeServerFailure } from "../api/markhor-api.ts";
 import { labelProblem } from "./accounts-form.ts";
 import { invalidateAccounts } from "./accounts-queries.ts";
 
-export type AccountCardControl = {
+type AccountCardControl = {
   busy: boolean;
   problem: string | null;
   rename(label: string): Promise<boolean>;

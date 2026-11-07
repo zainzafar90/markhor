@@ -6,7 +6,7 @@ const LIVE_SHOWN_LINES = 6;
 export const FINISHED_TOOL_LIMIT = 500;
 const FINISHED_RUN_LIMIT = 50;
 
-export type LiveOutputFrame = {
+type LiveOutputFrame = {
   run_id: string;
   tool_id: string;
   text: string;
@@ -14,7 +14,7 @@ export type LiveOutputFrame = {
   replace: boolean;
 };
 
-export type LiveOutputs = ReadonlyMap<string, string>;
+type LiveOutputs = ReadonlyMap<string, string>;
 
 const NONE: LiveOutputs = new Map();
 
@@ -120,7 +120,7 @@ function withoutLiveRun(outputs: LiveOutputs, runId: string): LiveOutputs {
   return kept.length === outputs.size ? outputs : new Map(kept);
 }
 
-export type LiveOutputStore = {
+type LiveOutputStore = {
   apply(frame: LiveOutputFrame): void;
   clearTool(runId: string, toolId: string): void;
   clearRun(runId: string): void;

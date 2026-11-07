@@ -19,7 +19,7 @@ import type { DeckPeekControls, PeekAnchor } from "./use-deck-peek.ts";
 import { usePeekKeys } from "./use-peek-keys.ts";
 import "./deck-peek.css";
 
-export type PeekActions = { onOpen(): void; onShelve(): void };
+type PeekActions = { onOpen(): void; onShelve(): void };
 
 function Meta(props: { row: ChatRow; machine: string }): ReactElement {
   const { meter } = useChatContext(props.row.id, true);

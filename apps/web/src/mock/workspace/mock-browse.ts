@@ -27,7 +27,7 @@ function decodeCursor(cursor: string | null): number | null {
   }
 }
 
-export type PageWindow = { start: number; limit: number };
+type PageWindow = { start: number; limit: number };
 
 export function pageWindow(
   journal: MockJournal,

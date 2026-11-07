@@ -34,7 +34,7 @@ export async function probeServer(
   }
 }
 
-export type ProbingOptions = {
+type ProbingOptions = {
   targets: readonly ProbeTarget[];
   intervalMs: number;
   timers: {

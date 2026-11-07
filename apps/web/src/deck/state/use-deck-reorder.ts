@@ -5,7 +5,7 @@ import { slotKey } from "./deck-model.ts";
 import { moveBefore, moveBy } from "./deck-slot-order.ts";
 import { saveDeckSlots } from "./deck-slots-store.ts";
 
-export type DeckReorder = {
+type DeckReorder = {
   start(key: string): (event: DragEvent) => void;
   over(event: DragEvent): void;
   drop(target: string): (event: DragEvent) => void;

@@ -3,7 +3,7 @@ import type { Combo } from "../shortcuts/shortcut-combo.ts";
 
 export type VoiceKeyEvent = HoldKeyEvent & Pick<KeyboardEvent, "isComposing">;
 
-export type VoiceShortcutAction = "press" | "swallow" | "none";
+type VoiceShortcutAction = "press" | "swallow" | "none";
 
 /* swallow repeats so they never reach the page */
 export function voiceShortcutAction(

@@ -3,7 +3,7 @@ import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 import { IMPORTED_ROLES, type ImportedRole } from "./session-import-contract.ts";
 import { readTodoItems, type TodoItem } from "../run/todo-contract.ts";
 
-export type SessionImported = {
+type SessionImported = {
   harness: Harness;
   native_session_id: string;
   source_path: string;

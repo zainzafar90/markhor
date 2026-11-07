@@ -3,7 +3,7 @@ import type { SteerMode } from "../steer/steer-gate.ts";
 import { steerModeItems } from "../steer/steer-mode-items.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 
-export type MoreItemInput = {
+type MoreItemInput = {
   /* phones only: they have no ArrowUp */
   recall: (() => void) | null;
   envLabel: string;

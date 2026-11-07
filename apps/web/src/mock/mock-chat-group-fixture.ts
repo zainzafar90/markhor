@@ -21,7 +21,7 @@ export function errorOf(result: ApiResult<unknown>): string {
   return result.error.error;
 }
 
-export type GroupSetup = { api: MockApi; openChat: string; projectId: string };
+type GroupSetup = { api: MockApi; openChat: string; projectId: string };
 
 export async function groupSetup(harnesses: readonly Harness[] = ["claude", "codex"]) {
   const api = createMockApi({ stepDelayMs: 1, harnesses });

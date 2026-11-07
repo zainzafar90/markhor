@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { CheckIcon } from "../art/icon.tsx";
 
-export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: ReactNode };
+type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: ReactNode };
 
 export type MenuRowItem = {
   id: string;

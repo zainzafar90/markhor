@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 
-export type FolderVerdict = { kind: "inside" } | { kind: "refused"; message: string };
+type FolderVerdict = { kind: "inside" } | { kind: "refused"; message: string };
 
 function refused(message: string): FolderVerdict {
   return { kind: "refused", message };

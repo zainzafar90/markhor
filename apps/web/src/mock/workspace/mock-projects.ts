@@ -17,7 +17,7 @@ import {
   type MockProject,
 } from "./mock-workspace-state.ts";
 
-export type NewProject = {
+type NewProject = {
   project_id: string;
   name: string;
   path: string;

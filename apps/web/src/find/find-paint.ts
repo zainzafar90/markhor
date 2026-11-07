@@ -13,7 +13,7 @@ const CURRENT = "markhor-find-current";
 /* centred when the match is this close */
 const CENTRED_PX = 4;
 
-export type PaintTarget = { blockId: string; k: number };
+type PaintTarget = { blockId: string; k: number };
 
 function registry(): HighlightRegistry | null {
   return typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : null;

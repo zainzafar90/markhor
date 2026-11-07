@@ -4,7 +4,7 @@ import type { MenuItem } from "../ui/menu.tsx";
 import type { ModelChoice } from "./model-choices.ts";
 import { canStar, favouritesFirst, isFavourite } from "./model-favourites.ts";
 
-export type ModelMenuInput = {
+type ModelMenuInput = {
   harness: Harness;
   choices: readonly ModelChoice[];
   shown: string;

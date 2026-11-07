@@ -37,7 +37,7 @@ export type AppSession = {
   close(): Promise<void>;
 };
 
-export type AppSessionOptions = {
+type AppSessionOptions = {
   environment: EnvironmentRef;
   api: MarkhorApi;
   storage: StorageLike;

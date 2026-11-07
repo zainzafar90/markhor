@@ -6,7 +6,7 @@ import {
   type AttachmentKind,
 } from "../contract/workspace/attachment-contract.ts";
 
-export type LimitCheck = { ok: true } | { ok: false; reason: string };
+type LimitCheck = { ok: true } | { ok: false; reason: string };
 
 const UNITS = ["B", "KB", "MB", "GB"] as const;
 

@@ -1,6 +1,6 @@
 import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
 
-export type ChatMoveNote =
+type ChatMoveNote =
   | { kind: "moving"; machine: string; transferId: string }
   | { kind: "moved-away"; machine: string; otherId: string | null }
   | { kind: "moved-here"; machine: string };

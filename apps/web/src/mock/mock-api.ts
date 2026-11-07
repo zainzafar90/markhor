@@ -52,7 +52,7 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
-export type MockApiOptions = MockServerOptions &
+type MockApiOptions = MockServerOptions &
   MockHubOptions & { latencyMs?: number; devices?: MockDevicesOptions };
 
 export function createMockApi(options: MockApiOptions): MockApi {

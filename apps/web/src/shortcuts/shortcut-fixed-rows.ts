@@ -3,7 +3,7 @@ import { parseCombo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 
 /* keys is combo text; shown is printed */
-export type FixedRow = { label: string; keys: string; shown: string };
+type FixedRow = { label: string; keys: string; shown: string };
 
 type Entry = { label: string; keys: string; only?: "mac" | "app" };
 

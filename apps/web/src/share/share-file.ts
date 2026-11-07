@@ -3,7 +3,7 @@ import type { ShareTheme } from "./share-html-style.ts";
 
 export type ShareFile = { name: string; mime: string; text: string };
 
-export type BuiltFile = { kind: "ok"; file: ShareFile } | { kind: "failed"; reason: string };
+type BuiltFile = { kind: "ok"; file: ShareFile } | { kind: "failed"; reason: string };
 
 export type HtmlRenderer = (input: {
   title: string;

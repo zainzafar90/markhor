@@ -8,7 +8,7 @@ import { seedConversation, type SeedTurn } from "./mock-seed.ts";
 export const MINUTE_MS = 60_000;
 const NO_RUN = { runId: null, commandId: null };
 
-export type Place = { projectId: string; mode: "in_folder" | "worktree" };
+type Place = { projectId: string; mode: "in_folder" | "worktree" };
 
 export type Live = {
   title: string;

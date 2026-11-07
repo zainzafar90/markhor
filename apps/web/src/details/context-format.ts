@@ -1,7 +1,7 @@
 import type { TokenCounts } from "../contract/agent/usage-contract.ts";
 import type { ContextLevel } from "../context/context-meter-model.ts";
 
-export type UsageRow = { label: string; value: string };
+type UsageRow = { label: string; value: string };
 
 /* chat totals, never a split of the window */
 export function usageRows(counts: TokenCounts | null): UsageRow[] {

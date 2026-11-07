@@ -7,7 +7,7 @@ import { isRecordingTarget } from "./shortcut-record.ts";
 import { actionInScope } from "./shortcut-scope.ts";
 import { useShortcutBindings } from "./use-shortcut-bindings.ts";
 
-export type ActionHotkeyOptions = {
+type ActionHotkeyOptions = {
   capture?: boolean;
   guard?: (event: KeyboardEvent) => boolean;
 };

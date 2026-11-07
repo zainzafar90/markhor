@@ -4,7 +4,7 @@ export const MAX_DIAGRAM_LINES = 256;
 
 export const MAX_SVG_CHARS = 2 * 1024 * 1024;
 
-export type SvgCheck = { kind: "safe"; width: number | null } | { kind: "unsafe"; reason: string };
+type SvgCheck = { kind: "safe"; width: number | null } | { kind: "unsafe"; reason: string };
 
 const SCRIPT = /<script[\s>]/i;
 

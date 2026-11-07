@@ -81,7 +81,7 @@ export type MockUpload = {
   thumbnail: Blob | null;
 };
 
-export type MockApproval = {
+type MockApproval = {
   id: string;
   conversationId: string;
   runId: string;
@@ -90,7 +90,7 @@ export type MockApproval = {
   onDecided(decision: Decision): void;
 };
 
-export type MockQuestion = {
+type MockQuestion = {
   id: string;
   conversationId: string;
   runId: string;

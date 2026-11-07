@@ -6,7 +6,7 @@ export type MoveDirection = (typeof MOVE_DIRECTIONS)[number];
 
 const MOVE_STAGES = ["moving", "moved"] as const;
 
-export type MoveStage = (typeof MOVE_STAGES)[number];
+type MoveStage = (typeof MOVE_STAGES)[number];
 
 /* set while moving, after moving, and on arrival */
 export type ChatMove = {

@@ -4,7 +4,7 @@ import type { HandoffFacts } from "../contract/transfer/handoff-event-contract.t
 import { agentName } from "./handoff-agent-label.ts";
 import { formatTokens } from "./handoff-format.ts";
 
-export type DividerText = {
+type DividerText = {
   title: string;
   brief: { label: string; blobId: string | null } | null;
   note: string | null;

@@ -20,7 +20,7 @@ import { usePeekData } from "../peek/use-deck-peek-data.ts";
 import "../card/deck-card.css";
 import "../peek/deck-peek.css";
 
-export type WallTileProps = {
+type WallTileProps = {
   row: ChatRow;
   selected: boolean;
   now: number;

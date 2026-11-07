@@ -1,7 +1,7 @@
 import type { TokenCounts } from "../contract/agent/usage-contract.ts";
 import type { ModelUsageSummary } from "../contract/agent/usage-summary-contract.ts";
 
-export type CountKey = Exclude<keyof TokenCounts, "reported_cost_usd">;
+type CountKey = Exclude<keyof TokenCounts, "reported_cost_usd">;
 
 export const COUNT_COLUMNS: readonly { key: CountKey; label: string }[] = [
   { key: "uncached_input_tokens", label: "Input" },

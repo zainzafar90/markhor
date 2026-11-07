@@ -13,9 +13,9 @@ import {
 
 export type Message = { kind: "error" | "warn"; text: string };
 
-export type Conflict = { by: ActionId; text: string };
+type Conflict = { by: ActionId; text: string };
 
-export type ShortcutRecording = {
+type ShortcutRecording = {
   recording: boolean;
   message: Message | null;
   conflict: Conflict | null;

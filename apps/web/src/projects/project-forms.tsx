@@ -6,7 +6,7 @@ import { ProjectAgentSelect } from "./project-agent-select.tsx";
 import { cloneFolderName, cloneUrlProblem, folderNameProblem } from "./project-rules.ts";
 import type { SubmitState } from "./use-project-submit.ts";
 
-export type FormProps = {
+type FormProps = {
   session: AppSession;
   state: SubmitState;
   onCreate(name: string, harness: Harness | null): void;

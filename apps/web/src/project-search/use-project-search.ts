@@ -5,7 +5,7 @@ import type { SearchInput } from "./project-search-queries.ts";
 import { readSaved, savedKey, writeSaved } from "./project-search-saved.ts";
 import { createProjectSearchStore, type SearchView } from "./project-search-store.ts";
 
-export type ProjectSearch = {
+type ProjectSearch = {
   view: SearchView;
   setInput(input: SearchInput): void;
   retry(): void;

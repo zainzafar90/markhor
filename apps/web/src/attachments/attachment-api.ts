@@ -8,7 +8,7 @@ import {
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";
 import type { TileState } from "./attachment-tile.ts";
 
-export type AttachmentBytes = "content" | "thumbnail";
+type AttachmentBytes = "content" | "thumbnail";
 
 export type AttachmentApi = {
   createAttachment(

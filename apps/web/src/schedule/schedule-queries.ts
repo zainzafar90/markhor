@@ -28,7 +28,7 @@ export function resumeAttemptKey(envKey: string, runId: string): readonly unknow
   return [...familyKey(envKey, "schedule-resume-attempt"), runId];
 }
 
-export type ListWatch = "open" | "passive";
+type ListWatch = "open" | "passive";
 
 export function listRefetchMs(watch: ListWatch): number | false {
   return watch === "open" ? SCHEDULE_REFRESH_MS : false;

@@ -6,7 +6,7 @@ import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { blobQuery } from "../transcript/store/blob-queries.ts";
 import "../styles/handoff.css";
 
-export type BriefSource = { kind: "text"; text: string } | { kind: "blob"; blobId: string };
+type BriefSource = { kind: "text"; text: string } | { kind: "blob"; blobId: string };
 
 const NOT_CARRIED =
   "Not carried over: attachments and images, thinking, tool output and approvals. Files are shared because the folder is shared.";

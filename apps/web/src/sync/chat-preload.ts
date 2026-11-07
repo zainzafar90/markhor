@@ -12,7 +12,7 @@ export type ChatPreloader = {
   dispose(): void;
 };
 
-export type PreloaderOptions = {
+type PreloaderOptions = {
   load(conversationId: string): Promise<void>;
   clock: PreloadClock;
   delayMs?: number;

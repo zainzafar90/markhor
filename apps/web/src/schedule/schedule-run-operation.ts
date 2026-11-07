@@ -19,7 +19,7 @@ const stamps = createKeyedRecords<number>({
 /* shorter than server's 30-day receipt */
 export const OPERATION_DAYS = 7;
 
-export type RunOperation = { kind: "ready"; id: string } | { kind: "unsaved" };
+type RunOperation = { kind: "ready"; id: string } | { kind: "unsaved" };
 
 /* stale records that remain are skipped later */
 function dropStale(storage: StorageLike, key: string): void {
@@ -79,5 +79,3 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
     },
   };
 }
-
-export type RunOperations = ReturnType<typeof createRunOperations>;

@@ -5,7 +5,7 @@ export const SETUP_SCRIPT = "setup";
 
 const SCRIPT_TRIGGERS = ["setup", "manual"] as const;
 
-export type ScriptTrigger = (typeof SCRIPT_TRIGGERS)[number];
+type ScriptTrigger = (typeof SCRIPT_TRIGGERS)[number];
 
 /* unknown: the server stopped mid-run */
 const SCRIPT_RUN_STATUSES = [

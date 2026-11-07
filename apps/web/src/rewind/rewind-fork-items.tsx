@@ -13,7 +13,7 @@ import { useForkChat } from "./use-fork-chat.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
-export type RewindFork = {
+type RewindFork = {
   items: MenuItem[];
   /* dialog and failure text render beside the row */
   extra: ReactElement;

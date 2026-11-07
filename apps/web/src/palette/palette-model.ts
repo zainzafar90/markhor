@@ -120,7 +120,7 @@ export function highlightQuery(query: string): string {
   return isActionsQuery(query) ? query.trimStart().slice(ACTIONS_PREFIX.length) : query;
 }
 
-export type SectionsFor = (
+type SectionsFor = (
   menu: PaletteMenu,
   query: string,
   sources: PaletteSources,

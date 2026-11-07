@@ -2,7 +2,7 @@ import { readAttachmentRef, type AttachmentRef } from "../workspace/attachment-c
 import { fail, readExact, readUuid } from "../contract-reader.ts";
 import { readPendingSwitch, type PendingSwitch } from "./handoff-contract.ts";
 
-export type MovedIn = {
+type MovedIn = {
   transfer_id: string;
   source_name: string;
   source_conversation_id: string;
@@ -25,9 +25,9 @@ export type MovedBlock = {
   attachments: AttachmentRef[] | null;
 };
 
-export type MovedBlocks = { first: number; blocks: MovedBlock[] };
+type MovedBlocks = { first: number; blocks: MovedBlock[] };
 
-export type MovedOut = {
+type MovedOut = {
   transfer_id: string;
   target_name: string;
   target_conversation_id: string;

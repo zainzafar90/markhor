@@ -31,7 +31,7 @@ export type ShareItem =
   | { kind: "thinking"; text: string }
   | { kind: "notice"; text: string };
 
-export type ShareBody = { kind: "markdown"; text: string } | { kind: "items"; items: ShareItem[] };
+type ShareBody = { kind: "markdown"; text: string } | { kind: "items"; items: ShareItem[] };
 
 export type ShareExport = {
   environment_id: string;

@@ -7,7 +7,7 @@ import { TitleEditor } from "./title-editor.tsx";
 
 type RowMode = "view" | "menu" | "edit";
 
-export type ConversationRowProps = {
+type ConversationRowProps = {
   id: string;
   title: string;
   hint: string;

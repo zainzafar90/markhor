@@ -1,4 +1,4 @@
-export type Gated<T> = { ran: true; value: T } | { ran: false };
+type Gated<T> = { ran: true; value: T } | { ran: false };
 
 /* second task refused, not queued */
 export function createGate() {

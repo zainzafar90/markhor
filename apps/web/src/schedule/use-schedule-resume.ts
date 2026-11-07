@@ -15,7 +15,7 @@ import { useScheduleCommand } from "./use-schedule-command.ts";
 
 type ResumeAttempt = { taskId: string; task: ScheduleTaskView | null };
 
-export type ScheduleResume = {
+type ScheduleResume = {
   view: ResumeView;
   resume(): void;
   cancel(): void;

@@ -11,7 +11,7 @@ import {
 import { useAppSession } from "../app/app-context.tsx";
 import { carriesFiles, namedFiles, pasteIntake, transferFiles } from "./attachment-intake.ts";
 
-export type AttachmentIntake = {
+type AttachmentIntake = {
   dragging: boolean;
   notice: string | null;
   add(files: readonly File[]): void;

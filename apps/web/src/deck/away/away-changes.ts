@@ -17,7 +17,7 @@ export type AwayEntry = {
 };
 
 /* chat key to snooze-lift sighting time, ms */
-export type BackTimes = ReadonlyMap<string, number>;
+type BackTimes = ReadonlyMap<string, number>;
 
 function activityOf(row: ChatRow): number {
   return row.lastActivityAt === null ? 0 : Date.parse(row.lastActivityAt) || 0;

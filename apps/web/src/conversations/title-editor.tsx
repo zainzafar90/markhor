@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
-export type TitleEditorProps = {
+type TitleEditorProps = {
   initial: string;
   label: string;
   className?: string;

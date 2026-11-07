@@ -9,7 +9,7 @@ import type { BlockIndex } from "../transcript/store/transcript-blocks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useLoadedTimeline } from "./use-loaded-timeline.ts";
 
-export type TurnsState =
+type TurnsState =
   | { kind: "hidden" }
   | { kind: "loading" }
   | { kind: "failed"; message: string }

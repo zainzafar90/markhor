@@ -24,7 +24,7 @@ export function socketX(index: number, count: number): number {
   return (index - (count - 1) / 2) * PITCH;
 }
 
-export type Chassis = { nodes: HeroNode[]; solids: SolidPaths[] };
+type Chassis = { nodes: HeroNode[]; solids: SolidPaths[] };
 
 export function dockPoints(count: number): Vec3[] {
   return [...boxCorners(chassisPlan(count), -6, DECK_Z + 24), [0, 0, DECK_Z + 40]];

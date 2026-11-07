@@ -8,7 +8,7 @@ export type CommentKey = {
   composing: boolean;
 };
 
-export type CommentKeyAction = "save" | "save-send" | "cancel";
+type CommentKeyAction = "save" | "save-send" | "cancel";
 
 /* null: let the textarea handle it */
 export function commentKeyAction(input: CommentKey): CommentKeyAction | null {

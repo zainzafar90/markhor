@@ -12,7 +12,7 @@ import {
   type SendSave,
 } from "./worktree-save-queue.ts";
 
-export type EnvCopyPatch = { paths: string[] };
+type EnvCopyPatch = { paths: string[] };
 
 export const settingsSaves = createSaveQueue<SetWorktreeSettings>((older, newer) => ({
   ...older,

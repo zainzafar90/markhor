@@ -6,7 +6,7 @@ import type {
 import { permissionFor } from "./chat-group-rules.ts";
 import type { ChatGroupTarget } from "./chat-group-target.ts";
 
-export type ChatGroupIds = {
+type ChatGroupIds = {
   groupId: string;
   targets: { conversationId: string; commandId: string }[];
 };

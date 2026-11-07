@@ -24,7 +24,7 @@ export type PeekEvent =
   | { type: "timer" };
 
 /* ms until "timer" event; null cancels any */
-export type PeekStep = { state: PeekState; timer: number | null };
+type PeekStep = { state: PeekState; timer: number | null };
 
 const CLOSED: PeekStep = { state: { kind: "closed" }, timer: null };
 

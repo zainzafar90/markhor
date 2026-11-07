@@ -4,7 +4,7 @@ import { ArchiveIcon, Icon, SearchIcon } from "../art/icon.tsx";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
-export type RailProps = {
+type RailProps = {
   settingsOpen: boolean;
   onChats(): void;
   onSearch(): void;

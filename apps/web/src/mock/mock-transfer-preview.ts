@@ -17,7 +17,7 @@ export type FoundEnds = {
   chat: MockConversation;
 };
 
-export type MoveEnds = FoundEnds | { kind: "refused"; result: ApiResult<never> };
+type MoveEnds = FoundEnds | { kind: "refused"; result: ApiResult<never> };
 
 export function findMoveEnds(
   hub: MockHub,

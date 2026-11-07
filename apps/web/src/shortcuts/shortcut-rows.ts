@@ -10,7 +10,7 @@ import type { CollisionEnv } from "./shortcut-collision.ts";
 import { comboLabel } from "./shortcut-label.ts";
 import { reservedKey } from "./shortcut-reserved.ts";
 
-export type ShortcutRow = {
+type ShortcutRow = {
   action: Action;
   combo: Combo | null;
   /* empty when unassigned */

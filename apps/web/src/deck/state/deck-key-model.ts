@@ -38,7 +38,7 @@ export function cardDecision(
   return key === "n" ? "deny" : null;
 }
 
-export type PeekAction = "open" | "beside" | "shelve" | "close" | "yes" | "no";
+type PeekAction = "open" | "beside" | "shelve" | "close" | "yes" | "no";
 
 export function peekAction(
   event: DeckKey,

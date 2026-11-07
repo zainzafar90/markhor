@@ -124,7 +124,7 @@ export function readErrorReply(value: unknown): ErrorReply {
   };
 }
 
-export type AbandonReply = { outcome: "abandoned" } | { outcome: "exists"; status: CommandStatus };
+type AbandonReply = { outcome: "abandoned" } | { outcome: "exists"; status: CommandStatus };
 
 export type SendAgainReply = { command_id: string; environment_id: string };
 

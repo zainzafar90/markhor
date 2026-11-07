@@ -9,7 +9,7 @@ export const MAX_THEME_BYTES = 1024 * 1024;
 
 const MAX_WARNINGS = 12;
 
-export type ThemeImport = {
+type ThemeImport = {
   theme: Theme;
   fallback: Theme;
   mapped: number;

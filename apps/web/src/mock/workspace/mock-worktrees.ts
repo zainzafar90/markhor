@@ -24,7 +24,7 @@ export function shortChatId(conversationId: string): string {
   return conversationId.replaceAll("-", "").slice(-12);
 }
 
-export type WorktreeOptions = { base?: string; branch?: string };
+type WorktreeOptions = { base?: string; branch?: string };
 
 export function addMockWorktree(
   journal: MockJournal,

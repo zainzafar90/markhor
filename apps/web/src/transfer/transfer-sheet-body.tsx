@@ -15,7 +15,7 @@ const NewProjectDialog = lazy(() =>
   })),
 );
 
-export type SheetBodyProps = {
+type SheetBodyProps = {
   conversationId: string;
   source: MoveEnv;
   targets: readonly MoveEnv[];

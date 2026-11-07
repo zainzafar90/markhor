@@ -9,7 +9,7 @@ import type { ShellDialog } from "./app-dialogs.tsx";
 import type { MainView } from "./use-main-view.ts";
 import type { SidebarModel } from "./use-sidebar-model.ts";
 
-export type ShellActionInputs = {
+type ShellActionInputs = {
   selected: string | null;
   sidebar: SidebarModel;
   creator: ConversationCreator;

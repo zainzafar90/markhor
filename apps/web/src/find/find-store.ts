@@ -31,7 +31,7 @@ import {
   type FindView,
 } from "./find-types.ts";
 
-export type FindOptions = FindSource & { debounceMs: number };
+type FindOptions = FindSource & { debounceMs: number };
 
 export function createFindStore(
   conversationId: string,

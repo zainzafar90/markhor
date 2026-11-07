@@ -1,7 +1,7 @@
 import type { ActiveRun } from "../../contract/conversation/active-run-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 
-export type RunTiming = { startedAt: number; endedAt: number | null };
+type RunTiming = { startedAt: number; endedAt: number | null };
 
 /* only live and active-snapshot runs have times */
 export type RunClock = {

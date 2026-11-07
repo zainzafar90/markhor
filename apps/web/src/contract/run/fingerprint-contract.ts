@@ -2,7 +2,7 @@ import { COMMAND_KINDS, type CommandKind } from "./command-contract.ts";
 import { readOptionalFlag, readOptionalIds } from "../workspace/attachment-contract.ts";
 import { readExact, readNullableUuid, readUuid } from "../contract-reader.ts";
 
-export type FingerprintInput = {
+type FingerprintInput = {
   conversation_id: string;
   kind: CommandKind;
   text: string;
@@ -12,7 +12,7 @@ export type FingerprintInput = {
   images_as_files?: boolean;
 };
 
-export type FingerprintVector = FingerprintInput & { fingerprint: string };
+type FingerprintVector = FingerprintInput & { fingerprint: string };
 
 function toHex(bytes: ArrayBuffer): string {
   return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");

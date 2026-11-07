@@ -1,6 +1,6 @@
 import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
 
-export type SwitchFailure = {
+type SwitchFailure = {
   message: string;
   refresh: boolean;
 };

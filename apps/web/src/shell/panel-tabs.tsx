@@ -19,7 +19,7 @@ import "../styles/panel-tabs.css";
 
 export type { PanelTabId };
 
-export type PanelTabs = { pane: RightPane; select(id: PanelTabId): void };
+type PanelTabs = { pane: RightPane; select(id: PanelTabId): void };
 
 export const PanelTabsContext = createContext<PanelTabs | null>(null);
 

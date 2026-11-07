@@ -1,6 +1,6 @@
 import { describeFailure, type ApiResult } from "../../api/markhor-api.ts";
 
-export type RecoveryOutcome = { kind: "done" } | { kind: "failed"; message: string };
+type RecoveryOutcome = { kind: "done" } | { kind: "failed"; message: string };
 
 /* the server owns every step */
 export async function runRecoveryAction(

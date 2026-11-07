@@ -29,7 +29,7 @@ const SOURCE_TOOLS: readonly SeedTool[] = [
   },
 ];
 
-export type DemoOptions = { perf: boolean; empty: boolean; projects: number };
+type DemoOptions = { perf: boolean; empty: boolean; projects: number };
 
 export function createDemoEnvironments(options: DemoOptions): {
   vps: MockApi;

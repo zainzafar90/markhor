@@ -27,7 +27,7 @@ export type ScheduleDraft = {
   limit_guard_percent: number;
 };
 
-export type ParsedForm = { ok: true; draft: ScheduleDraft } | { ok: false; errors: FormErrors };
+type ParsedForm = { ok: true; draft: ScheduleDraft } | { ok: false; errors: FormErrors };
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; errors: FormErrors };
 

@@ -4,7 +4,7 @@ const CLIP_LINES = 20;
 const CLIP_CHARS = 900;
 const PREVIEW_LINES = 10;
 
-export type PlanSource =
+type PlanSource =
   | { kind: "preview"; markdown: string }
   | { kind: "blob"; blobId: string }
   | { kind: "cut"; markdown: string }

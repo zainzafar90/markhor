@@ -36,7 +36,7 @@ export function clipQuote(raw: string): string {
   return capQuote(text);
 }
 
-export type AddResult =
+type AddResult =
   | { kind: "added"; list: readonly ReplyComment[] }
   | { kind: "full"; list: readonly ReplyComment[]; message: string };
 

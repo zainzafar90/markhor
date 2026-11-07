@@ -5,7 +5,7 @@ export type TickerEnv = {
   onVisibility(run: () => void): () => void;
 };
 
-export type Ticker = {
+type Ticker = {
   subscribe(listener: () => void): () => void;
   /* time of the latest tick */
   snapshot(): number;

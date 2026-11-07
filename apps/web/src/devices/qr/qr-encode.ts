@@ -4,7 +4,7 @@ import { MASK_COUNT, applyMask, penalty } from "./qr-mask.ts";
 import { chooseVersion } from "./qr-spec.ts";
 
 /* dark[y][x]; the caller adds the quiet zone */
-export type QrResult = { kind: "ok"; size: number; dark: boolean[][] } | { kind: "too_long" };
+type QrResult = { kind: "ok"; size: number; dark: boolean[][] } | { kind: "too_long" };
 
 function withMask(base: Grid, mask: number): Grid {
   const grid: Grid = {

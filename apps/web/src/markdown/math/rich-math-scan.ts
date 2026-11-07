@@ -1,11 +1,11 @@
 import { backtickRun, codeSpanEnd, fenceEnd, fenceAt } from "./rich-math-skip.ts";
 
-export type MathOptions = { singleDollar: boolean };
+type MathOptions = { singleDollar: boolean };
 
 /* raw: exact source for literal code nodes */
 export type MathSpan = { tex: string; display: boolean; raw: string };
 
-export type MathScan = { text: string; spans: MathSpan[] };
+type MathScan = { text: string; spans: MathSpan[] };
 
 const MAX_TEX_CHARS = 8_000;
 

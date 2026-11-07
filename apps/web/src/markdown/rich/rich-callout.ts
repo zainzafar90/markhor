@@ -3,7 +3,7 @@ import type { CalloutVariant } from "../parse/markdown-tree.ts";
 
 const MARKER = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\r?\n|$)/i;
 
-export type Callout = { variant: CalloutVariant; children: MdastNode[] };
+type Callout = { variant: CalloutVariant; children: MdastNode[] };
 
 const VARIANTS: ReadonlyMap<string, CalloutVariant> = new Map([
   ["note", "note"],

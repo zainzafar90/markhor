@@ -9,7 +9,7 @@ export type Combo = {
   key: string;
 };
 
-export type ParsedCombo = { ok: true; combo: Combo } | { ok: false; reason: string };
+type ParsedCombo = { ok: true; combo: Combo } | { ok: false; reason: string };
 
 export type KeyEventLike = Pick<
   KeyboardEvent,

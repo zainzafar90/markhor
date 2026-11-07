@@ -3,7 +3,7 @@ import type { Block } from "../../contract/run/block-contract.ts";
 type Listener = () => void;
 
 /* which loaded blocks each rewind folded */
-export type RewoundIndex = {
+type RewoundIndex = {
   track(before: Block | undefined, block: Block): void;
   notify(reason?: "blocks" | "rewind"): void;
   ids(): ReadonlySet<string>;

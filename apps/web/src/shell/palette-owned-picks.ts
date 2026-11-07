@@ -17,7 +17,7 @@ export type PickShell = {
   togglePanel(): void;
 };
 
-export type ScriptPick = { envKey: string; conversationId: string; name: string };
+type ScriptPick = { envKey: string; conversationId: string; name: string };
 
 /* picks run on their own server, not selection's */
 export function openOwnedHit<S extends Jumpable>(

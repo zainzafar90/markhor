@@ -2,7 +2,7 @@ export type SseRecord =
   | { kind: "message"; id: string | null; event: string; data: string }
   | { kind: "comment"; text: string };
 
-export type SseParser = {
+type SseParser = {
   feed(chunk: string): SseRecord[];
 };
 

@@ -4,7 +4,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
 import { describeFailure, type MarkhorApi } from "../api/markhor-api.ts";
 
-export type CreateOutcome =
+type CreateOutcome =
   | { kind: "created"; reply: ConversationCreatedReply }
   | { kind: "failed"; message: string }
   | { kind: "unauthorized" };

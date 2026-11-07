@@ -8,7 +8,7 @@ const FONT_KEY = "markhor.terminal.font";
 const MIN_COLS = 2;
 const MIN_ROWS = 1;
 
-export type FontStorage = {
+type FontStorage = {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 };
@@ -32,7 +32,7 @@ export function saveFont(storage: FontStorage | null, size: number): void {
   storage?.setItem(FONT_KEY, String(clampFont(size)));
 }
 
-export type Metrics = { width: number; height: number; cellWidth: number; cellHeight: number };
+type Metrics = { width: number; height: number; cellWidth: number; cellHeight: number };
 
 /* null until measured; hidden panes keep size */
 export function fitSize(metrics: Metrics): { cols: number; rows: number } | null {

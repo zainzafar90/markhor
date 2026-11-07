@@ -1,6 +1,6 @@
 import { rovingIndex } from "../ui/roving-keys.ts";
 
-export type ListKey = "ArrowDown" | "ArrowUp" | "Home" | "End" | "PageDown" | "PageUp";
+type ListKey = "ArrowDown" | "ArrowUp" | "Home" | "End" | "PageDown" | "PageUp";
 
 const LIST_KEYS: readonly string[] = ["ArrowDown", "ArrowUp", "Home", "End", "PageDown", "PageUp"];
 
@@ -53,7 +53,7 @@ export function settleActive(active: number, disabled: readonly boolean[]): numb
   return enabledFrom(0, 1, disabled);
 }
 
-export type PaletteKey =
+type PaletteKey =
   | { kind: "move"; key: ListKey }
   | { kind: "pick" }
   | { kind: "back" }

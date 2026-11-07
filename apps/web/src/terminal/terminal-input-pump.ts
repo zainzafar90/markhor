@@ -10,7 +10,7 @@ import {
   type InputQueue,
 } from "./terminal-input-queue.ts";
 
-export type InputPumpOptions = {
+type InputPumpOptions = {
   clientId?: string;
   /* remount resumes the same server-side client */
   terminalId?: string;

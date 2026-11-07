@@ -3,7 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { createSearchClient, type SearchClient, type SearchState } from "./search-client.ts";
 
-export type SearchBox = {
+type SearchBox = {
   state: SearchState;
   update: SearchClient["update"];
   retry: SearchClient["retry"];

@@ -4,7 +4,7 @@ import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 export const IMPORTED_ROLES = ["user", "assistant"] as const;
 export type ImportedRole = (typeof IMPORTED_ROLES)[number];
 
-export type SessionReadiness = { state: "ready" } | { state: "unreadable"; reason: string };
+type SessionReadiness = { state: "ready" } | { state: "unreadable"; reason: string };
 
 export type SessionRow = {
   native_session_id: string;

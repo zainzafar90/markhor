@@ -8,7 +8,7 @@ import { createReader } from "./voice-reader.ts";
 import { fakeSynth, type Spoken } from "./voice-reader-fixture.ts";
 import type { Reader } from "./voice-reader-types.ts";
 
-export type PlaybackRig = {
+type PlaybackRig = {
   clock: ReturnType<typeof fakeClock>;
   mic: FakeMic;
   reader: Reader;

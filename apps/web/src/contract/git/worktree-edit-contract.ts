@@ -10,7 +10,7 @@ export type ReusableWorktree = {
 
 export type ReusableList = { environment_id: string; worktrees: ReusableWorktree[] };
 
-export type RenameBranch = { branch: string };
+type RenameBranch = { branch: string };
 
 /* renaming creates a row with another id */
 export type BranchRenamedReply = { environment_id: string; worktree_id: string; branch: string };
@@ -36,7 +36,7 @@ export type FolderChanged = { previous_cwd: string; cwd: string; worktree_id: st
 
 const SETUP_STAGES = ["copy_files", "script"] as const;
 
-export type SetupStage = (typeof SETUP_STAGES)[number];
+type SetupStage = (typeof SETUP_STAGES)[number];
 
 const STAGE_STATUSES = [
   "pending",

@@ -21,7 +21,7 @@ const COPIED = [
   "wordSpacing",
 ] as const;
 
-export type CaretEdges = { first: boolean; last: boolean };
+type CaretEdges = { first: boolean; last: boolean };
 
 /* hidden copy of the box, marker at caret */
 function measure(box: HTMLTextAreaElement, caret: number): CaretEdges {

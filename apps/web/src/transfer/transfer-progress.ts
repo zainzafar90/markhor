@@ -1,8 +1,8 @@
 import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 
-export type ProgressAction = "open" | "try-again" | "cancel";
+type ProgressAction = "open" | "try-again" | "cancel";
 
-export type ProgressView = {
+type ProgressView = {
   text: string;
   tone: "busy" | "done" | "failed" | "waiting";
   action: ProgressAction | null;

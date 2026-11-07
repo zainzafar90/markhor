@@ -12,7 +12,7 @@ import { voiceOnline } from "./voice-mode-rules.ts";
 import { useVoiceModeSettings } from "./use-voice-mode-settings.ts";
 import { useAbility } from "./voice-read-state.ts";
 
-export type VoiceModeView = {
+type VoiceModeView = {
   voice: VoiceController;
   state: VoiceState;
   blocked: string | null;

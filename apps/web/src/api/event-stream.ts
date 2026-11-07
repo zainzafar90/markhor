@@ -6,7 +6,7 @@ import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseRecord } from "./sse-parser.ts";
 import type { StopStream, StreamHandlers } from "./markhor-api.ts";
 
-export type EventStreamOptions = {
+type EventStreamOptions = {
   baseUrl: string;
   token: () => string | null;
   fetch: typeof fetch;

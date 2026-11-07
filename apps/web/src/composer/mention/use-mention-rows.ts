@@ -6,7 +6,7 @@ import { cutNote, loadNote } from "./mention-notes.ts";
 import { scheduleMentions } from "./mention-search.ts";
 
 /* waiting: popover fades in after 150 ms (CSS) */
-export type MentionRows = {
+type MentionRows = {
   entries: readonly MentionEntry[];
   note: string | null;
   waiting: boolean;

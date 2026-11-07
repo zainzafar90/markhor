@@ -14,7 +14,7 @@ import {
 
 const SLOW_MS = 300;
 
-export type SearchStatus =
+type SearchStatus =
   | { kind: "idle" }
   | { kind: "problem"; message: string }
   | { kind: "waiting" }
@@ -30,7 +30,7 @@ export type SearchView = {
   results: ProjectSearchResults | null;
 };
 
-export type SearchSource = {
+type SearchSource = {
   api: Pick<ProjectSearchApi, "searchProject">;
   onUnauthorized(): void;
   settleMs?: (text: string) => number;
@@ -39,7 +39,7 @@ export type SearchSource = {
 
 export type SavedSearch = { input: SearchInput; results: ProjectSearchResults | null };
 
-export type ProjectSearchStore = {
+type ProjectSearchStore = {
   view(): SearchView;
   subscribe(listener: () => void): () => void;
   setInput(input: SearchInput): void;

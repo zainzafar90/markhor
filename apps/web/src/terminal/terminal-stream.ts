@@ -5,7 +5,7 @@ import { onRecord, type Session, type TerminalStreamHandlers } from "./terminal-
 
 export type { TerminalStreamHandlers } from "./terminal-stream-records.ts";
 
-export type TerminalStreamOptions = {
+type TerminalStreamOptions = {
   baseUrl: string;
   token: () => string | null;
   fetch: typeof fetch;

@@ -9,7 +9,7 @@ import { addMockDir, type MockWorktree } from "./mock-workspace-state.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type SeedProject = {
+type SeedProject = {
   folder: string;
   isGitRepo: boolean;
   remote: boolean;

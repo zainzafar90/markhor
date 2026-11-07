@@ -7,7 +7,7 @@ export const MIN_INDICATOR_CONTRAST = 3;
 
 export type ContrastPair = { readonly fg: ThemeRole; readonly bg: ThemeRole };
 
-export type ContrastResult = ContrastPair & { readonly ratio: number; readonly minimum: number };
+type ContrastResult = ContrastPair & { readonly ratio: number; readonly minimum: number };
 
 const SURFACES: readonly ThemeRole[] = [
   "bg",

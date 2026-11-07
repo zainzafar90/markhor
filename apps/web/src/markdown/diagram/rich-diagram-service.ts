@@ -10,7 +10,7 @@ export type DiagramService = {
   draw(source: string, theme: DiagramTheme): Drawing;
 };
 
-export type DiagramServiceOptions = { client: FrameClient; budgetBytes: number };
+type DiagramServiceOptions = { client: FrameClient; budgetBytes: number };
 
 type Entry = { result: DiagramResult; signature: string };
 

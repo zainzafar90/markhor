@@ -10,7 +10,7 @@ export type ChatFacts = {
 
 export type GateInput = { record: OnboardingRecord; chats: ChatFacts };
 
-export type GateDecision =
+type GateDecision =
   | { kind: "wait" }
   | { kind: "hidden" }
   | { kind: "show" }

@@ -1,6 +1,6 @@
 import { shellGlobal } from "./shell-global.ts";
 
-export type HapticKind = "send" | "stop" | "approve";
+type HapticKind = "send" | "stop" | "approve";
 
 /* no-op except where phone app injects haptic */
 export function haptic(kind: HapticKind): void {

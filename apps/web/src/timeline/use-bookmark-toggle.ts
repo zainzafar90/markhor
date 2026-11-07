@@ -5,10 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { useFlash } from "../markdown/blocks/use-flash.ts";
 
-export type BookmarkAction =
-  | { kind: "idle" }
-  | { kind: "working" }
-  | { kind: "failed"; message: string };
+type BookmarkAction = { kind: "idle" } | { kind: "working" } | { kind: "failed"; message: string };
 
 export type BookmarkToggle = {
   action: BookmarkAction;

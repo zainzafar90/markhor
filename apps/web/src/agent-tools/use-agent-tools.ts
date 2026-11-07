@@ -6,7 +6,7 @@ import type { AppSession } from "../app/app-session.ts";
 import { agentToolsView, type AgentToolsView } from "./agent-tools-model.ts";
 import { agentToolsKey, agentToolsQuery } from "./agent-tools-queries.ts";
 
-export type AgentToolsControl = { view: AgentToolsView; change(enabled: boolean): void };
+type AgentToolsControl = { view: AgentToolsView; change(enabled: boolean): void };
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

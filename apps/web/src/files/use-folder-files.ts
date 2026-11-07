@@ -31,7 +31,7 @@ export type FolderListing = {
   retry(): void;
 };
 
-export type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad; retry(): void };
+type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad; retry(): void };
 
 /* the server keeps listings briefly; reopen reuses */
 const FRESH_MS = 20_000;

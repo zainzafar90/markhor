@@ -6,7 +6,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { SessionList, SessionRow } from "../contract/transfer/session-import-contract.ts";
 import { sessionsKey } from "../environments/env-query-keys.ts";
 
-export type SessionPages =
+type SessionPages =
   | { kind: "loading" }
   | { kind: "failed"; message: string; retry(): void }
   | {

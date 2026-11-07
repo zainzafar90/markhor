@@ -1,4 +1,4 @@
-export type PatchLineKind = "hunk" | "add" | "del" | "context" | "meta";
+type PatchLineKind = "hunk" | "add" | "del" | "context" | "meta";
 
 /* numbers null where a side has no line */
 export type PatchLine = {

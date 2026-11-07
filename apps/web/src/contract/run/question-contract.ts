@@ -12,7 +12,7 @@ const QUESTION_ACTIONS = ["answer", "skip"] as const;
 
 export type QuestionAction = (typeof QUESTION_ACTIONS)[number];
 
-export type QuestionOption = { label: string; description: string };
+type QuestionOption = { label: string; description: string };
 
 export type AgentQuestion = {
   id: string;
@@ -33,9 +33,9 @@ export type QuestionReply = {
   status: ResolvedQuestionStatus;
 };
 
-export type QuestionAsked = { question_id: string; questions: AgentQuestion[] };
+type QuestionAsked = { question_id: string; questions: AgentQuestion[] };
 
-export type QuestionAnswered = {
+type QuestionAnswered = {
   question_id: string;
   status: ResolvedQuestionStatus;
   answers: AnswerItem[];

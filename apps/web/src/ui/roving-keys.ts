@@ -1,4 +1,4 @@
-export type RovingKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown" | "Home" | "End";
+type RovingKey = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown" | "Home" | "End";
 
 const ROVING_KEYS: readonly string[] = [
   "ArrowLeft",

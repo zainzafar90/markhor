@@ -2,7 +2,7 @@ import type { MarkhorApi } from "../api/markhor-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { EnvironmentSpec } from "./environment-spec.ts";
 
-export type Resolved = { base: AppSession; view: AppSession };
+type Resolved = { base: AppSession; view: AppSession };
 
 type Entry = Resolved;
 

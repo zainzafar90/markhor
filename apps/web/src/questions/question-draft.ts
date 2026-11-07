@@ -8,7 +8,7 @@ export type DraftEntry = { labels: readonly string[]; other: string };
 
 export type QuestionDraft = Readonly<Record<string, DraftEntry>>;
 
-export type NumberedOption = { question: AgentQuestion; label: string };
+type NumberedOption = { question: AgentQuestion; label: string };
 
 const EMPTY_ENTRY: DraftEntry = { labels: [], other: "" };
 

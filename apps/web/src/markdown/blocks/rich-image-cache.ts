@@ -1,6 +1,6 @@
 import { createBudgetMap } from "../parse/markdown-budget-map.ts";
 
-export type ImageCacheOptions = {
+type ImageCacheOptions = {
   maxBytes: number;
   /* a rewritten file must show again soon */
   ttlMs: number;
@@ -11,7 +11,7 @@ type Sized = { size: number };
 
 type Entry<T extends Sized> = { image: T; at: number };
 
-export type ImageCache<T extends Sized> = {
+type ImageCache<T extends Sized> = {
   get(key: string): T | undefined;
   put(key: string, image: T): void;
 };

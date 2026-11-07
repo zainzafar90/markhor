@@ -4,7 +4,7 @@ import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
 const MEMBER_STATES = ["started", "failed"] as const;
 
-export type MemberState = (typeof MEMBER_STATES)[number];
+type MemberState = (typeof MEMBER_STATES)[number];
 
 export type GroupMemberView = {
   position: number;

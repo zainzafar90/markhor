@@ -3,7 +3,7 @@ import type { KeyboardEvent, ReactElement } from "react";
 import { CloseIcon } from "../art/icon.tsx";
 import type { SearchInput } from "./project-search-queries.ts";
 
-export type ProjectSearchHeadProps = {
+type ProjectSearchHeadProps = {
   listId: string;
   activeId: string | undefined;
   input: SearchInput;

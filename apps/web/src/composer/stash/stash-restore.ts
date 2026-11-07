@@ -6,7 +6,7 @@ import type { StorageLike } from "../../send/send-record.ts";
 import type { StashApi } from "./stash-api.ts";
 import { restoreStorageKey, storedRestore } from "./stash-restore-storage.ts";
 
-export type StashRestore = {
+type StashRestore = {
   api: StashApi;
   storage: StorageLike;
   environmentKey: string;

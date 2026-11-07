@@ -2,7 +2,7 @@ import { sendTooLong } from "../reply-comments/reply-comment-format.ts";
 
 export const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
 
-export type QueueCheck = { kind: "ok" } | { kind: "skip" } | { kind: "error"; message: string };
+type QueueCheck = { kind: "ok" } | { kind: "skip" } | { kind: "error"; message: string };
 
 /* run before any approval is declined */
 export function checkQueue(canSend: boolean, text: string): QueueCheck {

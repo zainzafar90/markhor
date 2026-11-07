@@ -14,7 +14,7 @@ export type ActivityView = {
   thought: readonly string[];
 };
 
-export type ActivityIndex = {
+type ActivityIndex = {
   remember(block: Block): void;
   read(runId: string | null): ActivityView;
   clear(): void;

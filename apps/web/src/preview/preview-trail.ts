@@ -1,6 +1,6 @@
 export type TrailStop = { port: number; path: string };
 
-export type Trail = { stops: readonly TrailStop[]; at: number };
+type Trail = { stops: readonly TrailStop[]; at: number };
 
 export const EMPTY_TRAIL: Trail = { stops: [], at: -1 };
 

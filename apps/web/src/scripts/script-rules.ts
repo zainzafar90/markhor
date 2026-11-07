@@ -41,7 +41,7 @@ function scriptProblem(draft: ScriptDraft): string | null {
   return null;
 }
 
-export type ScriptsCheck = { ok: true; scripts: ProjectScript[] } | { ok: false; problem: string };
+type ScriptsCheck = { ok: true; scripts: ProjectScript[] } | { ok: false; problem: string };
 
 export function checkDrafts(drafts: readonly ScriptDraft[]): ScriptsCheck {
   if (drafts.length > MAX_SCRIPTS) {

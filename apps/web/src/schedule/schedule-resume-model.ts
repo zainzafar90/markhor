@@ -16,7 +16,7 @@ export function offerFor(reply: ResumeOfferReply, runId: string): ResumeOffer | 
   return reply.offer !== null && reply.offer.run_id === runId ? reply.offer : null;
 }
 
-export type ResumeInput = {
+type ResumeInput = {
   offer: ResumeOffer | null;
   /* the once task a click made */
   task: ScheduleTaskView | null;

@@ -10,7 +10,7 @@ export type WorkerPort = WatchedPort<ParseRequest>;
 
 export type WorkerHandlers = WatchedHandlers<ParseResponse>;
 
-export type SpawnWorker = (handlers: WorkerHandlers) => WorkerPort;
+type SpawnWorker = (handlers: WorkerHandlers) => WorkerPort;
 
 export type ParseOutcome =
   | { kind: "parsed"; doc: MdDocument; bytes: number }

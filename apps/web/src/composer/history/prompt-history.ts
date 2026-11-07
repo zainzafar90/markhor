@@ -1,7 +1,7 @@
 import type { Block } from "../../contract/run/block-contract.ts";
 
 /* newest of repeats: stable when older pages load */
-export type SentPrompt = { id: string; text: string };
+type SentPrompt = { id: string; text: string };
 
 /* block id survives prepends; shown detects an edit */
 export type HistoryCursor = { id: string; shown: string };

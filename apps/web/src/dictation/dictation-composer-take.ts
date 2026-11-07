@@ -15,9 +15,9 @@ export type Live = {
 };
 
 /* set while the composer is mounted */
-export type LiveSlot = { live: Live | null };
+type LiveSlot = { live: Live | null };
 
-export type ComposerTake = {
+type ComposerTake = {
   controller: TakeController;
   /* returns the detach for when the composer unmounts */
   attach(live: Live): () => void;

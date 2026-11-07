@@ -7,7 +7,7 @@ export type ChatKey = Pick<
   "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey"
 >;
 
-export type ChatShortcut =
+type ChatShortcut =
   | { kind: "nth"; index: number }
   | { kind: "recent"; step: 1 | -1 }
   | { kind: "adjacent"; step: 1 | -1 };

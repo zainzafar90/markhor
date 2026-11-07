@@ -33,7 +33,7 @@ export type SendOutcome = { kind: "sent" } | { kind: "failed"; message: string }
 
 export type SpeakOutcome = { kind: "ended" } | { kind: "failed"; message: string };
 
-export type RunSource = {
+type RunSource = {
   activeRunId(): string | null;
   awaiting(): boolean;
   subscribe(listener: () => void): () => void;

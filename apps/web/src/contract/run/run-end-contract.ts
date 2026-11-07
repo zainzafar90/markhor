@@ -18,7 +18,7 @@ export type EndReason = (typeof END_REASONS)[number];
 
 const NOTICE_KINDS = ["context_lost", "retrying", "stalled"] as const;
 
-export type NoticeKind = (typeof NOTICE_KINDS)[number];
+type NoticeKind = (typeof NOTICE_KINDS)[number];
 
 export type RunEnded = { status: RunEndStatus; error: string | null; reason?: EndReason };
 

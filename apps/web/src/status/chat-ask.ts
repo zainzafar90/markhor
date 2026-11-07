@@ -18,7 +18,7 @@ export function resolveAsk(fromRow: ChatAsk | undefined, fetched: ChatAsk | null
   return fetched ?? fromRow ?? null;
 }
 
-export type AskView = { ask: ChatAsk | null; decidable: boolean };
+type AskView = { ask: ChatAsk | null; decidable: boolean };
 
 /* every decision surface reads this; label never decides */
 export function askView(fromRow: ChatAsk | undefined, fetched: ChatAsk | null): AskView {

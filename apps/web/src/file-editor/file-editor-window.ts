@@ -1,4 +1,4 @@
-export type EditorRect = { top: number; bottom: number; left: number; right: number };
+type EditorRect = { top: number; bottom: number; left: number; right: number };
 
 export type EditorRow = { start: number; end: number; line: number; top: number; left: number };
 

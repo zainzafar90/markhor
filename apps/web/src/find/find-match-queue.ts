@@ -2,7 +2,7 @@ import type { MatchSpan } from "./find-match.ts";
 
 export type MatchRequest = { id: number; text: string; source: string };
 
-export type MatchReply = { id: number; spans: MatchSpan[] };
+type MatchReply = { id: number; spans: MatchSpan[] };
 
 export function createMatchQueue(send: (request: MatchRequest) => void): {
   request(text: string, pattern: RegExp, ready: (spans: MatchSpan[]) => void): void;

@@ -20,7 +20,7 @@ export type OutboxOptions = {
   uploads?: { wait(ids: readonly string[]): Promise<UploadWait> };
 };
 
-export type AttemptDeps = OutboxOptions & {
+type AttemptDeps = OutboxOptions & {
   entries: ReadonlyMap<string, OutboxEntry>;
   timers: Map<string, unknown>;
   put(entry: OutboxEntry, key: string): void;

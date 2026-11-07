@@ -1,6 +1,6 @@
 import { follow, type Point, type Pointer } from "./hero-pointer.ts";
 
-export type PointerTrack = {
+type PointerTrack = {
   step(dt: number): Pointer | null;
   stop(): void;
 };

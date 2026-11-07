@@ -1,6 +1,6 @@
 type Splittable = { label: string; current: boolean; star: { pressed: boolean } | null };
 
-export type RecencySplit<T> = { current: T[]; older: T[] };
+type RecencySplit<T> = { current: T[]; older: T[] };
 
 const VERSION = /\d+(?:\.\d+)*(?!\w)/;
 

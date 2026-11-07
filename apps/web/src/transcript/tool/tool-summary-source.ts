@@ -1,7 +1,7 @@
 import type { BlockIndex } from "../store/transcript-blocks.ts";
 import { summarizeTools } from "./tool-summary.ts";
 
-export type SummarySource = {
+type SummarySource = {
   subscribe(listener: () => void): () => void;
   snapshot(): string;
 };
