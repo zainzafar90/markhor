@@ -80,7 +80,7 @@ async fn answered(answer: ApprovalAnswer) -> Vec<Value> {
             native_id: "per_1".into(),
             tool_name: "bash".into(),
             summary: "rm -rf /tmp/x".into(),
-            can_allow_session: true,
+            can_allow_session: false,
         }
     );
 
@@ -102,10 +102,10 @@ async fn allow_replies_once() {
 }
 
 #[tokio::test]
-async fn allow_session_replies_always() {
+async fn allow_session_never_replies_always() {
     assert_eq!(
         answered(ApprovalAnswer::AllowSession).await,
-        [json!({"decision": "always"})]
+        [json!({"decision": "once"})]
     );
 }
 

@@ -2,9 +2,7 @@ use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
 use serde_json::Value;
 
 use crate::acp_call::refuse_request;
-use crate::acp_permission::{
-    Ask, allow_option, auto_answer, cancelled, reject_option, remember_option, selected,
-};
+use crate::acp_permission::{Ask, allow_option, auto_answer, cancelled, reject_option, selected};
 use crate::acp_prompt::{Prompt, PromptResult};
 use crate::acp_wire::INVALID_PARAMS;
 
@@ -56,7 +54,8 @@ impl Prompt<'_> {
             native_id: native_id.clone(),
             tool_name: ask.tool_name.clone(),
             summary: ask.summary.clone(),
-            can_allow_session: remember_option(&ask.options).is_some(),
+            /* allow_always scope is agent-defined */
+            can_allow_session: false,
         };
 
         self.pending.insert(native_id, Pending { rpc_id: id, ask });
@@ -78,10 +77,7 @@ impl Prompt<'_> {
         };
         let options = &pending.ask.options;
         let chosen = match decision.answer {
-            ApprovalAnswer::Allow => allow_option(options),
-            ApprovalAnswer::AllowSession => {
-                remember_option(options).or_else(|| allow_option(options))
-            }
+            ApprovalAnswer::Allow | ApprovalAnswer::AllowSession => allow_option(options),
             ApprovalAnswer::Deny => reject_option(options),
         };
         let outcome = chosen.map_or_else(cancelled, selected);

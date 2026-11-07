@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import type { Block } from "../contract/run/block-contract.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { isPlanToolName } from "./plan-card-model.ts";
 import { approvalForPlan, isNewestPlan, planToolFor } from "./plan-link.ts";
 
 type ToolBlock = Extract<Block, { kind: "tool" }>;
@@ -21,7 +22,9 @@ export function useIsNewestPlan(store: TranscriptStore, tool: ToolBlock): boolea
 }
 
 export function usePlanToolFor(store: TranscriptStore, approval: ApprovalBlock): ToolBlock | null {
+  const isPlan = isPlanToolName(approval.tool_name);
+
   return useSyncExternalStore(store.blocks.subscribeAny, () =>
-    planToolFor(store.blocks.from(0), approval),
+    isPlan ? planToolFor(store.blocks.from(0), approval) : null,
   );
 }

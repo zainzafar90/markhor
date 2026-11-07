@@ -57,8 +57,8 @@ which mode they are in. Plan mode has no plan card: Claude's ExitPlanMode shows 
   - Codex: offered for command and file-change approvals; answer with the app-server's session-scoped accept
     (`acceptForSession` / `approved_for_session`, whichever the protocol version we speak uses: read our
     codex wire code and T3's Codex adapter to confirm).
-  - ACP: offered when the request has an option of kind `allow_always`; answer selects it.
-  - OpenCode: offered; answer replies `always`.
+  - ACP: not offered (Sol review: `allow_always` scope is agent-defined, may outlive the session).
+  - OpenCode: not offered (Sol review: `always` saves project-wide approvals).
   - Pi, Cursor, fake: not offered. If `allow_session` arrives anyway it is treated as a plain allow and
     the status recorded is `allowed`, never `allowed_session` (no lying about what is remembered).
 - When `can_allow_session` is false the server downgrades `allow_session` to `allow` (status `allowed`) and

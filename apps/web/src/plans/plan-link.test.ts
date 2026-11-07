@@ -50,6 +50,12 @@ test("an approval finds the plan call right before it in the same run", () => {
   assert.equal(planToolFor([first], approval(6, "r2")), null);
 });
 
+test("a later Bash approval never links to the earlier plan", () => {
+  const blocks = [tool(1, "r1"), approval(2, "r1"), approval(3, "r1", "Bash")];
+
+  assert.equal(planToolFor(blocks, approval(3, "r1", "Bash")), null);
+});
+
 test("a plan call finds its own approval, not another tool's", () => {
   const plan = tool(2, "r1");
   const mine = approval(3, "r1");

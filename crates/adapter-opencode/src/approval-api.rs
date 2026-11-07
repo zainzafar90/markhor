@@ -10,7 +10,6 @@ pub const NO_QUESTIONS: &str = "Markhor can't answer questions yet";
 pub const SKIPPED: &str = "Skipped in Markhor";
 
 impl SessionApi {
-    /* "always" only on allow-for-session */
     pub async fn reply_permission(
         &self,
         session: &str,
@@ -26,8 +25,7 @@ impl SessionApi {
         let path = self.path(session, &format!("/permission/{permission}/reply"));
 
         let body = match answer {
-            ApprovalAnswer::Allow => json!({ "decision": "once" }),
-            ApprovalAnswer::AllowSession => json!({ "decision": "always" }),
+            ApprovalAnswer::Allow | ApprovalAnswer::AllowSession => json!({ "decision": "once" }),
             ApprovalAnswer::Deny => json!({ "decision": "reject", "message": DENIED }),
         };
 

@@ -52,7 +52,7 @@ fn permissions_surface_once_for_own_and_child_sessions() {
             native_id: "per_c".into(),
             tool_name: "bash".into(),
             summary: "rm -rf /tmp/x\n{\"command\":\"rm -rf /tmp/x\"}".into(),
-            can_allow_session: true,
+            can_allow_session: false,
         }]
     );
     assert!(again.ask.is_none() && again.events.is_empty());

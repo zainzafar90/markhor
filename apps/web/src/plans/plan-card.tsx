@@ -52,7 +52,7 @@ export function PlanCard(props: { store: TranscriptStore; block: ToolBlockData }
   }
 
   const markdown = text.kind === "ready" ? text.markdown : null;
-  const offerImplement = approval === null && newest && !running && plan.shown === "on";
+  const offerImplement = approval === null && newest && !running;
 
   return (
     <div className="agent-card-block">

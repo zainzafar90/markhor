@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { sendChatMessage } from "../composer/composer-send.ts";
@@ -7,10 +7,11 @@ import { ApprovalActions } from "../approvals/approval-actions.tsx";
 import { approvalCardView } from "../approvals/approval-card-state.ts";
 import { useApprovalDecision } from "../approvals/use-approval-decision.ts";
 import { useApprovalKeys } from "../approvals/use-approval-keys.ts";
-import type { Decision } from "../contract/run/approval-contract.ts";
 import type { Block } from "../contract/run/block-contract.ts";
 import { useOldestAwaiting } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
+import { createImplementFlow } from "./plan-implement-flow.ts";
+import { implementStep, turnsPlanOff } from "./plan-implement-model.ts";
 
 type ApprovalBlock = Extract<Block, { kind: "approval" }>;
 
@@ -25,21 +26,20 @@ export function PlanApprovalActions(props: {
   const owner = useOldestAwaiting(store) === approval.block_id;
   const { choose } = plan;
 
-  const answer = useCallback(
-    (decision: Decision): void => {
-      decide(decision);
+  const seen = useRef<ApprovalBlock["status"] | null>(null);
 
-      if (decision === "allow") {
-        choose("off");
-      }
-    },
-    [decide, choose],
-  );
+  useEffect(() => {
+    if (turnsPlanOff(seen.current, approval.status)) {
+      choose("off");
+    }
+
+    seen.current = approval.status;
+  }, [approval.status, choose]);
 
   useApprovalKeys(
     owner && view.kind === "pending" && view.sending === null,
     { session: false },
-    answer,
+    decide,
   );
 
   if (view.kind !== "pending") {
@@ -52,7 +52,7 @@ export function PlanApprovalActions(props: {
       sending={view.sending}
       error={view.error}
       canAllowSession={false}
-      onDecide={answer}
+      onDecide={decide}
     />
   );
 }
@@ -60,24 +60,39 @@ export function PlanApprovalActions(props: {
 export function PlanImplementNow(props: {
   store: TranscriptStore;
   plan: ChatSetting;
-}): ReactElement {
+}): ReactElement | null {
   const session = useAppSession();
-  const [error, setError] = useState<string | null>(null);
+  const { store } = props;
+  const [flow] = useState(() =>
+    createImplementFlow(() => sendChatMessage(session, store, "Implement the plan.")),
+  );
+  const { waiting, error } = useSyncExternalStore(flow.subscribe, flow.snapshot);
+  const { shown, change, choose } = props.plan;
+  const step = waiting ? implementStep(shown, change) : "wait";
+  const saveError = change.kind === "failed" ? change.message : null;
+
+  useEffect(() => {
+    flow.settle(step, saveError);
+  }, [flow, step, saveError]);
 
   function implement(): void {
-    const result = sendChatMessage(session, props.store, "Implement the plan.");
+    flow.start();
+    choose("off");
+  }
 
-    if (result.kind === "sent") {
-      props.plan.choose("off");
-    }
-
-    setError(result.kind === "failed" ? result.message : null);
+  if (!waiting && shown !== "on") {
+    return null;
   }
 
   return (
     <>
       <div className="agent-card-actions">
-        <button type="button" className="button primary" onClick={implement}>
+        <button
+          type="button"
+          className="button primary"
+          aria-disabled={waiting}
+          onClick={waiting ? undefined : implement}
+        >
           Implement
         </button>
       </div>

@@ -9,6 +9,10 @@ function sameRun(one: Block, other: Block): boolean {
 }
 
 export function planToolFor(blocks: readonly Block[], approval: ApprovalBlock): ToolBlock | null {
+  if (!isPlanToolName(approval.tool_name)) {
+    return null;
+  }
+
   let found: ToolBlock | null = null;
 
   for (const block of blocks) {

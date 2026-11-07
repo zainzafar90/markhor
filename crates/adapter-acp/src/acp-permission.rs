@@ -113,10 +113,6 @@ pub fn allow_option(options: &[PermOption]) -> Option<&PermOption> {
 }
 
 /* the agent must have offered it */
-pub fn remember_option(options: &[PermOption]) -> Option<&PermOption> {
-    first_of(options, OptionKind::AllowAlways)
-}
-
 pub fn reject_option(options: &[PermOption]) -> Option<&PermOption> {
     first_of(options, OptionKind::RejectOnce)
         .or_else(|| first_of(options, OptionKind::RejectAlways))
