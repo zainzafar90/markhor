@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ModelPickerOlder } from "./model-picker-older.tsx";
 import { ModelPickerRow } from "./model-picker-row.tsx";
 import type { PickerEntry, PickerNote, PickerView } from "./model-picker-sections.ts";
 
@@ -44,6 +45,19 @@ export function ModelPickerList(props: {
   const { view } = props;
 
   function rowFor(entry: PickerEntry): ReactElement {
+    if (entry.kind === "older") {
+      return (
+        <ModelPickerOlder
+          key={entry.key}
+          entry={entry}
+          id={`${props.listId}-${entry.key}`}
+          active={entry.key === props.activeKey}
+          onPick={props.onPick}
+          onHover={props.onHover}
+        />
+      );
+    }
+
     return (
       <ModelPickerRow
         key={entry.key}
@@ -67,6 +81,8 @@ export function ModelPickerList(props: {
               {section.label}
             </div>
             {section.entries.map((entry) => rowFor(entry))}
+            {section.older && rowFor(section.older.toggle)}
+            {section.older?.entries.map((entry) => rowFor(entry))}
           </div>
         ))}
         {use && rowFor(use)}

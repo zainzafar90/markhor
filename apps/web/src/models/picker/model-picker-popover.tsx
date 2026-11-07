@@ -13,6 +13,7 @@ import { useMenuExit } from "../../ui/use-menu-exit.ts";
 import { ModelPickerEffort, type PickerEffort } from "./model-picker-effort-meter.tsx";
 import { ModelPickerFoot, type FootAction } from "./model-picker-foot.tsx";
 import { ModelPickerList } from "./model-picker-list.tsx";
+import { toggleOlderOpen } from "./model-picker-older-store.ts";
 import { ModelPickerRail } from "./model-picker-rail.tsx";
 import { onPickerSearchKey } from "./model-picker-search-key.ts";
 import { ModelPickerSearchField } from "./model-picker-search.tsx";
@@ -38,6 +39,12 @@ function pickEntry(handlers: RefObject<Handlers>, entry: PickerEntry, shift: boo
   const { close, onUseId } = handlers.current;
 
   if (pickerEntryDisabled(entry)) {
+    return;
+  }
+
+  if (entry.kind === "older") {
+    toggleOlderOpen();
+
     return;
   }
 

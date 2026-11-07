@@ -129,3 +129,36 @@ test("filtering stays instant at 500 models", () => {
 
   assert.ok((performance.now() - started) / 20 < 10);
 });
+
+const CLAUDE_ROWS = [
+  row("default", "Default (Opus 5.5)"),
+  row("opus", "Opus 5.5"),
+  row("opus47", "Opus 4.7"),
+  row("opus48", "Opus 4.8"),
+];
+
+test("older models sit behind one toggle row, opened on demand", () => {
+  const closed = pickerView(CLAUDE_ROWS, "Claude", "");
+
+  assert.deepEqual(
+    closed.flat.map((entry) => entry.key),
+    ["row:default", "row:opus", "older-toggle"],
+  );
+
+  const open = pickerView(CLAUDE_ROWS, "Claude", "", [], true);
+
+  assert.deepEqual(
+    open.flat.map((entry) => entry.key),
+    ["row:default", "row:opus", "older-toggle", "row:opus47", "row:opus48"],
+  );
+});
+
+test("typing ignores the split and lists every match flat", () => {
+  const view = pickerView(CLAUDE_ROWS, "Claude", "opus");
+
+  assert.equal(
+    view.flat.some((entry) => entry.kind === "older"),
+    false,
+  );
+  assert.equal(view.flat.length, 4);
+});

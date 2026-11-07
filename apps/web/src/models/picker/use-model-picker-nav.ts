@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
+import { useOlderOpen } from "./model-picker-older-store.ts";
 import {
   pickerView,
   startKey,
@@ -27,7 +28,11 @@ export function useModelPickerNav(
 ): PickerNav {
   const [query, setQueryState] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const view = useMemo(() => pickerView(rows, agent, query, more), [rows, agent, query, more]);
+  const olderOpen = useOlderOpen();
+  const view = useMemo(
+    () => pickerView(rows, agent, query, more, olderOpen),
+    [rows, agent, query, more, olderOpen],
+  );
   const { flat } = view;
   const key = flat.some((entry) => entry.key === picked) ? picked : startKey(flat, query);
   const activeIndex = flat.findIndex((entry) => entry.key === key);

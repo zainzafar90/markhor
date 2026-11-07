@@ -3,7 +3,12 @@ import { memo, type ReactElement } from "react";
 import "../../styles/model-picker-rows.css";
 import { CheckIcon } from "../../art/icon.tsx";
 import { StarGlyph } from "./model-picker-icons.tsx";
-import { pickerEntryDisabled, type PickerEntry, type PickerRow } from "./model-picker-sections.ts";
+import {
+  pickerEntryDisabled,
+  type OlderEntry,
+  type PickerEntry,
+  type PickerRow,
+} from "./model-picker-sections.ts";
 
 function StarButton(props: { star: NonNullable<PickerRow["star"]> }): ReactElement {
   const { star } = props;
@@ -52,7 +57,7 @@ function RowBody(props: { row: PickerRow }): ReactElement {
 
 /* memo: arrowing re-renders two rows, not five hundred */
 export const ModelPickerRow = memo(function ModelPickerRow(props: {
-  entry: PickerEntry;
+  entry: Exclude<PickerEntry, OlderEntry>;
   id: string;
   active: boolean;
   onPick(entry: PickerEntry, shift: boolean): void;

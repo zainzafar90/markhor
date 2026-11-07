@@ -1,6 +1,7 @@
 import type { MenuItem } from "../../ui/menu.tsx";
 import { modelIdProblem } from "../model-choices.ts";
 import { menuItemModel } from "../model-menu-items.ts";
+import { splitByRecency } from "./model-recency.ts";
 import { rankBy } from "./model-picker-search.ts";
 
 export type PickerRow = {
@@ -17,9 +18,16 @@ export type UseIdRow = { id: string; problem: string | null };
 
 export type RowEntry = { kind: "row"; key: string; row: PickerRow };
 
-export type PickerEntry = RowEntry | { kind: "use"; key: string; use: UseIdRow };
+export type OlderEntry = { kind: "older"; key: string; count: number; open: boolean };
 
-export type PickerSection = { key: string; label: string; entries: RowEntry[] };
+export type PickerEntry = RowEntry | OlderEntry | { kind: "use"; key: string; use: UseIdRow };
+
+export type PickerSection = {
+  key: string;
+  label: string;
+  entries: RowEntry[];
+  older?: { toggle: OlderEntry; entries: RowEntry[] };
+};
 
 export type PickerNote = { text: string; retry: boolean };
 
@@ -59,6 +67,10 @@ export function rowsFromSwitchItems(items: readonly MenuItem[]): PickerRow[] {
 }
 
 export function pickerEntryDisabled(entry: PickerEntry): boolean {
+  if (entry.kind === "older") {
+    return false;
+  }
+
   return entry.kind === "use" ? entry.use.problem !== null : entry.row.disabled === true;
 }
 
@@ -79,14 +91,39 @@ export function unlistedIdRow(
   return problem === null || matched === 0 ? { id, problem } : null;
 }
 
-function section(key: string, label: string, rows: PickerRow[], query: string): PickerSection {
-  const entries = rankBy(rows, query).map((row): RowEntry => ({
-    kind: "row",
-    key: `row:${row.id}`,
-    row,
-  }));
+function entriesOf(rows: readonly PickerRow[]): RowEntry[] {
+  return rows.map((row): RowEntry => ({ kind: "row", key: `row:${row.id}`, row }));
+}
 
-  return { key, label, entries };
+function section(key: string, label: string, rows: PickerRow[], query: string): PickerSection {
+  return { key, label, entries: entriesOf(rankBy(rows, query)) };
+}
+
+/* typing shows every match flat */
+function agentSection(
+  rows: PickerRow[],
+  label: string,
+  query: string,
+  open: boolean,
+): PickerSection {
+  if (query.trim() !== "") {
+    return section("agent", label, rows, query);
+  }
+
+  const { current, older } = splitByRecency(rows);
+  const base = section("agent", label, current, "");
+
+  if (older.length === 0) {
+    return base;
+  }
+
+  const toggle: OlderEntry = { kind: "older", key: "older-toggle", count: older.length, open };
+
+  return { ...base, older: { toggle, entries: open ? entriesOf(older) : [] } };
+}
+
+function entriesIn(each: PickerSection): PickerEntry[] {
+  return [...each.entries, ...(each.older ? [each.older.toggle, ...each.older.entries] : [])];
 }
 
 export type MoreRows = { key: string; label: string; rows: PickerRow[] };
@@ -97,16 +134,18 @@ export function pickerView(
   agent: string,
   query: string,
   more: readonly MoreRows[] = [],
+  olderOpen = false,
 ): PickerView {
   const starred = rows.filter((row) => row.star?.pressed === true);
   const rest = rows.filter((row) => row.star?.pressed !== true);
   const sections = [
     section("favourites", "Favourites", starred, query),
-    section("agent", agent, rest, query),
+    agentSection(rest, agent, query, olderOpen),
     ...more.map((each) => section(each.key, each.label, each.rows, query)),
   ].filter((each) => each.entries.length > 0);
-  const flat: PickerEntry[] = sections.flatMap((each) => each.entries);
-  const use = rows.length === 0 ? null : unlistedIdRow(query, rows, flat.length);
+  const flat: PickerEntry[] = sections.flatMap(entriesIn);
+  const matched = flat.filter((entry) => entry.kind === "row").length;
+  const use = rows.length === 0 ? null : unlistedIdRow(query, rows, matched);
 
   if (use !== null) {
     flat.push({ kind: "use", key: "use-id", use });
