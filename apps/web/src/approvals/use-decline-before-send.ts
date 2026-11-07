@@ -1,9 +1,9 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { SendChoice } from "../steer/steer-gate.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
-import { approvalsToDecline, declineApprovals, pendingApprovalIds } from "./approval-feedback.ts";
+import { approvalsToDecline, declineThenSend, pendingApprovalIds } from "./approval-feedback.ts";
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -18,12 +18,16 @@ export function usePendingApprovals(store: TranscriptStore): string[] {
 
 /* queued sends decline waiting approvals first */
 export function useDeclineBeforeSend(store: TranscriptStore): {
+  busy: boolean;
   run(choice: SendChoice, send: () => void, fail: (message: string) => void): void;
 } {
   const { api } = useAppSession();
   const pending = usePendingApprovals(store);
+  const gate = useRef({ current: false });
+  const [busy, setBusy] = useState(false);
 
   return {
+    busy,
     run(choice, send, fail) {
       const ids = approvalsToDecline(choice, pending);
 
@@ -33,14 +37,13 @@ export function useDeclineBeforeSend(store: TranscriptStore): {
         return;
       }
 
-      void declineApprovals({ api, sleep }, ids).then((outcome) => {
-        if (outcome.kind === "failed") {
-          fail(outcome.message);
-
-          return;
-        }
-
-        send();
+      void declineThenSend({
+        options: { api, sleep },
+        gate: gate.current,
+        ids,
+        setBusy,
+        send,
+        fail,
       });
     },
   };

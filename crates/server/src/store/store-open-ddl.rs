@@ -33,6 +33,7 @@ use crate::store::schema_session_grant::add_session_grant;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
+use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_tool_facts::add_tool_facts;
@@ -59,6 +60,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
     tx.execute_batch(SETTINGS_DDL)?;
     tx.execute_batch(USAGE_DDL)?;
     tx.execute_batch(LIMITS_DDL)?;
+    tx.execute_batch(MCP_INDEX_DDL)?;
     tx.execute_batch(SETTINGS_REVISION_DDL)?;
     tx.execute_batch(MARKS_DDL)?;
     tx.execute_batch(CONTROLS_DDL)?;

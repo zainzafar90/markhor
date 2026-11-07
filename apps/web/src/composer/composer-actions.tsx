@@ -4,7 +4,7 @@ import { haptic } from "../shell/haptic.ts";
 import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerGate } from "../steer/steer-gate.ts";
-import type { ComposerSubmit } from "./use-composer-submit.ts";
+import type { ComposerSubmit } from "./composer-submit-state.ts";
 import "../styles/steer.css";
 
 function SendArrow(): ReactElement {

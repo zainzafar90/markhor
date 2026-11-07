@@ -79,6 +79,8 @@ pub mod schema_schedule;
 pub mod schema_schedule_operation;
 #[path = "store-schema-scripts.rs"]
 pub mod schema_scripts;
+#[path = "store-schema-mcp-index.rs"]
+pub mod schema_mcp_index;
 #[path = "store-schema-session-grant.rs"]
 pub mod schema_session_grant;
 #[path = "store-schema-settings.rs"]

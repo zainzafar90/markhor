@@ -30,6 +30,12 @@ test("a run.mcp_server event reads, adds no block, and refreshes chat usage", ()
   assert.ok(staleKeys("vps", event).length > 0);
 });
 
+test("a removed server state reads", () => {
+  const removed = { ...fixture("event-run-mcp-server"), data: { name: "x", state: "removed" } };
+
+  assert.equal(parseWith(readEvent, removed).ok, true);
+});
+
 test("a server state outside the contract is refused", () => {
   const bad = { ...fixture("event-run-mcp-server"), data: { name: "x", state: "great" } };
 

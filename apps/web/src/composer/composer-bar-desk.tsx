@@ -7,7 +7,7 @@ import type { SteerMode } from "../steer/steer-gate.ts";
 import { ComposerActions } from "./composer-actions.tsx";
 import { ComposerMore } from "./composer-more.tsx";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
-import type { ComposerSubmit } from "./use-composer-submit.ts";
+import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 import "../styles/composer-bar-desk.css";
 import "../styles/composer-quiet.css";

@@ -5,7 +5,7 @@ import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatGroupSender } from "../chat-group/chat-group-sender.ts";
-import { foldComments, sendTooLong } from "../reply-comments/reply-comment-format.ts";
+import { foldComments } from "../reply-comments/reply-comment-format.ts";
 import {
   registerCommentSender,
   replyTray,
@@ -19,17 +19,10 @@ import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { useDeclineBeforeSend } from "../approvals/use-decline-before-send.ts";
 import { sendChatMessage } from "./composer-send.ts";
+import { checkQueue, waitingFor } from "./composer-submit-check.ts";
 import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
 import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
-
-export type { ComposerSubmit } from "./composer-submit-state.ts";
-
-const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
-
-function waitingFor(uploading: boolean, chatGroupBlocked: string | null): string | null {
-  return uploading ? "Send waits for the uploads to finish." : chatGroupBlocked;
-}
 
 /* queue, steer or say why not; never both */
 export function useComposerSubmit(input: {
@@ -80,16 +73,22 @@ export function useComposerSubmit(input: {
     environment !== null &&
     (!uploading || offline) &&
     !chatGroup.sending &&
+    !declining.busy &&
     chatGroup.blocked === null &&
     input.blocked === null;
 
-  function queue(): void {
-    if (!canSend) {
-      return;
+  function passes(allowed: boolean): boolean {
+    const check = checkQueue(allowed, text);
+
+    if (check.kind === "error") {
+      setError(check.message);
     }
 
-    if (sendTooLong(text)) {
-      setError(TOO_LONG);
+    return check.kind === "ok";
+  }
+
+  function queue(): void {
+    if (!passes(canSend)) {
       return;
     }
 
@@ -131,8 +130,7 @@ export function useComposerSubmit(input: {
       return;
     }
 
-    if (sendTooLong(text)) {
-      setError(TOO_LONG);
+    if (!passes(true)) {
       return;
     }
 
@@ -155,7 +153,9 @@ export function useComposerSubmit(input: {
 
       switch (choice.kind) {
         case "queue": {
-          declining.run(choice, queue, setError);
+          if (passes(canSend)) {
+            declining.run(choice, queue, setError);
+          }
           return;
         }
         case "steer": {

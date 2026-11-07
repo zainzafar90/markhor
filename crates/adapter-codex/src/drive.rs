@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput};
+use markhor_contract::session_grant::GrantNotices;
 use tokio::process::Child;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
@@ -63,6 +64,7 @@ pub struct Driver {
     pub parked_lines: Vec<String>,
     /* the leader exited before we stopped it */
     pub exited: bool,
+    pub grants: GrantNotices,
 }
 
 impl Driver {
@@ -112,6 +114,7 @@ impl Driver {
             held: Vec::new(),
             parked_lines: Vec::new(),
             exited: false,
+            grants: GrantNotices::default(),
         }
     }
 

@@ -23,6 +23,10 @@ impl Script {
         })))
     }
 
+    pub fn mcp_snapshot(self, servers: Vec<McpServerState>) -> Self {
+        self.step(Step::Emit(AdapterEvent::McpSnapshot(servers)))
+    }
+
     pub fn compacted(self, before_tokens: Option<u64>, after_tokens: Option<u64>) -> Self {
         self.step(Step::Emit(AdapterEvent::Compacted(Compaction {
             before_tokens,

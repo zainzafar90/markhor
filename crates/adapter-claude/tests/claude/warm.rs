@@ -48,6 +48,11 @@ pub async fn run(
     let mut handle = adapter.start_turn(request).unwrap();
     let events = collect(&mut handle).await;
 
+    let events = events
+        .into_iter()
+        .filter(|event| !matches!(event, AdapterEvent::McpSnapshot(_)))
+        .collect();
+
     (handle.process_group, events)
 }
 

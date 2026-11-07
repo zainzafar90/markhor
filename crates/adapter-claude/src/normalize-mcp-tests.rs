@@ -16,30 +16,45 @@ fn init_events(servers: &str) -> Vec<AdapterEvent> {
     normalizer.frame(parse_frame(&line).unwrap(), false).events
 }
 
-fn server(name: &str, state: McpConnection) -> AdapterEvent {
-    AdapterEvent::McpServer(McpServerState {
+fn state(name: &str, state: McpConnection) -> McpServerState {
+    McpServerState {
         name: name.into(),
         state,
-    })
+    }
+}
+
+fn snapshot(events: &[AdapterEvent]) -> Vec<McpServerState> {
+    match &events[1] {
+        AdapterEvent::McpSnapshot(servers) => servers.clone(),
+        other => panic!("expected a snapshot, got {other:?}"),
+    }
 }
 
 #[test]
-fn init_reports_each_mcp_server_with_its_state() {
+fn init_reports_the_full_server_list_as_one_snapshot() {
     let events = init_events(
         r#","mcp_servers":[{"name":"github","status":"connected"},{"name":"linear","status":"needs-auth"},{"name":"x","status":"odd"}]"#,
     );
 
-    assert_eq!(events.len(), 4);
-    assert_eq!(events[1], server("github", McpConnection::Connected));
-    assert_eq!(events[2], server("linear", McpConnection::NeedsAuth));
-    assert_eq!(events[3], server("x", McpConnection::Unknown));
+    assert_eq!(events.len(), 2);
+    assert_eq!(
+        snapshot(&events),
+        vec![
+            state("github", McpConnection::Connected),
+            state("linear", McpConnection::NeedsAuth),
+            state("x", McpConnection::Unknown),
+        ]
+    );
 }
 
 #[test]
-fn init_without_servers_adds_nothing() {
-    assert_eq!(init_events("").len(), 1);
-    assert_eq!(init_events(r#","mcp_servers":[]"#).len(), 1);
-    assert_eq!(init_events(r#","mcp_servers":null"#).len(), 1);
+fn init_without_servers_still_marks_an_empty_snapshot() {
+    for servers in ["", r#","mcp_servers":[]"#, r#","mcp_servers":null"#] {
+        let events = init_events(servers);
+
+        assert_eq!(events.len(), 2);
+        assert!(snapshot(&events).is_empty());
+    }
 }
 
 #[test]
@@ -47,6 +62,5 @@ fn a_malformed_server_entry_is_skipped_not_fatal() {
     let events =
         init_events(r#","mcp_servers":[{"status":"connected"},{"name":"ok","status":"failed"}]"#);
 
-    assert_eq!(events.len(), 2);
-    assert_eq!(events[1], server("ok", McpConnection::Failed));
+    assert_eq!(snapshot(&events), vec![state("ok", McpConnection::Failed)]);
 }

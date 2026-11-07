@@ -10,6 +10,8 @@ pub enum McpConnection {
     NeedsAuth,
     Disabled,
     Unknown,
+    /* left out of a later full snapshot */
+    Removed,
 }
 
 /* as the agent reported it */

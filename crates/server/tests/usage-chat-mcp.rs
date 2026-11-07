@@ -81,3 +81,40 @@ async fn a_chat_with_no_reports_lists_no_servers() {
 
     assert!(usage.mcp_servers.is_empty());
 }
+
+#[tokio::test]
+async fn a_later_snapshot_clears_servers_it_leaves_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let claude = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start_harnesses(dir.path(), vec![(Harness::Claude, claude.clone())]);
+    let client = server.client();
+    let id = ConversationId::new_v7();
+    let body = json!({ "conversation_id": id, "harness": "claude" });
+
+    assert_eq!(client.post("/v1/conversations", &body).await.status, 201);
+
+    let snapshots = [
+        vec![
+            state("linear", McpConnection::Connected),
+            state("github", McpConnection::Connected),
+        ],
+        vec![state("github", McpConnection::Connected)],
+        Vec::new(),
+    ];
+    let expected = [2, 1, 0];
+
+    for (index, (snapshot, count)) in snapshots.into_iter().zip(expected).enumerate() {
+        claude.push_script(Script::new().session().mcp_snapshot(snapshot).completed());
+
+        let command = send_new(&client, id, &format!("turn {index}")).await;
+
+        wait_status(&client, id, command, CommandStatus::Completed).await;
+
+        let usage: ChatUsageReply = client
+            .get(&format!("/v1/conversations/{id}/usage"))
+            .await
+            .json();
+
+        assert_eq!(usage.mcp_servers.len(), count, "after snapshot {index}");
+    }
+}

@@ -30,6 +30,7 @@ pub async fn finish(
     outcome: Outcome,
     (parking, events, timeouts, notes): Parked<'_>,
 ) {
+    driver.grants.settle(timeouts.kill_grace).await;
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
     process.carry.model = driver.normalizer.model().map(str::to_owned);

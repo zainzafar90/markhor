@@ -1,5 +1,6 @@
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 use markhor_contract::agent_stdout_lines::AgentLines;
+use markhor_contract::session_grant::GrantNotices;
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
@@ -64,6 +65,7 @@ pub struct Driver {
     approvals: Approvals,
     escalation: Option<Escalation>,
     exited: bool,
+    pub grants: GrantNotices,
 }
 
 impl Driver {
@@ -111,6 +113,7 @@ impl Driver {
             approvals,
             escalation: None,
             exited: false,
+            grants: GrantNotices::default(),
         }
     }
 

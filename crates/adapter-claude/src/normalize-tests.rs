@@ -69,7 +69,7 @@ fn duplicate_init_is_ignored() {
     let init =
         format!(r#"{{"type":"system","subtype":"init","model":"m","session_id":"{SESSION}"}}"#);
 
-    assert_eq!(feed(&mut normalizer, &init).events.len(), 1);
+    assert_eq!(feed(&mut normalizer, &init).events.len(), 2);
     assert!(feed(&mut normalizer, &init).events.is_empty());
 }
 

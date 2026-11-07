@@ -36,6 +36,8 @@ pub enum AdapterEvent {
     Compacted(Compaction),
     /* one server's state, newest wins */
     McpServer(McpServerState),
+    /* full list; absent servers are gone */
+    McpSnapshot(Vec<McpServerState>),
     LimitsObserved(ObservedLimits),
     ApprovalRequested {
         native_id: String,

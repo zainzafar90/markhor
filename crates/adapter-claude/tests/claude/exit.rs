@@ -49,7 +49,7 @@ async fn exit_mid_stream_fails_and_keeps_output() {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
     let events = collect(&mut handle).await;
 
-    assert_eq!(events[1], AdapterEvent::TextDelta("Partial".into()));
+    assert_eq!(events[2], AdapterEvent::TextDelta("Partial".into()));
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {

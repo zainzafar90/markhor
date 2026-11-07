@@ -1,5 +1,4 @@
 use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
-use markhor_contract::session_grant::announce_session_grant;
 use serde_json::Value;
 use tokio::sync::oneshot;
 use tokio::time::Instant;
@@ -135,7 +134,8 @@ impl Driver {
             let (done, written) = oneshot::channel();
 
             self.stdin.send_tracked(line, done);
-            announce_session_grant(written, self.events.clone(), decision.native_id.clone());
+            self.grants
+                .announce(written, self.events.clone(), decision.native_id.clone());
         } else {
             self.stdin.send(line);
         }

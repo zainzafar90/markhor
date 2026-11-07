@@ -31,6 +31,7 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
                 native_session_id: session,
                 model: "claude-haiku-4-5-20251001".into(),
             },
+            AdapterEvent::McpSnapshot(Vec::new()),
             AdapterEvent::ReasoningDelta("The user wants".into()),
             AdapterEvent::ReasoningDelta(" a greeting.".into()),
             AdapterEvent::TextDelta("Hello".into()),
@@ -69,7 +70,7 @@ async fn tool_turn_reports_calls_and_results() {
     let events = collect(&mut handle).await;
 
     assert_eq!(
-        events[1..5],
+        events[2..6],
         [
             AdapterEvent::ToolCall {
                 tool_id: "toolu_01".into(),
@@ -94,7 +95,7 @@ async fn tool_turn_reports_calls_and_results() {
         ]
     );
 
-    assert_eq!(events[5], AdapterEvent::TextDelta("Two files.".into()));
+    assert_eq!(events[6], AdapterEvent::TextDelta("Two files.".into()));
 
     assert_eq!(
         *ended(&events),

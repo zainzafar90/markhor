@@ -8,6 +8,7 @@ import {
   DECLINE_HINT,
   approvalsToDecline,
   declineApprovals,
+  declineThenSend,
   pendingApprovalIds,
 } from "./approval-feedback.ts";
 
@@ -100,4 +101,51 @@ test("a failed decline stops the send and says why", async () => {
 
   assert.equal(outcome.kind, "failed");
   assert.equal(asked.length, 1);
+});
+
+test("repeated decline-and-send while the deny is in flight sends once", async () => {
+  const { asked, options } = rig([ok]);
+  const gate = { current: false };
+  const busy: boolean[] = [];
+  let sent = 0;
+  const call = () =>
+    declineThenSend({
+      options,
+      gate,
+      ids: ["a1"],
+      setBusy: (value) => busy.push(value),
+      send: () => {
+        sent += 1;
+      },
+      fail: () => assert.fail("no failure"),
+    });
+
+  await Promise.all([call(), call(), call()]);
+  assert.equal(sent, 1);
+  assert.equal(asked.length, 1);
+  assert.deepEqual(busy, [true, false]);
+  assert.equal(gate.current, false);
+});
+
+test("a failed decline releases the gate so a retry can go", async () => {
+  const { options } = rig([reply("invalid", 400), ok]);
+  const gate = { current: false };
+  const messages: string[] = [];
+  let sent = 0;
+  const call = () =>
+    declineThenSend({
+      options,
+      gate,
+      ids: ["a1"],
+      setBusy: () => {},
+      send: () => {
+        sent += 1;
+      },
+      fail: (message) => messages.push(message),
+    });
+
+  await call();
+  assert.equal(messages.length, 1);
+  await call();
+  assert.equal(sent, 1);
 });

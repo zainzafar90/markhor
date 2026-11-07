@@ -17,7 +17,7 @@ import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { ComposerBarDesk } from "./composer-bar-desk.tsx";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
 import type { ComposerStash } from "./stash/use-composer-stash.ts";
-import type { ComposerSubmit } from "./use-composer-submit.ts";
+import type { ComposerSubmit } from "./composer-submit-state.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
 /* controls on the left, actions on the right */

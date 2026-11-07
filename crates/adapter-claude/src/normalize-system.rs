@@ -47,24 +47,25 @@ impl Normalizer {
             };
         }
 
-        let mut events = vec![AdapterEvent::SessionStarted {
-            native_session_id: NativeSessionId(system.session_id),
-            model: system.model,
-        }];
+        let servers = system.mcp_servers.iter().filter_map(mcp_state).collect();
 
-        events.extend(system.mcp_servers.iter().filter_map(mcp_event));
-
-        Normalized::events(events)
+        Normalized::events(vec![
+            AdapterEvent::SessionStarted {
+                native_session_id: NativeSessionId(system.session_id),
+                model: system.model,
+            },
+            AdapterEvent::McpSnapshot(servers),
+        ])
     }
 }
 
 /* an entry without a name says nothing */
-fn mcp_event(entry: &Value) -> Option<AdapterEvent> {
+fn mcp_state(entry: &Value) -> Option<McpServerState> {
     let name = entry.get("name")?.as_str()?;
     let status = entry.get("status").and_then(Value::as_str).unwrap_or("");
 
-    Some(AdapterEvent::McpServer(McpServerState {
+    Some(McpServerState {
         name: name.to_owned(),
         state: McpConnection::from_agent_text(status),
-    }))
+    })
 }

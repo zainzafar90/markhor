@@ -19,6 +19,7 @@ const STATE_TEXT: Record<McpState, string> = {
   needs_auth: "Needs sign-in",
   disabled: "Disabled",
   unknown: "Unknown",
+  removed: "Removed",
 };
 
 /* neither agent lets us start sign-in */

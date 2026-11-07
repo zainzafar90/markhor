@@ -9,6 +9,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::usage::chat_context::chat_context;
+use crate::usage::chat_mcp::{chat_mcp_servers, snapshot_reports};
 
 pub fn record_context(
     conn: &Connection,
@@ -24,6 +25,20 @@ pub fn record_mcp_server(
     server: McpServerState,
 ) -> Result<(), OpError> {
     scope.journal(conn, &now(conn)?, Event::RunMcpServer(server))
+}
+
+pub fn record_mcp_snapshot(
+    conn: &Connection,
+    scope: &RunScope,
+    snapshot: Vec<McpServerState>,
+) -> Result<(), OpError> {
+    let known = chat_mcp_servers(conn, scope.conversation_id)?;
+
+    for server in snapshot_reports(known, snapshot) {
+        record_mcp_server(conn, scope, server)?;
+    }
+
+    Ok(())
 }
 
 /* an unreported before is the last known fill */

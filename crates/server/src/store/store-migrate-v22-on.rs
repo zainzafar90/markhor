@@ -24,6 +24,7 @@ use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
 use crate::store::schema_session_grant::add_session_grant;
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_mcp_index::MCP_INDEX_DDL;
 use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
@@ -157,6 +158,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 51 {
         add_session_grant(conn)?;
+    }
+
+    if from <= 52 {
+        conn.execute_batch(MCP_INDEX_DDL)?;
     }
 
     Ok(())

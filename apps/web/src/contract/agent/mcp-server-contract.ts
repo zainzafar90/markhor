@@ -7,6 +7,7 @@ export const MCP_STATES = [
   "needs_auth",
   "disabled",
   "unknown",
+  "removed",
 ] as const;
 
 export type McpState = (typeof MCP_STATES)[number];

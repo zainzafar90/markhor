@@ -99,6 +99,9 @@ pub async fn run_turn(setup: TurnSetup) {
     driver.parked_lines = held;
 
     let outcome = driver.drive(&mut lines, &mut child, &group).await;
+
+    driver.grants.settle(timeouts.kill_grace).await;
+
     let warm = keep_warm
         .then(|| parkable(&outcome, &driver, &mut child))
         .flatten();
