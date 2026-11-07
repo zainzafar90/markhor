@@ -1,3 +1,5 @@
+import { warmAllPanes } from "./pane-chunks.ts";
+
 const IDLE_FALLBACK_MS = 500;
 
 function fetchDeferredChunks(): void {
@@ -9,6 +11,7 @@ function fetchDeferredChunks(): void {
     import("../deck/peek/deck-peek.tsx"),
     import("../find/find-bar.tsx"),
     import("../deck/wall/deck-wall.tsx"),
+    warmAllPanes(),
   ]).catch((error: unknown) => console.warn("markhor: a deferred chunk failed to load", error));
 }
 

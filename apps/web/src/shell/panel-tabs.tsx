@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactElement } from "react";
 
+import { warmPane } from "./pane-chunks.ts";
 import type { PanelTab, RightPane } from "./panel-memory.ts";
 import "../styles/panel-tabs.css";
 
@@ -33,6 +34,8 @@ export function PanelTabStrip(): ReactElement | null {
           role="tab"
           className="panel-tab"
           aria-selected={tabs.pane === tab.id}
+          onPointerEnter={() => warmPane(tab.id)}
+          onFocus={() => warmPane(tab.id)}
           onClick={() => tabs.select(tab.id)}
         >
           {tab.label}

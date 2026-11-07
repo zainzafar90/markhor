@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { SessionPanel } from "../git/session-panel.tsx";
+import { DiffPane, FileTreePane, PreviewPane } from "./pane-chunks.ts";
+import { DiffSkeleton, FileTreeSkeleton, PreviewSkeleton } from "./pane-skeletons.tsx";
 import { ShellResizeHandle } from "./shell-resize-handle.tsx";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { PanelTabsContext, type PanelTabId } from "./panel-tabs.tsx";
@@ -9,22 +11,20 @@ import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
 
-const DiffPane = lazy(() =>
-  import("../git/diff-pane.tsx").then((module) => ({ default: module.DiffPane })),
-);
-
 const PrPane = lazy(() =>
   import("../pull-requests/pane/pr-pane.tsx").then((module) => ({ default: module.PrPane })),
-);
-const FileTreePane = lazy(() =>
-  import("../file-tree/file-tree-pane.tsx").then((module) => ({ default: module.FileTreePane })),
 );
 const TerminalPane = lazy(() =>
   import("../terminal/terminal-pane.tsx").then((module) => ({ default: module.TerminalPane })),
 );
-const PreviewPane = lazy(() =>
-  import("../preview/preview-pane.tsx").then((module) => ({ default: module.PreviewPane })),
-);
+
+function PaneFallback(props: { pane: Exclude<Pane, "closed"> }): ReactElement | null {
+  if (props.pane === "files") {
+    return <FileTreeSkeleton />;
+  }
+
+  return props.pane === "diff" || props.pane === "pr" ? <DiffSkeleton /> : null;
+}
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
 
@@ -99,7 +99,7 @@ export function RightPane(props: {
           aria-label="Close panel"
           onClick={props.onClose}
         />
-        <Suspense fallback={<p className="boot-status">Loading…</p>}>
+        <Suspense fallback={<PaneFallback pane={props.pane} />}>
           {props.pane === "diff" && (
             <DiffPane
               conversationId={props.conversationId}
@@ -147,7 +147,7 @@ export function RightPane(props: {
           </Suspense>
         )}
         {previewKept && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<PreviewSkeleton hidden={props.pane !== "preview"} />}>
             <PreviewPane
               key={props.conversationId}
               conversationId={props.conversationId}

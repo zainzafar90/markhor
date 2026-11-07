@@ -1,5 +1,4 @@
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -11,19 +10,16 @@ import {
 
 import { useAppSession } from "../app/app-context.tsx";
 import { viewerProps } from "../files/file-viewer-lines.ts";
+import { useFilePrefetch } from "../files/use-file-prefetch.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
+import { FileViewerDialog } from "../shell/pane-chunks.ts";
+import { FileViewerSkeleton } from "../shell/pane-skeletons.tsx";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { openFileInEditor } from "./editor-open.ts";
 import { fileIndex, type FileRef } from "./file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "./file-links-context.ts";
 import "../styles/file-links.css";
-
-const FileViewerDialog = lazy(() =>
-  import("../files/file-viewer-dialog.tsx").then((module) => ({
-    default: module.FileViewerDialog,
-  })),
-);
 
 const NOTICE_MS = 4_000;
 
@@ -39,6 +35,7 @@ export function FileLinksProvider(props: {
   const [notice, setNotice] = useState<string | null>(null);
   const scope = `${envKey}:${conversationId}`;
   const [scoped, setScoped] = useState(scope);
+  const prefetchFile = useFilePrefetch(conversationId);
   const { files, root } = useFolderListing(conversationId, wanted);
   const index = useMemo(() => (files && root ? fileIndex(root, files) : null), [files, root]);
 
@@ -84,17 +81,20 @@ export function FileLinksProvider(props: {
       scope,
       want: () => setWanted(true),
       readImage,
+      prefetch: (ref) => prefetchFile(ref.path, ref.rootId ?? null),
       openViewer: setViewing,
       openEditor,
     }),
-    [index, scope, readImage, openEditor],
+    [index, scope, readImage, openEditor, prefetchFile],
   );
 
   return (
     <FileLinksContext value={links}>
       {props.children}
       {viewing && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={<FileViewerSkeleton path={viewing.path} onClose={() => setViewing(null)} />}
+        >
           <FileViewerDialog
             envKey={envKey}
             conversationId={conversationId}

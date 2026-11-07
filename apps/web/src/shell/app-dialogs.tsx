@@ -1,5 +1,7 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
+import { FileViewerDialog } from "./pane-chunks.ts";
+import { FileViewerSkeleton } from "./pane-skeletons.tsx";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ProjectTab } from "../projects/new-project-dialog.tsx";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
@@ -12,11 +14,6 @@ const NewProjectDialog = lazy(() =>
 const ProjectSettingsDialog = lazy(() =>
   import("../projects/project-settings-dialog.tsx").then((module) => ({
     default: module.ProjectSettingsDialog,
-  })),
-);
-const FileViewerDialog = lazy(() =>
-  import("../files/file-viewer-dialog.tsx").then((module) => ({
-    default: module.FileViewerDialog,
   })),
 );
 const ProjectSearchDialog = lazy(() =>
@@ -77,7 +74,13 @@ export function AppDialogs(props: {
   }
 
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        dialog.kind === "file" ? (
+          <FileViewerSkeleton path={dialog.path} onClose={props.onClose} />
+        ) : null
+      }
+    >
       {dialog.kind === "new-project" && (
         <NewProjectDialog tab={dialog.tab} onClose={props.onClose} />
       )}
