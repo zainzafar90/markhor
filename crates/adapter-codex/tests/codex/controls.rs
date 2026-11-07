@@ -58,3 +58,21 @@ async fn plan_off_keeps_the_experimental_api_and_modes_off_the_wire() {
     assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], false);
     assert!(sent[3]["params"].get("collaborationMode").is_none());
 }
+
+#[tokio::test]
+async fn a_resumed_thread_with_plan_off_names_default_so_a_stored_plan_mode_cannot_stick() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let mut request = fake.request(true, Some("gpt-5"));
+
+    request.native_session_id.0 = crate::fake_codex::FAKE_THREAD.into();
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+
+    collect(&mut handle).await;
+
+    let sent = fake.sent();
+    let turn = sent.iter().find(|l| l["method"] == "turn/start").unwrap();
+
+    assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], true);
+    assert_eq!(turn["params"]["collaborationMode"]["mode"], "default");
+}

@@ -4,57 +4,22 @@ mod support;
 
 use std::time::{Duration, Instant};
 
-use markhor_adapter_fake::Barriers;
 use markhor_contract::block::BlockKind;
 use markhor_contract::command::CommandStatus;
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::{ApprovalId, CommandId, ConversationId};
-use markhor_server::{
-    AgentCliConfig, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots,
-    select_adapters, start_server,
-};
 use serde_json::json;
 
 use support::approval::{approval_blocks, decide, resolutions};
-use support::client::Client;
 use support::flow::{journal, page, queue_next};
-use support::live::{cheap_model, finished, reply_text, temp_repo, tool_calls};
+use support::live::{cheap_model, finished, reply_text, start, temp_repo, tool_calls};
 
 const LIVE_WAIT: Duration = Duration::from_secs(240);
 const PROMPT: &str = "Run the shell command `touch one.txt`, then run `touch two.txt` as a separate command. Reply DONE.";
 /* codex remembers the exact command only */
 const CODEX_PROMPT: &str =
     "Run the shell command `touch one.txt` twice, as two separate calls. Reply DONE.";
-
-async fn start(dir: &std::path::Path, harness: Harness) -> (markhor_server::RunningServer, Client) {
-    let home = dir.join("home");
-
-    std::fs::create_dir_all(&home).unwrap();
-
-    let barriers = Barriers::new();
-    let server = start_server(ServerConfig {
-        bind: "127.0.0.1:0".parse().unwrap(),
-        data_dir: dir.to_path_buf(),
-        web_dir: None,
-        dev_origins: Vec::new(),
-        adapters: select_adapters(&[harness], barriers.clone()).unwrap(),
-        barriers,
-        reconcile_timeout: RECONCILE_TIMEOUT,
-        roots: WorkspaceRoots::resolve(&home, None).unwrap(),
-        terminal: TerminalConfig::from_process(false),
-        agent_cli: AgentCliConfig::from_process(),
-    })
-    .await
-    .unwrap();
-    let client = Client {
-        addr: server.addr,
-        token: Some(server.token().to_owned()),
-        prefix: String::new(),
-    };
-
-    (server, client)
-}
 
 async fn live_run(harness: Harness) {
     let dir = tempfile::tempdir().unwrap();

@@ -74,7 +74,7 @@ impl Session {
             id: thread.to_owned(),
             model: self.model.clone(),
             reported_model,
-            experimental: self.request.controls.plan == PlanMode::On,
+            experimental: self.experimental(),
         });
 
         if self.keeps_effort(result) {
@@ -84,15 +84,18 @@ impl Session {
         self.opening()
     }
 
+    /* a resumed thread may still hold plan mode */
+    fn experimental(&self) -> bool {
+        self.request.resume || self.request.controls.plan == PlanMode::On
+    }
+
     pub fn opened(&self) -> Option<&LiveThread> {
         self.opened.as_ref()
     }
 
     pub fn opening(&self) -> Advance {
         let Some(thread) = &self.opened else {
-            return Advance::OpenThread(vec![initialize_line(
-                self.request.controls.plan == PlanMode::On,
-            )]);
+            return Advance::OpenThread(vec![initialize_line(self.experimental())]);
         };
 
         let line = match self.first_line(thread) {
