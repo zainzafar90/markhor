@@ -12,7 +12,7 @@ export type ImplementFlow = {
 
 const IDLE: ImplementState = { waiting: false, error: null };
 
-/* send waits for plan off; one send per start */
+/* one send per start, after plan off */
 export function createImplementFlow(send: () => ChatSendResult): ImplementFlow {
   let state = IDLE;
   const listeners = new Set<() => void>();
