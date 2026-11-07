@@ -7,7 +7,6 @@ use crate::op_error::OpError;
 use crate::search::read::ensure_conversation;
 use crate::store::handle::Store;
 
-/* Zeron's caps */
 const PROMPT_CHARS: usize = 160;
 const REPLY_CHARS: usize = 200;
 
