@@ -11,7 +11,7 @@ import {
   veilStep,
 } from "./stream-veil-math.ts";
 
-test("fade length follows the stream's cadence within 120 to 400 ms, like Zeron's veil", () => {
+test("fade length follows the stream's cadence within 120 to 400 ms", () => {
   assert.equal(veilDurationMs(10), 120);
   assert.equal(veilDurationMs(100), 300);
   assert.equal(veilDurationMs(1_000), 400);

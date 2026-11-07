@@ -27,7 +27,7 @@ export function MessageActionRow(props: {
   const row = useRef<HTMLDivElement>(null);
   const renders = useRef(0);
 
-  /* S21 reads it: renders per streamed token */
+  /* bench reads it: renders per streamed token */
   useLayoutEffect(() => {
     renders.current += 1;
     row.current?.setAttribute("data-renders", String(renders.current));

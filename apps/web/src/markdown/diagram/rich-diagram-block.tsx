@@ -70,7 +70,7 @@ export const DiagramBlock = memo(function DiagramBlock(props: { source: string }
   useEffect(() => {
     const element = figure.current;
 
-    /* S33 counts renders here */
+    /* bench counts renders here */
     if (element !== null) {
       element.dataset["renders"] = String(Number(element.dataset["renders"] ?? 0) + 1);
     }
