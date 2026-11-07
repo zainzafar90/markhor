@@ -29,6 +29,8 @@ pub enum AdapterEvent {
     ToolOutput {
         tool_id: String,
         delta: String,
+        /* delta is the whole output so far */
+        replace: bool,
     },
     Usage(Usage),
     /* fill after the turn's last model call */

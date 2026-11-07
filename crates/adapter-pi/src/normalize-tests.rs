@@ -94,6 +94,35 @@ fn tools_report_one_call_and_their_text_result() {
 }
 
 #[test]
+fn a_running_tools_partial_result_is_replace_style_live_output() {
+    let mut normalizer = Normalizer::default();
+    let update = |text: &str| {
+        json!({
+            "type": "tool_execution_update", "toolCallId": "t1", "toolName": "bash",
+            "partialResult": { "content": [{ "type": "text", "text": text }] },
+        })
+    };
+
+    assert!(feed(&mut normalizer, &update("early")).is_empty());
+
+    feed(
+        &mut normalizer,
+        &json!({ "type": "tool_execution_start", "toolCallId": "t1", "toolName": "bash",
+                 "args": {} }),
+    );
+
+    assert!(feed(&mut normalizer, &update("")).is_empty());
+    assert_eq!(
+        feed(&mut normalizer, &update("a\nb\n")),
+        [AdapterEvent::ToolOutput {
+            tool_id: "t1".into(),
+            delta: "a\nb\n".into(),
+            replace: true,
+        }]
+    );
+}
+
+#[test]
 fn a_final_retry_failure_fails_the_run() {
     let mut normalizer = Normalizer::default();
     let gave_up = json!({ "type": "auto_retry_end", "success": false, "finalError": "529" });

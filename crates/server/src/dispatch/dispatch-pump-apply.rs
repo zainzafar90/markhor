@@ -54,11 +54,17 @@ impl Pump<'_> {
                 self.write(move |tx| record_tool_call(tx, &scope, tool_id, name, input))
                     .await?;
             }
-            AdapterEvent::ToolOutput { tool_id, delta } => {
-                self.ctx
-                    .store
-                    .live_outputs()
-                    .push(scope.run_id, tool_id, delta);
+            AdapterEvent::ToolOutput {
+                tool_id,
+                delta,
+                replace,
+            } => {
+                let live = self.ctx.store.live_outputs();
+
+                match replace {
+                    true => live.replace(scope.run_id, tool_id, delta),
+                    false => live.push(scope.run_id, tool_id, delta),
+                }
             }
             AdapterEvent::ToolResult {
                 tool_id,

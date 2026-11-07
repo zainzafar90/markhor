@@ -51,3 +51,63 @@ async fn an_older_client_gets_no_live_frames() {
     );
     assert!(!wants_live(&HeaderMap::new()));
 }
+
+fn frame(tool: &str, text: &str, replace: bool) -> LiveOutput {
+    LiveOutput {
+        run_id: run(),
+        tool_id: tool.to_owned(),
+        text: text.to_owned(),
+        replace,
+    }
+}
+
+#[test]
+fn merging_joins_a_tools_frames_and_a_snapshot_resets_them() {
+    let mut held = Vec::new();
+
+    merge(&mut held, frame("a", "1\n", false));
+    merge(&mut held, frame("b", "x\n", false));
+    merge(&mut held, frame("a", "2\n", false));
+
+    assert_eq!(held.len(), 2);
+    assert_eq!(held[0].text, "1\n2\n");
+
+    merge(&mut held, frame("a", "snap\n", true));
+    merge(&mut held, frame("a", "3\n", false));
+
+    assert_eq!(held[0].text, "snap\n3\n");
+    assert!(held[0].replace);
+}
+
+#[test]
+fn merging_folds_progress_lines() {
+    let mut held = Vec::new();
+
+    merge(&mut held, frame("a", "50%\r", false));
+    merge(&mut held, frame("a", "60%\r", false));
+
+    assert_eq!(held[0].text, "60%\r");
+}
+
+#[tokio::test]
+async fn a_flood_of_tiny_deltas_makes_one_frame_per_window() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let store = Store::open(&dir.path().join("markhor.db"))
+        .await
+        .expect("store");
+    let mut feed = LiveFeed::open(&store, true);
+
+    for n in 0..200 {
+        store
+            .live_outputs()
+            .push(run(), "t".to_owned(), format!("l{n}\n"));
+    }
+
+    assert!(matches!(feed.next_delta().await, Some(Ok(_))));
+    assert!(
+        tokio::time::timeout(COALESCE * 3, feed.next_delta())
+            .await
+            .is_err(),
+        "the 200 deltas were one frame"
+    );
+}

@@ -31,7 +31,8 @@ fn command_output_delta_is_live_tool_output() {
         got,
         [AdapterEvent::ToolOutput {
             tool_id: "c1".to_owned(),
-            delta: "line\n".to_owned()
+            delta: "line\n".to_owned(),
+            replace: false,
         }]
     );
 }

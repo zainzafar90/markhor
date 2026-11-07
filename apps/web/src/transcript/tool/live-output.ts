@@ -44,6 +44,37 @@ export function capLiveText(text: string): string {
   return lineEnd === -1 ? "" : cut.slice(lineEnd + 1);
 }
 
+/* start of the last line */
+function lineStart(text: string): number {
+  let at = text.length - 1;
+
+  while (at > 0 && text[at - 1] !== "\n" && text[at - 1] !== "\r") {
+    at -= 1;
+  }
+
+  return at;
+}
+
+/* \r lines yield to the next line */
+export function foldProgress(base: string, add: string): string {
+  let text = base;
+
+  for (const part of add.match(/[^\r\n]*(?:\r|\n)|[^\r\n]+$/g) ?? []) {
+    if (text.endsWith("\r")) {
+      if (part === "\n") {
+        text = `${text.slice(0, -1)}\n`;
+        continue;
+      }
+
+      text = text.slice(0, lineStart(text));
+    }
+
+    text += part;
+  }
+
+  return text;
+}
+
 function remember(seen: Set<string>, value: string, limit: number): void {
   seen.delete(value);
   seen.add(value);
@@ -57,7 +88,7 @@ function remember(seen: Set<string>, value: string, limit: number): void {
 
 /* lines the row shows */
 export function shownLines(text: string): string {
-  const lines = text.replace(/\n$/, "").split("\n");
+  const lines = text.replace(/[\r\n]$/, "").split("\n");
 
   return lines.slice(-LIVE_SHOWN_LINES).join("\n");
 }
@@ -66,7 +97,7 @@ export function withLiveOutput(outputs: LiveOutputs, frame: LiveOutputFrame): Li
   const key = keyOf(frame.run_id, frame.tool_id);
   const before = frame.replace ? "" : (outputs.get(key) ?? "");
 
-  return new Map(outputs).set(key, capLiveText(before + frame.text));
+  return new Map(outputs).set(key, capLiveText(foldProgress(before, frame.text)));
 }
 
 export function withoutLiveTool(outputs: LiveOutputs, runId: string, toolId: string): LiveOutputs {

@@ -9,6 +9,7 @@ import type {
   TitleSource,
 } from "../contract/conversation/conversation-contract.ts";
 import type { EventBody, MarkhorEvent } from "../contract/run/event-contract.ts";
+import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { PendingSwitch } from "../contract/transfer/handoff-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ChatMove } from "../contract/transfer/transfer-link-contract.ts";
@@ -113,6 +114,8 @@ export type MockJournal = {
   approvals: Map<string, MockApproval>;
   questions: Map<string, MockQuestion>;
   listeners: Set<(event: MarkhorEvent) => void>;
+  /* live tool output, never journaled */
+  live: Set<(frame: ToolOutputFrame) => void>;
   workspace: MockWorkspace;
 };
 
@@ -131,6 +134,7 @@ export function createJournal(harnesses: readonly Harness[], home = "/home/zain"
     approvals: new Map(),
     questions: new Map(),
     listeners: new Set(),
+    live: new Set(),
     workspace: createWorkspace(home),
   };
 }

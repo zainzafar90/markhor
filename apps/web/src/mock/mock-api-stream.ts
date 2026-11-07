@@ -1,4 +1,5 @@
 import type { StreamHandlers } from "../api/markhor-api.ts";
+import type { ToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import type { MockNetwork } from "./mock-api.ts";
 import type { MockServer } from "./mock-server.ts";
 
@@ -47,14 +48,22 @@ export function createMockStreams(server: MockServer, network: () => MockNetwork
       },
     };
 
+    function live(frame: ToolOutputFrame): void {
+      if (connected && !stopped) {
+        handlers.onToolOutput?.({ ...frame, replace: false });
+      }
+    }
+
     function stop(): void {
       stopped = true;
       streams.delete(control);
       server.journal.listeners.delete(schedule);
+      server.journal.live.delete(live);
     }
 
     streams.add(control);
     server.journal.listeners.add(schedule);
+    server.journal.live.add(live);
     control.onNetwork();
 
     return stop;

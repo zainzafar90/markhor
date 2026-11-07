@@ -1,4 +1,5 @@
 use super::*;
+use crate::run::live_text::{TAIL_BYTES, TAIL_LINES, capped};
 
 fn run() -> RunId {
     RunId(uuid::Uuid::nil())
@@ -56,6 +57,51 @@ fn subscribers_get_each_delta_and_a_finished_run_clears() {
     live.finish_run(run());
 
     assert!(live.snapshot().is_empty());
+}
+
+#[test]
+fn a_progress_line_is_replaced_and_a_half_line_is_never_shown() {
+    let live = LiveOutputs::default();
+    let mut frames = live.subscribe();
+
+    live.push(run(), "t".to_owned(), "50%\r60%\r70%\ndone\n".to_owned());
+
+    assert_eq!(live.snapshot().remove(0).text, "70%\ndone\n");
+    assert_eq!(frames.try_recv().map(|f| f.text), Ok("70%\ndone\n".to_owned()));
+
+    live.push(run(), "t".to_owned(), "80%\r90".to_owned());
+
+    assert_eq!(live.snapshot().remove(0).text, "70%\ndone\n80%\r");
+
+    live.push(run(), "t".to_owned(), "%\r".to_owned());
+
+    assert_eq!(live.snapshot().remove(0).text, "70%\ndone\n90%\r");
+}
+
+#[test]
+fn a_progress_line_hides_a_secret_split_from_its_key() {
+    let live = LiveOutputs::default();
+
+    live.push(run(), "t".to_owned(), "api_key=".to_owned());
+    live.push(run(), "t".to_owned(), "SECRETVALUE\r".to_owned());
+
+    assert_eq!(live.snapshot().remove(0).text, "api_key=[redacted]\r");
+}
+
+#[test]
+fn a_snapshot_replaces_the_tail_and_is_sent_as_a_replacement() {
+    let live = LiveOutputs::default();
+    let mut frames = live.subscribe();
+
+    live.replace(run(), "t".to_owned(), "a\nhalf".to_owned());
+    live.replace(run(), "t".to_owned(), "a\nb\n".to_owned());
+
+    let first = frames.try_recv().expect("first frame");
+    let second = frames.try_recv().expect("second frame");
+
+    assert_eq!((first.text.as_str(), first.replace), ("a\n", true));
+    assert_eq!((second.text.as_str(), second.replace), ("a\nb\n", true));
+    assert_eq!(live.snapshot().remove(0).text, "a\nb\n");
 }
 
 #[test]

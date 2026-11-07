@@ -51,6 +51,7 @@ impl Normalizer {
                 Vec::new()
             }
             "tool_execution_start" => self.tool_started(body),
+            "tool_execution_update" => self.tool_progress(body),
             "tool_execution_end" => self.tool_ended(body),
             "compaction_end" => {
                 let Some(result) = body.get("result").filter(|result| result.is_object()) else {
@@ -169,20 +170,39 @@ impl Normalizer {
         let mut events = self.tool_started(body);
 
         self.open_tools.remove(text_at(body, "/toolCallId"));
-        let output: Vec<&str> = body
-            .pointer("/result/content")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(|block| block.get("text").and_then(Value::as_str))
-            .collect();
 
         events.push(AdapterEvent::ToolResult {
             tool_id: text_at(body, "/toolCallId").to_owned(),
             is_error: body["isError"] == true,
-            output: output.join("\n"),
+            output: content_text(body, "/result/content"),
         });
 
         events
     }
+
+    /* pi sends full output each time */
+    fn tool_progress(&self, body: &Value) -> Vec<AdapterEvent> {
+        let id = text_at(body, "/toolCallId");
+        let snapshot = content_text(body, "/partialResult/content");
+
+        if !self.open_tools.contains(id) || snapshot.is_empty() {
+            return Vec::new();
+        }
+
+        vec![AdapterEvent::ToolOutput {
+            tool_id: id.to_owned(),
+            delta: snapshot,
+            replace: true,
+        }]
+    }
+}
+
+fn content_text(body: &Value, at: &str) -> String {
+    body.pointer(at)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|block| block.get("text").and_then(Value::as_str))
+        .collect::<Vec<_>>()
+        .join("\n")
 }

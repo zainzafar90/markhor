@@ -13,4 +13,7 @@ pub struct LiveOutput {
     pub run_id: RunId,
     pub tool_id: String,
     pub text: String,
+    /* the event name carries it on the wire */
+    #[serde(skip)]
+    pub replace: bool,
 }

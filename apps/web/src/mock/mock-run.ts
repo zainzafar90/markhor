@@ -3,6 +3,7 @@ import { COMPACT_COMMAND } from "../contract/conversation/context-contract.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { mockCompactSteps, mockContextStep } from "./mock-context.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
+import { isLiveStep } from "./tool/mock-live-script.ts";
 import { mockRunModel } from "./mock-models.ts";
 import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
 import { answeredText, questionsFor } from "./mock-question-script.ts";
@@ -160,6 +161,14 @@ export function startMockRun(
 
     if (next === AWAIT_APPROVAL || next === AWAIT_QUESTION) {
       awaitUser(next);
+      return;
+    }
+
+    if (isLiveStep(next)) {
+      const frame = { run_id: runId, ...next.live };
+
+      journal.live.forEach((listener) => listener(frame));
+      timer = setTimeout(step, next.waitMs);
       return;
     }
 

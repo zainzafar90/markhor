@@ -7,6 +7,7 @@ import {
   LIVE_MAX_LINES,
   capLiveText,
   createLiveOutputStore,
+  foldProgress,
   shownLines,
   withLiveOutput,
 } from "./live-output.ts";
@@ -19,6 +20,20 @@ test("deltas append and a tail frame replaces", () => {
 
   assert.equal(more.get("r|t"), "a\nb\n");
   assert.equal(withLiveOutput(more, frame("only\n", true)).get("r|t"), "only\n");
+});
+
+test("a progress line gives way to the next line", () => {
+  const first = withLiveOutput(new Map(), frame("50%\r60%\r70%\ndone\n"));
+
+  assert.equal(first.get("r|t"), "70%\ndone\n");
+  assert.equal(shownLines(first.get("r|t") ?? ""), "70%\ndone");
+
+  const bar = withLiveOutput(withLiveOutput(first, frame("80%\r")), frame("90%\r"));
+
+  assert.equal(bar.get("r|t"), "70%\ndone\n90%\r");
+  assert.equal(shownLines(bar.get("r|t") ?? ""), "70%\ndone\n90%");
+  assert.equal(foldProgress("a\r", "\nb\n"), "a\nb\n");
+  assert.equal(foldProgress("\r", "x\r"), "x\r");
 });
 
 test("only the last 200 lines are kept", () => {

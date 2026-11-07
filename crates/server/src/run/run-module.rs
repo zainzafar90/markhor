@@ -10,6 +10,10 @@ pub mod end_status;
 pub mod input;
 #[path = "run-live-output.rs"]
 pub mod live_output;
+#[path = "run-live-tail.rs"]
+pub(crate) mod live_tail;
+#[path = "run-live-text.rs"]
+pub mod live_text;
 #[path = "run-notice.rs"]
 pub mod notice;
 #[path = "run-reconcile.rs"]

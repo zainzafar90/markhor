@@ -71,3 +71,48 @@ fn a_two_mebibyte_result_reaches_the_server_whole() {
 
     assert_eq!(finished_output(done).len(), big.len());
 }
+
+fn live(delta: &str) -> Vec<AdapterEvent> {
+    vec![AdapterEvent::ToolOutput {
+        tool_id: "t1".to_owned(),
+        delta: delta.to_owned(),
+        replace: true,
+    }]
+}
+
+#[test]
+fn a_running_content_snapshot_is_replace_style_live_output() {
+    let mut state = UpdateState::default();
+
+    map_update(
+        &json!({ "sessionUpdate": "tool_call", "toolCallId": "t1", "kind": "execute",
+                 "status": "pending", "rawInput": { "command": "ls" } }),
+        &mut state,
+    );
+
+    let first = map_update(
+        &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "t1",
+                 "status": "in_progress", "content": text_part("a\n") }),
+        &mut state,
+    );
+    let second = map_update(
+        &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "t1",
+                 "content": text_part("a\nb\n") }),
+        &mut state,
+    );
+
+    assert_eq!(first, Mapped::Events(live("a\n")));
+    assert_eq!(second, Mapped::Events(live("a\nb\n")));
+}
+
+#[test]
+fn a_completion_carries_the_result_not_live_output() {
+    let done = map_update(
+        &json!({ "sessionUpdate": "tool_call", "toolCallId": "t1", "kind": "execute",
+                 "status": "completed", "content": text_part("whole") }),
+        &mut UpdateState::default(),
+    );
+
+    assert!(matches!(&done, Mapped::Events(events)
+        if !events.iter().any(|event| matches!(event, AdapterEvent::ToolOutput { .. }))));
+}

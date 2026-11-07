@@ -2,6 +2,7 @@ import { reasoningBlockId, textBlockId } from "../contract/run/block-ids.ts";
 import type { EventBody } from "../contract/run/event-contract.ts";
 import type { EndReason } from "../contract/run/run-end-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import { liveSteps, type LiveStep } from "./tool/mock-live-script.ts";
 import { todoSteps } from "./mock-todo-script.ts";
 import { toolKindSteps } from "./tool/mock-tool-script.ts";
 import { workSteps } from "./mock-work-script.ts";
@@ -16,7 +17,7 @@ export const AWAIT_APPROVAL = "await_approval";
 
 export const AWAIT_QUESTION = "await_question";
 
-export type MockStep = EventBody | typeof AWAIT_APPROVAL | typeof AWAIT_QUESTION;
+export type MockStep = EventBody | LiveStep | typeof AWAIT_APPROVAL | typeof AWAIT_QUESTION;
 
 const REPLY = [
   "## Streaming plan",
@@ -148,6 +149,7 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Mo
     ...(text.includes("/tool") ? toolSteps(journal, runId) : []),
     ...(text.includes("/work") ? workSteps(runId) : []),
     ...toolKindSteps(text),
+    ...liveSteps(text),
   ];
   const [first, middle, last] = todoSteps(text);
   const half = Math.floor(textSteps.length / 2);

@@ -73,6 +73,14 @@ pub(crate) fn tool_events(update: &Value, state: &mut UpdateState) -> Mapped {
 
         state.retained_bytes = retained;
         tool.output = output;
+
+        if failed.is_none() {
+            events.push(AdapterEvent::ToolOutput {
+                tool_id: id.to_owned(),
+                delta: tool.output.clone(),
+                replace: true,
+            });
+        }
     }
 
     if let Some(is_error) = failed

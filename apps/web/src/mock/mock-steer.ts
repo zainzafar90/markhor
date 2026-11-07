@@ -5,6 +5,7 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import type { MockStep } from "./mock-run-script.ts";
+import { isLiveStep } from "./tool/mock-live-script.ts";
 
 /* mock OpenCode keeps its queue-only behaviour */
 export function mockSteerHarnesses(harnesses: readonly Harness[]): Harness[] {
@@ -87,7 +88,7 @@ export function steerSteps(
   for (let index = from; index < steps.length; index += 1) {
     const step = steps[index];
 
-    if (typeof step === "object" && step.type === "run.text") {
+    if (typeof step === "object" && !isLiveStep(step) && step.type === "run.text") {
       steps[index] = { ...step, data: { ...step.data, block_id: blockId } };
     }
   }

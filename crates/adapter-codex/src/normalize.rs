@@ -118,6 +118,7 @@ impl Normalizer {
                     .map(|delta| AdapterEvent::ToolOutput {
                         tool_id: text_at(params, "/itemId").to_owned(),
                         delta,
+                        replace: false,
                     })
                     .into_iter()
                     .collect(),
