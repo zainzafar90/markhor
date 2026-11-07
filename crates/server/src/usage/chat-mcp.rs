@@ -51,7 +51,7 @@ pub fn display_servers(reports: Vec<Reported>) -> Vec<McpServerState> {
     newest_per_server(live.into_iter().map(|report| report.server).collect())
 }
 
-/* newest first in and out; one report per (harness, name), removed pairs dropped */
+/* newest first; one per (harness, name), minus removed */
 fn live_reports(reports: Vec<Reported>) -> Vec<Reported> {
     let mut seen = HashSet::new();
 

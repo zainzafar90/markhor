@@ -11,7 +11,7 @@ export function isWebUrl(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
-/* the desktop shell hands a new window's URL to the system browser */
+/* desktop shell sends new windows to the browser */
 function openSignIn(tab: Window | null, url: string): void {
   if (tab === null) {
     window.open(url, "_blank", "noopener,noreferrer");
@@ -36,7 +36,7 @@ export function ConnectorAuthenticate(props: {
   }
 
   async function authenticate(): Promise<void> {
-    /* browser tab opens now so the popup blocker allows it */
+    /* open the tab now; popup blockers allow it */
     const tab = desktop ? null : window.open("", "_blank");
 
     if (startDecision({ desktop, blankTab: tab !== null }) === "blocked") {

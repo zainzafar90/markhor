@@ -83,7 +83,7 @@ pub fn finished(blocks: &[Block], command: CommandId) -> bool {
     })
 }
 
-/* sends one turn and waits for its terminal status */
+/* sends one turn, waits for it to end */
 pub async fn run_turn(client: &Client, id: ConversationId, text: &str) -> Vec<Block> {
     let command = CommandId::new_v7();
     let sent = send(client, id, command, text).await;
@@ -104,7 +104,7 @@ pub async fn run_turn(client: &Client, id: ConversationId, text: &str) -> Vec<Bl
     }
 }
 
-/* the full input text of the named tool blocks */
+/* full input text of the named tools */
 pub fn tool_inputs(blocks: &[Block], tool: &str) -> Vec<String> {
     blocks
         .iter()

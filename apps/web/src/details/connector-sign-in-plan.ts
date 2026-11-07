@@ -10,7 +10,7 @@ export function onHost(envKey: string): boolean {
   return isLocalEnvironment(envKey);
 }
 
-/* the desktop shell opens the real URL later; a tab needs a blank first */
+/* desktop opens it later; tabs open blank first */
 export function startDecision(input: { desktop: boolean; blankTab: boolean }): "start" | "blocked" {
   return input.desktop || input.blankTab ? "start" : "blocked";
 }
