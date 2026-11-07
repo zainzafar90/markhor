@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "react";
+import { memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "react";
 
 import type { Block } from "../../contract/run/block-contract.ts";
 import { isRecoveredText } from "../../contract/run/block-ids.ts";
@@ -8,6 +8,7 @@ import { withoutSecrets } from "../../errors/error-secrets.ts";
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
 import { CodeRunContext } from "../../markdown/code/code-run.ts";
 import { MarkdownText } from "../../markdown/blocks/markdown-text.tsx";
+import { isPlanToolName } from "../../plans/plan-card-model.ts";
 import { canVeil, veilStream } from "../../markdown/streaming/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../../perf/paint-latency.ts";
 import { HandoffDivider } from "../../handoff/handoff-divider.tsx";
@@ -19,20 +20,9 @@ import { NoticeRow } from "../run/notice-row.ts";
 import { ToolBlock } from "../tool/tool-block.tsx";
 import { useActiveRunId, useBlock } from "../view/transcript-hooks.ts";
 import { formatElapsed } from "../run/transcript-run-clock.ts";
+import { ApprovalCard, PlanCard, QuestionCard, ReadAloudButton } from "./block-row-lazy.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "../message/user-message.tsx";
-
-const ApprovalCard = lazy(() =>
-  import("../../approvals/approval-card.tsx").then((module) => ({ default: module.ApprovalCard })),
-);
-const QuestionCard = lazy(() =>
-  import("../../questions/question-card.tsx").then((module) => ({ default: module.QuestionCard })),
-);
-const ReadAloudButton = lazy(() =>
-  import("../../voice/voice-read-aloud-button.tsx").then((module) => ({
-    default: module.ReadAloudButton,
-  })),
-);
 
 function useStreaming(store: TranscriptStore, runId: string | null): boolean {
   const active = useActiveRunId(store);
@@ -146,7 +136,13 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <Reasoning store={props.store} block={block} />;
     }
     case "tool": {
-      return <ToolBlock block={block} />;
+      return isPlanToolName(block.name) ? (
+        <Suspense fallback={null}>
+          <PlanCard store={props.store} block={block} />
+        </Suspense>
+      ) : (
+        <ToolBlock block={block} />
+      );
     }
     case "run_status": {
       return (

@@ -18,6 +18,7 @@ import {
 } from "./transcript-hooks.ts";
 import type { TranscriptPhase } from "../run/transcript-phase.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
+import { isPlanBlock } from "../../plans/plan-card-model.ts";
 import { groupSlots } from "../tool/tool-groups.ts";
 import { isFocused, RowBody } from "./transcript-row-body.tsx";
 import { transcriptRows } from "./transcript-rows.ts";
@@ -97,7 +98,10 @@ export function TranscriptView(props: {
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
-  const slots = useMemo(() => groupSlots(order), [order]);
+  const slots = useMemo(
+    () => groupSlots(order, (id) => isPlanBlock(store.blocks.get(id))),
+    [order, store],
+  );
   const groups = useOpenGroups(store, slots);
   const rewound = useRewoundFold(store, order);
   const rows = useMemo(
