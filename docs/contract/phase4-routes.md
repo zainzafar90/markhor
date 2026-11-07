@@ -2,7 +2,7 @@
 
 The contract for the phase 4 server and web work. Types live in `crates/contract/src/{project,worktree,browse,git,write}.rs`
 and `apps/web/src/contract/*-contract.ts`; every shape here has a golden fixture in `crates/contract/fixtures/`.
-Spec: `docs/superpowers/specs/2026-10-24-markhor-phase4-workspaces-design.md`.
+Spec: `DOMAIN.md`, "Projects, workspaces and worktrees".
 
 ## Rules for every route
 

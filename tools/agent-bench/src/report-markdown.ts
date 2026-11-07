@@ -55,7 +55,7 @@ const METHOD = [
     "bootstrap that resamples tasks, keeping a task's repeats together (repeats are not independent tasks). " +
     "Geometric means of per-pair ratios are a secondary view only.",
   "- The pilot never promotes; it can only stop an arm (cost per accepted ratio > 0.95 and time ratio > 0.85). " +
-    "Promotion needs the full run and the rule in `docs/research/2026-10-25-orchestration-decision.md`, with " +
+    "Promotion needs the full run and the rule in `DOMAIN.md` under Orchestration decision, with " +
     "the margin proven by the interval's upper bound and no quality loss inside the interval.",
   "- `review` reviews the `single-claude` run of the same task and repeat, then gives that chat one fix turn.",
 ];

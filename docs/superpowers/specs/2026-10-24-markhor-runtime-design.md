@@ -66,5 +66,5 @@ and a stream reader, not `EventSource`. Mutating requests are limited to 120/min
 
 ## Left to each builder
 
-Internal modules, SQLite schema, UI layout and styling (T3-style, Codex-level polish), test layout,
+Internal modules, SQLite schema, UI layout and styling, test layout,
 and anything else these files don't fix, all within ENGINEERING.md.

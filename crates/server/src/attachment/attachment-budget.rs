@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-/* decision 38: one budget across every concurrent upload */
+/* one budget across all concurrent uploads */
 pub const UPLOAD_BUDGET_BYTES: u32 = 512 * 1024 * 1024;
 const UPLOAD_WAIT: Duration = Duration::from_secs(2);
 
