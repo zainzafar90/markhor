@@ -46,13 +46,16 @@ config_dir="$HOME/.config/markhor"
 env_file="$config_dir/markhor.env"
 log_dir="$HOME/Library/Logs/markhor"
 plist="$HOME/Library/LaunchAgents/$label.plist"
+apps_dir="$HOME/Applications"
+[[ ! -w /Applications ]] || apps_dir=/Applications
 
 [[ "$(uname -s)" == "Darwin" ]] || fail "this installer is for macOS"
 
 if [[ "$uninstall" == true ]]; then
   run launchctl bootout "$domain/$label" 2>/dev/null || true
   run rm -f "$plist"
-  echo "Markhor is stopped and won't start at login. Kept your data folder and $env_file."
+  run rm -rf "$apps_dir/Markhor.app"
+  echo "Markhor is stopped and won't start at login, and its menu bar app is removed. Kept your data folder and $env_file."
   exit 0
 fi
 
@@ -165,6 +168,14 @@ run cp -R "$web_dist" "$share_dir/web.new"
 run mv "$share_dir/web.new" "$share_dir/web"
 run rm -rf "$share_dir/web.old"
 
+if [[ -d "$here/Markhor.app" ]]; then
+  run install -d "$apps_dir"
+  run rm -rf "$apps_dir/Markhor.app.new"
+  run cp -R "$here/Markhor.app" "$apps_dir/Markhor.app.new"
+  run rm -rf "$apps_dir/Markhor.app"
+  run mv "$apps_dir/Markhor.app.new" "$apps_dir/Markhor.app"
+fi
+
 write_file "$env_file" 600 "$settings"
 run launchctl bootout "$domain/$label" 2>/dev/null || true
 write_file "$plist" 644 "$(render_plist "$label" "$log_dir/markhor.log" "$settings" "${args[@]}")"
@@ -188,6 +199,8 @@ for _ in $(seq 1 50); do
   sleep 0.2
 done
 [[ "$status" == 200 && -f "$data_dir/token" ]] || fail "Markhor did not start; see $log_dir/markhor.log"
+
+[[ ! -d "$here/Markhor.app" ]] || echo "The Markhor menu bar app is in $apps_dir."
 
 if [[ "$tailscale_https" == true ]]; then
   "$ts" serve --bg --https=443 "http://$bind" >/dev/null ||

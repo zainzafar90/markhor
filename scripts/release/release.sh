@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Markhor for macOS (universal) and Linux (x86_64 and arm64), and with --publish uploads the packages to the
+# Builds Markhor for macOS (universal, with the menu bar app) and Linux (x86_64 and arm64), and with --publish uploads the packages to the
 # public releases repo that https://markhor.cc/install downloads from. Run on a Mac from a clean checkout.
 #   scripts/release/release.sh [--publish]
 # Linux builds need zig and cargo-zigbuild: brew install zig cargo-zigbuild
@@ -22,7 +22,9 @@ command -v cargo-zigbuild >/dev/null || fail "Linux builds need cargo-zigbuild: 
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "commit or stash your changes first"
 
 version="$(git describe --tags --always)"
-target_dir="${CARGO_TARGET_DIR:-target}"
+target_dir="${CARGO_TARGET_DIR:-$PWD/target}"
+mkdir -p "$target_dir"
+target_dir="$(cd "$target_dir" && pwd)"
 out_dir="$target_dir/release-packages"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
@@ -38,7 +40,7 @@ pack() {
   mkdir -p "$pkg"
   cp "$binary" "$pkg/markhor"
   cp -R apps/web/dist "$pkg/web"
-  cp "$@" "$pkg/"
+  cp -R "$@" "$pkg/"
   printf '%s\n' "$version" > "$pkg/VERSION"
   # no Apple metadata, or Linux tar warns
   COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -czf "$out_dir/markhor-$name.tar.gz" -C "$stage/$name" markhor
@@ -54,7 +56,11 @@ lipo -create -output "$stage/markhor-universal" \
   "$target_dir/x86_64-apple-darwin/release/markhor"
 # arm64 refuses to run unsigned code
 codesign --force --sign - "$stage/markhor-universal"
-pack macos-universal "$stage/markhor-universal" deploy/macos/install.sh deploy/macos/markhor-plist.sh
+(cd apps/desktop && pnpm install --frozen-lockfile &&
+  CARGO_TARGET_DIR="$target_dir/desktop" pnpm tauri build --bundles app --target universal-apple-darwin)
+cp -R "$target_dir/desktop/universal-apple-darwin/release/bundle/macos/Markhor.app" "$stage/Markhor.app"
+codesign --force --deep --sign - --entitlements apps/desktop/src-tauri/Entitlements.plist "$stage/Markhor.app"
+pack macos-universal "$stage/markhor-universal" deploy/macos/install.sh deploy/macos/markhor-plist.sh "$stage/Markhor.app"
 
 linux_files=(deploy/linux/install.sh deploy/linux/install-env.sh deploy/linux/markhor-offsite.sh
   deploy/linux/markhor.service deploy/linux/markhor-backup.service deploy/linux/markhor-backup.timer)
