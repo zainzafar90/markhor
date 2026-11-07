@@ -137,6 +137,10 @@ pub mod terminal;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;
+#[path = "tool-facts.rs"]
+pub mod tool_facts;
+#[path = "tool-facts-lines.rs"]
+mod tool_facts_lines;
 pub mod transfer;
 #[path = "transfer-inbox.rs"]
 pub mod transfer_inbox;
