@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
+import { Suspense, useRef, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { contextMeter } from "../context/context-meter-model.ts";
@@ -12,43 +12,12 @@ import { islandChatSession } from "./usage-island-session.ts";
 import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
 import "./usage-island.css";
 import { lazyPane } from "../ui/lazy-pane.tsx";
+import { useDismiss } from "../ui/use-dismiss.ts";
 
 const IslandCard = lazyPane(
   () => import("./usage-island-card.tsx"),
   (module) => module.IslandCard,
 );
-
-/* closes on Escape or a press outside */
-function useDismiss(open: boolean, close: () => void, root: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
-      /* capture first or composer esc stops the run */
-      event.preventDefault();
-      close();
-    };
-    const onPress = (event: PointerEvent): void => {
-      if (event.target instanceof Node && root.current?.contains(event.target) !== true) {
-        close();
-      }
-    };
-
-    window.addEventListener("keydown", onKey, true);
-    window.addEventListener("pointerdown", onPress);
-
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("pointerdown", onPress);
-    };
-  }, [open, close, root]);
-}
 
 /* desktop only: the deck mounts it */
 export function UsageIsland(props: { chatId: string | null }): ReactElement | null {

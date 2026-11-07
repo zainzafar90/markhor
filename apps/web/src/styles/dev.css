@@ -6,10 +6,16 @@
 }
 
 .mock-controls {
-  bottom: var(--space-3);
-  left: calc(var(--rail-width) + var(--space-3));
+  --mock-panel-width: 240px;
+
+  /* below the header: covers no control */
+  top: calc(var(--header-height) + var(--space-2));
+  inset-inline: 0;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .perf-panel {
@@ -38,14 +44,52 @@
   box-shadow: var(--shadow-raised);
 }
 
-.mock-check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.mock-controls .mock-panel {
+  width: var(--mock-panel-width);
+  max-height: calc(100dvh - var(--header-height) - 64px);
+  margin: var(--space-1) 0 0;
+  overflow-y: auto;
 }
 
-.mock-hint {
-  margin: 0;
+/* dev panel stays compact on touch */
+.mock-panel .select-field {
+  min-height: 0;
+  font-size: var(--text-xs);
+}
+
+.mock-caption {
+  color: var(--text-muted);
+}
+
+.mock-caption:not(:first-child) {
+  margin-top: var(--space-1);
+}
+
+.mock-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.mock-commands summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mock-commands ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mock-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-1);
   color: var(--text-muted);
 }
 
@@ -68,27 +112,4 @@
   margin: 0;
   font-family: var(--font-mono);
   text-align: right;
-}
-
-@media (max-width: 640px) {
-  .mock-controls {
-    left: var(--space-3);
-  }
-}
-
-/* Deck has no room; pill shows on hover */
-@media (width >= 1024px) {
-  body:has(.deck) .mock-controls {
-    top: var(--space-2);
-    right: var(--space-2);
-    bottom: auto;
-    left: auto;
-    opacity: 0;
-    transition: opacity var(--motion-quick) var(--ease-standard);
-  }
-
-  body:has(.deck) .mock-controls:hover,
-  body:has(.deck) .mock-controls:focus-within {
-    opacity: 1;
-  }
 }

@@ -5,7 +5,9 @@ import type { MockApi } from "../mock/mock-api.ts";
 /* dev builds only; production drops these chunks */
 const MockControls = import.meta.env.DEV
   ? lazy(() =>
-      import("../mock/mock-controls.tsx").then((module) => ({ default: module.MockControls })),
+      import("../mock/controls/mock-controls.tsx").then((module) => ({
+        default: module.MockControls,
+      })),
     )
   : null;
 const PerfPanel = import.meta.env.DEV
