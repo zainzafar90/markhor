@@ -42,6 +42,26 @@
   box-shadow: inset 2px 0 0 var(--tone-amber);
 }
 
+.file-vlines.md-code-pre {
+  position: relative;
+  padding: 0;
+  overflow: visible;
+}
+
+.file-vline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  padding-inline: var(--space-3);
+}
+
+.file-vline[data-hit="true"] {
+  background: var(--tone-amber-bg);
+}
+
 .file-viewer-position {
   align-self: center;
   margin-left: auto;

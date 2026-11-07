@@ -11,10 +11,13 @@ import {
 import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 import { CodeLines } from "../markdown/code/markdown-code-view.tsx";
 import type { CodeLine } from "../markdown/parse/markdown-tree.ts";
-import { highlightLines } from "../markdown/code/markdown-highlight.ts";
+import { plainLines } from "../markdown/code/markdown-highlight.ts";
 import { fileLanguage } from "./file-items.ts";
 import { hitRange, hitSeparators, lineNote, type HitRange } from "./file-viewer-lines.ts";
+import { shouldVirtualise } from "./file-virtual-math.ts";
+import { VirtualLines } from "./file-viewer-virtual-lines.tsx";
 import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";
+import { useHighlightedLines } from "./use-highlighted-lines.ts";
 
 /* centre the hit after dialog sizing */
 function useScrollToHit(hit: boolean): {
@@ -108,13 +111,15 @@ export function FileBody(props: {
   const { file, line, endLine } = props;
   const language = fileLanguage(file.path);
   const plain = isPlainText(file.text, language);
-  const lines = useMemo(
-    () => (plain ? [] : highlightLines(file.text, language)),
-    [plain, file.text, language],
-  );
-  const total = plain ? lineCountOf(file.text) : lines.length;
+  const tones = useHighlightedLines(file.path, file.text, language, !plain);
+  const total = tones === null ? lineCountOf(file.text) : tones.length;
   const range = hitRange(total, line, endLine);
-  const { box, mark } = useScrollToHit(range !== null);
+  const virtual = shouldVirtualise(total);
+  const { box, mark } = useScrollToHit(range !== null && !virtual);
+  const rows = useMemo(
+    () => (virtual ? (tones ?? plainLines(file.text)) : null),
+    [virtual, tones, file.text],
+  );
   const note = lineNote(line, total, file.truncated);
 
   return (
@@ -126,11 +131,17 @@ export function FileBody(props: {
         </p>
       )}
       <figure className="md-code file-viewer-code" ref={box}>
-        <pre className="md-code-pre">
-          <code>
-            {plain ? plainContent(file.text, range, mark) : toneContent(lines, range, mark)}
-          </code>
-        </pre>
+        {rows !== null ? (
+          <VirtualLines lines={rows} range={range} scroller={box} />
+        ) : (
+          <pre className="md-code-pre">
+            <code>
+              {tones === null
+                ? plainContent(file.text, range, mark)
+                : toneContent(tones, range, mark)}
+            </code>
+          </pre>
+        )}
       </figure>
     </>
   );
