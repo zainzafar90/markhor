@@ -36,6 +36,8 @@ mod fake_reconcile;
 mod fake_rng;
 #[path = "fake-script.rs"]
 mod fake_script;
+#[path = "fake-script-ask.rs"]
+mod fake_script_ask;
 #[path = "fake-sessions.rs"]
 mod fake_sessions;
 #[path = "fake-steer.rs"]
@@ -46,6 +48,8 @@ mod fake_stream;
 mod fake_todos;
 #[path = "fake-turn.rs"]
 mod fake_turn;
+#[path = "fake-turn-decision.rs"]
+mod fake_turn_decision;
 #[path = "fake-turn-end.rs"]
 mod fake_turn_end;
 #[path = "fake-warm.rs"]
