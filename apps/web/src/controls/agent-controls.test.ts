@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { composerMoreItems } from "../composer/composer-more-items.ts";
-import { MODE_LABEL, MODE_SHORT, modeIcon, planToggleValue } from "./agent-controls.ts";
+import { AGENT_SUPPORT, MODE_LABEL, MODE_SHORT, modeIcon, planToggleValue } from "./agent-controls.ts";
 
 test("each permission mode has its icon", () => {
   assert.equal(modeIcon("ask"), "lock");
@@ -36,4 +36,8 @@ test("the more menu no longer holds permissions or plan mode", () => {
 
   assert.ok(!labels.some((label) => label.startsWith("Permissions:") || label === "Plan mode"));
   assert.ok(labels.includes("Stashed drafts…"));
+});
+
+test("codex has plan mode", () => {
+  assert.equal(AGENT_SUPPORT.codex.plan, true);
 });

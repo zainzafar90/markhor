@@ -143,7 +143,7 @@ async fn picking_the_original_agent_back_undoes_the_pick_and_writes_no_divider()
 }
 
 #[tokio::test]
-async fn plan_on_claude_then_codex_becomes_ask_and_the_divider_says_so() {
+async fn plan_on_claude_then_codex_keeps_plan_and_the_divider_adds_no_note() {
     let dir = tempfile::tempdir().unwrap();
     let (server, _agents) = start(dir.path());
     let client = server.client();
@@ -159,9 +159,9 @@ async fn plan_on_claude_then_codex_becomes_ask_and_the_divider_says_so() {
 
     assert_eq!(
         reply["switched"]["controls"]["permission_mode"],
-        json!("ask")
+        json!("auto")
     );
-    assert_eq!(reply["switched"]["controls"]["plan"], json!("off"));
+    assert_eq!(reply["switched"]["controls"]["plan"], json!("on"));
     say(&client, chat, "build it").await;
 
     let found = dividers(&client, chat).await;
@@ -169,10 +169,7 @@ async fn plan_on_claude_then_codex_becomes_ask_and_the_divider_says_so() {
         panic!("not a divider");
     };
 
-    assert_eq!(
-        facts.mode_note.as_deref(),
-        Some("Ask (no plan mode on Codex)")
-    );
+    assert_eq!(facts.mode_note, None);
     server.stop();
 }
 

@@ -56,3 +56,19 @@ async fn a_plain_allow_announces_no_grant() {
     assert_eq!(ended(&events), &completed());
     assert!(!events.contains(&granted()), "{events:?}");
 }
+
+#[tokio::test]
+async fn the_grant_precedes_ended_when_the_turn_completes_at_once() {
+    let fake = fake("approve", "approval-session.jsonl");
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    answer(&mut handle, ApprovalAnswer::AllowSession).await;
+
+    let events = collect(&mut handle).await;
+    let grant = events.iter().position(|event| *event == granted());
+    let end = events
+        .iter()
+        .position(|event| matches!(event, AdapterEvent::Ended { .. }));
+
+    assert!(grant.is_some() && grant < end, "{events:?}");
+}

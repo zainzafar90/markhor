@@ -78,7 +78,7 @@ export async function sendAndWait(rig: HandoffRig, text: string): Promise<string
 
 export async function startChat(
   turns: number,
-  harnesses: readonly ("claude" | "codex" | "opencode")[] = ["claude", "codex"],
+  harnesses: readonly ("claude" | "codex" | "opencode" | "pi")[] = ["claude", "codex"],
 ): Promise<HandoffRig> {
   const api = createMockApi({ stepDelayMs: 1, harnesses });
   const app = createAppSession({

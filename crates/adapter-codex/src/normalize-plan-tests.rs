@@ -55,3 +55,61 @@ fn a_plan_update_without_a_plan_emits_nothing() {
 
     assert!(events(&mut normalizer, json!({ "threadId": "th", "turnId": "t1" })).is_empty());
 }
+
+fn completed(item: Value) -> Vec<AdapterEvent> {
+    let params = json!({ "threadId": "th", "turnId": "t1", "completedAtMs": 1, "item": item });
+
+    Normalizer::default()
+        .notification("item/completed", &params, Some("th"), false)
+        .events
+}
+
+#[test]
+fn a_completed_plan_item_becomes_the_claude_plan_card_call() {
+    let events = completed(json!({ "type": "plan", "id": "p1", "text": "# Ship it\n- step" }));
+
+    let [
+        AdapterEvent::ToolCall {
+            tool_id,
+            name,
+            input,
+        },
+        AdapterEvent::ToolResult {
+            is_error: false, ..
+        },
+    ] = events.as_slice()
+    else {
+        panic!("unexpected events: {events:?}");
+    };
+    let input: Value = serde_json::from_str(input).unwrap_or_default();
+
+    assert_eq!(name, "ExitPlanMode");
+    assert_eq!(tool_id, "proposed-plan:p1");
+    assert_eq!(input, json!({ "plan": "# Ship it\n- step" }));
+}
+
+#[test]
+fn a_plan_item_without_text_emits_nothing() {
+    assert!(completed(json!({ "type": "plan", "id": "p1", "text": "  " })).is_empty());
+}
+
+#[test]
+fn plan_deltas_and_the_started_item_draw_nothing() {
+    let mut normalizer = Normalizer::default();
+    let delta = json!({ "threadId": "th", "turnId": "t1", "itemId": "p1", "delta": "# Sh" });
+    let started = json!({ "threadId": "th", "turnId": "t1", "startedAtMs": 1,
+                          "item": { "type": "plan", "id": "p1", "text": "" } });
+
+    assert!(
+        normalizer
+            .notification("item/plan/delta", &delta, Some("th"), false)
+            .events
+            .is_empty()
+    );
+    assert!(
+        normalizer
+            .notification("item/started", &started, Some("th"), false)
+            .events
+            .is_empty()
+    );
+}

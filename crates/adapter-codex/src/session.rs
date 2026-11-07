@@ -84,9 +84,9 @@ impl Session {
     }
 
     /* compaction runs as a turn of its own */
-    fn first_line(&self, thread: &str) -> Result<String, String> {
+    fn first_line(&self, thread: &LiveThread) -> Result<String, String> {
         if self.compacts() {
-            return Ok(compact_line(thread));
+            return Ok(compact_line(&thread.id));
         }
 
         let effort = self.effort.effort();

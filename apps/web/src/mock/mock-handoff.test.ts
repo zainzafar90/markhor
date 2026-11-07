@@ -67,10 +67,10 @@ test("refuses a pick made on a view that missed a newer message", async () => {
 });
 
 test("picking the original agent back undoes the switch and restores its controls", async () => {
-  const rig = await startChat(1);
+  const rig = await startChat(1, ["claude", "pi"]);
 
   await planOnClaude(rig);
-  okValue(await pick(rig, { harness: "codex" }));
+  okValue(await pick(rig, { harness: "pi" }));
   assert.equal(summaryOf(rig).plan, "off");
 
   const back = okValue(await pick(rig, { harness: "claude" }));
@@ -84,16 +84,16 @@ test("picking the original agent back undoes the switch and restores its control
   );
 });
 
-test("plan mode on Claude becomes Ask on Codex and the pending switch says so", async () => {
-  const rig = await startChat(1);
+test("plan mode on Claude becomes Ask on Pi and the pending switch says so", async () => {
+  const rig = await startChat(1, ["claude", "pi"]);
 
   await planOnClaude(rig);
 
-  const reply = okValue(await pick(rig, { harness: "codex" }));
+  const reply = okValue(await pick(rig, { harness: "pi" }));
 
   assert.equal(reply.switched.controls.permission_mode, "ask");
   assert.equal(reply.switched.controls.plan, "off");
-  assert.equal(reply.switched.pending?.mode_note, "Ask (no plan mode on Codex)");
+  assert.equal(reply.switched.pending?.mode_note, "Ask (no plan mode on Pi)");
   assert.deepEqual(reply.switched.pending?.from_controls, {
     permission_mode: "auto",
     plan: "on",

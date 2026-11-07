@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use markhor_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
+use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::agent_stdout_lines::AgentLines;
 use markhor_contract::stderr_drain::StderrDrain;
 use markhor_contract::stderr_tail::StderrTail;
@@ -46,7 +47,8 @@ pub fn claim_agent(
         /* a cut never reuses the parked thread */
         let same_thread = request.resume
             && request.cut.is_none()
-            && parked.thread.id == request.native_session_id.0;
+            && parked.thread.id == request.native_session_id.0
+            && (parked.thread.experimental || request.controls.plan == PlanMode::Off);
 
         if let (true, true, Some(leader)) = (same_thread, parked.alive(), parked.leader()) {
             return Ok((Agent::Parked(parked), leader));

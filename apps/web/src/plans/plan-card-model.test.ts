@@ -88,3 +88,13 @@ test("a plan not opening with a heading keeps its body whole", () => {
   assert.equal(planBody("intro\n# Later heading"), "intro\n# Later heading");
   assert.equal(planBody("no heading"), "no heading");
 });
+
+test("a Codex proposed plan draws the same card as a Claude one", () => {
+  const input = JSON.stringify({ plan: "# Ship it\n- one step" });
+
+  assert.deepEqual(planSource({ input_preview: input, input_blob_id: null }), {
+    kind: "preview",
+    markdown: "# Ship it\n- one step",
+  });
+  assert.equal(planTitle("# Ship it\n- one step"), "Ship it");
+});

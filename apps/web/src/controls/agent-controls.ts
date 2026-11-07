@@ -20,7 +20,7 @@ const ALL = PERMISSION_MODES;
 
 export const AGENT_SUPPORT: Record<Harness, AgentSupport> = {
   claude: { modes: ALL, native: "ask", plan: true, efforts: null },
-  codex: { modes: ALL, native: "auto_accept_edits", plan: false, efforts: null },
+  codex: { modes: ALL, native: "auto_accept_edits", plan: true, efforts: null },
   opencode: {
     modes: ["ask", "auto_accept_edits", "full_access"],
     native: "full_access",

@@ -79,7 +79,6 @@ async fn a_control_the_agent_has_no_native_mechanism_for_is_refused() {
         ("pi", json!({ "plan": "on" })),
         ("cursor", json!({ "permission_mode": "ask" })),
         ("cursor", json!({ "permission_mode": "auto_accept_edits" })),
-        ("codex", json!({ "plan": "on" })),
         ("opencode", json!({ "permission_mode": "auto" })),
         ("claude", json!({ "effort": "-high" })),
     ] {
@@ -92,7 +91,7 @@ async fn a_control_the_agent_has_no_native_mechanism_for_is_refused() {
         );
     }
 
-    for harness in ["opencode", "cursor"] {
+    for harness in ["opencode", "cursor", "codex"] {
         let chat = chat_for(&client, harness).await;
 
         assert_eq!(

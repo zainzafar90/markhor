@@ -1,7 +1,8 @@
 use markhor_contract::adapter::{AdapterError, TurnImage, TurnRequest};
 use serde_json::{Value, json};
 
-use crate::turn_policy::apply_controls;
+use crate::session::LiveThread;
+use crate::turn_policy::{apply_controls, collaboration_mode};
 use crate::wire::{TURN_ID, request_line};
 
 pub const COMPACT_METHOD: &str = "thread/compact/start";
@@ -46,13 +47,13 @@ fn turn_input(request: &TurnRequest) -> Result<Vec<Value>, String> {
 
 /* default_effort replaces one the thread kept */
 pub fn turn_line(
-    thread_id: &str,
+    thread: &LiveThread,
     request: &TurnRequest,
     model: Option<&str>,
     default_effort: Option<&str>,
 ) -> Result<String, String> {
     let mut params = json!({
-        "threadId": thread_id,
+        "threadId": thread.id,
         "input": turn_input(request)?,
         "cwd": request.cwd,
         "clientUserMessageId": request.run_id.to_string(),
@@ -69,6 +70,17 @@ pub fn turn_line(
     }
 
     apply_controls(&mut params, &request.controls);
+
+    let mode = collaboration_mode(
+        &request.controls,
+        thread.experimental,
+        &thread.reported_model,
+        default_effort,
+    );
+
+    if let Some(mode) = mode {
+        params["collaborationMode"] = mode;
+    }
 
     Ok(request_line(TURN_ID, "turn/start", params))
 }

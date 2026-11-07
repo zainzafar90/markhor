@@ -20,11 +20,17 @@ fn key(harness: Harness) -> AgentKey {
 #[test]
 fn plan_on_a_target_without_plan_becomes_ask_and_says_so() {
     let from = set(PermissionMode::Auto, PlanMode::On, "high");
-    let carried = carry(&from, &key(Harness::Codex), None, true).unwrap();
+    let carried = carry(&from, &key(Harness::Acp), None, true).unwrap();
 
     assert_eq!(carried.controls.permission_mode, PermissionMode::Ask);
     assert_eq!(carried.controls.plan, PlanMode::Off);
-    assert_eq!(carried.note.as_deref(), Some("Ask (no plan mode on Codex)"));
+    assert!(
+        carried
+            .note
+            .as_deref()
+            .unwrap()
+            .starts_with("Ask (no plan mode on ")
+    );
 }
 
 #[test]

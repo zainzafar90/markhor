@@ -1,4 +1,4 @@
-use markhor_contract::adapter::{Adapter, AdapterError};
+use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::agent_controls::{PermissionMode, PlanMode};
 use serde_json::json;
 
@@ -25,14 +25,36 @@ async fn chosen_mode_and_effort_reach_turn_start() {
 }
 
 #[tokio::test]
-async fn plan_mode_is_refused_before_codex_starts() {
-    let fake = fake("turn", "text-turn.jsonl");
-    let mut request = fake.request(false, None);
+async fn plan_on_starts_experimental_with_plan_mode_and_yields_the_card_call() {
+    let fake = fake("turn", "plan-turn.jsonl");
+    let mut request = fake.request(false, Some("gpt-5"));
 
     request.controls.plan = PlanMode::On;
 
-    let started = fake.adapter(fast_timeouts()).start_turn(request);
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+    let events = collect(&mut handle).await;
+    let sent = fake.sent();
+    let mode = &sent[3]["params"]["collaborationMode"];
 
-    assert!(matches!(started, Err(AdapterError::InvalidRequest(_))));
-    assert!(!fake.log.join("args").exists());
+    assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], true);
+    assert_eq!(mode["mode"], "plan");
+    assert_eq!(mode["settings"]["model"], "gpt-5");
+    assert!(events.iter().any(|event| matches!(
+        event,
+        AdapterEvent::ToolCall { name, input, .. }
+            if name == "ExitPlanMode" && input.contains("# Ship it")
+    )));
+}
+
+#[tokio::test]
+async fn plan_off_keeps_the_experimental_api_and_modes_off_the_wire() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    collect(&mut handle).await;
+
+    let sent = fake.sent();
+
+    assert_eq!(sent[0]["params"]["capabilities"]["experimentalApi"], false);
+    assert!(sent[3]["params"].get("collaborationMode").is_none());
 }

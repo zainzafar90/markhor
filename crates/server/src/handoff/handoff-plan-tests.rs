@@ -78,7 +78,8 @@ fn a_new_agent_starts_a_fresh_session_and_remembers_where_it_came_from() {
     assert_eq!(pending.from.harness, Harness::Claude);
     assert_eq!(pending.kind, SwitchKind::Switched);
     assert!(!pending.resumes);
-    assert_eq!(done.controls.permission_mode, PermissionMode::Ask);
+    assert_eq!(done.controls.permission_mode, PermissionMode::Auto);
+    assert_eq!(done.controls.plan, PlanMode::On);
 }
 
 #[test]

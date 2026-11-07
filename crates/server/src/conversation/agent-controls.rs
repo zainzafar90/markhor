@@ -26,7 +26,7 @@ pub fn agent_controls(harness: Harness) -> AgentControls {
         Harness::Codex => AgentControls {
             modes: &PermissionMode::ALL,
             native_mode: AutoAcceptEdits,
-            plan: false,
+            plan: true,
         },
         Harness::Opencode => AgentControls {
             modes: &[Ask, AutoAcceptEdits, FullAccess],
@@ -147,7 +147,8 @@ mod tests {
     #[test]
     fn agents_without_a_native_mechanism_reject_it() {
         assert!(check_controls(Harness::Opencode, Auto, PlanMode::Off).is_err());
-        assert!(check_controls(Harness::Codex, Ask, PlanMode::On).is_err());
+        assert!(check_controls(Harness::Codex, Ask, PlanMode::On).is_ok());
+        assert!(check_controls(Harness::Acp, Ask, PlanMode::On).is_err());
         assert!(check_controls(Harness::Opencode, Ask, PlanMode::On).is_ok());
         assert!(check_controls(Harness::Claude, Auto, PlanMode::On).is_ok());
         assert!(check_controls(Harness::Cursor, FullAccess, PlanMode::On).is_ok());

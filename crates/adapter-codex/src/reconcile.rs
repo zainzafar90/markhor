@@ -59,7 +59,7 @@ async fn read_history(child: &mut Child, thread: &str) -> Result<RpcOutcome, Str
 
     let mut lines = BufReader::new(stdout).lines();
 
-    send(&mut stdin, &initialize_line()).await?;
+    send(&mut stdin, &initialize_line(false)).await?;
 
     if let Err(error) = response(&mut lines, INITIALIZE_ID).await? {
         return Err(format!("codex initialize failed: {error}"));

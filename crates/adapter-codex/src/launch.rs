@@ -9,7 +9,6 @@ use tokio::process::Child;
 use crate::group::ProcessGroup;
 use crate::spawn_extras::app_server_command;
 use crate::turn_input::check_images;
-use crate::turn_policy::validate_controls;
 
 pub const BINARY_ENV: &str = "MARKHOR_CODEX_BIN";
 
@@ -94,9 +93,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model name is empty");
     }
 
-    check_images(&request.images)?;
-
-    validate_controls(&request.controls)
+    check_images(&request.images)
 }
 
 /* own group, so the whole tree dies */

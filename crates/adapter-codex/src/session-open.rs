@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, TurnRequest};
+use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::ids::NativeSessionId;
 use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
@@ -13,6 +14,8 @@ pub struct LiveThread {
     /* sent on turn/start, like the first turn */
     pub model: Option<String>,
     pub reported_model: String,
+    /* process started with experimentalApi */
+    pub experimental: bool,
 }
 
 impl Session {
@@ -32,6 +35,7 @@ impl Session {
                 id: thread.id,
                 model,
                 reported_model,
+                experimental: thread.experimental,
             }),
             turn_id: None,
             accepted: false,
@@ -70,6 +74,7 @@ impl Session {
             id: thread.to_owned(),
             model: self.model.clone(),
             reported_model,
+            experimental: self.request.controls.plan == PlanMode::On,
         });
 
         if self.keeps_effort(result) {
@@ -85,10 +90,12 @@ impl Session {
 
     pub fn opening(&self) -> Advance {
         let Some(thread) = &self.opened else {
-            return Advance::OpenThread(vec![initialize_line()]);
+            return Advance::OpenThread(vec![initialize_line(
+                self.request.controls.plan == PlanMode::On,
+            )]);
         };
 
-        let line = match self.first_line(&thread.id) {
+        let line = match self.first_line(thread) {
             Ok(line) => line,
             Err(error) => return reject(error),
         };

@@ -37,7 +37,7 @@ impl Rpc {
 
         let mut lines = BufReader::new(stdout).lines();
 
-        send(&mut stdin, &initialize_line()).await?;
+        send(&mut stdin, &initialize_line(false)).await?;
 
         response(&mut lines, INITIALIZE_ID)
             .await?

@@ -1,15 +1,29 @@
-use markhor_contract::adapter::AdapterError;
 use markhor_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use serde_json::{Value, json};
 
-/* plan needs experimentalApi, which we keep off */
-pub fn validate_controls(controls: &TurnControls) -> Result<(), AdapterError> {
-    match controls.plan {
-        PlanMode::On => Err(AdapterError::InvalidRequest(
-            "codex has no plan mode".to_owned(),
-        )),
-        PlanMode::Off => Ok(()),
-    }
+/* only an experimental process may name a mode */
+pub fn collaboration_mode(
+    controls: &TurnControls,
+    experimental: bool,
+    model: &str,
+    default_effort: Option<&str>,
+) -> Option<Value> {
+    let mode = match controls.plan {
+        PlanMode::On => "plan",
+        PlanMode::Off => "default",
+    };
+    let effort = controls.effort.as_deref().or(default_effort);
+
+    experimental.then(|| {
+        json!({
+            "mode": mode,
+            "settings": {
+                "model": model,
+                "reasoning_effort": effort,
+                "developer_instructions": null,
+            },
+        })
+    })
 }
 
 /* turn/start keeps these for later turns too */
@@ -91,21 +105,47 @@ mod tests {
         assert!(applied(PermissionMode::Ask, None).get("effort").is_none());
     }
 
-    #[test]
-    fn plan_mode_is_rejected_not_ignored() {
-        let mut controls = TurnControls {
+    fn controls(plan: PlanMode, effort: Option<&str>) -> TurnControls {
+        TurnControls {
             permission_mode: PermissionMode::Ask,
-            plan: PlanMode::On,
-            effort: None,
-        };
+            plan,
+            effort: effort.map(str::to_owned),
+        }
+    }
 
-        assert!(matches!(
-            validate_controls(&controls),
-            Err(AdapterError::InvalidRequest(_))
-        ));
+    #[test]
+    fn plan_on_names_the_plan_collaboration_mode() {
+        let mode = collaboration_mode(&controls(PlanMode::On, None), true, "gpt-5", Some("low"));
 
-        controls.plan = PlanMode::Off;
+        assert_eq!(
+            mode,
+            Some(json!({
+                "mode": "plan",
+                "settings": {
+                    "model": "gpt-5",
+                    "reasoning_effort": "low",
+                    "developer_instructions": null,
+                },
+            }))
+        );
+    }
 
-        assert!(validate_controls(&controls).is_ok());
+    #[test]
+    fn an_experimental_process_returns_to_default_when_plan_is_off() {
+        let mode = collaboration_mode(&controls(PlanMode::Off, Some("high")), true, "m", None);
+
+        assert_eq!(
+            mode.as_ref().map(|mode| &mode["mode"]),
+            Some(&json!("default"))
+        );
+        assert_eq!(
+            mode.map(|mode| mode["settings"]["reasoning_effort"].clone()),
+            Some(json!("high"))
+        );
+    }
+
+    #[test]
+    fn a_plain_process_never_sends_a_mode() {
+        assert!(collaboration_mode(&controls(PlanMode::Off, None), false, "m", None).is_none());
     }
 }

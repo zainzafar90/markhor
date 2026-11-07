@@ -2,7 +2,7 @@ use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::context_window::Compaction;
 use serde_json::Value;
 
-use super::Normalizer;
+use super::{Normalizer, plan};
 use crate::items::{ToolItem, tool_item};
 use crate::wire::text_at;
 
@@ -61,6 +61,10 @@ impl Normalizer {
 
         if text_at(item, "/type") == "contextCompaction" {
             return self.compacted();
+        }
+
+        if text_at(item, "/type") == "plan" {
+            return plan::proposed_plan_events(item);
         }
 
         let Some(tool) = tool_item(item) else {

@@ -92,10 +92,11 @@ pub fn error_reply_line(id: &Value, code: i64, message: &str) -> String {
     json!({ "id": id, "error": { "code": code, "message": message } }).to_string()
 }
 
-pub fn initialize_line() -> String {
+/* plan mode needs the experimental API */
+pub fn initialize_line(experimental: bool) -> String {
     let params = json!({
         "clientInfo": { "name": "markhor", "version": env!("CARGO_PKG_VERSION") },
-        "capabilities": { "experimentalApi": false },
+        "capabilities": { "experimentalApi": experimental },
     });
 
     request_line(INITIALIZE_ID, "initialize", params)
