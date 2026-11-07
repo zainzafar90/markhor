@@ -40,7 +40,8 @@ pack() {
   cp -R apps/web/dist "$pkg/web"
   cp "$@" "$pkg/"
   printf '%s\n' "$version" > "$pkg/VERSION"
-  tar -czf "$out_dir/markhor-$name.tar.gz" -C "$stage/$name" markhor
+  # no Apple metadata, or Linux tar warns
+  COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -czf "$out_dir/markhor-$name.tar.gz" -C "$stage/$name" markhor
   (cd "$out_dir" && shasum -a 256 "markhor-$name.tar.gz" > "markhor-$name.tar.gz.sha256")
   echo "built markhor-$name.tar.gz"
 }
