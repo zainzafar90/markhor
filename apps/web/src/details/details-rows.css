@@ -52,8 +52,10 @@ button.details-row-main {
   white-space: nowrap;
 }
 
+/* the path gives way before the name */
 .details-row-label {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
+  max-width: 60%;
   min-width: 0;
 }
 
