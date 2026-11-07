@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { AppSession } from "../app/app-session.ts";
 
 /* typed refusals stay data, never thrown */

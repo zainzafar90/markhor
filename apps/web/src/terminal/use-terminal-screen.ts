@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-import type { ConnectionState } from "../api/markhor-api.ts";
+import type { ConnectionState } from "../api/stream-state.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TerminalEnd } from "../contract/workspace/terminal-contract.ts";
 import { deviceStorage } from "../settings/device-storage.ts";

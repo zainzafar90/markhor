@@ -1,4 +1,5 @@
-import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { createMockStreams } from "./mock-api-stream.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockAgentToolsApi } from "./mock-agent-tools.ts";

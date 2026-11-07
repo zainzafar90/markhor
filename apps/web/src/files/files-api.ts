@@ -1,5 +1,5 @@
 import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { readFileImage } from "../contract/workspace/file-image-contract.ts";
 import {
   readFileText,

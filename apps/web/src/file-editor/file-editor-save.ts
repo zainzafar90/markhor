@@ -1,4 +1,5 @@
-import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type {
   FileWriteReply,
   FileWriteRequest,

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { TurnPatchRequest } from "../../api/workspace-api.ts";
 import type { TurnUntil } from "../../contract/git/turn-diff-contract.ts";
 import type { TurnPatchReply } from "../../contract/git/turn-patch-contract.ts";

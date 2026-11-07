@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { uuidV7 } from "../../api/uuid-v7.ts";
-import { failureMessage, type ApiResult } from "../../api/markhor-api.ts";
+import { failureMessage } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { StashList, StashSummary } from "../../contract/conversation/draft-stash-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";

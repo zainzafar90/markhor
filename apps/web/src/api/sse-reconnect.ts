@@ -1,6 +1,6 @@
 import { backoffDelayMs } from "./retry-backoff.ts";
 import { createSseParser, type SseRecord } from "./sse-parser.ts";
-import type { ConnectionState, StopStream } from "./markhor-api.ts";
+import type { ConnectionState, StopStream } from "./stream-state.ts";
 
 /* server heartbeats arrive well inside this */
 const HEARTBEAT_TIMEOUT_MS = 45_000;

@@ -3,7 +3,7 @@ import type { CreateConversation } from "../contract/conversation/conversation-c
 import type { ConversationCreatedReply } from "../contract/conversation/conversation-created-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { BaseFetch } from "../contract/git/worktree-base-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { namedBranchProblem } from "./workspace/mock-worktree-named-create.ts";

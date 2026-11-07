@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ProjectAgentToolsReply } from "../contract/agent/agent-tools-contract.ts";
 import type { AgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import type { MockJournal } from "./mock-journal.ts";

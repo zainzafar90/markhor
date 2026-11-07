@@ -4,7 +4,8 @@ import { readToolOutputFrame } from "../contract/run/tool-output-contract.ts";
 import { readResyncRequired } from "../contract/conversation/resync-contract.ts";
 import { openSseLoop, type SseOutcome } from "./sse-reconnect.ts";
 import type { SseRecord } from "./sse-parser.ts";
-import type { StopStream, StreamHandlers } from "./markhor-api.ts";
+import type { StreamHandlers } from "./markhor-api.ts";
+import type { StopStream } from "./stream-state.ts";
 
 type EventStreamOptions = {
   baseUrl: string;

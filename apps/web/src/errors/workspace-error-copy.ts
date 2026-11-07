@@ -1,5 +1,5 @@
 import { describeError, upperFirst } from "../api/failure-text.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 
 export type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;

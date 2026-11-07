@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { readBlockPage, type BlockPage } from "../../contract/run/block-contract.ts";
 import { readEvent } from "../../contract/run/event-contract.ts";
 import { createTranscriptStore } from "./transcript-store.ts";

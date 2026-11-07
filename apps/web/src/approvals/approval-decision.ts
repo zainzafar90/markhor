@@ -5,7 +5,8 @@ import type {
 } from "../contract/run/approval-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult, MarkhorApi } from "../api/markhor-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 
 export type DecisionOutcome =
   | { kind: "decided"; status: ResolvedApprovalStatus }

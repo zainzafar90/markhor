@@ -1,6 +1,6 @@
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/conversation/reply-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { OutboxClock } from "./send-outbox.ts";
 
 export { memoryStorage } from "./send-record.ts";

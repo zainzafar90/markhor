@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { QueryClient } from "@tanstack/react-query";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { createAppSession } from "../app/app-session.ts";
 import type { AccountList } from "../contract/agent/account-contract.ts";
 import { createMockApi } from "../mock/mock-api.ts";

@@ -4,7 +4,7 @@ import type {
   ProjectList,
   ProjectReply,
 } from "../../contract/workspace/project-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { baseName, displayNameProblem, folderNameProblem } from "../../projects/project-rules.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

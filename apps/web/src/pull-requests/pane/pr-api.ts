@@ -1,5 +1,5 @@
 import { json, projectPath, queryString, type HttpCall } from "../../api/http-call.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { readChecks, type PrChecks } from "../../contract/git/pull-request-checks-contract.ts";
 import {
   readPrDetail,

@@ -1,5 +1,5 @@
 import { createHttpCall, json } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
 import { readExact, readUuid } from "../contract/contract-reader.ts";
 import { readOkReply, type OkReply } from "../contract/conversation/reply-contract.ts";

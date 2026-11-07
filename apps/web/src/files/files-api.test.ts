@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import type { Decode, HttpCall } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { createHttpFilesApi } from "./files-api.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);

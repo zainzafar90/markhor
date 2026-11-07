@@ -5,7 +5,7 @@ import type {
   UpdateProject,
 } from "../../contract/workspace/project-contract.ts";
 import type { OkReply } from "../../contract/conversation/reply-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import {
   cloneFolderName,
   cloneUrlProblem,

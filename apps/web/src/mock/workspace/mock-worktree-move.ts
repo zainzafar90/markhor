@@ -1,5 +1,5 @@
 import { uuidV7 } from "../../api/uuid-v7.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { MovedFolderReply, WorktreeSetup } from "../../contract/git/worktree-edit-contract.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

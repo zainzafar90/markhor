@@ -1,6 +1,6 @@
 import type { HttpCall } from "../api/http-call.ts";
 import { json } from "../api/http-call.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import {
   readChatGroupList,
   readChatGroupReply,

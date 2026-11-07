@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 
 export type PushOutcome =
   | { kind: "on"; subscriptionId: string }

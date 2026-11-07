@@ -1,4 +1,4 @@
-import type { ApiResult } from "./markhor-api.ts";
+import type { ApiResult } from "./api-result.ts";
 
 const NOT_LOADED: ApiResult<never> = {
   kind: "unknown",

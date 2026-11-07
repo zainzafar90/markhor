@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { ChatSettingsReply } from "../contract/conversation/chat-settings-contract.ts";
 import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 

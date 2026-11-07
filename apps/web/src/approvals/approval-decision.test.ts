@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ApprovalDecision, ApprovalReply } from "../contract/run/approval-contract.ts";
 import type { ErrorCode } from "../contract/conversation/reply-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { approvalCardView } from "./approval-card-state.ts";
 import { sendApprovalDecision } from "./approval-decision.ts";
 

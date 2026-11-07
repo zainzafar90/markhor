@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 
 /* 4 MiB of 30 KiB thumbnails: about 130 */
 const THUMBNAIL_BUDGET_BYTES = 4 * 1024 * 1024;

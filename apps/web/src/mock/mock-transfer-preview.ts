@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { PreviewTransferRequest } from "../contract/transfer/transfer-contract.ts";
 import type { TransferPreview } from "../contract/transfer/transfer-preview-contract.ts";
 import { sameMachine } from "../contract/transfer/transfer-machine-contract.ts";

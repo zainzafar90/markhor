@@ -7,7 +7,7 @@ import type {
   WorktreeState,
   WorktreeStatus,
 } from "../../contract/git/worktree-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { uuidV7 } from "../../api/uuid-v7.ts";
 import { nowIso, type MockJournal } from "../mock-journal.ts";
 import { ok, rejection } from "../mock-reply.ts";

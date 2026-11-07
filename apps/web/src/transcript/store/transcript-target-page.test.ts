@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Block, BlockPage } from "../../contract/run/block-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { createTranscriptStore } from "./transcript-store.ts";
 
 function reply(ordinal: number): Block {

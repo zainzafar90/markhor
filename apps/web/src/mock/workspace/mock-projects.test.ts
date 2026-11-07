@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { uuidV7 } from "../../api/uuid-v7.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { createMockApi } from "../mock-api.ts";
 import { addMockDir } from "./mock-workspace-state.ts";
 

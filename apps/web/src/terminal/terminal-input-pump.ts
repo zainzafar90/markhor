@@ -1,5 +1,5 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { TerminalInput, TerminalInputReply } from "../contract/workspace/terminal-contract.ts";
 import { encodeBytes } from "./terminal-base64.ts";
 import {

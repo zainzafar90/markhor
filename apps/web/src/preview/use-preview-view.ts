@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { failureMessage, type ApiResult } from "../api/markhor-api.ts";
+import { failureMessage } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { AppSession } from "../app/app-session.ts";
 import type { PreviewSlot } from "../contract/workspace/preview-contract.ts";

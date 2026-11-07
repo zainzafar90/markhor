@@ -1,4 +1,4 @@
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { DiffFile } from "../../contract/git/git-contract.ts";
 import type { HeadMove, TurnUntil } from "../../contract/git/turn-diff-contract.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";

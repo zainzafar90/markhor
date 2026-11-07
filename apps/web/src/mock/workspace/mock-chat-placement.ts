@@ -1,6 +1,6 @@
 import type { CreateConversation } from "../../contract/conversation/conversation-contract.ts";
 import type { Harness } from "../../contract/agent/harness-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import type { MockConversation, MockJournal } from "../mock-journal.ts";
 import { rejection } from "../mock-reply.ts";
 import { addMockWorktree } from "./mock-worktrees.ts";

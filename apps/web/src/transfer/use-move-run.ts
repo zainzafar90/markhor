@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type {
   PreviewTransferRequest,

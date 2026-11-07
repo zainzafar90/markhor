@@ -1,5 +1,6 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import { describeFailure, type ApiResult } from "../api/markhor-api.ts";
+import { describeFailure } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import {
   MAX_CHUNK_BYTES,
   type AttachmentStatus,

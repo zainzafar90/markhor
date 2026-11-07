@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 
 export function okValue<T>(result: ApiResult<T>): T {
   assert.ok(result.kind === "ok", JSON.stringify(result));

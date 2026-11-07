@@ -1,7 +1,8 @@
 import type { MarkhorEvent } from "../contract/run/event-contract.ts";
 import type { EnvironmentInfo } from "../contract/workspace/environment-info-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import type { ConnectionState, StopStream, MarkhorApi } from "../api/markhor-api.ts";
+import type { MarkhorApi } from "../api/markhor-api.ts";
+import type { ConnectionState, StopStream } from "../api/stream-state.ts";
 import {
   createTranscriptStore,
   type TranscriptStore,

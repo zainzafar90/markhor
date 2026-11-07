@@ -9,7 +9,7 @@ import {
   type BlockPage,
 } from "../../contract/run/block-contract.ts";
 import { readEvent, type MarkhorEvent } from "../../contract/run/event-contract.ts";
-import type { ApiResult } from "../../api/markhor-api.ts";
+import type { ApiResult } from "../../api/api-result.ts";
 import { createTranscriptStore, type TranscriptStore } from "../store/transcript-store.ts";
 import { fixture, FIXTURES, withoutOrdinal } from "./transcript-fold-fixture.ts";
 

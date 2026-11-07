@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import type { RewindRequest } from "../contract/transfer/rewind-contract.ts";

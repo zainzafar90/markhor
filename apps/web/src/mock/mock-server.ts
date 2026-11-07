@@ -8,7 +8,8 @@ import type { MarkChange } from "../contract/conversation/conversation-marks-con
 import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { QuestionAnswerBody } from "../contract/run/question-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/conversation/reply-contract.ts";
-import { PAGE_LIMIT, type ApiResult } from "../api/markhor-api.ts";
+import { PAGE_LIMIT } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { decideMockApproval } from "./mock-approval.ts";
 import { answerMockQuestion } from "./mock-question.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";

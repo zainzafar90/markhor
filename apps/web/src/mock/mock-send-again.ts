@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { SubmitCommand } from "../contract/run/command-contract.ts";
 import type {
   AcceptedReply,

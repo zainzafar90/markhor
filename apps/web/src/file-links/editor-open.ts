@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { FileText } from "../contract/workspace/folder-files-contract.ts";
 import type { CopyResult } from "../markdown/blocks/markdown-copy.ts";
 import type { SettingStorage } from "../settings/device-storage.ts";

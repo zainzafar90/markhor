@@ -1,7 +1,7 @@
 import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
 import { readErrorReply } from "../contract/conversation/reply-contract.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
-import type { ApiResult } from "./markhor-api.ts";
+import type { ApiResult } from "./api-result.ts";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 

@@ -1,4 +1,4 @@
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { TransferView } from "../contract/transfer/transfer-contract.ts";
 import { lostReplyLead, workspaceErrorCopy, type Failure } from "../errors/workspace-error-copy.ts";
 

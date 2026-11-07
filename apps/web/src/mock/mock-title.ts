@@ -3,7 +3,7 @@ import type {
   ConversationRenamedReply,
   RenameConversation,
 } from "../contract/conversation/conversation-rename-contract.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import { titleProblem } from "../conversations/conversation-title.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";

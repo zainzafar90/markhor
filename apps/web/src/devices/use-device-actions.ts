@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
-import type { ApiResult } from "../api/markhor-api.ts";
+import type { ApiResult } from "../api/api-result.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { DeviceInfo, DeviceList } from "../contract/workspace/device-contract.ts";
 import { devicesKey } from "../environments/env-query-keys.ts";
