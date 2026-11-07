@@ -32,6 +32,7 @@ use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::terminal::registry::Terminals;
 use crate::transfer::running::Running;
+use crate::update::service::Updates;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
 use crate::worktree::ctx::WorktreeCtx;
@@ -75,6 +76,7 @@ pub struct App {
     pub mcp: McpSessions,
     pub transfers: Running,
     pub worktrees: WorktreeCtx,
+    pub updates: Arc<Updates>,
 }
 
 impl App {

@@ -124,6 +124,8 @@ pub mod transfer_step_limits;
 pub mod transfer_target_routes;
 #[path = "git/turn-diff-routes.rs"]
 pub mod turn_diff_routes;
+#[path = "gateway/update-routes.rs"]
+pub mod update_routes;
 #[path = "agent/usage-routes.rs"]
 pub mod usage_routes;
 #[path = "conversation/warm-routes.rs"]

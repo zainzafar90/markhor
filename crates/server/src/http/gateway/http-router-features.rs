@@ -23,6 +23,7 @@ use crate::http::share_routes::share_router;
 use crate::http::terminal_routes::terminal_router;
 use crate::http::transfer_routes::transfer_router;
 use crate::http::turn_diff_routes::turn_diff_router;
+use crate::http::update_routes::update_router;
 use crate::http::worktree_router::worktree_router;
 use crate::server_app::App;
 
@@ -49,5 +50,6 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(share_router())
         .merge(handoff_router())
         .merge(account_router())
+        .merge(update_router())
         .merge(transfer_router(app))
 }

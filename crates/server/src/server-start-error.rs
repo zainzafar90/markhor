@@ -12,6 +12,8 @@ pub enum StartError {
     Token(String),
     #[error("push: {0}")]
     Push(String),
+    #[error("update: {0}")]
+    Update(String),
     #[error("store: {0}")]
     Store(#[from] OpError),
     #[error("bind {addr}: {error}")]

@@ -144,6 +144,9 @@ mod timeline {
     pub mod turns;
 }
 
+#[path = "update/update-module.rs"]
+mod update;
+
 #[path = "usage/usage-module.rs"]
 mod usage;
 

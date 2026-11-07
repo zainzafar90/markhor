@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use tokio::sync::{Notify, watch};
 
-use crate::access::device_seen::SeenBook;
-use crate::access::token::load_or_create_token;
+use crate::access::{device_seen::SeenBook, token::load_or_create_token};
 use crate::access::{rate_limit::RateLimiter, rate_limit_keyed::KeyedLimiter};
 use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
@@ -93,7 +92,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     );
 
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
-    let mcp = McpSessions::default();
 
     let app = Arc::new(App {
         store: store.clone(),
@@ -133,7 +131,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         accounts: accounts.clone(),
         previews: previews.clone(),
         local_only,
-        mcp: mcp.clone(),
+        mcp: McpSessions::default(),
         transfers: Default::default(),
         worktrees: WorktreeCtx {
             store: store.clone(),
@@ -143,6 +141,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             sizes: Default::default(),
             statuses: Default::default(),
         },
+        updates: crate::update::service::Updates::open(&config.data_dir)
+            .map_err(StartError::Update)?,
         commands: CommandCatalog::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),

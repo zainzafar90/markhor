@@ -22,6 +22,9 @@ command -v cargo-zigbuild >/dev/null || fail "Linux builds need cargo-zigbuild: 
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "commit or stash your changes first"
 
 version="$(git describe --tags --always)"
+# the server compares this tag to the latest release
+[[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+-g[0-9a-f]+)?$ ]] || fail "release tag $version is not vX.Y.Z[-N-gHASH]; tag a commit vX.Y.Z first"
+export MARKHOR_RELEASE_TAG="$version"
 target_dir="${CARGO_TARGET_DIR:-$PWD/target}"
 mkdir -p "$target_dir"
 target_dir="$(cd "$target_dir" && pwd)"

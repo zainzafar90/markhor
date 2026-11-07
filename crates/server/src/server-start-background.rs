@@ -21,6 +21,7 @@ pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> Join
     tokio::spawn(watch_events(app.push.clone(), shutdown.clone()));
     tokio::spawn(keep_resolving(app.clone()));
     tokio::spawn(run_seen_flush(app.clone()));
+    tokio::spawn(app.updates.clone().run_daily(shutdown.clone()));
     tokio::spawn(sweep_attachments(app.uploads.clone(), shutdown));
 
     tokio::spawn(run_schedule_loop(app.clone()))
