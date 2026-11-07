@@ -1,3 +1,4 @@
+use std::fmt::Display;
 use std::time::Duration;
 
 use markhor_contract::block::ConversationList;
@@ -9,6 +10,7 @@ use tokio::time::{Instant, timeout_at};
 use crate::tracker::counts::counts;
 use crate::tracker::run::{Publish, TrackerUpdate};
 use crate::tracker::sse::{Signal, SseLines, signal};
+use crate::tracker::update::poll_updates;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /* server heartbeat is 15 s */
@@ -75,6 +77,20 @@ pub async fn follow(client: &Client, origin: &str, token: &str, publish: &Publis
         return lost;
     }
 
+    tokio::select! {
+        lost = stream(client, origin, token, publish, seq, generation) => lost,
+        () = poll_updates(client, origin, token, publish) => Lost::After,
+    }
+}
+
+async fn stream(
+    client: &Client,
+    origin: &str,
+    token: &str,
+    publish: &Publish,
+    seq: impl Display,
+    generation: impl Display,
+) -> Lost {
     let response = client
         .get(format!(
             "{origin}/v1/events?after={seq}&generation={generation}"

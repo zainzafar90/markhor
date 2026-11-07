@@ -66,6 +66,7 @@ impl Shell {
                 link: Link::Searching,
                 server: None,
                 counts: None,
+                update: None,
             },
             pending_chat: None,
             windows_opened: 0,

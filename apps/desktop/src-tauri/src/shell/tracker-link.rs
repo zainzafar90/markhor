@@ -42,6 +42,11 @@ fn apply(app: &AppHandle, update: TrackerUpdate) -> Vec<Waiting> {
         TrackerUpdate::TokenNeeded => {
             inner.tray.link = Link::TokenNeeded;
             inner.tray.counts = None;
+            inner.tray.update = None;
+            Vec::new()
+        }
+        TrackerUpdate::Update(latest) => {
+            inner.tray.update = latest;
             Vec::new()
         }
     }

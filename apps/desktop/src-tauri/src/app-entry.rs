@@ -122,6 +122,8 @@ mod tracker {
     pub mod run;
     #[path = "sse-lines.rs"]
     pub mod sse;
+    #[path = "update-check.rs"]
+    pub mod update;
 }
 
 #[cfg(desktop)]

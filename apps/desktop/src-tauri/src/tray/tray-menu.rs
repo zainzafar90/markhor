@@ -10,9 +10,13 @@ use crate::window::main::PROBE_ENV;
 use crate::window::probe::epoch_ms;
 
 pub const OPEN: &str = "tray-open";
+pub const UPDATE: &str = "tray-update";
 pub const STATUS: &str = "tray-status";
 pub const NEW_WINDOW: &str = "tray-new-window";
 pub const QUIT: &str = "tray-quit";
+
+/* after the first separator, before Open Markhor */
+const UPDATE_INDEX: usize = 4;
 
 const PLAIN: &[u8] = include_bytes!("../../icons/tray-plain.png");
 const NEEDS_YOU: &[u8] = include_bytes!("../../icons/tray-needs-you.png");
@@ -23,6 +27,8 @@ pub struct TrayHandles {
     status: MenuItem<Wry>,
     runs: MenuItem<Wry>,
     server: MenuItem<Wry>,
+    menu: Menu<Wry>,
+    update: MenuItem<Wry>,
     shown: TrayView,
 }
 
@@ -41,6 +47,13 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, STATUS, &initial.status, false, None::<&str>)?;
     let runs = MenuItem::with_id(app, "tray-runs", &initial.runs, false, None::<&str>)?;
     let server = MenuItem::with_id(app, "tray-server", &initial.server, false, None::<&str>)?;
+    let update = MenuItem::with_id(
+        app,
+        UPDATE,
+        initial.update.as_deref().unwrap_or_default(),
+        true,
+        None::<&str>,
+    )?;
     let menu = Menu::with_items(
         app,
         &[
@@ -54,6 +67,11 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             &MenuItem::with_id(app, QUIT, "Quit Markhor", true, None::<&str>)?,
         ],
     )?;
+
+    if initial.update.is_some() {
+        menu.insert(&update, UPDATE_INDEX)?;
+    }
+
     let tray = TrayIconBuilder::with_id("markhor")
         .icon(icon(initial.icon)?)
         .icon_as_template(true)
@@ -66,6 +84,8 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         status,
         runs,
         server,
+        menu,
+        update,
         shown: initial,
     }));
     Ok(())
@@ -112,11 +132,25 @@ fn refresh_now(app: &AppHandle) {
         handles.status.set_text(&next.status)?;
         handles.status.set_enabled(next.title.is_some())?;
         handles.runs.set_text(&next.runs)?;
-        handles.server.set_text(&next.server)
+        handles.server.set_text(&next.server)?;
+        sync_update(&handles, &next)
     })();
 
     match result {
         Ok(()) => handles.shown = next,
         Err(error) => log::warn!("cannot update the menu bar item: {error}"),
+    }
+}
+
+/* menu items cannot hide: insert or remove */
+fn sync_update(handles: &TrayHandles, next: &TrayView) -> tauri::Result<()> {
+    match (&handles.shown.update, &next.update) {
+        (None, Some(text)) => {
+            handles.update.set_text(text)?;
+            handles.menu.insert(&handles.update, UPDATE_INDEX)
+        }
+        (Some(_), None) => handles.menu.remove(&handles.update),
+        (Some(before), Some(text)) if before != text => handles.update.set_text(text),
+        _ => Ok(()),
     }
 }

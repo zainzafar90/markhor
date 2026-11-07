@@ -15,6 +15,8 @@ pub struct TrayState {
     pub server: Option<String>,
     /* None: not known yet, never zero */
     pub counts: Option<Counts>,
+    /* latest available release tag */
+    pub update: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,6 +33,21 @@ pub struct TrayView {
     pub status: String,
     pub runs: String,
     pub server: String,
+    pub update: Option<String>,
+}
+
+/* "v0.1.0-742-g9c1d2e3f" -> "v0.1.0-742" */
+fn short_tag(tag: &str) -> &str {
+    match tag.rsplit_once("-g") {
+        Some((base, hash))
+            if !base.is_empty()
+                && !hash.is_empty()
+                && hash.chars().all(|c| c.is_ascii_hexdigit()) =>
+        {
+            base
+        }
+        _ => tag,
+    }
 }
 
 fn plural(count: usize, one: &str, many: &str) -> String {
@@ -74,6 +91,12 @@ pub fn view(state: &TrayState) -> TrayView {
         status,
         runs,
         server: format!("Server: {}", state.server.as_deref().unwrap_or("none")),
+        update: match (&state.link, &state.update) {
+            (Link::Live, Some(tag)) => {
+                Some(format!("Update available: Markhor {}", short_tag(tag)))
+            }
+            _ => None,
+        },
     }
 }
 
@@ -97,6 +120,7 @@ mod tests {
                 running,
                 waiting: vec![item; waiting],
             }),
+            update: None,
         }
     }
 
@@ -131,5 +155,27 @@ mod tests {
             (IconKind::Plain, "Connected")
         );
         assert_eq!(view.runs, "No active runs");
+    }
+
+    #[test]
+    fn update_item_shows_short_tag_only_while_live() {
+        let mut state = live(0, 0);
+        state.update = Some("v0.1.0-742-g9c1d2e3f".to_owned());
+
+        assert_eq!(
+            view(&state).update.as_deref(),
+            Some("Update available: Markhor v0.1.0-742")
+        );
+
+        state.link = Link::Offline;
+
+        assert_eq!(view(&state).update, None);
+    }
+
+    #[test]
+    fn short_tag_keeps_tags_without_a_hash() {
+        assert_eq!(short_tag("v1.2.3"), "v1.2.3");
+        assert_eq!(short_tag("v1-go-live"), "v1-go-live");
+        assert_eq!(short_tag("v0.1.0-5-gabc123"), "v0.1.0-5");
     }
 }

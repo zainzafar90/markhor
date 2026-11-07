@@ -21,6 +21,8 @@ pub enum TrackerUpdate {
     Live(Counts),
     Offline,
     TokenNeeded,
+    /* latest available release tag */
+    Update(Option<String>),
 }
 
 pub type Publish = Arc<dyn Fn(TrackerUpdate) + Send + Sync>;

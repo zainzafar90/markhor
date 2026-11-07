@@ -3,7 +3,7 @@ use tauri::menu::MenuEvent;
 use tauri::{AppHandle, Manager};
 
 use crate::shell::state::Shell;
-use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
+use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS, UPDATE};
 use crate::window::actions::{Zoom, new_window, open_chat, page_command, zoom};
 use crate::window::main::focus_or_open;
 use crate::window::menu::{
@@ -39,7 +39,7 @@ fn first_waiting(app: &AppHandle) -> Option<ConversationId> {
 
 pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
     match event.id().as_ref() {
-        OPEN => {
+        OPEN | UPDATE => {
             if let Err(error) = focus_or_open(app) {
                 log::warn!("{error}");
             }
