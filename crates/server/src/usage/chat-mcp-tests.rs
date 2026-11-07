@@ -6,7 +6,8 @@ use rusqlite::params;
 use rusqlite::Connection;
 
 use super::{
-    MCP_STATES_SQL, Reported, chat_mcp_reports, newest_per_server, reported_by, snapshot_reports,
+    MCP_STATES_SQL, Reported, chat_mcp_reports, display_servers, newest_per_server, reported_by,
+    snapshot_reports,
 };
 use crate::store::open::open_writer;
 
@@ -111,6 +112,38 @@ fn a_snapshot_only_sees_servers_its_own_harness_reported() {
             server("github", McpConnection::Connected),
             server("old", McpConnection::Connected),
         ]
+    );
+}
+
+#[test]
+fn one_harness_removing_a_name_keeps_the_others_server() {
+    let newest_first = vec![
+        reported("github", McpConnection::Removed, Some("opencode")),
+        reported("github", McpConnection::Failed, Some("claude")),
+        reported("github", McpConnection::Connected, Some("opencode")),
+    ];
+
+    assert_eq!(
+        reported_by(newest_first.clone(), Some("claude")),
+        vec![server("github", McpConnection::Failed)]
+    );
+    assert!(reported_by(newest_first.clone(), Some("opencode")).is_empty());
+    assert_eq!(
+        display_servers(newest_first),
+        vec![server("github", McpConnection::Failed)]
+    );
+}
+
+#[test]
+fn a_shared_name_shows_one_row_with_the_newest_state() {
+    let newest_first = vec![
+        reported("github", McpConnection::NeedsAuth, Some("codex")),
+        reported("github", McpConnection::Connected, Some("claude")),
+    ];
+
+    assert_eq!(
+        display_servers(newest_first),
+        vec![server("github", McpConnection::NeedsAuth)]
     );
 }
 

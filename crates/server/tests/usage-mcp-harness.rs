@@ -68,6 +68,32 @@ async fn a_claude_snapshot_leaves_servers_codex_reported_in_the_same_chat() {
     server.stop();
 }
 
+#[tokio::test]
+async fn codex_dropping_github_keeps_the_github_claude_reported() {
+    let dir = tempfile::tempdir().unwrap();
+    let (server, agents) = start(dir.path());
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let github = || vec![state("github", McpConnection::Connected)];
+
+    agents
+        .claude
+        .push_script(Script::new().session().mcp_snapshot(github()).completed());
+    say(&client, chat, "one").await;
+    pick(&client, chat, "codex").await;
+    agents
+        .codex
+        .push_script(Script::new().session().mcp_snapshot(github()).completed());
+    say(&client, chat, "two").await;
+    agents
+        .codex
+        .push_script(Script::new().session().mcp_snapshot(Vec::new()).completed());
+    say(&client, chat, "three").await;
+
+    assert_eq!(servers(&client, chat).await, github());
+    server.stop();
+}
+
 async fn needs_sign_in_chat(
     client: &Client,
     agents: &support::handoff::Agents,

@@ -24,6 +24,8 @@ mod form_edges;
 mod interrupt;
 #[path = "lost-session.rs"]
 mod lost_session;
+#[path = "mcp-slow.rs"]
+mod mcp_slow;
 #[path = "model-cli.rs"]
 mod model_cli;
 #[path = "model-default-reset.rs"]

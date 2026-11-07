@@ -11,8 +11,8 @@ use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
-use crate::interrupt::Stopped;
-use crate::mcp_status::is_mcp_change;
+use crate::interrupt::{Stopped, became_true};
+use crate::mcp_status::{McpRefresh, is_mcp_change};
 use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
@@ -55,6 +55,7 @@ pub struct Driver {
     /* answers OpenCode may not have received */
     pub(crate) unsettled: HashMap<String, Unsettled>,
     pub(crate) question_cancels: JoinSet<(String, bool)>,
+    pub(crate) mcp: McpRefresh,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub(crate) steering: Steering,
@@ -98,6 +99,7 @@ impl Driver {
             forms: HashMap::new(),
             unsettled: HashMap::new(),
             question_cancels: JoinSet::new(),
+            mcp: McpRefresh::default(),
             timeouts,
             prompt: Some(prompt),
             steering,
@@ -123,9 +125,7 @@ impl Driver {
                 next = stream.next() => {
                     let step = match next {
                         Ok(Some(event)) if is_mcp_change(&event) => {
-                            if !self.refresh_mcp().await {
-                                return Outcome::ConsumerGone;
-                            }
+                            self.trigger_mcp();
 
                             continue;
                         }
@@ -167,6 +167,11 @@ impl Driver {
                 Some(done) = self.question_cancels.join_next(), if !self.question_cancels.is_empty() => {
                     self.on_question_cancel(done).await;
                 }
+                Some(done) = self.mcp.tasks.join_next(), if !self.mcp.tasks.is_empty() => {
+                    if !self.on_mcp_done(done).await {
+                        return Outcome::ConsumerGone;
+                    }
+                }
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
@@ -187,9 +192,4 @@ impl Driver {
             }
         }
     }
-}
-
-/* false when the sender is gone */
-pub async fn became_true(flag: &mut watch::Receiver<bool>) -> bool {
-    flag.wait_for(|value| *value).await.is_ok()
 }

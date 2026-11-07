@@ -2,6 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
+# mcp_delay (seconds before /api/mcp replies), mcp_data.
 # busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py. Event stream: fake_stream.py.
@@ -119,6 +120,11 @@ class Handler(JsonHandler):
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
             return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
+        if parts == ["api", "mcp"]:
+            if "mcp_data" not in conf:
+                return self.reply(404, {})
+            time.sleep(conf.get("mcp_delay", 0))
+            return self.reply(200, {"data": conf["mcp_data"]})
         if parts == ["api", "event"]:
             return self.stream(subscribers, lock)
         if parts == ["api", "session"] and method == "POST":

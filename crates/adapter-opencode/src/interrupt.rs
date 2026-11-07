@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use markhor_contract::adapter::ApprovalAnswer;
+use tokio::sync::watch;
 use tokio::task::JoinSet;
 use tokio::time::{Instant, timeout};
 
@@ -169,4 +170,9 @@ async fn stop_children(api: &SessionApi, children: Vec<String>) -> bool {
     }
 
     stopped
+}
+
+/* false when the sender is gone */
+pub async fn became_true(flag: &mut watch::Receiver<bool>) -> bool {
+    flag.wait_for(|value| *value).await.is_ok()
 }

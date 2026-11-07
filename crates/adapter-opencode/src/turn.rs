@@ -9,9 +9,9 @@ use tokio::sync::{mpsc, watch};
 use crate::adapter::Timeouts;
 use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
-use crate::drive::{Driver, Outcome, became_true};
+use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, native_end};
-use crate::mcp_status::send_mcp;
+use crate::interrupt::became_true;
 use crate::model_list::PROBE_LIMIT;
 use crate::prompt_api::first_input;
 use crate::server::Starting;
@@ -91,10 +91,6 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    if !send_mcp(&api.endpoint, &api.directory, &events).await {
-        return;
-    }
-
     let (prompt, steering) = first_input(&api, &request, files, steers);
     let mut driver = Driver::new(
         api,
@@ -107,6 +103,7 @@ pub async fn run_turn(setup: TurnSetup) {
     );
 
     driver.expect(&request);
+    driver.trigger_mcp();
 
     let outcome = driver.drive(stream).await;
 
@@ -151,10 +148,6 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     if let Some(usage) = driver.normalizer.total_usage()
         && !send(&driver.events, AdapterEvent::Usage(usage)).await
     {
-        return;
-    }
-
-    if !driver.refresh_mcp().await {
         return;
     }
 

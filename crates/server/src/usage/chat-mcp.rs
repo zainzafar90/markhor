@@ -37,21 +37,27 @@ pub fn newest_per_server(reports: Vec<McpServerState>) -> Vec<McpServerState> {
 
 /* snapshots remove only their own harness */
 pub fn reported_by(reports: Vec<Reported>, harness: Option<&str>) -> Vec<McpServerState> {
-    let newest = newest_reports(reports);
-
-    newest
+    live_reports(reports)
         .into_iter()
         .filter(|report| report.harness.is_none() || report.harness.as_deref() == harness)
         .map(|report| report.server)
         .collect()
 }
 
-fn newest_reports(reports: Vec<Reported>) -> Vec<Reported> {
+/* folds per harness, then one newest row per name */
+pub fn display_servers(reports: Vec<Reported>) -> Vec<McpServerState> {
+    let live = live_reports(reports);
+
+    newest_per_server(live.into_iter().map(|report| report.server).collect())
+}
+
+/* newest first in and out; one report per (harness, name), removed pairs dropped */
+fn live_reports(reports: Vec<Reported>) -> Vec<Reported> {
     let mut seen = HashSet::new();
 
     reports
         .into_iter()
-        .filter(|report| seen.insert(report.server.name.clone()))
+        .filter(|report| seen.insert((report.harness.clone(), report.server.name.clone())))
         .filter(|report| report.server.state != McpConnection::Removed)
         .collect()
 }
@@ -101,9 +107,7 @@ pub fn chat_mcp_servers(
 ) -> Result<Vec<McpServerState>, OpError> {
     let reports = chat_mcp_reports(conn, conversation_id)?;
 
-    Ok(newest_per_server(
-        reports.into_iter().map(|report| report.server).collect(),
-    ))
+    Ok(display_servers(reports))
 }
 
 #[cfg(test)]
