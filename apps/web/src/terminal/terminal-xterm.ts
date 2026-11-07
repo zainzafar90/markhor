@@ -71,7 +71,7 @@ function registerLinks(term: Terminal, options: ScreenOptions): void {
 export function createScreen(host: HTMLElement, options: ScreenOptions): TerminalScreen {
   const term = new Terminal({
     fontSize: options.fontSize,
-    fontFamily: getComputedStyle(document.body).getPropertyValue("--font-mono"),
+    fontFamily: getComputedStyle(document.body).getPropertyValue("--font-terminal"),
     theme: readXtermTheme(host),
     scrollback: SCROLLBACK,
     macOptionIsMeta: true,

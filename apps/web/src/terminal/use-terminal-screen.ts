@@ -93,7 +93,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
     }
 
     const font = { size: loadFont(deviceStorage()) };
-    const family = getComputedStyle(document.body).getPropertyValue("--font-mono");
+    const family = getComputedStyle(document.body).getPropertyValue("--font-terminal");
 
     void Promise.all([
       import("./terminal-xterm.ts"),
