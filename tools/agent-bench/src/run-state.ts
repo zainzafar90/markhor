@@ -72,7 +72,7 @@ export function failInfra(state: RunState, error: string, now: Date): RunState {
   return { ...failed, infraError: error };
 }
 
-export type ResumeAction =
+type ResumeAction =
   | { kind: "skip" }
   | { kind: "continue" }
   | { kind: "rerun"; attempt: number }

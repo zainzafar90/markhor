@@ -8,7 +8,7 @@ const CHUNK_BYTES = 4 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 30_000;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-export type UploadFile = {
+type UploadFile = {
   name: string;
   mime: string;
   kind: "image" | "file";

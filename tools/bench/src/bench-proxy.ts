@@ -4,7 +4,7 @@ import { createByteLog, requestPath, type ByteMeter } from "./bench-byte-meter.t
 import type { MarkhorServer } from "./bench-server.ts";
 
 /* Chromium offline mode keeps streams open; this cuts */
-export type CutProxy = {
+type CutProxy = {
   server: MarkhorServer;
   /* wire bytes server to browser, any engine */
   meter: ByteMeter;

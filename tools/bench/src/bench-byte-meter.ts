@@ -8,7 +8,7 @@ export type ByteMeter = {
   bytesFor(part: string, from: number, to: number): number;
 };
 
-export type ByteLog = ByteMeter & { note(bytes: number, url: string): void };
+type ByteLog = ByteMeter & { note(bytes: number, url: string): void };
 
 export function createByteLog(): ByteLog {
   const received: Received[] = [];

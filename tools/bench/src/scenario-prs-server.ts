@@ -5,7 +5,7 @@ import type { Artifacts, MarkhorServer } from "./bench-server.ts";
 import { gitIn, seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 import { installFakeGh, type FakeGh } from "./scenario-prs-data.ts";
 
-export type FakeGhServer = { server: MarkhorServer; gh: FakeGh; project: string };
+type FakeGhServer = { server: MarkhorServer; gh: FakeGh; project: string };
 
 /* a missing log counts zero */
 export async function countLines(file: string): Promise<number> {

@@ -14,7 +14,7 @@ const END_TIMEOUT_MS = 60_000;
 const LINE_TIMEOUT_MS = 15_000;
 const ELAPSED = /^(?:(\d+)h )?(?:(\d+)m )?(\d+)s$/;
 
-export type ActivityRun = {
+type ActivityRun = {
   collapsed: PassResult;
   expanded: PassResult;
   lineNodes: number;

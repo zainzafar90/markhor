@@ -1,4 +1,4 @@
-export type StripPaint = { readyAt: number; stripAt: number };
+type StripPaint = { readyAt: number; stripAt: number };
 
 export type StripShape = { nodes: number; marks: number; minPitchPx: number; renders: number };
 
@@ -63,7 +63,7 @@ export function stripShapeInPage(): StripShape {
   };
 }
 
-export type StripWatch = { renders: number; markChanges: number };
+type StripWatch = { renders: number; markChanges: number };
 
 declare global {
   interface Window {
@@ -93,7 +93,7 @@ export function watchStripInPage(): void {
   });
 }
 
-export type MarkClick = { ms: number; loaded: boolean };
+type MarkClick = { ms: number; loaded: boolean };
 
 export async function clickMarkInPage(index: number): Promise<MarkClick> {
   const marks = document.querySelectorAll<HTMLButtonElement>(".timeline-mark");

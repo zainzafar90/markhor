@@ -8,7 +8,7 @@ const TOKEN_WAIT_MS = 15_000;
 
 export type McpHandle = { url: string; token: string };
 
-export type ToolReply = { isError: boolean; text: string };
+type ToolReply = { isError: boolean; text: string };
 
 export async function readHandle(dir: string, chat: string): Promise<McpHandle> {
   const deadline = Date.now() + TOKEN_WAIT_MS;

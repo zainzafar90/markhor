@@ -1,4 +1,4 @@
-export type RowWatch = { renders: number; labelChanges: number };
+type RowWatch = { renders: number; labelChanges: number };
 
 declare global {
   interface Window {

@@ -12,7 +12,7 @@ const LATENCY_S = "0.3";
 const PR = 7;
 const DRAFT_PUTS = 40;
 
-export type PrReviewSizes = { reads: number; idleSeconds: number };
+type PrReviewSizes = { reads: number; idleSeconds: number };
 
 export type PrReviewResult = {
   postToShownMs: number[];

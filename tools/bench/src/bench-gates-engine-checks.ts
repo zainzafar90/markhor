@@ -5,7 +5,7 @@ import type { FeatureCheck, MixedPair } from "./scenario-engine-checks.ts";
 /* the S6 with-snapshot target */
 const REOPEN_MS = 400;
 
-export type EngineChecks = { features: FeatureCheck; crash: CrashReopen; mixed: MixedPair | null };
+type EngineChecks = { features: FeatureCheck; crash: CrashReopen; mixed: MixedPair | null };
 
 /* B8: one-time WebKit checks, WebKit rows only */
 export function engineCheckGates({ features, crash, mixed }: EngineChecks): Gate[] {

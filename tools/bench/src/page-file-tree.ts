@@ -1,7 +1,7 @@
 import type { KeyPaint } from "./page-probe.ts";
 
 /* required painted state before the sample ends */
-export type TreeReady =
+type TreeReady =
   | { kind: "row"; title: string }
   | { kind: "query"; query: string }
   | { kind: "text"; path: string }

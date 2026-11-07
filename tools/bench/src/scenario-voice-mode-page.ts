@@ -21,7 +21,7 @@ export function listenForPosts(page: Page): Posts {
   return posts;
 }
 
-export type VoiceCounts = {
+type VoiceCounts = {
   starts: number;
   stops: number;
   cancels: number;

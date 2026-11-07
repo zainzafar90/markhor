@@ -29,7 +29,7 @@ export function armLabelProbe(): void {
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
 }
 
-export type PassReading = {
+type PassReading = {
   labels: LabelWrite[];
   renders: Record<string, number>;
   longTasks: { start: number; duration: number }[];

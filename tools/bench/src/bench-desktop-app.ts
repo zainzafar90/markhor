@@ -10,7 +10,7 @@ const LINE_POLL_MS = 200;
 const STOP_TIMEOUT_MS = 5_000;
 
 /* stdout lines, awaitable by pattern */
-export type LineQueue = {
+type LineQueue = {
   lines: string[];
   waitFor(pattern: RegExp, timeoutMs: number, from?: number): Promise<string>;
 };

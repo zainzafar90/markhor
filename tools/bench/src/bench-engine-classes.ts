@@ -1,13 +1,13 @@
 import type { Gate, GateKind } from "./bench-gate-builders.ts";
 
-export type GateClass = "shared" | "engine-specific" | "chrome-only";
+type GateClass = "shared" | "engine-specific" | "chrome-only";
 
-export type WebkitCheck = "absolute" | "ratio" | "equal";
+type WebkitCheck = "absolute" | "ratio" | "equal";
 
 /* the spec's "n/a on WebKit" allowlist; nothing else */
 const NA_ON_WEBKIT = ["JS heap", "CDP bytes", "Long tasks"] as const;
 
-export type Allowlisted = (typeof NA_ON_WEBKIT)[number];
+type Allowlisted = (typeof NA_ON_WEBKIT)[number];
 
 export type Classification = {
   class: GateClass;

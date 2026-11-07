@@ -13,7 +13,7 @@ const KEPT_PRINT_BYTES = 3_000_000;
 const FLOOD_WAIT_MS = 120_000;
 const RSS_EVERY_MS = 200;
 
-export type TerminalRun = Omit<TerminalMeasured, "chunks" | "isolation">;
+type TerminalRun = Omit<TerminalMeasured, "chunks" | "isolation">;
 
 function printCommand(bytes: number, letter: string, marker: string): string {
   return `head -c ${bytes} /dev/zero | tr '\\0' ${letter}; echo ${marker}-$((11*11))\n`;

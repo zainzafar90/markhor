@@ -11,7 +11,7 @@ export const AGENT_ROW = ".onboarding-agent";
 /* dev server serves it by path */
 export const SETUP_MODULE = "onboarding-flow";
 
-export type FirstRunMarks = { shell: number; welcome: number };
+type FirstRunMarks = { shell: number; welcome: number };
 
 declare global {
   interface Window {

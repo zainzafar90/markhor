@@ -1,4 +1,4 @@
-export type OpenChat = { conversationId: string; click: boolean };
+type OpenChat = { conversationId: string; click: boolean };
 
 export async function openChatInPage(args: OpenChat): Promise<number> {
   const selector = `.transcript[data-conversation-id="${args.conversationId}"][data-phase="ready"]`;
@@ -84,7 +84,7 @@ export async function loadOlderInPage(timeoutMs: number): Promise<number> {
   return loaded();
 }
 
-export type ScrollRun = {
+type ScrollRun = {
   frames: number;
   startedAt: number;
   endedAt: number;

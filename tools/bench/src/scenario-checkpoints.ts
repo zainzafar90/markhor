@@ -33,11 +33,11 @@ export type SnapshotRun = {
   rssGrowthKib: number;
 };
 
-export type GrowthRun = { turns: number; apparentBytes: number; blockBytes: number };
+type GrowthRun = { turns: number; apparentBytes: number; blockBytes: number };
 
 export type CheckpointsResult = { small: SnapshotRun; large: SnapshotRun; growth: GrowthRun };
 
-export type CheckpointSizes = {
+type CheckpointSizes = {
   smallFiles: number;
   largeFiles: number;
   snapshotTurns: number;

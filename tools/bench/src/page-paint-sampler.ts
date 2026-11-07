@@ -1,4 +1,4 @@
-export type PaintSampleOptions = {
+type PaintSampleOptions = {
   sampleMs: number;
   /* newest row and Working line must be visible */
   streaming: boolean;
@@ -6,7 +6,7 @@ export type PaintSampleOptions = {
   anchored: boolean;
 };
 
-export type PaintSample = {
+type PaintSample = {
   frames: number;
   off: number;
   worst: number;

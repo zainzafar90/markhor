@@ -12,7 +12,7 @@ import { runSwitchCycles, type SwitchResult } from "./scenario-switch.ts";
 
 const END_TIMEOUT_MS = 60_000;
 
-export type ClientStream = {
+type ClientStream = {
   paintMs: number[];
   heapAfterWarmup: number;
   heapAtEnd: number;

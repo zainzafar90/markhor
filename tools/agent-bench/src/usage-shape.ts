@@ -10,7 +10,7 @@ export type TokenUsage = {
 };
 
 /* legacy and partial are priced as lower bounds */
-export type UsageShape = "explicit" | "partial" | "legacy";
+type UsageShape = "explicit" | "partial" | "legacy";
 
 export const NO_USAGE: TokenUsage = {
   uncachedInput: 0,

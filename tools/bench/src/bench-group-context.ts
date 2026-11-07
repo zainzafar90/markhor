@@ -7,7 +7,7 @@ import type { Sizes } from "./bench-options.ts";
 import { seedHistory, type Artifacts, type MarkhorServer } from "./bench-server.ts";
 
 /* history: S1–S6, S13, S14; preload: S7; typing: S11 */
-export type SeedName = "history" | "preload" | "typing";
+type SeedName = "history" | "preload" | "typing";
 
 export type Seeded = { dir: string; ids: string[] };
 

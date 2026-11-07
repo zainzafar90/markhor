@@ -15,7 +15,7 @@ export type { Answer } from "./bench-search-calls.ts";
 const ABORT_AFTER_MS = 350;
 const IDLE_WINDOW_MS = 5_000;
 
-export type SearchSizes = { files: number; queries: number; aborts: number };
+type SearchSizes = { files: number; queries: number; aborts: number };
 
 export type ProjectSearchResult = {
   files: number;

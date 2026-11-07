@@ -29,11 +29,11 @@ export async function seedReadmeRepo(repo: string): Promise<void> {
 }
 
 /* the server only opens folders under HOME */
-export type HomeDirs = { root: string; home: string; repo: string; dataDir: string };
+type HomeDirs = { root: string; home: string; repo: string; dataDir: string };
 
 export type HomeWorld<Seeded> = HomeDirs & { server: MarkhorServer; seeded: Seeded };
 
-export type HomeSetup<Seeded> = {
+type HomeSetup<Seeded> = {
   seed(dirs: HomeDirs): Promise<Seeded>;
   env?(dirs: HomeDirs, seeded: Seeded): Readonly<Record<string, string>>;
 };

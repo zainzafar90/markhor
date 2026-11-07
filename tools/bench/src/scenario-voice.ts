@@ -22,7 +22,7 @@ export type VoiceResult = {
   finishedCleanly: boolean;
 };
 
-export type PageVoice = Omit<VoiceResult, "derive">;
+type PageVoice = Omit<VoiceResult, "derive">;
 
 function speaksNow(page: Page): Promise<number> {
   return page.evaluate(() => window.markhorVoice?.speaks.length ?? 0);

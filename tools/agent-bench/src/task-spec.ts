@@ -13,7 +13,7 @@ import {
   type Json,
 } from "./spec-read.ts";
 
-export type TaskSource = { kind: "local"; path: string } | { kind: "git"; url: string };
+type TaskSource = { kind: "local"; path: string } | { kind: "git"; url: string };
 
 export type TaskSpec = {
   id: string;

@@ -3,7 +3,7 @@ import { compareEngines, type EngineGates, type Row } from "./bench-engine-compa
 import { ENGINE_LABEL, type Engine, type Outcome, type PerEngine } from "./bench-engine.ts";
 import type { Note } from "./bench-notes.ts";
 
-export type EngineSide = { gates: EngineGates; notes: Note[]; results: object | null };
+type EngineSide = { gates: EngineGates; notes: Note[]; results: object | null };
 
 export type NoteRow = { scenario: string; name: string; chrome: string; webkit: string };
 
@@ -47,7 +47,7 @@ export function pairNotes(chrome: readonly Note[], webkit: readonly Note[]): Not
   });
 }
 
-export type Compared = {
+type Compared = {
   rows: Row[];
   notes: NoteRow[];
   /* why an engine's group has no gates */

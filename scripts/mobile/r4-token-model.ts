@@ -26,7 +26,7 @@ const RADIUS_KEYS = ["card", "chip", "button", "panel", "composer"] as const;
 
 export type Palette = { readonly name: string; readonly roles: readonly (readonly [string, string])[] };
 
-export type RadiusSet = { readonly name: string; readonly values: readonly (readonly [string, number])[] };
+type RadiusSet = { readonly name: string; readonly values: readonly (readonly [string, number])[] };
 
 export type TokenModel = {
   readonly palettes: readonly Palette[];

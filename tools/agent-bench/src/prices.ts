@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { asObject, isObject, readString, SpecError } from "./spec-read.ts";
 import type { TokenUsage } from "./usage-shape.ts";
 
-export type ModelPrice = Record<keyof TokenUsage, number | null>;
+type ModelPrice = Record<keyof TokenUsage, number | null>;
 
 export type PriceTable = { date: string; models: Record<string, ModelPrice> };
 

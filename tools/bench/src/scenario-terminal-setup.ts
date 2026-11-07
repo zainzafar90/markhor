@@ -10,7 +10,7 @@ const run = promisify(execFile);
 
 export type Typer = { send(text: string): Promise<void> };
 
-export type TerminalWorld = {
+type TerminalWorld = {
   server: MarkhorServer;
   open(): Promise<{ id: string; typer: Typer }>;
 };

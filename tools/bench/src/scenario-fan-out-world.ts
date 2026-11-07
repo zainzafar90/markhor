@@ -9,7 +9,7 @@ import { commitAll, withHomeServer } from "./bench-world.ts";
 
 const REPO_FILES = 10_000;
 
-export type FanOutWorld = {
+type FanOutWorld = {
   server: MarkhorServer;
   project: string;
   dataDir: string;

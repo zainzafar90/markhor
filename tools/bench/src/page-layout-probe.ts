@@ -3,7 +3,7 @@ export type ShellReading = {
   pane: "column" | "sheet" | "closed";
 };
 
-export type ShellBoxSample = {
+type ShellBoxSample = {
   frames: number;
   changedFrames: number;
   worstRun: number;

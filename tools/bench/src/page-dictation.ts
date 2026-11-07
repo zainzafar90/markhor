@@ -1,4 +1,4 @@
-export type FakeSpeech = {
+type FakeSpeech = {
   calls: { starts: number; stops: number; cancels: number; languages: number };
   /* live listeners and live 125 ms ticks */
   alive(): { listeners: number; ticks: number };

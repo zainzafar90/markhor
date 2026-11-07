@@ -42,7 +42,7 @@ export async function gitBuffer(cwd: string, args: string[]): Promise<Buffer> {
   }
 }
 
-export type ShellResult =
+type ShellResult =
   | { kind: "exited"; code: number; ms: number; tail: string }
   | { kind: "timeout"; ms: number; tail: string };
 

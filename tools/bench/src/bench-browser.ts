@@ -20,7 +20,7 @@ const DEFAULT_VIEWPORT = { width: 1280, height: 800 };
 /* S14 needs room for timeline strip */
 export type WideLayout = { viewport: { width: number; height: number } };
 
-export type ClientOptions = { beforeGoto?: (page: Page) => void; wide?: WideLayout };
+type ClientOptions = { beforeGoto?: (page: Page) => void; wide?: WideLayout };
 
 /* init script; the panel would narrow the chat */
 function closeSessionPanel(): void {

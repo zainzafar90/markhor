@@ -1,7 +1,7 @@
 import type { KeyPaint } from "./page-probe.ts";
 
 /* what the next key must lead to */
-export type KeyWait =
+type KeyWait =
   | { kind: "render" }
   | { kind: "rows"; query: string }
   | { kind: "answer"; query: string }

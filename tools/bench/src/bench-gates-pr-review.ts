@@ -9,7 +9,7 @@ const POST_MS = 1_200;
 const DRAFT_PUT_MS = 50;
 const HANDOFF_MS = 50;
 
-export type PrReviewMeasured = {
+type PrReviewMeasured = {
   server: PrReviewResult;
   saves: DraftSaves;
   handoff: number[] | null;
