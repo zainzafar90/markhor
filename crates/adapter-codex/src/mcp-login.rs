@@ -1,7 +1,8 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use markhor_contract::mcp_server_state::{LoginDone, McpLoginAsk, McpServerState};
 use markhor_contract::stderr_drain::StderrDrain;
 use markhor_contract::stderr_tail::StderrTail;
 use serde_json::{Value, json};
@@ -21,25 +22,20 @@ const MAX_NAME: usize = 200;
 /* sign-ins in flight, each holding a process */
 static LOGINS: Semaphore = Semaphore::const_new(2);
 
-fn checked_name(name: &str) -> Result<(), String> {
-    if name.is_empty() || name.len() > MAX_NAME || name.chars().any(char::is_control) {
-        return Err("not a usable MCP server name".to_owned());
-    }
+#[path = "mcp-login-parts.rs"]
+mod parts;
 
-    Ok(())
+use parts::{authorization_url, checked_name, login_params, resume_params, states_of};
+
+struct Login {
+    server: String,
+    cwd: PathBuf,
+    thread: Option<String>,
+    done: LoginDone,
 }
 
-fn authorization_url(result: &Value) -> Result<String, String> {
-    let url = text_at(result, "/authorizationUrl");
-
-    if url.is_empty() {
-        return Err("codex returned no sign-in URL".to_owned());
-    }
-
-    Ok(url.to_owned())
-}
-
-pub fn spawn_mcp_login(binary: &Path, cwd: &Path, server: &str) -> ProbeReply<String> {
+pub fn spawn_mcp_login(binary: &Path, ask: McpLoginAsk<'_>) -> ProbeReply<String> {
+    let server = ask.server;
     let failed = |reason: &str| probe_answer(Err(ProbeError::Failed(reason.to_owned())));
 
     if let Err(reason) = checked_name(server) {
@@ -56,13 +52,20 @@ pub fn spawn_mcp_login(binary: &Path, cwd: &Path, server: &str) -> ProbeReply<St
         return failed("no tokio runtime");
     };
 
-    let (child, group) = match spawn_agent(binary, cwd, None) {
+    let (child, group) = match spawn_agent(binary, ask.cwd, ask.config_dir) {
         Ok(spawned) => spawned,
         Err(error) => return probe_answer(Err(error)),
     };
     let (reply, receiver) = oneshot::channel();
 
-    runtime.spawn(run_login(child, group, server.to_owned(), reply, permit));
+    let login = Login {
+        server: server.to_owned(),
+        cwd: ask.cwd.to_path_buf(),
+        thread: ask.thread.map(str::to_owned),
+        done: ask.done,
+    };
+
+    runtime.spawn(run_login(child, group, login, reply, permit));
 
     receiver
 }
@@ -70,7 +73,7 @@ pub fn spawn_mcp_login(binary: &Path, cwd: &Path, server: &str) -> ProbeReply<St
 async fn run_login(
     mut child: Child,
     group: ProcessGroup,
-    server: String,
+    login: Login,
     reply: oneshot::Sender<Result<String, ProbeError>>,
     _permit: SemaphorePermit<'static>,
 ) {
@@ -81,7 +84,15 @@ async fn run_login(
 
     let opening = async {
         let mut rpc = Rpc::start(&mut child).await?;
-        let params = json!({ "name": server, "timeoutSecs": LOGIN_SECS });
+        let thread = login.thread.as_deref();
+
+        if let Some(thread) = thread {
+            let resume = resume_params(thread, &login.cwd);
+
+            rpc.call("thread/resume", resume).await?;
+        }
+
+        let params = login_params(&login.server, thread);
         let result = rpc.call("mcpServer/oauth/login", params).await?;
 
         Ok::<_, String>((rpc, authorization_url(&result)?))
@@ -95,11 +106,17 @@ async fn run_login(
 
             let waited = timeout(
                 Duration::from_secs(LOGIN_SECS + 10),
-                rpc.until_login_done(&server),
+                rpc.until_login_done(&login.server),
             )
             .await;
 
             tracing::debug!(?waited, "codex mcp sign-in ended");
+
+            if matches!(waited, Ok(Some(true))) {
+                let states = rpc.fresh_states(login.thread.as_deref()).await;
+
+                (login.done)(states);
+            }
         }
         Ok(Err(reason)) => {
             let _ = reply.send(Err(ProbeError::Failed(reason)));
@@ -120,6 +137,24 @@ async fn run_login(
 }
 
 impl Rpc {
+    /* empty if unreadable; caller still retires */
+    async fn fresh_states(&mut self, thread: Option<&str>) -> Vec<McpServerState> {
+        let Some(thread) = thread else {
+            return Vec::new();
+        };
+        let params = json!({ "detail": "toolsAndAuthOnly", "threadId": thread });
+        let listed = timeout(PROBE_LIMIT, self.call("mcpServerStatus/list", params)).await;
+
+        match listed {
+            Ok(Ok(result)) => states_of(&result),
+            other => {
+                tracing::debug!(?other, "codex mcp status after sign-in unreadable");
+
+                Vec::new()
+            }
+        }
+    }
+
     async fn until_login_done(&mut self, server: &str) -> Option<bool> {
         while let Ok(Some(line)) = self.lines.next_line().await {
             let Ok(Some(Message::Notification { method, params })) = parse_message(&line) else {

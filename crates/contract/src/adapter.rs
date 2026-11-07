@@ -11,6 +11,7 @@ use crate::context_window::is_compact_command;
 use std::path::Path;
 
 use crate::ids::{ConversationId, NativeSessionId, RunId};
+use crate::mcp_server_state::McpLoginAsk;
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
@@ -125,7 +126,7 @@ pub trait Adapter: Send + Sync {
         probe_answer(Err(ProbeError::Unsupported))
     }
 
-    fn start_mcp_login(&self, _cwd: &Path, _server: &str) -> ProbeReply<String> {
+    fn start_mcp_login(&self, _ask: McpLoginAsk<'_>) -> ProbeReply<String> {
         probe_answer(Err(ProbeError::Unsupported))
     }
 

@@ -9,6 +9,7 @@ use markhor_contract::adapter::{
 };
 use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::ids::ConversationId;
+use markhor_contract::mcp_server_state::McpLoginAsk;
 use markhor_contract::model_list::ProbedModels;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use markhor_contract::session_store::SessionStore;
@@ -158,8 +159,8 @@ impl Adapter for FakeAdapter {
         self.probes.commands()
     }
 
-    fn start_mcp_login(&self, _cwd: &Path, _server: &str) -> ProbeReply<String> {
-        self.probes.login()
+    fn start_mcp_login(&self, ask: McpLoginAsk<'_>) -> ProbeReply<String> {
+        self.probes.login(ask)
     }
 
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {

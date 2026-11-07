@@ -1,9 +1,11 @@
 use std::collections::VecDeque;
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use markhor_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use markhor_contract::agent_commands::AgentCommand;
+use markhor_contract::mcp_server_state::{LoginDone, McpLoginAsk};
 use markhor_contract::model_list::ProbedModels;
 use markhor_contract::usage_limits::{LimitsSource, ObservedLimits};
 use tokio::sync::oneshot;
@@ -52,8 +54,16 @@ impl<T> Queue<T> {
     }
 }
 
+/* a sign-in ask and its done callback */
+pub struct LoginSeen {
+    pub config_dir: Option<PathBuf>,
+    pub thread: Option<String>,
+    pub done: Option<LoginDone>,
+}
+
 #[derive(Default)]
 pub struct FakeProbes {
+    logins: Mutex<Vec<LoginSeen>>,
     models: Queue<ProbedModels>,
     limits: Queue<ObservedLimits>,
     commands: Queue<Vec<AgentCommand>>,
@@ -78,8 +88,19 @@ impl FakeProbes {
         lock(&self.login.plans).push_back(plan);
     }
 
-    pub fn login(&self) -> ProbeReply<String> {
+    pub fn login(&self, ask: McpLoginAsk<'_>) -> ProbeReply<String> {
+        lock(&self.logins).push(LoginSeen {
+            config_dir: ask.config_dir.map(PathBuf::from),
+            thread: ask.thread.map(str::to_owned),
+            done: Some(ask.done),
+        });
+
         self.login.ask()
+    }
+
+    /* the last sign-in's asks, done callback taken */
+    pub fn take_login(&self) -> Option<LoginSeen> {
+        lock(&self.logins).pop()
     }
 
     pub fn commands_asked(&self) -> usize {

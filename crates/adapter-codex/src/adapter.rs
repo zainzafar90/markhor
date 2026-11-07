@@ -7,6 +7,7 @@ use markhor_contract::adapter::{
 };
 use markhor_contract::agent_commands::{AgentCommand, compact_command};
 use markhor_contract::ids::ConversationId;
+use markhor_contract::mcp_server_state::McpLoginAsk;
 use markhor_contract::model_list::{ModelSource, ProbedModels};
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use markhor_contract::session_store::SessionStore;
@@ -142,8 +143,8 @@ impl Adapter for CodexAdapter {
         })
     }
 
-    fn start_mcp_login(&self, cwd: &Path, server: &str) -> ProbeReply<String> {
-        spawn_mcp_login(&self.binary, cwd, server)
+    fn start_mcp_login(&self, ask: McpLoginAsk<'_>) -> ProbeReply<String> {
+        spawn_mcp_login(&self.binary, ask)
     }
 
     /* app-server lists none; Markhor routes /compact */

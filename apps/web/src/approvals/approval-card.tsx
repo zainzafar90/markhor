@@ -87,6 +87,7 @@ export function ApprovalCard(props: {
             sending={view.sending}
             error={view.error}
             canAllowSession={block.can_allow_session}
+            kind={kind}
             onDecide={decide}
           />
         )}

@@ -44,7 +44,7 @@ pub fn reported_by(reports: Vec<Reported>, harness: Option<&str>) -> Vec<McpServ
         .collect()
 }
 
-/* folds per harness, then one newest row per name */
+/* per harness, then newest row per name */
 pub fn display_servers(reports: Vec<Reported>) -> Vec<McpServerState> {
     let live = live_reports(reports);
 

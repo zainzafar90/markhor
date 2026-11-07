@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use serde::{Deserialize, Serialize};
 
 use crate::ids::EnvironmentId;
@@ -42,6 +44,18 @@ impl McpConnection {
             _ => Self::Unknown,
         }
     }
+}
+
+/* called once, only after a successful sign-in */
+pub type LoginDone = Box<dyn FnOnce(Vec<McpServerState>) + Send>;
+
+/* the chat's own folder, account and thread */
+pub struct McpLoginAsk<'a> {
+    pub cwd: &'a Path,
+    pub config_dir: Option<&'a Path>,
+    pub thread: Option<&'a str>,
+    pub server: &'a str,
+    pub done: LoginDone,
 }
 
 #[cfg(test)]

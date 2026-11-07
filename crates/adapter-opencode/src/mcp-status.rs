@@ -15,7 +15,7 @@ const MCP_PATH: &str = "/api/mcp";
 
 const MCP_STATUS_EVENT: &str = "mcp.status.changed";
 
-/* GET /api/mcp: data[{name, status: {status}}]; malformed is an error */
+/* GET /api/mcp; a malformed reply is an error */
 pub fn mcp_servers(reply: &Value) -> Result<Vec<McpServerState>, String> {
     let items = reply
         .get("data")
@@ -69,7 +69,7 @@ pub fn is_mcp_change(event: &Value) -> bool {
     event.get("type").and_then(Value::as_str) == Some(MCP_STATUS_EVENT)
 }
 
-/* at most one in flight; a trigger meanwhile queues one more */
+/* one in flight; a later trigger queues one */
 #[derive(Default)]
 pub struct McpRefresh {
     pub(crate) tasks: JoinSet<Option<AdapterEvent>>,

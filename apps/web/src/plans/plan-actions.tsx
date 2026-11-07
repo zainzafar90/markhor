@@ -40,6 +40,7 @@ export function PlanApprovalActions(props: {
       sending={view.sending}
       error={view.error}
       canAllowSession={false}
+      kind="plan"
       onDecide={decide}
     />
   );

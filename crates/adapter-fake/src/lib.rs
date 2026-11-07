@@ -61,7 +61,7 @@ pub use fake_context::{FAKE_AFTER_COMPACT, FAKE_WINDOW, echo_fill};
 pub use fake_markdown::markdown_document;
 pub use fake_mcp::MCP_DIR_ENV;
 pub use fake_notes::FakeNotes;
-pub use fake_probe::{FakeProbes, ProbePlan};
+pub use fake_probe::{FakeProbes, LoginSeen, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};
 pub use fake_reconcile::{RECONCILE_DIRECTIVE, RECONCILE_ENV};
 pub use fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script, Step};
