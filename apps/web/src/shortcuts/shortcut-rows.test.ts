@@ -70,13 +70,19 @@ test("a search by label finds the action", () => {
 test("a search by group finds every action in it", () => {
   const found = filterRows(rowsOf(), "composer").map((row) => row.action.id);
 
-  assert.deepEqual(found, ["composer.flip", "composer.stash"]);
+  assert.deepEqual(found, ["composer.flip", "composer.stash", "composer.mode"]);
 });
 
 test("a search by modifier symbols finds every Cmd+Shift binding", () => {
   const found = filterRows(rowsOf(), "⌘⇧").map((row) => row.action.id);
 
-  assert.deepEqual(found, ["search.project", "dictation.hold", "voice.mode", "deck.wall"]);
+  assert.deepEqual(found, [
+    "search.project",
+    "composer.mode",
+    "dictation.hold",
+    "voice.mode",
+    "deck.wall",
+  ]);
 });
 
 test("a search by key finds the action holding it", () => {

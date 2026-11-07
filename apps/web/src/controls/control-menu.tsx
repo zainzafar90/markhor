@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
@@ -12,9 +12,15 @@ export function ControlMenu(props: {
   busy: boolean;
   title?: string;
   onWanted?(): void;
+  icon?: ReactNode;
+  /* a shortcut may open it from outside */
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
 }): ReactElement {
   const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [inner, setInner] = useState(false);
+  const open = props.open ?? inner;
+  const setOpen = props.onOpenChange ?? setInner;
 
   const items = props.items.map((item) => ({
     ...item,
@@ -43,6 +49,7 @@ export function ControlMenu(props: {
           setOpen(true);
         }}
       >
+        {props.icon && <span className="control-icon">{props.icon}</span>}
         <span className="model-trigger-label">{props.shown}</span>
         <CaretIcon size={11} />
       </button>

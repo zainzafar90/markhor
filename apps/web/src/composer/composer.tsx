@@ -7,6 +7,7 @@ import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { AgentControls } from "../contract/agent/agent-controls-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { ChatGroupContext } from "../chat-group/chat-group-context.tsx";
@@ -24,6 +25,7 @@ import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/view/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/store/transcript-store.ts";
 import { ComposerBar } from "./composer-bar.tsx";
+import { ComposerInput } from "./composer-input.tsx";
 import { ComposerContext } from "./composer-context.tsx";
 import { focusOnChrome } from "./composer-focus.ts";
 import { offersQuickReply } from "./composer-quick-replied.ts";
@@ -33,6 +35,7 @@ import { composerKeyDown } from "./composer-keydown.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
+import { markhorRunner } from "./slash/markhor-command.ts";
 import { useComposerStash } from "./stash/use-composer-stash.ts";
 import { useComposerSubmit } from "./use-composer-submit.ts";
 import { useComposerText } from "./use-composer-text.ts";
@@ -53,7 +56,7 @@ export function Composer(props: {
   const inputId = useId();
   const form = useRef<HTMLFormElement>(null);
   const draft = useComposerText(props.conversationId);
-  const { text, input, handlers } = draft;
+  const { input } = draft;
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
   const history = usePromptHistory(props.store, draft);
@@ -84,7 +87,12 @@ export function Composer(props: {
     conversationId: props.conversationId,
     folder: `${props.workspace.summary?.project_id}:${props.workspace.summary?.worktree_id}`,
     offline: connection === "offline",
-    runMarkhor: (id) => (id === "model" ? openModelPicker() : stash.show()),
+    runMarkhor: markhorRunner({
+      openModel: openModelPicker,
+      showStash: stash.show,
+      plan: controls.plan,
+    }),
+    planSupported: props.harness !== null && AGENT_SUPPORT[props.harness].plan,
   });
   const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
@@ -132,31 +140,16 @@ export function Composer(props: {
         <label htmlFor={inputId} className="visually-hidden">
           Message
         </label>
-        <textarea
-          ref={input}
+        <ComposerInput
           id={inputId}
-          className="composer-input"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          rows={1}
+          inputRef={input}
+          draft={draft}
+          menu={menu}
           placeholder={
             activeRunId
               ? "Queue a follow-up…"
               : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
           }
-          value={text}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={menu.open}
-          aria-controls={menu.open ? menu.listId : undefined}
-          aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
-          onChange={handlers.onChange}
-          onSelect={handlers.onSelect}
-          onFocus={handlers.onFocus}
-          onBlur={handlers.onBlur}
-          onCompositionStart={handlers.onCompositionStart}
-          onCompositionEnd={handlers.onCompositionEnd}
           onPaste={intake.onPaste}
           onKeyDown={(event) => {
             intake.onKeyDown(event);

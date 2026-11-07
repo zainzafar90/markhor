@@ -19,6 +19,7 @@ export type ActionId =
   | "search.project"
   | "composer.flip"
   | "composer.stash"
+  | "composer.mode"
   | "editor.save"
   | "dictation.hold"
   | "voice.mode"
@@ -70,6 +71,10 @@ export const ACTIONS: readonly Action[] = [
   press("search.project", "Search project", "Search", "global", "Mod+Shift+F"),
   press("composer.flip", "Flip queue and steer", "Composer", "composer", "Mod+Enter"),
   press("composer.stash", "Stash draft", "Composer", "composer", "Mod+S"),
+  {
+    ...press("composer.mode", "Permission mode", "Composer", "global", "Mod+Shift+A"),
+    fallbackOther: "Mod+Alt+A",
+  },
   press("editor.save", "Save file", "Panels", "editor", "Mod+S"),
   {
     ...press("dictation.hold", "Hold to dictate", "Voice", "composer", "Mod+Shift+Space"),

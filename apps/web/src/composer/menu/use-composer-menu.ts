@@ -47,6 +47,7 @@ export type MenuInputs = {
   folder: string;
   offline: boolean;
   runMarkhor(id: MarkhorCommandId): void;
+  planSupported: boolean;
 };
 
 function slashOption(item: SlashItem, trigger: ComposerTrigger, inputs: MenuInputs): MenuOption {
@@ -105,8 +106,8 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   let note: string | null = null;
 
   if (trigger?.kind === "slash") {
-    options = slashItems(agent.commands, trigger.query, trigger.atStart).map((item) =>
-      slashOption(item, trigger, inputs),
+    options = slashItems(agent.commands, trigger.query, trigger.atStart, inputs.planSupported).map(
+      (item) => slashOption(item, trigger, inputs),
     );
     note = options.length > 0 || trigger.query === "" ? agent.note : null;
   } else if (trigger?.kind === "mention") {

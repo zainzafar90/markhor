@@ -5,6 +5,7 @@ import {
   type PermissionMode,
 } from "../contract/agent/agent-controls-contract.ts";
 import type { Harness } from "../contract/agent/harness-contract.ts";
+import type { ModeIconName } from "../art/mode-icons.tsx";
 
 /* mirrors the server table in agent-controls.rs */
 type AgentSupport = {
@@ -45,7 +46,7 @@ export const AGENT_SUPPORT: Record<Harness, AgentSupport> = {
 
 export const MODE_LABEL: Record<PermissionMode, string> = {
   ask: "Ask",
-  auto_accept_edits: "Auto-accept edits",
+  auto_accept_edits: "Accept edits",
   auto: "Auto",
   full_access: "Full access",
 };
@@ -62,6 +63,21 @@ export const MODE_HINT: Record<PermissionMode, string> = {
   auto: "The agent's reviewer decides",
   full_access: "Nothing asks",
 };
+
+const MODE_ICON: Record<PermissionMode, ModeIconName> = {
+  ask: "lock",
+  auto_accept_edits: "pen",
+  auto: "sparkles",
+  full_access: "shield-off",
+};
+
+export function modeIcon(mode: PermissionMode): ModeIconName {
+  return MODE_ICON[mode];
+}
+
+export function planToggleValue(shown: string): "on" | "off" {
+  return shown === "on" ? "off" : "on";
+}
 
 export function nativeControls(harness: Harness): AgentControls {
   return { permission_mode: AGENT_SUPPORT[harness].native, plan: "off", effort: DEFAULT_EFFORT };

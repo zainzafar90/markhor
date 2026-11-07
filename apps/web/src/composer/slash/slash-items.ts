@@ -1,7 +1,7 @@
 import type { AgentCommand } from "../../contract/agent/agent-commands-contract.ts";
 import { fieldMatch } from "../../palette/palette-rank.ts";
 
-export type MarkhorCommandId = "model" | "stash";
+export type MarkhorCommandId = "model" | "stash" | "plan";
 
 export type SlashItem =
   | { kind: "markhor"; id: MarkhorCommandId; name: string; description: string }
@@ -10,16 +10,18 @@ export type SlashItem =
 const MARKHOR_COMMANDS: readonly { id: MarkhorCommandId; description: string }[] = [
   { id: "model", description: "Switch this chat's model" },
   { id: "stash", description: "Show stashed drafts" },
+  { id: "plan", description: "Turn plan mode on or off" },
 ];
 
 export const SLASH_LIMIT = 20;
 const NAME_WEIGHT = 10;
 
 /* agent keeps clashing names; ours gets prefix */
-function markhorItems(agent: readonly AgentCommand[]): SlashItem[] {
+function markhorItems(agent: readonly AgentCommand[], planSupported: boolean): SlashItem[] {
   const taken = new Set(agent.map((command) => command.name));
+  const offered = MARKHOR_COMMANDS.filter((command) => planSupported || command.id !== "plan");
 
-  return MARKHOR_COMMANDS.map((command) => ({
+  return offered.map((command) => ({
     kind: "markhor",
     id: command.id,
     name: taken.has(command.id) ? `markhor:${command.id}` : command.id,
@@ -53,10 +55,11 @@ export function slashItems(
   agent: readonly AgentCommand[],
   query: string,
   atStart: boolean,
+  planSupported = false,
 ): SlashItem[] {
   const shown = agent.filter((command) => atStart || command.kind === "skill");
   const all: SlashItem[] = [
-    ...(atStart ? markhorItems(agent) : []),
+    ...(atStart ? markhorItems(agent, planSupported) : []),
     ...shown.map((command): SlashItem => ({ kind: "agent", command, name: command.name })),
   ];
 

@@ -1,0 +1,44 @@
+import type { ClipboardEvent, KeyboardEvent, ReactElement, RefObject } from "react";
+
+import type { ComposerMenu } from "./menu/use-composer-menu.ts";
+import type { ComposerText } from "./use-composer-text.ts";
+
+export function ComposerInput(props: {
+  id: string;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  draft: ComposerText;
+  menu: ComposerMenu;
+  placeholder: string;
+  onPaste(event: ClipboardEvent<HTMLTextAreaElement>): void;
+  onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void;
+}): ReactElement {
+  const { draft, menu, inputRef } = props;
+  const { handlers } = draft;
+
+  return (
+    <textarea
+      ref={inputRef}
+      id={props.id}
+      className="composer-input"
+      autoCorrect="off"
+      autoCapitalize="off"
+      spellCheck={false}
+      rows={1}
+      placeholder={props.placeholder}
+      value={draft.text}
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={menu.open}
+      aria-controls={menu.open ? menu.listId : undefined}
+      aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
+      onChange={handlers.onChange}
+      onSelect={handlers.onSelect}
+      onFocus={handlers.onFocus}
+      onBlur={handlers.onBlur}
+      onCompositionStart={handlers.onCompositionStart}
+      onCompositionEnd={handlers.onCompositionEnd}
+      onPaste={props.onPaste}
+      onKeyDown={props.onKeyDown}
+    />
+  );
+}

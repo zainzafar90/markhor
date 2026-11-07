@@ -2,8 +2,10 @@ import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/agent/harness-contract.ts";
-import { AGENT_SUPPORT, inNativeMode } from "../controls/agent-controls.ts";
-import { ComposerControls, ModePicker } from "../controls/composer-controls.tsx";
+import { AGENT_SUPPORT } from "../controls/agent-controls.ts";
+import { ComposerControls } from "../controls/composer-controls.tsx";
+import { ModeChip } from "../controls/mode-chip.tsx";
+import { PlanButton } from "../controls/plan-button.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
 import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
 import type { ComposerHandoff } from "../handoff/use-composer-handoff.ts";
@@ -82,13 +84,14 @@ export function ComposerBar(props: {
       conversationId={props.conversationId}
       workspace={props.workspace}
       mode={
-        harness !== null && !inNativeMode(harness, props.controls.mode.shown) ? (
-          <ModePicker harness={harness} mode={props.controls.mode} />
-        ) : null
+        harness === null ? null : (
+          <>
+            <ModeChip harness={harness} mode={props.controls.mode} />
+            {AGENT_SUPPORT[harness].plan && <PlanButton plan={props.controls.plan} />}
+          </>
+        )
       }
-      modeChoice={harness === null ? null : { harness, mode: props.controls.mode }}
       model={controls}
-      plan={harness !== null && AGENT_SUPPORT[harness].plan ? props.controls.plan : null}
       steerMode={canSteer ? props.submit.setting : null}
       draft={props.draft}
       stash={stash}

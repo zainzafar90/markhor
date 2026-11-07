@@ -66,10 +66,32 @@
   transform: rotate(90deg);
 }
 
+.control-trigger .control-icon svg,
+.control-trigger.plan-button svg {
+  transform: none;
+}
+
+.control-icon {
+  display: inline-flex;
+}
+
 .control-toggle[aria-pressed="true"] {
   border-color: var(--border-strong);
   background: var(--bg-hover);
   color: var(--text);
+}
+
+.control-toggle.plan-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.mode-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
 }
 
 .control-static {
@@ -93,5 +115,10 @@
   .control-trigger {
     max-width: 110px;
     padding: 0 4px;
+  }
+
+  .mode-chip-label,
+  .control-icon + .model-trigger-label {
+    display: none;
   }
 }
