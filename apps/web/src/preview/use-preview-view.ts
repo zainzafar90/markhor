@@ -7,6 +7,7 @@ import type { OkReply } from "../contract/conversation/reply-contract.ts";
 import { mockFrameUrl } from "../mock/mock-preview-frame.ts";
 import { openOutcome } from "./preview-outcome.ts";
 import { previewFrameUrl } from "./preview-frame-url.ts";
+import { openReusing } from "./preview-slot-reuse.ts";
 
 export type PreviewView =
   | { kind: "idle" }
@@ -16,7 +17,8 @@ export type PreviewView =
   | { kind: "off" }
   | { kind: "failed"; message: string };
 
-export type OpenRequest = { port: number; confirmed: boolean; path: string };
+/* fresh: skip slot reuse */
+export type OpenRequest = { port: number; confirmed: boolean; path: string; fresh?: boolean };
 
 export type PreviewViewControls = {
   view: PreviewView;
@@ -32,6 +34,8 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
   const [view, setView] = useState<PreviewView>({ kind: "idle" });
   const turn = useRef(0);
   const slot = useRef<PreviewSlot | null>(null);
+  /* by port: switching back skips open */
+  const opened = useRef(new Map<number, PreviewSlot>());
 
   const signIn = useCallback(
     async (target: PreviewSlot, path: string): Promise<PreviewView> => {
@@ -57,12 +61,26 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
 
       setView({ kind: "opening", port: request.port });
       void (async () => {
-        const body = { port: request.port, confirmed: request.confirmed };
-        const outcome = openOutcome(await session.api.openPreview(conversationId, body));
-        const next = await settle(outcome, request, signIn);
+        const openFresh = async (): Promise<PreviewView> => {
+          const body = { port: request.port, confirmed: request.confirmed };
+          const outcome = openOutcome(await session.api.openPreview(conversationId, body));
+
+          return settle(outcome, request, signIn);
+        };
+        const next = await openReusing<PreviewView>({
+          held: opened.current.get(request.port) ?? null,
+          port: request.port,
+          fresh: request.fresh === true,
+          signIn: (reused) => signIn(reused, request.path),
+          openFresh,
+        });
 
         if (mine === turn.current) {
-          slot.current = next.kind === "open" ? next.slot : slot.current;
+          if (next.kind === "open") {
+            slot.current = next.slot;
+            opened.current.set(request.port, next.slot);
+          }
+
           setView(next);
         }
       })();
@@ -95,24 +113,27 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
   );
 
   const close = useCallback(() => {
-    const current = slot.current;
+    const held = [...opened.current.values()];
 
     turn.current += 1;
     slot.current = null;
+    opened.current.clear();
     setView({ kind: "idle" });
 
-    if (current !== null) {
-      void closeSlot(session.api.closePreview(conversationId, current.slot));
+    for (const each of held) {
+      void closeSlot(session.api.closePreview(conversationId, each.slot));
     }
   }, [conversationId, session]);
 
   useEffect(
     () => () => {
-      const current = slot.current;
+      const held = opened.current;
 
-      if (current !== null) {
-        void closeSlot(session.api.closePreview(conversationId, current.slot));
+      for (const each of held.values()) {
+        void closeSlot(session.api.closePreview(conversationId, each.slot));
       }
+
+      held.clear();
     },
     [conversationId, session],
   );

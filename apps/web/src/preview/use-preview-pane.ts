@@ -169,12 +169,12 @@ export function usePreviewPane(
     },
     retry() {
       if (view.kind === "open") {
-        open({ port: view.slot.upstream_port, confirmed: false, path: view.path });
+        open({ port: view.slot.upstream_port, confirmed: false, path: view.path, fresh: true });
       }
     },
     reload() {
       if (view.kind === "open" && gone !== null) {
-        open({ port: view.slot.upstream_port, confirmed: false, path: view.path });
+        open({ port: view.slot.upstream_port, confirmed: false, path: view.path, fresh: true });
       } else {
         reopen(view.kind === "open" ? view.path : "/");
       }

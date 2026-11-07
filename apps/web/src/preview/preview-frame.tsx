@@ -1,16 +1,16 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 
+import { PreviewOpening } from "./preview-opening.tsx";
+import { REVEAL_AFTER_MS } from "./preview-reveal.ts";
 import { WIDTHS, type PreviewWidth } from "./preview-more-items.ts";
 
 /* no top navigation, no permissions */
 const SANDBOX =
   "allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
-/* a page still streaming shows what it has */
-const REVEAL_AFTER_MS = 3_000;
-
 export function PreviewFrame(props: {
   url: string;
+  port: number;
   title: string;
   width: PreviewWidth;
   onLoaded(url: string): void;
@@ -28,6 +28,7 @@ export function PreviewFrame(props: {
 
   return (
     <div className="preview-stage">
+      {!revealed && <PreviewOpening port={props.port} />}
       <iframe
         className="preview-frame"
         data-revealed={revealed}

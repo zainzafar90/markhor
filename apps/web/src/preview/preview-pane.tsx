@@ -4,6 +4,7 @@ import "../styles/preview.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
 import { usePanelWidth } from "../shell/use-shell-width.ts";
 import { PreviewBar } from "./preview-bar.tsx";
+import { PreviewOpening } from "./preview-opening.tsx";
 import { PreviewFrame } from "./preview-frame.tsx";
 import type { PreviewWidth } from "./preview-more-items.ts";
 import { PreviewMoreMenu } from "./preview-more-menu.tsx";
@@ -47,7 +48,7 @@ function Stage(props: {
 
   switch (view.kind) {
     case "opening":
-      return <p className="visually-hidden" role="status">{`Opening ${view.port}…`}</p>;
+      return <PreviewOpening port={view.port} />;
     case "off":
       return <Notice>Preview is off while this server allows a public bind.</Notice>;
     case "failed":
@@ -78,6 +79,7 @@ function Stage(props: {
         <PreviewFrame
           key={view.slot.slot}
           url={view.frame}
+          port={view.slot.upstream_port}
           title={`${view.slot.label} preview on ${view.slot.upstream_port}`}
           width={props.width}
           onLoaded={props.onLoaded}
