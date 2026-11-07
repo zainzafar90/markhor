@@ -2,6 +2,7 @@ use std::path::Path;
 
 use markhor_adapter_fake::{FakeAdapter, Point, Script};
 use markhor_contract::command::CommandStatus;
+use markhor_contract::mcp_server_state::McpConnection;
 use serde_json::json;
 
 use crate::support::client::Client;
@@ -28,6 +29,7 @@ pub async fn mcp_flow(client: &Client, adapter: &FakeAdapter, home: &Path) {
     adapter.push_script(
         Script::new()
             .session()
+            .mcp_server("github", McpConnection::Connected)
             .text("lead ")
             .barrier(Point::MidStream)
             .completed(),
