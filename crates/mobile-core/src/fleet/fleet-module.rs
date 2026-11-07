@@ -1,10 +1,22 @@
 #[path = "fleet-background.rs"]
 pub mod fleet_background;
+#[path = "fleet-background-hung-tests.rs"]
+#[cfg(test)]
+mod fleet_background_hung_tests;
+#[path = "fleet-background-kit.rs"]
+#[cfg(test)]
+pub mod fleet_background_kit;
 #[path = "fleet-background-tests.rs"]
 #[cfg(test)]
 mod fleet_background_tests;
 #[path = "fleet-core.rs"]
 pub mod fleet_core;
+#[path = "fleet-core-keychain-tests.rs"]
+#[cfg(test)]
+mod fleet_core_keychain_tests;
+#[path = "fleet-core-names-tests.rs"]
+#[cfg(test)]
+mod fleet_core_names_tests;
 #[path = "fleet-core-tests.rs"]
 #[cfg(test)]
 mod fleet_core_tests;
@@ -15,6 +27,12 @@ pub mod fleet_demo;
 pub mod fleet_kit;
 #[path = "fleet-merge.rs"]
 pub mod fleet_merge;
+#[path = "fleet-merge-kit.rs"]
+#[cfg(test)]
+pub mod fleet_merge_kit;
+#[path = "fleet-merge-state-tests.rs"]
+#[cfg(test)]
+mod fleet_merge_state_tests;
 #[path = "fleet-merge-tests.rs"]
 #[cfg(test)]
 mod fleet_merge_tests;
