@@ -24,11 +24,16 @@
 }
 
 .transcript-row {
-  transition: background-color var(--motion-flash) var(--ease-float);
+  border-radius: var(--radius-card);
+  transition:
+    background-color var(--motion-flash) var(--ease-float),
+    box-shadow var(--motion-flash) var(--ease-float);
 }
 
+/* spread pads the band without moving text */
 .transcript-row[data-focused] {
   background: var(--tone-amber-bg);
+  box-shadow: 0 0 0 var(--space-2) var(--tone-amber-bg);
   transition: none;
 }
 
