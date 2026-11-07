@@ -1,0 +1,17 @@
+# OpenCode server quirks not yet handled
+
+Quirks of the OpenCode server that Markhor does not yet handle or test. Checked against the code on 2026-11-08.
+
+- OpenCode can start a run on its own (a woken parent after a sub-agent ends). Markhor shows nothing for it; only the next turn's busy check (`session-busy.rs`) blocks on it. Unhandled.
+- A dead provider can leave a prompt with no session frame at all. Only the 45 s quiet check and the 600 s silence limit catch it; there is no short bound from accepted prompt to first frame. Unhandled.
+- A first start can fail with "database is locked" while OpenCode migrates. `server-start.rs` spawns once and does not retry; only the model list CLI retries this. Unhandled.
+- A cold start with many plugins or MCP servers can pass 30 s. The start limit is a fixed 30 s in `adapter.rs` with no override. Unhandled.
+- An inherited `OPENCODE_SERVER_USERNAME` makes OpenCode answer 401. `launch.rs` sets the password variables but not the username. Unhandled.
+- A fresh server can list no models for a moment. `model-list.rs` asks once and does not repeat on an empty list. Unhandled.
+- A child session created while the event stream was down is not found on reconnect; `approval-recover.rs` lists asks only for sessions already watched. Unhandled.
+- A failed permission or form reply is tried once and logged (`approval-drive.rs`). A transient error is not retried and a not-found answer is not treated as settled. Unhandled.
+- A provider failure with no session id is dropped by `wire.rs`, so a global error is never shown to a running turn. Unhandled.
+- Markhor's permission rules go last and win over the user's `deny` rules from `opencode.json` in Auto-accept-edits and Full access (`reference.rs`, `turn-controls.rs`). Unhandled.
+- OpenCode sends `compaction.failed`; `wire.rs` reads only `compaction.ended`, so a failed compaction shows nothing. Unhandled.
+- A leading slash command such as `/review` is sent as plain prompt text, not to OpenCode's command route. Unhandled.
+- Tool output is not capped in events or the database. Only the 16 MiB SSE frame and 32 MiB reply limits apply (`sse.rs`, `http.rs`). Unhandled.
