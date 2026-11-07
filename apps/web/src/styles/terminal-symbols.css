@@ -1,0 +1,16 @@
+/* bundled fallback; loads when a glyph needs it */
+@font-face {
+  font-family: "Markhor Symbols";
+  src: url("../terminal/fonts/markhor-symbols-powerline.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+E0A0-E0A3, U+E0B0-E0D7;
+}
+
+@font-face {
+  font-family: "Markhor Symbols";
+  src: url("../terminal/fonts/markhor-symbols-icons.woff2") format("woff2");
+  font-display: swap;
+  unicode-range:
+    U+23FB-23FE, U+2665, U+26A1, U+2B58, U+E000-E00A, U+E200-E2A9, U+E300-E3E3, U+E5FA-E6B7,
+    U+E700-E8EF, U+EA60-EC1E, U+ED00-F2FF, U+F300-F381, U+F400-F533;
+}

@@ -7,6 +7,7 @@ import { deviceStorage } from "../settings/device-storage.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { GONE_END } from "./terminal-copy.ts";
 import { waitForTerminalFont } from "./terminal-font.ts";
+import { familyStore, terminalFamily } from "./terminal-font-family.ts";
 import { createInputPump, type InputPump } from "./terminal-input-pump.ts";
 import { modifiedText, type Mods } from "./terminal-keys.ts";
 import { watchPinch } from "./terminal-pinch.ts";
@@ -93,7 +94,8 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
     }
 
     const font = { size: loadFont(deviceStorage()) };
-    const family = getComputedStyle(document.body).getPropertyValue("--font-terminal");
+    const base = getComputedStyle(document.body).getPropertyValue("--font-terminal");
+    const family = terminalFamily(familyStore.get(), base);
 
     void Promise.all([
       import("./terminal-xterm.ts"),
@@ -105,6 +107,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
 
       const screen = createScreen(host, {
         fontSize: font.size,
+        fontFamily: family,
         links: (line) => latest.current.links.links(line),
         onLink: (link) => latest.current.links.open(link),
         onFindKey: () => latest.current.onFind(),
@@ -143,6 +146,11 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
         (size) => saveFont(deviceStorage(), size),
       );
 
+      const unfamily = familyStore.subscribe(() => {
+        screen.setFontFamily(terminalFamily(familyStore.get(), base));
+        pushSize();
+      });
+
       screenRef.current = screen;
       pumpRef.current = pump;
       screen.onData((text) => sendText(text));
@@ -155,6 +163,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
         resize.disconnect();
         window.clearTimeout(settle);
         unpinch();
+        unfamily();
         pump.dispose();
         screen.dispose();
         screenRef.current = null;

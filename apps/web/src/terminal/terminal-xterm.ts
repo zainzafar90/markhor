@@ -11,6 +11,7 @@ const DROPPED_LINE = "\x1b[2m-- earlier output dropped --\x1b[0m\r\n";
 
 export type ScreenOptions = {
   fontSize: number;
+  fontFamily: string;
   links(line: string): TerminalLink[];
   onLink(link: TerminalLink): void;
   onFindKey(): void;
@@ -21,6 +22,7 @@ export type TerminalScreen = {
   reset(bytes: Uint8Array, dropped: boolean): void;
   onData(handler: (text: string) => void): void;
   setFont(size: number): void;
+  setFontFamily(family: string): void;
   /* null until a cell is measured */
   fit(): { cols: number; rows: number } | null;
   focus(): void;
@@ -71,7 +73,7 @@ function registerLinks(term: Terminal, options: ScreenOptions): void {
 export function createScreen(host: HTMLElement, options: ScreenOptions): TerminalScreen {
   const term = new Terminal({
     fontSize: options.fontSize,
-    fontFamily: getComputedStyle(document.body).getPropertyValue("--font-terminal"),
+    fontFamily: options.fontFamily,
     theme: readXtermTheme(host),
     scrollback: SCROLLBACK,
     macOptionIsMeta: true,
@@ -108,6 +110,9 @@ export function createScreen(host: HTMLElement, options: ScreenOptions): Termina
     },
     setFont(size) {
       term.options.fontSize = size;
+    },
+    setFontFamily(family) {
+      term.options.fontFamily = family;
     },
     fit() {
       const cell = cellOf(host, term);

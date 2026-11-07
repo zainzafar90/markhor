@@ -81,9 +81,10 @@
   --font-mono:
     "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
     monospace;
-  /* Nerd Fonts draw prompt arrows and icons */
+  /* installed Nerd Fonts, then the bundled symbols */
   --font-terminal:
-    "IBM Plex Mono", "JetBrainsMono Nerd Font Mono", "MesloLGS NF", "Symbols Nerd Font Mono",
+    "IBM Plex Mono", "Symbols Nerd Font Mono", "JetBrainsMono Nerd Font Mono",
+    "FiraCode Nerd Font Mono", "Hack Nerd Font Mono", "MesloLGS NF", "Markhor Symbols",
     ui-monospace, "SF Mono", Menlo, monospace;
 
   --text-2xs: 10.5px;

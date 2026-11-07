@@ -1,4 +1,5 @@
 @import "./terminal-head.css";
+@import "./terminal-symbols.css";
 
 .terminal-pane {
   min-height: 0;
