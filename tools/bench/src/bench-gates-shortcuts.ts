@@ -25,7 +25,6 @@ export type ShortcutsMeasured = {
   isolation: Isolation;
 };
 
-/* S54 from the wave 6 shortcut editor spec */
 export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
   const { lookup, page, chunks } = measured;
   const lookupP95 = percentile(lookup.perLookupMs, 0.95);

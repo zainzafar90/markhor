@@ -21,7 +21,6 @@ export type OnboardingMeasured = {
   isolation: Isolation;
 };
 
-/* S57 from the wave 6 onboarding specs */
 export function onboardingGates(measured: OnboardingMeasured): Gate[] {
   const { page, chunks } = measured;
 

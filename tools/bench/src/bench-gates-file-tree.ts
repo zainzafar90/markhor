@@ -33,7 +33,6 @@ function buildGate(result: FileTreeResult): Gate {
   );
 }
 
-/* S31 from the wave 4 file browser spec */
 export function fileTreeGates(result: FileTreeResult): Gate[] {
   return [
     buildGate(result),
