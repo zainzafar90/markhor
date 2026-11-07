@@ -6,6 +6,7 @@ import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import type { ReferenceDir } from "../contract/workspace/project-contract.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
+import { useFilePrefetch } from "../files/use-file-prefetch.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";
 import { PanelTabStrip } from "../shell/panel-tabs.tsx";
@@ -58,6 +59,7 @@ export function FileTreePane(props: {
   const [note, setNote] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
   const listing = useFolderListing(conversationId, true, rootId);
+  const prefetch = useFilePrefetch(conversationId);
   const applied = useDeferredValue(query);
   const state = useFileTreeState(
     `${envKey}:${conversationId}:${rootId ?? ""}`,
@@ -141,6 +143,7 @@ export function FileTreePane(props: {
               query={applied}
               rowHeight={rowHeight()}
               onToggle={state.toggle}
+              prefetch={(path) => prefetch(path, rootId)}
               onOpen={open}
               onMenu={openMenu}
             />

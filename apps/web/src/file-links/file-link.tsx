@@ -41,6 +41,7 @@ export function FileLink(props: {
       type="button"
       className={props.className ? `file-link ${props.className}` : "file-link"}
       title={hint(fileRef)}
+      {...links.prefetch(fileRef)}
       onClick={onClick}
     >
       {props.children}

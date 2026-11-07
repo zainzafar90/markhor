@@ -2,6 +2,7 @@ import { createContext } from "react";
 
 import type { ApiResult } from "../api/markhor-api.ts";
 import type { LoadedImage } from "../files/file-image-loaded.ts";
+import type { PrefetchHandlers } from "../files/use-file-prefetch.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
 /* null outside an open chat: plain text */
@@ -14,6 +15,7 @@ export type FileLinks = {
   scope: string;
   /* null when this server has no image read */
   readImage: ((path: string) => Promise<ApiResult<LoadedImage>>) | null;
+  prefetch(ref: FileRef): PrefetchHandlers;
   openViewer(ref: FileRef): void;
   openEditor(ref: FileRef): void;
 };

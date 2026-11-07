@@ -65,7 +65,6 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const [editorNote, setEditorNote] = useState<string | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const editor = useEditorLaunch(setEditorNote);
-  const { root } = useFolderListing(props.conversationId, true, rootId);
   const kind = viewerKind(props.path);
   const showSource = useFlag(markdownSourceFlag);
   const line = props.line ?? null;
@@ -74,6 +73,12 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
     ...fileTextQuery(session, props.conversationId, props.path, rootId),
     enabled: kind !== "image",
   });
+  const { root } = useFolderListing(
+    props.conversationId,
+    kind === "image" || file.isSuccess,
+    rootId,
+  );
+
   async function copyPath(): Promise<void> {
     flashCopied(await copyText(props.path), FLASH_MS);
   }

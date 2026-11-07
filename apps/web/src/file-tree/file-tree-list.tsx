@@ -2,6 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
 import type { TreeNode } from "./file-tree-build.ts";
+import type { PrefetchHandlers } from "../files/use-file-prefetch.ts";
 import { treeKey } from "./file-tree-keys.ts";
 import { FileTreeRow } from "./file-tree-row.tsx";
 
@@ -19,6 +20,7 @@ export type ListProps = {
   /* 44 on a phone, else 28 */
   rowHeight: number;
   onToggle(path: string): void;
+  prefetch(path: string): PrefetchHandlers;
   onOpen(path: string): void;
   onMenu(node: TreeNode, anchor: HTMLElement): void;
 };
@@ -116,6 +118,7 @@ export function FileTreeList(props: ListProps): ReactElement {
               selected={node.path === props.selected}
               active={virtual.index === index}
               dot={props.dots.has(node.path)}
+              hover={node.kind === "dir" ? null : props.prefetch(node.path)}
               onPick={pick}
               onMenu={props.onMenu}
             />

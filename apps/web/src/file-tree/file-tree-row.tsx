@@ -1,6 +1,7 @@
 import { useRef, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
+import type { PrefetchHandlers } from "../files/use-file-prefetch.ts";
 import { useLongPress } from "../ui/use-long-press.ts";
 import type { TreeNode } from "./file-tree-build.ts";
 import { splitName } from "./file-tree-name.ts";
@@ -17,6 +18,7 @@ export type RowProps = {
   selected: boolean;
   active: boolean;
   dot: boolean;
+  hover: PrefetchHandlers | null;
   onPick(index: number): void;
   onMenu(node: TreeNode, anchor: HTMLElement): void;
 };
@@ -47,6 +49,8 @@ export function FileTreeRow(props: RowProps): ReactElement {
         transform: `translateY(${props.top}px)`,
         paddingInlineStart: `calc(var(--space-2) + ${node.depth * INDENT_PX}px)`,
       }}
+      onPointerEnter={props.hover?.onPointerEnter}
+      onPointerLeave={props.hover?.onPointerLeave}
       onClick={() => props.onPick(props.index)}
       onContextMenu={(event) => {
         event.preventDefault();

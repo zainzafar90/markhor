@@ -106,7 +106,7 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
   }
 
   if (event.type === "run.ended") {
-    keys.push(familyKey(envKey, "files"));
+    keys.push(familyKey(envKey, "files"), familyKey(envKey, "file"));
 
     if (event.conversation_id !== null) {
       keys.push(turnDiffsKey(envKey, event.conversation_id));

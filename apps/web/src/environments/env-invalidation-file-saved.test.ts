@@ -32,3 +32,14 @@ test("a save refreshes the git status and diffs the ship bar reads", () => {
 test("a save is not chat activity, so the chat list is left alone", () => {
   assert.ok(!names().includes("env/vps/conversations"));
 });
+
+test("a finished run re-reads cached files an agent may have changed", () => {
+  const ended: MarkhorEvent = {
+    ...SAVED,
+    type: "run.ended",
+    data: { status: "completed", error: null },
+  };
+  const keys = staleKeys("vps", ended).map((key) => key.join("/"));
+
+  assert.ok(keys.includes("env/vps/file"));
+});
