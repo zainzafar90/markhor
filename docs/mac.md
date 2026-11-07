@@ -118,6 +118,21 @@ This stops the agent and removes its plist. It never deletes `<data>` or your se
 `--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/markhor`,
 `~/.local/share/markhor`, `~/.config/markhor` and, only if you want your history gone, `<data>`.
 
+## 7. Publish a release
+
+Other people install with `curl -fsSL https://markhor.cc/install | sh`. That script downloads the latest release from
+the public [markhor-releases](https://github.com/zainzafar90/markhor-releases) repo, checks its SHA-256 and runs this
+installer from the unpacked files. To publish one, from a clean checkout:
+
+```bash
+scripts/macos/release.sh --publish
+```
+
+It builds a universal server (Apple silicon and Intel), ad-hoc signs it, packs it with the web UI and the installer,
+and names the release after `git describe` (tag a commit `vX.Y.Z` first for a clean name). Without `--publish` it only
+builds, into `target/macos-release`. Downloads made with `curl` carry no quarantine flag, so Gatekeeper does not block
+the unsigned binary; a Developer ID is only needed for a DMG or the desktop app.
+
 ## Desktop app
 
 `apps/desktop` is a small menu bar app around the same web UI (no second UI). It does not run agents or a second
