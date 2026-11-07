@@ -2,14 +2,11 @@ import { useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { failureMessage } from "../api/markhor-api.ts";
+import { safeWebHref } from "../markdown/parse/markdown-href.ts";
 import { inDesktopApp } from "../shell/shell-bridge.ts";
 import { POPUP_BLOCKED, REMOTE_HINT, onHost, startDecision } from "./connector-sign-in-plan.ts";
 
 type Phase = { kind: "idle" } | { kind: "asking" } | { kind: "failed"; message: string };
-
-export function isWebUrl(url: string): boolean {
-  return /^https?:\/\//i.test(url);
-}
 
 /* desktop shell sends new windows to the browser */
 function openSignIn(tab: Window | null, url: string): void {
@@ -19,7 +16,6 @@ function openSignIn(tab: Window | null, url: string): void {
     return;
   }
 
-  tab.opener = null;
   tab.location.href = url;
 }
 
@@ -39,6 +35,11 @@ export function ConnectorAuthenticate(props: {
     /* open the tab now; popup blockers allow it */
     const tab = desktop ? null : window.open("", "_blank");
 
+    if (tab !== null) {
+      /* noopener would return null; cut opener now */
+      tab.opener = null;
+    }
+
     if (startDecision({ desktop, blankTab: tab !== null }) === "blocked") {
       setPhase({ kind: "failed", message: POPUP_BLOCKED });
 
@@ -48,9 +49,10 @@ export function ConnectorAuthenticate(props: {
     setPhase({ kind: "asking" });
 
     const result = await session.api.authenticateMcp(props.conversationId, props.server);
+    const signInUrl = result.kind === "ok" ? safeWebHref(result.value.authorization_url) : null;
 
-    if (result.kind === "ok" && isWebUrl(result.value.authorization_url)) {
-      openSignIn(tab, result.value.authorization_url);
+    if (signInUrl !== null) {
+      openSignIn(tab, signInUrl);
       setPhase({ kind: "idle" });
 
       return;
