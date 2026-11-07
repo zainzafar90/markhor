@@ -247,11 +247,11 @@ chats on a VPS keep running.
   a move; user devices get 403 `hub_only`.
 - The target gets a new native session whose first turn carries a brief. Uncommitted changes travel as a
   patch into a new worktree. Queued messages arrive paused ("moved from <machine>"). Copying the native
-  session file is Later.
+  session file is not built.
 - The receiver applies a patch in an isolated empty repo with no global config and refuses links,
   submodules, deltas, renames, over 50 MiB or 5,000 files. Setup scripts do not run after a move.
 
-## Product decisions
+## Decisions
 
 - PR data comes from `gh` only. Markhor holds no GitHub token.
 - File edits need an explicit Save. A conflict is refused first, then Compare, Reload or Overwrite after
@@ -272,21 +272,24 @@ chats on a VPS keep running.
   boot can sweep its process group, with no supervisor process; expire a move's source lock after 24
   hours with a notice; pin the resolved Hermes binary path on first use; a dedicated bridge command for
   open-in-editor limited to known editors; Keychain token mode on by default in the Mac app.
-
-## Orchestration decision
-
 - There is no general orchestrator. Handoff and one fresh-review recipe are user-triggered pilots. Swarms
   and agent teams are cut.
 - A feature becomes a default only after 30 paired tasks with at least 30 percent lower cost per accepted
   change, or at least 30 percent faster with at most 25 percent more spend, and no quality loss.
 - Cache rules: keep session ids and folders stable, freeze tool schemas, only append to briefs, never
   switch provider silently, and report uncached, cache-write, cache-read and output tokens separately.
+- **The desktop client stays web.** A GPUI spike was slower to first paint (149 ms against 92 ms) and the
+  web already scrolls at 120 fps, so a native client is not planned.
+- **Million.js is on hold.** Adopt it only if a bench gate shows React rendering itself is the bottleneck.
+- **Measure under load.** Fast database reads don't prove smooth scrolling, so perf gates run end to end,
+  while streaming, across five chats.
+- **Prompt cache hits are the provider's.** Markhor records the cache tokens each agent reports and promises
+  no savings.
 
 ## Lessons that still hold
 
 From the first attempt, which is in git history only:
 
-- Steer, queue-next and interrupt are three different commands. One never falls back to another.
 - Queue-next is an append. Only edits need an exact revision match.
 - Received, stored and finished are three facts. Never acknowledge a send before commit, and never treat a
   stored send as a finished run.
@@ -298,16 +301,6 @@ From the first attempt, which is in git history only:
   change the file. Inspect with a read-only handle.
 - Long chats page the history and virtualize the blocks. Measure bytes loaded, not just DOM size.
 
-## Decisions
-
-- **The desktop client stays web.** A GPUI spike was slower to first paint (149 ms against 92 ms) and the
-  web already scrolls at 120 fps, so a native client is not planned.
-- **Million.js is on hold.** Adopt it only if a bench gate shows React rendering itself is the bottleneck.
-- **Measure under load.** Fast database reads don't prove smooth scrolling, so perf gates run end to end,
-  while streaming, across five chats.
-- **Prompt cache hits are the provider's.** Markhor records the cache tokens each agent reports and promises
-  no savings.
-
 ## Specs
 
 - [Wave 1 contract](docs/superpowers/specs/2026-10-24-markhor-contract-design.md): IDs, writes, command and
@@ -316,5 +309,5 @@ From the first attempt, which is in git history only:
   dispatch order, access, gates.
 - [Contract v2](docs/superpowers/specs/2026-10-24-markhor-contract-v2-design.md): agent per chat, search,
   single owner of a data folder.
-- Later specs in the same folder cover approvals, recovery, workspaces and delegation. The Rust types in
-  `crates/contract/src` are the current source for the wire shapes.
+- The four 2026-11-07 specs in the same folder cover approvals and modes, the details panel, fast panes and
+  the timeline fold. The Rust types in `crates/contract/src` are the current source for the wire shapes.
