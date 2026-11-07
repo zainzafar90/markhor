@@ -35,6 +35,7 @@ fn with_tools_off_the_argv_is_the_old_one_and_the_env_gains_only_the_origin_mark
     for subagents in [Subagents::On, Subagents::Off] {
         let old: Vec<String> = app_server_args(subagents)
             .iter()
+            .chain(&["-c", "notify=[]"])
             .map(|arg| (*arg).to_owned())
             .collect();
         let argv = app_server_argv(app_server_args(subagents), &spawn(Some("chat-1"), false));

@@ -38,7 +38,11 @@ async fn references_never_reach_the_sandbox_or_writable_roots() {
 
         keys.sort_unstable();
 
-        assert_eq!(fake.logged("args").trim(), "app-server", "{names:?}");
+        assert_eq!(
+            fake.logged("args").trim(),
+            "app-server\n-c\nnotify=[]",
+            "{names:?}"
+        );
         assert_eq!(sent[2]["params"], json!({ "cwd": cwd }), "{names:?}");
 
         assert_eq!(

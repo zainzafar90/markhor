@@ -13,6 +13,9 @@ const TOOL_TIMEOUT_SECS: u64 = 1_900;
 pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
     let mut argv: Vec<String> = base.iter().map(|arg| (*arg).to_owned()).collect();
 
+    /* desktop notify hook pops Computer Use prompt */
+    argv.extend(["-c".to_owned(), "notify=[]".to_owned()]);
+
     if let Some(attach) = &spawn.mcp {
         argv.extend([
             "-c".to_owned(),

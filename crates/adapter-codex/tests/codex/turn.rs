@@ -77,7 +77,7 @@ async fn first_turn_starts_a_thread_then_the_turn_in_order() {
     assert_eq!(sent[3]["params"]["input"][0]["text"], "Say hello");
     assert_eq!(sent[3]["params"]["cwd"], cwd.as_str());
     assert_eq!(sent[3]["params"]["model"], "gpt-5.5-codex");
-    assert_eq!(fake.logged("args").trim(), "app-server");
+    assert_eq!(fake.logged("args").trim(), "app-server\n-c\nnotify=[]");
 }
 
 #[tokio::test]

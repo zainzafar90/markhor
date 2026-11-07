@@ -3,7 +3,7 @@ use markhor_contract::chat_settings::Subagents;
 
 use crate::fake_codex::{FakeCodex, collect, fake, fast_timeouts};
 
-const OFF: [&str; 7] = [
+const OFF: [&str; 9] = [
     "app-server",
     "-c",
     "agents.enabled=false",
@@ -11,6 +11,8 @@ const OFF: [&str; 7] = [
     "multi_agent",
     "--disable",
     "multi_agent_v2",
+    "-c",
+    "notify=[]",
 ];
 
 async fn args(fake: &FakeCodex, request: TurnRequest) -> Vec<String> {
@@ -42,13 +44,13 @@ async fn off_disables_both_multi_agent_backends_on_start_and_resume() {
 }
 
 #[tokio::test]
-async fn on_keeps_the_plain_app_server() {
+async fn on_adds_no_subagent_flags() {
     let fake = fake("turn", "text-turn.jsonl");
 
     for resume in [false, true] {
         assert_eq!(
             args(&fake, request(&fake, resume, Subagents::On)).await,
-            ["app-server"]
+            ["app-server", "-c", "notify=[]"]
         );
     }
 }
