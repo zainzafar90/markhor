@@ -42,7 +42,7 @@ fn account_store(harness: Harness, folder: &Path) -> Option<Box<dyn SessionStore
     }
 }
 
-/* the default folder's error stands; a broken account folder is skipped */
+/* any folder's error fails the list; never looks empty */
 pub fn list_all(
     default: &dyn SessionStore,
     accounts: &[Box<dyn SessionStore>],
@@ -52,14 +52,11 @@ pub fn list_all(
     let mut more = merged.next.is_some();
 
     for store in accounts {
-        match store.list(query) {
-            Ok(page) => {
-                more |= page.next.is_some();
-                merged.truncated |= page.truncated;
-                merged.sessions.extend(page.sessions);
-            }
-            Err(error) => tracing::warn!(%error, "an account folder's sessions were skipped"),
-        }
+        let page = store.list(query)?;
+
+        more |= page.next.is_some();
+        merged.truncated |= page.truncated;
+        merged.sessions.extend(page.sessions);
     }
 
     merged.sessions.sort_by(|a, b| newest_first(b, a));
