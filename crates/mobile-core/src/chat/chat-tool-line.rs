@@ -1,6 +1,7 @@
 use serde_json::Value;
 
-use crate::chat::chat_tools::edit_paths;
+use crate::chat::chat_command_label::command_label;
+use crate::chat::chat_tools::{Activity, activity_of, edit_paths};
 use crate::wire::wire_redact::without_secrets;
 
 const KEYS: [&str; 8] = [
@@ -26,11 +27,26 @@ fn clip(text: &str) -> String {
     line.trim().chars().take(MAX_CHARS).collect()
 }
 
+fn key_text(key: &str, text: &str) -> String {
+    match key {
+        "command" => clip(&command_label(&without_secrets(text))),
+        _ => clip(text),
+    }
+}
+
+/* raw agent names like commandExecution read as Bash */
+pub fn tool_display_name(name: &str) -> String {
+    match activity_of(name) {
+        Activity::Command => "Bash".to_owned(),
+        _ => name.to_owned(),
+    }
+}
+
 pub fn line_summary(input_preview: &str) -> String {
     if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(input_preview) {
         for key in KEYS {
             if let Some(Value::String(text)) = map.get(key) {
-                return clip(text);
+                return key_text(key, text);
             }
         }
     }
@@ -51,6 +67,15 @@ mod tests {
         assert_eq!(line_summary(r#"{"file_path":"/w/a.rs","x":1}"#), "/w/a.rs");
         assert_eq!(line_summary("plain text\nsecond"), "plain text");
         assert_eq!(line_summary(""), "");
+    }
+
+    #[test]
+    fn a_codex_command_shows_its_label_not_the_wrapper() {
+        let input = r#"{"command":"/bin/bash -lc \"pnpm test\"","cwd":"/w"}"#;
+
+        assert_eq!(line_summary(input), "pnpm test");
+        assert_eq!(tool_display_name("commandExecution"), "Bash");
+        assert_eq!(tool_display_name("Read"), "Read");
     }
 
     #[test]

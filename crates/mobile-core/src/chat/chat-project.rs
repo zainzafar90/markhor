@@ -40,7 +40,7 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
 
     Some(ToolLine {
         key: block.block_id.0.clone(),
-        name: name.clone(),
+        name: crate::chat::chat_tool_line::tool_display_name(name),
         summary: crate::chat::chat_tool_line::line_summary(input_preview),
         status,
         has_output: blob_id.is_some()
