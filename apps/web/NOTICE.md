@@ -33,3 +33,7 @@
 - `src/transcript/command-label/` ports the shell, PowerShell, cd, env and sudo unwrapping and its tests from T3 Code
   (`packages/client-runtime/src/work-log/commandLabel.ts`, `commandLabel.test.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.
 - `src/contract/git/pull-request-write-contract.ts` (`OpenPrChat`): the open-in-worktree request for a pull request (from T3 Code `apps/server/src/git/GitManager.ts` `preparePullRequestThread`), Copyright (c) 2026 T3 Tools Inc., MIT License.
+- `src/pull-requests/moved/pr-review-reanchor.ts`: a pending line comment is checked against the new head's diff and
+  called outdated when its line, or a range crossing hunks, is not in a hunk (from T3 Code `apps/web/src/reviewCommentContext.ts`
+  `resolveDiffReviewPosition` and `components/pullRequest/pullRequestDiff.logic.ts` `isLineInFileDiff`), Copyright (c) 2026
+  T3 Tools Inc., MIT License.
