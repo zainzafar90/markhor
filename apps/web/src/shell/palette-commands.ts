@@ -1,7 +1,5 @@
 import type { AppSession } from "../app/app-session.ts";
 import { compactChat } from "../context/compact-chat.ts";
-import type { SidebarActions } from "../conversations/sidebar-actions.ts";
-import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-button.ts";
@@ -9,29 +7,10 @@ import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { clickShareButton } from "../share/share-open.ts";
 import { clickMoveButton } from "../transfer/transfer-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
-import type { ShellDialog } from "./app-dialogs.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
+import type { PaletteInputs } from "./palette-inputs.ts";
 import { runPlaceAction } from "./palette-place-commands.ts";
-import { settingsView, type MainView } from "./use-main-view.ts";
-
-export type PaletteInputs = {
-  session: AppSession;
-  view: MainView;
-  selected: string | null;
-  chatEnvKey: string | null;
-  chatProjectId: string | null;
-  panelOpen: boolean;
-  hasProjects: boolean;
-  currentEnv: string;
-  creator: ConversationCreator;
-  actions: SidebarActions;
-  open(id: string): void;
-  createChat(): void;
-  showView(view: MainView): void;
-  setDialog(dialog: ShellDialog): void;
-  togglePanel(): void;
-  closeDrawer(): void;
-};
+import { settingsView } from "./use-main-view.ts";
 
 /* derived each render; disabled rows never stale */
 export function paletteActionState(

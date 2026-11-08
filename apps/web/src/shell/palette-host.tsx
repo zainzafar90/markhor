@@ -4,7 +4,8 @@ import { AppSessionContext } from "../app/app-context.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { useOwnedScriptLauncher } from "../scripts/use-script-launcher.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
-import { paletteActionState, paletteCommands, type PaletteInputs } from "./palette-commands.ts";
+import { paletteActionState, paletteCommands } from "./palette-commands.ts";
+import type { PaletteInputs } from "./palette-inputs.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
 const CommandPalette = lazy(() =>
