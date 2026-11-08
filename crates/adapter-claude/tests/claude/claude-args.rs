@@ -3,7 +3,7 @@ use markhor_contract::adapter::TurnRequest;
 use markhor_contract::agent_controls::PermissionMode;
 use markhor_contract::project::ReferenceDir;
 
-const BASE_ARGS: [&str; 11] = [
+const BASE_ARGS: [&str; 13] = [
     "-p",
     "--input-format",
     "stream-json",
@@ -11,6 +11,8 @@ const BASE_ARGS: [&str; 11] = [
     "stream-json",
     "--verbose",
     "--include-partial-messages",
+    "--thinking-display",
+    "summarized",
     "--permission-mode",
     "default",
     "--permission-prompt-tool",
@@ -81,7 +83,7 @@ async fn chat_controls_replace_the_default_permission_mode() {
     let args = run(&fake, request).await;
 
     assert_eq!(
-        &args[7..],
+        &args[9..],
         [
             "--permission-mode",
             "bypassPermissions",

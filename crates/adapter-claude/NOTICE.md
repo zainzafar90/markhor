@@ -22,6 +22,8 @@ Parts are ported from T3 Code (MIT License, Copyright (c) 2026 T3 Tools Inc.), r
   `apps/server/src/provider/Drivers/ClaudeSkillDispatch.ts`).
 - `src/mcp-config.rs`: the HTTP tool entry's `timeout` field (from
   `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`, `claudeMcpQueryOverrides`).
+- `src/configured-model.rs`, `src/claude-launch.rs`: requesting summarized thinking unless settings turn
+  thinking off (from `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

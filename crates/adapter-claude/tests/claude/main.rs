@@ -50,6 +50,8 @@ mod reconcile_steer;
 mod recovered_text;
 #[path = "claude-reference.rs"]
 mod reference;
+#[path = "claude-thinking.rs"]
+mod thinking;
 #[path = "retirement-cancellation.rs"]
 mod retirement_cancellation;
 #[path = "claude-session.rs"]

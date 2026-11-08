@@ -7,7 +7,7 @@ use tokio::process::Command;
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;
 use crate::cli_version::refuse_old_cli;
-use crate::configured_model::native_configured_model;
+use crate::configured_model::{native_configured_model, native_thinking_shown};
 use crate::control_args::{control_args, validate_controls};
 use crate::fork_args::fork_args;
 use crate::group::ProcessGroup;
@@ -85,6 +85,11 @@ pub fn turn_args(
     .into_iter()
     .map(str::to_owned)
     .collect();
+
+    if native_thinking_shown(Path::new(&request.cwd), config_root) {
+        args.push("--thinking-display".to_owned());
+        args.push("summarized".to_owned());
+    }
 
     args.extend(control_args(&request.controls));
     args.push("--permission-prompt-tool".to_owned());
