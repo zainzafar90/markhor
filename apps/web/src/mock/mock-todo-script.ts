@@ -38,7 +38,7 @@ function snapshot(texts: readonly string[], doneCount: number, step: number): Ev
         input_blob_id: null,
       },
     },
-    { type: "run.todos", data: { items } },
+    { type: "run.todos", data: { items, explanation: null } },
     {
       type: "run.tool_result",
       data: { tool_id: toolId, is_error: false, output_preview: "ok", blob_id: null },

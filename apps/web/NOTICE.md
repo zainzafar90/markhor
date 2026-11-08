@@ -26,3 +26,5 @@
 - Shades of Purple is left out: comet lists its licence as MIT with an additional upstream condition, which is not
   clearly permissive.
 - Outfit (headlines in setup) is by The Outfit Project Authors, SIL Open Font License 1.1, via `@fontsource-variable/outfit`.
+- The Codex plan note shown above the to-do list (`src/todo/todo-panel.tsx`) follows T3 Code's plan `explanation`
+  (`apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`), Copyright (c) 2026 T3 Tools Inc., MIT License.

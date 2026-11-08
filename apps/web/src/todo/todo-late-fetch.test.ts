@@ -5,7 +5,7 @@ import type { TodoListReply } from "../contract/run/todo-contract.ts";
 import { newerTodos, todoFailed } from "./todo-model.ts";
 
 function list(seq: number): TodoListReply {
-  return { environment_id: "e", conversation_id: "c", seq, items: [] };
+  return { environment_id: "e", conversation_id: "c", seq, items: [], explanation: null };
 }
 
 test("a GET that finishes after a newer event keeps the event's list", () => {

@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 import { readAgentCliList } from "./agent/agent-cli-contract.ts";
 import { readModelsReply } from "./agent/model-list-contract.ts";
+import { readEvent } from "./run/event-contract.ts";
+import { readTodoListReply } from "./run/todo-contract.ts";
 
 const LEGACY_DIR = new URL("../../../../crates/contract/fixtures/legacy/", import.meta.url);
 
@@ -16,6 +18,21 @@ test("a model list without a window reads as unknown", () => {
 
   assert.equal(reply.agents[0]?.models?.[0]?.context_window, null);
   assert.equal(reply.agents[0]?.models?.[0]?.accepts_images, null);
+});
+
+test("a to-do list and its event without an explanation read as none", () => {
+  const reply = readTodoListReply(legacy("reply-todos-before-explanation.json"));
+  const event = readEvent(
+    JSON.parse(
+      readFileSync(
+        new URL("../../../../crates/contract/fixtures/event-run-todos.json", import.meta.url),
+        "utf8",
+      ),
+    ),
+  );
+
+  assert.equal(reply.explanation, null);
+  assert.ok(event.type === "run.todos" && event.data.explanation === null);
 });
 
 test("an agent list without update facts reads as not looked up", () => {

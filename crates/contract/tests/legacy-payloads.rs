@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use markhor_contract::agent_cli::AgentCliList;
 use markhor_contract::model_list::ModelsReply;
+use markhor_contract::todo_list::TodoListReply;
 use serde::de::DeserializeOwned;
 
 fn legacy<T: DeserializeOwned>(name: &str) -> T {
@@ -23,6 +24,14 @@ fn a_model_list_without_a_window_still_parses() {
 
     assert_eq!(models[0].context_window, None);
     assert_eq!(models[0].accepts_images, None);
+}
+
+#[test]
+fn a_to_do_list_without_an_explanation_still_parses() {
+    let reply: TodoListReply = legacy("reply-todos-before-explanation");
+
+    assert_eq!(reply.explanation, None);
+    assert_eq!(reply.items.len(), 2);
 }
 
 #[test]

@@ -67,6 +67,14 @@ pub fn snapshot(input: &str) -> Option<Vec<TodoItem>> {
     Some(items)
 }
 
+/* ported from T3 Code (MIT): apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts */
+pub fn plan_explanation(input: &str) -> Option<String> {
+    let value: Value = serde_json::from_str(input).ok()?;
+    let text = clip(value.get("explanation")?.as_str()?);
+
+    (!text.is_empty()).then_some(text)
+}
+
 pub fn id_text(value: Option<&Value>) -> Option<String> {
     match value? {
         Value::String(text) if !text.is_empty() => Some(text.clone()),

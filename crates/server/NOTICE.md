@@ -7,6 +7,8 @@ rewritten, not copied verbatim.
   smallest attached viewer, one viewer per client, with an unattached caller unable to resize (from
   `apps/server/src/terminal/Manager.ts` `sharedViewerGrid` and `resizeLocked`). The viewer key is the device, not
   a connection id.
+- `src/todo/todo-parse.rs`: the trimmed `explanation` that rides with a Codex plan update (from
+  `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, the `turn/plan/updated` handler).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

@@ -22,6 +22,9 @@ pub struct TodoItem {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TodoSnapshot {
     pub items: Vec<TodoItem>,
+    /* codex update_plan note; absent: none */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explanation: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,4 +34,7 @@ pub struct TodoListReply {
     /* seq of its run.todos source; 0: none */
     pub seq: u64,
     pub items: Vec<TodoItem>,
+    /* the note sent with that list; null: none */
+    #[serde(default)]
+    pub explanation: Option<String>,
 }

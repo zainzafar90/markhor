@@ -4,10 +4,11 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::todo_list::{TodoItem, TodoSnapshot};
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::journal::append::{NewEvent, append, now};
+use crate::journal::append::{NewEvent, append, now, to_u64};
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
-use crate::todo::parse::{TodoTool, snapshot, todo_tool};
+use crate::todo::parse::{TodoTool, plan_explanation, snapshot, todo_tool};
+use crate::todo::read::read_explanation;
 use crate::todo::tasks::{task_created, task_listed, task_updated};
 
 /* snapshots apply on the call, full input */
@@ -30,7 +31,7 @@ pub fn todo_on_call(
         return Ok(());
     };
 
-    save_if_changed(conn, scope, items)
+    save_if_changed(conn, scope, items, plan_explanation(input))
 }
 
 /* task tools apply once the agent confirms them */
@@ -57,7 +58,7 @@ pub fn todo_on_result(
     };
 
     match items {
-        Some(items) => save_if_changed(conn, scope, items),
+        Some(items) => save_if_changed(conn, scope, items, None),
         None => Ok(()),
     }
 }
@@ -100,12 +101,34 @@ pub fn current_items(
     }
 }
 
+fn current_explanation(
+    conn: &Connection,
+    conversation_id: ConversationId,
+) -> Result<Option<String>, OpError> {
+    let seq: Option<i64> = conn
+        .query_row(
+            "SELECT seq FROM todo_lists WHERE conversation_id = ?1",
+            params![conversation_id.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    match seq {
+        Some(seq) => read_explanation(conn, to_u64(seq)?),
+        None => Ok(None),
+    }
+}
+
 fn save_if_changed(
     conn: &Connection,
     scope: &RunScope,
     items: Vec<TodoItem>,
+    explanation: Option<String>,
 ) -> Result<(), OpError> {
-    if current_items(conn, scope.conversation_id)? == items {
+    let unchanged = current_items(conn, scope.conversation_id)? == items
+        && current_explanation(conn, scope.conversation_id)? == explanation;
+
+    if unchanged {
         return Ok(());
     }
 
@@ -115,6 +138,7 @@ fn save_if_changed(
         command_id: Some(scope.command_id),
         event: Event::RunTodos(TodoSnapshot {
             items: items.clone(),
+            explanation,
         }),
     };
     let envelope = append(conn, scope.meta, &now(conn)?, event)?;

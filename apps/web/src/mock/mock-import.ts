@@ -159,6 +159,7 @@ export function mockImportApi(journal: MockJournal, read: Run, write: Run): Impo
           conversation_id: conversationId,
           seq: latest?.seq ?? 0,
           items: latest?.data.items ?? [],
+          explanation: latest?.data.explanation ?? null,
         });
       }),
   };

@@ -3,7 +3,7 @@
 use markhor_contract::todo_list::{TodoItem, TodoStatus};
 use serde_json::json;
 
-use crate::todo::parse::{ITEM_CHARS, TodoTool, snapshot, todo_tool};
+use crate::todo::parse::{ITEM_CHARS, TodoTool, plan_explanation, snapshot, todo_tool};
 use crate::todo::tasks::{task_created, task_listed, task_updated};
 
 fn texts(items: &[TodoItem]) -> Vec<(&str, TodoStatus)> {
@@ -165,4 +165,22 @@ fn task_list_replaces_the_whole_map() {
 fn claudes_empty_task_list_clears_the_list() {
     assert_eq!(task_listed("No tasks found"), Some(Vec::new()));
     assert_eq!(task_listed("No tasks found\n"), Some(Vec::new()));
+}
+
+#[test]
+fn a_codex_plan_explanation_is_trimmed_clipped_and_optional() {
+    let said = |input: serde_json::Value| plan_explanation(&input.to_string());
+
+    assert_eq!(
+        said(json!({ "explanation": "  Parser first  ", "plan": [] })),
+        Some("Parser first".to_owned())
+    );
+    assert_eq!(
+        said(json!({ "explanation": "x".repeat(ITEM_CHARS + 50), "plan": [] }))
+            .map(|text| text.chars().count()),
+        Some(ITEM_CHARS)
+    );
+    assert_eq!(said(json!({ "explanation": null, "plan": [] })), None);
+    assert_eq!(said(json!({ "explanation": "  ", "plan": [] })), None);
+    assert_eq!(said(json!({ "todos": [] })), None);
 }

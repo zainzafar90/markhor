@@ -88,7 +88,7 @@ export function plan(
     status: stepStatus(index, done),
   }));
 
-  emit(api.server.journal, chat, NO_RUN, { type: "run.todos", data: { items } });
+  emit(api.server.journal, chat, NO_RUN, { type: "run.todos", data: { items, explanation: null } });
 }
 
 export function ask(api: MockApi, chat: MockConversation, summary: string): void {

@@ -34,3 +34,17 @@ pub fn read_todos(
         _ => Ok((0, Vec::new())),
     }
 }
+
+pub fn read_explanation(conn: &Connection, seq: u64) -> Result<Option<String>, OpError> {
+    let found: Option<Option<String>> = conn
+        .query_row(
+            "SELECT json_extract(envelope, '$.data.explanation') FROM journal WHERE seq = ?1",
+            params![
+                i64::try_from(seq).map_err(|_| OpError::Persistence("seq overflow".to_owned()))?
+            ],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    Ok(found.flatten())
+}

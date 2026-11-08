@@ -9,7 +9,12 @@ import { newerTodos, todoFailed } from "./todo-model.ts";
 
 const NONE: readonly TodoItem[] = [];
 
-export type TodoLoad = { items: readonly TodoItem[]; failed: boolean; retry(): void };
+export type TodoLoad = {
+  items: readonly TodoItem[];
+  explanation: string | null;
+  failed: boolean;
+  retry(): void;
+};
 
 /* the server derives it; events keep it fresh */
 export function useTodoLoad(conversationId: string): TodoLoad {
@@ -28,6 +33,7 @@ export function useTodoLoad(conversationId: string): TodoLoad {
 
   return {
     items: query.data?.items ?? NONE,
+    explanation: query.data?.explanation ?? null,
     failed: todoFailed(query),
     retry: () => void query.refetch(),
   };
@@ -59,6 +65,7 @@ export function applyTodoEvent(
       conversation_id: conversationId,
       seq: event.seq,
       items: event.data.items,
+      explanation: event.data.explanation,
     };
   });
 }

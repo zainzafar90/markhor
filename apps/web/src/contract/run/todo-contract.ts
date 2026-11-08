@@ -12,6 +12,8 @@ export type TodoListReply = {
   /* seq of source run.todos; 0: none */
   seq: number;
   items: TodoItem[];
+  /* the note sent with that list; null: none */
+  explanation: string | null;
 };
 
 function readItem(value: unknown, path: string): TodoItem {
@@ -29,12 +31,14 @@ export function readTodoItems(items: unknown[], path: string): TodoItem[] {
 }
 
 export function readTodoListReply(value: unknown): TodoListReply {
-  const reply = readExact(value, "todos", ["environment_id", "conversation_id", "seq", "items"]);
+  const keys = ["environment_id", "conversation_id", "seq", "items"];
+  const reply = readExact(value, "todos", keys, ["explanation"]);
 
   return {
     environment_id: readUuid(reply, "environment_id"),
     conversation_id: readUuid(reply, "conversation_id"),
     seq: reply.uint("seq"),
     items: readTodoItems(reply.list("items"), "todos.items"),
+    explanation: reply.nullableStr("explanation"),
   };
 }
