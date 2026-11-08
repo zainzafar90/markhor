@@ -4,7 +4,7 @@ import type { CommandStatus } from "../../contract/run/command-contract.ts";
 import type { MarkhorEvent } from "../../contract/run/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldBookmarked } from "./transcript-fold-bookmark.ts";
-import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
+import { foldAccepted, foldResolved, foldSteer } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldFolderChanged } from "./transcript-fold-folder.ts";
 import { foldHandoff } from "./transcript-fold-handoff.ts";
@@ -91,8 +91,7 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
       return foldSteer(event, lookup);
     }
     case "command.resolved": {
-      const status = event.data.action === "cancel" ? "cancelled" : "completed";
-      return withStatus(lookup, event.command_id, status);
+      return foldResolved(event, lookup);
     }
     case "run.started": {
       return startedUserBlock(lookup, event.command_id);

@@ -158,3 +158,47 @@ fn dispatch_unknown_marks_the_command_and_never_invents_a_run_end() {
     assert_eq!(status_of(&index, CMD), CommandStatus::DispatchUnknown);
     assert!(index.get(&format!("run:{RUN}")).is_none());
 }
+
+fn recovery_of(index: &BlockIndex, command: &str) -> Option<String> {
+    match &index.get(&format!("cmd:{command}")).unwrap().kind {
+        BlockKind::UserText { recovery, .. } => recovery.as_ref().map(|note| note.evidence.clone()),
+        _ => unreachable!(),
+    }
+}
+
+#[test]
+fn cancelling_an_unknown_run_keeps_a_note_but_cancelling_a_queued_one_does_not() {
+    let mut index = BlockIndex::default();
+
+    apply(&mut index, &accepted(1, CMD, "queue_next", "x"));
+    apply(&mut index, &accepted(2, CMD2, "queue_next", "y"));
+    apply(
+        &mut index,
+        &envelope(3, Some(CMD), "run.dispatch_unknown", json!({"reason": "r"})),
+    );
+    apply(
+        &mut index,
+        &envelope(
+            4,
+            Some(CMD),
+            "command.resolved",
+            json!({"action": "cancel"}),
+        ),
+    );
+    apply(
+        &mut index,
+        &envelope(
+            5,
+            Some(CMD2),
+            "command.resolved",
+            json!({"action": "cancel"}),
+        ),
+    );
+
+    assert_eq!(status_of(&index, CMD), CommandStatus::Cancelled);
+    assert_eq!(
+        recovery_of(&index, CMD).as_deref(),
+        Some("its run was unknown when you cancelled")
+    );
+    assert_eq!(recovery_of(&index, CMD2), None);
+}

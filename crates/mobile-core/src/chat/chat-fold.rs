@@ -1,9 +1,10 @@
 use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::command::{CommandKind, CommandStatus};
-use markhor_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+use markhor_contract::event::{Event, EventEnvelope, RunEndStatus};
 use markhor_contract::ids::{BlockId, CommandId};
 
 use crate::chat::chat_blocks::BlockIndex;
+use crate::chat::chat_fold_resolve::resolved;
 use crate::chat::chat_fold_run::fold_run;
 
 /* ported from apps/web transcript-fold*.ts */
@@ -25,7 +26,7 @@ pub fn user_block(index: &BlockIndex, command: Option<CommandId>) -> Option<Bloc
     matches!(block.kind, BlockKind::UserText { .. }).then(|| block.clone())
 }
 
-fn with_status(index: &BlockIndex, command: Option<CommandId>, next: CommandStatus) -> Vec<Block> {
+pub fn with_status(index: &BlockIndex, command: Option<CommandId>, next: CommandStatus) -> Vec<Block> {
     let Some(mut block) = user_block(index, command) else {
         return Vec::new();
     };
@@ -144,14 +145,7 @@ pub fn fold_event(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
         Event::CommandRequeued { .. } => with_status(index, command, CommandStatus::Queued),
         Event::CommandPromoted {} => moved(index, command, CommandStatus::Steering),
         Event::RunSteerDelivered {} => moved(index, command, CommandStatus::Delivered),
-        Event::CommandResolved { action } => {
-            let next = match action {
-                ResolveAction::Cancel => CommandStatus::Cancelled,
-                ResolveAction::MarkDone => CommandStatus::Completed,
-            };
-
-            with_status(index, command, next)
-        }
+        Event::CommandResolved { action } => resolved(index, command, *action),
         Event::RunStarted { .. } => moved(index, command, CommandStatus::Running),
         Event::RunDispatchUnknown { .. } => {
             with_status(index, command, CommandStatus::DispatchUnknown)

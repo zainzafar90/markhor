@@ -150,6 +150,25 @@ test("a replayed reconcile changes nothing", async () => {
   assert.equal(user(store)?.recovery?.outcome, "unknown");
 });
 
+test("cancelling an unknown run keeps a note that it may have run", async () => {
+  const store = await crashed();
+
+  store.applyEvent(at(31, { type: "command.resolved", data: { action: "cancel" } }));
+
+  assert.deepEqual(user(store), {
+    status: "cancelled",
+    recovery: { outcome: "unknown", evidence: "its run was unknown when you cancelled" },
+  });
+});
+
+test("cancelling keeps the evidence recovery already found", async () => {
+  const store = await crashed();
+
+  reconcile(store, "unknown", [{ type: "command.resolved", data: { action: "cancel" } }]);
+
+  assert.deepEqual(user(store)?.recovery, { outcome: "unknown", evidence: "from history" });
+});
+
 test("a reloaded page brings the note without any live event", async () => {
   const block = readBlock(load("block-user-recovered.json"), "block");
   const store = await loaded([block]);

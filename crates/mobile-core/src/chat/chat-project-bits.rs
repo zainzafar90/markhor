@@ -83,7 +83,7 @@ pub fn ended(
 }
 
 /* mirrors the web's recovery lines */
-pub fn recovery_lines(note: Option<&RecoveryNote>) -> Vec<String> {
+pub fn recovery_lines(note: Option<&RecoveryNote>, status: CommandStatus) -> Vec<String> {
     let Some(note) = note else {
         return Vec::new();
     };
@@ -102,6 +102,10 @@ pub fn recovery_lines(note: Option<&RecoveryNote>) -> Vec<String> {
                 note.evidence.clone(),
             ]
         }
+        ReconcileOutcome::Unknown if status == CommandStatus::Cancelled => vec![
+            "It may have run before it was cancelled".to_owned(),
+            note.evidence.clone(),
+        ],
         ReconcileOutcome::Unknown => Vec::new(),
     }
 }
@@ -136,18 +140,51 @@ mod tests {
         };
 
         assert_eq!(
-            recovery_lines(Some(&note(ReconcileOutcome::Completed)))[1],
+            recovery_lines(
+                Some(&note(ReconcileOutcome::Completed)),
+                CommandStatus::Completed
+            )[1],
             "prompt found"
         );
         assert_eq!(
-            recovery_lines(Some(&note(ReconcileOutcome::Interrupted))),
+            recovery_lines(
+                Some(&note(ReconcileOutcome::Interrupted)),
+                CommandStatus::Completed
+            ),
             ["Stopped when Markhor restarted", "prompt found"]
         );
         assert_eq!(
-            recovery_lines(Some(&note(ReconcileOutcome::NotStarted))).len(),
+            recovery_lines(
+                Some(&note(ReconcileOutcome::NotStarted)),
+                CommandStatus::Completed
+            )
+            .len(),
             1
         );
-        assert!(recovery_lines(Some(&note(ReconcileOutcome::Unknown))).is_empty());
-        assert!(recovery_lines(None).is_empty());
+        assert!(
+            recovery_lines(
+                Some(&note(ReconcileOutcome::Unknown)),
+                CommandStatus::Completed
+            )
+            .is_empty()
+        );
+        assert!(recovery_lines(None, CommandStatus::Completed).is_empty());
+    }
+
+    #[test]
+    fn a_cancelled_unknown_run_keeps_its_note() {
+        let note = RecoveryNote {
+            outcome: ReconcileOutcome::Unknown,
+            evidence: "server restarted".to_owned(),
+        };
+
+        assert_eq!(
+            recovery_lines(Some(&note), CommandStatus::Cancelled),
+            [
+                "It may have run before it was cancelled",
+                "server restarted"
+            ]
+        );
+        assert!(recovery_lines(Some(&note), CommandStatus::DispatchUnknown).is_empty());
     }
 }

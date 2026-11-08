@@ -128,7 +128,11 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       )}
       {block.recovery && block.command_id && (
         <Suspense fallback={null}>
-          <RecoveryNote recovery={block.recovery} commandId={block.command_id} />
+          <RecoveryNote
+            recovery={block.recovery}
+            commandId={block.command_id}
+            status={block.status}
+          />
         </Suspense>
       )}
       {block.command_id && <HeldEditNote commandId={block.command_id} />}

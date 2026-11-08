@@ -44,7 +44,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             state: send_state(*status),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
-            recovery: recovery_lines(recovery.as_ref()),
+            recovery: recovery_lines(recovery.as_ref(), *status),
         },
         BlockKind::AssistantText { text } => {
             let live = env.streaming == Some(id);

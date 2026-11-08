@@ -64,6 +64,8 @@ pub mod chat_fold;
 pub mod chat_fold_ask;
 #[path = "chat-fold-misc.rs"]
 pub mod chat_fold_misc;
+#[path = "chat-fold-resolve.rs"]
+pub mod chat_fold_resolve;
 #[path = "chat-fold-run.rs"]
 pub mod chat_fold_run;
 #[path = "chat-handle.rs"]

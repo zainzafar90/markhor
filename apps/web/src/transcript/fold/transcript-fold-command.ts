@@ -56,3 +56,31 @@ export function foldSteer(event: SteerEvent, lookup: FoldLookup): Block[] {
 
   return [{ ...block, status: "delivered", ordinal: lookup.nextOrdinal() }];
 }
+
+/* same text the server stores */
+const CANCELLED_UNKNOWN = "its run was unknown when you cancelled";
+
+export function foldResolved(
+  event: Extract<MarkhorEvent, { type: "command.resolved" }>,
+  lookup: FoldLookup,
+): Block[] {
+  const block = event.command_id === null ? undefined : lookup.get(userBlockId(event.command_id));
+
+  if (block?.kind !== "user_text") {
+    return [];
+  }
+
+  const cancel = event.data.action === "cancel";
+  const status = cancel ? "cancelled" : "completed";
+
+  if (block.status === status) {
+    return [];
+  }
+
+  const unknown = cancel && block.status === "dispatch_unknown" && block.recovery === null;
+  const recovery = unknown
+    ? { outcome: "unknown" as const, evidence: CANCELLED_UNKNOWN }
+    : block.recovery;
+
+  return [{ ...block, status, recovery }];
+}

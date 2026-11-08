@@ -1,6 +1,7 @@
 import type { Reconciled } from "../../contract/conversation/reconcile-contract.ts";
+import type { CommandStatus } from "../../contract/run/command-contract.ts";
 
-export function recoveryLines(recovery: Reconciled): string[] {
+export function recoveryLines(recovery: Reconciled, status: CommandStatus): string[] {
   switch (recovery.outcome) {
     case "not_started":
       return ["Never reached the agent (checked its history)"];
@@ -12,6 +13,8 @@ export function recoveryLines(recovery: Reconciled): string[] {
     case "interrupted":
       return ["Stopped when Markhor restarted", recovery.evidence];
     case "unknown":
-      return [];
+      return status === "cancelled"
+        ? ["It may have run before it was cancelled", recovery.evidence]
+        : [];
   }
 }

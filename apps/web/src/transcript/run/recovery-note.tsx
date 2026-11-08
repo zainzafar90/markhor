@@ -1,9 +1,10 @@
 import { useState, type ReactElement } from "react";
 
 import type { Reconciled } from "../../contract/conversation/reconcile-contract.ts";
+import type { CommandStatus } from "../../contract/run/command-contract.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import { runRecoveryAction } from "./recovery-action.ts";
-import { recoveryLines } from "./recovery-lines.ts";
+import { recoveryLines } from "../command-label/recovery-lines.ts";
 
 type SendAgainState =
   | { kind: "idle" }
@@ -45,9 +46,10 @@ function SendAgain(props: { commandId: string }): ReactElement {
 export function RecoveryNote(props: {
   recovery: Reconciled;
   commandId: string;
+  status: CommandStatus;
 }): ReactElement | null {
   const { outcome } = props.recovery;
-  const lines = recoveryLines(props.recovery);
+  const lines = recoveryLines(props.recovery, props.status);
 
   if (lines.length === 0) {
     return null;

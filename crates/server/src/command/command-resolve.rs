@@ -10,6 +10,7 @@ use tokio::sync::Notify;
 use crate::command::derived_id::{AFTER_UNKNOWN, derive_command_id};
 use crate::command::receipt::{find_receipt, parse_uuid};
 use crate::command::status::{parse_status, set_status};
+use crate::history::block_cancel_note::note_cancelled_unknown;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::queue::retire::retire_for_unknown_steer;
@@ -88,6 +89,11 @@ pub fn apply_resolve(
     let at = now(tx)?;
 
     retire_for_unknown_steer(tx, conversation_id, command_id)?;
+
+    if action == ResolveAction::Cancel {
+        note_cancelled_unknown(tx, command_id)?;
+    }
+
     set_status(tx, command_id, next)?;
     tx.execute(
         "UPDATE command_states SET resolution = ?2 WHERE command_id = ?1",
