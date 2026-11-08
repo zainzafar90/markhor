@@ -34,7 +34,7 @@ pub fn link_denials(cwds: &[PathBuf], references: &[ReferenceDir]) -> Vec<Value>
     rules
 }
 
-/* symlinks under cwd that resolve into the reference; bounded walk */
+/* symlinks into the reference; bounded walk */
 pub fn links_into(cwd: &Path, reference: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     let mut seen = 0;
