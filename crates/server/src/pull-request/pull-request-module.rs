@@ -40,6 +40,11 @@ pub mod read;
 pub mod read_diff;
 #[path = "pull-request-repo.rs"]
 pub mod repo;
+#[path = "pull-request-repo-marked.rs"]
+pub mod repo_marked;
+#[cfg(test)]
+#[path = "pull-request-repo-marked-tests.rs"]
+mod repo_marked_tests;
 #[path = "pull-request-state.rs"]
 pub mod state;
 #[path = "pull-request-text.rs"]

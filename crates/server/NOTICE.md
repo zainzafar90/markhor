@@ -53,3 +53,8 @@ A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYR
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
+
+- `src/pull-request/pull-request-repo-marked.rs`: a remote carrying gh's `remote.<name>.gh-resolved` mark (`base` or
+  `owner/name`) is the pull request repo, ahead of origin; two marks are refused (from
+  `packages/source-control-github/src/server/gitHubRepositoryResolution.ts`, `selectGitHubBaseRepository`). The
+  upstream/github/origin ranking is not ported.
