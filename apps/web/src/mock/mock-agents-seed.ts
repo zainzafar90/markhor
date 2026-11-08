@@ -8,6 +8,8 @@ const base = {
   install_command: null,
   checked_at: "2026-10-26T09:00:00.000Z",
   update: null,
+  latest_version: null,
+  update_available: null,
 } satisfies Partial<AgentCliView>;
 
 export function seedAgents(): AgentCliView[] {

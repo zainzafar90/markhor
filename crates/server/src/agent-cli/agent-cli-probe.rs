@@ -60,6 +60,8 @@ pub async fn probe_agent(
         install_command: installable.then(|| spec.install_command.to_owned()),
         checked_at,
         update: None,
+        latest_version: None,
+        update_available: None,
     }
 }
 
