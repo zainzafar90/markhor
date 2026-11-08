@@ -1,3 +1,4 @@
+use crate::find::count::fold_text;
 use crate::op_error::OpError;
 
 const MAX_QUERY_CHARS: usize = 200;
@@ -27,7 +28,7 @@ pub fn find_words(text: &str) -> Vec<String> {
     text.split(|c: char| !c.is_alphanumeric())
         .filter(|word| !word.is_empty())
         .take(MAX_WORDS)
-        .map(str::to_lowercase)
+        .map(|word| fold_text(&word.to_lowercase()))
         .collect()
 }
 
