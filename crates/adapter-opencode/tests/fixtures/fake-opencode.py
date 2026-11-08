@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500; gone: existing sessions 404).
-# mcp_delay (seconds before /api/mcp replies), mcp_data, shell (fake_shell.py).
+# mcp_delay (seconds before /api/mcp replies), mcp_data, shell (fake_shell.py), command_list (GET /api/command verbatim).
 # busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py. Event stream: fake_stream.py.
@@ -121,6 +121,8 @@ class Handler(JsonHandler):
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
             return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
+        if parts == ["api", "command"]:
+            return self.reply(200, conf.get("command_list", {"data": []}))
         if parts == ["api", "mcp"]:
             if "mcp_data" not in conf:
                 return self.reply(404, {})
@@ -176,7 +178,7 @@ class Handler(JsonHandler):
             return steer_prompt(self, session, body, emit, conf)
         if tail[:1] == ["inbox"] and method == "DELETE":
             return cancel_steer(self, session, unquote(tail[1]), conf)
-        if tail in (["prompt"], ["compact"]):
+        if tail in (["prompt"], ["compact"], ["command"]):
             user, failure = (body or {}).get("id") or f"msg_user_{session}", conf.get("prompt_failure")
             if failure == "lost":
                 return self.reply(500, {"name": "UnknownError"})

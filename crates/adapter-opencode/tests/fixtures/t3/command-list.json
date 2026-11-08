@@ -1,0 +1,23 @@
+{
+ "location": {
+  "directory": "<work>"
+ },
+ "data": [
+  {
+   "name": "init",
+   "description": "guided AGENTS.md setup"
+  },
+  {
+   "name": "review",
+   "description": "review changes [commit|branch|pr], defaults to uncommitted"
+  },
+  {
+   "name": "hello",
+   "description": "Say hello to the workspace"
+  },
+  {
+   "name": "hello2",
+   "description": "plural dir command"
+  }
+ ]
+}

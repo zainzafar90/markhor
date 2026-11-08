@@ -3,6 +3,7 @@ use markhor_contract::ids::RunId;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
+use crate::command_api::SlashCommand;
 use crate::drive::PromptTask;
 use crate::http::{HttpError, Reply, encode_directory};
 use crate::prompt_id::prompt_message_id;
@@ -14,10 +15,17 @@ pub fn first_input(
     api: &SessionApi,
     request: &TurnRequest,
     files: Vec<Value>,
+    command: Option<SlashCommand>,
     steers: mpsc::Receiver<SteerInput>,
 ) -> (PromptTask, Steering) {
     if request.compacts() {
         return (tokio::spawn(api.clone().compact()), Steering::new(None));
+    }
+
+    if let Some(command) = command {
+        let task = tokio::spawn(api.clone().command(command));
+
+        return (task, Steering::new(Some(steers)));
     }
 
     let prompt = api

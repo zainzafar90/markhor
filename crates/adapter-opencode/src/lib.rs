@@ -14,6 +14,8 @@ mod ask_replies;
 mod auth;
 #[path = "opencode-bus.rs"]
 mod bus;
+#[path = "command-api.rs"]
+mod command_api;
 #[path = "context-window.rs"]
 mod context_window;
 #[path = "opencode-dedupe.rs"]

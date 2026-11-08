@@ -3,18 +3,19 @@ use std::time::Duration;
 
 use markhor_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
-    TailQuery, TurnHandle, TurnRequest, probe_answer,
+    TailQuery, TurnHandle, TurnRequest,
 };
-use markhor_contract::agent_commands::{AgentCommand, compact_command};
+use markhor_contract::agent_commands::AgentCommand;
 use markhor_contract::model_list::ProbedModels;
 use markhor_contract::reconcile::{ReconcileRequest, Reconciled};
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::command_api::probe_commands;
 use crate::fork_boundary::session_tail;
 use crate::history::{Plan, answered, plan, reconcile};
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
-use crate::model_list::probe_models;
+use crate::model_list::{PROBE_LIMIT, probe_models};
 use crate::prompt_files::image_files;
 use crate::prompt_id::prompt_message_id;
 use crate::reference::reference_rules;
@@ -183,9 +184,9 @@ impl Adapter for OpenCodeAdapter {
         self.server.attach(notes);
     }
 
-    /* prompts never expand /name; only /compact routes */
-    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
-        probe_answer(Ok(vec![compact_command()]))
+    /* running server else compact only; never starts one */
+    fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_commands(&self.server, cwd, self.timeouts.request.min(PROBE_LIMIT))
     }
 
     /* running server else CLI; never starts one */
