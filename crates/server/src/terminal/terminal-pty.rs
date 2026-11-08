@@ -119,6 +119,25 @@ impl Pty {
         Ok(i64::from(foreground) != i64::from(self.group))
     }
 
+    /* Ok(false): shell holds the foreground, nothing to redraw */
+    pub fn nudge_foreground(&self) -> Result<bool, String> {
+        /* SAFETY: a query on the master we own */
+        let foreground = unsafe { libc::tcgetpgrp(self.master.as_raw_fd()) };
+
+        if foreground < 0 {
+            return Err(format!(
+                "cannot read the foreground: {}",
+                io::Error::last_os_error()
+            ));
+        }
+
+        if i64::from(foreground) == i64::from(self.group) {
+            return Ok(false);
+        }
+
+        signal_group(foreground, libc::SIGWINCH)
+    }
+
     /* last resort when nothing awaits the grace */
     pub fn kill_group_now(&self) {
         let Ok(pgid) = libc::pid_t::try_from(self.group) else {

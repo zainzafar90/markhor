@@ -85,3 +85,60 @@ async fn a_watched_terminal_is_not_ended_as_idle() {
     rig.done.await.unwrap();
     assert!(still_running);
 }
+
+#[tokio::test]
+async fn an_idle_terminal_wakes_no_sampler_until_it_prints_again() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "echo hi-$((1+1))\n").await;
+    output_has(&rig.session, "hi-2\r\n").await;
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+
+    let settled = rig.session.tracked.samples();
+
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+
+    let idle = rig.session.tracked.samples();
+
+    type_line(&rig.session, "c", 1, "echo again-$((1+1))\n").await;
+    output_has(&rig.session, "again-2\r\n").await;
+    tokio::time::sleep(Duration::from_millis(1200)).await;
+
+    assert_eq!(settled, idle, "an idle terminal sampled");
+    assert!(settled > 0 && rig.session.tracked.samples() > idle);
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_shell_that_exits_alone_takes_its_job_in_another_group_with_it() {
+    let rig = start();
+
+    type_line(
+        &rig.session,
+        "c",
+        0,
+        "set -m; sleep 999 & printf 'j%sb=%s\\n' o $!\n",
+    )
+    .await;
+
+    let text = output_has(&rig.session, "job=").await;
+    let job: u32 = text
+        .lines()
+        .filter_map(|line| line.split_once("job=").map(|(_, digits)| digits.trim()))
+        .find_map(|digits| digits.parse().ok())
+        .unwrap();
+
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    type_line(&rig.session, "c", 1, "exit 0\n").await;
+
+    let end = rig.done.await.unwrap();
+
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let alive = crate::process::marker::read_start_marker(job)
+        .unwrap()
+        .is_some();
+
+    assert_eq!(end.reason, EndReason::Exited);
+    assert!(!alive, "the job in its own group outlived the shell");
+}

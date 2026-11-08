@@ -7,6 +7,7 @@ use tokio::time::Instant;
 
 use crate::terminal::end::end_terminal;
 use crate::terminal::session::{Running, Session};
+use crate::terminal::track::SAMPLE_DELAY;
 
 const CHUNK: usize = 64 * 1024;
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);
@@ -22,6 +23,7 @@ pub async fn supervise(running: Running, mut shutdown: watch::Receiver<bool>) ->
     let mut buffer = vec![0; CHUNK];
     let mut open = true;
     let mut idle_at = Instant::now() + session.idle_limit;
+    let mut sample_at: Option<Instant> = None;
     /* resolves once; a dropped sender never resolves */
     let closing = async move {
         if shutdown.wait_for(|stop| *stop).await.is_err() {
@@ -35,8 +37,15 @@ pub async fn supervise(running: Running, mut shutdown: watch::Receiver<bool>) ->
         tokio::select! {
             read = session.pty.read(&mut buffer), if open => match read {
                 Ok(0) | Err(_) => open = false,
-                Ok(count) => session.shared.publish(&buffer[..count]),
+                Ok(count) => {
+                    session.shared.publish(&buffer[..count]);
+                    sample_at.get_or_insert_with(|| Instant::now() + SAMPLE_DELAY);
+                }
             },
+            () = tokio::time::sleep_until(sample_at.unwrap_or_else(Instant::now)), if sample_at.is_some() => {
+                sample_at = None;
+                session.tracked.sample(session.tty()).await;
+            }
             status = child.wait() => {
                 break (EndReason::Exited, status.ok().and_then(|status| status.code()));
             }
@@ -76,7 +85,8 @@ fn idle_wait(session: &Session) -> Option<Duration> {
 /* kernel holds an exiting leader while output unread */
 async fn finish(session: &Session, child: &mut Child, exit_code: Option<i32>) -> Option<i32> {
     let mut buffer = vec![0; CHUNK];
-    let ending = end_terminal(session.group(), session.tty());
+    let tracked = session.tracked.groups();
+    let ending = end_terminal(session.group(), session.tty(), &tracked);
     let mut ended = None;
     let mut settle: Option<Instant> = None;
 
