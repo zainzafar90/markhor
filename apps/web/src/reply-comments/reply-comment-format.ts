@@ -92,7 +92,7 @@ function sourceLabel(source: CommentSource): string {
     : `file ${path}:${source.from}-${source.to}`;
 }
 
-/* empty first line stops reply text reading as a label */
+/* blank first line guards label lookalikes */
 export const LABEL_SHAPE = /^file ("(?:[^"\\]|\\.)*"):(\d+)(?:-(\d+))?$/;
 
 function plainQuote(quote: string): string {
