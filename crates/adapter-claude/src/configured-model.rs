@@ -15,6 +15,13 @@ const MANAGED_DIR: &str = "/etc/claude-code";
 #[derive(Deserialize)]
 struct ModelOnly {
     model: Option<String>,
+    env: Option<EnvModel>,
+}
+
+#[derive(Deserialize)]
+struct EnvModel {
+    #[serde(rename = "ANTHROPIC_MODEL")]
+    model: Option<String>,
 }
 
 struct SettingsRoots<'a> {
@@ -50,18 +57,25 @@ fn configured_model(env_model: Option<OsString>, roots: &SettingsRoots) -> Optio
         return from_env;
     }
 
-    settings_files(roots)
+    let files: Vec<ModelOnly> = settings_files(roots)
         .iter()
-        .find_map(|path| settings_model(path))
+        .filter_map(|path| read_settings(path))
+        .collect();
+    let non_empty = |value: &Option<String>| value.clone().filter(|model| !model.is_empty());
+
+    files
+        .iter()
+        .find_map(|file| file.env.as_ref().and_then(|env| non_empty(&env.model)))
+        .or_else(|| files.iter().find_map(|file| non_empty(&file.model)))
 }
 
 fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     let project = roots.cwd.join(".claude");
-    let mut files = vec![
-        roots.managed.join("managed-settings.json"),
-        project.join("settings.local.json"),
-        project.join("settings.json"),
-    ];
+    let mut files = managed_files(roots.managed);
+
+    files.push(project.join("settings.local.json"));
+    files.extend(main_checkout(roots.cwd).map(|main| main.join(".claude/settings.local.json")));
+    files.push(project.join("settings.json"));
 
     if let Some(user) = roots.user {
         files.push(user.join("settings.json"));
@@ -70,7 +84,31 @@ fn settings_files(roots: &SettingsRoots) -> Vec<PathBuf> {
     files
 }
 
-fn settings_model(path: &Path) -> Option<String> {
+/* drop-ins merge over the base file, later names win */
+fn managed_files(managed: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(managed.join("managed-settings.d"))
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+        .collect();
+
+    files.sort();
+    files.reverse();
+    files.push(managed.join("managed-settings.json"));
+
+    files
+}
+
+/* a worktree's .git file names the main checkout's git dir */
+fn main_checkout(cwd: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(cwd.join(".git")).ok()?;
+    let git_dir = Path::new(text.strip_prefix("gitdir:")?.trim());
+
+    git_dir.ancestors().nth(3).map(Path::to_path_buf)
+}
+
+fn read_settings(path: &Path) -> Option<ModelOnly> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
@@ -82,7 +120,7 @@ fn settings_model(path: &Path) -> Option<String> {
     };
 
     match serde_json::from_str::<ModelOnly>(&text) {
-        Ok(settings) => settings.model.filter(|model| !model.is_empty()),
+        Ok(settings) => Some(settings),
         Err(_) => {
             tracing::warn!(path = %path.display(), "claude settings model unparseable, skipped");
 
@@ -92,88 +130,5 @@ fn settings_model(path: &Path) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    struct Home {
-        root: tempfile::TempDir,
-    }
-
-    impl Home {
-        fn new() -> Self {
-            Self {
-                root: tempfile::TempDir::new().unwrap(),
-            }
-        }
-
-        fn dir(&self, name: &str) -> PathBuf {
-            self.root.path().join(name)
-        }
-
-        fn write(&self, file: &str, json: &str) {
-            let path = self.dir(file);
-
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            std::fs::write(path, json).unwrap();
-        }
-
-        fn resolve(&self, env_model: Option<&str>) -> Option<String> {
-            let managed = self.dir("managed");
-            let user = self.dir("user");
-            let cwd = self.dir("work");
-            let roots = SettingsRoots {
-                managed: &managed,
-                user: Some(&user),
-                cwd: &cwd,
-            };
-
-            configured_model(env_model.map(OsString::from), &roots)
-        }
-    }
-
-    #[test]
-    fn nothing_configured_leaves_claude_on_its_own_default() {
-        assert_eq!(Home::new().resolve(None), None);
-        assert_eq!(Home::new().resolve(Some("")), None);
-    }
-
-    #[test]
-    fn anthropic_model_env_beats_every_settings_file() {
-        let home = Home::new();
-
-        home.write("managed/managed-settings.json", r#"{"model":"opus"}"#);
-
-        assert_eq!(home.resolve(Some("haiku")), Some("haiku".to_owned()));
-    }
-
-    #[test]
-    fn each_settings_file_beats_the_ones_below_it() {
-        let home = Home::new();
-
-        home.write(
-            "user/settings.json",
-            r#"{"model":"haiku","apiKeyHelper":"x"}"#,
-        );
-        assert_eq!(home.resolve(None), Some("haiku".to_owned()));
-
-        home.write("work/.claude/settings.json", r#"{"model":"sonnet"}"#);
-        assert_eq!(home.resolve(None), Some("sonnet".to_owned()));
-
-        home.write("work/.claude/settings.local.json", r#"{"model":"opus"}"#);
-        assert_eq!(home.resolve(None), Some("opus".to_owned()));
-
-        home.write("managed/managed-settings.json", r#"{"model":"fable"}"#);
-        assert_eq!(home.resolve(None), Some("fable".to_owned()));
-    }
-
-    #[test]
-    fn a_file_without_a_valid_model_falls_through_to_the_next() {
-        let home = Home::new();
-
-        home.write("user/settings.json", r#"{"model":"haiku"}"#);
-        home.write("work/.claude/settings.json", r#"{"permissions":{}}"#);
-        home.write("work/.claude/settings.local.json", "not json");
-
-        assert_eq!(home.resolve(None), Some("haiku".to_owned()));
-    }
-}
+#[path = "configured-model-tests.rs"]
+mod tests;
