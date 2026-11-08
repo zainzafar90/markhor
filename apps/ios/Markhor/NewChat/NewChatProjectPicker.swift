@@ -115,7 +115,7 @@ struct NewChatProjectPicker: View {
             done()
         } label: {
             HStack(spacing: 10) {
-                Circle().fill(Color(uiColor: DeckProjectColor.color(for: id))).frame(width: 8, height: 8)
+                ProjectMarkView(projectId: id, name: name)
                 Text(name).font(.r4(16, .medium)).foregroundStyle(Color.r4(\.text))
                 Text(path).font(.r4Mono(13)).foregroundStyle(Color.r4(\.faint)).lineLimit(1)
                 Spacer(minLength: 0)
