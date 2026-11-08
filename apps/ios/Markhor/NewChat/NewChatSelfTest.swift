@@ -60,6 +60,17 @@ enum NewChatSelfTest {
             && !NewChatChoiceRules.offersBranches(nil)
             && NewChatChoiceRules.offersBranches(detached)
             && NewChatChoiceRules.modelTitle([deep], picked: nil) == "Default"
+            && clashingBranchNames()
+    }
+
+    private static func clashingBranchNames() -> Bool {
+        let local = BranchOption(name: "origin/x", isRemote: false, isCurrent: false, isDefault: false)
+        let remote = BranchOption(name: "origin/x", isRemote: true, isCurrent: false, isDefault: false)
+        let other = BranchOption(name: "origin/y", isRemote: true, isCurrent: false, isDefault: false)
+        let shown = NewChatChoiceRules.menuBranches([remote, local, other])
+
+        return shown.count == 2 && shown.contains { $0.name == "origin/x" && !$0.isRemote }
+            && shown.contains { $0.name == "origin/y" }
     }
 
     private static func oneStart() -> Bool {

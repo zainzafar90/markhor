@@ -7,7 +7,7 @@ struct NewChatBranchMenu: View {
         if NewChatChoiceRules.offersBranches(choices.branches) {
             Menu {
                 Section("Others start a new worktree") {
-                    ForEach(choices.branches?.branches ?? [], id: \.name) { option in
+                    ForEach(NewChatChoiceRules.menuBranches(choices.branches?.branches ?? []), id: \.name) { option in
                         Button {
                             Haptics.tick()
                             choices.pick(branch: option)
