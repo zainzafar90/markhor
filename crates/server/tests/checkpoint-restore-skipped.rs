@@ -2,7 +2,7 @@
 
 mod support;
 
-use support::checkpoint::{files, preview, read, restore, rig, turn, write};
+use support::checkpoint::{files, preview, read, reason, restore, rig, turn, write};
 use uuid::Uuid;
 
 #[tokio::test]
@@ -20,6 +20,8 @@ async fn a_skipped_start_file_never_becomes_a_restore_deletion() {
         files(&dry),
         vec![("asset.bin".into(), "delete".into(), "unavailable".into())]
     );
+
+    assert_eq!(reason(&dry, "asset.bin").as_deref(), Some("not_saved"));
 
     let reply = restore(&rig, run, Uuid::now_v7(), &["asset.bin"]).await;
 

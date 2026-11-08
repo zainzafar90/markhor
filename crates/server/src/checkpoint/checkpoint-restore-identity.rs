@@ -3,7 +3,7 @@ use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
-use markhor_contract::checkpoint::RestoreState;
+use markhor_contract::checkpoint::{RestoreReason, RestoreState};
 use sha2::{Digest, Sha256};
 
 use crate::checkpoint::restore_files::existing;
@@ -96,6 +96,7 @@ fn identify(root: &Path, item: &mut PlanItem, range: &TurnRange) {
         Err(error) => {
             tracing::warn!(%error, "restore file marked unavailable");
             item.file.state = RestoreState::Unavailable;
+            item.file.reason = Some(RestoreReason::Unreadable);
         }
     }
 }

@@ -184,3 +184,14 @@ pub async fn two_turns(rig: &Rig) -> (RunId, RunId) {
 
     (first, second)
 }
+
+/* preview reason for one file */
+pub fn reason(reply: &HttpReply, path: &str) -> Option<String> {
+    reply.value()["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|file| file["path"] == path)
+        .and_then(|file| file["reason"].as_str())
+        .map(str::to_owned)
+}

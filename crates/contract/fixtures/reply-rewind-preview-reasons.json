@@ -1,0 +1,36 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "ordinal": 7,
+  "turns": 3,
+  "chat": {
+    "state": "available"
+  },
+  "files": {
+    "state": "available",
+    "files": [
+      {
+        "path": "huge.bin",
+        "identity": "huge-preview-identity",
+        "action": "delete",
+        "state": "unavailable",
+        "reason": "not_saved"
+      },
+      {
+        "path": "README.md",
+        "identity": "readme-preview-identity",
+        "action": "write",
+        "state": "unavailable",
+        "reason": "content_pruned"
+      },
+      {
+        "path": "docs/a.md",
+        "identity": "docs-preview-identity",
+        "action": "write",
+        "state": "unavailable",
+        "reason": "unreadable"
+      }
+    ],
+    "skipped": []
+  }
+}

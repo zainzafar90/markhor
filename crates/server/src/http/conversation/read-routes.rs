@@ -19,6 +19,7 @@ use crate::http::machine_name::machine_name;
 use crate::http::query_number::empty_as_none;
 use crate::http::summary_wire::reads_outcome;
 use crate::http::write_routes::parse_id;
+use crate::queue::skip::queue_skip;
 use crate::search::query::parse_search;
 use crate::search::read::search_blocks;
 use crate::server_app::App;
@@ -95,10 +96,22 @@ pub async fn get_blocks(
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    read_block_page(&app.store, conversation_id, query.before, query.limit)
+    let mut page = read_block_page(&app.store, conversation_id, query.before, query.limit)
         .await
-        .map(Json)
-        .map_err(|error| ApiError::from_op(env, error))
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    if query.before.is_none() {
+        page.queue_skip = queue_skip(
+            &app.store,
+            &app.folder_locks,
+            &app.checkpoints,
+            conversation_id,
+        )
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+    }
+
+    Ok(Json(page))
 }
 
 pub async fn get_search(

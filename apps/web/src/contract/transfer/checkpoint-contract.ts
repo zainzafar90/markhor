@@ -47,12 +47,15 @@ export function readCheckpointCaptured(value: unknown, path: string): Checkpoint
 
 const ACTIONS = ["write", "delete"] as const;
 const STATES = ["clean", "changed_since", "unavailable"] as const;
+const RESTORE_REASONS = ["not_saved", "content_pruned", "unreadable"] as const;
 
 export type RestoreFile = {
   path: string;
   identity: string;
   action: (typeof ACTIONS)[number];
   state: (typeof STATES)[number];
+  /* why an unavailable file is */
+  reason?: (typeof RESTORE_REASONS)[number];
 };
 
 export type RestoreSelection = Pick<RestoreFile, "path" | "identity">;
@@ -75,13 +78,20 @@ export function readRestoreRequest(value: unknown): {
 
 export function readRestoreFiles(items: unknown[], path: string): RestoreFile[] {
   return items.map((item, index) => {
-    const file = readExact(item, `${path}[${index}]`, ["path", "identity", "action", "state"]);
+    const file = readExact(
+      item,
+      `${path}[${index}]`,
+      ["path", "identity", "action", "state"],
+      ["reason"],
+    );
+    const reason = file.nullableOneOf("reason", RESTORE_REASONS);
 
     return {
       path: file.str("path"),
       identity: file.str("identity"),
       action: file.oneOf("action", ACTIONS),
       state: file.oneOf("state", STATES),
+      ...(reason !== null && { reason }),
     };
   });
 }

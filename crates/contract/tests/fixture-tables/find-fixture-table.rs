@@ -13,6 +13,7 @@ use super::{FixtureCheck, assert_round_trip};
 
 pub const FIND_TYPED: &[FixtureCheck] = &[
     ("block-page-active-run", assert_round_trip::<BlockPage>),
+    ("block-page-queue-skip", assert_round_trip::<BlockPage>),
     ("search-results", assert_round_trip::<SearchResults>),
     ("chat-find-results", assert_round_trip::<ChatFindResults>),
     ("timeline-turns", assert_round_trip::<TimelineTurns>),
@@ -26,6 +27,10 @@ pub const FIND_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<RewindPreviewRequest>,
     ),
     ("reply-rewind-preview", assert_round_trip::<RewindPreview>),
+    (
+        "reply-rewind-preview-reasons",
+        assert_round_trip::<RewindPreview>,
+    ),
     (
         "reply-rewind-preview-unavailable",
         assert_round_trip::<RewindPreview>,

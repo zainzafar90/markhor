@@ -3,7 +3,7 @@
 mod support;
 
 use serde_json::json;
-use support::checkpoint::{files, preview, read, rig, selected_paths, turn, write};
+use support::checkpoint::{files, preview, read, reason, rig, selected_paths, turn, write};
 use uuid::Uuid;
 
 #[tokio::test]
@@ -60,4 +60,6 @@ async fn a_file_behind_a_symlinked_folder_is_unavailable_while_the_rest_still_pr
         Some("unavailable"),
         "{listed:?}"
     );
+    assert_eq!(reason(&dry, "docs/a.md").as_deref(), Some("unreadable"));
+    assert_eq!(reason(&dry, "README.md"), None);
 }

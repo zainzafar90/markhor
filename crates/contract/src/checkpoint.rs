@@ -86,12 +86,26 @@ pub enum RestoreState {
     Unavailable,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RestoreReason {
+    /* skipped when the turn began */
+    NotSaved,
+    /* the saved content left the store */
+    ContentPruned,
+    /* disk file not safely readable */
+    Unreadable,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RestoreFile {
     pub path: String,
     pub identity: String,
     pub action: RestoreAction,
     pub state: RestoreState,
+    /* why an unavailable file is */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<RestoreReason>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -171,3 +171,16 @@ async fn terminal_and_script_admission_refuses_a_held_folder() {
             .unwrap()
     );
 }
+
+#[tokio::test]
+async fn holds_reports_a_held_folder_until_its_guard_drops() {
+    let locks = locks();
+    let guard = locks.acquire("/a", Duration::ZERO).await.unwrap();
+
+    assert!(locks.holds("/a").unwrap());
+    assert!(!locks.holds("/b").unwrap());
+
+    drop(guard);
+
+    assert!(!locks.holds("/a").unwrap());
+}
