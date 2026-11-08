@@ -51,7 +51,10 @@ async fn a_pull_request_opens_a_chat_in_a_new_worktree_on_its_head() {
 
     assert!(created["worktree_id"].is_string(), "{created}");
     assert_eq!(git(&folder, &["rev-parse", "HEAD"]), head);
-    assert_eq!(git(&folder, &["branch", "--show-current"]), "pr-12");
+    assert_eq!(
+        git(&folder, &["branch", "--show-current"]),
+        "markhor/pr-12/feature"
+    );
     assert!(folder.join("pr-note.txt").exists());
 
     let rename = format!(

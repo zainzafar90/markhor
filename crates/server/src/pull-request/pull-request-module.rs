@@ -59,6 +59,12 @@ pub mod time;
 pub mod view;
 #[path = "pull-request-chat.rs"]
 pub mod chat;
+#[path = "pull-request-chat-advance.rs"]
+pub mod chat_advance;
+#[path = "pull-request-chat-find.rs"]
+pub mod chat_find;
+#[path = "pull-request-chat-place.rs"]
+pub mod chat_place;
 #[path = "pull-request-write.rs"]
 pub mod write;
 #[path = "pull-request-write-check.rs"]

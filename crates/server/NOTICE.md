@@ -39,7 +39,8 @@ rewritten, not copied verbatim.
   `apps/server/src/storageCleanup.ts`, `heldForLimitRecovery`). Held here means an enabled resume task for the chat.
 - `src/chat-group/chat-group-create.rs`, `src/mcp/mcp-create-parts.rs`: a worktree branch named locally from the chat's first message (from `ThreadLaunchService.ts`, minus the model call).
 - `src/git/git-gh-host.rs`: GitHub Enterprise hosts (`*.ghe.com`, GH_HOST) and `isRequired` asked only on github.com (from `GitHubCredentials.ts` and `GitHubPullRequestApi.ts`).
-- `src/pull-request/pull-request-chat.rs`: opening a pull request in its own worktree from `refs/pull/<n>/head` (from `GitManager.ts` `preparePullRequestThread`; no reuse of an existing worktree, no upstream set).
+- `src/pull-request/pull-request-chat.rs`: opening a pull request in its own worktree from `refs/pull/<n>/head` (from `GitManager.ts` `preparePullRequestThread`). A free worktree already linked to the pull request is reused. The head branch's own name and upstream config are kept only when the base remote's branch is at the pull request head; otherwise `markhor/pr-<n>/<name>` is used with no upstream (T3 adds a fork remote; not ported). Setup scripts never run on reuse.
+- `src/pull-request/pull-request-chat-advance.rs`, `pull-request-chat-place.rs`: a clean reused checkout fast-forwards to the head, or resets after a rewrite only if it still sits on the previously fetched head, keeping the old commit at `refs/markhor/pre-refresh` (from `GitVcsDriverCore.ts` `refreshCheckedOutBranch` and `GitManager.ts` `resolvePullRequestWorktreeLocalBranchName`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

@@ -37,3 +37,5 @@
   called outdated when its line, or a range crossing hunks, is not in a hunk (from T3 Code `apps/web/src/reviewCommentContext.ts`
   `resolveDiffReviewPosition` and `components/pullRequest/pullRequestDiff.logic.ts` `isLineInFileDiff`), Copyright (c) 2026
   T3 Tools Inc., MIT License.
+- `src/pull-requests/chat/pr-open-chat-button.tsx`: the Open in a worktree chat button for a pull request (from T3 Code
+  `apps/server/src/git/GitManager.ts` `preparePullRequestThread`; setup scripts never run), Copyright (c) 2026 T3 Tools Inc., MIT License.
