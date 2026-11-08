@@ -10,6 +10,7 @@ use tokio::sync::watch;
 use tokio::time::Instant;
 
 use crate::terminal::ring::Read;
+use crate::terminal::session_size::SizeGuard;
 use crate::terminal::shared::{Shared, ViewerGuard};
 
 const CHUNK: usize = 32 * 1024;
@@ -24,6 +25,7 @@ type Item = Result<Event, Infallible>;
 struct Viewer {
     shared: Arc<Shared>,
     _guard: ViewerGuard,
+    _size: SizeGuard,
     /* None: the next event is a snapshot */
     cursor: Option<u64>,
     head: watch::Receiver<u64>,
@@ -39,12 +41,14 @@ struct Viewer {
 pub fn output_stream(
     shared: Arc<Shared>,
     after: Option<u64>,
+    size: SizeGuard,
     shutdown: watch::Receiver<bool>,
 ) -> Sse<impl Stream<Item = Item>> {
     let viewer = Viewer {
         head: shared.head.subscribe(),
         ended: shared.ended.subscribe(),
         _guard: shared.viewer(),
+        _size: size,
         shared,
         cursor: after,
         shutdown,

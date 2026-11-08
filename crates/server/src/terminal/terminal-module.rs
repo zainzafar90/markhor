@@ -37,6 +37,8 @@ pub mod ring;
 pub mod session;
 #[path = "terminal-session-input.rs"]
 pub mod session_input;
+#[path = "terminal-session-size.rs"]
+pub mod session_size;
 #[path = "terminal-shared.rs"]
 pub mod shared;
 #[path = "terminal-shell.rs"]
@@ -47,6 +49,8 @@ pub mod stream;
 pub mod supervise;
 #[path = "terminal-track.rs"]
 pub mod track;
+#[path = "terminal-viewer-sizes.rs"]
+mod viewer_sizes;
 
 #[cfg(test)]
 #[path = "terminal-registry-open-tests.rs"]

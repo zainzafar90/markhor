@@ -70,7 +70,9 @@ pub async fn get_output(
         tracing::warn!(terminal_id = %id, %error, "terminal redraw nudge failed");
     }
 
-    Ok(output_stream(session.shared.clone(), after, app.shutdown.clone()).into_response())
+    let size = session.attach(owner.label());
+
+    Ok(output_stream(session.shared.clone(), after, size, app.shutdown.clone()).into_response())
 }
 
 fn resume_point(headers: &HeaderMap, after: Option<u64>) -> Result<Option<u64>, &'static str> {
@@ -160,6 +162,7 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
 
 pub async fn post_resize(
     State(app): State<Arc<App>>,
+    Extension(owner): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<ResizeTerminal>, JsonRejection>,
 ) -> Result<Json<OkReply>, ApiError> {
@@ -168,7 +171,7 @@ pub async fn post_resize(
 
     check_size(body.cols, body.rows).map_err(|error| ApiError::from_op(env, error))?;
     live(&app, &id)?
-        .resize(body.cols, body.rows)
+        .resize_for(owner.label(), body.cols, body.rows)
         .map_err(|error| {
             tracing::error!(%error, "terminal resize failed");
 
