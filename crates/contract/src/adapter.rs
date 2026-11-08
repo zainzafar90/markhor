@@ -143,7 +143,7 @@ pub trait Adapter: Send + Sync {
         Vec::new()
     }
 
-    /* None: unknown, so idle since parking */
+    /* None: unknown; git admission refuses it */
     fn warm_activity(&self, _conversation_id: ConversationId) -> Option<WarmActivity> {
         None
     }
