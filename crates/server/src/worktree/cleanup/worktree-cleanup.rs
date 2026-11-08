@@ -9,6 +9,7 @@ use crate::op_error::OpError;
 use crate::worktree::config::{Rules as Settings, load_rules};
 use crate::worktree::ctx::WorktreeCtx;
 use crate::worktree::guards::{Rules, keep_reasons};
+use crate::worktree::held::held_for_recovery;
 use crate::worktree::merged::is_merged;
 use crate::worktree::remove::remove_worktree;
 use crate::worktree::row::change_state;
@@ -28,7 +29,7 @@ pub async fn apply_rules(
                 let settings = &settings;
 
                 async move {
-                    let reason = reason_for(&record, settings).await;
+                    let reason = reason_for(ctx, &record, settings).await;
 
                     (record, reason)
                 }
@@ -88,6 +89,7 @@ pub(super) fn skip_reason(error: &OpError) -> String {
 
 /* idle only for settled chats */
 pub(super) async fn reason_for(
+    ctx: &WorktreeCtx,
     record: &Worktree,
     settings: &Settings,
 ) -> Result<Option<CleanupReason>, OpError> {
@@ -103,7 +105,17 @@ pub(super) async fn reason_for(
         return Ok(None);
     }
 
-    Ok(idle_enough(idle_for(record).await, days).then_some(CleanupReason::Idle))
+    if !idle_enough(idle_for(record).await, days) {
+        return Ok(None);
+    }
+
+    let owner = record.conversation_id;
+    let held = ctx
+        .store
+        .read(move |conn| held_for_recovery(conn, owner))
+        .await?;
+
+    Ok((!held).then_some(CleanupReason::Idle))
 }
 
 async fn settle(

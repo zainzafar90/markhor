@@ -7,10 +7,12 @@ import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { baseName } from "../projects/project-rules.ts";
+import { scheduleListQuery } from "../schedule/schedule-queries.ts";
 import { PaneHeader } from "../shell/pane-header.tsx";
 import { CleanupDialog } from "./cleanup/worktree-cleanup-dialog.tsx";
 import { worktreesQuery } from "./use-worktrees.ts";
 import { worktreeSettingsQuery } from "./worktree-queries.ts";
+import { activityByChat, heldChats } from "./cleanup/worktree-held.ts";
 import { projectFolderOf, WorktreeItem } from "./worktree-item.tsx";
 import { sortWorktrees, type WorktreeSort } from "./worktree-sort.ts";
 import { WorktreesToolbar } from "./worktrees-toolbar.tsx";
@@ -67,12 +69,13 @@ function WorktreeList(props: ViewProps & { session: AppSession }): ReactElement 
   const query = useQuery(worktreesQuery(session, projectId));
   const chats = useQuery(conversationsQuery(session));
   const settings = useQuery(worktreeSettingsQuery(session));
+  const schedule = useQuery(scheduleListQuery(session, "passive"));
   const [sort, setSort] = useState<WorktreeSort>("newest");
   const [cleaning, setCleaning] = useState(false);
   const now = useNow();
   const activity = useMemo(
-    () => new Map((chats.data ?? []).map((chat) => [chat.conversation_id, chat.last_activity_at])),
-    [chats.data],
+    () => activityByChat(chats.data ?? [], heldChats(schedule.data?.tasks ?? []), now),
+    [chats.data, schedule.data, now],
   );
   const shown = useMemo(() => sortWorktrees(query.data?.worktrees ?? [], sort), [query.data, sort]);
 

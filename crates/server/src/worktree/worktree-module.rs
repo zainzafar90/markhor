@@ -42,6 +42,8 @@ pub mod legacy_status;
 pub mod list;
 #[path = "registry/worktree-maintenance.rs"]
 pub mod maintenance;
+#[path = "cleanup/worktree-held.rs"]
+pub mod held;
 #[path = "cleanup/worktree-merged.rs"]
 pub mod merged;
 #[path = "move/worktree-move-admission.rs"]
@@ -170,6 +172,10 @@ mod move_submodules_tests;
 #[cfg(test)]
 #[path = "create/worktree-reuse-replay-tests.rs"]
 mod reuse_replay_tests;
+
+#[cfg(test)]
+#[path = "cleanup/worktree-held-tests.rs"]
+mod held_tests;
 
 #[cfg(test)]
 #[path = "cleanup/worktree-ignored-removal-tests.rs"]

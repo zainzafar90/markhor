@@ -26,6 +26,8 @@ rewritten, not copied verbatim.
   LFS is not handled.
 - `src/checkpoint/checkpoint-git-capped.rs`: turn-diff name and count lists stop at 16 MiB, with
   `diff.relative=false` (from `apps/server/src/vcs/GitVcsDriverCore.ts`).
+- `src/worktree/cleanup/worktree-held.rs`: idle cleanup skips a worktree held for usage-limit recovery (from
+  `apps/server/src/storageCleanup.ts`, `heldForLimitRecovery`). Held here means an enabled resume task for the chat.
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
