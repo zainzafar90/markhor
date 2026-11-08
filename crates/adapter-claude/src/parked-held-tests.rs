@@ -11,9 +11,10 @@ fn ask(id: usize) -> String {
 
 #[test]
 fn held_asks_past_the_limit_are_denied_and_earlier_ones_kept() {
-    let mut carry = Carry::default();
-
-    carry.held = (0..MAX_HELD_REQUESTS - 1).map(ask).collect();
+    let mut carry = Carry {
+        held: (0..MAX_HELD_REQUESTS - 1).map(ask).collect(),
+        ..Carry::default()
+    };
 
     assert_eq!(refuse_overflow(&carry, &ask(1000)), None);
 
