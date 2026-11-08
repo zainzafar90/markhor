@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): packages/client-runtime/src/handoff.ts */
 use markhor_contract::handoff::{AgentRef, AgentSwitched, SwitchSession};
 use markhor_contract::ids::{ConversationId, RunId};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -45,7 +46,10 @@ pub fn agent_of_run(
 ) -> Result<TurnAgent, OpError> {
     let found: Option<DispatchRow> = conn
         .query_row(
-            "SELECT d.harness, d.acp_agent, d.account_id, r.harness, r.snapshot_model
+            "SELECT d.harness, d.acp_agent, d.account_id, r.harness,
+                COALESCE((SELECT json_extract(j.envelope, '$.data.model') FROM journal j
+                          WHERE j.run_id = d.run_id AND j.type = 'run.started'
+                          ORDER BY j.seq DESC LIMIT 1), r.snapshot_model)
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              WHERE d.run_id = ?1",
             params![run.to_string()],

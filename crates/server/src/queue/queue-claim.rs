@@ -55,7 +55,11 @@ pub fn claim_next(
     /* a pick ignores the old agent's cut */
     let sql = format!(
         "SELECT q.command_id, COALESCE(q.edited_text, r.text),
-                CASE WHEN r.harness = c.harness THEN r.snapshot_model ELSE c.default_model END,
+                CASE WHEN r.harness = c.harness AND r.seq > COALESCE(
+                    (SELECT MAX(j.seq) FROM journal j
+                     WHERE j.type = 'conversation.agent_switched'
+                       AND j.conversation_id = c.conversation_id), 0)
+                    THEN r.snapshot_model ELSE c.default_model END,
                 r.cwd, c.native_session_id, c.resume_session_id, c.harness, c.subagents,
                 c.permission_mode, c.plan, c.effort,
                 CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
