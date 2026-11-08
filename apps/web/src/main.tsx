@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { initializeMobileToken } from "./auth/auth-token.ts";
 import { AppRoot } from "./app/app-root.tsx";
 import { trackHistory } from "./shell/history-position.ts";
+import { watchMacFullScreen } from "./shell/mac-full-screen.ts";
 import { inMacApp } from "./shell/shell-bridge.ts";
 import { followVisualViewport } from "./shell/visual-viewport-height.ts";
 import { applySavedRoundness } from "./theme/roundness-store.ts";
@@ -76,6 +77,7 @@ trackHistory();
 
 if (inMacApp()) {
   document.documentElement.dataset.shell = "mac";
+  watchMacFullScreen();
 }
 
 applySavedTheme();
