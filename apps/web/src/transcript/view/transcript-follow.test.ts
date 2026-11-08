@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { keepsFollowing } from "./transcript-follow.ts";
+import { followLatest, keepsFollowing } from "./transcript-follow.ts";
 
 const VIEW = { clientHeight: 600 };
 
@@ -97,4 +97,11 @@ test("far from the bottom without following stays put", () => {
   const state = { stuck: false, lastTop: 400 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 500, scrollHeight: 2_000 }), false);
+});
+
+test("jump to latest follows through the clamp that the swap causes", () => {
+  const state = followLatest();
+
+  assert.equal(state.stuck, true);
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 120, scrollHeight: 9_000 }), true);
 });

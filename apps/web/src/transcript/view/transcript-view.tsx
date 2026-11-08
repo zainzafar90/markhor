@@ -116,7 +116,8 @@ export function TranscriptView(props: {
   useFoldAnchor(rows, scroll);
   useTranscriptFind(find, store, rows, scroll, reveal);
 
-  const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
+  const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, toLatest, onScroll } =
+    scroll;
 
   return (
     <div className="transcript-frame">
@@ -186,7 +187,7 @@ export function TranscriptView(props: {
           {phase.kind === "ready" && phase.window === "history" && (
             <div className="history-newer">
               <span>Showing older messages.</span>{" "}
-              <button type="button" className="link-button" onClick={() => void store.load()}>
+              <button type="button" className="link-button" onClick={toLatest}>
                 Jump to latest
               </button>
             </div>

@@ -35,3 +35,8 @@ export function keepsFollowing(
 
   return gap < STICK_DISTANCE_PX || state.stuck;
 }
+
+/* null top: a swap is not scrolling up */
+export function followLatest(): FollowState {
+  return { stuck: true, lastTop: null, followWrite: null };
+}

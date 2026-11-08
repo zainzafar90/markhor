@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "r
 
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
+import { followLatest } from "./transcript-follow.ts";
 import { pinAfterShift } from "./transcript-scroll-shift.ts";
 import { observeTranscriptHeights } from "./transcript-resize.ts";
 import { useFollowState } from "./use-follow-state.ts";
@@ -23,6 +24,7 @@ export type TranscriptScroll = {
   focus: string | null;
   intent: ScrollIntent;
   loadOlder(): void;
+  toLatest(): void;
   onScroll(): void;
   unstick(): void;
 };
@@ -110,6 +112,11 @@ export function useTranscriptScroll(
     void store.loadOlder();
   }, [saveAnchor, store]);
 
+  const toLatest = useCallback(() => {
+    follow.current = followLatest();
+    void store.load().then(() => pin(virtualizer));
+  }, [follow, pin, store, virtualizer]);
+
   const onScroll = useCallback(() => {
     const element = viewport.current;
     const phase = store.phase();
@@ -179,6 +186,7 @@ export function useTranscriptScroll(
     focus,
     intent,
     loadOlder,
+    toLatest,
     onScroll,
     unstick,
   };
