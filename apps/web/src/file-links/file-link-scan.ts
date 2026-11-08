@@ -1,5 +1,6 @@
 import type { RootId } from "../contract/workspace/folder-files-contract.ts";
 import { fromFolder } from "./file-link-folder.ts";
+import { trimmedSpan } from "./file-link-trim.ts";
 
 export type FileRef = {
   /* absent or null: the chat folder */
@@ -19,9 +20,13 @@ const HASH_POSITION = /^(.+?)#L(\d{1,7})(?:C(\d{1,7}))?(?:-L(\d{1,7})(?:C\d{1,7}
 const COLON_POSITION = /^(.+?):(\d{1,7})(?::(\d{1,7}))?$/;
 const TOKEN = /"([^"\n]{1,300})"|'([^'\n]{1,300})'|[^\s"'`]+/g;
 const MAX_TOKEN = 1_024;
-const OPENERS = "([{<";
-const CLOSERS = ")]}>";
-const TRAILING = ".,;:!?";
+
+/* needs a dot, slash or position */
+const NAME_HINT = /[./]|\w:\d|#L\d/;
+
+export function mayNameFile(text: string): boolean {
+  return NAME_HINT.test(text);
+}
 
 export function fileIndex(root: string, files: readonly string[]): FileIndex {
   return { rootPrefix: root.endsWith("/") ? root : `${root}/`, paths: new Set(files) };
@@ -32,53 +37,6 @@ function position(digits: string | undefined): number | null {
   const value = Number(digits);
 
   return digits === undefined || value === 0 ? null : value;
-}
-
-/* closers minus openers per bracket pair */
-function balances(text: string): number[] {
-  const open = [...CLOSERS].map(() => 0);
-
-  for (const char of text) {
-    const at = OPENERS.indexOf(char);
-    const closing = CLOSERS.indexOf(char);
-
-    if (at >= 0) {
-      open[at] = (open[at] ?? 0) - 1;
-    } else if (closing >= 0) {
-      open[closing] = (open[closing] ?? 0) + 1;
-    }
-  }
-
-  return open;
-}
-
-function trimmedSpan(token: string): { start: number; end: number } {
-  let start = 0;
-  let end = token.length;
-
-  while (start < end && OPENERS.includes(token[start] ?? "")) {
-    start += 1;
-  }
-
-  const open = balances(token.slice(start, end));
-
-  while (end > start) {
-    const last = token[end - 1] ?? "";
-    const pair = CLOSERS.indexOf(last);
-    const closes = pair >= 0 && (open[pair] ?? 0) > 0;
-
-    if (!closes && !TRAILING.includes(last)) {
-      break;
-    }
-
-    if (pair >= 0) {
-      open[pair] = (open[pair] ?? 0) - 1;
-    }
-
-    end -= 1;
-  }
-
-  return { start, end };
 }
 
 /* a listed file, never through dot segments */

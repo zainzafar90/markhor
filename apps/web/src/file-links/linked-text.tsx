@@ -2,16 +2,13 @@ import { use, useEffect, useMemo, type ReactElement, type ReactNode } from "reac
 
 import { hrefPath } from "./file-href.ts";
 import { FileLink } from "./file-link.tsx";
-import { resolveFileRef, scanFileRefs } from "./file-link-scan.ts";
+import { mayNameFile, resolveFileRef, scanFileRefs } from "./file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "./file-links-context.ts";
-
-/* no dot or slash cannot name a path */
-const PATH_HINT = /[./]/;
 
 /* the file list loads once something could link */
 function useFileLinks(text: string): FileLinks | null {
   const links = use(FileLinksContext);
-  const couldLink = links !== null && PATH_HINT.test(text);
+  const couldLink = links !== null && mayNameFile(text);
 
   useEffect(() => {
     if (couldLink) {
