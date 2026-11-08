@@ -8,6 +8,7 @@ import {
   createDeltaCoalescer,
   isDelta,
 } from "../stream/transcript-delta-coalescer.ts";
+import { changesQueueSkip } from "../queue-skip/transcript-queue-skip.ts";
 import { createSignal } from "./transcript-signal.ts";
 import { readTranscriptPage } from "./transcript-page-read.ts";
 import { blockAtOrdinal } from "./transcript-ordinal.ts";
@@ -37,6 +38,7 @@ export function createTranscriptStore(
   let generation: number | null = null;
   let nextBefore: number | null = null;
   let epoch = 0;
+  let skipLoads = 0;
 
   function setPhase(next: TranscriptPhase): void {
     phase = next;
@@ -61,6 +63,29 @@ export function createTranscriptStore(
 
     deltas.flush();
     applyTranscriptEvent(event, blocks, runs);
+
+    if (changesQueueSkip(event)) {
+      void refreshQueueSkip();
+    }
+  }
+
+  /* admission changed: only the server knows */
+  async function refreshQueueSkip(): Promise<void> {
+    const [mine, started] = [(skipLoads += 1), epoch];
+    const result = await source.getBlocks(conversationId, null);
+
+    if (mine !== skipLoads || started !== epoch) {
+      return;
+    }
+
+    if (result.kind !== "ok") {
+      console.warn("markhor: queue wait reason not refreshed", { conversationId });
+
+      return;
+    }
+
+    runs.setQueueSkip(result.value.queue_skip ?? null);
+    phaseSignal.emit();
   }
 
   async function loadPage(

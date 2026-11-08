@@ -12,6 +12,7 @@ export type RunTracker = {
   activeRunId(blocks: BlockIndex): string | null;
   /* newest page only; why queued sends wait */
   queueSkip(): QueueSkipReason | null;
+  setQueueSkip(reason: QueueSkipReason | null): void;
   clear(): void;
 };
 
@@ -71,6 +72,9 @@ export function createRunTracker(): RunTracker {
       return found ?? (unseen ? seeded : null);
     },
     queueSkip: () => skip,
+    setQueueSkip(reason) {
+      skip = reason;
+    },
     clear() {
       runs.clear();
       seeded = null;
