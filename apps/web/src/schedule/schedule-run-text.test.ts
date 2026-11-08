@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ScheduleRunView } from "../contract/schedule/schedule-run-contract.ts";
-import { runChip, targetText } from "./schedule-run-text.ts";
+import { cleanupOffer, runChip, targetText } from "./schedule-run-text.ts";
 
 function run(patch: Partial<ScheduleRunView>): ScheduleRunView {
   return {
@@ -72,6 +72,23 @@ test("a new-chat target names its project and the worktree mode", () => {
     targetText({ ...base, kind: "new_chat", mode: "worktree" }, NAMES),
     "New chat in markhor (worktree)",
   );
+});
+
+test("a run skipped at the worktree limit offers cleanup for the task's project", () => {
+  const target = {
+    kind: "new_chat",
+    project_id: "p1",
+    mode: "worktree",
+    harness: null,
+    model: null,
+    effort: null,
+  } as const;
+  const capped = run({ state: "skipped", reason: "worktree limit" });
+
+  assert.deepEqual(cleanupOffer(capped, target), { projectId: "p1" });
+  assert.equal(cleanupOffer(run({ state: "skipped", reason: "still running" }), target), null);
+  assert.equal(cleanupOffer(run({ state: "done" }), target), null);
+  assert.equal(cleanupOffer(capped, { kind: "chat", conversation_id: "c1" }), null);
 });
 
 test("a new-chat target in a project the page cannot find says so", () => {

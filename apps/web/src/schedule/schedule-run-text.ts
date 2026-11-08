@@ -32,6 +32,20 @@ export function runChip(run: ScheduleRunView): RunChip {
   return { label: LABELS[run.state], reason: run.reason, tone: TONES[run.state] };
 }
 
+/* must equal the server's Skip::WorktreeCap reason */
+const WORKTREE_LIMIT_REASON = "worktree limit";
+
+export function cleanupOffer(
+  run: ScheduleRunView,
+  target: ScheduleTarget,
+): { projectId: string } | null {
+  if (run.state !== "skipped" || run.reason !== WORKTREE_LIMIT_REASON) {
+    return null;
+  }
+
+  return target.kind === "new_chat" ? { projectId: target.project_id } : null;
+}
+
 /* what the page knows by id */
 export type TargetNames = {
   chatTitle(conversationId: string): string | null;

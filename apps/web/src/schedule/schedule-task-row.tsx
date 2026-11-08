@@ -5,6 +5,7 @@ import type { ScheduleTaskView } from "../contract/schedule/schedule-task-contra
 import { describeSchedule, formatInstant } from "./schedule-describe.ts";
 import { ScheduleDeleteDialog } from "./schedule-delete-dialog.tsx";
 import { ScheduleRunChip } from "./schedule-run-chip.tsx";
+import { ScheduleCleanupButton } from "./schedule-cleanup-button.tsx";
 import { ScheduleRunHistory } from "./schedule-run-history.tsx";
 import { targetText, type TargetNames } from "./schedule-run-text.ts";
 import { ScheduleTaskButtons } from "./schedule-task-buttons.tsx";
@@ -42,6 +43,7 @@ function nextText(status: TaskStatus): string {
 function LastRun(props: {
   task: ScheduleTaskView;
   onOpenChat(conversationId: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const run = props.task.last_run;
 
@@ -60,6 +62,11 @@ function LastRun(props: {
           Open chat
         </button>
       )}
+      <ScheduleCleanupButton
+        run={run}
+        target={props.task.target}
+        onOpenWorktrees={props.onOpenWorktrees}
+      />
     </>
   );
 }
@@ -70,6 +77,7 @@ export function ScheduleTaskRow(props: {
   names: TargetNames;
   onEdit(task: ScheduleTaskView): void;
   onOpenChat(conversationId: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const { task } = props;
   const actions = useScheduleTaskActions(props.session, task);
@@ -100,7 +108,11 @@ export function ScheduleTaskRow(props: {
         <dd>{targetText(task.target, props.names)}</dd>
         <dt>Last run</dt>
         <dd>
-          <LastRun task={task} onOpenChat={props.onOpenChat} />
+          <LastRun
+            task={task}
+            onOpenChat={props.onOpenChat}
+            onOpenWorktrees={props.onOpenWorktrees}
+          />
         </dd>
       </dl>
       {failure.kind === "failed" && !deleting && (
@@ -115,7 +127,12 @@ export function ScheduleTaskRow(props: {
         onEdit={() => props.onEdit(task)}
         onDelete={() => setDeleting(true)}
       />
-      <ScheduleRunHistory session={props.session} task={task} onOpenChat={props.onOpenChat} />
+      <ScheduleRunHistory
+        session={props.session}
+        task={task}
+        onOpenChat={props.onOpenChat}
+        onOpenWorktrees={props.onOpenWorktrees}
+      />
       {deleting && (
         <ScheduleDeleteDialog
           name={task.name}

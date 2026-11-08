@@ -10,6 +10,7 @@ export function ScheduleView(props: {
   envKey: string;
   onOpenDrawer: (() => void) | null;
   onOpenChat(id: string): void;
+  onOpenWorktrees(projectId: string): void;
 }): ReactElement {
   const environments = useEnvironments();
   const session = sessionFor(environments, props.envKey);
@@ -20,7 +21,11 @@ export function ScheduleView(props: {
       <PaneHeader title={`Schedule · ${label}`} onOpenDrawer={props.onOpenDrawer} />
       <div className="view-body schedule-view">
         {session ? (
-          <ScheduleBody session={session} onOpenChat={props.onOpenChat} />
+          <ScheduleBody
+            session={session}
+            onOpenChat={props.onOpenChat}
+            onOpenWorktrees={props.onOpenWorktrees}
+          />
         ) : (
           <p className="view-note" role="alert">
             That server isn't paired in this browser.
