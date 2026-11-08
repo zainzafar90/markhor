@@ -63,7 +63,7 @@ class NewChatState {
         text = input.text
         lostServer = input.serverId
         projectId = null
-        error = "That server is gone. Pick a project to send this."
+        error = "Can't reach that server. Pick a project to send this."
     }
 
     /* the chat to open now; a fetch note holds it back */
