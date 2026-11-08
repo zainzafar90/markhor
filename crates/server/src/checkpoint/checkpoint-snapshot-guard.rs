@@ -4,6 +4,7 @@ use std::path::Path;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::snapshot::CaptureFail;
+use crate::checkpoint::snapshot_scope::limit;
 
 /* cap on tracked changes written to scratch */
 pub const MAX_TRACKED_BYTES: u64 = 1024 * 1024 * 1024;
@@ -13,11 +14,14 @@ pub async fn guard_tracked(
     env: &GitEnv,
     root: &Path,
     budget: u64,
+    prefix: Option<&str>,
     deadline: Deadline,
 ) -> Result<(), CaptureFail> {
-    let names = env
-        .ok(&["diff-files", "--name-only", "-z"], None, deadline)
-        .await?;
+    let mut args = vec!["--literal-pathspecs", "diff-files", "--name-only", "-z"];
+
+    args.extend(limit(prefix));
+
+    let names = env.ok(&args, None, deadline).await?;
     let root = root.to_path_buf();
     let total = tokio::task::spawn_blocking(move || changed_bytes(&root, &names, budget))
         .await
@@ -96,8 +100,16 @@ mod tests {
         let env = GitEnv::new(&root.join(".git"), root, &root.join(".git/index"));
         let deadline = Deadline::after(Duration::from_secs(10));
 
-        assert!(guard_tracked(&env, root, 1000, deadline).await.is_err());
-        assert!(guard_tracked(&env, root, 10_000, deadline).await.is_ok());
+        assert!(
+            guard_tracked(&env, root, 1000, None, deadline)
+                .await
+                .is_err()
+        );
+        assert!(
+            guard_tracked(&env, root, 10_000, None, deadline)
+                .await
+                .is_ok()
+        );
     }
 
     #[test]

@@ -2,14 +2,15 @@ use std::path::Path;
 
 use markhor_contract::ids::ConversationId;
 
-use crate::checkpoint::git::{Deadline, GitEnv, GitOut};
+use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::locate::{Located, locate};
 use crate::checkpoint::scratch::Scratch;
 use crate::checkpoint::snapshot_guard::{MAX_TRACKED_BYTES, guard_tracked};
 use crate::checkpoint::snapshot_index::prepare;
+use crate::checkpoint::snapshot_refresh::{broke, refresh};
+use crate::checkpoint::snapshot_scope::folder_prefix;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::untracked::{Skipped, Unit, UntrackedPlan, plan_untracked, size_on_disk};
-use crate::checkpoint::untracked_list::gather;
 use crate::git::command::ToolError;
 
 /* why a capture saved nothing */
@@ -38,11 +39,6 @@ pub struct Taken {
     pub skipped_total: u64,
 }
 
-struct Refreshed {
-    units: Result<Vec<Unit>, ToolError>,
-    updated: Result<GitOut, ToolError>,
-}
-
 pub async fn capture(
     store: &ProjectStore,
     chat: ConversationId,
@@ -65,21 +61,23 @@ pub async fn capture_in(
         Some(scratch) => (scratch.index(), Some(store.index_of(chat))),
         None => (store.index_of(chat), None),
     };
+    let prefix = folder_prefix(&at.toplevel, cwd)?;
+    let prefix = prefix.as_deref();
     let borrowed = prepare(store, &index, warm, &at).await?;
     let mut env = GitEnv::new(store.dir(), &at.toplevel, &index);
 
     if let Some(scratch) = scratch {
         env = env.with_objects(scratch.objects());
 
-        guarded(&env, &index, &at, borrowed, deadline).await?;
+        guarded(&env, &index, &at, (borrowed, prefix), deadline).await?;
     }
 
-    let mut round = refresh(&env, deadline).await;
+    let mut round = refresh(&env, prefix, deadline).await;
 
     /* split index points at files only checkout has */
     if borrowed && broke(&round.updated) {
         reseed(&env, &index, &at, deadline).await?;
-        round = refresh(&env, deadline).await;
+        round = refresh(&env, prefix, deadline).await;
     }
 
     let updated = round.updated?;
@@ -127,10 +125,10 @@ async fn guarded(
     env: &GitEnv,
     index: &Path,
     at: &Located,
-    borrowed: bool,
+    (borrowed, prefix): (bool, Option<&str>),
     deadline: Deadline,
 ) -> Result<(), CaptureFail> {
-    let first = guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, deadline).await;
+    let first = guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, prefix, deadline).await;
 
     if first.is_ok() || !borrowed {
         return first;
@@ -138,23 +136,7 @@ async fn guarded(
 
     reseed(env, index, at, deadline).await?;
 
-    guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, deadline).await
-}
-
-/* both walk the folder; run them together */
-async fn refresh(env: &GitEnv, deadline: Deadline) -> Refreshed {
-    let (units, updated) = tokio::join!(
-        gather(env, deadline),
-        env.run(&["add", "-u", "--ignore-errors"], None, deadline),
-    );
-
-    Refreshed { units, updated }
-}
-
-fn broke(updated: &Result<GitOut, ToolError>) -> bool {
-    updated
-        .as_ref()
-        .is_ok_and(|out| !out.success && out.stderr.starts_with("fatal:"))
+    guard_tracked(env, &at.toplevel, MAX_TRACKED_BYTES, prefix, deadline).await
 }
 
 /* checkout's index not borrowable; start from HEAD */

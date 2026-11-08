@@ -1,6 +1,7 @@
 use tokio::io::AsyncReadExt;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::snapshot_scope::limit;
 use crate::checkpoint::untracked::{MAX_FILES, Unit};
 use crate::git::command::{ToolError, kill_group};
 
@@ -80,10 +81,16 @@ fn split(bytes: &[u8]) -> Vec<Vec<u8>> {
         .collect()
 }
 
-pub async fn gather(env: &GitEnv, deadline: Deadline) -> Result<Vec<Unit>, ToolError> {
-    let mut top_args = UNTRACKED.to_vec();
+pub async fn gather(
+    env: &GitEnv,
+    prefix: Option<&str>,
+    deadline: Deadline,
+) -> Result<Vec<Unit>, ToolError> {
+    let mut top_args = vec!["--literal-pathspecs"];
 
+    top_args.extend(UNTRACKED);
     top_args.extend(["--directory", "--no-empty-directory"]);
+    top_args.extend(limit(prefix));
 
     let Listed::Entries(entries) = list_capped(env, &top_args, TOP_LISTING_CAP, deadline).await?
     else {
