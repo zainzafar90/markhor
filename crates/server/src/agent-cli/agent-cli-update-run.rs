@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use markhor_contract::agent_cli::UpdateOutcome;
@@ -13,20 +13,35 @@ use crate::journal::append::now;
 use crate::process::marker::read_start_marker_async;
 use crate::process::shared::{forget_shared, record_shared, update_key};
 
+/* fixed argv, no shell; env is folder variables only */
+pub struct UpdateCommand {
+    pub program: PathBuf,
+    pub args: Vec<String>,
+    pub env: Vec<(&'static str, PathBuf)>,
+}
+
 pub struct UpdateJob {
     pub agent_cli: Arc<AgentCli>,
     pub shared: Arc<Shared>,
     pub spec: &'static CliSpec,
     pub binary: PathBuf,
+    pub command: UpdateCommand,
     pub from: Option<String>,
 }
 
 async fn run_update(job: &UpdateJob) {
     let config = &job.agent_cli.config;
+    let command = &job.command;
+    let args: Vec<&str> = command.args.iter().map(String::as_str).collect();
+    let env: Vec<(&str, &Path)> = command
+        .env
+        .iter()
+        .map(|(key, dir)| (*key, dir.as_path()))
+        .collect();
     let ran = run_streaming(
-        &job.binary,
-        job.spec.update_args,
-        &[],
+        &command.program,
+        &args,
+        &env,
         config.update_limit,
         true,
         async |group| own_group(job, group).await,

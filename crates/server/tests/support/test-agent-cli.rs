@@ -23,8 +23,15 @@ pub struct Fakes {
 
 impl Fakes {
     pub fn new(root: &Path) -> Self {
-        let dir = root.join("fake-bin");
+        Self::in_dir(root, root.join("fake-bin"))
+    }
 
+    /* a codex install its own updater recognises */
+    pub fn standalone(root: &Path) -> Self {
+        Self::in_dir(root, root.join("packages/standalone/bin"))
+    }
+
+    fn in_dir(root: &Path, dir: PathBuf) -> Self {
         std::fs::create_dir_all(&dir).unwrap();
 
         Self {

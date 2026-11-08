@@ -38,7 +38,7 @@ pub async fn start(client: &Client) -> HttpReply {
 }
 
 pub struct World {
-    _root: tempfile::TempDir,
+    root: tempfile::TempDir,
     pub fakes: Fakes,
     pub barriers: Arc<Barriers>,
     pub server: TestServer,
@@ -46,13 +46,13 @@ pub struct World {
 
 impl World {
     pub fn release_update(&self) {
-        std::fs::write(self.fakes.dir.parent().unwrap().join("codex.release"), "go").unwrap();
+        std::fs::write(self.root.path().join("codex.release"), "go").unwrap();
     }
 }
 
 pub fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World {
     let root = tempfile::tempdir().unwrap();
-    let fakes = Fakes::new(root.path());
+    let fakes = Fakes::standalone(root.path());
     let version_file = root.path().join("codex.version");
 
     std::fs::write(&version_file, "0.150.0\n").unwrap();
@@ -67,7 +67,7 @@ pub fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World 
     let server = server(root.path(), &[codex], config);
 
     World {
-        _root: root,
+        root,
         fakes,
         barriers,
         server,
