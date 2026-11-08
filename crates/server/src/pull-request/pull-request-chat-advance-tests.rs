@@ -83,3 +83,47 @@ async fn a_clean_checkout_moves_and_a_dirty_one_names_why() {
 
     assert!(matches!(left, Advance::Left(reason) if reason.contains("uncommitted")));
 }
+
+fn marker_gone(dir: &Path) -> bool {
+    let out = Command::new("git")
+        .args(["rev-parse", "--verify", "-q", super::MOVING_REF])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+
+    !out.status.success()
+}
+
+#[tokio::test]
+async fn a_move_cut_short_after_read_tree_is_undone_on_the_next_open() {
+    let (dir, first, second) = repo();
+
+    git(dir.path(), &["update-ref", super::MOVING_REF, &second]);
+    git(dir.path(), &["read-tree", "-m", "-u", &first, &second]);
+
+    let moved = advance(dir.path(), &second, None).await.unwrap();
+
+    assert_eq!(moved, Advance::Moved);
+    assert_eq!(commit_of(dir.path(), "HEAD").await.unwrap(), second);
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("a.txt")).unwrap(),
+        "two"
+    );
+    assert_eq!(git(dir.path(), &["status", "--porcelain"]), "");
+    assert!(marker_gone(dir.path()));
+}
+
+#[tokio::test]
+async fn a_failed_head_swap_restores_the_old_tree() {
+    let (dir, first, second) = repo();
+
+    std::fs::write(dir.path().join(".git/HEAD.lock"), "").unwrap();
+
+    assert!(!move_head(dir.path(), &first, &second).await.unwrap());
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("a.txt")).unwrap(),
+        "one"
+    );
+    assert_eq!(git(dir.path(), &["diff", "--cached", "--name-only"]), "");
+    assert!(marker_gone(dir.path()));
+}
