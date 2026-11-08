@@ -18,7 +18,7 @@ function tool(id: string, name: string, input: string): Block {
     name,
     input_preview: input,
     input_blob_id: null,
-    is_error: null,
+    is_error: false,
     output_preview: null,
     blob_id: null,
   };
@@ -53,6 +53,15 @@ test("an edit without a readable path counts as an edit, not an invented file", 
   const blocks = [tool("1", "Edit", '{"file_path":"a.ts"}'), tool("2", "apply_patch", "{}")];
 
   assert.equal(summarizeTools(blocks), "Edited 1 file · made 1 edit");
+});
+
+test("an edit still waiting for its result reads as editing, not edited", () => {
+  const waiting = { ...tool("1", "Edit", '{"file_path":"a.ts"}'), is_error: null };
+  const done = tool("2", "Edit", '{"file_path":"b.ts"}');
+
+  assert.equal(summarizeTools([waiting]), "Editing 1 file");
+  assert.equal(summarizeTools([waiting, done]), "Editing 2 files");
+  assert.equal(summarizeTools([done]), "Edited 1 file");
 });
 
 test("every agent's to-do tool reads as a todo update, never as a file write", () => {

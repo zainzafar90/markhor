@@ -49,6 +49,7 @@ type Tally = Record<Activity, number> & {
   failed: number;
   blind: number;
   agents: number;
+  editing: number;
 };
 
 function plural(count: number, one: string, many: string): string {
@@ -95,6 +96,8 @@ function countTool(tally: Tally, files: Set<string>, tool: ToolData): void {
     return;
   }
 
+  tally.editing += tool.is_error === null ? 1 : 0;
+
   const paths = editPaths(tool);
 
   paths.forEach((path) => files.add(path));
@@ -140,6 +143,7 @@ function emptyTally(): Tally {
     failed: 0,
     blind: 0,
     agents: 0,
+    editing: 0,
   };
 }
 
@@ -157,8 +161,14 @@ export function summarizeTools(blocks: readonly (Block | undefined)[]): string {
 
   const work = topTwo([
     part(tally.command, `ran ${plural(tally.command, "command", "commands")}`),
-    part(files.size, `edited ${plural(files.size, "file", "files")}`),
-    part(tally.blind, `made ${plural(tally.blind, "edit", "edits")}`),
+    part(
+      files.size,
+      `${tally.editing > 0 ? "editing" : "edited"} ${plural(files.size, "file", "files")}`,
+    ),
+    part(
+      tally.blind,
+      `${tally.editing > 0 ? "making" : "made"} ${plural(tally.blind, "edit", "edits")}`,
+    ),
     part(tally.read, `read ${plural(tally.read, "file", "files")}`),
     part(tally.search, `searched ${plural(tally.search, "time", "times")}`),
     part(tally.fetch, `fetched ${plural(tally.fetch, "page", "pages")}`),
