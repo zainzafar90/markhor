@@ -15,6 +15,9 @@ use crate::sync::poison_lock::lock;
 use crate::warm::policy::{WarmEntries, WarmEntry, WarmFingerprint, can_reuse};
 use crate::warm::store::{read_settings, write_settings};
 
+pub const BUSY_LAUNCH_CHANGE: &str =
+    "background work is running; wait before changing launch settings";
+
 pub struct TurnWarmth {
     pub keep_warm: bool,
     /* the parked agent this turn reuses */
@@ -114,24 +117,33 @@ impl WarmChats {
         })
     }
 
+    /* the parked agent's own adapter knows its background work */
+    pub fn busy_parked(&self, conversation_id: ConversationId) -> Option<WarmEntry> {
+        let entry = lock(&self.entries).get(&conversation_id).cloned()?;
+        let busy = self
+            .adapters
+            .get(entry.fingerprint.harness())
+            .and_then(|adapter| adapter.warm_activity(conversation_id))
+            .is_some_and(|activity| activity.busy);
+
+        busy.then_some(entry)
+    }
+
     fn refuse_busy_launch_change(
         &self,
         conversation_id: ConversationId,
         fingerprint: &WarmFingerprint,
     ) -> Result<(), &'static str> {
-        let adapter = self.adapters.get(fingerprint.harness());
-        let in_place = adapter
-            .as_ref()
+        let in_place = self
+            .adapters
+            .get(fingerprint.harness())
             .is_some_and(|adapter| adapter.capabilities().model_in_place);
-        let parked = lock(&self.entries).get(&conversation_id).cloned();
-        let incompatible =
-            parked.is_some_and(|entry| !can_reuse(Some(&entry), fingerprint, in_place));
-        let busy = adapter
-            .and_then(|adapter| adapter.warm_activity(conversation_id))
-            .is_some_and(|activity| activity.busy);
+        let incompatible = self
+            .busy_parked(conversation_id)
+            .is_some_and(|entry| !can_reuse(Some(&entry), fingerprint, in_place));
 
-        match incompatible && busy {
-            true => Err("background work is running; wait before changing launch settings"),
+        match incompatible {
+            true => Err(BUSY_LAUNCH_CHANGE),
             false => Ok(()),
         }
     }
