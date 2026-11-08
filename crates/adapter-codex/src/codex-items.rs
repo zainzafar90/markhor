@@ -1,6 +1,7 @@
 use markhor_contract::adapter::AdapterEvent;
 use serde_json::{Map, Value};
 
+use crate::items_collab::{AGENT, collab_item};
 use crate::wire::text_at;
 
 pub struct ToolItem {
@@ -10,6 +11,10 @@ pub struct ToolItem {
 }
 
 pub fn tool_item(item: &Value) -> Option<ToolItem> {
+    if let Some(agent) = collab_item(item) {
+        return Some(agent);
+    }
+
     let name = text_at(item, "/type");
     let id = text_at(item, "/id");
 
@@ -33,6 +38,7 @@ fn input_keys(kind: &str) -> &'static [&'static str] {
         "webSearch" => &["query"],
         "requestUserInput" => &["questions"],
         "mcpServerElicitation" => &["serverName", "message"],
+        AGENT => &["description", "tool", "prompt", "model"],
         _ => &[],
     }
 }

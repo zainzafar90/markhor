@@ -6,11 +6,12 @@ use markhor_contract::harness::Harness;
 use markhor_contract::reply::ErrorCode;
 
 use crate::agent_cli::busy::{busy_message, chats_running};
-use crate::agent_cli::find::{Located, locate_blocking};
+use crate::agent_cli::find::{Located, locate_blocking, on_path};
 use crate::agent_cli::probe::read_version;
 use crate::agent_cli::spec::{CliSpec, spec_of};
 use crate::agent_cli::state::AgentCli;
-use crate::agent_cli::update_run::{UpdateJob, spawn_update};
+use crate::agent_cli::update_plan::{UpdatePlan, plan_installed};
+use crate::agent_cli::update_run::{UpdateCommand, UpdateJob, spawn_update};
 use crate::agent_cli::update_state::Begin;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -25,6 +26,7 @@ impl AgentCli {
         let spec = spec_of(harness)
             .ok_or_else(|| OpError::invalid("Markhor does not update that agent"))?;
         let binary = installed_binary(spec, self).await?;
+        let command = update_command(spec, self, &binary).await?;
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;
 
@@ -53,6 +55,7 @@ impl AgentCli {
             shared: run.clone(),
             spec,
             binary,
+            command,
             from,
         });
 
@@ -76,6 +79,45 @@ impl AgentCli {
                 busy_message(spec.name, chats),
             )),
         }
+    }
+}
+
+async fn update_command(
+    spec: &CliSpec,
+    agent_cli: &AgentCli,
+    binary: &Path,
+) -> Result<UpdateCommand, OpError> {
+    match plan_installed(spec, binary).await {
+        UpdatePlan::Native { env } => Ok(UpdateCommand {
+            program: binary.to_path_buf(),
+            args: spec
+                .update_args
+                .iter()
+                .map(|arg| (*arg).to_owned())
+                .collect(),
+            env,
+        }),
+        UpdatePlan::Package { program, args } => {
+            let found = on_path(Path::new(program), agent_cli.config.path.as_deref());
+
+            Ok(UpdateCommand {
+                program: found.ok_or_else(|| {
+                    OpError::rejected(
+                        ErrorCode::NotFound,
+                        format!("{program} is not on the server's PATH."),
+                    )
+                })?,
+                args,
+                env: Vec::new(),
+            })
+        }
+        UpdatePlan::Manual => Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            format!(
+                "{} was not installed by its standalone installer or a package manager Markhor knows. Update it the way you installed it.",
+                spec.name
+            ),
+        )),
     }
 }
 

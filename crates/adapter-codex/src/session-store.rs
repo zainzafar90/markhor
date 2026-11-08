@@ -9,6 +9,7 @@ use markhor_contract::session_store::{
 
 use crate::session_list::list_page;
 use crate::session_read::{find_rollout, read_tail};
+use crate::session_title::read_thread_names;
 
 pub const HOME_ENV: &str = "CODEX_HOME";
 
@@ -52,6 +53,12 @@ impl SessionStore for CodexSessions {
             return Err(SessionError::InvalidId);
         }
 
-        read_tail(&find_rollout(self.root()?, &id.0)?, folders)
+        let root = self.root()?;
+
+        read_tail(
+            &find_rollout(root, &id.0)?,
+            folders,
+            &read_thread_names(root),
+        )
     }
 }

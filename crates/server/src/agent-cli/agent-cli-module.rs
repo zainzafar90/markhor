@@ -28,6 +28,8 @@ pub mod spec;
 pub mod state;
 #[path = "agent-cli-update-outcome.rs"]
 mod update_outcome;
+#[path = "agent-cli-update-plan.rs"]
+mod update_plan;
 #[path = "agent-cli-update-run.rs"]
 mod update_run;
 #[path = "agent-cli-update-start.rs"]

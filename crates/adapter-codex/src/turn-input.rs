@@ -108,7 +108,7 @@ pub fn turn_line(
 
     let mode = collaboration_mode(
         &request.controls,
-        thread.experimental,
+        thread.holds_mode,
         &thread.reported_model,
         default_effort,
     );

@@ -9,6 +9,7 @@ use crate::agent_cli::parse::SignIn;
 use crate::agent_cli::run::{Ended, run_capped};
 use crate::agent_cli::sign_in::check_sign_in;
 use crate::agent_cli::spec::CliSpec;
+use crate::agent_cli::update_plan::{plan_installed, shown_command};
 
 const VERSION_CAP: usize = 4 * 1024;
 
@@ -42,6 +43,7 @@ pub async fn probe_agent(
 ) -> AgentCliView {
     let facts = gather(spec, config).await;
     let installable = facts.status == AgentCliStatus::NotInstalled;
+    let update_command = shown_update_command(spec, facts.binary.as_deref()).await;
 
     AgentCliView {
         harness: spec.harness,
@@ -55,7 +57,7 @@ pub async fn probe_agent(
         account: facts.sign_in.account,
         providers: facts.sign_in.providers,
         fix: facts.fix,
-        update_command: spec.update_command(),
+        update_command,
         login_command: spec.login_command.to_owned(),
         install_command: installable.then(|| spec.install_command.to_owned()),
         checked_at,
@@ -63,6 +65,14 @@ pub async fn probe_agent(
         latest_version: None,
         update_available: None,
     }
+}
+
+async fn shown_update_command(spec: &CliSpec, binary: Option<&str>) -> String {
+    let Some(binary) = binary else {
+        return spec.update_command();
+    };
+
+    shown_command(spec, &plan_installed(spec, Path::new(binary)).await)
 }
 
 async fn gather(spec: &CliSpec, config: &AgentCliConfig) -> Facts {

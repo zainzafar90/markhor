@@ -14,6 +14,11 @@ rewritten, not copied verbatim.
   a connection id.
 - `src/todo/todo-parse.rs`: the trimmed `explanation` that rides with a Codex plan update (from
   `apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts`, the `turn/plan/updated` handler).
+- `src/agent-cli/agent-cli-update-plan.rs` and its tests: which install a Codex update may touch. A standalone install
+  (a path with `/packages/standalone/`) runs `codex update` with `CODEX_HOME` set to the folder that holds it. An npm
+  global (`/lib/node_modules/@openai/codex/`), bun or yarn install gets its package manager's command, and any other
+  install is left to the user (from `apps/server/src/provider/Drivers/CodexDriver.ts` and
+  `packages/provider-core/src/server/maintenanceResolver.ts`). pnpm, Volta, mise and Homebrew installs are not ported.
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software

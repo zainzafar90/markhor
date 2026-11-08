@@ -46,7 +46,7 @@ fn a_warm_session_skips_the_handshake_and_compacts_on_its_live_thread() {
         id: "live".into(),
         model: None,
         reported_model: "gpt-5".into(),
-        experimental: false,
+        holds_mode: false,
     };
     let Advance::StartTurn { started, line } = Session::warm(compact, thread).opening() else {
         panic!("a warm session must start its turn at once");

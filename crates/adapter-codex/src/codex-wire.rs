@@ -1,6 +1,9 @@
+/* ported from T3 Code (MIT): apps/server/src/provider/CodexProvider.ts */
 use markhor_contract::adapter::TurnRequest;
 use markhor_contract::wire_repair::parse_lenient;
 use serde_json::{Value, json};
+
+use crate::thread_config::thread_config;
 
 pub const INITIALIZE_ID: u64 = 1;
 pub const THREAD_ID: u64 = 2;
@@ -93,10 +96,10 @@ pub fn error_reply_line(id: &Value, code: i64, message: &str) -> String {
 }
 
 /* plan mode needs the experimental API */
-pub fn initialize_line(experimental: bool) -> String {
+pub fn initialize_line() -> String {
     let params = json!({
         "clientInfo": { "name": "markhor", "version": env!("CARGO_PKG_VERSION") },
-        "capabilities": { "experimentalApi": experimental },
+        "capabilities": { "experimentalApi": true },
     });
 
     request_line(INITIALIZE_ID, "initialize", params)
@@ -136,6 +139,10 @@ pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
 
     if let (true, Some(model)) = (request.resume, reset_model) {
         params["model"] = Value::String(model.to_owned());
+    }
+
+    if let Some(config) = thread_config(&request.spawn) {
+        params["config"] = config;
     }
 
     request_line(THREAD_ID, thread_method(request), params)

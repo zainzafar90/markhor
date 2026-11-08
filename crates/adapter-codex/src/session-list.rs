@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::io;
 use std::path::Path;
 
@@ -9,6 +10,7 @@ use markhor_contract::session_store::{
 };
 
 use crate::session_rollout::{Meta, Said, parse_meta, parse_said, string_field};
+use crate::session_title::{read_thread_names, without_preamble};
 use crate::session_walk::{Rollout, rollouts, stat_all};
 
 pub const UNTITLED: &str = "Imported session";
@@ -17,6 +19,7 @@ const CWD_PROBE_BYTES: u64 = 4 * 1024;
 /* reads first lines until the page is full */
 pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
     let (paths, truncated) = rollouts(root)?;
+    let names = read_thread_names(root);
     let mut rows = Vec::new();
     let mut matcher = FolderMatch::default();
     let mut remaining = stat_all(paths)
@@ -34,7 +37,7 @@ pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
             break;
         };
 
-        if let Some(row) = session_row(&rollout, query, &mut matcher) {
+        if let Some(row) = session_row(&rollout, query, &mut matcher, &names) {
             rows.push(row);
         }
     }
@@ -89,6 +92,7 @@ fn session_row(
     rollout: &Rollout,
     query: &SessionQuery,
     matcher: &mut FolderMatch,
+    names: &HashMap<String, String>,
 ) -> Option<SessionRow> {
     if other_folder(rollout, query, matcher) {
         return None;
@@ -125,8 +129,12 @@ fn session_row(
 
     let preview = prompt.as_deref().map(first_line);
 
+    let derived = preview.clone().unwrap_or_else(|| UNTITLED.to_owned());
+
     Some(SessionRow {
-        title: preview.clone().unwrap_or_else(|| UNTITLED.to_owned()),
+        title: names
+            .get(&rollout.id)
+            .map_or(derived, |name| first_line(name)),
         preview,
         ..base_row(rollout, query)
     })
@@ -139,9 +147,11 @@ fn first_prompt(bytes: &[u8]) -> Option<String> {
     for line in text.lines() {
         match parse_said(line) {
             Some(Said::Event(ImportedRole::User, text)) if !text.is_empty() => {
-                return Some(text);
+                return Some(without_preamble(&text).to_owned());
             }
-            Some(Said::Item(ImportedRole::User, text)) if item.is_none() => item = Some(text),
+            Some(Said::Item(ImportedRole::User, text)) if item.is_none() => {
+                item = Some(without_preamble(&text).to_owned());
+            }
             _ => {}
         }
     }

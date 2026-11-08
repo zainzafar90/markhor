@@ -51,8 +51,8 @@ pub struct Normalizer {
     failure: Option<(Option<EndReason>, String)>,
     limits: Option<ObservedLimits>,
     plans: u32,
-    /* newest summary part seen, per reasoning item */
-    summary_part: Option<(String, u64)>,
+    /* newest reasoning part seen */
+    reasoning_part: Option<summary::ReasoningPart>,
 }
 
 impl Normalizer {
@@ -110,19 +110,12 @@ impl Normalizer {
                     .into_iter()
                     .collect(),
             ),
-            "item/reasoning/textDelta" => Normalized::events(
-                delta(params)
-                    .map(AdapterEvent::ReasoningDelta)
-                    .into_iter()
-                    .collect(),
-            ),
-            "item/reasoning/summaryTextDelta" => Normalized::events(
-                delta(params)
-                    .map(|text| format!("{}{text}", self.summary_break(params)))
-                    .map(AdapterEvent::ReasoningDelta)
-                    .into_iter()
-                    .collect(),
-            ),
+            "item/reasoning/textDelta" => {
+                Normalized::events(self.reasoning(params, summary::ReasoningStream::Content))
+            }
+            "item/reasoning/summaryTextDelta" => {
+                Normalized::events(self.reasoning(params, summary::ReasoningStream::Summary))
+            }
             "item/started" => Normalized::events(self.item_started(&params["item"])),
             "item/completed" => Normalized::events(self.item_completed(&params["item"])),
             "thread/tokenUsage/updated" => {
@@ -178,6 +171,16 @@ impl Normalizer {
                 Normalized::default()
             }
         }
+    }
+}
+
+impl Normalizer {
+    fn reasoning(&mut self, params: &Value, stream: summary::ReasoningStream) -> Vec<AdapterEvent> {
+        delta(params)
+            .map(|text| format!("{}{text}", self.reasoning_break(params, stream)))
+            .map(AdapterEvent::ReasoningDelta)
+            .into_iter()
+            .collect()
     }
 }
 

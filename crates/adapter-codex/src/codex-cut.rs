@@ -1,14 +1,8 @@
 use std::path::Path;
 
-use markhor_contract::adapter::{CutError, CutPoint, CutQuery, ProbeError};
-use serde_json::{Value, json};
-
 use crate::app_server_probe::{Rpc, spawn_probe};
-use crate::wire::text_at;
-
-/* ponytail: 20 pages caps a runaway cursor */
-const MAX_PAGES: usize = 20;
-const PAGE_SIZE: u32 = 100;
+use crate::turn_list::{MAX_PAGES, list_params, read_page};
+use markhor_contract::adapter::{CutError, CutPoint, CutQuery, ProbeError};
 
 /* stored turn id wins; else the client id */
 pub fn resolve_cut(binary: &Path, query: &CutQuery) -> Result<CutPoint, CutError> {
@@ -38,22 +32,13 @@ async fn kept_turn(mut rpc: Rpc, thread: String, run: String) -> Result<String, 
     let mut cursor: Option<String> = None;
 
     for _ in 0..MAX_PAGES {
-        let params = json!({ "threadId": thread, "limit": PAGE_SIZE, "cursor": cursor });
-        let page = rpc.call("thread/turns/list", params).await?;
-        let turns = page
-            .get("data")
-            .and_then(Value::as_array)
-            .ok_or("codex thread/turns/list has no data")?;
+        let reply = rpc
+            .call("thread/turns/list", list_params(&thread, cursor.as_deref()))
+            .await?;
+        let page = read_page(&reply, &run)?;
 
-        ids.extend(
-            turns
-                .iter()
-                .map(|turn| (text_at(turn, "/id").to_owned(), sent_with_id(turn, &run))),
-        );
-        cursor = page
-            .get("nextCursor")
-            .and_then(Value::as_str)
-            .map(str::to_owned);
+        ids.extend(page.turns);
+        cursor = page.next;
 
         match older_than_target(&ids) {
             Lookup::Found(kept) => return Ok(kept),
@@ -71,14 +56,6 @@ async fn kept_turn(mut rpc: Rpc, thread: String, run: String) -> Result<String, 
     Err(format!(
         "codex thread/turns/list ran past {MAX_PAGES} pages"
     ))
-}
-
-fn sent_with_id(turn: &Value, run: &str) -> bool {
-    turn.get("items")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .any(|item| text_at(item, "/type") == "userMessage" && text_at(item, "/clientId") == run)
 }
 
 #[derive(Debug, PartialEq, Eq)]

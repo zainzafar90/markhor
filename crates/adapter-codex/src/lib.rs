@@ -35,6 +35,8 @@ mod group;
 mod interrupt;
 #[path = "codex-items.rs"]
 mod items;
+#[path = "items-collab.rs"]
+mod items_collab;
 #[path = "codex-launch.rs"]
 mod launch;
 #[path = "mcp-list.rs"]
@@ -47,6 +49,9 @@ mod model_list;
 mod model_reset;
 #[path = "codex-normalize.rs"]
 mod normalize;
+#[cfg(test)]
+#[path = "normalize-collab-tests.rs"]
+mod normalize_collab_tests;
 #[cfg(test)]
 #[path = "normalize-mcp-tests.rs"]
 mod normalize_mcp_tests;
@@ -95,12 +100,16 @@ mod session_test_home;
 #[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[path = "session-title.rs"]
+mod session_title;
 #[path = "session-walk.rs"]
 mod session_walk;
 #[path = "spawn-extras.rs"]
 mod spawn_extras;
 #[path = "codex-stdin.rs"]
 mod stdin;
+#[path = "thread-config.rs"]
+mod thread_config;
 #[path = "codex-timeouts.rs"]
 mod timeouts;
 #[path = "codex-turn.rs"]
@@ -109,6 +118,8 @@ mod turn;
 mod turn_fence;
 #[path = "turn-input.rs"]
 mod turn_input;
+#[path = "turn-list.rs"]
+mod turn_list;
 #[path = "turn-policy.rs"]
 mod turn_policy;
 #[path = "codex-usage.rs"]
