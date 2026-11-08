@@ -65,7 +65,7 @@ export function checkChatGroup(
 
 const FILES_NEED_OPEN = "Files stay with this chat. Include it in the compare to send them.";
 
-/* the server shares files from the open chat only */
+/* server shares files from open chat */
 export function openSeatRefusal(open: OpenSeat, attachments: number): string | null {
   return open === "out" && attachments > 0 ? FILES_NEED_OPEN : null;
 }

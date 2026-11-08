@@ -21,7 +21,7 @@ export type ChatGroupDraft = {
   base?: string | null;
 };
 
-/* target 0 is the open chat unless it sits out */
+/* target 0 is open chat unless out */
 export function newChatGroupIds(
   openChatId: string | null,
   count: number,

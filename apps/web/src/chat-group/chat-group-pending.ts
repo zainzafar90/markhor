@@ -46,7 +46,7 @@ export function clearPending(
   throwIfFailed(pending.remove(storage, pending.key(conversationId)));
 }
 
-/* the compare view finds the request by group id */
+/* compare view finds it by group id */
 export function savePendingFor(
   storage: Pick<StorageLike, "setItem">,
   openChatId: string,
