@@ -9,6 +9,7 @@ import local.markhor.mobile.core.AgentOption
 import local.markhor.mobile.core.CoreException
 import local.markhor.mobile.core.ProjectOption
 import local.markhor.mobile.core.ServerProjects
+import local.markhor.mobile.servers.ChatRef
 import local.markhor.mobile.servers.ServerBinding
 import local.markhor.mobile.servers.chipTitle
 import local.markhor.mobile.servers.withProject
@@ -25,6 +26,8 @@ sealed interface NewChatPage {
     data class Folders(val serverId: String) : NewChatPage
 }
 
+data class BaseNote(val text: String, val chat: ChatRef)
+
 class NewChatState {
     var load by mutableStateOf<NewChatLoad>(NewChatLoad.Loading)
     var groups by mutableStateOf<List<ServerProjects>>(emptyList())
@@ -36,6 +39,8 @@ class NewChatState {
     var error by mutableStateOf<String?>(null)
     var starting by mutableStateOf(false)
     var page by mutableStateOf<NewChatPage>(NewChatPage.Form)
+    var lostServer by mutableStateOf<String?>(null)
+    var baseNote by mutableStateOf<BaseNote?>(null)
 
     val several: Boolean get() = groups.size > 1
 
@@ -45,12 +50,39 @@ class NewChatState {
 
     val chip: String get() = chipTitle(project?.name, group?.name, several)
 
-    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank()
+    val canStart: Boolean get() = load is NewChatLoad.Ready && !starting && agent != null && text.isNotBlank() && lostServer == null
 
     fun restore(input: StartInput) {
         projectId = input.projectId
         agent = input.agent
         text = input.text
+    }
+
+    /* the draft keeps its server; the person must pick another */
+    fun keepDraft(input: StartInput) {
+        text = input.text
+        lostServer = input.serverId
+        projectId = null
+        error = "That server is gone. Pick a project to send this."
+    }
+
+    /* the chat to open now; a fetch note holds it back */
+    fun created(chat: ChatRef, note: String?): ChatRef? {
+        if (note == null) {
+            return chat
+        }
+
+        baseNote = BaseNote(note, chat)
+
+        return null
+    }
+
+    fun openNoted(): ChatRef? {
+        val held = baseNote?.chat
+
+        baseNote = null
+
+        return held
     }
 
     fun input(): StartInput? = agent?.let { StartInput(server.serverId, projectId, it, text) }
@@ -77,6 +109,7 @@ class NewChatState {
 
     fun choose(id: String?) {
         projectId = id
+        lostServer = null
         followProjectDefault()
         page = NewChatPage.Form
     }

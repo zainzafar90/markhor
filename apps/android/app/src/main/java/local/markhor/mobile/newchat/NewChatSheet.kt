@@ -1,6 +1,7 @@
 package local.markhor.mobile.newchat
 
 import local.markhor.mobile.app.bind
+import local.markhor.mobile.app.client
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +60,14 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
         state.starting = phase is StartPhase.Running
 
         when (val now = phase) {
-            is StartPhase.Created -> { haptics.play(Haptic.Tick); starter.consume(); onCreated(ChatRef(now.input.serverId, now.chatId)) }
+            is StartPhase.Created -> {
+                haptics.play(Haptic.Tick)
+                starter.consume()
+
+                val note = model.client(now.input.serverId)?.takeBaseNote(now.chatId)
+
+                state.created(ChatRef(now.input.serverId, now.chatId), note)?.let(onCreated)
+            }
             is StartPhase.Failed -> {
                 state.error = (now.error as? CoreException)?.let(::userText) ?: "Something went wrong."
                 starter.consume()
@@ -103,14 +111,31 @@ fun NewChatSheet(model: MarkhorModel, onClose: () -> Unit, onCreated: (ChatRef) 
     ZSheet(onDismiss = close) {
         SheetHeader("New chat", null, close)
 
-        when (val page = state.page) {
-            NewChatPage.Form -> NewChatForm(state, ::start)
-            NewChatPage.Projects -> NewChatProjectPicker(state, ::pick) { state.page = NewChatPage.Folders(it) }
-            is NewChatPage.Folders -> {
-                val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
+        val note = state.baseNote
 
-                NewChatFolderPicker(browser, onBack = { state.page = NewChatPage.Projects }, onUse = { added(page.serverId, it) })
-            }
+        if (note != null) {
+            NewChatBaseNote(note.text) { state.openNoted()?.let(onCreated) }
+        } else {
+            NewChatPages(model, state, ::start, ::pick, ::added)
+        }
+    }
+}
+
+@Composable
+private fun NewChatPages(
+    model: MarkhorModel,
+    state: NewChatState,
+    start: () -> Unit,
+    pick: (String, String?) -> Unit,
+    added: (String, ProjectOption) -> Unit,
+) {
+    when (val page = state.page) {
+        NewChatPage.Form -> NewChatForm(state, start)
+        NewChatPage.Projects -> NewChatProjectPicker(state, pick) { state.page = NewChatPage.Folders(it) }
+        is NewChatPage.Folders -> {
+            val browser = remember(page.serverId) { FolderBrowser(model, model.bind(page.serverId)) }
+
+            NewChatFolderPicker(browser, onBack = { state.page = NewChatPage.Projects }, onUse = { added(page.serverId, it) })
         }
     }
 }

@@ -174,7 +174,8 @@ impl ChatCtx {
             crate::chat::chat_demo_settings::permission_kind(reply.permission_mode);
 
         if settings.model != reply.default_model {
-            settings.model_label = crate::chat::chat_demo_settings::shown_id(&reply.default_model);
+            settings.model_label =
+                crate::chat::chat_demo_settings::shown_id(settings.agent, &reply.default_model);
             settings.model = reply.default_model;
         }
 

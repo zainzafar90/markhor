@@ -3,7 +3,7 @@ import UIKit
 
 final class DeckCardCell: UICollectionViewCell {
     private let panel = UIView()
-    private let dot = UIView()
+    private let dot = DeckProjectMark()
     private let project = UILabel()
     private let time = UILabel()
     private let title = UILabel()
@@ -40,7 +40,7 @@ final class DeckCardCell: UICollectionViewCell {
     func configure(_ card: InboxCard, shelved: Bool, nowMs: Int64, open: Bool = false) {
         isOpen = open
         project.text = [card.projectName ?? "No project", card.serverName].compactMap { $0 }.joined(separator: " · ")
-        dot.backgroundColor = DeckProjectColor.color(for: card.projectId)
+        dot.configure(projectId: card.projectId, name: card.projectName)
         time.text = ElapsedText.short(sinceMs: card.waitingSinceMs ?? card.activeAtMs, nowMs: nowMs)
         title.text = card.title
         title.font = R4Font.ui(15, card.unread ? .semibold : .medium, style: .body)
@@ -101,10 +101,7 @@ final class DeckCardCell: UICollectionViewCell {
             stack.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -11),
             stack.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 14),
             stack.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -14),
-            dot.widthAnchor.constraint(equalToConstant: 8),
-            dot.heightAnchor.constraint(equalToConstant: 8),
         ])
-        dot.layer.cornerRadius = 4
     }
 
     private func row(_ views: [UIView], spacing: CGFloat) -> UIStackView {

@@ -111,7 +111,7 @@ impl ChatCtx {
 
         settings.agent = agent_kind(switched.agent.harness);
         settings.model.clone_from(&switched.agent.model);
-        settings.model_label = shown_id(&switched.agent.model);
+        settings.model_label = shown_id(settings.agent, &switched.agent.model);
         settings.effort.clone_from(&switched.controls.effort);
         settings.permission = permission_kind(switched.controls.permission_mode);
         settings.plan = switched.controls.plan == PlanMode::On;
@@ -139,6 +139,10 @@ impl ChatCtx {
 #[cfg(test)]
 #[path = "chat-live-switch-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "chat-live-switch-label-tests.rs"]
+mod label_tests;
 
 /* an older server refuses the new field */
 fn unknown_to_server<T>(result: &ApiResult<T>) -> bool {

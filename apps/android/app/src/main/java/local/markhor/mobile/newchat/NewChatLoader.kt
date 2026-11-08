@@ -29,7 +29,10 @@ suspend fun loadNewChat(model: MarkhorModel, state: NewChatState, resumed: Start
     state.loaded(groups, binding, agents)
 
     if (resumed != null) {
-        switchServer(model, state, resumed.serverId).onSuccess { state.restore(resumed) }
+        switchServer(model, state, resumed.serverId).fold(
+            onSuccess = { state.restore(resumed) },
+            onFailure = { state.keepDraft(resumed) },
+        )
     }
 }
 
@@ -46,6 +49,6 @@ suspend fun restoreStart(model: MarkhorModel, state: NewChatState, input: StartI
     snapshotFlow { state.load }.first { it !is NewChatLoad.Loading }
     switchServer(model, state, input.serverId).fold(
         onSuccess = { state.restore(input) },
-        onFailure = { state.text = input.text },
+        onFailure = { state.keepDraft(input) },
     )
 }

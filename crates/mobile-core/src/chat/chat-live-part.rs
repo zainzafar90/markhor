@@ -42,12 +42,18 @@ impl PartFile {
         file.write_all(chunk).map_err(|_| "write failed".to_owned())
     }
 
-    /* the rename is the only moment dest changes */
-    pub fn finish(mut self, dest: &str) -> Result<(), CoreError> {
+    pub fn sync(&mut self) -> Result<(), CoreError> {
         let file = self.file.take().ok_or_else(cannot_write)?;
 
-        file.sync_all().map_err(|_| cannot_write())?;
-        drop(file);
+        file.sync_all().map_err(|_| cannot_write())
+    }
+
+    /* the rename is the only moment dest changes */
+    pub fn finish(mut self, dest: &str) -> Result<(), CoreError> {
+        if self.file.is_some() {
+            return Err(cannot_write());
+        }
+
         std::fs::rename(&self.path, Path::new(dest)).map_err(|_| cannot_write())?;
         self.done = true;
 
