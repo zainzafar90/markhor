@@ -1,6 +1,7 @@
 use markhor_contract::event::{Event, RunEndStatus};
 use markhor_contract::ids::ConversationId;
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 
 const TOOL_CHARS: usize = 40;
 
@@ -11,7 +12,8 @@ pub struct ChatFacts {
 /* the service worker shows exactly this */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PushNotice {
-    pub conversation_id: ConversationId,
+    /* none: a scheduled task with no chat yet */
+    pub conversation_id: Option<ConversationId>,
     pub title: String,
     pub body: String,
     pub tag: String,
@@ -20,7 +22,13 @@ pub struct PushNotice {
 impl PushNotice {
     /* RFC 8030 Topic: at most 32 url-safe chars */
     pub fn topic(&self) -> String {
-        self.conversation_id.0.simple().to_string()
+        match self.conversation_id {
+            Some(id) => id.0.simple().to_string(),
+            None => Sha256::digest(self.tag.as_bytes())[..16]
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect(),
+        }
     }
 
     pub fn urgent(&self) -> bool {
@@ -57,7 +65,7 @@ pub fn push_notice(
     let body = notice_body(event)?;
 
     Some(PushNotice {
-        conversation_id,
+        conversation_id: Some(conversation_id),
         title: "Markhor".to_owned(),
         body,
         tag: format!("markhor:{conversation_id}"),

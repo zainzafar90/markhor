@@ -1,6 +1,14 @@
 /* service worker entry; built to /push-worker.js */
 
-import { chatPath, clickedChat, openInWindow, pickWindow } from "./push-click-route.ts";
+import {
+  chatPath,
+  clickedChat,
+  clickedView,
+  openInWindow,
+  openScheduleInWindow,
+  pickWindow,
+  schedulePath,
+} from "./push-click-route.ts";
 import { FALLBACK_NOTICE, readPushNotice } from "./push-notice-read.ts";
 
 /* DOM lib lacks worker types; guards instead */
@@ -50,6 +58,24 @@ function payload(event: PushLike): unknown {
   }
 }
 
+async function openSchedule(scope: WorkerScope): Promise<void> {
+  const path = schedulePath(globalThis.location.origin);
+  const windows = await scope.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const target = pickWindow(windows);
+
+  if (target === null) {
+    await scope.clients.openWindow(path);
+    return;
+  }
+
+  try {
+    await openScheduleInWindow(target, path);
+  } catch (error) {
+    console.error("markhor: notification click could not reach a window", error);
+    await scope.clients.openWindow(path);
+  }
+}
+
 async function openChat(scope: WorkerScope, conversationId: string | null): Promise<void> {
   const windows = await scope.clients.matchAll({ type: "window", includeUncontrolled: true });
   const target = pickWindow(windows);
@@ -85,7 +111,7 @@ function listen(scope: WorkerScope): void {
       tag: notice.tag,
       renotify: true,
       icon: "/icon-192.png",
-      data: { conversationId: notice.conversationId },
+      data: { conversationId: notice.conversationId, opens: notice.opens },
     };
 
     event.waitUntil(scope.registration.showNotification(notice.title, options));
@@ -97,7 +123,11 @@ function listen(scope: WorkerScope): void {
     }
 
     event.notification.close();
-    event.waitUntil(openChat(scope, clickedChat(event.notification.data)));
+    const data = event.notification.data;
+
+    event.waitUntil(
+      clickedView(data) === "schedule" ? openSchedule(scope) : openChat(scope, clickedChat(data)),
+    );
   });
 }
 

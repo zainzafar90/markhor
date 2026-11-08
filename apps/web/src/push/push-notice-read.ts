@@ -1,6 +1,15 @@
 /* worker-only: importing app modules would split the bundle */
 
-type PushNotice = { conversationId: string; title: string; body: string; tag: string };
+/* schedule: a task with no chat yet */
+export type NoticeOpens = "chat" | "schedule";
+
+type PushNotice = {
+  conversationId: string | null;
+  opens: NoticeOpens;
+  title: string;
+  body: string;
+  tag: string;
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_TEXT = 200;
@@ -8,6 +17,7 @@ const MAX_TEXT = 200;
 /* Safari revokes permission after silent pushes */
 export const FALLBACK_NOTICE: PushNotice = {
   conversationId: "",
+  opens: "chat",
   title: "Markhor",
   body: "A chat needs a look",
   tag: "markhor",
@@ -27,14 +37,19 @@ export function readPushNotice(value: unknown): PushNotice | null {
     return null;
   }
 
-  const conversationId = "conversation_id" in value ? readChatId(value.conversation_id) : null;
   const title = "title" in value ? text(value.title) : null;
   const body = "body" in value ? text(value.body) : null;
   const tag = "tag" in value ? text(value.tag) : null;
 
-  if (conversationId === null || title === null || body === null || tag === null) {
+  if (title === null || body === null || tag === null || !("conversation_id" in value)) {
     return null;
   }
 
-  return { conversationId, title, body, tag };
+  if (value.conversation_id === null) {
+    return { conversationId: null, opens: "schedule", title, body, tag };
+  }
+
+  const conversationId = readChatId(value.conversation_id);
+
+  return conversationId === null ? null : { conversationId, opens: "chat", title, body, tag };
 }

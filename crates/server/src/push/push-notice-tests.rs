@@ -35,7 +35,7 @@ fn a_finished_failed_or_waiting_run_pushes_a_neutral_title_and_a_short_status() 
     assert_eq!(
         push_notice(id, &ended(RunEndStatus::Completed), &chat()),
         Some(PushNotice {
-            conversation_id: id,
+            conversation_id: Some(id),
             title: "Markhor".to_owned(),
             body: "Finished".to_owned(),
             tag: format!("markhor:{id}"),
@@ -57,6 +57,25 @@ fn a_failed_run_never_puts_error_text_on_the_lock_screen() {
     .unwrap();
 
     assert!(!notice.body.contains("ssh") && !notice.title.contains("ssh"));
+}
+
+fn schedule_notice(task: &str) -> PushNotice {
+    PushNotice {
+        conversation_id: None,
+        title: "Nightly".to_owned(),
+        body: "Missed".to_owned(),
+        tag: format!("markhor:schedule:{task}"),
+    }
+}
+
+#[test]
+fn a_notice_without_a_chat_still_gets_a_valid_distinct_topic() {
+    let first = schedule_notice("0194f3a0-1111-7000-8000-000000000001").topic();
+    let second = schedule_notice("0194f3a0-1111-7000-8000-000000000002").topic();
+
+    assert_eq!(first.len(), 32);
+    assert!(first.chars().all(|c| c.is_ascii_hexdigit()));
+    assert_ne!(first, second);
 }
 
 #[test]
