@@ -1,5 +1,13 @@
 #[path = "chat-blocks.rs"]
 pub mod chat_blocks;
+#[path = "chat-command-label.rs"]
+pub mod chat_command_label;
+#[path = "chat-command-label-prefix.rs"]
+pub mod chat_command_label_prefix;
+#[path = "chat-command-label-unwrap.rs"]
+pub mod chat_command_label_unwrap;
+#[path = "chat-command-label-words.rs"]
+pub mod chat_command_label_words;
 #[path = "chat-composer.rs"]
 pub mod chat_composer;
 #[path = "chat-ctx.rs"]
@@ -81,7 +89,7 @@ pub mod chat_handle_send;
 pub mod chat_handle_settings;
 #[cfg(test)]
 #[path = "chat-heap-tests.rs"]
-mod chat_heap_tests;
+pub(crate) mod chat_heap_tests;
 #[path = "chat-live.rs"]
 pub mod chat_live;
 #[path = "chat-live-apply.rs"]

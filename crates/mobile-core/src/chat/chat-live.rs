@@ -40,6 +40,7 @@ pub fn reproject(chat: &str, state: &mut ChatState, from: Option<u64>) {
         streaming: streaming.as_deref(),
         streams: &mut live.streams,
         retried: &live.retried,
+        rows: &mut state.rows,
     };
     let projected = project(live.blocks.ordered_from(start), &mut env);
 

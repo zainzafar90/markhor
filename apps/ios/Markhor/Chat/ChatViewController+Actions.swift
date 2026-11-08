@@ -43,7 +43,17 @@ extension ChatViewController {
 
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Stop", style: .destructive) { [weak self] _ in self?.viewModel.stop() })
+        stopAlert = alert
         SheetPresenter.top(of: self).present(alert, animated: true)
+    }
+
+    func closeStopAlertIfRunEnded() {
+        guard !viewModel.composer.running, let alert = stopAlert else {
+            return
+        }
+
+        alert.dismiss(animated: true)
+        stopAlert = nil
     }
 
     func openChat(_ id: String) {

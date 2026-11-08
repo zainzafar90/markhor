@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 
 use markhor_contract::block::{Block, BlockKind};
 
+use crate::chat::chat_rows::RowStore;
 use crate::chat::chat_tools::summarize_tools;
 use crate::ffi::ffi_records_chat::{RowBody, ToolLine, ToolStatus};
 use crate::rich::rich_stream::RichStream;
@@ -19,6 +20,7 @@ pub struct Env<'a> {
     pub streaming: Option<&'a str>,
     pub streams: &'a mut HashMap<String, RichStream>,
     pub retried: &'a HashSet<String>,
+    pub rows: &'a mut RowStore,
 }
 
 fn tool_line(block: &Block) -> Option<ToolLine> {
@@ -41,7 +43,7 @@ fn tool_line(block: &Block) -> Option<ToolLine> {
 
     Some(ToolLine {
         key: block.block_id.0.clone(),
-        name: name.clone(),
+        name: crate::chat::chat_tool_line::tool_display_name(name),
         summary: crate::chat::chat_tool_line::line_summary(input_preview),
         status,
         has_output: blob_id.is_some()

@@ -50,7 +50,7 @@ fn step(ctx: &Arc<ChatCtx>, key: &str, run: &str, blocks: Vec<RichBlock>, last: 
 }
 
 async fn run(weak: Weak<ChatCtx>, key: String, run_id: String, words: Vec<&'static str>) {
-    let (mut rich, mut text) = (RichStream::default(), String::new());
+    let (mut rich, mut text, mut held) = (RichStream::default(), String::new(), Vec::new());
 
     for (n, word) in words.iter().enumerate() {
         let Some(ctx) = weak.upgrade() else {
@@ -65,7 +65,9 @@ async fn run(weak: Weak<ChatCtx>, key: String, run_id: String, words: Vec<&'stat
 
         let last = n + 1 == words.len();
 
-        if !step(&ctx, &key, &run_id, rich.render(&text, !last), last) {
+        held = rich.render_onto(&text, !last, std::mem::take(&mut held));
+
+        if !step(&ctx, &key, &run_id, held.clone(), last) {
             return;
         }
 

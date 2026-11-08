@@ -21,4 +21,13 @@ final class AttentionNoticesTests: XCTestCase {
         XCTAssertFalse(AttentionNotices.belongs(notice, to: ["p2"]))
         XCTAssertFalse(AttentionNotices.belongs(notice, to: []))
     }
+
+    func testRestartDropsNoticesOfPairingsThatAreGone() {
+        let kept = AttentionNotices.identifier(alert(failed: false, pairingId: "p1"))
+        let gone = AttentionNotices.identifier(alert(failed: true, pairingId: "p2"))
+        let other = "unrelated-notice"
+
+        XCTAssertEqual(AttentionNotices.stale([kept, gone, other], keeping: ["p1"]), [gone])
+        XCTAssertEqual(AttentionNotices.stale([kept, gone], keeping: []), [kept, gone])
+    }
 }

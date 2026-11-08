@@ -10,6 +10,7 @@ final class ChatViewController: UIViewController {
     let picker = ComposerAttachmentPicker()
     private var bench: ChatScrollBenchmark?
     private var wasUpdating = false
+    weak var stopAlert: UIAlertController?
 
     let showsBack: Bool
 
@@ -69,6 +70,7 @@ final class ChatViewController: UIViewController {
     }
 
     func refreshComposer() {
+        closeStopAlertIfRunEnded()
         composer.show(viewModel.composer, staged: viewModel.staged, settings: viewModel.settings, text: viewModel.text, quickAllowed: quickAllowed, notice: viewModel.composer.blockedReason ?? viewModel.core.draftProblem().map { _ in "Drafts are not being saved on this phone." })
     }
 

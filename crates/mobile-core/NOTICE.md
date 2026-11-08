@@ -7,6 +7,7 @@ for Markhor, not copied.
   model list, and a chat starts on the chosen one (behaviour from `packages/provider-acp-registry`, as T3 Code
   lists its registry agents beside the native providers). Only the Rust core is built; the iOS and Android
   screens do not show these choices yet.
+- `src/chat/chat-command-label*.rs`: a command tool row shows the command, not its shell wrapper, cd prefix or env and sudo (parser and cases from `packages/client-runtime/src/work-log/commandLabel.ts`).
 
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
