@@ -129,6 +129,7 @@ mod tests {
             path: path.to_owned(),
             old_path: old.map(str::to_owned),
             status,
+            submodule: false,
         }
     }
 

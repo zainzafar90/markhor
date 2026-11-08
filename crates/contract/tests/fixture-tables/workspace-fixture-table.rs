@@ -88,6 +88,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         "reply-git-status-detached",
         assert_round_trip::<GitStatusReply>,
     ),
+    (
+        "reply-git-status-submodule",
+        assert_round_trip::<GitStatusReply>,
+    ),
     ("git-commit-request", assert_round_trip::<GitCommitBody>),
     ("git-push-request", assert_round_trip::<GitPushBody>),
     ("git-pr-request", assert_round_trip::<GitPrBody>),

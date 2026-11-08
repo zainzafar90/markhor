@@ -26,7 +26,13 @@ export type PrSummary = {
   head: string | null;
 };
 
-export type GitChangedFile = { path: string; old_path: string | null; status: DiffFileStatus };
+/* submodule: absent means a plain file */
+export type GitChangedFile = {
+  path: string;
+  old_path: string | null;
+  status: DiffFileStatus;
+  submodule?: true;
+};
 
 export type GitStatusReply = {
   environment_id: string;
@@ -72,13 +78,14 @@ function readPr(value: unknown, path: string): PrSummary {
 }
 
 function readChangedFile(value: unknown, path: string): GitChangedFile {
-  const file = readExact(value, path, ["path", "old_path", "status"]);
-
-  return {
+  const file = readExact(value, path, ["path", "old_path", "status"], ["submodule"]);
+  const read: GitChangedFile = {
     path: file.str("path"),
     old_path: file.nullableStr("old_path"),
     status: file.oneOf("status", DIFF_FILE_STATUSES),
   };
+
+  return file.raw("submodule") === true ? { ...read, submodule: true } : read;
 }
 
 export function readGitStatusReply(value: unknown): GitStatusReply {

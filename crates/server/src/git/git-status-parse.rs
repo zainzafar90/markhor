@@ -74,6 +74,7 @@ fn read_entry(token: &str, old_path: Option<String>) -> Option<GitChangedFile> {
                 path: token.get(2..)?.to_owned(),
                 old_path: None,
                 status: DiffFileStatus::Added,
+                submodule: false,
             });
         }
         _ => return None,
@@ -84,6 +85,7 @@ fn read_entry(token: &str, old_path: Option<String>) -> Option<GitChangedFile> {
         path,
         old_path,
         status: status_of(kind, status),
+        submodule: token.get(5..6) == Some("S"),
     })
 }
 

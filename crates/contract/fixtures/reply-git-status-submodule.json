@@ -1,0 +1,33 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "folder": "/home/zain/projects/markhor-site",
+  "branch": "main",
+  "base_branch": "main",
+  "default_branch": "main",
+  "detached": false,
+  "no_commits": false,
+  "remote": null,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "uncommitted": 2,
+  "unpushed": null,
+  "files": [
+    {
+      "path": "libs/dep",
+      "old_path": null,
+      "status": "modified",
+      "submodule": true
+    },
+    {
+      "path": "src/app.ts",
+      "old_path": null,
+      "status": "modified"
+    }
+  ],
+  "files_truncated": false,
+  "pr": null,
+  "pr_unavailable": null,
+  "fetch": "not_run"
+}

@@ -79,6 +79,16 @@ fn deleted_and_added_entries_map_from_the_xy_pair() {
 }
 
 #[test]
+fn a_submodule_entry_is_marked_and_a_plain_file_is_not() {
+    let submodule = "1 .M SC.. 160000 160000 160000 aaaa bbbb libs/dep";
+    let plain = format!("{LINE} src/a.rs");
+    let facts = parse_status(&join(&[submodule, &plain]));
+
+    assert!(facts.files[0].submodule);
+    assert!(!facts.files[1].submodule);
+}
+
+#[test]
 fn files_stop_at_the_cap_but_the_count_goes_on() {
     let lines: Vec<String> = (0..STATUS_FILE_CAP + 5)
         .map(|n| format!("? f{n}"))
