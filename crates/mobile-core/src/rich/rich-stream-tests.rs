@@ -152,23 +152,6 @@ fn span_boundaries_stay_exact_while_streaming() {
 }
 
 #[test]
-fn a_definition_that_arrives_late_resolves_earlier_references() {
-    let doc = "[x][id]\n\nNext\n\n[id]: https://example.test";
-    let mut stream = RichStream::default();
-
-    for end in (0..=doc.len()).filter(|at| doc.is_char_boundary(*at)) {
-        assert_eq!(
-            stream.render(&doc[..end], true),
-            render(&doc[..end], true),
-            "{:?}",
-            &doc[..end]
-        );
-    }
-
-    assert_eq!(stream.render(doc, false), render(doc, false));
-}
-
-#[test]
 fn a_multibyte_char_at_the_guard_edge_does_not_force_reparsing() {
     let text = format!("\u{1F600}{}\n\nmore text", "a".repeat(61));
     let mut stream = RichStream::default();

@@ -48,10 +48,30 @@ fn tail_of(source: &str, parsed: &Parsed, streaming: bool) -> (usize, Vec<RichBl
     )
 }
 
+/* quote and list prefixes; definitions inside them are global */
+fn without_containers(mut line: &str) -> &str {
+    loop {
+        line = line.trim_start();
+
+        let marker = line.strip_prefix(['>', '-', '*', '+']).or_else(|| {
+            let digits = line.trim_start_matches(|c: char| c.is_ascii_digit());
+
+            digits
+                .strip_prefix(['.', ')'])
+                .filter(|_| digits.len() < line.len())
+        });
+
+        match marker {
+            Some(rest) => line = rest,
+            None => return line,
+        }
+    }
+}
+
 /* definitions can follow the text that uses them */
 fn has_definition(text: &str) -> bool {
     text.lines().any(|line| {
-        let line = line.trim_start();
+        let line = without_containers(line);
 
         line.starts_with('[') && line.contains("]:")
     })
@@ -141,3 +161,7 @@ impl RichStream {
 #[cfg(test)]
 #[path = "rich-stream-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "rich-stream-define-tests.rs"]
+mod define_tests;
