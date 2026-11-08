@@ -2,7 +2,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
 import type { TreeNode } from "./file-tree-build.ts";
-import type { PrefetchHandlers } from "../files/use-file-prefetch.ts";
+import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
 import { treeKey } from "./file-tree-keys.ts";
 import { FileTreeRow } from "./file-tree-row.tsx";
 

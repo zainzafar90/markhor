@@ -1,7 +1,7 @@
 import { useRef, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
-import type { PrefetchHandlers } from "../files/use-file-prefetch.ts";
+import type { PrefetchHandlers } from "../files/file-prefetch-handlers.ts";
 import { useLongPress } from "../ui/use-long-press.ts";
 import type { TreeNode } from "./file-tree-build.ts";
 import { splitName } from "./file-tree-name.ts";
