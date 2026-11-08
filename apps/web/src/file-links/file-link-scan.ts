@@ -34,19 +34,22 @@ function position(digits: string | undefined): number | null {
   return digits === undefined || value === 0 ? null : value;
 }
 
-function unbalanced(text: string, closer: string): boolean {
-  const opener = OPENERS[CLOSERS.indexOf(closer)];
-  let balance = 0;
+/* closers minus openers per bracket pair */
+function balances(text: string): number[] {
+  const open = [...CLOSERS].map(() => 0);
 
   for (const char of text) {
-    if (char === opener) {
-      balance += 1;
-    } else if (char === closer) {
-      balance -= 1;
+    const at = OPENERS.indexOf(char);
+    const closing = CLOSERS.indexOf(char);
+
+    if (at >= 0) {
+      open[at] = (open[at] ?? 0) - 1;
+    } else if (closing >= 0) {
+      open[closing] = (open[closing] ?? 0) + 1;
     }
   }
 
-  return balance < 0;
+  return open;
 }
 
 function trimmedSpan(token: string): { start: number; end: number } {
@@ -57,12 +60,19 @@ function trimmedSpan(token: string): { start: number; end: number } {
     start += 1;
   }
 
+  const open = balances(token.slice(start, end));
+
   while (end > start) {
     const last = token[end - 1] ?? "";
-    const closes = CLOSERS.includes(last) && unbalanced(token.slice(start, end), last);
+    const pair = CLOSERS.indexOf(last);
+    const closes = pair >= 0 && (open[pair] ?? 0) > 0;
 
     if (!closes && !TRAILING.includes(last)) {
       break;
+    }
+
+    if (pair >= 0) {
+      open[pair] = (open[pair] ?? 0) - 1;
     }
 
     end -= 1;

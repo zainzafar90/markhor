@@ -144,3 +144,18 @@ test("a 4 KiB tool preview scans well inside the budget", () => {
 
   assert.ok(Math.min(...times) < SCAN_BUDGET_MS, `scan took ${Math.min(...times).toFixed(2)} ms`);
 });
+
+test("a token of many closing brackets trims in linear time", () => {
+  const token = `src/a.ts${")".repeat(200_000)}`;
+  const start = performance.now();
+
+  assert.equal(at(token)?.path, "src/a.ts");
+  assert.ok(performance.now() - start < 250, "trimming grew with the token squared");
+});
+
+test("a balanced pair inside a name survives while stray closers trim", () => {
+  const spaced = fileIndex(ROOT, ["src/a(1).ts"]);
+
+  assert.equal(resolveFileRef("(src/a(1).ts)", spaced)?.path, "src/a(1).ts");
+  assert.equal(resolveFileRef("src/a(1).ts))", spaced)?.path, "src/a(1).ts");
+});
