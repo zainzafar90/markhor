@@ -17,6 +17,7 @@ use crate::wire::wire_http::HttpTransport;
 pub(crate) struct ClaimFence {
     seen: u64,
     found: Option<String>,
+    pairing_gen: u64,
 }
 
 impl Session {
@@ -27,6 +28,17 @@ impl Session {
             Some(Held::Saved(saved)) => fence.found.as_ref() == Some(&saved.credential_id),
             _ => fence.found.is_none(),
         }
+    }
+
+    /* a resume of the same saved pairing moves only the epoch */
+    fn resume_attached(&self, fence: &ClaimFence, seen: u64) -> bool {
+        let (epoch, pairing_gen) = {
+            let state = self.lock();
+
+            (state.epoch, state.pairing_gen)
+        };
+
+        epoch != seen && pairing_gen == fence.pairing_gen && self.vault_credential() == fence.found
     }
 
     pub(crate) async fn prepare_claim(
@@ -50,9 +62,16 @@ impl Session {
             self.blocking(move || prove_removable(&dir)).await?;
         }
 
+        let (seen, pairing_gen) = {
+            let state = self.lock();
+
+            (state.epoch, state.pairing_gen)
+        };
+
         Ok(ClaimFence {
-            seen: self.lock().epoch,
+            seen,
             found: self.vault_credential(),
+            pairing_gen,
         })
     }
 
@@ -67,20 +86,29 @@ impl Session {
             return Err(CoreError::internal("this client cannot pair"));
         };
         let pairing = Pairing::new(origin, Some(token.clone()));
-        let http = HttpTransport::new(client, pairing.origin.clone(), token.clone());
-        let session = Arc::clone(self);
+        let mut seen = fence.seen;
+        let mut tries = 0;
 
-        self.blocking(move || {
-            session.adopt_from(
-                &pairing,
-                http,
-                fence.seen,
-                fence.found.as_deref(),
-                same_server,
-            )
-        })
-        .await
-        .map_err(|error| scrub_all(error, &[], &[&token]))?;
+        loop {
+            tries += 1;
+
+            let http = HttpTransport::new(client.clone(), pairing.origin.clone(), token.clone());
+            let (session, claimed, found) =
+                (Arc::clone(self), pairing.clone(), fence.found.clone());
+            let adopted = self
+                .blocking(move || {
+                    session.adopt_from(&claimed, http, seen, found.as_deref(), same_server)
+                })
+                .await;
+
+            match adopted {
+                Ok(()) => break,
+                Err(_) if tries == 1 && self.resume_attached(&fence, seen) => {
+                    seen = self.lock().epoch;
+                }
+                Err(error) => return Err(scrub_all(error, &[], &[&token])),
+            }
+        }
 
         self.set_connection(ConnectionState::Connecting);
         self.start_stream(false);
