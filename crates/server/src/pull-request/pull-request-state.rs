@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use markhor_contract::git_status::ChecksSummary;
 use markhor_contract::pull_request_conversation::PrConversation;
-use markhor_contract::pull_request_detail::PrHeader;
+use markhor_contract::pull_request_detail::{PrCheckState, PrHeader};
 use markhor_contract::pull_request_facts::{PrFailure, PrPart};
 use markhor_contract::pull_request_list::PrListRow;
 use serde_json::Value;
@@ -104,7 +104,13 @@ impl PrCaches {
 }
 
 pub fn checks_ttl(read: &ChecksRead) -> Duration {
-    if read.checks.summary == ChecksSummary::Pending {
+    let any_pending = read
+        .checks
+        .checks
+        .iter()
+        .any(|check| check.state == PrCheckState::Pending);
+
+    if read.checks.summary == ChecksSummary::Pending || any_pending {
         PENDING_CHECKS_TTL
     } else {
         SETTLED_CHECKS_TTL
