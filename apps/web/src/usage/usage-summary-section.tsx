@@ -9,7 +9,7 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
 import { usageSummaryKey, usageSummaryQuery } from "./usage-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "./usage-query-status.tsx";
-import { completeness, lowerBoundNote } from "./usage-summary-model.ts";
+import { completeness, lowerBoundNote, RUN_SUM_NOTE } from "./usage-summary-model.ts";
 import { UsageSummaryTable } from "./usage-summary-table.tsx";
 
 const RANGE_OPTIONS: readonly SegmentOption<SummaryRange>[] = [
@@ -49,7 +49,7 @@ function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactE
             <strong>{HARNESS_LABEL[agent.harness]}:</strong> {lowerBoundNote(agent)}
           </li>
         ))}
-        <li>Sums each run's own tokens. Costs are what the agent reported.</li>
+        <li>{RUN_SUM_NOTE}</li>
       </ul>
     </>
   );
