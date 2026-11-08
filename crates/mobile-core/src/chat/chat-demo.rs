@@ -29,6 +29,7 @@ pub fn user(n: usize, words: &str) -> (String, RowBody) {
             state: SendState::Sent,
             command_id: None,
             sent_at: None,
+            recovery: Vec::new(),
         },
     )
 }
@@ -92,6 +93,7 @@ fn unknown() -> (String, RowBody) {
             state: SendState::DispatchUnknown,
             command_id: Some("unknown-demo".to_owned()),
             sent_at: None,
+            recovery: Vec::new(),
         },
     )
 }

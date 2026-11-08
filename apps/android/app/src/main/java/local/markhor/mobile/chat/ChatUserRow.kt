@@ -52,6 +52,7 @@ fun ChatUserRow(body: RowBody.User, actions: ChatRowActions) {
         }
 
         sendStateWord(body.state)?.let { (word, tone) -> ZText(word, TextKind.Meta, tone(colors)) }
+        body.recovery.forEach { ZText(it, TextKind.Meta, colors.muted) }
         body.commandId?.let { id -> ResolveButtons(rowResolutions(body.state), body.state, id, actions) }
     }
 }

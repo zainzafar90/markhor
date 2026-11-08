@@ -1,4 +1,4 @@
-use crate::chat::chat_project_bits::{ended, items, send_state, tokens, view};
+use crate::chat::chat_project_bits::{ended, items, recovery_lines, send_state, tokens, view};
 use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::event::ApprovalStatus;
 use markhor_contract::handoff::SwitchKind;
@@ -36,6 +36,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             status,
             attachments,
             sent_at,
+            recovery,
             ..
         } => RowBody::User {
             text: text.clone(),
@@ -43,6 +44,7 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
             state: send_state(*status),
             command_id: block.command_id.map(|each| each.to_string()),
             sent_at: sent_at.clone(),
+            recovery: recovery_lines(recovery.as_ref(), *status),
         },
         BlockKind::AssistantText { text } => {
             let live = env.streaming == Some(id);

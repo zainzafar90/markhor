@@ -38,6 +38,7 @@ fn user_row(command_id: &str, text: &str, state: SendState) -> (String, RowBody)
             state,
             command_id: Some(command_id.to_owned()),
             sent_at: None,
+            recovery: Vec::new(),
         },
     )
 }

@@ -124,6 +124,8 @@ pub enum RowBody {
         state: SendState,
         command_id: Option<String>,
         sent_at: Option<String>,
+        /* what recovery found, shown under the message */
+        recovery: Vec<String>,
     },
     Assistant {
         blocks: Vec<RichBlock>,

@@ -8,6 +8,7 @@ use crate::conversation::marks_row::save_marks;
 use crate::handoff::chosen::note_chosen;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
 use crate::handoff::start::{project_run_settled, project_run_started};
+use crate::history::block_cancel_note::note_cancelled_unknown;
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
@@ -143,6 +144,11 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             };
 
             retire_for_unknown_steer(conn, conversation, row.command()?)?;
+
+            if action == ResolveAction::Cancel {
+                note_cancelled_unknown(conn, row.command()?)?;
+            }
+
             set_command(conn, &row, status, Some(resolution))
         }
         Event::QueuePaused { reason } => set_conversation(
