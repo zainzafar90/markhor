@@ -10,8 +10,13 @@ import type { TransferApi } from "./transfer-api.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { POLL_MS, pollStep } from "./transfer-poll.ts";
 import { isSettled } from "./transfer-progress.ts";
-import { readFailure, startFailure, type RunState } from "./transfer-run-state.ts";
-import { failureText, startOutcome } from "./transfer-start-outcome.ts";
+import {
+  failureText,
+  readFailure,
+  startFailure,
+  startOutcome,
+  type RunState,
+} from "./transfer-start-outcome.ts";
 
 export type { RunState };
 
@@ -19,7 +24,7 @@ type MoveRun = {
   run: RunState;
   start(request: PreviewTransferRequest): void;
   cancel(): void;
-  /* a move the hub could not read, by its own id */
+  /* unreadable move, by its own id */
   reread(transferId: string): void;
   undoResumed(transferId: string): void;
   reset(): void;

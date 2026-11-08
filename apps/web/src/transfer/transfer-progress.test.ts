@@ -5,7 +5,7 @@ import type { ApiResult } from "../api/api-result.ts";
 import type { TransferState, TransferView } from "../contract/transfer/transfer-contract.ts";
 import { POLL_MS, RESOLVE_MS, pollStep } from "./transfer-poll.ts";
 import { progressView, recoveryNote } from "./transfer-progress.ts";
-import { startOutcome } from "./transfer-start-outcome.ts";
+import { readFailure, startFailure, startOutcome } from "./transfer-start-outcome.ts";
 import { viewIn } from "./transfer-test-kit.ts";
 
 function text(state: TransferState) {
@@ -112,4 +112,22 @@ test("only a resumed move the hub cannot read opens recovery", () => {
   assert.equal(recoveryNote("the hub did not answer", "t1"), "the hub did not answer");
   assert.equal(recoveryNote("the hub did not answer", null), null);
   assert.equal(recoveryNote(null, "t1"), null);
+});
+
+function noteOf(run: ReturnType<typeof readFailure>): string | null {
+  return recoveryNote(run.message, run.recover);
+}
+
+test("a failed read of the resumed move recovers that move's own id", () => {
+  const run = readFailure("old", "the hub did not answer");
+
+  assert.equal(run.recover, "old");
+  assert.equal(noteOf(run), "the hub did not answer");
+});
+
+test("a replacement that fails to start never offers recovery of the previous move", () => {
+  const run = startFailure("could not start");
+
+  assert.equal(run.recover, null);
+  assert.equal(noteOf(run), null);
 });

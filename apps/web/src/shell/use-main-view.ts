@@ -36,7 +36,7 @@ export function settingsView(
   };
 }
 
-/* mode null: the server applies the project's saved default */
+/* mode null: server applies saved default */
 export function changeBaseView(
   creation: CreationState,
   savedStart: ConversationMode | null,

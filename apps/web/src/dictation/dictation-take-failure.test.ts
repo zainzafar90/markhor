@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ADDED_AT_END, NO_SPEECH } from "./dictation-notice.ts";
+import { ADDED_AT_END, MIC_MAY_BE_ON, NO_SPEECH } from "./dictation-notice.ts";
 import { rig } from "./dictation-take-fixture.ts";
 
 test("an empty final after a partial still keeps the partial, so speech is never dropped", () => {
@@ -119,4 +119,40 @@ test("leaving the composer mid-take still stops and delivers the words", () => {
   emit({ kind: "final", text: "typed elsewhere" });
 
   assert.deepEqual(delivered, [{ text: "typed elsewhere", context: "draft-1" }]);
+});
+
+function settle(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+test("a cancel that could not close the mic says it may still be on until the real end", async () => {
+  const { promise: closed, resolve: closeNow } = Promise.withResolvers<void>();
+  const { controller, emit } = rig({
+    handle: { cancel: () => Promise.resolve(false), closed },
+  });
+
+  controller.toggle();
+  emit({ kind: "listening" });
+  controller.cancel();
+  await settle();
+
+  assert.equal(controller.get().view.phase, "idle");
+  assert.equal(controller.get().notice, MIC_MAY_BE_ON);
+  assert.equal(MIC_MAY_BE_ON.text, "Microphone may still be on. Reload to stop it.");
+
+  closeNow();
+  await settle();
+
+  assert.equal(controller.get().notice, null);
+});
+
+test("a cancel that closed the mic leaves no warning", async () => {
+  const { controller, emit } = rig();
+
+  controller.toggle();
+  emit({ kind: "listening" });
+  controller.cancel();
+  await settle();
+
+  assert.equal(controller.get().notice, null);
 });

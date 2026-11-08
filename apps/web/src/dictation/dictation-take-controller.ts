@@ -1,7 +1,7 @@
 import { HINT, NO_SPEECH, noticeForFailure, type Notice } from "./dictation-notice.ts";
 import type { Failure, RecognizerEvent } from "./dictation-recognizer.ts";
-import { cancelHandle } from "./dictation-take-uncertain.ts";
 import {
+  cancelHandle,
   deliverText,
   hear,
   newRun,
