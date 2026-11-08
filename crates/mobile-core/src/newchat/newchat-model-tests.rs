@@ -1,3 +1,7 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
 use crate::newchat::newchat_choices_kit::input;
 use crate::newchat::newchat_kit::{accepted, created, down, rig, settle};
 use crate::wire::wire_stub::ok;
@@ -29,6 +33,48 @@ async fn the_chosen_model_stays_the_chats_default() {
 
     assert_eq!(pinned.len(), 1);
     assert_eq!(pinned[0]["default_model"], "claude-opus-5-5");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn the_first_send_does_not_wait_for_a_stalled_model_save() {
+    let stalled = Arc::new(AtomicBool::new(true));
+    let gate = Arc::clone(&stalled);
+    let rig = rig(move |request, _| {
+        if request.path.ends_with("/settings") {
+            while gate.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+
+            return ok(SETTINGS);
+        }
+
+        match request.path.ends_with("/commands") {
+            true => accepted(),
+            false => created(),
+        }
+    });
+
+    tokio::time::timeout(
+        Duration::from_secs(5),
+        rig.session.create_chat(input(Some("claude-opus-5-5"), None)),
+    )
+    .await
+    .unwrap()
+    .unwrap();
+
+    for _ in 0..200 {
+        if !rig.commands().is_empty() {
+            break;
+        }
+
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+
+    let sent = !rig.commands().is_empty();
+
+    stalled.store(false, Ordering::SeqCst);
+
+    assert!(sent);
 }
 
 #[tokio::test(start_paused = true)]

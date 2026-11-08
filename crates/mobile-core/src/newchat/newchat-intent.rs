@@ -131,8 +131,7 @@ impl Session {
         match outcome {
             Some(RetryOutcome::Ok(reply)) if current => {
                 self.note_base_fetch(&record.conversation_id, &reply);
-                self.pin_model(record, pairing_gen, reply.conversation_id)
-                    .await;
+                self.pin_model(record, pairing_gen, reply.conversation_id);
 
                 Ok(())
             }
