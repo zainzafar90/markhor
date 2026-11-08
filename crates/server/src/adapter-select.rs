@@ -94,6 +94,13 @@ impl Adapters {
             .unwrap_or_default()
     }
 
+    pub fn reload_acp(&self, specs: Vec<AcpAgentSpec>) -> Result<(), String> {
+        match &self.acp {
+            Some(directory) => directory.replace(specs),
+            None => Err("harness acp is not enabled".to_owned()),
+        }
+    }
+
     pub fn acp_agent(&self, id: &AcpAgentId) -> Option<Arc<dyn Adapter>> {
         self.acp.as_ref()?.agent(id)
     }

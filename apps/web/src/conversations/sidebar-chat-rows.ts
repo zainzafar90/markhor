@@ -3,7 +3,8 @@ import type { Harness } from "../contract/agent/harness-contract.ts";
 import type { Project } from "../contract/workspace/project-contract.ts";
 import type { WorktreeState, WorktreeStatus } from "../contract/git/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import type { AcpAgent } from "../contract/agent/acp-agent-contract.ts";
+import { acpKey, HARNESS_LABEL, optionLabel } from "../harness/harness-choice.ts";
 import { askFromSummary, type ChatAsk } from "../status/chat-ask.ts";
 import type { RunOutcome } from "../status/chat-status.ts";
 import { isSnoozed, isUnread } from "./chat-marks.ts";
@@ -136,14 +137,24 @@ function readableBranch(branch: string | null): string | null {
   return branch !== null && GENERATED_BRANCH.test(branch) ? null : branch;
 }
 
+function agentText(row: ChatRow, acpAgents: readonly AcpAgent[]): string | null {
+  if (row.harness === null) {
+    return null;
+  }
+
+  return row.acpAgent === undefined
+    ? HARNESS_LABEL[row.harness]
+    : optionLabel(acpKey(row.acpAgent), acpAgents);
+}
+
 /* project only outside its group; long branches last */
-export function rowMeta(row: ChatRow, showProject: boolean): string[] {
+export function rowMeta(
+  row: ChatRow,
+  showProject: boolean,
+  acpAgents: readonly AcpAgent[] = [],
+): string[] {
   const place = row.pr === null ? readableBranch(row.branch) : `#${row.pr}`;
-  const parts = [
-    showProject ? row.projectName : null,
-    row.harness === null ? null : (row.acpAgent ?? HARNESS_LABEL[row.harness]),
-    place,
-  ];
+  const parts = [showProject ? row.projectName : null, agentText(row, acpAgents), place];
 
   return parts.filter((part) => part !== null);
 }

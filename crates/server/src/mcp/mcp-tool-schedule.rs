@@ -1,3 +1,4 @@
+use markhor_contract::harness::Harness;
 use markhor_contract::schedule_plan::{Schedule, ScheduleTarget};
 use markhor_contract::schedule_task::{
     CreateScheduleTask, DEFAULT_CATCH_UP_MINUTES, DEFAULT_LIMIT_GUARD_PERCENT, ScheduleCreator,
@@ -36,6 +37,16 @@ struct Args {
     time_zone: String,
     #[serde(default)]
     target: Where,
+    #[serde(default)]
+    agent: Option<Harness>,
+    #[serde(default)]
+    model: Option<String>,
+    #[serde(default)]
+    effort: Option<String>,
+}
+
+fn names_an_agent(args: &Args) -> bool {
+    args.agent.is_some() || args.model.is_some() || args.effort.is_some()
 }
 
 /* always saved paused: a person turns it on */
@@ -44,6 +55,12 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
 
     check_key(&args.key)?;
     check_text("prompt", &args.prompt)?;
+
+    if matches!(args.target, Where::ThisChat) && names_an_agent(&args) {
+        return Err(McpFailure::refused(
+            "agent, model and effort apply only to target new_chat",
+        ));
+    }
 
     let parent = scope.conversation_id;
     let id = task_id(parent, &args.key);
@@ -55,9 +72,9 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
         Where::NewChat => ScheduleTarget::NewChat {
             project_id: scope.project_id,
             mode: ConversationMode::Worktree,
-            harness: None,
-            model: None,
-            effort: None,
+            harness: args.agent,
+            model: args.model,
+            effort: args.effort,
         },
     };
 
