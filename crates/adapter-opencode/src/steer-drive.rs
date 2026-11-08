@@ -118,7 +118,7 @@ impl Driver {
         self.end_or_hold(end?)
     }
 
-    /* a landing reply will release it into this turn */
+    /* landing reply releases it this turn */
     fn steer_awaits_reply(&self) -> bool {
         !self.steering.waiting.is_empty() && !self.replies.inflight.is_empty()
     }

@@ -67,7 +67,7 @@ impl Driver {
     pub(crate) async fn cancel_stranded_steers(&mut self) {
         let (posting, mut stranded) = self.steering.stranded();
 
-        /* the POST wait and every DELETE share one deadline */
+        /* POST wait and DELETEs share deadline */
         let deadline = Instant::now() + self.timeouts.request;
 
         if let Some(post) = posting {

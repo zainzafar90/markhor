@@ -18,7 +18,7 @@ pub(crate) struct Replied {
     pub landed: bool,
 }
 
-/* replies run beside the loop; ids tracked to avoid doubles */
+/* in-flight ids stop double replies */
 #[derive(Default)]
 pub(crate) struct Replies {
     pub tasks: JoinSet<Replied>,

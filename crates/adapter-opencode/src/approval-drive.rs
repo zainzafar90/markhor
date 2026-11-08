@@ -62,7 +62,7 @@ impl Driver {
         }
     }
 
-    /* a later steer waits for the reply to land */
+    /* steer waits until reply lands */
     pub(crate) async fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
         self.decide(decision).await;
         self.release_steers().await;
