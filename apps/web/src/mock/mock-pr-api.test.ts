@@ -46,3 +46,13 @@ test("a failed conversation leaves the header, checks and files readable", async
   assert.equal(reply.value.checks.state, "ready");
   assert.equal(reply.value.files.state, "ready");
 });
+
+test("the rate-limited PR rejects the whole read with a reset time", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const reply = await api.getPrDetail(PROJECT, 13, false);
+
+  assert.ok(reply.kind === "rejected");
+  assert.equal(reply.error.error, "gh_rate_limited");
+  assert.equal(reply.error.reset_at, "2026-10-26T09:15:00Z");
+  assert.equal(reply.status, 429);
+});
