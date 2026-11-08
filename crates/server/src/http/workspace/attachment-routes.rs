@@ -12,7 +12,8 @@ use markhor_contract::write::OkReply;
 use serde::Deserialize;
 
 use crate::attachment::budget::Reserved;
-use crate::attachment::serve::{Served, stored_file, stored_thumbnail};
+use crate::attachment::serve::{Content, Served, stored_file, stored_thumbnail};
+use crate::attachment::stream::file_chunks;
 use crate::attachment::sweep::remove_unsent;
 use crate::http::error::ApiError;
 use crate::http::write_routes::parse_id;
@@ -118,9 +119,18 @@ pub async fn get_attachment_thumbnail(
 fn respond(served: Served) -> Response {
     let header_value =
         |text: &str| HeaderValue::from_str(text).unwrap_or(HeaderValue::from_static("attachment"));
-    let mut response = (StatusCode::OK, Body::from(served.bytes)).into_response();
+    let (body, length) = match served.content {
+        Content::Bytes(bytes) => {
+            let length = bytes.len() as u64;
+
+            (Body::from(bytes), length)
+        }
+        Content::File(file, length) => (Body::from_stream(file_chunks(file)), length),
+    };
+    let mut response = (StatusCode::OK, body).into_response();
     let headers = response.headers_mut();
 
+    headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
     headers.insert(header::CONTENT_TYPE, header_value(&served.content_type));
     headers.insert(
         header::CONTENT_DISPOSITION,

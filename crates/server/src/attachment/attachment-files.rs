@@ -128,8 +128,16 @@ impl AttachmentDir {
         Ok(())
     }
 
+    #[cfg(test)]
     pub fn read(&self, id: AttachmentId) -> std::io::Result<Vec<u8>> {
         std::fs::read(self.stored(id))
+    }
+
+    pub fn open_stored(&self, id: AttachmentId) -> std::io::Result<(File, u64)> {
+        let file = File::open(self.stored(id))?;
+        let len = file.metadata()?.len();
+
+        Ok((file, len))
     }
 }
 

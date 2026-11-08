@@ -8,8 +8,13 @@ use crate::attachment::row::load;
 use crate::attachment::upload::Uploads;
 use crate::op_error::OpError;
 
+pub enum Content {
+    Bytes(Vec<u8>),
+    File(std::fs::File, u64),
+}
+
 pub struct Served {
-    pub bytes: Vec<u8>,
+    pub content: Content,
     pub content_type: String,
     pub disposition: String,
 }
@@ -23,10 +28,10 @@ pub async fn stored_file(uploads: &Uploads, id: AttachmentId) -> Result<Served, 
         ));
     };
     let dir = uploads.dir.clone();
-    let bytes = blocking(move || dir.read(id)).await?;
+    let (file, len) = blocking(move || dir.open_stored(id)).await?;
 
     Ok(Served {
-        bytes,
+        content: Content::File(file, len),
         content_type: content_type(&row.reference).to_owned(),
         disposition: disposition(&row.reference),
     })
@@ -41,7 +46,7 @@ pub async fn stored_thumbnail(uploads: &Uploads, id: AttachmentId) -> Result<Ser
         .ok_or_else(|| OpError::Persistence("stored thumbnail is not an image".to_owned()))?;
 
     Ok(Served {
-        bytes,
+        content: Content::Bytes(bytes),
         content_type: content_type.to_owned(),
         disposition: "inline".to_owned(),
     })
