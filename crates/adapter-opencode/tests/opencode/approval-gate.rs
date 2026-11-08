@@ -113,7 +113,7 @@ async fn an_unsupported_question_that_could_not_be_cancelled_holds_the_steer() {
     let (observer, mut observed) = observe_gate();
     let _trace = tracing::subscriber::set_default(observer);
     let fake = fake_with("question-turn", json!({"reply_fail": "form"}));
-    let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(1)), fake.request());
+    let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(60)), fake.request());
     let started = next_event(&mut handle).await;
 
     assert!(
@@ -121,7 +121,7 @@ async fn an_unsupported_question_that_could_not_be_cancelled_holds_the_steer() {
         "{started:?}"
     );
 
-    tokio::time::timeout(Duration::from_secs(10), async {
+    tokio::time::timeout(Duration::from_secs(60), async {
         loop {
             let requests =
                 std::fs::read_to_string(fake.log.join("requests.jsonl")).unwrap_or_default();

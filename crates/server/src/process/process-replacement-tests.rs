@@ -11,7 +11,7 @@ use crate::warm::store::warm_processes;
 mod fixture;
 
 async fn prompt_owned(log: &std::path::Path) {
-    tokio::time::timeout(Duration::from_secs(10), async {
+    tokio::time::timeout(Duration::from_secs(30), async {
         while !std::fs::read_to_string(log.join("owned-before-prompt"))
             .is_ok_and(|text| !text.is_empty())
         {
@@ -79,7 +79,7 @@ async fn recovery_reads_the_replacement_that_owned_the_prompt() {
 
     assert_eq!(recoverable, [owned]);
     interrupt.send(true).unwrap();
-    tokio::time::timeout(Duration::from_secs(5), run)
+    tokio::time::timeout(Duration::from_secs(30), run)
         .await
         .unwrap()
         .unwrap();

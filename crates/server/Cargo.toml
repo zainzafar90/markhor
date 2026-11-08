@@ -24,6 +24,7 @@ base64ct = { workspace = true }
 clap = { workspace = true }
 futures = { workspace = true }
 hyper = { workspace = true }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "ring", "webpki-tokio"] }
 jiff = { workspace = true }
 hyper-util = { workspace = true }
 libc = { workspace = true }

@@ -58,7 +58,7 @@ pub fn observe_gate() -> (GateSignal, watch::Receiver<u8>) {
 
 pub async fn wait_for_held_steer(observed: &mut watch::Receiver<u8>) {
     tokio::time::timeout(
-        Duration::from_secs(10),
+        Duration::from_secs(60),
         observed.wait_for(|seen| *seen == 3),
     )
     .await

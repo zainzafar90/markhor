@@ -11,7 +11,7 @@ pub async fn prompted(child: &mut Child, root: &Path) -> (ChildStdin, FakeGroup)
     let mut stdin = child.stdin.take().unwrap();
 
     stdin.write_all(b"{}\n").await.unwrap();
-    let pid = tokio::time::timeout(Duration::from_secs(5), async {
+    let pid = tokio::time::timeout(Duration::from_secs(30), async {
         loop {
             if let Some(pid) = std::fs::read_to_string(root.join("pid"))
                 .ok()

@@ -1429,6 +1429,7 @@ dependencies = [
  "flate2",
  "futures",
  "hyper",
+ "hyper-rustls",
  "hyper-util",
  "jiff",
  "libc",

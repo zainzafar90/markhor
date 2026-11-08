@@ -83,8 +83,26 @@ async fn closing_a_slot_stops_its_listener_so_an_unused_ticket_has_nowhere_to_go
             &json!({}),
         )
         .await;
-    let gone = tokio::net::TcpStream::connect(("127.0.0.1", issued.gateway_port)).await;
 
     assert_eq!(closed.status, 200);
-    assert!(gone.is_err(), "the closed slot's port must stop listening");
+    assert!(
+        stops_listening(issued.gateway_port).await,
+        "the closed slot's port must stop listening"
+    );
+}
+
+/* a free-port connect can self-connect */
+async fn stops_listening(port: u16) -> bool {
+    for _ in 0..40 {
+        if tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .is_err()
+        {
+            return true;
+        }
+
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+
+    false
 }

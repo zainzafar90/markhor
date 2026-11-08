@@ -3,7 +3,7 @@ use markhor_contract::schedule_run::ScheduleRunView;
 use markhor_contract::schedule_task::ScheduleTaskView;
 
 use crate::op_error::OpError;
-use crate::schedule::run_row::{list_runs, run_view};
+use crate::schedule::run_row::{list_runs, live_run_view};
 use crate::schedule::task_row::{all_tasks, task_view};
 use crate::store::handle::Store;
 
@@ -28,7 +28,7 @@ pub async fn list_runs_view(
         .read(move |conn| {
             list_runs(conn, task_id, limit)?
                 .iter()
-                .map(run_view)
+                .map(|run| live_run_view(conn, run))
                 .collect()
         })
         .await

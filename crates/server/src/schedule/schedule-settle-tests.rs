@@ -16,7 +16,7 @@ use crate::schedule::task_row::find_task;
 use crate::schedule::test_rig::{NOW, body, rig};
 use crate::store::handle::Store;
 
-async fn queued_run(enabled: bool) -> (tempfile::TempDir, Store, ScheduleTaskId, CommandId) {
+pub(super) async fn queued_run(enabled: bool) -> (tempfile::TempDir, Store, ScheduleTaskId, CommandId) {
     let (dir, store, adapters, chat) = rig().await;
     let (view, _) = create_task(
         &store,

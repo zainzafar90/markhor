@@ -6,7 +6,7 @@ use rusqlite::{Connection, OptionalExtension, Row};
 
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
-use crate::schedule::run_row::{last_run, run_view};
+use crate::schedule::run_row::{last_run, live_run_view};
 
 pub const TASK_COLUMNS: &str = "task_id, name, prompt, schedule, time_zone, target, enabled,
     created_by, version, anchor_at, next_due_at, paused_reason, catch_up_minutes,
@@ -174,6 +174,8 @@ pub fn task_view(conn: &Connection, row: &TaskRow) -> Result<ScheduleTaskView, O
         catch_up_minutes: row.catch_up_minutes,
         limit_guard_percent: row.limit_guard_percent,
         created_at: row.created_at.clone(),
-        last_run: last.as_ref().map(run_view).transpose()?,
+        last_run: last.as_ref()
+            .map(|run| live_run_view(conn, run))
+            .transpose()?,
     })
 }
