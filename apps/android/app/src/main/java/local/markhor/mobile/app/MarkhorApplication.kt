@@ -2,6 +2,7 @@
 package local.markhor.mobile.app
 
 import android.app.Application
+import local.markhor.mobile.composer.sweepUploadTemps
 
 class MarkhorApplication : Application() {
     lateinit var model: MarkhorModel
@@ -9,6 +10,7 @@ class MarkhorApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        sweepUploadTemps(cacheDir)
         model = MarkhorModel(this)
     }
 }

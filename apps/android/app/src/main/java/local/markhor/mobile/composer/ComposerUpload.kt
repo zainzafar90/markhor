@@ -29,8 +29,17 @@ fun uploadUri(context: Context, uri: Uri, model: ComposerModel, actions: ChatAct
     }
 }
 
+private const val TEMP_PREFIX = "upload"
+private const val TEMP_SUFFIX = ".bin"
+
+/* a kill mid-upload leaves its copy behind */
+fun sweepUploadTemps(dir: File) {
+    dir.listFiles { file -> file.name.startsWith(TEMP_PREFIX) && file.name.endsWith(TEMP_SUFFIX) }
+        ?.forEach { it.delete() }
+}
+
 private fun copyToCache(context: Context, uri: Uri): Result<File> = try {
-    val file = File.createTempFile("upload", ".bin", context.cacheDir)
+    val file = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)
     val input = context.contentResolver.openInputStream(uri) ?: throw IOException("unreadable")
 
     input.use { source -> file.outputStream().use { source.copyTo(it) } }
