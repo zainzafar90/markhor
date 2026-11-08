@@ -78,6 +78,7 @@ mod streaming_cost {
 
     use super::RowStore;
     use crate::chat::chat_heap_tests::allocated;
+    use crate::chat::chat_live::reproject;
     use crate::chat::chat_live_apply::apply;
     use crate::chat::chat_state::{ChatState, Live};
     use crate::ffi::ffi_records_composer::SendMode;
@@ -131,5 +132,31 @@ mod streaming_cost {
             "{} bytes",
             after - before
         );
+    }
+
+    fn calls_per_token(paragraphs: usize) -> usize {
+        let mut state = state();
+        let mut low = apply(&mut state, &token(1, &"para\n\n".repeat(paragraphs)));
+
+        reproject("chat", &mut state, low);
+
+        let (_, before) = allocated();
+
+        for seq in 2..12 {
+            low = apply(&mut state, &token(seq, " word"));
+            reproject("chat", &mut state, low);
+        }
+
+        let (_, after) = allocated();
+
+        (after - before) / 10
+    }
+
+    #[test]
+    fn a_long_reply_does_not_clone_its_settled_blocks_per_token() {
+        let short = calls_per_token(50);
+        let long = calls_per_token(2_000);
+
+        assert!(long < short * 2, "short {short}, long {long}");
     }
 }

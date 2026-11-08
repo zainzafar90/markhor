@@ -2,6 +2,7 @@ use std::collections::{HashMap, VecDeque};
 
 use crate::chat::chat_rows_log::{Change, Entry, fold};
 use crate::ffi::ffi_records_chat::{ChatRow, RowBody, RowDelta, RowInsert};
+use crate::rich::rich_model::RichBlock;
 
 const LOG_CAP: usize = 512;
 
@@ -88,6 +89,19 @@ impl RowStore {
         }
 
         true
+    }
+
+    /* moves an assistant row's blocks out; the caller puts them back */
+    pub fn take_blocks(&mut self, key: &str) -> Vec<RichBlock> {
+        let at = self.index.get(key).copied();
+
+        match at
+            .and_then(|at| self.rows.get_mut(at))
+            .map(|row| &mut row.body)
+        {
+            Some(RowBody::Assistant { blocks, .. }) => std::mem::take(blocks),
+            _ => Vec::new(),
+        }
     }
 
     pub fn remove(&mut self, key: &str) -> bool {

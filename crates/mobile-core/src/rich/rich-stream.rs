@@ -88,14 +88,16 @@ pub fn render(source: &str, streaming: bool) -> Vec<RichBlock> {
     blocks
 }
 
-/* settled blocks are kept; only the last reparses */
+/* settled blocks stay in the caller's body; only the last reparses */
 #[derive(Default)]
 pub struct RichStream {
-    settled: Vec<RichBlock>,
+    settled: usize,
     from: usize,
     guard: String,
     /* a definition anywhere can change every block */
     defined: bool,
+    #[cfg(test)]
+    shown: Vec<RichBlock>,
 }
 
 /* starts on a char boundary */
@@ -115,8 +117,14 @@ impl RichStream {
             .is_some_and(|head| guard_of(head) == self.guard)
     }
 
-    pub fn render(&mut self, text: &str, streaming: bool) -> Vec<RichBlock> {
-        if !self.follows(text) {
+    /* held: the blocks the last call returned, settled ones first */
+    pub fn render_onto(
+        &mut self,
+        text: &str,
+        streaming: bool,
+        mut held: Vec<RichBlock>,
+    ) -> Vec<RichBlock> {
+        if !self.follows(text) || held.len() < self.settled {
             *self = Self::default();
         }
 
@@ -138,21 +146,30 @@ impl RichStream {
             Some(RichBlock::Table { .. })
         );
 
-        let mut blocks = self.settled.clone();
+        held.truncate(self.settled);
 
         if streaming && keep > 0 && !open_table {
             let start = parsed.tops.last().map_or(0, |top| top.0);
-            let moved: Vec<RichBlock> = parsed.blocks.drain(..keep).collect();
 
-            blocks.extend(moved.iter().cloned());
-            self.settled.extend(moved);
+            held.extend(parsed.blocks.drain(..keep));
+            self.settled += keep;
             self.from += start;
             self.guard = guard_of(&text[..self.from]).to_owned();
         } else {
-            blocks.extend(parsed.blocks.into_iter().take(keep));
+            held.extend(parsed.blocks.into_iter().take(keep));
         }
 
-        blocks.extend(tail);
+        held.extend(tail);
+
+        held
+    }
+
+    #[cfg(test)]
+    pub fn render(&mut self, text: &str, streaming: bool) -> Vec<RichBlock> {
+        let held = std::mem::take(&mut self.shown);
+        let blocks = self.render_onto(text, streaming, held);
+
+        self.shown.clone_from(&blocks);
 
         blocks
     }

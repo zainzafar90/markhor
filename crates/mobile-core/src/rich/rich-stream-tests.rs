@@ -184,3 +184,15 @@ fn a_single_line_break_stays_a_newline() {
 
     assert_eq!(texts(spans), "rename the field\nupdate the tests");
 }
+
+#[test]
+fn a_lost_body_restarts_from_a_full_render() {
+    let mut stream = RichStream::default();
+    let long = format!("{}tail", "para\n\n".repeat(20));
+
+    let _ = stream.render_onto(&long, true, Vec::new());
+
+    let again = stream.render_onto(&format!("{long} x"), true, Vec::new());
+
+    assert_eq!(again, render(&format!("{long} x"), true));
+}

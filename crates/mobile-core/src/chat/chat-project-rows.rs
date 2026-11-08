@@ -49,10 +49,12 @@ pub fn single(block: &Block, env: &mut Env) -> Option<RowBody> {
         BlockKind::AssistantText { text } => {
             let live = env.streaming == Some(id);
             let blocks = if live {
+                let held = env.rows.take_blocks(id);
+
                 env.streams
                     .entry(id.to_owned())
                     .or_default()
-                    .render(text, true)
+                    .render_onto(text, true, held)
             } else {
                 env.streams.remove(id);
                 render(text, false)

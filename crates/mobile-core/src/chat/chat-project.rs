@@ -3,6 +3,7 @@ use std::collections::HashMap;
 
 use markhor_contract::block::{Block, BlockKind};
 
+use crate::chat::chat_rows::RowStore;
 use crate::chat::chat_tools::summarize_tools;
 use crate::ffi::ffi_records_chat::{RowBody, ToolLine, ToolStatus};
 use crate::rich::rich_stream::RichStream;
@@ -18,6 +19,7 @@ pub struct Env<'a> {
     /* the assistant block still receiving text */
     pub streaming: Option<&'a str>,
     pub streams: &'a mut HashMap<String, RichStream>,
+    pub rows: &'a mut RowStore,
 }
 
 fn tool_line(block: &Block) -> Option<ToolLine> {
