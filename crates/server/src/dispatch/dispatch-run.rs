@@ -107,7 +107,12 @@ async fn drive(
         spawn,
     };
     let fingerprint = WarmFingerprint::of(harness, &request);
-    let warmth = ctx.warm.before_turn(conversation_id, &fingerprint).await;
+    let warmth = match ctx.warm.before_turn(conversation_id, &fingerprint).await {
+        Ok(warmth) => warmth,
+        Err(reason) => {
+            return finish(ctx, scope, ended(RunEndStatus::Failed, reason.to_owned())).await;
+        }
+    };
 
     /* a parked agent would outlive its token */
     request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
