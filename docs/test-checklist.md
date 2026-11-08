@@ -80,7 +80,7 @@ These are checks that need a real device, a live agent, a VPS or a bench run. Ru
 - 2026-10-27 · P2 · **Accounts**: Not verified live: that `claude auth status --json`, `codex login status` and `pi auth check` honour the folder variable, and Claude's per-folder Keychain name.
 - 2026-10-27 · P3 · **Continue in another agent**: Unverified live: how each CLI treats a 16k-token first message, whether Claude and Codex resume cleanly after another agent changed files, `thread/inject_items` on codex-cli 0.164.0.
 - 2026-10-26 · P2 · **ACP agents**: A server crash mid-turn settles as unknown with Send again.
-- 2026-10-26 · P3 · **ACP agents**: Never run against a real agent: Gemini's flag (`--experimental-acp`) is a guess, protocol version and usage and model reporting are unverified.
+- 2026-10-26 · P3 · **ACP agents**: Never run against a real agent: Gemini's flag (`--acp`, from the ACP registry) is unverified, protocol version and usage and model reporting are unverified.
 - 2026-10-26 · P2 · **Agent MCP server**: The Codex `tool_timeout_sec=1900` key follows Codex's config reference and is unverified on a real Codex.
 - 2026-10-26 · P2 · **Agent MCP server**: Nothing ran live: Claude's `--mcp-config` http entry and `--allowedTools` come from help text.
 - 2026-10-26 · P2 · **Agent MCP server**: Codex gets no per-tool approval keys, so its read tools follow Codex's own prompts.
