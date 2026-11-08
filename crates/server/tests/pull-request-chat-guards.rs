@@ -38,6 +38,84 @@ async fn a_retry_after_a_crash_adopts_the_checkout_it_already_made() {
     assert_eq!(git(&folder, &["branch", "--show-current"]), branch);
 }
 
+fn crashed_checkout(world: &PrWorld, chat: ConversationId, at: &str) -> std::path::PathBuf {
+    let repo = &world.world.repo;
+    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
+    let args = [
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "markhor/pr-12/feature",
+        folder.to_str().unwrap(),
+        at,
+    ];
+
+    git(repo, &args);
+
+    folder
+}
+
+#[tokio::test]
+async fn a_retry_adopts_a_checkout_at_an_old_head_only_after_moving_it() {
+    let world = PrWorld::start().await;
+    let first = push_head(&world, "main", "first", false);
+    let chat = ConversationId::new_v7();
+    let folder = crashed_checkout(&world, chat, &first);
+    let second = push_head(&world, &first, "second", false);
+
+    open(&world, chat, &second).await;
+
+    assert_eq!(git(&folder, &["rev-parse", "HEAD"]), second);
+}
+
+#[tokio::test]
+async fn a_retry_refuses_an_old_checkout_with_uncommitted_changes() {
+    let world = PrWorld::start().await;
+    let first = push_head(&world, "main", "first", false);
+    let chat = ConversationId::new_v7();
+    let folder = crashed_checkout(&world, chat, &first);
+    let second = push_head(&world, &first, "second", false);
+
+    std::fs::write(folder.join("pr-note.txt"), "mine\n").unwrap();
+
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": chat, "head": second });
+    let refused = world.world.binary.client.post(&path, &body).await;
+
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(git(&folder, &["rev-parse", "HEAD"]), first);
+}
+
+#[tokio::test]
+async fn a_retry_refuses_a_checkout_on_a_branch_that_is_not_the_pull_requests() {
+    let world = PrWorld::start().await;
+    let head = push_head(&world, "main", "first", false);
+    let chat = ConversationId::new_v7();
+    let repo = &world.world.repo;
+    let folder = repo.join(".markhor-worktrees").join(chat.to_string());
+
+    git(
+        repo,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            "unrelated",
+            folder.to_str().unwrap(),
+            "main",
+        ],
+    );
+
+    let path = format!("/v1/projects/{}/prs/12/chat", world.project());
+    let body = json!({ "conversation_id": chat, "head": head });
+    let refused = world.world.binary.client.post(&path, &body).await;
+
+    assert_eq!(refused.status, 409, "{}", refused.body);
+    assert_eq!(git(&folder, &["branch", "--show-current"]), "unrelated");
+}
+
 #[tokio::test]
 async fn an_archived_worktree_in_use_by_another_chat_is_not_moved() {
     let world = PrWorld::start().await;

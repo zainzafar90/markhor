@@ -1,12 +1,16 @@
 /* ported from T3 Code (MIT): apps/server/src/git/GitManager.ts resolvePullRequestWorktreeLocalBranchName */
 use std::path::Path;
+use std::time::Duration;
 
 use markhor_contract::ids::{ConversationId, ProjectId};
 use markhor_contract::pull_request_detail::PrHeader;
+use markhor_contract::reply::ErrorCode;
 
 use crate::git::command::{FETCH_STEP, Tool, ToolError, run};
-use crate::git::repo::{branch_exists, commit_of, current_branch, git};
+use crate::git::repo::{branch_exists, commit_of, common_dir, current_branch, git};
 use crate::op_error::OpError;
+use crate::project::paths::path_text;
+use crate::pull_request::chat_advance::{Advance, advance};
 use crate::server_app::App;
 use crate::worktree::branch_name::{ref_ok, slug, with_suffix};
 use crate::worktree::config::load_config;
@@ -22,12 +26,29 @@ pub struct Placement {
     pub tracks: Option<String>,
 }
 
-/* crashed open already made this chat's folder */
+/* what the open asked for, to check a leftover folder against */
+pub struct Wanted<'a> {
+    pub header: &'a PrHeader,
+    pub commit: &'a str,
+    pub before: Option<&'a str>,
+}
+
+/* ours: the pr's own branch or a named fallback */
+fn is_ours(branch: &str, header: &PrHeader) -> bool {
+    branch == header.head_branch || branch.starts_with(&format!("markhor/pr-{}/", header.number))
+}
+
+fn refuse(code: ErrorCode, text: &str) -> OpError {
+    OpError::rejected(code, text)
+}
+
+/* crashed open already made this chat's folder: checked, then moved */
 pub async fn made_branch(
     app: &App,
     dir: &Path,
     project: ProjectId,
     chat: ConversationId,
+    wanted: &Wanted<'_>,
 ) -> Result<Option<String>, OpError> {
     let config = app.store.read(|conn| load_config(conn)).await?;
     let folder = folder_for(dir, project, chat, &config)?.path()?;
@@ -36,7 +57,36 @@ pub async fn made_branch(
         return Ok(None);
     }
 
-    Ok(current_branch(&folder).await?)
+    if common_dir(&folder).await? != common_dir(dir).await? {
+        return Err(refuse(
+            ErrorCode::GitFailed,
+            "the folder is another repository's",
+        ));
+    }
+
+    let branch = match current_branch(&folder).await? {
+        Some(branch) if is_ours(&branch, wanted.header) => branch,
+        _ => {
+            return Err(refuse(
+                ErrorCode::GitBusy,
+                "the folder is on another branch",
+            ));
+        }
+    };
+    let key = path_text(&folder)?;
+    let _guard = app
+        .worktrees
+        .folders
+        .acquire_or_busy(&key, Duration::from_secs(30))
+        .await?;
+
+    match advance(&folder, wanted.commit, wanted.before).await? {
+        Advance::Left(reason) => Err(OpError::rejected(
+            ErrorCode::GitBusy,
+            format!("cannot move the checkout to the pull request head: {reason}"),
+        )),
+        Advance::Already | Advance::Moved => Ok(Some(branch)),
+    }
 }
 
 /* a fork's head never lends its name */
