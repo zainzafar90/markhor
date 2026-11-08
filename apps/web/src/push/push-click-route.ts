@@ -91,7 +91,7 @@ export async function openInWindow(
   await target.navigate(chatPath(conversationId));
 }
 
-/* schedule has no chat to message: focus, then navigate */
+/* no chat to message: focus, then navigate */
 export async function openScheduleInWindow(target: OpenTarget, path: string): Promise<void> {
   await target.focus().catch((error: unknown) => {
     console.error("markhor: could not focus the window for the schedule", error);
