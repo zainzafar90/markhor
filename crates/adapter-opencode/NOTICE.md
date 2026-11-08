@@ -27,6 +27,9 @@ a `delivery: "steer"` prompt with a caller-chosen `msg_` id, `session.inbox.deli
 `DELETE /api/session/{id}/inbox/{inboxID}` for stranded steers, a completed end held while steers are
 enqueued, and `files: [{uri: "file:///…", name}]` on the first prompt.
 
+`src/session-fork.rs` moves a fork that landed outside the chat's directory with `POST /api/session/{id}/move`, as
+T3 Code's `forkThread` does (`packages/provider-opencode/src/server/v2/adapter.ts`).
+
 `src/model-list.rs` reads a model's window as `limit.input`, else `limit.context`, as T3 Code does
 (`packages/provider-opencode/src/server/v2/adapter.ts`, `readModels`).
 
