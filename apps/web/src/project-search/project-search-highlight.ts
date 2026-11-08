@@ -1,3 +1,4 @@
+import type { FileRef, ScanPart } from "../file-links/file-link-scan.ts";
 import type { ParsedQuery } from "./project-search-queries.ts";
 
 export type Span = { text: string; match: boolean };
@@ -64,4 +65,54 @@ export function splitMatches(line: string, query: ParsedQuery): Span[] {
   }
 
   return spans.length === 0 ? [{ text: line, match: false }] : spans;
+}
+
+export type Segment = { text: string; match: boolean; ref: FileRef | null };
+
+/* cut at every span and path edge */
+export function linkSegments(spans: readonly Span[], parts: readonly ScanPart[]): Segment[] {
+  const segments: Segment[] = [];
+  let spanAt = 0;
+  let partAt = 0;
+  let spanUsed = 0;
+  let partUsed = 0;
+
+  while (spanAt < spans.length) {
+    const span = spans[spanAt];
+    const part = parts[partAt];
+
+    if (span === undefined) {
+      break;
+    }
+
+    const take =
+      part === undefined ? span.text.length - spanUsed : spanLeft(span, part, spanUsed, partUsed);
+
+    if (take > 0) {
+      segments.push({
+        text: span.text.slice(spanUsed, spanUsed + take),
+        match: span.match,
+        ref: part?.kind === "ref" ? part.ref : null,
+      });
+    }
+
+    spanUsed += take;
+    partUsed += take;
+
+    if (spanUsed >= span.text.length) {
+      spanAt += 1;
+      spanUsed = 0;
+    }
+
+    if (part !== undefined && partUsed >= part.text.length) {
+      partAt += 1;
+      partUsed = 0;
+    }
+  }
+
+  return segments;
+}
+
+function spanLeft(span: Span, part: ScanPart, spanUsed: number, partUsed: number): number {
+  return Math.min(span.text.length - spanUsed, part.text.length - partUsed);
 }

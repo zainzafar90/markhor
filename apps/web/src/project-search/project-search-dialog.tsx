@@ -14,14 +14,14 @@ import { ProjectSearchHead } from "./project-search-head.tsx";
 import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
 import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
-import { runOpen } from "./project-search-open.ts";
-import { useProjectSearch } from "./use-project-search.ts";
+import { openLinked, runOpen } from "./project-search-open.ts";
+import { useProjectSearch, useProjectSearchFiles } from "./use-project-search.ts";
 import "../styles/project-search.css";
 
 type ProjectSearchDialogProps = {
   envKey: string;
   conversationId: string;
-  onOpenFile(path: string, line: number): void;
+  onOpenFile(path: string, line: number | null): void;
   onClose(): void;
 };
 
@@ -55,6 +55,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
   const [openNote, setOpenNote] = useState<string | null>(null);
   const hits = flatHits(view.results);
   const active = cursor.results === view.results && hits.length > 0 ? cursor.at : 0;
+  const files = useProjectSearchFiles(props.conversationId, hits.length > 0);
   const current = hits[active];
   const optionId = (at: number): string => `${listId}-option-${at}`;
   const results = view.results;
@@ -164,6 +165,8 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
           input={view.input}
           active={active}
           stale={stale}
+          files={files}
+          onLink={(ref) => openLinked(ref, props.onOpenFile)}
           optionId={optionId}
           onActive={select}
           onPick={(at, event) => void open(hasCommand(event, IS_MAC) ? "editor" : "viewer", at)}

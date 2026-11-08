@@ -4,6 +4,8 @@ pub mod args;
 pub mod bounds;
 #[path = "project-search-index-build.rs"]
 pub mod index_build;
+#[path = "project-search-index-delta.rs"]
+pub mod index_delta;
 #[path = "project-search-index-entry.rs"]
 pub mod index_entry;
 #[path = "project-search-index-list.rs"]

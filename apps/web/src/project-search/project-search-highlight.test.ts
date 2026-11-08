@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { splitMatches } from "./project-search-highlight.ts";
-import { parseInput, type SearchInput } from "./project-search-queries.ts";
+import { fileIndex, scanFileRefs } from "../file-links/file-link-scan.ts";
+import { linkSegments, splitMatches } from "./project-search-highlight.ts";
+import { parseInput, type ParsedQuery, type SearchInput } from "./project-search-queries.ts";
 
 function spans(line: string, raw: string, over: Partial<SearchInput> = {}) {
   const input: SearchInput = {
@@ -53,4 +54,41 @@ test("an empty match never loops and a line with no match is one span", () => {
 
 test("a blank query highlights nothing", () => {
   assert.deepEqual(spans("abc", ""), ["abc"]);
+});
+const INDEX = fileIndex("/repo", ["src/a.ts", "src/b.ts"]);
+const QUERY: ParsedQuery = {
+  text: "a.ts",
+  within: null,
+  caseSensitive: false,
+  wholeWord: false,
+  regex: false,
+};
+
+function segments(text: string) {
+  return linkSegments(splitMatches(text, QUERY), scanFileRefs(text, INDEX));
+}
+
+test("a listed path in a snippet becomes a link carrying its own line", () => {
+  const found = segments("see src/b.ts:42 here");
+
+  assert.deepEqual(
+    found.map((part) => part.text),
+    ["see ", "src/b.ts:42", " here"],
+  );
+  assert.equal(found[1]?.ref?.path, "src/b.ts");
+  assert.equal(found[1]?.ref?.line, 42);
+  assert.equal(found[0]?.ref, null);
+});
+
+test("a match inside a path keeps its mark and the link on both sides", () => {
+  const found = segments("import src/a.ts");
+  const linked = found.filter((part) => part.ref !== null);
+
+  assert.equal(linked.map((part) => part.text).join(""), "src/a.ts");
+  assert.ok(linked.some((part) => part.match));
+  assert.equal(found.map((part) => part.text).join(""), "import src/a.ts");
+});
+
+test("an unlisted path stays plain text", () => {
+  assert.ok(segments("src/none.ts").every((part) => part.ref === null));
 });
