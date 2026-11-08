@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::harness::Harness;
 use crate::ids::{EnvironmentId, ProjectId};
 
-/* read-only for agents; path is absolute */
+/* closed to edit tools; path is absolute */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReferenceDir {

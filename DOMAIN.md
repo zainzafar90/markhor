@@ -185,7 +185,7 @@ chats on a VPS keep running.
 - Merged means: the branch is an ancestor of base, or `gh` says the PR merged, or the PR head equals the
   worktree head. Stale means no commits and no file change for N days (default 14) and not merged. A
   worktree under an hour old is never treated as orphaned.
-- Folders Markhor did not create are shown and never deleted. Reference folders are read-only for agents.
+- Folders Markhor did not create are shown and never deleted. Reference folders are closed to agents' edit tools; shell commands are not guarded (best effort, owner call 2026-11-09).
 - Git is the only store of diffs and PRs. Markhor keeps a PR url and number and nothing else.
 
 ## Delegation and sub-agents

@@ -6,7 +6,7 @@ Quirks of the Claude Code CLI that Markhor does not yet handle or test. Checked 
 - Tool inputs and outputs can be huge (a Write body, large MCP results). Lines cap at 16 MB but stored content has no cap. Unhandled, see `src/claude-content.rs`.
 - A `--session-id` already written by a crashed first spawn makes the CLI say "already in use". Resume depends only on the stored resume id. Unhandled.
 - Approval reasons may carry terminal escape codes. Markhor does not strip them. Unhandled, see `src/claude-approval.rs`.
-- Read-only reference folders only deny `Edit` rules. Bash redirects can still write there. Unhandled, see `src/permission-args.rs`.
+- Read-only reference folders only deny `Edit` rules. Bash redirects, `cp` and `mv` can still write there. Accepted as best effort (owner call 2026-11-09), see `src/permission-args.rs`.
 - Reference folder names with glob characters go into the `Edit` deny rule unescaped. Unhandled, see `src/permission-args.rs`.
 - Subagent frames and `task_notification` are dropped. Only task list updates get through. Subagent progress and failure stay hidden. Unhandled, see `src/claude-normalize.rs`.
 - New models stream no readable thinking unless `--thinking-display summarized` is passed. Markhor passes it unless settings set `alwaysThinkingEnabled` to false. See `src/claude-launch.rs`.

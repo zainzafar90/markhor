@@ -28,7 +28,8 @@ export function ReferenceEditor(props: {
     <fieldset className="reference-editor">
       <legend>Reference folders</legend>
       <p className="form-hint">
-        Read-only for agents. A one-line hint sends them straight to the right place.
+        Agents can't edit these, but shell commands could still copy over them. A one-line hint
+        sends them straight to the right place.
       </p>
       {references.length === 0 && <p className="form-hint">None yet.</p>}
       <ul className="reference-list">

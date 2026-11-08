@@ -1,7 +1,7 @@
 import { readExact, readOptionalStr, readUuid, type Reader } from "../contract-reader.ts";
 import { HARNESSES, type Harness } from "../agent/harness-contract.ts";
 
-/* read-only for agents; path is absolute */
+/* closed to edit tools; path is absolute */
 export type ReferenceDir = { path: string; hint: string | null };
 
 export type ProjectFacts = {
