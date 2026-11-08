@@ -22,7 +22,7 @@ pub fn refuse_old_pi(binary: &Path) -> Result<(), AdapterError> {
     };
 
     match upgrade_message("pi", &reported, MIN_PI, UPGRADE) {
-        Some(message) => Err(AdapterError::Spawn(message)),
+        Some(message) => Err(AdapterError::Unsupported(message)),
         None => Ok(()),
     }
 }

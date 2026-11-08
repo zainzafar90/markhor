@@ -6,12 +6,12 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::handoff::start::project_run_settled;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::{
-    EventRow, approval_block, end_block, notice_block, text_block, tool_call_block,
-    tool_result_block,
+    EventRow, approval_block, end_block, notice_block, text_block, tool_result_block,
 };
 use crate::rebuild::commands::ended_status;
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{resolve_approval, set_command};
+use crate::rebuild::tool_call::tool_call_block;
 
 /* the blob holds the uncut input */
 fn legacy_facts(conn: &Connection, call: &ToolCallFacts) -> Result<ToolFacts, OpError> {

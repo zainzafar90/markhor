@@ -16,5 +16,7 @@ pub mod questions;
 pub mod quiet;
 #[path = "rebuild-state.rs"]
 pub mod state;
+#[path = "rebuild-tool-call.rs"]
+pub mod tool_call;
 #[path = "rebuild-workspace.rs"]
 pub mod workspace;

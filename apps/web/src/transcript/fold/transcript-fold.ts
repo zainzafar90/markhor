@@ -192,6 +192,7 @@ export function foldEvent(event: MarkhorEvent, lookup: FoldLookup): Block[] {
     case "conversation.blocks_moved":
     case "conversation.moved_out":
     case "run.native_turn":
+    case "schedule.changed":
     case "checkpoint.captured": {
       return [];
     }

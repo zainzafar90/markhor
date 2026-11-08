@@ -1,4 +1,5 @@
 use markhor_contract::adapter::{AdapterEvent, ApprovalAnswer, ApprovalDecision};
+use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
 
 use crate::acp_call::refuse_request;
@@ -7,6 +8,12 @@ use crate::acp_permission::{
 };
 use crate::acp_prompt::{Prompt, PromptResult};
 use crate::acp_wire::INVALID_PARAMS;
+
+fn refused_notice() -> AdapterEvent {
+    AdapterEvent::Notice(RunNotice::approval_refused(
+        "The agent offered no way to allow this, so it was cancelled instead.",
+    ))
+}
 
 #[derive(Debug)]
 pub struct Pending {
@@ -84,11 +91,15 @@ impl Prompt<'_> {
             }
             ApprovalAnswer::Deny => reject_option(options),
         };
+        let refused = chosen.is_none() && decision.answer != ApprovalAnswer::Deny;
         let outcome = chosen.map_or_else(cancelled, selected);
 
         self.conn.reply(&pending.rpc_id, &outcome);
 
-        None
+        match refused {
+            true => self.send(refused_notice()).await,
+            false => None,
+        }
     }
 
     /* a stop cancels every open request */

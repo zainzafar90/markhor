@@ -51,7 +51,7 @@ pub(super) async fn start_turn(
 /* a refusal is the adapter's own plain sentence */
 fn start_error_text(error: &AdapterError) -> String {
     match error {
-        AdapterError::InvalidRequest(reason) => reason.clone(),
+        AdapterError::InvalidRequest(reason) | AdapterError::Unsupported(reason) => reason.clone(),
         other => other.to_string(),
     }
 }
@@ -64,6 +64,7 @@ mod tests {
     fn a_refused_request_shows_its_reason_without_a_prefix() {
         let refused = AdapterError::InvalidRequest("Cursor cannot keep it read-only".into());
         let missing = AdapterError::BinaryNotFound("cursor-agent".into());
+        let too_old = AdapterError::Unsupported("Cursor 1 is too old for Markhor.".into());
 
         assert_eq!(
             start_error_text(&refused),
@@ -72,6 +73,10 @@ mod tests {
         assert_eq!(
             start_error_text(&missing),
             "agent binary not found: cursor-agent"
+        );
+        assert_eq!(
+            start_error_text(&too_old),
+            "Cursor 1 is too old for Markhor."
         );
     }
 }

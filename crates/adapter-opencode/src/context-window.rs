@@ -2,8 +2,10 @@ use std::time::Duration;
 
 use markhor_contract::adapter::AdapterEvent;
 use markhor_contract::context_window::{Compaction, ContextFill};
+use markhor_contract::run_end::RunNotice;
 use serde_json::Value;
 
+use crate::failure::Failure;
 use crate::http::Endpoint;
 use crate::model_list::model_id;
 use crate::payload::Tokens;
@@ -22,6 +24,14 @@ pub fn compacted() -> AdapterEvent {
         before_tokens: None,
         after_tokens: None,
     })
+}
+
+pub fn compaction_failed(failure: &Failure) -> AdapterEvent {
+    let said = failure.text.as_deref().unwrap_or("no reason given");
+
+    AdapterEvent::Notice(RunNotice::compaction_failed(format!(
+        "OpenCode could not compact the conversation: {said}"
+    )))
 }
 
 /* Model.Info.limit: input when set, else context */

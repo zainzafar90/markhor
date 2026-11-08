@@ -10,6 +10,8 @@ pub mod block_page;
 pub mod block_row;
 #[path = "block-select.rs"]
 pub mod block_select;
+#[path = "block-tool-call.rs"]
+pub mod block_tool_call;
 #[path = "block-user.rs"]
 pub mod block_user;
 #[path = "block-write.rs"]

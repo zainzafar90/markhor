@@ -3,12 +3,10 @@ use markhor_contract::block::{approval_block_id, run_status_block_id, tool_block
 use markhor_contract::event::{EventEnvelope, RunEndStatus};
 use markhor_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId, Seq};
 use markhor_contract::run_end::{EndReason, NoticeKind};
-use markhor_contract::tool_facts::ToolFacts;
 use rusqlite::{Connection, params};
 
-use crate::history::block_facts::facts_column;
 use crate::history::block_write::{
-    BlockRow, ToolOutput, append_block_text, block_exists, insert_block, set_tool_output,
+    BlockRow, ToolOutput, append_block_text, insert_block, set_tool_output,
 };
 use crate::op_error::OpError;
 use crate::queue::state::insert_user_block;
@@ -45,7 +43,7 @@ impl EventRow {
             .ok_or_else(|| OpError::Persistence(format!("event {} has no run_id", self.seq)))
     }
 
-    fn block(&self, block_id: BlockId, kind: &'static str) -> BlockRow {
+    pub(crate) fn block(&self, block_id: BlockId, kind: &'static str) -> BlockRow {
         BlockRow {
             block_id: block_id.0,
             command_id: self.command_id,
@@ -74,33 +72,6 @@ pub fn text_block(
     text: &str,
 ) -> Result<(), OpError> {
     append_block_text(conn, row.conversation_id, row.block(block_id, kind), text)
-}
-
-pub fn tool_call_block(
-    conn: &Connection,
-    row: &EventRow,
-    tool_id: String,
-    name: String,
-    input_preview: String,
-    input_blob_id: Option<BlobId>,
-    facts: ToolFacts,
-) -> Result<(), OpError> {
-    let block_id = tool_block_id(row.run()?, &tool_id);
-
-    if block_exists(conn, &block_id)? {
-        return Ok(());
-    }
-
-    let block = BlockRow {
-        tool_id: Some(tool_id),
-        name: Some(name),
-        input_preview: Some(input_preview),
-        input_blob_id,
-        tool_facts: facts_column(&facts)?,
-        ..row.block(block_id, "tool")
-    };
-
-    insert_block(conn, row.conversation_id, block)
 }
 
 pub fn tool_result_block(

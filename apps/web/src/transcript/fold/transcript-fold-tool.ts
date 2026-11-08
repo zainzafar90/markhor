@@ -58,6 +58,7 @@ export function foldToolCall(
         ...existing,
         name: event.data.name,
         input_preview: event.data.input_preview,
+        input_blob_id: event.data.input_blob_id,
         ...(facts !== undefined && { facts }),
       },
     ];

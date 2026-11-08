@@ -4,7 +4,7 @@ use markhor_contract::adapter::AdapterEvent;
 
 use crate::approval::Ask;
 use crate::bus::{BusEvent, Frame, Kind, Native, SteerNote};
-use crate::context_window::{compacted, step_fill};
+use crate::context_window::{compacted, compaction_failed, step_fill};
 use crate::payload::Tokens;
 
 const MAX_CHILDREN: usize = 1024;
@@ -130,6 +130,7 @@ impl Normalizer {
                 self.usage.insert(message, tokens);
             }
             BusEvent::Compacted => step.events.extend(self.compaction_seen()),
+            BusEvent::CompactionFailed(failure) => step.events.push(compaction_failed(&failure)),
             BusEvent::SideUsage { id, tokens } => {
                 self.usage.insert(format!("usage:{id}"), tokens);
             }

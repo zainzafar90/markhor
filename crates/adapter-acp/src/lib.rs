@@ -59,6 +59,8 @@ mod acp_turn;
 mod acp_turn_explain;
 #[path = "acp-update.rs"]
 mod acp_update;
+#[path = "acp-update-identity.rs"]
+mod acp_update_identity;
 #[path = "acp-update-tool.rs"]
 mod acp_update_tool;
 #[path = "acp-watch.rs"]

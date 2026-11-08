@@ -31,7 +31,7 @@ async fn a_cursor_too_old_is_refused_with_an_upgrade_message() {
     let fake = fake("turn", "text-turn.jsonl");
     let refused = adapter(versioned(&fake, "2025.08.01-abc")).start_turn(fake.request(false, None));
 
-    let Err(AdapterError::Spawn(message)) = refused else {
+    let Err(AdapterError::Unsupported(message)) = refused else {
         panic!("an old cursor-agent must be refused before spawn");
     };
 

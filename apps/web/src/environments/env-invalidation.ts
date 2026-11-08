@@ -36,6 +36,7 @@ const LIST_KEPT_EVENTS = new Set<MarkhorEvent["type"]>([
   "pr.updated",
   "message.bookmarked",
   "run.native_turn",
+  "schedule.changed",
 ]);
 
 /* dispatch_unknown runs never emit run.ended */
@@ -112,6 +113,10 @@ export function staleKeys(envKey: string, event: MarkhorEvent | null): (readonly
     if (event.conversation_id !== null) {
       keys.push(turnDiffsKey(envKey, event.conversation_id));
     }
+  }
+
+  if (event.type === "schedule.changed") {
+    keys.push(familyKey(envKey, "schedule"));
   }
 
   /* saves on any device refresh readers */

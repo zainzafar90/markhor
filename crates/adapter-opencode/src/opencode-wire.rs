@@ -104,6 +104,7 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             None => BusEvent::Ignored,
         },
         "session.compaction.ended" => BusEvent::Compacted,
+        "session.compaction.failed" => BusEvent::CompactionFailed(Failure::of(&data.error)),
         "session.retry.scheduled" => BusEvent::Retry {
             attempt: data.attempt,
             failure: Failure::of(&data.error),

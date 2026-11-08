@@ -192,4 +192,7 @@ pub enum Event {
     WorktreePublished(crate::worktree::WorktreePublished),
     #[serde(rename = "conversation.folder_changed")]
     ConversationFolderChanged(crate::worktree_edit::FolderChanged),
+    /* a task or run changed; clients refetch */
+    #[serde(rename = "schedule.changed")]
+    ScheduleChanged {},
 }

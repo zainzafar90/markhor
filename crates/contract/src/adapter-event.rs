@@ -20,6 +20,12 @@ pub enum AdapterEvent {
         name: String,
         input: String,
     },
+    /* a running tool's new name and whole input */
+    ToolUpdate {
+        tool_id: String,
+        name: String,
+        input: String,
+    },
     ToolResult {
         tool_id: String,
         is_error: bool,
