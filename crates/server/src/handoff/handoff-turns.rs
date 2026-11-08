@@ -3,6 +3,7 @@ use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::ids::CommandId;
 
 use crate::handoff::brief::TurnText;
+use crate::handoff::steps::merge_edits;
 use crate::share::redact::redact_text;
 use crate::share::select::is_visible;
 use crate::share::tool_line::{ToolStep, tool_line};
@@ -60,6 +61,7 @@ fn steps_text(steps: &[String]) -> Option<String> {
         return None;
     }
 
+    let steps = merge_edits(steps);
     let mut lines: Vec<String> = steps
         .iter()
         .take(MAX_STEPS)
