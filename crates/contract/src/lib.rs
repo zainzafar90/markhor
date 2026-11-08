@@ -16,6 +16,8 @@ pub mod agent_cli;
 pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
+#[path = "agent-input-limits.rs"]
+pub mod agent_input_limits;
 #[path = "agent-mcp.rs"]
 pub mod agent_mcp;
 #[path = "agent-stdout-lines.rs"]
