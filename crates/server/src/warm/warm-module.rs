@@ -1,5 +1,7 @@
 #[path = "warm-chats.rs"]
 pub mod chats;
+#[path = "warm-files-stamp.rs"]
+mod files_stamp;
 #[path = "warm-folder-admission.rs"]
 mod folder_admission;
 #[path = "warm-park.rs"]

@@ -24,6 +24,8 @@ pub struct Prepared {
     pub model: String,
     /* resumed session was gone; this one is fresh */
     pub lost: bool,
+    /* resumed session may vanish before prompt */
+    pub fresh_model: Option<Value>,
 }
 
 pub async fn prepare(
@@ -47,6 +49,8 @@ pub async fn prepare(
         (false, _) => None,
     };
     let lost = request.resume && !forking && resumed.is_none();
+    let guarded = resumed.is_some() && !request.compacts();
+    let fresh_model = model.clone().filter(|_| guarded);
 
     if lost && request.compacts() {
         return Err("Nothing to compact: OpenCode no longer has this chat's session.".to_owned());
@@ -84,6 +88,7 @@ pub async fn prepare(
         stream,
         model,
         lost,
+        fresh_model,
     })
 }
 
@@ -175,7 +180,7 @@ async fn configured(
     })
 }
 
-fn session_api(
+pub(crate) fn session_api(
     live: &Live,
     session: &str,
     request: &TurnRequest,

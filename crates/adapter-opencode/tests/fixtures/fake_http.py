@@ -70,7 +70,7 @@ def prompt_reply(handler, conf, session, user, tail, run):
         threading.Thread(target=run, args=(session,), daemon=True).start()
         time.sleep(delay)
     item = {"id": user, "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
-    status = 500 if conf.get("prompt_failure") else 200
+    status = 500 if conf.get("prompt_failure") in ("taken", "lost") else 200
     handler.reply(status, {"data": {**item, "sessionID": session, "delivery": "queue"}})
     if not delay:
         threading.Thread(target=run, args=(session,), daemon=True).start()

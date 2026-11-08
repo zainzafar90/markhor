@@ -149,7 +149,7 @@ mod wire;
 mod wire_control;
 
 pub use adapter::{ClaudeAdapter, Timeouts};
-pub use claude_binary::BINARY_ENV;
+pub use claude_binary::{BINARY_ENV, configured_binary, resolve_binary};
 pub use cli_version::{MINIMUM_CLI as MINIMUM_VERSION, UPGRADE_HINT};
 pub use process_owner::ProcessOwner;
 pub use steer_uuid::steer_uuid;
