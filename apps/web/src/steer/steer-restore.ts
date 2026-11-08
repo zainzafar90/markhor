@@ -1,3 +1,4 @@
+import { carriedComments } from "../reply-comments/reply-comment-carried.ts";
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
 const SETTLE_ATTEMPTS = 3;
@@ -17,22 +18,9 @@ export type RestoreIo = {
   show(text: string): void;
 };
 
-/* the tray as the steer carried it */
-function trayBlock(tray: readonly ReplyComment[]): string {
-  return foldComments("x", tray).slice(1);
-}
-
 /* comments added after send stay out */
 function carriedBy(tray: readonly ReplyComment[], steer: string): string[] {
-  for (let count = tray.length; count > 0; count -= 1) {
-    const sent = tray.slice(0, count);
-
-    if (steer.endsWith(trayBlock(sent))) {
-      return sent.map((comment) => comment.id);
-    }
-  }
-
-  return [];
+  return carriedComments(tray, steer).map((comment) => comment.id);
 }
 
 /* both texts survive; box may show unstored text */

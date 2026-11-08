@@ -13,6 +13,7 @@ import {
 } from "../reply-comments/use-reply-comments.ts";
 import { chooseSend, defaultMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
+import { cleanupAfterStored } from "../steer/steer-stored.ts";
 import { restoreIntoComposer } from "../steer/steer-restore-composer.ts";
 import { useComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/view/transcript-hooks.ts";
@@ -56,13 +57,18 @@ export function useComposerSubmit(input: {
     text,
     staged: tiles.length,
     onStored: (stored) => {
-      if (
-        draft.revision() === steerRevision.current &&
-        foldComments(draft.read(), replyTray.read(conversationId)) === stored
-      ) {
+      const done = cleanupAfterStored(
+        draft.read(),
+        draft.revision() === steerRevision.current,
+        replyTray.read(conversationId),
+        stored,
+      );
+
+      if (done.clearDraft) {
         draft.set("");
-        replyTray.clear(conversationId);
       }
+
+      done.commentIds.forEach((id) => replyTray.remove(conversationId, id));
     },
     onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
