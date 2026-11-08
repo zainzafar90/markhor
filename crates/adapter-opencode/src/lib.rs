@@ -92,6 +92,8 @@ mod rfc3339;
 mod server;
 #[path = "server-diagnostics.rs"]
 mod server_diagnostics;
+#[path = "server-gate.rs"]
+mod server_gate;
 #[path = "server-idle.rs"]
 mod server_idle;
 #[path = "server-lease.rs"]

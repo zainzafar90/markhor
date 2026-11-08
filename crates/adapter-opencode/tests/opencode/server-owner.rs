@@ -35,8 +35,12 @@ pub fn recorder(
     groups
 }
 
+/* a held server has logged nothing yet */
 fn session_posts(fake: &FakeOpenCode) -> usize {
-    fake.calls("POST", "/api/session").len()
+    match fake.log.join("requests.jsonl").exists() {
+        true => fake.calls("POST", "/api/session").len(),
+        false => 0,
+    }
 }
 
 #[tokio::test]
@@ -81,8 +85,14 @@ async fn a_server_that_could_not_be_recorded_fails_the_turn_and_is_killed() {
     }
 
     assert_eq!(session_posts(&fake), 0);
-    assert_eq!(groups.lock().unwrap().len(), 1);
-    assert!(process_gone(fake.logged_pid("pid")).await);
+    let group = groups.lock().unwrap().clone();
+
+    assert_eq!(group.len(), 1);
+    assert!(process_gone(group[0] as i32).await);
+    assert!(
+        !fake.log.join("pid").exists(),
+        "an unrecorded server must never have started"
+    );
 }
 
 #[tokio::test]

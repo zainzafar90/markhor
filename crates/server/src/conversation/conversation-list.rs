@@ -3,9 +3,7 @@ use std::collections::HashMap;
 use markhor_contract::block::{AttentionKind, ConversationList, ConversationSummary};
 use markhor_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
-use crate::account::store::stored_account;
-use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::acp::stored_acp_agent;
+use crate::command::receipt::parse_uuid;
 use crate::conversation::controls::{parse_mode, parse_plan};
 use crate::conversation::marks_row::{MARK_COLUMNS, marks_from_columns, read_mark_columns};
 use crate::conversation::settings::SETTINGS_REVISION;
@@ -13,6 +11,7 @@ use crate::conversation::status::{
     STATUS_COLUMNS, StatusColumns, attention_kind, summarize_status,
 };
 use crate::conversation::summary_facts::{attention_for, last_outcomes, pending_asks};
+use crate::handoff::key::AgentKey;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -123,15 +122,17 @@ pub async fn list_conversations(
                         )
                 });
 
+                let agent = AgentKey::from_columns(&harness, acp_agent, account)?;
+
                 conversations.push(ConversationSummary {
                     conversation_id: ConversationId(parse_uuid(&id)?),
                     title,
                     status,
                     last_activity_at,
                     queue_paused_reason: paused_reason,
-                    harness: parse_harness(&harness)?,
-                    acp_agent: stored_acp_agent(acp_agent)?,
-                    account_id: stored_account(account)?,
+                    harness: agent.harness,
+                    acp_agent: agent.acp_agent,
+                    account_id: agent.account,
                     default_model,
                     settings_revision: to_u64(settings_revision)?,
                     permission_mode: parse_mode(&mode)?,

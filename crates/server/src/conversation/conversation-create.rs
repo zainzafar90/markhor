@@ -4,23 +4,19 @@ use std::sync::Arc;
 use markhor_adapter_fake::Barriers;
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::chat_settings::Subagents;
-use markhor_contract::event::{CreatedFacts, Event};
 use markhor_contract::harness::Harness;
-use markhor_contract::ids::{AccountId, ConversationId, NativeSessionId, ProjectId, WorktreeId};
+use markhor_contract::ids::{AccountId, ConversationId, ProjectId, WorktreeId};
 use markhor_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
-use rusqlite::{Connection, params};
 
 use crate::adapter_select::Adapters;
 use crate::conversation::acp::acp_choice;
 use crate::conversation::admission_path::admission_path;
-use crate::conversation::controls::agent_controls;
 use crate::conversation::existing::{replay, require_enabled};
-use crate::conversation::input::{resolve_cwd, validate_title};
+use crate::conversation::input::validate_title;
+use crate::conversation::new_chat::{NewChat, insert, scratch_stored};
 use crate::conversation::project::create_project_chat;
-use crate::conversation::settings::requested_subagents;
-use crate::journal::append::{append, now};
+use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::project::chat::touch_project;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
@@ -88,89 +84,18 @@ pub async fn create_conversation(
 
                 require_enabled(enabled, harness)?;
 
-                let stored = scratch_stored(&data_dir, &body, title, harness)?;
+                let stored = scratch_stored(&data_dir, &NewChat::from(&body), title, harness)?;
                 let stored = Stored {
                     acp_agent: acp_agent?,
                     ..stored
                 };
 
-                insert(tx, meta, &body, &stored, &now(tx)?)?;
+                insert(tx, meta, &NewChat::from(&body), &stored, &now(tx)?)?;
 
                 Ok(reply(meta, body.conversation_id, false, stored))
             }),
         )
         .await?
-}
-
-pub fn scratch_stored(
-    data_dir: &Path,
-    body: &CreateConversation,
-    title: String,
-    harness: Harness,
-) -> Result<Stored, OpError> {
-    let scratch = data_dir
-        .join("scratch")
-        .join(body.conversation_id.to_string());
-
-    Ok(Stored {
-        cwd: resolve_cwd(body.cwd.as_deref(), &scratch)?,
-        title,
-        default_model: DEFAULT_MODEL.to_owned(),
-        harness,
-        project_id: None,
-        worktree_id: None,
-        subagents: requested_subagents(body, harness),
-        acp_agent: None,
-        account_id: None,
-    })
-}
-
-/* the row and conversation.created; never commits */
-pub fn insert(
-    conn: &Connection,
-    meta: EnvironmentMeta,
-    body: &CreateConversation,
-    stored: &Stored,
-    at: &str,
-) -> Result<(), OpError> {
-    let native_session_id = NativeSessionId(uuid::Uuid::now_v7().to_string());
-
-    conn.execute(
-        "INSERT INTO conversations (conversation_id, title, cwd, default_model, request_title,
-             request_cwd, native_session_id, last_activity_at, harness, project_id, subagents,
-             permission_mode, acp_agent, account_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
-        params![
-            body.conversation_id.to_string(),
-            stored.title,
-            stored.cwd,
-            stored.default_model,
-            body.title,
-            body.cwd,
-            native_session_id.0,
-            at,
-            stored.harness.as_str(),
-            stored.project_id.map(|id| id.to_string()),
-            stored.subagents.as_str(),
-            agent_controls(stored.harness).native_mode.as_str(),
-            stored.acp_agent.as_ref().map(AcpAgentId::as_str),
-            stored.account_id.map(|id| id.to_string()),
-        ],
-    )?;
-
-    let event = Event::ConversationCreated(CreatedFacts {
-        title: stored.title.clone(),
-        default_model: stored.default_model.clone(),
-        cwd: stored.cwd.clone(),
-        harness: stored.harness,
-        project_id: stored.project_id,
-        subagents: stored.subagents,
-        acp_agent: stored.acp_agent.clone(),
-        account_id: stored.account_id,
-    });
-
-    append(conn, meta, at, chat_event(body.conversation_id, event))?;
-    touch_project(conn, body.conversation_id, at)
 }
 
 pub fn reply(

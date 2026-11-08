@@ -6,10 +6,9 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::reply::ErrorCode;
 use rusqlite::{Connection, params};
 
-use crate::command::receipt::parse_harness;
 use crate::composer::catalog::Listed;
-use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::folder::chat_folder;
+use crate::handoff::key::AgentKey;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
@@ -23,11 +22,9 @@ pub fn chat_agent(conn: &Connection, id: ConversationId) -> Result<ChatAgent, Op
         |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
 
-    Ok((
-        parse_harness(&harness)?,
-        stored_acp_agent(acp_agent)?,
-        PathBuf::from(folder.cwd),
-    ))
+    let agent = AgentKey::from_columns(&harness, acp_agent, None)?;
+
+    Ok((agent.harness, agent.acp_agent, PathBuf::from(folder.cwd)))
 }
 
 fn unsupported(harness: Harness) -> OpError {

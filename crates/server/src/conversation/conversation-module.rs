@@ -26,6 +26,8 @@ pub mod marks;
 pub mod marks_row;
 #[path = "conversation-marks-rule.rs"]
 pub mod marks_rule;
+#[path = "conversation-new-chat.rs"]
+pub mod new_chat;
 #[path = "conversation-project.rs"]
 pub mod project;
 #[path = "conversation-project-insert.rs"]

@@ -14,8 +14,8 @@ use crate::chat_group::plan::PlannedTarget;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::Wake;
-use crate::conversation::create::{insert, scratch_stored};
 use crate::conversation::existing::find_existing;
+use crate::conversation::new_chat::{NewChat, insert, scratch_stored};
 use crate::conversation::project::insert_project_chat;
 use crate::conversation::settings::apply_settings;
 use crate::conversation::title::titled_event;
@@ -125,9 +125,9 @@ fn create_chat(
         return Ok(setup);
     }
 
-    let stored = scratch_stored(cx.data_dir, &create, title, harness)?;
+    let stored = scratch_stored(cx.data_dir, &NewChat::from(&create), title, harness)?;
 
-    insert(tx, cx.meta, &create, &stored, &now(tx)?)?;
+    insert(tx, cx.meta, &NewChat::from(&create), &stored, &now(tx)?)?;
 
     Ok(None)
 }

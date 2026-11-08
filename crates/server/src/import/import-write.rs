@@ -4,10 +4,10 @@ use markhor_contract::session_import::{
     ImportSession, ImportedBlock, ImportedRole, SessionImported, imported_block_id,
 };
 use markhor_contract::session_store::SessionTail;
-use markhor_contract::write::CreateConversation;
 use rusqlite::{Connection, params};
 
-use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event, insert};
+use crate::conversation::create::{DEFAULT_MODEL, Stored, chat_event};
+use crate::conversation::new_chat::{NewChat, insert};
 use crate::conversation::settings::requested_subagents;
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::{append, now};
@@ -28,19 +28,7 @@ pub fn write_import(
     let project = live_project(conn, project_id)?;
     let at = now(conn)?;
 
-    let create = CreateConversation {
-        conversation_id: body.conversation_id,
-        title: None,
-        cwd: None,
-        harness: Some(body.harness),
-        project_id: Some(project_id),
-        mode: None,
-        subagents: None,
-        acp_agent: None,
-        base: None,
-        reuse_worktree: None,
-        branch: None,
-    };
+    let create = NewChat::with_id(body.conversation_id);
 
     let stored = Stored {
         title: tail.title.clone(),
@@ -49,7 +37,7 @@ pub fn write_import(
         harness: body.harness,
         project_id: Some(project_id),
         worktree_id: None,
-        subagents: requested_subagents(&create, body.harness),
+        subagents: requested_subagents(create.subagents, body.harness),
         acp_agent: None,
         account_id: None,
     };

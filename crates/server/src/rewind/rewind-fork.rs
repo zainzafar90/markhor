@@ -3,11 +3,11 @@ use markhor_contract::ids::ConversationId;
 use markhor_contract::reply::ErrorCode;
 use markhor_contract::rewind::{ForkReply, ForkRequest, Forked};
 use markhor_contract::session_cut::StoredCut;
-use markhor_contract::write::CreateConversation;
 use rusqlite::{Connection, params};
 
-use crate::conversation::create::{Stored, chat_event, insert, reply};
+use crate::conversation::create::{Stored, chat_event, reply};
 use crate::conversation::existing::find_existing;
+use crate::conversation::new_chat::{NewChat, insert};
 use crate::handoff::rewind_fork::{fork_agent, set_controls};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
@@ -105,19 +105,7 @@ fn create_fork(
         Some(agent) => Some(fork_agent(tx, chat, &mut stored, agent)?),
         None => None,
     };
-    let create = CreateConversation {
-        conversation_id: new_chat,
-        title: None,
-        cwd: None,
-        harness: Some(stored.harness),
-        project_id: stored.project_id,
-        mode: None,
-        subagents: Some(stored.subagents),
-        acp_agent: stored.acp_agent.clone(),
-        base: None,
-        reuse_worktree: None,
-        branch: None,
-    };
+    let create = NewChat::with_id(new_chat);
 
     insert(tx, meta, &create, &stored, &at)?;
     copy_controls(tx, chat, new_chat)?;

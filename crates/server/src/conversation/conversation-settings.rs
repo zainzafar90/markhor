@@ -3,7 +3,6 @@ use markhor_contract::event::Event;
 use markhor_contract::harness::Harness;
 use markhor_contract::ids::ConversationId;
 use markhor_contract::reply::ErrorCode;
-use markhor_contract::write::CreateConversation;
 use rusqlite::{Connection, params};
 
 use crate::conversation::controls::check_controls;
@@ -33,8 +32,8 @@ pub fn default_subagents(harness: Harness) -> Subagents {
     }
 }
 
-pub fn requested_subagents(body: &CreateConversation, harness: Harness) -> Subagents {
-    body.subagents.unwrap_or(default_subagents(harness))
+pub fn requested_subagents(requested: Option<Subagents>, harness: Harness) -> Subagents {
+    requested.unwrap_or(default_subagents(harness))
 }
 
 pub fn parse_subagents(text: &str) -> Result<Subagents, OpError> {
