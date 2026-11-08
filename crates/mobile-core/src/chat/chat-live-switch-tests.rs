@@ -56,6 +56,23 @@ async fn a_switch_posts_agent_model_and_ordinal() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_switch_names_the_agent_the_chat_was_on() {
+    let rig = rig(|_, _| ok(SWITCHED));
+    let mut summary = crate::inbox::inbox_kit::chat(0);
+
+    summary.conversation_id = crate::session::session_ids::conversation_id(CHAT).unwrap();
+    summary.harness = markhor_contract::harness::Harness::Claude;
+    summary.default_model = "opus".to_owned();
+    rig.session.lock().chats = vec![summary];
+    rig.ctx.switch_real(AgentKind::Codex, None).await.unwrap();
+
+    let expected = &body_of(&rig)["expected_agent"];
+
+    assert_eq!(expected["harness"], "claude");
+    assert_eq!(expected["model"], "opus");
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_default_model_is_left_out() {
     let rig = rig(|_, _| ok(SWITCHED));
 

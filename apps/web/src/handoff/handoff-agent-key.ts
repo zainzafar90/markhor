@@ -1,3 +1,4 @@
+import type { ConversationSummary } from "../contract/conversation/conversation-contract.ts";
 import type { AgentRef } from "../contract/transfer/handoff-contract.ts";
 
 /* account absent: default */
@@ -12,4 +13,13 @@ export function agentKey(agent: AgentIdentity): string {
 
 export function sameAgent(left: AgentIdentity, right: AgentIdentity): boolean {
   return agentKey(left) === agentKey(right);
+}
+
+export function agentOfSummary(summary: ConversationSummary): AgentRef {
+  return {
+    harness: summary.harness,
+    ...(summary.acp_agent === undefined ? {} : { acp_agent: summary.acp_agent }),
+    model: summary.default_model,
+    ...(summary.account_id === undefined ? {} : { account: summary.account_id }),
+  };
 }

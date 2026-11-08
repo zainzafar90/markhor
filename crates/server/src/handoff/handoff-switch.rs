@@ -15,7 +15,7 @@ use crate::handoff::apply::apply_switched;
 use crate::handoff::key::AgentKey;
 use crate::handoff::plan::{Pick, Plan, PlanInput, plan_switch};
 use crate::handoff::sessions::find_entry;
-use crate::handoff::state::{has_history, read_agent};
+use crate::handoff::state::{ChatAgent, has_history, read_agent};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::rewind::turns::last_shown_ordinal;
@@ -24,6 +24,7 @@ use crate::store::open::EnvironmentMeta;
 use crate::transfer::moves::refuse_if_leaving;
 
 pub const RUNNING_TEXT: &str = "Wait for the turn to end, or Stop it";
+const STALE_TEXT: &str = "This chat changed. Pick the agent again.";
 
 fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     if active_run(conn, chat)?.is_some() {
@@ -80,6 +81,22 @@ fn validated(
     })
 }
 
+/* another device switched since the sheet opened */
+fn refuse_if_agent_moved(
+    request: &SwitchAgentRequest,
+    chat_agent: &ChatAgent,
+) -> Result<(), OpError> {
+    let Some(expected) = &request.expected_agent else {
+        return Ok(());
+    };
+
+    if AgentKey::of(expected) != chat_agent.key {
+        return Err(OpError::rejected(ErrorCode::SwitchStale, STALE_TEXT));
+    }
+
+    Ok(())
+}
+
 /* in caller's transaction; journals pick and changed settings */
 pub fn switch_in(
     tx: &Connection,
@@ -92,14 +109,14 @@ pub fn switch_in(
     refuse_if_running(tx, chat)?;
 
     if last_shown_ordinal(tx, chat)? != request.last_ordinal {
-        return Err(OpError::rejected(
-            ErrorCode::SwitchStale,
-            "This chat changed. Pick the agent again.",
-        ));
+        return Err(OpError::rejected(ErrorCode::SwitchStale, STALE_TEXT));
     }
 
-    let pick = validated(tx, request, adapters)?;
     let chat_agent = read_agent(tx, chat)?;
+
+    refuse_if_agent_moved(request, &chat_agent)?;
+
+    let pick = validated(tx, request, adapters)?;
     let input = PlanInput {
         chat: &chat_agent,
         entry: find_entry(tx, chat, &pick.target)?,

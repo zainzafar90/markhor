@@ -7,6 +7,7 @@ export const HANDOFF_READERS: Record<string, (value: unknown) => unknown> = {
   "rewound-with-agent.json": (value) => readRewound(value, "rewound"),
   "switch-agent-request.json": readSwitchAgentRequest,
   "switch-agent-request-fresh.json": readSwitchAgentRequest,
+  "switch-agent-request-expected.json": readSwitchAgentRequest,
   "reply-switch-agent.json": readSwitchAgentReply,
   "reply-handoff-preview.json": readHandoffPreview,
   "reply-handoff-preview-refused.json": readHandoffPreview,
@@ -17,12 +18,13 @@ export const HANDOFF_READERS: Record<string, (value: unknown) => unknown> = {
 
 const AGENT_OPTIONAL = ["acp_agent", "mode_note"];
 
-const REQUEST_OPTIONAL = ["acp_agent", "model", "effort"];
+const REQUEST_OPTIONAL = ["acp_agent", "model", "effort", "expected_agent"];
 
 export const HANDOFF_OPTIONAL: Record<string, readonly string[]> = {
   "rewound-with-agent.json": ["agent", ...AGENT_OPTIONAL],
   "switch-agent-request.json": REQUEST_OPTIONAL,
   "switch-agent-request-fresh.json": REQUEST_OPTIONAL,
+  "switch-agent-request-expected.json": REQUEST_OPTIONAL,
   "reply-switch-agent.json": AGENT_OPTIONAL,
   "reply-handoff-preview.json": AGENT_OPTIONAL,
   "reply-handoff-preview-refused.json": AGENT_OPTIONAL,

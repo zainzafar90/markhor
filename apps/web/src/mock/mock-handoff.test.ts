@@ -137,3 +137,23 @@ test("the pick is allowed again once the running turn ends", async () => {
 
   assert.equal(okValue(await pick(rig, { harness: "codex" })).changed, true);
 });
+
+test("refuses a pick made on a sheet that missed another device's switch", async () => {
+  const rig = await startChat(1);
+
+  okValue(await pick(rig, { harness: "codex" }));
+
+  const stale = await pick(rig, {
+    harness: "claude",
+    expected_agent: { harness: "claude", model: "default" },
+  });
+
+  assert.equal(rejectionOf(stale), "switch_stale");
+
+  const current = await pick(rig, {
+    harness: "claude",
+    expected_agent: { harness: "codex", model: "default" },
+  });
+
+  assert.equal(okValue(current).changed, true);
+});

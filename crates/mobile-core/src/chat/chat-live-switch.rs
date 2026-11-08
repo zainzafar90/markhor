@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use markhor_contract::agent_controls::PlanMode;
 use markhor_contract::block::BlockKind;
-use markhor_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
+use markhor_contract::handoff::{AgentRef, SwitchAgentReply, SwitchAgentRequest};
 use markhor_contract::reply::ErrorCode;
 
 use crate::chat::chat_ctx::ChatCtx;
@@ -46,6 +46,12 @@ impl ChatCtx {
             effort: None,
             fresh: false,
             last_ordinal: self.newest_user_ordinal(),
+            expected_agent: self.summary().map(|summary| AgentRef {
+                harness: summary.harness,
+                acp_agent: summary.acp_agent,
+                model: summary.default_model,
+                account: summary.account_id,
+            }),
         };
         let result = api::switch_agent(&transport, chat, &body).await;
         let moved = result.as_ref().err().is_some_and(|failure| {

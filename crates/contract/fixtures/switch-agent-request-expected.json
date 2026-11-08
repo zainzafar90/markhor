@@ -1,0 +1,10 @@
+{
+  "harness": "codex",
+  "model": "gpt-5.5",
+  "fresh": false,
+  "last_ordinal": 43,
+  "expected_agent": {
+    "harness": "claude",
+    "model": "opus"
+  }
+}
