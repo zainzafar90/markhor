@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use markhor_contract::adapter::{AdapterEvent, TurnEndStatus};
 use markhor_contract::context_window::ContextFill;
 use serde_json::json;
@@ -78,18 +76,13 @@ async fn a_finished_agent_sees_stdin_close_and_saves_before_it_is_stopped() {
 }
 
 #[tokio::test]
-async fn completed_arrives_before_a_lingering_agent_is_stopped() {
-    let fake = FakeAcp::new(json!({ "prompt": [], "linger_on_eof": 5 }));
-    let started = std::time::Instant::now();
+async fn completed_waits_for_the_agent_to_finish_saving() {
+    let fake = FakeAcp::new(json!({ "prompt": [], "linger_on_eof": 0.4 }));
     let (_adapter, mut handle) = start(&fake, fake.request("hi"));
     let events = run_to_end(&mut handle).await;
 
     assert_eq!(ended(&events).0, TurnEndStatus::Completed);
-    assert!(
-        started.elapsed() < Duration::from_millis(1500),
-        "Completed waited for the stop grace: {:?}",
-        started.elapsed()
-    );
+    assert!(fake.saved(), "Completed arrived while the agent was saving");
 }
 
 #[tokio::test]

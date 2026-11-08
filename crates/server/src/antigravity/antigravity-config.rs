@@ -17,10 +17,15 @@ pub struct Config {
     pub sign_in_wait: Duration,
     pub home: Option<OsString>,
     pub is_loaded: Box<dyn Fn() -> bool + Send + Sync>,
+    pub on_saved: Box<dyn Fn() + Send + Sync>,
 }
 
 impl Config {
-    pub fn production(data_dir: PathBuf, is_loaded: Box<dyn Fn() -> bool + Send + Sync>) -> Self {
+    pub fn production(
+        data_dir: PathBuf,
+        is_loaded: Box<dyn Fn() -> bool + Send + Sync>,
+        on_saved: Box<dyn Fn() + Send + Sync>,
+    ) -> Self {
         Self {
             data_dir,
             pin: current_pin(),
@@ -30,6 +35,7 @@ impl Config {
             sign_in_wait: Duration::from_secs(330),
             home: std::env::var_os(HOME_VAR),
             is_loaded,
+            on_saved,
         }
     }
 }

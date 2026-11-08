@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use markhor_adapter_fake::Barriers;
 use markhor_contract::acp_agent::AcpAgentId;
 use markhor_contract::harness::Harness;
@@ -89,4 +91,43 @@ fn the_first_agent_added_after_start_goes_live_without_a_restart() {
 
     assert_eq!(reload_once(&adapters, dir.path(), &mut last), Ok(true));
     assert!(adapters.get(Harness::Acp).is_none());
+}
+
+const FAST: Duration = Duration::from_millis(20);
+
+async fn settle() {
+    tokio::time::sleep(FAST * 10).await;
+}
+
+#[tokio::test]
+async fn with_no_acp_agent_the_file_is_not_polled_and_a_wake_reloads_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapters =
+        Arc::new(select_adapters_with(&[Harness::Fake], Barriers::new(), Vec::new()).unwrap());
+    let (stop, shutdown) = watch::channel(false);
+    let task = tokio::spawn(watch_every(
+        adapters.clone(),
+        dir.path().to_path_buf(),
+        shutdown,
+        FAST,
+    ));
+
+    settle().await;
+    add_agent(dir.path(), spec("hermes")).unwrap();
+    settle().await;
+
+    assert!(ids(&adapters).is_empty(), "an idle server polled the file");
+
+    adapters.acp_config_changed();
+    settle().await;
+
+    assert_eq!(ids(&adapters), vec!["hermes"]);
+
+    add_agent(dir.path(), spec("grok")).unwrap();
+    settle().await;
+
+    assert_eq!(ids(&adapters), vec!["hermes", "grok"]);
+
+    stop.send(true).unwrap();
+    task.await.unwrap();
 }

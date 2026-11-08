@@ -10,6 +10,7 @@ use markhor_adapter_pi::PiAdapter;
 use markhor_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
 use markhor_contract::adapter::Adapter;
 use markhor_contract::harness::Harness;
+use tokio::sync::Notify;
 
 use crate::op_error::OpError;
 use crate::process::replacement::replacement_owner;
@@ -23,6 +24,8 @@ pub struct Adapters {
     acp: Option<Arc<AcpDirectory>>,
     /* acp joins the list once its first agent is added */
     late_acp: Option<Arc<dyn Adapter>>,
+    /* wakes the idle config watcher */
+    acp_wake: Arc<Notify>,
 }
 
 impl Adapters {
@@ -42,6 +45,7 @@ impl Adapters {
             replacement_store: None,
             acp: None,
             late_acp: None,
+            acp_wake: Arc::new(Notify::new()),
         })
     }
 
@@ -106,6 +110,14 @@ impl Adapters {
             .as_ref()
             .map(|directory| directory.infos())
             .unwrap_or_default()
+    }
+
+    pub fn acp_config_changed(&self) {
+        self.acp_wake.notify_one();
+    }
+
+    pub async fn acp_changed(&self) {
+        self.acp_wake.notified().await;
     }
 
     pub fn reload_acp(&self, specs: Vec<AcpAgentSpec>) -> Result<(), String> {

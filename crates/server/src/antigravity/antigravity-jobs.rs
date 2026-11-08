@@ -20,7 +20,7 @@ pub fn spawn_install(service: Arc<Antigravity>, pin: Pin, cancel: watch::Receive
     });
 }
 
-/* entry saved as ACP agent for next start */
+/* saved entry goes live through the watcher */
 async fn run_install(
     service: &Antigravity,
     pin: &Pin,
@@ -48,12 +48,16 @@ fn save_agent(service: &Antigravity, entry: PathBuf) -> Result<(), ()> {
         tracing::warn!(class = "spec-invalid", "Antigravity launch line is invalid");
     })?;
 
-    add_agent(&config.data_dir, spec).map(|_| ()).map_err(|_| {
+    add_agent(&config.data_dir, spec).map_err(|_| {
         tracing::warn!(
             class = "config-write",
             "Antigravity could not be saved as an agent"
         );
-    })
+    })?;
+
+    (config.on_saved)();
+
+    Ok(())
 }
 
 pub fn spawn_sign_in(service: Arc<Antigravity>, spec: AcpAgentSpec, cancel: watch::Receiver<bool>) {
