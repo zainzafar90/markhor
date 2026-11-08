@@ -3,7 +3,7 @@ import { Suspense, type ReactElement } from "react";
 import { TurnChanges } from "../../git/turn-changes-row.tsx";
 import { ReadAloudButton } from "../store/block-row-lazy.ts";
 import type { TranscriptStore } from "../store/transcript-store.ts";
-import { formatElapsed } from "../run/transcript-run-clock.ts";
+import { formatElapsed, runTiming } from "../run/transcript-run-clock.ts";
 import type { TurnFold } from "./turn-fold.ts";
 
 /* Worked alone when no clock */
@@ -22,7 +22,10 @@ export function TurnFoldRow(props: {
   onToggle(runId: string): void;
 }): ReactElement {
   const { fold } = props;
-  const worked = workedText(props.store.runClock.timing(fold.runId));
+  const status = props.store.blocks.get(fold.statusId);
+  const worked = workedText(
+    runTiming(props.store.runClock, fold.runId, status?.kind === "run_status" ? status : undefined),
+  );
 
   return (
     <button

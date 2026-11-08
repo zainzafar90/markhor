@@ -162,6 +162,8 @@ pub fn fold_run(env: &EventEnvelope, index: &BlockIndex) -> Vec<Block> {
                 error: error.clone(),
                 reason: *reason,
                 account: *account,
+                started_at: None,
+                ended_at: None,
             };
 
             once(env, index, &id, kind)

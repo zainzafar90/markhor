@@ -89,6 +89,12 @@ pub enum BlockKind {
         /* none: the Default account */
         #[serde(default, skip_serializing_if = "Option::is_none")]
         account: Option<crate::ids::AccountId>,
+        /* when the run started, from the journal */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        started_at: Option<String>,
+        /* when the run ended, from the journal */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ended_at: Option<String>,
     },
     Notice {
         text: String,

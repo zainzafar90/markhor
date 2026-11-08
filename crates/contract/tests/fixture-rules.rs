@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use markhor_contract::block::{Block, BlockKind};
 use markhor_contract::command::SubmitCommand;
 use markhor_contract::conversation_marks::MarkChange;
 use markhor_contract::event::{CreatedFacts, Event, EventEnvelope};
@@ -162,4 +163,36 @@ fn attachment_ids_join_the_fingerprint_and_text_only_keeps_v1() {
     let v1 = markhor_contract::command::fingerprint(conversation, body.kind, "", None, None);
 
     assert_eq!(body.fingerprint(conversation), v1);
+}
+
+#[test]
+fn a_run_end_without_an_account_or_times_means_default_and_unknown() {
+    let mut event = read_fixture("event-run-ended");
+
+    event["data"].as_object_mut().unwrap().remove("account");
+
+    let parsed: EventEnvelope = serde_json::from_value(event).unwrap();
+
+    assert!(matches!(
+        parsed.event,
+        Event::RunEnded { account: None, .. }
+    ));
+
+    let mut block = read_fixture("block-run-status-account");
+
+    for key in ["account", "started_at", "ended_at"] {
+        block.as_object_mut().unwrap().remove(key);
+    }
+
+    let parsed: Block = serde_json::from_value(block).unwrap();
+
+    assert!(matches!(
+        parsed.kind,
+        BlockKind::RunStatus {
+            account: None,
+            started_at: None,
+            ended_at: None,
+            ..
+        }
+    ));
 }

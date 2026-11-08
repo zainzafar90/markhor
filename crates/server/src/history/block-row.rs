@@ -24,8 +24,6 @@ pub struct RawBlock {
     is_error: Option<bool>,
     output_preview: Option<String>,
     blob_id: Option<String>,
-    run_status: Option<String>,
-    error: Option<String>,
     command_status: Option<String>,
     input_blob_id: Option<String>,
     approval_id: Option<String>,
@@ -40,14 +38,13 @@ pub struct RawBlock {
     answers: Option<String>,
     before_tokens: Option<i64>,
     after_tokens: Option<i64>,
-    end_reason: Option<String>,
     attachments: Option<String>,
     sent_at: Option<String>,
     bookmarked: bool,
     rewound: Option<String>,
     can_allow_session: Option<bool>,
     tool_facts: Option<String>,
-    run_account: Option<String>,
+    run_end: StoredRunEnd,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -64,8 +61,6 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         is_error: row.get(9)?,
         output_preview: row.get(10)?,
         blob_id: row.get(11)?,
-        run_status: row.get(12)?,
-        error: row.get(13)?,
         command_status: row.get(14)?,
         input_blob_id: row.get(15)?,
         approval_id: row.get(16)?,
@@ -80,14 +75,20 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         answers: row.get(25)?,
         before_tokens: row.get(26)?,
         after_tokens: row.get(27)?,
-        end_reason: row.get(28)?,
         attachments: row.get(29)?,
         sent_at: row.get(30)?,
         bookmarked: row.get(31)?,
         rewound: row.get(32)?,
         can_allow_session: row.get(33)?,
         tool_facts: row.get(34)?,
-        run_account: row.get(35)?,
+        run_end: StoredRunEnd {
+            status: row.get(12)?,
+            error: row.get(13)?,
+            reason: row.get(28)?,
+            account: row.get(35)?,
+            started_at: row.get(36)?,
+            ended_at: row.get(37)?,
+        },
     })
 }
 
@@ -117,15 +118,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             blob_id: raw.blob_id.map(BlobId),
             facts: stored_facts(raw.tool_facts.as_deref())?,
         },
-        "run_status" => run_status_kind(
-            StoredRunEnd {
-                status: raw.run_status,
-                error: raw.error,
-                reason: raw.end_reason,
-                account: raw.run_account,
-            },
-            &raw.block_id,
-        )?,
+        "run_status" => run_status_kind(raw.run_end, &raw.block_id)?,
         "notice" => BlockKind::Notice {
             text: required(raw.text, &raw.block_id)?,
         },

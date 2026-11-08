@@ -1,7 +1,8 @@
-import type { ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { SyncConnection } from "../sync/sync-session.ts";
+import { retryCountdownText } from "./connection-retry.ts";
 
 const CONNECTION_LABEL: Record<SyncConnection, string> = {
   connecting: "Connecting",
@@ -26,9 +27,27 @@ export function ConnectionDot(): ReactElement {
   );
 }
 
-/* no retry time exposed, so no countdown */
+/* mounted only while the link is down */
+function RetryText(props: { retryAt: number | null }): ReactElement {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const first = setTimeout(() => setNow(Date.now()), 0);
+    const timer = setInterval(() => setNow(Date.now()), 500);
+
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, []);
+
+  const text = now === null ? null : retryCountdownText(props.retryAt, now);
+
+  return <>{text ?? "Reconnecting."}</>;
+}
+
 export function ConnectionNotice(): ReactElement {
-  const { connection } = useSyncSnapshot();
+  const { connection, retryAt } = useSyncSnapshot();
   const lost = connection === "reconnecting" || connection === "offline";
 
   return (
@@ -37,8 +56,8 @@ export function ConnectionNotice(): ReactElement {
         <p className="connection-notice">
           <span className="connection-dot" aria-hidden="true" />
           <span>
-            {connection === "offline" ? "Offline. " : ""}Reconnecting. Chats catch up when the
-            server is back.
+            {connection === "offline" ? "Offline. " : ""}
+            <RetryText retryAt={retryAt} /> Chats catch up when the server is back.
           </span>
         </p>
       )}

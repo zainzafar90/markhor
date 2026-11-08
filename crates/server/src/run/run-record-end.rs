@@ -89,7 +89,7 @@ pub fn record_end_keeping_process(
     project_run_settled(conn, scope.conversation_id, scope.run_id, scope.command_id)
 }
 
-/* the dispatch row is immutable, so this is the run's own account */
+/* dispatch row never changes */
 fn run_account(conn: &Connection, run: RunId) -> Result<Option<AccountId>, OpError> {
     let stored: Option<String> = conn.query_row(
         "SELECT account_id FROM run_dispatches WHERE run_id = ?1",

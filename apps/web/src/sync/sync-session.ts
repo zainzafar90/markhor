@@ -14,7 +14,12 @@ import { touchWarm } from "./warm-chats.ts";
 
 export type SyncConnection = ConnectionState | "connecting";
 
-export type SyncSnapshot = { connection: SyncConnection; environment: EnvironmentInfo | null };
+/* retryAt: epoch ms of next attempt */
+export type SyncSnapshot = {
+  connection: SyncConnection;
+  retryAt: number | null;
+  environment: EnvironmentInfo | null;
+};
 
 type SyncOptions = EventHooks & {
   api: MarkhorApi;
@@ -30,7 +35,7 @@ export function createSyncSession(options: SyncOptions) {
   let recent: string[] = [];
   let viewed: string | null = null;
   const listeners = new Set<() => void>();
-  let snapshot: SyncSnapshot = { connection: "connecting", environment: null };
+  let snapshot: SyncSnapshot = { connection: "connecting", retryAt: null, environment: null };
   let stopStream: StopStream | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let epoch = 0;
@@ -94,10 +99,13 @@ export function createSyncSession(options: SyncOptions) {
         return;
       }
 
+      const delay = backoffDelayMs(attempt);
+
       setSnapshot({
         connection: globalThis.navigator?.onLine === false ? "offline" : "reconnecting",
+        retryAt: Date.now() + delay,
       });
-      retryTimer = setTimeout(() => void connect(), backoffDelayMs(attempt));
+      retryTimer = setTimeout(() => void connect(), delay);
       attempt += 1;
       return;
     }
@@ -115,7 +123,11 @@ export function createSyncSession(options: SyncOptions) {
         console.info("markhor: resync required", { reason });
         void connect();
       },
-      onConnection: (connection) => setSnapshot({ connection }),
+      onConnection: (connection, retryInMs) =>
+        setSnapshot({
+          connection,
+          retryAt: retryInMs === undefined ? null : Date.now() + retryInMs,
+        }),
       onUnauthorized: options.onUnauthorized,
     });
   }

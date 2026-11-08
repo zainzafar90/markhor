@@ -17,6 +17,7 @@ pub struct SseStream {
     pub status: u16,
     reader: BufReader<TcpStream>,
     text: String,
+    retry_ms: Option<u64>,
 }
 
 impl SseStream {
@@ -59,6 +60,7 @@ impl SseStream {
             status,
             reader,
             text: String::new(),
+            retry_ms: None,
         }
     }
 
@@ -67,6 +69,11 @@ impl SseStream {
             .await
             .ok()
             .flatten()
+    }
+
+    /* the server's advised reconnect delay, once sent */
+    pub fn retry_ms(&self) -> Option<u64> {
+        self.retry_ms
     }
 
     pub async fn events_until(&mut self, seq: u64, wait: Duration) -> Vec<EventEnvelope> {
@@ -90,6 +97,8 @@ impl SseStream {
         loop {
             while let Some(end) = self.text.find("\n\n") {
                 let raw: String = self.text.drain(..end + 2).collect();
+
+                self.retry_ms = retry_of(&raw).or(self.retry_ms);
 
                 if let Some(frame) = parse_frame(&raw) {
                     return Some(frame);
@@ -120,6 +129,12 @@ impl SseStream {
 
         Some(())
     }
+}
+
+fn retry_of(raw: &str) -> Option<u64> {
+    raw.lines()
+        .find_map(|line| line.strip_prefix("retry:"))
+        .and_then(|ms| ms.trim().parse().ok())
 }
 
 fn parse_frame(raw: &str) -> Option<SseFrame> {

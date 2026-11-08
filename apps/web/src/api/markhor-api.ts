@@ -74,7 +74,8 @@ export type StreamHandlers = {
   /* events of one network chunk; readers update once */
   batch<T>(apply: () => T): T;
   onResync(reason: string): void;
-  onConnection(state: ConnectionState): void;
+  /* retryInMs: set while a retry is waiting */
+  onConnection(state: ConnectionState, retryInMs?: number): void;
   onUnauthorized(): void;
 };
 

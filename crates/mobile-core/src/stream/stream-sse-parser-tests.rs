@@ -21,6 +21,14 @@ fn splits_records_across_chunks_and_line_endings() {
 }
 
 #[test]
+fn the_servers_retry_frame_yields_no_record() {
+    let mut parser = SseParser::new();
+    let records = parser.feed("retry: 2000\n\nid: 3\ndata: x\n\n").unwrap();
+
+    assert_eq!(records, [message(Some("3"), "message", "x")]);
+}
+
+#[test]
 fn a_record_without_data_is_dropped_and_the_event_defaults_to_message() {
     let mut parser = SseParser::new();
     let records = parser.feed("id: 1\n\ndata: x\n\n").unwrap();

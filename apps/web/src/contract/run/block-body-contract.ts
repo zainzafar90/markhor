@@ -43,7 +43,11 @@ export type BlockBody =
       /* absent for old rows; read as the default */
       facts?: ToolFacts;
     }
-  | ({ kind: "run_status" } & RunEnded)
+  | ({ kind: "run_status" } & RunEnded & {
+        /* stored blocks only */
+        started_at?: string;
+        ended_at?: string;
+      })
   | { kind: "notice"; text: string }
   | {
       kind: "approval";
@@ -103,7 +107,12 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
       };
     }
     case "run_status": {
-      return { kind, ...readRunEnded(block) };
+      return {
+        kind,
+        ...readRunEnded(block),
+        ...(block.raw("started_at") === undefined ? {} : { started_at: block.str("started_at") }),
+        ...(block.raw("ended_at") === undefined ? {} : { ended_at: block.str("ended_at") }),
+      };
     }
     case "notice": {
       return { kind, text: block.str("text") };

@@ -158,8 +158,8 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "block-page-active-run.json": ["active_run"],
   "block-approval.json": ["can_allow_session"],
   "event-run-tool-call.json": ["facts"],
-  "event-run-ended-account.json": ["reason", "account"],
-  "block-run-status-account.json": ["reason", "account"],
+  "event-run-ended.json": ["account"],
+  "block-run-status-account.json": ["reason", "account", "started_at", "ended_at"],
   "event-run-approval-requested.json": ["can_allow_session"],
   "chat-settings.json": [
     "subagents",

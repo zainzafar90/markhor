@@ -1,5 +1,5 @@
 import { backoffDelayMs } from "./retry-backoff.ts";
-import { createSseParser, type SseRecord } from "./sse-parser.ts";
+import { createSseParser, type SseContent, type SseRecord } from "./sse-parser.ts";
 import type { ConnectionState, StopStream } from "./stream-state.ts";
 
 /* server heartbeats arrive well inside this */
@@ -14,12 +14,15 @@ type SseLoop = {
   url(): string;
   headers(): Headers;
   /* a non-null outcome ends this connection */
-  onRecord(record: SseRecord): SseOutcome | null;
+  onRecord(record: SseContent): SseOutcome | null;
   batch?(apply: () => SseOutcome | null): SseOutcome | null;
   /* non-null ends attempt before body */
   onStatus(status: number): SseOutcome | null;
-  onState(state: ConnectionState): void;
+  /* retryInMs: the wait before the next attempt */
+  onState(state: ConnectionState, retryInMs?: number): void;
 };
+
+type Advice = { retryMs: number | undefined };
 
 function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
@@ -32,8 +35,17 @@ function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function applyRecords(records: readonly SseRecord[], loop: SseLoop): SseOutcome | null {
+function applyRecords(
+  records: readonly SseRecord[],
+  loop: SseLoop,
+  advice: Advice,
+): SseOutcome | null {
   for (const record of records) {
+    if (record.kind === "retry") {
+      advice.retryMs = record.ms;
+      continue;
+    }
+
     const outcome = loop.onRecord(record);
 
     if (outcome !== null) {
@@ -47,6 +59,7 @@ function applyRecords(records: readonly SseRecord[], loop: SseLoop): SseOutcome 
 async function readBody(
   body: ReadableStream<Uint8Array>,
   loop: SseLoop,
+  advice: Advice,
   abort: () => void,
 ): Promise<SseOutcome> {
   const reader = body.getReader();
@@ -68,8 +81,8 @@ async function readBody(
       const records = parser.feed(decoder.decode(chunk.value, { stream: true }));
       const outcome =
         loop.batch !== undefined && records.length > 1
-          ? loop.batch(() => applyRecords(records, loop))
-          : applyRecords(records, loop);
+          ? loop.batch(() => applyRecords(records, loop, advice))
+          : applyRecords(records, loop, advice);
 
       if (outcome !== null) {
         return outcome;
@@ -83,7 +96,11 @@ async function readBody(
   }
 }
 
-async function connectOnce(loop: SseLoop, signal: AbortSignal): Promise<SseOutcome> {
+async function connectOnce(
+  loop: SseLoop,
+  advice: Advice,
+  signal: AbortSignal,
+): Promise<SseOutcome> {
   const connection = new AbortController();
   const abort = (): void => connection.abort();
 
@@ -106,7 +123,7 @@ async function connectOnce(loop: SseLoop, signal: AbortSignal): Promise<SseOutco
 
     loop.onState("connected");
 
-    return await readBody(response.body, loop, abort);
+    return await readBody(response.body, loop, advice, abort);
   } catch {
     return "retry";
   } finally {
@@ -118,10 +135,11 @@ async function connectOnce(loop: SseLoop, signal: AbortSignal): Promise<SseOutco
 async function runLoop(loop: SseLoop, signal: AbortSignal): Promise<void> {
   const sleep = loop.sleep ?? abortableSleep;
   const isOnline = loop.isOnline ?? (() => globalThis.navigator?.onLine ?? true);
+  const advice: Advice = { retryMs: undefined };
   let attempt = 0;
 
   while (!signal.aborted) {
-    const outcome = await connectOnce(loop, signal);
+    const outcome = await connectOnce(loop, advice, signal);
 
     if (outcome === "stop" || signal.aborted) {
       return;
@@ -129,9 +147,12 @@ async function runLoop(loop: SseLoop, signal: AbortSignal): Promise<void> {
 
     /* a stream that connected resets backoff */
     attempt = outcome === "retry_fresh" ? 0 : attempt;
-    loop.onState(isOnline() ? "reconnecting" : "offline");
 
-    await sleep(backoffDelayMs(attempt), signal);
+    const delay = backoffDelayMs(attempt, advice.retryMs);
+
+    loop.onState(isOnline() ? "reconnecting" : "offline", delay);
+
+    await sleep(delay, signal);
     attempt += 1;
   }
 }

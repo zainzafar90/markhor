@@ -12,6 +12,9 @@ pub struct StoredRunEnd {
     pub reason: Option<String>,
     /* the run's own account, from its dispatch */
     pub account: Option<String>,
+    /* journal times of run.started and run.ended */
+    pub started_at: Option<String>,
+    pub ended_at: Option<String>,
 }
 
 pub fn run_status_kind(stored: StoredRunEnd, block_id: &str) -> Result<BlockKind, OpError> {
@@ -24,6 +27,8 @@ pub fn run_status_kind(stored: StoredRunEnd, block_id: &str) -> Result<BlockKind
             .map(parse_stored::<EndReason>)
             .transpose()?,
         account: stored_account(stored.account)?,
+        started_at: stored.started_at,
+        ended_at: stored.ended_at,
     })
 }
 

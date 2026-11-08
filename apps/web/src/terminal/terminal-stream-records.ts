@@ -1,4 +1,4 @@
-import type { SseRecord } from "../api/sse-parser.ts";
+import type { SseContent } from "../api/sse-parser.ts";
 import type { SseOutcome } from "../api/sse-reconnect.ts";
 import type { ConnectionState } from "../api/stream-state.ts";
 import { parseJsonText } from "../contract/contract-reader.ts";
@@ -29,7 +29,7 @@ export type Session = { tracker: StreamTracker };
 
 function parsed<T>(
   read: (value: unknown) => T,
-  record: SseRecord,
+  record: SseContent,
   handlers: TerminalStreamHandlers,
 ) {
   const result = parseJsonText(read, record.kind === "message" ? record.data : "");
@@ -51,7 +51,7 @@ function decoded(data: string, handlers: TerminalStreamHandlers): Uint8Array | n
 }
 
 function onOutput(
-  record: SseRecord,
+  record: SseContent,
   handlers: TerminalStreamHandlers,
   session: Session,
 ): SseOutcome | null {
@@ -78,7 +78,7 @@ function onOutput(
 }
 
 function onSnapshot(
-  record: SseRecord,
+  record: SseContent,
   handlers: TerminalStreamHandlers,
   session: Session,
 ): SseOutcome | null {
@@ -99,7 +99,7 @@ function onSnapshot(
 
 /* a non-null outcome ends this connection */
 export function onRecord(
-  record: SseRecord,
+  record: SseContent,
   handlers: TerminalStreamHandlers,
   session: Session,
 ): SseOutcome | null {
