@@ -7,6 +7,7 @@ import {
   childPath,
   crumbs,
   listingMatches,
+  mayEnterMatch,
   mergedEntries,
   readTypedPath,
 } from "./browse-paging.ts";
@@ -92,4 +93,16 @@ test("Enter waits for the listing of what is typed now", () => {
   assert.equal(listingMatches("pro ", "pro", false), true);
   assert.equal(listingMatches("proj", "pro", false), false);
   assert.equal(listingMatches("pro", "pro", true), false);
+});
+
+test("Enter acts only on a valid path whose listing loaded", () => {
+  const at = { kind: "at" as const, path: "code", q: "" };
+
+  assert.equal(mayEnterMatch("~/code/", "~/code/", at, "loaded"), true);
+  assert.equal(mayEnterMatch("", "", null, "loaded"), true);
+  assert.equal(mayEnterMatch("/etc/", "/etc/", { kind: "outside" }, "loaded"), false);
+  assert.equal(mayEnterMatch("~/x", "~/x", { kind: "waiting" }, "loaded"), false);
+  assert.equal(mayEnterMatch("~/code/", "~/code/", at, "failed"), false);
+  assert.equal(mayEnterMatch("~/code/", "~/code/", at, "loading"), false);
+  assert.equal(mayEnterMatch("~/code/a", "~/code/", at, "loaded"), false);
 });
