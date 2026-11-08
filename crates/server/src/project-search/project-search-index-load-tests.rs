@@ -63,6 +63,23 @@ fn text_over_the_budget_stays_on_disk_but_the_file_is_still_listed() {
 }
 
 #[test]
+fn a_file_that_cannot_fit_the_budget_is_not_read_at_all() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().unwrap();
+    let big = dir.path().join("big.txt");
+
+    std::fs::write(dir.path().join("a.txt"), "12345").unwrap();
+    std::fs::write(&big, "x".repeat(100)).unwrap();
+    std::fs::set_permissions(&big, std::fs::Permissions::from_mode(0o000)).unwrap();
+
+    let entries = load(dir.path(), &["a.txt", "big.txt"], 10);
+
+    assert_eq!(names(&entries), ["a.txt", "big.txt"]);
+    assert!(entries[1].text.is_none());
+}
+
+#[test]
 fn an_unchanged_file_is_reused_and_a_changed_one_is_read_again() {
     let dir = tempfile::tempdir().unwrap();
 
