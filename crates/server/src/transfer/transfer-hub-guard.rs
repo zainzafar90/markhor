@@ -8,6 +8,7 @@ use crate::access::device_store::{hold_devices, list_devices};
 use crate::access::private_file::PrivateLock;
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::store::handle::Store;
 
 tokio::task_local! {
     static REQUESTER: String;
@@ -24,21 +25,36 @@ where
     T: Send + 'static,
     F: FnOnce(&rusqlite::Transaction<'_>) -> Result<T, OpError> + Send + 'static,
 {
-    let held = match REQUESTER.try_with(Clone::clone) {
-        Ok(id) => Some(hold_hub(app.data_dir.clone(), id).await?),
-        Err(_) => None,
-    };
-    let done = app.store.write(op).await;
+    let requester = REQUESTER.try_with(Clone::clone).ok();
+
+    durable_write_in(&app.store, app.data_dir.clone(), requester, op).await
+}
+
+/* lock and mark check run in the writer, held past COMMIT */
+async fn durable_write_in<T, F>(
+    store: &Store,
+    data_dir: PathBuf,
+    requester: Option<String>,
+    op: F,
+) -> Result<T, OpError>
+where
+    T: Send + 'static,
+    F: FnOnce(&rusqlite::Transaction<'_>) -> Result<T, OpError> + Send + 'static,
+{
+    let (value, held) = store
+        .write(move |tx| {
+            let held = match &requester {
+                Some(id) => Some(hold_if_hub(&data_dir, id)?),
+                None => None,
+            };
+
+            Ok((op(tx)?, held))
+        })
+        .await?;
 
     drop(held);
 
-    done
-}
-
-async fn hold_hub(data_dir: PathBuf, device_id: String) -> Result<PrivateLock, OpError> {
-    tokio::task::spawn_blocking(move || hold_if_hub(&data_dir, &device_id))
-        .await
-        .map_err(|error| OpError::Persistence(format!("device lock task failed: {error}")))?
+    Ok(value)
 }
 
 /* shared lock first, then the live hub mark */

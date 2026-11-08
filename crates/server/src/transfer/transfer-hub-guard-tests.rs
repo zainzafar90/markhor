@@ -38,3 +38,62 @@ fn a_revoke_waits_while_the_write_slot_is_held() {
 
     assert!(revoke.join().unwrap().unwrap());
 }
+
+#[tokio::test]
+async fn a_write_queued_past_its_caller_rechecks_the_hub_mark() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    use super::durable_write_in;
+    use crate::store::handle::Store;
+
+    let dir = tempfile::tempdir().unwrap();
+    let minted = mint_hub_device(dir.path(), "vps").unwrap();
+    let store = Store::open(&dir.path().join("markhor.sqlite3"))
+        .await
+        .unwrap();
+    let busy = store.clone();
+    let slow = tokio::spawn(async move {
+        busy.write(|_| {
+            std::thread::sleep(Duration::from_millis(400));
+            Ok(())
+        })
+        .await
+    });
+
+    tokio::time::sleep(Duration::from_millis(50)).await;
+
+    let ran = Arc::new(AtomicBool::new(false));
+    let seen = ran.clone();
+    let dropped = tokio::time::timeout(
+        Duration::from_millis(100),
+        durable_write_in(
+            &store,
+            dir.path().to_owned(),
+            Some(minted.device_id.clone()),
+            move |_| {
+                seen.store(true, Ordering::SeqCst);
+                Ok(())
+            },
+        ),
+    )
+    .await;
+
+    assert!(dropped.is_err(), "the caller should have been cancelled");
+
+    let path = dir.path().to_owned();
+    let id = minted.device_id.clone();
+
+    assert!(
+        tokio::task::spawn_blocking(move || revoke_device(&path, &id))
+            .await
+            .unwrap()
+            .unwrap()
+    );
+
+    slow.await.unwrap().unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    assert!(!ran.load(Ordering::SeqCst), "a revoked hub still wrote");
+}
