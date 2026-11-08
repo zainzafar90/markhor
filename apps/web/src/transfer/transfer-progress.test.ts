@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { ApiResult } from "../api/api-result.ts";
 import type { TransferState, TransferView } from "../contract/transfer/transfer-contract.ts";
 import { POLL_MS, RESOLVE_MS, pollStep } from "./transfer-poll.ts";
-import { progressView } from "./transfer-progress.ts";
+import { progressView, recoveryNote } from "./transfer-progress.ts";
 import { startOutcome } from "./transfer-start-outcome.ts";
 import { viewIn } from "./transfer-test-kit.ts";
 
@@ -106,4 +106,10 @@ test("a lost reply keeps the transfer id so the retry is the same move", () => {
     lost.message,
     "No reply from the hub. The move may have started; trying again is safe.",
   );
+});
+
+test("only a resumed move the hub cannot read opens recovery", () => {
+  assert.equal(recoveryNote("the hub did not answer", "t1"), "the hub did not answer");
+  assert.equal(recoveryNote("the hub did not answer", null), null);
+  assert.equal(recoveryNote(null, "t1"), null);
 });

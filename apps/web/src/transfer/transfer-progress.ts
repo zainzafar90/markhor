@@ -41,3 +41,8 @@ export function progressView(view: TransferView, targetName: string): ProgressVi
 export function isSettled(view: TransferView): boolean {
   return view.state === "committed" || view.state === "failed";
 }
+
+/* null: nothing to recover */
+export function recoveryNote(failure: string | null, resume: string | null): string | null {
+  return resume === null ? null : failure;
+}
