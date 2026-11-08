@@ -70,6 +70,9 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GH_PROMPT_DISABLED", "1")
+        /* ssh must fail fast, never prompt on a tty */
+        .env("SSH_ASKPASS", "false")
+        .env("SSH_ASKPASS_REQUIRE", "force")
         /* flags name the repo, never the environment */
         .env_remove("GH_REPO")
         .env_remove("GH_HOST")
@@ -173,4 +176,20 @@ pub fn verb_of<'a>(args: &[&'a str]) -> &'a str {
 
 fn describe(tool: Tool, args: &[&str]) -> String {
     format!("{} {}", tool.program(), verb_of(args))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::ffi::OsStr;
+
+    use super::*;
+
+    #[test]
+    fn ssh_prompts_go_to_a_failing_askpass_not_the_tty() {
+        let built = command(Tool::Git, Path::new("."), &["fetch"]);
+        let env: Vec<_> = built.as_std().get_envs().collect();
+
+        assert!(env.contains(&(OsStr::new("SSH_ASKPASS_REQUIRE"), Some(OsStr::new("force")))));
+        assert!(env.contains(&(OsStr::new("SSH_ASKPASS"), Some(OsStr::new("false")))));
+    }
 }
