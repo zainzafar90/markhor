@@ -12,7 +12,7 @@ use markhor_contract::folder_files::FileText;
 use markhor_contract::ids::ConversationId;
 use serde::Deserialize;
 
-use crate::conversation::folder::chat_folder;
+use crate::conversation::folder::settled_folder;
 use crate::files::edit_state::file_edit;
 use crate::files::image::read_image;
 use crate::files::open::Pin;
@@ -55,7 +55,7 @@ pub async fn chat_root_of(app: &App, conversation: ConversationId) -> Result<Pat
     let env = app.environment_id();
     let folder = app
         .store
-        .read(move |conn| chat_folder(conn, conversation))
+        .read(move |conn| settled_folder(conn, conversation))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 

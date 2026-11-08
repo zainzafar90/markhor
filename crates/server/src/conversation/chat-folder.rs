@@ -31,3 +31,10 @@ pub fn chat_folder(conn: &Connection, id: ConversationId) -> Result<ChatFolder, 
 
     Ok(ChatFolder { cwd, project })
 }
+
+/* files must not read a folder mid-move */
+pub fn settled_folder(conn: &Connection, id: ConversationId) -> Result<ChatFolder, OpError> {
+    crate::worktree::move_state::require_settled(conn, id)?;
+
+    chat_folder(conn, id)
+}
