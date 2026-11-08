@@ -68,10 +68,11 @@ export function editorUrl(input: {
   }
 
   if (editor === "zed") {
-    return { kind: "ok", url: `zed://ssh/${site.host}${absolute}` };
+    return { kind: "ok", url: `zed://ssh/${site.host}${absolute}${position(ref)}` };
   }
 
   const remote = `${editor}://vscode-remote/ssh-remote+${site.host}`;
 
-  return { kind: "ok", url: `${remote}${absolute}${position(ref)}` };
+  /* bare remote path opens as a folder */
+  return { kind: "ok", url: `${remote}${absolute}${position(ref) || ":1:1"}` };
 }

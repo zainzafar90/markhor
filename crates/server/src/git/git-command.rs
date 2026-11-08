@@ -83,6 +83,10 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
 }
 
 pub fn spawn(tool: Tool, dir: &Path, args: &[&str]) -> Result<Child, ToolError> {
+    spawn_in(tool, dir, command(tool, dir, args))
+}
+
+pub fn spawn_in(tool: Tool, dir: &Path, command: Command) -> Result<Child, ToolError> {
     if !dir.is_dir() {
         return Err(ToolError::Failed(format!(
             "{} has no folder {} to run in",
@@ -91,7 +95,7 @@ pub fn spawn(tool: Tool, dir: &Path, args: &[&str]) -> Result<Child, ToolError> 
         )));
     }
 
-    spawn_command(tool, command(tool, dir, args))
+    spawn_command(tool, command)
 }
 
 pub fn spawn_command(tool: Tool, mut command: Command) -> Result<Child, ToolError> {

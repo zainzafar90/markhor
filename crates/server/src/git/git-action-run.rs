@@ -1,9 +1,10 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolOutput, run, verb_of};
+use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolError, ToolOutput, run, verb_of};
 use crate::git::failure::{Failure, classify, refusal, tail};
 use crate::git::gh::{gh_signed_out, is_signed_out};
+use crate::git::hook_trace::{HookExit, run_git_traced};
 use crate::op_error::OpError;
 
 const COMMIT_HOOKS: &[&str] = &["pre-commit", "commit-msg", "prepare-commit-msg"];
@@ -11,20 +12,43 @@ const PUSH_HOOKS: &[&str] = &["pre-push"];
 
 /* nonzero exit becomes a classified refusal */
 pub async fn step(tool: Tool, dir: &Path, args: &[&str]) -> Result<ToolOutput, OpError> {
-    let output = run(tool, dir, args, PUBLISH_STEP).await?;
+    let (output, hook) = run_publish(tool, dir, args).await?;
 
     if output.success {
         return Ok(output);
     }
 
-    Err(refuse(tool, dir, args, &output).await)
+    Err(refuse_with_hook(tool, dir, args, &output, hook).await)
+}
+
+pub async fn run_publish(
+    tool: Tool,
+    dir: &Path,
+    args: &[&str],
+) -> Result<(ToolOutput, HookExit), ToolError> {
+    if tool == Tool::Gh {
+        return Ok((run(tool, dir, args, PUBLISH_STEP).await?, HookExit::Unknown));
+    }
+
+    run_git_traced(dir, args, PUBLISH_STEP).await
 }
 
 pub async fn git_step(dir: &Path, args: &[&str]) -> Result<ToolOutput, OpError> {
     step(Tool::Git, dir, args).await
 }
 
+/* no trace: a hook's exit is unknown */
 pub async fn refuse(tool: Tool, dir: &Path, args: &[&str], output: &ToolOutput) -> OpError {
+    refuse_with_hook(tool, dir, args, output, HookExit::Unknown).await
+}
+
+pub async fn refuse_with_hook(
+    tool: Tool,
+    dir: &Path,
+    args: &[&str],
+    output: &ToolOutput,
+    hook: HookExit,
+) -> OpError {
     let verb = verb_of(args);
     let text = format!("{}\n{}", output.stdout, output.stderr);
     let detail = tail(&output.stdout, &output.stderr);
@@ -33,22 +57,28 @@ pub async fn refuse(tool: Tool, dir: &Path, args: &[&str], output: &ToolOutput) 
         return gh_refusal(verb, &text, detail);
     }
 
-    let hook_ran = match hook_installed(dir, verb).await {
-        Ok(hook) => hook,
-        Err(error) => {
-            let detail = match &error {
-                OpError::Rejected {
-                    detail: Some(lookup),
-                    ..
-                } => tail(&detail, lookup),
-                _ => detail,
-            };
-
-            return error.with_detail(detail);
-        }
+    let hook_failed = match hook {
+        HookExit::Failed => true,
+        HookExit::Passed => false,
+        HookExit::Unknown => match hook_installed(dir, verb).await {
+            Ok(installed) => installed,
+            Err(error) => return lookup_failure(error, &detail),
+        },
     };
 
-    refusal("git", verb, classify(verb, &text, hook_ran), detail)
+    refusal("git", verb, classify(verb, &text, hook_failed), detail)
+}
+
+fn lookup_failure(error: OpError, detail: &str) -> OpError {
+    let merged = match &error {
+        OpError::Rejected {
+            detail: Some(lookup),
+            ..
+        } => tail(detail, lookup),
+        _ => detail.to_owned(),
+    };
+
+    error.with_detail(merged)
 }
 
 fn gh_refusal(verb: &str, text: &str, detail: String) -> OpError {

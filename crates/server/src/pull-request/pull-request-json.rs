@@ -12,6 +12,21 @@ where
     Option::<T>::deserialize(deserializer).map(Some)
 }
 
+/* absent pageInfo reads as the last page */
+#[derive(Debug, Default, Deserialize)]
+pub struct PageInfo {
+    #[serde(rename = "hasNextPage")]
+    pub more: bool,
+    #[serde(rename = "endCursor")]
+    pub end: Option<String>,
+}
+
+impl PageInfo {
+    pub fn cursor(&self) -> Option<String> {
+        self.more.then(|| self.end.clone()).flatten()
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub struct Author {
     pub login: String,

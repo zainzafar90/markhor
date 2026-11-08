@@ -14,6 +14,8 @@ const DEFAULT_HEAD = "a".repeat(40);
 export const BUSY = 12;
 export const PENDING = 8;
 const LOGGED_OUT = 9;
+export const RATE_LIMITED = 13;
+export const RATE_RESET = "2026-10-26T09:15:00Z";
 
 export type Scene = {
   header: PrHeader;
@@ -172,6 +174,7 @@ export function listRows(): PrListRow[] {
       deletions: null,
       group: "others",
     }),
+    row(RATE_LIMITED, { title: "Opens rate limited", group: "others" }),
     row(3, {
       title: "Fix a typo in the footer",
       author: "reviewer",

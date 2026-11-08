@@ -8,7 +8,15 @@ import type { PrApi } from "../pull-requests/pane/pr-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
 import { applyOverlay } from "./mock-pr-write-state.ts";
-import { listRows, PENDING, REPO, sceneOf, type Scene } from "./mock-pr-scenes.ts";
+import {
+  listRows,
+  PENDING,
+  RATE_LIMITED,
+  RATE_RESET,
+  REPO,
+  sceneOf,
+  type Scene,
+} from "./mock-pr-scenes.ts";
 import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const polls = new WeakMap<MockJournal, number>();
@@ -76,10 +84,23 @@ function patchReply(
   });
 }
 
+function rateLimited(journal: MockJournal): ApiResult<PrDetail> {
+  const refused = rejection(journal, "gh_rate_limited", "GitHub is rate limiting this machine.");
+
+  if (refused.kind !== "rejected") {
+    return refused;
+  }
+
+  return { ...refused, error: { ...refused.error, reset_at: RATE_RESET } };
+}
+
 export function mockPrApi(journal: MockJournal, read: Run): PrApi {
   return {
     getPrList: (projectId, cursor) => read(() => ok(200, listOf(journal, projectId, cursor))),
-    getPrDetail: (_projectId, number) => read(() => ok(200, detailOf(journal, number))),
+    getPrDetail: (_projectId, number) =>
+      read(() =>
+        number === RATE_LIMITED ? rateLimited(journal) : ok(200, detailOf(journal, number)),
+      ),
     getPrChecks: (_projectId, number) =>
       read(() => {
         const checks: PrChecks = sceneFor(journal, number).checks;

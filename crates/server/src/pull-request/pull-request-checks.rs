@@ -4,12 +4,12 @@ use markhor_contract::pull_request_facts::{PrCut, PrFailure};
 
 use crate::git::pr_read::valid_oid;
 use crate::pull_request::assess::Viewer;
-use crate::pull_request::checks_shape::{Context, Envelope};
+use crate::pull_request::checks_shape::{Context, Envelope, Pull};
 use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 use crate::pull_request::time::duration_ms;
 
-pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){headRefOid viewerDidAuthor viewerLatestReviewRequest{id} commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){totalCount nodes{__typename ... on CheckRun{name status conclusion detailsUrl startedAt completedAt isRequired(pullRequestNumber:$number)} ... on StatusContext{context state targetUrl isRequired(pullRequestNumber:$number)}}}}}}}}}}";
+pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$after:String){repository(owner:$owner,name:$name){pullRequest(number:$number){headRefOid viewerDidAuthor viewerLatestReviewRequest{id} commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100,after:$after){totalCount pageInfo{hasNextPage endCursor} nodes{__typename ... on CheckRun{name status conclusion detailsUrl startedAt completedAt isRequired(pullRequestNumber:$number)} ... on StatusContext{context state targetUrl isRequired(pullRequestNumber:$number)}}}}}}}}}}";
 
 const NAME_CAP: usize = 200;
 
@@ -19,16 +19,22 @@ pub struct ChecksRead {
     pub viewer: Viewer,
 }
 
-pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
+pub fn parse_pull(text: &str) -> Result<Pull, PrFailure> {
     let envelope: Envelope =
         serde_json::from_str(text).map_err(|error| unreadable("checks", error))?;
 
-    let pull = envelope
+    envelope
         .data
         .and_then(|data| data.repository)
         .and_then(|repository| repository.pull_request)
-        .ok_or_else(|| unreadable("checks", "no pull request in the reply"))?;
+        .ok_or_else(|| unreadable("checks", "no pull request in the reply"))
+}
 
+pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
+    build_checks(parse_pull(text)?)
+}
+
+pub fn build_checks(pull: Pull) -> Result<ChecksRead, PrFailure> {
     if !valid_oid(&pull.head) {
         return Err(unreadable("checks", "head is not a full commit id"));
     }

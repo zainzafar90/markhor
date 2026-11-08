@@ -5,22 +5,32 @@ use markhor_contract::pull_request_facts::{PrCut, PrFailure};
 
 use crate::pull_request::json::{author_name, unreadable};
 use crate::pull_request::text::clean;
-use crate::pull_request::threads_shape::{Connection, Envelope, RawComment, RawReview, RawThread};
+use crate::pull_request::threads_shape::{
+    Connection, Envelope, Pull, RawComment, RawReview, RawThread,
+};
 
-pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){comments(first:100){totalCount nodes{databaseId author{login __typename} body createdAt url}} reviews(first:100){totalCount nodes{databaseId author{login __typename} state body submittedAt}} reviewThreads(first:100){totalCount nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url}}}}}}}";
+pub const QUERY: &str = "query($owner:String!,$name:String!,$number:Int!,$commentsAfter:String,$reviewsAfter:String,$threadsAfter:String){repository(owner:$owner,name:$name){pullRequest(number:$number){comments(first:100,after:$commentsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body createdAt url}} reviews(first:100,after:$reviewsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} state body submittedAt}} reviewThreads(first:100,after:$threadsAfter){totalCount pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated viewerCanResolve path line startLine diffSide comments(first:50){totalCount nodes{databaseId author{login __typename} body createdAt url}}}}}}}";
 
 pub const BODY_CAP: usize = 16 * 1024;
 
 const LINK_CAP: usize = 2048;
 
-pub fn parse_conversation(text: &str) -> Result<PrConversation, PrFailure> {
+pub fn parse_pull(text: &str) -> Result<Pull, PrFailure> {
     let envelope: Envelope =
         serde_json::from_str(text).map_err(|error| unreadable("conversation", error))?;
-    let pull = envelope
+
+    envelope
         .data
         .and_then(|data| data.repository)
         .and_then(|repository| repository.pull_request)
-        .ok_or_else(|| unreadable("conversation", "no pull request in the reply"))?;
+        .ok_or_else(|| unreadable("conversation", "no pull request in the reply"))
+}
+
+pub fn parse_conversation(text: &str) -> Result<PrConversation, PrFailure> {
+    build_conversation(parse_pull(text)?)
+}
+
+pub fn build_conversation(pull: Pull) -> Result<PrConversation, PrFailure> {
     let comments_cut = cut_of(&pull.comments);
     let threads_cut = cut_of(&pull.threads);
     let (reviews, reviews_cut) = reviews_of(pull.reviews)?;
