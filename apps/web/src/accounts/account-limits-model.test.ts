@@ -87,7 +87,7 @@ test("a usage-limit end on an account names it and its reset, and offers the oth
 
   assert.deepEqual(view, {
     head: "Limit reached on Work · resets 14:00",
-    options: [{ account: PERSONAL, text: "Continue on Personal" }],
+    options: [{ account: PERSONAL, text: "Switch to Personal" }],
   });
 });
 
@@ -145,7 +145,7 @@ test("a chat on Default names Default and may continue on any signed-in account"
   assert.equal(view?.head, "Limit reached on Default");
   assert.deepEqual(
     view?.options.map((option) => option.text),
-    ["Continue on Work", "Continue on Personal"],
+    ["Switch to Work", "Switch to Personal"],
   );
 });
 
@@ -164,7 +164,7 @@ test("a chat on a named account may continue on Default when its native sign-in 
 
   assert.deepEqual(
     signedIn?.options.map((option) => option.text),
-    ["Continue on Personal", "Continue on Default"],
+    ["Switch to Personal", "Switch to Default"],
   );
   assert.equal(signedIn?.options.at(-1)?.account, undefined);
   assert.equal(signedOut?.options.length, 1);
@@ -180,7 +180,7 @@ test("a chat already on Default is not offered Default", () => {
     nativeSignIn: "signed_in",
   });
 
-  assert.ok(!view?.options.some((option) => option.text === "Continue on Default"));
+  assert.ok(!view?.options.some((option) => option.text === "Switch to Default"));
 });
 
 test("a chat whose account was removed is named as such, not as Default", () => {

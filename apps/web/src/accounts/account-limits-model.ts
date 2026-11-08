@@ -95,11 +95,11 @@ export function limitEndView(input: {
 
   const named: LimitEndOption[] = siblings
     .filter((account) => account.account_id !== chat.account && account.sign_in === "signed_in")
-    .map((account) => ({ account: account.account_id, text: `Continue on ${account.label}` }));
+    .map((account) => ({ account: account.account_id, text: `Switch to ${account.label}` }));
   const toDefault = chat.account !== undefined && input.nativeSignIn === "signed_in";
 
   return {
     head: `Limit reached on ${name}${reset}`,
-    options: toDefault ? [...named, { text: "Continue on Default" }] : named,
+    options: toDefault ? [...named, { text: "Switch to Default" }] : named,
   };
 }
