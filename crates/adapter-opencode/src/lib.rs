@@ -58,6 +58,8 @@ mod listen;
 mod mcp_status;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "model-list-images.rs"]
+mod model_list_images;
 #[path = "model-list-cli.rs"]
 mod model_list_cli;
 #[path = "model-list-cli-run.rs"]
