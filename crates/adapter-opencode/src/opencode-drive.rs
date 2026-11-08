@@ -2,11 +2,12 @@ use std::collections::HashMap;
 
 use markhor_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 use tokio::sync::{mpsc, watch};
-use tokio::task::{JoinHandle, JoinSet};
+use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 
 use crate::adapter::Timeouts;
 use crate::approval_drive::{Unsettled, next_from};
+use crate::ask_replies::Replies;
 use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::form::PendingForm;
@@ -55,7 +56,7 @@ pub struct Driver {
     pub(crate) forms: HashMap<String, PendingForm>,
     /* answers OpenCode may not have received */
     pub(crate) unsettled: HashMap<String, Unsettled>,
-    pub(crate) question_cancels: JoinSet<(String, bool)>,
+    pub(crate) replies: Replies,
     pub(crate) mcp: McpRefresh,
     pub(crate) shells: ShellPolls,
     pub timeouts: Timeouts,
@@ -101,7 +102,7 @@ impl Driver {
             answers: Some(answers),
             forms: HashMap::new(),
             unsettled: HashMap::new(),
-            question_cancels: JoinSet::new(),
+            replies: Replies::default(),
             mcp: McpRefresh::default(),
             shells: ShellPolls::default(),
             timeouts,
@@ -169,8 +170,8 @@ impl Driver {
                 answer = next_from(&mut self.answers), if self.answers.is_some() => {
                     self.on_answer(answer).await;
                 }
-                Some(done) = self.question_cancels.join_next(), if !self.question_cancels.is_empty() => {
-                    self.on_question_cancel(done).await;
+                Some(done) = self.replies.tasks.join_next(), if !self.replies.tasks.is_empty() => {
+                    self.on_replied(done).await;
                 }
                 Some(done) = self.mcp.tasks.join_next(), if !self.mcp.tasks.is_empty() => {
                     if !self.on_mcp_done(done).await {

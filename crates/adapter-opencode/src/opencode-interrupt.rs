@@ -43,7 +43,12 @@ impl Driver {
         self.interrupt_sent = true;
 
         let api = self.api.clone();
-        let pending: Vec<(String, String)> = self.pending.drain().collect();
+        let inflight = &self.replies.inflight;
+        let pending: Vec<(String, String)> = self
+            .pending
+            .drain()
+            .filter(|(id, _)| !inflight.contains(id))
+            .collect();
         let forms: Vec<(String, String)> = self
             .forms
             .drain()

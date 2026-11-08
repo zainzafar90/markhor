@@ -8,6 +8,8 @@ mod approval_api;
 mod approval_drive;
 #[path = "approval-recover.rs"]
 mod approval_recover;
+#[path = "ask-replies.rs"]
+mod ask_replies;
 #[path = "opencode-auth.rs"]
 mod auth;
 #[path = "opencode-bus.rs"]

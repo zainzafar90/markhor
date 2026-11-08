@@ -3,11 +3,11 @@ use std::time::Duration;
 
 use markhor_contract::adapter::{ApprovalAnswer, ApprovalDecision};
 use tokio::sync::mpsc;
-use tokio::task::JoinError;
 use tokio::time::Instant;
 
 use crate::approval::Ask;
 use crate::approval_api::NO_QUESTIONS;
+use crate::ask_replies::{Kind, Replied};
 use crate::drive::Driver;
 use crate::session_api::SessionApi;
 
@@ -49,24 +49,20 @@ impl Driver {
                 /* steers wait until the cancel is known landed */
                 self.unsettled
                     .insert(id.clone(), (session.clone(), listed_kind(&id)));
-                self.question_cancels.spawn(async move {
+                self.replies.tasks.spawn(async move {
                     let landed = cancel(&api, &session, &id, NO_QUESTIONS).await;
 
-                    (id, landed)
+                    Replied {
+                        id,
+                        kind: Kind::Question,
+                        landed,
+                    }
                 });
             }
         }
     }
 
-    pub(crate) async fn on_question_cancel(&mut self, done: Result<(String, bool), JoinError>) {
-        match done {
-            Ok((id, true)) => self.settled_ask(&id).await,
-            Ok((id, false)) => tracing::warn!(%id, "an unsupported opencode question stays open"),
-            Err(error) => tracing::warn!(%error, "opencode question cancel task failed"),
-        }
-    }
-
-    /* answered inline: a later steer must follow */
+    /* a later steer waits for the reply to land */
     pub(crate) async fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
         self.decide(decision).await;
         self.release_steers().await;
@@ -88,16 +84,26 @@ impl Driver {
             return;
         };
 
+        if !self.replies.inflight.insert(decision.native_id.clone()) {
+            return;
+        }
+
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
+        self.unsettled
+            .insert(decision.native_id.clone(), (session.clone(), "permission"));
 
-        if reply(&self.api, &session, &decision.native_id, decision.answer).await {
-            self.pending.remove(&decision.native_id);
-            self.unsettled.remove(&decision.native_id);
-        } else {
-            self.unsettled
-                .insert(decision.native_id, (session, "permission"));
-        }
+        let api = self.api.clone();
+
+        self.replies.tasks.spawn(async move {
+            let landed = reply(&api, &session, &decision.native_id, decision.answer).await;
+
+            Replied {
+                id: decision.native_id,
+                kind: Kind::Permission,
+                landed,
+            }
+        });
     }
 
     /* ask gone, so a held steer may go */

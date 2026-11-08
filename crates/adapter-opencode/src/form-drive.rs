@@ -3,6 +3,7 @@ use tokio::time::Instant;
 
 use crate::approval_api::{NO_QUESTIONS, SKIPPED};
 use crate::approval_drive::cancel;
+use crate::ask_replies::{Kind, Replied};
 use crate::drive::Driver;
 use crate::form::PendingForm;
 use crate::form_answer::reply_body;
@@ -45,14 +46,20 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        if submit(&self.api, &answer, &form).await {
-            self.unsettled.remove(&answer.native_id);
-        } else {
-            let session = form.session.clone();
+        let session = form.session.clone();
+        let api = self.api.clone();
 
-            self.forms.insert(answer.native_id.clone(), form);
-            self.unsettled.insert(answer.native_id, (session, "form"));
-        }
+        self.unsettled
+            .insert(answer.native_id.clone(), (session, "form"));
+        self.replies.tasks.spawn(async move {
+            let landed = submit(&api, &answer, &form).await;
+
+            Replied {
+                id: answer.native_id,
+                kind: Kind::Form(form),
+                landed,
+            }
+        });
     }
 }
 

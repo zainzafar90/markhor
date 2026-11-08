@@ -93,7 +93,7 @@ async fn a_denial_arriving_during_a_skip_is_drained_before_the_steer() {
     pause(100).await;
     handle.decisions.try_send(deny("per_1")).unwrap();
     handle.answers.try_send(skip("frm_1")).unwrap();
-    pause(850).await;
+    pause(150).await;
     handle.decisions.try_send(deny("per_2")).unwrap();
     pause(1500).await;
 

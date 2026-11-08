@@ -60,7 +60,7 @@ impl Driver {
             && self.facts.prompt_accepted
             && !self.facts.interrupted
             && self.unsettled.is_empty()
-            && self.steering.held.is_none()
+            && (self.steering.held.is_none() || !self.steering.in_opencode())
             && self.steering.posting.is_none();
 
         if !can_post {
@@ -118,10 +118,15 @@ impl Driver {
         self.end_or_hold(end?)
     }
 
+    /* a landing reply will release it into this turn */
+    fn steer_awaits_reply(&self) -> bool {
+        !self.steering.waiting.is_empty() && !self.replies.inflight.is_empty()
+    }
+
     /* OpenCode runs undelivered steers in this turn */
     fn end_or_hold(&mut self, native: Native) -> Option<Outcome> {
-        let holds =
-            native == Native::Succeeded && !self.facts.interrupted && self.steering.in_opencode();
+        let steer_pending = self.steering.in_opencode() || self.steer_awaits_reply();
+        let holds = native == Native::Succeeded && !self.facts.interrupted && steer_pending;
 
         if !holds {
             return Some(Outcome::Native(native));
