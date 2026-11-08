@@ -123,7 +123,7 @@ const QUICK: Sizes = {
   warmupSeconds: 10,
   cycles: 10,
   offlineAtSeconds: 20,
-  offlineSeconds: 15,
+  offlineSeconds: 11,
   coldOpens: 3,
   preloadSwitches: 14,
   findSamples: 8,

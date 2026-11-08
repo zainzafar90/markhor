@@ -31,3 +31,18 @@ describe("parseOptions groups", () => {
     assert.throws(() => parseOptions(["--group", "nope"]), /unknown group/);
   });
 });
+
+describe("parseOptions offline window", () => {
+  /* page retries land at 1, 3, 7, 15, 31, 63 s */
+  const retryTimes = [1, 3, 7, 15, 31, 63];
+
+  it("never ends the offline window on a retry", () => {
+    for (const flags of [["--quick"], []]) {
+      const { offlineSeconds } = parseOptions(flags).sizes;
+
+      for (const at of retryTimes) {
+        assert.ok(Math.abs(offlineSeconds - at) >= 2, `${offlineSeconds} s is within 2 s of ${at}`);
+      }
+    }
+  });
+});
