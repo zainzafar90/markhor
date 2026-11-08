@@ -1,3 +1,4 @@
+/* ported from T3 Code (MIT): packages/provider-pi/src/server/commands.test.ts (test shape) */
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -137,5 +138,20 @@ mod tests {
         assert_eq!(commands[2].kind, AgentCommandKind::Skill);
         assert_eq!(commands[2].description, None);
         assert!(listed(&json!({})).is_err());
+    }
+
+    #[test]
+    fn recorded_skill_and_extension_entries_list_with_their_descriptions() {
+        let data = json!({ "commands": [
+            { "name": "skill:global-review", "description": "Review changes.", "source": "skill",
+              "sourceInfo": { "path": "/home/test/.agents/skills/global-review/SKILL.md", "scope": "user" } },
+            { "name": "hello", "description": "Say hello.", "source": "extension" },
+        ] });
+        let commands = listed(&data).unwrap();
+
+        assert_eq!(commands[1].kind, AgentCommandKind::Skill);
+        assert_eq!(commands[1].description.as_deref(), Some("Review changes."));
+        assert_eq!(commands[2].name, "hello");
+        assert_eq!(commands[2].kind, AgentCommandKind::Command);
     }
 }

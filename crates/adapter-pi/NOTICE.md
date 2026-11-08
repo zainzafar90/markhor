@@ -39,3 +39,5 @@ the idle `get_state` shape in the `src/session-state.rs` tests comes from the sa
 
 Test shapes in `src/session-state.rs` (idle `get_state`, `get_session_stats.sessionId`) and `src/pi-history.rs` (`compaction` entry) come from the same recording.
 The `auto_retry_start` and `auto_retry_end` shapes in `src/normalize-tests.rs` come from `packages/provider-pi/src/server/adapter.test.ts`.
+
+The `get_commands` skill shape in the `src/command-list.rs` tests comes from `packages/provider-pi/src/server/commands.test.ts`.
