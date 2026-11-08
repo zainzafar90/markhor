@@ -1,5 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
+use std::time::Duration;
+
+use tokio::sync::Notify;
 
 use markhor_contract::agent_cli::SignInState;
 use markhor_contract::ids::AccountId;
@@ -34,10 +37,14 @@ impl StatusCache {
     }
 }
 
+/* longer probes wait for a later list */
+const SETTLE_LIMIT: Duration = Duration::from_secs(20);
+
 /* accounts whose probe is running now */
 #[derive(Default)]
 pub struct InFlight {
     ids: Mutex<HashSet<AccountId>>,
+    done: Notify,
 }
 
 impl InFlight {
@@ -48,6 +55,30 @@ impl InFlight {
 
     pub fn release(&self, id: AccountId) {
         lock(&self.ids).remove(&id);
+        self.done.notify_waiters();
+    }
+
+    /* returns when no probe runs */
+    pub async fn settled(&self) {
+        let wait = async {
+            loop {
+                let released = self.done.notified();
+
+                tokio::pin!(released);
+                released.as_mut().enable();
+
+                if lock(&self.ids).is_empty() {
+                    return;
+                }
+
+                released.await;
+            }
+        };
+
+        /* limit hit: list shows what is known */
+        if tokio::time::timeout(SETTLE_LIMIT, wait).await.is_err() {
+            tracing::debug!("account probes still running at the settle limit");
+        }
     }
 }
 

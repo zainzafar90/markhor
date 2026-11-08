@@ -101,10 +101,12 @@ function usesLine(count: number, label: string): string {
 
 export function mockAccountsApi(journal: MockJournal, read: Run, write: Run): AccountsApi {
   const env = journal.environmentId;
+  const listed = () =>
+    ok(200, { environment_id: env, accounts: mockAccountViews(journal), found: [] });
 
   return {
-    listAccounts: () =>
-      read(() => ok(200, { environment_id: env, accounts: mockAccountViews(journal), found: [] })),
+    listAccounts: () => read(() => listed()),
+    settleAccounts: () => read(() => listed()),
     addAccount: (body) =>
       write(() => {
         const label = body.label.trim();

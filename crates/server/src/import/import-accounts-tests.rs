@@ -101,3 +101,28 @@ fn only_claude_and_codex_have_account_session_stores() {
     assert_eq!(account_stores(Harness::Codex, &folders).len(), 1);
     assert!(account_stores(Harness::Pi, &folders).is_empty());
 }
+
+struct Unreadable;
+
+impl SessionStore for Unreadable {
+    fn list(&self, _: &SessionQuery) -> Result<SessionPage, SessionError> {
+        Err(SessionError::Unreadable("PermissionDenied".to_owned()))
+    }
+
+    fn read(&self, _: &NativeSessionId, _: &[PathBuf]) -> Result<SessionTail, SessionError> {
+        Err(SessionError::NotFound)
+    }
+}
+
+#[test]
+fn an_unreadable_account_folder_fails_the_list_instead_of_looking_empty() {
+    let (default, _, project) = two_folders();
+    let accounts: Vec<Box<dyn SessionStore>> = vec![Box::new(Unreadable)];
+
+    let error = list_all(&default, &accounts, &query(&project, 10, None)).unwrap_err();
+
+    assert_eq!(
+        error,
+        SessionError::Unreadable("PermissionDenied".to_owned())
+    );
+}

@@ -6,7 +6,6 @@ use std::sync::{Mutex, PoisonError};
 use tokio::process::Command;
 
 use crate::git::command::Tool;
-use crate::git::gh_host_config::remote_host;
 
 const DOTCOM: &str = "github.com";
 const MAX_PINNED: usize = 256;
@@ -62,25 +61,12 @@ pub fn pinned(dir: &Path) -> Option<String> {
     guard.as_ref().and_then(|table| table.get(dir).cloned())
 }
 
-/* pinned, else read from the remote */
-fn host_for(dir: &Path) -> Option<String> {
-    if let Some(host) = pinned(dir) {
-        return Some(host);
-    }
-
-    let host = remote_host(dir)?;
-
-    pin(dir, &host);
-
-    Some(host)
-}
-
 pub fn with_host(tool: Tool, dir: &Path, mut command: Command) -> Command {
     if tool != Tool::Gh {
         return command;
     }
 
-    if let Some(host) = host_for(dir).filter(|host| !asks_required(host)) {
+    if let Some(host) = pinned(dir).filter(|host| !asks_required(host)) {
         command.env("GH_HOST", host);
     }
 
@@ -89,7 +75,7 @@ pub fn with_host(tool: Tool, dir: &Path, mut command: Command) -> Command {
 
 /* the required flag is asked only on github.com */
 pub fn checks_query(dir: &Path, query: &str) -> String {
-    match host_for(dir) {
+    match pinned(dir) {
         Some(host) if !asks_required(&host) => {
             query.replace(" isRequired(pullRequestNumber:$number)", "")
         }
@@ -156,8 +142,8 @@ mod tests {
         assert_eq!(host_of(&with_host(Tool::Gh, dir, Command::new("gh"))), None);
     }
 
-    #[test]
-    fn a_restart_reads_the_host_from_the_remote() {
+    #[tokio::test]
+    async fn a_restart_reads_the_host_from_the_remote() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path();
 
@@ -175,6 +161,9 @@ mod tests {
         }
 
         assert_eq!(pinned(path), None);
+        crate::git::gh_host_config::ensure_host(Tool::Gh, path)
+            .await
+            .unwrap();
         assert_eq!(
             host_of(&with_host(Tool::Gh, path, Command::new("gh"))).as_deref(),
             Some("acme.ghe.com")

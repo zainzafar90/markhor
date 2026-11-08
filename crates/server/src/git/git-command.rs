@@ -5,6 +5,7 @@ use std::time::Duration;
 use markhor_contract::reply::ErrorCode;
 use tokio::process::{Child, Command};
 
+use crate::git::gh_host_config::ensure_host;
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
@@ -120,6 +121,18 @@ pub async fn run_command(
 
 /* output even on a nonzero exit; callers decide */
 pub async fn run(
+    tool: Tool,
+    dir: &Path,
+    args: &[&str],
+    timeout: Duration,
+) -> Result<ToolOutput, ToolError> {
+    ensure_host(tool, dir).await?;
+
+    run_pinless(tool, dir, args, timeout).await
+}
+
+/* host discovery itself must not discover */
+pub async fn run_pinless(
     tool: Tool,
     dir: &Path,
     args: &[&str],

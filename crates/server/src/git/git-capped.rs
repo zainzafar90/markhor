@@ -7,6 +7,7 @@ use tokio::process::Child;
 pub use crate::git::capped_lines::{Flow, Lines};
 use crate::git::capped_stderr::drain;
 use crate::git::command::{Tool, ToolError, kill_group, spawn};
+use crate::git::gh_host_config::ensure_host;
 
 const READ_CHUNK: usize = 16 * 1024;
 
@@ -52,6 +53,8 @@ pub async fn run_lines(
     limits: Limits,
     sink: &mut impl FnMut(&[u8]) -> Flow,
 ) -> Result<Ended, ToolError> {
+    ensure_host(tool, dir).await?;
+
     run_child(spawn(tool, dir, args)?, limits, sink).await
 }
 

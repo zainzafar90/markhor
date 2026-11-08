@@ -131,6 +131,15 @@ fn load_one(
         return Some(kept);
     }
 
+    if !usize::try_from(meta.len()).is_ok_and(|len| budget.has(len)) {
+        return Some(Entry {
+            path: rel.into(),
+            size: meta.len(),
+            modified,
+            text: None,
+        });
+    }
+
     let bytes = read_text(&path)?;
     let size = bytes.len() as u64;
     let text = budget.take(bytes.len()).then(|| Arc::from(bytes));

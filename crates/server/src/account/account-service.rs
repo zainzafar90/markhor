@@ -44,7 +44,7 @@ impl Accounts {
         })
     }
 
-    /* refresh waits on every CLI; else never-asked accounts fill in later */
+    /* refresh waits on every CLI */
     pub async fn list(self: &Arc<Self>, refresh: bool) -> Result<AccountList, OpError> {
         let (rows, counts, known) = self
             .store
@@ -78,6 +78,13 @@ impl Accounts {
             accounts,
             found,
         })
+    }
+
+    /* waits for the first list's probes */
+    pub async fn list_settled(self: &Arc<Self>) -> Result<AccountList, OpError> {
+        self.probing.settled().await;
+
+        self.list(false).await
     }
 
     fn probe_later(self: &Arc<Self>, row: &AccountRow) {

@@ -42,3 +42,15 @@ test("a refresh asks the server to check every account's sign-in again, a plain 
     ["/v1/accounts?refresh=true", "/v1/accounts"],
   );
 });
+
+test("settling asks the server to hold the list until its background checks finish", async () => {
+  const { call, seen } = recorder();
+  const api = createHttpAccountsApi(call);
+
+  await api.settleAccounts();
+
+  assert.deepEqual(
+    seen.map((entry) => entry.path),
+    ["/v1/accounts?settled=true"],
+  );
+});

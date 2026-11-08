@@ -20,6 +20,8 @@ use crate::server_app::App;
 pub struct AccountsQuery {
     #[serde(default)]
     pub refresh: bool,
+    #[serde(default)]
+    pub settled: bool,
 }
 
 async fn get_accounts(
@@ -29,9 +31,13 @@ async fn get_accounts(
     let env = app.environment_id();
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    app.accounts
-        .list(query.refresh)
-        .await
+    let listed = if query.settled {
+        app.accounts.list_settled().await
+    } else {
+        app.accounts.list(query.refresh).await
+    };
+
+    listed
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
 }

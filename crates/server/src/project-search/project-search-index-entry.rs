@@ -87,6 +87,10 @@ impl Budget {
             .is_some_and(|deadline| Instant::now() >= deadline)
     }
 
+    pub fn has(&self, bytes: usize) -> bool {
+        self.left.load(Ordering::Relaxed) >= bytes
+    }
+
     pub fn take(&self, bytes: usize) -> bool {
         let mut left = self.left.load(Ordering::Relaxed);
 

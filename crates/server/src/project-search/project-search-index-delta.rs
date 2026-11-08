@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::project_search::index_entry::{Budget, Entry, Index};
 use crate::project_search::index_list::list_paths;
@@ -9,6 +9,7 @@ use crate::project_search::index_load::load_all;
 const LIST_WAIT: Duration = Duration::from_millis(300);
 const MAX_NEW: usize = 5_000;
 const NEW_BYTES: usize = 8 * 1024 * 1024;
+const LOAD_WAIT: Duration = Duration::from_secs(2);
 
 /* file clocks are coarser than ours */
 const CLOCK_SLACK: Duration = Duration::from_secs(2);
@@ -30,9 +31,12 @@ pub async fn added(root: &Path, index: &Index) -> Vec<Entry> {
     }
 
     let root = root.to_path_buf();
-    let loaded =
-        tokio::task::spawn_blocking(move || load_all(&root, &fresh, None, &Budget::new(NEW_BYTES)))
-            .await;
+    let loaded = tokio::task::spawn_blocking(move || {
+        let budget = Budget::with_deadline(NEW_BYTES, Instant::now() + LOAD_WAIT);
+
+        load_all(&root, &fresh, None, &budget)
+    })
+    .await;
 
     match loaded {
         Ok(Ok(entries)) => entries,

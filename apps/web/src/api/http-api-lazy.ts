@@ -35,7 +35,13 @@ type LazyClients = AccountsApi &
 export function createLazyClients(call: HttpCall): LazyClients {
   return {
     ...createLazyApi<AccountsApi>(
-      { listAccounts: true, addAccount: true, renameAccount: true, removeAccount: true },
+      {
+        listAccounts: true,
+        settleAccounts: true,
+        addAccount: true,
+        renameAccount: true,
+        removeAccount: true,
+      },
       () => import("../accounts/accounts-api.ts").then((m) => m.createHttpAccountsApi(call)),
     ),
     ...createLazyApi<AgentToolsApi>({ getAgentTools: true, setAgentTools: true }, () =>
