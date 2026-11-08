@@ -23,7 +23,9 @@ use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
-use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
+use crate::http::import_routes::{
+    get_import, get_import_candidates, get_sessions, get_todos, post_session_import,
+};
 use crate::http::marks_routes::post_marks;
 use crate::http::mcp_login_routes::post_mcp_authenticate;
 use crate::http::pair_routes::post_pair;
@@ -131,6 +133,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/projects/{project_id}/sessions/import",
             post(post_session_import),
         )
+        .route("/import/candidates", get(get_import_candidates))
         .route("/browse", get(get_browse))
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))

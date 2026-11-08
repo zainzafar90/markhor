@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use crate::ids::NativeSessionId;
 use crate::session_folder_key::folder_key;
 use crate::session_import::{ImportedMessage, SessionRow};
+use crate::session_scan::FolderScan;
 
 /* maybe open when written this recently */
 pub const OPEN_WINDOW_MS: u64 = 120_000;
@@ -84,6 +85,11 @@ pub trait SessionStore: Send + Sync {
     fn list(&self, query: &SessionQuery) -> Result<SessionPage, SessionError>;
 
     fn read(&self, id: &NativeSessionId, folders: &[PathBuf]) -> Result<SessionTail, SessionError>;
+
+    /* every recorded folder; stats and prefix reads only */
+    fn scan_folders(&self) -> Result<FolderScan, SessionError> {
+        Err(SessionError::Unsupported)
+    }
 }
 
 pub fn is_uuid(text: &str) -> bool {

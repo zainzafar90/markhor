@@ -171,6 +171,7 @@ mod tests {
     fn browse_disk_imports_hub_routes_and_traversal_are_refused() {
         for path in [
             "browse",
+            "import/candidates",
             "projects/open",
             "projects/clone",
             "peers",

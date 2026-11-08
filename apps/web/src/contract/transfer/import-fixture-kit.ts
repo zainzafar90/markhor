@@ -1,4 +1,5 @@
 import {
+  readImportCandidates,
   readImportSession,
   readImportStatusReply,
   readSessionImportedReply,
@@ -12,5 +13,6 @@ export const IMPORT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-session-imported.json": readSessionImportedReply,
   "reply-import-status.json": readImportStatusReply,
   "reply-import-status-none.json": readImportStatusReply,
+  "reply-import-candidates.json": readImportCandidates,
   "reply-todos.json": readTodoListReply,
 };

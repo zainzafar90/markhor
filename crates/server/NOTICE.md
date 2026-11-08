@@ -41,6 +41,8 @@ rewritten, not copied verbatim.
 - `src/git/git-gh-host.rs`: GitHub Enterprise hosts (`*.ghe.com`, GH_HOST) and `isRequired` asked only on github.com (from `GitHubCredentials.ts` and `GitHubPullRequestApi.ts`).
 - `src/pull-request/pull-request-chat.rs`: opening a pull request in its own worktree from `refs/pull/<n>/head` (from `GitManager.ts` `preparePullRequestThread`; no reuse of an existing worktree, no upstream set).
 
+- `src/import/import-candidates.rs`: the folder candidates list merged across agents, deduped by real folder, with a `truncated` flag (from T3 Code `apps/server/src/project/AgentSessionScanner.ts`).
+
 MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal in the Software
 without restriction, including without limitation the rights to use, copy, modify, merge,

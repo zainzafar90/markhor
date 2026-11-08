@@ -1,0 +1,28 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "host": "mac-mini",
+  "candidates": [
+    {
+      "path": "/Users/zain/code/app",
+      "title": "app",
+      "harnesses": [
+        "claude",
+        "codex"
+      ],
+      "sessions": 12,
+      "last_active_ms": 1792800000000,
+      "project_id": null
+    },
+    {
+      "path": "/Users/zain/code/site",
+      "title": "site",
+      "harnesses": [
+        "claude"
+      ],
+      "sessions": 3,
+      "last_active_ms": 1792700000000,
+      "project_id": "01920000-0000-7000-8000-00000000a001"
+    }
+  ],
+  "truncated": false
+}
