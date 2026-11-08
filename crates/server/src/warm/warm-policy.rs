@@ -11,6 +11,7 @@ use markhor_contract::ids::{ConversationId, NativeSessionId};
 use markhor_contract::project::ReferenceDir;
 use markhor_contract::warm::WarmChatsSettings;
 
+use crate::warm::files_stamp::{FileStamp, file_stamp};
 use crate::warm::store::WarmProcess;
 
 pub const IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
@@ -36,6 +37,8 @@ pub struct WarmFingerprint {
     acp_agent: Option<AcpAgentId>,
     /* fresh session must not continue the parked one */
     session: NativeSessionId,
+    /* edited tool or settings files force fresh */
+    files: FileStamp,
 }
 
 impl WarmFingerprint {
@@ -53,6 +56,7 @@ impl WarmFingerprint {
             config_dir: request.spawn.config_dir.clone(),
             acp_agent: request.spawn.acp_agent.clone(),
             session: request.native_session_id.clone(),
+            files: file_stamp(harness, &request.cwd, request.spawn.config_dir.as_deref()),
         }
     }
 
@@ -176,3 +180,7 @@ mod tools_tests;
 #[cfg(test)]
 #[path = "warm-busy-cap-tests.rs"]
 mod busy_cap_tests;
+
+#[cfg(test)]
+#[path = "warm-files-tests.rs"]
+mod files_tests;
