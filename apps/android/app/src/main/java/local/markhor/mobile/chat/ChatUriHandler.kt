@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.ui.platform.UriHandler
 
 /* links open in browser or in-app only (X7) */
@@ -19,7 +20,10 @@ class ChatUriHandler(private val context: Context, private val openChat: (String
     }
 
     private fun browse(uri: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = CustomTabsIntent.Builder().build().intent.apply {
+            data = Uri.parse(uri)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
 
         try {
             context.startActivity(intent)
