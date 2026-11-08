@@ -79,7 +79,8 @@ def initialize(msg_id):
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
                    "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,
-                   "authMethods": cfg.get("auth_methods", [])})
+                   "authMethods": cfg.get("auth_methods", []),
+                   "_meta": cfg.get("init_meta")})
 
 
 def with_modes(result):

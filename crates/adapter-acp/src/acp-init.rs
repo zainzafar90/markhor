@@ -34,6 +34,8 @@ pub struct AgentCaps {
     pub auth_methods: Vec<AuthMethod>,
     /* agentInfo.name, as the agent reports itself */
     pub agent_name: Option<String>,
+    /* initialize's modes and models, kept when a load ends idle */
+    pub idle_load: Value,
 }
 
 pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
@@ -63,7 +65,24 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
             .pointer("/agentInfo/name")
             .and_then(Value::as_str)
             .map(str::to_owned),
+        idle_load: idle_load_state(result),
     })
+}
+
+fn idle_load_state(result: &Value) -> Value {
+    let meta = result.get("_meta").unwrap_or(&Value::Null);
+    let mut state = serde_json::Map::new();
+
+    for (from, to) in [("modeState", "modes"), ("modelState", "models")] {
+        if let Some(found) = meta.get(from).filter(|found| found.is_object()) {
+            state.insert(to.to_owned(), found.clone());
+        }
+    }
+
+    match state.is_empty() {
+        true => Value::Null,
+        false => Value::Object(state),
+    }
 }
 
 /* Antigravity says version 2 with the v1 shape */
